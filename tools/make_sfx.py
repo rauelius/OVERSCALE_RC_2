@@ -338,3 +338,67 @@ save("crowd_cheer.wav", crowd_cheer(), stereo=True)
 save("crowd_cheer_big.wav", crowd_cheer(6.5, True), stereo=True)
 save("ui_move.wav", ui_move())
 save("ui_confirm.wav", ui_confirm())
+
+
+# ---------------------------------------------------------------- surfaces + wind
+def wind_rush_loop():
+    # Air rushing past a small car: broadband hiss with slow buffeting.
+    sec = 4.5
+    t = t_axis(sec)
+    body = bp(noise(sec), 250, 2500) * 1.0 + hp(noise(sec), 2500) * 0.35
+    buffet = 0.75 + 0.15 * np.sin(2 * np.pi * 1.7 * t) + 0.1 * np.sin(2 * np.pi * 4.3 * t + 1.3)
+    flutter = 1 + 0.12 * lp(noise(sec), 12) / 0.05
+    return norm(make_loop(body * buffet * np.clip(flutter, 0.6, 1.4), 0.5), 0.7)
+
+
+def wood_roll_loop():
+    # Plastic tires over wooden planks: hollow thumps at each seam + rumble.
+    sec = 2.25
+    n = int(sec * SR)
+    x = lp(noise(sec), 500) * 0.6
+    seam_every = 0.125
+    for k in range(int(sec / seam_every)):
+        s0 = int((k * seam_every + rng.uniform(-0.004, 0.004)) * SR)
+        m = int(0.05 * SR)
+        tt = np.arange(m) / SR
+        thump = (np.sin(2 * np.pi * rng.uniform(140, 175) * tt) + 0.4 * np.sin(2 * np.pi * 420 * tt)) * np.exp(-tt * 55)
+        x[s0:s0 + m] += thump[: len(x[s0:s0 + m])] * 1.2
+    x += resonator(noise(sec), 260, 8) * 0.25
+    return norm(make_loop(x), 0.65)
+
+
+def sand_roll_loop():
+    # Rolling through loose sand: soft crunchy hiss with grain clicks.
+    sec = 3.25
+    x = bp(noise(sec), 400, 3500) * 0.8 + lp(noise(sec), 300) * 0.5
+    grains = (rng.random(int(sec * SR)) > 0.992).astype(float) * rng.uniform(0.2, 1.0, int(sec * SR))
+    x += hp(signal.lfilter([1], [1, -0.8], grains), 1500) * 0.6
+    x *= 1 + 0.2 * np.sin(2 * np.pi * 5 * t_axis(sec))
+    return norm(make_loop(x), 0.6)
+
+
+def magnet_roll_loop():
+    # Magnetic surfaces: smooth glide with an electric hum underneath.
+    sec = 1.25
+    t = t_axis(1.0)
+    hum = sum(a * np.sin(2 * np.pi * f * t) for f, a in [(110, 1.0), (220, 0.5), (330, 0.25), (440, 0.15)])
+    hum = hum * (0.8 + 0.2 * np.sin(2 * np.pi * 6 * t))
+    hum = np.concatenate([hum, hum[: int(0.25 * SR)]])
+    glide = lp(noise(sec), 700) * 0.4
+    return norm(make_loop(hum * 0.5 + glide), 0.55)
+
+
+def dirt_skid_loop():
+    # Sliding sideways in sand: scrubbing spray, no rubber squeal.
+    sec = 2.25
+    t = t_axis(sec)
+    spray = bp(noise(sec), 600, 6000) * (0.7 + 0.3 * np.abs(np.sin(2 * np.pi * 7 * t)))
+    rumble = lp(noise(sec), 250) * 0.8
+    return norm(make_loop(spray + rumble), 0.65)
+
+
+save("wind_rush_loop.wav", wind_rush_loop())
+save("wood_roll_loop.wav", wood_roll_loop())
+save("sand_roll_loop.wav", sand_roll_loop())
+save("magnet_roll_loop.wav", magnet_roll_loop())
+save("dirt_skid_loop.wav", dirt_skid_loop())

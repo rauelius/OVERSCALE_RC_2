@@ -159,6 +159,10 @@ var is_grinding := false
 var grind_balance := 0.0
 ## True when the surface under the car is magnetic.
 var on_magnetic := false
+## What the wheels are on: "asphalt", "wood", "sand" or "magnetic"
+## (for sounds and, later, effects). Set a "surface" metadata on any
+## StaticBody3D to tag it.
+var surface := "asphalt"
 ## When false, the car ignores the player (used for countdowns and finishes).
 var controls_enabled := true
 
@@ -179,6 +183,11 @@ var _air_time := 0.0
 var _yaw_rate := 0.0
 var _air_yaw_step := 0.0
 var _since_land := 99.0
+# Wheels inside the 3D model (named Wheel_FL / FR / RL / RR), if it has them.
+var _model_wheels := {}
+var _model_wheel_radius := 0.3
+var _wheel_spin := 0.0
+var _visual_steer := 0.0
 var _last_fall_speed := 0.0
 
 @onready var _body: Node3D = $Body
@@ -219,6 +228,12 @@ func _apply_model() -> void:
 	inst.scale = Vector3.ONE * k
 	var center := box.get_center() * k
 	inst.position = Vector3(-center.x, -box.position.y * k + model_lift, -center.z)
+	# Spinning wheels: find them by name and remember their resting pose.
+	for wheel_name in ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]:
+		var w := inst.find_child(wheel_name, true, false) as Node3D
+		if w:
+			_model_wheels[wheel_name] = [w, w.basis]
+			_model_wheel_radius = maxf((w.position.y - box.position.y) * k, 0.05)
 
 
 func _measure(root: Node3D) -> AABB:
@@ -387,6 +402,7 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 	if not hit.is_empty():
 		var normal: Vector3 = hit["normal"]
 		var collider := hit["collider"] as Node
+		surface = _surface_of(collider)
 		var magnetic := collider != null and collider.is_in_group("magnetic")
 		if magnetic and _magnet_release_left <= 0.0:
 			on_magnetic = true
@@ -403,6 +419,23 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 			target_up = normal
 			rate = surface_align_speed
 	_align_up(target_up, 1.0 - exp(-rate * delta))
+
+
+func _surface_of(collider: Node) -> String:
+	if collider == null:
+		return "asphalt"
+	if collider.is_in_group("magnetic"):
+		return "magnetic"
+	if collider.has_meta("surface"):
+		return String(collider.get_meta("surface"))
+	var road := collider.get_parent() as RoadPath
+	if road:
+		match road.surface:
+			RoadPath.Surface.WOOD_PLANK:
+				return "wood"
+			RoadPath.Surface.MAGNETIC:
+				return "magnetic"
+	return "asphalt"
 
 
 func _align_up(target_up: Vector3, weight: float) -> void:
@@ -736,6 +769,14 @@ func _update_visuals(steer: float, delta: float) -> void:
 	for wheel in _all_wheels:
 		var tire := wheel.get_child(0) as Node3D
 		tire.rotate_x(-speed * delta / 0.35)
+	if not _model_wheels.is_empty():
+		_wheel_spin = wrapf(_wheel_spin - speed * delta / _model_wheel_radius, -PI, PI)
+		_visual_steer = lerpf(_visual_steer, steer * 0.45, t)
+		for wheel_name in _model_wheels:
+			var w: Node3D = _model_wheels[wheel_name][0]
+			var rest: Basis = _model_wheels[wheel_name][1]
+			var turn := _visual_steer if wheel_name.ends_with("FL") or wheel_name.ends_with("FR") else 0.0
+			w.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, _wheel_spin) * rest
 
 
 func _set_boost(value: float) -> void:

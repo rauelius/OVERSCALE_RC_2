@@ -230,7 +230,9 @@ func _build_main() -> Node:
 
 	# A raised "workbench" you can drive up onto and launch off.
 	_own(_ramp("BenchRamp", 18, 5, 10, Vector3(50, 0, 30), 0, blue), arena)
-	_own(_static_box("Workbench", Vector3(10, 5, 30), Vector3(50, 2.5, -3), Color(0.55, 0.38, 0.25)), arena)
+	var bench := _static_box("Workbench", Vector3(10, 5, 30), Vector3(50, 2.5, -3), Color(0.55, 0.38, 0.25))
+	bench.set_meta("surface", "wood")
+	_own(bench, arena)
 
 	# Giant toy blocks to weave between (1/18 scale = everything is huge).
 	var block_spots := [
@@ -507,6 +509,10 @@ func _build_car() -> CharacterBody3D:
 		tire.rotation_degrees.z = 90.0
 		pivot.add_child(tire)
 		body.add_child(pivot)
+	# Rauel's car model (converted from STL by tools/convert_car.py).
+	if ResourceLoader.exists("res://assets/cars/slice_runner.glb"):
+		car.set("model", load("res://assets/cars/slice_runner.glb"))
+		car.set("model_length", 2.1)
 	var audio := Node3D.new()
 	audio.name = "CarAudio"
 	audio.set_script(load("res://scripts/car_audio.gd"))

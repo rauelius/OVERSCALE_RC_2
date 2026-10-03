@@ -14,11 +14,15 @@ extends Node3D
 @export var volume_offset_db := 0.0
 
 const SFX := "res://assets/sfx/"
+## Loudness of each surface's rolling sound at low speed (dB).
+const ROLL_DB := {"asphalt": -20.0, "wood": -16.0, "sand": -17.0, "magnetic": -19.0}
 
 var _car: RCCar
 var _engine: AudioStreamPlayer3D
-var _road: AudioStreamPlayer3D
+var _roll := {}            # surface name -> rolling-sound player
 var _skid: AudioStreamPlayer3D
+var _dirt_skid: AudioStreamPlayer3D
+var _wind: AudioStreamPlayer3D
 var _boost: AudioStreamPlayer3D
 var _grind: AudioStreamPlayer3D
 var _oneshots: Array[AudioStreamPlayer3D] = []
@@ -32,8 +36,16 @@ func _ready() -> void:
 	for n in ["jump", "land", "bail", "pad", "ring", "boost_start"]:
 		_streams[n] = load(SFX + n + ".wav")
 	_engine = _loop("engine_loop", -8.0)
-	_road = _loop("road_loop", -80.0)
+	# One rolling sound per surface; they crossfade as you drive between them.
+	_roll = {
+		"asphalt": _loop("road_loop", -80.0),
+		"wood": _loop("wood_roll_loop", -80.0),
+		"sand": _loop("sand_roll_loop", -80.0),
+		"magnetic": _loop("magnet_roll_loop", -80.0),
+	}
 	_skid = _loop("skid_loop", -80.0)
+	_dirt_skid = _loop("dirt_skid_loop", -80.0)
+	_wind = _loop("wind_rush_loop", -80.0)
 	_boost = _loop("boost_loop", -80.0)
 	_grind = _loop("grind_loop", -80.0)
 	for i in 4:
@@ -68,14 +80,26 @@ func _process(delta: float) -> void:
 	_engine.pitch_scale = maxf(_pitch, 0.1)
 	_set_vol(_engine, -12.0 + 6.0 * throttle + 3.0 * minf(frac, 1.0), delta)
 
-	# Tires rolling on the road.
-	var road_on := _car.is_on_floor() and not _car.is_grinding
-	_set_vol(_road, (-20.0 + 10.0 * minf(frac, 1.0)) if road_on and speed > 1.0 else -80.0, delta, 12.0)
-	_road.pitch_scale = 0.8 + 0.5 * minf(frac, 1.0)
+	# Tires rolling: a different sound for each surface, crossfaded.
+	var rolling := _car.is_on_floor() and not _car.is_grinding and speed > 1.0
+	var surf := _car.surface if _roll.has(_car.surface) else "asphalt"
+	for name in _roll:
+		var p: AudioStreamPlayer3D = _roll[name]
+		var level: float = float(ROLL_DB.get(name, -14.0)) + 10.0 * minf(frac, 1.0)
+		_set_vol(p, level if rolling and name == surf else -80.0, delta, 10.0)
+		p.pitch_scale = 0.75 + 0.55 * minf(frac, 1.2)
 
-	# Drift squeal.
+	# Sliding: rubber squeal on hard surfaces, scrubbing spray in sand.
 	var sliding := _car.is_drifting or (_car.is_on_floor() and _car.slide_speed() > 9.0)
-	_set_vol(_skid, -10.0 if sliding else -80.0, delta, 14.0)
+	var soft := surf == "sand"
+	_set_vol(_skid, -10.0 if sliding and not soft else -80.0, delta, 14.0)
+	_set_vol(_dirt_skid, -8.0 if sliding and soft else -80.0, delta, 14.0)
+
+	# Wind rushing past: grows with speed, louder and brighter in the air.
+	var airborne := not _car.is_on_floor() and not _car.is_grinding
+	var rush := clampf(pow(minf(speed / _car.boost_speed, 1.3), 2.0) + (0.3 if airborne else 0.0), 0.0, 1.4)
+	_set_vol(_wind, linear_to_db(maxf(rush * 0.55, 0.0001)) - 4.0, delta, 4.0)
+	_wind.pitch_scale = 0.7 + 0.5 * minf(rush, 1.2)
 
 	# Boost rush, plus a whoosh when it kicks in.
 	var turbo := _car.is_turbo()

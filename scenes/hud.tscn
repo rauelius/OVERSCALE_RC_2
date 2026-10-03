@@ -23,10 +23,10 @@ corner_radius_top_right = 9
 corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
 
-[node name="HUD" type="CanvasLayer" unique_id=525057998]
+[node name="HUD" type="CanvasLayer" unique_id=3211994]
 script = ExtResource("1_ahhtf")
 
-[node name="SpeedLabel" type="Label" parent="." unique_id=2053441629]
+[node name="SpeedLabel" type="Label" parent="." unique_id=1198898417]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -42,7 +42,7 @@ theme_override_constants/outline_size = 10
 text = "0"
 horizontal_alignment = 2
 
-[node name="BoostBar" type="ProgressBar" parent="." unique_id=926066521]
+[node name="BoostBar" type="ProgressBar" parent="." unique_id=1236548064]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -56,7 +56,7 @@ theme_override_styles/background = SubResource("StyleBoxFlat_oo0fn")
 theme_override_styles/fill = SubResource("StyleBoxFlat_5ysmq")
 show_percentage = false
 
-[node name="StateLabel" type="Label" parent="." unique_id=436565059]
+[node name="StateLabel" type="Label" parent="." unique_id=1323709358]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -71,7 +71,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 horizontal_alignment = 1
 
-[node name="BalanceMeter" type="Panel" parent="." unique_id=879221244]
+[node name="BalanceMeter" type="Panel" parent="." unique_id=930109229]
 visible = false
 anchors_preset = 7
 anchor_left = 0.5
@@ -84,7 +84,7 @@ offset_right = 160.0
 offset_bottom = -132.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_6fi6k")
 
-[node name="SafeZone" type="ColorRect" parent="BalanceMeter" unique_id=360003660]
+[node name="SafeZone" type="ColorRect" parent="BalanceMeter" unique_id=1211053253]
 layout_mode = 0
 anchor_left = 0.35
 anchor_right = 0.65
@@ -92,7 +92,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.3, 1, 0.4, 0.45)
 
-[node name="Needle" type="ColorRect" parent="BalanceMeter" unique_id=1964799628]
+[node name="Needle" type="ColorRect" parent="BalanceMeter" unique_id=840177064]
 layout_mode = 0
 offset_left = 156.0
 offset_top = -5.0
@@ -100,7 +100,7 @@ offset_right = 164.0
 offset_bottom = 23.0
 color = Color(0.3, 1, 0.4, 1)
 
-[node name="ControlsLabel" type="Label" parent="." unique_id=1329662795]
+[node name="ControlsLabel" type="Label" parent="." unique_id=823924284]
 offset_left = 20.0
 offset_top = 16.0
 offset_right = 20.0

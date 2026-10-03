@@ -220,6 +220,7 @@ func _ground_and_water() -> void:
 	plane.size = Vector2(1600, 1600)
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "WashFloor"
+	floor_body.set_meta("surface", "sand")
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1600, 2, 1600)
@@ -557,7 +558,8 @@ func _party_zone(parent: Node) -> void:
 		# A raised wooden deck on each side of the road, at road height.
 		var deck_pos: Vector3 = mid.origin + mid.basis.x * side * 30.0
 		var deck_h: float = mid.origin.y + 12.0 - 0.6
-		_solid_box("Deck%d" % int(side), Vector3(36, deck_h, 110), Transform3D(mid.basis, Vector3(deck_pos.x, -12.0 + deck_h * 0.5, deck_pos.z)), deck_mat, g)
+		var deck := _solid_box("Deck%d" % int(side), Vector3(36, deck_h, 110), Transform3D(mid.basis, Vector3(deck_pos.x, -12.0 + deck_h * 0.5, deck_pos.z)), deck_mat, g)
+		deck.set_meta("surface", "wood")
 		var top_y: float = mid.origin.y - 0.6
 		# Cardboard-box "buildings", stacked.
 		for k in 7:

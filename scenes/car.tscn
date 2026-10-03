@@ -1,105 +1,108 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/car.gd" id="1_qt2eu"]
-[ext_resource type="Script" path="res://scripts/car_audio.gd" id="2_50v30"]
+[ext_resource type="Script" path="res://scripts/car.gd" id="1_50v30"]
+[ext_resource type="PackedScene" path="res://assets/cars/slice_runner.glb" id="2_jtldb"]
+[ext_resource type="Script" path="res://scripts/car_audio.gd" id="3_3mrxu"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_jtldb"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cp117"]
 radius = 0.4
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3mrxu"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4clw4"]
 albedo_color = Color(0.95, 0.3, 0.1, 1)
 metallic = 0.2
 roughness = 0.35
 
-[sub_resource type="BoxMesh" id="BoxMesh_cp117"]
+[sub_resource type="BoxMesh" id="BoxMesh_ctevm"]
 size = Vector3(1.1, 0.3, 1.9)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4clw4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uraa1"]
 albedo_color = Color(0.08, 0.08, 0.1, 1)
 roughness = 0.4
 
-[sub_resource type="BoxMesh" id="BoxMesh_ctevm"]
+[sub_resource type="BoxMesh" id="BoxMesh_gm33m"]
 size = Vector3(0.75, 0.28, 0.85)
 
-[sub_resource type="BoxMesh" id="BoxMesh_uraa1"]
+[sub_resource type="BoxMesh" id="BoxMesh_ugdpj"]
 size = Vector3(1, 0.06, 0.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_gm33m"]
+[sub_resource type="BoxMesh" id="BoxMesh_hylxu"]
 size = Vector3(0.08, 0.22, 0.08)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ugdpj"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6mia2"]
 albedo_color = Color(0.05, 0.05, 0.05, 1)
 roughness = 0.9
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_hylxu"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_a1jdg"]
 top_radius = 0.3
 bottom_radius = 0.3
 height = 0.28
 
-[node name="Car" type="CharacterBody3D" unique_id=1149902600]
+[node name="Car" type="CharacterBody3D" unique_id=478376696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 floor_constant_speed = true
 floor_max_angle = 0.87266463
 floor_snap_length = 0.5
-script = ExtResource("1_qt2eu")
+script = ExtResource("1_50v30")
+model = ExtResource("2_jtldb")
+model_length = 2.1
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=178288527]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1455858001]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.4, 0)
-shape = SubResource("CapsuleShape3D_jtldb")
+shape = SubResource("CapsuleShape3D_cp117")
 
-[node name="Body" type="Node3D" parent="." unique_id=666351694]
+[node name="Body" type="Node3D" parent="." unique_id=1806032785]
 
-[node name="Chassis" type="MeshInstance3D" parent="Body" unique_id=1964343801]
+[node name="Chassis" type="MeshInstance3D" parent="Body" unique_id=837711913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
-material_override = SubResource("StandardMaterial3D_3mrxu")
-mesh = SubResource("BoxMesh_cp117")
-
-[node name="Cabin" type="MeshInstance3D" parent="Body" unique_id=1001578266]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0.12)
 material_override = SubResource("StandardMaterial3D_4clw4")
 mesh = SubResource("BoxMesh_ctevm")
 
-[node name="Spoiler" type="MeshInstance3D" parent="Body" unique_id=1562959302]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.85)
-material_override = SubResource("StandardMaterial3D_3mrxu")
-mesh = SubResource("BoxMesh_uraa1")
-
-[node name="SpoilerPost" type="MeshInstance3D" parent="Body" unique_id=1042095859]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.85)
-material_override = SubResource("StandardMaterial3D_4clw4")
+[node name="Cabin" type="MeshInstance3D" parent="Body" unique_id=1433523883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0.12)
+material_override = SubResource("StandardMaterial3D_uraa1")
 mesh = SubResource("BoxMesh_gm33m")
 
-[node name="WheelFL" type="Node3D" parent="Body" unique_id=626035330]
+[node name="Spoiler" type="MeshInstance3D" parent="Body" unique_id=1485115701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.85)
+material_override = SubResource("StandardMaterial3D_4clw4")
+mesh = SubResource("BoxMesh_ugdpj")
+
+[node name="SpoilerPost" type="MeshInstance3D" parent="Body" unique_id=44534939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.85)
+material_override = SubResource("StandardMaterial3D_uraa1")
+mesh = SubResource("BoxMesh_hylxu")
+
+[node name="WheelFL" type="Node3D" parent="Body" unique_id=1516897852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.3, -0.65)
 
-[node name="Tire" type="MeshInstance3D" parent="Body/WheelFL" unique_id=673333239]
+[node name="Tire" type="MeshInstance3D" parent="Body/WheelFL" unique_id=688775736]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_ugdpj")
-mesh = SubResource("CylinderMesh_hylxu")
+material_override = SubResource("StandardMaterial3D_6mia2")
+mesh = SubResource("CylinderMesh_a1jdg")
 
-[node name="WheelFR" type="Node3D" parent="Body" unique_id=187708160]
+[node name="WheelFR" type="Node3D" parent="Body" unique_id=1725547963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.3, -0.65)
 
-[node name="Tire" type="MeshInstance3D" parent="Body/WheelFR" unique_id=333455829]
+[node name="Tire" type="MeshInstance3D" parent="Body/WheelFR" unique_id=1477728014]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_ugdpj")
-mesh = SubResource("CylinderMesh_hylxu")
+material_override = SubResource("StandardMaterial3D_6mia2")
+mesh = SubResource("CylinderMesh_a1jdg")
 
-[node name="WheelRL" type="Node3D" parent="Body" unique_id=29889962]
+[node name="WheelRL" type="Node3D" parent="Body" unique_id=1787358279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.3, 0.65)
 
-[node name="Tire" type="MeshInstance3D" parent="Body/WheelRL" unique_id=430922463]
+[node name="Tire" type="MeshInstance3D" parent="Body/WheelRL" unique_id=1129596687]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_ugdpj")
-mesh = SubResource("CylinderMesh_hylxu")
+material_override = SubResource("StandardMaterial3D_6mia2")
+mesh = SubResource("CylinderMesh_a1jdg")
 
-[node name="WheelRR" type="Node3D" parent="Body" unique_id=1597147598]
+[node name="WheelRR" type="Node3D" parent="Body" unique_id=2106490520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.3, 0.65)
 
-[node name="Tire" type="MeshInstance3D" parent="Body/WheelRR" unique_id=218617762]
+[node name="Tire" type="MeshInstance3D" parent="Body/WheelRR" unique_id=1886937879]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_ugdpj")
-mesh = SubResource("CylinderMesh_hylxu")
+material_override = SubResource("StandardMaterial3D_6mia2")
+mesh = SubResource("CylinderMesh_a1jdg")
 
-[node name="CarAudio" type="Node3D" parent="." unique_id=1955711615]
-script = ExtResource("2_50v30")
+[node name="CarAudio" type="Node3D" parent="." unique_id=1794137435]
+script = ExtResource("3_3mrxu")

@@ -101,7 +101,7 @@ func _physics_process(_d: float) -> bool:
 	var ca: Node = car.get_node("CarAudio")
 	if f % 120 == 0 or (car.is_grinding and f % 30 == 0):
 		var e: AudioStreamPlayer3D = ca.get("_engine")
-		events.append("  audio f=%d spd=%.0f engine pitch=%.2f vol=%.1f | road=%.1f skid=%.1f boost=%.1f grind=%.1f | grinding=%s turbo=%s" % [f, car.velocity.length(), e.pitch_scale, e.volume_db, ca.get("_road").volume_db, ca.get("_skid").volume_db, ca.get("_boost").volume_db, ca.get("_grind").volume_db, car.is_grinding, car.is_turbo()])
+		events.append("  audio f=%d spd=%.0f engine pitch=%.2f vol=%.1f | road=%.1f skid=%.1f boost=%.1f grind=%.1f | grinding=%s turbo=%s" % [f, car.velocity.length(), e.pitch_scale, e.volume_db, ca.get("_roll")["asphalt"].volume_db, ca.get("_skid").volume_db, ca.get("_boost").volume_db, ca.get("_grind").volume_db, car.is_grinding, car.is_turbo()])
 	var amb: Node = main.get_node("Ambience")
 	var cheer: AudioStreamPlayer = amb.get("_cheer")
 	if cheer.playing and not cheer_logged:

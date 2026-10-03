@@ -78,6 +78,9 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 | Rail scrape | `grind_loop.wav` | Grinding; harsher as you lean |
 | Hop, landing, crash | `jump.wav`, `land.wav`, `bail.wav` | Jumps, landings (louder for big drops), falling off a rail |
 | Pad zap, ring chime | `pad.wav`, `ring.wav` | Boost pads and rings |
+| Wind rushing past | `wind_rush_loop.wav` | Grows with speed; louder and brighter in the air |
+| Rolling on wood / sand / magnetic | `wood_roll_loop.wav`, `sand_roll_loop.wav`, `magnet_roll_loop.wav` | Crossfades with the asphalt roll by surface |
+| Sliding in sand | `dirt_skid_loop.wav` | Drifting on sand (instead of the squeal) |
 | Desert wind | `wind_loop.wav` | Whole track |
 | Crowd murmur | `crowd_murmur_loop.wav` | Near the bleachers and the party zone |
 | Crowd roar | `crowd_cheer.wav`, `crowd_cheer_big.wav` | Every lap; the big one at the finish (music dips under it) |
@@ -87,6 +90,20 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 There are buses for **Music**, **SFX** and **Ambience**, each with its own
 slider. Per-sound levels are in `scripts/car_audio.gd` and
 `scripts/track_ambience.gd`.
+
+## The car: Slice Runner
+`assets/cars/slice_runner.glb`, converted from your STL by `tools/convert_car.py`
+(about 500k triangles reduced to 26k, wheels cut out so they spin and steer,
+colored by region). To **recolor**, open the .glb in Godot and change the
+**Paint** material (also Glass, Tire, Rim, Trim, Headlight, Taillight).
+
+**Converting more cars** (Python with `pip install trimesh fast-simplification`):
+```
+python3 tools/convert_car.py my_car.stl assets/cars/my_car.glb paint=0.2,0.5,1.0
+```
+Options: `up=z front=-y` (which way the STL faces), `target_tris=26000`,
+`paint=r,g,b`, `smooth=2`, `wheel_r=` / `wheel_inner_x=` (if wheels are
+detected wrong). Or just send the STL to Claude.
 
 ## Your car models
 The car is ready for real 3D models. Save a model (`.glb` is best) into
@@ -131,6 +148,9 @@ loop, tunnel, wall ride and rails. **Esc** returns to the menu.
   first is the start/finish. Each one's position and facing is also the
   respawn point.
 - **Magnetic surface**: add any StaticBody3D to the `magnetic` group.
+- **Surface sounds**: give any StaticBody3D a metadata entry `surface` =
+  `wood`, `sand`, `asphalt` (default) or `magnetic`. RoadPath surfaces are
+  detected automatically.
 
 ## Where things live
 ```
@@ -151,7 +171,8 @@ scripts/track_ambience.gd            Wind, crowd murmur, lap roar
 assets/music/good_disasters.mp3      "Good Disasters" by Rauel Crespo
 assets/sfx/                          All sound effects (see Sound)
 assets/cars/                         Put your car models here
-tools/                               Claude's scene and sound generators
+tools/                               Claude's scene, sound and car converters,
+                                     plus automated tests in tools/tests/
                                      (ignored by Godot; see the note below)
 ```
 
