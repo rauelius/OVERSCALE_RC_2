@@ -92,18 +92,35 @@ slider. Per-sound levels are in `scripts/car_audio.gd` and
 `scripts/track_ambience.gd`.
 
 ## The car: Slice Runner
-`assets/cars/slice_runner.glb`, converted from your STL by `tools/convert_car.py`
-(about 500k triangles reduced to 26k, wheels cut out so they spin and steer,
-colored by region). To **recolor**, open the .glb in Godot and change the
-**Paint** material (also Glass, Tire, Rim, Trim, Headlight, Taillight).
+`assets/cars/slice_runner.glb`, converted from your Tripo .glb by
+`tools/convert_car.py`: about 500k triangles reduced to 40k, wheels cut out so
+they spin and steer, and colors painted on by region (paint, glass, trim,
+headlights, taillights, tires, rims). The textures Godot pulls out of it are
+`slice_runner_0/1/2.png` next to it; keep them.
 
-**Converting more cars** (Python with `pip install trimesh fast-simplification`):
+**To recolor**: open `scenes/car.tscn`, click **Car**, and change
+**Model → Paint Color**. Only the paint changes; glass, trim and lights stay.
+(The AI racers will use this to get their own colors.) If you open the .glb
+on its own it shows the default orange.
+
+**Converting more cars** (send the model to Claude, or run it yourself with
+`pip install trimesh fast-simplification xatlas scipy pillow matplotlib`):
 ```
-python3 tools/convert_car.py my_car.stl assets/cars/my_car.glb paint=0.2,0.5,1.0
+python3 tools/convert_car.py my_car.glb assets/cars/my_car.glb up=y front=+z
 ```
-Options: `up=z front=-y` (which way the STL faces), `target_tris=26000`,
-`paint=r,g,b`, `smooth=2`, `wheel_r=` / `wheel_inner_x=` (if wheels are
-detected wrong). Or just send the STL to Claude.
+`up=` / `front=` say which way the input faces (Tripo .glb: `up=y front=+z`;
+the old STL was `up=z front=-y`). Other options: `target_tris=`, `regions=`
+(a file of hand-placed boxes saying where the windows and lights are, like
+`tools/cars/slice_runner_regions.json`; without one it guesses),
+`wheel_r=`, `smooth=`.
+
+**Best results**: export from Tripo **with textures** (PBR / base color). The
+model you sent had shape only, so the colors here are painted on by position.
+With the original texture the windows, lights and details would be exact.
+
+After a new car is imported once, open its `<name>_0.png` in the FileSystem
+dock, turn **off** Process → *Fix Alpha Border* in the Import tab, and click
+Reimport (otherwise paint color shows thin orange edges).
 
 ## Your car models
 The car is ready for real 3D models. Save a model (`.glb` is best) into

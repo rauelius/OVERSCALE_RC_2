@@ -38,6 +38,13 @@ signal ring_boosted
 @export var model_lift := 0.0
 ## If the model has its own wheels, hide the placeholder wheels.
 @export var model_has_wheels := true
+## Body color, for models made by tools/convert_car.py (their body texture
+## marks which parts are paint). Other models keep their own colors.
+@export var paint_color := Color(0.95, 0.36, 0.07):
+	set(value):
+		paint_color = value
+		if _paint_mat:
+			_paint_mat.set_shader_parameter("paint_color", value)
 
 @export_group("Driving")
 ## Top speed from the engine alone (units per second).
@@ -186,6 +193,8 @@ var _since_land := 99.0
 # Wheels inside the 3D model (named Wheel_FL / FR / RL / RR), if it has them.
 var _model_wheels := {}
 var _model_wheel_radius := 0.3
+var _paint_mat: ShaderMaterial
+const PAINT_SHADER := preload("res://shaders/car_paint.gdshader")
 var _wheel_spin := 0.0
 var _visual_steer := 0.0
 var _last_fall_speed := 0.0
@@ -234,6 +243,25 @@ func _apply_model() -> void:
 		if w:
 			_model_wheels[wheel_name] = [w, w.basis]
 			_model_wheel_radius = maxf((w.position.y - box.position.y) * k, 0.05)
+	_setup_paint(inst)
+
+
+func _setup_paint(inst: Node3D) -> void:
+	# A converted body has one textured material whose alpha marks the paint.
+	# Swap it for the paint shader so Paint Color works.
+	var body := inst.find_child("Body", true, false) as MeshInstance3D
+	if body == null or body.mesh == null:
+		return
+	var src := body.mesh.surface_get_material(0) as BaseMaterial3D
+	if src == null or src.albedo_texture == null:
+		return
+	_paint_mat = ShaderMaterial.new()
+	_paint_mat.shader = PAINT_SHADER
+	_paint_mat.set_shader_parameter("base_tex", src.albedo_texture)
+	_paint_mat.set_shader_parameter("mr_tex", src.roughness_texture if src.roughness_texture else src.metallic_texture)
+	_paint_mat.set_shader_parameter("emit_tex", src.emission_texture)
+	_paint_mat.set_shader_parameter("paint_color", paint_color)
+	body.set_surface_override_material(0, _paint_mat)
 
 
 func _measure(root: Node3D) -> AABB:

@@ -41,5 +41,13 @@ func _process(_d: float) -> bool:
 		car.freeze()
 		orbit(-20, 3.4, 1.2)
 	if f == 74: save("04_front_wheels_steered")
-	if f == 76: return true
+	if f == 75:
+		car.paint_color = Color(0.1, 0.45, 1.0)
+		orbit(-145, 5.0, 1.6)
+	if f == 79: save("05_paint_color_changed")
+	if f == 80:
+		car.paint_color = Color(0.95, 0.36, 0.07)
+		orbit(180, 6.5, 2.2)
+	if f == 84: save("06_chase_view")
+	if f == 86: return true
 	return false
