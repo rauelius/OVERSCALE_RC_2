@@ -1,0 +1,207 @@
+class_name RaceHUD
+extends CanvasLayer
+## Race information on screen: lap counter, timers, countdown, checkpoint
+## splits, wrong-way warning, the finish screen, and the pause menu.
+## The layout is built in code below; tweak sizes and colors there.
+
+signal retry_pressed
+signal menu_pressed
+
+const GOOD := Color(0.35, 1.0, 0.45)
+const BAD := Color(1.0, 0.35, 0.3)
+const GOLD := Color(1.0, 0.8, 0.2)
+
+var _laps := 3
+var _lap_label: Label
+var _time_label: Label
+var _total_label: Label
+var _best_label: Label
+var _center: Label
+var _split: Label
+var _wrong: Label
+var _finish: PanelContainer
+var _finish_text: Label
+var _pause: PanelContainer
+var _center_timer := 0.0
+var _split_timer := 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var box := VBoxContainer.new()
+	box.position = Vector2(24, 20)
+	add_child(box)
+	_lap_label = _label(box, "LAP 1/3", 44)
+	_time_label = _label(box, "0:00.00", 32)
+	_total_label = _label(box, "TOTAL 0:00.00", 20)
+	_best_label = _label(box, "BEST LAP --:--.--", 20)
+	_best_label.modulate = GOLD
+
+	_center = _label(self, "", 140)
+	_center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_center.offset_left = -400
+	_center.offset_right = 400
+	_center.offset_top = -170
+	_center.offset_bottom = 10
+	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	_split = _label(self, "", 36)
+	_split.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_split.offset_left = -300
+	_split.offset_right = 300
+	_split.offset_top = 24
+	_split.offset_bottom = 80
+	_split.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	_wrong = _label(self, "WRONG WAY", 64)
+	_wrong.modulate = BAD
+	_wrong.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_wrong.offset_left = -400
+	_wrong.offset_right = 400
+	_wrong.offset_top = 40
+	_wrong.offset_bottom = 120
+	_wrong.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wrong.visible = false
+
+	_finish = _panel()
+	var fbox := _finish.get_child(0) as VBoxContainer
+	_finish_text = _label(fbox, "", 26)
+	_finish_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(fbox, "Race again", func(): retry_pressed.emit())
+	_button(fbox, "Main menu", func(): menu_pressed.emit())
+	_finish.visible = false
+
+	_pause = _panel()
+	var pbox := _pause.get_child(0) as VBoxContainer
+	var ptitle := _label(pbox, "PAUSED", 48)
+	ptitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(pbox, "Resume", func(): _set_paused(false))
+	_button(pbox, "Restart", func(): retry_pressed.emit())
+	_button(pbox, "Main menu", func(): menu_pressed.emit())
+	_pause.visible = false
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.add_menu_sounds(self)
+
+
+func set_track(track_name: String, laps: int, best_lap: float) -> void:
+	_laps = laps
+	_best_label.text = "BEST LAP %s" % Records.format_time(best_lap)
+	_lap_label.text = "LAP 1/%d" % laps
+
+
+func show_countdown(n: int) -> void:
+	_center_text(str(n), Color.WHITE, 1.2)
+
+
+func show_go() -> void:
+	_center_text("GO!", GOOD, 0.8)
+
+
+func update_times(lap: int, lap_time: float, total: float) -> void:
+	_lap_label.text = "LAP %d/%d" % [lap, _laps]
+	_time_label.text = Records.format_time(lap_time)
+	_total_label.text = "TOTAL %s" % Records.format_time(total)
+
+
+func show_split(delta: float) -> void:
+	_split.text = ("%+.2f" % delta)
+	_split.modulate = GOOD if delta <= 0.0 else BAD
+	_split_timer = 2.0
+
+
+func show_lap(lap: int, lap_time: float, record: bool) -> void:
+	if record:
+		_best_label.text = "BEST LAP %s" % Records.format_time(lap_time)
+		_center_text("NEW BEST LAP!", GOLD, 1.8)
+	elif lap < _laps:
+		_center_text("LAP %d" % (lap + 1), Color.WHITE, 1.2)
+	if lap == _laps - 1:
+		_center_text("FINAL LAP", GOLD, 1.5)
+
+
+func set_wrong_way(on: bool) -> void:
+	_wrong.visible = on
+
+
+func show_finish(total: float, lap_times: Array[float], best_lap: float, best_total: float, total_record: bool) -> void:
+	var lines := ["FINISH!", ""]
+	for i in lap_times.size():
+		lines.append("Lap %d   %s" % [i + 1, Records.format_time(lap_times[i])])
+	lines.append("")
+	lines.append("Total   %s%s" % [Records.format_time(total), "   NEW RECORD!" if total_record else ""])
+	lines.append("Best lap   %s" % Records.format_time(best_lap))
+	lines.append("Best total   %s" % Records.format_time(best_total))
+	_finish_text.text = "\n".join(lines)
+	_center.text = ""
+	_finish.visible = true
+	(_finish.get_child(0).get_child(1) as Button).grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _finish.visible:
+		return
+	if event.is_action_pressed("pause") or (get_tree().paused and event.is_action_pressed("ui_cancel")):
+		_set_paused(not get_tree().paused)
+		get_viewport().set_input_as_handled()
+
+
+func _set_paused(on: bool) -> void:
+	get_tree().paused = on
+	_pause.visible = on
+	if on:
+		(_pause.get_child(0).get_child(1) as Button).grab_focus()
+
+
+func _process(delta: float) -> void:
+	if _center_timer > 0.0:
+		_center_timer -= delta
+		if _center_timer <= 0.0:
+			_center.text = ""
+	if _split_timer > 0.0:
+		_split_timer -= delta
+		if _split_timer <= 0.0:
+			_split.text = ""
+
+
+func _center_text(text: String, color: Color, seconds: float) -> void:
+	_center.text = text
+	_center.modulate = color
+	_center_timer = seconds
+
+
+func _label(parent: Node, text: String, size: int) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", maxi(6, size / 5))
+	parent.add_child(l)
+	return l
+
+
+func _panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.05, 0.08, 0.85)
+	style.set_corner_radius_all(16)
+	style.set_content_margin_all(32)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+	add_child(panel)
+	return panel
+
+
+func _button(parent: Node, text: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(320, 56)
+	b.add_theme_font_size_override("font_size", 26)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b

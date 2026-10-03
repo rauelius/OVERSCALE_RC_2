@@ -1,0 +1,171 @@
+# Pocket Racing (working title)
+
+Arcade RC-car racing in Godot 4.7. Current build: **M3 + sound.**
+Time trials on **Backyard Canyon** with car sounds, ambience and a crowd that
+roars every lap, plus the trick test arena. Menus work fully on a controller.
+
+## Open it
+1. Unzip this folder somewhere you'll keep it (e.g. `~/Games/pocket-racing`).
+   Updating an older copy? Unzip over it, then **delete `scenes/main.tscn`**
+   (it was renamed to `scenes/test_arena.tscn`).
+2. Open Godot → **Import** → pick `project.godot` → **Import & Edit**.
+3. Press **F5** to play. The game starts at the main menu.
+
+## Controls
+| Action | Keyboard | Controller |
+|---|---|---|
+| Drive / brake / reverse | W / S (or arrows) | Right / left trigger |
+| Steer (and balance on rails) | A / D (or arrows) | Left stick |
+| Drift (fills boost) | Shift | Either bumper |
+| Boost | E or Ctrl | X or B |
+| Jump (press twice = double jump) | Space | A |
+| Reset to last checkpoint | R | Y or Back |
+| Pause | Esc or P | Start |
+| Menus: move / select / back | Arrows, Enter, Esc | D-pad or stick, A, B |
+
+## Backyard Canyon
+Rauel's canyon design, at 1/18 scale: the "canyon" is somebody's backyard
+(fence and house on the horizon), the mesas are sandstone rocks, and the
+landmarks are things a backyard would have.
+
+**One lap, in order**
+1. **Start straight**: wide road, bleachers, gantry. The road you'll drive
+   at the end of the lap passes right over the start line.
+2. **The climb**: a long uphill to a crest beside a **balloon cluster**.
+3. **The crest**: three choices.
+   - **Main road**: wide and safe, drops into the lower canyon.
+   - **High road**: hit the orange kicker on the right side of the crest,
+     fly through two boost rings, and land on the narrow wooden plank road
+     that runs rock to rock above the pond.
+   - **Grind cable**: just past the crest on the right, a small kicker
+     launches you onto a long rail that climbs over the canyon and drops you
+     onto the far end of the high road. Fastest if you can balance it.
+4. **Merge**, then a big **sweeping bend under the rock arch**.
+5. **Race Day Party**: decks, cardboard-box "buildings", tents, bunting,
+   balloons, spectators, and a **giant birthday cake**.
+6. **S-curves down** past the **red toolbox**.
+7. **Low wash**: through the **orange bucket tunnel**, past the kiddie pool
+   and power tower.
+8. **The climb back up** onto a bridge that crosses **above the start line**
+   (the blimp floats overhead).
+9. **Big jump** over a gap (with a boost ring), landing in a wide zone, then
+   the **final sweeping turn under the patio fan** back to the line.
+
+Route times to the merge, from autopilot tests: grind cable about 15.1s,
+high road about 15.3s, main road about 17.1s.
+
+**Race features**: 3 laps, 3-2-1-GO countdown, lap and total timers,
+split times at each checkpoint (green = faster than your best lap, red =
+slower), WRONG WAY warning, reset to the last checkpoint with some speed,
+**ghost car** replaying your best lap, finish screen, pause menu, and best
+lap / best total saved between sessions (shown on the main menu).
+
+**Boost pads** (glowing orange chevrons): free boost speed, no meter
+needed. **Boost rings** (floating gold rings): fly through for a push and
+some boost meter.
+
+## Sound
+Every sound is synthesized (no samples, so no licensing questions) and lives
+in `assets/sfx/`. To use a better recording, **replace the file with one of
+the same name** (keep it a .wav). Looping sounds end in `_loop`.
+
+| Sound | File | When |
+|---|---|---|
+| Electric motor whine | `engine_loop.wav` | Always; pitch follows speed, revs with throttle and in the air |
+| Tires on the road | `road_loop.wav` | Rolling on the ground |
+| Drift squeal | `skid_loop.wav` | Drifting or sliding sideways |
+| Boost rush / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring) |
+| Rail scrape | `grind_loop.wav` | Grinding; harsher as you lean |
+| Hop, landing, crash | `jump.wav`, `land.wav`, `bail.wav` | Jumps, landings (louder for big drops), falling off a rail |
+| Pad zap, ring chime | `pad.wav`, `ring.wav` | Boost pads and rings |
+| Desert wind | `wind_loop.wav` | Whole track |
+| Crowd murmur | `crowd_murmur_loop.wav` | Near the bleachers and the party zone |
+| Crowd roar | `crowd_cheer.wav`, `crowd_cheer_big.wav` | Every lap; the big one at the finish (music dips under it) |
+| Menu clicks | `ui_move.wav`, `ui_confirm.wav` | Menus |
+
+**Volume balance**: open the **Audio** tab at the bottom of the Godot editor.
+There are buses for **Music**, **SFX** and **Ambience**, each with its own
+slider. Per-sound levels are in `scripts/car_audio.gd` and
+`scripts/track_ambience.gd`.
+
+## Your car models
+The car is ready for real 3D models. Save a model (`.glb` is best) into
+`assets/cars/`, open `scenes/car.tscn`, click **Car**, and in the Inspector
+under **Model**:
+- drag the file into **Model**
+- if it faces the wrong way, set **Model Turn Deg** (90, 180 or -90)
+- if it floats or sinks, nudge **Model Lift**
+- turn off **Model Has Wheels** if the model has no wheels (the placeholder
+  wheels then stay)
+
+It's scaled automatically to the car's size (Model Length, 1.9) and centered,
+so models from any tool work. The ghost car copies it too.
+
+## Test Arena
+Still there from the menu: number keys **1–7** / D-pad warp between the
+loop, tunnel, wall ride and rails. **Esc** returns to the menu.
+
+## Tuning
+- **Car feel**: open `scenes/car.tscn`, click **Car**. Changes apply in both
+  the track and the arena.
+- **Jumping mid-turn**: Car → *Air*. **Air Carve** (how much your path keeps
+  curving with the car in the air; 1 = follows the nose, 0 = flies straight),
+  **Air Turn Response** (lower = the spin of your turn lasts longer after you
+  let go), **Landing Soften Time** / **Landing Grip** (how gently grip comes
+  back when you land). Drifts now carry through jumps if you keep holding drift.
+- **Rail difficulty**: Car → *Grinding → Balance*. Each GrindRail also has a
+  **Min Speed** (the canyon cable is set to 60, which is what makes it fast).
+- **Respawn speed**: RaceManager → *Respawn Speed*. **Laps**: RaceManager →
+  *Laps*.
+- **Music volume**: `scripts/music.gd`, `volume_db`.
+
+## Building your own tracks
+- **RoadPath** node: draw a curve and you get a road with lane markings,
+  barriers and collision. Fill in **Point Widths**, **Point Barriers**
+  (0 none, 1 left, 2 right, 3 both) and **Point Fill** (1 solid ground, 0
+  bridge) with one value per curve point. Surface can be asphalt, wooden
+  plank, or magnetic.
+- **BoostPad**, **BoostRing**, **GrindRail**: add the node and place it.
+  Pads and rings push in their **-Z** direction (the blue arrow).
+- **Checkpoints**: Area3D children of *Race/Checkpoints*, in order. The
+  first is the start/finish. Each one's position and facing is also the
+  respawn point.
+- **Magnetic surface**: add any StaticBody3D to the `magnetic` group.
+
+## Where things live
+```
+scenes/menu.tscn                     Main menu (the game starts here)
+scenes/tracks/backyard_canyon.tscn   The track
+scenes/test_arena.tscn               Trick test arena
+scenes/car.tscn, hud.tscn            Shared car and speed/boost HUD
+scripts/car.gd                       Car: driving, magnets, grinding, pads
+scripts/race_manager.gd              Countdown, checkpoints, laps, records
+scripts/race_hud.gd                  Timers, splits, finish and pause menus
+scripts/ghost_car.gd, records.gd     Ghost replay and saved times
+scripts/road_path.gd                 Road builder
+scripts/boost_pad.gd, boost_ring.gd  Boost pads and rings
+scripts/grind_rail.gd                Grind rails
+scripts/music.gd                     Music + menu clicks (autoload "Music")
+scripts/car_audio.gd                 All car sounds
+scripts/track_ambience.gd            Wind, crowd murmur, lap roar
+assets/music/good_disasters.mp3      "Good Disasters" by Rauel Crespo
+assets/sfx/                          All sound effects (see Sound)
+assets/cars/                         Put your car models here
+tools/                               Claude's scene and sound generators
+                                     (ignored by Godot; see the note below)
+```
+
+**About `tools/`**: Claude builds the scenes with these scripts. If you
+edit `backyard_canyon.tscn` by hand in the editor, tell Claude before asking
+for track changes, so your edits get folded in instead of overwritten.
+
+## Saving your work with Git
+First time, in a terminal inside this folder:
+```
+git init
+git add .
+git commit -m "Backyard Canyon"
+```
+Create an empty repo on GitHub and follow its "push an existing repository"
+steps. After that: `git pull` before you start, and
+`git add . && git commit -m "what I did" && git push` when you finish.

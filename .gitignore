@@ -1,0 +1,12 @@
+# Godot cache (rebuilt automatically)
+.godot/
+
+# Exported builds
+/export/
+*.x86_64
+*.exe
+*.pck
+
+# OS junk
+.DS_Store
+Thumbs.db

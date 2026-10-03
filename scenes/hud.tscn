@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_ahhtf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oo0fn"]
+bg_color = Color(0, 0, 0, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5ysmq"]
+bg_color = Color(0.2, 0.8, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6fi6k"]
+bg_color = Color(0.9, 0.2, 0.2, 0.45)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[node name="HUD" type="CanvasLayer" unique_id=525057998]
+script = ExtResource("1_ahhtf")
+
+[node name="SpeedLabel" type="Label" parent="." unique_id=2053441629]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -130.0
+offset_right = -40.0
+offset_bottom = -50.0
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+text = "0"
+horizontal_alignment = 2
+
+[node name="BoostBar" type="ProgressBar" parent="." unique_id=926066521]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -60.0
+offset_right = 200.0
+offset_bottom = -36.0
+theme_override_styles/background = SubResource("StyleBoxFlat_oo0fn")
+theme_override_styles/fill = SubResource("StyleBoxFlat_5ysmq")
+show_percentage = false
+
+[node name="StateLabel" type="Label" parent="." unique_id=436565059]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -110.0
+offset_right = 200.0
+offset_bottom = -64.0
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+horizontal_alignment = 1
+
+[node name="BalanceMeter" type="Panel" parent="." unique_id=879221244]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -150.0
+offset_right = 160.0
+offset_bottom = -132.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_6fi6k")
+
+[node name="SafeZone" type="ColorRect" parent="BalanceMeter" unique_id=360003660]
+layout_mode = 0
+anchor_left = 0.35
+anchor_right = 0.65
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.3, 1, 0.4, 0.45)
+
+[node name="Needle" type="ColorRect" parent="BalanceMeter" unique_id=1964799628]
+layout_mode = 0
+offset_left = 156.0
+offset_top = -5.0
+offset_right = 164.0
+offset_bottom = 23.0
+color = Color(0.3, 1, 0.4, 1)
+
+[node name="ControlsLabel" type="Label" parent="." unique_id=1329662795]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 20.0
+offset_bottom = 16.0
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "W/S or triggers: drive  |  A/D or stick: steer  |  Shift or bumper: drift (fills boost)
+E or X/B: boost  |  Space or A: jump (twice for double jump)  |  R or Y/Back: reset
+Purple = magnetic (walls, loop, tunnel)  |  Land on rails to grind, steer to balance  |  1-7 or D-pad: warp to test stations"

@@ -1,0 +1,745 @@
+class_name RCCar
+extends CharacterBody3D
+## Arcade RC car controller: driving, drift → boost, jumps, wall and ceiling
+## driving on magnetic surfaces, and rail grinding.
+##
+## The big idea: the car has its own "up" (the green Y arrow of the car).
+## Every frame we look at the surface under the car and tilt the car's up
+## to match it. On normal ground, gravity still pulls straight down. On
+## MAGNETIC surfaces (anything in the "magnetic" group), the surface pulls
+## the car in instead, so it sticks to walls, ceilings and loops.
+##
+## Every number marked @export shows up in the Inspector when you click the
+## Car node, so you can tune the feel while the game is running.
+
+signal boost_changed(value: float)
+## Emitted when the car is reset or warped, so the camera can snap to it.
+signal respawned
+# Events for sounds and effects (CarAudio listens to these).
+signal jumped
+## impact = how hard we hit the ground (downward speed).
+signal landed(impact: float)
+signal grind_started
+signal grind_ended
+signal bailed
+signal pad_boosted
+signal ring_boosted
+
+@export_group("Model")
+## A 3D model (.glb / .gltf / .tscn) to use instead of the placeholder boxes.
+## It's scaled automatically so its length matches Model Length.
+@export var model: PackedScene
+## Length of the car body in units (the placeholder is 1.9 long).
+@export var model_length := 1.9
+## Turn the model if it faces the wrong way (degrees around up).
+## The car drives toward -Z (Godot's "forward").
+@export var model_turn_deg := 0.0
+## Raise or lower the model if it floats or sinks into the road.
+@export var model_lift := 0.0
+## If the model has its own wheels, hide the placeholder wheels.
+@export var model_has_wheels := true
+
+@export_group("Driving")
+## Top speed from the engine alone (units per second).
+@export var max_speed := 32.0
+## How quickly the car gets up to speed.
+@export var acceleration := 28.0
+## How hard the brake slows you down.
+@export var brake_force := 50.0
+## Top speed when reversing.
+@export var reverse_speed := 12.0
+## How quickly the car slows down when you let go of the throttle.
+@export var coast_drag := 8.0
+## Turning speed in radians per second at full grip.
+@export var steer_speed := 2.8
+## How fast sideways sliding is cancelled out. Higher = more "on rails".
+@export var grip := 12.0
+
+@export_group("Drift and Boost")
+## Turning multiplier while drifting (tighter turns).
+@export var drift_steer_multiplier := 1.2
+## Grip while drifting. Lower = more slide.
+@export var drift_grip := 2.5
+## Boost meter gained per second of drifting (meter goes 0 to 100).
+@export var drift_charge_rate := 35.0
+## Top speed while boosting.
+@export var boost_speed := 48.0
+## How quickly boost pushes you to boost_speed.
+@export var boost_acceleration := 70.0
+## Boost meter spent per second while boosting.
+@export var boost_drain_rate := 40.0
+
+@export_group("Air")
+## Speed given by a jump, pushing away from whatever you're driving on.
+@export var jump_velocity := 10.0
+## Number of jumps before you have to land again (2 = double jump).
+@export var max_jumps := 2
+## How fast gravity pulls the car down.
+@export var gravity := 30.0
+## Turning speed while in the air.
+@export var air_steer_speed := 2.8
+## How quickly your turn in the air changes when you move the stick.
+## Lower = the car keeps spinning the way it was turning for longer.
+@export var air_turn_response := 4.0
+## How much your path keeps curving with the car while airborne.
+## 1 = the path follows the nose exactly, 0 = flies dead straight.
+@export_range(0.0, 1.0) var air_carve := 0.95
+## After landing, grip eases in over this many seconds (no sudden snap).
+@export var landing_soften_time := 0.25
+## Grip right at the moment of landing, as a fraction of normal grip.
+@export_range(0.0, 1.0) var landing_grip := 0.35
+## How quickly the car rights itself in the air after leaving a wall or loop.
+@export var air_level_speed := 2.5
+## If the car falls below this height, it respawns.
+@export var kill_height := -40.0
+## Speed the car is given when it respawns (0 = start from a standstill).
+@export var respawn_speed := 0.0
+
+@export_group("Boost Pads")
+## How long a boost pad keeps pushing you at boost speed (seconds).
+@export var pad_boost_time := 1.0
+## Boost meter a boost ring adds.
+@export var ring_boost_meter := 15.0
+## Extra push a boost ring gives in its direction.
+@export var ring_push := 10.0
+
+@export_group("Magnetic Surfaces")
+## How quickly the car tilts to match the surface under it.
+@export var surface_align_speed := 14.0
+## How hard magnetic surfaces pull the car in (this replaces gravity there).
+@export var magnet_strength := 40.0
+## How far "below" the car (along its own up) we look for a surface.
+@export var ground_probe_length := 1.6
+## Normal (non-magnetic) slopes steeper than this don't tilt the car.
+@export var max_normal_slope_deg := 55.0
+## After jumping off a magnetic surface, ignore magnets for this long.
+@export var magnet_release_time := 0.4
+
+@export_group("Grinding")
+## How far to the side of a rail (in units) you can be and still land on it.
+@export var grind_catch_width := 1.0
+## How far above the rail's center the car can be and still land on it.
+@export var grind_catch_height := 1.4
+## You must be moving at least this much along the rail to land on it
+## (1 = perfectly lined up, 0 = any angle). Stops side-on snaps.
+@export_range(0.0, 1.0) var grind_min_alignment := 0.5
+## Grinding never goes slower than this.
+@export var grind_min_speed := 22.0
+## Boost meter gained per second of grinding (more when well balanced).
+@export var grind_charge_rate := 40.0
+## How high the car sits relative to the rail's center line.
+@export var grind_height := -0.05
+## Seconds after leaving a rail before you can land on one again.
+@export var grind_cooldown := 0.35
+## Seconds after falling off a rail before you can land on one again.
+@export var grind_bail_cooldown := 0.8
+
+@export_subgroup("Balance")
+## How strongly a lean grows on its own. Higher = harder to balance.
+@export var balance_instability := 3.2
+## How strongly steering pushes your lean back. Higher = easier.
+@export var balance_control := 4.5
+## Random wobble strength. Higher = shakier rails.
+@export var balance_wobble := 1.5
+## How much curved rails throw you to the outside of the bend.
+@export var balance_curve_push := 0.025
+## How quickly lean motion settles. Higher = calmer, more forgiving.
+@export var balance_damping := 1.2
+## Visual lean (degrees) when you're right at the edge of falling.
+@export var balance_max_lean_deg := 40.0
+
+## Current forward speed. Negative means reversing.
+var speed := 0.0
+## Boost meter, 0 to 100.
+var boost := 0.0
+var is_drifting := false
+var is_boosting := false
+var is_grinding := false
+## Grinding lean: 0 = balanced, -1 = falling off right, +1 = falling off left.
+var grind_balance := 0.0
+## True when the surface under the car is magnetic.
+var on_magnetic := false
+## When false, the car ignores the player (used for countdowns and finishes).
+var controls_enabled := true
+
+var _jumps_left := 0
+var _drift_direction := 0.0
+var _spawn_transform: Transform3D
+var _magnet_release_left := 0.0
+var _grind_rail: Path3D
+var _grind_offset := 0.0
+var _grind_dir := 1.0
+var _grind_cooldown_left := 0.0
+var _balance_velocity := 0.0
+var _wobble_time := 0.0
+var _wobble_phase := Vector3.ZERO
+var _guide := Vector3.ZERO
+var _pad_boost_left := 0.0
+var _air_time := 0.0
+var _yaw_rate := 0.0
+var _air_yaw_step := 0.0
+var _since_land := 99.0
+var _last_fall_speed := 0.0
+
+@onready var _body: Node3D = $Body
+@onready var _front_wheels: Array[Node3D] = [$Body/WheelFL, $Body/WheelFR]
+@onready var _all_wheels: Array[Node3D] = [$Body/WheelFL, $Body/WheelFR, $Body/WheelRL, $Body/WheelRR]
+
+
+func _ready() -> void:
+	_spawn_transform = global_transform
+	_jumps_left = max_jumps
+	if model:
+		_apply_model()
+
+
+func _apply_model() -> void:
+	# Hide the placeholder body parts and put the real model in their place.
+	for part in ["Chassis", "Cabin", "Spoiler", "SpoilerPost"]:
+		var n := _body.get_node_or_null(part) as Node3D
+		if n:
+			n.visible = false
+	if model_has_wheels:
+		for w in _all_wheels:
+			w.visible = false
+	var inst := model.instantiate() as Node3D
+	inst.name = "Model"
+	var holder := Node3D.new()
+	holder.name = "ModelHolder"
+	holder.rotation_degrees.y = model_turn_deg
+	_body.add_child(holder)
+	holder.add_child(inst)
+	# Fit: measure the model, scale its longest side to model_length, sit it
+	# on the ground (y = 0) and center it.
+	var box := _measure(inst)
+	if box.size == Vector3.ZERO:
+		return
+	var longest := maxf(box.size.x, box.size.z)
+	var k := model_length / maxf(longest, 0.001)
+	inst.scale = Vector3.ONE * k
+	var center := box.get_center() * k
+	inst.position = Vector3(-center.x, -box.position.y * k + model_lift, -center.z)
+
+
+func _measure(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var xf := _relative_transform(m, root)
+		var b := xf * m.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+
+func _relative_transform(node: Node3D, root: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = node
+	while n != root and n is Node3D:
+		xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
+func _physics_process(delta: float) -> void:
+	_magnet_release_left = maxf(_magnet_release_left - delta, 0.0)
+	_grind_cooldown_left = maxf(_grind_cooldown_left - delta, 0.0)
+	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
+	_since_land += delta
+
+	if _just_pressed("reset") or global_position.y < kill_height:
+		respawn()
+		return
+
+	if is_grinding:
+		_update_grind(delta)
+		_update_visuals(0.0, delta)
+		return
+
+	var throttle := _strength("accelerate") - _strength("brake")
+	var steer := _axis("steer_right", "steer_left")
+	var on_floor := is_on_floor()
+
+	_update_surface(on_floor, delta)
+	_update_drift(steer, on_floor, delta)
+	_update_speed(throttle, on_floor, delta)
+	_update_steering(steer, on_floor, delta)
+	_update_velocity(on_floor, delta)
+	_update_jump(on_floor)
+
+	# Tell Godot which way is "up" for this car, so is_on_floor() works on
+	# walls and ceilings too.
+	up_direction = global_basis.y
+	var fall_speed := -velocity.dot(global_basis.y)
+	move_and_slide()
+	_track_air(on_floor, fall_speed, delta)
+	_sync_speed_after_hits()
+	_try_start_grind()
+	_update_visuals(steer, delta)
+
+
+## Puts the car back at its spawn point (the last test station you warped to).
+func respawn() -> void:
+	if is_grinding:
+		_end_grind(Vector3.ZERO)
+	global_transform = _spawn_transform
+	speed = respawn_speed
+	velocity = -_spawn_transform.basis.z * respawn_speed
+	_pad_boost_left = 0.0
+	_yaw_rate = 0.0
+	is_drifting = false
+	is_boosting = false
+	on_magnetic = false
+	_jumps_left = max_jumps
+	up_direction = Vector3.UP
+	reset_physics_interpolation()
+	respawned.emit()
+
+
+## Moves the car somewhere new and makes that its respawn point.
+func warp_to(target: Transform3D) -> void:
+	_spawn_transform = target
+	respawn()
+
+
+## Changes where the car respawns, without moving it (used by checkpoints).
+func set_respawn_point(target: Transform3D) -> void:
+	_spawn_transform = target
+
+
+## Stops the car dead (used at the start of a race).
+func freeze() -> void:
+	speed = 0.0
+	velocity = Vector3.ZERO
+	_pad_boost_left = 0.0
+
+
+## Seconds spent in the air so far (0 on the ground).
+func air_time() -> float:
+	return _air_time
+
+
+## How fast the car is sliding sideways (for skid sounds).
+func slide_speed() -> float:
+	return absf(velocity.dot(global_basis.x))
+
+
+## True while boosting from the meter or from a pad/ring.
+func is_turbo() -> bool:
+	return is_boosting or _pad_boost_left > 0.0
+
+
+## Called by boost pads: full boost speed for a moment, no meter needed.
+func apply_boost_pad() -> void:
+	if _pad_boost_left < pad_boost_time - 0.3:
+		pad_boosted.emit()
+	_pad_boost_left = pad_boost_time
+	speed = maxf(speed, max_speed)
+
+
+## Called by boost rings: a push in the ring's direction plus some meter.
+func apply_boost_ring(direction: Vector3) -> void:
+	ring_boosted.emit()
+	_pad_boost_left = pad_boost_time
+	speed = maxf(speed, boost_speed)
+	velocity += direction.normalized() * ring_push
+	_set_boost(boost + ring_boost_meter)
+
+
+# ------------------------------------------------------------ input
+# All player input goes through these, so turning controls off is one switch.
+
+func _pressed(action: String) -> bool:
+	return controls_enabled and Input.is_action_pressed(action)
+
+
+func _just_pressed(action: String) -> bool:
+	return controls_enabled and Input.is_action_just_pressed(action)
+
+
+func _strength(action: String) -> float:
+	return Input.get_action_strength(action) if controls_enabled else 0.0
+
+
+func _axis(negative: String, positive: String) -> float:
+	return Input.get_axis(negative, positive) if controls_enabled else 0.0
+
+
+# ------------------------------------------------------------ surfaces
+
+func _update_surface(on_floor: bool, delta: float) -> void:
+	# Shoot a ray "down" from the car (down = opposite of the car's own up)
+	# to find out what we're driving on.
+	var up := global_basis.y
+	var origin := global_position + up * 0.5
+	var probe := ground_probe_length if on_floor else ground_probe_length + 1.0
+	var query := PhysicsRayQueryParameters3D.create(origin, origin - up * probe)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+
+	on_magnetic = false
+	_guide = Vector3.ZERO
+	var target_up := Vector3.UP
+	var rate := air_level_speed
+	if not hit.is_empty():
+		var normal: Vector3 = hit["normal"]
+		var collider := hit["collider"] as Node
+		var magnetic := collider != null and collider.is_in_group("magnetic")
+		if magnetic and _magnet_release_left <= 0.0:
+			on_magnetic = true
+			target_up = normal
+			rate = surface_align_speed
+			if collider.has_meta("guided"):
+				# Guided surfaces (like loops) steer the car along each piece's
+				# own forward direction, so you can't fall off the side.
+				var body := collider as CollisionObject3D
+				var piece := body.shape_owner_get_owner(body.shape_find_owner(hit["shape"])) as Node3D
+				if piece:
+					_guide = -piece.global_basis.z
+		elif on_floor and normal.angle_to(Vector3.UP) < deg_to_rad(max_normal_slope_deg):
+			target_up = normal
+			rate = surface_align_speed
+	_align_up(target_up, 1.0 - exp(-rate * delta))
+
+
+func _align_up(target_up: Vector3, weight: float) -> void:
+	# Tilt the whole car so its up points toward target_up, keeping the
+	# direction it's facing as unchanged as possible.
+	var current := global_basis.y
+	if current.dot(target_up) < -0.95:
+		# Exactly upside down: nudge sideways so the tilt has a direction.
+		target_up = (target_up + global_basis.x * 0.3).normalized()
+	var new_up := current.slerp(target_up, weight).normalized()
+	if new_up.is_zero_approx() or current.is_equal_approx(new_up):
+		return
+	global_basis = (Basis(Quaternion(current, new_up)) * global_basis).orthonormalized()
+
+
+# ------------------------------------------------------------ driving
+
+func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
+	var wants_drift := _pressed("drift")
+	if not is_drifting:
+		# Start a drift: drift button held, turning, on the ground, moving fast enough.
+		if wants_drift and on_floor and absf(steer) > 0.3 and speed > 10.0:
+			is_drifting = true
+			_drift_direction = signf(steer)
+	elif not wants_drift or speed < 6.0:
+		is_drifting = false
+
+	if is_drifting and on_floor:
+		_set_boost(boost + drift_charge_rate * delta)
+
+
+func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
+	is_boosting = _pressed("boost") and boost > 0.0
+	if is_boosting:
+		speed = move_toward(speed, boost_speed, boost_acceleration * delta)
+		_set_boost(boost - boost_drain_rate * delta)
+		return
+	if _pad_boost_left > 0.0:
+		# A boost pad is pushing us: free boost speed, no meter used.
+		speed = move_toward(speed, boost_speed, boost_acceleration * delta)
+		return
+
+	if not on_floor:
+		return  # Wheels can't push against air. Keep your momentum.
+
+	if speed > max_speed:
+		# Coming down from a boost: bleed off the extra speed smoothly.
+		speed = move_toward(speed, max_speed, coast_drag * 2.0 * delta)
+	elif throttle > 0.0:
+		speed = move_toward(speed, max_speed * throttle, acceleration * delta)
+	elif throttle < 0.0:
+		if speed > 0.5:
+			speed = move_toward(speed, 0.0, brake_force * delta)
+		else:
+			speed = move_toward(speed, -reverse_speed * -throttle, acceleration * 0.6 * delta)
+	else:
+		speed = move_toward(speed, 0.0, coast_drag * delta)
+
+
+func _update_steering(steer: float, on_floor: bool, delta: float) -> void:
+	# We turn around the car's OWN up axis, so steering works the same on a
+	# wall or ceiling as it does on the floor.
+	var up := global_basis.y
+	_air_yaw_step = 0.0
+	if on_floor and _guide != Vector3.ZERO:
+		# On a guided surface: turn smoothly to follow its lane.
+		var fwd := -global_basis.z
+		var lane := _guide - up * _guide.dot(up)
+		if lane.dot(fwd) < 0.0:
+			lane = -lane
+		var angle := fwd.signed_angle_to(lane.normalized(), up)
+		rotate(up, angle * (1.0 - exp(-12.0 * delta)))
+		_yaw_rate = 0.0
+		return
+	if on_floor:
+		# Steering gets stronger as you speed up, so you can't spin in place.
+		var speed_factor := clampf(absf(speed) / 8.0, 0.0, 1.0)
+		_yaw_rate = _turn_rate(steer, steer_speed) * speed_factor * (signf(speed) if not is_drifting else 1.0)
+	else:
+		# In the air the turn keeps its momentum: the spin you had on takeoff
+		# carries on and only changes gradually as you move the stick.
+		var target := _turn_rate(steer, air_steer_speed)
+		_yaw_rate = lerpf(_yaw_rate, target, 1.0 - exp(-air_turn_response * delta))
+		_air_yaw_step = _yaw_rate * delta
+	rotate(up, _yaw_rate * delta)
+
+
+## Turning rate for a steering input. While drifting, the car always leans
+## into the drift direction and your steering tightens or widens the arc.
+func _turn_rate(steer: float, strength: float) -> float:
+	if is_drifting:
+		return (_drift_direction * 0.55 + steer * 0.45) * strength * drift_steer_multiplier
+	return steer * strength
+
+
+func _update_velocity(on_floor: bool, delta: float) -> void:
+	var up := global_basis.y
+	var forward := -global_basis.z
+	# Split our motion into "along the surface" and "away from the surface".
+	var away_speed := velocity.dot(up)
+	var along := velocity - up * away_speed
+
+	if on_floor:
+		var current_grip := drift_grip if is_drifting else grip
+		# Just landed: let grip build up instead of snapping to the nose.
+		current_grip *= lerpf(landing_grip, 1.0, clampf(_since_land / maxf(landing_soften_time, 0.001), 0.0, 1.0))
+		# Blend the actual motion toward where the car is pointing.
+		along = along.lerp(forward * speed, 1.0 - exp(-current_grip * delta))
+		# Press gently into the surface so we stay attached over bumps.
+		velocity = along - up * 1.0
+		return
+
+	# Keep the pull of the turn: the path curves along with the car.
+	if _air_yaw_step != 0.0 and along.length() > 0.5:
+		along = along.rotated(up, _air_yaw_step * air_carve)
+		velocity = along + up * away_speed
+	if is_boosting:
+		along = along.lerp(forward * speed, 1.0 - exp(-3.0 * delta))
+		velocity = along + up * away_speed
+	if on_magnetic:
+		velocity -= up * magnet_strength * delta  # Pulled toward the magnetic surface.
+	else:
+		velocity += Vector3.DOWN * gravity * delta
+
+
+func _update_jump(on_floor: bool) -> void:
+	var up := global_basis.y
+	var away_speed := velocity.dot(up)
+	if on_floor and away_speed <= 0.5:
+		_jumps_left = max_jumps
+	if _just_pressed("jump") and _jumps_left > 0:
+		# Jump away from whatever we're on: up from the floor, out from a wall,
+		# down from a ceiling.
+		var new_away := jump_velocity if on_floor else maxf(away_speed, jump_velocity)
+		velocity += up * (new_away - away_speed)
+		_jumps_left -= 1
+		jumped.emit()
+		if on_magnetic:
+			_magnet_release_left = magnet_release_time
+			on_magnetic = false
+
+
+func _track_air(was_on_floor: bool, fall_speed: float, delta: float) -> void:
+	if is_on_floor():
+		if not was_on_floor and _air_time > 0.2:
+			landed.emit(maxf(fall_speed, 0.0))
+		if not was_on_floor:
+			_since_land = 0.0
+		_air_time = 0.0
+	else:
+		_air_time += delta
+
+
+func _sync_speed_after_hits() -> void:
+	# If we ran into a wall head-on, the engine speed should drop to match,
+	# otherwise the car would keep "pushing" at full speed against it.
+	# Scraping along a wall at a shallow angle just slides; no speed loss
+	# beyond what the slide itself costs.
+	if not is_on_wall():
+		return
+	var forward := -global_basis.z * signf(speed if speed != 0.0 else 1.0)
+	if get_wall_normal().dot(forward) > -0.5:
+		return
+	var actual := velocity.dot(-global_basis.z)
+	if absf(actual) < absf(speed):
+		speed = actual
+
+
+# ------------------------------------------------------------ grinding
+
+func _try_start_grind() -> void:
+	# Rails only catch you while you're in the air, coming down onto them
+	# (or level), roughly lined up with them, and close to their center line.
+	if is_on_floor() or _grind_cooldown_left > 0.0 or velocity.y > 3.0:
+		return
+	var center := global_position + global_basis.y * 0.4
+	for node in get_tree().get_nodes_in_group("grind_rails"):
+		var rail := node as Path3D
+		if rail == null or rail.curve == null or rail.curve.point_count < 2:
+			continue
+		var offset := rail.curve.get_closest_offset(rail.to_local(center))
+		var rail_length := rail.curve.get_baked_length()
+		if offset < 0.5 or offset > rail_length - 0.5:
+			continue  # Can't land on the very tip of a rail.
+		var point := rail.to_global(rail.curve.sample_baked(offset, true))
+		var tangent := _rail_tangent(rail, offset)
+		var side := Vector3.UP.cross(tangent).normalized()
+		var to_car := center - point
+		var sideways := to_car.dot(side)
+		var above := to_car.dot(Vector3.UP)
+		if absf(sideways) > grind_catch_width or above < -0.3 or above > grind_catch_height:
+			continue
+		var travel := velocity.normalized()
+		if absf(travel.dot(tangent)) < grind_min_alignment:
+			continue
+		_start_grind(rail, offset, sideways)
+		return
+
+
+func _start_grind(rail: Path3D, offset: float, sideways: float) -> void:
+	var tangent := _rail_tangent(rail, offset)
+	# Ride the rail in whichever direction we were already heading.
+	var heading := velocity + -global_basis.z * 0.1
+	_grind_dir = 1.0 if heading.dot(tangent) >= 0.0 else -1.0
+	speed = maxf(absf(velocity.dot(tangent)), grind_min_speed)
+	_grind_rail = rail
+	_grind_offset = offset
+	is_grinding = true
+	grind_started.emit()
+	is_drifting = false
+	on_magnetic = false
+	_jumps_left = max_jumps
+	# Landing off-center starts you already leaning (a sloppy landing is
+	# harder to save). side points left, so landing left = leaning left.
+	grind_balance = clampf(sideways / grind_catch_width * 0.45 * _grind_dir + randf_range(-0.08, 0.08), -0.6, 0.6)
+	_balance_velocity = 0.0
+	_wobble_time = 0.0
+	_wobble_phase = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+
+
+func _update_grind(delta: float) -> void:
+	var rail := _grind_rail
+	if not is_instance_valid(rail):
+		_end_grind(Vector3.ZERO)
+		return
+	var length := rail.curve.get_baked_length()
+	var tangent := _rail_tangent(rail, _grind_offset) * _grind_dir
+	var left := Vector3.UP.cross(tangent).normalized()
+
+	# --- Balance -------------------------------------------------------
+	# Think of balancing a broom on your hand: the further you lean, the
+	# faster you tip. Steering pushes your lean back the other way.
+	var steer := _axis("steer_right", "steer_left")
+	_wobble_time += delta
+	var w := _wobble_phase
+	var wobble := (sin(_wobble_time * 2.3 + w.x) + 0.6 * sin(_wobble_time * 5.1 + w.y) + 0.3 * sin(_wobble_time * 9.7 + w.z)) * balance_wobble
+	# Bends throw you to the outside of the curve, more at high speed.
+	var ahead := _rail_tangent(rail, clampf(_grind_offset + 1.0 * _grind_dir, 0.0, length)) * _grind_dir
+	var bend := (ahead - tangent).dot(left)  # > 0 when the rail turns left
+	var curve_push := -bend * speed * speed * balance_curve_push
+	var push := grind_balance * balance_instability + wobble + curve_push + steer * balance_control
+	_balance_velocity += push * delta
+	_balance_velocity *= exp(-balance_damping * delta)
+	grind_balance += _balance_velocity * delta
+	if absf(grind_balance) >= 1.0:
+		_bail(tangent, left)
+		return
+
+	# --- Speed and boost -----------------------------------------------
+	# Downhill speeds you up, uphill slows you down, but never below the minimum.
+	speed += -tangent.y * gravity * 0.5 * delta
+	is_boosting = _pressed("boost") and boost > 0.0
+	if is_boosting:
+		speed = move_toward(speed, boost_speed, boost_acceleration * delta)
+		_set_boost(boost - boost_drain_rate * delta)
+	else:
+		# Staying well balanced charges boost faster.
+		var balance_bonus := 1.5 - absf(grind_balance)
+		_set_boost(boost + grind_charge_rate * balance_bonus * delta)
+	var floor_speed := grind_min_speed
+	if rail is GrindRail:
+		floor_speed = maxf(floor_speed, (rail as GrindRail).min_speed)
+	speed = clampf(speed, floor_speed, maxf(boost_speed, floor_speed))
+
+	if _just_pressed("jump"):
+		_end_grind(tangent * speed + Vector3.UP * jump_velocity + left * grind_balance * 3.0)
+		jumped.emit()
+		_jumps_left = max_jumps - 1
+		return
+
+	_grind_offset += speed * _grind_dir * delta
+	if _grind_offset <= 0.0 or _grind_offset >= length:
+		# Ran off the end of the rail: launch forward with a little pop.
+		_end_grind(tangent * speed + Vector3.UP * 4.0)
+		return
+
+	var point := rail.to_global(rail.curve.sample_baked(_grind_offset, true))
+	var up := (Vector3.UP - tangent * tangent.dot(Vector3.UP)).normalized()
+	global_transform = Transform3D(Basis.looking_at(tangent, up), point + up * grind_height)
+	velocity = tangent * speed
+
+
+func _bail(tangent: Vector3, left: Vector3) -> void:
+	# Lost your balance: tumble off the side you were leaning toward.
+	var fall_side := signf(grind_balance)
+	_end_grind(tangent * speed * 0.85 + left * fall_side * 5.0 + Vector3.UP * 2.0)
+	bailed.emit()
+	_grind_cooldown_left = grind_bail_cooldown
+	_jumps_left = 0
+	global_position += left * fall_side * 0.6
+
+
+func _end_grind(launch_velocity: Vector3) -> void:
+	if is_grinding:
+		grind_ended.emit()
+	is_grinding = false
+	_grind_rail = null
+	_grind_cooldown_left = grind_cooldown
+	velocity = launch_velocity
+	grind_balance = 0.0
+	_balance_velocity = 0.0
+
+
+func _rail_tangent(rail: Path3D, offset: float) -> Vector3:
+	var length := rail.curve.get_baked_length()
+	var a := rail.curve.sample_baked(clampf(offset - 0.25, 0.0, length), true)
+	var b := rail.curve.sample_baked(clampf(offset + 0.25, 0.0, length), true)
+	return (rail.global_basis * (b - a)).normalized()
+
+
+# ------------------------------------------------------------ looks
+
+func _update_visuals(steer: float, delta: float) -> void:
+	# Lean into turns, swing the tail out while drifting, and smooth out
+	# small bumps. Only the visual Body moves here.
+	var ground_normal := get_floor_normal() if is_on_floor() else global_basis.y
+	var local_normal := global_basis.inverse() * ground_normal
+	var target_pitch := atan2(local_normal.z, local_normal.y)
+	var target_roll := -atan2(local_normal.x, local_normal.y) - steer * 0.06 * clampf(speed / max_speed, 0.0, 1.0)
+	if is_grinding:
+		target_roll = grind_balance * deg_to_rad(balance_max_lean_deg)
+	var target_yaw := _drift_direction * 0.45 if is_drifting else 0.0
+
+	var t := 1.0 - exp(-10.0 * delta)
+	_body.rotation.x = lerp_angle(_body.rotation.x, target_pitch, t)
+	_body.rotation.z = lerp_angle(_body.rotation.z, target_roll, t)
+	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-6.0 * delta))
+
+	for wheel in _front_wheels:
+		wheel.rotation.y = lerp_angle(wheel.rotation.y, steer * 0.45, t)
+	for wheel in _all_wheels:
+		var tire := wheel.get_child(0) as Node3D
+		tire.rotate_x(-speed * delta / 0.35)
+
+
+func _set_boost(value: float) -> void:
+	var clamped := clampf(value, 0.0, 100.0)
+	if not is_equal_approx(clamped, boost):
+		boost = clamped
+		boost_changed.emit(boost)
