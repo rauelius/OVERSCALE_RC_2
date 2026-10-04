@@ -59,7 +59,8 @@ func _setup_project_settings() -> void:
 	_action("steer_right", [_key(KEY_D), _key(KEY_RIGHT), _pad_axis(JOY_AXIS_LEFT_X, 1.0)])
 	_action("drift", [_key(KEY_SHIFT), _pad_button(JOY_BUTTON_RIGHT_SHOULDER), _pad_button(JOY_BUTTON_LEFT_SHOULDER)])
 	_action("jump", [_key(KEY_SPACE), _pad_button(JOY_BUTTON_A)])
-	_action("boost", [_key(KEY_E), _key(KEY_CTRL), _pad_button(JOY_BUTTON_X), _pad_button(JOY_BUTTON_B)])
+	_action("boost", [_key(KEY_E), _key(KEY_CTRL), _pad_button(JOY_BUTTON_X)])
+	_action("use_item", [_key(KEY_F), _key(KEY_Q), _pad_button(JOY_BUTTON_B)])
 	_action("reset", [_key(KEY_R), _pad_button(JOY_BUTTON_BACK), _pad_button(JOY_BUTTON_Y)])
 	_action("pause", [_key(KEY_ESCAPE), _key(KEY_P), _pad_button(JOY_BUTTON_START)])
 	# Menus: Godot's built-in "confirm" and "back" have no controller buttons

@@ -24,6 +24,11 @@ signal grind_ended
 signal bailed
 signal pad_boosted
 signal ring_boosted
+## Weapons: the item you're holding changed ("" = none).
+signal item_changed(item: String)
+## Hit by a dart or balloon (spinning out).
+signal hit_taken
+signal shield_changed(up: bool)
 
 @export_group("Model")
 ## A 3D model (.glb / .gltf / .tscn) to use instead of the placeholder boxes.
@@ -47,6 +52,14 @@ signal ring_boosted
 			_paint_mat.set_shader_parameter("paint_color", value)
 ## Use the car picked in the main menu (turned off for AI racers).
 @export var use_garage := true
+
+@export_group("Weapons")
+## How long a hit spins you out (seconds).
+@export var spin_time := 1.1
+## How long a puddle makes you slide.
+@export var slip_time := 1.2
+## How long a shield lasts if nothing hits it.
+@export var shield_duration := 10.0
 
 @export_group("Driving")
 ## Top speed from the engine alone (units per second).
@@ -180,6 +193,15 @@ var bot := false
 var bot_input := {}
 var _bot_now := {}
 var _bot_last := {}
+## Weapons: "" (none), "dart", "balloon" or "shield". See weapons.gd.
+var item := ""
+## Seconds of shield left (0 = none).
+var shield_left := 0.0
+var _spin_left := 0.0
+var _spin_angle := 0.0
+var _slip_left := 0.0
+var _slip_seen := false   # for tests: has this car ever slipped
+var _bubble: MeshInstance3D
 
 var _jumps_left := 0
 var _drift_direction := 0.0
@@ -213,6 +235,7 @@ var _last_fall_speed := 0.0
 
 
 func _ready() -> void:
+	add_to_group("cars")
 	_spawn_transform = global_transform
 	_jumps_left = max_jumps
 	if use_garage and Garage.selected >= 0:
@@ -311,6 +334,7 @@ func _physics_process(delta: float) -> void:
 	_grind_cooldown_left = maxf(_grind_cooldown_left - delta, 0.0)
 	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
 	_since_land += delta
+	_update_weapons(delta)
 
 	if _just_pressed("reset") or global_position.y < kill_height:
 		respawn()
@@ -323,6 +347,10 @@ func _physics_process(delta: float) -> void:
 
 	var throttle := _strength("accelerate") - _strength("brake")
 	var steer := _axis("steer_right", "steer_left")
+	if _spin_left > 0.0:
+		throttle = 0.0   # spinning out: no control for a moment
+		steer = 0.0
+		is_drifting = false
 	var on_floor := is_on_floor()
 
 	_update_surface(on_floor, delta)
@@ -352,6 +380,8 @@ func respawn() -> void:
 	velocity = -_spawn_transform.basis.z * respawn_speed
 	_pad_boost_left = 0.0
 	_yaw_rate = 0.0
+	_spin_left = 0.0
+	_slip_left = 0.0
 	is_drifting = false
 	is_boosting = false
 	on_magnetic = false
@@ -523,6 +553,11 @@ func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
 
 
 func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
+	if _spin_left > 0.0:
+		is_boosting = false
+		_pad_boost_left = 0.0
+		speed = move_toward(speed, 0.0, 22.0 * delta)
+		return
 	is_boosting = _pressed("boost") and boost > 0.0
 	if is_boosting:
 		speed = move_toward(speed, boost_speed, boost_acceleration * delta)
@@ -595,6 +630,8 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 
 	if on_floor:
 		var current_grip := drift_grip if is_drifting else grip
+		if _slip_left > 0.0:
+			current_grip *= 0.12   # in a puddle: barely any grip
 		# Just landed: let grip build up instead of snapping to the nose.
 		current_grip *= lerpf(landing_grip, 1.0, clampf(_since_land / maxf(landing_soften_time, 0.001), 0.0, 1.0))
 		# Blend the actual motion toward where the car is pointing.
@@ -617,6 +654,8 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 
 
 func _update_jump(on_floor: bool) -> void:
+	if _spin_left > 0.0:
+		return
 	var up := global_basis.y
 	var away_speed := velocity.dot(up)
 	if on_floor and away_speed <= 0.5:
@@ -818,6 +857,15 @@ func _update_visuals(steer: float, delta: float) -> void:
 	_body.rotation.x = lerp_angle(_body.rotation.x, target_pitch, t)
 	_body.rotation.z = lerp_angle(_body.rotation.z, target_roll, t)
 	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-6.0 * delta))
+	if _spin_left > 0.0:
+		# Spinning out: two full turns, then it eases back straight.
+		_spin_angle += delta * TAU * 2.0 / spin_time
+		_body.rotation.y = wrapf(_spin_angle, -PI, PI)
+	if _bubble:
+		var pulse := 0.25 + 0.08 * sin(Time.get_ticks_msec() * 0.008)
+		if shield_left < 2.0:
+			pulse *= 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03)   # about to run out
+		(_bubble.material_override as StandardMaterial3D).albedo_color.a = pulse
 
 	for wheel in _front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, steer * 0.45, t)
@@ -832,6 +880,90 @@ func _update_visuals(steer: float, delta: float) -> void:
 			var rest: Basis = _model_wheels[wheel_name][1]
 			var turn := _visual_steer if wheel_name.ends_with("FL") or wheel_name.ends_with("FR") else 0.0
 			w.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, _wheel_spin) * rest
+
+
+# ------------------------------------------------------------ weapons
+
+func _update_weapons(delta: float) -> void:
+	_spin_left = maxf(_spin_left - delta, 0.0)
+	_slip_left = maxf(_slip_left - delta, 0.0)
+	if shield_left > 0.0:
+		shield_left -= delta
+		if shield_left <= 0.0:
+			_drop_shield()
+	if _slip_left > 0.0 and is_on_floor():
+		# Wobble while sliding through water.
+		rotate(global_basis.y, sin(_slip_left * 14.0) * 1.4 * delta)
+	if item != "" and _spin_left <= 0.0 and _just_pressed("use_item"):
+		Weapons.use(self)
+
+
+func set_item(new_item: String) -> void:
+	item = new_item
+	item_changed.emit(item)
+
+
+## Hit by a dart or a balloon. Returns false if a shield (or an ongoing
+## spin) took it.
+func take_hit() -> bool:
+	if shield_left > 0.0:
+		_drop_shield()
+		Weapons.play_at(get_parent(), global_position, "shield_pop", 0.0)
+		return false
+	if _spin_left > 0.0:
+		return false
+	if is_grinding:
+		_end_grind(velocity * 0.5 + global_basis.y * 3.0)   # knocked off the rail
+		bailed.emit()
+	_spin_left = spin_time
+	_spin_angle = _body.rotation.y
+	speed *= 0.35
+	is_drifting = false
+	is_boosting = false
+	hit_taken.emit()
+	Weapons.play_at(get_parent(), global_position, "spin_out", 0.0)
+	return true
+
+
+## Driving through a puddle: lose grip and wobble for a moment.
+func slip() -> void:
+	if shield_left > 0.0 or _spin_left > 0.0:
+		return
+	_slip_left = slip_time
+	_slip_seen = true
+	Weapons.play_at(get_parent(), global_position, "splash", -8.0)
+
+
+func raise_shield() -> void:
+	shield_left = shield_duration
+	if _bubble == null:
+		_bubble = MeshInstance3D.new()
+		var s := SphereMesh.new()
+		s.radius = 1.0
+		s.height = 2.0
+		_bubble.mesh = s
+		var m := Weapons.flat_material(Weapons.COLORS.shield, 0.3, 0.9)
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_bubble.material_override = m
+		_bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_bubble.scale = Vector3(0.62, 0.48, 1.0) * model_length * 0.62
+		_bubble.position = Vector3(0, model_length * 0.2, 0)
+		_body.add_child(_bubble)
+	shield_changed.emit(true)
+	Weapons.play_at(get_parent(), global_position, "shield_up", -2.0)
+
+
+func _drop_shield() -> void:
+	shield_left = 0.0
+	if _bubble:
+		_bubble.queue_free()
+		_bubble = null
+	shield_changed.emit(false)
+
+
+func is_spinning() -> bool:
+	return _spin_left > 0.0
 
 
 func _set_boost(value: float) -> void:

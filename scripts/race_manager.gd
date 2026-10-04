@@ -29,6 +29,11 @@ extends Node
 ## Starting grid: distance between rows, and between the two columns.
 @export var grid_row_gap := 9.0
 @export var grid_column_gap := 10.0
+## Item box rows across the main road (races only): how far along the lap
+## each row is, as a fraction between two checkpoints [from, to, fraction].
+@export var item_rows := [[0, 1, 0.45], [1, 2, 0.62], [2, 3, 0.5], [3, 4, 0.6], [6, 7, 0.5]]
+## Boxes per row (odd, so there's always one in the middle).
+@export var boxes_per_row := 5
 
 ## The AI racers: name, car (index into Garage.CARS), paint, route plan,
 ## skill (throttle, 1 = flat out) and preferred lane.
@@ -76,6 +81,7 @@ var _finish_refresh := 0.0
 
 
 func _ready() -> void:
+	add_to_group("race_manager")
 	_is_race = RaceSetup.mode == "race"
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D
@@ -99,6 +105,9 @@ func _ready() -> void:
 	racers.append(_new_racer(car, "You", true))
 	if _is_race:
 		_build_grid()
+		_place_item_boxes()
+		car.item_changed.connect(hud.set_item)
+	hud.set_item("")
 
 	_sfx = AudioStreamPlayer.new()
 	_sfx.bus = "SFX"
@@ -203,6 +212,43 @@ func _kicker_spots() -> Dictionary:
 		out[pair[1] + "_d"] = d
 		out[pair[1] + "_lat"] = (k.global_position - p).dot(right)
 	return out
+
+
+## Rows of item boxes across the main road.
+func _place_item_boxes() -> void:
+	var cp_d: Array[float] = []
+	for cp in _checkpoints:
+		cp_d.append(_offset_of(cp.global_position))
+	var holder := Node3D.new()
+	holder.name = "ItemBoxes"
+	get_parent().add_child.call_deferred(holder)
+	for row in item_rows:
+		var a := cp_d[int(row[0]) % cp_d.size()]
+		var b := cp_d[int(row[1]) % cp_d.size()]
+		var d := fposmod(a + fposmod(b - a, _route_len) * float(row[2]), _route_len)
+		var p := main_route.to_global(main_route.curve.sample_baked(d))
+		var ahead := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 1.0, _route_len)))
+		var right := (ahead - p).normalized().cross(Vector3.UP).normalized()
+		var width := 20.0
+		if main_route.has_method("width_at"):
+			width = float(main_route.call("width_at", d))
+		var spread := minf(width - 8.0, 18.0)
+		for k in boxes_per_row:
+			var box := ItemBox.new()
+			box.name = "ItemBox"
+			var lateral := (float(k) / maxf(boxes_per_row - 1, 1) - 0.5) * spread
+			box.position = p + right * lateral + Vector3.UP * 1.4
+			holder.add_child(box)
+
+
+## Place (1 = leading) of any car in the race.
+func place_of(c: RCCar) -> int:
+	var order := racers.duplicate()
+	order.sort_custom(_ahead_of)
+	for i in order.size():
+		if order[i].car == c:
+			return i + 1
+	return racers.size()
 
 
 # ------------------------------------------------------------ race flow

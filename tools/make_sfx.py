@@ -410,3 +410,88 @@ save("wood_roll_loop.wav", wood_roll_loop())
 save("sand_roll_loop.wav", sand_roll_loop())
 save("magnet_roll_loop.wav", magnet_roll_loop())
 save("dirt_skid_loop.wav", dirt_skid_loop())
+
+
+# ---- Weapons (M4 part 2) ----
+
+def item_pickup():
+    # Bright little arpeggio: you got something.
+    out = []
+    for f in (880, 1175, 1480, 1760):
+        t = t_axis(0.07)
+        tone = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t)
+        out.append(tone * env(len(t), 0.003, 0.05))
+    return norm(np.concatenate(out + [np.zeros(int(0.1 * SR))]), 0.7)
+
+
+def dart_fire():
+    # Foam dart launcher: a soft "thwup" of air plus a spring twang.
+    n = int(0.35 * SR)
+    t = np.arange(n) / SR
+    puff = bp(noise(0.35), 400, 2500) * np.exp(-t * 25)
+    f = 300 * np.exp(-t * 6) + 120
+    twang = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 14) * 0.5
+    return norm(puff + twang, 0.8)
+
+
+def balloon_throw():
+    # Lob: a short rising whoosh with a rubbery wobble.
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    w = bp(noise(0.45), 500, 3000) * env(n, 0.05, 0.3, 2)
+    wobble = np.sin(2 * np.pi * (180 + 120 * t) * t) * (1 + 0.5 * np.sin(2 * np.pi * 18 * t)) * np.exp(-t * 6) * 0.4
+    return norm(w + wobble, 0.7)
+
+
+def splash():
+    # Water balloon bursting: pop, then a spray of droplets.
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    pop = bp(noise(0.9), 200, 1500) * np.exp(-t * 40) * 1.5
+    spray = bp(noise(0.9), 1500, 9000) * np.exp(-t * 5) * 0.6
+    drops = np.zeros(n)
+    for _ in range(40):
+        s = int(rng.uniform(0.05, 0.7) * SR)
+        f = rng.uniform(900, 2400)
+        k = np.arange(int(0.04 * SR)) / SR
+        d = np.sin(2 * np.pi * f * (1 + 6 * k) * k) * np.exp(-k * 90) * rng.uniform(0.1, 0.35)
+        drops[s:s + len(d)] += d[: n - s]
+    return norm(pop + spray + drops, 0.85)
+
+
+def shield_up():
+    # Shimmering bubble forming: rising chord with chorus.
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for f in (523, 659, 784, 1046):
+        x += np.sin(2 * np.pi * f * (1 + 0.15 * t) * t) + 0.5 * np.sin(2 * np.pi * f * 1.004 * (1 + 0.15 * t) * t)
+    return norm(x * env(n, 0.08, 0.35, 1.5), 0.6)
+
+
+def shield_pop():
+    # Bubble bursting: a pop and a descending glassy ping.
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    pop = hp(noise(0.5), 1500) * np.exp(-t * 60)
+    ping = np.sin(2 * np.pi * np.cumsum(1800 * np.exp(-t * 3)) / SR) * np.exp(-t * 8) * 0.6
+    return norm(pop + ping, 0.8)
+
+
+def spin_out():
+    # Hit! A bonk, then a cartoon spin (wobbling falling tone).
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    bonk = lp(noise(1.1), 600) * np.exp(-t * 30) * 2.0 + np.sin(2 * np.pi * 110 * t) * np.exp(-t * 18)
+    f = 700 * np.exp(-t * 1.2) * (1 + 0.15 * np.sin(2 * np.pi * 9 * t))
+    whirl = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.05, 0.4) * 0.35
+    return norm(bonk + whirl, 0.85)
+
+
+save("item_pickup.wav", item_pickup())
+save("dart_fire.wav", dart_fire())
+save("balloon_throw.wav", balloon_throw())
+save("splash.wav", splash())
+save("shield_up.wav", shield_up())
+save("shield_pop.wav", shield_pop())
+save("spin_out.wav", spin_out())

@@ -23,6 +23,8 @@ var _finish: PanelContainer
 var _finish_text: Label
 var _pause: PanelContainer
 var _place: Label
+var _item: Label
+var _item_hint: Label
 var _center_timer := 0.0
 var _split_timer := 0.0
 
@@ -46,6 +48,22 @@ func _ready() -> void:
 	_place.offset_bottom = 100
 	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place.visible = false
+
+	_item = _label(self, "", 34)
+	_item.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_item.offset_left = -460
+	_item.offset_right = -28
+	_item.offset_top = 104
+	_item.offset_bottom = 150
+	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_item_hint = _label(self, "use: F  /  B", 18)
+	_item_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_item_hint.offset_left = -460
+	_item_hint.offset_right = -28
+	_item_hint.offset_top = 150
+	_item_hint.offset_bottom = 176
+	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_item_hint.modulate = Color(1, 1, 1, 0.7)
 
 	_center = _label(self, "", 140)
 	_center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -128,6 +146,15 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 		_center_text("LAP %d" % (lap + 1), Color.WHITE, 1.2)
 	if lap == _laps - 1:
 		_center_text("FINAL LAP", GOLD, 1.5)
+
+
+## The item you're holding ("" hides it).
+func set_item(item: String) -> void:
+	_item.visible = item != ""
+	_item_hint.visible = item != ""
+	if item != "":
+		_item.text = "[ %s ]" % Weapons.NAMES.get(item, item.to_upper())
+		_item.modulate = Weapons.COLORS.get(item, Color.WHITE)
 
 
 func set_place_visible(on: bool) -> void:

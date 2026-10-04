@@ -1,6 +1,6 @@
 # Pocket Racing (working title)
 
-Arcade RC-car racing in Godot 4.7. Current build: **M4 part 1: AI racers.**
+Arcade RC-car racing in Godot 4.7. Current build: **M4: AI racers + weapons.**
 Race five AI drivers or run time trials on **Backyard Canyon**, with four cars
 to pick from, car sounds, ambience and a crowd that roars every lap, plus the
 trick test arena. Menus work fully on a controller.
@@ -18,7 +18,8 @@ trick test arena. Menus work fully on a controller.
 | Drive / brake / reverse | W / S (or arrows) | Right / left trigger |
 | Steer (and balance on rails) | A / D (or arrows) | Left stick |
 | Drift (fills boost) | Shift | Either bumper |
-| Boost | E or Ctrl | X or B |
+| Boost | E or Ctrl | X |
+| Use item (races) | F or Q | B |
 | Jump (press twice = double jump) | Space | A |
 | Reset to last checkpoint | R | Y or Back |
 | Pause | Esc or P | Start |
@@ -52,6 +53,27 @@ seconds of each other, so drifting and boosting well should win it.
 route, skill = how much throttle, lane = which side of the road). Number of
 racers: `opponents` in `scripts/race_setup.gd`. Driving behavior:
 `scripts/ai_driver.gd`.
+
+## Weapons (races)
+Rows of floating **?** boxes sit across the main road (none on the high road
+or the rail: the risky routes are faster but unarmed). Drive through one to
+get an item; the further back you are, the better your odds of a good one.
+Every car can take from a box, so the pack ahead can't empty a row on you.
+
+| Item | What it does |
+|---|---|
+| **Foam Dart** | Fires straight ahead, hugging the road. Spins out the car it hits, and knocks grinders off the rail. |
+| **Water Balloon** | Lobbed forward (lands about 20 car-lengths ahead). Soaks a car it lands on, or leaves a slippery puddle for 12 seconds. |
+| **Shield** | A bubble that blocks the next dart, balloon or puddle. Lasts 10 seconds; it flickers when it's about to run out. |
+
+A hit spins you out for about a second and costs most of your speed. The AI
+racers pick up and use items too: darts when someone's lined up ahead,
+balloons when someone's about 12 to 26 units ahead, shields right away.
+
+**Tuning**: odds per place in `scripts/weapons.gd` (`roll`); dart speed and
+hit size in `scripts/foam_dart.gd`; balloon arc in `scripts/water_balloon.gd`;
+puddle size and time in `scripts/puddle.gd`; spin, slip and shield times on
+the Car (Inspector, *Weapons* group); box rows in RaceManager (`item_rows`).
 
 ## Backyard Canyon
 Rauel's canyon design, at 1/18 scale: the "canyon" is somebody's backyard
@@ -117,6 +139,7 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 | Crowd murmur | `crowd_murmur_loop.wav` | Near the bleachers and the party zone |
 | Crowd roar | `crowd_cheer.wav`, `crowd_cheer_big.wav` | Every lap; the big one at the finish (music dips under it) |
 | Menu clicks | `ui_move.wav`, `ui_confirm.wav` | Menus |
+| Items | `item_pickup.wav`, `dart_fire.wav`, `balloon_throw.wav`, `splash.wav`, `shield_up.wav`, `shield_pop.wav`, `spin_out.wav` | Picking up and using items, getting hit |
 
 **Volume balance**: open the **Audio** tab at the bottom of the Godot editor.
 There are buses for **Music**, **SFX** and **Ambience**, each with its own
@@ -218,7 +241,9 @@ scenes/car.tscn, hud.tscn            Shared car and speed/boost HUD
 scripts/car.gd                       Car: driving, magnets, grinding, pads
 scripts/race_manager.gd              Countdown, checkpoints, laps, records,
                                      grid, AI racers, positions
-scripts/ai_driver.gd                 How the AI racers drive
+scripts/ai_driver.gd                 How the AI racers drive (and use items)
+scripts/weapons.gd                   Items: odds, using them
+scripts/foam_dart.gd, water_balloon.gd, puddle.gd, item_box.gd
 scripts/race_setup.gd, garage.gd     Race/time trial choice; car list + pick
 scripts/race_hud.gd                  Timers, splits, finish and pause menus
 scripts/ghost_car.gd, records.gd     Ghost replay and saved times

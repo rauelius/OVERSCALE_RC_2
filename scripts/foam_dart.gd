@@ -1,0 +1,90 @@
+class_name FoamDart
+extends Node3D
+## A foam dart: flies straight ahead hugging the road, spins out the first car
+## it touches, and pops on walls. Made by Weapons.use().
+
+@export var speed := 85.0
+@export var life := 3.0
+@export var hit_radius := 1.8
+
+var _owner_car: RCCar
+var _dir := Vector3.FORWARD
+var _up := Vector3.UP
+var _age := 0.0
+
+
+func launch(from: RCCar) -> void:
+	_owner_car = from
+	_up = from.global_basis.y
+	_dir = (-from.global_basis.z - _up * (-from.global_basis.z).dot(_up)).normalized()
+	speed = maxf(speed, from.speed + 45.0)
+	global_position = from.global_position + _up * 0.7 + _dir * 1.8
+	_build()
+	_face()
+
+
+func _build() -> void:
+	var body := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.13
+	cyl.bottom_radius = 0.13
+	cyl.height = 0.9
+	body.mesh = cyl
+	body.material_override = Weapons.flat_material(Weapons.COLORS.dart, 1.0, 0.6)
+	body.rotation_degrees.x = 90.0
+	add_child(body)
+	var tip := MeshInstance3D.new()
+	var cup := SphereMesh.new()
+	cup.radius = 0.17
+	cup.height = 0.2
+	tip.mesh = cup
+	tip.material_override = Weapons.flat_material(Color(0.95, 0.15, 0.15))
+	tip.position = Vector3(0, 0, -0.5)
+	add_child(tip)
+
+
+func _face() -> void:
+	look_at(global_position + _dir, _up)
+
+
+func _physics_process(delta: float) -> void:
+	_age += delta
+	if _age > life:
+		_pop()
+		return
+	var space := get_world_3d().direct_space_state
+	var step := _dir * speed * delta
+	var exclude: Array[RID] = []
+	for c in Weapons.cars(get_tree()):
+		exclude.append((c as CollisionObject3D).get_rid())
+	# Walls and props end the flight.
+	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + step)
+	q.exclude = exclude
+	var wall := space.intersect_ray(q)
+	if not wall.is_empty() and absf((wall.normal as Vector3).dot(_up)) < 0.6:
+		_pop()
+		return
+	global_position += step
+	# Hug the road: follow its height and tilt over hills.
+	var down := PhysicsRayQueryParameters3D.create(global_position + _up * 2.0, global_position - _up * 4.0)
+	down.exclude = exclude
+	var floor_hit := space.intersect_ray(down)
+	if not floor_hit.is_empty():
+		var n: Vector3 = floor_hit.normal
+		_up = _up.slerp(n, 0.3).normalized()
+		_dir = (_dir - _up * _dir.dot(_up)).normalized()
+		global_position = (floor_hit.position as Vector3) + _up * 0.7
+	_face()
+	# Hit a car?
+	for c in Weapons.cars(get_tree()):
+		var car := c as RCCar
+		if car == _owner_car and _age < 0.4:
+			continue
+		if (car.global_position + car.global_basis.y * 0.5).distance_to(global_position) < hit_radius:
+			car.take_hit()
+			_pop()
+			return
+
+
+func _pop() -> void:
+	queue_free()

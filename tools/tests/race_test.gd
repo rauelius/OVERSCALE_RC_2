@@ -11,6 +11,9 @@ var player_mode := "auto"
 var respawns := {}
 var grinds := {}
 var highs := {}
+var items := {}
+var hits := {}
+var shields := {}
 var last_place := 0
 var events: Array = []
 var trace_name := ""
@@ -54,8 +57,18 @@ func _physics_process(_d: float) -> bool:
 			highs[nm] = false
 			(r.car as RCCar).respawned.connect(func(): respawns[nm] += 1; events.append("f=%d %s RESPAWN near %s" % [f, nm, (r.car as Node3D).global_position.round()]); if nm == trace_name and trace_left <= 0: trace_left = 150)
 			(r.car as RCCar).grind_started.connect(func(): grinds[nm] += 1)
+			items[nm] = {}
+			hits[nm] = 0
+			shields[nm] = 0
+			(r.car as RCCar).item_changed.connect(func(it): if it != "": items[nm][it] = items[nm].get(it, 0) + 1)
+			(r.car as RCCar).hit_taken.connect(func(): hits[nm] += 1; events.append("f=%d %s HIT (spin out)" % [f, nm]))
+			(r.car as RCCar).shield_changed.connect(func(up): if up: shields[nm] += 1)
 	if player_mode == "auto":
 		Input.action_press("accelerate")
+		if car.item != "" and f % 120 == 0:
+			Input.action_press("use_item")
+		elif f % 120 == 2:
+			Input.action_release("use_item")
 		steer_toward(route, maxf(16.0, car.velocity.length() * 0.45))
 	if f > 2 and f % 60 == 0:
 		for r in rm.racers:
@@ -89,6 +102,7 @@ func _physics_process(_d: float) -> bool:
 		print("RESULTS (race_time %.1f):" % rm.race_time)
 		for line in rm.call("_standings_lines"): print("  ", line)
 		for r in rm.racers:
-			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name]])
+			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name], items[r.name], hits[r.name], shields[r.name]])
+		print("  puddles left on track: ", main.get_tree().get_nodes_in_group("cars").size(), " cars; projectiles alive: ", main.find_children("*", "FoamDart", true, false).size())
 		return true
 	return false

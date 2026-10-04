@@ -40,6 +40,7 @@ var _center_time := 0.0   # after a reset, drive down the middle for a while
 var _reverse_time := 0.0  # backing away from a wall
 var _tries := 0           # back-ups in a row without getting going again
 var _plan_off_time := 0.0 # after a crash, take the main road for a while
+var _item_hold := 0.0     # how long we've held the current item
 
 
 func _ready() -> void:
@@ -156,8 +157,43 @@ func _physics_process(delta: float) -> void:
 	if plan != "main" and _approaching_kicker(main_d) and car.boost > 5.0:
 		input["boost"] = 1.0   # need the speed to make the jump
 
+	_think_item(delta, input)
 	car.bot_input = input
 	_check_stuck(delta, speed, pos.distance_to(main_point), high_dist)
+
+
+## Use the item when it would hit someone (after a human-ish pause).
+func _think_item(delta: float, input: Dictionary) -> void:
+	if car.item == "":
+		_item_hold = 0.0
+		return
+	_item_hold += delta
+	if _item_hold < 0.6:
+		return
+	var fire := false
+	match car.item:
+		"shield":
+			fire = true
+		"dart":
+			fire = _target_ahead(50.0, 0.1) or _item_hold > 15.0
+		"balloon":
+			fire = _target_ahead(26.0, 0.2, 12.0) or _item_hold > 12.0   # where the lob lands
+	if fire:
+		input["use_item"] = 1.0
+
+
+func _target_ahead(reach: float, cone: float, near := 4.0) -> bool:
+	var fwd := -car.global_basis.z
+	var right := car.global_basis.x
+	var up := car.global_basis.y
+	for o in others:
+		if o == car or not is_instance_valid(o):
+			continue
+		var rel: Vector3 = (o as Node3D).global_position - car.global_position
+		var ahead := rel.dot(fwd)
+		if ahead > near and ahead < reach and absf(rel.dot(right)) < 1.2 + ahead * cone and absf(rel.dot(up)) < 3.0:
+			return true
+	return false
 
 
 ## Keep balanced on a grind rail (lean against where it's about to tip).
