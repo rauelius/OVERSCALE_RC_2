@@ -329,7 +329,7 @@ def ui_confirm():
     return norm(x * np.exp(-t * 14) * env(n, 0.003, 0.03), 0.45)
 
 
-save("engine_loop.wav", engine_loop())
+engine_loop()  # old RC motor whine, no longer used (still run so later sounds come out the same)
 save("road_loop.wav", road_loop())
 save("skid_loop.wav", skid_loop())
 save("boost_loop.wav", boost_loop())
@@ -546,3 +546,73 @@ save("magnet_lock.wav", magnet_lock())
 save("magnet_release.wav", magnet_release())
 save("surge_start.wav", surge_start())
 save("zap.wav", zap())
+
+
+# ---- stand-in car engine (until real recordings arrive)
+# A V8 fires 4 times per revolution. Each firing is an exhaust pulse that
+# rings the exhaust's resonances; a crossplane V8's uneven firing order gives
+# the burble. Each loop is a steady RPM; the game blends them and changes
+# their pitch to follow the engine's RPM (see car_audio.gd).
+
+ENGINE_PATTERN = [1.0, 0.78, 0.93, 0.7, 0.97, 0.82, 0.9, 0.74]
+
+
+def engine_rpm_loop(rpm, sec=2.0, load=1.0, crackle=0.0):
+    fire = rpm / 60.0 * 4.0
+    n = int(sec * SR) + int(0.25 * SR)
+    t = np.arange(n) / SR
+    # Exhaust pulses at each firing.
+    pulses = np.zeros(n)
+    k = 0
+    pos = 0.0
+    while pos < n:
+        i = int(pos)
+        amp = ENGINE_PATTERN[k % 8] * (0.9 + 0.2 * rng.random()) * load
+        pulses[i] += amp
+        if crackle and rng.random() < crackle:
+            j = min(i + int(rng.uniform(0.002, 0.02) * SR), n - 1)
+            pulses[j] += rng.uniform(0.8, 1.8)   # overrun pop
+        pos += SR / fire * (1 + rng.uniform(-0.012, 0.012))
+        k += 1
+    # Exhaust ringing: a few damped resonances (scaled a little with RPM).
+    kt = np.arange(int(0.05 * SR)) / SR
+    kernel = (np.sin(2 * np.pi * 95 * kt) * np.exp(-kt * 60) * 1.0
+              + np.sin(2 * np.pi * 240 * kt) * np.exp(-kt * 90) * 0.6
+              + np.sin(2 * np.pi * 620 * kt) * np.exp(-kt * 160) * 0.3)
+    body = signal.fftconvolve(pulses, kernel)[:n]
+    # Combustion roar: noise shaped by each pulse.
+    shaped = np.convolve(pulses, np.exp(-np.arange(int(0.006 * SR)) / (0.0015 * SR)))[:n]
+    roar = bp(noise(n / SR), 300, 2500 + rpm * 0.4) * shaped * (0.25 + 0.25 * load)
+    # Intake/mechanical hum at the firing frequency and its harmonics.
+    hum = sum(a * np.sin(2 * np.pi * fire * h * t) for h, a in [(0.5, 0.25), (1, 0.4), (2, 0.15)]) * 0.15 * load
+    x = body + roar + hum
+    x = np.tanh(2.2 * x / (np.max(np.abs(x)) + 1e-9))   # a little grit
+    x = lp(x, 1800 + rpm * 0.9)
+    return norm(make_loop(x), 0.75)
+
+
+def gear_shift():
+    # Clutch and gearbox: a low clunk with a short mechanical click.
+    n = int(0.22 * SR)
+    t = np.arange(n) / SR
+    thud = lp(noise(0.22), 300) * np.exp(-t * 40) * 2.0
+    click = bp(noise(0.22), 2000, 6000) * np.exp(-t * 120) * 0.6
+    return norm(thud + click, 0.7)
+
+
+def backfire():
+    # A sharp exhaust pop with a low boom.
+    n = int(0.4 * SR)
+    t = np.arange(n) / SR
+    crack = hp(noise(0.4), 800) * np.exp(-t * 70) * 1.5
+    boom = np.sin(2 * np.pi * 70 * t) * np.exp(-t * 18)
+    return norm(crack + boom, 0.85)
+
+
+save("engine_idle_loop.wav", engine_rpm_loop(900, load=0.8))
+save("engine_low_loop.wav", engine_rpm_loop(2500))
+save("engine_mid_loop.wav", engine_rpm_loop(4500))
+save("engine_high_loop.wav", engine_rpm_loop(6500))
+save("engine_off_loop.wav", engine_rpm_loop(3500, load=0.45, crackle=0.06))
+save("gear_shift.wav", gear_shift())
+save("backfire.wav", backfire())

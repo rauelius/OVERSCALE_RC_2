@@ -7,18 +7,47 @@ extends Node3D
 ## replace the file with one of the same name (any .wav or .ogg works if
 ## you also change the extension here).
 
-## Engine pitch at a standstill and at top speed.
-@export var engine_pitch_idle := 0.55
-@export var engine_pitch_top := 1.55
 ## Overall loudness of this car (dB). Lower it for AI cars later.
 @export var volume_offset_db := 0.0
+
+@export_group("Engine")
+## The engine sound files: <prefix>_idle_loop.wav, _low_loop, _mid_loop,
+## _high_loop (steady recordings at the RPMs below) and _off_loop (engine
+## braking / off the gas). Give a car its own engine with its own prefix.
+@export var engine_prefix := "engine"
+## The RPM each recording was made at (idle, low, mid, high), and the
+## off-the-gas recording. Set these to match the recordings so the pitch is right.
+@export var layer_rpm := PackedFloat32Array([900.0, 2500.0, 4500.0, 6500.0])
+@export var off_layer_rpm := 3500.0
+@export var idle_rpm := 900.0
+@export var redline_rpm := 7200.0
+## Shift up at this RPM. Shift down below shift_down_rpm off the gas, or
+## below kickdown_rpm on the gas (so it doesn't lug in a tall gear).
+@export var shift_up_rpm := 6800.0
+@export var shift_down_rpm := 3000.0
+@export var kickdown_rpm := 4400.0
+## The car's speed at redline in each gear (game speed units). Normal top
+## speed (32) cruises in 4th around 5,500 RPM; boost and Battery Surge use
+## 5th and 6th.
+@export var gear_top_speed := PackedFloat32Array([13.0, 22.0, 32.0, 44.0, 56.0, 68.0])
+## Chance of an exhaust pop on a full-throttle upshift.
+@export var backfire_chance := 0.35
+## Engine loudness (dB) at full throttle; off the gas is quieter.
+@export var engine_db := -7.0
 
 const SFX := "res://assets/sfx/"
 ## Loudness of each surface's rolling sound at low speed (dB).
 const ROLL_DB := {"asphalt": -20.0, "wood": -16.0, "sand": -17.0, "magnetic": -19.0}
 
 var _car: RCCar
-var _engine: AudioStreamPlayer3D
+var _layers: Array[AudioStreamPlayer3D] = []   # idle, low, mid, high
+var _off_layer: AudioStreamPlayer3D
+## Engine state (read by tests and the HUD later).
+var rpm := 900.0
+var gear := 1
+var _shift_left := 0.0     # seconds left in a gear change
+var _limiter_t := 0.0
+var _load := 1.0           # 1 = on the gas, 0 = off
 var _roll := {}            # surface name -> rolling-sound player
 var _skid: AudioStreamPlayer3D
 var _dirt_skid: AudioStreamPlayer3D
@@ -28,14 +57,17 @@ var _grind: AudioStreamPlayer3D
 var _oneshots: Array[AudioStreamPlayer3D] = []
 var _streams := {}
 var _was_turbo := false
-var _pitch := 0.55
 
 
 func _ready() -> void:
 	_car = get_parent() as RCCar
-	for n in ["jump", "land", "bail", "pad", "ring", "boost_start"]:
-		_streams[n] = load(SFX + n + ".wav")
-	_engine = _loop("engine_loop", -8.0)
+	for n in ["jump", "land", "bail", "pad", "ring", "boost_start", "gear_shift", "backfire"]:
+		if ResourceLoader.exists(SFX + n + ".wav"):
+			_streams[n] = load(SFX + n + ".wav")
+	for part in ["idle", "low", "mid", "high"]:
+		_layers.append(_loop("%s_%s_loop" % [engine_prefix, part], -80.0))
+	_off_layer = _loop("%s_off_loop" % engine_prefix, -80.0)
+	rpm = idle_rpm
 	# One rolling sound per surface; they crossfade as you drive between them.
 	_roll = {
 		"asphalt": _loop("road_loop", -80.0),
@@ -57,7 +89,10 @@ func _ready() -> void:
 	_car.pad_boosted.connect(func(): _play("pad", -5.0))
 	_car.ring_boosted.connect(func(): _play("ring", -4.0))
 	_car.grind_started.connect(func(): _play("land", -10.0, 1.4))
-	_car.respawned.connect(func(): _was_turbo = false)
+	_car.respawned.connect(func():
+		_was_turbo = false
+		gear = _gear_for(_car.velocity.length())
+		rpm = _rpm_in(gear, _car.velocity.length()))
 
 
 func _process(delta: float) -> void:
@@ -68,17 +103,7 @@ func _process(delta: float) -> void:
 	var throttle := _car._strength("accelerate") if _car.controls_enabled else 0.0
 	var grounded := _car.is_on_floor() or _car.is_grinding
 
-	# Engine: pitch follows speed, revs up a little with throttle, spins
-	# free (higher) in the air, and screams while boosting.
-	var target := lerpf(engine_pitch_idle, engine_pitch_top, minf(frac, 1.0))
-	target += 0.12 * throttle
-	if not grounded and throttle > 0.1:
-		target += 0.25
-	if _car.is_turbo():
-		target += 0.25
-	_pitch = lerpf(_pitch, target, 1.0 - exp(-8.0 * delta))
-	_engine.pitch_scale = maxf(_pitch, 0.1)
-	_set_vol(_engine, -12.0 + 6.0 * throttle + 3.0 * minf(frac, 1.0), delta)
+	_update_engine(speed, throttle, grounded, delta)
 
 	# Tires rolling: a different sound for each surface, crossfaded.
 	var rolling := _car.is_on_floor() and not _car.is_grinding and speed > 1.0
@@ -117,6 +142,98 @@ func _process(delta: float) -> void:
 		_set_vol(_grind, -80.0, delta, 20.0)
 
 
+# ------------------------------------------------------------ engine
+# A simple gearbox: speed and the current gear give the RPM; the RPM picks
+# which recordings play (crossfading between the two nearest) and how much
+# each is sped up or slowed down.
+
+func _update_engine(speed: float, throttle: float, grounded: bool, delta: float) -> void:
+	var on_gas := throttle > 0.1 or _car.is_turbo()
+	_load = lerpf(_load, 1.0 if on_gas else 0.0, 1.0 - exp(-10.0 * delta))
+	var top := gear_top_speed[gear - 1]
+	var target := idle_rpm + (redline_rpm - idle_rpm) * clampf(absf(speed) / top, 0.0, 1.0)
+	if not grounded and not _car.is_grinding:
+		# Wheels off the ground: the engine spins free.
+		target = lerpf(rpm, redline_rpm * 0.97 if on_gas else idle_rpm * 1.6, 0.6)
+	elif _car.is_drifting:
+		target += 700.0 * throttle   # wheelspin
+	if not on_gas and grounded:
+		target = maxf(target, idle_rpm)
+
+	# Shift gears (only with the wheels on the ground).
+	_shift_left = maxf(_shift_left - delta, 0.0)
+	if grounded and _shift_left <= 0.0:
+		var shift_target := idle_rpm + (redline_rpm - idle_rpm) * clampf(absf(speed) / top, 0.0, 1.0)
+		if shift_target > shift_up_rpm and gear < gear_top_speed.size():
+			_shift(1, throttle)
+		elif shift_target < lerpf(shift_down_rpm, kickdown_rpm, throttle) and gear > 1:
+			var lower := idle_rpm + (redline_rpm - idle_rpm) * clampf(absf(speed) / gear_top_speed[gear - 2], 0.0, 1.0)
+			if lower < shift_up_rpm - 400.0:
+				_shift(-1, throttle)
+
+	# RPM chases the target: fast on the gas, slower when lifting, and it
+	# drops quickly while the clutch is in during an upshift.
+	var rate := 14.0 if target > rpm else 6.0
+	if _shift_left > 0.0:
+		rate = 22.0
+	rpm = lerpf(rpm, target, 1.0 - exp(-rate * delta))
+	# Rev limiter: bounce off redline.
+	if rpm > redline_rpm - 60.0 and on_gas:
+		_limiter_t += delta
+		rpm = redline_rpm - (180.0 if fmod(_limiter_t, 0.07) < 0.035 else 0.0)
+	rpm = clampf(rpm, idle_rpm * 0.9, redline_rpm)
+
+	# Crossfade the two recordings nearest this RPM (equal power).
+	var weights := _layer_weights(rpm)
+	var base := engine_db - 5.0 * (1.0 - _load) - (4.0 if _shift_left > 0.06 else 0.0)
+	for i in _layers.size():
+		var p := _layers[i]
+		var w: float = weights[i]
+		_set_vol(p, (base + linear_to_db(w)) if w > 0.01 else -80.0, delta, 20.0)
+		p.pitch_scale = clampf(rpm / layer_rpm[i], 0.4, 2.5)
+	# Off the gas: engine-braking burble, above idle only.
+	var off := (1.0 - _load) * clampf((rpm - idle_rpm * 1.4) / 1500.0, 0.0, 1.0)
+	_set_vol(_off_layer, (engine_db - 4.0 + linear_to_db(off)) if off > 0.02 else -80.0, delta, 12.0)
+	_off_layer.pitch_scale = clampf(rpm / off_layer_rpm, 0.4, 2.5)
+
+
+func _rpm_in(g: int, speed: float) -> float:
+	return idle_rpm + (redline_rpm - idle_rpm) * clampf(absf(speed) / gear_top_speed[g - 1], 0.0, 1.0)
+
+
+## The gear you'd be in at this speed (lowest gear below the upshift point).
+func _gear_for(speed: float) -> int:
+	for g in range(1, gear_top_speed.size() + 1):
+		if _rpm_in(g, speed) < shift_up_rpm:
+			return g
+	return gear_top_speed.size()
+
+
+func _layer_weights(r: float) -> Array:
+	var w := []
+	w.resize(layer_rpm.size())
+	w.fill(0.0)
+	if r <= layer_rpm[0]:
+		w[0] = 1.0
+		return w
+	for i in layer_rpm.size() - 1:
+		if r <= layer_rpm[i + 1]:
+			var t := (r - layer_rpm[i]) / (layer_rpm[i + 1] - layer_rpm[i])
+			w[i] = cos(t * PI * 0.5)
+			w[i + 1] = sin(t * PI * 0.5)
+			return w
+	w[layer_rpm.size() - 1] = 1.0
+	return w
+
+
+func _shift(dir: int, throttle: float) -> void:
+	gear += dir
+	_shift_left = 0.12 if dir > 0 else 0.08
+	_play("gear_shift", -14.0, randf_range(0.95, 1.05))
+	if dir > 0 and throttle > 0.8 and randf() < backfire_chance:
+		_play("backfire", -9.0, randf_range(0.9, 1.1))
+
+
 func _on_landed(impact: float) -> void:
 	if impact < 2.0:
 		return
@@ -148,6 +265,8 @@ func _player() -> AudioStreamPlayer3D:
 
 func _play(sound: String, db: float, pitch := 1.0) -> void:
 	var stream: AudioStream = _streams.get(sound)
+	if stream == null and ResourceLoader.exists(SFX + sound + ".wav"):
+		stream = load(SFX + sound + ".wav")
 	if stream == null:
 		return
 	for p in _oneshots:

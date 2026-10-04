@@ -138,7 +138,8 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 
 | Sound | File | When |
 |---|---|---|
-| Electric motor whine | `engine_loop.wav` | Always; pitch follows speed, revs with throttle and in the air. |
+| Engine (stand-in V8 until real recordings arrive) | `engine_idle_loop.wav`, `engine_low_loop.wav`, `engine_mid_loop.wav`, `engine_high_loop.wav`, `engine_off_loop.wav` | Always. A 6-speed gearbox turns speed into RPM; the two recordings nearest that RPM are blended and pitched to match. `engine_off_loop` plays off the gas. Revs free in the air, rev limiter at redline. Tune in CarAudio → *Engine* (recording RPMs, redline, shift points, gear speeds). |
+| Gear shifts, backfire | `gear_shift.wav`, `backfire.wav` | Every gear change; sometimes a pop on a full-throttle upshift. |
 | Tires on the road | `road_loop.wav` | Rolling on the ground |
 | Drift squeal | `skid_loop.wav` | Drifting or sliding sideways |
 | Boost rush / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring). From ChatGPT (see `assets/sfx/SOURCES.md`). |
