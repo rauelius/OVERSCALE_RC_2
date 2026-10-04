@@ -14,6 +14,8 @@ extends Node
 @export var track_id := "backyard_canyon"
 @export var track_name := "Backyard Canyon"
 @export var laps := 3
+## Which song plays (a key in Music.TRACKS: "race", "stadium", "park").
+@export var music_track := "race"
 @export var car: RCCar
 @export var checkpoints_root: Node3D
 ## The main road: used for positions, the wrong-way warning and AI driving.
@@ -101,7 +103,7 @@ func _ready() -> void:
 	print("Pocket Racing: %s, %s" % [track_name, RaceSetup.mode])
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("race")   # the menu has its own track
+		music.play_track(music_track)   # each track has its own song
 	_is_race = RaceSetup.mode == "race"
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D

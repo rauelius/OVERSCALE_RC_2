@@ -6,12 +6,16 @@ extends Node
 
 const TRACKS := {
 	"menu": "res://assets/music/clipped_riff.mp3",
-	"race": "res://assets/music/good_disasters.mp3",
+	"race": "res://assets/music/good_disasters.mp3",       # Backyard Canyon (and the arena)
+	"stadium": "res://assets/music/off_script_hoedown.mp3",  # Dirt Stadium
+	"park": "res://assets/music/no_brakes_basic.mp3",        # Hubbard Park
 }
 ## Shown on the main menu.
 const CREDITS := {
 	"menu": "Music: \"Clipped Riff\" by Rauel Crespo",
 	"race": "Music: \"Good Disasters\" by Rauel Crespo",
+	"stadium": "Music: \"Off-Script Hoedown\" by Rauel Crespo",
+	"park": "Music: \"No Brakes, Basic\" by Rauel Crespo",
 }
 const BASE_DB := -7.0
 const FADE_TIME := 1.2

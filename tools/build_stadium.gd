@@ -759,6 +759,7 @@ func _car_camera_hud() -> void:
 	rm.set("ambience", amb)
 	rm.set("track_id", "dirt_stadium")
 	rm.set("track_name", "Dirt Stadium")
+	rm.set("music_track", "stadium")
 	rm.set("item_rows", [[0, 1, 0.55], [1, 2, 0.5], [3, 4, 0.75], [5, 6, 0.4], [7, 0, 0.6]])
 	rm.set("snake_fields", [])
 	rm.set("giant_snake_lap", 0)

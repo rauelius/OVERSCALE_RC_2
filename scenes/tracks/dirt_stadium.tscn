@@ -890,652 +890,652 @@ size = Vector3(34.6, 3.2, 1.6)
 [sub_resource type="PlaneMesh" id="PlaneMesh_hupys"]
 size = Vector2(28, 2.4)
 
-[node name="DirtStadium" type="Node3D" unique_id=647654588]
+[node name="DirtStadium" type="Node3D" unique_id=758884625]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1340561754]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=63637853]
 environment = SubResource("Environment_rg0rb")
 
-[node name="Floodlights" type="DirectionalLight3D" parent="." unique_id=556503175]
+[node name="Floodlights" type="DirectionalLight3D" parent="." unique_id=1610104158]
 transform = Transform3D(0.8660254, -0.44147378, 0.2347358, 0, 0.4694716, 0.88294756, -0.5, -0.764655, 0.40657434, 0, 0, 0)
 light_color = Color(0.95, 0.97, 1, 1)
 light_energy = 1.05
 shadow_enabled = true
 directional_shadow_max_distance = 200.0
 
-[node name="FillLight" type="DirectionalLight3D" parent="." unique_id=2122531258]
+[node name="FillLight" type="DirectionalLight3D" parent="." unique_id=337482779]
 transform = Transform3D(-0.8660254, 0.3830222, -0.3213938, 0, 0.64278764, 0.76604444, 0.49999997, 0.66341394, -0.5566704, 0, 0, 0)
 light_color = Color(1, 0.85, 0.7, 1)
 light_energy = 0.35
 
-[node name="Arena" type="Node3D" parent="." unique_id=498009497]
+[node name="Arena" type="Node3D" parent="." unique_id=80428786]
 
-[node name="Floor" type="StaticBody3D" parent="Arena" unique_id=915518100]
+[node name="Floor" type="StaticBody3D" parent="Arena" unique_id=2084828637]
 metadata/surface = "sand"
 
-[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="Arena/Floor" unique_id=1321557104]
+[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="Arena/Floor" unique_id=1816910975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
 shape = SubResource("BoxShape3D_uyuwj")
 
-[node name="Dirt" type="MeshInstance3D" parent="Arena/Floor" unique_id=1051325507]
+[node name="Dirt" type="MeshInstance3D" parent="Arena/Floor" unique_id=1535717581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
 material_override = SubResource("ShaderMaterial_w0vyo")
 mesh = SubResource("PlaneMesh_87xpv")
 
-[node name="Wall0" type="StaticBody3D" parent="Arena" unique_id=2097464872]
+[node name="Wall0" type="StaticBody3D" parent="Arena" unique_id=192451392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180, 3, -160)
 
-[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Arena/Wall0" unique_id=1384383141]
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Arena/Wall0" unique_id=648371543]
 shape = SubResource("BoxShape3D_sq1tc")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall0" unique_id=945436443]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall0" unique_id=1380088467]
 material_override = SubResource("StandardMaterial3D_4t5pu")
 mesh = SubResource("BoxMesh_rwjei")
 
-[node name="Board0" type="Label3D" parent="Arena" unique_id=995308206]
+[node name="Board0" type="Label3D" parent="Arena" unique_id=948621137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180, 3, -158.95)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall1" type="StaticBody3D" parent="Arena" unique_id=489217282]
+[node name="Wall1" type="StaticBody3D" parent="Arena" unique_id=1961525128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 3, -160)
 
-[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="Arena/Wall1" unique_id=454833689]
+[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="Arena/Wall1" unique_id=137228861]
 shape = SubResource("BoxShape3D_ui4y2")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall1" unique_id=1536276191]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall1" unique_id=155617127]
 material_override = SubResource("StandardMaterial3D_6erno")
 mesh = SubResource("BoxMesh_1pgn2")
 
-[node name="Board1" type="Label3D" parent="Arena" unique_id=1717092517]
+[node name="Board1" type="Label3D" parent="Arena" unique_id=737717819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 3, -158.95)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall2" type="StaticBody3D" parent="Arena" unique_id=1661786525]
+[node name="Wall2" type="StaticBody3D" parent="Arena" unique_id=505790712]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 3, -160)
 
-[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Arena/Wall2" unique_id=1984607208]
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Arena/Wall2" unique_id=740480083]
 shape = SubResource("BoxShape3D_p337g")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall2" unique_id=152231029]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall2" unique_id=646784646]
 material_override = SubResource("StandardMaterial3D_woah2")
 mesh = SubResource("BoxMesh_u2y2g")
 
-[node name="Board2" type="Label3D" parent="Arena" unique_id=160376395]
+[node name="Board2" type="Label3D" parent="Arena" unique_id=1639474664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 3, -158.95)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall3" type="StaticBody3D" parent="Arena" unique_id=1472042672]
+[node name="Wall3" type="StaticBody3D" parent="Arena" unique_id=339259536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 3, -160)
 
-[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Arena/Wall3" unique_id=518234104]
+[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Arena/Wall3" unique_id=1308910493]
 shape = SubResource("BoxShape3D_vf7tl")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall3" unique_id=755742481]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall3" unique_id=808813689]
 material_override = SubResource("StandardMaterial3D_ifryh")
 mesh = SubResource("BoxMesh_x7efg")
 
-[node name="Board3" type="Label3D" parent="Arena" unique_id=471330144]
+[node name="Board3" type="Label3D" parent="Arena" unique_id=955106004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 3, -158.95)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall4" type="StaticBody3D" parent="Arena" unique_id=21403276]
+[node name="Wall4" type="StaticBody3D" parent="Arena" unique_id=1813250987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 3, -160)
 
-[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Arena/Wall4" unique_id=1984666784]
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Arena/Wall4" unique_id=1260029624]
 shape = SubResource("BoxShape3D_g8tx6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall4" unique_id=1037096176]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall4" unique_id=1723478098]
 material_override = SubResource("StandardMaterial3D_hvb7w")
 mesh = SubResource("BoxMesh_pcs10")
 
-[node name="Board4" type="Label3D" parent="Arena" unique_id=2032612036]
+[node name="Board4" type="Label3D" parent="Arena" unique_id=2062269769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 3, -158.95)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall5" type="StaticBody3D" parent="Arena" unique_id=678709637]
+[node name="Wall5" type="StaticBody3D" parent="Arena" unique_id=526410455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3, -160)
 
-[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Arena/Wall5" unique_id=1017058059]
+[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Arena/Wall5" unique_id=652009644]
 shape = SubResource("BoxShape3D_r2rgv")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall5" unique_id=1672251370]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall5" unique_id=1214554304]
 material_override = SubResource("StandardMaterial3D_ghg3g")
 mesh = SubResource("BoxMesh_chcva")
 
-[node name="Board5" type="Label3D" parent="Arena" unique_id=1410418418]
+[node name="Board5" type="Label3D" parent="Arena" unique_id=1178836814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3, -158.95)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall6" type="StaticBody3D" parent="Arena" unique_id=1891338106]
+[node name="Wall6" type="StaticBody3D" parent="Arena" unique_id=943533965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3, -160)
 
-[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Arena/Wall6" unique_id=1248866782]
+[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Arena/Wall6" unique_id=382887088]
 shape = SubResource("BoxShape3D_xsk3g")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall6" unique_id=90816034]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall6" unique_id=1726143545]
 material_override = SubResource("StandardMaterial3D_t6dl0")
 mesh = SubResource("BoxMesh_0h253")
 
-[node name="Board6" type="Label3D" parent="Arena" unique_id=1023567514]
+[node name="Board6" type="Label3D" parent="Arena" unique_id=1854005510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3, -158.95)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall7" type="StaticBody3D" parent="Arena" unique_id=1070243801]
+[node name="Wall7" type="StaticBody3D" parent="Arena" unique_id=511982827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 3, -160)
 
-[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Arena/Wall7" unique_id=2108281433]
+[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Arena/Wall7" unique_id=1664234745]
 shape = SubResource("BoxShape3D_o4uig")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall7" unique_id=749584934]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall7" unique_id=1045105057]
 material_override = SubResource("StandardMaterial3D_dy1lj")
 mesh = SubResource("BoxMesh_ukvq5")
 
-[node name="Board7" type="Label3D" parent="Arena" unique_id=294610694]
+[node name="Board7" type="Label3D" parent="Arena" unique_id=788329090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 3, -158.95)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall8" type="StaticBody3D" parent="Arena" unique_id=1342297385]
+[node name="Wall8" type="StaticBody3D" parent="Arena" unique_id=1359528666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 3, -160)
 
-[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Arena/Wall8" unique_id=306342856]
+[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Arena/Wall8" unique_id=1558031808]
 shape = SubResource("BoxShape3D_0sdt2")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall8" unique_id=965219348]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall8" unique_id=1216619997]
 material_override = SubResource("StandardMaterial3D_hjjyu")
 mesh = SubResource("BoxMesh_4p2nt")
 
-[node name="Board8" type="Label3D" parent="Arena" unique_id=1343786111]
+[node name="Board8" type="Label3D" parent="Arena" unique_id=1655380156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 3, -158.95)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall9" type="StaticBody3D" parent="Arena" unique_id=2009289399]
+[node name="Wall9" type="StaticBody3D" parent="Arena" unique_id=1335339343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 3, -160)
 
-[node name="@CollisionShape3D@12" type="CollisionShape3D" parent="Arena/Wall9" unique_id=1639632100]
+[node name="@CollisionShape3D@12" type="CollisionShape3D" parent="Arena/Wall9" unique_id=1617370939]
 shape = SubResource("BoxShape3D_s0qdc")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall9" unique_id=1669933513]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall9" unique_id=1527226341]
 material_override = SubResource("StandardMaterial3D_uen8s")
 mesh = SubResource("BoxMesh_2eitk")
 
-[node name="Board9" type="Label3D" parent="Arena" unique_id=541752962]
+[node name="Board9" type="Label3D" parent="Arena" unique_id=466198155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 3, -158.95)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall10" type="StaticBody3D" parent="Arena" unique_id=1382706114]
+[node name="Wall10" type="StaticBody3D" parent="Arena" unique_id=1123925939]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 180, 3, 159.99998)
 
-[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="Arena/Wall10" unique_id=754386224]
+[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="Arena/Wall10" unique_id=2042027860]
 shape = SubResource("BoxShape3D_ruxy2")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall10" unique_id=201083187]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall10" unique_id=1421321748]
 material_override = SubResource("StandardMaterial3D_bsott")
 mesh = SubResource("BoxMesh_7dnhc")
 
-[node name="Board10" type="Label3D" parent="Arena" unique_id=1067499963]
+[node name="Board10" type="Label3D" parent="Arena" unique_id=499465069]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 180, 3, 158.94998)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall11" type="StaticBody3D" parent="Arena" unique_id=2054105931]
+[node name="Wall11" type="StaticBody3D" parent="Arena" unique_id=1723983463]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 140, 3, 159.99998)
 
-[node name="@CollisionShape3D@14" type="CollisionShape3D" parent="Arena/Wall11" unique_id=1969193784]
+[node name="@CollisionShape3D@14" type="CollisionShape3D" parent="Arena/Wall11" unique_id=2070395357]
 shape = SubResource("BoxShape3D_vk0au")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall11" unique_id=124635513]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall11" unique_id=1005860165]
 material_override = SubResource("StandardMaterial3D_c86ga")
 mesh = SubResource("BoxMesh_3jy8e")
 
-[node name="Board11" type="Label3D" parent="Arena" unique_id=27605021]
+[node name="Board11" type="Label3D" parent="Arena" unique_id=515433032]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 140, 3, 158.94998)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall12" type="StaticBody3D" parent="Arena" unique_id=1864539483]
+[node name="Wall12" type="StaticBody3D" parent="Arena" unique_id=1605717720]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 100, 3, 159.99998)
 
-[node name="@CollisionShape3D@15" type="CollisionShape3D" parent="Arena/Wall12" unique_id=1429480405]
+[node name="@CollisionShape3D@15" type="CollisionShape3D" parent="Arena/Wall12" unique_id=2060153542]
 shape = SubResource("BoxShape3D_ufudg")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall12" unique_id=1030921860]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall12" unique_id=235839882]
 material_override = SubResource("StandardMaterial3D_55b5h")
 mesh = SubResource("BoxMesh_iy7pl")
 
-[node name="Board12" type="Label3D" parent="Arena" unique_id=1173796340]
+[node name="Board12" type="Label3D" parent="Arena" unique_id=779427829]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 100, 3, 158.94998)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall13" type="StaticBody3D" parent="Arena" unique_id=370988222]
+[node name="Wall13" type="StaticBody3D" parent="Arena" unique_id=787422976]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 60, 3, 160)
 
-[node name="@CollisionShape3D@16" type="CollisionShape3D" parent="Arena/Wall13" unique_id=436538906]
+[node name="@CollisionShape3D@16" type="CollisionShape3D" parent="Arena/Wall13" unique_id=732095501]
 shape = SubResource("BoxShape3D_gfkmk")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall13" unique_id=1774878624]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall13" unique_id=1404817832]
 material_override = SubResource("StandardMaterial3D_heev5")
 mesh = SubResource("BoxMesh_3oh5j")
 
-[node name="Board13" type="Label3D" parent="Arena" unique_id=1483031485]
+[node name="Board13" type="Label3D" parent="Arena" unique_id=919410091]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 60, 3, 158.95)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall14" type="StaticBody3D" parent="Arena" unique_id=902269327]
+[node name="Wall14" type="StaticBody3D" parent="Arena" unique_id=1556212568]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 20, 3, 160)
 
-[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="Arena/Wall14" unique_id=61092168]
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="Arena/Wall14" unique_id=1723403409]
 shape = SubResource("BoxShape3D_pfa6a")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall14" unique_id=737523996]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall14" unique_id=868373977]
 material_override = SubResource("StandardMaterial3D_1t8gg")
 mesh = SubResource("BoxMesh_knmm3")
 
-[node name="Board14" type="Label3D" parent="Arena" unique_id=664555975]
+[node name="Board14" type="Label3D" parent="Arena" unique_id=2147361672]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 20, 3, 158.95)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall15" type="StaticBody3D" parent="Arena" unique_id=789919831]
+[node name="Wall15" type="StaticBody3D" parent="Arena" unique_id=1025612728]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -20, 3, 160)
 
-[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="Arena/Wall15" unique_id=1614085770]
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="Arena/Wall15" unique_id=160075168]
 shape = SubResource("BoxShape3D_oc6ne")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall15" unique_id=736572530]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall15" unique_id=743669333]
 material_override = SubResource("StandardMaterial3D_b4y2b")
 mesh = SubResource("BoxMesh_cphq1")
 
-[node name="Board15" type="Label3D" parent="Arena" unique_id=1768751944]
+[node name="Board15" type="Label3D" parent="Arena" unique_id=1554644149]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -20, 3, 158.95)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall16" type="StaticBody3D" parent="Arena" unique_id=165166714]
+[node name="Wall16" type="StaticBody3D" parent="Arena" unique_id=385448026]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -60, 3, 160)
 
-[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="Arena/Wall16" unique_id=1755214124]
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="Arena/Wall16" unique_id=2050099567]
 shape = SubResource("BoxShape3D_ffuur")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall16" unique_id=511367766]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall16" unique_id=1112254167]
 material_override = SubResource("StandardMaterial3D_vcqmi")
 mesh = SubResource("BoxMesh_n654a")
 
-[node name="Board16" type="Label3D" parent="Arena" unique_id=313677380]
+[node name="Board16" type="Label3D" parent="Arena" unique_id=1308887418]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -60, 3, 158.95)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall17" type="StaticBody3D" parent="Arena" unique_id=913391583]
+[node name="Wall17" type="StaticBody3D" parent="Arena" unique_id=884568778]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -100, 3, 160.00002)
 
-[node name="@CollisionShape3D@20" type="CollisionShape3D" parent="Arena/Wall17" unique_id=1360951881]
+[node name="@CollisionShape3D@20" type="CollisionShape3D" parent="Arena/Wall17" unique_id=618442217]
 shape = SubResource("BoxShape3D_v464h")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall17" unique_id=272894582]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall17" unique_id=521744598]
 material_override = SubResource("StandardMaterial3D_do8gq")
 mesh = SubResource("BoxMesh_weg8p")
 
-[node name="Board17" type="Label3D" parent="Arena" unique_id=1586192657]
+[node name="Board17" type="Label3D" parent="Arena" unique_id=105989405]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -100, 3, 158.95001)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall18" type="StaticBody3D" parent="Arena" unique_id=356193044]
+[node name="Wall18" type="StaticBody3D" parent="Arena" unique_id=1089571846]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -140, 3, 160.00002)
 
-[node name="@CollisionShape3D@21" type="CollisionShape3D" parent="Arena/Wall18" unique_id=1533599368]
+[node name="@CollisionShape3D@21" type="CollisionShape3D" parent="Arena/Wall18" unique_id=1848497879]
 shape = SubResource("BoxShape3D_usg3o")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall18" unique_id=1970417116]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall18" unique_id=370613003]
 material_override = SubResource("StandardMaterial3D_uuw7q")
 mesh = SubResource("BoxMesh_y8ov3")
 
-[node name="Board18" type="Label3D" parent="Arena" unique_id=1069493395]
+[node name="Board18" type="Label3D" parent="Arena" unique_id=728557484]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -140, 3, 158.95001)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall19" type="StaticBody3D" parent="Arena" unique_id=1653214042]
+[node name="Wall19" type="StaticBody3D" parent="Arena" unique_id=239734540]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -180, 3, 160.00002)
 
-[node name="@CollisionShape3D@22" type="CollisionShape3D" parent="Arena/Wall19" unique_id=1308203793]
+[node name="@CollisionShape3D@22" type="CollisionShape3D" parent="Arena/Wall19" unique_id=1436260327]
 shape = SubResource("BoxShape3D_8t1kv")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall19" unique_id=494518912]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall19" unique_id=2001766703]
 material_override = SubResource("StandardMaterial3D_j2f2i")
 mesh = SubResource("BoxMesh_lu182")
 
-[node name="Board19" type="Label3D" parent="Arena" unique_id=712829996]
+[node name="Board19" type="Label3D" parent="Arena" unique_id=1343945408]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -180, 3, 158.95001)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall20" type="StaticBody3D" parent="Arena" unique_id=463042803]
+[node name="Wall20" type="StaticBody3D" parent="Arena" unique_id=211455491]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, -140)
 
-[node name="@CollisionShape3D@23" type="CollisionShape3D" parent="Arena/Wall20" unique_id=1101353239]
+[node name="@CollisionShape3D@23" type="CollisionShape3D" parent="Arena/Wall20" unique_id=1858468708]
 shape = SubResource("BoxShape3D_nk8n1")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall20" unique_id=630561295]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall20" unique_id=493278644]
 material_override = SubResource("StandardMaterial3D_a4iva")
 mesh = SubResource("BoxMesh_1sccw")
 
-[node name="Board20" type="Label3D" parent="Arena" unique_id=897576099]
+[node name="Board20" type="Label3D" parent="Arena" unique_id=51921485]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, -140)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall21" type="StaticBody3D" parent="Arena" unique_id=450820996]
+[node name="Wall21" type="StaticBody3D" parent="Arena" unique_id=692592844]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, -100)
 
-[node name="@CollisionShape3D@24" type="CollisionShape3D" parent="Arena/Wall21" unique_id=2133031691]
+[node name="@CollisionShape3D@24" type="CollisionShape3D" parent="Arena/Wall21" unique_id=306981675]
 shape = SubResource("BoxShape3D_me8g6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall21" unique_id=98862504]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall21" unique_id=1533680419]
 material_override = SubResource("StandardMaterial3D_jepi3")
 mesh = SubResource("BoxMesh_mq65d")
 
-[node name="Board21" type="Label3D" parent="Arena" unique_id=1707363617]
+[node name="Board21" type="Label3D" parent="Arena" unique_id=1794717782]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, -100)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall22" type="StaticBody3D" parent="Arena" unique_id=1861324057]
+[node name="Wall22" type="StaticBody3D" parent="Arena" unique_id=1618429546]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, -60)
 
-[node name="@CollisionShape3D@25" type="CollisionShape3D" parent="Arena/Wall22" unique_id=862106986]
+[node name="@CollisionShape3D@25" type="CollisionShape3D" parent="Arena/Wall22" unique_id=1749540867]
 shape = SubResource("BoxShape3D_aubck")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall22" unique_id=44804628]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall22" unique_id=1428870706]
 material_override = SubResource("StandardMaterial3D_jejvs")
 mesh = SubResource("BoxMesh_exn00")
 
-[node name="Board22" type="Label3D" parent="Arena" unique_id=2066281530]
+[node name="Board22" type="Label3D" parent="Arena" unique_id=1671323000]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, -60)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall23" type="StaticBody3D" parent="Arena" unique_id=788307279]
+[node name="Wall23" type="StaticBody3D" parent="Arena" unique_id=724302181]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, -20)
 
-[node name="@CollisionShape3D@26" type="CollisionShape3D" parent="Arena/Wall23" unique_id=1800671785]
+[node name="@CollisionShape3D@26" type="CollisionShape3D" parent="Arena/Wall23" unique_id=1194202341]
 shape = SubResource("BoxShape3D_hv4fh")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall23" unique_id=558330354]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall23" unique_id=336686402]
 material_override = SubResource("StandardMaterial3D_a1al8")
 mesh = SubResource("BoxMesh_jibbt")
 
-[node name="Board23" type="Label3D" parent="Arena" unique_id=256761858]
+[node name="Board23" type="Label3D" parent="Arena" unique_id=1308535298]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, -20)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall24" type="StaticBody3D" parent="Arena" unique_id=431744098]
+[node name="Wall24" type="StaticBody3D" parent="Arena" unique_id=1990212742]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, 20)
 
-[node name="@CollisionShape3D@27" type="CollisionShape3D" parent="Arena/Wall24" unique_id=1842254593]
+[node name="@CollisionShape3D@27" type="CollisionShape3D" parent="Arena/Wall24" unique_id=1756309838]
 shape = SubResource("BoxShape3D_lkgnl")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall24" unique_id=1023542206]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall24" unique_id=960733542]
 material_override = SubResource("StandardMaterial3D_ctt6y")
 mesh = SubResource("BoxMesh_nqot1")
 
-[node name="Board24" type="Label3D" parent="Arena" unique_id=1184507509]
+[node name="Board24" type="Label3D" parent="Arena" unique_id=1958789367]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, 20)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall25" type="StaticBody3D" parent="Arena" unique_id=823698376]
+[node name="Wall25" type="StaticBody3D" parent="Arena" unique_id=1899018306]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, 60)
 
-[node name="@CollisionShape3D@28" type="CollisionShape3D" parent="Arena/Wall25" unique_id=2054233472]
+[node name="@CollisionShape3D@28" type="CollisionShape3D" parent="Arena/Wall25" unique_id=342237164]
 shape = SubResource("BoxShape3D_emuw2")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall25" unique_id=1227827305]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall25" unique_id=1812560414]
 material_override = SubResource("StandardMaterial3D_1fb20")
 mesh = SubResource("BoxMesh_liqld")
 
-[node name="Board25" type="Label3D" parent="Arena" unique_id=1534986131]
+[node name="Board25" type="Label3D" parent="Arena" unique_id=2118111565]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, 60)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall26" type="StaticBody3D" parent="Arena" unique_id=1305156936]
+[node name="Wall26" type="StaticBody3D" parent="Arena" unique_id=291747085]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, 100)
 
-[node name="@CollisionShape3D@29" type="CollisionShape3D" parent="Arena/Wall26" unique_id=1137032739]
+[node name="@CollisionShape3D@29" type="CollisionShape3D" parent="Arena/Wall26" unique_id=237850776]
 shape = SubResource("BoxShape3D_crh4n")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall26" unique_id=1606155744]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall26" unique_id=1979211515]
 material_override = SubResource("StandardMaterial3D_ncooa")
 mesh = SubResource("BoxMesh_bkrak")
 
-[node name="Board26" type="Label3D" parent="Arena" unique_id=1019525838]
+[node name="Board26" type="Label3D" parent="Arena" unique_id=2051813527]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, 100)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall27" type="StaticBody3D" parent="Arena" unique_id=1531363071]
+[node name="Wall27" type="StaticBody3D" parent="Arena" unique_id=137270514]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 200, 3, 140)
 
-[node name="@CollisionShape3D@30" type="CollisionShape3D" parent="Arena/Wall27" unique_id=770950803]
+[node name="@CollisionShape3D@30" type="CollisionShape3D" parent="Arena/Wall27" unique_id=1654375925]
 shape = SubResource("BoxShape3D_gplp3")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall27" unique_id=882937638]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall27" unique_id=1405715121]
 material_override = SubResource("StandardMaterial3D_hxwmp")
 mesh = SubResource("BoxMesh_h832r")
 
-[node name="Board27" type="Label3D" parent="Arena" unique_id=153340775]
+[node name="Board27" type="Label3D" parent="Arena" unique_id=2119883468]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, 140)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall28" type="StaticBody3D" parent="Arena" unique_id=2060769395]
+[node name="Wall28" type="StaticBody3D" parent="Arena" unique_id=1106174144]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, 140)
 
-[node name="@CollisionShape3D@31" type="CollisionShape3D" parent="Arena/Wall28" unique_id=2030218550]
+[node name="@CollisionShape3D@31" type="CollisionShape3D" parent="Arena/Wall28" unique_id=925562099]
 shape = SubResource("BoxShape3D_lp0o1")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall28" unique_id=1118178344]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall28" unique_id=1366909560]
 material_override = SubResource("StandardMaterial3D_lw7gt")
 mesh = SubResource("BoxMesh_iefsf")
 
-[node name="Board28" type="Label3D" parent="Arena" unique_id=1999312569]
+[node name="Board28" type="Label3D" parent="Arena" unique_id=1926011602]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, 140)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall29" type="StaticBody3D" parent="Arena" unique_id=1125671476]
+[node name="Wall29" type="StaticBody3D" parent="Arena" unique_id=925225561]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, 100)
 
-[node name="@CollisionShape3D@32" type="CollisionShape3D" parent="Arena/Wall29" unique_id=954538078]
+[node name="@CollisionShape3D@32" type="CollisionShape3D" parent="Arena/Wall29" unique_id=386781049]
 shape = SubResource("BoxShape3D_jwk3k")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall29" unique_id=387842086]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall29" unique_id=660156414]
 material_override = SubResource("StandardMaterial3D_tprpp")
 mesh = SubResource("BoxMesh_gy5fp")
 
-[node name="Board29" type="Label3D" parent="Arena" unique_id=1418209621]
+[node name="Board29" type="Label3D" parent="Arena" unique_id=996655917]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, 100)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall30" type="StaticBody3D" parent="Arena" unique_id=30918616]
+[node name="Wall30" type="StaticBody3D" parent="Arena" unique_id=157351748]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, 60)
 
-[node name="@CollisionShape3D@33" type="CollisionShape3D" parent="Arena/Wall30" unique_id=1318347406]
+[node name="@CollisionShape3D@33" type="CollisionShape3D" parent="Arena/Wall30" unique_id=1141023537]
 shape = SubResource("BoxShape3D_dm786")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall30" unique_id=1713890173]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall30" unique_id=1230812730]
 material_override = SubResource("StandardMaterial3D_70ga4")
 mesh = SubResource("BoxMesh_ob1dj")
 
-[node name="Board30" type="Label3D" parent="Arena" unique_id=112606357]
+[node name="Board30" type="Label3D" parent="Arena" unique_id=259997410]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, 60)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall31" type="StaticBody3D" parent="Arena" unique_id=761820768]
+[node name="Wall31" type="StaticBody3D" parent="Arena" unique_id=1212164883]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, 20)
 
-[node name="@CollisionShape3D@34" type="CollisionShape3D" parent="Arena/Wall31" unique_id=342242795]
+[node name="@CollisionShape3D@34" type="CollisionShape3D" parent="Arena/Wall31" unique_id=1181049543]
 shape = SubResource("BoxShape3D_uvspg")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall31" unique_id=240919349]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall31" unique_id=1456965491]
 material_override = SubResource("StandardMaterial3D_r0ny7")
 mesh = SubResource("BoxMesh_4y5nk")
 
-[node name="Board31" type="Label3D" parent="Arena" unique_id=851488176]
+[node name="Board31" type="Label3D" parent="Arena" unique_id=161920179]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, 20)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall32" type="StaticBody3D" parent="Arena" unique_id=1327278420]
+[node name="Wall32" type="StaticBody3D" parent="Arena" unique_id=1092956211]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, -20)
 
-[node name="@CollisionShape3D@35" type="CollisionShape3D" parent="Arena/Wall32" unique_id=2040968956]
+[node name="@CollisionShape3D@35" type="CollisionShape3D" parent="Arena/Wall32" unique_id=1078611909]
 shape = SubResource("BoxShape3D_uf4rq")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall32" unique_id=1970671401]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall32" unique_id=2121234627]
 material_override = SubResource("StandardMaterial3D_vnftt")
 mesh = SubResource("BoxMesh_55dsd")
 
-[node name="Board32" type="Label3D" parent="Arena" unique_id=2073824808]
+[node name="Board32" type="Label3D" parent="Arena" unique_id=694320730]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, -20)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Wall33" type="StaticBody3D" parent="Arena" unique_id=845363101]
+[node name="Wall33" type="StaticBody3D" parent="Arena" unique_id=1383472535]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, -60)
 
-[node name="@CollisionShape3D@36" type="CollisionShape3D" parent="Arena/Wall33" unique_id=715560927]
+[node name="@CollisionShape3D@36" type="CollisionShape3D" parent="Arena/Wall33" unique_id=791528607]
 shape = SubResource("BoxShape3D_ifmuc")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall33" unique_id=1508940066]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall33" unique_id=818638963]
 material_override = SubResource("StandardMaterial3D_iefau")
 mesh = SubResource("BoxMesh_h6emc")
 
-[node name="Board33" type="Label3D" parent="Arena" unique_id=159217456]
+[node name="Board33" type="Label3D" parent="Arena" unique_id=1004564914]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, -60)
 pixel_size = 0.03
 text = "1/18 CHAMPIONSHIP"
 font_size = 140
 outline_size = 20
 
-[node name="Wall34" type="StaticBody3D" parent="Arena" unique_id=1858116199]
+[node name="Wall34" type="StaticBody3D" parent="Arena" unique_id=2113484489]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, -100)
 
-[node name="@CollisionShape3D@37" type="CollisionShape3D" parent="Arena/Wall34" unique_id=565785695]
+[node name="@CollisionShape3D@37" type="CollisionShape3D" parent="Arena/Wall34" unique_id=93283516]
 shape = SubResource("BoxShape3D_xixx5")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall34" unique_id=1626745810]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall34" unique_id=981642432]
 material_override = SubResource("StandardMaterial3D_5pwgn")
 mesh = SubResource("BoxMesh_3fwfb")
 
-[node name="Board34" type="Label3D" parent="Arena" unique_id=1772091427]
+[node name="Board34" type="Label3D" parent="Arena" unique_id=1997335450]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, -100)
 pixel_size = 0.03
 text = "POCKET RACING"
 font_size = 140
 outline_size = 20
 
-[node name="Wall35" type="StaticBody3D" parent="Arena" unique_id=686761010]
+[node name="Wall35" type="StaticBody3D" parent="Arena" unique_id=345687423]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -200, 3, -140)
 
-[node name="@CollisionShape3D@38" type="CollisionShape3D" parent="Arena/Wall35" unique_id=198106394]
+[node name="@CollisionShape3D@38" type="CollisionShape3D" parent="Arena/Wall35" unique_id=894674029]
 shape = SubResource("BoxShape3D_yafxx")
 
-[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall35" unique_id=693114473]
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Wall35" unique_id=1816598877]
 material_override = SubResource("StandardMaterial3D_sr7hg")
 mesh = SubResource("BoxMesh_s42mf")
 
-[node name="Board35" type="Label3D" parent="Arena" unique_id=723613280]
+[node name="Board35" type="Label3D" parent="Arena" unique_id=626148158]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, -140)
 pixel_size = 0.03
 text = "FULL SEND"
 font_size = 140
 outline_size = 20
 
-[node name="Roads" type="Node3D" parent="." unique_id=487425260]
+[node name="Roads" type="Node3D" parent="." unique_id=1855674664]
 
-[node name="MainRoad" type="Path3D" parent="Roads" unique_id=1903435057]
+[node name="MainRoad" type="Path3D" parent="Roads" unique_id=1484318707]
 curve = SubResource("Curve3D_pirno")
 script = ExtResource("2_w7ims")
 point_widths = PackedFloat32Array(26, 26, 26, 26, 26, 26, 26, 26, 25.73106, 25.471292, 25.21595, 24.960672, 24.70162, 24.43584, 24.162504, 24, 24, 24, 24, 24, 24, 24, 24, 23.803825, 23.229204, 22.655512, 22.084988, 21.513363, 20.93234, 20.33165, 19.85142, 19.533054, 19.209526, 18.874712, 18.5213, 18.14496, 18, 18, 18, 18, 18, 18.041811, 18.462355, 18.82544, 19.16185, 19.492065, 19.833721, 20.80952, 22.276333, 23.654596, 24.92477, 26.094687, 27.176664, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 27.97255, 27.815224, 27.66097, 27.508772, 27.357603, 27.206549, 27.054747, 26.9013, 26.74522, 26.58533, 26.420296, 26.248594, 26.068085, 25.878365, 25.683187, 25.482533, 25.276058, 25.063663, 24.84548, 24.62216, 24.395267, 24.166979, 23.940453, 23.720243, 23.50831, 23.30451, 23.10732, 22.915295, 22.727123, 22.541157, 22.356018, 22.170307, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22.202442, 22.44739, 22.696032, 22.94748, 23.200727, 23.454624, 23.707855, 23.958956, 24, 24, 24, 24, 24, 24, 24, 24, 24.34739, 24.874866, 25.399052, 25.922457, 26.44786, 26.978321, 27.517324, 28.137133, 29.250824, 30.355766, 31.442883, 32.50723, 33.546333, 34.559704, 35.54812, 36, 36, 36, 36, 36, 36, 36, 36, 36, 35.941418, 35.717087, 35.49268, 35.266975, 35.038696, 34.806465, 34.56862, 34.32306, 34.067013, 33.191586, 32.064625, 30.885931, 29.65578, 28.375517, 27.056335, 25.862518, 25.215103, 24.577915, 23.933895, 23.26502, 22.548347, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 21.845858, 21.46297, 21.104433, 20.766924, 20.445518, 20.135855, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 19.819256, 19.466932, 19.081242, 18.661299, 18.21268, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18.552393, 19.078714, 19.588806, 20.24235, 21.544207, 22.748173, 23.62003, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 23.779938, 23.536163, 23.293232, 23.050745, 22.808304, 22.565554, 22.322182, 22.077957, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22)
@@ -1546,825 +1546,825 @@ point_fill = PackedInt32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 fill_bottom_y = -0.3
 step = 1.5
 
-[node name="Race" type="Node3D" parent="." unique_id=1060153668]
+[node name="Race" type="Node3D" parent="." unique_id=2142035687]
 
-[node name="Checkpoints" type="Node3D" parent="Race" unique_id=1447067826]
+[node name="Checkpoints" type="Node3D" parent="Race" unique_id=1362757976]
 
-[node name="Checkpoint0" type="Area3D" parent="Race/Checkpoints" unique_id=38324117]
+[node name="Checkpoint0" type="Area3D" parent="Race/Checkpoints" unique_id=1037183402]
 transform = Transform3D(0.02139194, 0, 0.9997712, 0, 1, 0, -0.9997712, 0, 0.02139194, 109.011765, 0.6, 133.97952)
 
-[node name="@CollisionShape3D@39" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint0" unique_id=940736039]
+[node name="@CollisionShape3D@39" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint0" unique_id=976209132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_m4di2")
 
-[node name="Checkpoint1" type="Area3D" parent="Race/Checkpoints" unique_id=1858916874]
+[node name="Checkpoint1" type="Area3D" parent="Race/Checkpoints" unique_id=356981505]
 transform = Transform3D(0.23147778, 0, 0.97284025, 0, 1.0000001, 0, -0.97284025, 0, 0.23147778, -139.89397, 0.6, 132.02325)
 
-[node name="@CollisionShape3D@40" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint1" unique_id=528746495]
+[node name="@CollisionShape3D@40" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint1" unique_id=2019020704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_h4hd4")
 
-[node name="Checkpoint2" type="Area3D" parent="Race/Checkpoints" unique_id=812158211]
+[node name="Checkpoint2" type="Area3D" parent="Race/Checkpoints" unique_id=1781572]
 transform = Transform3D(0.9977912, 0, 0.06642885, 0, 1, 0, -0.06642885, 0, 0.9977912, -186.09377, 0.6, -31.074139)
 
-[node name="@CollisionShape3D@41" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint2" unique_id=860447059]
+[node name="@CollisionShape3D@41" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint2" unique_id=811558541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_1xmkk")
 
-[node name="Checkpoint3" type="Area3D" parent="Race/Checkpoints" unique_id=1188226806]
+[node name="Checkpoint3" type="Area3D" parent="Race/Checkpoints" unique_id=1707034644]
 transform = Transform3D(-0.99740064, 0, 0.07205549, 0, 1, 0, -0.07205549, 0, -0.99740064, -130.15675, 0.6, -43.03784)
 
-[node name="@CollisionShape3D@42" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint3" unique_id=969078325]
+[node name="@CollisionShape3D@42" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint3" unique_id=586042554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_7pfcb")
 
-[node name="Checkpoint4" type="Area3D" parent="Race/Checkpoints" unique_id=132101132]
+[node name="Checkpoint4" type="Area3D" parent="Race/Checkpoints" unique_id=1522059418]
 transform = Transform3D(0.05946035, 0, -0.9982307, 0, 1.0000001, 0, 0.9982307, 0, 0.05946035, -37.487823, 0.6, 81.972916)
 
-[node name="@CollisionShape3D@43" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint4" unique_id=915635653]
+[node name="@CollisionShape3D@43" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint4" unique_id=1994236329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_5j07y")
 
-[node name="Checkpoint5" type="Area3D" parent="Race/Checkpoints" unique_id=771633234]
+[node name="Checkpoint5" type="Area3D" parent="Race/Checkpoints" unique_id=90442679]
 transform = Transform3D(-0.0026360496, 0.352676, 0.9357418, -5.820766e-11, 0.93574506, -0.35267723, -0.99999654, -0.0009296747, -0.0024666702, -20.534426, 2.1605508, 30.001242)
 
-[node name="@CollisionShape3D@44" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint5" unique_id=1811332231]
+[node name="@CollisionShape3D@44" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint5" unique_id=1451245672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_1qs23")
 
-[node name="Checkpoint6" type="Area3D" parent="Race/Checkpoints" unique_id=780650710]
+[node name="Checkpoint6" type="Area3D" parent="Race/Checkpoints" unique_id=1893806029]
 transform = Transform3D(-0.00037036178, 0.12703028, -0.99189883, 0, 0.99189895, 0.12703028, 1, 4.7047164e-05, -0.0003673614, -20.129976, 0.7036701, -9.999943)
 
-[node name="@CollisionShape3D@45" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint6" unique_id=1885778001]
+[node name="@CollisionShape3D@45" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint6" unique_id=1687555966]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_uoq4x")
 
-[node name="Checkpoint7" type="Area3D" parent="Race/Checkpoints" unique_id=181421901]
+[node name="Checkpoint7" type="Area3D" parent="Race/Checkpoints" unique_id=145241566]
 transform = Transform3D(0.66715026, 0, 0.7449232, 0, 1, 0, -0.7449232, 0, 0.66715026, 163.94896, 0.6, -130.03653)
 
-[node name="@CollisionShape3D@46" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint7" unique_id=1341442222]
+[node name="@CollisionShape3D@46" type="CollisionShape3D" parent="Race/Checkpoints/Checkpoint7" unique_id=1087079838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("BoxShape3D_hq1vv")
 
-[node name="BoostPads" type="Node3D" parent="Race" unique_id=1732931284]
+[node name="BoostPads" type="Node3D" parent="Race" unique_id=1100193370]
 
-[node name="Pad0" type="Area3D" parent="Race/BoostPads" unique_id=1474681651]
+[node name="Pad0" type="Area3D" parent="Race/BoostPads" unique_id=1653887973]
 transform = Transform3D(0.004618196, 0, 0.99998933, 0, 1, 0, -0.99998933, 0, 0.004618196, 99.01281, 0, 133.86337)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad1" type="Area3D" parent="Race/BoostPads" unique_id=391375876]
+[node name="Pad1" type="Area3D" parent="Race/BoostPads" unique_id=1727990522]
 transform = Transform3D(0.0043863296, 0, -0.9999904, 0, 1, 0, 0.9999904, 0, 0.0043863296, -48.632904, 0, -10.067517)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad2" type="Area3D" parent="Race/BoostPads" unique_id=961342553]
+[node name="Pad2" type="Area3D" parent="Race/BoostPads" unique_id=333797351]
 transform = Transform3D(0.8571259, 0, -0.515107, 0, 1, 0, 0.515107, 0, 0.8571259, 167.43434, 0, -37.67174)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad3" type="Area3D" parent="Race/BoostPads" unique_id=1111893795]
+[node name="Pad3" type="Area3D" parent="Race/BoostPads" unique_id=1512025357]
 transform = Transform3D(-0.43953398, 0, 0.89822596, 0, 1, 0, -0.89822596, 0, -0.43953398, 123.28011, 0, -137.7124)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad4" type="Area3D" parent="Race/BoostPads" unique_id=78573611]
+[node name="Pad4" type="Area3D" parent="Race/BoostPads" unique_id=1567806061]
 transform = Transform3D(-0.9991336, 0.0007510389, 0.04161177, 0, 0.9998372, -0.018045776, -0.041618545, -0.01803014, -0.9989709, 105.83385, 0.054096244, -97.14347)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad5" type="Area3D" parent="Race/BoostPads" unique_id=1639883487]
+[node name="Pad5" type="Area3D" parent="Race/BoostPads" unique_id=103168441]
 transform = Transform3D(-0.9991336, 0.0007510389, 0.04161177, 0, 0.9998372, -0.018045776, -0.041618545, -0.01803014, -0.9989709, 99.33948, 0.054096244, -97.413994)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad6" type="Area3D" parent="Race/BoostPads" unique_id=1134285111]
+[node name="Pad6" type="Area3D" parent="Race/BoostPads" unique_id=808995757]
 transform = Transform3D(-0.9991336, 0.0007510389, 0.04161177, 0, 0.9998372, -0.018045776, -0.041618545, -0.01803014, -0.9989709, 92.84511, 0.054096244, -97.68452)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad7" type="Area3D" parent="Race/BoostPads" unique_id=542648907]
+[node name="Pad7" type="Area3D" parent="Race/BoostPads" unique_id=593341124]
 transform = Transform3D(-1, 0, 0, 0, 0.9725793, -0.23257163, 0, -0.23257163, -0.9725793, 106.5, 6.127701, -47.63389)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad8" type="Area3D" parent="Race/BoostPads" unique_id=1132697522]
+[node name="Pad8" type="Area3D" parent="Race/BoostPads" unique_id=1611125771]
 transform = Transform3D(-1, 0, 0, 0, 0.9725793, -0.23257163, 0, -0.23257163, -0.9725793, 100, 6.127701, -47.63389)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad9" type="Area3D" parent="Race/BoostPads" unique_id=210121110]
+[node name="Pad9" type="Area3D" parent="Race/BoostPads" unique_id=255624462]
 transform = Transform3D(-1, 0, 0, 0, 0.9725793, -0.23257163, 0, -0.23257163, -0.9725793, 93.5, 6.127701, -47.63389)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad10" type="Area3D" parent="Race/BoostPads" unique_id=1076478394]
+[node name="Pad10" type="Area3D" parent="Race/BoostPads" unique_id=415826321]
 transform = Transform3D(-0.90611196, 0, -0.42303795, 0, 1, 0, 0.42303795, 0, -0.90611196, 101.91454, 0, 69.78535)
 script = ExtResource("3_8yd4r")
 
-[node name="Pad11" type="Area3D" parent="Race/BoostPads" unique_id=1702717104]
+[node name="Pad11" type="Area3D" parent="Race/BoostPads" unique_id=1534606054]
 transform = Transform3D(-0.50444406, -0.0061791097, -0.8634223, 0, 0.9999745, -0.007156349, 0.86344445, -0.0036099777, -0.5044311, -100.824356, 3.4029493, 72.06873)
 script = ExtResource("3_8yd4r")
 
-[node name="JumpRing" type="Area3D" parent="Race" unique_id=1197311026]
+[node name="JumpRing" type="Area3D" parent="Race" unique_id=324141002]
 transform = Transform3D(-1, 0, 0, 0, 0.99589324, 0.09053575, 0, 0.09053575, -0.99589324, 100, 15, -10)
 script = ExtResource("4_qoiwr")
 radius = 4.5
 
-[node name="WhoopRail" type="Path3D" parent="Race" unique_id=1606389363]
+[node name="WhoopRail" type="Path3D" parent="Race" unique_id=176683601]
 curve = SubResource("Curve3D_ccwir")
 script = ExtResource("5_c2kx6")
 
-[node name="RailKicker" type="StaticBody3D" parent="Race" unique_id=1047139062]
+[node name="RailKicker" type="StaticBody3D" parent="Race" unique_id=1288623557]
 transform = Transform3D(0.01787063, 0, -0.9998403, 0, 1, 0, 0.9998403, 0, 0.01787063, -56.783623, -0.05, -18.468979)
 
-[node name="@CollisionShape3D@47" type="CollisionShape3D" parent="Race/RailKicker" unique_id=1889760705]
+[node name="@CollisionShape3D@47" type="CollisionShape3D" parent="Race/RailKicker" unique_id=60004842]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.6, -3)
 shape = SubResource("ConvexPolygonShape3D_p4et4")
 
-[node name="Mesh" type="MeshInstance3D" parent="Race/RailKicker" unique_id=600919593]
+[node name="Mesh" type="MeshInstance3D" parent="Race/RailKicker" unique_id=1901581430]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.6, -3)
 material_override = SubResource("StandardMaterial3D_c6qi8")
 mesh = SubResource("PrismMesh_e05wq")
 
-[node name="Moguls" type="Node3D" parent="." unique_id=783519035]
+[node name="Moguls" type="Node3D" parent="." unique_id=952249264]
 
-[node name="Mogul0" type="StaticBody3D" parent="Moguls" unique_id=115980610]
+[node name="Mogul0" type="StaticBody3D" parent="Moguls" unique_id=1426437778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.799164, -1.81519, 87.81524)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul0" unique_id=1997417331]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul0" unique_id=1957579389]
 transform = Transform3D(4.6723256, 0, 0, 0, 2.6, 0, 0, 0, 4.1014524, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@48" type="CollisionShape3D" parent="Moguls/Mogul0" unique_id=711817988]
+[node name="@CollisionShape3D@48" type="CollisionShape3D" parent="Moguls/Mogul0" unique_id=1397501821]
 shape = SubResource("ConcavePolygonShape3D_o7r50")
 
-[node name="Mogul1" type="StaticBody3D" parent="Moguls" unique_id=92940327]
+[node name="Mogul1" type="StaticBody3D" parent="Moguls" unique_id=884104646]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.53935, -1.7725222, 75.09967)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul1" unique_id=90634578]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul1" unique_id=525043189]
 transform = Transform3D(4.2404194, 0, 0, 0, 2.6, 0, 0, 0, 4.484127, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@49" type="CollisionShape3D" parent="Moguls/Mogul1" unique_id=1246901249]
+[node name="@CollisionShape3D@49" type="CollisionShape3D" parent="Moguls/Mogul1" unique_id=416617489]
 shape = SubResource("ConcavePolygonShape3D_katow")
 
-[node name="Mogul2" type="StaticBody3D" parent="Moguls" unique_id=1250151613]
+[node name="Mogul2" type="StaticBody3D" parent="Moguls" unique_id=550986392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.82457, -1.788921, 89.05884)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul2" unique_id=1636059892]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul2" unique_id=1830742020]
 transform = Transform3D(4.7950234, 0, 0, 0, 2.6, 0, 0, 0, 4.61516, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@50" type="CollisionShape3D" parent="Moguls/Mogul2" unique_id=1445790843]
+[node name="@CollisionShape3D@50" type="CollisionShape3D" parent="Moguls/Mogul2" unique_id=3492256]
 shape = SubResource("ConcavePolygonShape3D_srysl")
 
-[node name="Mogul3" type="StaticBody3D" parent="Moguls" unique_id=1872990040]
+[node name="Mogul3" type="StaticBody3D" parent="Moguls" unique_id=2024566773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.30214, -1.9471929, 86.964195)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul3" unique_id=1125692548]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul3" unique_id=1082399312]
 transform = Transform3D(4.1750116, 0, 0, 0, 2.6, 0, 0, 0, 4.357804, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@51" type="CollisionShape3D" parent="Moguls/Mogul3" unique_id=931896098]
+[node name="@CollisionShape3D@51" type="CollisionShape3D" parent="Moguls/Mogul3" unique_id=565788172]
 shape = SubResource("ConcavePolygonShape3D_e5nkb")
 
-[node name="Mogul4" type="StaticBody3D" parent="Moguls" unique_id=1535487579]
+[node name="Mogul4" type="StaticBody3D" parent="Moguls" unique_id=644722859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.176468, -1.9143035, 89.09372)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul4" unique_id=1439484919]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul4" unique_id=1948993186]
 transform = Transform3D(4.0227027, 0, 0, 0, 2.6, 0, 0, 0, 3.7524352, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@52" type="CollisionShape3D" parent="Moguls/Mogul4" unique_id=1011814866]
+[node name="@CollisionShape3D@52" type="CollisionShape3D" parent="Moguls/Mogul4" unique_id=2064359398]
 shape = SubResource("ConcavePolygonShape3D_i80cv")
 
-[node name="Mogul5" type="StaticBody3D" parent="Moguls" unique_id=1717204139]
+[node name="Mogul5" type="StaticBody3D" parent="Moguls" unique_id=805634077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.86332, -1.8935428, 94.39998)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul5" unique_id=775764995]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul5" unique_id=493941744]
 transform = Transform3D(4.7080846, 0, 0, 0, 2.6, 0, 0, 0, 5.375683, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@53" type="CollisionShape3D" parent="Moguls/Mogul5" unique_id=574481913]
+[node name="@CollisionShape3D@53" type="CollisionShape3D" parent="Moguls/Mogul5" unique_id=1732239265]
 shape = SubResource("ConcavePolygonShape3D_wsr6h")
 
-[node name="Mogul6" type="StaticBody3D" parent="Moguls" unique_id=131495095]
+[node name="Mogul6" type="StaticBody3D" parent="Moguls" unique_id=890772066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.976383, -1.9648887, 93.77688)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul6" unique_id=1983935673]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul6" unique_id=1409521738]
 transform = Transform3D(4.611162, 0, 0, 0, 2.6, 0, 0, 0, 4.3161855, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@54" type="CollisionShape3D" parent="Moguls/Mogul6" unique_id=410575228]
+[node name="@CollisionShape3D@54" type="CollisionShape3D" parent="Moguls/Mogul6" unique_id=1674039500]
 shape = SubResource("ConcavePolygonShape3D_2dwfd")
 
-[node name="Mogul7" type="StaticBody3D" parent="Moguls" unique_id=143675118]
+[node name="Mogul7" type="StaticBody3D" parent="Moguls" unique_id=683590317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.90249, -1.7619919, 94.620346)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul7" unique_id=1159765466]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul7" unique_id=1842635120]
 transform = Transform3D(4.081011, 0, 0, 0, 2.6, 0, 0, 0, 4.363106, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@55" type="CollisionShape3D" parent="Moguls/Mogul7" unique_id=624813222]
+[node name="@CollisionShape3D@55" type="CollisionShape3D" parent="Moguls/Mogul7" unique_id=644084570]
 shape = SubResource("ConcavePolygonShape3D_x6ltj")
 
-[node name="Mogul8" type="StaticBody3D" parent="Moguls" unique_id=132521383]
+[node name="Mogul8" type="StaticBody3D" parent="Moguls" unique_id=2034611235]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.27075, -1.7717239, 79.00209)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul8" unique_id=829077725]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul8" unique_id=572748683]
 transform = Transform3D(5.177652, 0, 0, 0, 2.6, 0, 0, 0, 4.4841385, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@56" type="CollisionShape3D" parent="Moguls/Mogul8" unique_id=1528561502]
+[node name="@CollisionShape3D@56" type="CollisionShape3D" parent="Moguls/Mogul8" unique_id=1381869176]
 shape = SubResource("ConcavePolygonShape3D_5jwm8")
 
-[node name="Mogul9" type="StaticBody3D" parent="Moguls" unique_id=906028732]
+[node name="Mogul9" type="StaticBody3D" parent="Moguls" unique_id=1954116150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.31911, -1.8593811, 81.98484)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul9" unique_id=1416383734]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul9" unique_id=1234322206]
 transform = Transform3D(4.021725, 0, 0, 0, 2.6, 0, 0, 0, 4.8147187, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@57" type="CollisionShape3D" parent="Moguls/Mogul9" unique_id=1985801522]
+[node name="@CollisionShape3D@57" type="CollisionShape3D" parent="Moguls/Mogul9" unique_id=1247341261]
 shape = SubResource("ConcavePolygonShape3D_td5hs")
 
-[node name="Mogul10" type="StaticBody3D" parent="Moguls" unique_id=1615879838]
+[node name="Mogul10" type="StaticBody3D" parent="Moguls" unique_id=1297555863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.807743, -1.9077971, 76.816666)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul10" unique_id=1816987840]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul10" unique_id=2090466575]
 transform = Transform3D(5.1635194, 0, 0, 0, 2.6, 0, 0, 0, 4.2709913, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@58" type="CollisionShape3D" parent="Moguls/Mogul10" unique_id=550430045]
+[node name="@CollisionShape3D@58" type="CollisionShape3D" parent="Moguls/Mogul10" unique_id=884934930]
 shape = SubResource("ConcavePolygonShape3D_dtt5v")
 
-[node name="Mogul11" type="StaticBody3D" parent="Moguls" unique_id=1810397984]
+[node name="Mogul11" type="StaticBody3D" parent="Moguls" unique_id=2101712858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.952007, -1.9567579, 96.444435)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul11" unique_id=643363803]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul11" unique_id=863072299]
 transform = Transform3D(4.129405, 0, 0, 0, 2.6, 0, 0, 0, 3.7501576, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@59" type="CollisionShape3D" parent="Moguls/Mogul11" unique_id=1403146180]
+[node name="@CollisionShape3D@59" type="CollisionShape3D" parent="Moguls/Mogul11" unique_id=1166490003]
 shape = SubResource("ConcavePolygonShape3D_w4eml")
 
-[node name="Mogul12" type="StaticBody3D" parent="Moguls" unique_id=1241169110]
+[node name="Mogul12" type="StaticBody3D" parent="Moguls" unique_id=939874751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.441113, -1.8672652, 91.88435)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul12" unique_id=2140785876]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul12" unique_id=975250343]
 transform = Transform3D(4.7526937, 0, 0, 0, 2.6, 0, 0, 0, 5.123693, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@60" type="CollisionShape3D" parent="Moguls/Mogul12" unique_id=497710439]
+[node name="@CollisionShape3D@60" type="CollisionShape3D" parent="Moguls/Mogul12" unique_id=1332148210]
 shape = SubResource("ConcavePolygonShape3D_ey2su")
 
-[node name="Mogul13" type="StaticBody3D" parent="Moguls" unique_id=186270502]
+[node name="Mogul13" type="StaticBody3D" parent="Moguls" unique_id=1041513592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.50706, -1.8359882, 77.574356)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul13" unique_id=1172428081]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul13" unique_id=1552307461]
 transform = Transform3D(5.1289806, 0, 0, 0, 2.6, 0, 0, 0, 5.506546, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@61" type="CollisionShape3D" parent="Moguls/Mogul13" unique_id=55505100]
+[node name="@CollisionShape3D@61" type="CollisionShape3D" parent="Moguls/Mogul13" unique_id=1883450575]
 shape = SubResource("ConcavePolygonShape3D_kntee")
 
-[node name="Mogul14" type="StaticBody3D" parent="Moguls" unique_id=1194956957]
+[node name="Mogul14" type="StaticBody3D" parent="Moguls" unique_id=34371622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.302418, -1.7027186, 80.321625)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul14" unique_id=809532798]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul14" unique_id=1468044250]
 transform = Transform3D(4.3462214, 0, 0, 0, 2.6, 0, 0, 0, 5.053659, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@62" type="CollisionShape3D" parent="Moguls/Mogul14" unique_id=764086766]
+[node name="@CollisionShape3D@62" type="CollisionShape3D" parent="Moguls/Mogul14" unique_id=5558417]
 shape = SubResource("ConcavePolygonShape3D_3jtog")
 
-[node name="Mogul15" type="StaticBody3D" parent="Moguls" unique_id=629095399]
+[node name="Mogul15" type="StaticBody3D" parent="Moguls" unique_id=2092444863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.0125, -1.9119196, 82.93367)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul15" unique_id=1544414061]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul15" unique_id=499138906]
 transform = Transform3D(5.15489, 0, 0, 0, 2.6, 0, 0, 0, 4.3749986, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@63" type="CollisionShape3D" parent="Moguls/Mogul15" unique_id=676990444]
+[node name="@CollisionShape3D@63" type="CollisionShape3D" parent="Moguls/Mogul15" unique_id=145342686]
 shape = SubResource("ConcavePolygonShape3D_icghs")
 
-[node name="Mogul16" type="StaticBody3D" parent="Moguls" unique_id=416895644]
+[node name="Mogul16" type="StaticBody3D" parent="Moguls" unique_id=1339281194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.493473, -1.7136325, 74.32658)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul16" unique_id=1097608945]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul16" unique_id=1751682681]
 transform = Transform3D(4.151466, 0, 0, 0, 2.6, 0, 0, 0, 3.691521, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@64" type="CollisionShape3D" parent="Moguls/Mogul16" unique_id=103774230]
+[node name="@CollisionShape3D@64" type="CollisionShape3D" parent="Moguls/Mogul16" unique_id=1464910865]
 shape = SubResource("ConcavePolygonShape3D_rdj06")
 
-[node name="Mogul17" type="StaticBody3D" parent="Moguls" unique_id=246695518]
+[node name="Mogul17" type="StaticBody3D" parent="Moguls" unique_id=31585217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.30926, -1.855212, 95.518166)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul17" unique_id=2142673450]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul17" unique_id=1313450750]
 transform = Transform3D(4.708326, 0, 0, 0, 2.6, 0, 0, 0, 5.1653047, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@65" type="CollisionShape3D" parent="Moguls/Mogul17" unique_id=347129113]
+[node name="@CollisionShape3D@65" type="CollisionShape3D" parent="Moguls/Mogul17" unique_id=101544909]
 shape = SubResource("ConcavePolygonShape3D_o2hlj")
 
-[node name="Mogul18" type="StaticBody3D" parent="Moguls" unique_id=1644956573]
+[node name="Mogul18" type="StaticBody3D" parent="Moguls" unique_id=775125880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.68717, -1.7245785, 79.71755)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul18" unique_id=2027781859]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul18" unique_id=863716936]
 transform = Transform3D(5.1151485, 0, 0, 0, 2.6, 0, 0, 0, 6.118957, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@66" type="CollisionShape3D" parent="Moguls/Mogul18" unique_id=656718165]
+[node name="@CollisionShape3D@66" type="CollisionShape3D" parent="Moguls/Mogul18" unique_id=979716942]
 shape = SubResource("ConcavePolygonShape3D_xywlg")
 
-[node name="Mogul19" type="StaticBody3D" parent="Moguls" unique_id=836360752]
+[node name="Mogul19" type="StaticBody3D" parent="Moguls" unique_id=1962374943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.028416, -1.9926198, 73.681816)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul19" unique_id=667518627]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul19" unique_id=644238040]
 transform = Transform3D(5.0536165, 0, 0, 0, 2.6, 0, 0, 0, 4.407212, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@67" type="CollisionShape3D" parent="Moguls/Mogul19" unique_id=491153238]
+[node name="@CollisionShape3D@67" type="CollisionShape3D" parent="Moguls/Mogul19" unique_id=1728813712]
 shape = SubResource("ConcavePolygonShape3D_ub3u7")
 
-[node name="Mogul20" type="StaticBody3D" parent="Moguls" unique_id=771451273]
+[node name="Mogul20" type="StaticBody3D" parent="Moguls" unique_id=1259905343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.371954, -1.7836466, 85.29292)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul20" unique_id=1225273072]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul20" unique_id=1536923862]
 transform = Transform3D(4.96129, 0, 0, 0, 2.6, 0, 0, 0, 4.663776, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@68" type="CollisionShape3D" parent="Moguls/Mogul20" unique_id=28591958]
+[node name="@CollisionShape3D@68" type="CollisionShape3D" parent="Moguls/Mogul20" unique_id=234318853]
 shape = SubResource("ConcavePolygonShape3D_m8wof")
 
-[node name="Mogul21" type="StaticBody3D" parent="Moguls" unique_id=1678214196]
+[node name="Mogul21" type="StaticBody3D" parent="Moguls" unique_id=1051482395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.08442, -1.8149768, 94.24775)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul21" unique_id=658731495]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul21" unique_id=2099601736]
 transform = Transform3D(4.0689716, 0, 0, 0, 2.6, 0, 0, 0, 4.509111, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@69" type="CollisionShape3D" parent="Moguls/Mogul21" unique_id=364158164]
+[node name="@CollisionShape3D@69" type="CollisionShape3D" parent="Moguls/Mogul21" unique_id=1467354269]
 shape = SubResource("ConcavePolygonShape3D_3v20x")
 
-[node name="Mogul22" type="StaticBody3D" parent="Moguls" unique_id=386126001]
+[node name="Mogul22" type="StaticBody3D" parent="Moguls" unique_id=1024139255]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.098234, -1.7124453, 94.009094)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul22" unique_id=1147334449]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul22" unique_id=564095800]
 transform = Transform3D(4.979298, 0, 0, 0, 2.6, 0, 0, 0, 4.447003, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@70" type="CollisionShape3D" parent="Moguls/Mogul22" unique_id=2077871073]
+[node name="@CollisionShape3D@70" type="CollisionShape3D" parent="Moguls/Mogul22" unique_id=952955375]
 shape = SubResource("ConcavePolygonShape3D_mwkxw")
 
-[node name="Mogul23" type="StaticBody3D" parent="Moguls" unique_id=568070960]
+[node name="Mogul23" type="StaticBody3D" parent="Moguls" unique_id=3620261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.904465, -1.8139561, 70.834274)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul23" unique_id=606931253]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul23" unique_id=53462357]
 transform = Transform3D(4.2237515, 0, 0, 0, 2.6, 0, 0, 0, 4.604495, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@71" type="CollisionShape3D" parent="Moguls/Mogul23" unique_id=702728562]
+[node name="@CollisionShape3D@71" type="CollisionShape3D" parent="Moguls/Mogul23" unique_id=1362688189]
 shape = SubResource("ConcavePolygonShape3D_vla3c")
 
-[node name="Mogul24" type="StaticBody3D" parent="Moguls" unique_id=357299253]
+[node name="Mogul24" type="StaticBody3D" parent="Moguls" unique_id=2143781359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.572862, -1.8924776, 92.581116)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul24" unique_id=799712518]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul24" unique_id=1673431016]
 transform = Transform3D(4.172638, 0, 0, 0, 2.6, 0, 0, 0, 4.2888155, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@72" type="CollisionShape3D" parent="Moguls/Mogul24" unique_id=1796150686]
+[node name="@CollisionShape3D@72" type="CollisionShape3D" parent="Moguls/Mogul24" unique_id=1062788363]
 shape = SubResource("ConcavePolygonShape3D_mqxov")
 
-[node name="Mogul25" type="StaticBody3D" parent="Moguls" unique_id=683081177]
+[node name="Mogul25" type="StaticBody3D" parent="Moguls" unique_id=1752527772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.617468, -1.7887206, 75.52132)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul25" unique_id=170544275]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul25" unique_id=517624443]
 transform = Transform3D(4.850155, 0, 0, 0, 2.6, 0, 0, 0, 4.8070674, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@73" type="CollisionShape3D" parent="Moguls/Mogul25" unique_id=554892292]
+[node name="@CollisionShape3D@73" type="CollisionShape3D" parent="Moguls/Mogul25" unique_id=673995059]
 shape = SubResource("ConcavePolygonShape3D_raq87")
 
-[node name="Mogul26" type="StaticBody3D" parent="Moguls" unique_id=1724863984]
+[node name="Mogul26" type="StaticBody3D" parent="Moguls" unique_id=1556284792]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7922277, -1.7223495, 79.3432)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul26" unique_id=1363883628]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul26" unique_id=509494157]
 transform = Transform3D(4.4890776, 0, 0, 0, 2.6, 0, 0, 0, 5.377005, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@74" type="CollisionShape3D" parent="Moguls/Mogul26" unique_id=1489204012]
+[node name="@CollisionShape3D@74" type="CollisionShape3D" parent="Moguls/Mogul26" unique_id=580216447]
 shape = SubResource("ConcavePolygonShape3D_h3ryq")
 
-[node name="Mogul27" type="StaticBody3D" parent="Moguls" unique_id=291795655]
+[node name="Mogul27" type="StaticBody3D" parent="Moguls" unique_id=1769634846]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1734767, -1.7159765, 72.586105)
 metadata/surface = "sand"
 
-[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul27" unique_id=1019940759]
+[node name="Mesh" type="MeshInstance3D" parent="Moguls/Mogul27" unique_id=1343598595]
 transform = Transform3D(4.247874, 0, 0, 0, 2.6, 0, 0, 0, 4.230512, 0, 0, 0)
 material_override = SubResource("ShaderMaterial_wyfr1")
 mesh = SubResource("SphereMesh_jveuo")
 
-[node name="@CollisionShape3D@75" type="CollisionShape3D" parent="Moguls/Mogul27" unique_id=1489490791]
+[node name="@CollisionShape3D@75" type="CollisionShape3D" parent="Moguls/Mogul27" unique_id=1765972118]
 shape = SubResource("ConcavePolygonShape3D_41tyu")
 
-[node name="Scenery" type="Node3D" parent="." unique_id=1849617096]
+[node name="Scenery" type="Node3D" parent="." unique_id=1588207144]
 
-[node name="Grandstands" type="Node3D" parent="Scenery" unique_id=776137396]
+[node name="Grandstands" type="Node3D" parent="Scenery" unique_id=1385290191]
 
-[node name="Stand0_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=660556570]
+[node name="Stand0_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=2147334861]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -166)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_d7dyq")
 
-[node name="Stand0_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1977991944]
+[node name="Stand0_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=998353890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -170)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_qdpgr")
 
-[node name="Stand0_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=28075611]
+[node name="Stand0_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=253845672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -174)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_oy0et")
 
-[node name="Stand0_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1693650743]
+[node name="Stand0_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1539458632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, -178)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_7cc4q")
 
-[node name="Stand0_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=814021676]
+[node name="Stand0_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=89737185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -182)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_y45u3")
 
-[node name="Stand0_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=659105096]
+[node name="Stand0_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1353989795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, -186)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_gupb0")
 
-[node name="Stand0_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=987477375]
+[node name="Stand0_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=221004229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -190)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_ibf7g")
 
-[node name="Stand0_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=798494198]
+[node name="Stand0_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1986510706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5, -194)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_7a5eq")
 
-[node name="Stand180_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=2040895770]
+[node name="Stand180_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1982950430]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.2453663e-07, 3, 166)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_8xiof")
 
-[node name="Stand180_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1931550370]
+[node name="Stand180_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=2130971556]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.742278e-07, 4.5, 170)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_ms7eo")
 
-[node name="Stand180_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1104103047]
+[node name="Stand180_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1410117161]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.2239188e-06, 6, 174)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_s1dwr")
 
-[node name="Stand180_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=46070133]
+[node name="Stand180_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=671437923]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.57361e-06, 7.5, 178)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_k0bwu")
 
-[node name="Stand180_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=266026720]
+[node name="Stand180_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1822933730]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.9233012e-06, 9, 182)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_rpl3q")
 
-[node name="Stand180_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=13445981]
+[node name="Stand180_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=376794960]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.272992e-06, 10.5, 186)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_ghn4j")
 
-[node name="Stand180_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1425860989]
+[node name="Stand180_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1430710971]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.6226833e-06, 12, 190)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_lq7pa")
 
-[node name="Stand180_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=143950033]
+[node name="Stand180_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1246147641]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.9723744e-06, 13.5, 194)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_p5hsa")
 
-[node name="Stand-90_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=2000753992]
+[node name="Stand-90_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=690514524]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 206, 3, 2.6226832e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_a5w1r")
 
-[node name="Stand-90_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=713488332]
+[node name="Stand-90_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=2113273236]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 210, 4.5, 4.371139e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_2ghdb")
 
-[node name="Stand-90_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1468726046]
+[node name="Stand-90_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=2132660194]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 214, 6, 6.119594e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_njuyo")
 
-[node name="Stand-90_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1533594006]
+[node name="Stand-90_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=147127553]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 218, 7.5, 7.86805e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_3nng7")
 
-[node name="Stand-90_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1651861368]
+[node name="Stand-90_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=84544290]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 222, 9, 9.616506e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_4u6l5")
 
-[node name="Stand-90_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1450223305]
+[node name="Stand-90_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1800189391]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 226, 10.5, 1.136496e-06)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_tjoin")
 
-[node name="Stand-90_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1226052896]
+[node name="Stand-90_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=937858911]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 230, 12, 1.3113416e-06)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_1qyn4")
 
-[node name="Stand-90_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=484897541]
+[node name="Stand-90_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1096053044]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 234, 13.5, 1.4861872e-06)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_yam1e")
 
-[node name="Stand90_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=724041536]
+[node name="Stand90_0" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1896553622]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -206, 3, 2.6226832e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_i1jpm")
 
-[node name="Stand90_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=591887886]
+[node name="Stand90_1" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=352396888]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -210, 4.5, 4.371139e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_qas6a")
 
-[node name="Stand90_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1637613941]
+[node name="Stand90_2" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1624086476]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -214, 6, 6.119594e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_di5wq")
 
-[node name="Stand90_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=173205001]
+[node name="Stand90_3" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=894956352]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -218, 7.5, 7.86805e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_a31ui")
 
-[node name="Stand90_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=519886479]
+[node name="Stand90_4" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1791034259]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -222, 9, 9.616506e-07)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_3fklc")
 
-[node name="Stand90_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=797127672]
+[node name="Stand90_5" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=329734112]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -226, 10.5, 1.136496e-06)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_k2wxv")
 
-[node name="Stand90_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1970220316]
+[node name="Stand90_6" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1219656541]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -230, 12, 1.3113416e-06)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_tdkpy")
 
-[node name="Stand90_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=226397662]
+[node name="Stand90_7" type="MeshInstance3D" parent="Scenery/Grandstands" unique_id=1142442489]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -234, 13.5, 1.4861872e-06)
 material_override = SubResource("StandardMaterial3D_0uyv3")
 mesh = SubResource("BoxMesh_8kqed")
 
-[node name="Crowd" type="MultiMeshInstance3D" parent="Scenery/Grandstands" unique_id=2008353724]
+[node name="Crowd" type="MultiMeshInstance3D" parent="Scenery/Grandstands" unique_id=1777037923]
 material_override = SubResource("StandardMaterial3D_px70l")
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_61a8e")
 
-[node name="LightTowers" type="Node3D" parent="Scenery" unique_id=947190491]
+[node name="LightTowers" type="Node3D" parent="Scenery" unique_id=860142997]
 
-[node name="Pole0" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=2114277008]
+[node name="Pole0" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1612374913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -220, 35, -180)
 material_override = SubResource("StandardMaterial3D_pw5c2")
 mesh = SubResource("CylinderMesh_le6ej")
 
-[node name="Lamps0" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1622110715]
+[node name="Lamps0" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1270723316]
 transform = Transform3D(-0.63323784, 0.39819783, -0.6636629, 0, 0.857493, 0.51449585, 0.7739573, 0.32579824, -0.54299694, -220, 72, -180)
 material_override = SubResource("StandardMaterial3D_4ituc")
 mesh = SubResource("BoxMesh_cti61")
 
-[node name="Light0" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=811618327]
+[node name="Light0" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=655625978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200.65106, 66, -164.16905)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.4
 omni_range = 260.0
 omni_attenuation = 1.2
 
-[node name="Pole1" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1415773844]
+[node name="Pole1" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1758245015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 35, -180)
 material_override = SubResource("StandardMaterial3D_pw5c2")
 mesh = SubResource("CylinderMesh_bqgot")
 
-[node name="Lamps1" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=581464467]
+[node name="Lamps1" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=571374613]
 transform = Transform3D(-0.63323784, -0.39819783, 0.6636629, 0, 0.857493, 0.51449585, -0.7739573, 0.32579824, -0.54299694, 220, 72, -180)
 material_override = SubResource("StandardMaterial3D_4ituc")
 mesh = SubResource("BoxMesh_lymub")
 
-[node name="Light1" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=1265336428]
+[node name="Light1" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=1903363449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200.65106, 66, -164.16905)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.4
 omni_range = 260.0
 omni_attenuation = 1.2
 
-[node name="Pole2" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=620524222]
+[node name="Pole2" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1321393297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -220, 35, 180)
 material_override = SubResource("StandardMaterial3D_pw5c2")
 mesh = SubResource("CylinderMesh_olfso")
 
-[node name="Lamps2" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=148695476]
+[node name="Lamps2" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1987045328]
 transform = Transform3D(0.63323784, 0.39819783, -0.6636629, 0, 0.857493, 0.51449585, 0.7739573, -0.32579824, 0.54299694, -220, 72, 180)
 material_override = SubResource("StandardMaterial3D_4ituc")
 mesh = SubResource("BoxMesh_k2tls")
 
-[node name="Light2" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=577699246]
+[node name="Light2" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=689609350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200.65106, 66, 164.16905)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.4
 omni_range = 260.0
 omni_attenuation = 1.2
 
-[node name="Pole3" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=678936174]
+[node name="Pole3" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=2063231690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 35, 180)
 material_override = SubResource("StandardMaterial3D_pw5c2")
 mesh = SubResource("CylinderMesh_4xbqj")
 
-[node name="Lamps3" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1385920002]
+[node name="Lamps3" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=597779935]
 transform = Transform3D(0.63323784, -0.39819783, 0.6636629, 0, 0.857493, 0.51449585, -0.7739573, -0.32579824, 0.54299694, 220, 72, 180)
 material_override = SubResource("StandardMaterial3D_4ituc")
 mesh = SubResource("BoxMesh_7b2aq")
 
-[node name="Light3" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=954438931]
+[node name="Light3" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=599125482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200.65106, 66, 164.16905)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.4
 omni_range = 260.0
 omni_attenuation = 1.2
 
-[node name="Pole4" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1994642137]
+[node name="Pole4" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=420060956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35, -200)
 material_override = SubResource("StandardMaterial3D_pw5c2")
 mesh = SubResource("CylinderMesh_a1ev8")
 
-[node name="Lamps4" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=374190690]
+[node name="Lamps4" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=768249798]
 transform = Transform3D(-1, 0, 0, 0, 0.8574929, 0.5144958, 0, 0.5144958, -0.8574929, 0, 72, -200)
 material_override = SubResource("StandardMaterial3D_4ituc")
 mesh = SubResource("BoxMesh_5702a")
 
-[node name="Light4" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=1990973049]
+[node name="Light4" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=804140954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 66, -175)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.4
 omni_range = 260.0
 omni_attenuation = 1.2
 
-[node name="Pole5" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=178780500]
+[node name="Pole5" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=38553595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35, 200)
 material_override = SubResource("StandardMaterial3D_pw5c2")
 mesh = SubResource("CylinderMesh_c55so")
 
-[node name="Lamps5" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1177868869]
+[node name="Lamps5" type="MeshInstance3D" parent="Scenery/LightTowers" unique_id=1686960960]
 transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0, 72, 200)
 material_override = SubResource("StandardMaterial3D_4ituc")
 mesh = SubResource("BoxMesh_n7rrb")
 
-[node name="Light5" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=1424196427]
+[node name="Light5" type="OmniLight3D" parent="Scenery/LightTowers" unique_id=2121582613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 66, 175)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.4
 omni_range = 260.0
 omni_attenuation = 1.2
 
-[node name="Berms" type="Node3D" parent="Scenery" unique_id=1808205564]
+[node name="Berms" type="Node3D" parent="Scenery" unique_id=1682553585]
 
-[node name="Berm" type="MeshInstance3D" parent="Scenery/Berms" unique_id=1264251656]
+[node name="Berm" type="MeshInstance3D" parent="Scenery/Berms" unique_id=1211633476]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, -50)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="Scenery/Berms" unique_id=700191612]
+[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="Scenery/Berms" unique_id=1042510347]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, -34)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="@MeshInstance3D@77" type="MeshInstance3D" parent="Scenery/Berms" unique_id=102477027]
+[node name="@MeshInstance3D@77" type="MeshInstance3D" parent="Scenery/Berms" unique_id=394138676]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, -18)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="Scenery/Berms" unique_id=171095748]
+[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="Scenery/Berms" unique_id=582009474]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, -2)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="@MeshInstance3D@79" type="MeshInstance3D" parent="Scenery/Berms" unique_id=592986711]
+[node name="@MeshInstance3D@79" type="MeshInstance3D" parent="Scenery/Berms" unique_id=1177422754]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, 14)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="Scenery/Berms" unique_id=982614920]
+[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="Scenery/Berms" unique_id=515187129]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, 30)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="@MeshInstance3D@81" type="MeshInstance3D" parent="Scenery/Berms" unique_id=1481623140]
+[node name="@MeshInstance3D@81" type="MeshInstance3D" parent="Scenery/Berms" unique_id=446955196]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, 46)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="@MeshInstance3D@82" type="MeshInstance3D" parent="Scenery/Berms" unique_id=1266759386]
+[node name="@MeshInstance3D@82" type="MeshInstance3D" parent="Scenery/Berms" unique_id=1550290863]
 transform = Transform3D(7.5, 0, 0, 0, 3.2, 0, 0, 0, 9.5, -156, -0.4, 62)
 material_override = SubResource("ShaderMaterial_rgi8d")
 mesh = SubResource("SphereMesh_drqud")
 
-[node name="StartArea" type="Node3D" parent="Scenery" unique_id=1801209574]
+[node name="StartArea" type="Node3D" parent="Scenery" unique_id=1500142398]
 
-[node name="GantryLeg-1" type="StaticBody3D" parent="Scenery/StartArea" unique_id=1045204441]
+[node name="GantryLeg-1" type="StaticBody3D" parent="Scenery/StartArea" unique_id=1036611307]
 transform = Transform3D(0.02139194, 0, 0.9997712, 0, 1, 0, -0.9997712, 0, 0.02139194, 108.6588, 7, 150.47575)
 
-[node name="@CollisionShape3D@83" type="CollisionShape3D" parent="Scenery/StartArea/GantryLeg-1" unique_id=1411306151]
+[node name="@CollisionShape3D@83" type="CollisionShape3D" parent="Scenery/StartArea/GantryLeg-1" unique_id=2114337726]
 shape = SubResource("BoxShape3D_euhsl")
 
-[node name="Mesh" type="MeshInstance3D" parent="Scenery/StartArea/GantryLeg-1" unique_id=1235690964]
+[node name="Mesh" type="MeshInstance3D" parent="Scenery/StartArea/GantryLeg-1" unique_id=1217307510]
 material_override = SubResource("StandardMaterial3D_p3rr5")
 mesh = SubResource("BoxMesh_xqb48")
 
-[node name="GantryLeg1" type="StaticBody3D" parent="Scenery/StartArea" unique_id=1825433825]
+[node name="GantryLeg1" type="StaticBody3D" parent="Scenery/StartArea" unique_id=1959458782]
 transform = Transform3D(0.02139194, 0, 0.9997712, 0, 1, 0, -0.9997712, 0, 0.02139194, 109.36473, 7, 117.4833)
 
-[node name="@CollisionShape3D@84" type="CollisionShape3D" parent="Scenery/StartArea/GantryLeg1" unique_id=349205702]
+[node name="@CollisionShape3D@84" type="CollisionShape3D" parent="Scenery/StartArea/GantryLeg1" unique_id=535409600]
 shape = SubResource("BoxShape3D_7a5dq")
 
-[node name="Mesh" type="MeshInstance3D" parent="Scenery/StartArea/GantryLeg1" unique_id=1330919565]
+[node name="Mesh" type="MeshInstance3D" parent="Scenery/StartArea/GantryLeg1" unique_id=692277771]
 material_override = SubResource("StandardMaterial3D_p3rr5")
 mesh = SubResource("BoxMesh_h1776")
 
-[node name="GantryBeam" type="MeshInstance3D" parent="Scenery/StartArea" unique_id=1332608805]
+[node name="GantryBeam" type="MeshInstance3D" parent="Scenery/StartArea" unique_id=600940915]
 transform = Transform3D(0.02139194, 0, 0.9997712, 0, 1, 0, -0.9997712, 0, 0.02139194, 109.011765, 14, 133.97952)
 material_override = SubResource("ShaderMaterial_hm228")
 mesh = SubResource("BoxMesh_w85ys")
 
-[node name="StartLabel" type="Label3D" parent="Scenery/StartArea" unique_id=183877211]
+[node name="StartLabel" type="Label3D" parent="Scenery/StartArea" unique_id=1740351096]
 transform = Transform3D(0.02139194, 0, 0.9997712, 0, 1, 0, -0.9997712, 0, 0.02139194, 109.91156, 14, 133.99878)
 pixel_size = 0.012
 text = "START  ·  FINISH"
 font_size = 160
 outline_size = 24
 
-[node name="FinishStripe" type="MeshInstance3D" parent="Scenery/StartArea" unique_id=1115085900]
+[node name="FinishStripe" type="MeshInstance3D" parent="Scenery/StartArea" unique_id=1892457666]
 transform = Transform3D(0.02139194, 0, 0.9997712, 0, 1, 0, -0.9997712, 0, 0.02139194, 109.011765, 0.05, 133.97952)
 material_override = SubResource("ShaderMaterial_hm228")
 mesh = SubResource("PlaneMesh_hupys")
@@ -2379,10 +2379,10 @@ model = ExtResource("8_oy3aq")
 model_length = 2.1
 kill_height = -9.0
 
-[node name="Ghost" type="Node3D" parent="." unique_id=869949151]
+[node name="Ghost" type="Node3D" parent="." unique_id=1896438409]
 script = ExtResource("9_we8bj")
 
-[node name="ChaseCamera" type="Camera3D" parent="." unique_id=2077688670 node_paths=PackedStringArray("target")]
+[node name="ChaseCamera" type="Camera3D" parent="." unique_id=370058781 node_paths=PackedStringArray("target")]
 far = 1500.0
 script = ExtResource("10_4djfj")
 target = NodePath("../Car")
@@ -2392,42 +2392,43 @@ script = ExtResource("12_ytlrb")
 car = NodePath("../Car")
 show_controls = false
 
-[node name="RaceHUD" type="CanvasLayer" parent="." unique_id=616659765]
+[node name="RaceHUD" type="CanvasLayer" parent="." unique_id=2063868725]
 script = ExtResource("13_boc5n")
 
-[node name="Ambience" type="Node3D" parent="." unique_id=969082438]
+[node name="Ambience" type="Node3D" parent="." unique_id=334270983]
 script = ExtResource("14_1pvpg")
 wind_db = -80.0
 crowd_range = 90.0
 
-[node name="Crowd0" type="Marker3D" parent="Ambience" unique_id=543689009]
+[node name="Crowd0" type="Marker3D" parent="Ambience" unique_id=694322154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -170)
 
-[node name="Crowd1" type="Marker3D" parent="Ambience" unique_id=921213678]
+[node name="Crowd1" type="Marker3D" parent="Ambience" unique_id=453695202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 170)
 
-[node name="Crowd2" type="Marker3D" parent="Ambience" unique_id=167248815]
+[node name="Crowd2" type="Marker3D" parent="Ambience" unique_id=1352496335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210, 8, 0)
 
-[node name="Crowd3" type="Marker3D" parent="Ambience" unique_id=1642712538]
+[node name="Crowd3" type="Marker3D" parent="Ambience" unique_id=60152376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -210, 8, 0)
 
-[node name="Crowd4" type="Marker3D" parent="Ambience" unique_id=436433770]
+[node name="Crowd4" type="Marker3D" parent="Ambience" unique_id=406207824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 8, 170)
 
-[node name="Crowd5" type="Marker3D" parent="Ambience" unique_id=504475317]
+[node name="Crowd5" type="Marker3D" parent="Ambience" unique_id=1740801121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 8, 170)
 
-[node name="Crowd6" type="Marker3D" parent="Ambience" unique_id=656377290]
+[node name="Crowd6" type="Marker3D" parent="Ambience" unique_id=533641527]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 8, -170)
 
-[node name="Crowd7" type="Marker3D" parent="Ambience" unique_id=2038523659]
+[node name="Crowd7" type="Marker3D" parent="Ambience" unique_id=2068219747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 8, -170)
 
-[node name="RaceManager" type="Node" parent="." unique_id=2052527258 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
+[node name="RaceManager" type="Node" parent="." unique_id=1854737982 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
 script = ExtResource("15_3pk0d")
 track_id = "dirt_stadium"
 track_name = "Dirt Stadium"
+music_track = "stadium"
 car = NodePath("../Car")
 checkpoints_root = NodePath("../Race/Checkpoints")
 main_route = NodePath("../Roads/MainRoad")
