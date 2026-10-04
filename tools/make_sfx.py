@@ -73,7 +73,7 @@ def reverb(x, sec=1.2, wet=0.25):
 
 # Sounds made from Rauel's own recordings (tools/make_recorded_sfx.py).
 # The synthesizer leaves these alone.
-RECORDED = {"engine_loop.wav", "boost_loop.wav"}
+RECORDED = set()
 
 
 def save(name, x, stereo=False):

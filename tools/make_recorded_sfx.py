@@ -19,12 +19,8 @@ OUT = os.path.join(HERE, "..", "assets", "sfx")
 SR = 48000
 
 SOUNDS = [
-    # (source, game file, pitch, target RMS)
-    # Motor whine: the game raises the pitch with speed (about 1.3x at full
-    # throttle and top speed), so store it lower to sound as recorded there.
-    ("Car_Going.wav", "engine_loop.wav", 1 / 1.3, 0.2),
-    # Boost whine: played as is.
-    ("Car_Boost.wav", "boost_loop.wav", 1.0, 0.09),
+    # (source, game file, pitch, target RMS), e.g.
+    # ("My_Motor.wav", "engine_loop.wav", 1 / 1.3, 0.2),
 ]
 
 
