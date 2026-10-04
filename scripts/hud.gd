@@ -22,6 +22,9 @@ func _ready() -> void:
 	$ControlsLabel.visible = show_controls
 	if car:
 		car.trick_landed.connect(_on_trick)
+		car.slammed.connect(func(to_wall: bool):
+			_trick_text = "WALL SLAM!" if to_wall else "SLAM!"
+			_trick_left = 0.7)
 
 
 func _on_trick(flips: int, gain: float) -> void:
@@ -42,6 +45,8 @@ func _process(delta: float) -> void:
 		state = _trick_text
 	elif car.is_grinding:
 		state = "GRIND!"
+	elif car.wall_ride_left > 0.0 and car.is_on_floor() and car.global_basis.y.y < 0.7:
+		state = "WALL RIDE"
 	elif car.is_hovering:
 		state = "HOVER"
 	elif car.is_surging():

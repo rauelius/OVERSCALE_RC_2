@@ -33,6 +33,8 @@ signal hit_taken
 signal shield_changed(up: bool)
 ## Landed a flip in the air (flips = how many full turns).
 signal trick_landed(flips: int, boost_gained: float)
+## A slam in the air: toward the ground (to_wall false) or onto a wall.
+signal slammed(to_wall: bool)
 
 @export_group("Model")
 ## A 3D model (.glb / .gltf / .tscn) to use instead of the placeholder boxes.
@@ -162,6 +164,17 @@ signal trick_landed(flips: int, boost_gained: float)
 ## After jumping off a magnetic surface, ignore magnets for this long.
 @export var magnet_release_time := 0.4
 
+@export_group("Slam and Wall Ride")
+## Tap drift in the air to slam: straight down onto the ground, or, while
+## steering toward a wall that's close by, sideways into the wall to ride it.
+@export var slam_speed := 32.0
+## How far away a wall can be and still be slammed onto.
+@export var slam_reach := 7.0
+## How long any wall holds you after a slam (purple magnetic surfaces hold
+## you for good). Drop below wall_ride_min_speed and you fall off.
+@export var wall_ride_time := 4.0
+@export var wall_ride_min_speed := 18.0
+
 @export_group("Grinding")
 ## How far to the side of a rail (in units) you can be and still land on it.
 @export var grind_catch_width := 1.0
@@ -240,6 +253,11 @@ var _fx: CarEffects
 var _jumps_left := 0
 ## True while hovering on the jump button (see hover_drain).
 var is_hovering := false
+## Wall ride: seconds left that any surface holds the car like a magnet.
+var wall_ride_left := 0.0
+var _slam_normal := Vector3.ZERO   # slamming sideways: the wall we're heading for
+var _slam_left := 0.0
+var _on_ride_wall := false        # stuck to an ordinary wall by a wall ride
 var _drift_direction := 0.0
 var _spawn_transform: Transform3D
 var _magnet_release_left := 0.0
@@ -400,6 +418,7 @@ func _physics_process(delta: float) -> void:
 	_update_steering(steer, on_floor, delta)
 	_update_velocity(on_floor, delta)
 	_update_jump(on_floor)
+	_update_slam(on_floor, steer, delta)
 
 	# Tell Godot which way is "up" for this car, so is_on_floor() works on
 	# walls and ceilings too.
@@ -418,6 +437,8 @@ func respawn() -> void:
 		_end_grind(Vector3.ZERO)
 	global_transform = _spawn_transform
 	is_hovering = false
+	wall_ride_left = 0.0
+	_slam_left = 0.0
 	speed = respawn_speed
 	velocity = -_spawn_transform.basis.z * respawn_speed
 	_pad_boost_left = 0.0
@@ -533,6 +554,10 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 		var collider := hit["collider"] as Node
 		surface = _surface_of(collider)
 		var magnetic := collider != null and collider.is_in_group("magnetic")
+		_on_ride_wall = false
+		if not magnetic and wall_ride_left > 0.0 and absf(speed) >= wall_ride_min_speed and normal.y < 0.8:
+			magnetic = true   # wall ride: this wall holds us for now
+			_on_ride_wall = true
 		if magnetic and _magnet_release_left <= 0.0:
 			on_magnetic = true
 			target_up = normal
@@ -547,6 +572,14 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 		elif on_floor and normal.angle_to(Vector3.UP) < deg_to_rad(max_normal_slope_deg):
 			target_up = normal
 			rate = surface_align_speed
+	if _slam_left > 0.0 and _slam_normal != Vector3.ZERO:
+		if on_floor and global_basis.y.dot(_slam_normal) > 0.9:
+			_slam_left = 0.0   # wheels on the wall: the wall ride takes over
+		else:
+			# Slamming into a wall: turn the wheels toward it and get pulled in.
+			on_magnetic = true
+			target_up = _slam_normal
+			rate = 18.0
 	if not on_floor and not on_magnetic and _air_flip(delta):
 		return   # flipping: the stick is in charge, don't auto-level
 	if not on_floor and _trick_pitch != 0.0:
@@ -557,6 +590,48 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 ## Flip the car nose over tail in the air. Returns true while the player is
 ## flipping. Close to the ground while upside down, auto-level takes over so
 ## you can't land on your roof.
+func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
+	_slam_left = maxf(_slam_left - delta, 0.0)
+	if wall_ride_left > 0.0:
+		wall_ride_left = maxf(wall_ride_left - delta, 0.0)
+		# Back on level ground, or too slow: the wall ride is over.
+		if (on_floor and global_basis.y.y > 0.85) or absf(speed) < wall_ride_min_speed * 0.8:
+			wall_ride_left = 0.0
+	if on_floor or is_grinding or _spin_left > 0.0 or not _just_pressed("drift"):
+		return
+	if _air_time < 0.12:
+		return   # just left the ground: that drift press is for the landing
+	is_hovering = false
+	_trick_pitch = 0.0
+	# Steering toward a wall that's close by? Slam onto it.
+	if absf(steer) > 0.3:
+		var side := -global_basis.x * signf(steer)   # steer > 0 is left
+		side.y = 0.0
+		if side.length() > 0.1:
+			side = side.normalized()
+			var from := global_position + Vector3.UP * 0.4
+			var q := PhysicsRayQueryParameters3D.create(from, from + side * slam_reach)
+			q.exclude = [get_rid()]
+			var hit := get_world_3d().direct_space_state.intersect_ray(q)
+			if not hit.is_empty():
+				var n: Vector3 = hit["normal"]
+				if absf(n.y) < 0.6:   # steep enough to be a wall
+					_slam_normal = n
+					_slam_left = 0.6
+					_yaw_rate = 0.0   # don't carry the turn onto the wall (it'd point you up it)
+					wall_ride_left = wall_ride_time
+					_magnet_release_left = 0.0
+					var along := velocity - n * velocity.dot(n)
+					along.y = maxf(along.y, 0.0)
+					velocity = along - n * slam_speed
+					speed = maxf(absf(speed), wall_ride_min_speed + 4.0)
+					slammed.emit(true)
+					return
+	# Otherwise: straight down.
+	velocity.y = minf(velocity.y, -slam_speed)
+	slammed.emit(false)
+
+
 func _air_flip(delta: float) -> bool:
 	var pitch := _strength("pitch_down") - _strength("pitch_up")
 	if absf(pitch) < 0.15:
@@ -735,6 +810,9 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 		along = along.lerp(forward * speed, 1.0 - exp(-current_grip * delta))
 		# Press gently into the surface so we stay attached over bumps.
 		velocity = along - up * 1.0
+		if _on_ride_wall:
+			# Riding an ordinary wall: you slowly slide down it.
+			velocity += (Vector3.DOWN - up * Vector3.DOWN.dot(up)) * 1.0
 		return
 
 	if _trick_pitch != 0.0:
@@ -762,6 +840,8 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 		is_hovering = false
 	if on_magnetic:
 		velocity -= up * magnet_strength * delta  # Pulled toward the magnetic surface.
+		if _on_ride_wall:
+			velocity += Vector3.DOWN * gravity * 0.2 * delta   # ordinary walls: slowly slide down
 	else:
 		velocity += Vector3.DOWN * gravity * delta
 
