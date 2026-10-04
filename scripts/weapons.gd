@@ -5,19 +5,27 @@ extends RefCounted
 ##   balloon — Water Balloon: lobbed forward; bursts into a slippery puddle,
 ##             or soaks a car directly (spin out).
 ##   shield  — Bubble Shield: blocks the next hit, for a while.
+##   magnet  — Magnet: locks on to the car ahead and tows you to it, then
+##             lets go with a slingshot and steals some of its boost.
+##   surge   — Battery Surge: a fresh battery. Faster than boost for a few
+##             seconds, full meter, and any car you touch gets zapped.
 ## Who gets what depends on your place: the further back, the better.
 
-const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD"}
-const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85)}
+const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
+		"magnet": "MAGNET", "surge": "BATTERY SURGE"}
+const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
+		"magnet": Color(1.0, 0.25, 0.3), "surge": Color(0.55, 0.8, 1.0)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
 static func roll(place: int, total: int) -> String:
 	var back := 0.0 if total <= 1 else float(place - 1) / float(total - 1)   # 0 = leader, 1 = last
 	var weights := {
-		"shield": lerpf(0.5, 0.1, back),
-		"dart": lerpf(0.45, 0.45, back),
-		"balloon": lerpf(0.05, 0.45, back),
+		"shield": lerpf(0.5, 0.08, back),
+		"dart": lerpf(0.45, 0.3, back),
+		"balloon": lerpf(0.05, 0.3, back),
+		"magnet": lerpf(0.0, 0.2, back),   # catch-up items: never for the leader
+		"surge": lerpf(0.0, 0.16, back),
 	}
 	var sum := 0.0
 	for k in weights:
@@ -36,6 +44,7 @@ static func use(car: RCCar) -> void:
 	if item == "":
 		return
 	car.set_item("")
+	car.item_used.emit(item)
 	var world := car.get_parent()
 	match item:
 		"dart":
@@ -50,6 +59,50 @@ static func use(car: RCCar) -> void:
 			play_at(world, car.global_position, "balloon_throw", -2.0)
 		"shield":
 			car.raise_shield()
+		"magnet":
+			car.start_tow(magnet_target(car))
+		"surge":
+			car.start_surge()
+
+
+## Can this car use its item right now? (A magnet needs someone to grab.)
+static func can_use(car: RCCar) -> bool:
+	if car.item == "magnet":
+		return magnet_target(car) != null
+	return car.item != ""
+
+
+## The car a Magnet would grab: the nearest car in front of you (within
+## reach, roughly straight ahead, about the same height, in plain sight).
+static func magnet_target(car: RCCar) -> RCCar:
+	var fwd := -car.global_basis.z
+	var up := car.global_basis.y
+	var best: RCCar = null
+	var best_d := car.magnet_reach
+	for c in cars(car.get_tree()):
+		var other := c as RCCar
+		if other == car or other.is_spinning():
+			continue
+		var rel := other.global_position - car.global_position
+		var d := rel.length()
+		if d < 6.0 or d > best_d:
+			continue
+		if rel.normalized().dot(fwd) < 0.8 or absf(rel.dot(up)) > 4.0:
+			continue
+		if not clear_view(car, other):
+			continue
+		best = other
+		best_d = d
+	return best
+
+
+## True if nothing solid is between two cars.
+static func clear_view(a: RCCar, b: RCCar) -> bool:
+	var from := a.global_position + a.global_basis.y * 0.6
+	var to := b.global_position + b.global_basis.y * 0.6
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [a.get_rid(), b.get_rid()]
+	return a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 ## Every car in the scene (player and AI).

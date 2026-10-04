@@ -61,6 +61,7 @@ func _physics_process(_d: float) -> bool:
 			hits[nm] = 0
 			shields[nm] = 0
 			(r.car as RCCar).item_changed.connect(func(it): if it != "": items[nm][it] = items[nm].get(it, 0) + 1)
+			(r.car as RCCar).item_used.connect(func(it): events.append("f=%d %s used %s" % [f, nm, it]))
 			(r.car as RCCar).hit_taken.connect(func(): hits[nm] += 1; events.append("f=%d %s HIT (spin out)" % [f, nm]))
 			(r.car as RCCar).shield_changed.connect(func(up): if up: shields[nm] += 1)
 	if player_mode == "auto":

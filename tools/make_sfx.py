@@ -495,3 +495,54 @@ save("splash.wav", splash())
 save("shield_up.wav", shield_up())
 save("shield_pop.wav", shield_pop())
 save("spin_out.wav", spin_out())
+
+
+# ---- weapons round 2: Magnet, Battery Surge
+
+
+def magnet_lock():
+    # Magnet grabbing on: a clank, then a rising electric hum.
+    n = int(0.7 * SR)
+    t = np.arange(n) / SR
+    clank = bp(noise(0.7), 900, 3000) * np.exp(-t * 40) * 1.5
+    f = 90 + 140 * (1 - np.exp(-t * 4))
+    hum = signal.sawtooth(2 * np.pi * np.cumsum(f) / SR) * 0.5
+    hum = lp(hum, 1400) * env(n, 0.06, 0.25)
+    wobble = 1 + 0.3 * np.sin(2 * np.pi * 11 * t)
+    return norm(clank + hum * wobble, 0.75)
+
+
+def magnet_release():
+    # Let go: a twang and a whoosh as you slingshot past.
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    twang = np.sin(2 * np.pi * np.cumsum(420 * np.exp(-t * 2.5)) / SR) * np.exp(-t * 7) * 0.7
+    whoosh = bp(noise(0.6), 500, 3000) * np.sin(np.pi * np.clip(t / 0.6, 0, 1)) * 0.6
+    return norm(twang + whoosh, 0.8)
+
+
+def surge_start():
+    # Fresh battery: an electric crackle that charges up into a buzz.
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    f = 120 * np.exp(t * 2.2)
+    buzz = signal.square(2 * np.pi * np.cumsum(f) / SR) * 0.25
+    buzz = lp(buzz, 3000)
+    crackle = hp(noise(0.9), 3000) * (rng.random(n) < 0.004).astype(float) * 8.0
+    crackle = lp(crackle, 9000)
+    return norm((buzz + crackle) * env(n, 0.02, 0.3), 0.75)
+
+
+def zap():
+    # Touching a surging car: a short electric snap.
+    n = int(0.35 * SR)
+    t = np.arange(n) / SR
+    snap = hp(noise(0.35), 2000) * np.exp(-t * 25) * 1.4
+    tone = signal.square(2 * np.pi * 180 * t) * np.exp(-t * 14) * 0.35
+    return norm(snap + lp(tone, 2500), 0.85)
+
+
+save("magnet_lock.wav", magnet_lock())
+save("magnet_release.wav", magnet_release())
+save("surge_start.wav", surge_start())
+save("zap.wav", zap())

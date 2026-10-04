@@ -74,10 +74,14 @@ Every car can take from a box, so the pack ahead can't empty a row on you.
 | **Foam Dart** | Fires straight ahead, hugging the road. Spins out the car it hits, and knocks grinders off the rail. |
 | **Water Balloon** | Lobbed forward (lands about 20 car-lengths ahead). Soaks a car it lands on, or leaves a slippery puddle for 12 seconds. |
 | **Shield** | A bubble that blocks the next dart, balloon or puddle. Lasts 10 seconds; it flickers when it's about to run out. |
+| **Magnet** | Locks on to the nearest car in front of you (within about 70 units, in plain sight) and tows you to it at full speed for up to 3 seconds. When you catch it, you let go with a slingshot and steal up to 30 of its boost (a shield blocks the steal). With no one ahead, it buzzes and you keep it. |
+| **Battery Surge** | A fresh battery: 3.5 seconds faster than boost, a full boost meter, no puddle slides, nothing can spin you out, and any car you touch gets zapped. Brake to cancel. |
 
 A hit spins you out for about a second and costs most of your speed. The AI
 racers pick up and use items too: darts when someone's lined up ahead,
-balloons when someone's about 12 to 26 units ahead, shields right away.
+balloons when someone's about 12 to 26 units ahead, shields right away,
+magnets when someone's well ahead, surges on a straight. Magnet and Battery
+Surge are catch-up items: the leader never gets them.
 
 **Tuning**: odds per place in `scripts/weapons.gd` (`roll`); dart speed and
 hit size in `scripts/foam_dart.gd`; balloon arc in `scripts/water_balloon.gd`;

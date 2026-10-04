@@ -2,13 +2,19 @@ class_name CarEffects
 extends Node3D
 ## Visual effects for a car: sparks from the rear wheels while drifting
 ## (orange, turning blue once your boost meter is full) and a flame from the
-## exhaust while boosting. RCCar adds this node to itself.
+## exhaust while boosting. During a Battery Surge the flame turns electric
+## blue, sparks crackle off the wheels and the car glows. RCCar adds this
+## node to itself.
 
 var _car: RCCar
 var _sparks: Array[CPUParticles3D] = []
 var _flame: CPUParticles3D
 var _flame_core: CPUParticles3D
 var _spark_mat: StandardMaterial3D
+var _flame_ramps: Array[Gradient] = []   # [normal, surge]
+var _core_ramps: Array[Gradient] = []
+var _glow: OmniLight3D
+var _surging := false
 
 const SPARK_HOT := Color(1.0, 0.85, 0.4)
 const SPARK_ORANGE := Color(1.0, 0.45, 0.1)
@@ -29,6 +35,22 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 	_flame_core.position = exhaust
 	_flame_core.amount = 18
 	add_child(_flame_core)
+	_flame_ramps = [_flame.color_ramp, _ramp(Color(0.3, 0.6, 1.0, 0.85), Color(0.2, 0.2, 1.0, 0.0))]
+	_core_ramps = [_flame_core.color_ramp, _ramp(Color(0.85, 0.95, 1.0, 0.95), Color(0.4, 0.7, 1.0, 0.0))]
+	_glow = OmniLight3D.new()
+	_glow.light_color = Color(0.45, 0.7, 1.0)
+	_glow.light_energy = 0.0
+	_glow.omni_range = 4.0
+	_glow.position = Vector3(0, 0.6, 0)
+	_glow.shadow_enabled = false
+	add_child(_glow)
+
+
+func _ramp(a: Color, b: Color) -> Gradient:
+	var g := Gradient.new()
+	g.set_color(0, a)
+	g.set_color(1, b)
+	return g
 
 
 func _glow_material() -> StandardMaterial3D:
@@ -100,11 +122,17 @@ func _make_flame(size: float, hot: Color, edge: Color, life: float) -> CPUPartic
 func _process(_delta: float) -> void:
 	if _car == null:
 		return
+	var surge := _car.is_surging()
 	var drifting := _car.is_drifting and _car.is_on_floor() and _car.speed > 8.0
-	var full := _car.boost >= 99.9
+	var full := _car.boost >= 99.9 or surge
 	for s in _sparks:
-		s.emitting = drifting
+		s.emitting = drifting or (surge and _car.is_on_floor())
 		s.color = SPARK_BLUE if full else SPARK_ORANGE
+	if surge != _surging:
+		_surging = surge
+		_flame.color_ramp = _flame_ramps[1 if surge else 0]
+		_flame_core.color_ramp = _core_ramps[1 if surge else 0]
+	_glow.light_energy = (1.6 + 0.8 * sin(Time.get_ticks_msec() * 0.05)) if surge else 0.0
 	var turbo := _car.is_turbo()
 	_flame.emitting = turbo
 	_flame_core.emitting = turbo

@@ -157,13 +157,13 @@ func _physics_process(delta: float) -> void:
 	if plan != "main" and _approaching_kicker(main_d) and car.boost > 5.0:
 		input["boost"] = 1.0   # need the speed to make the jump
 
-	_think_item(delta, input)
+	_think_item(delta, input, straight and not on_line)
 	car.bot_input = input
 	_check_stuck(delta, speed, pos.distance_to(main_point), high_dist)
 
 
 ## Use the item when it would hit someone (after a human-ish pause).
-func _think_item(delta: float, input: Dictionary) -> void:
+func _think_item(delta: float, input: Dictionary, clear_straight := false) -> void:
 	if car.item == "":
 		_item_hold = 0.0
 		return
@@ -178,6 +178,12 @@ func _think_item(delta: float, input: Dictionary) -> void:
 			fire = _target_ahead(50.0, 0.1) or _item_hold > 15.0
 		"balloon":
 			fire = _target_ahead(26.0, 0.2, 12.0) or _item_hold > 12.0   # where the lob lands
+		"magnet":
+			# Worth it when someone's well ahead (not when they're right there).
+			var t := Weapons.magnet_target(car)
+			fire = t != null and (t.global_position.distance_to(car.global_position) > 18.0 or _item_hold > 12.0) and not car.is_grinding
+		"surge":
+			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
 	if fire:
 		input["use_item"] = 1.0
 

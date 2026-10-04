@@ -42,6 +42,10 @@ func _process(delta: float) -> void:
 		state = _trick_text
 	elif car.is_grinding:
 		state = "GRIND!"
+	elif car.is_surging():
+		state = "SURGE!"
+	elif car.is_towing():
+		state = "MAGNET!"
 	elif car.is_turbo():
 		state = "BOOST!"
 	elif car.is_drifting:
