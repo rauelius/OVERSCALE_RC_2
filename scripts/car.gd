@@ -326,6 +326,42 @@ func _ready() -> void:
 	if model:
 		_apply_model()
 	_setup_effects()
+	_maybe_headlights.call_deferred()
+
+
+## Dark tracks (their scene root has the "headlights" meta) give every car
+## a pair of headlamps: a spot light ahead and two glowing lenses.
+func _maybe_headlights() -> void:
+	var n: Node = get_parent()
+	while n and not n.has_meta("headlights"):
+		n = n.get_parent()
+	if n == null or not bool(n.get_meta("headlights")) or has_node("Headlights"):
+		return
+	var length := model_length if model else 2.0
+	var lamps := Node3D.new()
+	lamps.name = "Headlights"
+	add_child(lamps)
+	var spot := SpotLight3D.new()
+	spot.name = "Beam"
+	spot.light_color = Color(1.0, 0.93, 0.78)
+	spot.light_energy = 3.0
+	spot.spot_range = 34.0
+	spot.spot_angle = 32.0
+	spot.spot_attenuation = 0.8
+	spot.shadow_enabled = false
+	spot.position = Vector3(0, length * 0.18, -length * 0.5)
+	spot.rotation_degrees = Vector3(-6, 0, 0)
+	lamps.add_child(spot)
+	var lens := Weapons.lit(Color(1.0, 0.95, 0.8), 0.3, 3.0)
+	for s: float in [-1.0, 1.0]:
+		var m := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = length * 0.05
+		sm.height = length * 0.1
+		m.mesh = sm
+		m.material_override = lens
+		m.position = Vector3(s * length * 0.2, length * 0.14, -length * 0.49)
+		lamps.add_child(m)
 
 
 func _apply_model() -> void:

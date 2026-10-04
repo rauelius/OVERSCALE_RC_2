@@ -41,6 +41,9 @@ var _reverse_time := 0.0  # backing away from a wall
 var _tries := 0           # back-ups in a row without getting going again
 var _plan_off_time := 0.0 # after a crash, take the main road for a while
 var _item_hold := 0.0     # how long we've held the current item
+var _waiting := false     # holding back for a timed hazard's gap
+var _wait_time := 0.0
+var _commit_time := 0.0
 
 
 func _ready() -> void:
@@ -95,9 +98,17 @@ func _physics_process(delta: float) -> void:
 		# Flying off a kicker toward the high road: keep lined up with it.
 		target = _point_on(high_route, high_d + 20.0, 0.0)
 	else:
-		var lateral := _lane_for(main_d)
-		target = _point_on(main_route, main_d + maxf(12.0, speed * 0.5), lateral)
-		bend = _bend(main_route, main_d, speed)
+		var side := _side_route_at(pos, main_point)
+		if not side.is_empty():
+			# Ended up on a side road (a shortcut, or knocked onto it): follow
+			# it to where it comes back, rather than driving at a wall.
+			var sr: Path3D = side[0]
+			target = _point_on(sr, float(side[1]) + maxf(10.0, speed * 0.45), 0.0)
+			bend = _bend(sr, float(side[1]), speed)
+		else:
+			var lateral := _lane_for(main_d)
+			target = _point_on(main_route, main_d + maxf(12.0, speed * 0.5), lateral)
+			bend = _bend(main_route, main_d, speed)
 
 	# --- Steering.
 	var up := car.global_basis.y
@@ -145,6 +156,18 @@ func _physics_process(delta: float) -> void:
 	elif bend > 1.1 and car.speed > 30.0:
 		throttle *= 0.75
 	input["accelerate"] = throttle
+	# Timed hazards (castle hammers, fire arms): see it, read the rhythm,
+	# wait for the gap, then commit.
+	_waiting = _hazard_ahead(pos, fwd, speed) and _commit_time <= 0.0
+	_wait_time = _wait_time + delta if _waiting else 0.0
+	_commit_time = maxf(_commit_time - delta, 0.0)
+	if _wait_time > 3.0:
+		_commit_time = 2.0   # waited long enough: go for it
+		_wait_time = 0.0
+	if _waiting:
+		input["accelerate"] = 0.0
+		if car.speed > 10.0:
+			input["brake"] = 0.8
 	if _on_high and bend > 0.5:
 		input["accelerate"] = minf(throttle, 0.8)   # no barriers up there
 	var drifting_corner := bend > 0.55 and car.speed > 22.0 and absf(steer) > 0.35 and car.is_on_floor()
@@ -160,6 +183,53 @@ func _physics_process(delta: float) -> void:
 	_think_item(delta, input, straight and not on_line)
 	car.bot_input = input
 	_check_stuck(delta, speed, pos.distance_to(main_point), high_dist)
+
+
+var _side_routes: Array = []
+var _side_routes_found := false
+
+
+## [route, offset] if we're on one of the track's other roads (not the
+## main road or the high road), away from where it joins the main road.
+func _side_route_at(pos: Vector3, main_point: Vector3) -> Array:
+	if not _side_routes_found:
+		_side_routes_found = true
+		for n in main_route.get_parent().get_children():
+			if n is Path3D and n != main_route and n != high_route:
+				_side_routes.append(n)
+	var main_dist := main_point.distance_to(pos)
+	if main_dist < 2.5:
+		return []
+	for r: Path3D in _side_routes:
+		var off := r.curve.get_closest_offset(r.to_local(pos))
+		var len := r.curve.get_baked_length()
+		if off < 6.0 or off > len - 8.0:
+			continue
+		var p := r.to_global(r.curve.sample_baked(off))
+		if p.distance_to(pos) < 3.5 and p.distance_to(pos) < main_dist - 1.0:
+			return [r, off]
+	return []
+
+
+## A timed hazard just ahead that will be in our way when we get there.
+## Once we're nearly on it we commit (stopping in the swing is worse).
+func _hazard_ahead(pos: Vector3, fwd: Vector3, speed: float) -> bool:
+	for h in get_tree().get_nodes_in_group("timed_hazards"):
+		var hp: Vector3 = (h as Node3D).global_position
+		var to := hp - pos
+		to.y = 0.0
+		var dist := to.length()
+		if dist > 34.0 or dist < 5.0:
+			continue
+		if to.dot(Vector3(fwd.x, 0, fwd.z)) < dist * 0.5:
+			continue
+		# Where we'll be as we pass it: our line, level with the hazard.
+		var along := Vector3(fwd.x, 0, fwd.z).normalized()
+		var spot := pos + along * to.dot(along)
+		var eta := maxf(to.dot(along), 0.0) / maxf(speed, 9.0)
+		if h.call("danger_at", spot, eta):
+			return true
+	return false
 
 
 ## Use the item when it would hit someone (after a human-ish pause).
@@ -269,7 +339,35 @@ func _lane_for(d: float) -> float:
 		if bias != 0.0:
 			lateral = lateral * 0.35 + bias
 	lateral = clampf(lateral + _avoid, -(half - 3.0), half - 3.0)
+	# A post in the road (the castle's fire arms): go round it, close in or
+	# wide depending on the driver.
+	var hz := _hazard_lane(d)
+	if hz != INF:
+		lateral = clampf(hz, -(half - 1.4), half - 1.4)
 	return lateral
+
+
+func _hazard_lane(d: float) -> float:
+	# The nearest post ahead (or just passing) decides the line.
+	var best := INF
+	var best_ahead := INF
+	for h in get_tree().get_nodes_in_group("timed_hazards"):
+		if not h.has_method("pass_offset"):
+			continue
+		var hp: Vector3 = (h as Node3D).global_position
+		var hd := main_route.curve.get_closest_offset(main_route.to_local(hp))
+		var ahead := hd - d
+		if ahead < -6.0 or ahead > 34.0 or ahead >= best_ahead:
+			continue
+		var c := main_route.curve
+		var p := c.sample_baked(hd, true)
+		var q := c.sample_baked(minf(hd + 1.0, c.get_baked_length()), true)
+		var right := (q - p).normalized().cross(Vector3.UP).normalized()
+		var lat := (main_route.to_local(hp) - p).dot(right)
+		var side := 1.0 if lane >= 0.0 else -1.0
+		best_ahead = ahead
+		best = lat + side * float(h.call("pass_offset", absf(lane) > 2.5))
+	return best
 
 
 func _approaching_kicker(d: float) -> bool:
@@ -340,7 +438,8 @@ func _check_stuck(delta: float, speed: float, main_dist: float, high_dist: float
 
 	_center_time = maxf(_center_time - delta, 0.0)
 	_plan_off_time = maxf(_plan_off_time - delta, 0.0)
-	_stuck_time = _stuck_time + delta if speed < 4.0 else 0.0
+	# (Waiting for a hammer or a fire arm to pass isn't being stuck.)
+	_stuck_time = _stuck_time + delta if speed < 4.0 and not _waiting else 0.0
 	var lost := minf(main_dist, high_dist) > 35.0
 	_lost_time = _lost_time + delta if lost else 0.0
 	if _stuck_time > 4.0 or _lost_time > 3.0:
