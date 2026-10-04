@@ -82,6 +82,9 @@ var _finish_refresh := 0.0
 
 func _ready() -> void:
 	add_to_group("race_manager")
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_track("race")   # the menu has its own track
 	_is_race = RaceSetup.mode == "race"
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D

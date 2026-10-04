@@ -11,6 +11,12 @@ extends Node3D
 var _current := 0
 
 
+func _ready() -> void:
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_track("race")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")

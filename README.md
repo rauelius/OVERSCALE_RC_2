@@ -230,7 +230,7 @@ loop, tunnel, wall ride and rails. **Esc** returns to the menu.
   **Min Speed** (the canyon cable is set to 60, which is what makes it fast).
 - **Respawn speed**: RaceManager → *Respawn Speed*. **Laps**: RaceManager →
   *Laps*.
-- **Music volume**: `scripts/music.gd`, `volume_db`.
+- **Music**: `scripts/music.gd`. `TRACKS` picks the menu and race songs, `BASE_DB` sets the volume. The menu plays its song; races and the test arena play the race song (they crossfade, and restarting a race doesn't restart the song).
 
 ## Building your own tracks
 - **RoadPath** node: draw a curve and you get a road with lane markings,
@@ -270,7 +270,8 @@ scripts/grind_rail.gd                Grind rails
 scripts/music.gd                     Music + menu clicks (autoload "Music")
 scripts/car_audio.gd                 All car sounds
 scripts/track_ambience.gd            Wind, crowd murmur, lap roar
-assets/music/good_disasters.mp3      "Good Disasters" by Rauel Crespo
+assets/music/good_disasters.mp3      "Good Disasters" by Rauel Crespo (races)
+assets/music/clipped_riff.mp3        "Clipped Riff" by Rauel Crespo (menu)
 assets/sfx/                          All sound effects (see Sound)
 assets/cars/                         Put your car models here
 tools/                               Claude's scene, sound and car converters,

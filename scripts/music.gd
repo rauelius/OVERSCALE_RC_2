@@ -1,11 +1,26 @@
 extends Node
-## Background music that keeps playing across menus and races, plus menu
-## click sounds. Registered as an autoload called "Music".
+## Background music, plus menu click sounds. Registered as an autoload
+## called "Music". The menu and the races each have their own track; scenes
+## call play_track("menu") / play_track("race") and the music crossfades.
+## Restarting a race keeps the race track going instead of starting over.
 
-const TRACK := "res://assets/music/good_disasters.mp3"
+const TRACKS := {
+	"menu": "res://assets/music/clipped_riff.mp3",
+	"race": "res://assets/music/good_disasters.mp3",
+}
+## Shown on the main menu.
+const CREDITS := {
+	"menu": "Music: \"Clipped Riff\" by Rauel Crespo",
+	"race": "Music: \"Good Disasters\" by Rauel Crespo",
+}
 const BASE_DB := -7.0
+const FADE_TIME := 1.2
 
+## The track that's playing ("menu", "race" or "").
+var current := ""
 var player: AudioStreamPlayer
+var _old: AudioStreamPlayer   # the track fading out
+var _fade_tween: Tween
 var _ui: AudioStreamPlayer
 var _ui_move: AudioStream
 var _ui_confirm: AudioStream
@@ -18,17 +33,43 @@ func _ready() -> void:
 	player.bus = "Music"
 	player.volume_db = BASE_DB
 	add_child(player)
-	var stream := load(TRACK) as AudioStreamMP3
-	if stream:
-		stream.loop = true
-		player.stream = stream
-		player.play()
+	_old = AudioStreamPlayer.new()
+	_old.bus = "Music"
+	add_child(_old)
 	_ui = AudioStreamPlayer.new()
 	_ui.bus = "SFX"
 	_ui.volume_db = -6.0
 	add_child(_ui)
 	_ui_move = load("res://assets/sfx/ui_move.wav")
 	_ui_confirm = load("res://assets/sfx/ui_confirm.wav")
+
+
+## Switch to a track ("menu" or "race"), crossfading from the old one.
+func play_track(name: String) -> void:
+	if name == current or not TRACKS.has(name):
+		return
+	var stream := load(TRACKS[name]) as AudioStreamMP3
+	if stream == null:
+		return
+	stream.loop = true
+	current = name
+	if _fade_tween:
+		_fade_tween.kill()
+	if _duck_tween:
+		_duck_tween.kill()
+	# The playing track moves to _old and fades out; the new one fades in.
+	if player.playing:
+		_old.stream = player.stream
+		_old.volume_db = player.volume_db
+		_old.play(player.get_playback_position())
+	player.stream = stream
+	player.volume_db = -40.0
+	player.play()
+	_fade_tween = create_tween().set_parallel()
+	_fade_tween.tween_property(player, "volume_db", BASE_DB, FADE_TIME)
+	if _old.playing:
+		_fade_tween.tween_property(_old, "volume_db", -60.0, FADE_TIME)
+		_fade_tween.chain().tween_callback(_old.stop)
 
 
 ## 0.0 = silent, 1.0 = normal.

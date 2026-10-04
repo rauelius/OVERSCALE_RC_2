@@ -53,7 +53,7 @@ func _ready() -> void:
 	_button(center, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
 	_button(center, "Quit", func(): get_tree().quit())
 
-	var credit := _label(self, "Music: \"Good Disasters\" by Rauel Crespo", 16)
+	var credit := _label(self, Music.CREDITS["menu"], 16)
 	credit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	credit.offset_left = -480
 	credit.offset_top = -40
@@ -73,6 +73,7 @@ func _ready() -> void:
 		_car_button.focus_neighbor_bottom = _car_button.get_path_to(first)
 	var music := get_node_or_null("/root/Music")
 	if music:
+		music.play_track("menu")
 		music.add_menu_sounds(self)
 
 
