@@ -45,6 +45,8 @@ signal ring_boosted
 		paint_color = value
 		if _paint_mat:
 			_paint_mat.set_shader_parameter("paint_color", value)
+## Use the car picked in the main menu (turned off for AI racers).
+@export var use_garage := true
 
 @export_group("Driving")
 ## Top speed from the engine alone (units per second).
@@ -207,6 +209,8 @@ var _last_fall_speed := 0.0
 func _ready() -> void:
 	_spawn_transform = global_transform
 	_jumps_left = max_jumps
+	if use_garage and Garage.selected >= 0:
+		Garage.apply(self, Garage.selected)
 	if model:
 		_apply_model()
 
@@ -247,21 +251,27 @@ func _apply_model() -> void:
 
 
 func _setup_paint(inst: Node3D) -> void:
-	# A converted body has one textured material whose alpha marks the paint.
-	# Swap it for the paint shader so Paint Color works.
+	_paint_mat = make_paintable(inst, paint_color)
+
+
+## A converted body has one textured material whose alpha marks the paint.
+## Swap it for the paint shader so the paint color can change. Returns the
+## material (null if the model isn't a converted one). Also used by the menu.
+static func make_paintable(inst: Node3D, color: Color) -> ShaderMaterial:
 	var body := inst.find_child("Body", true, false) as MeshInstance3D
 	if body == null or body.mesh == null:
-		return
+		return null
 	var src := body.mesh.surface_get_material(0) as BaseMaterial3D
 	if src == null or src.albedo_texture == null:
-		return
-	_paint_mat = ShaderMaterial.new()
-	_paint_mat.shader = PAINT_SHADER
-	_paint_mat.set_shader_parameter("base_tex", src.albedo_texture)
-	_paint_mat.set_shader_parameter("mr_tex", src.roughness_texture if src.roughness_texture else src.metallic_texture)
-	_paint_mat.set_shader_parameter("emit_tex", src.emission_texture)
-	_paint_mat.set_shader_parameter("paint_color", paint_color)
-	body.set_surface_override_material(0, _paint_mat)
+		return null
+	var mat := ShaderMaterial.new()
+	mat.shader = PAINT_SHADER
+	mat.set_shader_parameter("base_tex", src.albedo_texture)
+	mat.set_shader_parameter("mr_tex", src.roughness_texture if src.roughness_texture else src.metallic_texture)
+	mat.set_shader_parameter("emit_tex", src.emission_texture)
+	mat.set_shader_parameter("paint_color", color)
+	body.set_surface_override_material(0, mat)
+	return mat
 
 
 func _measure(root: Node3D) -> AABB:

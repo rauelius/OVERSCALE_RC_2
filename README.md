@@ -91,7 +91,15 @@ There are buses for **Music**, **SFX** and **Ambience**, each with its own
 slider. Per-sound levels are in `scripts/car_audio.gd` and
 `scripts/track_ambience.gd`.
 
-## The car: Slice Runner
+## The cars
+Four cars, converted from your Tripo models: **Slice Runner** (orange),
+**Coda Highspirit** (blue), **Bolla Coveil** (red) and **Sirius Venom**
+(green). Pick one on the main menu: the **Car** button at the top (press A
+or click for the next car, or left/right while it's highlighted). The menu
+shows it turning, and your pick is remembered. All four drive the same for
+now. The list and each car's default color live in `scripts/garage.gd`.
+
+### How the cars were made (Slice Runner as the example)
 `assets/cars/slice_runner.glb`, converted from your Tripo .glb by
 `tools/convert_car.py`: about 500k triangles reduced to 40k, wheels cut out so
 they spin and steer, and colors painted on by region (paint, glass, trim,
@@ -110,8 +118,8 @@ python3 tools/convert_car.py my_car.glb assets/cars/my_car.glb up=y front=+z
 ```
 `up=` / `front=` say which way the input faces (Tripo .glb: `up=y front=+z`;
 the old STL was `up=z front=-y`). Other options: `target_tris=`, `regions=`
-(a file of hand-placed boxes saying where the windows and lights are, like
-`tools/cars/slice_runner_regions.json`; without one it guesses),
+(a file of hand-placed boxes saying where the windows and lights are, like the ones in
+`tools/cars/`; without one it guesses),
 `wheel_r=`, `smooth=`.
 
 **Best results**: export from Tripo **with textures** (PBR / base color). The

@@ -80,23 +80,29 @@ v /= np.ptp(v[:, 2])                   # length 1, so region boxes are in car le
 hi = trimesh.Trimesh(v, mesh.faces, process=False)
 
 # ---- 3. find the wheels from where the car touches the ground
-contact = v[v[:, 1] < 0.012]
-centers = {}
+# Each corner's lowest point is its tire (they don't all touch y = 0 exactly).
+centers, bottoms, contacts = {}, {}, []
 for side, sx in (("L", -1), ("R", 1)):
     for end, sz in (("F", -1), ("R", 1)):
-        q = contact[(np.sign(contact[:, 0]) == sx) & (np.sign(contact[:, 2]) == sz)]
+        q = v[(np.sign(v[:, 0]) == sx) & (np.sign(v[:, 2]) == sz) & (np.abs(v[:, 2]) > 0.1) & (np.abs(v[:, 2]) < 0.45)]
         if len(q) == 0:
             sys.exit("could not find wheel %s%s" % (end, side))
+        q = q[q[:, 1] < q[:, 1].min() + 0.012]
+        contacts.append(q)
+        bottoms[end + side] = q[:, 1].min()
         centers[end + side] = np.array([q[:, 0].mean(), 0.0, q[:, 2].mean()])
+contact = np.concatenate(contacts)
 outer_x = np.abs(v[:, 0]).max()
 inner_x = float(args.get("wheel_inner_x", 0)) or min(np.abs(contact[:, 0]).min(), outer_x * 0.6)
 r = float(args.get("wheel_r", 0)) or 0.095
 for end in "FR":                       # left and right share an axle
     zc = (centers[end + "L"][2] + centers[end + "R"][2]) / 2
+    yb = (bottoms[end + "L"] + bottoms[end + "R"]) / 2
     for side in "LR":
         centers[end + side][2] = zc
+        bottoms[end + side] = yb
 for k in centers:
-    centers[k][1] = r
+    centers[k][1] = bottoms[k] + r
     centers[k][0] = np.sign(centers[k][0]) * (inner_x + outer_x) / 2
 
 
