@@ -109,5 +109,5 @@ theme_override_font_sizes/font_size = 16
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 text = "W/S or triggers: drive  |  A/D or stick: steer  |  Shift or bumper: drift (fills boost)
-E or X/B: boost  |  Space or A: jump (twice for double jump)  |  R or Y/Back: reset
+E or X: boost  |  Space or A: jump, again in the air to hover (uses boost)  |  Drift in the air: slam (steer at a wall to ride it)  |  R or Y/Back: reset
 Purple = magnetic (walls, loop, tunnel)  |  Land on rails to grind, steer to balance  |  1-7 or D-pad: warp to test stations"

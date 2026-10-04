@@ -20,11 +20,19 @@ trick test arena. Menus work fully on a controller.
 | Drift (fills boost) | Shift | Either bumper |
 | Boost | E or Ctrl | X |
 | Use item (races) | F or Q | B |
-| Jump (press twice = double jump) | Space | A |
+| Jump; press again in the air and hold to **hover** (uses boost; with no boost it's a plain wobbly jump) | Space | A |
+| **Slam** (tap drift in the air): straight down, or steer at a nearby wall to slam onto it and **wall ride** | Shift in the air | Bumper in the air |
+| **Fire an item backward** (hold while using it) | K | Left stick down |
 | Flip in the air (front / back) | I / K | Left stick up / down |
 | Reset to last checkpoint | R | Y or Back |
 | Pause | Esc or P | Start |
 | Menus: move / select / back | Arrows, Enter, Esc | D-pad or stick, A, B |
+
+## Settings
+Main menu or pause menu → **Settings**: volume sliders (master, music, sound
+effects, ambience) and button mapping for every control, keyboard and
+controller separately. Saved in `user://settings.cfg`; **Reset controls**
+puts the defaults back.
 
 ## Tricks and effects
 - **Flips**: in the air, push the left stick up (front flip) or down (back
@@ -32,7 +40,13 @@ trick test arena. Menus work fully on a controller.
   rights itself before it lands. Too low to finish? You still land on your wheels.
 - **Drift sparks** fly from the rear wheels while you drift. They turn
   **blue when your boost meter is full**, so you know to use it.
-- **Boost flame** comes out the back whenever you're boosting.
+- **Boost flame** comes out the back whenever you're boosting: a steady jet
+  from the exhaust with a flickering tip.
+- **Hover**: second jump press in the air, hold it. Burns 30 boost a second
+  and keeps you up (rising gently). Little jets show under the car.
+- **Slam / wall ride**: tap drift in the air to slam down. Steering toward a
+  wall within ~7 units when you tap it slams you onto the wall: any wall holds
+  you for 4 seconds (purple ones for good) while you keep your speed up.
 
 ## Race mode
 **Race — Backyard Canyon** on the menu: you against five AI racers over 3
@@ -76,6 +90,11 @@ Every car can take from a box, so the pack ahead can't empty a row on you.
 | **Shield** | A bubble that blocks the next dart, balloon or puddle. Lasts 10 seconds; it flickers when it's about to run out. |
 | **Magnet** | Locks on to the nearest car in front of you (within about 70 units, in plain sight) and tows you to it at full speed for up to 3 seconds. When you catch it, you let go with a slingshot and steal up to 30 of its boost (a shield blocks the steal). With no one ahead, it buzzes and you keep it. |
 | **Battery Surge** | A fresh battery: 3.5 seconds faster than boost, a full boost meter, no puddle slides, nothing can spin you out, and any car you touch gets zapped. Brake to cancel. |
+
+Hold **down** (left stick down / K) while using a dart, balloon or magnet to
+use it behind you: the dart flies backward, the balloon drops right behind you
+(you get a moment to drive clear of its puddle), and the magnet *repels* the
+car behind you.
 
 A hit spins you out for about a second and costs most of your speed. The AI
 racers pick up and use items too: darts when someone's lined up ahead,

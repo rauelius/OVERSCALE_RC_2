@@ -22,6 +22,7 @@ var _wrong: Label
 var _finish: PanelContainer
 var _finish_text: Label
 var _pause: PanelContainer
+var _settings_menu: SettingsMenu
 var _place: Label
 var _item: Label
 var _item_hint: Label
@@ -105,6 +106,14 @@ func _ready() -> void:
 	ptitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(pbox, "Resume", func(): _set_paused(false))
 	_button(pbox, "Restart", func(): retry_pressed.emit())
+	var settings_button := _button(pbox, "Settings", func(): pass)
+	settings_button.pressed.connect(func():
+		_pause.visible = false
+		var m := SettingsMenu.open(self)
+		_settings_menu = m
+		m.closed.connect(func():
+			_pause.visible = true
+			settings_button.grab_focus()))
 	_button(pbox, "Main menu", func(): menu_pressed.emit())
 	_pause.visible = false
 	var music := get_node_or_null("/root/Music")
@@ -204,7 +213,7 @@ func show_finish(total: float, lap_times: Array[float], best_lap: float, best_to
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _finish.visible:
+	if _finish.visible or is_instance_valid(_settings_menu):
 		return
 	if event.is_action_pressed("pause") or (get_tree().paused and event.is_action_pressed("ui_cancel")):
 		_set_paused(not get_tree().paused)

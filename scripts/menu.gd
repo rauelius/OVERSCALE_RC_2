@@ -51,6 +51,10 @@ func _ready() -> void:
 		if first == null:
 			first = race
 	_button(center, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
+	var settings_button := _button(center, "Settings", func(): pass)
+	settings_button.pressed.connect(func():
+		var m := SettingsMenu.open(self)
+		m.closed.connect(func(): settings_button.grab_focus()))
 	_button(center, "Quit", func(): get_tree().quit())
 
 	var credit := _label(self, Music.CREDITS["menu"], 16)

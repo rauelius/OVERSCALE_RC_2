@@ -1,0 +1,235 @@
+class_name SettingsMenu
+extends Control
+## The Settings screen: volume sliders and button mapping. Opened from the
+## main menu and the pause menu (works while the game is paused). Built in
+## code; add it with `open(parent)` and it removes itself on Back.
+##
+## Rebinding: pick the keyboard or controller box next to an action, then
+## press the new key or button. Esc (or waiting 5 seconds) cancels.
+
+signal closed
+
+const SD := preload("res://scripts/settings.gd")   # constants (lists, labels)
+# The autoloads, looked up at runtime (so this script also compiles in tests).
+@onready var _S: Node = get_node("/root/Settings")
+@onready var _music: Node = get_node_or_null("/root/Music")
+
+var _rows := {}            # action -> [keyboard button, controller button]
+var _listen_action := ""
+var _listen_pad := false
+var _listen_left := 0.0
+var _listen_delay := 0.0   # ignore the press that opened the prompt
+var _prompt: Label
+var _first_focus: Control
+
+
+static func open(parent: Node) -> SettingsMenu:
+	var m := SettingsMenu.new()
+	parent.add_child(m)
+	return m
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.02, 0.05, 0.92)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = 160
+	scroll.offset_right = -160
+	scroll.offset_top = 40
+	scroll.offset_bottom = -40
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	add_child(scroll)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 12)
+	scroll.add_child(col)
+
+	_heading(col, "SETTINGS", 56)
+	_heading(col, "Volume", 32)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 10)
+	col.add_child(grid)
+	for key in SD.VOLUMES:
+		_text(grid, SD.VOLUME_LABELS[key], 24, 360)
+		var slider := HSlider.new()
+		slider.min_value = 0
+		slider.max_value = 100
+		slider.step = 5
+		slider.value = _S.volume[key]
+		slider.custom_minimum_size = Vector2(420, 40)
+		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		slider.focus_mode = Control.FOCUS_ALL
+		grid.add_child(slider)
+		var readout := _text(grid, "%d%%" % int(slider.value), 24, 90)
+		slider.value_changed.connect(func(v: float):
+			_S.set_volume(key, v)
+			readout.text = "%d%%" % int(v)
+			if key != "music" and _music:
+				_music.play_sfx("ui_move", -6.0))   # hear the level
+		if _first_focus == null:
+			_first_focus = slider
+
+	_heading(col, "Controls", 32)
+	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)
+	hint.modulate = Color(1, 1, 1, 0.7)
+	var cgrid := GridContainer.new()
+	cgrid.columns = 3
+	cgrid.add_theme_constant_override("h_separation", 18)
+	cgrid.add_theme_constant_override("v_separation", 8)
+	col.add_child(cgrid)
+	_text(cgrid, "", 20, 0)
+	_text(cgrid, "Keyboard", 22, 0).modulate = Color(1, 0.85, 0.4)
+	_text(cgrid, "Controller", 22, 0).modulate = Color(1, 0.85, 0.4)
+	for pair in SD.ACTIONS:
+		var action: String = pair[0]
+		_text(cgrid, pair[1], 22, 380)
+		var kb := _box(cgrid, func(): _listen(action, false))
+		var pad := _box(cgrid, func(): _listen(action, true))
+		_rows[action] = [kb, pad]
+	_refresh()
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 20)
+	col.add_child(buttons)
+	_button(buttons, "Reset controls", func():
+		_S.reset_controls()
+		_refresh())
+	var back := _button(buttons, "Back", close)
+
+	_prompt = Label.new()
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.add_theme_font_size_override("font_size", 40)
+	_prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	_prompt.add_theme_constant_override("outline_size", 10)
+	_prompt.visible = false
+	add_child(_prompt)
+
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.add_menu_sounds(self)
+	if _first_focus:
+		_first_focus.grab_focus()
+	back.focus_neighbor_bottom = back.get_path_to(_first_focus)
+
+
+func close() -> void:
+	_S.save_settings()
+	closed.emit()
+	queue_free()
+
+
+func _listen(action: String, pad: bool) -> void:
+	_listen_action = action
+	_listen_pad = pad
+	_listen_left = 5.0
+	_listen_delay = 0.25
+	_prompt.text = "Press a %s for:  %s" % ["controller button" if pad else "key", _label_of(action)]
+	_prompt.visible = true
+
+
+func _process(delta: float) -> void:
+	if _listen_action == "":
+		return
+	_listen_delay = maxf(_listen_delay - delta, 0.0)
+	_listen_left -= delta
+	if _listen_left <= 0.0:
+		_stop_listening()
+
+
+func _input(event: InputEvent) -> void:
+	if _listen_action == "":
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+			close()
+			get_viewport().set_input_as_handled()
+		return
+	get_viewport().set_input_as_handled()   # don't let the menu act on it
+	if _listen_delay > 0.0:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+			_stop_listening()
+			return
+		if not _listen_pad:
+			_S.rebind(_listen_action, event, false)
+			_stop_listening()
+		return
+	if not _listen_pad:
+		return
+	if event is InputEventJoypadButton and event.pressed:
+		_S.rebind(_listen_action, event, true)
+		_stop_listening()
+	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.6:
+		_S.rebind(_listen_action, event, true)
+		_stop_listening()
+
+
+func _stop_listening() -> void:
+	var row: Array = _rows.get(_listen_action, [])
+	var pad := _listen_pad
+	_listen_action = ""
+	_prompt.visible = false
+	_refresh()
+	if not row.is_empty():
+		(row[1 if pad else 0] as Button).grab_focus()
+
+
+func _refresh() -> void:
+	for action in _rows:
+		(_rows[action][0] as Button).text = _S.binding_text(action, false)
+		(_rows[action][1] as Button).text = _S.binding_text(action, true)
+
+
+func _label_of(action: String) -> String:
+	for pair in SD.ACTIONS:
+		if pair[0] == action:
+			return pair[1]
+	return action
+
+
+func _heading(parent: Node, text: String, size: int) -> Label:
+	var l := _text(parent, text, size, 0)
+	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	return l
+
+
+func _text(parent: Node, text: String, size: int, width: int) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_outline_color", Color(0.2, 0.08, 0.05))
+	l.add_theme_constant_override("outline_size", maxi(4, size / 8))
+	if width > 0:
+		l.custom_minimum_size = Vector2(width, 0)
+	parent.add_child(l)
+	return l
+
+
+func _box(parent: Node, action: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(360, 44)
+	b.add_theme_font_size_override("font_size", 20)
+	b.clip_text = true
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+
+func _button(parent: Node, text: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(300, 56)
+	b.add_theme_font_size_override("font_size", 26)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b

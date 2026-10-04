@@ -48,6 +48,7 @@ func _setup_project_settings() -> void:
 	ProjectSettings.set_setting("application/config/description", "Arcade RC car racing: drift, boost, jump, grind.")
 	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/menu.tscn")
 	ProjectSettings.set_setting("autoload/Music", "*res://scripts/music.gd")
+	ProjectSettings.set_setting("autoload/Settings", "*res://scripts/settings.gd")
 	ProjectSettings.set_setting("physics/common/physics_interpolation", true)
 	ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", 2)
 	ProjectSettings.set_setting("display/window/size/viewport_width", 1600)
@@ -610,7 +611,7 @@ func _build_hud(car: Node) -> CanvasLayer:
 
 	var help := Label.new()
 	help.name = "ControlsLabel"
-	help.text = "W/S or triggers: drive  |  A/D or stick: steer  |  Shift or bumper: drift (fills boost)\nE or X/B: boost  |  Space or A: jump (twice for double jump)  |  R or Y/Back: reset\nPurple = magnetic (walls, loop, tunnel)  |  Land on rails to grind, steer to balance  |  1-7 or D-pad: warp to test stations"
+	help.text = "W/S or triggers: drive  |  A/D or stick: steer  |  Shift or bumper: drift (fills boost)\nE or X: boost  |  Space or A: jump, again in the air to hover (uses boost)  |  Drift in the air: slam (steer at a wall to ride it)  |  R or Y/Back: reset\nPurple = magnetic (walls, loop, tunnel)  |  Land on rails to grind, steer to balance  |  1-7 or D-pad: warp to test stations"
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_outline_color", Color.BLACK)
 	help.add_theme_constant_override("outline_size", 6)
