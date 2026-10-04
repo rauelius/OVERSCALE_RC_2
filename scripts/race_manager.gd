@@ -613,6 +613,7 @@ func restart() -> void:
 	get_tree().reload_current_scene()
 
 
+## Back to the track select (it remembers which track you were on).
 func go_to_menu() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/menu.tscn")
+	get_tree().change_scene_to_file("res://scenes/level_select.tscn")

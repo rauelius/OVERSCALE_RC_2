@@ -97,7 +97,7 @@ func _ready() -> void:
 	_finish_text = _label(fbox, "", 26)
 	_finish_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(fbox, "Race again", func(): retry_pressed.emit())
-	_button(fbox, "Main menu", func(): menu_pressed.emit())
+	_button(fbox, "Track select", func(): menu_pressed.emit())
 	_finish.visible = false
 
 	_pause = _panel()
@@ -114,7 +114,7 @@ func _ready() -> void:
 		m.closed.connect(func():
 			_pause.visible = true
 			settings_button.grab_focus()))
-	_button(pbox, "Main menu", func(): menu_pressed.emit())
+	_button(pbox, "Track select", func(): menu_pressed.emit())
 	_pause.visible = false
 	var music := get_node_or_null("/root/Music")
 	if music:

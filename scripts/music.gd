@@ -9,6 +9,13 @@ const TRACKS := {
 	"race": "res://assets/music/good_disasters.mp3",       # Backyard Canyon (and the arena)
 	"stadium": "res://assets/music/off_script_hoedown.mp3",  # Dirt Stadium
 	"park": "res://assets/music/no_brakes_basic.mp3",        # Hubbard Park
+	"cheshire": "res://assets/music/broken_like_were_human.mp3",
+	"elm_city": "res://assets/music/just_smile_for_the_heathens.mp3",
+	"mall": "res://assets/music/beautiful_trade.mp3",           # Meriden Square
+	"city_hall": "res://assets/music/flower_in_the_wrong_garden.mp3",
+	"beach": "res://assets/music/aquarium_hell.mp3",            # Hammonasset Beach
+	"castle": "res://assets/music/sanctuary_closed.mp3",        # Gillette Castle
+	"dudleytown": "res://assets/music/bury_the_bright_one.mp3",
 }
 ## Shown on the main menu.
 const CREDITS := {
@@ -16,6 +23,13 @@ const CREDITS := {
 	"race": "Music: \"Good Disasters\" by Rauel Crespo",
 	"stadium": "Music: \"Off-Script Hoedown\" by Rauel Crespo",
 	"park": "Music: \"No Brakes, Basic\" by Rauel Crespo",
+	"cheshire": "Music: \"Broken Like We're Human\" by Rauel Crespo",
+	"elm_city": "Music: \"Just Smile for the Heathens\" by Rauel Crespo",
+	"mall": "Music: \"Beautiful Trade\" by Rauel Crespo",
+	"city_hall": "Music: \"Flower in the Wrong Garden\" by Rauel Crespo",
+	"beach": "Music: \"Aquarium Hell\" by Rauel Crespo",
+	"castle": "Music: \"Sanctuary Closed\" by Rauel Crespo",
+	"dudleytown": "Music: \"Bury the Bright One\" by Rauel Crespo",
 }
 const BASE_DB := -7.0
 const FADE_TIME := 1.2

@@ -9,6 +9,7 @@ func _init() -> void:
 	_save(_build_hud_scene(), "res://scenes/hud.tscn")
 	_save(_build_main(), "res://scenes/test_arena.tscn")
 	_save(_build_menu(), "res://scenes/menu.tscn")
+	_save(_build_level_select(), "res://scenes/level_select.tscn")
 	quit()
 
 
@@ -297,6 +298,14 @@ func _build_hud_scene() -> Node:
 	for c in hud.get_children():
 		_set_owner_recursive(c)
 	return hud
+
+
+func _build_level_select() -> Node:
+	var ls := Control.new()
+	ls.name = "LevelSelect"
+	ls.set_script(load("res://scripts/level_select.gd"))
+	ls.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return ls
 
 
 func _build_menu() -> Node:

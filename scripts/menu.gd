@@ -1,11 +1,7 @@
 extends Control
-## Main menu: pick a mode, see your best times.
+## Main menu: pick a car, then Race or Time Trial (which opens the track
+## select), the test arena, settings, or quit.
 
-const TRACKS := [
-	{"id": "backyard_canyon", "name": "Backyard Canyon", "scene": "res://scenes/tracks/backyard_canyon.tscn"},
-	{"id": "dirt_stadium", "name": "Dirt Stadium", "scene": "res://scenes/tracks/dirt_stadium.tscn"},
-	{"id": "hubbard_park", "name": "Hubbard Park", "scene": "res://scenes/tracks/hubbard_park.tscn"},
-]
 
 
 func _ready() -> void:
@@ -21,10 +17,10 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	center.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	center.grow_vertical = Control.GROW_DIRECTION_BOTH
-	center.add_theme_constant_override("separation", 8)
+	center.add_theme_constant_override("separation", 12)
 	add_child(center)
 
-	var title := _label(center, "POCKET RACING", 76)
+	var title := _label(center, "POCKET RACING", 84)
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	var sub := _label(center, "working title  ·  1/18 scale arcade racing", 22)
 	sub.modulate = Color(1, 1, 1, 0.8)
@@ -39,39 +35,15 @@ func _ready() -> void:
 	_build_preview()
 	_pick(Garage.selected)
 
-	var first: Button = null
-	for t in TRACKS:
-		var rec := Records.load_track(t.id)
-		var head := _label(center, "%s     best lap %s  ·  best 3 laps %s" % [t.name, Records.format_time(rec.best_lap), Records.format_time(rec.best_total)], 20)
-		head.modulate = Color(1, 1, 1, 0.85)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		center.add_child(row)
-		var race := _button(row, "Race", func():
-			RaceSetup.mode = "race"
-			get_tree().change_scene_to_file(t.scene))
-		var b := _button(row, "Time Trial", func():
-			RaceSetup.mode = "time_trial"
-			get_tree().change_scene_to_file(t.scene))
-		race.custom_minimum_size = Vector2(254, 50)
-		b.custom_minimum_size = Vector2(254, 50)
-		if first == null:
-			first = race
-	# Test Arena, Settings and Quit share one row (room for more tracks).
-	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation", 12)
-	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	center.add_child(_spacer(4))
-	center.add_child(bottom)
-	var arena := _button(bottom, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
-	var settings_button := _button(bottom, "Settings", func(): pass)
+	center.add_child(_spacer(6))
+	var first := _button(center, "Race", func(): _open_tracks("race"))
+	_button(center, "Time Trial", func(): _open_tracks("time_trial"))
+	_button(center, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
+	var settings_button := _button(center, "Settings", func(): pass)
 	settings_button.pressed.connect(func():
 		var m := SettingsMenu.open(self)
 		m.closed.connect(func(): settings_button.grab_focus()))
-	var quit := _button(bottom, "Quit", func(): get_tree().quit())
-	for btn in [arena, settings_button, quit]:
-		(btn as Button).custom_minimum_size = Vector2(165, 50)
+	_button(center, "Quit", func(): get_tree().quit())
 
 	var credit := _label(self, Music.CREDITS["menu"], 16)
 	credit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -87,7 +59,7 @@ func _ready() -> void:
 	center.offset_right -= 270
 	if first:
 		first.grab_focus()
-	# Controller: up from the first track button lands on the car picker.
+	# Controller: up from Race lands on the car picker.
 	if first and _car_button:
 		first.focus_neighbor_top = first.get_path_to(_car_button)
 		_car_button.focus_neighbor_bottom = _car_button.get_path_to(first)
@@ -97,16 +69,21 @@ func _ready() -> void:
 	# Testing hook for exported builds: `-- --race=<track id>` starts a race.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--race="):
-			for t in TRACKS:
-				if t.id == arg.trim_prefix("--race="):
-					RaceSetup.mode = "race"
-					get_tree().change_scene_to_file.call_deferred(t.scene)
+			var t := TrackCatalog.find(arg.trim_prefix("--race="))
+			if not t.is_empty() and TrackCatalog.is_built(t):
+				RaceSetup.mode = "race"
+				get_tree().change_scene_to_file.call_deferred(TrackCatalog.scene_path(t))
 		music.add_menu_sounds(self)
 
 
 var _car_button: Button
 var _preview_holder: Node3D
 var _preview_car: Node3D
+
+
+func _open_tracks(mode: String) -> void:
+	RaceSetup.mode = mode
+	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
 
 
 func _on_car_input(event: InputEvent) -> void:
@@ -204,7 +181,7 @@ func _label(parent: Node, text: String, size: int) -> Label:
 func _button(parent: Node, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(520, 50)
+	b.custom_minimum_size = Vector2(520, 56)
 	b.add_theme_font_size_override("font_size", 28)
 	b.pressed.connect(action)
 	parent.add_child(b)
