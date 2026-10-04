@@ -16,6 +16,9 @@ extends Node3D
 @export var phase := 0.0           ## 0..1, to offset hammers in a row
 @export var head_size := Vector3(3.2, 2.6, 3.0)
 @export var road_half := 8.0       ## half the road width (for the lamps)
+## Ruin version: a hanging timber on chains instead of the iron hammer
+## (no lamps; the chains creak instead).
+@export var timber := false
 
 var _t := 0.0
 var _swing: Node3D
@@ -35,6 +38,7 @@ func _ready() -> void:
 	var iron := Weapons.lit(Color(0.22, 0.21, 0.22), 0.5)
 	iron.metallic = 0.6
 	var wood := Weapons.lit(Color(0.36, 0.24, 0.14), 0.9)
+	var head_mat: Material = Weapons.lit(Color(0.27, 0.19, 0.12), 0.95) if timber else iron
 	# The beam it hangs from, spanning the road.
 	var beam := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -60,7 +64,7 @@ func _ready() -> void:
 	add_child(_swing)
 	var rod := MeshInstance3D.new()
 	var rm := BoxMesh.new()
-	rm.size = Vector3(0.5, arm, 0.5)
+	rm.size = Vector3(0.12, arm, 0.12) if timber else Vector3(0.5, arm, 0.5)
 	rod.mesh = rm
 	rod.material_override = iron
 	rod.position = Vector3(0, -arm * 0.5, 0)
@@ -76,10 +80,14 @@ func _ready() -> void:
 	hb.height = head_size.x
 	hb.radial_segments = 14
 	hm.mesh = hb
-	hm.material_override = iron
+	if timber:
+		var tb := BoxMesh.new()
+		tb.size = Vector3(head_size.y * 0.8, head_size.x, head_size.y * 0.8)
+		hm.mesh = tb
+	hm.material_override = head_mat
 	hm.rotation = Vector3(0, 0, PI * 0.5)   # lies across the swing direction
 	_head.add_child(hm)
-	for s: float in [-1.0, 1.0]:
+	for s: float in ([] if timber else [-1.0, 1.0]):
 		var band := MeshInstance3D.new()
 		var bb := CylinderMesh.new()
 		bb.top_radius = head_size.y * 0.53
@@ -101,6 +109,7 @@ func _ready() -> void:
 		lamp.mesh = sm
 		lamp.material_override = _lamp_off
 		lamp.position = Vector3(s * (road_half + 1.2), 0.3, 0)
+		lamp.visible = not timber
 		add_child(lamp)
 		if s < 0.0:
 			_lamp_l = lamp
