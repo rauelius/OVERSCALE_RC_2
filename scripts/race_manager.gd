@@ -35,6 +35,22 @@ extends Node
 ## Boxes per row (odd, so there's always one in the middle).
 @export var boxes_per_row := 5
 
+@export_group("Hazards and Show")
+## Fields of snake holes on the main road (races and time trials):
+## [from checkpoint, to checkpoint, fraction between them, rows, holes per row].
+@export var snake_fields := []
+## The giant snake: on this lap (0 = never) it rises out of the sand beside
+## the road as you start the lap, then leaps over the track when you reach
+## giant_snake_leap_cp.
+@export var giant_snake_lap := 0
+## Where it rises: this far past the start line, this far to the side (+ right).
+@export var giant_snake_rise_ahead := 120.0
+@export var giant_snake_rise_side := 48.0
+@export var giant_snake_leap_cp := 2
+## How far past that checkpoint it leaps over the road, and how wide the arc is.
+@export var giant_snake_leap_ahead := 70.0
+@export var giant_snake_leap_span := 75.0
+
 ## The AI racers: name, car (index into Garage.CARS), paint, route plan,
 ## skill (throttle, 1 = flat out) and preferred lane.
 const BOTS := [
@@ -105,6 +121,7 @@ func _ready() -> void:
 		_route_len = main_route.curve.get_baked_length()
 		_start_offset = _offset_of(_checkpoints[0].global_position)
 
+	_place_snake_holes()
 	racers.append(_new_racer(car, "You", true))
 	if _is_race:
 		_build_grid()
@@ -221,6 +238,73 @@ func _kicker_spots() -> Dictionary:
 		out[pair[1] + "_d"] = d
 		out[pair[1] + "_lat"] = (k.global_position - p).dot(right)
 	return out
+
+
+var _snake_rose := false
+var _snake_leapt := false
+
+
+## Point, right vector and width of the main road `d` units along it.
+func _road_at(d: float) -> Array:
+	d = fposmod(d, _route_len)
+	var p := main_route.to_global(main_route.curve.sample_baked(d))
+	var ahead := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 1.0, _route_len)))
+	var right := (ahead - p).normalized().cross(Vector3.UP).normalized()
+	var width := 20.0
+	if main_route.has_method("width_at"):
+		width = float(main_route.call("width_at", d))
+	return [p, right, width]
+
+
+func _place_snake_holes() -> void:
+	if snake_fields.is_empty() or main_route == null:
+		return
+	var cp_d: Array[float] = []
+	for cp in _checkpoints:
+		cp_d.append(_offset_of(cp.global_position))
+	var holder := Node3D.new()
+	holder.name = "SnakeHoles"
+	get_parent().add_child.call_deferred(holder)
+	for field in snake_fields:
+		var a := cp_d[int(field[0]) % cp_d.size()]
+		var b := cp_d[int(field[1]) % cp_d.size()]
+		var d0 := fposmod(a + fposmod(b - a, _route_len) * float(field[2]), _route_len)
+		var rows := int(field[3])
+		var per_row := int(field[4])
+		for r in rows:
+			var d := d0 + r * 11.0
+			var info := _road_at(d)
+			var p: Vector3 = info[0]
+			var right: Vector3 = info[1]
+			var spread := minf(float(info[2]) - 6.0, 15.0)
+			for k in per_row:
+				# Stagger alternate rows so there's no straight clean line.
+				var u := (float(k) + (0.5 if r % 2 == 1 else 0.0)) / maxf(per_row - (0 if r % 2 == 1 else 1), 1)
+				var lateral := (u - 0.5) * spread
+				var hole := SnakeHole.new()
+				hole.name = "SnakeHole"
+				var fwd := right.cross(Vector3.UP)
+				hole.transform = Transform3D(Basis(right, Vector3.UP, fwd), p + right * lateral + Vector3.UP * 0.03)
+				holder.add_child(hole)
+
+
+func _giant_snake_rise() -> void:
+	var info := _road_at(_start_offset + giant_snake_rise_ahead)
+	var road: Vector3 = info[0]
+	var spot: Vector3 = road + (info[1] as Vector3) * giant_snake_rise_side
+	var snake := GiantSnake.new()
+	get_parent().add_child(snake)
+	snake.rise(spot, road + Vector3.UP * 4.0)
+
+
+func _giant_snake_leap() -> void:
+	var cp_pos := _checkpoints[giant_snake_leap_cp].global_position
+	var info := _road_at(_offset_of(cp_pos) + giant_snake_leap_ahead)
+	var road: Vector3 = info[0]
+	var right: Vector3 = info[1]
+	var snake := GiantSnake.new()
+	get_parent().add_child(snake)
+	snake.leap(road - right * giant_snake_leap_span, road + right * giant_snake_leap_span)
 
 
 ## Rows of item boxes across the main road.
@@ -346,6 +430,9 @@ func _on_checkpoint(body: Node3D, index: int) -> void:
 func _player_checkpoint(index: int) -> void:
 	if state != State.RACING:
 		return
+	if lap == giant_snake_lap and index == giant_snake_leap_cp and _snake_rose and not _snake_leapt:
+		_snake_leapt = true
+		_giant_snake_leap()
 	if index == 0:
 		if not _crossed_start:
 			_crossed_start = true
@@ -381,6 +468,9 @@ func _complete_lap() -> void:
 	if ambience:
 		ambience.cheer(false)
 	lap += 1
+	if lap == giant_snake_lap and not _snake_rose:
+		_snake_rose = true
+		_giant_snake_rise()
 	_lap_start = race_time
 	_splits.clear()
 	_recording.clear()

@@ -808,4 +808,7 @@ func _car_camera_hud() -> void:
 	rm.set("hud", race_hud)
 	rm.set("ghost", ghost)
 	rm.set("ambience", amb)
+	# Snake holes in the low wash, and the giant snake on the last lap.
+	rm.set("snake_fields", [[4, 5, 0.12, 3, 3]])
+	rm.set("giant_snake_lap", 3)
 	_own(rm, _root)

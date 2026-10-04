@@ -5684,3 +5684,5 @@ main_route = NodePath("../Roads/MainRoad")
 hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
+snake_fields = [[4, 5, 0.12, 3, 3]]
+giant_snake_lap = 3

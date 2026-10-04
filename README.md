@@ -48,6 +48,17 @@ puts the defaults back.
   wall within ~7 units when you tap it slams you onto the wall: any wall holds
   you for 4 seconds (purple ones for good) while you keep your speed up.
 
+## Snakes (Backyard Canyon)
+- **Snake holes** in the low wash, just before the bucket tunnel: nine holes in
+  staggered rows. A hole rattles (dust puffs up) for a moment, then a snake
+  tail whips out and sweeps across. Get caught and you spin out (a shield
+  blocks it). Set on RaceManager → *Hazards and Show → Snake Fields*.
+- **The giant snake**: when you start lap 3 it bursts out of the sand beside
+  the climb, rears up, hisses at the cars and dives back in. When you reach
+  the merge after the crest on that lap, it leaps clean over the track ahead
+  of you. Just a show: it never touches the cars. RaceManager →
+  *Giant Snake Lap* (0 turns it off).
+
 ## Race mode
 **Race — Backyard Canyon** on the menu: you against five AI racers over 3
 laps, from a two-wide grid (you start 5th). Your place shows top right; the

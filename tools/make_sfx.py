@@ -612,3 +612,42 @@ def backfire():
     return norm(crack + boom, 0.85)
 
 
+
+
+# ---- snakes (Backyard Canyon)
+
+
+def rattle():
+    # Rattlesnake rattle: a fast train of dry clicks.
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    clicks = np.zeros(n)
+    rate = 55.0
+    for k in range(int(0.9 * rate)):
+        i = int(k / rate * SR + rng.uniform(-0.002, 0.002) * SR)
+        if 0 <= i < n:
+            clicks[i] = rng.uniform(0.6, 1.0)
+    x = signal.fftconvolve(clicks, hp(noise(0.01), 3000))[:n]
+    return norm(x * env(n, 0.03, 0.25), 0.7)
+
+
+def hiss():
+    # A big snake's hiss: breathy noise, swelling then fading.
+    n = int(2.0 * SR)
+    t = np.arange(n) / SR
+    x = bp(noise(2.0), 2500, 9000, order=3) * np.sin(np.pi * np.clip(t / 2.0, 0, 1)) ** 0.6
+    x += bp(noise(2.0), 600, 1500) * 0.25 * np.sin(np.pi * np.clip(t / 2.0, 0, 1))
+    return norm(x, 0.8)
+
+
+def rumble():
+    # Ground rumble as something huge bursts out of the sand.
+    n = int(2.5 * SR)
+    t = np.arange(n) / SR
+    x = lp(noise(2.5), 120, order=3) * 3.0 + lp(noise(2.5), 500) * 0.4
+    return norm(x * env(n, 0.15, 1.2), 0.85)
+
+
+save("rattle.wav", rattle())
+save("hiss.wav", hiss())
+save("rumble.wav", rumble())
