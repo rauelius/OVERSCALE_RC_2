@@ -24,7 +24,7 @@ func _initialize() -> void:
 	main = load("res://scenes/tracks/%s.tscn" % track).instantiate()
 	root.add_child(main)
 	car = main.get_node("Car")
-	route = main.get_node("Roads/MainRoad")
+	route = main.get_node("Roads/" + (OS.get_environment("ROUTE") if OS.get_environment("ROUTE") != "" else "MainRoad"))
 	car.respawned.connect(func(): if warped: print("   RESPAWN f=%d" % f))
 
 func _road_d() -> float:

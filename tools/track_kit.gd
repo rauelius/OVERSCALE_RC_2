@@ -1,0 +1,937 @@
+extends SceneTree
+## Shared parts for the track generators (the Connecticut tracks build on
+## this). A track script extends this file and fills in:
+##   _configure()       - names, map size, environment, laps, items...
+##   _route()           - the main road: _pt(x, y, z, width, style, name, ...)
+##   _base_height(x, z) - the ground far from roads (default flat 0)
+##   _ground_post(...)  - last say over the ground height (optional)
+##   _features()        - everything special: buildings, hazards, props
+## Then run it: godot --headless --path . --script res://tools/build_<track>.gd
+##
+## Road styles (shaders/road.gdshader): 0 asphalt, 1 planks, 2 magnetic,
+## 4 dirt, 6 cracked asphalt, 7 gravel, 8 stone, 9 grass trail.
+## Barrier mask per point: 0 none, 1 left, 2 right, 3 both.
+
+# ---- set in _configure()
+var OUT := ""
+var TRACK_ID := ""
+var TRACK_NAME := ""
+var MUSIC := "race"
+var LAPS := 3
+var KILL_HEIGHT := -5.0
+var GRID_X0 := -400.0
+var GRID_Z0 := -400.0
+var GRID_X1 := 400.0
+var GRID_Z1 := 400.0
+var CELL := 5.0
+var USE_TERRAIN := true
+var TERRAIN_SHADER := "res://shaders/terrain.gdshader"
+var TERRAIN_PARAMS := {}
+var TERRAIN_SURFACE := "sand"
+var HORIZON := true
+var SKY := {"top": Color(0.25, 0.48, 0.85), "horizon": Color(0.72, 0.84, 0.95), "ground": Color(0.25, 0.32, 0.22)}
+var SUN := {"color": Color(1.0, 0.96, 0.88), "energy": 1.15, "rot": Vector3(-48, 150, 0)}
+var AMBIENT := 0.8
+var FOG := {"color": Color(0.75, 0.82, 0.9), "density": 0.00022}
+var CHECKPOINTS: Array = []     # route point names, in order (the first is the start line)
+var PADS: Array = []            # [point name, extra distance, lateral]
+var ITEM_ROWS: Array = []       # [cp_from, cp_to, fraction]
+var START_POINT := "start"
+var AMBIENCE_SPOTS: Array = []  # [name, Vector3]
+var WIND_DB := -20.0
+var RACE_EXTRA := {}            # more RaceManager settings
+
+# ---- built as we go
+var _root: Node3D
+var R: Array = []          # route control points
+var dense: Array = []      # main road samples {p, w, style, gap, fill, bar, d}
+var named := {}            # route point name -> distance along `dense`
+var len_poly := 0.0
+var main_curve: Curve3D
+var main_path: Path3D
+var road_len := 0.0
+var side_roads: Array = [] # {name, dense, named, path, len}
+var heights := PackedFloat32Array()
+var nx := 0
+var nz := 0
+var rng := RandomNumberGenerator.new()
+var _buckets := {}
+const BUCKET := 30.0
+const FUN := [Color(0.95, 0.3, 0.3), Color(0.25, 0.55, 0.95), Color(1.0, 0.8, 0.2), Color(0.35, 0.8, 0.4), Color(0.9, 0.45, 0.85), Color(1.0, 0.55, 0.15)]
+
+
+func _init() -> void:
+	rng.seed = 2026
+	_root = Node3D.new()
+	_configure()
+	_root.name = TRACK_NAME.replace(" ", "").replace("'", "")
+	var t0 := Time.get_ticks_msec()
+	_route()
+	var d := _densify(R)
+	dense = d.dense
+	named = d.named
+	len_poly = d.len
+	_environment()
+	_roads()
+	_side_roads()
+	if USE_TERRAIN:
+		_terrain()
+	print("  roads + ground: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	_features()
+	print("  features: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	_race_objects()
+	_car_camera_hud()
+	_report()
+	var packed := PackedScene.new()
+	assert(packed.pack(_root) == OK)
+	print("saved %s: %s" % [OUT, ResourceSaver.save(packed, OUT)])
+	quit()
+
+
+# ---------------------------------------------------------------- overridables
+func _configure() -> void:
+	pass
+
+func _route() -> void:
+	pass
+
+## Side roads (alternate routes): call _side_road() from here.
+func _side_roads() -> void:
+	pass
+
+func _base_height(_x: float, _z: float) -> float:
+	return 0.0
+
+## Last say over the ground: h so far, distance to the nearest road edge
+## and that road sample.
+func _ground_post(_x: float, _z: float, h: float, _dmin: float, _nearest: Dictionary) -> float:
+	return h
+
+func _features() -> void:
+	pass
+
+## Gap samples (no road) normally don't shape the ground; return true to
+## let one count (a bridge whose ravine _ground_post digs out).
+func _ground_follows(_s: Dictionary) -> bool:
+	return false
+
+
+# ---------------------------------------------------------------- node helpers
+func _own(node: Node, parent: Node) -> Node:
+	parent.add_child(node)
+	node.owner = _root
+	for c in node.get_children():
+		_own_rec(c)
+	return node
+
+func _own_rec(n: Node) -> void:
+	n.owner = _root
+	for c in n.get_children():
+		_own_rec(c)
+
+func _instance(path: String, parent: Node, node_name: String) -> Node:
+	var inst := (load(path) as PackedScene).instantiate()
+	inst.name = node_name
+	parent.add_child(inst)
+	inst.owner = _root
+	return inst
+
+func _group(node_name: String, parent: Node = null) -> Node3D:
+	var g := Node3D.new()
+	g.name = node_name
+	_own(g, parent if parent else _root)
+	return g
+
+func _mat(color: Color, rough := 0.8, metal := 0.0, emit := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = rough
+	m.metallic = metal
+	if color.a < 0.99:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if emit > 0.0:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = emit
+	return m
+
+func _mi(node_name: String, mesh: Mesh, mat: Material, xform := Transform3D.IDENTITY) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.transform = xform
+	return mi
+
+func _box(size: Vector3) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = size
+	return b
+
+func _cyl(radius: float, height: float, top := -1.0, segs := 16) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = radius if top < 0.0 else top
+	c.bottom_radius = radius
+	c.height = height
+	c.radial_segments = segs
+	return c
+
+func _sphere(radius: float, segs := 12) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = radius
+	s.height = radius * 2.0
+	s.radial_segments = segs
+	s.rings = segs / 2
+	return s
+
+## A solid box (StaticBody with a mesh). `surface` sets the tyre sound.
+func _solid_box(node_name: String, size: Vector3, xform: Transform3D, mat: Material, parent: Node, surface := "") -> StaticBody3D:
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.transform = xform
+	if surface != "":
+		sb.set_meta("surface", surface)
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	sb.add_child(cs)
+	sb.add_child(_mi("Mesh", _box(size), mat))
+	_own(sb, parent)
+	return sb
+
+## A solid cylinder (pillars, rocks, tree trunks you can hit).
+func _solid_cyl(node_name: String, radius: float, height: float, pos: Vector3, mat: Material, parent: Node, top := -1.0) -> StaticBody3D:
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.position = pos
+	var cs := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = maxf(radius, top)
+	shape.height = height
+	cs.shape = shape
+	sb.add_child(cs)
+	sb.add_child(_mi("Mesh", _cyl(radius, height, top), mat))
+	_own(sb, parent)
+	return sb
+
+func _label(text: String, pos: Vector3, facing: Vector3, size := 120, color := Color.WHITE, parent: Node = null) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = size
+	l.outline_size = 18
+	l.pixel_size = 0.02
+	l.modulate = color
+	l.transform = Transform3D(Basis.looking_at(-facing, Vector3.UP), pos)
+	_own(l, parent if parent else _root)
+	return l
+
+func _light(node_name: String, pos: Vector3, color: Color, energy: float, rng_m: float, parent: Node) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.name = node_name
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = rng_m
+	l.position = pos
+	_own(l, parent)
+	return l
+
+func _person(pos: Vector3, parent: Node, i: int, scale := 1.0) -> void:
+	var fig := Node3D.new()
+	fig.name = "Person%d" % i
+	fig.position = pos
+	fig.scale = Vector3.ONE * scale
+	fig.add_child(_mi("Body", _cyl(0.55, 1.6, -1.0, 8), _mat(FUN[i % FUN.size()])))
+	fig.add_child(_mi("Head", _sphere(0.5, 8), _mat(Color(1.0, 0.85, 0.65)), Transform3D(Basis.IDENTITY, Vector3(0, 1.25, 0))))
+	_own(fig, parent)
+
+## Light furniture cars can knock flying (scripts/breakable_prop.gd).
+func _prop(kind: String, pos: Vector3, size: Vector3, color: Color, parent: Node, yaw := 0.0) -> void:
+	var p := RigidBody3D.new()
+	p.name = "Prop"
+	p.set_script(load("res://scripts/breakable_prop.gd"))
+	p.set("size", size)
+	p.set("color", color)
+	p.set("shape_kind", kind)
+	p.transform = Transform3D(Basis(Vector3.UP, yaw), pos)
+	_own(p, parent)
+
+func _scatter(node_name: String, mesh: Mesh, mat: Material, xforms: Array, colors: Array, parent: Node, shadows := true) -> void:
+	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make(node_name, mesh, xforms, colors)
+	mm.material_override = mat
+	if not shadows:
+		mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mm, parent)
+
+func _vertex_color_mat(rough := 0.85) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = rough
+	return m
+
+func _curve(pts: Array) -> Curve3D:
+	var c := Curve3D.new()
+	c.bake_interval = 0.5
+	var closed := pts.size() > 3 and (pts[0] as Vector3).distance_to(pts[pts.size() - 1]) < 0.5
+	for i in pts.size():
+		var p: Vector3 = pts[i]
+		var prev: Vector3 = pts[maxi(i - 1, 0)]
+		var next: Vector3 = pts[mini(i + 1, pts.size() - 1)]
+		if closed and i == 0:
+			prev = pts[pts.size() - 2]
+		if closed and i == pts.size() - 1:
+			next = pts[1]
+		var h := (next - prev) * 0.17
+		if not closed and (i == 0 or i == pts.size() - 1):
+			h = (next - prev) * 0.25
+		c.add_point(p, -h, h)
+	return c
+
+
+# ---------------------------------------------------------------- route
+## Close the main loop (repeat the first point at the end).
+func _close() -> void:
+	var f: Dictionary = R[0].duplicate()
+	f.name = ""
+	R.append(f)
+
+## A route control point. gap 1 = no road from here to the next point
+## (jumps, bridges built separately); fill 0 = no wall underneath.
+func _pt(x: float, y: float, z: float, w: float, style: int, point_name := "", gap := 0, fill := 1, bar := 3) -> void:
+	R.append({"p": Vector3(x, y, z), "w": w, "style": style, "gap": gap, "fill": fill, "bar": bar, "name": point_name})
+
+## Same, into another list (for side roads).
+func _sp(list: Array, x: float, y: float, z: float, w: float, style: int, point_name := "", gap := 0, fill := 1, bar := 3) -> void:
+	list.append({"p": Vector3(x, y, z), "w": w, "style": style, "gap": gap, "fill": fill, "bar": bar, "name": point_name})
+
+## Catmull-Rom through the control points, resampled every 3 units.
+## A route whose last point repeats the first is a closed loop.
+func _densify(ctrl: Array, step := 3.0) -> Dictionary:
+	var fine: Array = []
+	var n_c := ctrl.size()
+	var closed := n_c > 3 and (ctrl[0].p as Vector3).distance_to(ctrl[n_c - 1].p) < 0.5
+	for i in n_c - 1:
+		var p0: Vector3 = ctrl[maxi(i - 1, 0)].p
+		var p1: Vector3 = ctrl[i].p
+		var p2: Vector3 = ctrl[i + 1].p
+		var p3: Vector3 = ctrl[mini(i + 2, n_c - 1)].p
+		if closed and i == 0:
+			p0 = ctrl[n_c - 2].p
+		if closed and i == n_c - 2:
+			p3 = ctrl[1].p
+		var n := maxi(int(p1.distance_to(p2) / 1.0), 2)
+		for k in n:
+			var t := float(k) / n
+			var t2 := t * t
+			var t3 := t2 * t
+			var p := 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+			fine.append([p, i, t])
+	fine.append([ctrl[ctrl.size() - 1].p, ctrl.size() - 1, 0.0])
+	var fd: Array[float] = []
+	var dist := 0.0
+	var nm := {}
+	for i in fine.size():
+		if i > 0:
+			dist += (fine[i][0] as Vector3).distance_to(fine[i - 1][0])
+		fd.append(dist)
+		var c: Dictionary = ctrl[int(fine[i][1])]
+		if float(fine[i][2]) == 0.0 and c.name != "":
+			nm[c.name] = dist
+	var out: Array = []
+	var j := 0
+	var d := 0.0
+	while d <= dist + 0.01:
+		while j < fine.size() - 2 and fd[j + 1] < d:
+			j += 1
+		var span := maxf(fd[j + 1] - fd[j], 0.0001)
+		var t := clampf((d - fd[j]) / span, 0.0, 1.0)
+		var p: Vector3 = (fine[j][0] as Vector3).lerp(fine[j + 1][0], t)
+		var ci := int(fine[j][1])
+		var c: Dictionary = ctrl[ci]
+		var cn: Dictionary = ctrl[mini(ci + 1, ctrl.size() - 1)]
+		var tt := float(fine[j][2]) + t / maxf(float(int(c.p.distance_to(cn.p) / 1.0)), 1.0)
+		out.append({"p": p, "w": lerpf(c.w, cn.w, clampf(tt, 0.0, 1.0)), "style": c.style, "gap": c.gap, "fill": c.fill, "bar": c.bar, "d": d})
+		d += step
+	var last: Dictionary = ctrl[ctrl.size() - 1]
+	out.append({"p": last.p, "w": last.w, "style": last.style, "gap": 0, "fill": last.fill, "bar": last.bar, "d": dist})
+	return {"dense": out, "named": nm, "len": dist}
+
+func _road_node(node_name: String, samples: Array, parent: Node, thickness := 1.0) -> Path3D:
+	var pts := []
+	var widths := PackedFloat32Array()
+	var bars := PackedInt32Array()
+	var fills := PackedInt32Array()
+	var gaps := PackedInt32Array()
+	var styles := PackedInt32Array()
+	for s in samples:
+		pts.append(s.p)
+		widths.append(s.w)
+		bars.append(s.bar)
+		fills.append(s.fill)
+		gaps.append(s.gap)
+		styles.append(s.style)
+	var road := Path3D.new()
+	road.name = node_name
+	road.set_script(load("res://scripts/road_path.gd"))
+	road.curve = _curve(pts)
+	road.set("point_widths", widths)
+	road.set("point_barriers", bars)
+	road.set("point_fill", fills)
+	road.set("point_gap", gaps)
+	road.set("point_styles", styles)
+	var low := INF
+	for smp in samples:
+		low = minf(low, (smp.p as Vector3).y)
+	road.set("fill_bottom_y", minf(-3.0, low - 3.0))
+	road.set("thickness", thickness)
+	road.set("step", 1.5)
+	_own(road, parent)
+	return road
+
+func _roads() -> void:
+	var roads := _group("Roads")
+	main_path = _road_node("MainRoad", dense, roads)
+	main_curve = main_path.curve
+	road_len = main_curve.get_baked_length()
+
+## An alternate route from a list of _sp() points. Returns its record.
+func _side_road(node_name: String, ctrl: Array) -> Dictionary:
+	var d := _densify(ctrl)
+	var path := _road_node(node_name, d.dense, _root.get_node("Roads"))
+	var rec := {"name": node_name, "dense": d.dense, "named": d.named, "path": path, "len": path.curve.get_baked_length(), "len_poly": d.len}
+	side_roads.append(rec)
+	return rec
+
+func _frame_on(curve: Curve3D, d: float) -> Array:
+	var total := curve.get_baked_length()
+	d = clampf(d, 0.0, total)
+	var p := curve.sample_baked(d, true)
+	var a := curve.sample_baked(clampf(d - 0.5, 0.0, total), true)
+	var b := curve.sample_baked(clampf(d + 0.5, 0.0, total), true)
+	var fwd := (b - a).normalized()
+	var right := fwd.cross(Vector3.UP).normalized()
+	var up := right.cross(fwd).normalized()
+	return [p, fwd, right, up]
+
+## [position, forward, right, up] at a distance along the main road.
+func _frame(d: float) -> Array:
+	return _frame_on(main_curve, d)
+
+func _xform_on(d: float, lateral := 0.0, lift := 0.0) -> Transform3D:
+	var f := _frame(d)
+	var pos: Vector3 = f[0] + f[2] * lateral + f[3] * lift
+	return Transform3D(Basis.looking_at(f[1], f[3]), pos)
+
+## Distance along the built main road of a named route point.
+func _nd(point_name: String, extra := 0.0) -> float:
+	assert(named.has(point_name), "no route point " + point_name)
+	return float(named[point_name]) * road_len / len_poly + extra
+
+## Same on a side road.
+func _snd(rec: Dictionary, point_name: String, extra := 0.0) -> float:
+	return float(rec.named[point_name]) * float(rec.len) / float(rec.len_poly) + extra
+
+func _width_at(d: float) -> float:
+	return float(main_path.call("width_at", d))
+
+func _beside(point_name: String, extra: float, lateral: float) -> Vector3:
+	var o := _xform_on(_nd(point_name, extra), lateral, 0.0).origin
+	return _on_ground(o.x, o.z)
+
+## The edge of the main road between two distances, as points (side +1 =
+## right, -1 = left), `out` beyond the edge.
+func _edge_points(d0: float, d1: float, side: float, out := 0.5, step := 3.0) -> Array:
+	var pts: Array = []
+	var d := d0
+	while d <= d1 + 0.01:
+		var f := _frame(d)
+		var w := _width_at(d)
+		pts.append((f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + out))
+		d += step
+	return pts
+
+## Solid walls along a main-road edge (interiors, cliff faces, canyons).
+## `base` is how far below the road surface the wall starts.
+func _edge_walls(node_name: String, d0: float, d1: float, side: float, height: float, mat: Material, parent: Node, out := 0.6, thick := 1.2, base := 1.0, surface := "") -> void:
+	var pts := _edge_points(d0, d1, side, out + thick * 0.5)
+	var g := _group(node_name, parent)
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var mid := (a + b) * 0.5
+		var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+		var len := flat.length() + 0.4
+		if len < 0.5:
+			continue
+		var low := minf(a.y, b.y) - base
+		var top := maxf(a.y, b.y) + height
+		var basis := Basis.looking_at(flat.normalized(), Vector3.UP)
+		_solid_box("W%d" % i, Vector3(thick, top - low, len), Transform3D(basis, Vector3(mid.x, (low + top) * 0.5, mid.z)), mat, g, surface)
+
+## A roof over the main road between two distances (tunnels, interiors).
+func _ceiling(node_name: String, d0: float, d1: float, clearance: float, mat: Material, parent: Node, extra_w := 3.0, thick := 1.0) -> void:
+	var g := _group(node_name, parent)
+	var d := d0
+	var i := 0
+	while d < d1:
+		var dn := minf(d + 4.0, d1)
+		var f := _frame((d + dn) * 0.5)
+		var w := _width_at((d + dn) * 0.5) + extra_w * 2.0
+		var p: Vector3 = f[0] + Vector3.UP * (clearance + thick * 0.5)
+		var basis := Basis.looking_at(Vector3(f[1].x, 0.0, f[1].z).normalized(), Vector3.UP)
+		_own(_mi("C%d" % i, _box(Vector3(w, thick, dn - d + 0.6)), mat, Transform3D(basis, p)), g)
+		d = dn
+		i += 1
+
+
+# ---------------------------------------------------------------- environment
+func _environment() -> void:
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = SKY.top
+	sky_mat.sky_horizon_color = SKY.horizon
+	sky_mat.ground_horizon_color = SKY.horizon.lerp(SKY.ground, 0.5)
+	sky_mat.ground_bottom_color = SKY.ground
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = AMBIENT
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 1.3
+	if float(FOG.density) > 0.0:
+		env.fog_enabled = true
+		env.fog_light_color = FOG.color
+		env.fog_density = FOG.density
+		env.fog_sky_affect = 0.25
+	env.adjustment_enabled = true
+	env.adjustment_saturation = float(SKY.get("saturation", 1.12))
+	var we := WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	we.environment = env
+	_own(we, _root)
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.light_color = SUN.color
+	sun.light_energy = SUN.energy
+	sun.rotation_degrees = SUN.rot
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 240.0
+	_own(sun, _root)
+
+
+# ---------------------------------------------------------------- terrain
+func _all_samples() -> Array:
+	var out: Array = dense.duplicate()
+	for r in side_roads:
+		out.append_array(r.dense)
+	return out
+
+func _bucket_roads() -> void:
+	_buckets.clear()
+	for s in _all_samples():
+		if s.fill == 0 and s.gap == 1 and not _ground_follows(s):
+			continue
+		var p: Vector3 = s.p
+		var key := Vector2i(floori(p.x / BUCKET), floori(p.z / BUCKET))
+		if not _buckets.has(key):
+			_buckets[key] = []
+		_buckets[key].append(s)
+
+func _noise(x: float, z: float) -> float:
+	return sin(x * 0.043 + z * 0.021) * sin(z * 0.037 - x * 0.013) + 0.5 * sin(x * 0.11 + 1.7) * sin(z * 0.09 + 0.3)
+
+## Samples used for the ground: roads that run over open ground. Roads with
+## fill 0 (floating ledges, interiors drawn separately) only push the ground
+## down under themselves.
+func _terrain_h(x: float, z: float) -> float:
+	var bx := floori(x / BUCKET)
+	var bz := floori(z / BUCKET)
+	var wsum := 0.0
+	var hsum := 0.0
+	var dmin := 9999.0
+	var nearest: Dictionary = {}
+	for ix in range(bx - 3, bx + 4):
+		for iz in range(bz - 3, bz + 4):
+			var key := Vector2i(ix, iz)
+			if not _buckets.has(key):
+				continue
+			for s in _buckets[key]:
+				var p: Vector3 = s.p
+				var dd := Vector2(p.x - x, p.z - z).length()
+				if dd < dmin:
+					dmin = dd
+					nearest = s
+				if dd < 95.0 and s.fill == 1:
+					var w := 1.0 / (dd * dd + 40.0)
+					wsum += w
+					hsum += w * p.y
+	var base := _base_height(x, z)
+	var h := base
+	if wsum > 0.0:
+		var road_h := hsum / wsum
+		var far := smoothstep(25.0, 95.0, dmin)
+		h = lerpf(road_h, base, far)
+		h += _noise(x, z) * 2.0 * smoothstep(12.0, 50.0, dmin)
+	if not nearest.is_empty():
+		var hw := float(nearest.w) * 0.5
+		var ry: float = (nearest.p as Vector3).y
+		if nearest.fill == 0:
+			if dmin < hw + 2.0:
+				h = minf(h, ry - 1.5)
+		elif dmin < hw + 2.0:
+			h = minf(h, ry - 0.35)
+		else:
+			var blend := 7.0 + absf(h - ry) * 0.9
+			if dmin < hw + 2.0 + blend:
+				h = lerpf(ry - 0.35, h, smoothstep(0.0, 1.0, (dmin - hw - 2.0) / blend))
+	h = _ground_post(x, z, h, dmin - (float(nearest.w) * 0.5 if not nearest.is_empty() else 0.0), nearest)
+	var edge := minf(minf(x - GRID_X0, GRID_X1 - x), minf(z - GRID_Z0, GRID_Z1 - z))
+	return lerpf(-0.3, h, smoothstep(5.0, 70.0, edge))
+
+func _terrain() -> void:
+	_bucket_roads()
+	nx = int((GRID_X1 - GRID_X0) / CELL) + 1
+	nz = int((GRID_Z1 - GRID_Z0) / CELL) + 1
+	heights.resize(nx * nz)
+	for iz in nz:
+		for ix in nx:
+			heights[iz * nx + ix] = _terrain_h(GRID_X0 + ix * CELL, GRID_Z0 + iz * CELL)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for iz in nz:
+		for ix in nx:
+			var h := heights[iz * nx + ix]
+			var hl := heights[iz * nx + maxi(ix - 1, 0)]
+			var hr := heights[iz * nx + mini(ix + 1, nx - 1)]
+			var hd := heights[maxi(iz - 1, 0) * nx + ix]
+			var hu := heights[mini(iz + 1, nz - 1) * nx + ix]
+			st.set_normal(Vector3(hl - hr, 2.0 * CELL, hd - hu).normalized())
+			st.set_uv(Vector2(ix, iz))
+			st.add_vertex(Vector3(GRID_X0 + ix * CELL, h, GRID_Z0 + iz * CELL))
+	for iz in nz - 1:
+		for ix in nx - 1:
+			var a := iz * nx + ix
+			var b := a + 1
+			var c := a + nx
+			var d := c + 1
+			st.add_index(a); st.add_index(b); st.add_index(c)
+			st.add_index(b); st.add_index(d); st.add_index(c)
+	var mesh := st.commit()
+	var mat := ShaderMaterial.new()
+	mat.shader = load(TERRAIN_SHADER)
+	for k in TERRAIN_PARAMS:
+		mat.set_shader_parameter(k, TERRAIN_PARAMS[k])
+	var body := StaticBody3D.new()
+	body.name = "Terrain"
+	body.set_meta("surface", TERRAIN_SURFACE)
+	body.add_child(_mi("Ground", mesh, mat))
+	var shape := HeightMapShape3D.new()
+	shape.map_width = nx
+	shape.map_depth = nz
+	shape.map_data = heights
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.transform = Transform3D(Basis.from_scale(Vector3(CELL, 1.0, CELL)), Vector3((GRID_X0 + GRID_X1) * 0.5, 0, (GRID_Z0 + GRID_Z1) * 0.5))
+	body.add_child(cs)
+	_own(body, _root)
+	if HORIZON:
+		var far := 4000.0
+		var cx := (GRID_X0 + GRID_X1) * 0.5
+		var cz := (GRID_Z0 + GRID_Z1) * 0.5
+		var wx := GRID_X1 - GRID_X0
+		var wz := GRID_Z1 - GRID_Z0
+		for spec in [[Vector2(wx + far * 2.0, far), Vector2(cx, GRID_Z0 - far * 0.5 + 2.0)], [Vector2(wx + far * 2.0, far), Vector2(cx, GRID_Z1 + far * 0.5 - 2.0)], [Vector2(far, wz), Vector2(GRID_X0 - far * 0.5 + 2.0, cz)], [Vector2(far, wz), Vector2(GRID_X1 + far * 0.5 - 2.0, cz)]]:
+			var strip := PlaneMesh.new()
+			strip.size = spec[0]
+			var at: Vector2 = spec[1]
+			_own(_mi("Horizon", strip, mat, Transform3D(Basis.IDENTITY, Vector3(at.x, -0.35, at.y))), _root)
+
+func _ground_at(x: float, z: float) -> float:
+	if not USE_TERRAIN or nx == 0:
+		return 0.0
+	var fx := clampf((x - GRID_X0) / CELL, 0.0, nx - 1.001)
+	var fz := clampf((z - GRID_Z0) / CELL, 0.0, nz - 1.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var h00 := heights[iz * nx + ix]
+	var h10 := heights[iz * nx + ix + 1]
+	var h01 := heights[(iz + 1) * nx + ix]
+	var h11 := heights[(iz + 1) * nx + ix + 1]
+	return lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
+
+func _on_ground(x: float, z: float, lift := 0.0) -> Vector3:
+	return Vector3(x, _ground_at(x, z) + lift, z)
+
+## How far (x, z) is from the edge of the nearest road (negative = on it).
+func _road_clear(x: float, z: float) -> float:
+	if _buckets.is_empty():
+		_bucket_roads()
+	var bx := floori(x / BUCKET)
+	var bz := floori(z / BUCKET)
+	var best := 9999.0
+	for ix in range(bx - 1, bx + 2):
+		for iz in range(bz - 1, bz + 2):
+			var key := Vector2i(ix, iz)
+			if not _buckets.has(key):
+				continue
+			for s in _buckets[key]:
+				var p: Vector3 = s.p
+				best = minf(best, Vector2(p.x - x, p.z - z).length() - float(s.w) * 0.5)
+	return best
+
+## Trees scattered where `ok(x, z, ground)` says (and clear of roads).
+func _trees(count: int, x0: float, z0: float, x1: float, z1: float, ok: Callable, parent: Node, crown_a := Color(0.18, 0.38, 0.12), crown_b := Color(0.3, 0.5, 0.15), clear := 8.0, tall := Vector2(6.0, 12.0), conifer := false) -> int:
+	var tx: Array = []
+	var cx: Array = []
+	var cc: Array = []
+	var tries := 0
+	while tx.size() < count and tries < count * 25:
+		tries += 1
+		var x := rng.randf_range(x0, x1)
+		var z := rng.randf_range(z0, z1)
+		if _road_clear(x, z) < clear:
+			continue
+		var gy := _ground_at(x, z)
+		if not ok.call(x, z, gy):
+			continue
+		var h := rng.randf_range(tall.x, tall.y)
+		tx.append(Transform3D(Basis.from_scale(Vector3(1, h * 0.6, 1)), Vector3(x, gy + h * 0.3, z)))
+		var r := rng.randf_range(2.8, 4.6)
+		if conifer:
+			cx.append(Transform3D(Basis.from_scale(Vector3(r * 0.8, h * 1.1, r * 0.8)), Vector3(x, gy + h * 0.55 + 1.0, z)))
+		else:
+			cx.append(Transform3D(Basis.from_scale(Vector3(r, r * 1.15, r)), Vector3(x, gy + h * 0.6 + r * 0.7, z)))
+		cc.append(crown_a.lerp(crown_b, rng.randf()))
+	var g := _group("Trees", parent)
+	_scatter("Trunks", _cyl(0.6, 1.0, 0.4, 6), _mat(Color(0.35, 0.24, 0.14)), tx, [], g)
+	var crown: Mesh = _cyl(1.0, 1.0, 0.0, 8) if conifer else _sphere(1.0, 8)
+	_scatter("Crowns", crown, _vertex_color_mat(0.9), cx, cc, g)
+	return tx.size()
+
+func _rocks(count: int, x0: float, z0: float, x1: float, z1: float, ok: Callable, parent: Node, size := Vector2(0.8, 3.0), color := Color(0.45, 0.43, 0.4), clear := 6.0) -> void:
+	var rx: Array = []
+	var tries := 0
+	while rx.size() < count and tries < count * 30:
+		tries += 1
+		var x := rng.randf_range(x0, x1)
+		var z := rng.randf_range(z0, z1)
+		if _road_clear(x, z) < clear:
+			continue
+		var gy := _ground_at(x, z)
+		if not ok.call(x, z, gy):
+			continue
+		var r := rng.randf_range(size.x, size.y)
+		rx.append(Transform3D(Basis.from_scale(Vector3(r, r * 0.7, r * 1.1)).rotated(Vector3.UP, rng.randf() * TAU), Vector3(x, gy + r * 0.2, z)))
+	_scatter("Rocks", _sphere(1.0, 6), _mat(color, 0.95), rx, [], parent)
+
+
+# ---------------------------------------------------------------- race
+func _race_objects() -> void:
+	var race := _group("Race")
+	var cps := _group("Checkpoints", race)
+	for i in CHECKPOINTS.size():
+		var d := _nd(CHECKPOINTS[i])
+		var a := Area3D.new()
+		a.name = "Checkpoint%d" % i
+		a.transform = _xform_on(d, 0.0, 0.6)
+		var col := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(_width_at(d) + 3.0, 14, 4)
+		col.shape = box
+		col.position = Vector3(0, 5, 0)
+		a.add_child(col)
+		_own(a, cps)
+	var pads := _group("BoostPads", race)
+	for i in PADS.size():
+		var s: Array = PADS[i]
+		var pad := Area3D.new()
+		pad.name = "Pad%d" % i
+		pad.set_script(load("res://scripts/boost_pad.gd"))
+		pad.transform = _xform_on(_nd(s[0], float(s[1])), float(s[2]), 0.0)
+		_own(pad, pads)
+
+func _boost_ring(node_name: String, pos: Vector3, facing: Vector3, radius: float, parent: Node) -> void:
+	var ring := Area3D.new()
+	ring.name = node_name
+	ring.set_script(load("res://scripts/boost_ring.gd"))
+	ring.transform = Transform3D(Basis.looking_at(facing.normalized(), Vector3.UP), pos)
+	ring.set("radius", radius)
+	_own(ring, parent)
+
+func _grind_rail(node_name: String, pts: Array, parent: Node, posts := true, min_speed := 22.0) -> Path3D:
+	var rail := Path3D.new()
+	rail.name = node_name
+	rail.set_script(load("res://scripts/grind_rail.gd"))
+	rail.curve = _curve(pts)
+	rail.set("show_posts", posts)
+	rail.set("min_speed", min_speed)
+	_own(rail, parent)
+	return rail
+
+## A rope bridge carrying the main road between two route points (the
+## first should have gap 1, fill 0). mode: shake / break / collapse.
+func _rope_bridge(node_name: String, a_name: String, b_name: String, mode: String, parent: Node, collapse_lap := 2, sag := 0.6) -> Node3D:
+	var d0 := _nd(a_name)
+	var d1 := _nd(b_name)
+	var pts := PackedVector3Array()
+	var n := 16
+	for i in n + 1:
+		var d := lerpf(d0, d1, float(i) / n)
+		var p: Vector3 = _frame(d)[0]
+		p.y -= sin(PI * float(i) / n) * sag
+		pts.append(p)
+	var b := Node3D.new()
+	b.name = node_name
+	b.set_script(load("res://scripts/rope_bridge.gd"))
+	b.set("mode", mode)
+	b.set("collapse_lap", collapse_lap)
+	b.call("setup", pts, _width_at((d0 + d1) * 0.5))
+	_own(b, parent)
+	return b
+
+## An invisible box that respawns cars falling into it.
+func _catch(node_name: String, center: Vector3, size: Vector3, yaw: float, parent: Node) -> void:
+	var a := Area3D.new()
+	a.name = node_name
+	a.set_script(load("res://scripts/catch_zone.gd"))
+	a.set("size", size)
+	a.transform = Transform3D(Basis(Vector3.UP, yaw), center)
+	_own(a, parent)
+
+## Catch zones running beside a main-road edge, `drop` below the road.
+func _edge_catch(node_name: String, d0: float, d1: float, side: float, parent: Node, reach := 10.0, drop := 4.0, depth := 10.0) -> void:
+	var g := _group(node_name, parent)
+	var d := d0
+	var i := 0
+	while d < d1:
+		var dn := minf(d + 12.0, d1)
+		var f := _frame((d + dn) * 0.5)
+		var w := _width_at((d + dn) * 0.5)
+		var c: Vector3 = f[0] + (f[2] as Vector3) * side * (w * 0.5 + 1.0 + reach * 0.5) + Vector3.DOWN * (drop + depth * 0.5)
+		var fwd := Vector3(f[1].x, 0.0, f[1].z).normalized()
+		var a := Area3D.new()
+		a.name = "Catch%d" % i
+		a.set_script(load("res://scripts/catch_zone.gd"))
+		a.set("size", Vector3(reach, depth, dn - d + 1.0))
+		a.transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), c)
+		_own(a, g)
+		d = dn
+		i += 1
+
+func _pothole(pos: Vector3, radius: float, wet: bool, parent: Node) -> void:
+	var a := Area3D.new()
+	a.name = "Pothole"
+	a.set_script(load("res://scripts/pothole.gd"))
+	a.set("radius", radius)
+	a.set("wet", wet)
+	a.position = pos
+	_own(a, parent)
+
+## A simple house: walls, a pitched roof (prism), a chimney and a door.
+func _house(pos: Vector3, yaw: float, size: Vector3, wall: Color, roof: Color, parent: Node, i: int) -> void:
+	var g := Node3D.new()
+	g.name = "House%d" % i
+	g.transform = Transform3D(Basis(Vector3.UP, yaw), pos)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	cs.position.y = size.y * 0.5
+	body.add_child(cs)
+	g.add_child(body)
+	g.add_child(_mi("Walls", _box(size), _mat(wall), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5, 0))))
+	var pr := PrismMesh.new()
+	pr.size = Vector3(size.x + 1.0, size.y * 0.6, size.z + 1.0)
+	g.add_child(_mi("Roof", pr, _mat(roof), Transform3D(Basis.IDENTITY, Vector3(0, size.y + size.y * 0.3, 0))))
+	g.add_child(_mi("Chimney", _box(Vector3(1.2, 3.0, 1.2)), _mat(Color(0.55, 0.3, 0.25)), Transform3D(Basis.IDENTITY, Vector3(size.x * 0.3, size.y + 1.8, 0))))
+	g.add_child(_mi("Door", _box(Vector3(1.6, 2.6, 0.2)), _mat(Color(0.3, 0.15, 0.1)), Transform3D(Basis.IDENTITY, Vector3(0, 1.3, size.z * 0.5 + 0.05))))
+	for wx in [-size.x * 0.3, size.x * 0.3]:
+		for wy in [size.y * 0.35, size.y * 0.75]:
+			g.add_child(_mi("Win", _box(Vector3(1.4, 1.4, 0.15)), _mat(Color(0.75, 0.85, 0.95), 0.2, 0.3), Transform3D(Basis.IDENTITY, Vector3(wx, wy, size.z * 0.5 + 0.05))))
+	_own(g, parent)
+
+func _car_camera_hud() -> void:
+	var start := _xform_on(_nd(START_POINT, -12.0), 0.0, 0.5)
+	var car := _instance("res://scenes/car.tscn", _root, "Car") as Node3D
+	car.transform = start
+	car.set("kill_height", KILL_HEIGHT)
+	var ghost := Node3D.new()
+	ghost.name = "Ghost"
+	ghost.set_script(load("res://scripts/ghost_car.gd"))
+	_own(ghost, _root)
+	var cam := Camera3D.new()
+	cam.name = "ChaseCamera"
+	cam.set_script(load("res://scripts/chase_camera.gd"))
+	cam.set("target", car)
+	cam.far = 2500.0
+	_own(cam, _root)
+	var hud := _instance("res://scenes/hud.tscn", _root, "HUD")
+	hud.set("car", car)
+	hud.set("show_controls", false)
+	var race_hud := CanvasLayer.new()
+	race_hud.name = "RaceHUD"
+	race_hud.set_script(load("res://scripts/race_hud.gd"))
+	_own(race_hud, _root)
+	var amb := Node3D.new()
+	amb.name = "Ambience"
+	amb.set_script(load("res://scripts/track_ambience.gd"))
+	amb.set("wind_db", WIND_DB)
+	_own(amb, _root)
+	for spot in AMBIENCE_SPOTS:
+		var m := Marker3D.new()
+		m.name = spot[0]
+		m.position = spot[1] + Vector3(0, 3, 0)
+		_own(m, amb)
+	var rm := Node.new()
+	rm.name = "RaceManager"
+	rm.set_script(load("res://scripts/race_manager.gd"))
+	rm.set("car", car)
+	rm.set("checkpoints_root", _root.get_node("Race/Checkpoints"))
+	rm.set("main_route", main_path)
+	rm.set("hud", race_hud)
+	rm.set("ghost", ghost)
+	rm.set("ambience", amb)
+	rm.set("track_id", TRACK_ID)
+	rm.set("track_name", TRACK_NAME)
+	rm.set("music_track", MUSIC)
+	rm.set("laps", LAPS)
+	rm.set("item_rows", ITEM_ROWS)
+	rm.set("snake_fields", [])
+	rm.set("giant_snake_lap", 0)
+	for k in RACE_EXTRA:
+		rm.set(k, RACE_EXTRA[k])
+	_own(rm, _root)
+
+
+# ---------------------------------------------------------------- checks
+func _report() -> void:
+	print("%s: road %.0f units" % [TRACK_NAME, road_len])
+	var worst := 999.0
+	var where := ""
+	for i in range(0, dense.size(), 2):
+		if dense[i].gap == 1:
+			continue
+		for j in range(i + 2, dense.size(), 2):
+			if dense[j].gap == 1:
+				continue
+			var gap_along := absf(float(dense[j].d) - float(dense[i].d))
+			if gap_along < 70.0 or len_poly - gap_along < 70.0:
+				continue
+			var a: Vector3 = dense[i].p
+			var b: Vector3 = dense[j].p
+			if absf(a.y - b.y) > 5.0:
+				continue
+			var clear := Vector2(a.x - b.x, a.z - b.z).length() - (float(dense[i].w) + float(dense[j].w)) * 0.5
+			if clear < worst:
+				worst = clear
+				where = "%.0f / %.0f along (%s / %s)" % [dense[i].d, dense[j].d, a.round(), b.round()]
+	print("closest edges of different stretches (same height): %.1f, at %s" % [worst, where])
+	var names := named.keys()
+	names.sort_custom(func(x, y): return named[x] < named[y])
+	for nm in names:
+		print("  %-14s at %6.0f along, y %.1f" % [nm, _nd(nm), _frame(_nd(nm))[0].y])

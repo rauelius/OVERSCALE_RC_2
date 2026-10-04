@@ -5,6 +5,8 @@ shader_type spatial;
 
 uniform vec2 volcano = vec2(0.0, 0.0);
 uniform vec3 lake = vec3(0.0, 0.0, 0.0);   // centre x, z and radius
+uniform vec4 gravel_zone = vec4(0.0);      // x0, z0, x1, z1: bare quarry ground
+uniform vec3 gravel : source_color = vec3(0.42, 0.39, 0.35);
 uniform vec3 grass_a : source_color = vec3(0.30, 0.52, 0.18);
 uniform vec3 grass_b : source_color = vec3(0.22, 0.40, 0.13);
 uniform vec3 sand : source_color = vec3(0.78, 0.70, 0.50);
@@ -45,6 +47,15 @@ void fragment() {
 	float near_lake = 1.0 - smoothstep(lake.z - 10.0, lake.z + 6.0, ld + n * 6.0);
 	float shore = (1.0 - smoothstep(1.0, 3.5, h + n * 0.8)) * near_lake;
 	col = mix(col, sand, shore);
+	// Bare gravel and rock in the quarry.
+	if (gravel_zone.z > gravel_zone.x) {
+		vec2 lo = gravel_zone.xy;
+		vec2 hi = gravel_zone.zw;
+		float inx = smoothstep(lo.x - 12.0, lo.x + 4.0, p.x) * (1.0 - smoothstep(hi.x - 4.0, hi.x + 12.0, p.x));
+		float inz = smoothstep(lo.y - 12.0, lo.y + 4.0, p.y) * (1.0 - smoothstep(hi.y - 4.0, hi.y + 12.0, p.y));
+		vec3 g = gravel * (0.8 + 0.35 * n);
+		col = mix(col, mix(g, rock, rocky), inx * inz);
+	}
 	// Volcano ash and glowing cracks.
 	float vd = distance(p, volcano);
 	float burnt = 1.0 - smoothstep(55.0, 120.0, vd + n * 20.0);
