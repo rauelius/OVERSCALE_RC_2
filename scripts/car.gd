@@ -174,6 +174,12 @@ var on_magnetic := false
 var surface := "asphalt"
 ## When false, the car ignores the player (used for countdowns and finishes).
 var controls_enabled := true
+## True for AI racers: the car reads bot_input instead of the controller.
+var bot := false
+## AI controls, by action name: 0..1 (e.g. {"accelerate": 1.0, "steer_left": 0.4}).
+var bot_input := {}
+var _bot_now := {}
+var _bot_last := {}
 
 var _jumps_left := 0
 var _drift_direction := 0.0
@@ -298,6 +304,9 @@ func _relative_transform(node: Node3D, root: Node3D) -> Transform3D:
 
 
 func _physics_process(delta: float) -> void:
+	if bot:
+		_bot_last = _bot_now
+		_bot_now = bot_input.duplicate()
 	_magnet_release_left = maxf(_magnet_release_left - delta, 0.0)
 	_grind_cooldown_left = maxf(_grind_cooldown_left - delta, 0.0)
 	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
@@ -406,18 +415,26 @@ func apply_boost_ring(direction: Vector3) -> void:
 # All player input goes through these, so turning controls off is one switch.
 
 func _pressed(action: String) -> bool:
+	if bot:
+		return controls_enabled and float(_bot_now.get(action, 0.0)) > 0.5
 	return controls_enabled and Input.is_action_pressed(action)
 
 
 func _just_pressed(action: String) -> bool:
+	if bot:
+		return _pressed(action) and float(_bot_last.get(action, 0.0)) <= 0.5
 	return controls_enabled and Input.is_action_just_pressed(action)
 
 
 func _strength(action: String) -> float:
+	if bot:
+		return clampf(float(_bot_now.get(action, 0.0)), 0.0, 1.0) if controls_enabled else 0.0
 	return Input.get_action_strength(action) if controls_enabled else 0.0
 
 
 func _axis(negative: String, positive: String) -> float:
+	if bot:
+		return _strength(positive) - _strength(negative)
 	return Input.get_axis(negative, positive) if controls_enabled else 0.0
 
 

@@ -1,13 +1,14 @@
 # Pocket Racing (working title)
 
-Arcade RC-car racing in Godot 4.7. Current build: **M3 + sound.**
-Time trials on **Backyard Canyon** with car sounds, ambience and a crowd that
-roars every lap, plus the trick test arena. Menus work fully on a controller.
+Arcade RC-car racing in Godot 4.7. Current build: **M4 part 1: AI racers.**
+Race five AI drivers or run time trials on **Backyard Canyon**, with four cars
+to pick from, car sounds, ambience and a crowd that roars every lap, plus the
+trick test arena. Menus work fully on a controller.
 
 ## Open it
-1. Unzip this folder somewhere you'll keep it (e.g. `~/Games/pocket-racing`).
-   Updating an older copy? Unzip over it, then **delete `scenes/main.tscn`**
-   (it was renamed to `scenes/test_arena.tscn`).
+1. Get the project from GitHub, once, in a terminal:
+   `git clone https://github.com/rauelius/pocket-racing`
+   (later, `git pull` inside that folder picks up every update).
 2. Open Godot → **Import** → pick `project.godot` → **Import & Edit**.
 3. Press **F5** to play. The game starts at the main menu.
 
@@ -22,6 +23,35 @@ roars every lap, plus the trick test arena. Menus work fully on a controller.
 | Reset to last checkpoint | R | Y or Back |
 | Pause | Esc or P | Start |
 | Menus: move / select / back | Arrows, Enter, Esc | D-pad or stick, A, B |
+
+## Race mode
+**Race — Backyard Canyon** on the menu: you against five AI racers over 3
+laps, from a two-wide grid (you start 5th). Your place shows top right; the
+results panel fills in as the others cross the line. **Time Trial** is still
+there for records and your ghost (races don't save records).
+
+The AI drivers use the same car and the same buttons you do (no cheating
+speed): they follow the road, slow for sharp bends, drift through long ones to
+fill boost, boost on straights, steer around props and cars, back up when they
+hit something and reset if they're really stuck. Each has a route:
+
+| Racer | Car | Route |
+|---|---|---|
+| Sprocket | Coda Highspirit, yellow | main road |
+| Nitro Nell | Bolla Coveil, white | crest kicker to the high road |
+| Gizmo | Sirius Venom, purple | main road, a touch slower |
+| Dash | Slice Runner, teal | rail kicker to the grind cable (risky!) |
+| Pip | Coda Highspirit, pink | main road, slowest |
+
+After a crash they take the main road for the rest of that lap. Racers that get
+far ahead of you ease off a little (never on a stunt line). In tests with an
+autopilot that never boosts or drifts, the field finished within about 15
+seconds of each other, so drifting and boosting well should win it.
+
+**Tuning**: `BOTS` at the top of `scripts/race_manager.gd` (name, car, color,
+route, skill = how much throttle, lane = which side of the road). Number of
+racers: `opponents` in `scripts/race_setup.gd`. Driving behavior:
+`scripts/ai_driver.gd`.
 
 ## Backyard Canyon
 Rauel's canyon design, at 1/18 scale: the "canyon" is somebody's backyard
@@ -184,7 +214,10 @@ scenes/tracks/backyard_canyon.tscn   The track
 scenes/test_arena.tscn               Trick test arena
 scenes/car.tscn, hud.tscn            Shared car and speed/boost HUD
 scripts/car.gd                       Car: driving, magnets, grinding, pads
-scripts/race_manager.gd              Countdown, checkpoints, laps, records
+scripts/race_manager.gd              Countdown, checkpoints, laps, records,
+                                     grid, AI racers, positions
+scripts/ai_driver.gd                 How the AI racers drive
+scripts/race_setup.gd, garage.gd     Race/time trial choice; car list + pick
 scripts/race_hud.gd                  Timers, splits, finish and pause menus
 scripts/ghost_car.gd, records.gd     Ghost replay and saved times
 scripts/road_path.gd                 Road builder
@@ -206,12 +239,7 @@ edit `backyard_canyon.tscn` by hand in the editor, tell Claude before asking
 for track changes, so your edits get folded in instead of overwritten.
 
 ## Saving your work with Git
-First time, in a terminal inside this folder:
-```
-git init
-git add .
-git commit -m "Backyard Canyon"
-```
-Create an empty repo on GitHub and follow its "push an existing repository"
-steps. After that: `git pull` before you start, and
-`git add . && git commit -m "what I did" && git push` when you finish.
+The project lives at **github.com/rauelius/pocket-racing**; Claude pushes its
+changes there. Before you start: `git pull`. If you change things yourself:
+`git add . && git commit -m "what I did" && git push`, and tell Claude, so it
+pulls your changes before making its own.

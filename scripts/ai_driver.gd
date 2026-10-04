@@ -1,0 +1,321 @@
+class_name AIDriver
+extends Node
+## Drives an RCCar around the track like a player would: follows the main
+## road (or the high road / grind rail, depending on its plan), slows for
+## sharp bends, drifts through long ones to fill boost, boosts on straights,
+## balances on rails, steers around cars in front, and resets itself if it
+## gets stuck. It "presses buttons" through the car's bot_input, so it can do
+## exactly what you can and nothing more.
+##
+## The RaceManager creates one per AI racer and fills in the routes.
+
+## "main" = always the main road, "high" = crest kicker -> high road,
+## "rail" = rail kicker -> grind cable -> high road.
+@export var plan := "main"
+## 0.85..1.0: how much throttle it uses (1 = flat out like you).
+@export var skill := 1.0
+## Preferred distance from the road's center line (negative = left).
+@export var lane := 0.0
+
+var car: RCCar
+var main_route: Path3D
+var high_route: Path3D
+## Where the kickers are: offset along the main road and distance from center.
+var high_kick_d := -1.0
+var high_kick_lateral := 8.0
+var rail_kick_d := -1.0
+var rail_kick_lateral := 5.0
+## Other racers, to steer around.
+var others: Array = []
+## Set by the RaceManager each second: < 1 eases off when far ahead of you.
+var pace := 1.0
+
+var _stuck_time := 0.0
+var _lost_time := 0.0
+var _visited_high := false
+var _on_high := false
+var _avoid := 0.0
+var _route_len := 1.0
+var _center_time := 0.0   # after a reset, drive down the middle for a while
+var _reverse_time := 0.0  # backing away from a wall
+var _tries := 0           # back-ups in a row without getting going again
+var _plan_off_time := 0.0 # after a crash, take the main road for a while
+
+
+func _ready() -> void:
+	process_physics_priority = -10   # think before the car moves this frame
+	if main_route:
+		_route_len = main_route.curve.get_baked_length()
+	if car:
+		car.respawned.connect(_on_respawned)
+
+
+func _physics_process(delta: float) -> void:
+	if car == null or main_route == null:
+		return
+	var input := {}
+	if not car.controls_enabled:
+		car.bot_input = input
+		_stuck_time = 0.0
+		return
+
+	var pos := car.global_position
+	var main_d := _offset_on(main_route, pos)
+	var main_point := main_route.to_global(main_route.curve.sample_baked(main_d))
+	var high_d := 0.0
+	var high_dist := 999.0
+	if high_route:
+		high_d = _offset_on(high_route, pos)
+		high_dist = high_route.to_global(high_route.curve.sample_baked(high_d)).distance_to(pos)
+	_on_high = high_dist < 3.5 and car.is_on_floor()
+	if _on_high:
+		_visited_high = true
+	if car.is_on_floor() and _visited_high and high_dist > 8.0:
+		_visited_high = false   # back down on the main road
+
+	if car.is_grinding:
+		_balance(input)
+		car.bot_input = input
+		return
+
+	# --- Where to aim.
+	var speed := car.velocity.length()
+	var target: Vector3
+	var bend := 0.0
+	var high_len := high_route.curve.get_baked_length() if high_route else 0.0
+	if _on_high and high_d > high_len - 35.0:
+		# End of the high road: it drops onto the main road's edge, so line up
+		# with the middle of the main road before going over.
+		target = _point_on(main_route, main_d + maxf(12.0, speed * 0.5), 0.0)
+	elif _on_high or (_visited_high and not car.is_on_floor() and high_d < high_len - 25.0):
+		target = _point_on(high_route, high_d + maxf(14.0, speed * 0.45), 0.0)
+		bend = _bend(high_route, high_d, speed)
+	elif plan != "main" and not car.is_on_floor() and high_dist < 25.0 and pos.y > main_point.y + 6.0:
+		# Flying off a kicker toward the high road: keep lined up with it.
+		target = _point_on(high_route, high_d + 20.0, 0.0)
+	else:
+		var lateral := _lane_for(main_d)
+		target = _point_on(main_route, main_d + maxf(12.0, speed * 0.5), lateral)
+		bend = _bend(main_route, main_d, speed)
+
+	# --- Steering.
+	var up := car.global_basis.y
+	var fwd := -car.global_basis.z
+	var to := target - pos
+	to -= up * to.dot(up)
+	var ang := fwd.signed_angle_to(to.normalized(), up) if to.length() > 0.1 else 0.0
+	var steer := clampf(ang * 2.6 + _whiskers(speed), -1.0, 1.0)
+	if not car.is_on_floor():
+		steer *= 0.5   # gentle in the air: a hard turn mid-jump lands you off the road
+	if steer > 0.0:
+		input["steer_left"] = steer
+	else:
+		input["steer_right"] = -steer
+
+	# --- Stuck against something: back up, turning the nose toward the road.
+	if _reverse_time > 0.0:
+		_reverse_time -= delta
+		input.clear()
+		input["brake"] = 1.0
+		if ang > 0.0:
+			input["steer_right"] = 1.0   # reversing flips the steering
+		else:
+			input["steer_left"] = 1.0
+		car.bot_input = input
+		_check_stuck(delta, 99.0, pos.distance_to(main_point), high_dist)
+		return
+	if speed > 20.0:
+		_tries = 0
+	if _stuck_time > 0.7 and car.is_on_floor():
+		_stuck_time = 0.0
+		_tries += 1
+		if _tries >= 3:
+			_reset()
+		else:
+			_reverse_time = 0.9
+
+	# --- Throttle, braking, drifting, boost.
+	# Easing off never applies on a stunt line: those need full speed.
+	var on_line := _on_high or _visited_high or (plan != "main" and _lane_for(main_d) != _plain_lane(main_d))
+	var throttle := skill * (1.0 if on_line else pace)
+	if absf(ang) > 0.9 and car.speed > 18.0 and car.is_on_floor():
+		input["brake"] = 0.6
+		throttle = 0.0
+	elif bend > 1.1 and car.speed > 30.0:
+		throttle *= 0.75
+	input["accelerate"] = throttle
+	if _on_high and bend > 0.5:
+		input["accelerate"] = minf(throttle, 0.8)   # no barriers up there
+	var drifting_corner := bend > 0.55 and car.speed > 22.0 and absf(steer) > 0.35 and car.is_on_floor()
+	if not _on_high and (drifting_corner or (car.is_drifting and absf(steer) > 0.2)):
+		input["drift"] = 1.0
+	var straight := bend < 0.25 and absf(ang) < 0.15
+	var wants_boost := car.boost > (20.0 if pace >= 1.0 or on_line else 60.0)
+	if wants_boost and straight and car.is_on_floor() and not car.is_drifting:
+		input["boost"] = 1.0
+	if plan != "main" and _approaching_kicker(main_d) and car.boost > 5.0:
+		input["boost"] = 1.0   # need the speed to make the jump
+
+	car.bot_input = input
+	_check_stuck(delta, speed, pos.distance_to(main_point), high_dist)
+
+
+## Keep balanced on a grind rail (lean against where it's about to tip).
+func _balance(input: Dictionary) -> void:
+	var predicted: float = car.grind_balance + 0.35 * float(car.get("_balance_velocity"))
+	if predicted > 0.06:
+		input["steer_right"] = 1.0
+	elif predicted < -0.06:
+		input["steer_left"] = 1.0
+
+
+func _plain_lane(d: float) -> float:
+	var saved := plan
+	plan = "main"
+	var l := _lane_for(d)
+	plan = saved
+	return l
+
+
+## Which side of the road to drive on at this point of the main road.
+func _lane_for(d: float) -> float:
+	var lateral := lane if _center_time <= 0.0 else 0.0
+	var plan := self.plan if _plan_off_time <= 0.0 else "main"
+	# Hold the kicker's line from well before it until we're off the end.
+	if plan == "high" and high_kick_d >= 0.0 and _ahead(d, high_kick_d + 30.0, 0.0, 150.0):
+		lateral = high_kick_lateral
+	elif plan == "rail" and rail_kick_d >= 0.0:
+		if _ahead(d, rail_kick_d + 25.0, 0.0, 70.0):
+			lateral = rail_kick_lateral
+		elif _ahead(d, rail_kick_d, 45.0, 200.0):
+			lateral = -6.0   # boost pad on the climb, then cut across to the kicker
+	# Stay on the road where it's narrow.
+	var half := 12.0
+	if main_route.has_method("width_at"):
+		half = float(main_route.call("width_at", d)) * 0.5
+	lateral = clampf(lateral + _avoid, -(half - 3.0), half - 3.0)
+	return lateral
+
+
+func _approaching_kicker(d: float) -> bool:
+	if _plan_off_time > 0.0:
+		return false
+	var k := high_kick_d if plan == "high" else rail_kick_d
+	return k >= 0.0 and _ahead(d, k, 0.0, 30.0)
+
+
+## True if `target` is between `near` and `far` units ahead of `d` on the loop.
+func _ahead(d: float, target: float, near: float, far: float) -> bool:
+	var gap := fposmod(target - d, _route_len)
+	return gap >= near and gap <= far
+
+
+## How much the road turns over the next stretch (radians), looking further
+## ahead the faster we go.
+func _bend(route: Path3D, d: float, speed: float) -> float:
+	var c := route.curve
+	var length := c.get_baked_length()
+	var span := maxf(20.0, speed * 1.1)
+	var a := _tangent(route, d + 6.0, length)
+	var b := _tangent(route, d + 6.0 + span, length)
+	a.y = 0.0
+	b.y = 0.0
+	if a.length() < 0.01 or b.length() < 0.01:
+		return 0.0
+	return absf(a.normalized().signed_angle_to(b.normalized(), Vector3.UP))
+
+
+func _tangent(route: Path3D, d: float, length: float) -> Vector3:
+	var p0 := route.curve.sample_baked(_wrap(route, d, length))
+	var p1 := route.curve.sample_baked(_wrap(route, d + 2.0, length))
+	return route.global_basis * (p1 - p0)
+
+
+func _point_on(route: Path3D, d: float, lateral: float) -> Vector3:
+	var length := route.curve.get_baked_length()
+	var p := route.curve.sample_baked(_wrap(route, d, length))
+	var t := route.curve.sample_baked(_wrap(route, d + 1.0, length)) - p
+	var right := t.normalized().cross(Vector3.UP).normalized()
+	return route.to_global(p + right * lateral)
+
+
+func _wrap(route: Path3D, d: float, length: float) -> float:
+	# The main road is a loop; the high road isn't.
+	return fposmod(d, length) if route == main_route else clampf(d, 0.0, length)
+
+
+func _offset_on(route: Path3D, pos: Vector3) -> float:
+	return route.curve.get_closest_offset(route.to_local(pos))
+
+
+## Nudge sideways around a car close in front, and reset if stuck or lost.
+func _check_stuck(delta: float, speed: float, main_dist: float, high_dist: float) -> void:
+	var fwd := -car.global_basis.z
+	var right := car.global_basis.x
+	var want := 0.0
+	for o in others:
+		if o == car or not is_instance_valid(o):
+			continue
+		var rel: Vector3 = (o as Node3D).global_position - car.global_position
+		var ahead := rel.dot(fwd)
+		var side := rel.dot(right)
+		if ahead > 0.0 and ahead < 14.0 and absf(side) < 3.2:
+			want = -4.0 if side > 0.0 else 4.0
+	_avoid = move_toward(_avoid, want, 8.0 * delta)
+
+	_center_time = maxf(_center_time - delta, 0.0)
+	_plan_off_time = maxf(_plan_off_time - delta, 0.0)
+	_stuck_time = _stuck_time + delta if speed < 4.0 else 0.0
+	var lost := minf(main_dist, high_dist) > 35.0
+	_lost_time = _lost_time + delta if lost else 0.0
+	if _stuck_time > 4.0 or _lost_time > 3.0:
+		_reset()
+
+
+func _reset() -> void:
+	car.respawn()
+
+
+## Back at a checkpoint after a crash or fall: settle down, skip the stunt
+## route this time round, drive down the middle for a bit.
+func _on_respawned() -> void:
+	_stuck_time = 0.0
+	_lost_time = 0.0
+	_tries = 0
+	_reverse_time = 0.0
+	_visited_high = false
+	if car.controls_enabled:
+		_center_time = 10.0
+		_plan_off_time = 30.0
+
+
+## Three feelers out the front: steer away from walls, props and cars that
+## are about to be hit. Returns a steering nudge (+ = left).
+func _whiskers(speed: float) -> float:
+	var space := car.get_world_3d().direct_space_state
+	var up := car.global_basis.y
+	var fwd := -car.global_basis.z
+	var origin := car.global_position + up * 0.6 + fwd * 1.2
+	var reach := 6.0 + speed * 0.45
+	var nudge := 0.0
+	for spec in [[0.0, 1.0], [0.42, 0.8], [-0.42, 0.8]]:
+		var dir := fwd.rotated(up, spec[0])
+		var q := PhysicsRayQueryParameters3D.create(origin, origin + dir * reach * float(spec[1]))
+		q.exclude = [car.get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		var n: Vector3 = hit.normal
+		if absf(n.dot(up)) > 0.6:
+			continue   # ground or a ramp, fine to drive onto
+		var col := hit.collider as Node
+		if col and col.get_parent() and col.get_parent().has_method("width_at"):
+			continue   # the road's own barriers: the route already keeps us off them
+		var closeness := 1.0 - origin.distance_to(hit.position) / (reach * float(spec[1]))
+		if spec[0] == 0.0:
+			# Straight ahead: turn the way the obstacle's face points (+ = left).
+			var side := n.dot(car.global_basis.x)
+			nudge += (-1.0 if side > 0.0 else 1.0) * closeness * 1.2
+		else:
+			nudge += (-1.0 if spec[0] > 0.0 else 1.0) * closeness * 1.0
+	return nudge

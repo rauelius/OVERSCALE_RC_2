@@ -1,0 +1,94 @@
+extends SceneTree
+## Race against the AI: the player car is on autopilot (main road, no boost)
+## and we watch every bot for 3 laps. Args: [max_seconds] [player: auto|idle]
+var main: Node
+var car: RCCar
+var rm: Node
+var route: Path3D
+var f := 0
+var max_frames := 60 * 260
+var player_mode := "auto"
+var respawns := {}
+var grinds := {}
+var highs := {}
+var last_place := 0
+var events: Array = []
+var trace_name := ""
+var trace_left := 0
+var trace_from := -1
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	if a.size() > 0: max_frames = int(a[0]) * 60
+	if a.size() > 1: player_mode = a[1]
+	if a.size() > 2: trace_name = a[2]
+	if a.size() > 3: trace_from = int(a[3])
+	RaceSetup.mode = "race"
+	main = load("res://scenes/tracks/backyard_canyon.tscn").instantiate()
+	root.add_child(main)
+	car = main.get_node("Car")
+	rm = main.get_node("RaceManager")
+	route = main.get_node("Roads/MainRoad")
+
+func steer_toward(path: Path3D, lookahead: float) -> void:
+	var c := path.curve
+	var off := c.get_closest_offset(path.to_local(car.global_position))
+	var target := path.to_global(c.sample_baked(fposmod(off + lookahead, c.get_baked_length())))
+	var fwd := -car.global_basis.z
+	var to := target - car.global_position
+	var up := car.global_basis.y
+	to -= up * to.dot(up)
+	var ang := fwd.signed_angle_to(to.normalized(), up)
+	var s := clampf(ang * 2.5, -1.0, 1.0)
+	Input.action_release("steer_left"); Input.action_release("steer_right")
+	if s > 0.05: Input.action_press("steer_left", s)
+	elif s < -0.05: Input.action_press("steer_right", -s)
+
+func _physics_process(_d: float) -> bool:
+	f += 1
+	if f == 2:
+		for r in rm.racers:
+			var nm: String = r.name
+			respawns[nm] = 0
+			grinds[nm] = 0
+			highs[nm] = false
+			(r.car as RCCar).respawned.connect(func(): respawns[nm] += 1; events.append("f=%d %s RESPAWN near %s" % [f, nm, (r.car as Node3D).global_position.round()]); if nm == trace_name and trace_left <= 0: trace_left = 150)
+			(r.car as RCCar).grind_started.connect(func(): grinds[nm] += 1)
+	if player_mode == "auto":
+		Input.action_press("accelerate")
+		steer_toward(route, maxf(16.0, car.velocity.length() * 0.45))
+	if f > 2 and f % 60 == 0:
+		for r in rm.racers:
+			var ai: Node = (r.car as Node).get_node_or_null("AIDriver")
+			if ai and ai.get("_on_high") and not highs[r.name]:
+				highs[r.name] = true
+				events.append("f=%d %s on the HIGH ROAD" % [f, r.name])
+	if f == trace_from: trace_left = 120
+	if trace_left > 0:
+		trace_left -= 1
+		for r in rm.racers:
+			if r.name == trace_name and trace_left % 10 == 0:
+				var c: RCCar = r.car
+				events.append("   trace %s f=%d pos=%s spd=%.1f vel=%.1f floor=%s drift=%s in=%s" % [r.name, f, c.global_position.snapped(Vector3.ONE*0.1), c.speed, c.velocity.length(), c.is_on_floor(), c.is_drifting, c.bot_input])
+				if c.get_slide_collision_count() > 0:
+					var col := c.get_slide_collision(0)
+					events.append("      hit %s at %s n=%s" % [(col.get_collider() as Node).name, col.get_position().round(), col.get_normal().snapped(Vector3.ONE*0.01)])
+	if rm.place != last_place and f > 200:
+		events.append("f=%d t=%.1f you are P%d" % [f, rm.race_time, rm.place])
+		last_place = rm.place
+	if f % 1200 == 0:
+		var line := "f=%d t=%.0f |" % [f, rm.race_time]
+		for r in rm.racers:
+			line += " %s L%d cp%d p=%.0f spd=%.0f |" % [r.name, r.laps_done, r.next, r.progress, (r.car as RCCar).velocity.length()]
+		events.append(line)
+	var all_done := true
+	for r in rm.racers:
+		if r.finish_time < 0.0: all_done = false
+	if all_done or f >= max_frames:
+		for e in events: print("  ", e)
+		print("RESULTS (race_time %.1f):" % rm.race_time)
+		for line in rm.call("_standings_lines"): print("  ", line)
+		for r in rm.racers:
+			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name]])
+		return true
+	return false

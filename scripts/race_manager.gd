@@ -1,26 +1,44 @@
 class_name RaceManager
 extends Node
-## Runs a time-trial race: countdown, checkpoints in order, laps, timing,
-## splits against your best lap, wrong-way warning, ghost recording, and
-## saving records.
+## Runs a race: countdown, checkpoints in order, laps, timing, splits against
+## your best lap, wrong-way warning, and the finish.
+##
+## Two modes (RaceSetup.mode, picked on the menu):
+##   time_trial: just you, with a ghost of your best lap; records are saved.
+##   race:       you against AI racers from a starting grid, with positions.
 ##
 ## Checkpoints are the Area3D children of Checkpoints Root, in order. The
 ## first one is the start/finish line. Each checkpoint's position and facing
-## is also where you respawn after passing it (press reset or fall off).
+## is also where a car respawns after passing it (press reset or fall off).
 
 @export var track_id := "backyard_canyon"
 @export var track_name := "Backyard Canyon"
 @export var laps := 3
 @export var car: RCCar
 @export var checkpoints_root: Node3D
-## The main road, used to tell when you're driving the wrong way.
+## The main road: used for positions, the wrong-way warning and AI driving.
 @export var main_route: Path3D
+## The high road (AI racers with the "high" or "rail" plan use it).
+@export var high_route: Path3D
 @export var hud: RaceHUD
 @export var ghost: GhostCar
 ## Wind, crowd murmur and the lap roar (optional).
 @export var ambience: TrackAmbience
 ## Respawn with some speed so you're not crawling after a mistake.
 @export var respawn_speed := 18.0
+## Starting grid: distance between rows, and between the two columns.
+@export var grid_row_gap := 9.0
+@export var grid_column_gap := 10.0
+
+## The AI racers: name, car (index into Garage.CARS), paint, route plan,
+## skill (throttle, 1 = flat out) and preferred lane.
+const BOTS := [
+	{"name": "Sprocket", "car": 1, "paint": Color(1.0, 0.8, 0.1), "plan": "main", "skill": 1.0, "lane": -4.0},
+	{"name": "Nitro Nell", "car": 2, "paint": Color(0.92, 0.92, 0.95), "plan": "high", "skill": 1.0, "lane": 3.0},
+	{"name": "Gizmo", "car": 3, "paint": Color(0.6, 0.25, 0.9), "plan": "main", "skill": 0.97, "lane": 4.0},
+	{"name": "Dash", "car": 0, "paint": Color(0.1, 0.75, 0.75), "plan": "rail", "skill": 1.0, "lane": -2.0},
+	{"name": "Pip", "car": 1, "paint": Color(1.0, 0.4, 0.65), "plan": "main", "skill": 0.94, "lane": 0.0},
+]
 
 enum State { COUNTDOWN, RACING, FINISHED }
 
@@ -28,6 +46,11 @@ var state := State.COUNTDOWN
 var race_time := 0.0
 var lap := 1
 var lap_times: Array[float] = []
+## Every car in the race (you first). Each entry: car, name, next checkpoint,
+## laps done, progress (distance driven along the main road), finish time.
+var racers: Array[Dictionary] = []
+## Your place right now (1 = leading).
+var place := 1
 
 var _checkpoints: Array[Area3D] = []
 var _next := 0
@@ -44,9 +67,18 @@ var _countdown := 0.0
 var _wrong_way := 0.0
 var _sfx: AudioStreamPlayer
 var _sounds := {}
+var _is_race := false
+var _route_len := 1.0
+var _start_offset := 0.0
+var _finish_order: Array[Dictionary] = []
+var _pace_timer := 0.0
+var _finish_refresh := 0.0
 
 
 func _ready() -> void:
+	_is_race = RaceSetup.mode == "race"
+	if high_route == null:
+		high_route = get_parent().find_child("HighRoad", true, false) as Path3D
 	for child in checkpoints_root.get_children():
 		if child is Area3D:
 			_checkpoints.append(child)
@@ -56,9 +88,17 @@ func _ready() -> void:
 	_best_lap = rec.best_lap
 	_best_total = rec.best_total
 	_best_splits = rec.best_splits
-	_best_ghost = Records.load_ghost(track_id)
+	if not _is_race:
+		_best_ghost = Records.load_ghost(track_id)
 	ghost.setup_from(car)
 	car.respawn_speed = respawn_speed
+	if main_route:
+		_route_len = main_route.curve.get_baked_length()
+		_start_offset = _offset_of(_checkpoints[0].global_position)
+
+	racers.append(_new_racer(car, "You", true))
+	if _is_race:
+		_build_grid()
 
 	_sfx = AudioStreamPlayer.new()
 	_sfx.bus = "SFX"
@@ -72,13 +112,106 @@ func _ready() -> void:
 	hud.retry_pressed.connect(restart)
 	hud.menu_pressed.connect(go_to_menu)
 	hud.set_track(track_name, laps, _best_lap)
+	hud.set_place_visible(_is_race)
 	_start_countdown()
 
+
+func _new_racer(c: RCCar, racer_name: String, is_player: bool) -> Dictionary:
+	return {"car": c, "name": racer_name, "player": is_player, "next": 0, "crossed": false,
+		"laps_done": 0, "progress": 0.0, "rel": 0.0, "finish_time": -1.0, "lap_start": 0.0}
+
+
+# ------------------------------------------------------------ grid and bots
+
+func _build_grid() -> void:
+	# Two columns behind the start line. You start near the back.
+	var count := mini(RaceSetup.opponents, BOTS.size()) + 1
+	var start := car.global_transform
+	var player_slot := clampi(count - 2, 0, count - 1)
+	var slot_xf := []
+	for k in count:
+		var row := k / 2
+		var col := -0.5 if k % 2 == 0 else 0.5
+		var xf := start
+		xf.origin = start.origin + start.basis.x * col * grid_column_gap + start.basis.z * row * grid_row_gap
+		slot_xf.append(xf)
+	car.warp_to(slot_xf[player_slot])
+	car.freeze()
+
+	var kicks := _kicker_spots()
+	var scene: PackedScene = load("res://scenes/car.tscn")
+	var b := 0
+	for k in count:
+		if k == player_slot:
+			continue
+		var info: Dictionary = BOTS[b]
+		b += 1
+		var bot := scene.instantiate() as RCCar
+		bot.name = "Bot_" + str(info.name).replace(" ", "")
+		bot.use_garage = false
+		bot.bot = true
+		Garage.apply(bot, int(info.car))
+		bot.paint_color = info.paint
+		bot.kill_height = car.kill_height
+		bot.respawn_speed = respawn_speed
+		bot.transform = slot_xf[k]
+		var ai := AIDriver.new()
+		ai.name = "AIDriver"
+		ai.car = bot
+		ai.plan = info.plan
+		ai.skill = info.skill
+		ai.lane = info.lane
+		ai.main_route = main_route
+		ai.high_route = high_route
+		ai.high_kick_d = kicks.high_d
+		ai.high_kick_lateral = kicks.high_lat
+		ai.rail_kick_d = kicks.rail_d
+		ai.rail_kick_lateral = kicks.rail_lat
+		bot.add_child(ai)
+		get_parent().add_child.call_deferred(bot)
+		racers.append(_new_racer(bot, info.name, false))
+	var all_cars := racers.map(func(r): return r.car)
+	for r in racers:
+		var ai := (r.car as Node).get_node_or_null("AIDriver")
+		if ai:
+			ai.others = all_cars
+	_quiet_bots.call_deferred()
+
+
+## Bots' engines a bit quieter than yours, so you can still hear your own car.
+func _quiet_bots() -> void:
+	await get_tree().process_frame
+	for r in racers:
+		if r.player:
+			continue
+		for p in (r.car as Node).find_children("*", "AudioStreamPlayer3D", true, false):
+			(p as AudioStreamPlayer3D).max_db = -4.0
+
+
+## Where the crest kicker and the rail kicker are, along and across the main road.
+func _kicker_spots() -> Dictionary:
+	var out := {"high_d": -1.0, "high_lat": 8.0, "rail_d": -1.0, "rail_lat": 5.0}
+	var root := get_parent()
+	for pair in [["CrestKicker", "high"], ["RailKicker", "rail"]]:
+		var k := root.find_child(pair[0], true, false) as Node3D
+		if k == null or main_route == null:
+			continue
+		var d := _offset_of(k.global_position)
+		var p := main_route.to_global(main_route.curve.sample_baked(d))
+		var t := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 1.0, _route_len))) - p
+		var right := t.normalized().cross(Vector3.UP).normalized()
+		out[pair[1] + "_d"] = d
+		out[pair[1] + "_lat"] = (k.global_position - p).dot(right)
+	return out
+
+
+# ------------------------------------------------------------ race flow
 
 func _start_countdown() -> void:
 	state = State.COUNTDOWN
 	_countdown = 3.0
-	car.controls_enabled = false
+	for r in racers:
+		(r.car as RCCar).controls_enabled = false
 	car.freeze()
 	hud.show_countdown(3)
 	_play("countdown")
@@ -87,7 +220,8 @@ func _start_countdown() -> void:
 func _physics_process(delta: float) -> void:
 	match state:
 		State.COUNTDOWN:
-			car.freeze()
+			for r in racers:
+				(r.car as RCCar).freeze()
 			var before := ceili(_countdown)
 			_countdown -= delta
 			var after := ceili(_countdown)
@@ -96,17 +230,22 @@ func _physics_process(delta: float) -> void:
 			elif after != before:
 				hud.show_countdown(after)
 				_play("countdown")
-		State.RACING:
+		State.RACING, State.FINISHED:
 			race_time += delta
-			_record_ghost()
-			_check_wrong_way(delta)
-			ghost.set_time(race_time - _lap_start)
-			hud.update_times(lap, race_time - _lap_start, race_time)
+			if state == State.RACING:
+				if not _is_race:
+					_record_ghost()
+				_check_wrong_way(delta)
+				ghost.set_time(race_time - _lap_start)
+				hud.update_times(lap, race_time - _lap_start, race_time)
+			if _is_race:
+				_update_positions(delta)
 
 
 func _go() -> void:
 	state = State.RACING
-	car.controls_enabled = true
+	for r in racers:
+		(r.car as RCCar).controls_enabled = true
 	race_time = 0.0
 	_lap_start = 0.0
 	lap = 1
@@ -114,19 +253,46 @@ func _go() -> void:
 	_crossed_start = false
 	_splits.clear()
 	_recording.clear()
-	ghost.start(_best_ghost)
+	if not _is_race:
+		ghost.start(_best_ghost)
 	hud.show_go()
 	_play("go")
 
 
+func _racer_of(body: Node3D) -> Dictionary:
+	for r in racers:
+		if r.car == body:
+			return r
+	return {}
+
+
 func _on_checkpoint(body: Node3D, index: int) -> void:
-	if body != car or state != State.RACING or index != _next:
+	if state == State.COUNTDOWN:
 		return
-	var cp := _checkpoints[index]
-	car.set_respawn_point(cp.global_transform)
+	var r := _racer_of(body)
+	if r.is_empty() or index != r.next or r.finish_time >= 0.0:
+		return
+	(r.car as RCCar).set_respawn_point(_checkpoints[index].global_transform)
+	if index == 0:
+		if not r.crossed:
+			r.crossed = true   # crossing the line right after GO isn't a lap
+		else:
+			r.laps_done += 1
+			if r.laps_done >= laps:
+				r.finish_time = race_time
+				_finish_order.append(r)
+		r.next = 1 % _checkpoints.size()
+	else:
+		r.next = (index + 1) % _checkpoints.size()
+	if r.player:
+		_player_checkpoint(index)
+
+
+func _player_checkpoint(index: int) -> void:
+	if state != State.RACING:
+		return
 	if index == 0:
 		if not _crossed_start:
-			# Crossing the start line right after GO doesn't count as a lap.
 			_crossed_start = true
 			_next = 1 % _checkpoints.size()
 			return
@@ -147,10 +313,11 @@ func _complete_lap() -> void:
 	var record := t < _best_lap
 	if record:
 		_best_lap = t
-		_best_splits = _splits.duplicate()
-		_best_ghost = _recording.duplicate()
-		Records.save_ghost(track_id, _best_ghost)
-		Records.save_track(track_id, _best_lap, _best_total, _best_splits)
+		if not _is_race:
+			_best_splits = _splits.duplicate()
+			_best_ghost = _recording.duplicate()
+			Records.save_ghost(track_id, _best_ghost)
+			Records.save_track(track_id, _best_lap, _best_total, _best_splits)
 	hud.show_lap(lap, t, record)
 	if lap >= laps:
 		_finish()
@@ -163,23 +330,98 @@ func _complete_lap() -> void:
 	_splits.clear()
 	_recording.clear()
 	_next = 1 % _checkpoints.size()
-	ghost.start(_best_ghost)
+	if not _is_race:
+		ghost.start(_best_ghost)
 
 
 func _finish() -> void:
 	state = State.FINISHED
 	car.controls_enabled = false
 	ghost.stop()
+	hud.set_wrong_way(false)
+	_play("finish")
+	if ambience:
+		ambience.cheer(true)
+	if _is_race:
+		_update_positions(0.0)
+		hud.show_race_finish(_standings_lines(), place, true)
+		return
 	var total_record := race_time < _best_total
 	if total_record:
 		_best_total = race_time
 	Records.save_track(track_id, _best_lap, _best_total, _best_splits)
-	hud.set_wrong_way(false)
 	hud.show_finish(race_time, lap_times, _best_lap, _best_total, total_record)
-	_play("finish")
-	if ambience:
-		ambience.cheer(true)
 
+
+# ------------------------------------------------------------ positions
+
+func _update_positions(delta: float) -> void:
+	for r in racers:
+		var c: RCCar = r.car
+		if not c.is_inside_tree():
+			continue
+		var rel := fposmod(_offset_of(c.global_position) - _start_offset, _route_len)
+		# The closest point on the main road can jump when a car is up on the
+		# high road or flying; ignore sudden leaps that aren't the lap wrapping.
+		var jump := rel - float(r.rel)
+		if absf(jump) > 150.0 and absf(jump) < _route_len - 150.0:
+			rel = float(r.rel) + c.velocity.length() * delta
+		r.rel = rel
+		var laps_counted: int = r.laps_done if r.crossed else -1
+		var p := laps_counted * _route_len + rel
+		if r.crossed and rel > _route_len - 60.0 and r.next == 1 % _checkpoints.size():
+			p -= _route_len   # lap just counted at the line, but not quite over it yet
+		r.progress = p
+
+	var order := racers.duplicate()
+	order.sort_custom(_ahead_of)
+	place = order.find(racers[0]) + 1
+	hud.set_place(place, racers.size())
+
+	# Ease off AI racers that run away from you (a little).
+	_pace_timer -= delta
+	if _pace_timer <= 0.0:
+		_pace_timer = 1.0
+		var me := float(racers[0].progress)
+		for r in racers:
+			var ai := (r.car as Node).get_node_or_null("AIDriver")
+			if ai:
+				var gap := float(r.progress) - me
+				ai.pace = 0.86 if gap > 300.0 else (0.93 if gap > 150.0 else 1.0)
+
+	if state == State.FINISHED:
+		_finish_refresh -= delta
+		if _finish_refresh <= 0.0:
+			_finish_refresh = 0.5
+			hud.show_race_finish(_standings_lines(), place, false)
+
+
+func _ahead_of(a: Dictionary, b: Dictionary) -> bool:
+	var af: float = a.finish_time
+	var bf: float = b.finish_time
+	if af >= 0.0 and bf >= 0.0:
+		return af < bf
+	if af >= 0.0 or bf >= 0.0:
+		return af >= 0.0
+	return float(a.progress) > float(b.progress)
+
+
+func _standings_lines() -> Array[String]:
+	var order := racers.duplicate()
+	order.sort_custom(_ahead_of)
+	var lines: Array[String] = []
+	for i in order.size():
+		var r: Dictionary = order[i]
+		var t := Records.format_time(r.finish_time) if r.finish_time >= 0.0 else "racing..."
+		lines.append("%d.  %s   %s" % [i + 1, r.name, t])
+	return lines
+
+
+func _offset_of(p: Vector3) -> float:
+	return main_route.curve.get_closest_offset(main_route.to_local(p))
+
+
+# ------------------------------------------------------------ helpers
 
 func _record_ghost() -> void:
 	_tick += 1

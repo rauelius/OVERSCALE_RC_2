@@ -22,6 +22,7 @@ var _wrong: Label
 var _finish: PanelContainer
 var _finish_text: Label
 var _pause: PanelContainer
+var _place: Label
 var _center_timer := 0.0
 var _split_timer := 0.0
 
@@ -36,6 +37,15 @@ func _ready() -> void:
 	_total_label = _label(box, "TOTAL 0:00.00", 20)
 	_best_label = _label(box, "BEST LAP --:--.--", 20)
 	_best_label.modulate = GOLD
+
+	_place = _label(self, "", 64)
+	_place.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_place.offset_left = -360
+	_place.offset_right = -28
+	_place.offset_top = 16
+	_place.offset_bottom = 100
+	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_place.visible = false
 
 	_center = _label(self, "", 140)
 	_center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -118,6 +128,34 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 		_center_text("LAP %d" % (lap + 1), Color.WHITE, 1.2)
 	if lap == _laps - 1:
 		_center_text("FINAL LAP", GOLD, 1.5)
+
+
+func set_place_visible(on: bool) -> void:
+	_place.visible = on
+
+
+## Your position in a race, e.g. "3rd / 6".
+func set_place(place: int, total: int) -> void:
+	_place.text = "%s / %d" % [ordinal(place), total]
+	_place.modulate = GOLD if place == 1 else Color.WHITE
+
+
+static func ordinal(n: int) -> String:
+	var suffix := "th"
+	if n % 100 < 11 or n % 100 > 13:
+		suffix = ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"][n % 10]
+	return "%d%s" % [n, suffix]
+
+
+## The race results; called again as the AI racers cross the line.
+func show_race_finish(lines: Array[String], place: int, first_time: bool) -> void:
+	var text := ["YOU FINISHED %s!" % ordinal(place).to_upper(), ""]
+	text.append_array(lines)
+	_finish_text.text = "\n".join(text)
+	if first_time:
+		_center.text = ""
+		_finish.visible = true
+		(_finish.get_child(0).get_child(1) as Button).grab_focus()
 
 
 func set_wrong_way(on: bool) -> void:

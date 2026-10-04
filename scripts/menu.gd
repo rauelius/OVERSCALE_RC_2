@@ -39,11 +39,16 @@ func _ready() -> void:
 	var first: Button = null
 	for t in TRACKS:
 		var rec := Records.load_track(t.id)
-		var b := _button(center, "Time Trial  —  %s" % t.name, func(): get_tree().change_scene_to_file(t.scene))
+		var race := _button(center, "Race  —  %s" % t.name, func():
+			RaceSetup.mode = "race"
+			get_tree().change_scene_to_file(t.scene))
+		var b := _button(center, "Time Trial  —  %s" % t.name, func():
+			RaceSetup.mode = "time_trial"
+			get_tree().change_scene_to_file(t.scene))
 		var info := _label(center, "best lap %s   ·   best 3 laps %s" % [Records.format_time(rec.best_lap), Records.format_time(rec.best_total)], 18)
 		info.modulate = Color(1, 1, 1, 0.75)
 		if first == null:
-			first = b
+			first = race
 	_button(center, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
 	_button(center, "Quit", func(): get_tree().quit())
 
