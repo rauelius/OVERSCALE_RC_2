@@ -13,6 +13,8 @@ extends Node
 
 @export var track_id := "backyard_canyon"
 @export var track_name := "Backyard Canyon"
+## 0 = point to point: one run from the start line to the last checkpoint
+## (the finish line); the main road isn't a loop.
 @export var laps := 3
 ## Which song plays (a key in Music.TRACKS: "race", "stadium", "park").
 @export var music_track := "race"
@@ -152,6 +154,14 @@ func _ready() -> void:
 	hud.set_track(track_name, laps, _best_lap)
 	hud.set_place_visible(_is_race)
 	_start_countdown()
+
+
+func _p2p() -> bool:
+	return laps == 0
+
+
+func _laps_needed() -> int:
+	return maxi(laps, 1)
 
 
 func _new_racer(c: RCCar, racer_name: String, is_player: bool) -> Dictionary:
@@ -415,12 +425,19 @@ func _on_checkpoint(body: Node3D, index: int) -> void:
 	if r.is_empty() or index != r.next or r.finish_time >= 0.0:
 		return
 	(r.car as RCCar).set_respawn_point(_checkpoints[index].global_transform)
+	if _p2p() and index == _checkpoints.size() - 1:
+		r.laps_done = 1
+		r.finish_time = race_time
+		_finish_order.append(r)
+		if r.player:
+			_player_checkpoint(index)
+		return
 	if index == 0:
 		if not r.crossed:
 			r.crossed = true   # crossing the line right after GO isn't a lap
 		else:
 			r.laps_done += 1
-			if r.laps_done >= laps:
+			if r.laps_done >= _laps_needed():
 				r.finish_time = race_time
 				_finish_order.append(r)
 		r.next = 1 % _checkpoints.size()
@@ -436,6 +453,9 @@ func _player_checkpoint(index: int) -> void:
 	if lap == giant_snake_lap and index == giant_snake_leap_cp and _snake_rose and not _snake_leapt:
 		_snake_leapt = true
 		_giant_snake_leap()
+	if _p2p() and index == _checkpoints.size() - 1:
+		_complete_lap()
+		return
 	if index == 0:
 		if not _crossed_start:
 			_crossed_start = true
@@ -464,7 +484,7 @@ func _complete_lap() -> void:
 			Records.save_ghost(track_id, _best_ghost)
 			Records.save_track(track_id, _best_lap, _best_total, _best_splits)
 	hud.show_lap(lap, t, record)
-	if lap >= laps:
+	if lap >= _laps_needed():
 		_finish()
 		return
 	_play("lap")
@@ -511,6 +531,8 @@ func _update_positions(delta: float) -> void:
 		if not c.is_inside_tree():
 			continue
 		var rel := fposmod(_offset_of(c.global_position) - _start_offset, _route_len)
+		if _p2p():
+			rel = _offset_of(c.global_position) - _start_offset
 		# The closest point on the main road can jump when a car is up on the
 		# high road or flying; ignore sudden leaps that aren't the lap wrapping.
 		var jump := rel - float(r.rel)
@@ -519,6 +541,8 @@ func _update_positions(delta: float) -> void:
 		r.rel = rel
 		var laps_counted: int = r.laps_done if r.crossed else -1
 		var p := laps_counted * _route_len + rel
+		if _p2p():
+			p = rel
 		if r.crossed and rel > _route_len - 60.0 and r.next == 1 % _checkpoints.size():
 			p -= _route_len   # lap just counted at the line, but not quite over it yet
 		r.progress = p

@@ -40,6 +40,7 @@ var START_POINT := "start"
 var AMBIENCE_SPOTS: Array = []  # [name, Vector3]
 var WIND_DB := -20.0
 var RACE_EXTRA := {}            # more RaceManager settings
+var ROAD_SIDE_COLOR := Color(0, 0, 0, 0)   # plain road sides (alpha 0 = canyon rock)
 
 # ---- built as we go
 var _root: Node3D
@@ -383,6 +384,7 @@ func _road_node(node_name: String, samples: Array, parent: Node, thickness := 1.
 	for smp in samples:
 		low = minf(low, (smp.p as Vector3).y)
 	road.set("fill_bottom_y", minf(-3.0, low - 3.0))
+	road.set("side_color", ROAD_SIDE_COLOR)
 	road.set("thickness", thickness)
 	road.set("step", 1.5)
 	_own(road, parent)
@@ -771,6 +773,14 @@ func _grind_rail(node_name: String, pts: Array, parent: Node, posts := true, min
 	rail.set("min_speed", min_speed)
 	_own(rail, parent)
 	return rail
+
+## Particles that start when the track loads (smoke, spray, steam).
+func _emitter(node_name: String, p: CPUParticles3D, pos: Vector3, parent: Node) -> CPUParticles3D:
+	p.name = node_name
+	p.position = pos
+	p.set_script(load("res://scripts/emit_on_ready.gd"))
+	_own(p, parent)
+	return p
 
 ## A rope bridge carrying the main road between two route points (the
 ## first should have gap 1, fill 0). mode: shake / break / collapse.

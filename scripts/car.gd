@@ -644,6 +644,11 @@ func _check_crest(on_floor: bool, delta: float) -> void:
 	if up.y < 0.7:
 		return   # on a steep wall or a loop: that's the magnets' job
 	var along := velocity + up * 1.0   # undo the little press into the road
+	# Measure along the ground itself: on a steep slope the car's velocity can
+	# lag the slope for a moment, and that isn't a crest.
+	var n := get_floor_normal()
+	if n.length() > 0.5:
+		along -= n * along.dot(n)
 	var spd := along.length()
 	if spd < crest_min_speed:
 		return

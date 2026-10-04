@@ -123,8 +123,8 @@ func _ready() -> void:
 
 func set_track(track_name: String, laps: int, best_lap: float) -> void:
 	_laps = laps
-	_best_label.text = "BEST LAP %s" % Records.format_time(best_lap)
-	_lap_label.text = "LAP 1/%d" % laps
+	_best_label.text = ("BEST %s" if laps == 0 else "BEST LAP %s") % Records.format_time(best_lap)
+	_lap_label.text = "SPRINT" if laps == 0 else "LAP 1/%d" % laps
 
 
 func show_countdown(n: int) -> void:
@@ -136,7 +136,7 @@ func show_go() -> void:
 
 
 func update_times(lap: int, lap_time: float, total: float) -> void:
-	_lap_label.text = "LAP %d/%d" % [lap, _laps]
+	_lap_label.text = "SPRINT" if _laps == 0 else "LAP %d/%d" % [lap, _laps]
 	_time_label.text = Records.format_time(lap_time)
 	_total_label.text = "TOTAL %s" % Records.format_time(total)
 
@@ -148,6 +148,10 @@ func show_split(delta: float) -> void:
 
 
 func show_lap(lap: int, lap_time: float, record: bool) -> void:
+	if _laps == 0:
+		if record:
+			_best_label.text = "BEST %s" % Records.format_time(lap_time)
+		return
 	if record:
 		_best_label.text = "BEST LAP %s" % Records.format_time(lap_time)
 		_center_text("NEW BEST LAP!", GOLD, 1.8)
@@ -201,7 +205,14 @@ func set_wrong_way(on: bool) -> void:
 func show_finish(total: float, lap_times: Array[float], best_lap: float, best_total: float, total_record: bool) -> void:
 	var lines := ["FINISH!", ""]
 	for i in lap_times.size():
+		if _laps == 0:
+			break
 		lines.append("Lap %d   %s" % [i + 1, Records.format_time(lap_times[i])])
+	if _laps == 0:
+		lines.append("Time   %s%s" % [Records.format_time(total), "   NEW RECORD!" if total_record else ""])
+		lines.append("Best   %s" % Records.format_time(best_total))
+		_finish_text.text = "\n".join(lines)
+		return
 	lines.append("")
 	lines.append("Total   %s%s" % [Records.format_time(total), "   NEW RECORD!" if total_record else ""])
 	lines.append("Best lap   %s" % Records.format_time(best_lap))

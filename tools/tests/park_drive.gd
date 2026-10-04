@@ -60,7 +60,13 @@ func _physics_process(_d: float) -> bool:
 	if car.cannon_left <= 0.0:
 		if s > 0.05: Input.action_press("steer_left", s)
 		elif s < -0.05: Input.action_press("steer_right", -s)
+	if car.speed < 3.0 and f > 260 and f % 30 == 0:
+		for i in car.get_slide_collision_count():
+			var col := car.get_slide_collision(i)
+			var o := col.get_collider() as Node
+			print("   touching ", o.get_path() if o else "?", " n=", col.get_normal().snapped(Vector3.ONE * 0.01))
+		print("   state spin=", car.is_spinning(), " grind=", car.is_grinding, " wall=", car.wall_ride_left, " hover=", car.is_hovering, " ctrl=", car.controls_enabled, " up=", car.global_basis.y.snapped(Vector3.ONE * 0.01), " fwd=", (-car.global_basis.z).snapped(Vector3.ONE * 0.01), " surge=", car.get("_surge_left"), " slip=", car.get("_slip_left"))
 	if (f - 200) % every == 0:
 		var rp := route.to_global(c.sample_baked(off))
-		print("  f=%d d=%.0f pos=%s spd=%.1f vel=%s floor=%s off_road=%.1f dy=%.1f cannon=%.1f" % [f, off, car.global_position.snapped(Vector3.ONE * 0.1), car.speed, car.velocity.snapped(Vector3.ONE * 0.1), car.is_on_floor(), Vector2(rp.x - car.global_position.x, rp.z - car.global_position.z).length(), car.global_position.y - rp.y, car.cannon_left])
+		print("  f=%d d=%.0f pos=%s spd=%.1f vel=%s floor=%s off_road=%.1f dy=%.1f cannon=%.1f launch=%.2f snap=%.2f" % [f, off, car.global_position.snapped(Vector3.ONE * 0.1), car.speed, car.velocity.snapped(Vector3.ONE * 0.1), car.is_on_floor(), Vector2(rp.x - car.global_position.x, rp.z - car.global_position.z).length(), car.global_position.y - rp.y, car.cannon_left, car.get("_launch_left"), car.floor_snap_length])
 	return f > 200 + frames

@@ -509,9 +509,7 @@ func _quarry() -> void:
 	for side: float in [1.0]:
 		_own(_mi("Waterfall", _box(Vector3(0.4, 22.0, 9.0)), water, Transform3D(fbasis, fpos + fright * side * 7.0 + Vector3(0, 11.0, 0))), g)
 	var spray := Weapons.puffs(Color(0.85, 0.92, 1.0), 40, 1.5, 1.4)
-	spray.position = fpos + fright * 7.0 + Vector3(0, 0.5, 0)
-	spray.name = "Spray"
-	_own(spray, g)
+	_emitter("Spray", spray, fpos + fright * 7.0 + Vector3(0, 0.5, 0), g)
 	_label("SHORTCUT →", _frame_on(sc_curve, 6.0)[0] + Vector3(0, 4, 0), -(_frame_on(sc_curve, 6.0)[1] as Vector3), 70, Color(0.6, 0.9, 1.0), g)
 	# Quiet in the pit: the music drops back, engines echo.
 	var zone := Area3D.new()

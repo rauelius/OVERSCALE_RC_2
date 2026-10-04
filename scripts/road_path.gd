@@ -36,6 +36,12 @@ enum Surface { ASPHALT, WOOD_PLANK, MAGNETIC, DIRT }
 	set(v):
 		barrier_height = v
 		_queue_rebuild()
+## If set (alpha above 0), the road's sides and underside are this plain
+## colour instead of the canyon rock (concrete in a city, say).
+@export var side_color := Color(0, 0, 0, 0):
+	set(v):
+		side_color = v
+		_queue_rebuild()
 @export var surface: Surface = Surface.ASPHALT:
 	set(v):
 		surface = v
@@ -250,15 +256,21 @@ func _rebuild() -> void:
 			_add_segment(prev, cur, tops[style], sides, rails, collision)
 		prev = cur
 
-	var mat_side := ShaderMaterial.new()
-	mat_side.shader = ROCK_SHADER
+	var side_shader := ShaderMaterial.new()
+	side_shader.shader = ROCK_SHADER
 	if surface == Surface.DIRT:
-		mat_side.shader = ROAD_SHADER
-		mat_side.set_shader_parameter("style", 5)
+		side_shader.shader = ROAD_SHADER
+		side_shader.set_shader_parameter("style", 5)
 	if surface == Surface.WOOD_PLANK and not fill and point_fill.is_empty():
-		mat_side = ShaderMaterial.new()
-		mat_side.shader = ROAD_SHADER
-		mat_side.set_shader_parameter("style", 3)
+		side_shader = ShaderMaterial.new()
+		side_shader.shader = ROAD_SHADER
+		side_shader.set_shader_parameter("style", 3)
+	var mat_side: Material = side_shader
+	if side_color.a > 0.0:
+		var plain := StandardMaterial3D.new()
+		plain.albedo_color = Color(side_color.r, side_color.g, side_color.b)
+		plain.roughness = 0.9
+		mat_side = plain
 	var mat_rail := ShaderMaterial.new()
 	mat_rail.shader = BARRIER_SHADER
 
