@@ -95,16 +95,18 @@ needed. **Boost rings** (floating gold rings): fly through for a push and
 some boost meter.
 
 ## Sound
-Every sound is synthesized (no samples, so no licensing questions) and lives
-in `assets/sfx/`. To use a better recording, **replace the file with one of
+Most sounds are synthesized (`tools/make_sfx.py`). Ones made from your own
+sounds start in `tools/sfx_sources/` and are built by
+`tools/make_recorded_sfx.py` (it loops them and sets their level). All of
+them live in `assets/sfx/`. To use a better recording, **replace the file with one of
 the same name** (keep it a .wav). Looping sounds end in `_loop`.
 
 | Sound | File | When |
 |---|---|---|
-| Electric motor whine | `engine_loop.wav` | Always; pitch follows speed, revs with throttle and in the air |
+| Electric motor whine | `engine_loop.wav` | Always; pitch follows speed, revs with throttle and in the air. **Your recording** ("Car Going") |
 | Tires on the road | `road_loop.wav` | Rolling on the ground |
 | Drift squeal | `skid_loop.wav` | Drifting or sliding sideways |
-| Boost rush / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring) |
+| Boost whine / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring). The whine is **your recording** ("Car Boost") |
 | Rail scrape | `grind_loop.wav` | Grinding; harsher as you lean |
 | Hop, landing, crash | `jump.wav`, `land.wav`, `bail.wav` | Jumps, landings (louder for big drops), falling off a rail |
 | Pad zap, ring chime | `pad.wav`, `ring.wav` | Boost pads and rings |

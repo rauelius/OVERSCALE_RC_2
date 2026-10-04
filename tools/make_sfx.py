@@ -71,7 +71,15 @@ def reverb(x, sec=1.2, wet=0.25):
     return x * (1 - wet) + norm(w, np.max(np.abs(x))) * wet
 
 
+# Sounds made from Rauel's own recordings (tools/make_recorded_sfx.py).
+# The synthesizer leaves these alone.
+RECORDED = {"engine_loop.wav", "boost_loop.wav"}
+
+
 def save(name, x, stereo=False):
+    if name in RECORDED:
+        print(f"{name:22s} (from a recording, kept)")
+        return
     x = np.clip(x, -1, 1)
     data = (x * 32767).astype(np.int16)
     ch = 1
