@@ -164,6 +164,18 @@ signal slammed(to_wall: bool)
 ## After jumping off a magnetic surface, ignore magnets for this long.
 @export var magnet_release_time := 0.4
 
+@export_group("Bumps and Crests")
+## When the ground drops away faster than a flying car would fall (over the
+## top of a bump, off the end of a steep climb), let go of it and fly,
+## keeping this much of the upward speed (1 = full, 0 = stay glued).
+@export var bump_pop := 0.75
+## How far ahead (seconds of travel) to look for the ground dropping away.
+@export var crest_lookahead := 0.08
+## The ground has to fall away at least this much more than a free car would.
+@export var crest_margin := 0.04
+## Below this speed the car always hugs the ground.
+@export var crest_min_speed := 10.0
+
 @export_group("Slam and Wall Ride")
 ## Tap drift in the air to slam: straight down onto the ground, or, while
 ## steering toward a wall that's close by, sideways into the wall to ride it.
@@ -258,6 +270,8 @@ var wall_ride_left := 0.0
 var _slam_normal := Vector3.ZERO   # slamming sideways: the wall we're heading for
 var _slam_left := 0.0
 var _on_ride_wall := false        # stuck to an ordinary wall by a wall ride
+var _launch_left := 0.0           # just popped off a crest: no floor snapping
+var _snap_length := 0.5           # the car's normal floor snap
 var _drift_direction := 0.0
 var _spawn_transform: Transform3D
 var _magnet_release_left := 0.0
@@ -289,6 +303,7 @@ var _last_fall_speed := 0.0
 
 
 func _ready() -> void:
+	_snap_length = floor_snap_length
 	add_to_group("cars")
 	_spawn_transform = global_transform
 	_jumps_left = max_jumps
@@ -420,6 +435,7 @@ func _physics_process(delta: float) -> void:
 	_update_jump(on_floor)
 	_update_slam(on_floor, steer, delta)
 
+	_check_crest(on_floor, delta)
 	# Tell Godot which way is "up" for this car, so is_on_floor() works on
 	# walls and ceilings too.
 	up_direction = global_basis.y
@@ -437,6 +453,8 @@ func respawn() -> void:
 		_end_grind(Vector3.ZERO)
 	global_transform = _spawn_transform
 	is_hovering = false
+	_launch_left = 0.0
+	floor_snap_length = _snap_length
 	wall_ride_left = 0.0
 	_slam_left = 0.0
 	speed = respawn_speed
@@ -590,6 +608,46 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 ## Flip the car nose over tail in the air. Returns true while the player is
 ## flipping. Close to the ground while upside down, auto-level takes over so
 ## you can't land on your roof.
+## Over a crest: if the ground ahead falls away faster than the car would on
+## its own, stop pressing it into the road and let it fly.
+func _check_crest(on_floor: bool, delta: float) -> void:
+	if _launch_left > 0.0:
+		_launch_left -= delta
+		if _launch_left <= 0.0:
+			floor_snap_length = _snap_length
+	if not on_floor or on_magnetic or is_grinding or _launch_left > 0.0:
+		return
+	var up := global_basis.y
+	if up.y < 0.7:
+		return   # on a steep wall or a loop: that's the magnets' job
+	var along := velocity + up * 1.0   # undo the little press into the road
+	var spd := along.length()
+	if spd < crest_min_speed:
+		return
+	var t := crest_lookahead
+	var space := get_world_3d().direct_space_state
+	var here := _ground_y(space, global_position)
+	var ahead_pos := global_position + Vector3(along.x, 0.0, along.z) * t
+	var ahead := _ground_y(space, ahead_pos)
+	if is_nan(here) or is_nan(ahead):
+		return
+	# Height (relative to now) a free car would be at after t, and where the
+	# ground will be.
+	var free_h := along.y * t - 0.5 * gravity * t * t
+	if ahead - here < free_h - crest_margin:
+		_launch_left = 0.12
+		floor_snap_length = 0.0
+		var vy := along.y * bump_pop if along.y > 0.0 else along.y
+		velocity = Vector3(along.x, vy, along.z)
+
+
+func _ground_y(space: PhysicsDirectSpaceState3D, p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p + Vector3.DOWN * 4.0)
+	q.exclude = [get_rid()]
+	var hit := space.intersect_ray(q)
+	return NAN if hit.is_empty() else (hit.position as Vector3).y
+
+
 func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 	_slam_left = maxf(_slam_left - delta, 0.0)
 	if wall_ride_left > 0.0:
