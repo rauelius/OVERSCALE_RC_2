@@ -259,7 +259,7 @@ scripts/race_hud.gd                  Timers, splits, finish and pause menus
 scripts/ghost_car.gd, records.gd     Ghost replay and saved times
 scripts/road_path.gd                 Road builder
 scripts/boost_pad.gd, boost_ring.gd  Boost pads and rings
-scripts/car_effects.gd            Drift sparks and boost flame
+scripts/car_effects.gd               Drift sparks and boost flame
 scripts/grind_rail.gd                Grind rails
 scripts/music.gd                     Music + menu clicks (autoload "Music")
 scripts/car_audio.gd                 All car sounds
