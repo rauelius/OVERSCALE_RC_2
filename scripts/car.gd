@@ -1115,6 +1115,14 @@ func _update_weapons(delta: float) -> void:
 		_zap_nearby()
 	if _tow_target:
 		_update_tow(delta)
+	elif _beam_flash_left > 0.0:
+		_beam_flash_left -= delta
+		if _beam_flash_left > 0.0 and is_instance_valid(_beam_flash_target):
+			_tow_target = _beam_flash_target
+			_place_beam()
+			_tow_target = null
+		elif _tow_beam:
+			_tow_beam.visible = false
 	if item != "" and _spin_left <= 0.0 and _just_pressed("use_item"):
 		if Weapons.can_use(self):
 			Weapons.use(self)
@@ -1194,6 +1202,49 @@ func is_spinning() -> bool:
 	return _spin_left > 0.0
 
 
+## Holding down (stick down / K) while using an item fires it backward.
+func aiming_back() -> bool:
+	return _strength("aim_back") > 0.5
+
+
+## Magnet fired backward: shove `target` away (it loses most of its speed
+## and gets knocked sideways). A shield blocks it.
+func repel(target: RCCar) -> void:
+	if target == null:
+		return
+	_ensure_beam()
+	_flash_beam(target, 0.35)
+	Weapons.play_at(get_parent(), target.global_position, "magnet_release", 0.0)
+	target.get_repelled(global_position)
+
+
+## Hit by a backward magnet from a car at `from`.
+func get_repelled(from: Vector3) -> void:
+	if shield_left > 0.0:
+		_drop_shield()
+		Weapons.play_at(get_parent(), global_position, "shield_pop", 0.0)
+		return
+	if is_grinding:
+		_end_grind(velocity * 0.5 + global_basis.y * 3.0)
+		bailed.emit()
+	var away := global_position - from
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.1 else global_basis.z
+	speed *= 0.45
+	velocity = velocity * 0.45 + away * 14.0 + Vector3.UP * 4.0
+	_slip_left = 0.8   # a wobble as it skids
+	hit_taken.emit()
+
+
+var _beam_flash_left := 0.0
+var _beam_flash_target: RCCar
+
+
+func _flash_beam(target: RCCar, seconds: float) -> void:
+	_beam_flash_target = target
+	_beam_flash_left = seconds
+
+
 func is_surging() -> bool:
 	return _surge_left > 0.0
 
@@ -1231,6 +1282,12 @@ func start_tow(target: RCCar) -> void:
 	_tow_target = target
 	_tow_left = magnet_time
 	_tow_blocked = 0.0
+	_ensure_beam()
+	_place_beam()
+	Weapons.play_at(get_parent(), global_position, "magnet_lock", -1.0)
+
+
+func _ensure_beam() -> void:
 	if _tow_beam == null:
 		_tow_beam = MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
@@ -1246,8 +1303,6 @@ func start_tow(target: RCCar) -> void:
 		_tow_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_tow_beam.top_level = true
 		add_child(_tow_beam)
-	_place_beam()
-	Weapons.play_at(get_parent(), global_position, "magnet_lock", -1.0)
 
 
 func _update_tow(delta: float) -> void:

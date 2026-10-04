@@ -13,12 +13,17 @@ var _vel := Vector3.ZERO
 var _age := 0.0
 
 
-func launch(from: RCCar) -> void:
+## `backward`: just drop it right behind you (hold down when using it).
+func launch(from: RCCar, backward := false) -> void:
 	_owner_car = from
 	var up := from.global_basis.y
 	var fwd := -from.global_basis.z
-	_vel = fwd * throw_speed + up * throw_up + from.velocity * 0.85
-	global_position = from.global_position + up * 1.2 + fwd * 1.5
+	if backward:
+		_vel = up * 2.0 + from.velocity * 0.2
+		global_position = from.global_position + up * 0.9 - fwd * 2.6
+	else:
+		_vel = fwd * throw_speed + up * throw_up + from.velocity * 0.85
+		global_position = from.global_position + up * 1.2 + fwd * 1.5
 	var mesh := MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = 0.45
@@ -64,4 +69,6 @@ func _burst(pos: Vector3, normal: Vector3, leave_puddle: bool) -> void:
 		var puddle := Puddle.new()
 		get_parent().add_child(puddle)
 		puddle.place(pos, normal)
+		if is_instance_valid(_owner_car):
+			puddle.spare(_owner_car, 1.5)   # the thrower gets away clean
 	queue_free()

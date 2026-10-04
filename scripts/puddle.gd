@@ -11,6 +11,11 @@ var _recent := {}   # car -> seconds until it can slip here again
 var _mesh: MeshInstance3D
 
 
+## Don't make `car` slip for the next `seconds` (whoever dropped it).
+func spare(car: RCCar, seconds: float) -> void:
+	_recent[car] = seconds
+
+
 func place(pos: Vector3, normal: Vector3) -> void:
 	var up := normal.normalized()
 	var side := up.cross(Vector3.FORWARD)

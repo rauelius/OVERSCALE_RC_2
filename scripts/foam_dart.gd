@@ -13,11 +13,14 @@ var _up := Vector3.UP
 var _age := 0.0
 
 
-func launch(from: RCCar) -> void:
+## `backward`: fire it out the back instead (hold down when using it).
+func launch(from: RCCar, backward := false) -> void:
 	_owner_car = from
 	_up = from.global_basis.y
-	_dir = (-from.global_basis.z - _up * (-from.global_basis.z).dot(_up)).normalized()
-	speed = maxf(speed, from.speed + 45.0)
+	var aim := from.global_basis.z if backward else -from.global_basis.z
+	_dir = (aim - _up * aim.dot(_up)).normalized()
+	if not backward:
+		speed = maxf(speed, from.speed + 45.0)
 	global_position = from.global_position + _up * 0.7 + _dir * 1.8
 	_build()
 	_face()

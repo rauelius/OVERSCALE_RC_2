@@ -171,21 +171,49 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 	if _item_hold < 0.6:
 		return
 	var fire := false
+	var back := false
 	match car.item:
 		"shield":
 			fire = true
 		"dart":
 			fire = _target_ahead(50.0, 0.1) or _item_hold > 15.0
+			if not fire and _item_hold > 3.0 and _target_behind(40.0, 0.1):
+				fire = true
+				back = true
 		"balloon":
 			fire = _target_ahead(26.0, 0.2, 12.0) or _item_hold > 12.0   # where the lob lands
+			if not fire and _item_hold > 2.0 and _target_behind(18.0, 0.25, 3.0):
+				fire = true   # drop it in front of whoever's on our tail
+				back = true
 		"magnet":
 			# Worth it when someone's well ahead (not when they're right there).
 			var t := Weapons.magnet_target(car)
 			fire = t != null and (t.global_position.distance_to(car.global_position) > 18.0 or _item_hold > 12.0) and not car.is_grinding
+			if not fire and t == null and _item_hold > 3.0:
+				var b := Weapons.magnet_target(car, true)
+				if b != null and b.global_position.distance_to(car.global_position) < 25.0:
+					fire = true   # shove away whoever's close behind
+					back = true
 		"surge":
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
 	if fire:
 		input["use_item"] = 1.0
+		if back:
+			input["aim_back"] = 1.0
+
+
+func _target_behind(reach: float, cone: float, near := 4.0) -> bool:
+	var fwd := car.global_basis.z
+	var right := car.global_basis.x
+	var up := car.global_basis.y
+	for o in others:
+		if o == car or not is_instance_valid(o):
+			continue
+		var rel: Vector3 = (o as Node3D).global_position - car.global_position
+		var behind := rel.dot(fwd)
+		if behind > near and behind < reach and absf(rel.dot(right)) < 1.2 + behind * cone and absf(rel.dot(up)) < 3.0:
+			return true
+	return false
 
 
 func _target_ahead(reach: float, cone: float, near := 4.0) -> bool:

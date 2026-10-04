@@ -7,6 +7,9 @@ extends RefCounted
 ##   shield  — Bubble Shield: blocks the next hit, for a while.
 ##   magnet  — Magnet: locks on to the car ahead and tows you to it, then
 ##             lets go with a slingshot and steals some of its boost.
+##             Fired backward it repels the car behind you instead.
+## Hold down (aim_back) when using a dart, balloon or magnet to use it
+## behind you: the dart flies backward, the balloon drops right behind.
 ##   surge   — Battery Surge: a fresh battery. Faster than boost for a few
 ##             seconds, full meter, and any car you touch gets zapped.
 ## Who gets what depends on your place: the further back, the better.
@@ -43,24 +46,29 @@ static func use(car: RCCar) -> void:
 	var item := car.item
 	if item == "":
 		return
+	var back := car.aiming_back()
 	car.set_item("")
-	car.item_used.emit(item)
+	car.item_used.emit(item + ("_back" if back else ""))
 	var world := car.get_parent()
 	match item:
 		"dart":
 			var dart := FoamDart.new()
 			world.add_child(dart)
-			dart.launch(car)
+			dart.launch(car, back)
 			play_at(world, car.global_position, "dart_fire", -2.0)
 		"balloon":
 			var balloon := WaterBalloon.new()
 			world.add_child(balloon)
-			balloon.launch(car)
+			balloon.launch(car, back)
 			play_at(world, car.global_position, "balloon_throw", -2.0)
 		"shield":
 			car.raise_shield()
 		"magnet":
-			car.start_tow(magnet_target(car))
+			if back:
+				var t := magnet_target(car, true)
+				car.repel(t)
+			else:
+				car.start_tow(magnet_target(car))
 		"surge":
 			car.start_surge()
 
@@ -68,14 +76,14 @@ static func use(car: RCCar) -> void:
 ## Can this car use its item right now? (A magnet needs someone to grab.)
 static func can_use(car: RCCar) -> bool:
 	if car.item == "magnet":
-		return magnet_target(car) != null
+		return magnet_target(car, car.aiming_back()) != null
 	return car.item != ""
 
 
 ## The car a Magnet would grab: the nearest car in front of you (within
 ## reach, roughly straight ahead, about the same height, in plain sight).
-static func magnet_target(car: RCCar) -> RCCar:
-	var fwd := -car.global_basis.z
+static func magnet_target(car: RCCar, behind := false) -> RCCar:
+	var fwd := car.global_basis.z if behind else -car.global_basis.z
 	var up := car.global_basis.y
 	var best: RCCar = null
 	var best_d := car.magnet_reach
