@@ -141,7 +141,7 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 | Electric motor whine | `engine_loop.wav` | Always; pitch follows speed, revs with throttle and in the air. |
 | Tires on the road | `road_loop.wav` | Rolling on the ground |
 | Drift squeal | `skid_loop.wav` | Drifting or sliding sideways |
-| Boost rush / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring). |
+| Boost rush / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring). From ChatGPT (see `assets/sfx/SOURCES.md`). |
 | Rail scrape | `grind_loop.wav` | Grinding; harsher as you lean |
 | Hop, landing, crash | `jump.wav`, `land.wav`, `bail.wav` | Jumps, landings (louder for big drops), falling off a rail |
 | Pad zap, ring chime | `pad.wav`, `ring.wav` | Boost pads and rings |
