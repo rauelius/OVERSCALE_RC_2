@@ -9,7 +9,7 @@ var ca: CarAudio
 var f := 0
 var shifts := []
 var last_gear := 1
-var csv := "t,speed,gear,rpm,load,idle_db,low_db,mid_db,high_db,off_db,idle_p,low_p,mid_p,high_p,off_p,shift,backfire\n"
+var csv := ""
 func _initialize() -> void:
 	RaceSetup.mode = "time_trial"
 	main = load("res://scenes/tracks/backyard_canyon.tscn").instantiate()
@@ -31,13 +31,16 @@ func _physics_process(_d: float) -> bool:
 	last_gear = ca.gear
 	if f >= 190:
 		var L: Array = ca.get("_layers")
-		var o: AudioStreamPlayer3D = ca.get("_off_layer")
-		csv += "%.4f,%.2f,%d,%.0f,%.2f,%.1f,%.1f,%.1f,%.1f,%.1f,%.3f,%.3f,%.3f,%.3f,%.3f,%d,0\n" % [(f - 190) / 60.0, car.velocity.length(), ca.gear, ca.rpm, ca.get("_load"),
-			L[0].volume_db, L[1].volume_db, L[2].volume_db, L[3].volume_db, o.volume_db, L[0].pitch_scale, L[1].pitch_scale, L[2].pitch_scale, L[3].pitch_scale, o.pitch_scale, 1 if shifted else 0]
+		var row := "%.4f,%.2f,%d,%.0f,%.2f,%d" % [(f - 190) / 60.0, car.velocity.length(), ca.gear, ca.rpm, ca.get("_load"), 1 if shifted else 0]
+		for p in L:
+			row += ",%.1f,%.3f" % [(p as AudioStreamPlayer3D).volume_db, (p as AudioStreamPlayer3D).pitch_scale]
+		csv += row + "\n"
 	if f % 30 == 0 and f >= 200:
 		var L: Array = ca.get("_layers")
-		print("f=%d spd=%4.1f gear=%d rpm=%4.0f load=%.2f | idle %5.1f low %5.1f mid %5.1f high %5.1f off %5.1f dB | turbo=%s" % [f, car.velocity.length(), ca.gear, ca.rpm, ca.get("_load"),
-			L[0].volume_db, L[1].volume_db, L[2].volume_db, L[3].volume_db, (ca.get("_off_layer") as AudioStreamPlayer3D).volume_db, car.is_turbo()])
+		var lv := ""
+		for p in L:
+			lv += " %5.1fdB x%.2f |" % [(p as AudioStreamPlayer3D).volume_db, (p as AudioStreamPlayer3D).pitch_scale]
+		print("f=%d spd=%4.1f gear=%d rpm=%4.0f load=%.2f |%s turbo=%s" % [f, car.velocity.length(), ca.gear, ca.rpm, ca.get("_load"), lv, car.is_turbo()])
 	if f == 900:
 		Input.action_release("accelerate")
 		print("shifts:"); for s in shifts: print("  ", s)

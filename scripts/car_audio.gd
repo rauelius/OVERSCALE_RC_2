@@ -13,19 +13,21 @@ extends Node3D
 @export_group("Engine")
 ## The engine sound files: <prefix>_idle_loop.wav, _low_loop, _mid_loop,
 ## _high_loop (steady recordings at the RPMs below) and _off_loop (engine
-## braking / off the gas). Give a car its own engine with its own prefix.
+## braking / off the gas). Any that are missing are skipped (an RPM of 0
+## also skips one). Give a car its own engine with its own prefix.
+## Now: a Ford Mustang V8 (SoundBits library), idle / low / mid only.
 @export var engine_prefix := "engine"
 ## The RPM each recording was made at (idle, low, mid, high), and the
 ## off-the-gas recording. Set these to match the recordings so the pitch is right.
-@export var layer_rpm := PackedFloat32Array([900.0, 2500.0, 4500.0, 6500.0])
-@export var off_layer_rpm := 3500.0
-@export var idle_rpm := 900.0
-@export var redline_rpm := 7200.0
+@export var layer_rpm := PackedFloat32Array([660.0, 1155.0, 1680.0, 0.0])
+@export var off_layer_rpm := 0.0
+@export var idle_rpm := 700.0
+@export var redline_rpm := 3800.0
 ## Shift up at this RPM. Shift down below shift_down_rpm off the gas, or
 ## below kickdown_rpm on the gas (so it doesn't lug in a tall gear).
-@export var shift_up_rpm := 6800.0
-@export var shift_down_rpm := 3000.0
-@export var kickdown_rpm := 4400.0
+@export var shift_up_rpm := 3600.0
+@export var shift_down_rpm := 1600.0
+@export var kickdown_rpm := 2300.0
 ## The car's speed at redline in each gear (game speed units). Normal top
 ## speed (32) cruises in 4th around 5,500 RPM; boost and Battery Surge use
 ## 5th and 6th.
@@ -40,8 +42,9 @@ const SFX := "res://assets/sfx/"
 const ROLL_DB := {"asphalt": -20.0, "wood": -16.0, "sand": -17.0, "magnetic": -19.0}
 
 var _car: RCCar
-var _layers: Array[AudioStreamPlayer3D] = []   # idle, low, mid, high
-var _off_layer: AudioStreamPlayer3D
+var _layers: Array[AudioStreamPlayer3D] = []   # the recordings found, low to high
+var _layer_rpms: Array[float] = []
+var _off_layer: AudioStreamPlayer3D   # null if there's no off-the-gas recording
 ## Engine state (read by tests and the HUD later).
 var rpm := 900.0
 var gear := 1
@@ -64,9 +67,14 @@ func _ready() -> void:
 	for n in ["jump", "land", "bail", "pad", "ring", "boost_start", "gear_shift", "backfire"]:
 		if ResourceLoader.exists(SFX + n + ".wav"):
 			_streams[n] = load(SFX + n + ".wav")
-	for part in ["idle", "low", "mid", "high"]:
-		_layers.append(_loop("%s_%s_loop" % [engine_prefix, part], -80.0))
-	_off_layer = _loop("%s_off_loop" % engine_prefix, -80.0)
+	var parts := ["idle", "low", "mid", "high"]
+	for i in parts.size():
+		var file := "%s_%s_loop" % [engine_prefix, parts[i]]
+		if i < layer_rpm.size() and layer_rpm[i] > 0.0 and ResourceLoader.exists(SFX + file + ".wav"):
+			_layers.append(_loop(file, -80.0))
+			_layer_rpms.append(layer_rpm[i])
+	if off_layer_rpm > 0.0 and ResourceLoader.exists(SFX + engine_prefix + "_off_loop.wav"):
+		_off_layer = _loop(engine_prefix + "_off_loop", -80.0)
 	rpm = idle_rpm
 	# One rolling sound per surface; they crossfade as you drive between them.
 	_roll = {
@@ -190,11 +198,12 @@ func _update_engine(speed: float, throttle: float, grounded: bool, delta: float)
 		var p := _layers[i]
 		var w: float = weights[i]
 		_set_vol(p, (base + linear_to_db(w)) if w > 0.01 else -80.0, delta, 20.0)
-		p.pitch_scale = clampf(rpm / layer_rpm[i], 0.4, 2.5)
+		p.pitch_scale = clampf(rpm / _layer_rpms[i], 0.4, 3.0)
 	# Off the gas: engine-braking burble, above idle only.
-	var off := (1.0 - _load) * clampf((rpm - idle_rpm * 1.4) / 1500.0, 0.0, 1.0)
-	_set_vol(_off_layer, (engine_db - 4.0 + linear_to_db(off)) if off > 0.02 else -80.0, delta, 12.0)
-	_off_layer.pitch_scale = clampf(rpm / off_layer_rpm, 0.4, 2.5)
+	if _off_layer:
+		var off := (1.0 - _load) * clampf((rpm - idle_rpm * 1.4) / 1500.0, 0.0, 1.0)
+		_set_vol(_off_layer, (engine_db - 4.0 + linear_to_db(off)) if off > 0.02 else -80.0, delta, 12.0)
+		_off_layer.pitch_scale = clampf(rpm / off_layer_rpm, 0.4, 3.0)
 
 
 func _rpm_in(g: int, speed: float) -> float:
@@ -210,19 +219,22 @@ func _gear_for(speed: float) -> int:
 
 
 func _layer_weights(r: float) -> Array:
+	var L := _layer_rpms
 	var w := []
-	w.resize(layer_rpm.size())
+	w.resize(L.size())
 	w.fill(0.0)
-	if r <= layer_rpm[0]:
+	if L.is_empty():
+		return w
+	if r <= L[0]:
 		w[0] = 1.0
 		return w
-	for i in layer_rpm.size() - 1:
-		if r <= layer_rpm[i + 1]:
-			var t := (r - layer_rpm[i]) / (layer_rpm[i + 1] - layer_rpm[i])
+	for i in L.size() - 1:
+		if r <= L[i + 1]:
+			var t := (r - L[i]) / (L[i + 1] - L[i])
 			w[i] = cos(t * PI * 0.5)
 			w[i + 1] = sin(t * PI * 0.5)
 			return w
-	w[layer_rpm.size() - 1] = 1.0
+	w[L.size() - 1] = 1.0
 	return w
 
 

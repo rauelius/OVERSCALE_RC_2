@@ -51,7 +51,23 @@ func add_menu_sounds(root: Node) -> void:
 	for b in root.find_children("*", "BaseButton", true, false):
 		var button := b as BaseButton
 		button.focus_entered.connect(func(): _click(_ui_move))
-		button.pressed.connect(func(): _click(_ui_confirm))
+		if not button.has_meta("no_confirm_sound"):
+			button.pressed.connect(func(): _click(_ui_confirm))
+
+
+## A one-off menu sound from assets/sfx (on its own player, so it doesn't
+## cut off the clicks).
+func play_sfx(sound: String, db := -4.0) -> void:
+	var path := "res://assets/sfx/%s.wav" % sound
+	if not ResourceLoader.exists(path):
+		return
+	var p := AudioStreamPlayer.new()
+	p.bus = "SFX"
+	p.volume_db = db
+	p.stream = load(path)
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 func _click(stream: AudioStream) -> void:

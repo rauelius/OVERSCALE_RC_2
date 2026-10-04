@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cf003j0qs7y8v"
-path="res://.godot/imported/backfire.wav-f88d16a42b229f566d2d055469d360c9.sample"
+uid="uid://idr5cy7ka8vf"
+path="res://.godot/imported/deny.wav-d8d45e45cd7ccd0b5d6f061c1ba01388.sample"
 
 [deps]
 
-source_file="res://assets/sfx/backfire.wav"
-dest_files=["res://.godot/imported/backfire.wav-f88d16a42b229f566d2d055469d360c9.sample"]
+source_file="res://assets/sfx/deny.wav"
+dest_files=["res://.godot/imported/deny.wav-d8d45e45cd7ccd0b5d6f061c1ba01388.sample"]
 
 [params]
 

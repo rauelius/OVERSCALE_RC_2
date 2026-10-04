@@ -73,7 +73,9 @@ def reverb(x, sec=1.2, wet=0.25):
 
 # Files that came from outside this script (see assets/sfx/SOURCES.md). The
 # generator leaves these alone.
-RECORDED = {"boost_loop.wav", "boost_start.wav"}
+RECORDED = {"boost_loop.wav", "boost_start.wav",
+            # cut from library recordings by tools/cut_library_sounds.py
+            "skid_loop.wav", "dirt_skid_loop.wav", "ui_confirm.wav", "countdown.wav", "go.wav", "item_pickup.wav"}
 
 
 def save(name, x, stereo=False):
@@ -548,7 +550,8 @@ save("surge_start.wav", surge_start())
 save("zap.wav", zap())
 
 
-# ---- stand-in car engine (until real recordings arrive)
+# ---- stand-in car engine (replaced by real recordings, see
+# tools/cut_library_sounds.py; kept for reference, not saved)
 # A V8 fires 4 times per revolution. Each firing is an exhaust pulse that
 # rings the exhaust's resonances; a crossplane V8's uneven firing order gives
 # the burble. Each loop is a steady RPM; the game blends them and changes
@@ -609,10 +612,3 @@ def backfire():
     return norm(crack + boom, 0.85)
 
 
-save("engine_idle_loop.wav", engine_rpm_loop(900, load=0.8))
-save("engine_low_loop.wav", engine_rpm_loop(2500))
-save("engine_mid_loop.wav", engine_rpm_loop(4500))
-save("engine_high_loop.wav", engine_rpm_loop(6500))
-save("engine_off_loop.wav", engine_rpm_loop(3500, load=0.45, crackle=0.06))
-save("gear_shift.wav", gear_shift())
-save("backfire.wav", backfire())

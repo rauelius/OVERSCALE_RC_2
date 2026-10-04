@@ -138,8 +138,9 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 
 | Sound | File | When |
 |---|---|---|
-| Engine (stand-in V8 until real recordings arrive) | `engine_idle_loop.wav`, `engine_low_loop.wav`, `engine_mid_loop.wav`, `engine_high_loop.wav`, `engine_off_loop.wav` | Always. A 6-speed gearbox turns speed into RPM; the two recordings nearest that RPM are blended and pitched to match. `engine_off_loop` plays off the gas. Revs free in the air, rev limiter at redline. Tune in CarAudio → *Engine* (recording RPMs, redline, shift points, gear speeds). |
-| Gear shifts, backfire | `gear_shift.wav`, `backfire.wav` | Every gear change; sometimes a pop on a full-throttle upshift. |
+| Engine (Ford Mustang V8 recordings) | `engine_idle_loop.wav`, `engine_low_loop.wav`, `engine_mid_loop.wav` (a `_high_loop` and `_off_loop` are used if added) | Always. A 6-speed gearbox turns speed into RPM; the recordings nearest that RPM are blended and pitched to match. Revs free in the air, rev limiter at redline. Tune in CarAudio → *Engine* (recording RPMs, redline, shift points, gear speeds). |
+| Gear shifts | `gear_shift.wav` (a `backfire.wav` is used if added) | Every gear change. |
+| Finish fireworks, car picker door, can't-use buzz | `fireworks.wav`, `car_select.wav`, `deny.wav` | Crossing the line; switching cars in the menu; Magnet with no one ahead. |
 | Tires on the road | `road_loop.wav` | Rolling on the ground |
 | Drift squeal | `skid_loop.wav` | Drifting or sliding sideways |
 | Boost rush / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring). From ChatGPT (see `assets/sfx/SOURCES.md`). |

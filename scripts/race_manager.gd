@@ -113,6 +113,12 @@ func _ready() -> void:
 	_sfx.bus = "SFX"
 	_sfx.volume_db = -4.0
 	add_child(_sfx)
+	_fireworks = AudioStreamPlayer.new()
+	_fireworks.bus = "SFX"
+	_fireworks.volume_db = -6.0
+	add_child(_fireworks)
+	if ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
+		_fireworks.stream = load("res://assets/sfx/fireworks.wav")
 	for n in ["countdown", "go", "checkpoint", "lap", "finish"]:
 		var path := "res://assets/sfx/%s.wav" % n
 		if ResourceLoader.exists(path):
@@ -386,6 +392,8 @@ func _finish() -> void:
 	ghost.stop()
 	hud.set_wrong_way(false)
 	_play("finish")
+	if _fireworks.stream:
+		_fireworks.play()   # fireworks over the crowd for your finish
 	if ambience:
 		ambience.cheer(true)
 	if _is_race:
@@ -493,6 +501,9 @@ func _check_wrong_way(delta: float) -> void:
 		var along := car.velocity.dot((b - a).normalized())
 		_wrong_way = _wrong_way + delta if along < -6.0 else 0.0
 	hud.set_wrong_way(_wrong_way > 1.0)
+
+
+var _fireworks: AudioStreamPlayer
 
 
 func _play(sound: String) -> void:

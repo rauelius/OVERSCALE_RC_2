@@ -33,6 +33,7 @@ func _ready() -> void:
 		Garage.selected = Garage.load_choice()
 	_car_button = _button(center, "", func(): _pick(Garage.selected + 1))
 	_car_button.gui_input.connect(_on_car_input)
+	_car_button.set_meta("no_confirm_sound", true)   # it plays the car door instead
 	_build_preview()
 	_pick(Garage.selected)
 
@@ -95,6 +96,7 @@ func _pick(index: int) -> void:
 	_car_button.text = "◂   Car:  %s   ▸" % c.name
 	if _preview_car:
 		_preview_car.queue_free()
+		Music.play_sfx("car_select")   # a car door shutting (not on the first pick)
 	var inst := (load(c.model) as PackedScene).instantiate() as Node3D
 	RCCar.make_paintable(inst, c.paint)
 	inst.position = Vector3(0, 0, 0)

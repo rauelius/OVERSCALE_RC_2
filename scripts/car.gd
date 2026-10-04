@@ -1009,7 +1009,7 @@ func _update_weapons(delta: float) -> void:
 		if Weapons.can_use(self):
 			Weapons.use(self)
 		else:
-			Weapons.play_at(get_parent(), global_position, "ui_move", -6.0)   # magnet: no one to grab
+			Weapons.play_at(get_parent(), global_position, "deny", -4.0)   # magnet: no one to grab
 
 
 func set_item(new_item: String) -> void:
