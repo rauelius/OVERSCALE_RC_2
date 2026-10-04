@@ -61,6 +61,9 @@ func _setup_project_settings() -> void:
 	_action("jump", [_key(KEY_SPACE), _pad_button(JOY_BUTTON_A)])
 	_action("boost", [_key(KEY_E), _key(KEY_CTRL), _pad_button(JOY_BUTTON_X)])
 	_action("use_item", [_key(KEY_F), _key(KEY_Q), _pad_button(JOY_BUTTON_B)])
+	# Flips in the air: left stick up = nose down, down = nose up.
+	_action("pitch_down", [_key(KEY_I), _pad_axis(JOY_AXIS_LEFT_Y, -1.0)], 0.5)
+	_action("pitch_up", [_key(KEY_K), _pad_axis(JOY_AXIS_LEFT_Y, 1.0)], 0.5)
 	_action("reset", [_key(KEY_R), _pad_button(JOY_BUTTON_BACK), _pad_button(JOY_BUTTON_Y)])
 	_action("pause", [_key(KEY_ESCAPE), _key(KEY_P), _pad_button(JOY_BUTTON_START)])
 	# Menus: Godot's built-in "confirm" and "back" have no controller buttons

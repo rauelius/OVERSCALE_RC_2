@@ -14,18 +14,33 @@ extends CanvasLayer
 @onready var _needle: ColorRect = $BalanceMeter/Needle
 
 
+var _trick_text := ""
+var _trick_left := 0.0
+
+
 func _ready() -> void:
 	$ControlsLabel.visible = show_controls
+	if car:
+		car.trick_landed.connect(_on_trick)
 
 
-func _process(_delta: float) -> void:
+func _on_trick(flips: int, gain: float) -> void:
+	var word := "FLIP" if flips == 1 else ("DOUBLE FLIP" if flips == 2 else "%dx FLIP" % flips)
+	_trick_text = "%s!  +%d BOOST" % [word, roundi(gain)]
+	_trick_left = 1.6
+
+
+func _process(delta: float) -> void:
 	if not car:
 		return
+	_trick_left = maxf(_trick_left - delta, 0.0)
 	_speed_label.text = "%d" % roundi(car.velocity.length() * 3.0)
 	_boost_bar.value = car.boost
 
 	var state := ""
-	if car.is_grinding:
+	if _trick_left > 0.0:
+		state = _trick_text
+	elif car.is_grinding:
 		state = "GRIND!"
 	elif car.is_turbo():
 		state = "BOOST!"

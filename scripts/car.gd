@@ -29,6 +29,8 @@ signal item_changed(item: String)
 ## Hit by a dart or balloon (spinning out).
 signal hit_taken
 signal shield_changed(up: bool)
+## Landed a flip in the air (flips = how many full turns).
+signal trick_landed(flips: int, boost_gained: float)
 
 @export_group("Model")
 ## A 3D model (.glb / .gltf / .tscn) to use instead of the placeholder boxes.
@@ -112,6 +114,10 @@ signal shield_changed(up: bool)
 @export_range(0.0, 1.0) var landing_grip := 0.35
 ## How quickly the car rights itself in the air after leaving a wall or loop.
 @export var air_level_speed := 2.5
+## Flipping in the air (left stick up/down, or I/K): how fast it turns.
+@export var air_pitch_speed := 5.0
+## Boost meter for each full flip you land.
+@export var flip_boost := 25.0
 ## If the car falls below this height, it respawns.
 @export var kill_height := -40.0
 ## Speed the car is given when it respawns (0 = start from a standstill).
@@ -202,6 +208,8 @@ var _spin_angle := 0.0
 var _slip_left := 0.0
 var _slip_seen := false   # for tests: has this car ever slipped
 var _bubble: MeshInstance3D
+var _trick_pitch := 0.0   # how far we've flipped this jump (radians)
+var _fx: CarEffects
 
 var _jumps_left := 0
 var _drift_direction := 0.0
@@ -242,6 +250,7 @@ func _ready() -> void:
 		Garage.apply(self, Garage.selected)
 	if model:
 		_apply_model()
+	_setup_effects()
 
 
 func _apply_model() -> void:
@@ -503,7 +512,48 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 		elif on_floor and normal.angle_to(Vector3.UP) < deg_to_rad(max_normal_slope_deg):
 			target_up = normal
 			rate = surface_align_speed
+	if not on_floor and not on_magnetic and _air_flip(delta):
+		return   # flipping: the stick is in charge, don't auto-level
+	if not on_floor and _trick_pitch != 0.0:
+		rate = maxf(rate, 8.0)   # let go mid-flip: come upright quickly
 	_align_up(target_up, 1.0 - exp(-rate * delta))
+
+
+## Flip the car nose over tail in the air. Returns true while the player is
+## flipping. Close to the ground while upside down, auto-level takes over so
+## you can't land on your roof.
+func _air_flip(delta: float) -> bool:
+	var pitch := _strength("pitch_down") - _strength("pitch_up")
+	if absf(pitch) < 0.15:
+		return false
+	var origin := global_position + Vector3.UP * 0.5
+	var q := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * 3.5)
+	q.exclude = [get_rid()]
+	var near_ground := not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	if near_ground and global_basis.y.dot(Vector3.UP) < 0.6:
+		_align_up(Vector3.UP, 1.0 - exp(-10.0 * delta))
+		return true
+	var step := -pitch * air_pitch_speed * delta   # + = nose up
+	rotate(global_basis.x, step)
+	_trick_pitch += step
+	return true
+
+
+func _setup_effects() -> void:
+	var rl := Vector3(-0.55, 0.05, 0.7)
+	var rr := Vector3(0.55, 0.05, 0.7)
+	var exhaust := Vector3(0, 0.35, 1.0)
+	if _model_wheels.has("Wheel_RL") and _model_wheels.has("Wheel_RR"):
+		rl = to_local((_model_wheels["Wheel_RL"][0] as Node3D).global_position)
+		rr = to_local((_model_wheels["Wheel_RR"][0] as Node3D).global_position)
+		rl.y = 0.05
+		rr.y = 0.05
+	if model:
+		exhaust = Vector3(0, model_length * 0.12, model_length * 0.49)
+	_fx = CarEffects.new()
+	_fx.name = "Effects"
+	add_child(_fx)
+	_fx.setup(self, rl, rr, exhaust)
 
 
 func _surface_of(collider: Node) -> String:
@@ -640,6 +690,15 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 		velocity = along - up * 1.0
 		return
 
+	if _trick_pitch != 0.0:
+		# Mid-flip: the car's own axes are spinning, so work in world terms.
+		# Steering still curves the path sideways and boost pushes you along,
+		# but flipping can't be used to fly upward.
+		up = Vector3.UP
+		away_speed = velocity.y
+		along = Vector3(velocity.x, 0.0, velocity.z)
+		forward = Vector3(forward.x, 0.0, forward.z)
+		forward = forward.normalized() if forward.length() > 0.2 else along.normalized()
 	# Keep the pull of the turn: the path curves along with the car.
 	if _air_yaw_step != 0.0 and along.length() > 0.5:
 		along = along.rotated(up, _air_yaw_step * air_carve)
@@ -663,8 +722,12 @@ func _update_jump(on_floor: bool) -> void:
 	if _just_pressed("jump") and _jumps_left > 0:
 		# Jump away from whatever we're on: up from the floor, out from a wall,
 		# down from a ceiling.
-		var new_away := jump_velocity if on_floor else maxf(away_speed, jump_velocity)
-		velocity += up * (new_away - away_speed)
+		if not on_floor and _trick_pitch != 0.0:
+			# Mid-flip the car's "up" could point anywhere: jump straight up.
+			velocity.y = maxf(velocity.y, jump_velocity)
+		else:
+			var new_away := jump_velocity if on_floor else maxf(away_speed, jump_velocity)
+			velocity += up * (new_away - away_speed)
 		_jumps_left -= 1
 		jumped.emit()
 		if on_magnetic:
@@ -676,6 +739,13 @@ func _track_air(was_on_floor: bool, fall_speed: float, delta: float) -> void:
 	if is_on_floor():
 		if not was_on_floor and _air_time > 0.2:
 			landed.emit(maxf(fall_speed, 0.0))
+		if not was_on_floor:
+			var flips := int(floor(absf(_trick_pitch) / deg_to_rad(300.0)))
+			if flips > 0:
+				var gain := flip_boost * flips
+				_set_boost(boost + gain)
+				trick_landed.emit(flips, gain)
+		_trick_pitch = 0.0
 		if not was_on_floor:
 			_since_land = 0.0
 		_air_time = 0.0

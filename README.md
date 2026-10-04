@@ -21,9 +21,18 @@ trick test arena. Menus work fully on a controller.
 | Boost | E or Ctrl | X |
 | Use item (races) | F or Q | B |
 | Jump (press twice = double jump) | Space | A |
+| Flip in the air (front / back) | I / K | Left stick up / down |
 | Reset to last checkpoint | R | Y or Back |
 | Pause | Esc or P | Start |
 | Menus: move / select / back | Arrows, Enter, Esc | D-pad or stick, A, B |
+
+## Tricks and effects
+- **Flips**: in the air, push the left stick up (front flip) or down (back
+  flip). Land it upright for **+25 boost** per full flip; let go and the car
+  rights itself before it lands. Too low to finish? You still land on your wheels.
+- **Drift sparks** fly from the rear wheels while you drift. They turn
+  **blue when your boost meter is full**, so you know to use it.
+- **Boost flame** comes out the back whenever you're boosting.
 
 ## Race mode
 **Race — Backyard Canyon** on the menu: you against five AI racers over 3
@@ -210,6 +219,7 @@ loop, tunnel, wall ride and rails. **Esc** returns to the menu.
   **Air Turn Response** (lower = the spin of your turn lasts longer after you
   let go), **Landing Soften Time** / **Landing Grip** (how gently grip comes
   back when you land). Drifts now carry through jumps if you keep holding drift.
+  **Air Pitch Speed** (how fast flips spin) and **Flip Boost** (reward per flip).
 - **Rail difficulty**: Car → *Grinding → Balance*. Each GrindRail also has a
   **Min Speed** (the canyon cable is set to 60, which is what makes it fast).
 - **Respawn speed**: RaceManager → *Respawn Speed*. **Laps**: RaceManager →
@@ -249,6 +259,7 @@ scripts/race_hud.gd                  Timers, splits, finish and pause menus
 scripts/ghost_car.gd, records.gd     Ghost replay and saved times
 scripts/road_path.gd                 Road builder
 scripts/boost_pad.gd, boost_ring.gd  Boost pads and rings
+scripts/car_effects.gd            Drift sparks and boost flame
 scripts/grind_rail.gd                Grind rails
 scripts/music.gd                     Music + menu clicks (autoload "Music")
 scripts/car_audio.gd                 All car sounds
