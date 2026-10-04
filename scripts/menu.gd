@@ -85,6 +85,13 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track("menu")
+	# Testing hook for exported builds: `-- --race=<track id>` starts a race.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--race="):
+			for t in TRACKS:
+				if t.id == arg.trim_prefix("--race="):
+					RaceSetup.mode = "race"
+					get_tree().change_scene_to_file.call_deferred(t.scene)
 		music.add_menu_sounds(self)
 
 
