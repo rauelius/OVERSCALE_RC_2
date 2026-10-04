@@ -3,7 +3,8 @@ render_mode cull_disabled;
 // Road surface. UV.x goes 0..1 across the road, UV.y is distance along it,
 // UV2.x is the road width, so markings are drawn in real units.
 // style: 0 = asphalt, 1 = wooden plank top, 2 = magnetic, 3 = plank sides,
-// 4 = packed dirt (stadium), 5 = dirt embankment sides.
+// 4 = packed dirt (stadium), 5 = dirt embankment sides, 6 = cracked asphalt,
+// 7 = mountain gravel, 8 = castle stone, 9 = grass/dirt trail.
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -55,6 +56,46 @@ void fragment() {
 		if (style == 2) {
 			EMISSION = magnet * 0.06;
 		}
+	} else if (style == 6) {
+		// Old cracked asphalt: patchy, faded edge lines, dark crack lines.
+		vec2 p = vec2(x, d);
+		float n = noise2(p * 0.3);
+		vec3 col = asphalt * 1.6 + vec3(0.05) * n + vec3(hash(floor(p * 3.0)) * 0.02);
+		float cracks = 0.0;
+		for (float k = 1.0; k < 4.0; k += 1.0) {
+			float c = abs(noise2(p * 0.18 * k + k * 7.0) - 0.5);
+			cracks = max(cracks, 1.0 - smoothstep(0.0, 0.025, c));
+		}
+		col = mix(col, vec3(0.015), cracks * 0.8);
+		float lines = max(band(x, edge_inset, line_width * 0.5), band(x, w - edge_inset, line_width * 0.5)) * step(0.35, noise2(p * 0.5));
+		ALBEDO = mix(col, paint * 0.7, lines);
+		ROUGHNESS = 0.9;
+	} else if (style == 7) {
+		// Loose mountain gravel over dirt.
+		vec2 p = vec2(x, d);
+		float stones = hash(floor(p * 4.0));
+		vec3 col = mix(vec3(0.36, 0.3, 0.24), vec3(0.55, 0.5, 0.44), stones);
+		col = mix(col, vec3(0.3, 0.22, 0.15), noise2(p * 0.25) * 0.5);
+		ALBEDO = col;
+		ROUGHNESS = 0.98;
+	} else if (style == 8) {
+		// Castle stone: big worn flagstones.
+		vec2 p = vec2(x, d) / vec2(1.6, 1.1);
+		vec2 cell = floor(p + vec2(0.5 * mod(floor(p.y), 2.0), 0.0));
+		vec2 f = fract(p + vec2(0.5 * mod(floor(p.y), 2.0), 0.0));
+		float joint = 1.0 - smoothstep(0.0, 0.06, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+		vec3 col = vec3(0.47, 0.45, 0.42) * (0.85 + 0.3 * hash(cell));
+		ALBEDO = mix(col, vec3(0.2, 0.19, 0.18), joint);
+		ROUGHNESS = 0.9;
+	} else if (style == 9) {
+		// Island trail: worn dirt in the middle, grass creeping in at the edges.
+		vec2 p = vec2(x, d);
+		float n = noise2(p * 0.4) * 0.6 + hash(floor(p * 5.0)) * 0.4;
+		vec3 dirt_col = mix(vec3(0.3, 0.22, 0.13), vec3(0.42, 0.32, 0.2), n);
+		float edge = smoothstep(2.2, 0.3, min(x, w - x)) + (noise2(p * 0.7) - 0.5) * 0.6;
+		vec3 grass = mix(vec3(0.2, 0.38, 0.12), vec3(0.32, 0.5, 0.18), n);
+		ALBEDO = mix(dirt_col, grass, clamp(edge, 0.0, 1.0));
+		ROUGHNESS = 0.95;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);

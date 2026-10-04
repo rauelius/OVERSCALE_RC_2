@@ -271,6 +271,9 @@ var _slam_normal := Vector3.ZERO   # slamming sideways: the wall we're heading f
 var _slam_left := 0.0
 var _on_ride_wall := false        # stuck to an ordinary wall by a wall ride
 var _launch_left := 0.0           # just popped off a crest: no floor snapping
+## Fired by a Launcher: seconds of cannon flight left (boost and hover don't
+## change the arc; steering only nudges you sideways).
+var cannon_left := 0.0
 var _snap_length := 0.5           # the car's normal floor snap
 var _drift_direction := 0.0
 var _spawn_transform: Transform3D
@@ -453,6 +456,7 @@ func respawn() -> void:
 		_end_grind(Vector3.ZERO)
 	global_transform = _spawn_transform
 	is_hovering = false
+	cannon_left = 0.0
 	_launch_left = 0.0
 	floor_snap_length = _snap_length
 	wall_ride_left = 0.0
@@ -608,6 +612,25 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 ## Flip the car nose over tail in the air. Returns true while the player is
 ## flipping. Close to the ground while upside down, auto-level takes over so
 ## you can't land on your roof.
+## Fire the car along `v` (a Launcher's arc) for `seconds`, then let it land
+## at `land_speed`.
+func fire_cannon(v: Vector3, seconds: float, land_speed: float) -> void:
+	if is_grinding:
+		_end_grind(Vector3.ZERO)
+	velocity = v
+	speed = land_speed
+	cannon_left = seconds
+	is_hovering = false
+	is_drifting = false
+	_launch_left = 0.35
+	floor_snap_length = 0.0
+	_jumps_left = 0
+	# Point the nose along the flight.
+	var flat := Vector3(v.x, 0.0, v.z)
+	if flat.length() > 1.0:
+		look_at(global_position + flat, Vector3.UP)
+
+
 ## Over a crest: if the ground ahead falls away faster than the car would on
 ## its own, stop pressing it into the road and let it fly.
 func _check_crest(on_floor: bool, delta: float) -> void:
@@ -732,6 +755,8 @@ func _surface_of(collider: Node) -> String:
 	if collider.has_meta("surface"):
 		return String(collider.get_meta("surface"))
 	var road := collider.get_parent() as RoadPath
+	if road and not road.point_styles.is_empty():
+		return road.surface_at(global_position)
 	if road:
 		match road.surface:
 			RoadPath.Surface.WOOD_PLANK:
@@ -859,6 +884,19 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 	var away_speed := velocity.dot(up)
 	var along := velocity - up * away_speed
 
+	if cannon_left > 0.0:
+		cannon_left -= delta
+		if on_floor and _air_time == 0.0 and cannon_left < 0.0:
+			cannon_left = 0.0
+		elif not (on_floor and _since_land > 0.0 and _launch_left <= 0.0):
+			# Flying off a launcher: the arc is set; steering nudges you sideways.
+			var side := Vector3(-forward.z, 0.0, forward.x).normalized()   # car's right, flat
+			var steer_in := _axis("steer_right", "steer_left")
+			velocity -= side * steer_in * 7.0 * delta
+			velocity += Vector3.DOWN * gravity * delta
+			return
+		else:
+			cannon_left = 0.0   # touched down
 	if on_floor:
 		is_hovering = false
 		var current_grip := drift_grip if is_drifting else grip
@@ -920,7 +958,7 @@ func _update_jump(on_floor: bool) -> void:
 			# Mid-flip the car's "up" could point anywhere: jump straight up.
 			velocity.y = maxf(velocity.y, jump_velocity)
 		elif not on_floor and not on_magnetic:
-			if boost >= hover_min_boost:
+			if boost >= hover_min_boost and cannon_left <= 0.0:
 				# Second press in the air: hover on the boost meter.
 				is_hovering = true
 				velocity.y = maxf(velocity.y, 2.5)
@@ -1197,7 +1235,14 @@ func set_item(new_item: String) -> void:
 
 ## Hit by a dart or a balloon. Returns false if a shield (or an ongoing
 ## spin) took it.
+## Fired from a launcher: the flight is fixed, nothing can knock it off.
+func in_cannon_flight() -> bool:
+	return cannon_left > 0.0
+
+
 func take_hit() -> bool:
+	if in_cannon_flight():
+		return false
 	if shield_left > 0.0:
 		_drop_shield()
 		Weapons.play_at(get_parent(), global_position, "shield_pop", 0.0)
@@ -1223,7 +1268,7 @@ func take_hit() -> bool:
 
 ## Driving through a puddle: lose grip and wobble for a moment.
 func slip() -> void:
-	if shield_left > 0.0 or _spin_left > 0.0:
+	if shield_left > 0.0 or _spin_left > 0.0 or in_cannon_flight():
 		return
 	_slip_left = slip_time
 	_slip_seen = true
@@ -1280,6 +1325,8 @@ func repel(target: RCCar) -> void:
 
 ## Hit by a backward magnet from a car at `from`.
 func get_repelled(from: Vector3) -> void:
+	if in_cannon_flight():
+		return
 	if shield_left > 0.0:
 		_drop_shield()
 		Weapons.play_at(get_parent(), global_position, "shield_pop", 0.0)

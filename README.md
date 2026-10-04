@@ -72,6 +72,40 @@ The road is dirt (gravel sounds). Built by `tools/build_stadium.gd`
 prints checks: road length, closest passes between stretches, and whether the
 jump clears at 32 / 40 / 48 speed.
 
+## Track 3: Hubbard Park
+Meriden, CT, from Rauel's design doc (`design/hubbard-park-track-design.md`
+in the project). One long journey per lap, 3 laps, about 75 seconds a lap:
+
+1. **Park entrance**: a wide start past **Les' Ice Cream**, the **Bella Luna
+   Pizza** corner, lampposts, benches and picnic tables (knock them flying).
+2. **Daffodil festival**: a fast left-right-left through drifts of daffodils,
+   tents, the stage, the **NEWS 18 · LIVE** booth and football practice (a
+   ball sometimes bounces across the road).
+3. **Cracked asphalt → dirt → gravel**: the **boulder climb** up the mountain
+   in switchbacks. Rocks rumble before they come down; small ones make you
+   slip, big ones spin you out, and the biggest can sit on the road for a bit.
+   More of them each lap.
+4. **Three rope bridges**: the first shakes, the second has weak planks that
+   drop out just after you cross (they grow back), and from **lap 2 the third
+   bridge collapses** in the middle: the planks before the hole tilt into a
+   ramp, so keep your speed and jump it. Fall in and you go back to the last
+   checkpoint.
+5. **Volcano country**: **steam vents** hiss and then blast you upward, and
+   the **volcano** lobs lava bombs at the road. A glowing ring and a growing
+   shadow show where each one lands. It gets angrier each lap.
+6. **Castle Craig**: the stone plaza, in through the door and up the **spiral
+   ramp inside the tower** (echoes inside), out through the wall onto the
+   launcher, and the **summit launch**: a 4½-second flight across the park to
+   the island. There's a boost ring at the top of the arc.
+7. **The island**: a tight grass trail with a hairpin, a narrow tree gap and a
+   rocky chicane. Little **snakes** slither across (run one over and you slip).
+   The fallen log is a grind shortcut; the music goes muffled out here.
+8. **Return launch**: a low, fast shot back across the lake, landing above
+   the park for the **downhill sprint** home.
+
+Built by `tools/build_park.gd`. It prints the road length, the closest passes,
+both launcher arcs and the height at each landmark. Song: "No Brakes, Basic".
+
 ## Snakes (Backyard Canyon)
 - **Snake holes** in the low wash, just before the bucket tunnel: nine holes in
   staggered rows. A hole rattles (dust puffs up) for a moment, then a snake
@@ -284,7 +318,7 @@ loop, tunnel, wall ride and rails. **Esc** returns to the menu.
   **Min Speed** (the canyon cable is set to 60, which is what makes it fast).
 - **Respawn speed**: RaceManager → *Respawn Speed*. **Laps**: RaceManager →
   *Laps*.
-- **Music**: `scripts/music.gd`. `TRACKS` picks the menu and race songs, `BASE_DB` sets the volume. The menu plays its song; races and the test arena play the race song (they crossfade, and restarting a race doesn't restart the song).
+- **Music**: `scripts/music.gd`. `TRACKS` lists the songs (menu, and one per track: each track's RaceManager → *Music Track* picks its song), `BASE_DB` sets the volume. The menu plays its song; races and the test arena play the race song (they crossfade, and restarting a race doesn't restart the song).
 
 ## Building your own tracks
 - **RoadPath** node: draw a curve and you get a road with lane markings,
@@ -305,7 +339,9 @@ loop, tunnel, wall ride and rails. **Esc** returns to the menu.
 ## Where things live
 ```
 scenes/menu.tscn                     Main menu (the game starts here)
-scenes/tracks/backyard_canyon.tscn   The track
+scenes/tracks/backyard_canyon.tscn   Track 1 (hand-tuned; tools/build_track.gd)
+scenes/tracks/dirt_stadium.tscn      Track 2 (made by tools/build_stadium.gd)
+scenes/tracks/hubbard_park.tscn      Track 3 (made by tools/build_park.gd)
 scenes/test_arena.tscn               Trick test arena
 scenes/car.tscn, hud.tscn            Shared car and speed/boost HUD
 scripts/car.gd                       Car: driving, magnets, grinding, pads
@@ -321,11 +357,20 @@ scripts/road_path.gd                 Road builder
 scripts/boost_pad.gd, boost_ring.gd  Boost pads and rings
 scripts/car_effects.gd               Drift sparks and boost flame
 scripts/grind_rail.gd                Grind rails
+scripts/snake_hole.gd, giant_snake.gd  Backyard Canyon snakes
+scripts/launcher.gd                  Hubbard Park launchers (fire the car on an arc)
+scripts/rope_bridge.gd               Shaking / breaking / collapsing bridges
+scripts/boulder_run.gd, steam_vent.gd, volcano.gd  Mountain hazards
+scripts/snake_critter.gd, football_toss.gd, breakable_prop.gd  Park life
+scripts/audio_zone.gd                Tower echo, island hush
+scripts/scatter_mesh.gd              Trees, flowers, rocks, crowds (many copies)
 scripts/music.gd                     Music + menu clicks (autoload "Music")
 scripts/car_audio.gd                 All car sounds
 scripts/track_ambience.gd            Wind, crowd murmur, lap roar
 assets/music/good_disasters.mp3      "Good Disasters" by Rauel Crespo (races)
 assets/music/clipped_riff.mp3        "Clipped Riff" by Rauel Crespo (menu)
+assets/music/off_script_hoedown.mp3  "Off-Script Hoedown" by Rauel Crespo (Dirt Stadium)
+assets/music/no_brakes_basic.mp3     "No Brakes, Basic" by Rauel Crespo (Hubbard Park)
 assets/sfx/                          All sound effects (see Sound)
 assets/cars/                         Put your car models here
 tools/                               Claude's scene, sound and car converters,

@@ -76,6 +76,8 @@ static func use(car: RCCar) -> void:
 ## Can this car use its item right now? (A magnet needs someone to grab.)
 static func can_use(car: RCCar) -> bool:
 	if car.item == "magnet":
+		if car.in_cannon_flight():
+			return false
 		return magnet_target(car, car.aiming_back()) != null
 	return car.item != ""
 
@@ -89,7 +91,7 @@ static func magnet_target(car: RCCar, behind := false) -> RCCar:
 	var best_d := car.magnet_reach
 	for c in cars(car.get_tree()):
 		var other := c as RCCar
-		if other == car or other.is_spinning():
+		if other == car or other.is_spinning() or other.in_cannon_flight():
 			continue
 		var rel := other.global_position - car.global_position
 		var d := rel.length()
@@ -146,3 +148,54 @@ static func flat_material(color: Color, alpha := 1.0, glow := 0.0) -> StandardMa
 		m.emission = color
 		m.emission_energy_multiplier = glow
 	return m
+
+
+## The player's current lap (1 if there's no race running): track hazards
+## use it to get wilder each lap.
+static func race_lap(tree: SceneTree) -> int:
+	var rm := tree.get_first_node_in_group("race_manager")
+	if rm == null:
+		return 1
+	return maxi(int(rm.get("lap")), 1)
+
+
+## A plain glowing/unshaded or lit material.
+static func lit(color: Color, rough := 0.8, glow := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = rough
+	if glow > 0.0:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = glow
+	return m
+
+
+## Puff particles (dust, steam, smoke): a soft sphere that grows and fades.
+static func puffs(color: Color, amount: int, life: float, size: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.amount = amount
+	p.lifetime = life
+	var s := SphereMesh.new()
+	s.radius = size
+	s.height = size * 2.0
+	s.radial_segments = 8
+	s.rings = 4
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	s.material = m
+	p.mesh = s
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 0.85))
+	ramp.set_color(1, Color(1, 1, 1, 0.0))
+	p.color_ramp = ramp
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.6))
+	grow.add_point(Vector2(1, 2.0))
+	p.scale_amount_curve = grow
+	return p

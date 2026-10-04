@@ -4,6 +4,7 @@ extends Control
 const TRACKS := [
 	{"id": "backyard_canyon", "name": "Backyard Canyon", "scene": "res://scenes/tracks/backyard_canyon.tscn"},
 	{"id": "dirt_stadium", "name": "Dirt Stadium", "scene": "res://scenes/tracks/dirt_stadium.tscn"},
+	{"id": "hubbard_park", "name": "Hubbard Park", "scene": "res://scenes/tracks/hubbard_park.tscn"},
 ]
 
 
@@ -20,14 +21,14 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	center.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	center.grow_vertical = Control.GROW_DIRECTION_BOTH
-	center.add_theme_constant_override("separation", 12)
+	center.add_theme_constant_override("separation", 8)
 	add_child(center)
 
-	var title := _label(center, "POCKET RACING", 84)
+	var title := _label(center, "POCKET RACING", 76)
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	var sub := _label(center, "working title  ·  1/18 scale arcade racing", 22)
 	sub.modulate = Color(1, 1, 1, 0.8)
-	center.add_child(_spacer(10))
+	center.add_child(_spacer(4))
 
 	# Car picker: A (or click) for the next car, left/right to flip through.
 	if Garage.selected < 0:
@@ -53,16 +54,24 @@ func _ready() -> void:
 		var b := _button(row, "Time Trial", func():
 			RaceSetup.mode = "time_trial"
 			get_tree().change_scene_to_file(t.scene))
-		race.custom_minimum_size = Vector2(254, 58)
-		b.custom_minimum_size = Vector2(254, 58)
+		race.custom_minimum_size = Vector2(254, 50)
+		b.custom_minimum_size = Vector2(254, 50)
 		if first == null:
 			first = race
-	_button(center, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
-	var settings_button := _button(center, "Settings", func(): pass)
+	# Test Arena, Settings and Quit share one row (room for more tracks).
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 12)
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_child(_spacer(4))
+	center.add_child(bottom)
+	var arena := _button(bottom, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
+	var settings_button := _button(bottom, "Settings", func(): pass)
 	settings_button.pressed.connect(func():
 		var m := SettingsMenu.open(self)
 		m.closed.connect(func(): settings_button.grab_focus()))
-	_button(center, "Quit", func(): get_tree().quit())
+	var quit := _button(bottom, "Quit", func(): get_tree().quit())
+	for btn in [arena, settings_button, quit]:
+		(btn as Button).custom_minimum_size = Vector2(165, 50)
 
 	var credit := _label(self, Music.CREDITS["menu"], 16)
 	credit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -195,7 +204,7 @@ func _label(parent: Node, text: String, size: int) -> Label:
 func _button(parent: Node, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(520, 58)
+	b.custom_minimum_size = Vector2(520, 50)
 	b.add_theme_font_size_override("font_size", 28)
 	b.pressed.connect(action)
 	parent.add_child(b)

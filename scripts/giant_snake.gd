@@ -94,7 +94,7 @@ func _build_head() -> void:
 	mouth.material_override = _mat(Color(0.55, 0.12, 0.15))
 	_jaw.add_child(mouth)
 	# Eyes.
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var eye := MeshInstance3D.new()
 		var es := SphereMesh.new()
 		es.radius = r * 0.3
@@ -115,7 +115,7 @@ func _build_head() -> void:
 	_tongue = Node3D.new()
 	_tongue.position = Vector3(0, 0, -r * 2.0)
 	_head.add_child(_tongue)
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var fork := MeshInstance3D.new()
 		var c := CylinderMesh.new()
 		c.top_radius = r * 0.03

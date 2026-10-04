@@ -57,6 +57,20 @@ enum Surface { ASPHALT, WOOD_PLANK, MAGNETIC, DIRT }
 	set(v):
 		point_fill = v
 		_queue_rebuild()
+## Optional: one value per curve point (1 = no road) for the stretch AFTER
+## that point: a gap the cars fly over (a jump), or where something else
+## (a bridge) carries the road. The curve still runs through it for the AI.
+@export var point_gap := PackedInt32Array():
+	set(v):
+		point_gap = v
+		_queue_rebuild()
+## Optional: one road-shader style per curve point for the stretch AFTER that
+## point (-1 = the road's Surface). 0 asphalt, 1 planks, 4 dirt, 6 cracked
+## asphalt, 7 gravel, 8 stone, 9 grass trail.
+@export var point_styles := PackedInt32Array():
+	set(v):
+		point_styles = v
+		_queue_rebuild()
 @export var fill_bottom_y := -12.0:
 	set(v):
 		fill_bottom_y = v
@@ -92,7 +106,7 @@ func _queue_rebuild() -> void:
 func width_at(distance: float) -> float:
 	if point_widths.size() != curve.point_count or curve.point_count < 2:
 		return width
-	var offsets := _offsets if _offsets.size() == curve.point_count else _point_offsets()
+	var offsets := _cached_offsets()
 	for i in range(curve.point_count - 1):
 		if distance <= offsets[i + 1]:
 			var t := inverse_lerp(offsets[i], offsets[i + 1], distance)
@@ -103,7 +117,7 @@ func width_at(distance: float) -> float:
 func _barrier_mask_at(distance: float) -> int:
 	if point_barriers.size() != curve.point_count or curve.point_count < 2:
 		return 3 if barriers else 0
-	var offsets := _offsets if _offsets.size() == curve.point_count else _point_offsets()
+	var offsets := _cached_offsets()
 	for i in range(curve.point_count - 1):
 		if distance < offsets[i + 1]:
 			return point_barriers[i]
@@ -113,11 +127,50 @@ func _barrier_mask_at(distance: float) -> int:
 func _fill_at(distance: float) -> bool:
 	if point_fill.size() != curve.point_count or curve.point_count < 2:
 		return fill
-	var offsets := _offsets if _offsets.size() == curve.point_count else _point_offsets()
+	var offsets := _cached_offsets()
 	for i in range(curve.point_count - 1):
 		if distance < offsets[i + 1]:
 			return point_fill[i] != 0
 	return point_fill[point_fill.size() - 1] != 0
+
+
+func _per_point(arr: PackedInt32Array, distance: float, fallback: int) -> int:
+	if arr.size() != curve.point_count or curve.point_count < 2:
+		return fallback
+	var offsets := _cached_offsets()
+	for i in range(curve.point_count - 1):
+		if distance < offsets[i + 1]:
+			return arr[i]
+	return arr[arr.size() - 1]
+
+
+func _style_at(distance: float) -> int:
+	var st := _per_point(point_styles, distance, -1)
+	if st < 0:
+		st = 4 if surface == Surface.DIRT else int(surface)
+	return st
+
+
+## What the wheels are on at a spot (for the car's sounds): "asphalt",
+## "wood", "sand" (dirt, gravel, grass) or "magnetic".
+func surface_at(global_pos: Vector3) -> String:
+	if curve == null:
+		return "asphalt"
+	var d := curve.get_closest_offset(to_local(global_pos))
+	match _style_at(d):
+		1, 3:
+			return "wood"
+		2:
+			return "magnetic"
+		4, 5, 7, 9:
+			return "sand"
+	return "asphalt"
+
+
+func _cached_offsets() -> PackedFloat32Array:
+	if _offsets.size() != curve.point_count:
+		_offsets = _point_offsets()
+	return _offsets
 
 
 func _point_offsets() -> PackedFloat32Array:
@@ -155,8 +208,7 @@ func _rebuild() -> void:
 
 	_offsets = _point_offsets()
 	var count := int(ceil(length / step)) + 1
-	var top := SurfaceTool.new()
-	top.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tops := {}   # shader style -> SurfaceTool
 	var sides := SurfaceTool.new()
 	sides.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rails := SurfaceTool.new()
@@ -189,13 +241,15 @@ func _rebuild() -> void:
 		cur["filled"] = filled
 		cur["lb"] = (Vector3(cur.l.x, fill_bottom_y, cur.l.z) if filled else cur.l - up * thickness)
 		cur["rb"] = (Vector3(cur.r.x, fill_bottom_y, cur.r.z) if filled else cur.r - up * thickness)
-		if not prev.is_empty():
-			_add_segment(prev, cur, top, sides, rails, collision)
+		if not prev.is_empty() and _per_point(point_gap, (prev.d + d) * 0.5, 0) == 0:
+			var style := _style_at((prev.d + d) * 0.5)
+			if not tops.has(style):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				tops[style] = st
+			_add_segment(prev, cur, tops[style], sides, rails, collision)
 		prev = cur
 
-	var mat_top := ShaderMaterial.new()
-	mat_top.shader = ROAD_SHADER
-	mat_top.set_shader_parameter("style", 4 if surface == Surface.DIRT else int(surface))
 	var mat_side := ShaderMaterial.new()
 	mat_side.shader = ROCK_SHADER
 	if surface == Surface.DIRT:
@@ -208,7 +262,11 @@ func _rebuild() -> void:
 	var mat_rail := ShaderMaterial.new()
 	mat_rail.shader = BARRIER_SHADER
 
-	_add_mesh(top, mat_top, "RoadSurface")
+	for style in tops:
+		var mat_top := ShaderMaterial.new()
+		mat_top.shader = ROAD_SHADER
+		mat_top.set_shader_parameter("style", int(style))
+		_add_mesh(tops[style], mat_top, "RoadSurface" if tops.size() == 1 else "RoadSurface%d" % int(style))
 	_add_mesh(sides, mat_side, "RoadSides")
 	_add_mesh(rails, mat_rail, "RoadBarriers")
 

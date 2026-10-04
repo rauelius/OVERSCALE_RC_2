@@ -626,13 +626,7 @@ func _grandstands(parent: Node) -> void:
 					xforms.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p))
 					cols.append(palette[rng.randi() % palette.size()])
 				x += rng.randf_range(1.5, 2.3)
-	crowd.instance_count = xforms.size()
-	for i in xforms.size():
-		crowd.set_instance_transform(i, xforms[i])
-		crowd.set_instance_color(i, cols[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "Crowd"
-	mmi.multimesh = crowd
+	var mmi: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("Crowd", fan, xforms, cols)
 	var cm := StandardMaterial3D.new()
 	cm.vertex_color_use_as_albedo = true
 	cm.roughness = 0.8

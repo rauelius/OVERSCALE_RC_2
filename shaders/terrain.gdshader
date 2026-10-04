@@ -1,0 +1,57 @@
+shader_type spatial;
+// Hubbard Park ground: park grass low down, sand at the lake shore, rock on
+// steep slopes and up high, dark ash near the volcano. World-space so the
+// big terrain mesh needs no UV layout.
+
+uniform vec2 volcano = vec2(0.0, 0.0);
+uniform vec3 lake = vec3(0.0, 0.0, 0.0);   // centre x, z and radius
+uniform vec3 grass_a : source_color = vec3(0.30, 0.52, 0.18);
+uniform vec3 grass_b : source_color = vec3(0.22, 0.40, 0.13);
+uniform vec3 sand : source_color = vec3(0.78, 0.70, 0.50);
+uniform vec3 rock_a : source_color = vec3(0.47, 0.44, 0.40);
+uniform vec3 rock_b : source_color = vec3(0.33, 0.31, 0.29);
+uniform vec3 ash : source_color = vec3(0.16, 0.13, 0.12);
+uniform vec3 lava_glow : source_color = vec3(1.0, 0.35, 0.05);
+
+varying vec3 world_pos;
+varying vec3 world_n;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec2 p = world_pos.xz;
+	float h = world_pos.y;
+	float n = noise2(p * 0.03) * 0.6 + noise2(p * 0.25) * 0.3 + hash(floor(p * 4.0)) * 0.1;
+	vec3 grass = mix(grass_b, grass_a, n);
+	vec3 rock = mix(rock_b, rock_a, noise2(p * 0.12 + vec2(h * 0.1)) * 0.8 + hash(floor(p * 3.0)) * 0.2);
+	float slope = 1.0 - clamp(world_n.y, 0.0, 1.0);
+	// More rock the higher and steeper it gets.
+	float rocky = smoothstep(0.28, 0.5, slope + n * 0.12) ;
+	rocky = max(rocky, smoothstep(70.0, 100.0, h + n * 12.0) * 0.75);
+	vec3 col = mix(grass, rock, rocky);
+	// Lake shore sand.
+	float ld = distance(p, lake.xy);
+	float near_lake = 1.0 - smoothstep(lake.z - 10.0, lake.z + 6.0, ld + n * 6.0);
+	float shore = (1.0 - smoothstep(1.0, 3.5, h + n * 0.8)) * near_lake;
+	col = mix(col, sand, shore);
+	// Volcano ash and glowing cracks.
+	float vd = distance(p, volcano);
+	float burnt = 1.0 - smoothstep(55.0, 120.0, vd + n * 20.0);
+	col = mix(col, ash, burnt);
+	float crack = smoothstep(0.93, 1.0, noise2(p * 0.35)) * (1.0 - smoothstep(20.0, 70.0, vd));
+	ALBEDO = col;
+	EMISSION = lava_glow * crack * 1.5;
+	ROUGHNESS = mix(0.95, 0.85, rocky);
+	SPECULAR = 0.15;
+}
