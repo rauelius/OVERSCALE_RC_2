@@ -107,8 +107,16 @@ signal trick_landed(flips: int, boost_gained: float)
 @export_group("Air")
 ## Speed given by a jump, pushing away from whatever you're driving on.
 @export var jump_velocity := 10.0
-## Number of jumps before you have to land again (2 = double jump).
+## Number of jumps before you have to land again (2 = jump + hover).
 @export var max_jumps := 2
+## Hover: press jump again in the air and hold it. It runs on the boost
+## meter (this much per second) and holds you up, rising gently. With an
+## empty meter the second press is a plain, wobblier jump instead.
+@export var hover_drain := 30.0
+@export var hover_climb := 0.5
+@export var hover_min_boost := 3.0
+## How much an empty-meter second jump knocks the car around (turn rate).
+@export var rough_jump_wobble := 1.6
 ## How fast gravity pulls the car down.
 @export var gravity := 30.0
 ## Turning speed while in the air.
@@ -230,6 +238,8 @@ var _trick_pitch := 0.0   # how far we've flipped this jump (radians)
 var _fx: CarEffects
 
 var _jumps_left := 0
+## True while hovering on the jump button (see hover_drain).
+var is_hovering := false
 var _drift_direction := 0.0
 var _spawn_transform: Transform3D
 var _magnet_release_left := 0.0
@@ -407,6 +417,7 @@ func respawn() -> void:
 	if is_grinding:
 		_end_grind(Vector3.ZERO)
 	global_transform = _spawn_transform
+	is_hovering = false
 	speed = respawn_speed
 	velocity = -_spawn_transform.basis.z * respawn_speed
 	_pad_boost_left = 0.0
@@ -577,7 +588,7 @@ func _setup_effects() -> void:
 	_fx = CarEffects.new()
 	_fx.name = "Effects"
 	add_child(_fx)
-	_fx.setup(self, rl, rr, exhaust)
+	_fx.setup(self, rl, rr, exhaust, _body)
 
 
 func _surface_of(collider: Node) -> String:
@@ -714,6 +725,7 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 	var along := velocity - up * away_speed
 
 	if on_floor:
+		is_hovering = false
 		var current_grip := drift_grip if is_drifting else grip
 		if _slip_left > 0.0:
 			current_grip *= 0.12   # in a puddle: barely any grip
@@ -741,6 +753,13 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 	if is_boosting:
 		along = along.lerp(forward * speed, 1.0 - exp(-3.0 * delta))
 		velocity = along + up * away_speed
+	if is_hovering:
+		if _pressed("jump") and boost > 0.0 and not on_magnetic:
+			# Hovering: gravity is cancelled and the car rises gently.
+			velocity.y = move_toward(velocity.y, hover_climb, (gravity + 15.0) * delta)
+			_set_boost(boost - hover_drain * delta)
+			return
+		is_hovering = false
 	if on_magnetic:
 		velocity -= up * magnet_strength * delta  # Pulled toward the magnetic surface.
 	else:
@@ -760,6 +779,16 @@ func _update_jump(on_floor: bool) -> void:
 		if not on_floor and _trick_pitch != 0.0:
 			# Mid-flip the car's "up" could point anywhere: jump straight up.
 			velocity.y = maxf(velocity.y, jump_velocity)
+		elif not on_floor and not on_magnetic:
+			if boost >= hover_min_boost:
+				# Second press in the air: hover on the boost meter.
+				is_hovering = true
+				velocity.y = maxf(velocity.y, 2.5)
+			else:
+				# No boost: a plain jump, but the car gets knocked about.
+				velocity.y = maxf(velocity.y, jump_velocity * 0.9)
+				_yaw_rate += randf_range(-rough_jump_wobble, rough_jump_wobble)
+				_body.rotation.z += randf_range(-0.35, 0.35)
 		else:
 			var new_away := jump_velocity if on_floor else maxf(away_speed, jump_velocity)
 			velocity += up * (new_away - away_speed)
@@ -835,6 +864,7 @@ func _try_start_grind() -> void:
 
 
 func _start_grind(rail: Path3D, offset: float, sideways: float) -> void:
+	is_hovering = false
 	var tangent := _rail_tangent(rail, offset)
 	# Ride the rail in whichever direction we were already heading.
 	var heading := velocity + -global_basis.z * 0.1
@@ -1032,6 +1062,7 @@ func take_hit() -> bool:
 		_end_grind(velocity * 0.5 + global_basis.y * 3.0)   # knocked off the rail
 		bailed.emit()
 	_end_tow(false)
+	is_hovering = false
 	_spin_left = spin_time
 	_spin_angle = _body.rotation.y
 	speed *= 0.35

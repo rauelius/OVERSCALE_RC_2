@@ -139,7 +139,7 @@ func _process(delta: float) -> void:
 	if turbo and not _was_turbo:
 		_play("boost_start", -4.0)
 	_was_turbo = turbo
-	_set_vol(_boost, -9.0 if turbo else -80.0, delta, 10.0)
+	_set_vol(_boost, -9.0 if turbo else (-15.0 if _car.is_hovering else -80.0), delta, 10.0)
 
 	# Grinding scrape: louder and harsher the more you lean.
 	if _car.is_grinding:

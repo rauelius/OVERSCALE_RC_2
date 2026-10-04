@@ -8,11 +8,17 @@ extends Node3D
 
 var _car: RCCar
 var _sparks: Array[CPUParticles3D] = []
-var _flame: CPUParticles3D
-var _flame_core: CPUParticles3D
+var _flame: CPUParticles3D        # fluttering bits off the tip
+var _jet: Node3D                  # steady flame: pivots at the exhaust
+var _jet_outer: MeshInstance3D
+var _jet_inner: MeshInstance3D
+var _jet_mats: Array[StandardMaterial3D] = []
+var _jet_on := 0.0                # 0..1, eases in and out
+var _hover_jets: Array[MeshInstance3D] = []   # small downward jets while hovering
+var _hover_on := 0.0
+var _t := 0.0
 var _spark_mat: StandardMaterial3D
 var _flame_ramps: Array[Gradient] = []   # [normal, surge]
-var _core_ramps: Array[Gradient] = []
 var _glow: OmniLight3D
 var _surging := false
 
@@ -21,22 +27,44 @@ const SPARK_ORANGE := Color(1.0, 0.45, 0.1)
 const SPARK_BLUE := Color(0.35, 0.7, 1.0)
 
 
-func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3) -> void:
+## `body` is the car's visible body: the flame rides on it, so it stays on
+## the exhaust while the body tilts, drifts sideways or spins.
+func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3, body: Node3D = null) -> void:
 	_car = car
 	for p in [rear_left, rear_right]:
 		var s := _make_sparks()
 		s.position = p
 		add_child(s)
 		_sparks.append(s)
-	_flame = _make_flame(0.12, Color(0.85, 0.32, 0.05, 0.8), Color(0.6, 0.05, 0.0, 0.0), 0.14)
-	_flame.position = exhaust
-	add_child(_flame)
-	_flame_core = _make_flame(0.07, Color(1.0, 0.85, 0.5, 0.9), Color(1.0, 0.4, 0.1, 0.0), 0.09)
-	_flame_core.position = exhaust
-	_flame_core.amount = 18
-	add_child(_flame_core)
-	_flame_ramps = [_flame.color_ramp, _ramp(Color(0.3, 0.6, 1.0, 0.85), Color(0.2, 0.2, 1.0, 0.0))]
-	_core_ramps = [_flame_core.color_ramp, _ramp(Color(0.85, 0.95, 1.0, 0.95), Color(0.4, 0.7, 1.0, 0.0))]
+	var holder: Node3D = body if body else self
+	# The steady part: two glowing cones pointing straight back from the
+	# exhaust. They pivot at the exhaust, so only the tip moves.
+	_jet = Node3D.new()
+	_jet.name = "BoostFlame"
+	_jet.position = exhaust
+	holder.add_child(_jet)
+	_jet_outer = _cone(0.11, 0.62, Color(1.0, 0.45, 0.08))
+	_jet_inner = _cone(0.06, 0.36, Color(1.0, 0.9, 0.6))
+	# The flutter: a few short-lived flecks peeling off the tip.
+	_flame = _make_flame(0.045, Color(1.0, 0.75, 0.3, 0.8), Color(1.0, 0.3, 0.0, 0.0), 0.09)
+	_flame.position = Vector3(0, 0, 0.5)
+	_flame.amount = 16
+	_flame.spread = 28.0
+	_flame.initial_velocity_min = 2.0
+	_flame.initial_velocity_max = 4.0
+	_jet.add_child(_flame)
+	# Hover: four little jets pointing down, near the wheels.
+	var corners := [rear_left, rear_right, Vector3(rear_left.x, rear_left.y, -rear_left.z), Vector3(rear_right.x, rear_right.y, -rear_right.z)]
+	for c in corners:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(c.x * 0.8, 0.12, c.z * 0.85)
+		holder.add_child(pivot)
+		var m := _cone(0.07, 0.32, Color(0.55, 0.85, 1.0), pivot)
+		m.rotation_degrees.x = 180.0   # point down
+		m.position = Vector3(0, -0.16, 0)
+		pivot.visible = false
+		_hover_jets.append(m)
+	_flame_ramps = [_flame.color_ramp, _ramp(Color(0.6, 0.85, 1.0, 0.8), Color(0.2, 0.4, 1.0, 0.0))]
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(0.45, 0.7, 1.0)
 	_glow.light_energy = 0.0
@@ -44,6 +72,36 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 	_glow.position = Vector3(0, 0.6, 0)
 	_glow.shadow_enabled = false
 	add_child(_glow)
+
+
+func _cone(radius: float, length: float, color: Color, parent: Node3D = null) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.0
+	c.bottom_radius = radius
+	c.height = length
+	c.radial_segments = 12
+	c.rings = 1
+	c.cap_bottom = false
+	c.cap_top = false
+	m.mesh = c
+	var mat := _glow_material()
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	mat.vertex_color_use_as_albedo = false
+	mat.albedo_color = Color(color.r, color.g, color.b, 0.85)
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Cylinders stand on Y; lay it along +Z (backward) with its base at 0.
+	m.rotation_degrees.x = 90.0
+	m.position = Vector3(0, 0, length * 0.5)
+	m.set_meta("color", color)
+	m.set_meta("length", length)
+	if parent:
+		parent.add_child(m)
+		return m
+	_jet.add_child(m)
+	_jet_mats.append(mat)
+	return m
 
 
 func _ramp(a: Color, b: Color) -> Gradient:
@@ -119,9 +177,10 @@ func _make_flame(size: float, hot: Color, edge: Color, life: float) -> CPUPartic
 	return p
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _car == null:
 		return
+	_t += delta
 	var surge := _car.is_surging()
 	var drifting := _car.is_drifting and _car.is_on_floor() and _car.speed > 8.0
 	var full := _car.boost >= 99.9 or surge
@@ -131,8 +190,34 @@ func _process(_delta: float) -> void:
 	if surge != _surging:
 		_surging = surge
 		_flame.color_ramp = _flame_ramps[1 if surge else 0]
-		_flame_core.color_ramp = _core_ramps[1 if surge else 0]
+		var outer: Color = Color(0.3, 0.6, 1.0) if surge else _jet_outer.get_meta("color")
+		var inner: Color = Color(0.85, 0.95, 1.0) if surge else _jet_inner.get_meta("color")
+		_jet_mats[0].albedo_color = Color(outer.r, outer.g, outer.b, 0.85)
+		_jet_mats[1].albedo_color = Color(inner.r, inner.g, inner.b, 0.85)
 	_glow.light_energy = (1.6 + 0.8 * sin(Time.get_ticks_msec() * 0.05)) if surge else 0.0
 	var turbo := _car.is_turbo()
 	_flame.emitting = turbo
-	_flame_core.emitting = turbo
+	_update_jet(turbo, delta)
+	_hover_on = move_toward(_hover_on, 1.0 if _car.is_hovering else 0.0, delta * 8.0)
+	for m in _hover_jets:
+		m.get_parent().visible = _hover_on > 0.01
+		var k := _hover_on * (0.8 + 0.2 * sin(_t * 60.0 + m.get_index()))
+		m.scale = Vector3(1.0, k, 1.0)
+		m.position.y = -0.16 * k
+
+
+## The steady flame: grows in when boosting, stays centered on the exhaust,
+## and only its tip flickers and sways.
+func _update_jet(on: bool, delta: float) -> void:
+	_jet_on = move_toward(_jet_on, 1.0 if on else 0.0, delta * (8.0 if on else 5.0))
+	_jet.visible = _jet_on > 0.01
+	if not _jet.visible:
+		return
+	var flicker := 0.85 + 0.12 * sin(_t * 47.0) + 0.08 * sin(_t * 83.0 + 1.3)
+	for m in [_jet_outer, _jet_inner]:
+		var length: float = m.get_meta("length")
+		var k: float = _jet_on * flicker * (1.15 if _surging else 1.0)
+		m.scale = Vector3(1.0, k, 1.0)   # the cone's height is its local Y
+		m.position.z = length * 0.5 * k
+	# Sway the tip a little; the base stays put because it's the pivot.
+	_jet.rotation = Vector3(0.05 * sin(_t * 23.0), 0.07 * sin(_t * 31.0 + 0.7), 0.0)
