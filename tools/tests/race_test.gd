@@ -110,6 +110,16 @@ func _physics_process(_d: float) -> bool:
 		for r in rm.racers:
 			line += " %s L%d cp%d p=%.0f spd=%.0f |" % [r.name, r.laps_done, r.next, r.progress, (r.car as RCCar).velocity.length()]
 		events.append(line)
+	# Anyone crawling? Say where (every 5 s).
+	if f > 400 and f % 300 == 0:
+		for r in rm.racers:
+			var c: RCCar = r.car
+			if r.finish_time < 0.0 and c.velocity.length() < 4.0 and c.controls_enabled:
+				var col := ""
+				if c.get_slide_collision_count() > 0:
+					var k := c.get_slide_collision(0)
+					col = " touching %s n=%s" % [(k.get_collider() as Node).get_path(), k.get_normal().snapped(Vector3.ONE * 0.01)]
+				events.append("f=%d SLOW %s at %s%s" % [f, r.name, c.global_position.snapped(Vector3.ONE * 0.1), col])
 	var all_done := true
 	for r in rm.racers:
 		if r.finish_time < 0.0: all_done = false

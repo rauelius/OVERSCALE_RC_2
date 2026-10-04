@@ -263,6 +263,11 @@ func _lane_for(d: float) -> float:
 	var half := 12.0
 	if main_route.has_method("width_at"):
 		half = float(main_route.call("width_at", d)) * 0.5
+	# Lean toward the faster surface (wet sand on the beach).
+	if main_route.has_method("line_bias_at") and plan == "main":
+		var bias := float(main_route.call("line_bias_at", d))
+		if bias != 0.0:
+			lateral = lateral * 0.35 + bias
 	lateral = clampf(lateral + _avoid, -(half - 3.0), half - 3.0)
 	return lateral
 

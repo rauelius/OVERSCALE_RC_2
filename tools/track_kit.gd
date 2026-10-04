@@ -590,7 +590,12 @@ func _terrain_h(x: float, z: float) -> float:
 				h = lerpf(ry - 0.35, h, smoothstep(0.0, 1.0, (dmin - hw - 2.0) / blend))
 	h = _ground_post(x, z, h, dmin - (float(nearest.w) * 0.5 if not nearest.is_empty() else 0.0), nearest)
 	var edge := minf(minf(x - GRID_X0, GRID_X1 - x), minf(z - GRID_Z0, GRID_Z1 - z))
-	return lerpf(-0.3, h, smoothstep(5.0, 70.0, edge))
+	return lerpf(_edge_y(x, z), h, smoothstep(5.0, 70.0, edge))
+
+## The height the ground fades to at the edge of the grid (where the
+## horizon strips take over).
+func _edge_y(_x: float, _z: float) -> float:
+	return -0.3
 
 func _terrain() -> void:
 	_bucket_roads()

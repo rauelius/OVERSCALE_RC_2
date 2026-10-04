@@ -162,8 +162,17 @@ func _style_at(distance: float) -> int:
 func surface_at(global_pos: Vector3) -> String:
 	if curve == null:
 		return "asphalt"
-	var d := curve.get_closest_offset(to_local(global_pos))
-	match _style_at(d):
+	var local := to_local(global_pos)
+	var d := curve.get_closest_offset(local)
+	var st := _style_at(d)
+	if st == 19 or st == 20:
+		# The shore: packed wet sand on the water side, soft sand inland.
+		var fr := _frame(d, curve.get_baked_length())
+		var u := 0.5 + (local - (fr[0] as Vector3)).dot(fr[2]) / maxf(width_at(d), 1.0)
+		if st == 19:
+			u = 1.0 - u
+		return "wet_sand" if u > 1.0 - shore_wet_fraction(d) else "soft_sand"
+	match st:
 		1, 3:
 			return "wood"
 		2:
@@ -189,6 +198,21 @@ func surface_at(global_pos: Vector3) -> String:
 		18:
 			return "water"
 	return "asphalt"
+
+
+## How much of a shore road (styles 19/20) is wet sand at a distance along
+## it. The road shader draws the same wavy line.
+static func shore_wet_fraction(d: float) -> float:
+	return 0.42 + 0.07 * sin(d * 0.045) + 0.03 * sin(d * 0.13 + 1.0)
+
+
+## Where the AI should lean (metres right of centre) for the best surface.
+func line_bias_at(d: float) -> float:
+	var st := _style_at(d)
+	if st != 19 and st != 20:
+		return 0.0
+	var off := width_at(d) * (0.5 - shore_wet_fraction(d) * 0.5)
+	return off if st == 20 else -off
 
 
 func _cached_offsets() -> PackedFloat32Array:

@@ -73,8 +73,11 @@ func _physics_process(delta: float) -> void:
 	down.exclude = exclude
 	var floor_hit := space.intersect_ray(down)
 	if not floor_hit.is_empty():
-		var n: Vector3 = floor_hit.normal
-		_up = _up.slerp(n, 0.3).normalized()
+		var n: Vector3 = (floor_hit.normal as Vector3).normalized()
+		# Only real floors (a rock's flank isn't one); lerp, not slerp, so a
+		# near-perpendicular normal can't upset the rotation.
+		if n.dot(_up) > 0.5:
+			_up = _up.lerp(n, 0.3).normalized()
 		_dir = (_dir - _up * _dir.dot(_up)).normalized()
 		global_position = (floor_hit.position as Vector3) + _up * 0.7
 	_face()

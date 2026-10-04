@@ -6,6 +6,10 @@ shader_type spatial;
 uniform vec2 volcano = vec2(0.0, 0.0);
 uniform vec3 lake = vec3(0.0, 0.0, 0.0);   // centre x, z and radius
 uniform vec4 gravel_zone = vec4(0.0);      // x0, z0, x1, z1: bare quarry ground
+uniform float sea_level = -999.0;            // coastal tracks: sand at the waterline
+uniform vec4 dune_zone = vec4(0.0);         // x0, z0, x1, z1: sand dunes
+uniform vec4 marsh_zone = vec4(0.0);        // x0, z0, x1, z1: salt marsh
+uniform vec3 marsh : source_color = vec3(0.36, 0.38, 0.2);
 uniform vec3 gravel : source_color = vec3(0.42, 0.39, 0.35);
 uniform vec3 grass_a : source_color = vec3(0.30, 0.52, 0.18);
 uniform vec3 grass_b : source_color = vec3(0.22, 0.40, 0.13);
@@ -47,6 +51,29 @@ void fragment() {
 	float near_lake = 1.0 - smoothstep(lake.z - 10.0, lake.z + 6.0, ld + n * 6.0);
 	float shore = (1.0 - smoothstep(1.0, 3.5, h + n * 0.8)) * near_lake;
 	col = mix(col, sand, shore);
+	// The sea shore: sand just above the water, dark wet sand below it.
+	if (sea_level > -900.0) {
+		float beach = 1.0 - smoothstep(sea_level + 0.55, sea_level + 1.05, h + n * 0.3);
+		col = mix(col, sand, beach);
+		col = mix(col, sand * 0.62, 1.0 - smoothstep(sea_level - 0.4, sea_level + 0.15, h));
+	}
+	if (dune_zone.z > dune_zone.x) {
+		vec2 lo = dune_zone.xy;
+		vec2 hi = dune_zone.zw;
+		float inx = smoothstep(lo.x - 10.0, lo.x + 10.0, p.x) * (1.0 - smoothstep(hi.x - 10.0, hi.x + 10.0, p.x));
+		float inz = smoothstep(lo.y - 10.0, lo.y + 10.0, p.y) * (1.0 - smoothstep(hi.y - 10.0, hi.y + 10.0, p.y));
+		float tuft = smoothstep(0.55, 0.75, noise2(p * 0.18));
+		col = mix(col, mix(sand * (0.95 + 0.1 * n), grass_b * 1.1, tuft * 0.6), inx * inz);
+	}
+	if (marsh_zone.z > marsh_zone.x) {
+		vec2 lo = marsh_zone.xy;
+		vec2 hi = marsh_zone.zw;
+		float inx = smoothstep(lo.x - 14.0, lo.x + 6.0, p.x) * (1.0 - smoothstep(hi.x - 6.0, hi.x + 14.0, p.x));
+		float inz = smoothstep(lo.y - 14.0, lo.y + 6.0, p.y) * (1.0 - smoothstep(hi.y - 6.0, hi.y + 14.0, p.y));
+		vec3 m = mix(marsh * 0.8, marsh * 1.15, n);
+		m = mix(m, vec3(0.2, 0.16, 0.1), 1.0 - smoothstep(-0.6, 0.1, h));
+		col = mix(col, m, inx * inz);
+	}
 	// Bare gravel and rock in the quarry.
 	if (gravel_zone.z > gravel_zone.x) {
 		vec2 lo = gravel_zone.xy;

@@ -142,6 +142,25 @@ void fragment() {
 		ALBEDO = col;
 		ROUGHNESS = 0.25;
 		SPECULAR = 0.7;
+	} else if (style == 19 || style == 20) {
+		// The shore: wet packed sand on the water side (dark, shiny, fast),
+		// soft dry sand inland (pale, rippled, slow). Same line as
+		// RoadPath.shore_wet_fraction.
+		vec2 p = vec2(x, d);
+		float u = style == 20 ? UV.x : 1.0 - UV.x;
+		float edge = 1.0 - (0.42 + 0.07 * sin(d * 0.045) + 0.03 * sin(d * 0.13 + 1.0));
+		float wob = (noise2(p * 0.35) - 0.5) * 0.03;
+		float wet = smoothstep(edge - 0.015, edge + 0.015, u + wob);
+		float rip = sin(d * 1.3 + noise2(p * 0.2) * 6.0) * 0.5 + 0.5;
+		vec3 dry = mix(vec3(0.6, 0.51, 0.36), vec3(0.67, 0.58, 0.42), rip * 0.6 + hash(floor(p * 7.0)) * 0.2);
+		vec3 damp = mix(vec3(0.3, 0.24, 0.17), vec3(0.36, 0.29, 0.21), noise2(p * 0.3));
+		// A thin line of shell and wrack where the tide stopped.
+		float wrack = (1.0 - smoothstep(0.0, 0.012, abs(u + wob - edge + 0.02))) * 0.7;
+		vec3 col = mix(dry, damp, wet);
+		col = mix(col, vec3(0.35, 0.3, 0.22), wrack);
+		ALBEDO = col;
+		ROUGHNESS = mix(1.0, 0.7, wet);
+		SPECULAR = mix(0.15, 0.2, wet);
 	} else if (style == 15) {
 		// Dry soft sand: pale, rippled, footprints (slow).
 		vec2 p = vec2(x, d);
