@@ -115,7 +115,13 @@ func _process(delta: float) -> void:
 
 	# Tires rolling: a different sound for each surface, crossfaded.
 	var rolling := _car.is_on_floor() and not _car.is_grinding and speed > 1.0
-	var surf := _car.surface if _roll.has(_car.surface) else "asphalt"
+	var surf := _car.surface
+	if surf in ["wet_sand", "soft_sand", "mud"]:
+		surf = "sand"
+	elif surf == "carpet":
+		surf = "wood"
+	if not _roll.has(surf):
+		surf = "asphalt"
 	for name in _roll:
 		var p: AudioStreamPlayer3D = _roll[name]
 		var level: float = float(ROLL_DB.get(name, -14.0)) + 10.0 * minf(frac, 1.0)

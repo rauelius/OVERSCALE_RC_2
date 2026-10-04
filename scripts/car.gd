@@ -235,6 +235,17 @@ var on_magnetic := false
 ## (for sounds and, later, effects). Set a "surface" metadata on any
 ## StaticBody3D to tag it.
 var surface := "asphalt"
+## How each surface drives: [grip multiplier, top-speed multiplier].
+## Anything not listed drives like asphalt.
+const SURFACE_FEEL := {
+	"tile": [0.5, 1.0], "marble": [0.38, 1.0], "carpet": [1.15, 0.9],
+	"metal": [0.8, 0.82], "wet_sand": [1.0, 1.04], "soft_sand": [0.75, 0.7],
+	"mud": [0.55, 0.68], "water": [0.65, 0.78],
+}
+
+
+func _feel() -> Array:
+	return SURFACE_FEEL.get(surface, [1.0, 1.0])
 ## When false, the car ignores the player (used for countdowns and finishes).
 var controls_enabled := true
 ## True for AI racers: the car reads bot_input instead of the controller.
@@ -832,11 +843,13 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 	if not on_floor:
 		return  # Wheels can't push against air. Keep your momentum.
 
-	if speed > max_speed:
-		# Coming down from a boost: bleed off the extra speed smoothly.
-		speed = move_toward(speed, max_speed, coast_drag * 2.0 * delta)
+	var top := max_speed * float(_feel()[1])
+	if speed > top:
+		# Coming down from a boost (or onto soft ground): bleed off the extra
+		# speed smoothly (faster in deep sand and mud).
+		speed = move_toward(speed, top, coast_drag * (2.0 if top >= max_speed else 4.0) * delta)
 	elif throttle > 0.0:
-		speed = move_toward(speed, max_speed * throttle, acceleration * delta)
+		speed = move_toward(speed, top * throttle, acceleration * delta)
 	elif throttle < 0.0:
 		if speed > 0.5:
 			speed = move_toward(speed, 0.0, brake_force * delta)
@@ -904,7 +917,7 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 			cannon_left = 0.0   # touched down
 	if on_floor:
 		is_hovering = false
-		var current_grip := drift_grip if is_drifting else grip
+		var current_grip := (drift_grip if is_drifting else grip) * float(_feel()[0])
 		if _slip_left > 0.0:
 			current_grip *= 0.12   # in a puddle: barely any grip
 		# Just landed: let grip build up instead of snapping to the nose.

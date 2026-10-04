@@ -4,7 +4,9 @@ render_mode cull_disabled;
 // UV2.x is the road width, so markings are drawn in real units.
 // style: 0 = asphalt, 1 = wooden plank top, 2 = magnetic, 3 = plank sides,
 // 4 = packed dirt (stadium), 5 = dirt embankment sides, 6 = cracked asphalt,
-// 7 = mountain gravel, 8 = castle stone, 9 = grass/dirt trail.
+// 7 = mountain gravel, 8 = castle stone, 9 = grass/dirt trail,
+// 10 = mall tile, 11 = marble, 12 = carpet, 13 = concrete, 14 = wet sand,
+// 15 = soft sand, 16 = mud, 17 = escalator steel, 18 = shallow water.
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -96,6 +98,80 @@ void fragment() {
 		vec3 grass = mix(vec3(0.2, 0.38, 0.12), vec3(0.32, 0.5, 0.18), n);
 		ALBEDO = mix(dirt_col, grass, clamp(edge, 0.0, 1.0));
 		ROUGHNESS = 0.95;
+	} else if (style == 10) {
+		// Old mall tile: big squares, worn grout, a faded accent row.
+		vec2 p = vec2(x, d) / 1.2;
+		vec2 f = fract(p);
+		float joint = 1.0 - smoothstep(0.0, 0.05, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+		vec2 cell = floor(p);
+		float accent = step(0.5, mod(cell.x + cell.y, 2.0)) * step(mod(cell.y, 9.0), 1.0);
+		vec3 col = mix(vec3(0.78, 0.74, 0.64), vec3(0.62, 0.48, 0.38), accent) * (0.9 + 0.15 * hash(cell));
+		ALBEDO = mix(col, vec3(0.4, 0.38, 0.34), joint);
+		ROUGHNESS = 0.25;
+		SPECULAR = 0.6;
+	} else if (style == 11) {
+		// Polished marble: pale slabs with grey veins.
+		vec2 p = vec2(x, d);
+		float vein = 1.0 - smoothstep(0.0, 0.04, abs(noise2(p * 0.35 + noise2(p * 0.9) * 1.5) - 0.5));
+		vec2 f = fract(p / 3.0);
+		float joint = 1.0 - smoothstep(0.0, 0.015, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+		vec3 col = mix(vec3(0.9, 0.88, 0.84), vec3(0.55, 0.55, 0.56), vein * 0.6);
+		ALBEDO = mix(col, vec3(0.6, 0.58, 0.55), joint);
+		ROUGHNESS = 0.08;
+		SPECULAR = 0.8;
+	} else if (style == 12) {
+		// Library carpet: deep red with a small repeating pattern.
+		vec2 p = vec2(x, d);
+		float pat = step(0.7, abs(sin(p.x * 2.1) * sin(p.y * 2.1)));
+		vec3 col = mix(vec3(0.42, 0.1, 0.1), vec3(0.6, 0.45, 0.2), pat * 0.5) * (0.9 + 0.1 * hash(floor(p * 8.0)));
+		ALBEDO = col;
+		ROUGHNESS = 1.0;
+	} else if (style == 13) {
+		// Concrete: grey with expansion joints and stains, yellow edge lines.
+		vec2 p = vec2(x, d);
+		float joint = band(fract(d / 6.0), 0.0, 0.006) + band(fract(d / 6.0), 1.0, 0.006);
+		vec3 col = vec3(0.52, 0.52, 0.5) * (0.85 + 0.2 * noise2(p * 0.4)) - vec3(0.12) * smoothstep(0.6, 0.9, noise2(p * 0.15));
+		col = mix(col, vec3(0.3), clamp(joint, 0.0, 1.0));
+		float lines = max(band(x, edge_inset, line_width * 0.6), band(x, w - edge_inset, line_width * 0.6));
+		ALBEDO = mix(col, hazard, lines);
+		ROUGHNESS = 0.85;
+	} else if (style == 14) {
+		// Wet sand at the waterline: dark, smooth and shiny (fast).
+		vec2 p = vec2(x, d);
+		vec3 col = mix(vec3(0.42, 0.37, 0.3), vec3(0.5, 0.45, 0.36), noise2(p * 0.3));
+		ALBEDO = col;
+		ROUGHNESS = 0.25;
+		SPECULAR = 0.7;
+	} else if (style == 15) {
+		// Dry soft sand: pale, rippled, footprints (slow).
+		vec2 p = vec2(x, d);
+		float rip = sin(d * 1.3 + noise2(p * 0.2) * 6.0) * 0.5 + 0.5;
+		vec3 col = mix(vec3(0.82, 0.74, 0.56), vec3(0.9, 0.84, 0.66), rip * 0.6 + hash(floor(p * 7.0)) * 0.2);
+		ALBEDO = col;
+		ROUGHNESS = 1.0;
+	} else if (style == 16) {
+		// Mud: dark brown with glossy wet patches.
+		vec2 p = vec2(x, d);
+		float wet = smoothstep(0.55, 0.7, noise2(p * 0.25));
+		vec3 col = mix(vec3(0.22, 0.15, 0.09), vec3(0.3, 0.21, 0.12), noise2(p * 1.2));
+		ALBEDO = mix(col, vec3(0.15, 0.12, 0.09), wet);
+		ROUGHNESS = mix(0.95, 0.15, wet);
+	} else if (style == 17) {
+		// A dead escalator: steel steps with ribs, yellow step edges.
+		float step_f = fract(d / 0.9);
+		float rib = step(0.5, fract(x * 6.0));
+		vec3 col = mix(vec3(0.45, 0.46, 0.48), vec3(0.62, 0.63, 0.65), rib);
+		col = mix(col, hazard, step(0.88, step_f));
+		ALBEDO = col;
+		METALLIC = 0.7;
+		ROUGHNESS = 0.35;
+	} else if (style == 18) {
+		// Shallow water over stone: dark, reflective, rippling.
+		vec2 p = vec2(x, d);
+		float rip = noise2(p * 0.8 + vec2(TIME * 0.4, TIME * 0.3));
+		ALBEDO = mix(vec3(0.08, 0.1, 0.11), vec3(0.15, 0.18, 0.2), rip);
+		ROUGHNESS = 0.05;
+		SPECULAR = 0.9;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);

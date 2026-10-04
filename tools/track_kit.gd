@@ -832,6 +832,26 @@ func _edge_catch(node_name: String, d0: float, d1: float, side: float, parent: N
 		d = dn
 		i += 1
 
+func _rumble(node_name: String, xform: Transform3D, size: Vector3, parent: Node, strength := 1.4) -> void:
+	var a := Area3D.new()
+	a.name = node_name
+	a.set_script(load("res://scripts/rumble_zone.gd"))
+	a.set("size", size)
+	a.set("strength", strength)
+	a.transform = xform
+	_own(a, parent)
+
+## Echo and/or hushed music while inside a box.
+func _audio_zone(node_name: String, center: Vector3, size: Vector3, kinds: Array, parent: Node) -> void:
+	for kind in kinds:
+		var z := Area3D.new()
+		z.name = node_name + String(kind).capitalize()
+		z.set_script(load("res://scripts/audio_zone.gd"))
+		z.set("kind", kind)
+		z.set("size", size)
+		z.position = center
+		_own(z, parent)
+
 func _pothole(pos: Vector3, radius: float, wet: bool, parent: Node) -> void:
 	var a := Area3D.new()
 	a.name = "Pothole"
