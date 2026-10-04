@@ -9,7 +9,7 @@ extends Path3D
 ## the curve tools at the top of the 3D view. Everything regenerates as you
 ## edit. Per-point widths and barriers are optional arrays below.
 
-enum Surface { ASPHALT, WOOD_PLANK, MAGNETIC }
+enum Surface { ASPHALT, WOOD_PLANK, MAGNETIC, DIRT }
 
 ## Road width (used for every point unless Point Widths is filled in).
 @export var width := 24.0:
@@ -176,6 +176,15 @@ func _rebuild() -> void:
 			"l": p - right * w * 0.5, "r": p + right * w * 0.5,
 			"up": up, "right": right, "mask": _barrier_mask_at(d),
 		}
+		# In a corner tighter than half the road width the inside edge would
+		# run backwards and fold the surface over itself. Hold it in place
+		# instead (the inside of the turn just pivots).
+		if not prev.is_empty():
+			var fwd: Vector3 = f[1]
+			if (cur.l - prev.l).dot(fwd) < 0.0:
+				cur["l"] = prev.l
+			if (cur.r - prev.r).dot(fwd) < 0.0:
+				cur["r"] = prev.r
 		var filled := _fill_at(d)
 		cur["filled"] = filled
 		cur["lb"] = (Vector3(cur.l.x, fill_bottom_y, cur.l.z) if filled else cur.l - up * thickness)
@@ -186,9 +195,12 @@ func _rebuild() -> void:
 
 	var mat_top := ShaderMaterial.new()
 	mat_top.shader = ROAD_SHADER
-	mat_top.set_shader_parameter("style", int(surface))
+	mat_top.set_shader_parameter("style", 4 if surface == Surface.DIRT else int(surface))
 	var mat_side := ShaderMaterial.new()
 	mat_side.shader = ROCK_SHADER
+	if surface == Surface.DIRT:
+		mat_side.shader = ROAD_SHADER
+		mat_side.set_shader_parameter("style", 5)
 	if surface == Surface.WOOD_PLANK and not fill and point_fill.is_empty():
 		mat_side = ShaderMaterial.new()
 		mat_side.shader = ROAD_SHADER
@@ -231,7 +243,9 @@ func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: V
 	# Two triangles: a-b-c and a-c-d, wound so their front side faces n
 	# (otherwise lighting treats the surface as facing the other way).
 	var verts := [[a, uva], [b, uvb], [c, uvc], [a, uva], [c, uvc], [d, uvd]]
-	if (b - a).cross(c - a).dot(n) > 0.0:
+	# (Uses the diagonals, so a quad with two corners at the same spot, like
+	# the pinned inside edge of a tight turn, still gets the right way round.)
+	if (c - a).cross(d - b).dot(n) > 0.0:
 		verts = [[a, uva], [c, uvc], [b, uvb], [a, uva], [d, uvd], [c, uvc]]
 	for v in verts:
 		st.set_normal(n)

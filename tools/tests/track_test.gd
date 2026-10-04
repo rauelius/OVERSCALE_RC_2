@@ -30,6 +30,8 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://records.cfg"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://ghost_backyard_canyon.bin"))
 	main = load("res://scenes/tracks/backyard_canyon.tscn").instantiate()
+	if OS.get_environment("SNAKES") != "1":
+		main.get_node("RaceManager").set("snake_fields", [])   # keep lap times repeatable
 	root.add_child(main)
 	car = main.get_node("Car")
 	rm = main.get_node("RaceManager")

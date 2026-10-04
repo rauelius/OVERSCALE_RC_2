@@ -48,6 +48,30 @@ puts the defaults back.
   wall within ~7 units when you tap it slams you onto the wall: any wall holds
   you for 4 seconds (purple ones for good) while you keep your speed up.
 
+## Track 2: Dirt Stadium
+An indoor RC dirt track at night (from Rauel's concept doc, on a layout of
+our own): the road folds back and forth through one arena ringed by
+grandstands and floodlights.
+
+1. Start on the south wall: **four rollers**, then a **big tabletop hill**.
+2. Up the west wall with a little kink, a U-turn, and a road running **right
+   beside** the one you just drove, the other way (dirt berms between).
+3. **Two big hills** on a broad bend, then the **mogul field**: a wide stretch
+   scattered with bumps. The left edge is smoother; the middle is busy.
+4. A tight U-turn, a **three-hill rhythm** section, and a hairpin onto the
+5. **long central straight**: six whoops (or jump onto the **grind rail** along
+   the left barrier and skip them), then a dip.
+6. Round the east and north walls to a ramp aimed straight at the central
+   straight: the **crossover jump**. Hit the boost pads on the ramp (or
+   boost) to clear it; come up short and you drop onto the central straight
+   and have to go round again.
+7. Land on the deck, an S-bend, and the U-turn onto the start straight.
+
+The road is dirt (gravel sounds). Built by `tools/build_stadium.gd`
+(`godot --headless --path . --script res://tools/build_stadium.gd`); it also
+prints checks: road length, closest passes between stretches, and whether the
+jump clears at 32 / 40 / 48 speed.
+
 ## Snakes (Backyard Canyon)
 - **Snake holes** in the low wash, just before the bucket tunnel: nine holes in
   staggered rows. A hole rattles (dust puffs up) for a moment, then a snake

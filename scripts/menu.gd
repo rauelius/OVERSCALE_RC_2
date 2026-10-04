@@ -3,6 +3,7 @@ extends Control
 
 const TRACKS := [
 	{"id": "backyard_canyon", "name": "Backyard Canyon", "scene": "res://scenes/tracks/backyard_canyon.tscn"},
+	{"id": "dirt_stadium", "name": "Dirt Stadium", "scene": "res://scenes/tracks/dirt_stadium.tscn"},
 ]
 
 
@@ -19,14 +20,14 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	center.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	center.grow_vertical = Control.GROW_DIRECTION_BOTH
-	center.add_theme_constant_override("separation", 16)
+	center.add_theme_constant_override("separation", 12)
 	add_child(center)
 
-	var title := _label(center, "POCKET RACING", 96)
+	var title := _label(center, "POCKET RACING", 84)
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	var sub := _label(center, "working title  ·  1/18 scale arcade racing", 22)
 	sub.modulate = Color(1, 1, 1, 0.8)
-	center.add_child(_spacer(24))
+	center.add_child(_spacer(10))
 
 	# Car picker: A (or click) for the next car, left/right to flip through.
 	if Garage.selected < 0:
@@ -40,14 +41,20 @@ func _ready() -> void:
 	var first: Button = null
 	for t in TRACKS:
 		var rec := Records.load_track(t.id)
-		var race := _button(center, "Race  —  %s" % t.name, func():
+		var head := _label(center, "%s     best lap %s  ·  best 3 laps %s" % [t.name, Records.format_time(rec.best_lap), Records.format_time(rec.best_total)], 20)
+		head.modulate = Color(1, 1, 1, 0.85)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		center.add_child(row)
+		var race := _button(row, "Race", func():
 			RaceSetup.mode = "race"
 			get_tree().change_scene_to_file(t.scene))
-		var b := _button(center, "Time Trial  —  %s" % t.name, func():
+		var b := _button(row, "Time Trial", func():
 			RaceSetup.mode = "time_trial"
 			get_tree().change_scene_to_file(t.scene))
-		var info := _label(center, "best lap %s   ·   best 3 laps %s" % [Records.format_time(rec.best_lap), Records.format_time(rec.best_total)], 18)
-		info.modulate = Color(1, 1, 1, 0.75)
+		race.custom_minimum_size = Vector2(254, 58)
+		b.custom_minimum_size = Vector2(254, 58)
 		if first == null:
 			first = race
 	_button(center, "Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
@@ -181,7 +188,7 @@ func _label(parent: Node, text: String, size: int) -> Label:
 func _button(parent: Node, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(520, 64)
+	b.custom_minimum_size = Vector2(520, 58)
 	b.add_theme_font_size_override("font_size", 28)
 	b.pressed.connect(action)
 	parent.add_child(b)

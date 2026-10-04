@@ -18,6 +18,8 @@ var last_place := 0
 var events: Array = []
 var trace_name := ""
 var trace_left := 0
+var gap_min_y := {}
+var jumps := {}
 var trace_from := -1
 
 func _initialize() -> void:
@@ -27,7 +29,8 @@ func _initialize() -> void:
 	if a.size() > 2: trace_name = a[2]
 	if a.size() > 3: trace_from = int(a[3])
 	RaceSetup.mode = "race"
-	main = load("res://scenes/tracks/backyard_canyon.tscn").instantiate()
+	var track := OS.get_environment("TRACK") if OS.get_environment("TRACK") != "" else "backyard_canyon"
+	main = load("res://scenes/tracks/%s.tscn" % track).instantiate()
 	root.add_child(main)
 	car = main.get_node("Car")
 	rm = main.get_node("RaceManager")
@@ -71,6 +74,18 @@ func _physics_process(_d: float) -> bool:
 		elif f % 120 == 2:
 			Input.action_release("use_item")
 		steer_toward(route, maxf(16.0, car.velocity.length() * 0.45))
+	if main.name == "DirtStadium" and f > 2:
+		# The crossover jump: did each racer clear the central straight?
+		for r in rm.racers:
+			var p: Vector3 = (r.car as Node3D).global_position
+			var inside := p.x > 85.0 and p.x < 115.0 and p.z > -26.0 and p.z < 8.0
+			var nm: String = r.name
+			if inside:
+				gap_min_y[nm] = minf(gap_min_y.get(nm, 99.0), p.y)
+			elif gap_min_y.has(nm):
+				var made := float(gap_min_y[nm]) > 2.5
+				jumps[nm] = jumps.get(nm, "") + ("✓" if made else "✗")
+				gap_min_y.erase(nm)
 	if f > 2 and f % 60 == 0:
 		for r in rm.racers:
 			var ai: Node = (r.car as Node).get_node_or_null("AIDriver")
@@ -103,7 +118,7 @@ func _physics_process(_d: float) -> bool:
 		print("RESULTS (race_time %.1f):" % rm.race_time)
 		for line in rm.call("_standings_lines"): print("  ", line)
 		for r in rm.racers:
-			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name], items[r.name], hits[r.name], shields[r.name]])
+			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d jumps=%s" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name], items[r.name], hits[r.name], shields[r.name], jumps.get(r.name, "")])
 		print("  puddles left on track: ", main.get_tree().get_nodes_in_group("cars").size(), " cars; projectiles alive: ", main.find_children("*", "FoamDart", true, false).size())
 		return true
 	return false

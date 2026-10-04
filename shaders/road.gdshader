@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 // Road surface. UV.x goes 0..1 across the road, UV.y is distance along it,
 // UV2.x is the road width, so markings are drawn in real units.
-// style: 0 = asphalt, 1 = wooden plank top, 2 = magnetic, 3 = plank sides.
+// style: 0 = asphalt, 1 = wooden plank top, 2 = magnetic, 3 = plank sides,
+// 4 = packed dirt (stadium), 5 = dirt embankment sides.
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -10,12 +11,21 @@ uniform vec3 paint : source_color = vec3(0.93, 0.93, 0.9);
 uniform vec3 wood : source_color = vec3(0.62, 0.42, 0.24);
 uniform vec3 hazard : source_color = vec3(1.0, 0.78, 0.1);
 uniform vec3 magnet : source_color = vec3(0.55, 0.3, 1.0);
+uniform vec3 dirt : source_color = vec3(0.32, 0.2, 0.12);
+uniform vec3 dirt_light : source_color = vec3(0.55, 0.4, 0.26);
 uniform float edge_inset = 0.7;
 uniform float line_width = 0.3;
 uniform float lane_width = 7.0;
 uniform float dash_length = 5.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+float noise2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 float band(float x, float center, float half_width) {
 	float aa = fwidth(x) * 1.2;
@@ -45,6 +55,27 @@ void fragment() {
 		if (style == 2) {
 			EMISSION = magnet * 0.06;
 		}
+	} else if (style == 4 || style == 5) {
+		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
+		vec2 p = vec2(x, d);
+		float n = noise2(p * 0.35) * 0.6 + noise2(p * 1.7) * 0.3 + hash(floor(p * 6.0)) * 0.1;
+		vec3 col = mix(dirt * 0.8, dirt * 1.25, n);
+		if (style == 4) {
+			float edge = smoothstep(2.5, 0.6, min(x, w - x));
+			col = mix(col, dirt_light * (0.9 + 0.2 * n), edge * 0.8);
+			float ruts = 0.0;
+			float lanes = max(1.0, floor(w / 6.0));
+			for (float k = 0.0; k < 8.0; k += 1.0) {
+				if (k >= lanes) break;
+				float c = (k + 0.5) * w / lanes;
+				ruts += band(x, c - 0.9, 0.25) + band(x, c + 0.9, 0.25);
+			}
+			col *= 1.0 - 0.18 * clamp(ruts, 0.0, 1.0) * (0.6 + 0.4 * noise2(vec2(d * 0.2, x)));
+		} else {
+			col = mix(col, dirt_light * 0.8, 0.35);
+		}
+		ALBEDO = col;
+		ROUGHNESS = 0.97;
 	} else {
 		// Wooden planks laid across the road, with hazard-striped edges.
 		float plank = floor(d / 1.6);

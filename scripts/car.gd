@@ -680,6 +680,8 @@ func _surface_of(collider: Node) -> String:
 				return "wood"
 			RoadPath.Surface.MAGNETIC:
 				return "magnetic"
+			RoadPath.Surface.DIRT:
+				return "sand"   # loose dirt: the sand/gravel sounds
 	return "asphalt"
 
 
