@@ -205,6 +205,14 @@ func _steel() -> StandardMaterial3D:
 
 
 ## Four arms out to rotor pods with spinning rotors and their wash.
+## An open-ended tube (no end caps), for the airliner's fuselage.
+func _tube(radius: float, height: float, segs := 16) -> CylinderMesh:
+	var c := _cyl(radius, height, -1.0, segs)
+	c.cap_top = false
+	c.cap_bottom = false
+	return c
+
+
 func _rotors(spec: Array, parent: Node, reach := 24.0, pod_r := 9.0, col := Color(0.25, 0.25, 0.28)) -> Array:
 	var c: Vector3 = spec[0]
 	var s: Vector3 = spec[1]
@@ -219,6 +227,11 @@ func _rotors(spec: Array, parent: Node, reach := 24.0, pod_r := 9.0, col := Colo
 			var pod := corner + Vector3(sx, 0, sz).normalized() * reach + Vector3(0, 2.0, 0)
 			var mid := (corner + pod) * 0.5
 			var flat := pod - corner
+			# Never with a pod, rotor or arm hanging in a road.
+			var arm_xf := Transform3D(Basis.looking_at(flat.normalized(), Vector3.UP), mid)
+			if not _box_clear(Transform3D(Basis.IDENTITY, pod + Vector3(0, 2.0, 0)), Vector3(pod_r * 2.0 + 2.0, 9.0, pod_r * 2.0 + 2.0), 1.0) \
+					or not _box_clear(arm_xf, Vector3(3.0, 2.5, flat.length() + 4.0), 1.0):
+				continue
 			_own(_mi("Arm", _box(Vector3(3.0, 2.5, flat.length() + 4.0)), arm_mat, Transform3D(Basis.looking_at(flat.normalized(), Vector3.UP), mid)), parent)
 			_own(_mi("Pod", _cyl(3.0, 7.0, 2.4, 12), arm_mat, Transform3D(Basis.IDENTITY, pod)), parent)
 			_own(_mi("Ring", _cyl(pod_r + 1.0, 1.4, -1.0, 24), _mat(Color(0.9, 0.5, 0.1), 0.5, 0.3), Transform3D(Basis.IDENTITY, pod + Vector3(0, 3.0, 0))), parent)
@@ -574,17 +587,19 @@ func _airliner() -> void:
 	var length := P_TAIL - P_NOSE
 	var mid := (P_NOSE + P_TAIL) * 0.5
 	# Fuselage (seen from inside too), the raised nose door, the tail cone.
-	_own(_mi("Fuselage", _cyl(P_R, length, -1.0, 28), white, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(PX, P_Y, mid))), bob)
+	_own(_mi("Fuselage", _tube(P_R, length, 28), white, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(PX, P_Y, mid))), bob)
 	var lining := _mat(Color(0.92, 0.9, 0.84), 0.6, 0.0, 0.35)
 	lining.cull_mode = BaseMaterial3D.CULL_FRONT
-	_own(_mi("Lining", _cyl(P_R - 0.3, length - 0.5, -1.0, 28), lining, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(PX, P_Y, mid))), bob)
-	_own(_mi("Belly", _cyl(P_R + 0.05, length - 2.0, -1.0, 28), blue, Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.2)), Vector3(PX, P_Y - 9.0, mid))), bob)
+	_own(_mi("Lining", _tube(P_R - 0.3, length - 0.5, 28), lining, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(PX, P_Y, mid))), bob)
+	_own(_mi("Belly", _tube(P_R + 0.05, length - 2.0, 28), blue, Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.2)), Vector3(PX, P_Y - 9.0, mid))), bob)
 	var nose := _mi("NoseDoor", _cyl(P_R, 22.0, 2.0, 24), white, Transform3D(Basis(Vector3.RIGHT, -0.35), Vector3(PX, P_Y + 14.0, P_NOSE - 6.0)))
 	_own(nose, bob)
 	_own(_mi("Cockpit", _box(Vector3(10, 2.0, 3.0)), _mat(Color(0.15, 0.2, 0.3), 0.1, 0.4), Transform3D(Basis(Vector3.RIGHT, -0.35), Vector3(PX, P_Y + 20.5, P_NOSE - 12.0))), bob)
-	_own(_mi("TailCone", _cyl(P_R, 16.0, 4.0, 24), white, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.12), Vector3(PX, P_Y + 3.5, P_TAIL + 8.0))), bob)
-	_own(_mi("Fin", _box(Vector3(1.2, 30.0, 22.0)), blue, Transform3D(Basis(Vector3.RIGHT, 0.35), Vector3(PX, P_Y + 24.0, P_TAIL + 6.0))), bob)
-	_own(_mi("Stabiliser", _box(Vector3(56.0, 1.2, 12.0)), white, Transform3D(Basis.IDENTITY, Vector3(PX, P_Y + 6.0, P_TAIL + 6.0))), bob)
+	# (No tail cone: the cars launch out of the open tail, so the fin sits on
+	# the roof ahead of it and the tailplane goes through below the cabin.)
+	_own(_mi("Fin", _box(Vector3(1.2, 24.0, 22.0)), blue, Transform3D(Basis(Vector3.RIGHT, 0.35), Vector3(PX, P_Y + P_R + 10.0, P_TAIL - 16.0))), bob)
+	_own(_mi("Stabiliser", _box(Vector3(56.0, 1.2, 12.0)), white, Transform3D(Basis.IDENTITY, Vector3(PX, P_Y - 4.0, P_TAIL - 10.0))), bob)
+	_own(_mi("TailRim", _tube(P_R + 0.4, 1.2, 28), blue, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(PX, P_Y, P_TAIL - 0.4))), bob)
 	# Low wings under the hold floor, four engines.
 	for s: float in [-1.0, 1.0]:
 		_own(_mi("Wing", _box(Vector3(78.0, 1.6, 30.0)), white, Transform3D(Basis(Vector3.UP, s * 0.35), Vector3(PX + s * 46.0, P_Y - 8.5, mid - 4.0 + 12.0))), bob)
@@ -627,7 +642,7 @@ func _airliner() -> void:
 		for s: float in [-1.0, 1.0]:
 			_own(_mi("Window", _box(Vector3(1.4, 1.6, 1.2)), win, Transform3D(Basis.IDENTITY, Vector3(PX + s * (P_R - 0.6), P_Y + 4.4, z))), bob)
 		z += 4.0
-	_own(_mi("Cheatline", _cyl(P_R + 0.08, length - 4.0, -1.0, 28), blue, Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.06)), Vector3(PX, P_Y + 1.5, mid))), bob)
+	_own(_mi("Cheatline", _tube(P_R + 0.08, length - 4.0, 28), blue, Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.06)), Vector3(PX, P_Y + 1.5, mid))), bob)
 	for s: float in [-1.0, 1.0]:
 		_label("NUTMEG AIR", Vector3(PX + s * (P_R + 0.3), P_Y + 7.5, mid - 30.0), Vector3(s, 0, 0), 500, Color(0.12, 0.28, 0.6), bob)
 	# Floors, walls and ceilings the cars drive in (they fly in with it).
@@ -799,8 +814,12 @@ func _drone7() -> void:
 		var a := TAU * i / 6.0
 		var p := c + Vector3(cos(a) * 34.0, -8.0, sin(a) * 34.0)
 		var q := c + Vector3(cos(a + TAU / 6.0) * 34.0, -8.0, sin(a + TAU / 6.0) * 34.0)
-		_own(_mi("Ring%d" % i, _box(Vector3(1.0, 1.0, p.distance_to(q))), steel, Transform3D(Basis.looking_at((q - p).normalized(), Vector3.UP), (p + q) * 0.5)), g)
-		_own(_mi("Spoke%d" % i, _box(Vector3(0.8, 0.8, 34.0)), steel, Transform3D(Basis.looking_at((p - c).normalized(), Vector3.UP), (p + c) * 0.5)), g)
+		var rxf := Transform3D(Basis.looking_at((q - p).normalized(), Vector3.UP), (p + q) * 0.5)
+		if _box_clear(rxf, Vector3(1.0, 1.0, p.distance_to(q)), 1.5):
+			_own(_mi("Ring%d" % i, _box(Vector3(1.0, 1.0, p.distance_to(q))), steel, rxf), g)
+		var sxf := Transform3D(Basis.looking_at((p - c).normalized(), Vector3.UP), (p + c) * 0.5)
+		if _box_clear(sxf, Vector3(0.8, 0.8, 34.0), 1.5):
+			_own(_mi("Spoke%d" % i, _box(Vector3(0.8, 0.8, 34.0)), steel, sxf), g)
 	_rotors([c + Vector3(0, -6.0, 0), Vector3(50, 4, 50)], g, 14.0, 10.0, Color(0.6, 0.62, 0.66))
 	_label("OPEN FRAME · HOLD ON", (_frame(_nd("d7", -10.0))[0] as Vector3) + Vector3(0, 5, 0), -(_frame(_nd("d7", -10.0))[1] as Vector3), 50, Color(1, 0.8, 0.2), g)
 	# The strongest wind: two gusting crosswinds from opposite sides.

@@ -389,10 +389,12 @@ func _wards() -> void:
 	_own(_mi("Hole", _box(Vector3(9.0, 0.05, 5.0)), _mat(Color(0.01, 0.01, 0.01), 1.0), Transform3D(Basis.looking_at(sf[1], Vector3.UP), sp + (sf[2] as Vector3) * 8.5 + Vector3(0, 1.3, 0))), g)
 	var orange := _mat(Color(1.0, 0.45, 0.05), 0.6, 0.0, 0.4)
 	for k in 6:
-		_own(_mi("Paint", _box(Vector3(0.3, 0.03, 1.5)), orange, Transform3D(Basis.looking_at(sf[1], Vector3.UP) * Basis(Vector3.UP, 0.5 * (k % 2)), sp + (sf[2] as Vector3) * (k - 2.5) * 1.8 + (sf[1] as Vector3) * -6.0 + Vector3(0, 1.45, 0))), g)
+		# (On the road where it dips, not at floor height floating over it.)
+		var pxf := _xform_on(_nd("sag", -6.0), (k - 2.5) * 1.8, 0.03)
+		_own(_mi("Paint", _box(Vector3(0.3, 0.03, 1.5)), orange, Transform3D(pxf.basis * Basis(Vector3.UP, 0.5 * (k % 2)), pxf.origin)), g)
 	for k in 8:
 		_own(_mi("Rebar", _cyl(0.06, 3.0, -1.0, 4), _mat(Color(0.45, 0.3, 0.2), 0.7, 0.5), Transform3D(Basis(Vector3.FORWARD, rng.randf_range(0.5, 1.2)), sp + (sf[2] as Vector3) * (6.0 + k * 0.6) + Vector3(0, 1.6, rng.randf_range(-2, 2)))), g)
-	_label("UNSAFE - DO NOT ENTER", sp + (sf[2] as Vector3) * -6.4 + Vector3(0, 4.2, 0), -(sf[2] as Vector3), 40, Color(1.0, 0.5, 0.1), g)
+	_label("UNSAFE - DO NOT ENTER", sp + (sf[2] as Vector3) * -6.4 + Vector3(0, 4.2, 0), (sf[2] as Vector3), 40, Color(1.0, 0.5, 0.1), g)
 
 
 # ---- Sector 4: the operating wing
@@ -663,14 +665,19 @@ func _fire_escape() -> void:
 		for s: float in [-1.0, 1.0]:
 			var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 0.4)
 			var hgt := p.y - GY
-			if hgt > 1.5:
+			# (Not where it would go down through a flight below.)
+			var below := Transform3D(Basis.IDENTITY, Vector3(p.x, (GY + p.y - 2.0) * 0.5, p.z))
+			if hgt > 1.5 and _box_clear(below, Vector3(0.25, maxf(p.y - 2.0 - GY, 0.1), 0.25), 0.3):
 				_own(_mi("Post", _box(Vector3(0.25, hgt, 0.25)), iron, Transform3D(Basis.IDENTITY, Vector3(p.x, GY + hgt * 0.5, p.z))), g)
 		d += 8.0
-	# Brackets into the wall.
-	for fl in FLIGHTS:
-		var y := RY - fl * (RY - Y) / FLIGHTS
-		for z in [-38.0, -70.0, -102.0]:
-			_own(_mi("Bracket", _box(Vector3(6.0, 0.4, 0.4)), iron, Transform3D(Basis(Vector3.FORWARD, 0.5), Vector3(103.0, y - 2.0, z))), g)
+	# Brackets into the wall, under the flights on the wall side (they follow
+	# the stairs down, so none pokes up through a deck).
+	d = _nd("escape")
+	while d < d1:
+		var c: Vector3 = _frame(d)[0]
+		if absf(c.x - LANE_A) < 1.5:
+			_own(_mi("Bracket", _box(Vector3(6.0, 0.4, 0.4)), iron, Transform3D(Basis(Vector3.FORWARD, 0.5), Vector3(103.0, c.y - 2.8, c.z))), g)
+		d += 14.0
 	_sfx_loop("Rattle", "res://assets/sfx/creak_loop.wav", Vector3(115, 13, -70), -10.0, 25.0, g)
 	_rumble("StairShake", Transform3D(Basis.IDENTITY, Vector3(115, 13, -70)), Vector3(30, 28, 90), g, 0.5)
 

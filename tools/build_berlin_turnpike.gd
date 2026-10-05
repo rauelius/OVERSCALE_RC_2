@@ -324,6 +324,9 @@ func _neon(text: String, pos: Vector3, facing: Vector3, col: Color, k: int, g: N
 func _pylon(text: String, base: Vector3, h: float, k: int, g: Node) -> void:
 	var pole := _mat(Color(0.5, 0.5, 0.52), 0.5, 0.6)
 	var board_col := Color.from_hsv(fposmod(k * 0.23, 1.0), 0.7, 0.85)
+	# Never with its legs (or board) in a road.
+	if not _box_clear(Transform3D(Basis.IDENTITY, base + Vector3(0, (h + 3.0) * 0.5, 0)), Vector3(8.0, h + 3.0, 1.0), 1.5):
+		return
 	for s: float in [-1.0, 1.0]:
 		_solid_cyl("PylonPost", 0.35, h, base + Vector3(s * 2.2, h * 0.5, 0), pole, g)
 	_own(_mi("Board", _box(Vector3(7.5, 3.2, 0.6)), _mat(board_col, 0.5, 0.0, 0.25), Transform3D(Basis.IDENTITY, base + Vector3(0, h + 1.2, 0))), g)
@@ -560,9 +563,10 @@ func _interchange() -> void:
 		_solid_box("Abutment", Vector3(3.0, BRIDGE_Y - 1.0, 16.0), Transform3D(Basis.IDENTITY, Vector3(x, GY + (BRIDGE_Y - 1.0 - GY) * 0.5, BRIDGE_Z)), concrete, g)
 	_label("BERLIN TPKE  67", Vector3(NB, BRIDGE_Y - 1.6, BRIDGE_Z - 7.6), Vector3(0, 0, -1), 90, Color(1, 1, 1), g)
 	# A last sign before the merge.
-	_own(_mi("MergeSign", _box(Vector3(5.0, 2.4, 0.2)), green, Transform3D(Basis.IDENTITY, Vector3(52, GY + 4.0, 236))), g)
-	_label("SOUTH 67  MERGE LEFT", Vector3(52, GY + 4.0, 235.85), Vector3(0, 0, 1), 40, Color(1, 1, 1), g)
-	_solid_cyl("MergePost", 0.15, 3.0, Vector3(52, GY + 1.5, 236.3), steel, g)
+	# (beside the slip road, its face toward the cars coming down it)
+	_own(_mi("MergeSign", _box(Vector3(5.0, 2.4, 0.2)), green, Transform3D(Basis.IDENTITY, Vector3(66, GY + 4.0, 236))), g)
+	_label("SOUTH 67  MERGE LEFT", Vector3(66, GY + 4.0, 236.15), Vector3(0, 0, 1), 40, Color(1, 1, 1), g)
+	_solid_cyl("MergePost", 0.15, 3.0, Vector3(66, GY + 1.5, 235.7), steel, g)
 
 
 # ---- light, predictable traffic: shoppers in the right lane

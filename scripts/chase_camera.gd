@@ -6,6 +6,12 @@ extends Camera3D
 ## car's "up", so when you drive up a wall or around a loop the world turns
 ## and your controls still feel normal. The field of view widens as you go
 ## faster, which sells the sense of speed.
+##
+## The right stick swings the camera round the car (it springs back when you
+## let go); clicking the right stick (or holding C) looks back at the front
+## of your car. Anything that comes between the camera and the car fades out
+## so you never lose sight of it, and road or ground in the way pulls the
+## camera in instead.
 
 ## The car to follow. Set this in the Inspector.
 @export var target: RCCar
@@ -21,9 +27,38 @@ extends Camera3D
 @export var base_fov := 70.0
 ## Field of view at full boost speed.
 @export var fast_fov := 88.0
+## How far the right stick swings the camera (radians, full tilt).
+@export var orbit_yaw := 2.4
+@export var orbit_pitch := 0.55
+## How see-through things in the way become (0 = solid, 1 = gone).
+@export var fade_amount := 0.78
 
 var _cam_up := Vector3.UP
 var _back := Vector3.BACK
+var _pos := Vector3.ZERO       # the smoothed "behind the car" spot, before orbit
+var _yaw := 0.0
+var _pitch := 0.0
+var _looking_back := false
+var _shake := 0.0              # set by shake(); decays
+var _shake_t := 0.0
+
+# See-through: every mesh that could get in the way, bucketed by area.
+const CELL := 24.0
+var _grid := {}                # Vector2i -> Array[GeometryInstance3D]
+var _movers: Array = []        # meshes on moving things (checked every time)
+var _grid_ready := false
+var _tri := {}                 # Mesh RID -> TriangleMesh
+var _faded := {}               # GeometryInstance3D -> current fade
+var _wanted := {}
+var _tick := 0
+
+## Scripts that move their meshes about; their meshes are always tested
+## (the grid only knows where things were at the start).
+const MOVING_SCRIPTS := ["airliner", "mover", "hammer", "spinner", "flipper", "press",
+	"drawbridge", "falling_beam", "falling_chip", "whale_breach", "giant_snake",
+	"boulder_run", "traffic", "swimmers", "pontoon", "rope_bridge", "leaf_spring",
+	"tide", "fire_arm", "snake_critter", "bumper", "roulette", "football_toss",
+	"animatronic", "cannon_shot", "breakable_prop", "volcano", "pinball_run", "fire_jet"]
 
 
 func _ready() -> void:
@@ -32,15 +67,22 @@ func _ready() -> void:
 	if target:
 		target.respawned.connect(snap_to_target)
 		snap_to_target()
+	_build_grid.call_deferred()
 
 
 ## Jump straight to the resting position behind the car (used after resets).
 func snap_to_target() -> void:
 	_cam_up = target.global_basis.y
 	_back = target.global_basis.z
-	global_position = _desired_position()
-	_look()
+	_pos = _desired_position()
+	global_position = _pos
+	_look(global_position)
 	reset_physics_interpolation()
+
+
+## A little screen shake (boosts, big hits). Strength in metres.
+func shake(strength: float) -> void:
+	_shake = maxf(_shake, strength)
 
 
 func _physics_process(delta: float) -> void:
@@ -58,8 +100,47 @@ func _physics_process(delta: float) -> void:
 	# the camera fall further and further behind at high speed.
 	var vel := target.velocity
 	var lead := (vel - _cam_up * vel.dot(_cam_up)) / follow_speed
-	global_position = global_position.lerp(_desired_position() + lead, 1.0 - exp(-follow_speed * delta))
-	_look()
+	_pos = _pos.lerp(_desired_position() + lead, 1.0 - exp(-follow_speed * delta))
+
+	# Right stick: swing round the car; let go and it springs back.
+	# Look back (right stick click): snap round to face the car's front.
+	var sx := Input.get_action_strength("cam_right") - Input.get_action_strength("cam_left")
+	var sy := Input.get_action_strength("cam_down") - Input.get_action_strength("cam_up")
+	var was_back := _looking_back
+	_looking_back = Input.is_action_pressed("look_back") and target.controls_enabled
+	var want_yaw := PI if _looking_back else -sx * orbit_yaw
+	var want_pitch := 0.0 if _looking_back else sy * orbit_pitch
+	if _looking_back != was_back:
+		_yaw = want_yaw   # a snap, not a swing
+		_pitch = want_pitch
+	else:
+		var k := 1.0 - exp(-(10.0 if absf(sx) + absf(sy) > 0.05 else 5.0) * delta)
+		_yaw = lerpf(_yaw, want_yaw, k)
+		_pitch = lerpf(_pitch, want_pitch, k)
+
+	var focus := target.global_position + _cam_up * 0.8
+	var off := _pos - focus
+	if absf(_yaw) > 0.001:
+		off = off.rotated(_cam_up, _yaw)
+	if absf(_pitch) > 0.001:
+		var side := off.cross(_cam_up)
+		if side.length() > 0.01:
+			off = off.rotated(side.normalized(), -_pitch)
+	var cam := focus + off
+
+	# Road or ground in the way: come in closer. Anything else: see through it.
+	cam = _pull_in(focus, cam)
+	if _shake > 0.001:
+		_shake_t += delta * 37.0
+		cam += (global_basis.x * sin(_shake_t * 1.3) + global_basis.y * sin(_shake_t * 1.7 + 1.0)) * _shake
+		_shake = move_toward(_shake, 0.0, delta * 1.5)
+	global_position = cam
+	_look(focus)
+
+	_tick += 1
+	if _grid_ready:
+		_update_fade(focus, cam)
+	_step_fades(delta)
 
 	var speed_fraction := clampf(vel.length() / target.boost_speed, 0.0, 1.0)
 	fov = lerpf(fov, lerpf(base_fov, fast_fov, speed_fraction), 1.0 - exp(-4.0 * delta))
@@ -69,8 +150,254 @@ func _desired_position() -> Vector3:
 	return target.global_position + _back * distance + _cam_up * height
 
 
-func _look() -> void:
-	var focus := target.global_position + _cam_up * 0.8
+func _look(focus: Vector3) -> void:
 	var dir := focus - global_position
 	if dir.length() > 0.01 and dir.normalized().cross(_cam_up).length() > 0.01:
 		look_at(focus, _cam_up)
+
+
+# ---- Road / ground in the way: pull in
+
+func _pull_in(focus: Vector3, cam: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var ex: Array[RID] = []
+	for c in get_tree().get_nodes_in_group("cars"):
+		if c is CollisionObject3D:
+			ex.append((c as CollisionObject3D).get_rid())
+	ex.append(target.get_rid())
+	for _i in 6:
+		var q := PhysicsRayQueryParameters3D.create(focus, cam)
+		q.exclude = ex
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			return cam
+		var col := hit.collider as Node
+		if _is_ground(col):
+			var p: Vector3 = hit.position
+			var dir := (cam - focus).normalized()
+			return focus + dir * maxf(1.2, focus.distance_to(p) - 0.4)
+		ex.append(hit.rid)
+	return cam
+
+
+func _is_ground(n: Node) -> bool:
+	while n and n != owner and n.get_parent():
+		var nm := String(n.name)
+		if nm == "Roads" or nm == "Terrain":
+			return true
+		n = n.get_parent()
+	return false
+
+
+# ---- See-through
+
+func _build_grid() -> void:
+	var root := owner if owner else get_parent()
+	if not root:
+		return
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not _candidate(g, root):
+			continue
+		if _moves(g, root):
+			_movers.append(g)
+			continue
+		var bb := g.global_transform * g.get_aabb()
+		if bb.size.x > 400.0 or bb.size.z > 400.0 or bb.size.y > 400.0:
+			continue
+		var a := Vector2i(floori(bb.position.x / CELL), floori(bb.position.z / CELL))
+		var b := Vector2i(floori(bb.end.x / CELL), floori(bb.end.z / CELL))
+		for x in range(a.x, b.x + 1):
+			for z in range(a.y, b.y + 1):
+				var key := Vector2i(x, z)
+				if not _grid.has(key):
+					_grid[key] = []
+				_grid[key].append(g)
+	_grid_ready = true
+
+
+func _candidate(g: GeometryInstance3D, root: Node) -> bool:
+	if g is MultiMeshInstance3D or g is GPUParticles3D or g is CPUParticles3D \
+			or g is Label3D or g is SpriteBase3D or g is GPUParticles3D:
+		return false
+	if g.transparency > 0.0 or g.get_aabb().size.length() < 1.5:
+		return false
+	var n: Node = g
+	while n and n != root:
+		if n is RCCar:
+			return false
+		var nm := String(n.name)
+		if n.get_parent() == root and (nm == "Roads" or nm == "Terrain" or nm == "Race" or nm == "Sky"):
+			return false
+		n = n.get_parent()
+	return true
+
+
+func _moves(g: Node, root: Node) -> bool:
+	var n := g
+	while n and n != root:
+		var s := n.get_script() as Script
+		if s:
+			var f := s.resource_path.get_file().get_basename()
+			if f in MOVING_SCRIPTS:
+				return true
+		n = n.get_parent()
+	return false
+
+
+func _update_fade(focus: Vector3, cam: Vector3) -> void:
+	_wanted.clear()
+	var dir := cam - focus
+	var ln := dir.length()
+	if ln < 0.5:
+		return
+	# Start just off the car (so walls the car brushes against don't vanish
+	# when the camera's fine) and run a touch past the lens.
+	var a := focus + dir / ln * 0.9
+	var b := cam + dir / ln * 0.6
+	var seg := AABB(a, Vector3.ZERO).expand(b).grow(0.3)
+	var seen := {}
+	var c0 := Vector2i(floori(seg.position.x / CELL), floori(seg.position.z / CELL))
+	var c1 := Vector2i(floori(seg.end.x / CELL), floori(seg.end.z / CELL))
+	for x in range(c0.x, c1.x + 1):
+		for z in range(c0.y, c1.y + 1):
+			for g in _grid.get(Vector2i(x, z), []):
+				if seen.has(g):
+					continue
+				seen[g] = true
+				_test(g, a, b, seg)
+	for g in _movers:
+		_test(g, a, b, seg)
+
+
+func _test(g: GeometryInstance3D, a: Vector3, b: Vector3, seg: AABB) -> void:
+	if not is_instance_valid(g) or not g.is_visible_in_tree():
+		return
+	var xf := g.global_transform
+	if not (xf * g.get_aabb()).intersects(seg):
+		return
+	var inv := xf.affine_inverse()
+	var la := inv * a
+	var lb := inv * b
+	var box := g.get_aabb().grow(0.15)
+	if not _seg_hits_box(la, lb, box):
+		return
+	var mesh: Mesh = null
+	if g is MeshInstance3D:
+		mesh = (g as MeshInstance3D).mesh
+	elif g is CSGShape3D:
+		var m: Array = (g as CSGShape3D).get_meshes()
+		if m.size() > 1:
+			mesh = m[1]
+	if mesh is BoxMesh or mesh is PlaneMesh or mesh is QuadMesh:
+		_wanted[g] = true   # a box: its bounds are its shape
+		return
+	if mesh == null:
+		return
+	var tm: TriangleMesh = _tri.get(mesh.get_rid())
+	if tm == null:
+		tm = mesh.generate_triangle_mesh()
+		if tm == null:
+			return
+		_tri[mesh.get_rid()] = tm
+	if not tm.intersect_segment(la, lb).is_empty():
+		_wanted[g] = true
+
+
+static func _seg_hits_box(a: Vector3, b: Vector3, box: AABB) -> bool:
+	# Slab test.
+	var d := b - a
+	var t0 := 0.0
+	var t1 := 1.0
+	for i in 3:
+		var lo := box.position[i]
+		var hi := box.end[i]
+		if absf(d[i]) < 0.00001:
+			if a[i] < lo or a[i] > hi:
+				return false
+		else:
+			var ta := (lo - a[i]) / d[i]
+			var tb := (hi - a[i]) / d[i]
+			if ta > tb:
+				var t := ta
+				ta = tb
+				tb = t
+			t0 = maxf(t0, ta)
+			t1 = minf(t1, tb)
+			if t0 > t1:
+				return false
+	return true
+
+
+func _step_fades(delta: float) -> void:
+	for g in _wanted:
+		if not _faded.has(g):
+			_faded[g] = 0.0
+	var gone: Array = []
+	for g in _faded:
+		if not is_instance_valid(g):
+			gone.append(g)
+			continue
+		var want := fade_amount if _wanted.has(g) else 0.0
+		# Quick to clear (the camera can swing into a wall in a frame or two),
+		# gentle to come back.
+		var v: float = move_toward(_faded[g], want, delta * (16.0 if want > _faded[g] else 4.0))
+		_faded[g] = v
+		_apply_fade(g as GeometryInstance3D, v)
+		if v <= 0.0 and not _wanted.has(g):
+			gone.append(g)
+	for g in gone:
+		_faded.erase(g)
+
+
+## Fades one mesh. Standard materials take the instance's transparency;
+## custom shaders don't, so those get a stand-in see-through material of
+## about the same colour while they're faded.
+func _apply_fade(g: GeometryInstance3D, v: float) -> void:
+	if not is_instance_valid(g):
+		return
+	if not g.has_meta("_fade_custom"):
+		g.set_meta("_fade_custom", _custom_color(g))
+	var c = g.get_meta("_fade_custom")
+	if c == null:
+		g.transparency = v
+		return
+	if v <= 0.0:
+		if g.has_meta("_fade_prev"):
+			g.material_override = g.get_meta("_fade_prev")
+			g.remove_meta("_fade_prev")
+		return
+	var m: StandardMaterial3D
+	if not g.has_meta("_fade_prev"):
+		g.set_meta("_fade_prev", g.material_override)
+		m = StandardMaterial3D.new()
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.roughness = 0.9
+		g.material_override = m
+	m = g.material_override as StandardMaterial3D
+	if m:
+		var col: Color = c
+		col.a = 1.0 - v
+		m.albedo_color = col
+
+
+## null for ordinary materials; for a custom shader, a colour to stand in.
+func _custom_color(g: GeometryInstance3D) -> Variant:
+	var mat: Material = g.material_override
+	if mat == null and g is MeshInstance3D:
+		var mi := g as MeshInstance3D
+		if mi.mesh and mi.mesh.get_surface_count() > 0:
+			mat = mi.get_active_material(0)
+	elif mat == null and g is CSGShape3D:
+		mat = g.get("material")
+	if not (mat is ShaderMaterial):
+		return null
+	var sm := mat as ShaderMaterial
+	for key in ["bright", "albedo", "color", "base_color", "base", "tint", "top", "burnt"]:
+		var val = sm.get_shader_parameter(key)
+		if val is Color:
+			return val
+		if val is Vector3:
+			return Color(val.x, val.y, val.z)
+	return Color(0.6, 0.6, 0.62)

@@ -556,7 +556,7 @@ func _tower() -> void:
 		var basis := Basis(Vector3.UP, -a + PI * 0.5)
 		# The doors sit where the straight roads in and out cross the wall.
 		var north := deg > 206.0 and deg < 250.0
-		var south := deg > 110.0 and deg < 154.0
+		var south := deg > 100.0 and deg < 158.0
 		var y0 := low
 		var y1 := top
 		if north:

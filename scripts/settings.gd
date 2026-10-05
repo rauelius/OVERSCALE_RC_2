@@ -22,7 +22,10 @@ const ACTIONS := [
 	["aim_back", "Fire backward (hold)"],
 	["pitch_down", "Flip forward (in the air)"],
 	["pitch_up", "Flip backward (in the air)"],
-	["reset", "Reset to checkpoint"],
+	["dump_item", "Drop item (throw it away)"],
+	["look_back", "Look back (hold)"],
+	["cam_left", "Camera: swing left"],
+	["cam_right", "Camera: swing right"],
 	["pause", "Pause"],
 ]
 
@@ -56,7 +59,8 @@ func load_settings() -> void:
 	apply_volumes()
 	if cfg.has_section("controls"):
 		for action in cfg.get_section_keys("controls"):
-			if InputMap.has_action(action):
+			# (Reset is in the pause menu now; old saves may still bind it.)
+			if InputMap.has_action(action) and action != "reset":
 				var codes: Array = cfg.get_value("controls", action, [])
 				_set_events(action, codes)
 

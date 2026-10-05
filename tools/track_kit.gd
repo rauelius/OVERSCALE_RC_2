@@ -691,6 +691,38 @@ func _road_clear(x: float, z: float) -> float:
 				best = minf(best, Vector2(p.x - x, p.z - z).length() - float(s.w) * 0.5)
 	return best
 
+## Does a box (scenery: a building, a sign) stay off every road that passes
+## at its height? Samples its footprint (plus `margin`) against the road
+## samples whose height falls within the box's height (± 1.5).
+func _box_clear(xf: Transform3D, size: Vector3, margin := 1.0) -> bool:
+	if _buckets.is_empty():
+		_bucket_roads()
+	# (Anything less than ~4.5 above a road is in the cars' way.)
+	var y0 := xf.origin.y - size.y * 0.5 - 4.5
+	var y1 := xf.origin.y + size.y * 0.5 + 1.5
+	var hx := size.x * 0.5 + margin
+	var hz := size.z * 0.5 + margin
+	var nx_ := maxi(1, ceili(hx * 2.0 / 3.0))
+	var nz_ := maxi(1, ceili(hz * 2.0 / 3.0))
+	for i in nx_ + 1:
+		for j in nz_ + 1:
+			var p := xf * Vector3(lerpf(-hx, hx, float(i) / nx_), 0.0, lerpf(-hz, hz, float(j) / nz_))
+			var bx := floori(p.x / BUCKET)
+			var bz := floori(p.z / BUCKET)
+			for ix in range(bx - 1, bx + 2):
+				for iz in range(bz - 1, bz + 2):
+					var key := Vector2i(ix, iz)
+					if not _buckets.has(key):
+						continue
+					for s in _buckets[key]:
+						var q: Vector3 = s.p
+						if q.y < y0 or q.y > y1:
+							continue
+						if Vector2(q.x - p.x, q.z - p.z).length() < float(s.w) * 0.5:
+							return false
+	return true
+
+
 ## Trees scattered where `ok(x, z, ground)` says (and clear of roads).
 func _trees(count: int, x0: float, z0: float, x1: float, z1: float, ok: Callable, parent: Node, crown_a := Color(0.18, 0.38, 0.12), crown_b := Color(0.3, 0.5, 0.15), clear := 8.0, tall := Vector2(6.0, 12.0), conifer := false) -> int:
 	var tx: Array = []
@@ -1015,9 +1047,11 @@ func _hull(node_name: String, spec: Array, mat: Material, parent: Node, top_hole
 			var u: float = p.z if along_x else p.x
 			var lo: float = z0 if along_x else x0
 			var hi: float = z1 if along_x else x1
-			if u < lo or u > hi or p.y < y0 - 1.0 or p.y > y1 + 1.0:
-				continue
 			var hw := (w * 0.5 + 0.3) / maxf(absf(dir.x if along_x else dir.z), 0.35)
+			# (A road clipping a corner crosses just past the face's end but
+			# its width still runs through the face.)
+			if u < lo - hw or u > hi + hw or p.y < y0 - 1.0 or p.y > y1 + 1.0:
+				continue
 			holes[face].append(Rect2(u - hw, p.y - 1.5, hw * 2.0, clearance + 1.5))
 	# Sides.
 	for face in ["w", "e", "n", "s"]:

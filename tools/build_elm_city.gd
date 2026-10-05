@@ -181,7 +181,11 @@ func _line_buildings(d0: float, d1: float, setback: float, h_min: float, h_max: 
 			var yaw := atan2(face.x, face.z)
 			var h := rng.randf_range(h_min, h_max)
 			var gy := _ground_at(p.x, p.z)
-			_solid_box("Bldg%d" % i, Vector3(step - 2.0, h, depth), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + h * 0.5 - 1.0, p.z)), _city_mat(i), parent)
+			var bx := Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + h * 0.5 - 1.0, p.z))
+			if not _box_clear(bx, Vector3(step - 2.0, h, depth), 1.5):
+				i += 1
+				continue
+			_solid_box("Bldg%d" % i, Vector3(step - 2.0, h, depth), bx, _city_mat(i), parent)
 			# Windows: a lit band on the street face.
 			for b in int(h / 6.0):
 				_own(_mi("Win", _box(Vector3(step - 4.0, 1.4, 0.1)), _mat(Color(0.7, 0.8, 0.9), 0.15, 0.4), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + 4.0 + b * 6.0, p.z) + face * (depth * 0.5 + 0.06))), parent)
@@ -300,6 +304,9 @@ func _food() -> void:
 			var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 12.0)
 			var face := -(f[2] as Vector3) * side
 			var yaw := atan2(face.x, face.z)
+			if not _box_clear(Transform3D(Basis(Vector3.UP, yaw), _on_ground(p.x, p.z, 5.0)), Vector3(18, 10, 14), 1.5):
+				i += 1
+				continue
 			_solid_box("Restaurant%d" % i, Vector3(18, 10, 14), Transform3D(Basis(Vector3.UP, yaw), _on_ground(p.x, p.z, 5.0)), _mat(Color(0.7, 0.5, 0.35).lerp(Color(0.85, 0.82, 0.75), rng.randf())), g)
 			_own(_mi("Awning%d" % i, _box(Vector3(16, 0.4, 3)), _mat(awn[i % 3]), Transform3D(Basis(Vector3.UP, yaw), _on_ground(p.x, p.z, 4.0) + face * 8.0)), g)
 			_label("APIZZA" if i % 2 == 0 else "BAKERY", _on_ground(p.x, p.z, 7.5) + face * 7.1, face, 90, Color(1, 0.95, 0.8), g)
@@ -332,6 +339,9 @@ func _campus() -> void:
 			var yaw := atan2(face.x, face.z)
 			var h := rng.randf_range(20, 32)
 			var gy := _ground_at(p.x, p.z)
+			if not _box_clear(Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + h * 0.5 - 2.0, p.z)), Vector3(20, h + 7.0, 14), 1.5):
+				i += 1
+				continue
 			_solid_box("Hall%d" % i, Vector3(20, h, 14), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + h * 0.5 - 2.0, p.z)), stone, g)
 			# Gothic touches: pointed gables and a tower now and then.
 			var pr := PrismMesh.new()
@@ -489,6 +499,8 @@ func _rooftop() -> void:
 		_own(_mi("H", _box(bar[1]), _mat(Color(1, 1, 1)), Transform3D(Basis.IDENTITY, hp + (bar[0] as Vector3) + Vector3(0, 0.1, 0))), g)
 	for k in 6:
 		var vp := Vector3(30.0 + k * 28.0, ROOF_Y - 0.5, -300.0 + (k % 2) * -36.0)
+		if not _box_clear(Transform3D(Basis.IDENTITY, vp + Vector3(0, 1.5, 0)), Vector3(4, 3, 4), 1.0):
+			continue
 		_solid_box("Vent%d" % k, Vector3(4, 3, 4), Transform3D(Basis.IDENTITY, vp + Vector3(0, 1.5, 0)), _mat(Color(0.7, 0.7, 0.72), 0.4, 0.6), g)
 		_own(_mi("Antenna%d" % k, _cyl(0.12, 10.0), _mat(Color(0.8, 0.8, 0.82)), Transform3D(Basis.IDENTITY, vp + Vector3(2, 8, 2))), g)
 		_own(_mi("Warn%d" % k, _sphere(0.4, 8), _mat(Color(1, 0.1, 0.05), 0.3, 0.0, 3.0), Transform3D(Basis.IDENTITY, vp + Vector3(2, 13.2, 2))), g)
@@ -503,7 +515,11 @@ func _rooftop() -> void:
 		if p.z > 200.0:
 			continue
 		var h := rng.randf_range(40, 120)
-		_own(_mi("Skyline%d" % k, _box(Vector3(rng.randf_range(20, 40), h, rng.randf_range(20, 40))), _city_mat(k), Transform3D(Basis.IDENTITY, p + Vector3(0, h * 0.5, 0))), g)
+		var sz := Vector3(rng.randf_range(20, 40), h, rng.randf_range(20, 40))
+		var xf := Transform3D(Basis.IDENTITY, p + Vector3(0, h * 0.5, 0))
+		if not _box_clear(xf, sz, 4.0):
+			continue    # it would stand on a road
+		_own(_mi("Skyline%d" % k, _box(sz), _city_mat(k), xf), g)
 
 
 func _descent() -> void:
