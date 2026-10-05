@@ -312,6 +312,30 @@ void fragment() {
 		ALBEDO = col;
 		EMISSION = vein_col * (vein * 0.35 + side_v * 0.25) * (0.7 + 0.3 * sin(TIME * 1.5 + d * 0.05));
 		ROUGHNESS = 0.55;
+	} else if (style == 30 || style == 31 || style == 32) {
+		// Snow: groomed corduroy (30), blue ice (31), loose powder (32).
+		vec2 p = vec2(x, d);
+		float n = noise2(p * 0.25) * 0.6 + noise2(p * 1.3) * 0.3;
+		float sparkle = step(0.985, hash(floor(p * 9.0))) * 0.6;
+		if (style == 30) {
+			float cord = band(fract(x / 0.7), 0.5, 0.18) * 0.06;
+			vec3 col = mix(vec3(0.86, 0.9, 0.96), vec3(0.95, 0.97, 1.0), n) - vec3(cord);
+			float edge = smoothstep(1.2, 0.0, min(x, w - x));
+			col = mix(col, vec3(0.75, 0.82, 0.92), edge * 0.5);
+			ALBEDO = col + vec3(sparkle);
+			ROUGHNESS = 0.75;
+		} else if (style == 31) {
+			float cracks = band(fract(noise2(p * 0.15) * 6.0), 0.5, 0.04) * 0.25;
+			vec3 col = mix(vec3(0.6, 0.78, 0.92), vec3(0.78, 0.9, 0.98), n) - vec3(cracks);
+			ALBEDO = col;
+			ROUGHNESS = 0.08;
+			METALLIC = 0.1;
+		} else {
+			float lumps = noise2(p * 0.6) * 0.5 + noise2(p * 2.4) * 0.2;
+			vec3 col = mix(vec3(0.92, 0.94, 0.98), vec3(1.0), lumps);
+			ALBEDO = col + vec3(sparkle * 0.5);
+			ROUGHNESS = 0.95;
+		}
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);

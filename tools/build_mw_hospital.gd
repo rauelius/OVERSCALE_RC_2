@@ -621,7 +621,7 @@ func _roof() -> void:
 	# The fast way: a cracked slab tilted up into a ramp straight across.
 	var lf := _frame(_nd("roof2", 4.0))
 	var lp: Vector3 = (lf[0] as Vector3) + (lf[2] as Vector3) * 4.5
-	var target: Vector3 = _frame(_nd("roof_out"))[0] + Vector3(0, 0.2, 0)
+	var target: Vector3 = _frame(_nd("roof_out"))[0] + Vector3(0, 0.6, 0)
 	var l := Area3D.new()
 	l.name = "CrackedRamp"
 	l.set_script(load("res://scripts/launcher.gd"))
