@@ -20,6 +20,8 @@ extends Node3D
 @export var kicker_len := 0.12
 @export var kicker_angle := 12.0
 @export var collapse_lap := 2
+## Respawn anything that falls into the gully below.
+@export var gully_catch := true
 
 ## The road centre line across (world positions; set by setup()).
 @export var points := PackedVector3Array()
@@ -41,7 +43,8 @@ func _ready() -> void:
 	var total := 0.0
 	for i in points.size() - 1:
 		total += points[i].distance_to(points[i + 1])
-	_add_gully_catch(total)
+	if gully_catch:
+		_add_gully_catch(total)
 	var n := int(total / plank_length)
 	var wood := [Weapons.lit(Color(0.45, 0.31, 0.18)), Weapons.lit(Color(0.38, 0.26, 0.15)), Weapons.lit(Color(0.5, 0.36, 0.22))]
 	var rng := RandomNumberGenerator.new()
