@@ -14,6 +14,8 @@ extends Node3D
 @export var color := Color(0.85, 0.1, 0.12)
 ## Which side of the road (+ = right) the AI should pass it on.
 @export var side_hint := 0.0
+## A boulder instead of a chip (Captain Kidd's cliff falls).
+@export var rock := false
 
 const FALL := 0.4
 const RISE := 1.2
@@ -31,6 +33,33 @@ func _ready() -> void:
 	_t = phase * period
 	_chip = Node3D.new()
 	add_child(_chip)
+	if rock:
+		for k in 3:
+			var lump := MeshInstance3D.new()
+			var sp := SphereMesh.new()
+			sp.radius = radius * (0.75 - k * 0.15)
+			sp.height = sp.radius * 1.6
+			sp.radial_segments = 7
+			sp.rings = 4
+			lump.mesh = sp
+			lump.material_override = Weapons.lit(color.darkened(k * 0.1), 0.95)
+			lump.position = Vector3((k - 1) * radius * 0.35, radius * 0.4 + k * 0.2, (k % 2) * radius * 0.3)
+			_chip.add_child(lump)
+	if not rock:
+		_build_chip()
+	_shadow = MeshInstance3D.new()
+	var sm := CylinderMesh.new()
+	sm.top_radius = radius
+	sm.bottom_radius = radius
+	sm.height = 0.02
+	_shadow.mesh = sm
+	_shadow_mat = Weapons.flat_material(Color(0, 0, 0), 0.0)
+	_shadow.material_override = _shadow_mat
+	_shadow.position.y = 0.04
+	add_child(_shadow)
+
+
+func _build_chip() -> void:
 	var body := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = radius
@@ -57,16 +86,6 @@ func _ready() -> void:
 	face.mesh = fm
 	face.material_override = Weapons.lit(Color(0.95, 0.85, 0.4), 0.3)
 	_chip.add_child(face)
-	_shadow = MeshInstance3D.new()
-	var sm := CylinderMesh.new()
-	sm.top_radius = radius
-	sm.bottom_radius = radius
-	sm.height = 0.02
-	_shadow.mesh = sm
-	_shadow_mat = Weapons.flat_material(Color(0, 0, 0), 0.0)
-	_shadow.material_override = _shadow_mat
-	_shadow.position.y = 0.04
-	add_child(_shadow)
 
 
 ## "up", "warn", "fall", "lie", "rise"
