@@ -8,7 +8,8 @@ render_mode cull_disabled;
 // 10 = mall tile, 11 = marble, 12 = carpet, 13 = concrete, 14 = wet sand,
 // 15 = soft sand, 16 = mud, 17 = escalator steel, 18 = shallow water,
 // 19/20 = shore, 22 = pinball playfield, 23 = arcade carpet,
-// 24 = steel deck plate (hazard-striped edges), 25 = steel grating.
+// 24 = steel deck plate (hazard-striped edges), 25 = steel grating,
+// 26 = casino carpet with lit edge strips.
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -252,6 +253,21 @@ void fragment() {
 		ALBEDO = col;
 		METALLIC = 0.5;
 		ROUGHNESS = 0.5;
+	} else if (style == 26) {
+		// Casino carpet: wine red with gold scrolls and stars, and bright
+		// LED strips along both edges so the line reads in the glare.
+		vec2 p = vec2(x, d);
+		float scroll = band(fract(length(fract(p / 3.0) - 0.5) * 3.0 + noise2(p * 0.3) * 0.3), 0.5, 0.06);
+		float star = step(0.9, hash(floor(p * 0.9))) * step(length(fract(p * 0.9) - 0.5), 0.18);
+		vec3 col = vec3(0.32, 0.04, 0.08) * (0.85 + 0.25 * noise2(p * 0.5));
+		col = mix(col, vec3(0.75, 0.55, 0.15), scroll * 0.7);
+		col = mix(col, vec3(0.95, 0.85, 0.4), star);
+		float led = 1.0 - step(0.45, min(x, w - x));
+		float chase = 0.6 + 0.4 * step(0.5, fract(TIME * 2.0 - d * 0.1));
+		col = mix(col, vec3(0.2, 0.95, 1.0), led);
+		ALBEDO = col;
+		EMISSION = vec3(0.2, 0.95, 1.0) * led * chase * 2.5 + vec3(0.75, 0.55, 0.15) * scroll * 0.08;
+		ROUGHNESS = 1.0;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);

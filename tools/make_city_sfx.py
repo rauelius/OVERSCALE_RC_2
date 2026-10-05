@@ -72,3 +72,26 @@ t = np.arange(n) / SR
 roar = lp(rng.standard_normal(n), 700, 3) * (0.7 + 0.3 * np.sin(2 * np.pi * t / 2.0) ** 2)
 tyre = bp(rng.standard_normal(n), 900, 2600) * 0.15
 save("highway_loop.wav", norm(make_loop(roar + tyre, 0.5), 0.7))
+
+# Slot machines: a room full of them - bright pentatonic chimes, little
+# win jingles, coins dropping into trays.
+n = int(8.0 * SR)
+t = np.arange(n) / SR
+mix = np.zeros(n)
+scale = [523, 587, 659, 784, 880, 1047, 1175, 1319]
+for _ in range(160):
+    at = rng.uniform(0, 7.6)
+    f = scale[rng.integers(0, len(scale))]
+    i = int(at * SR)
+    m = int(0.35 * SR)
+    tt = t[:m]
+    tone = (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt / 0.12)
+    mix[i:i + m] += tone[: n - i] * rng.uniform(0.1, 0.35)
+for at in np.arange(0.4, 8.0, 1.7):
+    i = int(at * SR)
+    for k in range(10):
+        j = i + int(k * 0.045 * SR)
+        m = int(0.05 * SR)
+        if j + m < n:
+            mix[j:j + m] += bp(rng.standard_normal(m), 3000, 9000) * np.exp(-np.arange(m) / SR / 0.01) * 0.3
+save("slots_loop.wav", norm(make_loop(mix, 0.4), 0.6))
