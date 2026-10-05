@@ -69,8 +69,8 @@ func _route() -> void:
 	# Sector 1: the quiet wooded approach.
 	_pt(40, 3.0, 95, 12, 0, "road_in", 0, 1, 0)
 	_pt(-20, 3.0, 110, 12, 0, "start", 0, 1, 0)
-	_pt(-100, 3.0, 112, 12, 0, "towers_view", 0, 1, 0)
-	_pt(-150, 2.0, 75, 12, 0, "", 0, 1, 0)
+	_pt(-100, 3.0, 112, 12, 0, "towers_view", 0, 1, 3)
+	_pt(-150, 2.0, 75, 12, 0, "", 0, 1, 3)
 	_pt(-142, 1.0, 35, 12, 13, "service_road", 0, 1, 3)
 	# Sector 2: the casino floor.
 	_pt(-94, 0.5, 12, 12, 26, "service", 0, 1, 3)
@@ -222,6 +222,18 @@ func _features() -> void:
 	_rooftop()
 	_garage()
 	_white_fox()
+	# Knocked off the slots floor into the back of the hall: put back.
+	var c := Vector3(-48, 1.0, 36)
+	var sz := Vector3(96, 1.6, 22)
+	var ok := true
+	for x in range(-94, 0, 4):
+		for z in range(26, 46, 4):
+			if _road_clear(float(x), float(z)) < 1.0:
+				ok = false
+	if ok:
+		_catch("SlotsBackCatch", c, sz, 0.0, _root)
+	else:
+		push_warning("SlotsBackCatch overlaps the road; skipped")
 
 
 func _approach() -> void:
