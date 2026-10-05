@@ -1,10 +1,10 @@
 # Pocket Racing (working title)
 
-Arcade RC-car racing in Godot 4.7. Current build: **M5: ten tracks and a
-track select.** Race five AI drivers or run time trials on ten tracks: the
-three originals plus seven from the Connecticut track bible. Four cars to pick
-from, weapons, car sounds, ambience, and the trick test arena. Menus work fully
-on a controller.
+Arcade RC-car racing in Godot 4.7. Current build: **M6: 25 tracks.** Race
+five AI drivers or run time trials on 25 tracks: the three originals plus 22
+from the Connecticut track bible (parts 1-3). Four cars to pick from, weapons,
+drafting, car sounds, ambience, and the trick test arena. Menus work fully on a
+controller.
 
 ## Open it
 1. Get the project from GitHub, once, in a terminal:
@@ -59,6 +59,10 @@ puts the defaults back.
 - **Slam / wall ride**: tap drift in the air to slam down. Steering toward a
   wall within ~7 units when you tap it slams you onto the wall: any wall holds
   you for 4 seconds (purple ones for good) while you keep your speed up.
+- **Drafting**: tuck in close behind another car (nearly straight behind,
+  within ~16 units) and the air gets easier: more top speed, and the boost
+  meter slowly fills. The HUD shows **DRAFT**. Pull out to slingshot past.
+  Tune in `scripts/car.gd` → *Drafting*.
 
 ## Track 2: Dirt Stadium
 An indoor RC dirt track at night (from Rauel's concept doc, on a layout of
@@ -119,8 +123,10 @@ Built by `tools/build_park.gd`. It prints the road length, the closest passes,
 both launcher arcs and the height at each landmark. Song: "No Brakes, Basic".
 
 ## The Connecticut tracks
-Seven tracks from Rauel's **Track Design Bible** (saved in the project as
-`design/connecticut-track-bible.md`), each with its own song by Rauel Crespo.
+22 tracks from Rauel's **Track Design Bible** (part 1 is saved in the project
+as `design/connecticut-track-bible.md`, parts 2 and 3 as
+`design/connecticut-track-bible-part-2.md` / `-part-3.md`), each with its own
+song by Rauel Crespo.
 Built by the `tools/build_*.gd` scripts on the shared track kit
 (`tools/track_kit.gd`). Race times are from the automated test (3 laps,
 autopilot vs. five AI racers).
@@ -134,11 +140,28 @@ autopilot vs. five AI racers).
 | **Hammonasset Beach** (Madison) | "Aquarium Hell" | The surface track: **wet sand by the water is fast, dry sand is slow** (the line is drawn on the beach), the salt marsh on plank bridges, the Meigs Point boulder slalom, the boardwalk with a **drop to the beach** shortcut, the campground, Route 1's clam shack and ice-cream cone, the entrance-road sprint. | ~4:30 |
 | **Gillette Castle** (East Haddam) | "Sanctuary Closed" | River Road with the ferry, three switchbacks over the estate railway, the castle reveal, the **Grand Hall's swinging hammers and fire arm**, a tight tower spiral, the rooftop terrace, the glass conservatory (more fire), the **dark railway tunnel** with a wet drainage shortcut, the cliff descent. | ~4:15 |
 | **Dudleytown** (Cornwall) | "Bury the Bright One" | Fog and canopy: the forest road between stone walls, village foundations and cellar holes, the well, the marsh boardwalk (or down through the **mud**), the manor ruins (**falling beams**, a swinging timber, round the hearth), the cellar (dry ramp, or the **flooded tunnel**), the graveyard. A black dog watches. | ~3:30 |
+| **Jester's Courtyard 2001** (Meriden) | "Where Is My Head" | The abandoned family fun centre: the arcade, the ball-pit room, then the **giant pinball machine** (tilted playfield, flippers that launch you, bumpers, rolling balls), the animatronic stage, back through the arcade. | ~2:00 |
+| **Falcon Field** (Meriden) | "Paper Lies" | The runway launch onto a flying drone, rotor wash and crosswinds, suspended connectors, through a moving **airliner's cabin**, out of its tail, onto the racing and medical drones, the hangar roof. | ~4:00 |
+| **I-84 Waterbury** | "Tricks Are for Kids" | The elevated interstate with patterned traffic, Exit 21 into the tight downtown grid, the burning mall (fire jets, a hot route through a store), up the garage to the roof and back onto I-84. | ~3:10 |
+| **Jeremy Swamp Road** (Southbury) | "Daemons" | Flooded road, mud, rope and pontoon bridges that bob and tilt, the old mill, swamp crossings. | ~2:30 |
+| **Foxwood Casino** (Mashantucket) | "Sparks for Stars" | The resort approach, the slots floor, the **roulette wheel**, falling chips, bingo hall, up the hotel atrium spiral, the rooftop, down through the garage. | ~3:40 |
+| **Mystic Aquarium** (Mystic) | "Upgraded Kicks" | Through the tanks and tunnels, the sea-lion arena, the riverwalk, the **drawbridge** (it rises: ramp it), the **whale breach**, the lighthouse rocks. | ~2:30 |
+| **Wadsworth Museum of Art** (Hartford) | "Read Past Commas" | The Grand Hall, the European wing's rolling partitions, the sculpture court, the modern wing and mirror room, then an old door that opens onto **the void**: a ribbon road through stars, planets, gravity wells and asteroids, and back out through the bright opening. | ~4:00 |
+| **67 Berlin Turnpike** (Berlin) | "You Gotta Believe" | The beginner speed course: the commercial strip (learn to draft), light traffic, the shopping-centre loop round the supermarket's dancing characters, the big boxes, the **cloverleaf** (the one braking test), the long return, the jughandle. | ~3:55 |
+| **Zen Leaf Shop** (Meriden) | "Small Things & Hard Lessons" | The tidy store, the tiny waiting room, the retail floor where the leaves keep growing, **giant springy leaves** you launch between (fall off and the floor below carries on), the glowing cave, the **rippling product room** (the road never moves), the very normal hallway. | ~2:45 |
+| **Meriden-Wallingford Hospital** (Meriden) | "They Didn't Come With Me" | The ER (ceiling beams that warn, then drop), the wards and the sagging corridor, the dark operating wing, the flooded basement (steam), a spiral up the gutted service core, the roof (round the hole or jump it), four flights of fire escape. Damage grows each lap. | ~4:00 |
+| **Powder Ridge** (Middlefield) | "Want You Toxic" | The barrel fires you to the summit, then downhill: the snow tunnel, the **half-pipe**, the terrain park (kicker, rail), groomed trails (powder and ice), the village, **night skiing**, the long descent. | ~3:40 |
+| **The International Silver Company** (Meriden) | "Life on Pause" | The rail yard, a cross belt, the **conveyor floor** (fast belt with you, slow one against), **three stamping presses** in a green wave, the foundry's pours, the slick polishing wing, the dock ramp. | ~2:30 |
+| **Captain Kidd's Treasure Lane** (Milford) | "Physics Won" | Out along the tombolo (or the shallow-water short cut), boulders on the east shore, the ruins, the treasure cave, aboard the **galleon** (the fort's cannons), down through the hold and out of the broken hull, waves on the west shore, back as **the tide rises each lap**. | ~3:30 |
+| **Greenwich Pantheon** (Greenwich) | "Hero in a Box" | Greenwich Avenue, the hedge-lined backcountry, polo grounds, the club, the glass towers and garage, the marina boardwalk, then up the rotunda wall, round the **oculus**, and the marble spiral down. | ~4:30 |
+| **Clinton's Crossing** (Clinton) | "Salt & Honey" | The relaxed momentum course: the town green, the shoreline curves along the seawall, the outlet lot, the tree-canopied historic streets, the harbour, the beach. | ~3:00 |
 
 **Surfaces that change the driving** (grip, top speed): tile 0.5/1.0, marble
 0.38/1.0, carpet 1.15/0.9, escalator steel 0.8/0.82, wet sand 1.0/1.04, soft
-sand 0.75/0.7, mud 0.55/0.68, shallow water 0.65/0.78. Tune in
-`scripts/car.gd` → `SURFACE_FEEL`.
+sand 0.75/0.7, mud 0.55/0.68, shallow water 0.65/0.78, pinball playfield
+0.7/1.04, glass 0.85/1.0, leaf 0.85/0.98, groomed snow 0.78/0.97, ice
+0.42/1.03, powder 0.7/0.82, metal dust 0.5/0.98. Tune in `scripts/car.gd` →
+`SURFACE_FEEL`.
 
 **Timed hazards** always warn you first: the castle hammers stop at the top
 of each swing while a lamp lights and the ratchet clanks; the fire arms turn
@@ -400,6 +423,8 @@ scenes/menu.tscn                     Main menu (the game starts here)
 scenes/tracks/backyard_canyon.tscn   Track 1 (hand-tuned; tools/build_track.gd)
 scenes/tracks/dirt_stadium.tscn      Track 2 (made by tools/build_stadium.gd)
 scenes/tracks/hubbard_park.tscn      Track 3 (made by tools/build_park.gd)
+scenes/tracks/<id>.tscn               The other 22 tracks (tools/build_<id>.gd; ids
+                                     are in scripts/track_catalog.gd), e.g.
 scenes/tracks/cheshire_cliffs.tscn, elm_city_spiral.tscn, meriden_square.tscn,
   meriden_city_hall.tscn, hammonasset_beach.tscn, gillette_castle.tscn,
   dudleytown.tscn                    The Connecticut tracks (tools/build_*.gd)
@@ -437,7 +462,7 @@ assets/music/good_disasters.mp3      "Good Disasters" by Rauel Crespo (races)
 assets/music/clipped_riff.mp3        "Clipped Riff" by Rauel Crespo (menu)
 assets/music/off_script_hoedown.mp3  "Off-Script Hoedown" by Rauel Crespo (Dirt Stadium)
 assets/music/no_brakes_basic.mp3     "No Brakes, Basic" by Rauel Crespo (Hubbard Park)
-assets/music/ (7 more)               The Connecticut tracks' songs by Rauel Crespo
+assets/music/ (22 more)              The Connecticut tracks' songs by Rauel Crespo
 assets/ui/tracks/                    Track select thumbnails
 assets/sfx/                          All sound effects (see Sound)
 assets/cars/                         Put your car models here
