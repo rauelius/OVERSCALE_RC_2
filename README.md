@@ -450,6 +450,15 @@ tools/                               Claude's scene, sound and car converters,
 edit `backyard_canyon.tscn` by hand in the editor, tell Claude before asking
 for track changes, so your edits get folded in instead of overwritten.
 
+## Demo builds
+The Windows demo is built on GitHub, not on your PC: open the repo's
+**Actions** tab → **Windows demo** → **Run workflow**. About two minutes later
+a new entry appears under **Releases** with **PocketRacing_Demo_Windows.zip**
+(the game, `HOW TO PLAY.txt` and the compatibility-mode launcher from
+`demo/`). Demo builds show "POCKET RACING — DEMO", the window title "Pocket
+Racing - Demo" and a working-title note on the menu (the export preset's
+`demo` feature; run with `-- --demo` to preview it in the editor).
+
 ## Saving your work with Git
 The project lives at **github.com/rauelius/pocket-racing**; Claude pushes its
 changes there. Before you start: `git pull`. If you change things yourself:
