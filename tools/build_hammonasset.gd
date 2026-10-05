@@ -145,6 +145,7 @@ func _side_roads() -> void:
 	_sp(c, 497, 3, -275, 7, 1, "", 0, 0, 0)
 	_sp(c, 490, 3, -288, 7, 1, "lo_b", 0, 0, 0)
 	lower = _side_road("LowerBeach", c)
+	lower.path.set("ai_follow", true)
 
 
 # ---------------------------------------------------------------- ground

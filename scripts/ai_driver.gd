@@ -195,7 +195,7 @@ func _side_route_at(pos: Vector3, main_point: Vector3) -> Array:
 	if not _side_routes_found:
 		_side_routes_found = true
 		for n in main_route.get_parent().get_children():
-			if n is Path3D and n != main_route and n != high_route:
+			if n is Path3D and n != main_route and n != high_route and bool(n.get("ai_follow")):
 				_side_routes.append(n)
 	var main_dist := main_point.distance_to(pos)
 	if main_dist < 2.5:

@@ -125,6 +125,7 @@ func _side_roads() -> void:
 	_sp(c, 311, 1.3, 168, 6.5, 1, "", 0, 0, 0)
 	_sp(c, 318, 1.3, 166, 6.5, 1, "lo_b", 0, 0, 0)
 	lower = _side_road("MarshMud", c)
+	lower.path.set("ai_follow", true)
 	for s in lower.dense:
 		low_pts.append(s.p)
 	# The flooded tunnel: stays down in the black water, more direct.
@@ -135,6 +136,7 @@ func _side_roads() -> void:
 	_sp(f, 418, -1.6, 43, 6, 8, "", 0, 1, 0)
 	_sp(f, 425, 0.5, 28, 8, 9, "fl_b", 0, 1, 0)
 	flooded = _side_road("FloodedTunnel", f)
+	flooded.path.set("ai_follow", true)
 	for s in flooded.dense:
 		cellar_pts.append(s.p)
 	for s in dense:

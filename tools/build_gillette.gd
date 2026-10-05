@@ -157,6 +157,7 @@ func _side_roads() -> void:
 	_sp(c, 207, 41.8, 156, 6, 8, "", 0, 0, 0)
 	_sp(c, 212, 41, 168, 8, 8, "dr_b", 0, 0, 0)
 	drain = _side_road("Drainage", c)
+	drain.path.set("ai_follow", true)
 	for s in drain.dense:
 		drain_pts.append(s.p)
 

@@ -11,6 +11,9 @@ extends Path3D
 
 enum Surface { ASPHALT, WOOD_PLANK, MAGNETIC, DIRT }
 
+## Side roads only: AI racers who end up on this road follow it to where
+## it rejoins (instead of steering straight back at the main road).
+@export var ai_follow := false
 ## Road width (used for every point unless Point Widths is filled in).
 @export var width := 24.0:
 	set(v):
