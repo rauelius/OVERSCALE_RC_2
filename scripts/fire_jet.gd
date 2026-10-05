@@ -14,6 +14,8 @@ extends Node3D
 @export var radius := 2.2
 @export var height := 6.0
 @export var blocking := true
+## Steam instead of flame (a burst boiler pipe): white, no glow.
+@export var steam := false
 
 var _t := 0.0
 var _flame: CPUParticles3D
@@ -42,11 +44,11 @@ func _ready() -> void:
 	var fm := SphereMesh.new()
 	fm.radius = 0.6
 	fm.height = 1.2
-	fm.material = Weapons.lit(Color(1.0, 0.45, 0.1), 0.8, 4.0)
+	fm.material = Weapons.lit(Color(0.92, 0.94, 0.96), 0.9, 0.3) if steam else Weapons.lit(Color(1.0, 0.45, 0.1), 0.8, 4.0)
 	_flame.mesh = fm
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.9, 0.4))
-	ramp.set_color(1, Color(0.6, 0.1, 0.0, 0.0))
+	ramp.set_color(0, Color(1, 1, 1, 0.9) if steam else Color(1.0, 0.9, 0.4))
+	ramp.set_color(1, Color(0.8, 0.82, 0.85, 0.0) if steam else Color(0.6, 0.1, 0.0, 0.0))
 	_flame.color_ramp = ramp
 	add_child(_flame)
 	_sparks = CPUParticles3D.new()
@@ -65,7 +67,9 @@ func _ready() -> void:
 	_sparks.mesh = sm
 	add_child(_sparks)
 	_light = OmniLight3D.new()
-	_light.light_color = Color(1.0, 0.5, 0.15)
+	_light.light_color = Color(0.8, 0.85, 0.9) if steam else Color(1.0, 0.5, 0.15)
+	if steam:
+		_sparks.amount = 1
 	_light.omni_range = radius * 6.0
 	_light.light_energy = 0.0
 	_light.position.y = 2.0
@@ -118,7 +122,7 @@ func _physics_process(delta: float) -> void:
 		elif st == "warn" and _player_near(50.0):
 			Weapons.play_at(self, global_position, "hiss", -6.0)
 		_was = st
-	_light.light_energy = move_toward(_light.light_energy, 4.0 if st == "burn" else (0.6 if st == "warn" else 0.0), delta * 12.0)
+	_light.light_energy = move_toward(_light.light_energy, (0.8 if steam else 4.0) if st == "burn" else (0.6 if st == "warn" else 0.0), delta * 12.0)
 	if st != "burn":
 		return
 	for c in Weapons.cars(get_tree()):
