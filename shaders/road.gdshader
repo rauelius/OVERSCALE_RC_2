@@ -9,7 +9,8 @@ render_mode cull_disabled;
 // 15 = soft sand, 16 = mud, 17 = escalator steel, 18 = shallow water,
 // 19/20 = shore, 22 = pinball playfield, 23 = arcade carpet,
 // 24 = steel deck plate (hazard-striped edges), 25 = steel grating,
-// 26 = casino carpet with lit edge strips.
+// 26 = casino carpet with lit edge strips, 27 = aquarium floor with
+// moving water light.
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -268,6 +269,21 @@ void fragment() {
 		ALBEDO = col;
 		EMISSION = vec3(0.2, 0.95, 1.0) * led * chase * 2.5 + vec3(0.75, 0.55, 0.15) * scroll * 0.08;
 		ROUGHNESS = 1.0;
+	} else if (style == 27) {
+		// Aquarium floor: dark blue terrazzo, cyan edge lines, and moving
+		// rippled light as if from the tanks above.
+		vec2 p = vec2(x, d);
+		float c1 = noise2(p * 0.35 + vec2(TIME * 0.35, TIME * 0.2));
+		float c2 = noise2(p * 0.5 - vec2(TIME * 0.25, -TIME * 0.3));
+		float caustic = pow(1.0 - abs(c1 - c2), 8.0);
+		vec3 col = vec3(0.1, 0.16, 0.24) * (0.9 + 0.2 * hash(floor(p * 5.0)));
+		col += vec3(0.3, 0.6, 0.75) * caustic * 0.6;
+		float lines = max(band(x, 0.5, 0.12), band(x, w - 0.5, 0.12));
+		col = mix(col, vec3(0.4, 0.9, 1.0), lines);
+		ALBEDO = col;
+		EMISSION = vec3(0.3, 0.7, 0.9) * (caustic * 0.25 + lines * 0.8);
+		ROUGHNESS = 0.2;
+		SPECULAR = 0.7;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);
