@@ -1,0 +1,65 @@
+# Builds the Windows demo and attaches it to a GitHub release as one ZIP.
+# Runs when a tag starting with "demo-" is pushed (or by hand from the
+# Actions tab: "Windows demo" -> "Run workflow").
+name: Windows demo
+
+on:
+  push:
+    tags: ["demo-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Godot and the export templates
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable
+          curl -sSfL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          curl -sSfL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz -d tmpl
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          mv tmpl/templates/* "$dest/"
+          rm -rf godot.zip templates.tpz tmpl
+
+      - name: Import the project
+        run: |
+          ./godot --headless --path . --import || true
+          ./godot --headless --path . --import || true
+
+      - name: Export Windows
+        run: |
+          mkdir -p build/windows
+          ./godot --headless --path . --export-release "Windows Desktop" build/windows/PocketRacing.exe
+          ls -la build/windows
+
+      - name: Package
+        run: |
+          mkdir -p pkg/PocketRacing_Demo
+          cp build/windows/PocketRacing.exe pkg/PocketRacing_Demo/
+          cp demo/* pkg/PocketRacing_Demo/
+          cd pkg
+          zip -9 -r ../PocketRacing_Demo_Windows.zip PocketRacing_Demo
+          ls -la ..
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Pocket Racing - Demo (${{ github.ref_name }})"
+          tag_name: ${{ github.ref_name }}
+          prerelease: true
+          body: |
+            Windows demo. Download **PocketRacing_Demo_Windows.zip** below, unzip it, and run PocketRacing.exe.
+            "Pocket Racing" is a working title, not the final name of the game.
+          files: PocketRacing_Demo_Windows.zip

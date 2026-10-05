@@ -4,8 +4,16 @@ extends Control
 
 
 
+## Demo builds are exported with the "demo" feature tag (or run the game
+## with `-- --demo` to preview it).
+static func is_demo() -> bool:
+	return OS.has_feature("demo") or "--demo" in OS.get_cmdline_user_args()
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if is_demo():
+		DisplayServer.window_set_title("Pocket Racing - Demo")
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var grad := ShaderMaterial.new()
@@ -22,8 +30,12 @@ func _ready() -> void:
 
 	var title := _label(center, "POCKET RACING", 84)
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
-	var sub := _label(center, "working title  ·  1/18 scale arcade racing", 22)
-	sub.modulate = Color(1, 1, 1, 0.8)
+	if is_demo():
+		var tag := _label(center, "— DEMO —", 30)
+		tag.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
+	else:
+		var sub := _label(center, "working title  ·  1/18 scale arcade racing", 22)
+		sub.modulate = Color(1, 1, 1, 0.8)
 	center.add_child(_spacer(4))
 
 	# Car picker: A (or click) for the next car, left/right to flip through.
@@ -53,6 +65,16 @@ func _ready() -> void:
 	credit.offset_bottom = -12
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	credit.modulate = Color(1, 1, 1, 0.7)
+
+	if is_demo():
+		var note := _label(self, "Demo build. \"Pocket Racing\" is a working title, not the final name of the game.", 16)
+		note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		note.offset_left = 20
+		note.offset_right = 760
+		note.offset_top = -40
+		note.offset_bottom = -12
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		note.modulate = Color(1, 1, 1, 0.65)
 
 	# Menu on the left, car on the right.
 	center.offset_left -= 270

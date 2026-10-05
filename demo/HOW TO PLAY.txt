@@ -1,0 +1,57 @@
+POCKET RACING - DEMO
+by Rauel Crespo
+
+"Pocket Racing" is a working title, not the final name of the game.
+
+Arcade racing with 1/18-scale RC cars: drift to fill boost, jump, hover,
+grind rails, ride walls, and race five AI drivers with toy weapons.
+
+TEN TRACKS
+  Backyard Canyon, Dirt Stadium, Hubbard Park, and seven from Connecticut:
+  Cheshire Cliffs, Elm City Spiral (one long run, no laps), Meriden Square,
+  Meriden City Hall, Hammonasset Beach, Gillette Castle and Dudleytown.
+  Pick Race or Time Trial on the main menu, then choose a track.
+  On the track screen, LB / RB (or Tab) switches between race and time trial.
+
+STARTING THE GAME
+  Unzip the folder first (right-click the zip, "Extract All").
+  Double-click PocketRacing.exe. No install needed.
+  Windows may say "Windows protected your PC" because the game isn't
+  signed: click "More info", then "Run anyway".
+  Black screen or it won't start? Use "Start in compatibility mode.bat".
+
+CONTROLS                    KEYBOARD          CONTROLLER (Xbox layout)
+  Drive / brake, reverse    W / S             RT / LT
+  Steer                     A / D             Left stick
+  Drift (fills boost)       Shift             LB or RB
+  Boost                     E or Ctrl         X
+  Jump                      Space             A
+    press again in the air and hold to HOVER (uses boost)
+  Slam (in the air)         Shift             LB or RB
+    steer toward a wall when you slam to ride the wall
+  Flip in the air           I / K             Left stick up / down
+  Use item (races)          F or Q            B
+  Fire item backward        hold K            hold left stick down
+  Reset to checkpoint       R                 Y or Back
+  Pause                     Esc or P          Start
+
+  Change any button and the volume in Settings (main menu or pause menu).
+
+TIPS
+  - Drift through long corners to fill the boost meter; sparks turn blue
+    when it's full.
+  - Land a flip for +25 boost.
+  - Hammonasset Beach: the dark wet sand by the water is fast, the pale dry
+    sand is slow.
+  - Gillette Castle: the hammers stop at the top of each swing (a lamp
+    lights) before they come down; the fire arms turn at a steady speed.
+    Watch the rhythm, then go.
+  - Dudleytown: the beams in the manor creak and drop dust before they fall.
+  - Meriden City Hall: the catwalk across the tower is a shortcut.
+
+Music by Rauel Crespo: "Good Disasters", "Clipped Riff", "Off-Script
+Hoedown", "No Brakes, Basic", "Broken Like We're Human", "Just Smile for
+the Heathens", "Beautiful Trade", "Flower in the Wrong Garden", "Aquarium
+Hell", "Sanctuary Closed", "Bury the Bright One".
+Some sound effects from the Sonniss GDC 2026 Game Audio Bundle
+(SoundBits, Sonic Bat, Cinematic Sound Design, Federico Soler Fernandez).
