@@ -1,9 +1,10 @@
 # Pocket Racing (working title)
 
-Arcade RC-car racing in Godot 4.7. Current build: **M4: AI racers + weapons.**
-Race five AI drivers or run time trials on **Backyard Canyon**, with four cars
-to pick from, car sounds, ambience and a crowd that roars every lap, plus the
-trick test arena. Menus work fully on a controller.
+Arcade RC-car racing in Godot 4.7. Current build: **M5: ten tracks and a
+track select.** Race five AI drivers or run time trials on ten tracks: the
+three originals plus seven from the Connecticut track bible. Four cars to pick
+from, weapons, car sounds, ambience, and the trick test arena. Menus work fully
+on a controller.
 
 ## Open it
 1. Get the project from GitHub, once, in a terminal:
@@ -27,6 +28,17 @@ trick test arena. Menus work fully on a controller.
 | Reset to last checkpoint | R | Y or Back |
 | Pause | Esc or P | Start |
 | Menus: move / select / back | Arrows, Enter, Esc | D-pad or stick, A, B |
+
+## Track select
+The main menu is just **Car, Race, Time Trial, Test Arena, Settings, Quit**.
+**Race** and **Time Trial** open the **track select**: a card for every track
+(thumbnail, name, stars), and on the right the selected track's place, laps,
+song, a line about it and your best lap / best race. **LB / RB** (or Tab)
+switch between race and time trial, **A / Enter** starts, **B / Esc** goes
+back. It remembers the last track you picked; "Track select" on the pause and
+finish menus brings you back here. The list lives in
+`scripts/track_catalog.gd` (a track whose scene doesn't exist yet shows as
+"coming soon").
 
 ## Settings
 Main menu or pause menu → **Settings**: volume sliders (master, music, sound
@@ -106,6 +118,36 @@ in the project). One long journey per lap, 3 laps, about 75 seconds a lap:
 Built by `tools/build_park.gd`. It prints the road length, the closest passes,
 both launcher arcs and the height at each landmark. Song: "No Brakes, Basic".
 
+## The Connecticut tracks
+Seven tracks from Rauel's **Track Design Bible** (saved in the project as
+`design/connecticut-track-bible.md`), each with its own song by Rauel Crespo.
+Built by the `tools/build_*.gd` scripts on the shared track kit
+(`tools/track_kit.gd`). Race times are from the automated test (3 laps,
+autopilot vs. five AI racers).
+
+| Track | Song | What it's about | Race |
+|---|---|---|---|
+| **Cheshire Cliffs** (Cheshire) | "Broken Like We're Human" | Suburbs, the orchard and farm stand, the canal trail bridge, a five-leg climb with three rope bridges over a ravine, cliff roads with real drops, the quarry with a shortcut behind the waterfall, back through town. | ~4:00 |
+| **Elm City Spiral** (New Haven) | "Just Smile for the Heathens" | **Point to point** (one run, no laps): harbor and the blue bridge, downtown, the Green, the food district, campus, up an atrium spiral and a parking helix to the rooftops, then the long descent. | ~1:50 |
+| **Meriden Square** (Meriden) | "Beautiful Trade" | Indoors: the parking lot, the department store, the concourse (electronics shortcut), center court with the fountain ramp, the food court, the escalators (slow steel steps), the upper level and the service spiral down to the loading dock. | ~3:10 |
+| **Meriden City Hall** (Meriden) | "Flower in the Wrong Garden" | Brick plaza, slick marble lobby, a ramp round the inside of the hollow clock tower (or the **catwalk** straight across the void), the roof, a glass connector into the carpeted library, the alley, through the donut shop, the cemetery. | ~1:50 |
+| **Hammonasset Beach** (Madison) | "Aquarium Hell" | The surface track: **wet sand by the water is fast, dry sand is slow** (the line is drawn on the beach), the salt marsh on plank bridges, the Meigs Point boulder slalom, the boardwalk with a **drop to the beach** shortcut, the campground, Route 1's clam shack and ice-cream cone, the entrance-road sprint. | ~4:30 |
+| **Gillette Castle** (East Haddam) | "Sanctuary Closed" | River Road with the ferry, three switchbacks over the estate railway, the castle reveal, the **Grand Hall's swinging hammers and fire arm**, a tight tower spiral, the rooftop terrace, the glass conservatory (more fire), the **dark railway tunnel** with a wet drainage shortcut, the cliff descent. | ~4:15 |
+| **Dudleytown** (Cornwall) | "Bury the Bright One" | Fog and canopy: the forest road between stone walls, village foundations and cellar holes, the well, the marsh boardwalk (or down through the **mud**), the manor ruins (**falling beams**, a swinging timber, round the hearth), the cellar (dry ramp, or the **flooded tunnel**), the graveyard. A black dog watches. | ~3:30 |
+
+**Surfaces that change the driving** (grip, top speed): tile 0.5/1.0, marble
+0.38/1.0, carpet 1.15/0.9, escalator steel 0.8/0.82, wet sand 1.0/1.04, soft
+sand 0.75/0.7, mud 0.55/0.68, shallow water 0.65/0.78. Tune in
+`scripts/car.gd` → `SURFACE_FEEL`.
+
+**Timed hazards** always warn you first: the castle hammers stop at the top
+of each swing while a lamp lights and the ratchet clanks; the fire arms turn
+at a steady speed; the manor beams creak, shake and drop dust for over a
+second before they fall. The AI reads the same rhythm and waits for the gap.
+
+**Dark places** (the castle tunnel, the Dudleytown cellar) fade the sky light
+right down while you're inside; on those tracks every car has headlights.
+
 ## Snakes (Backyard Canyon)
 - **Snake holes** in the low wash, just before the bucket tunnel: nine holes in
   staggered rows. A hole rattles (dust puffs up) for a moment, then a snake
@@ -118,8 +160,8 @@ both launcher arcs and the height at each landmark. Song: "No Brakes, Basic".
   *Giant Snake Lap* (0 turns it off).
 
 ## Race mode
-**Race — Backyard Canyon** on the menu: you against five AI racers over 3
-laps, from a two-wide grid (you start 5th). Your place shows top right; the
+**Race** on the menu (then pick a track): you against five AI racers over 3
+laps (one run on point-to-point tracks), from a two-wide grid (you start 5th). Your place shows top right; the
 results panel fills in as the others cross the line. **Time Trial** is still
 there for records and your ghost (races don't save records).
 
@@ -242,6 +284,9 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 | Crowd murmur | `crowd_murmur_loop.wav` | Near the bleachers and the party zone |
 | Crowd roar | `crowd_cheer.wav`, `crowd_cheer_big.wav` | Every lap; the big one at the finish (music dips under it) |
 | Menu clicks | `ui_move.wav`, `ui_confirm.wav` | Menus |
+| Surf, gulls | `waves_loop.wav`, `gulls_loop.wav` | Hammonasset Beach (`tools/make_coast_sfx.py`) |
+| River, tunnel drips | `river_loop.wav`, `drips_loop.wav` | Gillette Castle, Dudleytown cellar (`tools/make_castle_sfx.py`) |
+| Hammer ratchet and swing, fire roar and burst | `hammer_wind.wav`, `hammer_swing.wav`, `fire_loop.wav`, `fire_burst.wav` | Castle and manor hazards |
 | Items | `item_pickup.wav`, `dart_fire.wav`, `balloon_throw.wav`, `splash.wav`, `shield_up.wav`, `shield_pop.wav`, `spin_out.wav` | Picking up and using items, getting hit |
 
 **Volume balance**: open the **Audio** tab at the bottom of the Godot editor.
@@ -335,6 +380,19 @@ loop, tunnel, wall ride and rails. **Esc** returns to the menu.
 - **Surface sounds**: give any StaticBody3D a metadata entry `surface` =
   `wood`, `sand`, `asphalt` (default) or `magnetic`. RoadPath surfaces are
   detected automatically.
+- **Road styles** (Point Styles, one per curve point): 0 asphalt, 1 planks,
+  4/5 dirt, 6 cracked asphalt, 7 gravel, 8 stone, 9 grass trail, 10 tile,
+  11 marble, 12 carpet, 13 concrete, 14 wet sand, 15 soft sand, 16 mud,
+  17 escalator steel, 18 shallow water, 19/20 beach (wet sand on the
+  left / right side, dry inland).
+- **Point to point**: set the RaceManager's laps to 0; the last checkpoint is
+  the finish.
+- **Hazards**: SwingHammer (`hammer.gd`), FireArm (`fire_arm.gd`),
+  FallingBeam (`falling_beam.gd`), Pothole, Mover, RumbleZone, CatchZone
+  (falls back to the last checkpoint), DarkZone. Put a `headlights` metadata
+  entry on a track's root node to give every car headlights.
+- **Shortcuts the AI should follow**: tick **AI Follow** on a side RoadPath and
+  bots that end up on it drive it to the end.
 
 ## Where things live
 ```
@@ -342,6 +400,10 @@ scenes/menu.tscn                     Main menu (the game starts here)
 scenes/tracks/backyard_canyon.tscn   Track 1 (hand-tuned; tools/build_track.gd)
 scenes/tracks/dirt_stadium.tscn      Track 2 (made by tools/build_stadium.gd)
 scenes/tracks/hubbard_park.tscn      Track 3 (made by tools/build_park.gd)
+scenes/tracks/cheshire_cliffs.tscn, elm_city_spiral.tscn, meriden_square.tscn,
+  meriden_city_hall.tscn, hammonasset_beach.tscn, gillette_castle.tscn,
+  dudleytown.tscn                    The Connecticut tracks (tools/build_*.gd)
+scenes/level_select.tscn             Track select (scripts/level_select.gd)
 scenes/test_arena.tscn               Trick test arena
 scenes/car.tscn, hud.tscn            Shared car and speed/boost HUD
 scripts/car.gd                       Car: driving, magnets, grinding, pads
@@ -363,6 +425,10 @@ scripts/rope_bridge.gd               Shaking / breaking / collapsing bridges
 scripts/boulder_run.gd, steam_vent.gd, volcano.gd  Mountain hazards
 scripts/snake_critter.gd, football_toss.gd, breakable_prop.gd  Park life
 scripts/audio_zone.gd                Tower echo, island hush
+scripts/track_catalog.gd             The track list for the track select
+scripts/hammer.gd, fire_arm.gd, falling_beam.gd  Timed castle/manor hazards
+scripts/dark_zone.gd, dog_watch.gd   Dark tunnels and cellars; the black dog
+scripts/pothole.gd, mover.gd, rumble_zone.gd, catch_zone.gd  Road hazards
 scripts/scatter_mesh.gd              Trees, flowers, rocks, crowds (many copies)
 scripts/music.gd                     Music + menu clicks (autoload "Music")
 scripts/car_audio.gd                 All car sounds
@@ -371,6 +437,8 @@ assets/music/good_disasters.mp3      "Good Disasters" by Rauel Crespo (races)
 assets/music/clipped_riff.mp3        "Clipped Riff" by Rauel Crespo (menu)
 assets/music/off_script_hoedown.mp3  "Off-Script Hoedown" by Rauel Crespo (Dirt Stadium)
 assets/music/no_brakes_basic.mp3     "No Brakes, Basic" by Rauel Crespo (Hubbard Park)
+assets/music/ (7 more)               The Connecticut tracks' songs by Rauel Crespo
+assets/ui/tracks/                    Track select thumbnails
 assets/sfx/                          All sound effects (see Sound)
 assets/cars/                         Put your car models here
 tools/                               Claude's scene, sound and car converters,
