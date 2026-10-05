@@ -943,6 +943,157 @@ func _car_camera_hud() -> void:
 	_own(rm, _root)
 
 
+# ---------------------------------------------------------------- buildings
+# (Shared by the part-2 tracks: hulls with doorways cut where the road
+# passes, corridor walls that don't fold into the road, ambient loops.)
+
+## Distance from (x, z) to the edge of the nearest main-road sample at a
+## similar height (so roads above or below don't count).
+func _clear3(p: Vector3) -> float:
+	var best := 9999.0
+	for s in dense:
+		var q: Vector3 = s.p
+		if s.gap == 1 or absf(q.y - p.y) > 5.0:
+			continue
+		best = minf(best, Vector2(q.x - p.x, q.z - p.z).length() - float(s.w) * 0.5)
+	return best
+
+
+## Corridor walls along the road that skip pieces folding into the road
+## on tight inner bends.
+func _corridor(node_name: String, d0: float, d1: float, height: float, mat: Material, parent: Node, out := 0.5) -> void:
+	for side: float in [-1.0, 1.0]:
+		var pts := _edge_points(d0, d1, side, out + 0.5)
+		var g := _group(node_name + ("L" if side < 0 else "R"), parent)
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]
+			var b: Vector3 = pts[i + 1]
+			var mid := (a + b) * 0.5
+			if _clear3(a) < 0.45 or _clear3(b) < 0.45 or _clear3(mid) < 0.45:
+				continue
+			var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+			var len := flat.length() + 0.4
+			if len < 0.5:
+				continue
+			var low := minf(a.y, b.y) - 1.0
+			var tp := maxf(a.y, b.y) + height
+			_solid_box("W%d" % i, Vector3(1.0, tp - low, len), Transform3D(Basis.looking_at(flat.normalized(), Vector3.UP), Vector3(mid.x, (low + tp) * 0.5, mid.z)), mat, g)
+
+
+## A drone's hull: a box of solid panels with openings wherever the main
+## road passes through a side, plus any openings given for the top.
+func _hull(node_name: String, spec: Array, mat: Material, parent: Node, top_holes: Array = [], clearance := 7.0, bottom := true) -> Node3D:
+	var g := _group(node_name, parent)
+	var c: Vector3 = spec[0]
+	var s: Vector3 = spec[1]
+	var x0 := c.x - s.x * 0.5
+	var x1 := c.x + s.x * 0.5
+	var z0 := c.z - s.z * 0.5
+	var z1 := c.z + s.z * 0.5
+	var y0 := c.y - s.y * 0.5
+	var y1 := c.y + s.y * 0.5
+	var holes := {"w": [], "e": [], "n": [], "s": []}
+	for i in dense.size() - 1:
+		if dense[i].gap == 1:
+			continue
+		var a: Vector3 = dense[i].p
+		var b: Vector3 = dense[i + 1].p
+		var w := float(dense[i].w)
+		var dir := (b - a)
+		dir.y = 0.0
+		dir = dir.normalized()
+		for face in ["w", "e", "n", "s"]:
+			var along_x: bool = face == "w" or face == "e"
+			var plane: float = {"w": x0, "e": x1, "n": z0, "s": z1}[face]
+			var ka: float = a.x if along_x else a.z
+			var kb: float = b.x if along_x else b.z
+			if (ka - plane) * (kb - plane) > 0.0 or absf(kb - ka) < 0.0001:
+				continue
+			var t := (plane - ka) / (kb - ka)
+			var p := a.lerp(b, t)
+			var u: float = p.z if along_x else p.x
+			var lo: float = z0 if along_x else x0
+			var hi: float = z1 if along_x else x1
+			if u < lo or u > hi or p.y < y0 - 1.0 or p.y > y1 + 1.0:
+				continue
+			var hw := (w * 0.5 + 0.3) / maxf(absf(dir.x if along_x else dir.z), 0.35)
+			holes[face].append(Rect2(u - hw, p.y - 1.5, hw * 2.0, clearance + 1.5))
+	# Sides.
+	for face in ["w", "e", "n", "s"]:
+		var along_x: bool = face == "w" or face == "e"
+		var lo: float = z0 if along_x else x0
+		var hi: float = z1 if along_x else x1
+		var plane: float = {"w": x0, "e": x1, "n": z0, "s": z1}[face]
+		_face(g, face, along_x, plane, lo, hi, y0, y1, holes[face], mat)
+	# Bottom and top.
+	if bottom:
+		_solid_box("Bottom", Vector3(s.x, 1.0, s.z), Transform3D(Basis.IDENTITY, Vector3(c.x, y0 + 0.5, c.z)), mat, g)
+	var us := [x0, x1]
+	var vs := [z0, z1]
+	for h: Rect2 in top_holes:
+		us.append_array([h.position.x, h.end.x])
+		vs.append_array([h.position.y, h.end.y])
+	us.sort()
+	vs.sort()
+	for i in us.size() - 1:
+		for j in vs.size() - 1:
+			var cu := (float(us[i]) + float(us[i + 1])) * 0.5
+			var cv := (float(vs[j]) + float(vs[j + 1])) * 0.5
+			var inside := false
+			for h: Rect2 in top_holes:
+				if h.has_point(Vector2(cu, cv)):
+					inside = true
+			var du := float(us[i + 1]) - float(us[i])
+			var dv := float(vs[j + 1]) - float(vs[j])
+			if inside or du < 0.05 or dv < 0.05:
+				continue
+			_solid_box("Top", Vector3(du, 1.0, dv), Transform3D(Basis.IDENTITY, Vector3(cu, y1 - 0.5, cv)), mat, g, "metal")
+	return g
+
+
+func _face(g: Node, face: String, along_x: bool, plane: float, lo: float, hi: float, y0: float, y1: float, holes: Array, mat: Material) -> void:
+	var us := [lo, hi]
+	var vs := [y0, y1]
+	for h: Rect2 in holes:
+		us.append_array([clampf(h.position.x, lo, hi), clampf(h.end.x, lo, hi)])
+		vs.append_array([clampf(h.position.y, y0, y1), clampf(h.end.y, y0, y1)])
+	us.sort()
+	vs.sort()
+	for i in us.size() - 1:
+		for j in vs.size() - 1:
+			var du := float(us[i + 1]) - float(us[i])
+			var dv := float(vs[j + 1]) - float(vs[j])
+			if du < 0.05 or dv < 0.05:
+				continue
+			var cu := (float(us[i]) + float(us[i + 1])) * 0.5
+			var cv := (float(vs[j]) + float(vs[j + 1])) * 0.5
+			var inside := false
+			for h: Rect2 in holes:
+				if h.has_point(Vector2(cu, cv)):
+					inside = true
+			if inside:
+				continue
+			var size := Vector3(1.0, dv, du) if along_x else Vector3(du, dv, 1.0)
+			var pos := Vector3(plane, cv, cu) if along_x else Vector3(cu, cv, plane)
+			_solid_box("Side" + face, size, Transform3D(Basis.IDENTITY, pos), mat, g)
+
+
+
+## A looping ambient sound at a spot.
+func _sfx_loop(node_name: String, file: String, pos: Vector3, db: float, unit: float, parent: Node) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.name = node_name
+	p.stream = load(file)
+	p.bus = "Ambience"
+	p.volume_db = db
+	p.unit_size = unit
+	p.max_distance = unit * 6.0
+	p.autoplay = true
+	p.position = pos
+	_own(p, parent)
+	return p
+
+
 # ---------------------------------------------------------------- checks
 func _report() -> void:
 	print("%s: road %.0f units" % [TRACK_NAME, road_len])

@@ -365,8 +365,11 @@ func _hazard_lane(d: float) -> float:
 		var right := (q - p).normalized().cross(Vector3.UP).normalized()
 		var lat := (main_route.to_local(hp) - p).dot(right)
 		var side := 1.0 if lane >= 0.0 else -1.0
+		var po := float(h.call("pass_offset", absf(lane) > 2.5))
+		if po < 0.0:
+			continue   # a hazard to wait out, not to steer round
 		best_ahead = ahead
-		best = lat + side * float(h.call("pass_offset", absf(lane) > 2.5))
+		best = lat + side * po
 	return best
 
 
