@@ -200,6 +200,10 @@ func surface_at(global_pos: Vector3) -> String:
 			return "metal"
 		18:
 			return "water"
+		22:
+			return "playfield"
+		23:
+			return "carpet"
 	return "asphalt"
 
 

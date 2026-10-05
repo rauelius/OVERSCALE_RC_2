@@ -6,7 +6,8 @@ render_mode cull_disabled;
 // 4 = packed dirt (stadium), 5 = dirt embankment sides, 6 = cracked asphalt,
 // 7 = mountain gravel, 8 = castle stone, 9 = grass/dirt trail,
 // 10 = mall tile, 11 = marble, 12 = carpet, 13 = concrete, 14 = wet sand,
-// 15 = soft sand, 16 = mud, 17 = escalator steel, 18 = shallow water.
+// 15 = soft sand, 16 = mud, 17 = escalator steel, 18 = shallow water,
+// 19/20 = shore, 22 = pinball playfield, 23 = arcade carpet.
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -191,6 +192,39 @@ void fragment() {
 		ALBEDO = mix(vec3(0.08, 0.1, 0.11), vec3(0.15, 0.18, 0.2), rip);
 		ROUGHNESS = 0.05;
 		SPECULAR = 0.9;
+	} else if (style == 22) {
+		// A giant pinball playfield: glossy printed art, star speckle,
+		// chasing arrow inserts down the middle and white lane edges.
+		vec2 p = vec2(x, d);
+		vec3 base = mix(vec3(0.06, 0.1, 0.32), vec3(0.2, 0.05, 0.3), noise2(p * 0.05));
+		float stars = step(0.94, hash(floor(p * 0.7)));
+		float ax = abs(x - w * 0.5);
+		float ad = mod(d, 10.0);
+		float arrow = step(ad, 4.0) * step(ax, 2.2 - ad * 0.55);
+		float chase = step(0.5, fract(TIME * 1.5 - d * 0.05));
+		vec3 col = base + vec3(0.9, 0.8, 0.3) * stars * 0.35;
+		col = mix(col, vec3(1.0, 0.3, 0.15), arrow);
+		float lines = max(band(x, 0.6, 0.12), band(x, w - 0.6, 0.12));
+		col = mix(col, vec3(0.95), lines);
+		ALBEDO = col;
+		EMISSION = vec3(1.0, 0.3, 0.15) * arrow * chase * 1.5;
+		ROUGHNESS = 0.12;
+		SPECULAR = 0.8;
+	} else if (style == 23) {
+		// Black arcade carpet with neon squiggles and confetti triangles.
+		vec2 p = vec2(x, d);
+		float s1 = band(fract(p.x * 0.3 + sin(p.y * 0.45) * 0.5), 0.5, 0.05);
+		float s2 = band(fract(p.y * 0.2 + sin(p.x * 0.7) * 0.35), 0.5, 0.035);
+		vec2 c = floor(p / 1.7);
+		vec2 f = fract(p / 1.7);
+		float tri = step(0.8, hash(c)) * step(f.x + f.y, 0.65);
+		vec3 col = vec3(0.03, 0.025, 0.04) * (0.85 + 0.3 * hash(floor(p * 8.0)));
+		col = mix(col, vec3(0.1, 0.85, 0.95) * 0.6, s1);
+		col = mix(col, vec3(0.95, 0.2, 0.75) * 0.6, s2);
+		col = mix(col, vec3(0.95, 0.85, 0.15) * 0.5, tri);
+		ALBEDO = col;
+		EMISSION = (vec3(0.1, 0.85, 0.95) * s1 + vec3(0.95, 0.2, 0.75) * s2) * 0.25;
+		ROUGHNESS = 1.0;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);
