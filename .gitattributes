@@ -4,3 +4,7 @@
 *.png binary
 *.glb binary
 *.stl binary
+
+# Windows files in the demo zip keep Windows line endings
+demo/*.txt text eol=crlf
+demo/*.bat text eol=crlf
