@@ -382,8 +382,9 @@ func _road_node(node_name: String, samples: Array, parent: Node, thickness := 1.
 	road.set("point_styles", styles)
 	var low := INF
 	for smp in samples:
-		low = minf(low, (smp.p as Vector3).y)
-	road.set("fill_bottom_y", minf(-3.0, low - 3.0))
+		if smp.fill == 1:    # only filled stretches drop skirts to this depth
+			low = minf(low, (smp.p as Vector3).y)
+	road.set("fill_bottom_y", minf(-3.0, low - 3.0) if low != INF else -3.0)
 	road.set("side_color", ROAD_SIDE_COLOR)
 	road.set("thickness", thickness)
 	road.set("step", 1.5)

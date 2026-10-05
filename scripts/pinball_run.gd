@@ -16,6 +16,8 @@ extends Node3D
 @export var gap := 2.2                 ## quiet time before each warning
 @export var warn := 1.1
 @export var phase := 0.0
+## Asteroids instead of steel balls (the Wadsworth's void).
+@export var rock := false
 
 var _t := 0.0
 var _slots: Array = []   # {lane, start, roll_from, end, len}
@@ -45,6 +47,8 @@ func _ready() -> void:
 	_t = phase * _cycle
 	var steel := Weapons.lit(Color(0.85, 0.86, 0.9), 0.08)
 	steel.metallic = 1.0
+	if rock:
+		steel = Weapons.lit(Color(0.42, 0.38, 0.36), 0.95)
 	_ball = MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = radius

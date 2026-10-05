@@ -10,7 +10,7 @@ render_mode cull_disabled;
 // 19/20 = shore, 22 = pinball playfield, 23 = arcade carpet,
 // 24 = steel deck plate (hazard-striped edges), 25 = steel grating,
 // 26 = casino carpet with lit edge strips, 27 = aquarium floor with
-// moving water light.
+// moving water light, 28 = the cosmic ribbon (glowing, flowing).
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -284,6 +284,20 @@ void fragment() {
 		EMISSION = vec3(0.3, 0.7, 0.9) * (caustic * 0.25 + lines * 0.8);
 		ROUGHNESS = 0.2;
 		SPECULAR = 0.7;
+	} else if (style == 28) {
+		// The ribbon through the void: deep violet glass with glowing edges
+		// and pulses of light running along it.
+		vec2 p = vec2(x, d);
+		float edge = 1.0 - smoothstep(0.0, 0.9, min(x, w - x));
+		float pulse = pow(0.5 + 0.5 * sin(d * 0.15 - TIME * 6.0), 12.0);
+		float grid = max(band(fract(d / 4.0), 0.5, 0.01), band(fract(x / 4.0), 0.5, 0.012)) * 0.4;
+		vec3 core = mix(vec3(0.08, 0.03, 0.18), vec3(0.15, 0.05, 0.3), noise2(p * 0.08 + vec2(0.0, TIME * 0.1)));
+		vec3 edge_col = mix(vec3(0.3, 0.9, 1.0), vec3(1.0, 0.35, 0.9), 0.5 + 0.5 * sin(d * 0.02));
+		vec3 col = core + edge_col * (grid * 0.5);
+		col = mix(col, edge_col, edge);
+		ALBEDO = col;
+		EMISSION = edge_col * (edge * 2.5 + pulse * 0.6 + grid * 0.6);
+		ROUGHNESS = 0.2;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);
