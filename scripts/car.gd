@@ -76,6 +76,14 @@ signal slammed(to_wall: bool)
 @export var magnet_pull := 14.0
 @export var magnet_steal := 30.0
 
+@export_group("Drafting")
+## Tucked in behind another car (within this distance, nearly straight
+## behind), the air is easier: top speed and acceleration go up and the
+## boost meter fills slowly. Pull out to slingshot past.
+@export var draft_reach := 16.0
+@export var draft_bonus := 4.5
+@export var draft_boost_rate := 6.0
+
 @export_group("Driving")
 ## Top speed from the engine alone (units per second).
 @export var max_speed := 32.0
@@ -226,6 +234,8 @@ var speed := 0.0
 var boost := 0.0
 var is_drifting := false
 var is_boosting := false
+## 0..1: how much slipstream we're in right now (for the HUD and sound).
+var drafting := 0.0
 var is_grinding := false
 ## Grinding lean: 0 = balanced, -1 = falling off right, +1 = falling off left.
 var grind_balance := 0.0
@@ -479,6 +489,7 @@ func _physics_process(delta: float) -> void:
 	var on_floor := is_on_floor()
 
 	_update_surface(on_floor, delta)
+	_update_draft(on_floor, delta)
 	_update_drift(steer, on_floor, delta)
 	_update_speed(throttle, on_floor, delta)
 	_update_steering(steer, on_floor, delta)
@@ -880,7 +891,9 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 	if not on_floor:
 		return  # Wheels can't push against air. Keep your momentum.
 
-	var top := max_speed * float(_feel()[1])
+	var top := max_speed * float(_feel()[1]) + draft_bonus * drafting
+	if drafting > 0.3 and throttle > 0.5:
+		_set_boost(minf(boost + draft_boost_rate * drafting * delta, 100.0))
 	if speed > top:
 		# Coming down from a boost (or onto soft ground): bleed off the extra
 		# speed smoothly (faster in deep sand and mud).
@@ -894,6 +907,30 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 			speed = move_toward(speed, -reverse_speed * -throttle, acceleration * 0.6 * delta)
 	else:
 		speed = move_toward(speed, 0.0, coast_drag * delta)
+
+
+func _update_draft(on_floor: bool, delta: float) -> void:
+	var want := 0.0
+	if on_floor and speed > max_speed * 0.6:
+		var fwd := -global_basis.z
+		for c in get_tree().get_nodes_in_group("cars"):
+			if c == self or not (c is Node3D):
+				continue
+			var to: Vector3 = (c as Node3D).global_position - global_position
+			var dist := to.length()
+			if dist < 2.0 or dist > draft_reach or absf(to.y) > 2.5:
+				continue
+			var ahead := to.dot(fwd) / dist
+			if ahead < 0.94:
+				continue
+			# Their nose has to point the same way too.
+			if (-(c as Node3D).global_basis.z).dot(fwd) < 0.85:
+				continue
+			want = maxf(want, clampf((ahead - 0.94) / 0.04, 0.0, 1.0) * (1.0 - dist / draft_reach * 0.5))
+	var was := drafting
+	drafting = move_toward(drafting, want, (1.5 if want > drafting else 3.0) * delta)
+	if was < 0.5 and drafting >= 0.5 and OS.has_environment("TRACE_DRAFT"):
+		print("DRAFT %s at %s spd %.1f" % [name, global_position.snapped(Vector3.ONE * 0.1), speed])
 
 
 func _update_steering(steer: float, on_floor: bool, delta: float) -> void:

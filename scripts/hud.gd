@@ -57,6 +57,8 @@ func _process(delta: float) -> void:
 		state = "BOOST!"
 	elif car.is_drifting:
 		state = "DRIFT"
+	elif car.drafting > 0.5:
+		state = "DRAFT"
 	elif car.on_magnetic and car.global_basis.y.dot(Vector3.UP) < 0.7:
 		state = "MAGNET"
 	_state_label.text = state

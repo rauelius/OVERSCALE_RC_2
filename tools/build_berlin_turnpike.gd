@@ -1,0 +1,611 @@
+extends "res://tools/track_kit.gd"
+## Track: 67 Berlin Turnpike (Berlin, CT), from the Connecticut track bible
+## part 2. The beginner speed course: a stretched loop on a divided
+## commercial highway. Southern start by the go-karts, batting cages and
+## mini golf → the Strip (motels, diners, gas stations, pylon signs, light
+## traffic: learn to draft) → the shopping-center loop round the supermarket
+## and its costumed characters → the northern straight past the big boxes →
+## the interchange: overhead signs, then the cloverleaf loop (the one real
+## braking test) up and over the highway → the long southern return on the
+## other carriageway → the jughandle and the line.
+## Run: godot --headless --path . --script res://tools/build_berlin_turnpike.gd
+
+const Y := 0.4                     # road height on the flat
+const GY := 0.2                    # the flat commercial ground
+const NB := -16.0                  # northbound carriageway (racing north)
+const SB := 16.0                   # southbound carriageway
+const HW := 18.0                   # carriageway width
+const BRIDGE_Y := 7.0
+const BRIDGE_Z := 350.0
+const LOOP_C := Vector2(-50, 380)  # the cloverleaf loop (x, z)
+const LOOP_R := 30.0
+const MARKET := [Vector3(-214, 6, 0), Vector3(74, 12, 140)]   # centre, size
+const NAMES := ["TURNPIKE MOTEL", "DINER", "GOLDEN LANTERN", "TIRE WORLD", "PIZZA", "MATTRESS KING",
+	"PAWN & GOLD", "CAR WASH", "LIQUORS", "DONUTS", "STEAKHOUSE", "CINEMA 6", "BOWL-A-RAMA",
+	"PET SUPPLY", "DISCOUNT FURNITURE", "HOBBY SHOP", "SUBS", "BAGELS", "VACANCY", "CHINA BUFFET",
+	"AUTO PARTS", "ICE CREAM", "PANCAKE HOUSE", "BIG LOTS O' STUFF", "TACOS", "FIREWORKS (CLOSED)"]
+
+
+func _configure() -> void:
+	OUT = "res://scenes/tracks/berlin_turnpike.tscn"
+	TRACK_ID = "berlin_turnpike"
+	TRACK_NAME = "67 Berlin Turnpike"
+	MUSIC = "berlin"
+	KILL_HEIGHT = -12.0
+	GRID_X0 = -420.0
+	GRID_Z0 = -640.0
+	GRID_X1 = 360.0
+	GRID_Z1 = 680.0
+	TERRAIN_SURFACE = "asphalt"
+	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1),
+		"gravel_zone": Vector4(-305, -560, 205, 600), "gravel": Color(0.3, 0.3, 0.31)}
+	SKY = {"top": Color(0.28, 0.5, 0.88), "horizon": Color(0.78, 0.86, 0.95), "ground": Color(0.3, 0.32, 0.28), "saturation": 1.05}
+	SUN = {"color": Color(1.0, 0.95, 0.84), "energy": 1.2, "rot": Vector3(-42, 200, 0)}
+	AMBIENT = 0.85
+	FOG = {"color": Color(0.78, 0.84, 0.92), "density": 0.0007}
+	CHECKPOINTS = ["start", "strip1", "lot", "market", "lot_exit", "north", "loop", "bridge", "merge", "south1", "south2", "jug"]
+	PADS = [["strip1", 20.0, 5.0], ["north", 10.0, -5.0], ["south1", 0.0, 5.0], ["south2", 40.0, -5.0]]
+	ITEM_ROWS = [[0, 1, 0.5], [4, 5, 0.5], [8, 9, 0.5], [10, 11, 0.3]]
+	AMBIENCE_SPOTS = [["Strip", Vector3(0, 0, -100)]]
+	WIND_DB = -24.0
+	ROAD_SIDE_COLOR = Color(0.55, 0.55, 0.53)
+
+
+# ---------------------------------------------------------------- route
+func _route() -> void:
+	# Sector 1: the southern start, northbound. Wide, flat, far sightlines.
+	_pt(NB - 0.5, Y, -380, HW, 0, "grid")
+	_pt(NB, Y, -330, HW, 0, "start")
+	# Sector 2: the Strip.
+	_pt(NB, Y, -250, HW, 0, "strip1")
+	_pt(NB, Y, -175, HW, 0, "")
+	# Sector 3: into the shopping-center lot: one broad sweeping loop.
+	_pt(-22, Y, -142, HW, 0, "lot_in")
+	_pt(-48, Y, -120, 20, 0, "")
+	_pt(-90, Y, -110, 20, 0, "lot")
+	_pt(-130, Y, -86, 20, 0, "")
+	_pt(-152, Y, -30, 20, 0, "")
+	_pt(-142, Y, 30, 20, 0, "market")
+	_pt(-108, Y, 70, 20, 0, "")
+	_pt(-62, Y, 96, 20, 0, "")
+	_pt(-32, Y, 130, HW, 0, "lot_exit")
+	_pt(NB, Y, 178, HW, 0, "")
+	# Sector 4: the northern straight.
+	_pt(NB, Y, 240, HW, 0, "north")
+	_pt(NB, Y, 300, HW, 0, "gantry")
+	_pt(NB, Y, 345, 16, 0, "")
+	# Sector 5: the interchange. Off to the right, round the cloverleaf
+	# loop (270 degrees, climbing), and over the highway.
+	var steps := 8
+	for i in steps + 1:
+		var a := deg_to_rad(270.0 * i / steps)
+		var y := Y + (BRIDGE_Y - Y) * smoothstep(0.0, 1.0, float(i) / steps)
+		var nm := ""
+		if i == 0:
+			nm = "loop_in"
+		elif i == 4:
+			nm = "loop"
+		_pt(LOOP_C.x + LOOP_R * cos(a), y, LOOP_C.y + LOOP_R * sin(a), 14, 0, nm)
+	_pt(-30, BRIDGE_Y, BRIDGE_Z, 14, 0, "bridge", 0, 0)
+	_pt(8, BRIDGE_Y, BRIDGE_Z, 14, 0, "", 0, 0)
+	_pt(34, BRIDGE_Y, BRIDGE_Z, 14, 0, "")
+	_pt(50, 6.7, 347.5, 14, 0, "")
+	_pt(61, 6.0, 338, 14, 0, "")
+	_pt(66, 5.0, 322, 14, 0, "slip")
+	_pt(65, 3.6, 296, 14, 0, "")
+	_pt(56, 2.0, 258, 15, 0, "")
+	_pt(37, 0.8, 214, 16, 0, "")
+	_pt(SB + 3.0, Y, 180, HW, 0, "merge")
+	# Sector 6: the long southern return.
+	_pt(SB, Y, 140, HW, 0, "")
+	_pt(SB, Y, 40, HW, 0, "south1")
+	_pt(SB, Y, -100, HW, 0, "")
+	_pt(SB, Y, -220, HW, 0, "south2")
+	_pt(SB, Y, -330, HW, 0, "")
+	_pt(SB + 1.0, Y, -388, HW, 0, "")
+	# The jughandle round to the northbound side and the line.
+	_pt(23, Y, -420, 17, 0, "")
+	_pt(34, Y, -452, 16, 0, "jug")
+	_pt(27, Y, -486, 16, 0, "")
+	_pt(4, Y, -501, 16, 0, "")
+	_pt(-21, Y, -494, 16, 0, "")
+	_pt(-36, Y, -467, 16, 0, "")
+	_pt(-33, Y, -436, 17, 0, "")
+	_pt(-23, Y, -409, HW, 0, "")
+	_close()
+
+
+func _base_height(_x: float, _z: float) -> float:
+	return GY
+
+
+func _ground_post(x: float, z: float, h: float, _dmin: float, _nearest: Dictionary) -> float:
+	# Flat commercial land everywhere but the interchange's embankments.
+	var near_ix := smoothstep(30.0, 0.0, maxf(260.0 - z, 0.0)) * smoothstep(120.0, 90.0, x) * smoothstep(-140.0, -110.0, x)
+	return lerpf(minf(h, GY), h, near_ix)
+
+
+func _edge_y(_x: float, _z: float) -> float:
+	return GY
+
+
+# ---------------------------------------------------------------- features
+func _features() -> void:
+	_highway()
+	_strip()
+	_recreation()
+	_shopping_center()
+	_big_boxes()
+	_interchange()
+	_traffic()
+	_sfx_loop("HighwayS", "res://assets/sfx/highway_loop.wav", Vector3(0, 2, -200), -12.0, 60.0, _root)
+	_sfx_loop("HighwayN", "res://assets/sfx/highway_loop.wav", Vector3(0, 2, 220), -12.0, 60.0, _root)
+	_trees(160, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, _gy): return _road_clear(x, z) > 10.0 and _free(x, z), _root, Color(0.2, 0.42, 0.16), Color(0.32, 0.52, 0.2), 10.0)
+
+
+## Somewhere buildings/trees don't already stand.
+var _taken: Array = []    # Rect2s
+
+func _free(x: float, z: float, pad := 3.0) -> bool:
+	for r: Rect2 in _taken:
+		if r.grow(pad).has_point(Vector2(x, z)):
+			return false
+	if _rect_dist(x, z, Rect2(-330, -560, 630, 1160)) < 0.0 and absf(x) < 70.0:
+		return false   # the highway corridor itself
+	return true
+
+
+func _rect_dist(x: float, z: float, r: Rect2) -> float:
+	var dx := maxf(r.position.x - x, x - r.end.x)
+	var dz := maxf(r.position.y - z, z - r.end.y)
+	if dx <= 0.0 and dz <= 0.0:
+		return maxf(dx, dz)
+	return Vector2(maxf(dx, 0.0), maxf(dz, 0.0)).length()
+
+
+# ---- the highway itself: the stretches nobody races on, the median, poles
+func _deco_road(node_name: String, x: float, z0: float, z1: float, parent: Node) -> void:
+	var asphalt := _mat(Color(0.17, 0.17, 0.18), 0.9)
+	var paint := _mat(Color(0.92, 0.92, 0.88), 0.8)
+	_own(_mi(node_name, _box(Vector3(HW, 0.3, z1 - z0)), asphalt, Transform3D(Basis.IDENTITY, Vector3(x, Y - 0.17, (z0 + z1) * 0.5))), parent)
+	var z := z0 + 2.0
+	while z < z1 - 4.0:
+		for o: float in [-3.0, 3.0]:
+			_own(_mi("Dash", _box(Vector3(0.25, 0.05, 3.0)), paint, Transform3D(Basis.IDENTITY, Vector3(x + o, Y, z + 1.5))), parent)
+		z += 9.0
+
+
+func _highway() -> void:
+	var g := _group("Highway")
+	_deco_road("ClosedNB", NB, -150.0, 182.0, g)      # beside the lot loop
+	_deco_road("NorthNB", NB, 392.0, 670.0, g)
+	_deco_road("NorthSB", SB, 196.0, 670.0, g)
+	_deco_road("SouthNB", NB, -630.0, -512.0, g)
+	_deco_road("SouthSB", SB, -630.0, -512.0, g)
+	# "Road closed" barrels and a sign where the lot detour leaves.
+	var orange := _mat(Color(1.0, 0.45, 0.05), 0.6)
+	for zc: float in [-128.0, 168.0]:
+		for i in 5:
+			_own(_mi("Barrel", _cyl(0.7, 1.4, 0.6, 10), orange, Transform3D(Basis.IDENTITY, Vector3(NB - 6.0 + i * 3.0, Y + 0.7, zc))), g)
+	_own(_mi("DetourBoard", _box(Vector3(12.0, 2.2, 0.3)), orange, Transform3D(Basis.IDENTITY, Vector3(NB, 3.4, -125.6))), g)
+	_label("DETOUR  >  SHOPPING CENTER", Vector3(NB, 3.4, -125.8), Vector3(0, 0, -1), 60, Color(0.05, 0.05, 0.05), g)
+	for x: float in [NB - 5.0, NB + 5.0]:
+		_own(_mi("DetourPost", _cyl(0.12, 2.4, -1.0, 6), _mat(Color(0.5, 0.5, 0.5)), Transform3D(Basis.IDENTITY, Vector3(x, GY + 1.2, -125.6))), g)
+	# The median: grass strip, a low concrete wall, tall light poles.
+	var grass := _mat(Color(0.3, 0.45, 0.2), 0.95)
+	var concrete := _mat(Color(0.72, 0.71, 0.68), 0.85)
+	_own(_mi("Median", _box(Vector3(12.0, 0.3, 1030.0)), grass, Transform3D(Basis.IDENTITY, Vector3(0, GY + 0.05, 145.0))), g)
+	_own(_mi("MedianWall", _box(Vector3(0.8, 1.1, 1030.0)), concrete, Transform3D(Basis.IDENTITY, Vector3(0, GY + 0.55, 145.0))), g)
+	var pole := _mat(Color(0.55, 0.56, 0.58), 0.4, 0.7)
+	var lamp := _mat(Color(1.0, 0.95, 0.8), 0.3, 0.0, 1.5)
+	var z := -370.0
+	while z < 660.0:
+		if absf(z - BRIDGE_Z) > 14.0:
+			_own(_mi("Pole", _cyl(0.2, 12.0, 0.15, 8), pole, Transform3D(Basis.IDENTITY, Vector3(0, GY + 6.0, z))), g)
+			for s: float in [-1.0, 1.0]:
+				_own(_mi("Arm", _box(Vector3(5.0, 0.2, 0.3)), pole, Transform3D(Basis.IDENTITY, Vector3(s * 2.5, GY + 11.8, z))), g)
+				_own(_mi("Lamp", _box(Vector3(1.4, 0.3, 0.6)), lamp, Transform3D(Basis.IDENTITY, Vector3(s * 4.8, GY + 11.6, z))), g)
+		z += 40.0
+
+
+# ---- the strip: storefronts, motels, diners, pylon signs
+func _strip() -> void:
+	var g := _group("Strip")
+	var k := 0
+	for side: float in [-1.0, 1.0]:
+		var z := -340.0
+		while z < 360.0:
+			var w := rng.randf_range(26.0, 48.0)
+			var zc := z + w * 0.5
+			z += w + rng.randf_range(6.0, 16.0)
+			if side < 0.0 and zc > -170.0 and zc < 200.0:
+				continue      # the shopping-center lot is here
+			if side < 0.0 and zc > 190.0:
+				continue      # the big boxes and the interchange
+			if side > 0.0 and zc > 175.0:
+				continue      # the slip road
+			var kind := k % 5
+			var x0 := 46.0 + rng.randf_range(0.0, 10.0)
+			_building(kind, side, x0, zc, w, k, g)
+			# The pylon sign by the road, readable from both directions.
+			var px := side * 34.0
+			var pz := zc + rng.randf_range(-w * 0.3, w * 0.3)
+			if _road_clear(px, pz) > 3.0:
+				_pylon(NAMES[k % NAMES.size()], Vector3(px, GY, pz), rng.randf_range(9.0, 15.0), k, g)
+			k += 1
+	# The back row: warehouses, offices, more stores behind the frontage.
+	for side: float in [-1.0, 1.0]:
+		var z := -520.0
+		while z < 640.0:
+			var w := rng.randf_range(30.0, 60.0)
+			var d := rng.randf_range(25.0, 45.0)
+			var x := side * rng.randf_range(115.0, 150.0)
+			var zc := z + w * 0.5
+			z += w + rng.randf_range(8.0, 30.0)
+			if _free(x, zc, d * 0.5 + 4.0) and _road_clear(x, zc) > d * 0.5 + 8.0 and absf(x) + d * 0.5 < 200.0:
+				var h := rng.randf_range(6.0, 16.0)
+				_solid_box("BackRow", Vector3(d, h, w), Transform3D(Basis.IDENTITY, Vector3(x, GY + h * 0.5, zc)), _mat(Color(0.7, 0.66, 0.6).lerp(Color(0.55, 0.5, 0.55), rng.randf()), 0.85), g)
+				_taken.append(Rect2(x - d * 0.5, zc - w * 0.5, d, w))
+
+
+func _building(kind: int, side: float, x0: float, zc: float, w: float, k: int, g: Node) -> void:
+	var cols := [Color(0.85, 0.78, 0.62), Color(0.75, 0.32, 0.25), Color(0.92, 0.9, 0.85), Color(0.45, 0.55, 0.62), Color(0.88, 0.7, 0.4)]
+	var col: Color = cols[k % cols.size()]
+	var face := Vector3(-side, 0, 0)
+	var front := side * x0
+	var nm: String = NAMES[k % NAMES.size()]
+	match kind:
+		0:  # strip mall: long, low, a row of shop signs
+			var d := 24.0
+			_solid_box("StripMall%d" % k, Vector3(d, 7, w), Transform3D(Basis.IDENTITY, Vector3(front + side * d * 0.5, GY + 3.5, zc)), _mat(col, 0.8), g)
+			_own(_mi("Awning", _box(Vector3(3, 0.4, w)), _mat(Color(0.2, 0.3, 0.55)), Transform3D(Basis.IDENTITY, Vector3(front - side * 1.5, GY + 5.0, zc))), g)
+			for i in int(w / 10.0):
+				_label(NAMES[(k + i * 7) % NAMES.size()], Vector3(front - side * 0.1, GY + 6.0, zc - w * 0.5 + 5.0 + i * 10.0), face, 50, Color.from_hsv(fposmod(k * 0.17 + i * 0.3, 1.0), 0.6, 1.0), g)
+			_taken.append(Rect2(minf(front, front + side * d), zc - w * 0.5, d, w))
+		1:  # motel: two storeys of doors, a VACANCY sign
+			var d := 14.0
+			_solid_box("Motel%d" % k, Vector3(d, 8, w), Transform3D(Basis.IDENTITY, Vector3(front + side * d * 0.5, GY + 4.0, zc)), _mat(col, 0.8), g)
+			for fl in 2:
+				for i in int(w / 4.0):
+					_own(_mi("Door", _box(Vector3(0.1, 2.2, 1.2)), _mat(Color.from_hsv(0.08 + (i % 3) * 0.3, 0.6, 0.6)), Transform3D(Basis.IDENTITY, Vector3(front - side * 0.05, GY + 1.2 + fl * 3.8, zc - w * 0.5 + 2.0 + i * 4.0))), g)
+			_own(_mi("Walkway", _box(Vector3(2.0, 0.3, w)), _mat(Color(0.6, 0.6, 0.6)), Transform3D(Basis.IDENTITY, Vector3(front - side * 1.0, GY + 3.8, zc))), g)
+			_label(nm, Vector3(front - side * 0.1, GY + 9.0, zc), face, 80, Color(1.0, 0.3, 0.3), g)
+			_neon("VACANCY", Vector3(front - side * 0.2, GY + 6.4, zc + w * 0.3), face, Color(1.0, 0.25, 0.5), k, g)
+			_taken.append(Rect2(minf(front, front + side * d), zc - w * 0.5, d, w))
+		2:  # diner: chrome, rounded, neon
+			var d := 12.0
+			var chrome := _mat(Color(0.82, 0.84, 0.86), 0.2, 0.9)
+			_solid_box("Diner%d" % k, Vector3(d, 4.5, minf(w, 26.0)), Transform3D(Basis.IDENTITY, Vector3(front + side * d * 0.5, GY + 2.25, zc)), chrome, g)
+			_own(_mi("Stripe", _box(Vector3(d + 0.1, 0.6, minf(w, 26.0) + 0.1)), _mat(Color(0.85, 0.15, 0.15), 0.4), Transform3D(Basis.IDENTITY, Vector3(front + side * d * 0.5, GY + 1.6, zc))), g)
+			_own(_mi("Windows", _box(Vector3(d + 0.12, 1.4, minf(w, 26.0) - 2.0)), _mat(Color(0.95, 0.85, 0.55), 0.2, 0.0, 0.8), Transform3D(Basis.IDENTITY, Vector3(front + side * d * 0.5, GY + 3.0, zc))), g)
+			_neon("DINER  OPEN 24 HRS", Vector3(front - side * 0.2, GY + 5.6, zc), face, Color(0.3, 0.9, 1.0), k, g)
+			_taken.append(Rect2(minf(front, front + side * d), zc - w * 0.5, d, w))
+		3:  # gas station: canopy over the pumps, a kiosk behind
+			var canopy := _mat(Color(0.95, 0.95, 0.95), 0.5)
+			var cx := front + side * 9.0
+			_own(_mi("Canopy", _box(Vector3(14, 1.0, minf(w, 30.0))), canopy, Transform3D(Basis.IDENTITY, Vector3(cx, GY + 6.0, zc))), g)
+			_own(_mi("CanopyBand", _box(Vector3(14.1, 0.5, minf(w, 30.0) + 0.1)), _mat(Color(0.1, 0.5, 0.25), 0.4, 0.0, 0.5), Transform3D(Basis.IDENTITY, Vector3(cx, GY + 6.0, zc))), g)
+			for i in 3:
+				var pz := zc - 8.0 + i * 8.0
+				_own(_mi("Pump", _box(Vector3(1.0, 1.8, 0.8)), _mat(Color(0.85, 0.2, 0.15)), Transform3D(Basis.IDENTITY, Vector3(cx, GY + 0.9, pz))), g)
+				_own(_mi("Post", _cyl(0.3, 6.0, -1.0, 8), canopy, Transform3D(Basis.IDENTITY, Vector3(cx + 5.0, GY + 3.0, pz))), g)
+			_solid_box("Kiosk%d" % k, Vector3(10, 4.5, 14), Transform3D(Basis.IDENTITY, Vector3(front + side * 25.0, GY + 2.25, zc)), _mat(col, 0.8), g)
+			_label("GAS  $3.%d9" % (k % 10), Vector3(cx, GY + 7.5, zc), Vector3(0, 0, -1), 60, Color(1.0, 0.95, 0.4), g)
+			_taken.append(Rect2(minf(front, front + side * 32.0), zc - w * 0.5, 32.0, w))
+		_:  # theater / bowling: tall box, a marquee
+			var d := 30.0
+			_solid_box("Theater%d" % k, Vector3(d, 12, w), Transform3D(Basis.IDENTITY, Vector3(front + side * d * 0.5, GY + 6.0, zc)), _mat(col.darkened(0.2), 0.8), g)
+			_own(_mi("Marquee", _box(Vector3(2.0, 2.4, minf(w - 4.0, 20.0))), _mat(Color(0.95, 0.9, 0.7), 0.4, 0.0, 1.2), Transform3D(Basis.IDENTITY, Vector3(front - side * 1.0, GY + 6.0, zc))), g)
+			_label(nm, Vector3(front - side * 2.05, GY + 6.0, zc), face, 70, Color(0.15, 0.1, 0.1), g)
+			_label("NOW SHOWING: TOY CAR MANIA", Vector3(front - side * 2.05, GY + 5.0, zc), face, 34, Color(0.6, 0.1, 0.1), g)
+			_taken.append(Rect2(minf(front, front + side * d), zc - w * 0.5, d, w))
+	# Frontage parking: a few cars nose-in by the store.
+	var paint := _mat(Color(0.92, 0.92, 0.88), 0.8)
+	for i in int(w / 4.0):
+		var pz := zc - w * 0.5 + 2.0 + i * 4.0
+		var px := front - side * 9.0
+		_own(_mi("Bay", _box(Vector3(6.0, 0.04, 0.15)), paint, Transform3D(Basis.IDENTITY, Vector3(px, GY + 0.03, pz - 2.0))), g)
+		if rng.randf() < 0.55:
+			_parked(Vector3(px, GY, pz), PI * 0.5, k * 7 + i, g)
+
+
+func _neon(text: String, pos: Vector3, facing: Vector3, col: Color, k: int, g: Node) -> void:
+	var holder := Node3D.new()
+	holder.name = "Neon%d" % k
+	holder.set_script(load("res://scripts/lap_glow.gd"))
+	holder.set("flicker", 0.15)
+	holder.set("seed_val", 500 + k)
+	holder.position = pos
+	_own(holder, g)
+	var l := _label(text, Vector3.ZERO, facing, 70, col, holder)
+	l.position = Vector3.ZERO
+
+
+func _pylon(text: String, base: Vector3, h: float, k: int, g: Node) -> void:
+	var pole := _mat(Color(0.5, 0.5, 0.52), 0.5, 0.6)
+	var board_col := Color.from_hsv(fposmod(k * 0.23, 1.0), 0.7, 0.85)
+	for s: float in [-1.0, 1.0]:
+		_solid_cyl("PylonPost", 0.35, h, base + Vector3(s * 2.2, h * 0.5, 0), pole, g)
+	_own(_mi("Board", _box(Vector3(7.5, 3.2, 0.6)), _mat(board_col, 0.5, 0.0, 0.25), Transform3D(Basis.IDENTITY, base + Vector3(0, h + 1.2, 0))), g)
+	for f: float in [-1.0, 1.0]:
+		_label(text, base + Vector3(0, h + 1.2, f * 0.32), Vector3(0, 0, f), 64 if text.length() < 12 else 44, Color(1, 1, 1), g)
+	_taken.append(Rect2(base.x - 3.0, base.z - 1.0, 6.0, 2.0))
+
+
+func _parked(pos: Vector3, yaw: float, i: int, g: Node) -> void:
+	var c: Color = FUN[i % FUN.size()].darkened(rng.randf_range(0.1, 0.4))
+	var b := Basis(Vector3.UP, yaw)
+	_own(_mi("ParkedBody", _box(Vector3(2.2, 1.0, 4.6)), _mat(c, 0.35, 0.4), Transform3D(b, pos + Vector3(0, 0.7, 0))), g)
+	_own(_mi("ParkedCabin", _box(Vector3(2.0, 0.8, 2.4)), _mat(Color(0.2, 0.24, 0.3), 0.15, 0.4), Transform3D(b, pos + Vector3(0, 1.5, 0) + b * Vector3(0, 0, 0.3))), g)
+
+
+# ---- Sector 1: the recreation businesses by the start
+func _recreation() -> void:
+	var g := _group("Recreation")
+	# Go-karts (west): a tyre-walled oval with karts going round.
+	var kc := Vector3(-100, GY, -280)
+	var tyres: Array = []
+	for i in 64:
+		var a := TAU * i / 64.0
+		for r: float in [14.0, 26.0]:
+			tyres.append(Transform3D(Basis.IDENTITY, kc + Vector3(cos(a) * r * 1.5, 0.4, sin(a) * r)))
+	_scatter("Tyres", _cyl(0.7, 0.8, -1.0, 10), _mat(Color(0.08, 0.08, 0.08), 0.9), tyres, [], g)
+	_own(_mi("KartTrack", _cyl(39.0, 0.05, -1.0, 40), _mat(Color(0.22, 0.22, 0.24), 0.9), Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 26.0 / 39.0)), kc + Vector3(0, 0.03, 0))), g)
+	var karts := Node3D.new()
+	karts.name = "Karts"
+	karts.set_script(load("res://scripts/spinner.gd"))
+	karts.set("axis", Vector3.UP)
+	karts.set("speed", 0.12)
+	karts.position = kc
+	karts.scale = Vector3(1.5, 1.0, 1.0)
+	for i in 4:
+		var a := TAU * i / 4.0 + 0.3
+		var p := Vector3(cos(a) * 20.0, 0.5, sin(a) * 20.0)
+		karts.add_child(_mi("Kart", _box(Vector3(1.2, 0.6, 2.0)), _mat(FUN[i]), Transform3D(Basis(Vector3.UP, -a), p)))
+	_own(karts, g)
+	_pylon("GO-KARTS", Vector3(-38, GY, -290), 12.0, 3, g)
+	_taken.append(Rect2(kc.x - 42.0, kc.z - 28.0, 84.0, 56.0))
+	# Batting cages (east): netted bays, a pitching machine in each.
+	var net := _mat(Color(0.2, 0.25, 0.2, 0.35), 0.9)
+	for i in 4:
+		var c := Vector3(92 + i * 9.0, GY, -290)
+		_own(_mi("Cage", _box(Vector3(8, 6, 26)), net, Transform3D(Basis.IDENTITY, c + Vector3(0, 3, 0))), g)
+		_own(_mi("Pitcher", _box(Vector3(1.4, 1.6, 1.4)), _mat(Color(0.9, 0.85, 0.2)), Transform3D(Basis.IDENTITY, c + Vector3(0, 0.8, -10))), g)
+		_own(_mi("Plate", _box(Vector3(1.0, 0.05, 1.0)), _mat(Color(0.95, 0.95, 0.95)), Transform3D(Basis.IDENTITY, c + Vector3(0, 0.05, 10))), g)
+	_pylon("BATTING CAGES", Vector3(36, GY, -300), 11.0, 7, g)
+	_taken.append(Rect2(86, -305, 40, 30))
+	# Mini golf (east, by the jughandle): greens, a windmill, a giant ape.
+	var green := _mat(Color(0.2, 0.62, 0.25), 0.7)
+	for i in 6:
+		var c := Vector3(80 + (i % 3) * 18.0, GY, -420 - (i / 3) * 22.0)
+		_own(_mi("Green", _box(Vector3(14, 0.3, 6)), green, Transform3D(Basis(Vector3.UP, i * 0.4), c + Vector3(0, 0.15, 0))), g)
+	var mill := Vector3(98, GY, -445)
+	_solid_box("Windmill", Vector3(5, 10, 5), Transform3D(Basis.IDENTITY, mill + Vector3(0, 5, 0)), _mat(Color(0.85, 0.3, 0.25)), g)
+	var blades := Node3D.new()
+	blades.name = "WindmillBlades"
+	blades.set_script(load("res://scripts/spinner.gd"))
+	blades.set("axis", Vector3.FORWARD)
+	blades.set("speed", 0.25)
+	blades.position = mill + Vector3(0, 8.5, -2.8)
+	for i in 4:
+		blades.add_child(_mi("Blade", _box(Vector3(1.0, 9.0, 0.2)), _mat(Color(0.95, 0.95, 0.9)), Transform3D(Basis(Vector3.FORWARD, i * PI * 0.5), Vector3(0, 0, 0)).translated_local(Vector3(0, 4.5, 0))))
+	_own(blades, g)
+	_pylon("MINI GOLF", Vector3(46, GY, -405), 10.0, 11, g)
+	_taken.append(Rect2(70, -475, 60, 70))
+	# The roadside giant: a fiberglass man holding a tyre, by the start.
+	var giant := Vector3(-48, GY, -362)
+	_own(_mi("GiantLegs", _cyl(1.2, 6.0, 1.0, 10), _mat(Color(0.2, 0.3, 0.6)), Transform3D(Basis.IDENTITY, giant + Vector3(0, 3, 0))), g)
+	_own(_mi("GiantBody", _cyl(1.8, 6.0, 1.5, 10), _mat(Color(0.9, 0.9, 0.9)), Transform3D(Basis.IDENTITY, giant + Vector3(0, 9, 0))), g)
+	_own(_mi("GiantHead", _sphere(1.6, 12), _mat(Color(1.0, 0.82, 0.62)), Transform3D(Basis.IDENTITY, giant + Vector3(0, 13.4, 0))), g)
+	_own(_mi("GiantTyre", _cyl(2.4, 1.0, -1.0, 16), _mat(Color(0.08, 0.08, 0.08)), Transform3D(Basis(Vector3.FORWARD, PI * 0.5), giant + Vector3(3.2, 9, 0))), g)
+	_taken.append(Rect2(giant.x - 4.0, giant.z - 4.0, 8.0, 8.0))
+
+
+# ---- Sector 3: the shopping center and the supermarket
+func _shopping_center() -> void:
+	var g := _group("ShoppingCenter")
+	var c: Vector3 = MARKET[0]
+	var s: Vector3 = MARKET[1]
+	_solid_box("Supermarket", s, Transform3D(Basis.IDENTITY, c), _mat(Color(0.88, 0.84, 0.74), 0.8), g)
+	var front := c.x + s.x * 0.5
+	_own(_mi("Barn", _box(Vector3(2.0, 6.0, 40.0)), _mat(Color(0.75, 0.15, 0.12), 0.7), Transform3D(Basis.IDENTITY, Vector3(front + 1.0, 9.0, c.z))), g)
+	_label("TURNPIKE MARKET", Vector3(front + 2.1, 9.4, c.z), Vector3(1, 0, 0), 260, Color(1.0, 0.95, 0.85), g)
+	_label("FRESH  -  FAMILY  -  FUN", Vector3(front + 2.1, 7.0, c.z), Vector3(1, 0, 0), 90, Color(1.0, 0.85, 0.3), g)
+	_own(_mi("Canopy", _box(Vector3(8.0, 0.6, 30.0)), _mat(Color(0.2, 0.45, 0.2)), Transform3D(Basis.IDENTITY, Vector3(front + 4.0, 4.5, c.z))), g)
+	_own(_mi("Doors", _box(Vector3(0.1, 3.5, 12.0)), _mat(Color(0.5, 0.7, 0.8), 0.1, 0.3), Transform3D(Basis.IDENTITY, Vector3(front + 0.05, GY + 1.75, c.z))), g)
+	_taken.append(Rect2(c.x - s.x * 0.5, c.z - s.z * 0.5, s.x + 8.0, s.z))
+	# The costumed characters out front on their stage, dancing on a loop -
+	# well outside the barriers.
+	_own(_mi("Stage", _box(Vector3(8.0, 1.0, 34.0)), _mat(Color(0.95, 0.85, 0.3), 0.6), Transform3D(Basis.IDENTITY, Vector3(front + 10.0, GY + 0.5, c.z))), g)
+	var kinds := ["cow", "carton", "banana", "cow", "chicken"]
+	for i in kinds.size():
+		_character(kinds[i], Vector3(front + 10.0, GY + 1.0, c.z - 14.0 + i * 7.0), i, g)
+	_sfx_loop("MarketTune", "res://assets/sfx/stage_tune_loop.wav", Vector3(front + 10.0, 3.0, c.z), -10.0, 18.0, g)
+	# The lot: bays, parked cars, islands, light poles, cart corrals.
+	var paint := _mat(Color(0.92, 0.92, 0.88), 0.8)
+	var island := _mat(Color(0.3, 0.5, 0.22), 0.9)
+	var curb := _mat(Color(0.75, 0.75, 0.72), 0.8)
+	var pole := _mat(Color(0.55, 0.56, 0.58), 0.4, 0.7)
+	var lamp := _mat(Color(1.0, 0.95, 0.8), 0.3, 0.0, 1.5)
+	var n := 0
+	for row in 5:
+		var rz := -64.0 + row * 28.0
+		var x := -126.0
+		while x < -46.0:
+			for f: float in [-1.0, 1.0]:
+				var p := Vector3(x, GY, rz + f * 3.2)
+				if _road_clear(p.x, p.z) > 4.0:
+					_own(_mi("Bay", _box(Vector3(0.15, 0.04, 6.0)), paint, Transform3D(Basis.IDENTITY, p + Vector3(-1.6, 0.03, 0))), g)
+					if rng.randf() < 0.6:
+						_parked(p, 0.0 if f > 0.0 else PI, n, g)
+					n += 1
+			x += 3.4
+		# Islands at the row ends with a light pole; a cart corral midway.
+		for ix: float in [-130.0, -88.0, -48.0]:
+			var p := Vector3(ix, GY, rz)
+			if _road_clear(p.x, p.z) > 5.0:
+				_solid_box("IslandCurb", Vector3(3.4, 0.4, 7.4), Transform3D(Basis.IDENTITY, p + Vector3(0, 0.2, 0)), curb, g)
+				_own(_mi("Island", _box(Vector3(3.0, 0.45, 7.0)), island, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.23, 0))), g)
+				_own(_mi("LotPole", _cyl(0.18, 10.0, 0.14, 8), pole, Transform3D(Basis.IDENTITY, p + Vector3(0, 5.0, 0))), g)
+				_own(_mi("LotLamp", _box(Vector3(2.0, 0.3, 1.0)), lamp, Transform3D(Basis.IDENTITY, p + Vector3(0, 10.0, 0))), g)
+		var cp := Vector3(-80, GY, rz)
+		if _road_clear(cp.x, cp.z) > 5.0:
+			_own(_mi("Corral", _box(Vector3(2.4, 1.1, 6.0)), _mat(Color(0.2, 0.35, 0.6), 0.5, 0.4), Transform3D(Basis.IDENTITY, cp + Vector3(0, 0.55, 0))), g)
+			for k in 4:
+				_own(_mi("Cart", _box(Vector3(1.0, 1.0, 1.4)), _mat(Color(0.75, 0.75, 0.78), 0.3, 0.8), Transform3D(Basis.IDENTITY, cp + Vector3(0, 0.6, -2.0 + k * 1.3))), g)
+	# A few strays out in the lot (outside the barriers).
+	for i in 10:
+		var p := Vector3(rng.randf_range(-170, -40), GY, rng.randf_range(-100, 120))
+		if _road_clear(p.x, p.z) > 4.0 and _free(p.x, p.z, 1.0):
+			_own(_mi("StrayCart", _box(Vector3(1.0, 1.0, 1.4)), _mat(Color(0.75, 0.75, 0.78), 0.3, 0.8), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(0, 0.6, 0))), g)
+	_sfx_loop("LotCrowd", "res://assets/sfx/crowd_murmur_loop.wav", Vector3(-165, 3, 0), -16.0, 25.0, g)
+
+
+func _character(kind: String, pos: Vector3, i: int, g: Node) -> void:
+	var fig := Node3D.new()
+	fig.name = "Character%d" % i
+	fig.set_script(load("res://scripts/animatronic.gd"))
+	fig.set("tempo", 1.6 + i * 0.15)
+	fig.set("offset", i * 0.7)
+	fig.position = pos
+	fig.rotation.y = PI * 0.5      # facing the lot (+x)
+	var body_c: Color = {"cow": Color(0.95, 0.95, 0.95), "carton": Color(0.95, 0.95, 1.0), "banana": Color(1.0, 0.88, 0.2), "chicken": Color(1.0, 0.95, 0.85)}[kind]
+	var body_mesh: Mesh = _box(Vector3(2.2, 3.6, 2.2))
+	if kind != "carton":
+		body_mesh = _cyl(1.1, 3.4, 1.2, 10)
+	fig.add_child(_mi("Body", body_mesh, _mat(body_c, 0.7), Transform3D(Basis.IDENTITY, Vector3(0, 1.8, 0))))
+	if kind == "cow":
+		for k in 3:
+			fig.add_child(_mi("Spot", _sphere(0.45, 6), _mat(Color(0.08, 0.08, 0.08)), Transform3D(Basis.IDENTITY, Vector3(-0.5 + k * 0.5, 1.3 + (k % 2) * 1.0, -1.0))))
+	if kind == "carton":
+		fig.add_child(_mi("Label", _box(Vector3(2.25, 1.0, 2.25)), _mat(Color(0.2, 0.45, 0.9)), Transform3D(Basis.IDENTITY, Vector3(0, 1.8, 0))))
+	var head := Node3D.new()
+	head.name = "Head"
+	head.position = Vector3(0, 4.1, 0)
+	head.add_child(_mi("Face", _sphere(1.0, 10), _mat(body_c, 0.7)))
+	head.add_child(_mi("EyeL", _sphere(0.18, 6), _mat(Color(0.05, 0.05, 0.05)), Transform3D(Basis.IDENTITY, Vector3(-0.35, 0.2, -0.9))))
+	head.add_child(_mi("EyeR", _sphere(0.18, 6), _mat(Color(0.05, 0.05, 0.05)), Transform3D(Basis.IDENTITY, Vector3(0.35, 0.2, -0.9))))
+	if kind == "cow":
+		for s: float in [-1.0, 1.0]:
+			head.add_child(_mi("Horn", _cyl(0.1, 0.6, 0.15, 6), _mat(Color(0.9, 0.85, 0.6)), Transform3D(Basis(Vector3.FORWARD, s * 0.5), Vector3(s * 0.6, 0.9, 0))))
+	if kind == "chicken":
+		head.add_child(_mi("Comb", _box(Vector3(0.2, 0.6, 0.8)), _mat(Color(0.9, 0.1, 0.1)), Transform3D(Basis.IDENTITY, Vector3(0, 1.0, 0))))
+		head.add_child(_mi("Beak", _box(Vector3(0.4, 0.3, 0.6)), _mat(Color(1.0, 0.6, 0.1)), Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.1))))
+	fig.add_child(head)
+	for s: float in [-1.0, 1.0]:
+		var arm := Node3D.new()
+		arm.name = "ArmL" if s < 0.0 else "ArmR"
+		arm.position = Vector3(s * 1.3, 3.0, 0)
+		arm.add_child(_mi("Arm", _box(Vector3(0.4, 1.8, 0.4)), _mat(body_c.darkened(0.1), 0.7), Transform3D(Basis.IDENTITY, Vector3(0, -0.8, 0))))
+		fig.add_child(arm)
+	_own(fig, g)
+
+
+# ---- Sector 4: the northern straight's big-box stores
+func _big_boxes() -> void:
+	var g := _group("BigBoxes")
+	var specs := [
+		[Vector3(-118, 8, 250), Vector3(70, 16, 90), "MEGA HOME & GARDEN", Color(0.95, 0.5, 0.1)],
+		[Vector3(150, 8, 250), Vector3(80, 16, 110), "ELECTRO CITY", Color(0.15, 0.35, 0.8)],
+		[Vector3(150, 7, 420), Vector3(70, 14, 80), "WAREHOUSE CLUB", Color(0.8, 0.15, 0.15)],
+		[Vector3(-150, 7, 470), Vector3(80, 14, 70), "SPORTS DEPOT", Color(0.1, 0.55, 0.3)],
+		[Vector3(130, 6, 560), Vector3(70, 12, 60), "FURNITURE BARN", Color(0.55, 0.35, 0.2)],
+	]
+	for i in specs.size():
+		var sp: Array = specs[i]
+		var c: Vector3 = sp[0]
+		var s: Vector3 = sp[1]
+		_solid_box("BigBox%d" % i, s, Transform3D(Basis.IDENTITY, Vector3(c.x, GY + s.y * 0.5, c.z)), _mat(Color(0.82, 0.8, 0.76), 0.8), g)
+		var face := Vector3(-signf(c.x), 0, 0)
+		var fx := c.x - signf(c.x) * (s.x * 0.5 + 0.1)
+		_own(_mi("Band", _box(Vector3(0.3, 3.0, s.z)), _mat(sp[3], 0.5), Transform3D(Basis.IDENTITY, Vector3(fx, GY + s.y - 2.0, c.z))), g)
+		_label(sp[2], Vector3(fx - signf(c.x) * 0.3, GY + s.y - 2.0, c.z), face, 220, Color(1, 1, 1), g)
+		_taken.append(Rect2(c.x - s.x * 0.5, c.z - s.z * 0.5, s.x, s.z))
+		_pylon(String(sp[2]).get_slice(" ", 0), Vector3(signf(c.x) * 34.0 if c.z < 330.0 else c.x - signf(c.x) * (s.x * 0.5 + 12.0), GY, c.z - s.z * 0.3), 16.0, i + 3, g)
+
+
+# ---- Sector 5: the interchange
+func _interchange() -> void:
+	var g := _group("Interchange")
+	var green := _mat(Color(0.05, 0.4, 0.2), 0.6)
+	var steel := _mat(Color(0.6, 0.61, 0.63), 0.4, 0.7)
+	# Overhead gantries over the northbound lanes: warning, then the exit.
+	for spec in [[220.0, "LOOP RAMP  1/4 MILE", "SOUTH 67  BERLIN"], [300.0, "EXIT  >  LOOP  25 MPH", "BRAKE NOW"]]:
+		var z: float = spec[0]
+		for x: float in [NB - HW * 0.5 - 2.0, NB + HW * 0.5 + 1.5]:
+			_solid_box("GantryLeg", Vector3(0.8, 10.0, 0.8), Transform3D(Basis.IDENTITY, Vector3(x, GY + 5.0, z)), steel, g)
+		_own(_mi("GantryBeam", _box(Vector3(HW + 5.0, 0.8, 0.8)), steel, Transform3D(Basis.IDENTITY, Vector3(NB, GY + 9.6, z))), g)
+		for k in 2:
+			var bx := NB - 4.5 + k * 9.0
+			_own(_mi("GantrySign", _box(Vector3(8.0, 3.4, 0.3)), green, Transform3D(Basis.IDENTITY, Vector3(bx, GY + 8.0, z - 0.5))), g)
+			_label(spec[1 + k], Vector3(bx, GY + 8.0, z - 0.7), Vector3(0, 0, -1), 28, Color(1, 1, 1), g)
+	# Chevrons round the outside of the loop.
+	var yellow := _mat(Color(1.0, 0.85, 0.1), 0.5, 0.0, 0.4)
+	for i in 10:
+		var a := deg_to_rad(20.0 + i * 25.0)
+		var p := Vector3(LOOP_C.x + (LOOP_R + 11.0) * cos(a), 0.0, LOOP_C.y + (LOOP_R + 11.0) * sin(a))
+		p.y = _ground_at(p.x, p.z)
+		var holder := Node3D.new()
+		holder.name = "Chevron%d" % i
+		holder.transform = Transform3D(Basis.looking_at(Vector3(cos(a), 0, sin(a)), Vector3.UP), p)
+		holder.add_child(_mi("Post", _cyl(0.12, 3.0, -1.0, 6), steel, Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 0))))
+		holder.add_child(_mi("Board", _box(Vector3(1.6, 1.6, 0.1)), yellow, Transform3D(Basis.IDENTITY, Vector3(0, 3.4, 0))))
+		_own(holder, g)
+		var l := _label(">", p + Vector3(0, 3.4, 0) - Vector3(cos(a), 0, sin(a)) * 0.08, -Vector3(cos(a), 0, sin(a)), 120, Color(0.05, 0.05, 0.05), g)
+		l.outline_size = 0
+	# The bridge: a pier in the median, abutments, a sign on its face.
+	var concrete := _mat(Color(0.7, 0.69, 0.66), 0.85)
+	_solid_box("Pier", Vector3(3.0, BRIDGE_Y - 1.0, 10.0), Transform3D(Basis.IDENTITY, Vector3(0, GY + (BRIDGE_Y - 1.0 - GY) * 0.5, BRIDGE_Z)), concrete, g)
+	for x: float in [-30.0, 33.0]:
+		_solid_box("Abutment", Vector3(3.0, BRIDGE_Y - 1.0, 16.0), Transform3D(Basis.IDENTITY, Vector3(x, GY + (BRIDGE_Y - 1.0 - GY) * 0.5, BRIDGE_Z)), concrete, g)
+	_label("BERLIN TPKE  67", Vector3(NB, BRIDGE_Y - 1.6, BRIDGE_Z - 7.6), Vector3(0, 0, -1), 90, Color(1, 1, 1), g)
+	# A last sign before the merge.
+	_own(_mi("MergeSign", _box(Vector3(5.0, 2.4, 0.2)), green, Transform3D(Basis.IDENTITY, Vector3(52, GY + 4.0, 236))), g)
+	_label("SOUTH 67  MERGE LEFT", Vector3(52, GY + 4.0, 235.85), Vector3(0, 0, 1), 40, Color(1, 1, 1), g)
+	_solid_cyl("MergePost", 0.15, 3.0, Vector3(52, GY + 1.5, 236.3), steel, g)
+
+
+# ---- light, predictable traffic: shoppers in the right lane
+func _traffic() -> void:
+	var g := _group("Traffic")
+	var fleet := [["car", 19.0, 0.55, 0.14], ["truck", 15.0, 0.5, 0.3], ["car", 20.0, -0.5, 0.47],
+		["bus", 16.0, 0.5, 0.62], ["car", 18.0, 0.6, 0.78]]
+	var i := 0
+	for v in fleet:
+		_vehicle(v[0], float(v[1]), float(v[2]), float(v[3]) * road_len, g, i)
+		i += 1
+
+
+func _vehicle(kind: String, speed: float, lane: float, at: float, parent: Node, i: int) -> Node:
+	var size: Vector3 = {"truck": Vector3(3.0, 4.0, 12.0), "bus": Vector3(3.0, 3.6, 13.0), "car": Vector3(2.3, 1.7, 4.8)}[kind]
+	var v := AnimatableBody3D.new()
+	v.name = "%s%d" % [kind.capitalize(), i]
+	v.set_script(load("res://scripts/traffic.gd"))
+	v.set("size", size)
+	v.set("speed", speed)
+	v.set("lane", lane)
+	v.set("start_at", at)
+	var body_col: Color = FUN[(i * 2 + 1) % FUN.size()].darkened(0.15)
+	match kind:
+		"truck":
+			v.add_child(_mi("Cab", _box(Vector3(size.x, 3.0, 3.0)), _mat(body_col, 0.4, 0.3), Transform3D(Basis.IDENTITY, Vector3(0, 1.8, -size.z * 0.5 + 1.5))))
+			v.add_child(_mi("Box", _box(Vector3(size.x, size.y, size.z - 3.4)), _mat(Color(0.92, 0.92, 0.9), 0.6), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5 + 0.2, 1.7))))
+			var tag := Label3D.new()
+			tag.text = "FURNITURE BARN"
+			tag.font_size = 60
+			tag.pixel_size = 0.02
+			tag.modulate = Color(0.55, 0.3, 0.15)
+			tag.transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(size.x * 0.5 + 0.05, size.y * 0.6, 1.7))
+			v.add_child(tag)
+		"bus":
+			v.add_child(_mi("Body", _box(size), _mat(Color(0.2, 0.45, 0.85), 0.5), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5 + 0.2, 0))))
+			v.add_child(_mi("Windows", _box(Vector3(size.x + 0.05, 1.0, size.z - 2.0)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, size.y - 0.6, 0))))
+		_:
+			v.add_child(_mi("Body", _box(Vector3(size.x, 1.0, size.z)), _mat(body_col, 0.35, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, 0.7, 0))))
+			v.add_child(_mi("Cabin", _box(Vector3(size.x - 0.2, 0.8, size.z * 0.5)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 0.2))))
+	for s: float in [-1.0, 1.0]:
+		v.add_child(_mi("Tail", _box(Vector3(0.5, 0.3, 0.1)), _mat(Color(1.0, 0.1, 0.05), 0.3, 0.0, 3.0), Transform3D(Basis.IDENTITY, Vector3(s * (size.x * 0.5 - 0.4), 0.9, size.z * 0.5 + 0.05))))
+	_own(v, parent)
+	v.set("path", v.get_path_to(main_path))
+	v.set("route", v.get_path_to(main_path))
+	return v
