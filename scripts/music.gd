@@ -61,7 +61,7 @@ const CREDITS := {
 	"pantheon": "Music: \"Hero in a Box\" by Rauel Crespo",
 	"clinton": "Music: \"Salt & Honey\" by Rauel Crespo",
 }
-const BASE_DB := -7.0
+const BASE_DB := -4.0
 const FADE_TIME := 1.2
 
 ## The track that's playing ("menu", "race" or "").

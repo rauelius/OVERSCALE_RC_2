@@ -52,6 +52,15 @@ func steer_toward(path: Path3D, lookahead: float) -> void:
 
 func _physics_process(_d: float) -> bool:
 	f += 1
+	# Mix checks (with --write-movie): MIX_SOLO=music|sfx|ambience mutes the
+	# other buses so each one's level can be measured on its own (re-applied
+	# every frame, since the settings can reset the buses).
+	var solo := OS.get_environment("MIX_SOLO")
+	if solo != "":
+		for b in ["Music", "SFX", "Ambience"]:
+			var bi := AudioServer.get_bus_index(b)
+			if bi >= 0:
+				AudioServer.set_bus_mute(bi, b.to_lower() != solo)
 	if f == 2:
 		for r in rm.racers:
 			var nm: String = r.name

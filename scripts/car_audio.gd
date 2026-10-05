@@ -35,7 +35,7 @@ extends Node3D
 ## Chance of an exhaust pop on a full-throttle upshift.
 @export var backfire_chance := 0.35
 ## Engine loudness (dB) at full throttle; off the gas is quieter.
-@export var engine_db := -7.0
+@export var engine_db := -12.0
 
 const SFX := "res://assets/sfx/"
 ## Loudness of each surface's rolling sound at low speed (dB).
@@ -264,7 +264,11 @@ func _loop(sound: String, db: float) -> AudioStreamPlayer3D:
 	# Looping is switched on in each *_loop.wav file's import settings.
 	p.stream = load(SFX + sound + ".wav")
 	p.volume_db = db + volume_offset_db
+	# Start it now: the player is already in the tree, so autoplay (which
+	# only fires on entering the tree) would never start it.
 	p.autoplay = true
+	if p.is_inside_tree():
+		p.play()
 	return p
 
 
