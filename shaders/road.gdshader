@@ -7,7 +7,8 @@ render_mode cull_disabled;
 // 7 = mountain gravel, 8 = castle stone, 9 = grass/dirt trail,
 // 10 = mall tile, 11 = marble, 12 = carpet, 13 = concrete, 14 = wet sand,
 // 15 = soft sand, 16 = mud, 17 = escalator steel, 18 = shallow water,
-// 19/20 = shore, 22 = pinball playfield, 23 = arcade carpet.
+// 19/20 = shore, 22 = pinball playfield, 23 = arcade carpet,
+// 24 = steel deck plate (hazard-striped edges), 25 = steel grating.
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -225,6 +226,32 @@ void fragment() {
 		ALBEDO = col;
 		EMISSION = (vec3(0.1, 0.85, 0.95) * s1 + vec3(0.95, 0.2, 0.75) * s2) * 0.25;
 		ROUGHNESS = 1.0;
+	} else if (style == 24) {
+		// Steel deck plate: diamond tread, panel seams, yellow/black edges.
+		vec2 p = vec2(x, d);
+		vec2 q = vec2(p.x + p.y, p.x - p.y) * 2.2;
+		float tread = step(0.8, abs(sin(q.x)) * abs(sin(q.y)));
+		float seam = band(fract(d / 8.0), 0.0, 0.004) + band(fract(d / 8.0), 1.0, 0.004);
+		vec3 col = vec3(0.42, 0.43, 0.45) * (0.9 + 0.15 * noise2(p * 0.2)) + vec3(0.06) * tread;
+		col = mix(col, vec3(0.22), clamp(seam, 0.0, 1.0));
+		float edge = 1.0 - step(0.9, min(x, w - x));
+		float stripe = step(0.5, fract((d + x) * 0.5));
+		col = mix(col, mix(vec3(0.05), vec3(0.95, 0.75, 0.1), stripe), edge);
+		ALBEDO = col;
+		METALLIC = 0.6;
+		ROUGHNESS = 0.45;
+	} else if (style == 25) {
+		// Steel grating on the connectors: a dark open grid.
+		vec2 p = vec2(x, d);
+		float gx = band(fract(p.x / 0.6), 0.5, 0.12);
+		float gy = band(fract(p.y / 0.6), 0.5, 0.12);
+		float bars = max(gx, gy);
+		vec3 col = mix(vec3(0.05, 0.05, 0.06), vec3(0.5, 0.52, 0.55), bars);
+		float edge = 1.0 - step(0.6, min(x, w - x));
+		col = mix(col, vec3(0.95, 0.75, 0.1), edge);
+		ALBEDO = col;
+		METALLIC = 0.5;
+		ROUGHNESS = 0.5;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);
