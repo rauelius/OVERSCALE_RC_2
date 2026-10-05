@@ -38,6 +38,51 @@ const TRACKS := [
 	{"id": "dudleytown", "name": "Dudleytown", "place": "Cornwall, CT",
 		"music": "dudleytown", "stars": 5, "laps": 3,
 		"blurb": "An abandoned village under the canopy: foundations, a rotting boardwalk, the manor ruins and the flooded cellar. Something is watching."},
+	{"id": "jesters_courtyard", "name": "Jester's Courtyard 2001", "place": "Meriden, CT",
+		"music": "jester", "stars": 4, "laps": 3,
+		"blurb": "A dead family fun center after dark: the arcade, the ball pit, the back lot, a giant pinball machine and the animatronic stage."},
+	{"id": "falcon_field", "name": "Falcon Field", "place": "Meriden, CT",
+		"music": "falcon", "stars": 5, "laps": 3,
+		"blurb": "Off the runway and into the sky: drone to drone on floating decks, through a flying airliner, down to the rooftop."},
+	{"id": "i84_waterbury", "name": "I-84 Waterbury", "place": "Waterbury, CT",
+		"music": "i84", "stars": 6, "laps": 3,
+		"blurb": "The hardest road course: interstate traffic, downtown streets, a crumbling mall, the parking garage and back onto the highway."},
+	{"id": "jeremy_swamp_road", "name": "Jeremy Swamp Road", "place": "Southbury, CT",
+		"music": "swamp", "stars": 4, "laps": 3,
+		"blurb": "A backwoods road the swamp is taking back: rickety bridges, the old mill, flooded stretches and something in the water."},
+	{"id": "foxwood_casino", "name": "Foxwood Casino", "place": "Mashantucket, CT",
+		"music": "casino", "stars": 4, "laps": 3,
+		"blurb": "Quiet forest roads into total sensory overload: the casino floor, the bingo hall, the hotel atrium, the roof and the garage."},
+	{"id": "mystic_aquarium", "name": "Mystic Aquarium", "place": "Mystic, CT",
+		"music": "aquarium", "stars": 3, "laps": 3,
+		"blurb": "A flowing scenic run: the coast road, under the tanks, past the belugas and the sea lions, the river walk and the drawbridge."},
+	{"id": "wadsworth_museum", "short": "Wadsworth Museum", "name": "Wadsworth Museum of Art", "place": "Hartford, CT",
+		"music": "wadsworth", "stars": 4, "laps": 3,
+		"blurb": "Marble halls, old masters and the sculpture court, until a door in the modern wing opens onto the void."},
+	{"id": "berlin_turnpike", "name": "67 Berlin Turnpike", "place": "Berlin, CT",
+		"music": "berlin", "stars": 2, "laps": 3,
+		"blurb": "The easy speed course: wide commercial highway, parking lots, roadside attractions and the interchange."},
+	{"id": "zen_leaf", "name": "Zen Leaf Shop", "place": "Meriden, CT",
+		"music": "zenleaf", "stars": 3, "laps": 3,
+		"blurb": "A clean retail store that turns into giant leaf platforms and glowing organic tunnels."},
+	{"id": "mw_hospital", "short": "M-W Hospital", "name": "Meriden-Wallingford Hospital", "place": "Meriden, CT",
+		"music": "hospital", "stars": 5, "laps": 3,
+		"blurb": "A deserted hospital coming apart around you: the ER, the corridors, the flooded basement, the service shaft and the fire escape."},
+	{"id": "powder_ridge", "name": "Powder Ridge", "place": "Middlefield, CT",
+		"music": "powder", "stars": 4, "laps": 3,
+		"blurb": "Downhill momentum and tricks: summit, snow tunnel, half-pipe, terrain park and night skiing."},
+	{"id": "intl_silver", "short": "International Silver", "name": "International Silver Company", "place": "Meriden, CT",
+		"music": "silver", "stars": 4, "laps": 3,
+		"blurb": "A factory that never stopped: conveyors, the giant presses, the foundry and the polishing wing. Time it right."},
+	{"id": "captain_kidd", "short": "Captain Kidd's Lane", "name": "Captain Kidd's Treasure Lane", "place": "Milford, CT",
+		"music": "kidd", "stars": 4, "laps": 3,
+		"blurb": "Across the tidal causeway to Charles Island: ruins in the woods, the sea cave and a pirate ship. Mind the tide."},
+	{"id": "greenwich_pantheon", "name": "Greenwich Pantheon", "place": "Greenwich, CT",
+		"music": "pantheon", "stars": 4, "laps": 3,
+		"blurb": "Old money at speed: Greenwich Avenue, the backcountry, the polo grounds, the marina and an impossible private rotunda."},
+	{"id": "clintons_crossing", "name": "Clinton's Crossing", "place": "Clinton, CT",
+		"music": "clinton", "stars": 3, "laps": 3,
+		"blurb": "A relaxed seaside run: the old town center, the outlets, the harbor and the beach."},
 ]
 
 
@@ -65,5 +110,11 @@ static func laps_text(t: Dictionary) -> String:
 	return "Point to point" if int(t.laps) == 0 else "%d laps" % int(t.laps)
 
 
+## The name on a track card (long names have a shorter one).
+static func card_name(t: Dictionary) -> String:
+	return String(t.get("short", t.name))
+
+
 static func stars_text(t: Dictionary) -> String:
-	return "★".repeat(int(t.stars)) + "☆".repeat(5 - int(t.stars))
+	# Out of five; a few tracks are off the scale and get a sixth star.
+	return "★".repeat(int(t.stars)) + "☆".repeat(maxi(0, 5 - int(t.stars)))

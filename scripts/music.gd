@@ -16,6 +16,21 @@ const TRACKS := {
 	"beach": "res://assets/music/aquarium_hell.mp3",            # Hammonasset Beach
 	"castle": "res://assets/music/sanctuary_closed.mp3",        # Gillette Castle
 	"dudleytown": "res://assets/music/bury_the_bright_one.mp3",
+	"jester": "res://assets/music/where_is_my_head.mp3",
+	"falcon": "res://assets/music/paper_lies.mp3",
+	"i84": "res://assets/music/tricks_are_for_kids.mp3",
+	"swamp": "res://assets/music/daemons.mp3",
+	"casino": "res://assets/music/sparks_for_stars.mp3",
+	"aquarium": "res://assets/music/upgraded_kicks.mp3",
+	"wadsworth": "res://assets/music/read_past_commas.mp3",
+	"berlin": "res://assets/music/you_gotta_believe.mp3",
+	"zenleaf": "res://assets/music/small_things_hard_lessons.mp3",
+	"hospital": "res://assets/music/they_didnt_come_with_me.mp3",
+	"powder": "res://assets/music/want_you_toxic.mp3",
+	"silver": "res://assets/music/life_on_pause.mp3",
+	"kidd": "res://assets/music/physics_won.mp3",
+	"pantheon": "res://assets/music/hero_in_a_box.mp3",
+	"clinton": "res://assets/music/salt_and_honey.mp3",
 }
 ## Shown on the main menu.
 const CREDITS := {
@@ -30,6 +45,21 @@ const CREDITS := {
 	"beach": "Music: \"Aquarium Hell\" by Rauel Crespo",
 	"castle": "Music: \"Sanctuary Closed\" by Rauel Crespo",
 	"dudleytown": "Music: \"Bury the Bright One\" by Rauel Crespo",
+	"jester": "Music: \"Where Is My Head\" by Rauel Crespo",
+	"falcon": "Music: \"Paper Lies\" by Rauel Crespo",
+	"i84": "Music: \"Tricks Are for Kids\" by Rauel Crespo",
+	"swamp": "Music: \"Daemons\" by Rauel Crespo",
+	"casino": "Music: \"Sparks for Stars\" by Rauel Crespo",
+	"aquarium": "Music: \"Upgraded Kicks\" by Rauel Crespo",
+	"wadsworth": "Music: \"Read Past Commas\" by Rauel Crespo",
+	"berlin": "Music: \"You Gotta Believe\" by Rauel Crespo",
+	"zenleaf": "Music: \"Small Things & Hard Lessons\" by Rauel Crespo",
+	"hospital": "Music: \"They Didn't Come With Me\" by Rauel Crespo",
+	"powder": "Music: \"Want You Toxic\" by Rauel Crespo",
+	"silver": "Music: \"Life on Pause\" by Rauel Crespo",
+	"kidd": "Music: \"Physics Won\" by Rauel Crespo",
+	"pantheon": "Music: \"Hero in a Box\" by Rauel Crespo",
+	"clinton": "Music: \"Salt & Honey\" by Rauel Crespo",
 }
 const BASE_DB := -7.0
 const FADE_TIME := 1.2

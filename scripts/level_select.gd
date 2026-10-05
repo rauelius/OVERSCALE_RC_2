@@ -5,7 +5,8 @@ extends Control
 ## button) switch between Race and Time Trial; B / Esc goes back.
 
 const CARD_SIZE := Vector2(180, 148)
-const COLUMNS := 4
+const COLUMNS := 5
+const VISIBLE_ROWS := 4   # more rows scroll (25 tracks = 5 rows)
 const GOLD := Color(1.0, 0.85, 0.35)
 
 var _cards: Array[Button] = []
@@ -18,7 +19,9 @@ var _detail_info: Label
 var _detail_blurb: Label
 var _detail_times: Label
 var _detail_go: Label
+var _detail_count: Label
 var _selected := 0
+var _scroll: ScrollContainer
 static var last_selected := 0   # come back to the same card after a race
 
 
@@ -60,12 +63,24 @@ func _ready() -> void:
 	_update_mode()
 
 	# The card grid.
+	# Inside a scroll box that follows the focused card, so any number of
+	# tracks fits; the margin keeps the gold focus border from being clipped.
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(34, 94)
+	scroll.size = Vector2(COLUMNS * (CARD_SIZE.x + 14) + 14, VISIBLE_ROWS * (CARD_SIZE.y + 14) + 4)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	add_child(scroll)
+	_scroll = scroll
+	var pad := MarginContainer.new()
+	for side: String in ["left", "top", "right", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 6)
+	scroll.add_child(pad)
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 14)
-	grid.position = Vector2(40, 100)
-	add_child(grid)
+	pad.add_child(grid)
 	for i in TrackCatalog.TRACKS.size():
 		var card := _make_card(TrackCatalog.TRACKS[i], i)
 		grid.add_child(card)
@@ -90,6 +105,7 @@ func _ready() -> void:
 	_selected = clampi(last_selected, 0, _cards.size() - 1)
 	_cards[_selected].grab_focus()
 	_show(_selected)
+	_scroll_to.call_deferred(_selected)
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track("menu")
@@ -146,7 +162,8 @@ func _make_card(t: Dictionary, index: int) -> Button:
 		soon.offset_top = 52
 		soon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		soon.add_theme_color_override("font_color", GOLD)
-	var name_l := _label(col, t.name, 17 if String(t.name).length() <= 15 else 15)
+	var nm := TrackCatalog.card_name(t)
+	var name_l := _label(col, nm, 17 if nm.length() <= 15 else (15 if nm.length() <= 20 else 14))
 	name_l.clip_text = true
 	var stars := _label(col, TrackCatalog.stars_text(t), 14)
 	stars.add_theme_color_override("font_color", GOLD if built else Color(0.7, 0.65, 0.55))
@@ -156,6 +173,13 @@ func _make_card(t: Dictionary, index: int) -> Button:
 	return b
 
 
+## Coming back from a race to a card further down: scroll to it once
+## the grid has its size.
+func _scroll_to(index: int) -> void:
+	await get_tree().process_frame
+	_scroll.ensure_control_visible(_cards[index])
+
+
 func _build_detail() -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _box(Color(0.1, 0.05, 0.1, 0.85), Color(1, 1, 1, 0.1), 2))
@@ -163,7 +187,7 @@ func _build_detail() -> void:
 	panel.offset_left = -470
 	panel.offset_right = -40
 	panel.offset_top = 100
-	panel.offset_bottom = 100 + CARD_SIZE.y * 3 + 28
+	panel.offset_bottom = 100 + VISIBLE_ROWS * (CARD_SIZE.y + 14) - 14
 	add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
@@ -173,6 +197,8 @@ func _build_detail() -> void:
 	_detail_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_detail_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	col.add_child(_detail_thumb)
+	_detail_count = _label(col, "", 14)
+	_detail_count.modulate = Color(1, 1, 1, 0.55)
 	_detail_name = _label(col, "", 30)
 	_detail_name.add_theme_color_override("font_color", GOLD)
 	_detail_place = _label(col, "", 18)
@@ -196,6 +222,7 @@ func _show(index: int) -> void:
 	_detail_thumb.texture = TrackCatalog.thumbnail(t)
 	_detail_thumb.modulate = Color.WHITE if built else Color(0.4, 0.4, 0.45)
 	_detail_name.text = t.name
+	_detail_count.text = "Track %d of %d" % [index + 1, TrackCatalog.TRACKS.size()]
 	_detail_place.text = t.place
 	_detail_stars.text = TrackCatalog.stars_text(t)
 	var song := String(Music.CREDITS.get(t.music, "")).trim_prefix("Music: ")
