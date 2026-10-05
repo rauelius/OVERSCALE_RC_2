@@ -336,6 +336,26 @@ void fragment() {
 			ALBEDO = col + vec3(sparkle * 0.5);
 			ROUGHNESS = 0.95;
 		}
+	} else if (style == 33) {
+		// A conveyor belt: dark rubber slats running along, steel side rails.
+		float slats = band(fract((d - TIME * 8.0) / 1.2), 0.5, 0.06);
+		float rail = 1.0 - smoothstep(0.3, 0.6, min(x, w - x));
+		vec3 col = mix(vec3(0.1, 0.1, 0.11), vec3(0.2, 0.2, 0.21), slats);
+		col = mix(col, vec3(0.55, 0.56, 0.58), rail);
+		float chevron = band(fract((d - TIME * 8.0) / 6.0 + abs(x - w * 0.5) * 0.08), 0.5, 0.05) * (1.0 - rail);
+		col = mix(col, vec3(0.95, 0.75, 0.1), chevron * 0.8);
+		ALBEDO = col;
+		ROUGHNESS = 0.7;
+		METALLIC = rail * 0.7;
+	} else if (style == 34) {
+		// Polishing-wing floor: concrete under a film of fine silver dust.
+		vec2 p = vec2(x, d);
+		float n = noise2(p * 0.4) * 0.6 + noise2(p * 2.0) * 0.3;
+		float glint = step(0.97, hash(floor(p * 12.0)));
+		vec3 col = mix(vec3(0.5, 0.52, 0.55), vec3(0.72, 0.74, 0.78), n) + vec3(glint * 0.4);
+		ALBEDO = col;
+		ROUGHNESS = 0.3;
+		METALLIC = 0.45;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);
