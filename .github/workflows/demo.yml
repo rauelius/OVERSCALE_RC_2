@@ -53,11 +53,20 @@ jobs:
           zip -9 -r ../PocketRacing_Demo_Windows.zip PocketRacing_Demo
           ls -la ..
 
+      - name: Pick the release tag
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "DEMO_TAG=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          else
+            echo "DEMO_TAG=demo-$(date -u +%Y-%m-%d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          fi
+
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "Pocket Racing - Demo (${{ github.ref_name }})"
-          tag_name: ${{ github.ref_name }}
+          name: "Pocket Racing - Demo (${{ env.DEMO_TAG }})"
+          tag_name: ${{ env.DEMO_TAG }}
+          target_commitish: ${{ github.sha }}
           prerelease: true
           body: |
             Windows demo. Download **PocketRacing_Demo_Windows.zip** below, unzip it, and run PocketRacing.exe.
