@@ -251,7 +251,7 @@ const SURFACE_FEEL := {
 	"tile": [0.5, 1.0], "marble": [0.38, 1.0], "carpet": [1.15, 0.9],
 	"metal": [0.8, 0.82], "wet_sand": [1.0, 1.04], "soft_sand": [0.75, 0.7],
 	"mud": [0.55, 0.68], "water": [0.65, 0.78],
-	"playfield": [0.7, 1.04], "glass": [0.85, 1.0],
+	"playfield": [0.7, 1.04], "glass": [0.85, 1.0], "leaf": [0.85, 0.98],
 }
 
 

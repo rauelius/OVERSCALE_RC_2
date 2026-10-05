@@ -298,6 +298,20 @@ void fragment() {
 		ALBEDO = col;
 		EMISSION = edge_col * (edge * 2.5 + pulse * 0.6 + grid * 0.6);
 		ROUGHNESS = 0.2;
+	} else if (style == 29) {
+		// A giant leaf: deep green with the central vein, side veins
+		// running out to the edges, a faint glow along the veins.
+		float c = abs(x - w * 0.5);
+		float vein = 1.0 - smoothstep(0.15, 0.55, c);
+		float side_v = band(fract((d - c * 0.9) / 5.0), 0.5, 0.04) * smoothstep(0.6, 1.2, c);
+		float n = noise2(vec2(x, d) * 0.3) * 0.5 + noise2(vec2(x, d) * 1.6) * 0.2;
+		vec3 leaf = mix(vec3(0.12, 0.38, 0.12), vec3(0.2, 0.55, 0.18), n);
+		leaf = mix(leaf, vec3(0.08, 0.26, 0.08), smoothstep(w * 0.35, w * 0.5, c));
+		vec3 vein_col = vec3(0.55, 0.85, 0.35);
+		vec3 col = mix(leaf, vein_col, max(vein, side_v * 0.7));
+		ALBEDO = col;
+		EMISSION = vein_col * (vein * 0.35 + side_v * 0.25) * (0.7 + 0.3 * sin(TIME * 1.5 + d * 0.05));
+		ROUGHNESS = 0.55;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);
