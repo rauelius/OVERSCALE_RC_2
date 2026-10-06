@@ -298,6 +298,9 @@ var _launch_left := 0.0           # just popped off a crest: no floor snapping
 ## Fired by a Launcher: seconds of cannon flight left (boost and hover don't
 ## change the arc; steering only nudges you sideways).
 var cannon_left := 0.0
+## Hazards that deal with you themselves (mud with something lurking in it)
+## set this (Time.get_ticks_msec()) so the off-track reset leaves you be.
+var offtrack_excused_until := 0
 var _snap_length := 0.5           # the car's normal floor snap
 var _drift_direction := 0.0
 var _spawn_transform: Transform3D
@@ -469,7 +472,7 @@ func _physics_process(delta: float) -> void:
 	_since_land += delta
 	_update_weapons(delta)
 
-	if _just_pressed("reset") or global_position.y < kill_height:
+	if global_position.y < kill_height:
 		respawn()
 		return
 
@@ -504,7 +507,10 @@ func _physics_process(delta: float) -> void:
 	# walls and ceilings too.
 	up_direction = global_basis.y
 	var fall_speed := -velocity.dot(global_basis.y)
+	var pre_velocity := velocity
+	var pre_position := global_position
 	move_and_slide()
+	_keep_speed_over_seams(on_floor, pre_velocity, pre_position, delta)
 	_track_air(on_floor, fall_speed, delta)
 	_sync_speed_after_hits()
 	_try_start_grind()
@@ -1087,6 +1093,37 @@ func _track_air(was_on_floor: bool, fall_speed: float, delta: float) -> void:
 		_air_time = 0.0
 	else:
 		_air_time += delta
+
+
+## The road's collision is a triangle mesh; now and then the car catches a
+## seam between two triangles of the same smooth road and the physics stops
+## it dead for a frame (felt as a stutter, worst on long ribbons like the
+## Wadsworth void). If we were on the road before and after, touched
+## nothing but floor, and still lost most of our speed, it was a seam: keep
+## the speed.
+func _keep_speed_over_seams(was_on_floor: bool, before: Vector3, from: Vector3, delta: float) -> void:
+	if not was_on_floor or not is_on_floor() or is_on_wall() or before.length() < 10.0 or OS.has_environment("NOSEAM"):
+		return
+	for i in get_slide_collision_count():
+		var k := get_slide_collision(i)
+		if k.get_normal().dot(up_direction) < 0.85 or not (k.get_collider() is StaticBody3D):
+			return
+	var n := get_floor_normal()
+	var along := before - n * before.dot(n)
+	# Lost most of the speed: keep it.
+	if velocity.length() < before.length() * 0.7:
+		velocity = along
+	# Caught short this frame: finish the move along the road if it's free.
+	var want := along * delta
+	var moved := global_position - from
+	moved -= n * moved.dot(n)
+	if moved.length() < want.length() * 0.6:
+		var rest := want - moved
+		var lift := n * 0.06
+		var xf := global_transform
+		xf.origin += lift
+		if not test_move(xf, rest):
+			global_position += lift + rest
 
 
 func _sync_speed_after_hits() -> void:

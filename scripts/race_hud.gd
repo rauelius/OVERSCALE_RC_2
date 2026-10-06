@@ -6,6 +6,7 @@ extends CanvasLayer
 
 signal retry_pressed
 signal menu_pressed
+signal reset_pressed
 
 const GOOD := Color(0.35, 1.0, 0.45)
 const BAD := Color(1.0, 0.35, 0.3)
@@ -19,6 +20,7 @@ var _best_label: Label
 var _center: Label
 var _split: Label
 var _wrong: Label
+var _offtrack: Label
 var _finish: PanelContainer
 var _finish_text: Label
 var _pause: PanelContainer
@@ -92,6 +94,15 @@ func _ready() -> void:
 	_wrong.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wrong.visible = false
 
+	_offtrack = _label(self, "", 44)
+	_offtrack.modulate = GOLD
+	_offtrack.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_offtrack.offset_left = -400
+	_offtrack.offset_right = 400
+	_offtrack.offset_top = 120
+	_offtrack.offset_bottom = 180
+	_offtrack.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
 	_finish = _panel()
 	var fbox := _finish.get_child(0) as VBoxContainer
 	_finish_text = _label(fbox, "", 26)
@@ -105,6 +116,9 @@ func _ready() -> void:
 	var ptitle := _label(pbox, "PAUSED", 48)
 	ptitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(pbox, "Resume", func(): _set_paused(false))
+	_button(pbox, "Reset to checkpoint", func():
+		_set_paused(false)
+		reset_pressed.emit())
 	_button(pbox, "Restart", func(): retry_pressed.emit())
 	var settings_button := _button(pbox, "Settings", func(): pass)
 	settings_button.pressed.connect(func():
@@ -200,6 +214,11 @@ func show_race_finish(lines: Array[String], place: int, first_time: bool) -> voi
 
 func set_wrong_way(on: bool) -> void:
 	_wrong.visible = on
+
+
+## Off the track: "BACK TO THE TRACK" with the seconds left ("" hides it).
+func set_off_track(seconds_left: float) -> void:
+	_offtrack.text = "" if seconds_left < 0.0 else "BACK TO THE TRACK  %d" % ceili(seconds_left)
 
 
 func show_finish(total: float, lap_times: Array[float], best_lap: float, best_total: float, total_record: bool) -> void:

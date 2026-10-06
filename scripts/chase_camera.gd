@@ -165,16 +165,23 @@ func _pull_in(focus: Vector3, cam: Vector3) -> Vector3:
 		if c is CollisionObject3D:
 			ex.append((c as CollisionObject3D).get_rid())
 	ex.append(target.get_rid())
-	for _i in 6:
-		var q := PhysicsRayQueryParameters3D.create(focus, cam)
+	var dir := (cam - focus).normalized()
+	var from := focus
+	for _i in 8:
+		var q := PhysicsRayQueryParameters3D.create(from, cam)
 		q.exclude = ex
 		var hit := space.intersect_ray(q)
 		if hit.is_empty():
 			return cam
 		var col := hit.collider as Node
+		var p: Vector3 = hit.position
 		if _is_ground(col):
-			var p: Vector3 = hit.position
-			var dir := (cam - focus).normalized()
+			# A road's low barrier (a wall face, near the car's height) isn't
+			# worth jumping in for: look past it.
+			var n: Vector3 = hit.normal
+			if absf(n.dot(_cam_up)) < 0.5 and (p - target.global_position).dot(_cam_up) < 2.0:
+				from = p + dir * 0.05
+				continue
 			return focus + dir * maxf(1.2, focus.distance_to(p) - 0.4)
 		ex.append(hit.rid)
 	return cam

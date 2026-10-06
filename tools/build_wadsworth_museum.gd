@@ -49,8 +49,9 @@ func _configure() -> void:
 # ---------------------------------------------------------------- route
 func _route() -> void:
 	# Sector 1: the plaza in front of the Gothic facade. Short.
-	_pt(-16, 0.5, 82, 14, 8, "plaza", 0, 1, 3)
-	_pt(0, 0.5, 56, 16, 8, "start", 0, 1, 3)
+	# (Wide here so the whole starting grid is on the road.)
+	_pt(-16, 0.5, 82, 20, 8, "plaza", 0, 1, 3)
+	_pt(0, 0.5, 56, 20, 8, "start", 0, 1, 3)
 	_pt(0, 0.5, 30, 14, 8, "doors", 0, 1, 3)
 	# Sector 2: the Grand Hall. Marble: slippery.
 	_pt(0, 0.5, 2, 14, 11, "grand_hall", 0, 1, 3)

@@ -89,9 +89,12 @@ func _route() -> void:
 	_pt(-30, 2.5, -6, 12, 0, "bridge_w", 0, 0, 3)
 	_pt(-12, 2.5, 0, 12, 0, "leaf", 1, 0, 0)
 	_pt(12, 2.5, 0, 12, 0, "leaf_end", 0, 0, 3)
-	_pt(30, 2.4, 4, 12, 0, "bridge_e", 0, 0, 3)
+	_pt(30, 2.4, 4, 14, 0, "bridge_e", 0, 0, 3)
 	# Sector 7: the east bank, the whale, the tall ships, the coast.
-	_pt(42, 2.0, 26, 13, 0, "", 0, 1, 0)
+	# (Straight on past the bridge first: ramp the rising leaf and this is
+	# where you come down, not the field beyond the turn.)
+	_pt(54, 2.2, 6, 16, 0, "landing", 0, 1, 0)
+	_pt(60, 2.0, 32, 14, 0, "", 0, 1, 0)
 	_pt(46, 2.0, 70, 14, 0, "whale", 0, 1, 0)
 	_pt(48, 2.0, 120, 14, 0, "seaport", 0, 1, 0)
 	_pt(45, 2.0, 180, 16, 0, "", 0, 1, 0)
@@ -274,7 +277,8 @@ func _aquarium() -> void:
 				continue
 			var b := Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP)
 			_solid_box("TankFrame%d" % k, Vector3(5.0, 1.0, 9.0), Transform3D(b, p + Vector3(0, 0.5, 0)), _mat(Color(0.15, 0.18, 0.22)), g)
-			_own(_mi("Tank%d" % k, _box(Vector3(4.6, 8.0, 8.6)), _tank_water(), Transform3D(b, p + Vector3(0, 5.0, 0))), g)
+			# (Bottom a touch above the frame's top: the two used to fight.)
+			_own(_mi("Tank%d" % k, _box(Vector3(4.6, 7.9, 8.6)), _tank_water(), Transform3D(b, p + Vector3(0, 5.03, 0))), g)
 			_light("TankLight%d" % k, p + Vector3(0, 9.5, 0), Color(0.3, 0.75, 1.0), 1.2, 10.0, g)
 			var fish := Node3D.new()
 			fish.name = "Fish%d" % k
@@ -301,11 +305,16 @@ func _aquarium() -> void:
 		var dn := minf(d + 3.0, t1)
 		var f := _frame((d + dn) * 0.5)
 		var b := Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP)
-		_own(_mi("Tube", _cyl(7.2, dn - d + 0.2, -1.0, 20), glass, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), (f[0] as Vector3))), g)
+		# Open-ended: capped pieces put a glass disc across the road every 3 m.
+		var tube := _cyl(7.2, dn - d + 0.2, -1.0, 20)
+		tube.cap_top = false
+		tube.cap_bottom = false
+		_own(_mi("Tube", tube, glass, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), (f[0] as Vector3))), g)
 		d = dn
 	_corridor("TunnelWalls", t0, t1, 4.5, _mat(Color(0.1, 0.14, 0.2), 0.4), g, 0.4)
 	var tc: Vector3 = (_frame(_nd("tunnel"))[0] as Vector3)
-	_own(_mi("BigTank", _box(Vector3(46, 13, 66)), _tank_water(), Transform3D(Basis(Vector3.UP, 0.6), tc + Vector3(0, 6.5, 0))), g)
+	# (Its floor just under the road, not level with it.)
+	_own(_mi("BigTank", _box(Vector3(46, 13, 66)), _tank_water(), Transform3D(Basis(Vector3.UP, 0.6), tc + Vector3(0, 6.2, 0))), g)
 	var sea := Node3D.new()
 	sea.name = "TunnelLife"
 	sea.set_script(load("res://scripts/swimmers.gd"))
@@ -524,7 +533,7 @@ func _drawbridge() -> void:
 	lb.set_script(load("res://scripts/drawbridge.gd"))
 	lb.transform = Transform3D(Basis.looking_at(Vector3(1, 0, 0), Vector3.UP), hinge)
 	lb.set("length", 24.0)
-	lb.set("max_deg", 18.0)
+	lb.set("max_deg", 10.0)
 	lb.set_meta("surface", "metal")
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()

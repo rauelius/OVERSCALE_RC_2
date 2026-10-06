@@ -67,9 +67,10 @@ func _spiral_at(deg: float, r := RAMP_R) -> Vector3:
 
 func _route() -> void:
 	# Sector 1: the quiet wooded approach.
-	_pt(40, 3.0, 95, 12, 0, "road_in", 0, 1, 0)
-	_pt(-20, 3.0, 110, 12, 0, "start", 0, 1, 0)
-	_pt(-100, 3.0, 112, 12, 0, "towers_view", 0, 1, 3)
+	# (Wide and straight behind the line, so the whole grid is on the road.)
+	_pt(28, 3.0, 106, 20, 0, "road_in", 0, 1, 0)
+	_pt(-20, 3.0, 110, 20, 0, "start", 0, 1, 0)
+	_pt(-100, 3.0, 112, 14, 0, "towers_view", 0, 1, 3)
 	_pt(-150, 2.0, 75, 12, 0, "", 0, 1, 3)
 	_pt(-142, 1.0, 35, 12, 13, "service_road", 0, 1, 3)
 	# Sector 2: the casino floor.
@@ -455,6 +456,14 @@ func _atrium() -> void:
 		for i in segs:
 			var a := TAU * (float(i) + 0.5) / segs
 			var p := Vector3(ATRIUM.x + cos(a) * (ATRIUM_R - 1.4), y, ATRIUM.z + sin(a) * (ATRIUM_R - 1.4))
+			# Nothing across the doorways the road comes in and goes out by
+			# (a balcony and a lit door used to hang in the top exit).
+			var wp := Vector3(ATRIUM.x + cos(a) * ATRIUM_R, 0, ATRIUM.z + sin(a) * ATRIUM_R)
+			if absf(wp.x - 31.0) < 11.0:
+				if wp.z > ATRIUM.z and y < 9.0:
+					continue
+				if wp.z < ATRIUM.z and y > TOP_Y - 3.5 and y < TOP_Y + 8.5:
+					continue
 			_own(_mi("Balcony", _box(Vector3(TAU * ATRIUM_R / segs + 0.3, 0.4, 1.4)), ring, Transform3D(Basis(Vector3.UP, -a + PI * 0.5), p)), g)
 			if (i + f) % 3 == 0:
 				_own(_mi("Door", _box(Vector3(1.4, 2.6, 0.1)), _mat(Color(1.0, 0.85, 0.55), 0.4, 0.0, 0.8), Transform3D(Basis(Vector3.UP, -a + PI * 0.5), Vector3(ATRIUM.x + cos(a) * (ATRIUM_R - 0.85), y + 1.5, ATRIUM.z + sin(a) * (ATRIUM_R - 0.85)))), g)

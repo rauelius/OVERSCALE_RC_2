@@ -267,7 +267,7 @@ func _tower() -> void:
 		var basis := Basis(Vector3.UP, -a + PI * 0.5)
 		var pos := Vector3(TOWER.x + cos(a) * TOWER_R, 0, TOWER.y + sin(a) * TOWER_R)
 		var near_door := absf(wrapf(a - door_a, -PI, PI)) < 0.3
-		var near_exit := absf(wrapf(a - exit_a, -PI, PI)) < 0.32
+		var near_exit := absf(wrapf(a - exit_a, -PI, PI)) < 0.42
 		if near_door:
 			_solid_box("Wall%d" % i, Vector3(piece_w, h - 7.0, 2.0), Transform3D(basis, pos + Vector3(0, 7.0 + (h - 7.0) * 0.5, 0)), stone, g)
 		elif near_exit:
@@ -316,7 +316,12 @@ func _library() -> void:
 	var g := _group("Library")
 	var wood := _mat(Color(0.45, 0.3, 0.18), 0.8)
 	# The building: shell walls, the second-floor reading room floor.
-	_solid_box("LibraryFloor", Vector3(70, 0.6, 96), Transform3D(Basis.IDENTITY, Vector3(236, 9.6, -45)), _mat(Color(0.4, 0.2, 0.18)), g)
+	# (Cut back at the south-west corner, where the road leaves the stacks
+	# and drops out of the building: it used to hang over the road there and
+	# hide the turn.)
+	var floor_mat := _mat(Color(0.4, 0.2, 0.18))
+	_solid_box("LibraryFloor", Vector3(70, 0.6, 66), Transform3D(Basis.IDENTITY, Vector3(236, 9.6, -60)), floor_mat, g)
+	_solid_box("LibraryFloorS", Vector3(50, 0.6, 30), Transform3D(Basis.IDENTITY, Vector3(246, 9.6, -12)), floor_mat, g)
 	for spec in [[Vector3(236, 12, -95), Vector3(72, 24, 2)], [Vector3(272, 12, -45), Vector3(2, 24, 100)], [Vector3(236, 12, 4), Vector3(72, 24, 2)]]:
 		_solid_box("Shell", spec[1], Transform3D(Basis.IDENTITY, spec[0]), _brick(), g)
 	_solid_box("ShellWestA", Vector3(2, 24, 30), Transform3D(Basis.IDENTITY, Vector3(201, 12, -80)), _brick(), g)
@@ -445,4 +450,8 @@ func _tree_cover(g: Node) -> void:
 		var a := TAU * k / 18.0
 		var p := Vector3(110 + cos(a) * 230.0, 0, 20 + sin(a) * 210.0)
 		var h := rng.randf_range(12, 30)
-		_own(_mi("Block%d" % k, _box(Vector3(40, h, 30)), _mat(Color(0.6, 0.55, 0.5).lerp(Color(0.5, 0.35, 0.3), rng.randf())), Transform3D(Basis(Vector3.UP, a), p + Vector3(0, h * 0.5, 0))), g)
+		var bxf := Transform3D(Basis(Vector3.UP, a), p + Vector3(0, h * 0.5, 0))
+		var bmat := _mat(Color(0.6, 0.55, 0.5).lerp(Color(0.5, 0.35, 0.3), rng.randf()))
+		if not _box_clear(bxf, Vector3(40, h, 30), 3.0):
+			continue   # (one used to stand across the last turn)
+		_solid_box("Block%d" % k, Vector3(40, h, 30), bxf, bmat, g)

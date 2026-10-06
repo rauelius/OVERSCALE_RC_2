@@ -150,6 +150,7 @@ func _ready() -> void:
 			_sounds[n] = load(path)
 
 	hud.retry_pressed.connect(restart)
+	hud.reset_pressed.connect(func(): if state == State.RACING: car.respawn())
 	hud.menu_pressed.connect(go_to_menu)
 	hud.set_track(track_name, laps, _best_lap)
 	hud.set_place_visible(_is_race)
@@ -388,6 +389,7 @@ func _physics_process(delta: float) -> void:
 				if not _is_race:
 					_record_ghost()
 				_check_wrong_way(delta)
+				_check_off_track(delta)
 				ghost.set_time(race_time - _lap_start)
 				hud.update_times(lap, race_time - _lap_start, race_time)
 			if _is_race:
@@ -621,6 +623,59 @@ func _check_wrong_way(delta: float) -> void:
 		var along := car.velocity.dot((b - a).normalized())
 		_wrong_way = _wrong_way + delta if along < -6.0 else 0.0
 	hud.set_wrong_way(_wrong_way > 1.0)
+
+
+## Off the track for too long (on the grass, on a roof, lost in the air)
+## puts you back at the last checkpoint, so you never need a reset button.
+## How long you get, on the ground and in the air:
+const OFF_TRACK_GROUND := 2.5
+const OFF_TRACK_AIR := 6.0
+## How far past a road's edge counts as off it.
+const OFF_TRACK_MARGIN := 7.0
+var _roads: Array[RoadPath] = []
+var _off_time := 0.0
+var _off_far := false
+var _off_tick := 0
+
+
+func _check_off_track(delta: float) -> void:
+	if _roads.is_empty():
+		var root := car.owner if car.owner else get_parent()
+		var holder := root.get_node_or_null("Roads")
+		if holder:
+			for n in holder.find_children("*", "RoadPath", true, false):
+				_roads.append(n as RoadPath)
+		if _roads.is_empty():
+			return
+	_off_tick += 1
+	if _off_tick % 6 == 0:
+		_off_far = _far_from_roads(car.global_position)
+	# Grinding, wall riding, a cannon or launcher flight, or a hazard that
+	# deals with you itself (mud with something in it): not "off track".
+	var excused := car.is_grinding or car.wall_ride_left > 0.0 or car.cannon_left > 0.0 \
+			or car.offtrack_excused_until > Time.get_ticks_msec()
+	if _off_far and not excused and car.controls_enabled:
+		_off_time += delta / (OFF_TRACK_GROUND if car.is_on_floor() else OFF_TRACK_AIR)
+	else:
+		_off_time = maxf(_off_time - delta * 0.5, 0.0)
+	if _off_time >= 1.0:
+		_off_time = 0.0
+		car.respawn()
+	hud.set_off_track(OFF_TRACK_GROUND * (1.0 - _off_time) if _off_time > 0.25 else -1.0)
+
+
+func _far_from_roads(p: Vector3) -> bool:
+	for r in _roads:
+		if not r.is_visible_in_tree():
+			continue
+		var c := r.curve
+		if c == null or c.point_count < 2:
+			continue
+		var off := c.get_closest_offset(r.to_local(p))
+		var q := r.to_global(c.sample_baked(off))
+		if q.distance_to(p) < r.width_at(off) * 0.5 + OFF_TRACK_MARGIN:
+			return false
+	return true
 
 
 var _fireworks: AudioStreamPlayer

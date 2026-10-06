@@ -247,7 +247,11 @@ func _mill() -> void:
 		var top := Vector3(h.get_center().x, c.y + s.y * 0.5, h.get_center().y)
 		var shaft := _mat(Color(1.0, 0.95, 0.75, 0.12), 1.0, 0.0, 0.6)
 		shaft.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_own(_mi("Sunbeam", _box(Vector3(h.size.x * 0.8, s.y, h.size.y * 0.8)), shaft, Transform3D(Basis(Vector3.FORWARD, 0.25), top + Vector3(-1.2, -s.y * 0.5, 0))), g)
+		# (Only where it doesn't stand in the road: a pale box across the road
+		# read as a ramp you could drive up.)
+		var beam_xf := Transform3D(Basis(Vector3.FORWARD, 0.25), top + Vector3(-1.2, -s.y * 0.5, 0))
+		if _box_clear(beam_xf, Vector3(h.size.x * 0.8, s.y, h.size.y * 0.8), 1.0):
+			_own(_mi("Sunbeam", _box(Vector3(h.size.x * 0.8, s.y, h.size.y * 0.8)), shaft, beam_xf), g)
 		_light("ShaftLight", top + Vector3(0, -6, 0), Color(1.0, 0.92, 0.7), 1.6, 12.0, g)
 	# Machinery the road weaves round: great gears turning, millstones,
 	# drive shafts overhead, a broken stair, a fallen loft floor.
@@ -277,7 +281,9 @@ func _mill() -> void:
 	_own(_mi("DriveShaft", _cyl(0.4, 80.0, -1.0, 8), iron, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(290, 7.0, 110))), g)
 	for i in 6:
 		_own(_mi("Pulley", _cyl(1.0, 0.4, -1.0, 12), iron, Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.UP, 0.0), Vector3(290, 7.0, 75.0 + i * 14.0))), g)
-	_own(_mi("Loft", _box(Vector3(18, 0.5, 14)), wood, Transform3D(Basis(Vector3.FORWARD, 0.28), Vector3(270, 3.0, 145))), g)
+	var loft_xf := Transform3D(Basis(Vector3.FORWARD, 0.28), Vector3(270, 3.0, 145))
+	if _box_clear(loft_xf, Vector3(18, 0.5, 14), 1.0):
+		_solid_box("Loft", Vector3(18, 0.5, 14), loft_xf, wood, g)
 	for i in 6:
 		_own(_mi("Stair", _box(Vector3(3.0, 0.3, 1.0)), wood, Transform3D(Basis.IDENTITY, Vector3(312, 0.6 + i * 0.8, 140.0 - i * 1.1))), g)
 	# The old shaft beam: jump on and grind straight across the mill.
