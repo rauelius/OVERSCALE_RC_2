@@ -416,9 +416,11 @@ func _apply_fade(g: GeometryInstance3D, v: float) -> void:
 	if not is_instance_valid(g):
 		return
 	if not g.has_meta("_fade_custom"):
-		g.set_meta("_fade_custom", _custom_color(g))
+		# (null would delete the meta, so "no custom shader" is stored as false)
+		var cc = _custom_color(g)
+		g.set_meta("_fade_custom", cc if cc != null else false)
 	var c = g.get_meta("_fade_custom")
-	if c == null:
+	if not c is Color:
 		g.transparency = v
 		return
 	if v <= 0.0:

@@ -15,6 +15,8 @@ extends CharacterBody3D
 signal boost_changed(value: float)
 ## Emitted when the car is reset or warped, so the camera can snap to it.
 signal respawned
+## Emitted just before a reset, so the race can still move the respawn point.
+signal respawning
 # Events for sounds and effects (CarAudio listens to these).
 signal jumped
 ## impact = how hard we hit the ground (downward speed).
@@ -596,10 +598,12 @@ func respawn() -> void:
 	if OS.has_environment("RESPAWN_TRACE") and now - _last_respawn_ms < 300:
 		print("RAPID RESPAWN of %s at %s:" % [name, global_position.round()])
 		print_stack()
-	if OS.get_environment("RESPAWN_WHO") == name:
+	var who := OS.get_environment("RESPAWN_WHO")
+	if who != "" and (who == name or who == "*"):
 		print("RESPAWN of %s at %s:" % [name, global_position.round()])
 		print_stack()
 	_last_respawn_ms = now
+	respawning.emit()
 	if is_grinding:
 		_end_grind(Vector3.ZERO)
 	global_transform = _spawn_transform
@@ -644,6 +648,11 @@ func warp_to(target: Transform3D) -> void:
 ## Changes where the car respawns, without moving it (used by checkpoints).
 func set_respawn_point(target: Transform3D) -> void:
 	_spawn_transform = target
+
+
+## Where the car will respawn.
+func respawn_point() -> Transform3D:
+	return _spawn_transform
 
 
 ## Stops the car dead (used at the start of a race).

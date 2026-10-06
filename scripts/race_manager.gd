@@ -555,6 +555,8 @@ func _go() -> void:
 	state = State.RACING
 	for r in racers:
 		(r.car as RCCar).controls_enabled = true
+		if not (r.car as RCCar).respawning.is_connected(_missed_checkpoint):
+			(r.car as RCCar).respawning.connect(_missed_checkpoint.bind(r))
 	race_time = 0.0
 	_lap_start = 0.0
 	lap = 1
@@ -566,6 +568,27 @@ func _go() -> void:
 		ghost.start(_best_ghost)
 	hud.show_go()
 	_play("go")
+
+
+## A car about to be reset that is already past its next checkpoint (it
+## slipped by the box: a hop, a wide line, a corner cut) goes back to that
+## checkpoint, not the one before it. It still has to drive through it
+## (it's put back inside the box, so it counts then). Not when the respawn
+## point is already further on (portals and drop resets set their own).
+func _missed_checkpoint(r: Dictionary) -> void:
+	if main_route == null or state != State.RACING or r.finish_time >= 0.0:
+		return
+	var n: int = r.next
+	if n < 0 or n >= _checkpoints.size():
+		return
+	var c := r.car as RCCar
+	var cp_d := _offset_of(_checkpoints[n].global_position)
+	var after_d := _offset_of(_checkpoints[(n + 1) % _checkpoints.size()].global_position)
+	var seg := fposmod(after_d - cp_d, _route_len)
+	var past := fposmod(_offset_of(c.global_position) - cp_d, _route_len)
+	var spawn_back := fposmod(cp_d - _offset_of(c.respawn_point().origin), _route_len)
+	if past > 3.0 and past < seg - 3.0 and spawn_back > 3.0 and spawn_back < _route_len * 0.5:
+		c.set_respawn_point(_checkpoints[n].global_transform)
 
 
 func _racer_of(body: Node3D) -> Dictionary:

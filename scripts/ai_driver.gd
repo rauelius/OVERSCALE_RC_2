@@ -139,8 +139,9 @@ func _physics_process(delta: float) -> void:
 		car.bot_input = input
 		_check_stuck(delta, 99.0, pos.distance_to(main_point), high_dist)
 		return
-	if speed > 20.0:
-		_tries = 0
+	# (Getting back up to speed only counts as unstuck once we're also making
+	# headway along the road: see _check_progress. Otherwise a car shut out
+	# behind a barrier backs off, runs at it again and never gives up.)
 	if _stuck_time > 0.7 and car.is_on_floor():
 		_stuck_time = 0.0
 		_tries += 1
@@ -463,6 +464,8 @@ func _check_progress(delta: float, main_d: float) -> void:
 	var gain := absf(main_d - _prog_anchor)
 	gain = minf(gain, _route_len - gain)
 	if _prog_anchor < 0.0 or gain > 15.0 or _waiting or car.held_left > 0.0 or car.cannon_left > 0.0 or car.is_grinding:
+		if gain > 15.0:
+			_tries = 0
 		_prog_anchor = main_d
 		_prog_time = 0.0
 		return
