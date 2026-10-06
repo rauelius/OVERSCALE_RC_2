@@ -457,7 +457,18 @@ func _rock_towers(parent: Node) -> void:
 		var f := _frame(high_curve, d)
 		var top: Vector3 = f[0]
 		var h := top.y - 1.2 + 12.0
-		_solid_cyl("HighTower%d" % i, 6.5, h, Vector3(top.x, -12.0 + h * 0.5, top.z), _rock(), rocks, 4.8)
+		# Thinner where the main road runs close beneath (one used to stand
+		# in it); none at all if there's no room.
+		var gap := 999.0
+		var md := 0.0
+		while md < main_curve.get_baked_length():
+			var mp := main_curve.sample_baked(md)
+			if mp.y < top.y - 3.0:
+				gap = minf(gap, Vector2(mp.x - top.x, mp.z - top.z).length() - 12.0)
+			md += 2.0
+		var radius := minf(6.5, gap)
+		if radius >= 1.5:
+			_solid_cyl("HighTower%d" % i, radius, h, Vector3(top.x, -12.0 + h * 0.5, top.z), _rock(), rocks, radius * 0.74)
 		i += 1
 	# Free-standing mesas and spires around the canyon.
 	var mesas := [

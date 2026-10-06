@@ -539,8 +539,11 @@ func _meigs() -> void:
 		if absf(turn) > 0.22:
 			var side := 1.0 if turn < 0.0 else -1.0
 			var r := rng.randf_range(6.5, 9.5)
-			var p: Vector3 = _xform_on(d, side * (_width_at(d) * 0.5 + r * 0.9 + 0.2), 0.0).origin
+			var p: Vector3 = _xform_on(d, side * (_width_at(d) * 0.5 + r + 0.8), 0.0).origin   # (clear of the road edge)
 			p.y = _ground_at(p.x, p.z)
+			if not _box_clear(Transform3D(Basis.IDENTITY, p + Vector3(0, r * 0.5, 0)), Vector3(r * 1.4, r, r * 1.4), 0.3):
+				d += 22.0
+				continue   # (a tight turn: it would sit on the road coming back)
 			_boulder("Erratic%d" % k, p, r, rock, g)
 			k += 1
 			d += 22.0

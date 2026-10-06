@@ -225,16 +225,18 @@ const RAMP_LEN := 72.0
 
 func _features() -> Array:
 	var f := []
+	# (About a quarter lower than they were: cars were flying too high off
+	# every incline.)
 	for k in 4:   # opening rollers
-		f.append(["hill", 7, 34.0 + k * 13.0, 9.0, 1.15])
-	f.append(["hill", 9, 26.0, 44.0, 4.6])   # the big hill
-	f.append(["hill", 23, 14.0, 34.0, 3.6])  # big hill A
-	f.append(["hill", 25, 18.0, 30.0, 3.4])  # big hill B (on the bend)
-	f.append(["hill", 34, 4.0, 14.0, 2.0])   # three-hill rhythm
-	f.append(["hill", 34, 26.0, 16.0, 2.6])
-	f.append(["hill", 35, 18.0, 12.0, 1.8])
+		f.append(["hill", 7, 34.0 + k * 13.0, 9.0, 0.85])
+	f.append(["hill", 9, 26.0, 44.0, 3.5])   # the big hill
+	f.append(["hill", 23, 14.0, 34.0, 2.7])  # big hill A
+	f.append(["hill", 25, 18.0, 30.0, 2.6])  # big hill B (on the bend)
+	f.append(["hill", 34, 4.0, 14.0, 1.5])   # three-hill rhythm
+	f.append(["hill", 34, 26.0, 16.0, 1.9])
+	f.append(["hill", 35, 18.0, 12.0, 1.35])
 	for k in 6:   # central whoops
-		f.append(["hill", 40, 14.0 + k * 12.5, 8.5, 1.35])
+		f.append(["hill", 40, 14.0 + k * 12.5, 8.5, 1.0])
 	f.append(["dip", 42, 22.0, 46.0, 3.6])   # the depression
 	return f
 
@@ -385,16 +387,59 @@ func _floor_and_walls() -> void:
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "Floor"
 	floor_body.set_meta("surface", "sand")
-	var cs := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(ARENA_X * 2.0 + 20.0, 2.0, ARENA_Z * 2.0 + 20.0)
-	cs.shape = shape
-	cs.position = Vector3(0, -1.0, 0)
-	floor_body.add_child(cs)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(ARENA_X * 2.0 + 20.0, ARENA_Z * 2.0 + 20.0)
-	floor_body.add_child(_mesh_node("Dirt", plane, floor_mat, Transform3D(Basis.IDENTITY, Vector3(0, -0.02, 0))))
+	# The floor has a hole where the depression dips below it (it used to
+	# cover the dip, so cars rode flat over the top and got popped up at its
+	# edges). Pieces round the hole, then dirt walls down into it.
+	var x0 := -(ARENA_X + 10.0)
+	var x1 := ARENA_X + 10.0
+	var z0 := -(ARENA_Z + 10.0)
+	var z1 := ARENA_Z + 10.0
+	var hole := Rect2()
+	var have_hole := false
+	if dense.is_empty():
+		_make_dense()
+	for pt in dense:
+		var p: Vector3 = pt[0]
+		if p.y > -0.05:
+			continue
+		var hw := float(pt[1]) * 0.5 + 0.4
+		var r := Rect2(p.x - hw, p.z - hw, hw * 2.0, hw * 2.0)
+		hole = r if not have_hole else hole.merge(r)
+		have_hole = true
+	var pieces: Array = []
+	if have_hole:
+		var hx0 := hole.position.x
+		var hx1 := hole.end.x
+		var hz0 := hole.position.y
+		var hz1 := hole.end.y
+		pieces = [Rect2(x0, z0, hx0 - x0, z1 - z0), Rect2(hx1, z0, x1 - hx1, z1 - z0),
+			Rect2(hx0, z0, hx1 - hx0, hz0 - z0), Rect2(hx0, hz1, hx1 - hx0, z1 - hz1)]
+	else:
+		pieces = [Rect2(x0, z0, x1 - x0, z1 - z0)]
+	for r: Rect2 in pieces:
+		if r.size.x < 0.05 or r.size.y < 0.05:
+			continue
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(r.size.x, 2.0, r.size.y)
+		cs.shape = shape
+		cs.position = Vector3(r.get_center().x, -1.0, r.get_center().y)
+		floor_body.add_child(cs)
+		var plane := PlaneMesh.new()
+		plane.size = r.size
+		floor_body.add_child(_mesh_node("Dirt", plane, floor_mat, Transform3D(Basis.IDENTITY, Vector3(r.get_center().x, -0.02, r.get_center().y))))
 	_own(floor_body, g)
+	if have_hole:
+		var wall_mat := StandardMaterial3D.new()
+		wall_mat.albedo_color = Color(0.45, 0.3, 0.18)
+		wall_mat.roughness = 1.0
+		for spec in [[Vector3(hole.get_center().x, -2.5, hole.position.y), Vector3(hole.size.x, 5.0, 0.4)],
+				[Vector3(hole.get_center().x, -2.5, hole.end.y), Vector3(hole.size.x, 5.0, 0.4)],
+				[Vector3(hole.position.x, -2.5, hole.get_center().y), Vector3(0.4, 5.0, hole.size.y)],
+				[Vector3(hole.end.x, -2.5, hole.get_center().y), Vector3(0.4, 5.0, hole.size.y)]]:
+			var bm := BoxMesh.new()
+			bm.size = spec[1]
+			_own(_mesh_node("DipWall", bm, wall_mat, Transform3D(Basis.IDENTITY, spec[0])), g)
 
 	# Arena walls: bright, striped, with sponsor-style boards (all made up).
 	var colors := [Color(0.95, 0.2, 0.25), Color(0.15, 0.45, 0.95), Color(1.0, 0.8, 0.1), Color(0.2, 0.75, 0.35)]

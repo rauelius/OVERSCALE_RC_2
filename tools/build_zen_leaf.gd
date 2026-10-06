@@ -608,7 +608,7 @@ func _product_room() -> void:
 			_own(_mi("EdgeGlow", _box(Vector3(0.25, 0.06, 2.2)), edge, Transform3D(Basis.looking_at(f[1], Vector3.UP), (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 - 0.5) + Vector3(0, 0.04, 0))), g)
 		if int(d) % 12 < 3:
 			var arrow := _label(">", (f[0] as Vector3) + Vector3(0, 0.08, 0), Vector3(0, 0, 1), 400, Color(0.3, 1.0, 0.6), g)
-			arrow.transform = Transform3D(Basis.looking_at(Vector3.DOWN, f[1]) * Basis(Vector3.FORWARD, PI * 0.5), (f[0] as Vector3) + Vector3(0, 0.08, 0))
+			arrow.transform = Transform3D(Basis.looking_at(Vector3.DOWN, f[1]) * Basis(Vector3.FORWARD, -PI * 0.5), (f[0] as Vector3) + Vector3(0, 0.08, 0))
 			arrow.outline_size = 0
 		d += 3.0
 	# Industrial lights in a steady row overhead.
@@ -625,11 +625,21 @@ func _product_room() -> void:
 	wall.set_shader_parameter("albedo", Color(0.6, 0.62, 0.6))
 	wall.set_shader_parameter("amp", 0.6)
 	wall.set_shader_parameter("hue_drift", 0.5)
+	# In 10 m pieces, leaving out any the road runs through (the cave road
+	# comes in through the west one: it used to be a wall you drove into).
 	for spec in [[Vector3(86.2, 8, -305), Vector3(0.5, 16, 150)], [Vector3(174, 8, -305), Vector3(0.5, 16, 150)]]:
-		var bm := _box(spec[1])
-		bm.subdivide_height = 12
-		bm.subdivide_depth = 40
-		_own(_mi("WallSkin", bm, wall, Transform3D(Basis.IDENTITY, spec[0])), g)
+		var c: Vector3 = spec[0]
+		var size: Vector3 = spec[1]
+		var pieces := int(size.z / 10.0)
+		for i in pieces:
+			var pc := Vector3(c.x, c.y, c.z - size.z * 0.5 + (i + 0.5) * 10.0)
+			var xf := Transform3D(Basis.IDENTITY, pc)
+			if not _box_clear(xf, Vector3(size.x, size.y, 10.0), 1.5):
+				continue
+			var bm := _box(Vector3(size.x, size.y, 10.0))
+			bm.subdivide_height = 12
+			bm.subdivide_depth = 3
+			_own(_mi("WallSkin", bm, wall, xf), g)
 	var lap3 := Node3D.new()
 	lap3.name = "Lap3Distortion"
 	lap3.set_script(load("res://scripts/lap_glow.gd"))
