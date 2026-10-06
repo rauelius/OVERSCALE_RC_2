@@ -90,6 +90,7 @@ func _route() -> void:
 	_pt(-100, UP_Y, -112, 9, 13, "upper_end", 0, 0, 2)
 	# The service spiral round the elevator core: two tight turns down.
 	_ring(CORE, CORE_R, 90.0, 810.0, 15.0, UP_Y, 0.0, 8.0, 13, "spiral", "spiral_out", 0, 2)
+	R[R.size() - 1].bar = 1   # the service area's right side is glass (see _glass_corners)
 	# The loading dock and the utility tunnel under the building.
 	_pt(-134, 0, -113, 9, 13, "", 0, 0)
 	_pt(-145, 0, -130, 10, 13, "", 0, 0)
@@ -153,6 +154,109 @@ func _features() -> void:
 	_upper_level()
 	_service_spiral()
 	_back_of_house()
+	_glass_corners()
+
+
+## Glass safety walls where the road used to just end in a drop: each knock
+## cracks it, the fifth breaks it and you go through - at the top of the
+## escalators into the fountain below (back to the foot of the escalator),
+## and after the service spiral into the building site's tar (stuck, then
+## back to the last checkpoint). The glass is put back a few seconds later.
+func _glass_corners() -> void:
+	var g := _group("GlassWalls")
+	var esc_base := _xform_on(_nd("esc_in", -6.0), 0.0, 0.6)
+	# 1. The corner after the escalator, out over the floor below.
+	var w1 := _glass_wall("UpperGlass", _nd("esc_top", -2.0), _nd("esc_top", 20.0), 1.0, g)
+	var o1: Vector3 = w1[1]
+	var m1: Vector3 = w1[0]
+	var land := Vector3(m1.x, 0.0, m1.z) + o1 * 13.0
+	_solid_cyl("FountainBasin", 7.5, 0.9, land + Vector3(0, 0.45, 0), _mat(Color(0.82, 0.8, 0.76), 0.6), g)
+	_own(_mi("FountainWater", _cyl(7.0, 0.1, -1.0, 32), _mat(Color(0.35, 0.6, 0.85, 0.75), 0.05, 0.2), Transform3D(Basis.IDENTITY, land + Vector3(0, 0.95, 0))), g)
+	var jet := CPUParticles3D.new()
+	jet.amount = 60
+	jet.lifetime = 1.4
+	jet.direction = Vector3.UP
+	jet.spread = 8.0
+	jet.initial_velocity_min = 9.0
+	jet.initial_velocity_max = 11.0
+	jet.gravity = Vector3(0, -12, 0)
+	var dm := SphereMesh.new()
+	dm.radius = 0.15
+	dm.height = 0.3
+	dm.material = _mat(Color(0.75, 0.88, 1.0, 0.6), 0.1)
+	jet.mesh = dm
+	_emitter("FountainJet", jet, land + Vector3(0, 1.0, 0), g)
+	var dz := Area3D.new()
+	dz.name = "IntoTheFountain"
+	dz.set_script(load("res://scripts/drop_reset.gd"))
+	dz.set("size", Vector3(40.0, UP_Y - 1.5, 40.0))
+	dz.set("kind", "fountain")
+	dz.set("reset_to", esc_base)
+	dz.position = Vector3(m1.x, (UP_Y - 1.5) * 0.5 - 0.5, m1.z) + o1 * 18.0
+	_own(dz, g)
+	# 2. The open side of the service area after the spiral: the building
+	# site, and its tar.
+	var w2 := _glass_wall("ServiceGlass", _nd("spiral_out", 1.0), _nd("spiral_out", 17.0), 1.0, g)
+	var o2: Vector3 = w2[1]
+	var m2: Vector3 = w2[0]
+	var pit := Vector3(m2.x, 0.0, m2.z) + o2 * 11.0
+	var tar := _mat(Color(0.02, 0.02, 0.025), 0.45)
+	tar.metallic_specular = 0.2   # glossy, but black (a mirror finish just reflects the grey ceiling)
+	_own(_mi("TarPit", _box(Vector3(16.0, 0.12, 14.0)), tar, Transform3D(Basis.looking_at(o2, Vector3.UP), pit + Vector3(0, 0.2, 0))), g)
+	for k in 8:
+		var a := TAU * k / 8.0
+		var cp := pit + Vector3(cos(a) * 9.5, 0, sin(a) * 8.5)
+		_own(_mi("Cone", _cyl(0.05, 0.9, 0.35, 10), _mat(Color(1.0, 0.45, 0.05), 0.5), Transform3D(Basis.IDENTITY, cp + Vector3(0, 0.45, 0))), g)
+	_own(_mi("Barrel", _cyl(0.6, 1.6, -1.0, 12), _mat(Color(0.95, 0.5, 0.1), 0.6), Transform3D(Basis.IDENTITY, pit + o2 * 9.0 + Vector3(2.0, 0.8, 0))), g)
+	_label("WET TAR · KEEP OUT", pit + Vector3(0, 3.0, 0) - o2 * 7.5, -o2, 60, Color(1.0, 0.8, 0.2), g)
+	var tz := Area3D.new()
+	tz.name = "IntoTheTar"
+	tz.set_script(load("res://scripts/drop_reset.gd"))
+	tz.set("size", Vector3(17.0, 3.0, 15.0))
+	tz.set("kind", "tar")
+	tz.transform = Transform3D(Basis.looking_at(o2, Vector3.UP), pit + Vector3(0, 1.0, 0))
+	_own(tz, g)
+
+
+## A glass wall along a main-road edge from d0 to d1 (side +1 right / -1
+## left). Returns [middle point, outward direction].
+func _glass_wall(node_name: String, d0: float, d1: float, side: float, parent: Node) -> Array:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.set_script(load("res://scripts/glass_wall.gd"))
+	var glass := _mat(Color(0.7, 0.88, 0.95, 0.32), 0.05, 0.3)
+	var frame := _mat(Color(0.75, 0.77, 0.8), 0.3, 0.7)
+	var pts := _edge_points(d0, d1, side, 0.35)
+	var mid: Vector3 = pts[pts.size() / 2]
+	var f := _frame((d0 + d1) * 0.5)
+	var outward: Vector3 = (f[2] as Vector3) * side
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+		if flat.length() < 0.3:
+			continue
+		var xf := Transform3D(Basis.looking_at(flat.normalized(), Vector3.UP), Vector3((a.x + b.x) * 0.5, minf(a.y, b.y) + 1.4, (a.z + b.z) * 0.5))
+		var size := Vector3(0.25, 3.2, flat.length() + 0.12)
+		var cs := CollisionShape3D.new()
+		cs.name = "Panel%dCol" % i
+		var sh := BoxShape3D.new()
+		sh.size = size
+		cs.shape = sh
+		cs.transform = xf
+		body.add_child(cs)
+		var mi := MeshInstance3D.new()
+		mi.name = "Panel%d" % i
+		mi.mesh = _box(size)
+		mi.material_override = glass
+		mi.transform = xf
+		body.add_child(mi)
+		# A steel post at each join (not part of the glass).
+		_own(_mi("GlassPost", _box(Vector3(0.3, 3.4, 0.3)), frame, Transform3D(Basis.IDENTITY, Vector3(a.x, a.y + 1.5, a.z))), parent)
+	body.set("outward", outward)
+	_own(body, parent)
+	_own_rec(body)
+	return [mid, outward]
 
 
 ## The mall's ground floor (so nothing between the roads is a hole), with
@@ -436,6 +540,10 @@ func _escalators() -> void:
 		var dv := b - a
 		_rumble("StepRattle", Transform3D(Basis.looking_at(dv.normalized(), Vector3.UP), (a + b) * 0.5 + Vector3(0, 1.0, 0)), Vector3(6, 3, dv.length()), g, 1.6)
 	_catch("UnderEscalators", Vector3(195, -4, -146), Vector3(24, 6, 44), 0.0, g)
+	# The handrails are grindable: jump up onto one and ride it to the top.
+	for x in [186.2, 193.6, 196.4, 203.8]:
+		var rail := _grind_rail("HandrailGrind", [Vector3(x, 1.85, -127), Vector3(x, UP_Y * 0.5 + 1.85, -146), Vector3(x, UP_Y + 1.85, -165)], g, false, 18.0)
+		rail.set("color", Color(0.75, 0.76, 0.8))
 	# A lit sign over the bottom.
 	_label("UPPER LEVEL ↑", Vector3(195, 7, -122), Vector3(0, 0, 1), 90, Color(1, 1, 1), g)
 	_light("EscLight", Vector3(195, 9, -140), Color(1, 0.95, 0.85), 1.4, 30.0, g)

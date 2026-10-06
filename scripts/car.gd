@@ -339,6 +339,9 @@ var offtrack_excused_until := 0
 var mud_until := 0
 ## Seconds something else is holding (and moving) the car; see hold().
 var held_left := 0.0
+## Speed going into this frame's move (before any wall took it off): what
+## breakable things measure a hit by.
+var impact_speed := 0.0
 ## In a tractor beam until this time (Time.get_ticks_msec()): held to a
 ## crawl unless boosting, and floaty in the air. Set by the UFO.
 var tractor_until := 0
@@ -564,6 +567,7 @@ func _physics_process(delta: float) -> void:
 	var fall_speed := -velocity.dot(global_basis.y)
 	var pre_velocity := velocity
 	var pre_position := global_position
+	impact_speed = absf(speed)
 	move_and_slide()
 	_keep_speed_over_seams(on_floor, pre_velocity, pre_position, delta)
 	_track_air(on_floor, fall_speed, delta)
