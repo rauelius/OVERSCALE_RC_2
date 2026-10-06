@@ -782,6 +782,81 @@ func _mud_banks(node_name: String, d0: float, d1: float, width := 14.0, parent: 
 	return mi
 
 
+## A vertical loop-de-loop in the main road: adds the route points round it
+## (as gaps, so no road is drawn there; the AI and the race follow them)
+## from `entry`, heading `heading`; it comes out `offset` metres to `side`.
+## Returns the exit point. Build the loop itself with _vertical_loop() using
+## the same numbers.
+func _loop_points(entry: Vector3, heading: Vector3, side: Vector3, r: float, offset: float, width: float, style: int, point_name := "", n := 16) -> Vector3:
+	var h := Vector3(heading.x, 0, heading.z).normalized()
+	var sd := Vector3(side.x, 0, side.z).normalized()
+	_pt(entry.x, entry.y, entry.z, width, style, point_name, 1, 0, 0)
+	for k in range(1, n):
+		var th := TAU * k / n
+		var p := entry + h * r * sin(th) + Vector3.UP * r * (1.0 - cos(th)) + sd * offset * th / TAU
+		_pt(p.x, p.y, p.z, width, style, "", 1, 0, 0)
+	return entry + sd * offset
+
+
+## The loop itself: magnetic, guided slabs (you can't fall off the side)
+## with low guard rails, from `entry` heading `heading`, out `offset` to `side`.
+func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: Vector3, r: float, offset: float, width: float, parent: Node, mat: Material = null, segments := 44) -> StaticBody3D:
+	var h := Vector3(heading.x, 0, heading.z).normalized()
+	var sd := Vector3(side.x, 0, side.z).normalized()
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.add_to_group("magnetic", true)
+	sb.set_meta("guided", true)
+	sb.transform = Transform3D(Basis(sd, Vector3.UP, -h), entry)
+	if mat == null:
+		var m := _mat(Color(0.55, 0.3, 0.95), 0.6, 0.2)
+		m.emission_enabled = true
+		m.emission = Color(0.55, 0.3, 0.95)
+		m.emission_energy_multiplier = 0.25
+		mat = m
+	var rail_mat := _mat(Color(0.92, 0.93, 0.98), 0.3, 0.6)
+	var thickness := 0.6
+	var arc_len := sqrt(pow(TAU * r, 2) + offset * offset) / segments
+	for i in segments:
+		var f := (i + 0.5) / segments
+		var th := f * TAU
+		var p := Vector3(offset * f, r - r * cos(th), -r * sin(th))
+		var n := Vector3(0, cos(th), sin(th))
+		var t := Vector3(offset / TAU, r * sin(th), -r * cos(th)).normalized()
+		var z := -t
+		var x := n.cross(z).normalized()
+		z = x.cross(n)
+		var basis := Basis(x, n, z)
+		_loop_slab(sb, "Seg%d" % i, Vector3(width, thickness, arc_len * 1.08), Transform3D(basis, p - n * thickness * 0.5), mat)
+		if i >= 3 and i < segments - 3:
+			for sgn in [-1.0, 1.0]:
+				var rp: Vector3 = p + x * sgn * (width * 0.5 + 0.15) + n * 0.4
+				_loop_slab(sb, "Guard%d_%d" % [i, int(sgn)], Vector3(0.3, 0.8, arc_len * 1.08), Transform3D(basis, rp), rail_mat)
+	# Flat aprons onto and off the loop, lying on the road, so the car is
+	# carried cleanly from road to loop and back (and can't catch an edge).
+	_loop_slab(sb, "EntryApron", Vector3(width, 0.4, 5.0), Transform3D(Basis.IDENTITY, Vector3(0, -0.18, 2.5)), mat)
+	_loop_slab(sb, "ExitApron", Vector3(width, 0.4, 5.0), Transform3D(Basis.IDENTITY, Vector3(offset, -0.18, -2.5)), mat)
+	_own(sb, parent)
+	_own_rec(sb)
+	return sb
+
+
+func _loop_slab(body: StaticBody3D, slab_name: String, size: Vector3, xform: Transform3D, mat: Material) -> void:
+	var cs := CollisionShape3D.new()
+	cs.name = slab_name + "Col"
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	cs.transform = xform
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	mi.name = slab_name
+	mi.mesh = _box(size)
+	mi.material_override = mat
+	mi.transform = xform
+	body.add_child(mi)
+
+
 ## The mud's behaviour (bog down; `grabber` gets you after `grab_after` s).
 func _mud_field(node_name: String, grabber: String, grab_after: float, parent: Node = null, areas: Array[Rect2] = [], reach := 30.0) -> Node3D:
 	var m := Node3D.new()

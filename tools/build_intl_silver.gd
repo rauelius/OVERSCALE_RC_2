@@ -299,20 +299,30 @@ func _conveyors() -> void:
 	var right: Vector3 = fwd.cross(Vector3.UP).normalized()
 	var mid: Vector3 = ((f0[0] as Vector3) + (f1[0] as Vector3)) * 0.5
 	var hw := _width_at(d0) * 0.5
-	# Right half runs with you (fast); left half against you (slow).
+	# Right half runs with you (fast, green); left half against you (slow,
+	# red) - until the BeltSwitch swaps them, now and then, mid-race.
 	for spec in [[1.0, 1.0, 9.0], [-1.0, -1.0, 5.0]]:
 		var side := float(spec[0])
 		var dir := fwd * float(spec[1])
 		var c := mid + right * side * hw * 0.5
 		var cv := Area3D.new()
-		cv.name = "FastBelt" if side > 0.0 else "SlowBelt"
+		cv.name = "BeltA" if side > 0.0 else "BeltB"
 		cv.set_script(load("res://scripts/conveyor.gd"))
 		cv.set("size", Vector3(hw - 0.4, 2.0, length))
 		cv.set("direction", dir)
 		cv.set("belt_speed", float(spec[2]))
 		cv.transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), c)
 		_own(cv, g)
-		_own(_mi("BeltMesh", _box(Vector3(hw - 0.4, 0.08, length)), _belt_mat(dir, float(spec[2])), Transform3D(Basis.looking_at(fwd, Vector3.UP), c + Vector3(0, 0.05, 0))), g)
+		_own(_mi("BeltMeshA" if side > 0.0 else "BeltMeshB", _box(Vector3(hw - 0.4, 0.08, length)), _belt_mat(dir, float(spec[2])), Transform3D(Basis.looking_at(fwd, Vector3.UP), c + Vector3(0, 0.05, 0))), g)
+	var sw := Node.new()
+	sw.name = "BeltSwitch"
+	sw.set_script(load("res://scripts/belt_switch.gd"))
+	var bp: Array[NodePath] = [NodePath("../BeltA"), NodePath("../BeltB")]
+	var mp: Array[NodePath] = [NodePath("../BeltMeshA"), NodePath("../BeltMeshB")]
+	sw.set("belts", bp)
+	sw.set("meshes", mp)
+	sw.set("forward", fwd)
+	_own(sw, g)
 	_own(_mi("Divider", _box(Vector3(0.4, 0.1, length)), _mat(Color(0.95, 0.75, 0.1), 0.5, 0.0, 0.4), Transform3D(Basis.looking_at(fwd, Vector3.UP), mid + Vector3(0, 0.08, 0))), g)
 	# More belts crossing the hall overhead and beside the road, carrying
 	# trays of silverware.
@@ -329,12 +339,12 @@ func _conveyors() -> void:
 		for i in 10:
 			var p := a.lerp(b, (i + 0.5) / 10.0) + Vector3(0, 0.4, 0)
 			_own(_mi("Tray", _box(Vector3(2.0, 0.3, 1.4)), tray, Transform3D(Basis.IDENTITY, p)), g)
-	_sign_post("FAST BELT >", mid + right * (hw + 2.0) - fwd * length * 0.45, -fwd, g)
+	_sign_post("GREEN FAST · RED SLOW", mid + right * (hw + 2.0) - fwd * length * 0.45, -fwd, g)
 
 
 func _sign_post(text: String, pos: Vector3, facing: Vector3, g: Node) -> void:
 	_own(_mi("Post", _cyl(0.12, 3.0, -1.0, 6), _mat(Color(0.3, 0.3, 0.3), 0.5, 0.5), Transform3D(Basis.IDENTITY, pos + Vector3(0, 1.5, 0))), g)
-	_own(_mi("Board", _box(Vector3(3.6, 1.0, 0.1)), _mat(Color(0.95, 0.75, 0.1), 0.5), Transform3D(Basis.looking_at(-facing, Vector3.UP), pos + Vector3(0, 3.2, 0))), g)
+	_own(_mi("Board", _box(Vector3(maxf(3.6, text.length() * 0.5), 1.0, 0.1)), _mat(Color(0.95, 0.75, 0.1), 0.5), Transform3D(Basis.looking_at(-facing, Vector3.UP), pos + Vector3(0, 3.2, 0))), g)
 	_label(text, pos + Vector3(0, 3.2, 0) + facing * 0.08, facing, 44, Color(0.05, 0.05, 0.05), g)
 
 

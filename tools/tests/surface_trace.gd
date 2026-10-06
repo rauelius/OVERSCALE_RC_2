@@ -27,7 +27,7 @@ func _physics_process(_d: float) -> bool:
 		var d0 := float(OS.get_environment("START"))
 		var p := route.to_global(c.sample_baked(d0, true))
 		var q := route.to_global(c.sample_baked(d0 + 2.0, true))
-		var up := route.global_basis * c.sample_baked_up_vector(d0, true)
+		var up := Vector3.UP
 		car.warp_to(Transform3D(Basis.looking_at((q - p).normalized(), up), p + up * 0.6))
 		car.speed = 40.0
 		car.velocity = (q - p).normalized() * 40.0
@@ -63,7 +63,7 @@ func _physics_process(_d: float) -> bool:
 		for i in car.get_slide_collision_count():
 			var k := car.get_slide_collision(i)
 			col += " [%s n=%s]" % [(k.get_collider() as Node).name, k.get_normal().snapped(Vector3.ONE * 0.01)]
-		print("n=%d d=%.0f floor=%s spd=%.1f vy=%.2f up=%s%s" % [n, off, car.is_on_floor(), car.velocity.length(), car.velocity.dot(car.global_basis.y), car.global_basis.y.snapped(Vector3.ONE * 0.01), col])
+		print("n=%d d=%.0f floor=%s spd=%.1f vy=%.2f up=%s held=%.1f spin=%.1f ctl=%s acc=%.1f%s" % [n, off, car.is_on_floor(), car.velocity.length(), car.velocity.dot(car.global_basis.y), car.global_basis.y.snapped(Vector3.ONE * 0.01), car.held_left, car.get("_spin_left"), car.controls_enabled, Input.get_action_strength("accelerate"), col])
 	if n > int(OS.get_environment("FRAMES") if OS.get_environment("FRAMES") != "" else "300"):
 		print("stalls: ", stalls)
 		quit()

@@ -51,7 +51,7 @@ func _xform_at(d: float) -> Transform3D:
 	var L := c.get_baked_length()
 	var p := route.to_global(c.sample_baked(fposmod(d, L), true))
 	var q := route.to_global(c.sample_baked(fposmod(d + 2.0, L), true))
-	var up := route.global_basis * c.sample_baked_up_vector(fposmod(d, L), true)
+	var up := Vector3.UP   # (the curve's own up twists after a loop-de-loop)
 	return Transform3D(Basis.looking_at((q - p).normalized(), up), p + up * 0.8)
 
 

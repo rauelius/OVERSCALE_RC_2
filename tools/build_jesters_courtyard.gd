@@ -21,8 +21,7 @@ const ROOM := Rect2(22, -196, 86, 84)        # the ball pit room
 const PIT := Rect2(28, -190, 74, 70)
 const RESTAURANT := Rect2(-110, -62, 60, 48)
 const DEV := Rect2(-150, -330, 320, 410)     # paved, built-up ground
-var launch_pt: Vector3
-var launch_target: Vector3
+var loops: Array = []   # [name, entry, heading, side] for each loop-de-loop
 var _screens: Array = []
 var _cab_n := 0
 
@@ -49,7 +48,7 @@ func _configure() -> void:
 	SUN = {"color": Color(1.0, 0.9, 0.78), "energy": 1.1, "rot": Vector3(-35, 210, 0)}
 	FOG = {"color": Color(0.8, 0.78, 0.75), "density": 0.0003}
 	CHECKPOINTS = ["start", "arcade", "jester", "backlot", "table_in", "orbit", "channel", "stage", "return"]
-	PADS = [["trailer", 20.0, 0.0], ["orbit_out", 14.0, 0.0], ["land", 12.0, 0.0], ["return", 6.0, 0.0]]
+	PADS = [["trailer", 20.0, 0.0], ["orbit_out", 14.0, 0.0], ["land", 2.0, 0.0], ["return", 6.0, 0.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.2], [5, 6, 0.55], [8, 0, 0.5]]
 	AMBIENCE_SPOTS = [["Lot", Vector3(40, 0, 30)], ["BackLot", Vector3(0, 0, -235)]]
 	WIND_DB = -24.0
@@ -100,22 +99,37 @@ func _route() -> void:
 	_pt(-172, _ty(-172), -184, 16, 22, "channel", 0, 0, 3)
 	_pt(-140, _ty(-140), -186, 14, 22, "", 0, 0, 3)
 	_pt(-118, _ty(-118), -182, 13, 22, "ramp_foot", 0, 0, 3)
-	launch_pt = Vector3(-100, _ty(-100) + 3.0, -172)
-	_pt(launch_pt.x, launch_pt.y, launch_pt.z, 12, 22, "launch", 1, 0, 0)
-	# The flight off the machine (no road; the AI follows the arc).
-	launch_target = Vector3(-50, 0.6, -140)
-	var t := 2.0
-	var g := Vector3.DOWN * 30.0
-	var from := launch_pt + Vector3.UP * 0.6
-	var v := (launch_target - from - 0.5 * g * t * t) / t
-	for i in range(1, 10):
-		var tt := t * float(i) / 10.0
-		var q := from + v * tt + 0.5 * g * tt * tt
-		_pt(q.x, q.y, q.z, 12, 13, "", 1, 0, 0)
-	# Sector 6: the animatronic stage, then the service door.
-	_pt(-50, 0, -140, 16, 13, "land", 0, 1, 0)
-	_pt(-25, 0, -136, 14, 0, "stage", 0, 1, 0)
-	_pt(0, 0, -127, 12, 0, "", 0, 1, 3)
+	# Loop 1: up, round and over the top of the table.
+	_pt(-112, _ty(-112), -182, 11, 22, "loop1_in", 0, 0, 3)
+	var e1 := Vector3(-106, _ty(-106), -182)
+	var x1 := _loop_points(e1, Vector3(1, 0, 0), Vector3(0, 0, 1), 8.0, 12.0, 9.0, 22, "loop1")
+	loops.append(["Loop1", e1, Vector3(1, 0, 0), Vector3(0, 0, 1)])
+	_pt(x1.x, x1.y, x1.z, 11, 22, "", 0, 0, 3)
+	_pt(-96, _ty(-96), -170, 12, 22, "", 0, 0, 3)
+	_pt(-84, _ty(-84), -171, 12, 22, "", 0, 0, 3)
+	_pt(-70, _ty(-70), -172, 12, 22, "table_edge", 0, 0, 3)
+	# Down the ramp off the front of the table and round into loop 2.
+	_pt(-62, 4.2, -171, 12, 13, "", 0, 0, 3)
+	_pt(-57, 1.6, -166, 12, 13, "", 0, 1, 3)
+	_pt(-58, 0.4, -160, 12, 13, "land", 0, 1, 3)
+	_pt(-58, 0.4, -154, 11, 13, "loop2_in", 0, 1, 3)
+	var e2 := Vector3(-58, 0.4, -148)
+	var x2 := _loop_points(e2, Vector3(0, 0, 1), Vector3(-1, 0, 0), 8.0, 12.0, 9.0, 13, "loop2")
+	loops.append(["Loop2", e2, Vector3(0, 0, 1), Vector3(-1, 0, 0)])
+	_pt(x2.x, x2.y, x2.z, 11, 13, "", 0, 1, 3)
+	# Across the table board (a strip of lit playfield) past the
+	# animatronic stage, right into loop 3.
+	_pt(-70, 0.4, -139, 12, 13, "", 0, 1, 3)
+	_pt(-62, 0.4, -131, 12, 22, "board", 0, 1, 3)
+	_pt(-46, 0.4, -130, 12, 22, "", 0, 1, 3)
+	_pt(-34, 0.4, -130, 12, 22, "stage", 0, 1, 3)
+	_pt(-22, 0.4, -130, 12, 22, "", 0, 1, 3)
+	_pt(-16, 0.4, -130, 11, 22, "loop3_in", 0, 1, 3)
+	var e3 := Vector3(-10, 0.4, -130)
+	var x3 := _loop_points(e3, Vector3(1, 0, 0), Vector3(0, 0, 1), 8.0, 12.0, 9.0, 22, "loop3")
+	loops.append(["Loop3", e3, Vector3(1, 0, 0), Vector3(0, 0, 1)])
+	_pt(x3.x, x3.y, x3.z, 11, 13, "", 0, 1, 3)
+	_pt(1, 0.2, -116, 12, 0, "", 0, 1, 3)
 	_pt(10, 0, -110, 11, 23, "svc_door", 0, 1, 3)
 	# Sector 7: back through the other half of the arcade, faster.
 	_pt(3, 0, -88, 12, 23, "return", 0, 1, 3)
@@ -803,7 +817,7 @@ func _table() -> void:
 	_solid_box("BackRail", Vector3(2.0, 5.0, width + 2.0), Transform3D(Basis.IDENTITY, Vector3(T_BACK - 1.0, _ty(T_BACK) + 0.4, cz)), wood, g)
 	# The front apron, open where the ramp comes up onto the table.
 	var fy := _ty(T_FRONT)
-	for spec in [[T_NORTH - 1.0, -245.0], [-219.0, T_SOUTH + 1.0]]:
+	for spec in [[T_NORTH - 1.0, -245.0], [-219.0, -181.0], [-163.0, T_SOUTH + 1.0]]:
 		var z0: float = spec[0]
 		var z1: float = spec[1]
 		_solid_box("Apron", Vector3(3.0, 4.0, z1 - z0), Transform3D(Basis.IDENTITY, Vector3(T_FRONT + 0.5, fy + 0.0, (z0 + z1) * 0.5)), wood, g)
@@ -923,16 +937,23 @@ func _table_hazards() -> void:
 		fl.transform = Transform3D(basis, (ff[0] as Vector3) + (ff[2] as Vector3) * s * (fw * 0.5 - 0.6) + Vector3(0, 0.02, 0))
 		_own(fl, g)
 	_label("FLIPPERS · TIME IT!", (ff[0] as Vector3) + Vector3(0, 10.0, 0) - fwd * 14.0, -fwd, 40, Color(1, 0.85, 0.3), g)
-	# Pop bumpers in a triangle.
+	# Pop bumpers across the lane that rise and drop on a cycle: all down,
+	# one side up, both sides up (just a small gap in the middle), the other
+	# side up. Two rows, a beat apart.
 	var bd := _nd("bumpers")
-	for spec in [[-6.0, -5.0, Color(1.0, 0.3, 0.2)], [6.0, -5.0, Color(0.2, 0.7, 1.0)], [0.0, 7.0, Color(1.0, 0.85, 0.2)]]:
-		var bp := _xform_on(bd + float(spec[1]), float(spec[0]), 0.0).origin
-		var b := StaticBody3D.new()
-		b.name = "Bumper"
-		b.set_script(load("res://scripts/bumper.gd"))
-		b.set("color", spec[2])
-		b.position = bp
-		_own(b, g)
+	var bw := _width_at(bd) * 0.5
+	for row in 2:
+		for spec in [[-1.0, 4.6], [-1.0, bw - 2.4], [1.0, 4.6], [1.0, bw - 2.4]]:
+			var side := float(spec[0])
+			var bp := _xform_on(bd - 6.0 + row * 12.0, side * float(spec[1]), 0.0).origin
+			var b := StaticBody3D.new()
+			b.name = "Bumper"
+			b.set_script(load("res://scripts/bumper.gd"))
+			b.set("color", Color(1.0, 0.3, 0.2) if side < 0.0 else Color(0.2, 0.7, 1.0))
+			b.set("side", int(side))
+			b.set("phase_offset", float(row) * 1.1)
+			b.position = bp
+			_own(b, g)
 	# Rolling steel balls: lanes across the climb and across the return.
 	var climb := [
 		[Vector3(-152, 0, -218), Vector3(-132, 0, -252), Vector3(-114, 0, -292)],
@@ -946,27 +967,36 @@ func _table_hazards() -> void:
 		[Vector3(-215, 0, -216), Vector3(-196, 0, -196), Vector3(-182, 0, -168)],
 	]
 	_pinballs("ChannelBalls", Vector3(-172, _ty(-172), -184), channel, 0.45, g)
-	# The launch ramp: a wedge under the lip, the launcher at the top.
-	var ld := _nd("launch", -3.0)
-	var l := Area3D.new()
-	l.name = "LaunchRamp"
-	l.set_script(load("res://scripts/launcher.gd"))
-	l.transform = _xform_on(ld, 0.0, 0.0)
-	l.set("target", launch_target)
-	l.set("flight_time", 2.0)
-	l.set("land_speed", 34.0)
-	l.set("size", Vector3(_width_at(ld) + 2.0, 4.0, 7.0))
-	_own(l, g)
-	var r0 := _nd("ramp_foot")
-	var d := r0
-	while d < ld + 3.0:
-		var f := _frame(d)
+	# The loops (the route goes round them; these are the loops themselves).
+	for spec in loops:
+		_vertical_loop(String(spec[0]), spec[1], spec[2], spec[3], 8.0, 12.0, 9.0, g)
+		var f := _frame(_nd(String(spec[0]).to_lower() + "_in", -10.0))
+		_label("LOOP!", (f[0] as Vector3) + Vector3(0, 5.0, 0), -(f[1] as Vector3), 70, Color(1.0, 0.4, 0.8), g)
+	# The board: lit inserts on the playfield strip past the stage.
+	var d := _nd("board")
+	var k := 0
+	while d < _nd("loop3_in", -2.0):
+		for sgn: float in [-1.0, 1.0]:
+			var c: Color = [Color(1.0, 0.3, 0.2), Color(0.2, 0.8, 1.0), Color(1.0, 0.85, 0.2), Color(0.5, 1.0, 0.4)][k % 4]
+			var holder := Node3D.new()
+			holder.name = "BoardInsert%d" % k
+			holder.set_script(load("res://scripts/lap_glow.gd"))
+			holder.set("flicker", 0.3)
+			holder.set("seed_val", 400 + k)
+			holder.transform = _xform_on(d, sgn * 3.0, 0.03)
+			holder.add_child(_mi("Lamp", _cyl(0.9, 0.04, -1.0, 12), _mat(c, 0.3, 0.0, 2.5)))
+			_own(holder, g)
+			k += 1
+		d += 4.0
+	# A down ramp off the front of the table: the ramp's solid under it.
+	var r0 := _nd("table_edge")
+	var dd := r0
+	while dd < _nd("land"):
+		var f := _frame(dd)
 		var p: Vector3 = f[0]
-		var under := p.y - (_ty(p.x) - 0.6)
-		if under > 0.4:
-			_solid_box("RampWedge", Vector3(_width_at(d), under, 2.2), Transform3D(Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), Vector3(p.x, p.y - under * 0.5 - 0.5, p.z)), _mat(Color(0.85, 0.86, 0.9), 0.1, 1.0), g)
-		d += 2.0
-	_label("LAUNCH ▶", _frame(_nd("ramp_foot", -8.0))[0] + Vector3(0, 4.5, 0), -(_frame(_nd("ramp_foot", -8.0))[1] as Vector3), 60, Color(1.0, 0.4, 0.2), g)
+		if p.y > 0.8:
+			_solid_box("RampWedge", Vector3(_width_at(dd), p.y, 2.2), Transform3D(Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), Vector3(p.x, p.y * 0.5 - 0.5, p.z)), _mat(Color(0.85, 0.86, 0.9), 0.1, 1.0), g)
+		dd += 2.0
 
 
 func _pinballs(node_name: String, at: Vector3, lanes_xz: Array, phase: float, parent: Node) -> void:
