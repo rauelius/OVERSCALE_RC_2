@@ -728,7 +728,9 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 			on_magnetic = true
 			target_up = normal
 			rate = surface_align_speed
-			if collider.has_meta("guided"):
+			if collider.has_method("guide_at"):
+				_guide = collider.call("guide_at", hit["position"])
+			elif collider.has_meta("guided"):
 				# Guided surfaces (like loops) steer the car along each piece's
 				# own forward direction, so you can't fall off the side.
 				var body := collider as CollisionObject3D

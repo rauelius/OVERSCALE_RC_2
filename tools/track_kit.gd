@@ -798,15 +798,20 @@ func _loop_points(entry: Vector3, heading: Vector3, side: Vector3, r: float, off
 	return entry + sd * offset
 
 
-## The loop itself: magnetic, guided slabs (you can't fall off the side)
-## with low guard rails, from `entry` heading `heading`, out `offset` to `side`.
-func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: Vector3, r: float, offset: float, width: float, parent: Node, mat: Material = null, segments := 44) -> StaticBody3D:
+## The loop itself: one smooth magnetic surface (no seams to catch on) with
+## low guard rails, from `entry` heading `heading`, out `offset` to `side`.
+## It tells the car which way it runs (LoopGuide), so you're carried round
+## the spiral. The flat run-up and run-out follow the road's slope there:
+## `in_slope` / `out_slope` are the road's rise per metre before and after.
+func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: Vector3, r: float, offset: float, width: float, parent: Node, mat: Material = null, segments := 96, in_slope := 0.0, out_slope := 0.0) -> StaticBody3D:
 	var h := Vector3(heading.x, 0, heading.z).normalized()
 	var sd := Vector3(side.x, 0, side.z).normalized()
 	var sb := StaticBody3D.new()
 	sb.name = node_name
+	sb.set_script(load("res://scripts/loop_guide.gd"))
+	sb.set("radius", r)
+	sb.set("offset", offset)
 	sb.add_to_group("magnetic", true)
-	sb.set_meta("guided", true)
 	sb.transform = Transform3D(Basis(sd, Vector3.UP, -h), entry)
 	if mat == null:
 		var m := _mat(Color(0.55, 0.3, 0.95), 0.6, 0.2)
@@ -814,28 +819,96 @@ func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: V
 		m.emission = Color(0.55, 0.3, 0.95)
 		m.emission_energy_multiplier = 0.25
 		mat = m
+	if mat is BaseMaterial3D:
+		mat = (mat as BaseMaterial3D).duplicate()
+		(mat as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	var rail_mat := _mat(Color(0.92, 0.93, 0.98), 0.3, 0.6)
-	var thickness := 0.6
-	var arc_len := sqrt(pow(TAU * r, 2) + offset * offset) / segments
-	for i in segments:
-		var f := (i + 0.5) / segments
-		var th := f * TAU
-		var p := Vector3(offset * f, r - r * cos(th), -r * sin(th))
+	# Rings along the loop, in the body's local frame: [centre, across, up].
+	var rings: Array = []
+	var apron := 6.0
+	for k in 7:   # run-up (behind the entry, following the road's slope)
+		var z := apron * (1.0 - k / 6.0)
+		rings.append([Vector3(0, -in_slope * z, z), Vector3.RIGHT, Vector3(0, 1, in_slope).normalized(), false])
+	for i in range(1, segments):
+		var th := TAU * i / segments
+		var c := Vector3(offset * th / TAU, r - r * cos(th), -r * sin(th))
 		var n := Vector3(0, cos(th), sin(th))
 		var t := Vector3(offset / TAU, r * sin(th), -r * cos(th)).normalized()
-		var z := -t
-		var x := n.cross(z).normalized()
-		z = x.cross(n)
-		var basis := Basis(x, n, z)
-		_loop_slab(sb, "Seg%d" % i, Vector3(width, thickness, arc_len * 1.08), Transform3D(basis, p - n * thickness * 0.5), mat)
-		if i >= 3 and i < segments - 3:
+		var x := t.cross(n).normalized() * -1.0
+		if x.dot(Vector3.RIGHT) < 0.0:
+			x = -x
+		rings.append([c, x, n, i >= 4 and i <= segments - 4])
+	for k in 7:   # run-out
+		var z := -apron * k / 6.0
+		rings.append([Vector3(offset, out_slope * -z, z), Vector3.RIGHT, Vector3(0, 1, -out_slope).normalized(), false])
+	var top := SurfaceTool.new()
+	top.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rails := SurfaceTool.new()
+	rails.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var col := PackedVector3Array()
+	var thick := 0.4
+	var dist := 0.0
+	for i in rings.size() - 1:
+		var A: Array = rings[i]
+		var B: Array = rings[i + 1]
+		var ca: Vector3 = A[0]
+		var cb: Vector3 = B[0]
+		var xa: Vector3 = A[1]
+		var xb: Vector3 = B[1]
+		var na: Vector3 = A[2]
+		var nb: Vector3 = B[2]
+		var w := width * 0.5
+		var al := ca - xa * w
+		var ar := ca + xa * w
+		var bl := cb - xb * w
+		var br := cb + xb * w
+		var d0 := dist
+		dist += ca.distance_to(cb)
+		# Driving surface (both windings in the collision, so it's solid
+		# from either side), and its underside for looks.
+		for tri in [[al, bl, br, na, nb, nb], [al, br, ar, na, nb, na]]:
+			top.set_normal(tri[3]); top.set_uv(Vector2(0, d0 / width)); top.add_vertex(tri[0])
+			top.set_normal(tri[4]); top.set_uv(Vector2(0, dist / width)); top.add_vertex(tri[1])
+			top.set_normal(tri[5]); top.set_uv(Vector2(1, dist / width)); top.add_vertex(tri[2])
+		col.append_array([al, bl, br, al, br, ar])
+		var ual := al - na * thick
+		var uar := ar - na * thick
+		var ubl := bl - nb * thick
+		var ubr := br - nb * thick
+		for q in [[ubl, ual, uar, ubr, -na], [al, ual, ubl, bl, -xa], [ar, br, ubr, uar, xa]]:
+			var nq: Vector3 = q[4]
+			for v in [q[0], q[1], q[2], q[0], q[2], q[3]]:
+				top.set_normal(nq); top.set_uv(Vector2.ZERO); top.add_vertex(v)
+		# Guard rails on the loop proper.
+		if A[3] and B[3]:
 			for sgn in [-1.0, 1.0]:
-				var rp: Vector3 = p + x * sgn * (width * 0.5 + 0.15) + n * 0.4
-				_loop_slab(sb, "Guard%d_%d" % [i, int(sgn)], Vector3(0.3, 0.8, arc_len * 1.08), Transform3D(basis, rp), rail_mat)
-	# Flat aprons onto and off the loop, lying on the road, so the car is
-	# carried cleanly from road to loop and back (and can't catch an edge).
-	_loop_slab(sb, "EntryApron", Vector3(width, 0.4, 5.0), Transform3D(Basis.IDENTITY, Vector3(0, -0.18, 2.5)), mat)
-	_loop_slab(sb, "ExitApron", Vector3(width, 0.4, 5.0), Transform3D(Basis.IDENTITY, Vector3(offset, -0.18, -2.5)), mat)
+				var ea: Vector3 = ca + xa * sgn * (w + 0.1)
+				var eb: Vector3 = cb + xb * sgn * (w + 0.1)
+				var ta := ea + na * 0.8
+				var tb := eb + nb * 0.8
+				var nr: Vector3 = -xa * sgn
+				for v in [ea, eb, tb, ea, tb, ta]:
+					rails.set_normal(nr); rails.add_vertex(v)
+				col.append_array([ea, eb, tb, ea, tb, ta])
+	var mi := MeshInstance3D.new()
+	mi.name = "Surface"
+	mi.mesh = top.commit()
+	mi.material_override = mat
+	sb.add_child(mi)
+	var rm := MeshInstance3D.new()
+	rm.name = "Rails"
+	rm.mesh = rails.commit()
+	var rmat := rail_mat.duplicate() as StandardMaterial3D
+	rmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	rm.material_override = rmat
+	sb.add_child(rm)
+	var cs := CollisionShape3D.new()
+	cs.name = "SurfaceCol"
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(col)
+	cs.shape = shape
+	sb.add_child(cs)
 	_own(sb, parent)
 	_own_rec(sb)
 	return sb

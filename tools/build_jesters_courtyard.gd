@@ -103,7 +103,7 @@ func _route() -> void:
 	_pt(-112, _ty(-112), -182, 11, 22, "loop1_in", 0, 0, 3)
 	var e1 := Vector3(-106, _ty(-106), -182)
 	var x1 := _loop_points(e1, Vector3(1, 0, 0), Vector3(0, 0, 1), 8.0, 12.0, 9.0, 22, "loop1")
-	loops.append(["Loop1", e1, Vector3(1, 0, 0), Vector3(0, 0, 1)])
+	loops.append(["Loop1", e1, Vector3(1, 0, 0), Vector3(0, 0, 1), (_ty(-106) - _ty(-112)) / 6.0, (_ty(-96) - _ty(-106)) / 10.0])
 	_pt(x1.x, x1.y, x1.z, 11, 22, "", 0, 0, 3)
 	_pt(-96, _ty(-96), -170, 12, 22, "", 0, 0, 3)
 	_pt(-84, _ty(-84), -171, 12, 22, "", 0, 0, 3)
@@ -115,7 +115,7 @@ func _route() -> void:
 	_pt(-58, 0.4, -154, 11, 13, "loop2_in", 0, 1, 3)
 	var e2 := Vector3(-58, 0.4, -148)
 	var x2 := _loop_points(e2, Vector3(0, 0, 1), Vector3(-1, 0, 0), 8.0, 12.0, 9.0, 13, "loop2")
-	loops.append(["Loop2", e2, Vector3(0, 0, 1), Vector3(-1, 0, 0)])
+	loops.append(["Loop2", e2, Vector3(0, 0, 1), Vector3(-1, 0, 0), 0.0, 0.0])
 	_pt(x2.x, x2.y, x2.z, 11, 13, "", 0, 1, 3)
 	# Across the table board (a strip of lit playfield) past the
 	# animatronic stage, right into loop 3.
@@ -127,7 +127,7 @@ func _route() -> void:
 	_pt(-16, 0.4, -130, 11, 22, "loop3_in", 0, 1, 3)
 	var e3 := Vector3(-10, 0.4, -130)
 	var x3 := _loop_points(e3, Vector3(1, 0, 0), Vector3(0, 0, 1), 8.0, 12.0, 9.0, 22, "loop3")
-	loops.append(["Loop3", e3, Vector3(1, 0, 0), Vector3(0, 0, 1)])
+	loops.append(["Loop3", e3, Vector3(1, 0, 0), Vector3(0, 0, 1), 0.0, -0.2 / Vector2(3.0, 2.0).length()])
 	_pt(x3.x, x3.y, x3.z, 11, 13, "", 0, 1, 3)
 	_pt(1, 0.2, -116, 12, 0, "", 0, 1, 3)
 	_pt(10, 0, -110, 11, 23, "svc_door", 0, 1, 3)
@@ -969,7 +969,7 @@ func _table_hazards() -> void:
 	_pinballs("ChannelBalls", Vector3(-172, _ty(-172), -184), channel, 0.45, g)
 	# The loops (the route goes round them; these are the loops themselves).
 	for spec in loops:
-		_vertical_loop(String(spec[0]), spec[1], spec[2], spec[3], 8.0, 12.0, 9.0, g)
+		_vertical_loop(String(spec[0]), spec[1], spec[2], spec[3], 8.0, 12.0, 9.0, g, null, 96, spec[4], spec[5])
 		var f := _frame(_nd(String(spec[0]).to_lower() + "_in", -10.0))
 		_label("LOOP!", (f[0] as Vector3) + Vector3(0, 5.0, 0), -(f[1] as Vector3), 70, Color(1.0, 0.4, 0.8), g)
 	# The board: lit inserts on the playfield strip past the stage.

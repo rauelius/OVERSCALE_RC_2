@@ -39,6 +39,9 @@ extends Node
 ## Boxes per row (odd, so there's always one in the middle).
 @export var boxes_per_row := 5
 
+## Extra boost pads down the long straights (on top of the track's own).
+@export var auto_pads := true
+
 @export_group("Hazards and Show")
 ## Fields of snake holes on the main road (races and time trials):
 ## [from checkpoint, to checkpoint, fraction between them, rows, holes per row].
@@ -131,6 +134,8 @@ func _ready() -> void:
 		_start_offset = _offset_of(_checkpoints[0].global_position)
 
 	_place_snake_holes()
+	if auto_pads:
+		_place_straight_pads.call_deferred()
 	racers.append(_new_racer(car, "You", true))
 	if _is_race:
 		_build_grid()
@@ -316,6 +321,78 @@ func _giant_snake_rise() -> void:
 	var snake := GiantSnake.new()
 	get_parent().add_child(snake)
 	snake.rise(spot, road + Vector3.UP * 4.0)
+
+
+## Boost pads on the long straights: wherever the main road runs straight
+## and level for a good while with no pad on it already, put one in, then
+## another every so often while it stays straight. Only where there's really
+## road under it (not over a jump's gap).
+func _place_straight_pads() -> void:
+	if main_route == null:
+		return
+	await get_tree().physics_frame
+	var curve := main_route.curve
+	var length := curve.get_baked_length()
+	var existing: Array[Vector3] = []
+	for n in get_tree().get_nodes_in_group("boost_pads"):
+		existing.append((n as Node3D).global_position)
+	var root := car.owner if car.owner else get_parent()
+	for n in root.find_children("*", "BoostPad", true, false):
+		existing.append((n as Node3D).global_position)
+	var holder := Node3D.new()
+	holder.name = "StraightPads"
+	get_parent().add_child(holder)
+	var space := car.get_world_3d().direct_space_state
+	var step := 5.0
+	var window := 70.0
+	var run := 0.0
+	var since := 999.0
+	var d := 0.0
+	var placed := 0
+	while d < length - window:
+		var a := main_route.to_global(curve.sample_baked(d))
+		var b := main_route.to_global(curve.sample_baked(d + window * 0.5))
+		var c := main_route.to_global(curve.sample_baked(d + window))
+		var h1 := Vector2(b.x - a.x, b.z - a.z)
+		var h2 := Vector2(c.x - b.x, c.z - b.z)
+		var straight := h1.length() > window * 0.45 and h2.length() > window * 0.45 \
+				and absf(h1.angle_to(h2)) < deg_to_rad(8.0) \
+				and absf((b.y - a.y) - (c.y - b.y)) < 1.2
+		run = run + step if straight else 0.0
+		since += step
+		var from_start := fposmod(d - _start_offset, length)
+		if run >= 20.0 and since >= 110.0 and from_start > 80.0 and from_start < length - 40.0:
+			var p := main_route.to_global(curve.sample_baked(d))
+			var crowded := false
+			for e in existing:
+				if e.distance_to(p) < 55.0:
+					crowded = true
+					break
+			if not crowded and _road_under(space, p):
+				var ahead := main_route.to_global(curve.sample_baked(d + 2.0))
+				var pad := BoostPad.new()
+				pad.name = "Pad%d" % placed
+				holder.add_child(pad)
+				var fwd := (ahead - p).normalized()
+				pad.global_transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), p + Vector3.UP * 0.03)
+				existing.append(p)
+				placed += 1
+				since = 0.0
+		d += step
+
+
+func _road_under(space: PhysicsDirectSpaceState3D, p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 1.5)
+	q.collision_mask = 1
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	var n := hit.collider as Node
+	while n:
+		if n is RoadPath:
+			return true
+		n = n.get_parent()
+	return false
 
 
 ## Last lap: the snake hops across the road ahead of you, over and over.

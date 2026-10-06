@@ -642,7 +642,10 @@ func _airliner() -> void:
 		for s: float in [-1.0, 1.0]:
 			_own(_mi("Window", _box(Vector3(1.4, 1.6, 1.2)), win, Transform3D(Basis.IDENTITY, Vector3(PX + s * (P_R - 0.6), P_Y + 4.4, z))), bob)
 		z += 4.0
-	_own(_mi("Cheatline", _tube(P_R + 0.08, length - 4.0, 28), blue, Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.06)), Vector3(PX, P_Y + 1.5, mid))), bob)
+	# The cheatline: a stripe down each side. (It used to be a squashed tube,
+	# which made a flat blue sheet right through the cabin at car height.)
+	for s2: float in [-1.0, 1.0]:
+		_own(_mi("Cheatline", _box(Vector3(0.12, 1.3, length - 4.0)), blue, Transform3D(Basis.IDENTITY, Vector3(PX + s2 * (sqrt(P_R * P_R - 2.25) + 0.05), P_Y + 1.5, mid))), bob)
 	for s: float in [-1.0, 1.0]:
 		_label("NUTMEG AIR", Vector3(PX + s * (P_R + 0.3), P_Y + 7.5, mid - 30.0), Vector3(s, 0, 0), 500, Color(0.12, 0.28, 0.6), bob)
 	# Floors, walls and ceilings the cars drive in (they fly in with it).
