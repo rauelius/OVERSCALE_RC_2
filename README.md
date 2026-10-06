@@ -1,10 +1,11 @@
 # Pocket Racing (working title)
 
-Arcade RC-car racing in Godot 4.7. Current build: **M6: 25 tracks.** Race
-five AI drivers or run time trials on 25 tracks: the three originals plus 22
-from the Connecticut track bible (parts 1-3). Four cars to pick from, weapons,
-drafting, car sounds, ambience, and the trick test arena. Menus work fully on a
-controller.
+Arcade RC-car racing in Godot 4.7. Current build: **M7: drivers and cars.**
+Pick one of **12 drivers** and one of their cars (24 roster cars plus the four
+classics), then race the other eleven drivers or run time trials on 25 tracks:
+the three originals plus 22 from the Connecticut track bible (parts 1-3).
+Weapons, drafting, car sounds, ambience, and the trick test arena. Menus work
+fully on a controller.
 
 ## Open it
 1. Get the project from GitHub, once, in a terminal:
@@ -53,13 +54,32 @@ automatically; grinding, wall riding, cannons and set pieces don't count.
 - **The camera** sees through anything that gets between it and your car
   (walls fade out) and only pulls in for the road itself.
 
+## Menus
+From Rauel's concept screens (`scripts/ui/`, shared look in `scripts/ui/pr_ui.gd`).
+
+- **Main menu**: Race, Time Trial, Garage, Records, Test Arena, Settings,
+  Quit. Your car turns in the garage behind; along the bottom, the **Next up**
+  track and your **Current driver** (portrait, car, archetype, stats).
+  **X** goes to the garage.
+- **Race / Time Trial** go **driver → car → track**:
+  1. **Character select**: the twelve drivers. The highlighted one shows
+     big, with their archetype, skill level, Control / Drift / Boost /
+     Speed and a line about them, and their cars along the bottom (**Car
+     access**: their five, then the four classics). **A** moves down to the
+     cars, **A** again picks that car; **B** goes back up.
+  2. **Track select** (below).
+- **Garage**: browse your driver's cars on the carousel, **A** to take one,
+  **X** to change its paint (twelve colours or the factory paint). Your pick
+  and paint are remembered.
+- **Records**: best lap and best total on every track (time trials save
+  them; races don't).
+- **Results**: the winner's victory pose next to the standings.
+
 ## Track select
-The main menu is just **Car, Race, Time Trial, Test Arena, Settings, Quit**.
-**Race** and **Time Trial** open the **track select**: a card for every track
-(thumbnail, name, stars), and on the right the selected track's place, laps,
-song, a line about it and your best lap / best race. **LB / RB** (or Tab)
-switch between race and time trial, **A / Enter** starts, **B / Esc** goes
-back. It remembers the last track you picked; "Track select" on the pause and
+A card for every track (thumbnail, name, stars) on the left; the selected
+track fills the screen behind, with its place, laps, song, a line about it
+and your best times. **LB / RB** (or Tab) switch between race and time
+trial, **A / Enter** starts, **B / Esc** goes back to the driver select. It remembers the last track you picked; "Track select" on the pause and
 finish menus brings you back here. The list lives in
 `scripts/track_catalog.gd` (a track whose scene doesn't exist yet shows as
 "coming soon").
@@ -244,18 +264,19 @@ laps (one run on point-to-point tracks), from a two-wide grid (you start 5th). Y
 results panel fills in as the others cross the line. **Time Trial** is still
 there for records and your ghost (races don't save records).
 
-The AI drivers use the same car and the same buttons you do (no cheating
-speed): they follow the road, slow for sharp bends, drift through long ones to
+**The AI racers are the other drivers** (shuffled each race), each in one
+of their own five cars, with the same driver tune you'd get (below). They
+use the same buttons you do (no cheating speed): they follow the road, slow for sharp bends, drift through long ones to
 fill boost, boost on straights, steer around props and cars, back up when they
 hit something and reset if they're really stuck. Each has a route:
 
-| Racer | Car | Route |
-|---|---|---|
-| Sprocket | Coda Highspirit, yellow | main road |
-| Nitro Nell | Bolla Coveil, white | crest kicker to the high road |
-| Gizmo | Sirius Venom, purple | main road, a touch slower |
-| Dash | Slice Runner, teal | rail kicker to the grind cable (risky!) |
-| Pip | Coda Highspirit, pink | main road, slowest |
+| Grid slot | Route |
+|---|---|
+| 1 | main road |
+| 2 | crest kicker to the high road |
+| 3 | main road, a touch slower |
+| 4 | rail kicker to the grind cable (risky!) |
+| 5 | main road, slowest |
 
 After a crash they take the main road for the rest of that lap. Racers that get
 far ahead of you ease off a little (never on a stunt line). In tests with an
@@ -374,13 +395,59 @@ There are buses for **Music**, **SFX** and **Ambience**, each with its own
 slider. Per-sound levels are in `scripts/car_audio.gd` and
 `scripts/track_ambience.gd`.
 
+## Drivers
+Rauel's launch twelve (`scripts/roster.gd`, from the Character Roster Matrix
+and the car assignments), each with five cars of their own:
+
+| Driver | Archetype | Skill | Ctrl | Drift | Boost | Speed | Cars |
+|---|---|---|---|---|---|---|---|
+| Anthony Viento | Technical Tuner | Advanced | 10 | 6 | 8 | 8 | Anterra Breah, Charffer Grexler, Luminal Vanta, Needle Breaker, Tillsdale 472E |
+| Olivia Studebaker | Precision / Engineering | Expert | 10 | 7 | 7 | 9 | Dedrat 3ZO, Luminal Vanta, Ultruis Extremis, Sophus Titan, Time-Car T88 |
+| Samantha Springer | Balanced Athlete | Beginner | 8 | 8 | 8 | 8 | Anchor Bango, Fight 607, Giradzu Colif, Tillsdale 472E, Sophus Titan |
+| Tyrone Barrens | Flow / Drift | Beginner | 7 | 10 | 7 | 8 | Frumpline Boo, Needle Breaker, Speedies Satin 7, Venoms Strike, Charffer Grexler |
+| Tabitha Summers | Defensive Grip | Intermediate | 10 | 5 | 6 | 7 | Aes Suvern, Filther Freinhert, Stunter 150-Van, Grande Galaria, Monstru Demoth |
+| Casandra Estlewood | Knife-Edge Burst | Expert | 7 | 9 | 10 | 8 | Dedrat 3ZO, Speedies Satin 7, Ultruis Extremis, Venoms Strike, Anterra Breah |
+| Chase Wright | Adaptable / Recovery | Beginner | 8 | 7 | 7 | 7 | Anchor Bango, Fight 607, Struggle Bug, Giradzu Colif, Sophus Titan |
+| Amelia Winters | Lightweight / Nimble | Beginner | 8 | 8 | 6 | 7 | Frumpline Boo, Struggle Bug, Anchor Bango, Needle Breaker, Fight 607 |
+| Vincenzo Viento | Aggressive Speed | Advanced | 7 | 7 | 9 | 10 | Luminal Vanta, Ultruis Extremis, Venoms Strike, Anterra Breah, Necklect Puhh |
+| Snakes | Trickster / Unorthodox | Advanced | 6 | 9 | 8 | 7 | Rock Creeper, Speedies Satin 7, Frumpline Boo, Needle Breaker, Monstru Demoth |
+| Wilson Firestone | Strategist / Momentum | Intermediate | 8 | 6 | 8 | 7 | Filther Freinhert, Grande Galaria, Tillsdale 472E, Time-Car T88, Dedrat 3ZO |
+| Noah Winters | Heavy / Honest Power | Beginner | 8 | 4 | 8 | 7 | Aes Suvern, Rock Creeper, Stunter 150-Van, Time-Van 2000, Monstru Demoth |
+
+**The driver tunes the car** (`scripts/driver_tune.gd`, "noticeable but
+fair"): a 7-8 in a stat drives like the cars always have; each point away
+moves it a bit. Control = grip and steering response (about ±12% across the
+roster); Drift = how readily it rotates and slides and how fast drifting
+fills boost; Boost = boost push, meter fill and the drift kick; Speed = top
+speed (about ±4%). Each driver's signature bias adds one small extra (Noah
+and Tabitha are harder to shove, Wilson's boost lasts longer, Chase and
+Amelia shake off spin-outs quicker, and so on). The AI gets exactly the same.
+
+**Cars have a hidden class** (light / medium / heavy; never shown in the
+menus): light cars pick up speed and turn in quicker but get knocked about;
+heavy ones are slower off the line, grippier and hard to push around. Cars
+now **shove each other by mass** when they touch. The four classics count as
+medium.
+
+Art: portraits, selected portraits, name plates and victory poses in
+`assets/ui/drivers/` (cut from Rauel's sheets).
+
 ## The cars
-Four cars, converted from your Tripo models: **Slice Runner** (orange),
-**Coda Highspirit** (blue), **Bolla Coveil** (red) and **Sirius Venom**
-(green). Pick one on the main menu: the **Car** button at the top (press A
-or click for the next car, or left/right while it's highlighted). The menu
-shows it turning, and your pick is remembered. All four drive the same for
-now. The list and each car's default color live in `scripts/garage.gd`.
+**24 roster cars** (Rauel's models, `assets/cars/roster/`) and **the four
+classics** (Slice Runner, Coda Highspirit, Bolla Coveil, Sirius Venom), which
+any driver can take. The list, classes and default paint live in
+`scripts/garage.gd`; card pictures in `assets/ui/cars/` (re-render them with
+`xvfb-run godot --path . --script res://tools/car_thumbs.gd`).
+
+The roster cars are built by `tools/cars/roster/build_roster.py` (settings
+per car in `tools/cars/roster/cars.json`, glass outlines in
+`<car>_regions.json`) on `tools/convert_car.py`: 11 of them still had their
+wheels in the body, which are cut out so they spin and steer; the other 13
+had empty arches and get the modular wheel models. The models came
+untextured, so glass, lights and trim are worked out from the shape (glass
+from a side-view outline per car). Anchor Bango, Anterra Breah, Frumpline
+Boo, Needle Breaker and Speedies Satin 7 lost body around the wheels when
+their wheels were stripped; the originals would convert cleaner.
 
 ### How the cars were made (Slice Runner as the example)
 `assets/cars/slice_runner.glb`, converted from your Tripo .glb by
