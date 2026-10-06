@@ -25,9 +25,33 @@ controller.
 | **Slam** (tap drift in the air): straight down, or steer at a nearby wall to slam onto it and **wall ride** | Shift in the air | Bumper in the air |
 | **Fire an item backward** (hold while using it) | K | Left stick down |
 | Flip in the air (front / back) | I / K | Left stick up / down |
-| Reset to last checkpoint | R | Y or Back |
+| **Drop your item** (throw it away to make room for the next box) | X | Y |
+| **Look behind** (hold) | C | Right stick click (R3) |
+| **Look around** (springs back when you let go) | J / L | Right stick |
+| Reset to last checkpoint | Pause menu → **Reset to checkpoint** | Pause menu |
 | Pause | Esc or P | Start |
 | Menus: move / select / back | Arrows, Enter, Esc | D-pad or stick, A, B |
+
+Off the road for too long (about 2½ seconds on the ground, 6 in the air, a
+few metres past the edge) and you're put back at the last checkpoint
+automatically; grinding, wall riding, cannons and set pieces don't count.
+
+## On screen
+- **Item slot** (top middle): the item you're holding, with a slot-machine
+  roll when you pick one up and the use / drop buttons underneath.
+- **Mini-map** (bottom right, in place of the speedometer): the roads from
+  above, a dot for every car and an arrow for you.
+- **Speed lines** and a little camera shake while you're boosting (bigger
+  kick when it starts).
+
+## Driving feel
+- **Drift**: snappier steering and the tail swings out quicker. Hold a drift
+  for half a second or more and let go for a **drift kick** (a short burst of
+  speed, three tiers the longer you held it: the HUD says which).
+- **In the air** the car flies a bit like a plane: pull the nose up and it
+  climbs and floats a little, push it down and it dives, steer and it banks.
+- **The camera** sees through anything that gets between it and your car
+  (walls fade out) and only pulls in for the road itself.
 
 ## Track select
 The main menu is just **Car, Race, Time Trial, Test Arena, Settings, Quit**.
@@ -171,16 +195,48 @@ second before they fall. The AI reads the same rhythm and waits for the gap.
 **Dark places** (the castle tunnel, the Dudleytown cellar) fade the sky light
 right down while you're inside; on those tracks every car has headlights.
 
+**Set pieces from the first playtest**
+- **Meriden Square**: the escalator handrails are grind rails. Two **glass
+  walls** (the corner at the top of the escalators, and the open side of the
+  service area after the spiral) crack a little more with every hard knock
+  and **break on the fifth**: through the top one you drop into the fountain
+  below and start again at the foot of the escalator; through the service one
+  you land in the building site's **wet tar**, stick, sink, and go back to
+  the checkpoint. The glass is put back four seconds later.
+- **Dudleytown**: the flooded tunnel is now the **cursed passage**: pitch
+  black (only your car and its headlights), whispers, a child laughing, a man
+  sobbing, a dog barking, and a drill that gets louder as you near the way
+  out at the boost pad. A wall and chevrons mark the turn after the village.
+  The **mud** slows you right down, and seven seconds in it brings a giant
+  hand down on you.
+- **Jeremy Swamp Road**: the mud has a head in it. Sit there 4½ seconds and
+  it eats you.
+- **Captain Kidd's**: miss the right turn after the landing and you're in mud
+  with a **hook** that drags you out after 4 seconds. The day goes from
+  morning (lap 1) to late afternoon (lap 2) to night (lap 3). On lap 2 a
+  **UFO** arrives over the long straight; on lap 3 it chases cars with its
+  **tractor beam**: caught, you slow and float, and if the meter fills it
+  takes you. **Boost and jump** to break free.
+- **International Silver**: the two belts swap every 8-16 seconds (a klaxon
+  and a blink first): **green is fast, red is slow**, and the sign says so.
+- **Jester's Courtyard**: the pinball **bumpers** pop up and drop in a cycle
+  (open, one side, both sides with a small gap, the other side), blinking
+  before they rise; and three **loop-the-loops** on the way to the stage.
+
 ## Snakes (Backyard Canyon)
 - **Snake holes** in the low wash, just before the bucket tunnel: nine holes in
   staggered rows. A hole rattles (dust puffs up) for a moment, then a snake
   tail whips out and sweeps across. Get caught and you spin out (a shield
   blocks it). Set on RaceManager → *Hazards and Show → Snake Fields*.
 - **The giant snake**: when you start lap 3 it bursts out of the sand beside
-  the climb, rears up, hisses at the cars and dives back in. When you reach
-  the merge after the crest on that lap, it leaps clean over the track ahead
-  of you. Just a show: it never touches the cars. RaceManager →
-  *Giant Snake Lap* (0 turns it off).
+  the climb, rears up, hisses at the cars and dives back in. Then, for the
+  rest of the lap, it **keeps hopping across the road just ahead of you**
+  (every four seconds, 45-65 m in front) and drops **eggs** as it passes
+  over. An egg lands, wobbles and blinks faster and faster, then pops: a
+  small blast that spins out anyone within about 3 m (drive into one and it
+  goes off at once; a shield blocks it). The snake itself never touches the
+  cars. RaceManager → *Giant Snake Lap* (0 turns it off) and *Giant Snake
+  Hop Ahead / Every / Eggs*; egg fuse and blast size in `scripts/snake_egg.gd`.
 
 ## Race mode
 **Race** on the menu (then pick a track): you against five AI racers over 3
@@ -274,7 +330,8 @@ high road about 15.3s, main road about 17.1s.
 
 **Race features**: 3 laps, 3-2-1-GO countdown, lap and total timers,
 split times at each checkpoint (green = faster than your best lap, red =
-slower), WRONG WAY warning, reset to the last checkpoint with some speed,
+slower), WRONG WAY warning, reset to the last checkpoint with some speed
+(from the pause menu, or automatically when you're off the road),
 **ghost car** replaying your best lap, finish screen, pause menu, and best
 lap / best total saved between sessions (shown on the main menu).
 
