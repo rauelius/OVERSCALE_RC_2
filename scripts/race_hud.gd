@@ -23,6 +23,8 @@ var _wrong: Label
 var _offtrack: Label
 var _finish: PanelContainer
 var _finish_text: Label
+var _victory: TextureRect
+var _victory_label: Label
 var _pause: PanelContainer
 var _settings_menu: SettingsMenu
 var _place: Label
@@ -140,6 +142,32 @@ func _ready() -> void:
 	_button(fbox, "Race again", func(): retry_pressed.emit())
 	_button(fbox, "Track select", func(): menu_pressed.emit())
 	_finish.visible = false
+	# The winner's victory pose, left of the results.
+	_victory = TextureRect.new()
+	_victory.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_victory.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_victory.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	_victory.offset_left = 90
+	_victory.offset_right = 470
+	_victory.offset_top = -330
+	_victory.offset_bottom = 300
+	_victory.visible = false
+	_victory.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_victory)
+	_victory_label = Label.new()
+	_victory_label.add_theme_font_override("font", PRUI.font("display"))
+	_victory_label.add_theme_font_size_override("font_size", 44)
+	_victory_label.add_theme_color_override("font_color", PRUI.ORANGE)
+	_victory_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_victory_label.add_theme_constant_override("outline_size", 8)
+	_victory_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_victory_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	_victory_label.offset_left = 60
+	_victory_label.offset_right = 500
+	_victory_label.offset_top = 300
+	_victory_label.offset_bottom = 360
+	_victory_label.visible = false
+	add_child(_victory_label)
 
 	_pause = _panel()
 	var pbox := _pause.get_child(0) as VBoxContainer
@@ -260,6 +288,19 @@ static func ordinal(n: int) -> String:
 	if n % 100 < 11 or n % 100 > 13:
 		suffix = ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"][n % 10]
 	return "%d%s" % [n, suffix]
+
+
+## The winner's victory pose beside the results (driver_id "" = none).
+func show_victory(driver_id: String, caption: String) -> void:
+	if driver_id == "":
+		return
+	var tex := Roster.art(Roster.driver(driver_id), "victory")
+	if tex == null:
+		return
+	_victory.texture = tex
+	_victory.visible = true
+	_victory_label.text = caption
+	_victory_label.visible = true
 
 
 ## The race results; called again as the AI racers cross the line.

@@ -670,6 +670,19 @@ func _finish() -> void:
 	if _is_race:
 		_update_positions(0.0)
 		hud.show_race_finish(_standings_lines(), place, true)
+		# The winner's victory pose: you, if you won, else whoever did.
+		var winner: Dictionary = racers[0]
+		if place != 1:
+			if not _finish_order.is_empty():
+				winner = _finish_order[0]
+			else:
+				for r in racers:
+					if float(r.progress) > float(winner.progress):
+						winner = r
+		var wcar := winner.car as RCCar
+		hud.show_victory(wcar.driver_id, "YOU WIN!" if winner.player else "%s WINS" % str(winner.name).to_upper())
+	elif car.driver_id != "":
+		hud.show_victory(car.driver_id, "FINISH!")
 		return
 	var total_record := race_time < _best_total
 	if total_record:

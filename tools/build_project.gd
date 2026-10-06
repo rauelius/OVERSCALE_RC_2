@@ -10,6 +10,8 @@ func _init() -> void:
 	_save(_build_main(), "res://scenes/test_arena.tscn")
 	_save(_build_menu(), "res://scenes/menu.tscn")
 	_save(_build_level_select(), "res://scenes/level_select.tscn")
+	for spec in [["DriverSelect", "driver_select"], ["GarageScreen", "garage"], ["RecordsScreen", "records"]]:
+		_save(_build_screen(spec[0], "res://scripts/ui/%s.gd" % spec[1]), "res://scenes/%s.tscn" % spec[1])
 	quit()
 
 
@@ -54,6 +56,11 @@ func _setup_project_settings() -> void:
 	ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", 2)
 	ProjectSettings.set_setting("display/window/size/viewport_width", 1600)
 	ProjectSettings.set_setting("display/window/size/viewport_height", 900)
+	# Menus and HUD are laid out for 1600x900 and scale with the window.
+	ProjectSettings.set_setting("display/window/stretch/mode", "canvas_items")
+	ProjectSettings.set_setting("display/window/stretch/aspect", "expand")
+	# The menu font everywhere (Barlow Condensed, SIL OFL).
+	ProjectSettings.set_setting("gui/theme/custom_font", "res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 
 	_action("accelerate", [_key(KEY_W), _key(KEY_UP), _pad_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("brake", [_key(KEY_S), _key(KEY_DOWN), _pad_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
@@ -68,7 +75,14 @@ func _setup_project_settings() -> void:
 	_action("pitch_up", [_key(KEY_K), _pad_axis(JOY_AXIS_LEFT_Y, 1.0)], 0.5)
 	# Hold while using an item to fire it behind you (same stick-down as above).
 	_action("aim_back", [_key(KEY_K), _pad_axis(JOY_AXIS_LEFT_Y, 1.0)], 0.5)
-	_action("reset", [_key(KEY_R), _pad_button(JOY_BUTTON_BACK), _pad_button(JOY_BUTTON_Y)])
+	# Reset is in the pause menu now (and the off-track watchdog does the rest).
+	_action("reset", [])
+	_action("dump_item", [_key(KEY_X), _pad_button(JOY_BUTTON_Y)])
+	_action("look_back", [_key(KEY_C), _pad_button(JOY_BUTTON_RIGHT_STICK)])
+	_action("cam_left", [_key(KEY_J), _pad_axis(JOY_AXIS_RIGHT_X, -1.0)], 0.25)
+	_action("cam_right", [_key(KEY_L), _pad_axis(JOY_AXIS_RIGHT_X, 1.0)], 0.25)
+	_action("cam_up", [_pad_axis(JOY_AXIS_RIGHT_Y, -1.0)], 0.25)
+	_action("cam_down", [_pad_axis(JOY_AXIS_RIGHT_Y, 1.0)], 0.25)
 	_action("pause", [_key(KEY_ESCAPE), _key(KEY_P), _pad_button(JOY_BUTTON_START)])
 	# Menus: Godot's built-in "confirm" and "back" have no controller buttons
 	# by default, so add A to confirm and B to go back.
@@ -306,6 +320,15 @@ func _build_level_select() -> Node:
 	ls.set_script(load("res://scripts/level_select.gd"))
 	ls.set_anchors_preset(Control.PRESET_FULL_RECT)
 	return ls
+
+
+## A full-screen menu Control with its script.
+func _build_screen(node_name: String, script_path: String) -> Node:
+	var c := Control.new()
+	c.name = node_name
+	c.set_script(load(script_path))
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return c
 
 
 func _build_menu() -> Node:

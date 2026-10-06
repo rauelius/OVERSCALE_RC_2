@@ -1,0 +1,264 @@
+extends Control
+## Character select (Rauel's concept): the twelve drivers on the left; the
+## highlighted one big on the right with their archetype, skill, stats and
+## blurb; and along the bottom the cars they drive. A on a driver moves
+## down to their cars; A on a car picks both and goes on to the track
+## select. B goes back up (or to the main menu).
+
+const CARD := Vector2(172, 158)
+const CAR_CARD := Vector2(170, 150)
+
+var _cards: Array[Button] = []
+var _pics: Array[TextureRect] = []
+var _car_cards: Array[Button] = []
+var _car_strip: HBoxContainer
+var _car_scroll: ScrollContainer
+var _car_count: Label
+var _hero: TextureRect
+var _plate: TextureRect
+var _arch: Label
+var _skill: Label
+var _bars: Array = []
+var _blurb: Label
+var _step_hint: Label
+var _current := 0
+var _picking_car := false
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.material = _bg_shader()
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+
+	var t1 := PRUI.label(self, "CHARACTER", 70, "display")
+	t1.position = Vector2(40, 14)
+	var t2 := PRUI.label(self, "SELECT", 70, "display", PRUI.ORANGE)
+	t2.position = Vector2(40 + t1.get_theme_font("font").get_string_size("CHARACTER ", HORIZONTAL_ALIGNMENT_LEFT, -1, 70).x, 14)
+	var sub := PRUI.label(self, "C H O O S E   Y O U R   D R I V E R", 20, "heavy", Color(1, 1, 1, 0.7))
+	sub.position = Vector2(44, 94)
+	var mode := PRUI.label(self, "RACE" if RaceSetup.mode == "race" else "TIME TRIAL", 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	mode.position = Vector2(1280, 30)
+	mode.size = Vector2(280, 30)
+
+	# The grid of drivers.
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.position = Vector2(36, 136)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	add_child(grid)
+	for i in Roster.DRIVERS.size():
+		_cards.append(_driver_card(grid, i))
+	for i in _cards.size():
+		_cards[i].focus_neighbor_bottom = _cards[i].get_path_to(_cards[i + 4]) if i + 4 < _cards.size() else NodePath("")
+
+	# The highlighted driver.
+	_hero = PRUI.picture(self, null, Rect2(770, 40, 520, 520), true)
+	var hero_fade := ColorRect.new()
+	hero_fade.position = Vector2(770, 400)
+	hero_fade.size = Vector2(520, 160)
+	hero_fade.material = _fade_down()
+	hero_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hero_fade)
+	_plate = PRUI.picture(self, null, Rect2(752, 400, 400, 172), false)
+
+	var info := PRUI.panel(self, Rect2(1196, 196, 380, 372), PRUI.PANEL, Color(1, 0.5, 0.1, 0.45))
+	PRUI.label(info, "ARCHETYPE", 16, "heavy", PRUI.DIM).position = Vector2(22, 14)
+	_arch = PRUI.label(info, "", 30, "display", PRUI.ORANGE)
+	_arch.position = Vector2(20, 32)
+	PRUI.label(info, "SKILL LEVEL", 16, "heavy", PRUI.DIM).position = Vector2(22, 78)
+	_skill = PRUI.label(info, "", 24, "heavy")
+	_skill.position = Vector2(22, 96)
+	var stats := VBoxContainer.new()
+	stats.position = Vector2(22, 138)
+	stats.add_theme_constant_override("separation", 6)
+	info.add_child(stats)
+	for s in ["Control", "Drift", "Boost", "Speed"]:
+		_bars.append(PRUI.stat_row(stats, s, 0, 336))
+	_blurb = PRUI.label(info, "", 19, "medium", Color(1, 1, 1, 0.85))
+	_blurb.position = Vector2(22, 278)
+	_blurb.size = Vector2(336, 86)
+	_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	# Their cars.
+	var strip := PRUI.panel(self, Rect2(760, 610, 816, 214), PRUI.PANEL, Color(1, 0.5, 0.1, 0.35))
+	PRUI.tab(strip, "CAR ACCESS", Vector2(-8, -18), 24, true)
+	_car_count = PRUI.label(strip, "", 17, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	_car_count.position = Vector2(420, 10)
+	_car_count.size = Vector2(380, 24)
+	_car_scroll = ScrollContainer.new()
+	_car_scroll.position = Vector2(12, 40)
+	_car_scroll.size = Vector2(792, 172)
+	_car_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_car_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_car_scroll.follow_focus = true
+	strip.add_child(_car_scroll)
+	var pad := MarginContainer.new()
+	for side: String in ["left", "top", "right", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 8)
+	_car_scroll.add_child(pad)
+	_car_strip = HBoxContainer.new()
+	_car_strip.add_theme_constant_override("separation", 10)
+	pad.add_child(_car_strip)
+	_step_hint = PRUI.label(self, "", 18, "heavy", PRUI.AMBER)
+	_step_hint.position = Vector2(764, 830)
+
+	PRUI.hint_bar(self, [PRUI.A + ["Select"], PRUI.B + ["Back"]])
+	var start := Roster.selected if Roster.selected >= 0 else Roster.load_choice()
+	_cards[start].grab_focus()
+	_show(start)
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_track("menu")
+		music.add_menu_sounds(self)
+
+
+func _driver_card(parent: Node, i: int) -> Button:
+	var d: Dictionary = Roster.DRIVERS[i]
+	var b := PRUI.card(parent, CARD)
+	var pic := PRUI.picture(b, Roster.art(d, "portrait"), Rect2(Vector2(4, 4), CARD - Vector2(8, 8)))
+	_pics.append(pic)
+	var band := ColorRect.new()
+	band.position = Vector2(4, CARD.y - 50)
+	band.size = Vector2(CARD.x - 8, 46)
+	band.material = _fade_down()
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(band)
+	if str(d.first) != "":
+		PRUI.label(b, str(d.first).to_upper(), 16, "heavy").position = Vector2(12, CARD.y - 50)
+	var last := PRUI.label(b, str(d.last).to_upper(), 24 if str(d.first) != "" else 28, "display", PRUI.ORANGE)
+	last.position = Vector2(11, CARD.y - (34 if str(d.first) != "" else 38))
+	b.focus_entered.connect(func():
+		if not _picking_car:
+			_show(i))
+	b.pressed.connect(func(): _to_cars(i))
+	return b
+
+
+func _show(i: int) -> void:
+	_current = i
+	var d: Dictionary = Roster.DRIVERS[i]
+	for k in _pics.size():
+		_pics[k].texture = Roster.art(Roster.DRIVERS[k], "portrait_sel" if k == i else "portrait")
+	_hero.texture = Roster.art(d, "portrait_sel")
+	_plate.texture = Roster.art(d, "plate")
+	_arch.text = str(d.archetype).to_upper()
+	_skill.text = str(d.skill).to_upper()
+	_bars[0].value = d.control
+	_bars[1].value = d.drift
+	_bars[2].value = d.boost
+	_bars[3].value = d.speed
+	_blurb.text = d.blurb
+	_fill_cars(d)
+
+
+func _fill_cars(d: Dictionary) -> void:
+	for c in _car_cards:
+		c.queue_free()
+	_car_cards.clear()
+	for c in _car_strip.get_children():
+		c.queue_free()
+	var pool := Garage.pool_for(d)
+	var own := 0
+	for idx in pool:
+		var car: Dictionary = Garage.CARS[idx]
+		if car.get("classic", false) and own >= 0:
+			var sep := PRUI.label(_car_strip, "CLASSICS", 18, "heavy", PRUI.DIM)
+			sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			own = -1
+		elif own >= 0:
+			own += 1
+		var b := PRUI.card(_car_strip, CAR_CARD)
+		b.focus_mode = Control.FOCUS_NONE if not _picking_car else Control.FOCUS_ALL
+		PRUI.picture(b, PRUI.car_picture(car.id), Rect2(4, 6, CAR_CARD.x - 8, 104), false)
+		var n := PRUI.label(b, car.name, 17, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		n.position = Vector2(0, 116)
+		n.size = Vector2(CAR_CARD.x, 24)
+		b.pressed.connect(func(): _pick_car(idx))
+		_car_cards.append(b)
+	_car_count.text = "%d CARS  +  4 CLASSICS" % d.cars.size()
+
+
+func _to_cars(i: int) -> void:
+	_show(i)
+	_picking_car = true
+	for c in _car_cards:
+		c.focus_mode = Control.FOCUS_ALL
+	for c in _cards:
+		c.focus_mode = Control.FOCUS_NONE
+	_cards[i].add_theme_stylebox_override("normal", (_cards[i].get_theme_stylebox("focus") as StyleBox))
+	# Start on the car you had, if this driver can take it.
+	var pool := Garage.pool_for(Roster.DRIVERS[i])
+	var at := maxi(pool.find(Garage.selected), 0)
+	_focus_car.call_deferred(at)
+	_step_hint.text = "PICK A CAR FOR %s" % Roster.full_name(Roster.DRIVERS[i]).to_upper()
+
+
+func _focus_car(at: int) -> void:
+	await get_tree().process_frame
+	_car_scroll.scroll_horizontal = 0
+	_car_cards[at].grab_focus()
+	_car_scroll.ensure_control_visible(_car_cards[at])
+
+
+func _back_to_drivers() -> void:
+	_picking_car = false
+	for c in _car_cards:
+		c.focus_mode = Control.FOCUS_NONE
+	for c in _cards:
+		c.focus_mode = Control.FOCUS_ALL
+		c.remove_theme_stylebox_override("normal")
+		c.add_theme_stylebox_override("normal", PRUI.box(Color(0.08, 0.08, 0.09, 0.9), Color(1, 1, 1, 0.1), 2, 0.0, 6))
+	_cards[_current].grab_focus()
+	_step_hint.text = ""
+
+
+func _pick_car(index: int) -> void:
+	Roster.choose(_current)
+	if Garage.selected != index:
+		Garage.choose(index)
+		Garage.set_paint(Color(0, 0, 0, 0))   # a new car comes in its own paint
+	Music.play_sfx("car_select")
+	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if _picking_car:
+			_back_to_drivers()
+		else:
+			get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+
+func _bg_shader() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+void fragment() {
+	vec2 uv = UV;
+	vec3 base = mix(vec3(0.05, 0.045, 0.05), vec3(0.16, 0.08, 0.03), smoothstep(0.35, 1.0, uv.x) * (1.0 - uv.y * 0.6));
+	// faint diagonal speed stripes
+	float s = step(0.92, fract((uv.x * 1.6 + uv.y) * 18.0)) * 0.035;
+	// a warm glow behind the hero
+	float g = exp(-pow(distance(uv, vec2(0.64, 0.33)) * 2.6, 2.0)) * 0.35;
+	COLOR = vec4(base + vec3(1.0, 0.45, 0.1) * g + s, 1.0);
+}
+"""
+	m.shader = sh
+	return m
+
+
+func _fade_down() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+void fragment() { COLOR = vec4(0.03, 0.03, 0.035, smoothstep(0.0, 0.85, UV.y) * 0.92); }
+"""
+	m.shader = sh
+	return m

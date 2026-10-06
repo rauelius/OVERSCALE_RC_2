@@ -1,17 +1,19 @@
+class_name LevelSelect
 extends Control
-## Track select: a grid of track cards on the left, details of the
-## highlighted track on the right. Opened from the main menu's Race or
-## Time Trial button (RaceSetup.mode says which). LB/RB (or Tab / the mode
-## button) switch between Race and Time Trial; B / Esc goes back.
+## Track select (Rauel's concept): the highlighted track fills the screen
+## behind; a grid of track cards on the left; its details and "PRESS A TO
+## RACE" bottom right. The last step before a race (driver -> car ->
+## track). LB/RB (or Tab, or the mode switch) flip Race / Time Trial; B goes
+## back to the driver select.
 
-const CARD_SIZE := Vector2(180, 148)
-const COLUMNS := 5
-const VISIBLE_ROWS := 4   # more rows scroll (25 tracks = 5 rows)
-const GOLD := Color(1.0, 0.85, 0.35)
+const CARD_SIZE := Vector2(176, 138)
+const COLUMNS := 4
+const VISIBLE_ROWS := 4   # more rows scroll
 
 var _cards: Array[Button] = []
 var _mode_button: Button
-var _detail_thumb: TextureRect
+var _bg: TextureRect
+var _grid: GridContainer
 var _detail_name: Label
 var _detail_place: Label
 var _detail_stars: Label
@@ -27,81 +29,71 @@ static var last_selected := 0   # come back to the same card after a race
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var grad := ShaderMaterial.new()
-	grad.shader = load("res://shaders/menu_bg.gdshader")
-	bg.material = grad
-	add_child(bg)
+	var black := ColorRect.new()
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.color = Color(0.03, 0.03, 0.035)
+	add_child(black)
+	_bg = TextureRect.new()
+	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.05, 0.02, 0.08, 0.45)
+	shade.material = _shade()
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
-	# Header: title, mode switch, back.
-	var title := _label(self, "PICK A TRACK", 44)
-	title.add_theme_color_override("font_color", GOLD)
-	title.position = Vector2(40, 18)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var mark := PRUI.Checker.new()
+	mark.position = Vector2(30, 22)
+	mark.size = Vector2(54, 72)
+	mark.cell = 14
+	add_child(mark)
+	var title := PRUI.label(self, "SELECT TRACK", 66, "display")
+	title.position = Vector2(92, 12)
+	var who := Roster.current()
+	var car: Dictionary = Garage.CARS[maxi(Garage.selected, 0)]
+	var sub := PRUI.label(self, "%s  ·  %s" % [Roster.full_name(who).to_upper(), str(car.name).to_upper()], 20, "heavy", PRUI.AMBER)
+	sub.position = Vector2(96, 86)
+
 	_mode_button = Button.new()
-	_mode_button.custom_minimum_size = Vector2(300, 46)
-	_mode_button.position = Vector2(440, 26)
+	_mode_button.custom_minimum_size = Vector2(270, 46)
+	_mode_button.position = Vector2(560, 26)
+	_mode_button.add_theme_font_override("font", PRUI.font("heavy"))
 	_mode_button.add_theme_font_size_override("font_size", 24)
+	_mode_button.add_theme_stylebox_override("normal", PRUI.box(Color(0.06, 0.06, 0.07, 0.9), Color(1, 1, 1, 0.12), 2, PRUI.SKEW, 3))
+	for st in ["hover", "focus", "pressed"]:
+		_mode_button.add_theme_stylebox_override(st, PRUI.box(Color(0.16, 0.09, 0.04, 0.95), PRUI.ORANGE, 2, PRUI.SKEW, 3))
 	_mode_button.pressed.connect(_toggle_mode)
 	add_child(_mode_button)
-	var back := Button.new()
-	back.text = "Back"
-	back.custom_minimum_size = Vector2(130, 46)
-	back.add_theme_font_size_override("font_size", 24)
-	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	back.offset_left = -170
-	back.offset_right = -40
-	back.offset_top = 26
-	back.offset_bottom = 72
-	back.pressed.connect(_back)
-	add_child(back)
 	_update_mode()
 
-	# The card grid.
-	# Inside a scroll box that follows the focused card, so any number of
-	# tracks fits; the margin keeps the gold focus border from being clipped.
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(34, 94)
-	scroll.size = Vector2(COLUMNS * (CARD_SIZE.x + 14) + 14, VISIBLE_ROWS * (CARD_SIZE.y + 14) + 4)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	add_child(scroll)
-	_scroll = scroll
+	_scroll = ScrollContainer.new()
+	_scroll.position = Vector2(24, 120)
+	_scroll.size = Vector2(COLUMNS * (CARD_SIZE.x + 12) + 24, VISIBLE_ROWS * (CARD_SIZE.y + 12) + 14)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.follow_focus = true
+	add_child(_scroll)
 	var pad := MarginContainer.new()
 	for side: String in ["left", "top", "right", "bottom"]:
-		pad.add_theme_constant_override("margin_" + side, 6)
-	scroll.add_child(pad)
-	var grid := GridContainer.new()
-	grid.columns = COLUMNS
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 14)
-	pad.add_child(grid)
+		pad.add_theme_constant_override("margin_" + side, 10)
+	_scroll.add_child(pad)
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.add_theme_constant_override("h_separation", 12)
+	_grid.add_theme_constant_override("v_separation", 12)
+	pad.add_child(_grid)
 	for i in TrackCatalog.TRACKS.size():
-		var card := _make_card(TrackCatalog.TRACKS[i], i)
-		grid.add_child(card)
-		_cards.append(card)
+		_cards.append(_make_card(TrackCatalog.TRACKS[i], i))
 
 	_build_detail()
-	var hint := _label(self, "A / Enter: start     LB / RB: race or time trial     B / Esc: back", 16)
-	hint.modulate = Color(1, 1, 1, 0.6)
-	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	hint.offset_left = 40
-	hint.offset_right = 900
-	hint.offset_top = -36
-	hint.offset_bottom = -12
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	PRUI.hint_bar(self, [PRUI.A + ["Select"], ["LB", Color(0.85, 0.85, 0.9), "Race / Time trial"], PRUI.B + ["Back"]])
 
-	# Up from the top row lands on the mode switch.
 	for i in mini(COLUMNS, _cards.size()):
 		_cards[i].focus_neighbor_top = _cards[i].get_path_to(_mode_button)
 	_mode_button.focus_neighbor_bottom = _mode_button.get_path_to(_cards[0])
-	_mode_button.focus_neighbor_right = _mode_button.get_path_to(back)
-	back.focus_neighbor_bottom = back.get_path_to(_cards[mini(COLUMNS - 1, _cards.size() - 1)])
 	_selected = clampi(last_selected, 0, _cards.size() - 1)
 	_cards[_selected].grab_focus()
 	_show(_selected)
@@ -114,130 +106,81 @@ func _ready() -> void:
 
 func _make_card(t: Dictionary, index: int) -> Button:
 	var built := TrackCatalog.is_built(t)
-	var b := Button.new()
-	b.custom_minimum_size = CARD_SIZE
-	b.focus_mode = Control.FOCUS_ALL
-	b.clip_contents = true
-	var normal := _box(Color(0.12, 0.07, 0.12, 0.85), Color(1, 1, 1, 0.08), 2)
-	var focus := _box(Color(0.2, 0.11, 0.16, 0.95), GOLD, 4)
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", focus)
-	b.add_theme_stylebox_override("pressed", focus)
-	b.add_theme_stylebox_override("focus", focus)
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	col.offset_left = 6
-	col.offset_right = -6
-	col.offset_top = 6
-	col.offset_bottom = -6
-	col.add_theme_constant_override("separation", 2)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(col)
-	var pic := TextureRect.new()
-	pic.custom_minimum_size = Vector2(CARD_SIZE.x - 12, 92)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tex := TrackCatalog.thumbnail(t)
-	if tex:
-		pic.texture = tex
-		if not built:
-			pic.modulate = Color(0.35, 0.35, 0.4)
-	col.add_child(pic)
-	if tex == null:
-		# No picture yet: a tinted panel with the track's initials.
-		var ph := ColorRect.new()
-		ph.color = Color.from_hsv(fposmod(index * 0.137, 1.0), 0.45, 0.32)
-		ph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pic.add_child(ph)
-		var pl := _label(ph, String(t.place), 20)
-		pl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		pl.offset_bottom = -22
-		pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		pl.modulate = Color(1, 1, 1, 0.7)
+	var b := PRUI.card(_grid, CARD_SIZE)
+	var pic := PRUI.picture(b, TrackCatalog.thumbnail(t), Rect2(5, 5, CARD_SIZE.x - 10, 84))
 	if not built:
-		var soon := _label(pic, "COMING SOON", 15)
-		soon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		soon.offset_top = 52
-		soon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		soon.add_theme_color_override("font_color", GOLD)
-	var nm := TrackCatalog.card_name(t)
-	var name_l := _label(col, nm, 17 if nm.length() <= 15 else (15 if nm.length() <= 20 else 14))
+		pic.modulate = Color(0.35, 0.35, 0.4)
+		PRUI.tab(b, "COMING SOON", Vector2(CARD_SIZE.x - 124, 6), 13)
+	var nm := TrackCatalog.card_name(t).to_upper()
+	var name_l := PRUI.label(b, nm, 20 if nm.length() <= 15 else (18 if nm.length() <= 19 else 16), "display")
+	name_l.position = Vector2(10, 90)
+	name_l.size = Vector2(CARD_SIZE.x - 16, 24)
 	name_l.clip_text = true
-	var stars := _label(col, TrackCatalog.stars_text(t), 14)
-	stars.add_theme_color_override("font_color", GOLD if built else Color(0.7, 0.65, 0.55))
+	var stars := PRUI.label(b, TrackCatalog.stars_text(t), 15, "body", PRUI.AMBER if built else Color(0.6, 0.55, 0.5))
+	stars.position = Vector2(11, 114)
 	b.pressed.connect(func(): _start(index))
 	b.focus_entered.connect(func(): _show(index))
-	b.mouse_entered.connect(func(): b.grab_focus())
 	return b
 
 
-## Coming back from a race to a card further down: scroll to it once
-## the grid has its size.
 func _scroll_to(index: int) -> void:
 	await get_tree().process_frame
 	_scroll.ensure_control_visible(_cards[index])
 
 
 func _build_detail() -> void:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _box(Color(0.1, 0.05, 0.1, 0.85), Color(1, 1, 1, 0.1), 2))
-	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	panel.offset_left = -470
-	panel.offset_right = -40
-	panel.offset_top = 100
-	panel.offset_bottom = 100 + VISIBLE_ROWS * (CARD_SIZE.y + 14) - 14
-	add_child(panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	panel.add_child(col)
-	_detail_thumb = TextureRect.new()
-	_detail_thumb.custom_minimum_size = Vector2(410, 200)
-	_detail_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_detail_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	col.add_child(_detail_thumb)
-	_detail_count = _label(col, "", 14)
-	_detail_count.modulate = Color(1, 1, 1, 0.55)
-	_detail_name = _label(col, "", 30)
-	_detail_name.add_theme_color_override("font_color", GOLD)
-	_detail_place = _label(col, "", 18)
-	_detail_place.modulate = Color(1, 1, 1, 0.8)
-	_detail_stars = _label(col, "", 20)
-	_detail_stars.add_theme_color_override("font_color", GOLD)
-	_detail_info = _label(col, "", 16)
-	_detail_blurb = _label(col, "", 16)
+	var p := PRUI.panel(self, Rect2(820, 470, 750, 340), Color(0.04, 0.04, 0.05, 0.82), Color(1, 1, 1, 0.1))
+	_detail_count = PRUI.label(p, "", 15, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	_detail_count.position = Vector2(520, 14)
+	_detail_count.size = Vector2(210, 20)
+	_detail_name = PRUI.label(p, "", 58, "display")
+	_detail_name.position = Vector2(24, 4)
+	_detail_place = PRUI.label(p, "", 22, "medium", Color(1, 1, 1, 0.85))
+	_detail_place.position = Vector2(26, 70)
+	_detail_stars = PRUI.label(p, "", 26, "body", PRUI.AMBER)
+	_detail_stars.position = Vector2(26, 100)
+	_detail_info = PRUI.label(p, "", 20, "heavy")
+	_detail_info.position = Vector2(26, 140)
+	_detail_blurb = PRUI.label(p, "", 19, "medium", Color(1, 1, 1, 0.85))
+	_detail_blurb.position = Vector2(26, 172)
+	_detail_blurb.size = Vector2(700, 70)
 	_detail_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_blurb.custom_minimum_size = Vector2(410, 0)
-	_detail_blurb.modulate = Color(1, 1, 1, 0.85)
-	_detail_times = _label(col, "", 16)
-	_detail_go = _label(col, "", 18)
-	_detail_go.add_theme_color_override("font_color", GOLD)
+	_detail_times = PRUI.label(p, "", 18, "heavy", Color(1, 1, 1, 0.8))
+	_detail_times.position = Vector2(26, 290)
+	var go := Panel.new()
+	go.position = Vector2(300, 278)
+	go.size = Vector2(430, 50)
+	go.add_theme_stylebox_override("panel", PRUI.box(PRUI.ORANGE, Color(1, 0.8, 0.5, 0.6), 1, PRUI.SKEW, 3))
+	go.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(go)
+	_detail_go = PRUI.label(go, "", 28, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_detail_go.size = Vector2(430, 50)
+	_detail_go.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
 func _show(index: int) -> void:
 	_selected = index
 	var t: Dictionary = TrackCatalog.TRACKS[index]
 	var built := TrackCatalog.is_built(t)
-	_detail_thumb.texture = TrackCatalog.thumbnail(t)
-	_detail_thumb.modulate = Color.WHITE if built else Color(0.4, 0.4, 0.45)
-	_detail_name.text = t.name
-	_detail_count.text = "Track %d of %d" % [index + 1, TrackCatalog.TRACKS.size()]
+	_bg.texture = TrackCatalog.thumbnail(t)
+	_bg.modulate = Color.WHITE if built else Color(0.4, 0.4, 0.45)
+	_detail_name.text = str(t.name).to_upper()
+	_detail_count.text = "TRACK %d OF %d" % [index + 1, TrackCatalog.TRACKS.size()]
 	_detail_place.text = t.place
 	_detail_stars.text = TrackCatalog.stars_text(t)
 	var song := String(Music.CREDITS.get(t.music, "")).trim_prefix("Music: ")
-	_detail_info.text = "%s   ·   %s" % [TrackCatalog.laps_text(t), song]
+	_detail_info.text = "%s   |   %s   |   %s" % [TrackCatalog.laps_text(t).to_upper(), "RACE" if RaceSetup.mode == "race" else "TIME TRIAL", song]
 	_detail_blurb.text = t.blurb
 	if built:
 		var rec := Records.load_track(t.id)
 		if int(t.laps) == 0:
-			_detail_times.text = "Best time %s" % Records.format_time(rec.best_total)
+			_detail_times.text = "BEST  %s" % Records.format_time(rec.best_total)
 		else:
-			_detail_times.text = "Best lap %s   ·   best %d laps %s" % [Records.format_time(rec.best_lap), int(t.laps), Records.format_time(rec.best_total)]
-		_detail_go.text = "Press A to %s" % ("race" if RaceSetup.mode == "race" else "start the time trial")
+			_detail_times.text = "LAP  %s   TOTAL  %s" % [Records.format_time(rec.best_lap), Records.format_time(rec.best_total)]
+		_detail_go.text = "PRESS A TO %s  »" % ("RACE" if RaceSetup.mode == "race" else "START")
 	else:
 		_detail_times.text = ""
-		_detail_go.text = "Coming soon"
+		_detail_go.text = "COMING SOON"
 
 
 func _start(index: int) -> void:
@@ -257,11 +200,11 @@ func _toggle_mode() -> void:
 
 
 func _update_mode() -> void:
-	_mode_button.text = "◂  %s  ▸" % ("RACE" if RaceSetup.mode == "race" else "TIME TRIAL")
+	_mode_button.text = "◂   %s   ▸" % ("QUICK RACE" if RaceSetup.mode == "race" else "TIME TRIAL")
 
 
 func _back() -> void:
-	get_tree().change_scene_to_file("res://scenes/menu.tscn")
+	get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -288,22 +231,17 @@ func _is_mode_switch(event: InputEvent) -> bool:
 	return false
 
 
-func _label(parent: Node, text: String, size: int) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_outline_color", Color(0.2, 0.08, 0.05))
-	l.add_theme_constant_override("outline_size", maxi(4, size / 8))
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
-	return l
-
-
-func _box(fill: Color, border: Color, width: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fill
-	s.border_color = border
-	s.set_border_width_all(width)
-	s.set_corner_radius_all(8)
-	return s
+func _shade() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+void fragment() {
+	float l = smoothstep(0.62, 0.05, UV.x) * 0.9;
+	float b = smoothstep(0.45, 1.0, UV.y) * 0.5;
+	float t = smoothstep(0.14, 0.0, UV.y) * 0.6;
+	COLOR = vec4(0.02, 0.02, 0.03, clamp(max(max(l, b), t), 0.0, 0.95));
+}
+"""
+	m.shader = sh
+	return m

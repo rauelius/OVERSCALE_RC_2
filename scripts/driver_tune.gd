@@ -8,7 +8,7 @@ extends RefCounted
 ##   Control  grip and steering response            about +-12% over the roster
 ##   Drift    how readily it rotates and slides, and how fast drifting fills boost
 ##   Boost    boost push, meter fill and the drift kick
-##   Speed    top speed                              about +-5%
+##   Speed    top speed                              about +-4%
 ##
 ## A few drivers' "signature bias" adds one small extra (see SIGNATURE).
 ## Tune the numbers here; the AI racers get exactly the same treatment.
@@ -57,8 +57,8 @@ static func apply(car: Node, driver: Dictionary) -> void:
 		"boost_acceleration": 1.0 + 0.06 * b,
 		"drift_kick": 1.0 + 0.06 * b,
 		"ring_boost_meter": 1.0 + 0.04 * b,
-		"max_speed": 1.0 + 0.018 * s,
-		"boost_speed": 1.0 + 0.015 * s + 0.01 * b,
+		"max_speed": 1.0 + 0.014 * s,
+		"boost_speed": 1.0 + 0.012 * s + 0.007 * b,
 	}
 	var cls: String = str(car.get("car_class")) if car.get("car_class") != null else "medium"
 	for table in [CLASS_FEEL.get(cls, {}), SIGNATURE.get(str(driver.get("id", "")), {})]:

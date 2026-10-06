@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[node name="GarageScreen" type="Control" unique_id=1793521054]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
