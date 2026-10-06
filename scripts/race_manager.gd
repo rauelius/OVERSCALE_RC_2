@@ -44,8 +44,8 @@ extends Node
 ## [from checkpoint, to checkpoint, fraction between them, rows, holes per row].
 @export var snake_fields := []
 ## The giant snake: on this lap (0 = never) it rises out of the sand beside
-## the road as you start the lap, then leaps over the track when you reach
-## giant_snake_leap_cp.
+## the road as you start the lap, then keeps hopping across the road just
+## ahead of you for the rest of the lap, dropping eggs that pop.
 @export var giant_snake_lap := 0
 ## Where it rises: this far past the start line, this far to the side (+ right).
 @export var giant_snake_rise_ahead := 120.0
@@ -54,6 +54,10 @@ extends Node
 ## How far past that checkpoint it leaps over the road, and how wide the arc is.
 @export var giant_snake_leap_ahead := 70.0
 @export var giant_snake_leap_span := 75.0
+## The hops: how far ahead of you (min, max), seconds between them, eggs per hop.
+@export var giant_snake_hop_ahead := Vector2(45.0, 65.0)
+@export var giant_snake_hop_every := 4.0
+@export var giant_snake_hop_eggs := 3
 
 ## The AI racers: name, car (index into Garage.CARS), paint, route plan,
 ## skill (throttle, 1 = flat out) and preferred lane.
@@ -257,6 +261,8 @@ func _kicker_spots() -> Dictionary:
 
 var _snake_rose := false
 var _snake_leapt := false
+var _hop_wait := 0.0
+var _hop_side := 1.0
 
 
 ## Point, right vector and width of the main road `d` units along it.
@@ -310,6 +316,37 @@ func _giant_snake_rise() -> void:
 	var snake := GiantSnake.new()
 	get_parent().add_child(snake)
 	snake.rise(spot, road + Vector3.UP * 4.0)
+
+
+## Last lap: the snake hops across the road ahead of you, over and over.
+func _snake_hops(delta: float) -> void:
+	_hop_wait -= delta
+	if _hop_wait > 0.0:
+		return
+	_hop_wait = giant_snake_hop_every
+	var info := _road_at(_offset_of(car.global_position) + randf_range(giant_snake_hop_ahead.x, giant_snake_hop_ahead.y))
+	var road: Vector3 = info[0]
+	var right: Vector3 = info[1] * _hop_side
+	var half: float = float(info[2]) * 0.5
+	_hop_side = -_hop_side
+	var span := half + 20.0
+	var from := _ground_below(road - right * span, road.y)
+	var to := _ground_below(road + right * span, road.y)
+	var snake := GiantSnake.new()
+	snake.segments = 30
+	snake.head_radius = 3.4
+	get_parent().add_child(snake)
+	snake.hop(from, to, road, 9.0, 2.8, giant_snake_hop_eggs)
+
+
+## The ground under a point (terrain or road), or `fallback` high if none.
+func _ground_below(p: Vector3, fallback: float) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 60.0, p + Vector3.DOWN * 80.0)
+	q.collision_mask = 1
+	var hit := get_viewport().get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return Vector3(p.x, fallback - 6.0, p.z)
+	return hit.position
 
 
 func _giant_snake_leap() -> void:
@@ -390,6 +427,8 @@ func _physics_process(delta: float) -> void:
 				_play("countdown")
 		State.RACING, State.FINISHED:
 			race_time += delta
+			if state == State.RACING and _snake_rose and lap == giant_snake_lap:
+				_snake_hops(delta)
 			if state == State.RACING:
 				if not _is_race:
 					_record_ghost()
@@ -457,9 +496,6 @@ func _on_checkpoint(body: Node3D, index: int) -> void:
 func _player_checkpoint(index: int) -> void:
 	if state != State.RACING:
 		return
-	if lap == giant_snake_lap and index == giant_snake_leap_cp and _snake_rose and not _snake_leapt:
-		_snake_leapt = true
-		_giant_snake_leap()
 	if _p2p() and index == _checkpoints.size() - 1:
 		_complete_lap()
 		return
@@ -501,6 +537,7 @@ func _complete_lap() -> void:
 	if lap == giant_snake_lap and not _snake_rose:
 		_snake_rose = true
 		_giant_snake_rise()
+		_hop_wait = 5.0
 	_lap_start = race_time
 	_splits.clear()
 	_recording.clear()

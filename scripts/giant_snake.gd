@@ -6,6 +6,10 @@ extends Node3D
 ##                        `face` (the road), hisses, and dives back in
 ##   leap(from, to)     - jumps out of the sand at `from`, arcs high over the
 ##                        track and dives in at `to`
+##   hop(from, to, over, clear, dur, eggs)
+##                      - a quick low hop across the road just ahead of you,
+##                        `clear` above the road at `over`, dropping `eggs`
+##                        SnakeEggs on the road as it passes (they pop)
 ## The body is a chain of segments that follow the head's path, so it moves
 ## like a snake: wherever the head went, the body goes.
 
@@ -174,6 +178,47 @@ func leap(from: Vector3, to: Vector3) -> void:
 	_hiss_at = dur * 0.45
 
 
+func hop(from: Vector3, to: Vector3, over: Vector3, clear: float, dur: float, eggs: int) -> void:
+	ground_y = minf(from.y, to.y)
+	var a := from + Vector3.DOWN * 7.0
+	var b := to + Vector3.DOWN * 7.0
+	var top := over.y + clear
+	var h := top - lerpf(a.y, b.y, 0.5)
+	var path := func(t: float) -> Vector3:
+		var k := t / dur
+		var p := a.lerp(b, k)
+		p.y = lerpf(a.y, b.y, k) + 4.0 * h * k * (1.0 - k)
+		return p
+	var look := func(t: float) -> Vector3:
+		return path.call(minf(t + 0.2, dur)) + Vector3.DOWN * 0.5
+	_start(dur, path, look)
+	_hiss_at = dur * 0.3
+	# Eggs fall from it while it's over the road.
+	_egg_times.clear()
+	for i in eggs:
+		_egg_times.append(dur * lerpf(0.32, 0.68, (float(i) + 0.5) / eggs))
+	# Smaller sand bursts than the big show: they'd hide the road.
+	for d in [_dust_in, _dust_out]:
+		d.amount = 26
+		d.scale_amount_min = 0.8
+		d.scale_amount_max = 1.8
+		d.initial_velocity_max = 12.0
+
+
+var _egg_times: Array[float] = []
+
+
+func _drop_eggs() -> void:
+	while not _egg_times.is_empty() and _t >= _egg_times[0]:
+		_egg_times.pop_front()
+		var egg := SnakeEgg.new()
+		get_parent().add_child(egg)
+		var p: Vector3 = _path.call(_t)
+		var q: Vector3 = _path.call(_t + 0.05)
+		egg.global_position = p + Vector3.DOWN * head_radius * 0.8
+		egg.velocity = (q - p) / 0.05 * 0.2 + Vector3.DOWN * 3.0
+
+
 func _start(duration: float, path: Callable, look: Callable) -> void:
 	_path = path
 	_look = look
@@ -198,6 +243,8 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	var head_pos: Vector3 = _path.call(minf(_t, _duration))
+	if not _egg_times.is_empty():
+		_drop_eggs()
 	if _t > _duration:
 		head_pos += Vector3.DOWN * (_t - _duration) * 25.0   # keep going down, out of sight
 	_trail.push_front(head_pos)
