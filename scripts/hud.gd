@@ -16,11 +16,42 @@ extends CanvasLayer
 
 var _trick_text := ""
 var _trick_left := 0.0
+var _lines: ColorRect
+var _lines_mat: ShaderMaterial
+var _map: MiniMap
 
 
 func _ready() -> void:
 	$ControlsLabel.visible = show_controls
+	# Speed lines when boosting (under everything else on the HUD).
+	_lines = ColorRect.new()
+	_lines.name = "SpeedLines"
+	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lines_mat = ShaderMaterial.new()
+	_lines_mat.shader = load("res://shaders/speed_lines.gdshader")
+	_lines.material = _lines_mat
+	_lines_mat.set_shader_parameter("amount", 0.0)
+	add_child(_lines)
+	move_child(_lines, 0)
+	# The mini-map takes the speedometer's corner.
+	_speed_label.visible = false
+	_map = MiniMap.new()
+	_map.name = "MiniMap"
+	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_map.offset_left = -284
+	_map.offset_top = -284
+	_map.offset_right = -24
+	_map.offset_bottom = -24
+	add_child(_map)
 	if car:
+		_map.setup.call_deferred(car.owner if car.owner else car.get_parent(), car)
+	if car:
+		car.drift_kicked.connect(func(tier: float):
+			if _trick_left <= 0.0:
+				_trick_text = "DRIFT BOOST!" if tier < 1.5 else ("SUPER DRIFT BOOST!" if tier < 2.0 else "ULTRA DRIFT BOOST!")
+				_trick_left = 0.8)
 		car.trick_landed.connect(_on_trick)
 		car.slammed.connect(func(to_wall: bool):
 			_trick_text = "WALL SLAM!" if to_wall else "SLAM!"
@@ -37,7 +68,13 @@ func _process(delta: float) -> void:
 	if not car:
 		return
 	_trick_left = maxf(_trick_left - delta, 0.0)
-	_speed_label.text = "%d" % roundi(car.velocity.length() * 3.0)
+	var want := 0.0
+	if car.is_turbo():
+		want = clampf((car.velocity.length() - car.max_speed * 0.8) / maxf(car.boost_speed - car.max_speed * 0.8, 1.0), 0.25, 1.0)
+	var amt := move_toward(float(_lines_mat.get_shader_parameter("amount")), want, delta * (4.0 if want > 0.0 else 2.0))
+	_lines_mat.set_shader_parameter("amount", amt)
+	_lines_mat.set_shader_parameter("aspect", _lines.size.x / maxf(_lines.size.y, 1.0))
+	_lines.visible = amt > 0.01
 	_boost_bar.value = car.boost
 
 	var state := ""

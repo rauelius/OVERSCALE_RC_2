@@ -332,18 +332,22 @@ func _place_item_boxes() -> void:
 	for row in item_rows:
 		var a := cp_d[int(row[0]) % cp_d.size()]
 		var b := cp_d[int(row[1]) % cp_d.size()]
-		var d := fposmod(a + fposmod(b - a, _route_len) * float(row[2]), _route_len)
-		var p := main_route.to_global(main_route.curve.sample_baked(d))
-		var ahead := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 1.0, _route_len)))
-		var right := (ahead - p).normalized().cross(Vector3.UP).normalized()
-		var width := 20.0
-		if main_route.has_method("width_at"):
-			width = float(main_route.call("width_at", d))
-		var spread := minf(width - 8.0, 18.0)
+		var d_mid := fposmod(a + fposmod(b - a, _route_len) * float(row[2]), _route_len)
+		# Staggered, not a wall across the road: each box a few metres further
+		# on than the last, zig-zagging from side to side.
+		const ACROSS := [0.0, 0.75, 0.3, 1.0, 0.55, 0.15, 0.9]
 		for k in boxes_per_row:
+			var d := fposmod(d_mid + (float(k) - (boxes_per_row - 1) * 0.5) * 6.5, _route_len)
+			var p := main_route.to_global(main_route.curve.sample_baked(d))
+			var ahead := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 1.0, _route_len)))
+			var right := (ahead - p).normalized().cross(Vector3.UP).normalized()
+			var width := 20.0
+			if main_route.has_method("width_at"):
+				width = float(main_route.call("width_at", d))
+			var spread := clampf(width - 7.0, 2.0, 18.0)
 			var box := ItemBox.new()
 			box.name = "ItemBox"
-			var lateral := (float(k) / maxf(boxes_per_row - 1, 1) - 0.5) * spread
+			var lateral := (float(ACROSS[k % ACROSS.size()]) - 0.5) * spread
 			box.position = p + right * lateral + Vector3.UP * 1.4
 			holder.add_child(box)
 

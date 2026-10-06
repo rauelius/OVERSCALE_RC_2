@@ -28,6 +28,13 @@ var _settings_menu: SettingsMenu
 var _place: Label
 var _item: Label
 var _item_hint: Label
+var _slot: TextureRect
+var _slot_icon: TextureRect
+var _items_on := false
+var _roll_left := 0.0
+var _roll_item := ""
+var _roll_tick := 0.0
+const ITEM_ICONS := ["dart", "balloon", "shield", "magnet", "surge"]
 var _center_timer := 0.0
 var _split_timer := 0.0
 
@@ -52,21 +59,44 @@ func _ready() -> void:
 	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place.visible = false
 
-	_item = _label(self, "", 34)
-	_item.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_item.offset_left = -460
-	_item.offset_right = -28
-	_item.offset_top = 104
-	_item.offset_bottom = 150
-	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_item_hint = _label(self, "use: F  /  B", 18)
-	_item_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_item_hint.offset_left = -460
-	_item_hint.offset_right = -28
-	_item_hint.offset_top = 150
-	_item_hint.offset_bottom = 176
-	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_item_hint.modulate = Color(1, 1, 1, 0.7)
+	# The item slot, top middle: the frame, the item's icon in it, its name
+	# and the buttons underneath.
+	_slot = TextureRect.new()
+	_slot.texture = load("res://assets/ui/items/slot_frame.png")
+	_slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_slot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_slot.offset_left = -64
+	_slot.offset_right = 64
+	_slot.offset_top = 10
+	_slot.offset_bottom = 138
+	_slot.pivot_offset = Vector2(64, 64)
+	_slot.visible = false
+	add_child(_slot)
+	_slot_icon = TextureRect.new()
+	_slot_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slot_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_slot_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_slot_icon.offset_left = 18
+	_slot_icon.offset_top = 18
+	_slot_icon.offset_right = -18
+	_slot_icon.offset_bottom = -18
+	_slot.add_child(_slot_icon)
+	_item = _label(self, "", 22)
+	_item.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_item.offset_left = -220
+	_item.offset_right = 220
+	_item.offset_top = 138
+	_item.offset_bottom = 166
+	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_item_hint = _label(self, "", 16)
+	_item_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_item_hint.offset_left = -260
+	_item_hint.offset_right = 260
+	_item_hint.offset_top = 164
+	_item_hint.offset_bottom = 186
+	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_item_hint.modulate = Color(1, 1, 1, 0.75)
 
 	_center = _label(self, "", 140)
 	_center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -80,8 +110,8 @@ func _ready() -> void:
 	_split.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_split.offset_left = -300
 	_split.offset_right = 300
-	_split.offset_top = 24
-	_split.offset_bottom = 80
+	_split.offset_top = 190
+	_split.offset_bottom = 246
 	_split.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	_wrong = _label(self, "WRONG WAY", 64)
@@ -175,17 +205,48 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 		_center_text("FINAL LAP", GOLD, 1.5)
 
 
-## The item you're holding ("" hides it).
+## The item you're holding ("" empties the slot). A new one spins through
+## the icons for a moment first, like a slot machine.
 func set_item(item: String) -> void:
+	if item != "" and _items_on:
+		_roll_item = item
+		_roll_left = 0.45
+		_roll_tick = 0.0
+		_item.text = ""
+		_item_hint.text = ""
+		return
+	_show_item(item)
+
+
+func _show_item(item: String) -> void:
+	_roll_left = 0.0
 	_item.visible = item != ""
 	_item_hint.visible = item != ""
+	_slot.modulate = Color(1, 1, 1, 1.0 if item != "" else 0.45)
+	_slot_icon.texture = _icon(item) if item != "" else null
 	if item != "":
-		_item.text = "[ %s ]" % Weapons.NAMES.get(item, item.to_upper())
+		_item.text = Weapons.NAMES.get(item, item.to_upper())
 		_item.modulate = Weapons.COLORS.get(item, Color.WHITE)
+		var pad := Input.get_connected_joypads().size() > 0
+		_item_hint.text = "%s use   ·   %s drop" % [_S().binding_text("use_item", pad), _S().binding_text("dump_item", pad)]
+		_slot.scale = Vector2(1.25, 1.25)
+		create_tween().tween_property(_slot, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _icon(item: String) -> Texture2D:
+	var path := "res://assets/ui/items/%s.png" % item
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+func _S() -> Node:
+	return get_node("/root/Settings")
 
 
 func set_place_visible(on: bool) -> void:
 	_place.visible = on
+	# Items are a race thing: the slot shows in races only.
+	_items_on = on
+	_slot.visible = on
 
 
 ## Your position in a race, e.g. "3rd / 6".
@@ -258,6 +319,15 @@ func _set_paused(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _roll_left > 0.0:
+		_roll_left -= delta
+		_roll_tick -= delta
+		if _roll_left <= 0.0:
+			_show_item(_roll_item)
+		elif _roll_tick <= 0.0:
+			_roll_tick = 0.07
+			_slot.modulate = Color.WHITE
+			_slot_icon.texture = _icon(ITEM_ICONS[randi() % ITEM_ICONS.size()])
 	if _center_timer > 0.0:
 		_center_timer -= delta
 		if _center_timer <= 0.0:

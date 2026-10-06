@@ -41,6 +41,7 @@ var _pitch := 0.0
 var _looking_back := false
 var _shake := 0.0              # set by shake(); decays
 var _shake_t := 0.0
+var _was_turbo := false
 
 # See-through: every mesh that could get in the way, bucketed by area.
 const CELL := 24.0
@@ -51,6 +52,10 @@ var _tri := {}                 # Mesh RID -> TriangleMesh
 var _faded := {}               # GeometryInstance3D -> current fade
 var _wanted := {}
 var _tick := 0
+var _prof := OS.has_environment("CAM_PROF")
+var _prof_us := 0
+var _prof_n := 0
+var _grid_count := 0
 
 ## Scripts that move their meshes about; their meshes are always tested
 ## (the grid only knows where things were at the start).
@@ -128,6 +133,14 @@ func _physics_process(delta: float) -> void:
 			off = off.rotated(side.normalized(), -_pitch)
 	var cam := focus + off
 
+	# A kick when a boost starts, then a faint rumble while it lasts.
+	var turbo := target.is_turbo()
+	if turbo and not _was_turbo:
+		shake(0.16)
+	elif turbo:
+		shake(0.045)
+	_was_turbo = turbo
+
 	# Road or ground in the way: come in closer. Anything else: see through it.
 	cam = _pull_in(focus, cam)
 	if _shake > 0.001:
@@ -139,7 +152,13 @@ func _physics_process(delta: float) -> void:
 
 	_tick += 1
 	if _grid_ready:
+		var t0 := Time.get_ticks_usec()
 		_update_fade(focus, cam)
+		if _prof:
+			_prof_us += Time.get_ticks_usec() - t0
+			_prof_n += 1
+			if _prof_n % 600 == 0:
+				print("camera see-through: %.0f us/frame (%d meshes in grid, %d moving)" % [float(_prof_us) / _prof_n, _grid_count, _movers.size()])
 	_step_fades(delta)
 
 	var speed_fraction := clampf(vel.length() / target.boost_speed, 0.0, 1.0)
@@ -206,9 +225,12 @@ func _build_grid() -> void:
 		var g := n as GeometryInstance3D
 		if not _candidate(g, root):
 			continue
-		if _moves(g, root):
+		var mover := _moving_root(g, root)
+		if mover:
 			_movers.append(g)
+			_add_to_mover_group(mover, g)
 			continue
+		_grid_count += 1
 		var bb := g.global_transform * g.get_aabb()
 		if bb.size.x > 400.0 or bb.size.z > 400.0 or bb.size.y > 400.0:
 			continue
@@ -240,16 +262,33 @@ func _candidate(g: GeometryInstance3D, root: Node) -> bool:
 	return true
 
 
-func _moves(g: Node, root: Node) -> bool:
+## The outermost moving thing a mesh rides on (null if it stays put).
+func _moving_root(g: Node, root: Node) -> Node3D:
+	var found: Node3D = null
 	var n := g
 	while n and n != root:
 		var s := n.get_script() as Script
-		if s:
+		if s and n is Node3D:
 			var f := s.resource_path.get_file().get_basename()
 			if f in MOVING_SCRIPTS:
-				return true
+				found = n as Node3D
 		n = n.get_parent()
-	return false
+	return found
+
+
+# Moving meshes are grouped by what moves them; each group keeps a box (in
+# the mover's own space) round all its meshes, so a whole airliner is
+# skipped with one test when the camera isn't near it.
+var _mover_groups := {}        # Node3D -> [AABB local, Array meshes]
+
+
+func _add_to_mover_group(mover: Node3D, g: GeometryInstance3D) -> void:
+	var local := mover.global_transform.affine_inverse() * g.global_transform * g.get_aabb()
+	if not _mover_groups.has(mover):
+		_mover_groups[mover] = [local, [g]]
+	else:
+		_mover_groups[mover][0] = (_mover_groups[mover][0] as AABB).merge(local)
+		_mover_groups[mover][1].append(g)
 
 
 func _update_fade(focus: Vector3, cam: Vector3) -> void:
@@ -273,8 +312,15 @@ func _update_fade(focus: Vector3, cam: Vector3) -> void:
 					continue
 				seen[g] = true
 				_test(g, a, b, seg)
-	for g in _movers:
-		_test(g, a, b, seg)
+	for mover in _mover_groups:
+		if not is_instance_valid(mover):
+			continue
+		var inv := (mover as Node3D).global_transform.affine_inverse()
+		var box: AABB = (_mover_groups[mover][0] as AABB).grow(2.0)
+		if not _seg_hits_box(inv * a, inv * b, box):
+			continue
+		for g in _mover_groups[mover][1]:
+			_test(g, a, b, seg)
 
 
 func _test(g: GeometryInstance3D, a: Vector3, b: Vector3, seg: AABB) -> void:

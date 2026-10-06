@@ -33,6 +33,10 @@ signal hit_taken
 signal shield_changed(up: bool)
 ## Landed a flip in the air (flips = how many full turns).
 signal trick_landed(flips: int, boost_gained: float)
+## Threw away the item without using it.
+signal item_dumped(item: String)
+## Came out of a powerslide with a speed kick (tier 1, 1.5 or 2).
+signal drift_kicked(tier: float)
 ## A slam in the air: toward the ground (to_wall false) or onto a wall.
 signal slammed(to_wall: bool)
 
@@ -102,11 +106,15 @@ signal slammed(to_wall: bool)
 
 @export_group("Drift and Boost")
 ## Turning multiplier while drifting (tighter turns).
-@export var drift_steer_multiplier := 1.2
+@export var drift_steer_multiplier := 1.35
 ## Grip while drifting. Lower = more slide.
-@export var drift_grip := 2.5
+@export var drift_grip := 3.2
 ## Boost meter gained per second of drifting (meter goes 0 to 100).
 @export var drift_charge_rate := 35.0
+## Let go of a drift held at least this long (seconds) for a speed kick of
+## `drift_kick` (x1.5 past 1.2 s, x2 past 2 s).
+@export var drift_kick_min_time := 0.5
+@export var drift_kick := 6.0
 ## Top speed while boosting.
 @export var boost_speed := 48.0
 ## How quickly boost pushes you to boost_speed.
@@ -145,6 +153,15 @@ signal slammed(to_wall: bool)
 @export var air_level_speed := 2.5
 ## Flipping in the air (left stick up/down, or I/K): how fast it turns.
 @export var air_pitch_speed := 5.0
+## Plane-style air control: how far into a pitch (radians) the flight path
+## follows the nose, and how closely.
+@export var air_glide_range := 1.0
+@export_range(0.0, 1.0) var air_glide_follow := 0.55
+## Nose up in the air (within the glide range) lets you fall this much
+## slower: a short glide.
+@export_range(0.0, 1.0) var air_glide_lift := 0.35
+## How far the car banks into a turn in the air (radians at full turn).
+@export var air_bank := 0.5
 ## Boost meter for each full flip you land.
 @export var flip_boost := 25.0
 ## If the car falls below this height, it respawns.
@@ -315,6 +332,8 @@ var _wobble_phase := Vector3.ZERO
 var _guide := Vector3.ZERO
 var _pad_boost_left := 0.0
 var _air_time := 0.0
+var _drift_time := 0.0          # how long the current drift has lasted
+var _drift_kick_left := 0.0     # the exhaust flares for a moment after a kick
 var _yaw_rate := 0.0
 var _air_yaw_step := 0.0
 var _since_land := 99.0
@@ -575,7 +594,7 @@ func slide_speed() -> float:
 
 ## True while boosting from the meter or from a pad/ring.
 func is_turbo() -> bool:
-	return is_boosting or _pad_boost_left > 0.0 or _surge_left > 0.0 or _tow_target != null
+	return is_boosting or _pad_boost_left > 0.0 or _surge_left > 0.0 or _tow_target != null or _drift_kick_left > 0.0
 
 
 ## Called by boost pads: full boost speed for a moment, no meter needed.
@@ -799,6 +818,15 @@ func _air_flip(delta: float) -> bool:
 	var step := -pitch * air_pitch_speed * delta   # + = nose up
 	rotate(global_basis.x, step)
 	_trick_pitch += step
+	# Like a plane: for the first part of the pitch the flight path follows
+	# the nose (push down to dive at the landing, pull up to stretch a jump a
+	# little); past that it's a flip and the path is left alone. Pulling up
+	# can't add climb, only take away fall.
+	if absf(_trick_pitch) < air_glide_range:
+		var right := global_basis.x
+		var turned := velocity.rotated(right, step * air_glide_follow)
+		if step < 0.0 or turned.y <= maxf(velocity.y, 0.0):
+			velocity = turned
 	return true
 
 
@@ -857,15 +885,25 @@ func _align_up(target_up: Vector3, weight: float) -> void:
 
 func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
 	var wants_drift := _pressed("drift")
+	_drift_kick_left = maxf(_drift_kick_left - delta, 0.0)
 	if not is_drifting:
 		# Start a drift: drift button held, turning, on the ground, moving fast enough.
 		if wants_drift and on_floor and absf(steer) > 0.3 and speed > 10.0:
 			is_drifting = true
 			_drift_direction = signf(steer)
+			_drift_time = 0.0
 	elif not wants_drift or speed < 6.0:
 		is_drifting = false
+		# Coming out of a good powerslide: a little kick of speed (more for a
+		# longer slide). The extra bleeds off on its own.
+		if wants_drift == false and on_floor and speed >= 6.0 and _drift_time >= drift_kick_min_time:
+			var tier := 1.0 if _drift_time < 1.2 else (1.5 if _drift_time < 2.0 else 2.0)
+			speed = minf(maxf(speed, max_speed * 0.8) + drift_kick * tier, boost_speed)
+			_drift_kick_left = 0.25 * tier
+			drift_kicked.emit(tier)
 
 	if is_drifting and on_floor:
+		_drift_time += delta
 		_set_boost(boost + drift_charge_rate * delta)
 
 
@@ -1041,7 +1079,12 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 		if _on_ride_wall:
 			velocity += Vector3.DOWN * gravity * 0.2 * delta   # ordinary walls: slowly slide down
 	else:
-		velocity += Vector3.DOWN * gravity * delta
+		# Nose held up (not flipping over) while falling: a little lift.
+		var lift := 0.0
+		if _trick_pitch > 0.1 and _trick_pitch < air_glide_range and velocity.y < 0.0 \
+				and _strength("pitch_up") > 0.15:
+			lift = air_glide_lift * clampf(_trick_pitch / 0.5, 0.0, 1.0)
+		velocity += Vector3.DOWN * gravity * (1.0 - lift) * delta
 
 
 func _update_jump(on_floor: bool) -> void:
@@ -1295,12 +1338,15 @@ func _update_visuals(steer: float, delta: float) -> void:
 	var target_roll := -atan2(local_normal.x, local_normal.y) - steer * 0.06 * clampf(speed / max_speed, 0.0, 1.0)
 	if is_grinding:
 		target_roll = grind_balance * deg_to_rad(balance_max_lean_deg)
+	elif not is_on_floor() and not on_magnetic:
+		# Bank into turns in the air, like a plane.
+		target_roll = clampf(_yaw_rate / maxf(air_steer_speed, 0.1), -1.0, 1.0) * air_bank
 	var target_yaw := _drift_direction * 0.45 if is_drifting else 0.0
 
 	var t := 1.0 - exp(-10.0 * delta)
 	_body.rotation.x = lerp_angle(_body.rotation.x, target_pitch, t)
 	_body.rotation.z = lerp_angle(_body.rotation.z, target_roll, t)
-	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-6.0 * delta))
+	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))   # snappy tail swing
 	if _spin_left > 0.0:
 		# Spinning out: two full turns, then it eases back straight.
 		_spin_angle += delta * TAU * 2.0 / spin_time
@@ -1352,6 +1398,13 @@ func _update_weapons(delta: float) -> void:
 			_tow_target = null
 		elif _tow_beam:
 			_tow_beam.visible = false
+	if item != "" and _just_pressed("dump_item"):
+		# Don't want it? Throw it away (and pick up another at the next boxes).
+		var old := item
+		set_item("")
+		item_dumped.emit(old)
+		Weapons.play_at(get_parent(), global_position, "deny", -10.0)
+		return
 	if item != "" and _spin_left <= 0.0 and _just_pressed("use_item"):
 		if Weapons.can_use(self):
 			Weapons.use(self)
