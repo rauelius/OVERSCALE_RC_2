@@ -93,6 +93,12 @@ func shake(strength: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not target:
 		return
+	if target.held_left > 0.0:
+		# Something has the car (a hand, a hook, a tractor beam): stay put and
+		# watch, rather than following it down into the mud or up into a UFO.
+		_look(target.global_position + _cam_up * 0.8)
+		_step_fades(delta)
+		return
 	_cam_up = _cam_up.slerp(target.global_basis.y, 1.0 - exp(-roll_speed * delta)).normalized()
 
 	# "Behind the car", flattened so it's perpendicular to our up.

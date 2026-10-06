@@ -167,6 +167,16 @@ func _features() -> void:
 	_alley()
 	_forest_road()
 	_swamp_life()
+	_swamp_mud()
+
+
+## Off the road the swamp is thick mud: you crawl, and go in too deep (stay
+## in it too long) and a great head comes up out of it and swallows the car.
+## Not in the dry forest at the end.
+func _swamp_mud() -> void:
+	var g := _group("SwampMud")
+	var areas: Array[Rect2] = [Rect2(FOREST.end.x, GRID_Z0, GRID_X1 - FOREST.end.x, GRID_Z1 - GRID_Z0)]
+	_mud_field("MudField", "head", 4.5, g, areas, 40.0)
 
 
 func _wood() -> StandardMaterial3D:

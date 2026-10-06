@@ -151,6 +151,7 @@ func _ready() -> void:
 
 	hud.retry_pressed.connect(restart)
 	hud.reset_pressed.connect(func(): if state == State.RACING: car.respawn())
+	car.respawned.connect(func(): _off_time = 0.0)
 	hud.menu_pressed.connect(go_to_menu)
 	hud.set_track(track_name, laps, _best_lap)
 	hud.set_place_visible(_is_race)
@@ -657,7 +658,7 @@ func _check_off_track(delta: float) -> void:
 	# Grinding, wall riding, a cannon or launcher flight, or a hazard that
 	# deals with you itself (mud with something in it): not "off track".
 	var excused := car.is_grinding or car.wall_ride_left > 0.0 or car.cannon_left > 0.0 \
-			or car.offtrack_excused_until > Time.get_ticks_msec()
+			or car.held_left > 0.0 or car.offtrack_excused_until > Time.get_ticks_msec()
 	if _off_far and not excused and car.controls_enabled:
 		_off_time += delta / (OFF_TRACK_GROUND if car.is_on_floor() else OFF_TRACK_AIR)
 	else:

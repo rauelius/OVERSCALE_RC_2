@@ -80,6 +80,8 @@ func _process(delta: float) -> void:
 	var state := ""
 	if _trick_left > 0.0:
 		state = _trick_text
+	elif car.tractor_until > Time.get_ticks_msec():
+		state = "TRACTOR BEAM!  BOOST + JUMP!"
 	elif car.is_grinding:
 		state = "GRIND!"
 	elif car.wall_ride_left > 0.0 and car.is_on_floor() and car.global_basis.y.y < 0.7:

@@ -14,6 +14,7 @@ const MARSH_Y := -0.1
 const MANOR := Rect2(318, 128, 86, 76)
 var lower: Dictionary
 var flooded: Dictionary
+var passage: Dictionary
 var low_pts: Array = []
 var cellar_pts: Array = []
 
@@ -36,9 +37,10 @@ func _configure() -> void:
 	SUN = {"color": Color(0.82, 0.86, 0.92), "energy": 0.42, "rot": Vector3(-58, 30, 0)}
 	AMBIENT = 0.42
 	FOG = {"color": Color(0.42, 0.45, 0.47), "density": 0.0075}
-	CHECKPOINTS = ["start", "forest", "village", "well", "marsh_in", "bw_mid", "manor_in", "hearth", "cellar", "graveyard", "graves", "return", "return_w"]
+	# (No checkpoints in the graveyard: the cursed passage skips it.)
+	CHECKPOINTS = ["start", "forest", "village", "well", "marsh_in", "bw_mid", "manor_in", "hearth", "cellar", "return", "return_w"]
 	PADS = [["forest", 10.0, 0.0], ["return", 0.0, 0.0], ["return_w", 20.0, 0.0]]
-	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.5], [9, 10, 0.5], [11, 12, 0.5]]
+	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.5], [8, 9, 0.62], [9, 10, 0.5]]
 	AMBIENCE_SPOTS = []
 	WIND_DB = -13.0
 	ROAD_SIDE_COLOR = Color(0.25, 0.21, 0.16)
@@ -128,17 +130,28 @@ func _side_roads() -> void:
 	lower.path.set("ai_follow", true)
 	for s in lower.dense:
 		low_pts.append(s.p)
-	# The flooded tunnel: stays down in the black water, more direct.
+	# The flooded tunnel: down into the black water to a doorway that
+	# shouldn't be there. Through it is the cursed passage (somewhere else
+	# entirely), which comes out on the road by the boost pad past the
+	# graveyard. The racers don't go this way.
 	var f: Array = []
 	_sp(f, 432, -3.5, 104, 8, 8, "fl_a", 0, 1, 0)
 	_sp(f, 426, -3.9, 84, 6, 18, "", 0, 1, 0)
 	_sp(f, 421, -3.8, 62, 6, 18, "", 0, 1, 0)
-	_sp(f, 418, -1.6, 43, 6, 8, "", 0, 1, 0)
-	_sp(f, 425, 0.5, 28, 8, 9, "fl_b", 0, 1, 0)
+	_sp(f, 419, -3.8, 48, 6, 18, "fl_door", 0, 1, 0)
 	flooded = _side_road("FloodedTunnel", f)
-	flooded.path.set("ai_follow", true)
+	flooded.path.set("ai_follow", false)
 	for s in flooded.dense:
 		cellar_pts.append(s.p)
+	# The cursed passage, out past the edge of the world: winding, pitch
+	# black, about 300 m.
+	var c2: Array = []
+	for q in [[1000, 0.5, 150], [1000, 0.5, 120], [1015, 0.3, 95], [1030, -0.3, 65], [1025, -0.8, 35],
+			[1005, -1.0, 15], [985, -0.8, -10], [988, -0.3, -40], [1005, 0.2, -60], [1025, 0.6, -80], [1035, 0.8, -110]]:
+		_sp(c2, float(q[0]), float(q[1]), float(q[2]), 8, 8, "", 0, 0, 0)
+	passage = _side_road("CursedPassage", c2)
+	passage.path.set("ai_follow", false)
+	passage.path.set_meta("minimap_hide", true)   # (it's off the edge of the map)
 	for s in dense:
 		if s.d > float(named["manor_out"]) and s.d < float(named["dry_exit"]):
 			cellar_pts.append(s.p)
@@ -198,8 +211,11 @@ func _features() -> void:
 	_marsh()
 	_manor()
 	_cellar()
+	_passage()
 	_graveyard()
 	_strange()
+	_mud()
+	_village_turn()
 
 
 ## Like _edge_walls, but leaves out any piece that would poke into the road
@@ -703,7 +719,145 @@ func _cellar() -> void:
 				dd = dn
 		var _u := [c, sz, basis]
 	_audio_zone("CellarEcho", Vector3(435, -1, 80), Vector3(70, 10, 120), ["echo", "hush"], g)
+	# The doorway at the end of the flooded tunnel: a stone frame round a
+	# darkness the headlights don't reach into.
+	var ef := _frame_on(fc, fl - 1.0)
+	var eb := Basis.looking_at(Vector3(ef[1].x, 0, ef[1].z).normalized(), Vector3.UP)
+	var ep: Vector3 = ef[0]
+	for side: float in [-1.0, 1.0]:
+		_solid_box("DoorPost", Vector3(1.2, 4.4, 1.2), Transform3D(eb, ep + eb.x * side * 3.6 + Vector3(0, 2.2, 0)), stone, g)
+	_solid_box("DoorLintel", Vector3(8.4, 1.0, 1.4), Transform3D(eb, ep + Vector3(0, 4.6, 0)), stone, g)
+	_solid_box("DoorBack", Vector3(8.4, 6.0, 1.0), Transform3D(eb, ep - eb.z * 3.0 + Vector3(0, 2.5, 0)), stone, g)
+	var void_mat := _mat(Color(0, 0, 0), 1.0)
+	void_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_own(_mi("TheDark", _box(Vector3(6.2, 4.2, 0.1)), void_mat, Transform3D(eb, ep - eb.z * 0.6 + Vector3(0, 2.1, 0))), g)
+	_label("D O N ' T", ep + Vector3(0, 5.6, 0) + eb.z * 0.8, eb.z, 34, Color(0.55, 0.15, 0.1), g)
+	var pc: Curve3D = passage.path.curve
+	var sf := _frame_on(pc, 2.0)
+	var pin := Area3D.new()
+	pin.name = "IntoThePassage"
+	pin.set_script(load("res://scripts/portal.gd"))
+	pin.set("size", Vector3(7.0, 5.0, 2.0))
+	pin.set("exit", Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 0.6, 0)))
+	pin.transform = Transform3D(eb, ep + eb.z * 1.6)
+	_own(pin, g)
 	_label("↙ FLOODED", (_frame(_nd("cellar_split", -10.0))[0] as Vector3) + Vector3(0, 3.2, 0) + (_frame(_nd("cellar_split", -10.0))[2] as Vector3) * 2.0, -(_frame(_nd("cellar_split", -10.0))[1] as Vector3), 40, Color(0.6, 0.7, 0.75), g)
+
+
+## The cursed passage: walls, roof and floor all black, no light but your
+## own. Whispering all the way; voices out of the dark; a drill somewhere
+## ahead that gets louder the nearer you are to the way out, which brings
+## you up on the road by the boost pad past the graveyard.
+func _passage() -> void:
+	var g := _group("CursedPassage")
+	var pc: Curve3D = passage.path.curve
+	var pl: float = passage.len
+	var black := _mat(Color(0.02, 0.02, 0.024), 1.0)
+	var floor_mat := _mat(Color(0.09, 0.085, 0.08), 1.0)   # just enough for the headlights to show
+	var hgt := 5.0
+	for side: float in [-1.0, 1.0]:
+		var pts: Array = []
+		var d := 0.0
+		while d <= pl:
+			var f := _frame_on(pc, d)
+			pts.append((f[0] as Vector3) + (f[2] as Vector3) * side * 4.8)
+			d += 3.0
+		for i in pts.size() - 1:
+			var p: Vector3 = pts[i]
+			var q: Vector3 = pts[i + 1]
+			var flat := Vector3(q.x - p.x, 0, q.z - p.z)
+			if flat.length() < 0.5:
+				continue
+			_solid_box("PassageWall%d_%d" % [int(side), i], Vector3(1.4, hgt + 3.0, flat.length() + 0.5), Transform3D(Basis.looking_at(flat.normalized(), Vector3.UP), Vector3((p.x + q.x) * 0.5, minf(p.y, q.y) - 2.0 + (hgt + 3.0) * 0.5, (p.z + q.z) * 0.5)), black, g)
+	var d := 0.0
+	while d < pl:
+		var dn := minf(d + 4.0, pl)
+		var f := _frame_on(pc, (d + dn) * 0.5)
+		var b := Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP)
+		_own(_mi("PassageRoof", _box(Vector3(11.0, 1.0, dn - d + 0.8)), black, Transform3D(b, (f[0] as Vector3) + Vector3(0, hgt + 0.5, 0))), g)
+		_own(_mi("PassageFloor", _box(Vector3(9.2, 0.04, dn - d + 0.6)), floor_mat, Transform3D(b, (f[0] as Vector3) + Vector3(0, 0.03, 0))), g)
+		d = dn
+	# End walls (behind the start, past the way out).
+	for spec in [[0.0, 1.0], [pl, -1.0]]:
+		var f := _frame_on(pc, float(spec[0]))
+		var b := Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP)
+		_solid_box("PassageEnd", Vector3(11.0, hgt + 2.0, 1.0), Transform3D(b, (f[0] as Vector3) - (f[1] as Vector3) * float(spec[1]) * 3.0 + Vector3(0, hgt * 0.5, 0)), black, g)
+	# Pitch dark the whole way (fog and sky too).
+	var dz := Area3D.new()
+	dz.name = "PitchDark"
+	dz.set_script(load("res://scripts/dark_zone.gd"))
+	dz.set("size", Vector3(140, 30, 330))
+	dz.set("ambient", 0.04)
+	dz.set("sun", 0.0)
+	dz.set("black", true)
+	dz.set("fade", 0.15)
+	dz.position = Vector3(1010, 0, 20)
+	_own(dz, g)
+	# Whispering all along it; voices out of the dark; the drill ahead.
+	d = 20.0
+	var k := 0
+	while d < pl - 20.0:
+		var f := _frame_on(pc, d)
+		_loop_at("Whispers%d" % k, "res://assets/sfx/whisper_loop.wav", (f[0] as Vector3) + (f[2] as Vector3) * (3.5 if k % 2 == 0 else -3.5) + Vector3(0, 2.5, 0), -6.0, 9.0, g)
+		d += 45.0
+		k += 1
+	var cv := Area3D.new()
+	cv.name = "Voices"
+	cv.set_script(load("res://scripts/cursed_voices.gd"))
+	cv.set("size", Vector3(140, 30, 330))
+	cv.position = Vector3(1010, 0, 20)
+	_own(cv, g)
+	var ef := _frame_on(pc, pl - 2.0)
+	_loop_at("Drill", "res://assets/sfx/drill_loop.wav", (ef[0] as Vector3) + Vector3(0, 2.0, 0), 2.0, 24.0, g)
+	_audio_zone("PassageEcho", Vector3(1010, 0, 20), Vector3(140, 30, 330), ["echo"], g)
+	# The way out: back on the road, just before the boost pad.
+	var jd := _nd("return", -18.0)
+	var jf := _frame(jd)
+	var out := Transform3D(Basis.looking_at(jf[1], Vector3.UP), (jf[0] as Vector3) + Vector3(0, 0.6, 0))
+	var pout := Area3D.new()
+	pout.name = "OutOfThePassage"
+	pout.set_script(load("res://scripts/portal.gd"))
+	pout.set("size", Vector3(9.0, 5.0, 2.0))
+	pout.set("exit", out)
+	pout.transform = Transform3D(Basis.looking_at(ef[1], Vector3.UP), (ef[0] as Vector3) - (ef[1] as Vector3) * 1.0)
+	_own(pout, g)
+	# Where you come out: a crypt arch over the road.
+	var stone := _fieldstone()
+	var ab := Basis.looking_at(Vector3(jf[1].x, 0, jf[1].z).normalized(), Vector3.UP)
+	var ap: Vector3 = jf[0]
+	var hw := _width_at(jd) * 0.5
+	for side: float in [-1.0, 1.0]:
+		_solid_box("CryptPillar", Vector3(1.6, 6.5, 1.6), Transform3D(ab, ap + ab.x * side * (hw + 1.3) + Vector3(0, 3.0, 0)), stone, g)
+	_solid_box("CryptLintel", Vector3(hw * 2.0 + 4.2, 1.4, 2.0), Transform3D(ab, ap + Vector3(0, 6.6, 0)), stone, g)
+	_label("† † †", ap + Vector3(0, 7.8, 0) - ab.z * 1.05, -ab.z, 60, Color(0.6, 0.62, 0.6), g)
+
+
+## Thick mud lying along the sides of the road: slow going, and stay in it
+## too long and a hand comes up out of it.
+func _mud() -> void:
+	var g := _group("Mud")
+	_mud_banks("MudBanksA", 4.0, _nd("marsh_in", -6.0), 16.0, g)
+	_mud_banks("MudBanksB", _nd("grave_out", 4.0), road_len - 4.0, 16.0, g)
+	_mud_field("MudField", "hand", 7.0, g, [], 24.0)
+
+
+## The tight turn after the DUDLEYTOWN sign: a low wall round the outside
+## and chevrons, so you see it coming and don't sail off.
+func _village_turn() -> void:
+	var g := _group("VillageTurn")
+	var d := _nd("village")
+	var fa: Vector3 = _frame(d - 8.0)[1]
+	var fb: Vector3 = _frame(d + 8.0)[1]
+	var outside := -1.0 if fa.cross(fb).y < 0.0 else 1.0
+	_safe_walls("TurnWall", d - 14.0, d + 22.0, outside, 1.1, _fieldstone(), g, 0.4, 1.0, 1.0)
+	var f := _frame(d + 4.0)
+	var fwd := Vector3((f[1] as Vector3).x, 0, (f[1] as Vector3).z).normalized()
+	var p := _beside("village", 4.0, outside * (_width_at(d) * 0.5 + 2.0))
+	var arrow := "◀ ◀ ◀" if outside > 0.0 else "▶ ▶ ▶"
+	_own(_mi("ChevronBoard", _box(Vector3(5.0, 1.4, 0.15)), _mat(Color(0.12, 0.12, 0.1), 0.8), Transform3D(Basis.looking_at(-fwd, Vector3.UP), p + Vector3(0, 2.4, 0))), g)
+	_label(arrow, p + Vector3(0, 2.4, 0) - fwd * 0.12, -fwd, 80, Color(0.95, 0.8, 0.3), g)
+	for s: float in [-1.0, 1.0]:
+		_own(_mi("ChevronPost", _box(Vector3(0.15, 2.4, 0.15)), _mat(Color(0.2, 0.18, 0.15)), Transform3D(Basis.IDENTITY, p + Vector3(0, 1.2, 0) + (f[2] as Vector3) * s * 2.0)), g)
 
 
 func _dark(pos: Vector3, size: Vector3, basis: Basis, parent: Node) -> void:

@@ -116,7 +116,9 @@ func _process(delta: float) -> void:
 	# Tires rolling: a different sound for each surface, crossfaded.
 	var rolling := _car.is_on_floor() and not _car.is_grinding and speed > 1.0
 	var surf := _car.surface
-	if surf in ["wet_sand", "soft_sand", "mud"]:
+	if _car.mud_until > Time.get_ticks_msec():
+		surf = "mud"
+	if surf in ["wet_sand", "soft_sand", "mud", "thick_mud"]:
 		surf = "sand"
 	elif surf == "carpet":
 		surf = "wood"

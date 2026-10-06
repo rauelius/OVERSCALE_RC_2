@@ -270,12 +270,29 @@ const SURFACE_FEEL := {
 	"mud": [0.55, 0.68], "water": [0.65, 0.78],
 	"playfield": [0.7, 1.04], "glass": [0.85, 1.0], "leaf": [0.85, 0.98],
 	"snow": [0.78, 0.97], "ice": [0.42, 1.03], "powder": [0.7, 0.82],
-	"dust": [0.5, 0.98],
+	"dust": [0.5, 0.98], "thick_mud": [0.45, 0.42],
 }
 
 
 func _feel() -> Array:
+	if mud_until > Time.get_ticks_msec():
+		return SURFACE_FEEL["thick_mud"]
 	return SURFACE_FEEL.get(surface, [1.0, 1.0])
+
+
+## Hand the car over to a set piece for `seconds`: no driving, no physics
+## of its own (the set piece moves it, then usually calls respawn()).
+func hold(seconds: float) -> void:
+	held_left = seconds
+	if is_grinding:
+		_end_grind(Vector3.ZERO)
+	is_hovering = false
+
+
+## Squash the car's body flat (a hand came down on it), or put it back.
+func squish(amount: float) -> void:
+	if _body:
+		_body.scale = Vector3(1.0 + amount * 0.3, maxf(1.0 - amount, 0.15), 1.0 + amount * 0.3)
 ## When false, the car ignores the player (used for countdowns and finishes).
 var controls_enabled := true
 ## True for AI racers: the car reads bot_input instead of the controller.
@@ -318,6 +335,16 @@ var cannon_left := 0.0
 ## Hazards that deal with you themselves (mud with something lurking in it)
 ## set this (Time.get_ticks_msec()) so the off-track reset leaves you be.
 var offtrack_excused_until := 0
+## In thick mud until this time (Time.get_ticks_msec()); set by a MudField.
+var mud_until := 0
+## Seconds something else is holding (and moving) the car; see hold().
+var held_left := 0.0
+## In a tractor beam until this time (Time.get_ticks_msec()): held to a
+## crawl unless boosting, and floaty in the air. Set by the UFO.
+var tractor_until := 0
+## Top speed in a tractor beam (boost ignores it).
+@export var tractor_speed := 20.0
+var _last_respawn_ms := -10000
 var _snap_length := 0.5           # the car's normal floor snap
 var _drift_direction := 0.0
 var _spawn_transform: Transform3D
@@ -485,6 +512,15 @@ func _physics_process(delta: float) -> void:
 	if bot:
 		_bot_last = _bot_now
 		_bot_now = bot_input.duplicate()
+	if held_left > 0.0:
+		# Something has hold of us (a hand, a head, a hook, a tractor beam):
+		# it moves the car; we just wait.
+		held_left -= delta
+		velocity = Vector3.ZERO
+		speed = 0.0
+		is_drifting = false
+		is_boosting = false
+		return
 	_magnet_release_left = maxf(_magnet_release_left - delta, 0.0)
 	_grind_cooldown_left = maxf(_grind_cooldown_left - delta, 0.0)
 	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
@@ -538,6 +574,11 @@ func _physics_process(delta: float) -> void:
 
 ## Puts the car back at its spawn point (the last test station you warped to).
 func respawn() -> void:
+	var now := Time.get_ticks_msec()
+	if OS.has_environment("RESPAWN_TRACE") and now - _last_respawn_ms < 300:
+		print("RAPID RESPAWN of %s at %s:" % [name, global_position.round()])
+		print_stack()
+	_last_respawn_ms = now
 	if is_grinding:
 		_end_grind(Vector3.ZERO)
 	global_transform = _spawn_transform
@@ -560,8 +601,17 @@ func respawn() -> void:
 	on_magnetic = false
 	_jumps_left = max_jumps
 	up_direction = Vector3.UP
+	held_left = 0.0
+	mud_until = 0
+	squish(0.0)
+	visible = true
 	reset_physics_interpolation()
 	respawned.emit()
+
+
+## Seconds since the car was last put back at its respawn point.
+func since_respawn() -> float:
+	return (Time.get_ticks_msec() - _last_respawn_ms) / 1000.0
 
 
 ## Moves the car somewhere new and makes that its respawn point.
@@ -938,6 +988,8 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		return  # Wheels can't push against air. Keep your momentum.
 
 	var top := max_speed * float(_feel()[1]) + draft_bonus * drafting
+	if tractor_until > Time.get_ticks_msec():
+		top = minf(top, tractor_speed)
 	if drafting > 0.3 and throttle > 0.5:
 		_set_boost(minf(boost + draft_boost_rate * drafting * delta, 100.0))
 	if speed > top:
@@ -1084,6 +1136,8 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 		if _trick_pitch > 0.1 and _trick_pitch < air_glide_range and velocity.y < 0.0 \
 				and _strength("pitch_up") > 0.15:
 			lift = air_glide_lift * clampf(_trick_pitch / 0.5, 0.0, 1.0)
+		if tractor_until > Time.get_ticks_msec():
+			lift = 0.65   # the beam holds you up
 		velocity += Vector3.DOWN * gravity * (1.0 - lift) * delta
 
 

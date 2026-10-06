@@ -8,6 +8,13 @@ extends Area3D
 @export var ambient := 0.06        ## sky light inside (the track's is ~0.8)
 @export var sun := 0.05            ## sun energy inside
 @export var fade := 0.5            ## seconds
+## Pitch black: the fog goes black too and the sky stops lighting anything,
+## so only lamps and headlights show (Dudleytown's cursed passage).
+@export var black := false
+## Headlights this many times brighter in here (so they cut the black).
+@export var beam_boost := 4.0
+var _beam: SpotLight3D
+var _beam_base := 0.0
 
 var _inside := 0
 var _amount := 0.0
@@ -16,6 +23,8 @@ var _sun: DirectionalLight3D
 var _base_ambient := 0.0
 var _base_sun := 0.0
 var _base_bg := 1.0
+var _base_fog := Color.WHITE
+var _base_sky_contrib := 1.0
 ## Several zones can overlap; only one drives the lighting at a time.
 static var _active: DarkZone
 
@@ -28,7 +37,7 @@ func _ready() -> void:
 	box.size = size
 	cs.shape = box
 	add_child(cs)
-	body_entered.connect(func(b): if b is RCCar and not (b as RCCar).bot: _inside += 1)
+	body_entered.connect(_on_enter)
 	body_exited.connect(func(b): if b is RCCar and not (b as RCCar).bot: _inside = maxi(_inside - 1, 0))
 	var root := owner if owner else get_parent()
 	var we := root.find_child("WorldEnvironment", true, false) as WorldEnvironment
@@ -36,13 +45,42 @@ func _ready() -> void:
 		_env = we.environment
 		_base_ambient = _env.ambient_light_energy
 		_base_bg = _env.background_energy_multiplier
+		_base_fog = _env.fog_light_color
+		_base_sky_contrib = _env.ambient_light_sky_contribution
 	_sun = root.find_child("Sun", true, false) as DirectionalLight3D
 	if _sun:
 		_base_sun = _sun.light_energy
 
 
+func _capture_base() -> void:
+	if _env:
+		_base_ambient = _env.ambient_light_energy
+		_base_bg = _env.background_energy_multiplier
+		_base_fog = _env.fog_light_color
+		_base_sky_contrib = _env.ambient_light_sky_contribution
+	if _sun:
+		_base_sun = _sun.light_energy
+
+
+## Is any dark zone darkening things right now?
+static func any_active() -> bool:
+	return _active != null
+
+
+func _on_enter(b: Node) -> void:
+	if not (b is RCCar) or (b as RCCar).bot:
+		return
+	_inside += 1
+	if black and _beam == null:
+		_beam = b.get_node_or_null("Headlights/Beam") as SpotLight3D
+		if _beam:
+			_beam_base = _beam.light_energy
+
+
 func _process(delta: float) -> void:
 	var target := 1.0 if _inside > 0 else 0.0
+	if target > 0.0 and _amount <= 0.0:
+		_capture_base()   # (the light outside may have changed: day to night)
 	if target > 0.0:
 		_active = self
 	if _active != self and _amount <= 0.0:
@@ -50,6 +88,12 @@ func _process(delta: float) -> void:
 	_amount = move_toward(_amount, target, delta / maxf(fade, 0.01))
 	if _env:
 		_env.ambient_light_energy = lerpf(_base_ambient, ambient, _amount)
+		if black:
+			if is_instance_valid(_beam):
+				_beam.light_energy = lerpf(_beam_base, _beam_base * beam_boost, _amount)
+			_env.fog_light_color = _base_fog.lerp(Color.BLACK, _amount)
+			_env.ambient_light_sky_contribution = lerpf(_base_sky_contrib, 0.0, _amount)
+			_env.background_energy_multiplier = lerpf(_base_bg, 0.0, _amount)
 	if _sun:
 		_sun.light_energy = lerpf(_base_sun, sun, _amount)
 	if _amount <= 0.0 and _active == self:
@@ -59,5 +103,9 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if _env:
 		_env.ambient_light_energy = _base_ambient
+		if black:
+			_env.fog_light_color = _base_fog
+			_env.ambient_light_sky_contribution = _base_sky_contrib
+			_env.background_energy_multiplier = _base_bg
 	if _sun:
 		_sun.light_energy = _base_sun

@@ -21,6 +21,7 @@ var _offset := Vector2.ZERO
 ## Read the roads under the track's "Roads" node.
 func setup(track_root: Node, player: RCCar) -> void:
 	car = player
+	clip_contents = true
 	_lines.clear()
 	var roads := track_root.get_node_or_null("Roads")
 	if roads == null:
@@ -29,7 +30,7 @@ func setup(track_root: Node, player: RCCar) -> void:
 	var first := true
 	for n in roads.find_children("*", "Path3D", true, false):
 		var path := n as Path3D
-		if path.curve == null or path.curve.point_count < 2:
+		if path.curve == null or path.curve.point_count < 2 or path.has_meta("minimap_hide"):
 			continue
 		var pts := PackedVector2Array()
 		var c := path.curve

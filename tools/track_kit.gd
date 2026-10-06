@@ -723,6 +723,78 @@ func _box_clear(xf: Transform3D, size: Vector3, margin := 1.0) -> bool:
 	return true
 
 
+## Thick, wet mud lying on the ground along both sides of the main road
+## from d0 to d1 (`width` metres out from each edge). Looks only: a
+## MudField node (scripts/mud_field.gd) does the bogging down and grabbing.
+func _mud_banks(node_name: String, d0: float, d1: float, width := 14.0, parent: Node = null, step := 4.0) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var d := d0
+	var quads := 0
+	while d < d1:
+		var dn := minf(d + step, d1)
+		var fa := _frame(d)
+		var fb := _frame(dn)
+		var wa := _width_at(d) * 0.5
+		var wb := _width_at(dn) * 0.5
+		# Three strips out from each edge, each kept or dropped on its own.
+		for strip in 3:
+			var w0 := 0.5 + (width - 0.5) * strip / 3.0
+			var w1 := 0.5 + (width - 0.5) * (strip + 1) / 3.0
+			for s: float in [-1.0, 1.0]:
+				var pts: Array[Vector3] = []
+				for spec in [[fa, wa + w0], [fa, wa + w1], [fb, wb + w1], [fb, wb + w0]]:
+					var f: Array = spec[0]
+					var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * float(spec[1])
+					q.y = _ground_at(q.x, q.z) + 0.06
+					pts.append(q)
+				# Not over another road, and only where the ground is near the
+				# road's own level (not under a bridge).
+				var ok := true
+				for q in pts:
+					if _road_clear(q.x, q.z) < 0.3 or absf(q.y - (fa[0] as Vector3).y) > 6.0:
+						ok = false
+				if not ok:
+					continue
+				var shade := 0.85 + 0.15 * sin(d * 0.37 + s + strip)
+				st.set_color(Color(shade, shade, shade))
+				st.set_normal(Vector3.UP)
+				for idx in [0, 1, 2, 0, 2, 3]:
+					var q: Vector3 = pts[idx]
+					st.set_uv(Vector2(q.x, q.z) * 0.1)
+					st.add_vertex(q)
+				quads += 1
+		d = dn
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	if quads > 0:
+		st.generate_normals()
+		mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.17, 0.105, 0.05)
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.62
+	mat.metallic_specular = 0.25
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mi, parent if parent else _root)
+	return mi
+
+
+## The mud's behaviour (bog down; `grabber` gets you after `grab_after` s).
+func _mud_field(node_name: String, grabber: String, grab_after: float, parent: Node = null, areas: Array[Rect2] = [], reach := 30.0) -> Node3D:
+	var m := Node3D.new()
+	m.name = node_name
+	m.set_script(load("res://scripts/mud_field.gd"))
+	m.set("grabber", grabber)
+	m.set("grab_after", grab_after)
+	m.set("areas", areas)
+	m.set("reach", reach)
+	_own(m, parent if parent else _root)
+	return m
+
+
 ## Trees scattered where `ok(x, z, ground)` says (and clear of roads).
 func _trees(count: int, x0: float, z0: float, x1: float, z1: float, ok: Callable, parent: Node, crown_a := Color(0.18, 0.38, 0.12), crown_b := Color(0.3, 0.5, 0.15), clear := 8.0, tall := Vector2(6.0, 12.0), conifer := false) -> int:
 	var tx: Array = []

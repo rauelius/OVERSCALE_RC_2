@@ -14,6 +14,30 @@ func _ready() -> void:
 	box.size = size
 	cs.shape = box
 	add_child(cs)
-	body_entered.connect(func(b):
-		if b is RCCar:
-			(b as RCCar).respawn())
+	# (Checked every frame rather than on entering: a car put back at a
+	# checkpoint that happens to sit inside the box, still on the road,
+	# mustn't be sent back again and again.)
+
+
+func _physics_process(_delta: float) -> void:
+	for b in get_overlapping_bodies():
+		var c := b as RCCar
+		if c == null or c.held_left > 0.0:
+			continue
+		if c.since_respawn() < 0.6 or (c.is_on_floor() and _on_road(c)):
+			continue   # only just put back, or driving across it on a road
+		c.respawn()
+
+
+func _on_road(c: RCCar) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(c.global_position + c.global_basis.y * 0.5, c.global_position - c.global_basis.y * 1.5)
+	q.exclude = [c.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	var n := hit.collider as Node
+	while n:
+		if String(n.name) == "Roads":
+			return true
+		n = n.get_parent()
+	return false

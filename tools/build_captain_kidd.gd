@@ -35,10 +35,11 @@ func _configure() -> void:
 	TERRAIN_SURFACE = "sand"
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1),
 		"sea_level": SEA_Y, "sand": Color(0.78, 0.7, 0.52)}
-	SKY = {"top": Color(0.3, 0.52, 0.85), "horizon": Color(0.8, 0.86, 0.9), "ground": Color(0.3, 0.35, 0.4), "saturation": 1.0}
-	SUN = {"color": Color(1.0, 0.93, 0.8), "energy": 1.15, "rot": Vector3(-34, 200, 0)}
-	AMBIENT = 0.85
-	FOG = {"color": Color(0.78, 0.84, 0.9), "density": 0.0011}
+	# Lap 1 is morning; the DayCycle takes it to late afternoon, then night.
+	SKY = {"top": Color(0.38, 0.58, 0.88), "horizon": Color(0.92, 0.86, 0.8), "ground": Color(0.3, 0.35, 0.4), "saturation": 1.0}
+	SUN = {"color": Color(1.0, 0.9, 0.78), "energy": 1.05, "rot": Vector3(-25, 110, 0)}
+	AMBIENT = 0.8
+	FOG = {"color": Color(0.85, 0.84, 0.86), "density": 0.0011}
 	CHECKPOINTS = ["start", "tombolo", "island_in", "cliffs", "ruins", "cave", "deck", "hold", "west_shore", "return_in", "return"]
 	PADS = [["beach", 0.0, 0.0], ["return", 0.0, 0.0], ["west2", 0.0, 0.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [2, 3, 0.5], [5, 6, 0.3], [9, 10, 0.5]]
@@ -164,9 +165,54 @@ func _features() -> void:
 	_cave()
 	_ship()
 	_west_shore()
+	_landing_mud()
+	_ufo()
+	_day_cycle()
 	_trees(170, -120, -360, 160, -80, func(x, z, gy): return gy > 3.0 and _road_clear(x, z) > 7.0, _root, Color(0.18, 0.36, 0.14), Color(0.28, 0.45, 0.18), 7.0)
 	_rocks(220, -140, -380, 170, -60, func(_x, _z, gy): return gy > SEA_Y - 1.5 and gy < 4.0, _root, Vector2(0.6, 2.6), Color(0.42, 0.4, 0.38), 3.0)
 	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.wav", Vector3(0, 6, 120), -8.0, 120.0, _root)
+
+
+## The easy-to-miss right turn after the ship: mud either side of it, and
+## sit in that too long and a pirate's hook comes up and drags you under.
+func _landing_mud() -> void:
+	var g := _group("LandingMud")
+	_mud_banks("MudBanks", _nd("land", -2.0), _nd("land", 50.0), 18.0, g)
+	var areas: Array[Rect2] = [Rect2(-130, -372, 90, 90)]
+	_mud_field("MudField", "hook", 4.0, g, areas, 30.0)
+	var f := _frame(_nd("land", 16.0))
+	var p: Vector3 = (f[0] as Vector3) - (f[2] as Vector3) * (_width_at(_nd("land", 16.0)) * 0.5 + 3.0)
+	_label("▶ ▶ ▶", Vector3(p.x, _ground_at(p.x, p.z) + 2.6, p.z), -(f[1] as Vector3) * Vector3(1, 0, 1), 90, Color(1.0, 0.85, 0.3), g)
+
+
+## Lap 2: a flying saucer arrives over the long straight. Lap 3: it beams
+## cars up (boost and jump to get away).
+func _ufo() -> void:
+	var u := Node3D.new()
+	u.name = "UFO"
+	u.set_script(load("res://scripts/ufo.gd"))
+	var a: Vector3 = _frame(_nd("return_in", 10.0))[0]
+	var b: Vector3 = _frame(_nd("mainland", -10.0))[0]
+	u.set("a", a)
+	u.set("b", b)
+	_own(u, _root)
+
+
+## Morning, late afternoon, night: one light for each lap.
+func _day_cycle() -> void:
+	var dc := Node.new()
+	dc.name = "DayCycle"
+	dc.set_script(load("res://scripts/day_cycle.gd"))
+	var laps: Array[Dictionary] = [
+		{"sun_rot": SUN.rot, "sun_color": SUN.color, "sun_energy": SUN.energy, "ambient": AMBIENT,
+			"top": SKY.top, "horizon": SKY.horizon, "ground": SKY.ground, "fog": FOG.color},
+		{"sun_rot": Vector3(-13, 250, 0), "sun_color": Color(1.0, 0.66, 0.38), "sun_energy": 0.95, "ambient": 0.6,
+			"top": Color(0.32, 0.4, 0.68), "horizon": Color(1.0, 0.64, 0.4), "ground": Color(0.28, 0.24, 0.24), "fog": Color(0.95, 0.72, 0.55)},
+		{"sun_rot": Vector3(-50, 300, 0), "sun_color": Color(0.55, 0.65, 0.95), "sun_energy": 0.22, "ambient": 0.2,
+			"top": Color(0.015, 0.025, 0.07), "horizon": Color(0.07, 0.09, 0.17), "ground": Color(0.02, 0.02, 0.04), "fog": Color(0.07, 0.09, 0.15)},
+	]
+	dc.set("laps", laps)
+	_own(dc, _root)
 
 
 func _sea() -> void:
