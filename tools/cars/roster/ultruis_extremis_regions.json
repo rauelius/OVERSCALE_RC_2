@@ -1,0 +1,39 @@
+{
+ "about": "Greenhouse outline (side view, z/y in car lengths) for ultruis_extremis; the roof skin (faces pointing up) stays paint.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  },
+  {
+   "label": "glass",
+   "poly_zy": [
+    [
+     0.2,
+     0.17
+    ],
+    [
+     0.08,
+     0.225
+    ],
+    [
+     -0.02,
+     0.236
+    ],
+    [
+     -0.1,
+     0.215
+    ],
+    [
+     -0.19,
+     0.165
+    ]
+   ],
+   "ny": [
+    -0.3,
+    1.0
+   ],
+   "roof_y": 0.214
+  }
+ ]
+}

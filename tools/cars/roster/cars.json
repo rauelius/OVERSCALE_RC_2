@@ -1,0 +1,29 @@
+{
+ "about": "Rauel's 24 roster cars (Pocket_Racing_Modular_Cars, Oct 6). baked = the body still has its wheels (cut out so they spin); modular = empty arches, fitted with the modular wheel models. Units: car lengths (z front -0.5 .. back +0.5).",
+ "cars": [
+  {"id": "aes_suvern", "name": "Aes Suvern", "class": "heavy", "file": "Heavy Cars/Aes Suvern", "wheels": "baked", "wheel_r": 0.07},
+  {"id": "filther_freinhert", "name": "Filther Freinhert", "class": "heavy", "file": "Heavy Cars/Filther Freinhert", "wheels": "modular", "front_z": -0.312, "rear_z": 0.253, "wheel_r": 0.06},
+  {"id": "rock_creeper", "name": "Rock Creeper", "class": "heavy", "file": "Heavy Cars/Rock Creeper", "wheels": "modular", "front_z": -0.33, "rear_z": 0.307, "wheel_r": 0.085},
+  {"id": "stunter_150_van", "name": "Stunter 150-Van", "class": "heavy", "file": "Heavy Cars/Stunter 150-Van", "wheels": "modular", "front_z": -0.36, "rear_z": 0.27, "wheel_r": 0.07},
+  {"id": "time_van_2000", "name": "Time-Van 2000", "class": "heavy", "file": "Heavy Cars/Time-Van 2000", "wheels": "baked", "wheel_r": 0.08},
+  {"id": "anchor_bango", "name": "Anchor Bango", "class": "light", "file": "Light Cars/Anchor Bango", "wheels": "modular", "front_z": -0.31, "rear_z": 0.33, "wheel_r": 0.085, "damaged": true},
+  {"id": "dedrat_3zo", "name": "Dedrat 3ZO", "class": "light", "file": "Light Cars/Dedrat 3ZO", "wheels": "modular", "front_z": -0.225, "rear_z": 0.31, "wheel_r": 0.07},
+  {"id": "fight_607", "name": "Fight 607", "class": "light", "file": "Light Cars/Fight  607", "wheels": "modular", "front_z": -0.315, "rear_z": 0.268, "wheel_r": 0.08},
+  {"id": "frumpline_boo", "name": "Frumpline Boo", "class": "light", "file": "Light Cars/Frumpline Boo", "wheels": "modular", "front_z": -0.325, "rear_z": 0.28, "wheel_r": 0.085, "damaged": true},
+  {"id": "luminal_vanta", "name": "Luminal Vanta", "class": "light", "file": "Light Cars/Luminal Vanta", "wheels": "baked", "wheel_r": 0.072},
+  {"id": "needle_breaker", "name": "Needle Breaker", "class": "light", "file": "Light Cars/Needle Breaker", "wheels": "modular", "front_z": -0.4, "rear_z": 0.27, "front_r": 0.05, "rear_r": 0.085, "damaged": true},
+  {"id": "speedies_satin_7", "name": "Speedies Satin 7", "class": "light", "file": "Light Cars/Speedies Satin 7", "wheels": "modular", "front_z": -0.315, "rear_z": 0.37, "front_r": 0.06, "rear_r": 0.1, "damaged": true},
+  {"id": "struggle_bug", "name": "Struggle Bug", "class": "light", "file": "Light Cars/Struggle Bug", "wheels": "baked", "wheel_r": 0.075},
+  {"id": "ultruis_extremis", "name": "Ultruis Extremis", "class": "light", "file": "Light Cars/Ultruis Extremis", "wheels": "baked", "wheel_r": 0.072},
+  {"id": "venoms_strike", "name": "Venoms Strike", "class": "light", "file": "Light Cars/Venoms Strike", "wheels": "baked", "wheel_r": 0.072},
+  {"id": "anterra_breah", "name": "Anterra Breah", "class": "medium", "file": "Medium Cars/Anterra Breah", "wheels": "modular", "front_z": -0.3, "rear_z": 0.335, "wheel_r": 0.08, "damaged": true},
+  {"id": "charffer_grexler", "name": "Charffer Grexler", "class": "medium", "file": "Medium Cars/Charffer Grexler", "wheels": "baked", "wheel_r": 0.07},
+  {"id": "giradzu_colif", "name": "Giradzu Colif", "class": "medium", "file": "Medium Cars/Giradzu Colif", "wheels": "baked", "wheel_r": 0.075},
+  {"id": "grande_galaria", "name": "Grande Galaria", "class": "medium", "file": "Medium Cars/Grande Galaria", "wheels": "modular", "front_z": -0.292, "rear_z": 0.265, "wheel_r": 0.065},
+  {"id": "monstru_demoth", "name": "Monstru Demoth", "class": "medium", "file": "Medium Cars/Monstru Demoth", "wheels": "modular", "front_z": -0.34, "rear_z": 0.253, "wheel_r": 0.06},
+  {"id": "necklect_puhh", "name": "Necklect Puhh", "class": "medium", "file": "Medium Cars/Necklect Puhh", "wheels": "baked", "wheel_r": 0.075},
+  {"id": "sophus_titan", "name": "Sophus Titan", "class": "medium", "file": "Medium Cars/Sophus Titan", "wheels": "baked", "wheel_r": 0.078},
+  {"id": "tillsdale_472e", "name": "Tillsdale 472E", "class": "medium", "file": "Medium Cars/Tillsdale 472E", "wheels": "modular", "front_z": -0.317, "rear_z": 0.27, "wheel_r": 0.065},
+  {"id": "time_car_t88", "name": "Time-Car T88", "class": "medium", "file": "Medium Cars/Time-Car T88", "wheels": "baked", "wheel_r": 0.072}
+ ]
+}

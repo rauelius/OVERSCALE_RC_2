@@ -1,0 +1,9 @@
+{
+ "about": "Open car: no glass.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  }
+ ]
+}

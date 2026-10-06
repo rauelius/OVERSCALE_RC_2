@@ -1,0 +1,39 @@
+{
+ "about": "Greenhouse outline (side view, z/y in car lengths) for aes_suvern; the roof skin (faces pointing up) stays paint.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  },
+  {
+   "label": "glass",
+   "poly_zy": [
+    [
+     0.13,
+     0.168
+    ],
+    [
+     0.08,
+     0.207
+    ],
+    [
+     -0.04,
+     0.216
+    ],
+    [
+     -0.13,
+     0.195
+    ],
+    [
+     -0.21,
+     0.165
+    ]
+   ],
+   "ny": [
+    -0.3,
+    1.0
+   ],
+   "roof_y": 0.194
+  }
+ ]
+}

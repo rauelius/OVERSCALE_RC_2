@@ -62,6 +62,12 @@ signal slammed(to_wall: bool)
 			_paint_mat.set_shader_parameter("paint_color", value)
 ## Use the car picked in the main menu (turned off for AI racers).
 @export var use_garage := true
+## The car's hidden class (light / medium / heavy), set from the Garage.
+var car_class := "medium"
+## How hard it is to shove (car-to-car contact); set by the class and driver.
+@export var mass := 1.0
+## Who's driving (a Roster id; "" = nobody in particular).
+var driver_id := ""
 
 @export_group("Weapons")
 ## How long a hit spins you out (seconds).
@@ -388,6 +394,12 @@ func _ready() -> void:
 	_jumps_left = max_jumps
 	if use_garage and Garage.selected >= 0:
 		Garage.apply(self, Garage.selected)
+		if Garage.paint.a > 0.0:
+			paint_color = Garage.paint
+	if use_garage and Roster.selected >= 0:
+		var d := Roster.current()
+		driver_id = d.id
+		DriverTune.apply(self, d)
 	if model:
 		_apply_model()
 	_setup_effects()
@@ -570,6 +582,7 @@ func _physics_process(delta: float) -> void:
 	var pre_position := global_position
 	impact_speed = absf(speed)
 	move_and_slide()
+	_shove_cars(pre_velocity)
 	_keep_speed_over_seams(on_floor, pre_velocity, pre_position, delta)
 	_track_air(on_floor, fall_speed, delta)
 	_sync_speed_after_hits()
@@ -1231,6 +1244,34 @@ func _keep_speed_over_seams(was_on_floor: bool, before: Vector3, from: Vector3, 
 		xf.origin += lift
 		if not test_move(xf, rest):
 			global_position += lift + rest
+
+
+## Running into another car: both get pushed apart, the lighter one more
+## (mass: light cars get knocked about, heavy ones hold their line).
+var _shove_cool := {}
+
+
+func _shove_cars(before: Vector3) -> void:
+	var now := Time.get_ticks_msec()
+	for i in get_slide_collision_count():
+		var k := get_slide_collision(i)
+		var other := k.get_collider() as RCCar
+		if other == null or int(_shove_cool.get(other, 0)) > now:
+			continue
+		var n := k.get_normal()
+		n -= global_basis.y * n.dot(global_basis.y)
+		if n.length() < 0.2:
+			continue
+		n = n.normalized()
+		var closing := (before - other.velocity).dot(-n)
+		if closing < 2.0:
+			continue
+		_shove_cool[other] = now + 250
+		other._shove_cool[self] = now + 250
+		var total := maxf(mass + other.mass, 0.01)
+		var push := minf(closing, 30.0) * 0.55
+		velocity += n * push * (other.mass / total)
+		other.velocity -= n * push * (mass / total)
 
 
 func _sync_speed_after_hits() -> void:

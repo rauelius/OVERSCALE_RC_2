@@ -1,0 +1,35 @@
+{
+ "about": "Greenhouse outline (side view, z/y in car lengths) for time_car_t88; the roof skin (faces pointing up) stays paint.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  },
+  {
+   "label": "glass",
+   "poly_zy": [
+    [
+     0.3,
+     0.205
+    ],
+    [
+     0.15,
+     0.275
+    ],
+    [
+     0.0,
+     0.278
+    ],
+    [
+     -0.12,
+     0.2
+    ]
+   ],
+   "ny": [
+    -0.3,
+    1.0
+   ],
+   "roof_y": 0.256
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "about": "Greenhouse outline (side view, z/y in car lengths) for anchor_bango; the roof skin (faces pointing up) stays paint.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  },
+  {
+   "label": "glass",
+   "poly_zy": [
+    [
+     0.37,
+     0.205
+    ],
+    [
+     0.35,
+     0.29
+    ],
+    [
+     0.0,
+     0.3
+    ],
+    [
+     -0.07,
+     0.29
+    ],
+    [
+     -0.19,
+     0.205
+    ]
+   ],
+   "ny": [
+    -0.3,
+    1.0
+   ],
+   "roof_y": 0.278
+  }
+ ]
+}

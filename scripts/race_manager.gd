@@ -199,18 +199,29 @@ func _build_grid() -> void:
 
 	var kicks := _kicker_spots()
 	var scene: PackedScene = load("res://scenes/car.tscn")
+	var drivers := _bot_drivers(count - 1)
 	var b := 0
 	for k in count:
 		if k == player_slot:
 			continue
 		var info: Dictionary = BOTS[b]
+		var who: Dictionary = drivers[b] if b < drivers.size() else {}
 		b += 1
 		var bot := scene.instantiate() as RCCar
-		bot.name = "Bot_" + str(info.name).replace(" ", "")
+		var shown := str(info.name)
+		if who.is_empty():
+			Garage.apply(bot, int(info.car))
+			bot.paint_color = info.paint
+		else:
+			# One of the other drivers, in one of their own cars, with their tune.
+			shown = str(who.first) if str(who.first) != "" else str(who.last)
+			var pool: Array = who.cars
+			Garage.apply(bot, Garage.index_of(str(pool[_bot_rng.randi() % pool.size()])))
+			bot.driver_id = who.id
+			DriverTune.apply(bot, who)
+		bot.name = "Bot_" + shown.replace(" ", "")
 		bot.use_garage = false
 		bot.bot = true
-		Garage.apply(bot, int(info.car))
-		bot.paint_color = info.paint
 		bot.kill_height = car.kill_height
 		bot.respawn_speed = respawn_speed
 		bot.transform = slot_xf[k]
@@ -228,13 +239,36 @@ func _build_grid() -> void:
 		ai.rail_kick_lateral = kicks.rail_lat
 		bot.add_child(ai)
 		get_parent().add_child.call_deferred(bot)
-		racers.append(_new_racer(bot, info.name, false))
+		racers.append(_new_racer(bot, shown, false))
 	var all_cars := racers.map(func(r): return r.car)
 	for r in racers:
 		var ai := (r.car as Node).get_node_or_null("AIDriver")
 		if ai:
 			ai.others = all_cars
 	_quiet_bots.call_deferred()
+
+
+var _bot_rng := RandomNumberGenerator.new()
+
+
+## The AI field: the other drivers (not you), shuffled. BOT_SEED (env)
+## makes a test race repeatable.
+func _bot_drivers(n: int) -> Array:
+	if OS.has_environment("BOT_SEED"):
+		_bot_rng.seed = int(OS.get_environment("BOT_SEED"))
+	else:
+		_bot_rng.randomize()
+	var mine: String = str(Roster.DRIVERS[Roster.selected].id) if Roster.selected >= 0 else ""
+	var pool: Array = []
+	for d in Roster.DRIVERS:
+		if d.id != mine:
+			pool.append(d)
+	for i in range(pool.size() - 1, 0, -1):
+		var j := _bot_rng.randi() % (i + 1)
+		var t = pool[i]
+		pool[i] = pool[j]
+		pool[j] = t
+	return pool.slice(0, n)
 
 
 ## Bots' engines a bit quieter than yours, so you can still hear your own car.

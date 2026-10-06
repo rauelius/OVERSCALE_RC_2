@@ -1,0 +1,39 @@
+{
+ "about": "Greenhouse outline (side view, z/y in car lengths) for necklect_puhh; the roof skin (faces pointing up) stays paint.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  },
+  {
+   "label": "glass",
+   "poly_zy": [
+    [
+     0.18,
+     0.2
+    ],
+    [
+     0.1,
+     0.25
+    ],
+    [
+     -0.02,
+     0.257
+    ],
+    [
+     -0.1,
+     0.235
+    ],
+    [
+     -0.19,
+     0.19
+    ]
+   ],
+   "ny": [
+    -0.3,
+    1.0
+   ],
+   "roof_y": 0.235
+  }
+ ]
+}

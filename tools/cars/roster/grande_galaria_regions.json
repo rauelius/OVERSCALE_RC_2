@@ -1,0 +1,35 @@
+{
+ "about": "Greenhouse outline (side view, z/y in car lengths) for grande_galaria; the roof skin (faces pointing up) stays paint.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  },
+  {
+   "label": "glass",
+   "poly_zy": [
+    [
+     0.29,
+     0.175
+    ],
+    [
+     0.24,
+     0.255
+    ],
+    [
+     -0.06,
+     0.258
+    ],
+    [
+     -0.14,
+     0.175
+    ]
+   ],
+   "ny": [
+    -0.3,
+    1.0
+   ],
+   "roof_y": 0.236
+  }
+ ]
+}

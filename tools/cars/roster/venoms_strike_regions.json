@@ -1,0 +1,35 @@
+{
+ "about": "Greenhouse outline (side view, z/y in car lengths) for venoms_strike; the roof skin (faces pointing up) stays paint.",
+ "rules": [
+  {
+   "label": "paint",
+   "only": "glass"
+  },
+  {
+   "label": "glass",
+   "poly_zy": [
+    [
+     0.17,
+     0.185
+    ],
+    [
+     0.15,
+     0.25
+    ],
+    [
+     -0.04,
+     0.256
+    ],
+    [
+     -0.13,
+     0.18
+    ]
+   ],
+   "ny": [
+    -0.3,
+    1.0
+   ],
+   "roof_y": 0.234
+  }
+ ]
+}

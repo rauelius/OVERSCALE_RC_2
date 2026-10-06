@@ -30,6 +30,11 @@ func _initialize() -> void:
 	if a.size() > 2: trace_name = a[2]
 	if a.size() > 3: trace_from = int(a[3])
 	RaceSetup.mode = "race"
+	# DRIVER / CAR (env): race as that driver in that car (else the plain car).
+	if OS.get_environment("DRIVER") != "":
+		Roster.selected = Roster.index_of(OS.get_environment("DRIVER"))
+	if OS.get_environment("CAR") != "":
+		Garage.selected = Garage.index_of(OS.get_environment("CAR"))
 	var track := OS.get_environment("TRACK") if OS.get_environment("TRACK") != "" else "backyard_canyon"
 	main = load("res://scenes/tracks/%s.tscn" % track).instantiate()
 	root.add_child(main)
@@ -68,6 +73,7 @@ func _physics_process(_d: float) -> bool:
 			respawns[nm] = 0
 			grinds[nm] = 0
 			highs[nm] = false
+			events.append("f=%d %s: driver %s, car %s (%s) %s" % [f, nm, (r.car as RCCar).driver_id, (r.car as RCCar).model.resource_path.get_file() if (r.car as RCCar).model else "-", (r.car as RCCar).car_class, DriverTune.describe(r.car)])
 			(r.car as RCCar).respawned.connect(func(): respawns[nm] += 1; events.append("f=%d %s RESPAWN near %s (was at %s)" % [f, nm, (r.car as Node3D).global_position.round(), last_pos.get(nm, Vector3.ZERO)]); if nm == trace_name and trace_left <= 0: trace_left = 300)
 			(r.car as RCCar).grind_started.connect(func(): grinds[nm] += 1)
 			items[nm] = {}
