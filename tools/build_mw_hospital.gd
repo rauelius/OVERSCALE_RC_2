@@ -135,8 +135,10 @@ func _route() -> void:
 			var s := -1.0 if down else 1.0
 			var cx := (LANE_A + LANE_B) * 0.5
 			var r := (LANE_B - LANE_A) * 0.5
-			var offs := [Vector2(-0.707, 0.707), Vector2(0, 1), Vector2(0.707, 0.707)]
-			for k in 3:
+			# (Ending square on the next lane: without the last point the
+			# curve kinked into the next flight and folded the inside edge.)
+			var offs := [Vector2(-0.707, 0.707), Vector2(0, 1), Vector2(0.707, 0.707), Vector2(1, 0)]
+			for k in 4:
 				var o: Vector2 = offs[k]
 				var ox := o.x if down else -o.x
 				_pt(cx + ox * r, y, cz + s * o.y * r, 10, 25, "landing%d" % f if k == 1 else "", 0, 0, 3)

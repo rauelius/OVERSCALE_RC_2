@@ -512,6 +512,7 @@ func _relative_transform(node: Node3D, root: Node3D) -> Transform3D:
 
 
 func _physics_process(delta: float) -> void:
+
 	if bot:
 		_bot_last = _bot_now
 		_bot_now = bot_input.duplicate()
@@ -581,6 +582,9 @@ func respawn() -> void:
 	var now := Time.get_ticks_msec()
 	if OS.has_environment("RESPAWN_TRACE") and now - _last_respawn_ms < 300:
 		print("RAPID RESPAWN of %s at %s:" % [name, global_position.round()])
+		print_stack()
+	if OS.get_environment("RESPAWN_WHO") == name:
+		print("RESPAWN of %s at %s:" % [name, global_position.round()])
 		print_stack()
 	_last_respawn_ms = now
 	if is_grinding:

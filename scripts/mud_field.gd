@@ -18,6 +18,8 @@ extends Node3D
 @export var reach := 34.0
 ## Only here (xz rectangles); empty = beside every road.
 @export var areas: Array[Rect2] = []
+## Never here (xz rectangles), e.g. a marsh with its own rules.
+@export var exclude_areas: Array[Rect2] = []
 ## Only between these heights.
 @export var y_min := -1.0e9
 @export var y_max := 1.0e9
@@ -77,6 +79,9 @@ func _in_mud(c: RCCar) -> bool:
 				break
 		if not inside:
 			return false
+	for r in exclude_areas:
+		if r.has_point(Vector2(p.x, p.z)):
+			return false
 	# On (or just over) the ground, not on a road or anything built.
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 2.0)
 	q.exclude = [c.get_rid()]
@@ -132,7 +137,10 @@ class Grab extends Node3D:
 	var _respawned := false
 	var _snd: AudioStreamPlayer3D
 
+	var _stamp := 0
+
 	func _ready() -> void:
+		_stamp = car._last_respawn_ms
 		_start = car.global_position
 		var f := -car.global_basis.z
 		_yaw = atan2(-f.x, -f.z)
@@ -260,6 +268,11 @@ class Grab extends Node3D:
 			queue_free()
 			return
 		_t += delta
+		# Something else already put the car back (a catch, a reset): stop
+		# dragging it about.
+		if not _respawned and car._last_respawn_ms != _stamp:
+			_respawned = true
+			done.emit()
 		match kind:
 			"hand": _play_hand()
 			"head": _play_head()

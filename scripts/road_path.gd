@@ -306,12 +306,19 @@ func _rebuild() -> void:
 		# In a corner tighter than half the road width the inside edge would
 		# run backwards and fold the surface over itself. Hold it in place
 		# instead (the inside of the turn just pivots).
+		# (Ahead along both this frame's heading and the last one's: the
+		# heading swings round in the turn, and an edge let go too soon
+		# came back across the road as a diagonal barrier.)
+		var fwd: Vector3 = f[1]
 		if not prev.is_empty():
-			var fwd: Vector3 = f[1]
-			if (cur.l - prev.l).dot(fwd) < 0.0:
+			var pf: Vector3 = prev.fwd
+			if (cur.l - prev.l).dot(fwd) < 0.0 or (cur.l - prev.l).dot(pf) < 0.0:
 				cur["l"] = prev.l
-			if (cur.r - prev.r).dot(fwd) < 0.0:
+				cur["held_l"] = true
+			if (cur.r - prev.r).dot(fwd) < 0.0 or (cur.r - prev.r).dot(pf) < 0.0:
 				cur["r"] = prev.r
+				cur["held_r"] = true
+		cur["fwd"] = fwd
 		var filled := _fill_at(d)
 		cur["filled"] = filled
 		cur["lb"] = (Vector3(cur.l.x, fill_bottom_y, cur.l.z) if filled else cur.l - up * thickness)
@@ -412,8 +419,12 @@ func _add_segment(a: Dictionary, b: Dictionary, top: SurfaceTool, sides: Surface
 	# Barriers: a short wall standing on each edge.
 	var mask: int = a.mask
 	var h := barrier_height
-	for side in [[1, a.l, b.l, -right], [2, a.r, b.r, right]]:
+	for side in [[1, a.l, b.l, -right, a.get("held_l", false)], [2, a.r, b.r, right, a.get("held_r", false)]]:
 		if mask & int(side[0]) == 0:
+			continue
+		# Where a pinned inside edge lets go after a hairpin it jumps
+		# forward: a barrier along that chord would cut across the road.
+		if side[4] and (side[1] as Vector3).distance_to(side[2]) > 2.5:
 			continue
 		var p0: Vector3 = side[1]
 		var p1: Vector3 = side[2]

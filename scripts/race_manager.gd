@@ -715,7 +715,9 @@ func _far_from_roads(p: Vector3) -> bool:
 			continue
 		var off := c.get_closest_offset(r.to_local(p))
 		var q := r.to_global(c.sample_baked(off))
-		if q.distance_to(p) < r.width_at(off) * 0.5 + OFF_TRACK_MARGIN:
+		# (Underneath a road doesn't count as on it: a car that's dropped
+		# under a deck or a bridge is off the track.)
+		if q.distance_to(p) < r.width_at(off) * 0.5 + OFF_TRACK_MARGIN and p.y > q.y - 4.0:
 			return false
 	return true
 

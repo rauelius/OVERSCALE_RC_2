@@ -44,6 +44,8 @@ var _item_hold := 0.0     # how long we've held the current item
 var _waiting := false     # holding back for a timed hazard's gap
 var _wait_time := 0.0
 var _commit_time := 0.0
+var _prog_anchor := -1.0  # where along the main road we last made headway
+var _prog_time := 0.0     # ...and how long ago
 
 
 func _ready() -> void:
@@ -66,6 +68,7 @@ func _physics_process(delta: float) -> void:
 	var pos := car.global_position
 	var main_d := _offset_on(main_route, pos)
 	var main_point := main_route.to_global(main_route.curve.sample_baked(main_d))
+	_check_progress(delta, main_d)
 	var high_d := 0.0
 	var high_dist := 999.0
 	if high_route:
@@ -171,7 +174,9 @@ func _physics_process(delta: float) -> void:
 	if _on_high and bend > 0.5:
 		input["accelerate"] = minf(throttle, 0.8)   # no barriers up there
 	var drifting_corner := bend > 0.55 and car.speed > 22.0 and absf(steer) > 0.35 and car.is_on_floor()
-	if not _on_high and (drifting_corner or (car.is_drifting and absf(steer) > 0.2)):
+	# (Not on narrow roads: boardwalks and bridges have nowhere to slide to.)
+	var narrow := main_route.has_method("width_at") and float(main_route.call("width_at", main_d)) < 8.5 and pos.distance_to(main_point) < 8.0
+	if not _on_high and not narrow and (drifting_corner or (car.is_drifting and absf(steer) > 0.2)):
 		input["drift"] = 1.0
 	var straight := bend < 0.25 and absf(ang) < 0.15
 	var wants_boost := car.boost > (20.0 if pace >= 1.0 or on_line else 60.0)
@@ -444,10 +449,26 @@ func _check_stuck(delta: float, speed: float, main_dist: float, high_dist: float
 	_center_time = maxf(_center_time - delta, 0.0)
 	_plan_off_time = maxf(_plan_off_time - delta, 0.0)
 	# (Waiting for a hammer or a fire arm to pass isn't being stuck.)
-	_stuck_time = _stuck_time + delta if speed < 4.0 and not _waiting else 0.0
+	_stuck_time = _stuck_time + delta if speed < 4.0 and not _waiting and car.held_left <= 0.0 else 0.0
 	var lost := minf(main_dist, high_dist) > 35.0
 	_lost_time = _lost_time + delta if lost else 0.0
 	if _stuck_time > 4.0 or _lost_time > 3.0:
+		_reset()
+
+
+## Moving but getting nowhere (circling, pinned somewhere inside something
+## that moves, wedged while the wheels spin): if a long while passes without
+## 15 m of headway along the road, start again from the checkpoint.
+func _check_progress(delta: float, main_d: float) -> void:
+	var gain := absf(main_d - _prog_anchor)
+	gain = minf(gain, _route_len - gain)
+	if _prog_anchor < 0.0 or gain > 15.0 or _waiting or car.held_left > 0.0 or car.cannon_left > 0.0 or car.is_grinding:
+		_prog_anchor = main_d
+		_prog_time = 0.0
+		return
+	_prog_time += delta
+	if _prog_time > 12.0:
+		_prog_time = 0.0
 		_reset()
 
 
@@ -458,6 +479,7 @@ func _reset() -> void:
 ## Back at a checkpoint after a crash or fall: settle down, skip the stunt
 ## route this time round, drive down the middle for a bit.
 func _on_respawned() -> void:
+	_prog_anchor = -1.0
 	_stuck_time = 0.0
 	_lost_time = 0.0
 	_tries = 0

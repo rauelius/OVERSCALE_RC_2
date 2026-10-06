@@ -227,8 +227,22 @@ func _safe_walls(node_name: String, d0: float, d1: float, side: float, height: f
 		var a: Vector3 = pts[i]
 		var b: Vector3 = pts[i + 1]
 		var mid := (a + b) * 0.5
-		if _road_clear(a.x, a.z) < thick * 0.5 or _road_clear(b.x, b.z) < thick * 0.5 or _road_clear(mid.x, mid.z) < thick * 0.5:
-			continue
+		var clear := minf(minf(_road_clear(a.x, a.z), _road_clear(b.x, b.z)), _road_clear(mid.x, mid.z))
+		if clear < thick * 0.5:
+			# On the outside of a bend the straight piece cuts the corner into
+			# the road: slide it out until it clears rather than leave a gap
+			# (bots sailed off through the gaps). Only skip it if that's not
+			# enough (another road right there).
+			var fl := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+			var perp := Vector3(-fl.z, 0.0, fl.x)
+			if _road_clear(mid.x + perp.x, mid.z + perp.z) < _road_clear(mid.x - perp.x, mid.z - perp.z):
+				perp = -perp
+			var shift := thick * 0.5 - clear + 0.05
+			if shift > 1.2:
+				continue
+			a += perp * shift
+			b += perp * shift
+			mid = (a + b) * 0.5
 		var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
 		var len := flat.length() + 0.4
 		if len < 0.5:
@@ -474,11 +488,11 @@ func _marsh() -> void:
 	# the drop to the mud).
 	var rail := _mat(Color(0.3, 0.25, 0.18), 0.95)
 	# (Not round the inside of the sharp bend where the routes rejoin.)
-	_safe_walls("RailL", a + 2.0, dr - 10.0, -1.0, 0.5, rail, g, 0.05, 0.2, 0.15)
-	_safe_walls("RailL2", dr + 10.0, b, -1.0, 0.5, rail, g, 0.05, 0.2, 0.15)
-	_safe_walls("RailR0", a + 2.0, ds - 1.0, 1.0, 0.5, rail, g, 0.05, 0.2, 0.15)
-	_edge_walls("RailR2", dr + 1.0, b, 1.0, 0.5, rail, g, 0.05, 0.2, 0.15)
-	_safe_walls("RailR", ds + 10.0, dr - 12.0, 1.0, 0.5, rail, g, 0.05, 0.2, 0.15)
+	_safe_walls("RailL", a + 2.0, dr - 10.0, -1.0, 1.0, rail, g, 0.05, 0.2, 0.15)
+	_safe_walls("RailL2", dr + 10.0, b, -1.0, 1.0, rail, g, 0.05, 0.2, 0.15)
+	_safe_walls("RailR0", a + 2.0, ds - 1.0, 1.0, 1.0, rail, g, 0.05, 0.2, 0.15)
+	_edge_walls("RailR2", dr + 1.0, b, 1.0, 1.0, rail, g, 0.05, 0.2, 0.15)
+	_safe_walls("RailR", ds + 10.0, dr - 12.0, 1.0, 1.0, rail, g, 0.05, 0.2, 0.15)
 	# Anywhere else in the marsh: in the water means back on the boards.
 	var ci := 0
 	var x := MARSH.position.x
@@ -838,7 +852,11 @@ func _mud() -> void:
 	var g := _group("Mud")
 	_mud_banks("MudBanksA", 4.0, _nd("marsh_in", -6.0), 16.0, g)
 	_mud_banks("MudBanksB", _nd("grave_out", 4.0), road_len - 4.0, 16.0, g)
-	_mud_field("MudField", "hand", 7.0, g, [], 24.0)
+	var field := _mud_field("MudField", "hand", 7.0, g, [], 24.0)
+	# Not the marsh: that has its own mud route, and falling in there just
+	# puts you back on the boards.
+	var ex: Array[Rect2] = [MARSH.grow(4.0)]
+	field.set("exclude_areas", ex)
 
 
 ## The tight turn after the DUDLEYTOWN sign: a low wall round the outside

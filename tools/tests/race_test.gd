@@ -21,6 +21,7 @@ var trace_left := 0
 var gap_min_y := {}
 var jumps := {}
 var trace_from := -1
+var last_pos := {}
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -67,7 +68,7 @@ func _physics_process(_d: float) -> bool:
 			respawns[nm] = 0
 			grinds[nm] = 0
 			highs[nm] = false
-			(r.car as RCCar).respawned.connect(func(): respawns[nm] += 1; events.append("f=%d %s RESPAWN near %s" % [f, nm, (r.car as Node3D).global_position.round()]); if nm == trace_name and trace_left <= 0: trace_left = 300)
+			(r.car as RCCar).respawned.connect(func(): respawns[nm] += 1; events.append("f=%d %s RESPAWN near %s (was at %s)" % [f, nm, (r.car as Node3D).global_position.round(), last_pos.get(nm, Vector3.ZERO)]); if nm == trace_name and trace_left <= 0: trace_left = 300)
 			(r.car as RCCar).grind_started.connect(func(): grinds[nm] += 1)
 			items[nm] = {}
 			hits[nm] = 0
@@ -76,6 +77,9 @@ func _physics_process(_d: float) -> bool:
 			(r.car as RCCar).item_used.connect(func(it): events.append("f=%d %s used %s" % [f, nm, it]))
 			(r.car as RCCar).hit_taken.connect(func(): hits[nm] += 1; events.append("f=%d %s HIT (spin out)" % [f, nm]))
 			(r.car as RCCar).shield_changed.connect(func(up): if up: shields[nm] += 1)
+	if f > 2:
+		for r in rm.racers:
+			last_pos[r.name] = (r.car as Node3D).global_position.round()
 	if player_mode == "auto":
 		Input.action_press("accelerate")
 		if car.item != "" and f % 120 == 0:
@@ -101,13 +105,13 @@ func _physics_process(_d: float) -> bool:
 			if ai and ai.get("_on_high") and not highs[r.name]:
 				highs[r.name] = true
 				events.append("f=%d %s on the HIGH ROAD" % [f, r.name])
-	if f == trace_from: trace_left = 120
+	if f == trace_from: trace_left = int(OS.get_environment("TRACE_LEN")) if OS.get_environment("TRACE_LEN") != "" else 120
 	if trace_left > 0:
 		trace_left -= 1
 		for r in rm.racers:
 			if r.name == trace_name and trace_left % 10 == 0:
 				var c: RCCar = r.car
-				events.append("   trace %s f=%d pos=%s spd=%.1f vel=%.1f floor=%s drift=%s in=%s" % [r.name, f, c.global_position.snapped(Vector3.ONE*0.1), c.speed, c.velocity.length(), c.is_on_floor(), c.is_drifting, c.bot_input])
+				events.append("   trace %s f=%d pos=%s spd=%.1f vel=%.1f floor=%s drift=%s in=%s held=%.1f ctl=%s spin=%s" % [r.name, f, c.global_position.snapped(Vector3.ONE*0.1), c.speed, c.velocity.length(), c.is_on_floor(), c.is_drifting, c.bot_input, c.held_left, c.controls_enabled, c.is_spinning()])
 				if c.get_slide_collision_count() > 0:
 					var col := c.get_slide_collision(0)
 					events.append("      hit %s at %s n=%s" % [(col.get_collider() as Node).name, col.get_position().round(), col.get_normal().snapped(Vector3.ONE*0.01)])
