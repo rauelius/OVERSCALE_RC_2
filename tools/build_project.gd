@@ -326,7 +326,10 @@ func _build_level_select() -> Node:
 func _build_screen(node_name: String, script_path: String) -> Node:
 	var c := Control.new()
 	c.name = node_name
-	c.set_script(load(script_path))
+	var scr := load(script_path)
+	# A script that fails to load here would save an empty grey screen.
+	assert(scr != null, "can't load " + script_path)
+	c.set_script(scr)
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	return c
 
