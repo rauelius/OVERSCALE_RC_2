@@ -23,6 +23,20 @@ uniform vec3 hazard : source_color = vec3(1.0, 0.78, 0.1);
 uniform vec3 magnet : source_color = vec3(0.55, 0.3, 1.0);
 uniform vec3 dirt : source_color = vec3(0.32, 0.2, 0.12);
 uniform vec3 dirt_light : source_color = vec3(0.55, 0.4, 0.26);
+// Surface detail (Poly Haven, CC0; tools/make_detail_textures.py): grey grain
+// centred on 50% (multiplied in x2, so the colours stay the game's own) and
+// a normal map, per surface family. Set by RoadPath.
+uniform sampler2D det_asphalt : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_asphalt : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D det_planks : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_planks : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D det_sand : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_sand : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D det_snow : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_snow : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D det_stone : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D nrm_stone : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform bool use_detail = false;
 uniform float edge_inset = 0.7;
 uniform float line_width = 0.3;
 uniform float lane_width = 7.0;
@@ -49,7 +63,7 @@ void fragment() {
 	if (style == 0 || style == 2) {
 		vec3 base = style == 0 ? asphalt : magnet * 0.45;
 		// Fine grain so the surface reads as asphalt at speed.
-		float grain = hash(floor(vec2(x, d) * 3.0)) * 0.015;
+		float grain = use_detail ? 0.0 : hash(floor(vec2(x, d) * 3.0)) * 0.015;
 		vec3 col = base + vec3(grain);
 		if (style == 0) {
 			col *= asphalt_tint;
@@ -72,7 +86,7 @@ void fragment() {
 		// Old cracked asphalt: patchy, faded edge lines, dark crack lines.
 		vec2 p = vec2(x, d);
 		float n = noise2(p * 0.3);
-		vec3 col = asphalt * 1.6 + vec3(0.05) * n + vec3(hash(floor(p * 3.0)) * 0.02);
+		vec3 col = asphalt * 1.6 + vec3(0.05) * n + (use_detail ? vec3(0.01) : vec3(hash(floor(p * 3.0)) * 0.02));
 		float cracks = 0.0;
 		for (float k = 1.0; k < 4.0; k += 1.0) {
 			float c = abs(noise2(p * 0.18 * k + k * 7.0) - 0.5);
@@ -86,7 +100,7 @@ void fragment() {
 	} else if (style == 7) {
 		// Loose mountain gravel over dirt.
 		vec2 p = vec2(x, d);
-		float stones = hash(floor(p * 4.0));
+		float stones = use_detail ? noise2(p * 3.0) : hash(floor(p * 4.0));
 		vec3 col = mix(vec3(0.36, 0.3, 0.24), vec3(0.55, 0.5, 0.44), stones);
 		col = mix(col, vec3(0.3, 0.22, 0.15), noise2(p * 0.25) * 0.5);
 		ALBEDO = col;
@@ -163,7 +177,7 @@ void fragment() {
 		float wob = (noise2(p * 0.35) - 0.5) * 0.03;
 		float wet = smoothstep(edge - 0.015, edge + 0.015, u + wob);
 		float rip = sin(d * 1.3 + noise2(p * 0.2) * 6.0) * 0.5 + 0.5;
-		vec3 dry = mix(vec3(0.6, 0.51, 0.36), vec3(0.67, 0.58, 0.42), rip * 0.6 + hash(floor(p * 7.0)) * 0.2);
+		vec3 dry = mix(vec3(0.6, 0.51, 0.36), vec3(0.67, 0.58, 0.42), rip * 0.6 + (use_detail ? 0.1 : hash(floor(p * 7.0)) * 0.2));
 		vec3 damp = mix(vec3(0.3, 0.24, 0.17), vec3(0.36, 0.29, 0.21), noise2(p * 0.3));
 		// A thin line of shell and wrack where the tide stopped.
 		float wrack = (1.0 - smoothstep(0.0, 0.012, abs(u + wob - edge + 0.02))) * 0.7;
@@ -176,7 +190,7 @@ void fragment() {
 		// Dry soft sand: pale, rippled, footprints (slow).
 		vec2 p = vec2(x, d);
 		float rip = sin(d * 1.3 + noise2(p * 0.2) * 6.0) * 0.5 + 0.5;
-		vec3 col = mix(vec3(0.82, 0.74, 0.56), vec3(0.9, 0.84, 0.66), rip * 0.6 + hash(floor(p * 7.0)) * 0.2);
+		vec3 col = mix(vec3(0.82, 0.74, 0.56), vec3(0.9, 0.84, 0.66), rip * 0.6 + (use_detail ? 0.1 : hash(floor(p * 7.0)) * 0.2));
 		ALBEDO = col;
 		ROUGHNESS = 1.0;
 	} else if (style == 16) {
@@ -400,5 +414,33 @@ void fragment() {
 		}
 		ALBEDO = col;
 		ROUGHNESS = 0.9;
+	}
+
+	// Surface detail by family (see the det_ / nrm_ uniforms).
+	int fam = (style == 0 || style == 6 || style == 13) ? 1
+		: (style == 1 || style == 3) ? 2
+		: (style == 14 || style == 15 || style == 19 || style == 20) ? 3
+		: (style >= 30 && style <= 32) ? 4
+		: (style == 8 || style == 7) ? 5 : 0;
+	if (use_detail && fam > 0) {
+		vec2 pd = vec2(x, d);
+		if (fam == 2) {
+			pd = pd.yx;   // planks run across the road
+		}
+		float tile = fam == 1 ? 3.2 : (fam == 2 ? 2.4 : (fam == 4 ? 4.5 : 3.4));
+		vec2 u1 = pd / tile;
+		vec2 u2 = u1 * 0.27 + vec2(0.37, 0.71);
+		float dt = 0.5;
+		vec3 nm = vec3(0.5, 0.5, 1.0);
+		float k = 0.8;
+		float depth = 0.6;
+		if (fam == 1) { dt = texture(det_asphalt, u1).r * 0.7 + texture(det_asphalt, u2).r * 0.3; nm = texture(nrm_asphalt, u1).rgb; k = 0.9; depth = 0.6; }
+		else if (fam == 2) { dt = texture(det_planks, u1).r * 0.8 + texture(det_planks, u2).r * 0.2; nm = texture(nrm_planks, u1).rgb; k = 0.8; depth = 0.9; }
+		else if (fam == 3) { dt = texture(det_sand, u1).r * 0.7 + texture(det_sand, u2).r * 0.3; nm = texture(nrm_sand, u1).rgb; k = 0.7; depth = 0.5; }
+		else if (fam == 4) { dt = texture(det_snow, u1).r * 0.7 + texture(det_snow, u2).r * 0.3; nm = texture(nrm_snow, u1).rgb; k = 0.45; depth = 0.4; }
+		else { dt = texture(det_stone, u1).r * 0.7 + texture(det_stone, u2).r * 0.3; nm = texture(nrm_stone, u1).rgb; k = 0.7; depth = 0.8; }
+		ALBEDO *= mix(1.0, dt * 2.0, k);
+		NORMAL_MAP = nm;
+		NORMAL_MAP_DEPTH = depth;
 	}
 }

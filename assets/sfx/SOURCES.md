@@ -44,7 +44,8 @@ Crediting the sound designers anyway is a nice touch for the game's credits.
 | What | Where | Source |
 |---|---|---|
 | Garage backdrop (menus) | `assets/ui/garage_hdri.exr` | Poly Haven, *Abandoned Garage* |
-| Gillette Castle sky | `assets/skies/rural_asphalt_road.exr` | Poly Haven, *Rural Asphalt Road* (re-saved ZIP EXR) |
+| Track skies | `assets/skies/*.exr` | Poly Haven HDRIs (re-saved ZIP EXR); names as on polyhaven.com |
+| Surface detail (road, ground) | `assets/textures/` | Poly Haven *Asphalt 02*, *Planks Brown 10*, *Sand 01*, *Snow 01*, *Stone Wall 04* (greyscale detail + normal maps, `tools/make_detail_textures.py`) |
 | Round trees, bushes, rocks, grass | `assets/nature/kaykit/` | KayKit Forest Nature Pack 1.0, Kay Lousberg (trunk colour repainted brown) |
 | Pines | `assets/nature/kenney/` | Kenney Nature Kit 2.1 (leaves recoloured green in the track builder) |
 | Fonts | `assets/fonts/` | Barlow Condensed (SIL Open Font License, see OFL.txt) |

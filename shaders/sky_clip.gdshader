@@ -12,22 +12,19 @@ uniform float exposure = 1.0;
 uniform float clip_deg = 6.0;      // below this the photo fades out (-90 = keep it all)
 uniform float fade_deg = 5.0;
 uniform vec3 ground_color = vec3(0.15);
+// The sky colour just above the clip line, all the way round (64 steps,
+// from u = 0), measured and smoothed by the track builder.
+uniform vec3 band[64];
 
 void sky() {
 	vec3 photo = texture(source_panorama, SKY_COORDS).rgb;
 	float el = degrees(asin(clamp(EYEDIR.y, -1.0, 1.0)));
 	if (el < clip_deg) {
-		float v = 0.5 - (clip_deg + 1.5) / 180.0;
-		// Averaged over a wide arc (about 40 degrees), so a single tree or
-		// mast poking above the line doesn't streak down; the glow towards
-		// the sun still comes through.
-		vec3 band = vec3(0.0);
-		for (int i = -6; i <= 6; i++) {
-			band += texture(source_panorama, vec2(SKY_COORDS.x + float(i) * 0.009, v)).rgb;
-			band += texture(source_panorama, vec2(SKY_COORDS.x + float(i) * 0.009, v - 0.02)).rgb;
-		}
-		band /= 26.0;
-		vec3 low = mix(ground_color, band, smoothstep(-14.0, 0.0, el));
+		float fu = fract(SKY_COORDS.x) * 64.0;
+		int i0 = int(floor(fu)) % 64;
+		vec3 b = mix(band[i0], band[(i0 + 1) % 64], fract(fu));
+		vec3 band_col = b;
+		vec3 low = mix(ground_color, band_col, smoothstep(-14.0, 0.0, el));
 		photo = mix(low, photo, smoothstep(clip_deg - fade_deg, clip_deg, el));
 	}
 	COLOR = photo * exposure;

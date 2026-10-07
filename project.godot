@@ -173,3 +173,18 @@ common/physics_interpolation=true
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
+
+[shader_globals]
+
+g_det_stone={
+"type": "sampler2D",
+"value": "res://assets/textures/stone_wall_04_detail.png"
+}
+g_det_sand={
+"type": "sampler2D",
+"value": "res://assets/textures/sand_01_detail.png"
+}
+g_det_snow={
+"type": "sampler2D",
+"value": "res://assets/textures/snow_01_detail.png"
+}

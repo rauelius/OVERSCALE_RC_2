@@ -109,6 +109,27 @@ var _guard: SurfaceTool
 		_queue_rebuild()
 
 const ROAD_SHADER := preload("res://shaders/road.gdshader")
+## Surface detail maps for the road shader (family -> [detail, normal]).
+const DETAIL := {
+	"asphalt": ["res://assets/textures/asphalt_02_detail.png", "res://assets/textures/asphalt_02_nrm.png"],
+	"planks": ["res://assets/textures/planks_brown_10_detail.png", "res://assets/textures/planks_brown_10_nrm.png"],
+	"sand": ["res://assets/textures/sand_01_detail.png", "res://assets/textures/sand_01_nrm.png"],
+	"snow": ["res://assets/textures/snow_01_detail.png", "res://assets/textures/snow_01_nrm.png"],
+	"stone": ["res://assets/textures/stone_wall_04_detail.png", "res://assets/textures/stone_wall_04_nrm.png"],
+}
+static var _detail_cache := {}
+
+static func set_detail(mat: ShaderMaterial) -> void:
+	if _detail_cache.is_empty():
+		for fam in DETAIL:
+			if ResourceLoader.exists(DETAIL[fam][0]):
+				_detail_cache[fam] = [load(DETAIL[fam][0]), load(DETAIL[fam][1])]
+	if _detail_cache.is_empty():
+		return
+	for fam in _detail_cache:
+		mat.set_shader_parameter("det_" + fam, _detail_cache[fam][0])
+		mat.set_shader_parameter("nrm_" + fam, _detail_cache[fam][1])
+	mat.set_shader_parameter("use_detail", true)
 const BARRIER_SHADER := preload("res://shaders/barrier.gdshader")
 const ROCK_SHADER := preload("res://shaders/rock.gdshader")
 
@@ -377,6 +398,8 @@ func _rebuild() -> void:
 		mat_top.shader = ROAD_SHADER
 		mat_top.set_shader_parameter("style", int(style))
 		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
+		set_detail(mat_top)
+		(tops[style] as SurfaceTool).generate_tangents()   # for the detail normal maps
 		_add_mesh(tops[style], mat_top, "RoadSurface" if tops.size() == 1 else "RoadSurface%d" % int(style))
 	_add_mesh(sides, mat_side, "RoadSides")
 	if barrier_style == 1:

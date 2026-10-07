@@ -30,7 +30,7 @@ func _configure() -> void:
 		"sand": Color(0.82, 0.74, 0.55), "gravel_zone": Vector4(370, -170, 460, 50), "gravel": Color(0.32, 0.32, 0.33)}
 	SKY = {"top": Color(0.28, 0.52, 0.9), "horizon": Color(0.82, 0.88, 0.95), "ground": Color(0.3, 0.36, 0.3), "saturation": 1.05}
 	SUN = {"color": Color(1.0, 0.95, 0.82), "energy": 1.2, "rot": Vector3(-45, 190, 0)}
-	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.7, "nature": true, "kerbs": true}
+	LOOK = {"sky": "belfast_sunset_puresky", "warmth": 0.8, "haze": 0.0009, "nature": true, "kerbs": true}
 	AMBIENT = 0.9
 	FOG = {"color": Color(0.82, 0.87, 0.93), "density": 0.0008}
 	CHECKPOINTS = ["start", "town", "shore", "shore2", "outlet", "outlet2", "historic", "historic2", "harbor", "beach"]

@@ -52,6 +52,13 @@ const SKIES := {
 	"victoria_sunset": {"u": 0.600, "el": 4.3, "sun": Color(1.0, 0.8, 0.5), "energy": 1.0, "clip": 8.0, "ground": Color(0.116, 0.093, 0.069)},
 	"rural_evening_road": {"u": 0.609, "el": 7.5, "sun": Color(1.0, 0.81, 0.71), "energy": 1.0, "clip": 7.5, "ground": Color(0.126, 0.139, 0.141)},
 	"construction_yard": {"u": 0.600, "el": 33.7, "sun": Color(1.0, 0.88, 0.7), "energy": 1.0, "clip": 16.0, "ground": Color(0.229, 0.186, 0.129)},
+	# Oct 7, 1K (softer): pure skies have no ground in the photo (no clip).
+	"horn_koppe_snow": {"u": 0.600, "el": 28.3, "sun": Color(1.0, 0.95, 0.88), "energy": 1.2, "clip": 3.5, "ground": Color(0.706, 0.745, 0.84)},
+	"kloppenheim_07_puresky": {"u": 0.599, "el": 38.1, "sun": Color(0.86, 0.9, 1.0), "energy": 2.2, "clip": -90.0, "ground": Color(0.15, 0.16, 0.18), "sun_energy": 0.9},
+	"mud_road_puresky": {"u": 0.255, "el": 61.3, "sun": Color(0.9, 0.92, 1.0), "energy": 1.7, "clip": -90.0, "ground": Color(0.2, 0.2, 0.21), "sun_energy": 0.7},
+	"qwantani_moonrise_puresky": {"u": 0.600, "el": 13.9, "sun": Color(1.0, 0.86, 0.75), "energy": 0.6, "clip": -90.0, "ground": Color(0.06, 0.08, 0.12), "sun_energy": 1.1, "ambient": 0.45},
+	"qwantani_dusk_2_puresky": {"u": 0.590, "el": 12.1, "sun": Color(1.0, 0.6, 0.45), "energy": 0.55, "clip": -90.0, "ground": Color(0.2, 0.18, 0.2)},
+	"belfast_sunset_puresky": {"u": 0.601, "el": 2.6, "sun": Color(1.0, 0.62, 0.36), "energy": 0.55, "clip": -90.0, "ground": Color(0.22, 0.2, 0.22)},
 	"factory_yard": {"u": 0.630, "el": 57.6, "sun": Color(1.0, 0.92, 0.8), "energy": 1.0, "clip": 12.0, "ground": Color(0.373, 0.357, 0.289)},
 }
 var CHECKPOINTS: Array = []     # route point names, in order (the first is the start line)
@@ -576,6 +583,7 @@ func _environment_v2() -> void:
 		pano.set_shader_parameter("exposure", float(LOOK.get("sky_energy", info.energy)))
 		pano.set_shader_parameter("clip_deg", float(LOOK.get("sky_clip", info.get("clip", -90.0))))
 		pano.set_shader_parameter("ground_color", info.get("ground", Color(0.15, 0.15, 0.15)))
+		pano.set_shader_parameter("band", _sky_band("res://assets/skies/%s.exr" % LOOK.sky, float(LOOK.get("sky_clip", info.get("clip", -90.0)))))
 		sky.sky_material = pano
 	else:
 		var sky_mat := ProceduralSkyMaterial.new()
@@ -593,7 +601,7 @@ func _environment_v2() -> void:
 	if LOOK.has("sky"):
 		env.sky_rotation = Vector3(0, deg_to_rad(float(info.u) * 360.0 - az), 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = float(LOOK.get("ambient", 0.6))
+	env.ambient_light_energy = float(LOOK.get("ambient", info.get("ambient", 0.6)))
 	# Warmth (0..1): golden sun, warm fill in the shadows instead of pure
 	# blue sky light, and a warm colour grade.
 	var warm := float(LOOK.get("warmth", 0.0))
@@ -640,7 +648,7 @@ func _environment_v2() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.light_color = (info.sun as Color).lerp(Color(1.0, 0.74, 0.46), warm)
-	sun.light_energy = float(LOOK.get("sun_energy", 1.9))
+	sun.light_energy = float(LOOK.get("sun_energy", info.get("sun_energy", 1.9)))
 	sun.rotation_degrees = Vector3(-el, float(SUN.rot.y), 0)
 	sun.shadow_enabled = true
 	sun.light_angular_distance = 1.2      # soft shadow edges
@@ -649,6 +657,44 @@ func _environment_v2() -> void:
 	sun.directional_shadow_max_distance = 260.0
 	sun.directional_shadow_blend_splits = true
 	_own(sun, _root)
+
+
+## The sky's colour just above the clip line, all the way round: 64 steps
+## of u, each the average of a few degrees of sky, then smoothed round the
+## ring (about 30 degrees), so nothing in the photo can streak down.
+func _sky_band(path: String, clip: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	out.resize(64)
+	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null or img.is_empty():
+		return out
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var e0 := maxf(clip, 0.0) + 1.5
+	var raw: Array[Vector3] = []
+	for i in 64:
+		var acc := Vector3.ZERO
+		var n := 0
+		for du in range(-4, 5):
+			var x := posmod(int((i + 0.5 + du * 0.25) / 64.0 * w), w)
+			for k in 4:
+				var e := e0 + k * 1.2
+				var y := clampi(int((0.5 - e / 180.0) * h), 0, h - 1)
+				var c := img.get_pixel(x, y)
+				acc += Vector3(minf(c.r, 8.0), minf(c.g, 8.0), minf(c.b, 8.0))
+				n += 1
+		raw.append(acc / n)
+	for i in 64:
+		var acc := Vector3.ZERO
+		var wt := 0.0
+		for k in range(-3, 4):
+			var g := exp(-float(k * k) / 4.0)
+			acc += raw[posmod(i + k, 64)] * g
+			wt += g
+		out[i] = acc / wt
+	return out
 
 
 # ---------------------------------------------------------------- terrain

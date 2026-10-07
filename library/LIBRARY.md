@@ -29,12 +29,18 @@ the horizon (`shaders/sky_clip.gdshader`), so only its sky shows.
 
 | Sky | Tracks |
 |---|---|
-| rural_asphalt_road | Gillette Castle, Foxwood, Berlin Turnpike, Zen Leaf, Greenwich, Elm City, I-84, Meriden Square, Wadsworth |
+| rural_asphalt_road | Gillette Castle, Foxwood, Berlin Turnpike, Zen Leaf, Greenwich, I-84 |
 | bambanani_sunset | Cheshire Cliffs |
 | umhlanga_sunrise | Hammonasset Beach |
 | victoria_sunset | Dudleytown |
-| rural_evening_road | Jester's Courtyard, Jeremy Swamp, M-W Hospital, City Hall, Intl Silver |
-| table_mountain_2_puresky | Falcon Field, Mystic, Clinton's Crossing, Powder Ridge |
+| rural_evening_road | Jeremy Swamp, City Hall |
+| table_mountain_2_puresky | Falcon Field, Mystic |
+| horn_koppe_snow (1K) | Powder Ridge |
+| kloppenheim_07_puresky (1K, overcast) | M-W Hospital |
+| mud_road_puresky (1K, grey overcast) | Intl Silver, Meriden Square |
+| qwantani_moonrise_puresky (1K, twilight) | Jester's Courtyard |
+| qwantani_dusk_2_puresky (1K) | Elm City, Wadsworth |
+| belfast_sunset_puresky (1K) | Clinton's Crossing |
 | (procedural) | Captain Kidd (its day cycle changes the sky lap by lap) |
 
 Still only here: `construction_yard_2k.exr`, `factory_yard_2k.exr` (tried on
@@ -42,3 +48,16 @@ the town tracks, but their photographed buildings and containers rise too
 high above the horizon to hide), `small_hangar_02_2k.exr`,
 `brown_photostudio_02_2k.exr` (indoor; for reflections or the garage
 backdrop later).
+
+Also here from the Oct 7 batch (1K): `lakeside_night`, `qwantani_night_puresky`,
+`satara_night_no_lamps` (night skies, for a night mode or Captain Kidd's
+night lap later), `winter_river`, `snow_field_2_puresky`, and three indoor /
+city ones (`comfy_cafe`, `rathaus`, `subway_entrance`).
+
+## Surface textures (Oct 7, from Rauel; Poly Haven, CC0)
+In the game (`assets/textures/`): asphalt_02, planks_brown_10, sand_01,
+snow_01, stone_wall_04, as greyscale detail + normal maps
+(`tools/make_detail_textures.py`). Here for later, same treatment
+(`library/textures/`): asphalt_snow, brown_planks_09, patterned_plaster_wall,
+plastered_wall_04, stone_wall_05, white_stucco_02, aerial_beach_02 (walls,
+buildings, beaches).

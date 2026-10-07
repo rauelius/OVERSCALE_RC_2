@@ -19,6 +19,13 @@ uniform vec3 rock_b : source_color = vec3(0.33, 0.31, 0.29);
 uniform vec3 ash : source_color = vec3(0.16, 0.13, 0.12);
 uniform vec3 lava_glow : source_color = vec3(1.0, 0.35, 0.05);
 
+// Ground detail (Poly Haven, CC0): grey grain centred on 50%, multiplied in
+// x2 so the colours stay the game's. Project-wide (project.godot
+// shader_globals), so every track's terrain picks them up.
+global uniform sampler2D g_det_stone : hint_default_white, filter_linear_mipmap, repeat_enable;
+global uniform sampler2D g_det_sand : hint_default_white, filter_linear_mipmap, repeat_enable;
+global uniform sampler2D g_det_snow : hint_default_white, filter_linear_mipmap, repeat_enable;
+
 varying vec3 world_pos;
 varying vec3 world_n;
 
@@ -38,24 +45,33 @@ void vertex() {
 void fragment() {
 	vec2 p = world_pos.xz;
 	float h = world_pos.y;
-	float n = noise2(p * 0.03) * 0.6 + noise2(p * 0.25) * 0.3 + hash(floor(p * 4.0)) * 0.1;
+	// (Smooth noise only: the old per-cell hash read as blocky squares up close.)
+	float n = noise2(p * 0.03) * 0.6 + noise2(p * 0.25) * 0.3 + noise2(p * 1.7) * 0.1;
 	vec3 grass = mix(grass_b, grass_a, n);
-	vec3 rock = mix(rock_b, rock_a, noise2(p * 0.12 + vec2(h * 0.1)) * 0.8 + hash(floor(p * 3.0)) * 0.2);
+	vec3 rock = mix(rock_b, rock_a, noise2(p * 0.12 + vec2(h * 0.1)) * 0.8 + noise2(p * 1.3) * 0.2);
+	float rd = texture(g_det_stone, p / 3.5).r * 0.7 + texture(g_det_stone, p / 13.0 + 0.3).r * 0.3;
+	rock *= mix(1.0, rd * 2.0, 0.75);
+	// Snowy ground (Powder Ridge sets near-white grass colours): snow grain.
+	float snowy = smoothstep(0.6, 0.75, dot(grass_a, vec3(0.3333)));
+	float sd = texture(g_det_snow, p / 4.5).r * 0.7 + texture(g_det_snow, p / 17.0 + 0.6).r * 0.3;
+	grass *= mix(1.0, sd * 2.0, 0.45 * snowy);
 	float slope = 1.0 - clamp(world_n.y, 0.0, 1.0);
 	// More rock the higher and steeper it gets.
 	float rocky = smoothstep(0.28, 0.5, slope + n * 0.12) ;
 	rocky = max(rocky, smoothstep(70.0, 100.0, h + n * 12.0) * 0.75);
 	vec3 col = mix(grass, rock, rocky);
+	float sdd = texture(g_det_sand, p / 3.4).r * 0.7 + texture(g_det_sand, p / 12.0 + 0.2).r * 0.3;
+	vec3 sand_t = sand * mix(1.0, sdd * 2.0, 0.6);
 	// Lake shore sand.
 	float ld = distance(p, lake.xy);
 	float near_lake = 1.0 - smoothstep(lake.z - 10.0, lake.z + 6.0, ld + n * 6.0);
 	float shore = (1.0 - smoothstep(1.0, 3.5, h + n * 0.8)) * near_lake;
-	col = mix(col, sand, shore);
+	col = mix(col, sand_t, shore);
 	// The sea shore: sand just above the water, dark wet sand below it.
 	if (sea_level > -900.0) {
 		float beach = 1.0 - smoothstep(sea_level + 0.55, sea_level + 1.05, h + n * 0.3);
-		col = mix(col, sand, beach);
-		col = mix(col, sand * 0.62, 1.0 - smoothstep(sea_level - 0.4, sea_level + 0.15, h));
+		col = mix(col, sand_t, beach);
+		col = mix(col, sand_t * 0.62, 1.0 - smoothstep(sea_level - 0.4, sea_level + 0.15, h));
 	}
 	if (dune_zone.z > dune_zone.x) {
 		vec2 lo = dune_zone.xy;
@@ -63,7 +79,7 @@ void fragment() {
 		float inx = smoothstep(lo.x - 10.0, lo.x + 10.0, p.x) * (1.0 - smoothstep(hi.x - 10.0, hi.x + 10.0, p.x));
 		float inz = smoothstep(lo.y - 10.0, lo.y + 10.0, p.y) * (1.0 - smoothstep(hi.y - 10.0, hi.y + 10.0, p.y));
 		float tuft = smoothstep(0.55, 0.75, noise2(p * 0.18));
-		col = mix(col, mix(sand * (0.95 + 0.1 * n), grass_b * 1.1, tuft * 0.6), inx * inz);
+		col = mix(col, mix(sand_t * (0.95 + 0.1 * n), grass_b * 1.1, tuft * 0.6), inx * inz);
 	}
 	if (marsh_zone.z > marsh_zone.x) {
 		vec2 lo = marsh_zone.xy;

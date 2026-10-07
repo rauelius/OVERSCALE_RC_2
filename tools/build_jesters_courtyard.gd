@@ -46,7 +46,7 @@ func _configure() -> void:
 		"gravel": Color(0.2, 0.2, 0.21)}
 	SKY = {"top": Color(0.4, 0.55, 0.78), "horizon": Color(0.85, 0.8, 0.75), "ground": Color(0.3, 0.3, 0.28)}
 	SUN = {"color": Color(1.0, 0.9, 0.78), "energy": 1.1, "rot": Vector3(-35, 210, 0)}
-	LOOK = {"sky": "rural_evening_road", "warmth": 0.5, "haze": 0.0008, "nature": true}
+	LOOK = {"sky": "qwantani_moonrise_puresky", "warmth": 0.2, "haze": 0.0008, "nature": true}
 	FOG = {"color": Color(0.8, 0.78, 0.75), "density": 0.0003}
 	CHECKPOINTS = ["start", "arcade", "jester", "backlot", "table_in", "orbit", "channel", "stage", "return"]
 	PADS = [["trailer", 20.0, 0.0], ["orbit_out", 14.0, 0.0], ["land", 2.0, 0.0], ["return", 6.0, 0.0]]
