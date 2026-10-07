@@ -59,15 +59,10 @@ func _process(_d: float) -> bool:
 		if holder:
 			holder.queue_free()
 		holder = (load(c.model) as PackedScene).instantiate() as Node3D
+		RCRig.attach(holder, c.get("class", "medium"), c.paint)
 		RCCar.make_paintable(holder, c.paint)
 		# Fit: longest horizontal side to 1 (the classics aren't all length 1).
-		var box := AABB()
-		var first := true
-		for mi in holder.find_children("*", "MeshInstance3D", true, false):
-			var b := (mi as MeshInstance3D).get_aabb()
-			b = (mi as Node3D).transform * b
-			box = b if first else box.merge(b)
-			first = false
+		var box := RCRig.bounds(holder)
 		var k := 1.0 / maxf(maxf(box.size.x, box.size.z), 0.001)
 		holder.scale = Vector3.ONE * k
 		holder.position = Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k)

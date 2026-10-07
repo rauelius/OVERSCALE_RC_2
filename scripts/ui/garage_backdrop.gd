@@ -11,6 +11,7 @@ var _spin: Node3D
 var _car: Node3D
 var _cam: Camera3D
 var _paint_mat: ShaderMaterial
+var _rig: RCRig
 var _shown := ""
 
 
@@ -115,14 +116,10 @@ func show_car(index: int, paint := Color(0, 0, 0, 0)) -> void:
 	if _car:
 		_car.queue_free()
 	_car = (load(c.model) as PackedScene).instantiate() as Node3D
+	_rig = RCRig.attach(_car, c.get("class", "medium"), paint if paint.a > 0.0 else c.paint)
 	_paint_mat = RCCar.make_paintable(_car, paint if paint.a > 0.0 else c.paint)
 	# Fit the car to about 1.25 m long, sitting on the floor.
-	var box := AABB()
-	var first := true
-	for mi in _car.find_children("*", "MeshInstance3D", true, false):
-		var b := (mi as Node3D).transform * (mi as MeshInstance3D).get_aabb()
-		box = b if first else box.merge(b)
-		first = false
+	var box := RCRig.bounds(_car)
 	var k := 1.25 / maxf(maxf(box.size.x, box.size.z), 0.001)
 	_car.scale = Vector3.ONE * k
 	_car.position = Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k)
@@ -132,6 +129,8 @@ func show_car(index: int, paint := Color(0, 0, 0, 0)) -> void:
 func set_paint(c: Color) -> void:
 	if _paint_mat:
 		_paint_mat.set_shader_parameter("paint_color", c)
+	if _rig:
+		_rig.set_paint(c)
 
 
 func _process(delta: float) -> void:

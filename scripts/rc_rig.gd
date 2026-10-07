@@ -1,0 +1,594 @@
+class_name RCRig
+extends Node3D
+## The RC basher look for the roster cars: a chassis, A-arms, coil-over
+## shocks and big knobby wheels, built around one of Rauel's wheel-less
+## shells (tools/cars/roster/build_roster.py --shells). The shell's GLB has
+## four empty Hub_FL/FR/RL/RR nodes where the old wheels sat (their scale is
+## the old wheel radius); everything here is placed from those.
+##
+## Looks only: the shell and chassis ride on springs (lean in turns, squat
+## and dive, bounce on landings) and each wheel follows the ground under it,
+## but the car's collision and handling don't change at all.
+##
+## Everything is in the model's own units (car length 1), so the same rig
+## works in a race (car.gd scales the model) and in the menus.
+
+## Tire size per car class, in car lengths: radius and width.
+const CLASS_WHEELS := {
+	"light": {"r": 0.104, "w": 0.084},
+	"medium": {"r": 0.114, "w": 0.094},
+	"heavy": {"r": 0.126, "w": 0.108},
+}
+const DROOP := 0.32     # how far a wheel hangs in the air (tire radii)
+const BUMP := 0.26      # how far a wheel can push up (tire radii)
+const MAX_ROLL := deg_to_rad(6.5)
+const MAX_PITCH := deg_to_rad(4.0)
+## Extra ride height: the shell sits this far (car lengths) above the tire
+## tops, so the arms and shocks show in the gap like on a real basher.
+const RIDE_GAP := 0.035
+## How far the wheels stand out past the body (tire widths).
+const WHEEL_OUT := 0.32
+
+var radius := 0.11       ## tire radius (car lengths), rear
+var ground_y := 0.0      ## where the tires touch the ground, in model units
+var _paint := Color(0.9, 0.3, 0.1)
+var _sprung: Node3D
+var _corners: Array[Dictionary] = []
+var _pivot := Vector3.ZERO
+# Spring states: roll, pitch, heave (value, speed).
+var _roll := Vector2.ZERO
+var _pitch := Vector2.ZERO
+var _heave := Vector2.ZERO
+var _acc := Vector3.ZERO
+var _last_vel := Vector3.ZERO
+var _has_last := false
+var _mats := {}
+
+static var _mesh_cache := {}
+
+
+## Builds the rig on a freshly loaded shell model. Returns null (and does
+## nothing) for a model without Hub_ markers, like the four classic cars.
+static func attach(model: Node3D, car_class: String, paint: Color) -> RCRig:
+	var hubs := {}
+	for k in ["FL", "FR", "RL", "RR"]:
+		var h := model.find_child("Hub_" + k, true, false) as Node3D
+		if h == null:
+			return null
+		hubs[k] = h
+	var rig := RCRig.new()
+	rig.name = "RCRig"
+	rig._paint = paint
+	model.add_child(rig)
+	rig._build(model, hubs, car_class)
+	return rig
+
+
+## The bounding box of everything visible under `root`, in root's frame.
+static func bounds(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null or not m.visible:
+			continue
+		var xf := Transform3D.IDENTITY
+		var n: Node = m
+		while n and n != root:
+			xf = (n as Node3D).transform * xf
+			n = n.get_parent()
+		var b := xf * m.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+
+func set_paint(c: Color) -> void:
+	_paint = c
+	if _mats.has("paint"):
+		(_mats["paint"] as StandardMaterial3D).albedo_color = c
+
+
+## The car calls this every physics tick. `car` is the CharacterBody3D.
+func drive(car: CharacterBody3D, delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var basis_inv := car.global_basis.inverse()
+	var vel := basis_inv * car.velocity
+	if _has_last:
+		var a := (vel - _last_vel) / delta
+		_acc = _acc.lerp(a.limit_length(120.0), 1.0 - exp(-delta / 0.07))
+	_last_vel = vel
+	_has_last = true
+	var grounded := car.is_on_floor()
+	# Lean away from the turn, squat when speeding up, dive when braking.
+	var roll_t := clampf(_acc.x / 24.0, -1.0, 1.0) * MAX_ROLL if grounded else 0.0
+	var pitch_t := clampf(-_acc.z / 45.0, -1.0, 1.0) * MAX_PITCH if grounded else 0.0
+	_roll = _spring(_roll, roll_t, 2.1, 0.3, delta)
+	_pitch = _spring(_pitch, pitch_t, 1.9, 0.33, delta)
+	# A little chatter over rough ground (more on sand and planks).
+	if grounded:
+		var rough := 0.35 if str(car.get("surface")) in ["sand", "wood"] else 0.1
+		var spd := clampf(vel.length() / 30.0, 0.0, 1.0)
+		_heave.y += randf_range(-1.0, 1.0) * rough * spd * radius * 60.0 * delta
+		_roll.y += randf_range(-1.0, 1.0) * rough * spd * 0.35 * 60.0 * delta * 0.1
+	_heave = _spring(_heave, 0.0, 2.6, 0.28, delta)
+	_heave.x = clampf(_heave.x, -BUMP * radius, BUMP * radius)
+	_roll.x = clampf(_roll.x, -MAX_ROLL * 1.3, MAX_ROLL * 1.3)
+	_pitch.x = clampf(_pitch.x, -MAX_PITCH * 1.5, MAX_PITCH * 1.5)
+	# Each wheel finds the ground under it.
+	var space := car.get_world_3d().direct_space_state
+	var ex: Array[RID] = [car.get_rid()]
+	for c in _corners:
+		var rest: Vector3 = c.rest
+		var target := -DROOP * float(c.r)
+		if grounded or car.get("on_magnetic") == true:
+			var from := to_global(rest + Vector3(0, float(c.r) * 0.9, 0))
+			var to := to_global(rest - Vector3(0, float(c.r) * (1.0 + DROOP), 0))
+			var q := PhysicsRayQueryParameters3D.create(from, to, car.collision_mask, ex)
+			var hit := space.intersect_ray(q)
+			if hit:
+				target = to_local(hit.position).y - (rest.y - float(c.r))
+		target = clampf(target, -DROOP * float(c.r), BUMP * float(c.r))
+		# Wheels snap up onto bumps fast and drop down a little slower.
+		var rate := 30.0 if target > float(c.travel) else 9.0
+		c.travel = lerpf(float(c.travel), target, 1.0 - exp(-rate * delta))
+	_pose()
+
+
+## A hit from below (a landing) or the side (a bump): kicks the springs.
+func kick(heave_speed: float, roll_speed := 0.0) -> void:
+	_heave.y += heave_speed * radius
+	_roll.y += roll_speed
+
+
+## Teleports (respawns) shouldn't read as a huge acceleration.
+func reset_motion() -> void:
+	_has_last = false
+	_acc = Vector3.ZERO
+	_roll = Vector2.ZERO
+	_pitch = Vector2.ZERO
+	_heave = Vector2.ZERO
+
+
+static func _spring(s: Vector2, target: float, hz: float, zeta: float, dt: float) -> Vector2:
+	var w := TAU * hz
+	var acc := w * w * (target - s.x) - 2.0 * zeta * w * s.y
+	s.y += acc * dt
+	s.x += s.y * dt
+	return s
+
+
+# ------------------------------------------------------------ building
+
+func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
+	var tune: Dictionary = CLASS_WHEELS.get(car_class, CLASS_WHEELS["medium"])
+	# The shell: it rides on the springs.
+	_sprung = Node3D.new()
+	_sprung.name = "Sprung"
+	add_child(_sprung)
+	var shell_box := bounds(model)
+	for child in model.get_children():
+		if child is MeshInstance3D:
+			child.owner = null
+			child.reparent(_sprung, false)
+	if shell_box.size == Vector3.ZERO:
+		shell_box = AABB(Vector3(-0.2, 0, -0.5), Vector3(0.4, 0.3, 1))
+	var half_w := maxf(absf(shell_box.position.x), absf(shell_box.end.x))
+	var shell_bottom := shell_box.position.y
+
+	# Axles: old wheel centre and radius from the Hub markers.
+	var old := {}
+	var r_max := 0.0
+	for k in hubs:
+		var h := hubs[k] as Node3D
+		old[k] = [h.position, h.scale.x]
+		r_max = maxf(r_max, h.scale.x)
+	var r_class: float = maxf(float(tune.r), r_max * 1.25)
+	var tw: float = float(tune.w)
+	var axle := {}
+	var ground := INF
+	for end in ["F", "R"]:
+		var pl: Vector3 = old[end + "L"][0]
+		var pr: Vector3 = old[end + "R"][0]
+		var r_old := (float(old[end + "L"][1]) + float(old[end + "R"][1])) * 0.5
+		var r := r_class * clampf(sqrt(r_old / maxf(r_max, 0.001)), 0.75, 1.0)
+		var top := (pl.y + pr.y) * 0.5 + r_old     # the old tire's top: the arch
+		axle[end] = {"z": (pl.z + pr.z) * 0.5, "r": r}
+		ground = minf(ground, top - RIDE_GAP - 2.0 * r)
+	ground_y = ground
+	radius = float(axle["R"].r)
+	var wheel_x := half_w + tw * WHEEL_OUT
+	var mid_y := ground + radius
+	_pivot = Vector3(0, mid_y, ((axle["F"].z as float) + (axle["R"].z as float)) * 0.5)
+
+	var plastic := _mat("plastic", Color(0.055, 0.055, 0.06), 0.0, 0.72)
+	var arm_mat := _mat("arm", Color(0.16, 0.16, 0.17), 0.0, 0.6)
+	var alu := _mat("alu", Color(0.22, 0.23, 0.25), 0.75, 0.38)
+	var chrome := _mat("chrome", Color(0.8, 0.81, 0.84), 0.95, 0.18)
+	var shock_mat := _mat("shock", Color(0.78, 0.18, 0.12), 0.8, 0.3)
+	var paint := _mat("paint", _paint, 0.45, 0.35)
+	var tire := _mat("tire", Color(0.045, 0.045, 0.05), 0.0, 0.93)
+	var rim := _mat("rim", Color(0.32, 0.33, 0.35), 0.7, 0.35)
+
+	# Chassis (one mesh): plate, spine, gearboxes, shock towers, bumpers, posts.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_alu := SurfaceTool.new()
+	st_alu.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var zf: float = axle["F"].z
+	var zr: float = axle["R"].z
+	var plate_y := ground + radius * 0.5
+	var plate_w := minf(wheel_x * 0.62, half_w * 0.78) * 2.0
+	var z0 := maxf(zf - radius * 1.05, -0.47)
+	var z1 := minf(zr + radius * 1.05, 0.47)
+	_box_into(st_alu, Vector3(0, plate_y + 0.009, (z0 + z1) * 0.5), Vector3(plate_w, 0.018, z1 - z0))
+	_box_into(st, Vector3(0, plate_y + 0.04, (zf + zr) * 0.5), Vector3(0.11, 0.045, absf(zr - zf) - radius * 1.1))
+	for end in ["F", "R"]:
+		var z: float = axle[end].z
+		var r: float = axle[end].r
+		var inward := 1.0 if end == "F" else -1.0
+		var cy := ground + r
+		_box_into(st, Vector3(0, cy, z), Vector3(0.17, 0.08, 0.1))                  # gearbox
+		var tower_top := minf(cy + r * 0.85, maxf(shell_bottom + 0.05, cy + r * 0.45))
+		var tower_w := (wheel_x - tw * 0.5) * 1.35
+		_box_into(st, Vector3(0, (cy + tower_top) * 0.5 + 0.01, z + inward * 0.045), Vector3(tower_w, tower_top - cy + 0.02, 0.018))
+		var bz := clampf(z - inward * r * 1.0, -0.485, 0.485)                        # bumper
+		_box_into(st, Vector3(0, ground + r * 0.5, bz), Vector3(0.2, 0.035, 0.04))
+		var post_top := shell_bottom + 0.035
+		if post_top > cy + 0.04:
+			for sx in [-1.0, 1.0]:
+				_box_into(st_alu, Vector3(sx * 0.045, (cy + post_top) * 0.5, z + inward * 0.07), Vector3(0.012, post_top - cy, 0.012))
+		_corner_data(end, z, r, cy, tower_top, wheel_x, tw, inward)
+	var chassis := ArrayMesh.new()
+	st.generate_normals()
+	st.commit(chassis)
+	chassis.surface_set_material(0, plastic)
+	st_alu.generate_normals()
+	st_alu.commit(chassis)
+	chassis.surface_set_material(1, alu)
+	var cmi := MeshInstance3D.new()
+	cmi.name = "Chassis"
+	cmi.mesh = chassis
+	_sprung.add_child(cmi)
+
+	# The corners: wheel, arms, driveshaft, shock.
+	var wheel_mesh := _wheel_mesh(tw / radius, tire, rim, paint)
+	for c in _corners:
+		var w := Node3D.new()
+		w.name = "Wheel_" + str(c.key)
+		w.position = c.rest
+		w.scale = Vector3.ONE * float(c.r)
+		if str(c.key).ends_with("L"):
+			w.basis = Basis(Vector3.UP, PI).scaled(Vector3.ONE * float(c.r))
+		add_child(w)
+		var wm := MeshInstance3D.new()
+		wm.name = "Tire"
+		wm.mesh = wheel_mesh
+		wm.set_surface_override_material(0, tire)
+		wm.set_surface_override_material(1, rim)
+		wm.set_surface_override_material(2, paint)
+		w.add_child(wm)
+		c.wheel = w
+		c.arm = _part("Arm", _arm_mesh(), arm_mat, true)
+		c.link = _part("Link", _rod_mesh(), arm_mat, false)
+		c.shaft = _part("Dogbone", _rod_mesh(), chrome, false)
+		c.body = _part("Shock", _rod_mesh(), shock_mat, false)
+		c.rod = _part("ShockRod", _rod_mesh(), chrome, false)
+		c.spring = _part("Spring", _spring_mesh(), paint, false)
+		var hub := hubs[c.key] as Node3D
+		hub.visible = false
+	_pose()
+
+
+func _corner_data(end: String, z: float, r: float, cy: float, tower_top: float, wheel_x: float, tw: float, inward: float) -> void:
+	for side in ["L", "R"]:
+		var sx := -1.0 if side == "L" else 1.0
+		var hub_x := wheel_x - tw * 0.45          # inner face of the wheel: the hub carrier
+		_corners.append({
+			"key": end + side, "r": r, "travel": 0.0, "sx": sx,
+			"rest": Vector3(sx * wheel_x, cy, z),
+			"hub_off": Vector3(-sx * tw * 0.45, 0, 0),
+			"arm_in": Vector3(sx * 0.075, cy - r * 0.36, z),
+			"link_in": Vector3(sx * 0.07, cy + r * 0.34, z),
+			"diff": Vector3(sx * 0.085, cy, z),
+			"tower": Vector3(sx * maxf(wheel_x * 0.42, 0.06), tower_top, z + inward * 0.045),
+			"arm_drop": r * 0.36, "link_rise": r * 0.34,
+			"shock_len": 0.0,
+		})
+		var c: Dictionary = _corners.back()
+		var arm_out: Vector3 = (c.rest as Vector3) + (c.hub_off as Vector3) - Vector3(0, r * 0.36, 0)
+		c.shock_len = ((c.tower as Vector3) - (c.arm_in as Vector3).lerp(arm_out, 0.72)).length()
+
+
+func _part(nm: String, mesh: Mesh, mat: Material, shadow: bool) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = nm
+	m.mesh = mesh
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visibility_range_end = 55.0     # metres: small bits vanish far away
+	add_child(m)
+	return m
+
+
+func _mat(key: String, c: Color, metal: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.metallic = metal
+	m.roughness = rough
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mats[key] = m
+	return m
+
+
+# ------------------------------------------------------------ posing
+
+func _pose() -> void:
+	var rot := Basis(Vector3.RIGHT, _pitch.x) * Basis(Vector3.BACK, _roll.x)
+	var s := Transform3D(Basis.IDENTITY, Vector3(0, _heave.x, 0)) \
+		* Transform3D(Basis.IDENTITY, _pivot) * Transform3D(rot, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -_pivot)
+	_sprung.transform = s
+	for c in _corners:
+		var center: Vector3 = (c.rest as Vector3) + Vector3(0, float(c.travel), 0)
+		(c.wheel as Node3D).position = center
+		var hub: Vector3 = center + (c.hub_off as Vector3)
+		var arm_in: Vector3 = s * (c.arm_in as Vector3)
+		var arm_out := hub - Vector3(0, float(c.arm_drop), 0)
+		var r: float = c.r
+		_span(c.arm, arm_in, arm_out, r * 0.11, r * 0.75)
+		_span(c.link, s * (c.link_in as Vector3), hub + Vector3(0, float(c.link_rise), 0), r * 0.07, r * 0.07)
+		_span(c.shaft, s * (c.diff as Vector3), hub, r * 0.1, r * 0.1)
+		# Shock: body hangs from the tower, the rod comes up from the arm,
+		# and the spring sits between the top cap and the lower perch.
+		var top: Vector3 = s * (c.tower as Vector3)
+		var low := arm_in.lerp(arm_out, 0.72) + Vector3(0, r * 0.06, 0)
+		var axis := low - top
+		var body_len := float(c.shock_len) * 0.56
+		var dir := axis.normalized()
+		_span(c.body, top, top + dir * body_len, r * 0.24, r * 0.24)
+		_span(c.rod, top + dir * body_len * 0.8, low, r * 0.09, r * 0.09)
+		_span(c.spring, top + dir * r * 0.06, low - dir * r * 0.1, r * 0.36, r * 0.36)
+
+
+## Stretches a part made along +X from 0 to 1 between two points.
+func _span(node: MeshInstance3D, a: Vector3, b: Vector3, thick: float, wide: float) -> void:
+	var x := b - a
+	if x.length() < 1e-5:
+		x = Vector3(1e-5, 0, 0)
+	var up := Vector3.UP if absf(x.normalized().y) < 0.95 else Vector3.BACK
+	var z := x.cross(up).normalized()
+	var y := z.cross(x).normalized()
+	node.transform = Transform3D(Basis(x, y * thick, z * wide), a)
+
+
+# ------------------------------------------------------------ meshes
+# All made once and shared by every car.
+
+static func _box_into(st: SurfaceTool, c: Vector3, size: Vector3) -> void:
+	var h := size * 0.5
+	var p := [Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z),
+		Vector3(-h.x, -h.y, h.z), Vector3(h.x, -h.y, h.z), Vector3(h.x, h.y, h.z), Vector3(-h.x, h.y, h.z)]
+	for f in [[0, 3, 2, 1], [4, 5, 6, 7], [0, 4, 7, 3], [1, 2, 6, 5], [3, 7, 6, 2], [0, 1, 5, 4]]:
+		_quad(st, c + p[f[0]], c + p[f[1]], c + p[f[2]], c + p[f[3]])
+
+
+## Adds a quad wound so its front face is (b - a) x (c - a) reversed (Godot's
+## clockwise front faces), split into two triangles.
+static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	for v in [a, b, c, a, c, d]:
+		st.add_vertex(v)
+
+
+static func _rod_mesh() -> Mesh:
+	if _mesh_cache.has("rod"):
+		return _mesh_cache["rod"]
+	# A round rod along +X from 0 to 1, radius 0.5.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 8
+	for i in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		var p0 := Vector3(0, cos(a0), sin(a0)) * 0.5
+		var p1 := Vector3(0, cos(a1), sin(a1)) * 0.5
+		st.set_normal(p0.normalized())
+		st.add_vertex(p0)
+		st.set_normal(p1.normalized())
+		st.add_vertex(p1 + Vector3(1, 0, 0))
+		st.set_normal(p1.normalized())
+		st.add_vertex(p1)
+		st.set_normal(p0.normalized())
+		st.add_vertex(p0)
+		st.set_normal(p0.normalized())
+		st.add_vertex(p0 + Vector3(1, 0, 0))
+		st.set_normal(p1.normalized())
+		st.add_vertex(p1 + Vector3(1, 0, 0))
+		# end caps
+		st.set_normal(Vector3.LEFT)
+		st.add_vertex(Vector3.ZERO)
+		st.add_vertex(p1)
+		st.add_vertex(p0)
+		st.set_normal(Vector3.RIGHT)
+		st.add_vertex(Vector3(1, 0, 0))
+		st.add_vertex(p0 + Vector3(1, 0, 0))
+		st.add_vertex(p1 + Vector3(1, 0, 0))
+	var m := st.commit()
+	_mesh_cache["rod"] = m
+	return m
+
+
+static func _arm_mesh() -> Mesh:
+	if _mesh_cache.has("arm"):
+		return _mesh_cache["arm"]
+	# An A-arm: wide at the chassis (z -0.5..0.5), narrow at the hub, along +X.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var outline := [Vector2(0, -0.5), Vector2(0.12, -0.5), Vector2(1.0, -0.09), Vector2(1.0, 0.09), Vector2(0.12, 0.5), Vector2(0, 0.5)]
+	var hole := [Vector2(0.16, -0.3), Vector2(0.7, -0.07), Vector2(0.7, 0.07), Vector2(0.16, 0.3)]
+	for y in [0.5, -0.5]:
+		# top/bottom faces as a ring between the outline and the hole (both 6/4 pts)
+		var ring_o := [outline[1], outline[2], outline[3], outline[4]]
+		for i in 4:
+			var j := (i + 1) % 4
+			var a: Vector2 = ring_o[i]
+			var b: Vector2 = ring_o[j]
+			var c: Vector2 = hole[j]
+			var d: Vector2 = hole[i]
+			var q := [Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(c.x, y, c.y), Vector3(d.x, y, d.y)]
+			if y > 0:
+				_quad(st, q[0], q[3], q[2], q[1])
+			else:
+				_quad(st, q[0], q[1], q[2], q[3])
+		var e := [Vector3(0, y, -0.5), Vector3(0.12, y, -0.5), Vector3(0.12, y, 0.5), Vector3(0, y, 0.5)]
+		if y > 0:
+			_quad(st, e[0], e[3], e[2], e[1])
+		else:
+			_quad(st, e[0], e[1], e[2], e[3])
+	for loop: Array in [outline, hole]:
+		var cnt := loop.size()
+		for i in cnt:
+			var a: Vector2 = loop[i]
+			var b: Vector2 = loop[(i + 1) % cnt]
+			var q := [Vector3(a.x, -0.5, a.y), Vector3(b.x, -0.5, b.y), Vector3(b.x, 0.5, b.y), Vector3(a.x, 0.5, a.y)]
+			if loop == outline:
+				_quad(st, q[0], q[3], q[2], q[1])
+			else:
+				_quad(st, q[0], q[1], q[2], q[3])
+	st.generate_normals()
+	var m := st.commit()
+	_mesh_cache["arm"] = m
+	return m
+
+
+static func _spring_mesh() -> Mesh:
+	if _mesh_cache.has("spring"):
+		return _mesh_cache["spring"]
+	# A coil along +X from 0 to 1, coil radius 0.5, wire radius 0.07.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var coils := 7.0
+	var steps := 7 * 18
+	var sides := 6
+	var wire := 0.075
+	var rings := []
+	for i in steps + 1:
+		var t := float(i) / steps
+		var a := TAU * coils * t
+		var c := Vector3(t, cos(a) * 0.45, sin(a) * 0.45)
+		var radial := Vector3(0, cos(a), sin(a))
+		var tangent := Vector3(1.0 / (TAU * coils * 0.45), -sin(a), cos(a)).normalized()
+		var bi := tangent.cross(radial).normalized()
+		var ring := []
+		for k in sides:
+			var b := TAU * k / sides
+			var n := radial * cos(b) + bi * sin(b)
+			ring.append([c + n * wire, n])
+		rings.append(ring)
+	for i in steps:
+		for k in sides:
+			var k2 := (k + 1) % sides
+			var quad := [rings[i][k], rings[i + 1][k], rings[i + 1][k2], rings[i][k2]]
+			for idx in [0, 2, 1, 0, 3, 2]:
+				st.set_normal(quad[idx][1])
+				st.add_vertex(quad[idx][0])
+	var m := st.commit()
+	_mesh_cache["spring"] = m
+	return m
+
+
+## A knobby tire and its wheel, radius 1, axle along X, outer face toward +X.
+## Surfaces: tire, rim, beadlock ring (car paint).
+static func _wheel_mesh(width: float, tire: Material, rim: Material, paint: Material) -> ArrayMesh:
+	var key := "wheel_%.3f" % width
+	var mesh: ArrayMesh
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
+	if true:
+		mesh = ArrayMesh.new()
+		var hw := width * 0.5
+		var n := 40
+		# Tire carcass: a revolved profile (x, radius).
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var prof := [Vector2(-hw * 0.94, 0.6), Vector2(-hw, 0.66), Vector2(-hw, 0.8), Vector2(-hw * 0.86, 0.87),
+			Vector2(hw * 0.86, 0.87), Vector2(hw, 0.8), Vector2(hw, 0.66), Vector2(hw * 0.94, 0.6)]
+		_revolve(st, prof, n, true)
+		_revolve(st, [Vector2(hw * 0.55, 0.0), Vector2(hw * 0.55, 0.6)], n, true)          # dark back of the dish
+		# Knobs: two staggered rows of blocks, plus shoulder lugs.
+		var rows := 20
+		for row in 2:
+			for i in rows:
+				var a := TAU * (i + 0.5 * row) / rows
+				var da := TAU / rows * 0.27
+				var x0 := -hw * 0.95 if row == 0 else hw * 0.05
+				var x1 := -hw * 0.05 if row == 0 else hw * 0.95
+				if i % 2 == 1:      # alternate long and short blocks, like a real tread
+					if row == 0:
+						x0 = -hw * 0.75
+					else:
+						x1 = hw * 0.75
+				_knob(st, x0, x1, a - da, a + da, 0.85, 1.0)
+		st.generate_normals()
+		st.commit(mesh)
+		mesh.surface_set_material(0, tire)
+		# Rim: barrel, a six-spoke face and a hub.
+		var sr := SurfaceTool.new()
+		sr.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_revolve(sr, [Vector2(hw * 0.9, 0.6), Vector2(-hw * 0.9, 0.6)], n, false)          # barrel (seen from inside)
+		_revolve(sr, [Vector2(hw * 0.95, 0.06), Vector2(hw * 0.95, 0.2), Vector2(hw * 0.7, 0.24)], 12, true)   # hub cap
+		for i in 6:
+			var a := TAU * i / 6.0
+			var d := Vector3(0, cos(a), sin(a))
+			var side := Vector3(0, -sin(a), cos(a))
+			var o := Vector3(hw * 0.8, 0, 0)
+			var p := [o + d * 0.18 - side * 0.07, o + d * 0.18 + side * 0.07, o + d * 0.58 + side * 0.11, o + d * 0.58 - side * 0.11]
+			var back := Vector3(-hw * 0.25, 0, 0)
+			_quad(sr, p[0], p[3], p[2], p[1])
+			_quad(sr, p[0] + back, p[1] + back, p[2] + back, p[3] + back)
+			for e in 4:
+				var a0: Vector3 = p[e]
+				var a1: Vector3 = p[(e + 1) % 4]
+				_quad(sr, a0, a1, a1 + back, a0 + back)
+		sr.generate_normals()
+		sr.commit(mesh)
+		mesh.surface_set_material(1, rim)
+		# Beadlock ring on the outer face.
+		var sb := SurfaceTool.new()
+		sb.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_revolve(sb, [Vector2(hw * 0.92, 0.55), Vector2(hw * 1.02, 0.57), Vector2(hw * 1.02, 0.66), Vector2(hw * 0.92, 0.68)], n, true)
+		sb.generate_normals()
+		sb.commit(mesh)
+		mesh.surface_set_material(2, paint)
+		_mesh_cache[key] = mesh
+	return mesh
+
+
+## Revolves a profile of (x, radius) points around the X axis.
+static func _revolve(st: SurfaceTool, prof: Array, n: int, outward: bool) -> void:
+	for i in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		for j in prof.size() - 1:
+			var p: Vector2 = prof[j]
+			var q: Vector2 = prof[j + 1]
+			var v00 := Vector3(p.x, cos(a0) * p.y, sin(a0) * p.y)
+			var v01 := Vector3(p.x, cos(a1) * p.y, sin(a1) * p.y)
+			var v10 := Vector3(q.x, cos(a0) * q.y, sin(a0) * q.y)
+			var v11 := Vector3(q.x, cos(a1) * q.y, sin(a1) * q.y)
+			if outward:
+				_quad(st, v00, v10, v11, v01)
+			else:
+				_quad(st, v00, v01, v11, v10)
+
+
+static func _knob(st: SurfaceTool, x0: float, x1: float, a0: float, a1: float, r0: float, r1: float) -> void:
+	var pts := []
+	for r in [r0, r1]:
+		for a in [a0, a1]:
+			for x in [x0, x1]:
+				pts.append(Vector3(x, cos(a) * r, sin(a) * r))
+	# index = r*4 + a*2 + x
+	var faces := [[4, 5, 7, 6], [0, 2, 3, 1], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]
+	for f in faces:
+		_quad(st, pts[f[0]], pts[f[1]], pts[f[2]], pts[f[3]])

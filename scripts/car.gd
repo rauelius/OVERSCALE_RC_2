@@ -65,6 +65,8 @@ signal slammed(to_wall: bool)
 		paint_color = value
 		if _paint_mat:
 			_paint_mat.set_shader_parameter("paint_color", value)
+		if rc_rig:
+			rc_rig.set_paint(value)
 ## Use the car picked in the main menu (turned off for AI racers).
 @export var use_garage := true
 ## The car's hidden class (light / medium / heavy), set from the Garage.
@@ -385,6 +387,10 @@ var _paint_mat: ShaderMaterial
 const PAINT_SHADER := preload("res://shaders/car_paint.gdshader")
 var _wheel_spin := 0.0
 var _visual_steer := 0.0
+## The RC basher chassis and suspension (roster shells only; see rc_rig.gd).
+var rc_rig: RCRig
+## How far the shell sits above where it used to (the RC rig's big wheels).
+var _shell_lift := 0.0
 var _last_fall_speed := 0.0
 
 @onready var _body: Node3D = $Body
@@ -431,18 +437,19 @@ func _maybe_headlights() -> void:
 	spot.spot_angle = 32.0
 	spot.spot_attenuation = 0.8
 	spot.shadow_enabled = false
-	spot.position = Vector3(0, length * 0.18, -length * 0.5)
+	spot.position = Vector3(0, length * 0.18 + _shell_lift, -length * 0.5)
 	spot.rotation_degrees = Vector3(-6, 0, 0)
 	lamps.add_child(spot)
 	var lens := Weapons.lit(Color(1.0, 0.95, 0.8), 0.3, 3.0)
-	for s: float in [-1.0, 1.0]:
+	# RC shells have their own lit headlights; the add-on lenses would float.
+	for s: float in ([] if rc_rig else [-1.0, 1.0]):
 		var m := MeshInstance3D.new()
 		var sm := SphereMesh.new()
 		sm.radius = length * 0.05
 		sm.height = length * 0.1
 		m.mesh = sm
 		m.material_override = lens
-		m.position = Vector3(s * length * 0.2, length * 0.14, -length * 0.49)
+		m.position = Vector3(s * length * 0.2, length * 0.14 + _shell_lift, -length * 0.49)
 		lamps.add_child(m)
 
 
@@ -462,9 +469,10 @@ func _apply_model() -> void:
 	holder.rotation_degrees.y = model_turn_deg
 	_body.add_child(holder)
 	holder.add_child(inst)
+	rc_rig = RCRig.attach(inst, car_class, paint_color)
 	# Fit: measure the model, scale its longest side to model_length, sit it
 	# on the ground (y = 0) and center it.
-	var box := _measure(inst)
+	var box := RCRig.bounds(inst) if rc_rig else _measure(inst)
 	if box.size == Vector3.ZERO:
 		return
 	var longest := maxf(box.size.x, box.size.z)
@@ -472,6 +480,12 @@ func _apply_model() -> void:
 	inst.scale = Vector3.ONE * k
 	var center := box.get_center() * k
 	inst.position = Vector3(-center.x, -box.position.y * k + model_lift, -center.z)
+	if rc_rig:
+		_shell_lift = -rc_rig.ground_y * k
+		landed.connect(func(impact: float): rc_rig.kick(-clampf(impact / 14.0, 0.0, 1.0) * 5.0))
+		car_bumped.connect(func(impact: float): rc_rig.kick(-0.6, randf_range(-1.0, 1.0) * clampf(impact / 10.0, 0.2, 1.0)))
+		wall_hit.connect(func(impact: float): rc_rig.kick(-0.4, randf_range(-0.8, 0.8) * clampf(impact / 10.0, 0.2, 1.0)))
+		respawned.connect(rc_rig.reset_motion)
 	# Spinning wheels: find them by name and remember their resting pose.
 	for wheel_name in ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]:
 		var w := inst.find_child(wheel_name, true, false) as Node3D
@@ -483,6 +497,8 @@ func _apply_model() -> void:
 
 func _setup_paint(inst: Node3D) -> void:
 	_paint_mat = make_paintable(inst, paint_color)
+	if rc_rig:
+		rc_rig.set_paint(paint_color)
 
 
 ## A converted body has one textured material whose alpha marks the paint.
@@ -926,7 +942,7 @@ func _setup_effects() -> void:
 		rl.y = 0.05
 		rr.y = 0.05
 	if model:
-		exhaust = Vector3(0, model_length * 0.12, model_length * 0.49)
+		exhaust = Vector3(0, model_length * 0.12 + _shell_lift, model_length * 0.49)
 	_fx = CarEffects.new()
 	_fx.name = "Effects"
 	add_child(_fx)
@@ -1471,7 +1487,8 @@ func _update_visuals(steer: float, delta: float) -> void:
 	var ground_normal := get_floor_normal() if is_on_floor() else global_basis.y
 	var local_normal := global_basis.inverse() * ground_normal
 	var target_pitch := atan2(local_normal.z, local_normal.y)
-	var target_roll := -atan2(local_normal.x, local_normal.y) - steer * 0.06 * clampf(speed / max_speed, 0.0, 1.0)
+	var lean := 0.0 if rc_rig else steer * 0.06 * clampf(speed / max_speed, 0.0, 1.0)
+	var target_roll := -atan2(local_normal.x, local_normal.y) - lean
 	if is_grinding:
 		target_roll = grind_balance * deg_to_rad(balance_max_lean_deg)
 	elif not is_on_floor() and not on_magnetic:
@@ -1506,6 +1523,8 @@ func _update_visuals(steer: float, delta: float) -> void:
 			var rest: Basis = _model_wheels[wheel_name][1]
 			var turn := _visual_steer if wheel_name.ends_with("FL") or wheel_name.ends_with("FR") else 0.0
 			w.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, _wheel_spin) * rest
+	if rc_rig:
+		rc_rig.drive(self, delta)
 
 
 # ------------------------------------------------------------ weapons

@@ -32,6 +32,14 @@ Usage: python3 convert_car.py input.(stl|glb|obj) output.glb [key=value ...]
                      distance from the centre line). Anything left inside the
                      wheel space (stray hub or flap bits) is cut away.
   wheel_dir=         folder with Front/Rear_Wheel_Left/Right.glb
+  wheels=none        a wheel-less shell (Rauel's cleaned shells): nothing is
+                     cut out. Instead the GLB gets four empty Hub_FL/FR/RL/RR
+                     nodes at hub=x,zF,yF,rF,zR,yR,rR (the old wheel centres;
+                     each node's scale is the old wheel radius), which the
+                     game's RC rig (scripts/rc_rig.gd) builds the chassis,
+                     suspension and wheels around. The input is assumed to be
+                     in the same frame as the original body (length 1, ground
+                     at y = 0), so it is not re-seated on the ground.
 """
 import sys
 import json
@@ -79,7 +87,9 @@ elif up == "y" and front == "+z":
     v = np.stack([-v[:, 0], v[:, 1], -v[:, 2]], 1)
 else:
     sys.exit("unsupported up/front combination")
-v[:, 1] -= v[:, 1].min()               # sit on the ground
+SHELL = args.get("wheels", "") == "none"
+if not SHELL:
+    v[:, 1] -= v[:, 1].min()           # sit on the ground (a shell keeps its frame)
 v[:, 0] -= (v[:, 0].min() + v[:, 0].max()) / 2
 v[:, 2] -= (v[:, 2].min() + v[:, 2].max()) / 2
 v /= np.ptp(v[:, 2])                   # length 1, so region boxes are in car lengths
@@ -107,9 +117,17 @@ if MODULAR:
     inner_x = tx - 0.45 * max(fr, rr)
     r = max(fr, rr)
 
+if SHELL:
+    hx, zf, yf, rf, zr, yr, rr_ = [float(t) for t in args["hub"].split(",")]
+    outer_x = np.abs(v[:, 0]).max()
+    centers = {"FL": np.array([-hx, yf, zf]), "FR": np.array([hx, yf, zf]),
+               "RL": np.array([-hx, yr, zr]), "RR": np.array([hx, yr, zr])}
+    radius = {"FL": rf, "FR": rf, "RL": rr_, "RR": rr_}
+    r = max(rf, rr_)
+
 # ---- 3. find the wheels from where the car touches the ground
 # Each corner's lowest point is its tire (they don't all touch y = 0 exactly).
-if not MODULAR:
+if not MODULAR and not SHELL:
     centers, bottoms, contacts = {}, {}, []
     for side, sx in (("L", -1), ("R", 1)):
         for end, sz in (("F", -1), ("R", 1)):
@@ -255,8 +273,12 @@ def reduce(mask, target):
     return sub
 
 
-wheel_of, wpart = wheel_labels(geo.triangles, geo.triangles_center)
-lo = reduce(wheel_of == "", TARGET - 4 * WHEEL_TRIS)
+if SHELL:
+    wheel_of = np.full(len(geo.faces), "", dtype=object)
+    lo = reduce(wheel_of == "", TARGET)
+else:
+    wheel_of, wpart = wheel_labels(geo.triangles, geo.triangles_center)
+    lo = reduce(wheel_of == "", TARGET - 4 * WHEEL_TRIS)
 
 hi_tree = cKDTree(fc)
 hi_area = hi.area_faces
@@ -358,6 +380,11 @@ wheel_mats = {
 }
 WHEEL_FILES = {"FL": "Front_Wheel_Left", "FR": "Front_Wheel_Right", "RL": "Rear_Wheel_Left", "RR": "Rear_Wheel_Right"}
 for k, c in centers.items():
+    if SHELL:
+        # An empty marker: position = old wheel centre, scale = old radius.
+        scene.graph.update(frame_to="Hub_" + k, frame_from=scene.graph.base_frame,
+                           matrix=trimesh.transformations.translation_matrix(c) @ np.diag([radius[k]] * 3 + [1.0]))
+        continue
     wname = "Wheel_" + k
     scene.graph.update(frame_to=wname, frame_from=scene.graph.base_frame,
                        matrix=trimesh.transformations.translation_matrix(c))

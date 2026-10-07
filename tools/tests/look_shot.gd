@@ -15,6 +15,10 @@ var t0 := 0
 var fixed: Camera3D
 func _initialize() -> void:
 	RaceSetup.mode = "time_trial"
+	# CAR=<garage id>: drive that car (default: whatever the garage has saved)
+	for k in Garage.CARS.size():
+		if Garage.CARS[k].id == OS.get_environment("CAR"):
+			Garage.selected = k
 	main = load("res://scenes/tracks/%s.tscn" % OS.get_environment("TRACK")).instantiate()
 	root.add_child(main)
 	car = main.get_node("Car")
@@ -54,9 +58,24 @@ func _physics_process(_d: float) -> bool:
 		_start(0)
 	if i >= shots.size():
 		return true
+	# RIGLOG=1: print the RC rig's springs now and then
+	if OS.has_environment("RIGLOG") and car.rc_rig and f % 10 == 0:
+		var r := car.rc_rig
+		var tr := []
+		for c in r._corners:
+			tr.append(snappedf(float(c.travel) / float(c.r), 0.01))
+		print("rig roll %.1f pitch %.1f heave %.3f travel %s acc %s floor %s" % [rad_to_deg(r._roll.x), rad_to_deg(r._pitch.x), r._heave.x / r.radius, tr, r._acc.snappedf(0.1), car.is_on_floor()])
 	if shots[i][0] == "at":
 		Input.action_press("accelerate")
 		steer()
+		# CLOSE=1: a camera just off the car's rear quarter instead of the chase cam
+		if OS.has_environment("CLOSE"):
+			if fixed == null:
+				fixed = Camera3D.new()
+				fixed.fov = 40
+				main.add_child(fixed)
+			fixed.current = true
+			fixed.look_at_from_position(car.global_transform * Vector3(2.6, 1.0, 3.6), car.global_transform * Vector3(0, 0.45, 0), car.global_basis.y)
 	if f - t0 == (40 if OS.has_environment("FAST") else 75):
 		root.get_texture().get_image().save_png(DIR + "%s_%d.png" % [OS.get_environment("OUT"), i])
 		i += 1
