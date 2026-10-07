@@ -35,6 +35,18 @@ enum Surface { ASPHALT, WOOD_PLANK, MAGNETIC, DIRT }
 	set(v):
 		barriers = v
 		_queue_rebuild()
+## 0 = the striped block barriers; 1 = a low striped kerb on the road edge
+## with a white guard rail on posts behind it (the newer look). The car
+## hits exactly the same invisible wall either way.
+@export var barrier_style := 0:
+	set(v):
+		barrier_style = v
+		_queue_rebuild()
+const KERB_W := 1.1          # how far the kerb reaches in from the edge
+const KERB_H := 0.1
+const POST_GAP := 3.2
+var _kerb: SurfaceTool
+var _guard: SurfaceTool
 ## Tints the asphalt (not the lines); the newer track look uses a cool
 ## charcoal so warm sunlight doesn't turn the road tan.
 @export var asphalt_tint := Color(1, 1, 1):
@@ -294,6 +306,10 @@ func _rebuild() -> void:
 	sides.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rails := SurfaceTool.new()
 	rails.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_kerb = SurfaceTool.new()
+	_kerb.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_guard = SurfaceTool.new()
+	_guard.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var collision := PackedVector3Array()
 
 	var prev: Dictionary = {}
@@ -363,7 +379,20 @@ func _rebuild() -> void:
 		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
 		_add_mesh(tops[style], mat_top, "RoadSurface" if tops.size() == 1 else "RoadSurface%d" % int(style))
 	_add_mesh(sides, mat_side, "RoadSides")
-	_add_mesh(rails, mat_rail, "RoadBarriers")
+	if barrier_style == 1:
+		var mat_kerb := ShaderMaterial.new()
+		mat_kerb.shader = BARRIER_SHADER
+		mat_kerb.set_shader_parameter("stripe_length", 1.8)
+		mat_kerb.set_shader_parameter("color_a", Color(0.96, 0.95, 0.92))
+		mat_kerb.set_shader_parameter("color_b", Color(0.98, 0.42, 0.1))
+		_add_mesh(_kerb, mat_kerb, "RoadKerbs")
+		var mat_guard := StandardMaterial3D.new()
+		mat_guard.albedo_color = Color(0.9, 0.9, 0.88)
+		mat_guard.metallic = 0.35
+		mat_guard.roughness = 0.45
+		_add_mesh(_guard, mat_guard, "RoadGuardRails")
+	else:
+		_add_mesh(rails, mat_rail, "RoadBarriers")
 
 	var body := StaticBody3D.new()
 	body.set_meta("generated", true)
@@ -438,9 +467,61 @@ func _add_segment(a: Dictionary, b: Dictionary, top: SurfaceTool, sides: Surface
 		var out: Vector3 = side[3]
 		var t0 := p0 + up * h
 		var t1 := p1 + up * h
+		if barrier_style == 1:
+			_kerb_and_rail(p0, p1, up, out, a.d, b.d, h)
+			col.append_array([p0, p1, t1, p0, t1, t0])
+			continue
 		var o0 := p0 + out * 0.4
 		var o1 := p1 + out * 0.4
 		_quad(rails, p0, p1, t1, t0, -out, Vector2(0, a.d), Vector2(0, b.d), Vector2(1, b.d), Vector2(1, a.d))
 		_quad(rails, t0, t1, o1 + up * h, o0 + up * h, up, Vector2(1, a.d), Vector2(1, b.d), Vector2(1, b.d), Vector2(1, a.d))
 		_quad(rails, o0, o1, o1 + up * h, o0 + up * h, out, Vector2(0, a.d), Vector2(0, b.d), Vector2(1, b.d), Vector2(1, a.d))
 		col.append_array([p0, p1, t1, p0, t1, t0])
+
+
+## The newer edge: a rounded kerb lying on the last KERB_W of the road
+## (striped along its length), and a guard rail at the edge: a white beam
+## at about car height on posts every POST_GAP. Visual only; the collision
+## wall is added by the caller as before.
+func _kerb_and_rail(p0: Vector3, p1: Vector3, up: Vector3, out: Vector3, d0: float, d1: float, h: float) -> void:
+	var lift := up * 0.012
+	var in0 := p0 - out * KERB_W + lift
+	var in1 := p1 - out * KERB_W + lift
+	var m0 := p0 - out * KERB_W * 0.6 + up * KERB_H
+	var m1 := p1 - out * KERB_W * 0.6 + up * KERB_H
+	var e0 := p0 + up * KERB_H
+	var e1 := p1 + up * KERB_H
+	var slope := (up * (KERB_W * 0.4) + out * KERB_H).normalized()
+	_quad(_kerb, in0, in1, m1, m0, slope, Vector2(0, d0), Vector2(0, d1), Vector2(1, d1), Vector2(1, d0))
+	_quad(_kerb, m0, m1, e1, e0, up, Vector2(0, d0), Vector2(0, d1), Vector2(1, d1), Vector2(1, d0))
+	# The beam: a flat band facing the road, with a top and a back.
+	var b_lo := h * 0.42
+	var b_hi := h * 0.7
+	var f0 := p0 + out * 0.08
+	var f1 := p1 + out * 0.08
+	var k0 := p0 + out * 0.16
+	var k1 := p1 + out * 0.16
+	_quad(_guard, f0 + up * b_lo, f1 + up * b_lo, f1 + up * b_hi, f0 + up * b_hi, -out, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+	_quad(_guard, f0 + up * b_hi, f1 + up * b_hi, k1 + up * b_hi, k0 + up * b_hi, up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+	_quad(_guard, k0 + up * b_lo, k1 + up * b_lo, k1 + up * b_hi, k0 + up * b_hi, out, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+	_quad(_guard, f0 + up * b_lo, f1 + up * b_lo, k1 + up * b_lo, k0 + up * b_lo, -up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+	# Posts where this piece crosses a multiple of POST_GAP.
+	if floorf(d1 / POST_GAP) > floorf(d0 / POST_GAP) and d1 > d0:
+		var t := (floorf(d1 / POST_GAP) * POST_GAP - d0) / (d1 - d0)
+		var base := p0.lerp(p1, t) + out * 0.24
+		var along := (p1 - p0).normalized()
+		_box(_guard, base, along, out, up, Vector3(0.14, b_hi + 0.05, 0.14))
+
+
+## A box standing on `base` (bottom centre), axes along / out / up.
+func _box(st: SurfaceTool, base: Vector3, along: Vector3, out: Vector3, up: Vector3, size: Vector3) -> void:
+	var ax := along * size.x * 0.5
+	var az := out * size.z * 0.5
+	var top := up * size.y
+	var c := [base - ax - az, base + ax - az, base + ax + az, base - ax + az]
+	for i in 4:
+		var a: Vector3 = c[i]
+		var b: Vector3 = c[(i + 1) % 4]
+		var n := ((a + b) * 0.5 - base).normalized()
+		_quad(st, a, b, b + top, a + top, n, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
+	_quad(st, c[0] + top, c[1] + top, c[2] + top, c[3] + top, up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)

@@ -39,7 +39,7 @@ func _configure() -> void:
 	SKY = {"top": Color(0.3, 0.45, 0.72), "horizon": Color(0.78, 0.8, 0.82), "ground": Color(0.25, 0.28, 0.22)}
 	SUN = {"color": Color(1.0, 0.9, 0.75), "energy": 1.05, "rot": Vector3(-34, 120, 0)}
 	FOG = {"color": Color(0.72, 0.76, 0.8), "density": 0.0005}
-	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.75, "sun_el": 32, "nature": true}
+	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.75, "sun_el": 32, "nature": true, "kerbs": true}
 	# No roadside bushes in the river, the castle or the conservatory.
 	DRESS_OK = func(x, z, gy):
 		if x < RIVER_X + 2.0 and gy < RIVER_Y + 0.6:
