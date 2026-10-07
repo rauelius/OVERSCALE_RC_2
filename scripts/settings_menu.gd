@@ -79,6 +79,22 @@ func _ready() -> void:
 		if _first_focus == null:
 			_first_focus = slider
 
+	# The announcer: off / male voice / female voice.
+	var arow := HBoxContainer.new()
+	arow.add_theme_constant_override("separation", 24)
+	col.add_child(arow)
+	_text(arow, "Announcer", 24, 360)
+	var ann := OptionButton.new()
+	for o in [["Male voice", "male"], ["Female voice", "female"], ["Off", "off"]]:
+		ann.add_item(o[0])
+		ann.set_item_metadata(ann.item_count - 1, o[1])
+		if o[1] == _S.announcer:
+			ann.select(ann.item_count - 1)
+	ann.custom_minimum_size = Vector2(300, 40)
+	ann.focus_mode = Control.FOCUS_ALL
+	ann.item_selected.connect(func(i: int): _S.announcer = str(ann.get_item_metadata(i)))
+	arow.add_child(ann)
+
 	_heading(col, "Controls", 32)
 	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)
 	hint.modulate = Color(1, 1, 1, 0.7)

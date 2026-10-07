@@ -15,6 +15,9 @@ extends CharacterBody3D
 signal boost_changed(value: float)
 ## Emitted when the car is reset or warped, so the camera can snap to it.
 signal respawned
+## Hit a wall hard (closing speed), or another car (closing speed): for sounds.
+signal wall_hit(impact: float)
+signal car_bumped(impact: float)
 ## Emitted just before a reset, so the race can still move the respawn point.
 signal respawning
 # Events for sounds and effects (CarAudio listens to these).
@@ -585,6 +588,7 @@ func _physics_process(delta: float) -> void:
 	impact_speed = absf(speed)
 	move_and_slide()
 	_shove_cars(pre_velocity)
+	_check_wall_hit(pre_velocity)
 	_keep_speed_over_seams(on_floor, pre_velocity, pre_position, delta)
 	_track_air(on_floor, fall_speed, delta)
 	_sync_speed_after_hits()
@@ -1276,11 +1280,29 @@ func _shove_cars(before: Vector3) -> void:
 		if closing < 2.0:
 			continue
 		_shove_cool[other] = now + 250
+		car_bumped.emit(closing)
 		other._shove_cool[self] = now + 250
 		var total := maxf(mass + other.mass, 0.01)
 		var push := minf(closing, 30.0) * 0.55
 		velocity += n * push * (other.mass / total)
 		other.velocity -= n * push * (mass / total)
+
+
+## A hard knock into anything solid that isn't a car or the floor.
+var _wall_cool := 0
+func _check_wall_hit(before: Vector3) -> void:
+	if not is_on_wall() or Time.get_ticks_msec() < _wall_cool:
+		return
+	var n := get_wall_normal()
+	if absf(n.dot(up_direction)) > 0.6:
+		return
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() is RCCar:
+			return   # that's a bump (car_bumped)
+	var closing := -before.dot(n)
+	if closing > 6.0:
+		_wall_cool = Time.get_ticks_msec() + 300
+		wall_hit.emit(closing)
 
 
 func _sync_speed_after_hits() -> void:

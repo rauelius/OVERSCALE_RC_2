@@ -15,8 +15,22 @@ its license or terms.
 | gear_shift.wav | SoundBits, Ford Mustang Mercury library: *Car Foley Gas and Brakes Pedals 08 B* | The first pedal push. |
 | car_select.wav | SoundBits, Ford Mustang Mercury library: *Car Door Open and Close Exterior 04* | The door shutting (menu car picker). |
 | fireworks.wav | Sonic Bat (Francisco Godinho), *Fireworks Ambience* 2026: *Fireworks 001* | 2–11 s (plays when you finish). |
-| go.wav | Federico Soler Fernández, *Effective Trailer Booms Vol. 2*: *011* | First 3 s, faded. |
-| ui_confirm.wav, deny.wav, countdown.wav, item_pickup.wav | Cinematic Sound Design: *Accept Boing Crunch*, *Deny Muted*, *Interface Sci-Fi Ping Down*, *Ting Coins* | Countdown trimmed to 0.6 s. |
+| ui_confirm.wav, deny.wav, item_pickup.wav | Cinematic Sound Design: *Accept Boing Crunch*, *Deny Muted*, *Ting Coins* | |
+
+| land.wav, bail.wav, wall_hit.wav, car_bump.wav, spin_out.wav | IndieSFX *S017C Car Sounds* (Mark Sheeky): *CarLanding*, *CarCrashMedium1*, *CarImpactBang*, *CarBump1*, *SlideToSqueak* | Bought by Rauel (Oct 7, 2026). |
+| countdown.wav, go.wav, checkpoint.wav | IndieSFX *S017C Car Sounds*: *StartingBeepLo*, *StartingBeepHi*, *Checkpoint* | Same pack. |
+| lap.wav, finish.wav | Kenney *Music Jingles*: *jingles_HIT03*, *jingles_HIT15* | CC0. |
+| pad.wav, shield_up.wav | Kenney *Sci-fi Sounds*: *thrusterFire_001* (first 0.7 s), *forceField_000* | CC0. |
+| ring.wav, surge_start.wav, zap.wav | Kenney *Digital Audio*: *highUp*, *zapThreeToneUp*, *zap1* | CC0. |
+| shield_pop.wav, glass_crack.wav, glass_shatter.wav | Kenney *Impact Sounds*: *impactGlass_light_000*, *impactGlass_medium_000*, *impactGlass_heavy_000* | CC0. |
+| ui_move.wav | Kenney *Interface Sounds*: *tick_002* | CC0. |
+| voice/male/\*, voice/female/\* | Kenney *Voiceover Pack*: 1, 2, 3, go, you_win, new_highscore | CC0. The race announcer. |
+
+**IndieSFX licence (Standard Licence):** use in games, including commercial ones,
+without royalties; not allowed: sharing or selling the sound files on their own,
+broadcast TV ads, films shown to a paying audience, training generative AI. Credit
+"IndieSFX (Mark Sheeky)" if credited; never claim the sounds as your own.
+Cuts from the IndieSFX and Kenney packs are made by `tools/cut_pack_sounds.py`.
 
 Cuts are made by `tools/cut_library_sounds.py` (it lists the exact source file and times).
 **Source of the "Beta Sound Effects" files:** the Sonniss **GDC 2026 Game Audio Bundle**

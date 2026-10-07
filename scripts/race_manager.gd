@@ -157,6 +157,12 @@ func _ready() -> void:
 		var path := "res://assets/sfx/%s.wav" % n
 		if ResourceLoader.exists(path):
 			_sounds[n] = load(path)
+	# The announcer (Kenney voiceover pack): its own player so it doesn't cut
+	# the beeps off. Settings can turn it off (audio/announcer).
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = "SFX"
+	_voice.volume_db = -3.0
+	add_child(_voice)
 
 	hud.retry_pressed.connect(restart)
 	hud.reset_pressed.connect(func(): if state == State.RACING: car.respawn())
@@ -521,6 +527,7 @@ func _start_countdown() -> void:
 	car.freeze()
 	hud.show_countdown(3)
 	_play("countdown")
+	_say("3")
 
 
 func _physics_process(delta: float) -> void:
@@ -536,6 +543,7 @@ func _physics_process(delta: float) -> void:
 			elif after != before:
 				hud.show_countdown(after)
 				_play("countdown")
+				_say(str(after))
 		State.RACING, State.FINISHED:
 			race_time += delta
 			if state == State.RACING and _snake_rose and lap == giant_snake_lap:
@@ -568,6 +576,7 @@ func _go() -> void:
 		ghost.start(_best_ghost)
 	hud.show_go()
 	_play("go")
+	_say("go")
 
 
 ## A car about to be reset that is already past its next checkpoint (it
@@ -693,6 +702,8 @@ func _finish() -> void:
 	if _is_race:
 		_update_positions(0.0)
 		hud.show_race_finish(_standings_lines(), place, true)
+		if place == 1:
+			_say("you_win")
 		# The winner's victory pose: you, if you won, else whoever did.
 		var winner: Dictionary = racers[0]
 		if place != 1:
@@ -710,6 +721,8 @@ func _finish() -> void:
 	var total_record := race_time < _best_total
 	if total_record:
 		_best_total = race_time
+		if not _is_race:
+			_say("new_highscore")
 	Records.save_track(track_id, _best_lap, _best_total, _best_splits)
 	hud.show_finish(race_time, lap_times, _best_lap, _best_total, total_record)
 
@@ -870,6 +883,20 @@ func _far_from_roads(p: Vector3) -> bool:
 
 
 var _fireworks: AudioStreamPlayer
+var _voice: AudioStreamPlayer
+
+
+## The announcer: assets/sfx/voice/<male|female>/<line>.wav ("3", "2",
+## "1", "go", "you_win", "new_highscore").
+func _say(line: String) -> void:
+	var settings := get_node_or_null("/root/Settings")
+	var who: String = str(settings.get("announcer")) if settings else "male"
+	if _voice == null or who == "off":
+		return
+	var path := "res://assets/sfx/voice/%s/%s.wav" % [who, line]
+	if ResourceLoader.exists(path):
+		_voice.stream = load(path)
+		_voice.play()
 
 
 func _play(sound: String) -> void:

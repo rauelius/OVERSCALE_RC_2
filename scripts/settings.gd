@@ -40,6 +40,12 @@ const PAD_BUTTONS := {
 
 ## 0..100 for each slider.
 var volume := {"master": 100.0, "music": 100.0, "sfx": 100.0, "ambience": 100.0}
+## The race announcer ("3, 2, 1, go!", "you win"). "off", "male" or "female".
+var announcer := "male"
+
+
+func announcer_on() -> bool:
+	return announcer != "off"
 var _bus_base_db := {}   # each bus's own level from the project (100% = this)
 
 
@@ -57,6 +63,7 @@ func load_settings() -> void:
 	for key in volume:
 		volume[key] = clampf(float(cfg.get_value("audio", key, volume[key])), 0.0, 100.0)
 	apply_volumes()
+	announcer = str(cfg.get_value("audio", "announcer", announcer))
 	if cfg.has_section("controls"):
 		for action in cfg.get_section_keys("controls"):
 			# (Reset is in the pause menu now; old saves may still bind it.)
@@ -70,6 +77,7 @@ func save_settings() -> void:
 	cfg.load(FILE)   # keep the other sections (the garage's car, ...)
 	for key in volume:
 		cfg.set_value("audio", key, volume[key])
+	cfg.set_value("audio", "announcer", announcer)
 	if cfg.has_section("controls"):
 		cfg.erase_section("controls")
 	var defaults := _default_events()

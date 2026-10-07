@@ -9,6 +9,7 @@ var f := 0
 var max_frames := 60 * 260
 var player_mode := "auto"
 var respawns := {}
+var knocks := {}   # name -> [wall hits, car bumps]
 var grinds := {}
 var highs := {}
 var items := {}
@@ -76,6 +77,9 @@ func _physics_process(_d: float) -> bool:
 			events.append("f=%d %s: driver %s, car %s (%s) %s" % [f, nm, (r.car as RCCar).driver_id, (r.car as RCCar).model.resource_path.get_file() if (r.car as RCCar).model else "-", (r.car as RCCar).car_class, DriverTune.describe(r.car)])
 			(r.car as RCCar).respawned.connect(func(): respawns[nm] += 1; events.append("f=%d %s RESPAWN near %s (was at %s)" % [f, nm, (r.car as Node3D).global_position.round(), last_pos.get(nm, Vector3.ZERO)]); if nm == trace_name and trace_left <= 0: trace_left = 300)
 			(r.car as RCCar).grind_started.connect(func(): grinds[nm] += 1)
+			knocks[nm] = [0, 0]
+			(r.car as RCCar).wall_hit.connect(func(_v): knocks[nm][0] += 1)
+			(r.car as RCCar).car_bumped.connect(func(_v): knocks[nm][1] += 1)
 			items[nm] = {}
 			hits[nm] = 0
 			shields[nm] = 0
@@ -147,7 +151,7 @@ func _physics_process(_d: float) -> bool:
 		print("RESULTS (race_time %.1f):" % rm.race_time)
 		for line in rm.call("_standings_lines"): print("  ", line)
 		for r in rm.racers:
-			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d jumps=%s" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name], items[r.name], hits[r.name], shields[r.name], jumps.get(r.name, "")])
+			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d jumps=%s knocks=%s" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name], items[r.name], hits[r.name], shields[r.name], jumps.get(r.name, ""), knocks.get(r.name, [])])
 		print("  puddles left on track: ", main.get_tree().get_nodes_in_group("cars").size(), " cars; projectiles alive: ", main.find_children("*", "FoamDart", true, false).size())
 		return true
 	return false

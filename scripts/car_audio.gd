@@ -64,7 +64,7 @@ var _was_turbo := false
 
 func _ready() -> void:
 	_car = get_parent() as RCCar
-	for n in ["jump", "land", "bail", "pad", "ring", "boost_start", "gear_shift", "backfire"]:
+	for n in ["jump", "land", "bail", "pad", "ring", "boost_start", "gear_shift", "backfire", "wall_hit", "car_bump"]:
 		if ResourceLoader.exists(SFX + n + ".wav"):
 			_streams[n] = load(SFX + n + ".wav")
 	var parts := ["idle", "low", "mid", "high"]
@@ -97,6 +97,9 @@ func _ready() -> void:
 	_car.pad_boosted.connect(func(): _play("pad", -5.0))
 	_car.ring_boosted.connect(func(): _play("ring", -4.0))
 	_car.grind_started.connect(func(): _play("land", -10.0, 1.4))
+	# Knocks: louder the harder the hit; scrapes along a wall stay quiet.
+	_car.wall_hit.connect(func(v: float): _play("wall_hit", clampf(remap(v, 6.0, 40.0, -14.0, -2.0), -14.0, -2.0), randf_range(0.92, 1.08)))
+	_car.car_bumped.connect(func(v: float): _play("car_bump", clampf(remap(v, 2.0, 25.0, -14.0, -3.0), -14.0, -3.0), randf_range(0.9, 1.1)))
 	_car.respawned.connect(func():
 		_was_turbo = false
 		gear = _gear_for(_car.velocity.length())
