@@ -32,6 +32,7 @@ func _configure() -> void:
 		"rock_a": Color(0.55, 0.56, 0.6), "rock_b": Color(0.4, 0.41, 0.45)}
 	SKY = {"top": Color(0.35, 0.55, 0.9), "horizon": Color(0.85, 0.9, 0.97), "ground": Color(0.8, 0.84, 0.9), "saturation": 1.0}
 	SUN = {"color": Color(1.0, 0.97, 0.92), "energy": 1.25, "rot": Vector3(-30, 150, 0)}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.2, "nature": true, "kerbs": true}
 	AMBIENT = 0.9
 	FOG = {"color": Color(0.85, 0.89, 0.95), "density": 0.0011}
 	CHECKPOINTS = ["start", "summit", "tunnel", "pipe", "park", "trails", "trails2", "village", "night", "descent", "base"]

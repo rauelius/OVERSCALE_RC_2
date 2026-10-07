@@ -21,21 +21,24 @@ Notes
   to `assets/sfx/SOURCES.md`'s art section and the README.
 
 ## Outdoor skies (Oct 6, from Rauel; Poly Haven, CC0)
-2K, re-saved as ZIP-compressed half-float EXR so Godot imports them.
-In use: `assets/skies/rural_asphalt_road.exr` (Gillette Castle). The rest are
-here for later tracks; copy one to `assets/skies/<name>.exr` (no `_2k`) and
-set `LOOK = {"sky": "<name>"}` in the track builder. Sun positions are in
-`SKIES` in `tools/track_kit.gd`.
+2K, re-saved as ZIP-compressed half-float EXR so Godot imports them. Eight
+are in the game now (`assets/skies/`, used by `LOOK.sky` in the track
+builders; sun positions, horizon clip and ground colour in `SKIES` in
+`tools/track_kit.gd`). The photo's ground and buildings are faded out below
+the horizon (`shaders/sky_clip.gdshader`), so only its sky shows.
 
-| Sky | Sun | Suits |
-|---|---|---|
-| rural_asphalt_road | high, warm, puffy clouds | sunny daytime tracks (Gillette Castle) |
-| table_mountain_2_puresky | low over the sea | harbour / coast (Captain Kidd, Mystic) |
-| umhlanga_sunrise | sunrise over a beach | Hammonasset Beach |
-| bambanani_sunset | dramatic sunset clouds | Cheshire Cliffs, Berlin Turnpike |
-| victoria_sunset | almost night | Dudleytown |
-| rural_evening_road | dusk, clear | Jeremy Swamp Road |
-| construction_yard | town, sunny | I-84 Waterbury, Elm City |
-| factory_yard | town, overcast-bright | Powder Ridge, Wadsworth |
-| small_hangar_02 | indoor hangar | Falcon Field (lighting/reflections) |
-| brown_photostudio_02 | indoor studio | garage / menu backdrop |
+| Sky | Tracks |
+|---|---|
+| rural_asphalt_road | Gillette Castle, Foxwood, Berlin Turnpike, Zen Leaf, Greenwich, Elm City, I-84, Meriden Square, Wadsworth |
+| bambanani_sunset | Cheshire Cliffs |
+| umhlanga_sunrise | Hammonasset Beach |
+| victoria_sunset | Dudleytown |
+| rural_evening_road | Jester's Courtyard, Jeremy Swamp, M-W Hospital, City Hall, Intl Silver |
+| table_mountain_2_puresky | Falcon Field, Mystic, Clinton's Crossing, Powder Ridge |
+| (procedural) | Captain Kidd (its day cycle changes the sky lap by lap) |
+
+Still only here: `construction_yard_2k.exr`, `factory_yard_2k.exr` (tried on
+the town tracks, but their photographed buildings and containers rise too
+high above the horizon to hide), `small_hangar_02_2k.exr`,
+`brown_photostudio_02_2k.exr` (indoor; for reflections or the garage
+backdrop later).

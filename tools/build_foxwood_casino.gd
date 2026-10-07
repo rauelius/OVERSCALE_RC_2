@@ -42,6 +42,7 @@ func _configure() -> void:
 		"gravel": Color(0.28, 0.28, 0.3)}
 	SKY = {"top": Color(0.3, 0.45, 0.75), "horizon": Color(0.85, 0.75, 0.65), "ground": Color(0.25, 0.3, 0.2)}
 	SUN = {"color": Color(1.0, 0.88, 0.7), "energy": 1.1, "rot": Vector3(-30, 200, 0)}
+	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.5, "haze": 0.001, "nature": true, "kerbs": true}
 	FOG = {"color": Color(0.78, 0.76, 0.72), "density": 0.0006}
 	CHECKPOINTS = ["start", "service", "chips", "bingo", "spiral_low", "spiral_top", "roof", "g_mid", "garage_out", "reservation"]
 	PADS = [["bingo", -30.0, 0.0], ["bingo", 10.0, 0.0], ["reservation", 20.0, 0.0], ["garage_out", 20.0, 0.0]]

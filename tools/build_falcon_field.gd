@@ -46,6 +46,7 @@ func _configure() -> void:
 		"gravel": Color(0.36, 0.37, 0.36)}
 	SKY = {"top": Color(0.18, 0.42, 0.88), "horizon": Color(0.75, 0.86, 0.97), "ground": Color(0.3, 0.38, 0.25)}
 	SUN = {"color": Color(1.0, 0.97, 0.9), "energy": 1.25, "rot": Vector3(-52, 160, 0)}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.6, "nature": true, "kerbs": true}
 	FOG = {"color": Color(0.78, 0.86, 0.95), "density": 0.0002}
 	CHECKPOINTS = ["start", "runway_mid", "d1_top", "d1_core", "d2_crates", "d3_north", "hold", "cabin", "d5_fast", "d6_zig", "d7_frame"]
 	PADS = [["runway", 20.0, -6.0], ["runway_mid", 30.0, 6.0], ["d5_s1", 4.0, 0.0], ["c5", 0.0, 0.0]]

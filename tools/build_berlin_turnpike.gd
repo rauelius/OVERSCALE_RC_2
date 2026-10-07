@@ -41,6 +41,7 @@ func _configure() -> void:
 		"gravel_zone": Vector4(-305, -560, 205, 600), "gravel": Color(0.3, 0.3, 0.31)}
 	SKY = {"top": Color(0.28, 0.5, 0.88), "horizon": Color(0.78, 0.86, 0.95), "ground": Color(0.3, 0.32, 0.28), "saturation": 1.05}
 	SUN = {"color": Color(1.0, 0.95, 0.84), "energy": 1.2, "rot": Vector3(-42, 200, 0)}
+	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.6, "nature": true, "roadside": true, "kerbs": true}
 	AMBIENT = 0.85
 	FOG = {"color": Color(0.78, 0.84, 0.92), "density": 0.0007}
 	CHECKPOINTS = ["start", "strip1", "lot", "market", "lot_exit", "north", "loop", "bridge", "merge", "south1", "south2", "jug"]

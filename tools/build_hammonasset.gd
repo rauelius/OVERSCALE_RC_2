@@ -42,6 +42,7 @@ func _configure() -> void:
 		"grass_a": Color(0.42, 0.56, 0.22), "grass_b": Color(0.32, 0.46, 0.17)}
 	SKY = {"top": Color(0.22, 0.48, 0.88), "horizon": Color(0.78, 0.88, 0.96), "ground": Color(0.4, 0.42, 0.32)}
 	SUN = {"color": Color(1.0, 0.95, 0.84), "energy": 1.0, "rot": Vector3(-38, 200, 0)}
+	LOOK = {"sky": "umhlanga_sunrise", "warmth": 0.8, "nature": true, "kerbs": true}
 	FOG = {"color": Color(0.8, 0.88, 0.95), "density": 0.00025}
 	CHECKPOINTS = ["start", "beach_end", "marsh", "marsh_mid", "marsh_far", "point_in", "slalom", "meigs", "boardwalk", "boardwalk_end", "campground", "route1", "entrance"]
 	PADS = [["beach_a", 20.0, 7.0], ["boardwalk", 0.0, 0.0], ["route1", 20.0, 0.0], ["connector", 0.0, 0.0]]

@@ -27,6 +27,7 @@ func _configure() -> void:
 	TERRAIN_SURFACE = "sand"
 	SKY = {"top": Color(0.3, 0.5, 0.82), "horizon": Color(0.78, 0.84, 0.9), "ground": Color(0.25, 0.3, 0.22)}
 	SUN = {"color": Color(1.0, 0.93, 0.82), "energy": 1.2, "rot": Vector3(-38, 205, 0)}
+	LOOK = {"sky": "bambanani_sunset", "warmth": 0.9, "nature": true, "roadside": true, "kerbs": true}
 	CHECKPOINTS = ["start", "bartlem", "farm", "hpA", "hpC", "summit", "hpF", "quarry_far", "town"]
 	PADS = [["start", 40.0, 0.0], ["suburb", 10.0, -5.0], ["orchard", 20.0, 0.0], ["summit", 0.0, 0.0], ["quarry_in", 30.0, 0.0], ["town", -20.0, 4.0], ["school", 20.0, -4.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [1, 2, 0.45], [5, 6, 0.12], [7, 8, 0.45], [8, 0, 0.45]]

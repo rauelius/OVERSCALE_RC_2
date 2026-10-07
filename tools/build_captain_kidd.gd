@@ -38,6 +38,7 @@ func _configure() -> void:
 	# Lap 1 is morning; the DayCycle takes it to late afternoon, then night.
 	SKY = {"top": Color(0.38, 0.58, 0.88), "horizon": Color(0.92, 0.86, 0.8), "ground": Color(0.3, 0.35, 0.4), "saturation": 1.0}
 	SUN = {"color": Color(1.0, 0.9, 0.78), "energy": 1.05, "rot": Vector3(-25, 110, 0)}
+	LOOK = {"warmth": 0.6, "nature": true, "kerbs": true}
 	AMBIENT = 0.8
 	FOG = {"color": Color(0.85, 0.84, 0.86), "density": 0.0011}
 	CHECKPOINTS = ["start", "tombolo", "island_in", "cliffs", "ruins", "cave", "deck", "hold", "west_shore", "return_in", "return"]

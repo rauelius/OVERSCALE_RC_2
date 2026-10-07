@@ -31,6 +31,7 @@ func _configure() -> void:
 		"marsh_zone": Vector4(-300, -160, 420, 460), "marsh": Color(0.28, 0.3, 0.16)}
 	SKY = {"top": Color(0.42, 0.5, 0.52), "horizon": Color(0.72, 0.75, 0.66), "ground": Color(0.22, 0.25, 0.16), "saturation": 1.05}
 	SUN = {"color": Color(1.0, 0.92, 0.75), "energy": 1.05, "rot": Vector3(-38, 120, 0)}
+	LOOK = {"sky": "rural_evening_road", "warmth": 0.6, "nature": true, "kerbs": true}
 	AMBIENT = 0.75
 	FOG = {"color": Color(0.62, 0.66, 0.55), "density": 0.0022}
 	CHECKPOINTS = ["start", "ruts", "br1_b", "mill", "flood", "flood_out", "alley", "forest", "sprint"]

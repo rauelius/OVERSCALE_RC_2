@@ -26,6 +26,7 @@ func _configure() -> void:
 	USE_TERRAIN = false
 	SKY = {"top": Color(0.42, 0.45, 0.55), "horizon": Color(0.82, 0.74, 0.66), "ground": Color(0.25, 0.24, 0.24), "saturation": 0.95}
 	SUN = {"color": Color(1.0, 0.85, 0.7), "energy": 0.9, "rot": Vector3(-22, 230, 0)}
+	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.3, "haze": 0.0005}
 	AMBIENT = 0.7
 	FOG = {"color": Color(0.7, 0.68, 0.66), "density": 0.0005}
 	CHECKPOINTS = ["start", "store", "concourse", "court", "food", "esc_top", "upper", "upper_end", "dock", "tunnel"]

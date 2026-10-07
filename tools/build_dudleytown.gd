@@ -35,6 +35,7 @@ func _configure() -> void:
 		"marsh_zone": Vector4(MARSH.position.x, MARSH.position.y, MARSH.end.x, MARSH.end.y), "marsh": Color(0.24, 0.26, 0.15)}
 	SKY = {"top": Color(0.32, 0.34, 0.38), "horizon": Color(0.5, 0.52, 0.54), "ground": Color(0.18, 0.18, 0.16), "saturation": 0.4}
 	SUN = {"color": Color(0.82, 0.86, 0.92), "energy": 0.42, "rot": Vector3(-58, 30, 0)}
+	LOOK = {"sky": "victoria_sunset", "warmth": 0.4, "sky_energy": 1.6, "ambient": 0.5, "saturation": 0.7, "nature": true}
 	AMBIENT = 0.42
 	FOG = {"color": Color(0.42, 0.45, 0.47), "density": 0.0075}
 	# (No checkpoints in the graveyard: the cursed passage skips it.)

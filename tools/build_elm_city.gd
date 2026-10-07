@@ -30,6 +30,7 @@ func _configure() -> void:
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(-40, 520, 260), "gravel_zone": Vector4(0, 0, 0, 0)}
 	SKY = {"top": Color(0.32, 0.5, 0.8), "horizon": Color(0.8, 0.85, 0.9), "ground": Color(0.3, 0.3, 0.3)}
 	SUN = {"color": Color(1.0, 0.94, 0.85), "energy": 1.2, "rot": Vector3(-42, 160, 0)}
+	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.5, "nature": true, "kerbs": true}
 	CHECKPOINTS = ["start", "downtown", "green", "campus", "loading", "spiral_top", "corridor", "helix_top", "roof_end", "hairpin", "mid_final", "finish"]
 	PADS = [["wharf", 0.0, 0.0], ["bridge", 30.0, 4.0], ["green", 0.0, 0.0], ["food", 0.0, 0.0], ["campus", -20.0, 0.0], ["roof", 0.0, 0.0], ["descent", 40.0, 0.0], ["hairpin", 50.0, 0.0], ["mid_final", -120.0, 0.0], ["mid_final", 60.0, 0.0]]
 	ITEM_ROWS = [[0, 1, 0.45], [1, 2, 0.65], [2, 3, 0.3], [7, 8, 0.5], [9, 10, 0.4], [10, 11, 0.3]]

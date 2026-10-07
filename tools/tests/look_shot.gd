@@ -43,6 +43,10 @@ func _physics_process(_d: float) -> bool:
 	for n in main.find_children("*", "CanvasLayer", true, false):
 		(n as CanvasLayer).visible = false
 	if not car.controls_enabled:
+		# FAST=1: skip the countdown (screenshots only care about the look)
+		var rm := main.get_node_or_null("RaceManager")
+		if OS.has_environment("FAST") and f == 4 and rm and rm.has_method("_go"):
+			rm.call("_go")
 		return false
 	if go < 0:
 		go = f
@@ -53,7 +57,7 @@ func _physics_process(_d: float) -> bool:
 	if shots[i][0] == "at":
 		Input.action_press("accelerate")
 		steer()
-	if f - t0 == 75:
+	if f - t0 == (40 if OS.has_environment("FAST") else 75):
 		root.get_texture().get_image().save_png(DIR + "%s_%d.png" % [OS.get_environment("OUT"), i])
 		i += 1
 		t0 = f
@@ -103,4 +107,4 @@ func _tweak() -> void:
 			"ao": e.ssao_intensity = float(v)
 			"haze": e.fog_density = float(v)
 			"skyaffect": e.fog_sky_affect = float(v)
-			"skyenergy": (e.sky.sky_material as PanoramaSkyMaterial).energy_multiplier = float(v)
+			"skyenergy": e.sky.sky_material.set("energy_multiplier", float(v)) if e.sky.sky_material is PanoramaSkyMaterial else (e.sky.sky_material as ShaderMaterial).set_shader_parameter("exposure", float(v))

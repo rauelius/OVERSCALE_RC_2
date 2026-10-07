@@ -37,6 +37,7 @@ func _configure() -> void:
 		"gravel_zone": Vector4(SITE.position.x, SITE.position.y, SITE.end.x, SITE.end.y), "gravel": Color(0.5, 0.5, 0.48)}
 	SKY = {"top": Color(0.35, 0.5, 0.75), "horizon": Color(0.8, 0.8, 0.82), "ground": Color(0.3, 0.32, 0.28)}
 	SUN = {"color": Color(1.0, 0.95, 0.85), "energy": 1.15, "rot": Vector3(-50, 150, 0)}
+	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.3, "haze": 0.0006, "nature": true}
 	FOG = {"color": Color(0.8, 0.82, 0.85), "density": 0.00025}
 	CHECKPOINTS = ["start", "grand_hall", "door2", "court", "mirrors", "void", "nebula", "planet", "gravity", "asteroids", "grand_east"]
 	PADS = [["void", 20.0, 0.0], ["gravity", -30.0, 0.0], ["court", -16.0, 0.0]]

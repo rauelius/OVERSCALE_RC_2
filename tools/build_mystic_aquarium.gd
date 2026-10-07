@@ -35,6 +35,7 @@ func _configure() -> void:
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1), "gravel_zone": Vector4(0, 0, 0, 0), "sea_level": 0.6}
 	SKY = {"top": Color(0.25, 0.5, 0.88), "horizon": Color(0.78, 0.88, 0.96), "ground": Color(0.3, 0.38, 0.3)}
 	SUN = {"color": Color(1.0, 0.96, 0.88), "energy": 1.2, "rot": Vector3(-46, 160, 0)}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.7, "nature": true, "kerbs": true}
 	FOG = {"color": Color(0.78, 0.86, 0.94), "density": 0.0004}
 	CHECKPOINTS = ["start", "service_gate", "main_hall", "tunnel", "beluga", "sealions", "concourse", "riverwalk", "pizza", "bridge_e", "seaport"]
 	PADS = [["coast", 10.0, 0.0], ["riverwalk", 20.0, 0.0], ["seaport", 20.0, 0.0]]

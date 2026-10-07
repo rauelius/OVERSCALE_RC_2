@@ -40,16 +40,19 @@ var FOG := {"color": Color(0.75, 0.82, 0.9), "density": 0.00022}
 ## sun_energy, sky_energy, min_sun (lowest sun elevation, degrees).
 var LOOK := {}
 ## Poly Haven skies (CC0) in assets/skies/<name>.exr. u = where the sun is
-## across the panorama (0..1), el = its height in degrees, sun = its colour.
+## across the panorama (0..1), el = its height in degrees, sun = its colour,
+## clip = below this height the photo's ground and buildings are faded out
+## (just above the tallest tree / building in the photo, measured),
+## ground = the photo's average ground colour (linear).
 const SKIES := {
-	"rural_asphalt_road": {"u": 0.600, "el": 45.3, "sun": Color(1.0, 0.93, 0.82), "energy": 1.0},
-	"table_mountain_2_puresky": {"u": 0.638, "el": 7.3, "sun": Color(1.0, 0.87, 0.6), "energy": 1.4},
-	"umhlanga_sunrise": {"u": 0.600, "el": 2.0, "sun": Color(1.0, 0.62, 0.4), "energy": 1.0},
-	"bambanani_sunset": {"u": 0.600, "el": 3.8, "sun": Color(1.0, 0.6, 0.38), "energy": 1.0},
-	"victoria_sunset": {"u": 0.600, "el": 4.3, "sun": Color(1.0, 0.8, 0.5), "energy": 1.0},
-	"rural_evening_road": {"u": 0.609, "el": 7.5, "sun": Color(1.0, 0.81, 0.71), "energy": 1.0},
-	"construction_yard": {"u": 0.600, "el": 33.7, "sun": Color(1.0, 0.88, 0.7), "energy": 1.0},
-	"factory_yard": {"u": 0.630, "el": 57.6, "sun": Color(1.0, 0.92, 0.8), "energy": 1.0},
+	"rural_asphalt_road": {"u": 0.600, "el": 45.3, "sun": Color(1.0, 0.93, 0.82), "energy": 1.0, "clip": 22.0, "ground": Color(0.181, 0.155, 0.122)},
+	"table_mountain_2_puresky": {"u": 0.638, "el": 7.3, "sun": Color(1.0, 0.87, 0.6), "energy": 1.4, "clip": -90.0, "ground": Color(0.108, 0.125, 0.158)},
+	"umhlanga_sunrise": {"u": 0.600, "el": 2.0, "sun": Color(1.0, 0.62, 0.4), "energy": 1.0, "clip": 10.0, "ground": Color(0.303, 0.211, 0.154)},
+	"bambanani_sunset": {"u": 0.600, "el": 3.8, "sun": Color(1.0, 0.6, 0.38), "energy": 1.0, "clip": 2.5, "ground": Color(0.220, 0.130, 0.065)},
+	"victoria_sunset": {"u": 0.600, "el": 4.3, "sun": Color(1.0, 0.8, 0.5), "energy": 1.0, "clip": 8.0, "ground": Color(0.116, 0.093, 0.069)},
+	"rural_evening_road": {"u": 0.609, "el": 7.5, "sun": Color(1.0, 0.81, 0.71), "energy": 1.0, "clip": 7.5, "ground": Color(0.126, 0.139, 0.141)},
+	"construction_yard": {"u": 0.600, "el": 33.7, "sun": Color(1.0, 0.88, 0.7), "energy": 1.0, "clip": 16.0, "ground": Color(0.229, 0.186, 0.129)},
+	"factory_yard": {"u": 0.630, "el": 57.6, "sun": Color(1.0, 0.92, 0.8), "energy": 1.0, "clip": 12.0, "ground": Color(0.373, 0.357, 0.289)},
 }
 var CHECKPOINTS: Array = []     # route point names, in order (the first is the start line)
 var PADS: Array = []            # [point name, extra distance, lateral]
@@ -555,24 +558,40 @@ func _environment() -> void:
 
 
 func _environment_v2() -> void:
-	var info: Dictionary = SKIES[LOOK.sky]
+	# No "sky": keep the track's procedural sky (Captain Kidd's day cycle
+	# drives its colours) but take everything else in the new look.
+	var info: Dictionary = SKIES[LOOK.sky] if LOOK.has("sky") else {"u": 0.0, "el": -float(SUN.rot.x), "sun": SUN.color, "energy": 1.0}
 	# The sun keeps the track's direction (SUN.rot yaw); the sky is turned so
 	# its own sun sits there too. Very low suns are lifted a little for the
 	# shadows, so the road isn't all shade.
 	var az := 180.0 - float(SUN.rot.y)                 # atan2(x, -z) of the sun
 	var el := maxf(float(LOOK.get("sun_el", info.el)), float(LOOK.get("min_sun", 18.0)))
-	var pano := PanoramaSkyMaterial.new()
-	pano.panorama = load("res://assets/skies/%s.exr" % LOOK.sky)
-	pano.energy_multiplier = float(LOOK.get("sky_energy", info.energy))
 	var sky := Sky.new()
-	sky.sky_material = pano
+	if LOOK.has("sky"):
+		# The photo's own ground and horizon objects are faded out (see
+		# shaders/sky_clip.gdshader): only its sky shows.
+		var pano := ShaderMaterial.new()
+		pano.shader = load("res://shaders/sky_clip.gdshader")
+		pano.set_shader_parameter("source_panorama", load("res://assets/skies/%s.exr" % LOOK.sky))
+		pano.set_shader_parameter("exposure", float(LOOK.get("sky_energy", info.energy)))
+		pano.set_shader_parameter("clip_deg", float(LOOK.get("sky_clip", info.get("clip", -90.0))))
+		pano.set_shader_parameter("ground_color", info.get("ground", Color(0.15, 0.15, 0.15)))
+		sky.sky_material = pano
+	else:
+		var sky_mat := ProceduralSkyMaterial.new()
+		sky_mat.sky_top_color = SKY.top
+		sky_mat.sky_horizon_color = SKY.horizon
+		sky_mat.ground_horizon_color = SKY.horizon.lerp(SKY.ground, 0.5)
+		sky_mat.ground_bottom_color = SKY.ground
+		sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	# The panorama's sun is at u * 360 (Godot: u = atan2(x, -z) / 360);
 	# turning the sky by r moves it to u * 360 - r.
-	env.sky_rotation = Vector3(0, deg_to_rad(float(info.u) * 360.0 - az), 0)
+	if LOOK.has("sky"):
+		env.sky_rotation = Vector3(0, deg_to_rad(float(info.u) * 360.0 - az), 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = float(LOOK.get("ambient", 0.6))
 	# Warmth (0..1): golden sun, warm fill in the shadows instead of pure
@@ -1225,7 +1244,7 @@ func _kit_trees(trunks: Array, tints: Array, conifer: bool, g: Node) -> void:
 ## (inside buildings, in water).
 var DRESS_OK: Callable = func(_x, _z, _gy): return true
 func _roadside_dressing() -> void:
-	if not LOOK.get("nature", false) or dense.is_empty():
+	if not LOOK.get("roadside", false) or dense.is_empty():
 		return
 	var g := _group("Roadside", _root)
 	var bush: Array = []
