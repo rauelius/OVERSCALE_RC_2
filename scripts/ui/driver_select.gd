@@ -39,7 +39,7 @@ func _ready() -> void:
 	t2.position = Vector2(40 + t1.get_theme_font("font").get_string_size("CHARACTER ", HORIZONTAL_ALIGNMENT_LEFT, -1, 70).x, 14)
 	var sub := PRUI.label(self, "C H O O S E   Y O U R   D R I V E R", 20, "heavy", Color(1, 1, 1, 0.7))
 	sub.position = Vector2(44, 94)
-	var mode := PRUI.label(self, "RACE" if RaceSetup.mode == "race" else "TIME TRIAL", 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	var mode := PRUI.label(self, "GRAND PRIX" if RaceSetup.mode == "grand_prix" else "ARCADE MODE", 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
 	mode.position = Vector2(1280, 30)
 	mode.size = Vector2(280, 30)
 
@@ -222,7 +222,10 @@ func _pick_car(index: int) -> void:
 		Garage.choose(index)
 		Garage.set_paint(Color(0, 0, 0, 0))   # a new car comes in its own paint
 	Music.play_sfx("car_select")
-	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
+	if RaceSetup.mode == "grand_prix":
+		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/level_select.tscn")
 
 
 func _unhandled_input(event: InputEvent) -> void:

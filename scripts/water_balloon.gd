@@ -52,7 +52,8 @@ func _physics_process(delta: float) -> void:
 			continue
 		var center := car.global_position + car.global_basis.y * 0.5
 		if center.distance_to(global_position + step * 0.5) < hit_radius:
-			car.take_hit()
+			if car.take_hit() and is_instance_valid(_owner_car):
+				_owner_car.scored_hit.emit()
 			_burst(car.global_position, car.global_basis.y, false)
 			return
 	if not hit.is_empty():

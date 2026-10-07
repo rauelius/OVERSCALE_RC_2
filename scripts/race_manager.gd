@@ -70,6 +70,13 @@ const BOTS := [
 	{"name": "Gizmo", "car": 3, "paint": Color(0.6, 0.25, 0.9), "plan": "main", "skill": 0.97, "lane": 4.0},
 	{"name": "Dash", "car": 0, "paint": Color(0.1, 0.75, 0.75), "plan": "rail", "skill": 1.0, "lane": -2.0},
 	{"name": "Pip", "car": 1, "paint": Color(1.0, 0.4, 0.65), "plan": "main", "skill": 0.94, "lane": 0.0},
+	# Grand Prix fields have 11 AI racers: these fill the rest of the grid.
+	{"name": "Bolt", "car": 0, "paint": Color(0.9, 0.2, 0.2), "plan": "main", "skill": 0.98, "lane": -5.0},
+	{"name": "Rivet", "car": 2, "paint": Color(0.3, 0.8, 0.3), "plan": "high", "skill": 0.97, "lane": 5.0},
+	{"name": "Sparky", "car": 3, "paint": Color(0.2, 0.4, 1.0), "plan": "main", "skill": 0.96, "lane": -3.0},
+	{"name": "Torque", "car": 1, "paint": Color(0.9, 0.6, 0.1), "plan": "main", "skill": 0.96, "lane": 2.0},
+	{"name": "Widget", "car": 0, "paint": Color(0.7, 0.7, 0.75), "plan": "rail", "skill": 0.95, "lane": -1.0},
+	{"name": "Gasket", "car": 2, "paint": Color(0.6, 0.3, 0.1), "plan": "main", "skill": 0.95, "lane": 1.0},
 ]
 
 enum State { COUNTDOWN, RACING, FINISHED }
@@ -113,7 +120,7 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)   # each track has its own song
-	_is_race = RaceSetup.mode == "race"
+	_is_race = RaceSetup.mode == "race" or _gp()
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D
 	for child in checkpoints_root.get_children():
@@ -170,7 +177,15 @@ func _ready() -> void:
 	hud.menu_pressed.connect(go_to_menu)
 	hud.set_track(track_name, laps, _best_lap)
 	hud.set_place_visible(_is_race)
+	hud.watch_player.call_deferred(car)   # the car picks its driver in its _ready
+	if _gp():
+		hud.show_gp_intro(str(GrandPrix.current_cup().name), GrandPrix.race, GrandPrix.display_name(GrandPrix.nemesis))
 	_start_countdown()
+
+
+## A Grand Prix race (12 racers, points, next track after).
+func _gp() -> bool:
+	return RaceSetup.mode == "grand_prix" and GrandPrix.active
 
 
 func _p2p() -> bool:
@@ -191,14 +206,27 @@ func _new_racer(c: RCCar, racer_name: String, is_player: bool) -> Dictionary:
 func _build_grid() -> void:
 	# Two columns behind the start line. You start near the back.
 	var count := mini(RaceSetup.opponents, BOTS.size()) + 1
+	if _gp():
+		count = mini(GrandPrix.field.size(), BOTS.size()) + 1
 	var start := car.global_transform
 	var player_slot := clampi(count - 2, 0, count - 1)
 	var slot_xf := []
+	# Big fields line up three across (staggered) so the grid stays short.
+	var cols := 3 if count > 6 else 2
+	var col_gap := grid_column_gap
+	if cols == 3:
+		# Keep all three columns well inside the road (and its start line).
+		var width := 16.0
+		if main_route and main_route.has_method("width_at"):
+			var d0 := main_route.curve.get_closest_offset(main_route.to_local(start.origin))
+			width = float(main_route.call("width_at", d0))
+		col_gap = clampf(width * 0.27, 3.0, grid_column_gap * 0.72)
+	var row_gap := grid_row_gap * (0.8 if cols == 3 else 1.0)
 	for k in count:
-		var row := k / 2
-		var col := -0.5 if k % 2 == 0 else 0.5
+		var row := k / cols
+		var col := float(k % cols) - (cols - 1) * 0.5
 		var xf := start
-		xf.origin = start.origin + start.basis.x * col * grid_column_gap + start.basis.z * row * grid_row_gap
+		xf.origin = start.origin + start.basis.x * col * col_gap + start.basis.z * (row * row_gap + (k % cols) * row_gap * 0.33 * float(cols == 3))
 		slot_xf.append(xf)
 	car.warp_to(slot_xf[player_slot])
 	car.freeze()
@@ -206,6 +234,12 @@ func _build_grid() -> void:
 	var kicks := _kicker_spots()
 	var scene: PackedScene = load("res://scenes/car.tscn")
 	var drivers := _bot_drivers(count - 1)
+	if _gp():
+		drivers = []
+		for e in GrandPrix.field:
+			var d := Roster.driver(str(e.id)).duplicate()
+			d["gp"] = e
+			drivers.append(d)
 	# Racers sharing a car get its other factory colours (player's car first).
 	var car_uses := {}
 	if Garage.selected >= 0:
@@ -226,14 +260,25 @@ func _build_grid() -> void:
 			# One of the other drivers, in one of their own cars, with their tune.
 			shown = str(who.first) if str(who.first) != "" else str(who.last)
 			var pool: Array = who.cars
-			var ci := Garage.index_of(str(pool[_bot_rng.randi() % pool.size()]))
+			var gp: Dictionary = who.get("gp", {})
+			var ci := int(gp.car) if not gp.is_empty() else Garage.index_of(str(pool[_bot_rng.randi() % pool.size()]))
 			Garage.apply(bot, ci)
 			var used := int(car_uses.get(ci, 0))
 			var paints := Garage.paints_of(Garage.CARS[ci])
-			bot.paint_color = paints[used % paints.size()]
+			bot.paint_color = paints[used % paints.size()] if gp.is_empty() else gp.paint
 			car_uses[ci] = used + 1
 			bot.driver_id = who.id
 			DriverTune.apply(bot, who)
+			if not gp.is_empty():
+				# Later cups are quicker; the slower half of the field is a step behind.
+				var gk := GrandPrix.pace() * (1.0 if bool(gp.rival) else GrandPrix.FILLER_PACE)
+				bot.max_speed *= gk
+				bot.boost_speed *= gk
+			if not gp.is_empty() and bool(gp.rival):
+				bot.set_meta("gp_rival", true)
+			if not gp.is_empty() and bool(gp.nemesis):
+				_nemesis = bot
+				_nemesis_base = Vector2(bot.max_speed, bot.boost_speed)
 		bot.name = "Bot_" + shown.replace(" ", "")
 		bot.use_garage = false
 		bot.bot = true
@@ -245,6 +290,8 @@ func _build_grid() -> void:
 		ai.car = bot
 		ai.plan = info.plan
 		ai.skill = info.skill
+		if who.has("gp"):
+			ai.skill = 1.0 if bool(who.gp.rival) else GrandPrix.FILLER_SKILL
 		ai.lane = info.lane
 		ai.main_route = main_route
 		ai.high_route = high_route
@@ -264,6 +311,8 @@ func _build_grid() -> void:
 
 
 var _bot_rng := RandomNumberGenerator.new()
+var _nemesis: RCCar
+var _nemesis_base := Vector2.ZERO
 
 
 ## The AI field: the other drivers (not you), shuffled. BOT_SEED (env)
@@ -724,6 +773,10 @@ func _finish() -> void:
 						winner = r
 		var wcar := winner.car as RCCar
 		hud.show_victory(wcar.driver_id, "YOU WIN!" if winner.player else "%s WINS" % str(winner.name).to_upper())
+		if place > 3:
+			hud.show_defeat(car.driver_id)
+		if _gp():
+			_gp_record()
 	elif car.driver_id != "":
 		hud.show_victory(car.driver_id, "FINISH!")
 		return
@@ -775,6 +828,15 @@ func _update_positions(delta: float) -> void:
 			if ai:
 				var gap := float(r.progress) - me
 				ai.pace = 0.86 if gap > 300.0 else (0.93 if gap > 150.0 else 1.0)
+				if _gp() and (r.car as Node).has_meta("gp_rival"):
+					ai.pace = maxf(ai.pace, 0.96)   # Grand Prix rivals barely wait for you
+				if r.car == _nemesis and is_instance_valid(_nemesis):
+					# Your nemesis hunts you down and stays on you: quicker
+					# when behind, never runs far away, a touch faster level.
+					ai.pace = 1.0 if gap < 120.0 else 0.95
+					var k := 1.07 if gap < -25.0 else (1.03 if gap < 60.0 else 1.0)
+					_nemesis.max_speed = _nemesis_base.x * k
+					_nemesis.boost_speed = _nemesis_base.y * k
 
 	if state == State.FINISHED:
 		_finish_refresh -= delta
@@ -914,12 +976,41 @@ func _play(sound: String) -> void:
 		_sfx.play()
 
 
+## Grand Prix: score this race (everyone not finished yet is placed by how
+## far they got) and show the standings with "next race".
+func _gp_record() -> void:
+	var order := racers.duplicate()
+	order.sort_custom(_ahead_of)
+	var rows: Array = []
+	for r in order:
+		var c := r.car as RCCar
+		rows.append({"id": "you" if r.player else c.driver_id, "name": str(r.name)})
+	GrandPrix.record_race(rows)
+	hud.show_gp_results(GrandPrix.current_cup(), GrandPrix.race, GrandPrix.last_results, GrandPrix.standings(), GrandPrix.is_last_race(), GrandPrix.nemesis)
+	if not hud.gp_next_pressed.is_connected(_gp_next):
+		hud.gp_next_pressed.connect(_gp_next)
+
+
+func _gp_next() -> void:
+	get_tree().paused = false
+	if GrandPrix.advance():
+		var t := TrackCatalog.find(GrandPrix.track_id())
+		get_tree().change_scene_to_file(TrackCatalog.scene_path(t))
+	else:
+		get_tree().change_scene_to_file("res://scenes/grand_prix_results.tscn")
+
+
 func restart() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
-## Back to the track select (it remembers which track you were on).
+## Back to the track select (it remembers which track you were on); from a
+## Grand Prix, back to the cup select (the cup is abandoned).
 func go_to_menu() -> void:
 	get_tree().paused = false
+	if _gp():
+		GrandPrix.active = false
+		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
+		return
 	get_tree().change_scene_to_file("res://scenes/level_select.tscn")

@@ -165,3 +165,20 @@ hit += level(boom, -12)
 hit[: len(zap)] += level(zap, -17)
 hit[: int(0.6 * SR)] += level(crackle(int(0.6 * SR), 60), -20)
 save("drone_hit", fade(level(hit, -12), 0.001, 0.4))
+
+# ---- Track-Sus: a rising power-up chord, a force-field swell and crackle
+def kpack(pack, name):
+    x, sr = sf.read(os.path.join(KEN, "kenney_" + pack, "Audio", name + ".ogg"))
+    if x.ndim > 1:
+        x = x.mean(1)
+    return resample_poly(x, SR, sr) if sr != SR else x
+pu = fade(kpack("digital-audio", "powerUp7"), 0.002, 0.15)
+ph = fade(kpack("digital-audio", "phaserUp6"), 0.002, 0.15)
+ff = fade(ken("forceField_004"), 0.01, 0.3)
+n = max(len(pu), len(ph), len(ff)) + int(0.3 * SR)
+sus = np.zeros(n)
+sus[: len(pu)] += level(pu, -15)
+sus[int(0.05 * SR): int(0.05 * SR) + len(ph)] += level(ph, -18)
+sus[int(0.1 * SR): int(0.1 * SR) + len(ff)] += level(ff, -17)
+sus[: int(0.6 * SR)] += level(crackle(int(0.6 * SR), 50), -22)
+save("sus_start", fade(level(sus, -13), 0.001, 0.3))

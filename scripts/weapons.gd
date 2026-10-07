@@ -12,14 +12,18 @@ extends RefCounted
 ## behind you: the dart flies backward, the balloon drops right behind.
 ##   surge   — Battery Surge: a fresh battery. Faster than boost for a few
 ##             seconds, full meter, and any car you touch gets zapped.
+##   sus     — Track-Sus: invincibility. A fedora, a red-then-gold glow,
+##             perfect handling and huge top speed for 5 s; nearby cars get
+##             pulled in and knocked out (+1 s each). The fuller your boost
+##             meter, the stronger the pull (RCCar.start_track_sus).
 ##   drone   — Drone Attack: a drone flies to the leader and knocks them into
 ##             a spin; the fuller your boost meter, the longer (DroneAttack).
 ## Who gets what depends on your place: the further back, the better.
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
-		"magnet": "MAGNET", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK"}
+		"magnet": "MAGNET", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
-		"magnet": Color(1.0, 0.25, 0.3), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2)}
+		"magnet": Color(1.0, 0.25, 0.3), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
@@ -32,6 +36,7 @@ static func roll(place: int, total: int) -> String:
 		"magnet": lerpf(0.0, 0.2, back),   # catch-up items: never for the leader
 		"surge": lerpf(0.0, 0.16, back),
 		"drone": 0.0 if back < 0.3 else lerpf(0.0, 0.12, back),   # for the back of the pack
+		"sus": 0.0 if back < 0.45 else lerpf(0.0, 0.09, back),    # rare, way back only
 	}
 	var sum := 0.0
 	for k in weights:
@@ -74,6 +79,8 @@ static func use(car: RCCar) -> void:
 				car.start_tow(magnet_target(car))
 		"surge":
 			car.start_surge()
+		"sus":
+			car.start_track_sus()
 		"drone":
 			var drone := DroneAttack.new()
 			world.add_child(drone)

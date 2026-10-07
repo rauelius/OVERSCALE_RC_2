@@ -103,6 +103,7 @@ func _hit() -> void:
 	_burst(Color(0.55, 0.8, 1.0) if landed else Color(0.45, 1.0, 0.85))
 	if landed and owner_car and is_instance_valid(owner_car):
 		owner_car.item_used.emit("drone_hit")
+		owner_car.scored_hit.emit()
 	target.drone_warning_until = 0
 	queue_free()
 

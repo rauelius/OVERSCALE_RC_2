@@ -10,7 +10,7 @@ func _init() -> void:
 	_save(_build_main(), "res://scenes/test_arena.tscn")
 	_save(_build_menu(), "res://scenes/menu.tscn")
 	_save(_build_level_select(), "res://scenes/level_select.tscn")
-	for spec in [["DriverSelect", "driver_select"], ["GarageScreen", "garage"], ["RecordsScreen", "records"]]:
+	for spec in [["DriverSelect", "driver_select"], ["GarageScreen", "garage"], ["RecordsScreen", "records"], ["GrandPrixSelect", "grand_prix_select"], ["GrandPrixResults", "grand_prix_results"]]:
 		_save(_build_screen(spec[0], "res://scripts/ui/%s.gd" % spec[1]), "res://scenes/%s.tscn" % spec[1])
 	quit()
 

@@ -37,6 +37,14 @@ func _initialize() -> void:
 	if OS.get_environment("CAR") != "":
 		Garage.selected = Garage.index_of(OS.get_environment("CAR"))
 	var track := OS.get_environment("TRACK") if OS.get_environment("TRACK") != "" else "backyard_canyon"
+	# GP=<cup 0..4> [GP_RACE=<0..4>]: a Grand Prix race (12 racers, points).
+	if OS.get_environment("GP") != "":
+		GrandPrix.start(int(OS.get_environment("GP")))
+		GrandPrix.race = int(OS.get_environment("GP_RACE")) if OS.get_environment("GP_RACE") != "" else 0
+		RaceSetup.mode = "grand_prix"
+		if OS.get_environment("TRACK") == "":
+			track = GrandPrix.track_id()
+		print("GP cup %s race %d track %s nemesis %s rivals %s" % [GrandPrix.current_cup().name, GrandPrix.race, track, GrandPrix.nemesis, GrandPrix.field.filter(func(e): return e.rival).map(func(e): return e.id)])
 	main = load("res://scenes/tracks/%s.tscn" % track).instantiate()
 	root.add_child(main)
 	car = main.get_node("Car")
@@ -153,6 +161,8 @@ func _physics_process(_d: float) -> bool:
 		for line in rm.call("_standings_lines"): print("  ", line)
 		for r in rm.racers:
 			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d jumps=%s knocks=%s" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name], items[r.name], hits[r.name], shields[r.name], jumps.get(r.name, ""), knocks.get(r.name, [])])
+		if GrandPrix.active and not GrandPrix.last_results.is_empty():
+			print("GP RACE POINTS: ", GrandPrix.last_results.map(func(r): return "%s +%d" % [r.name, r.points]))
 		print("  puddles left on track: ", main.get_tree().get_nodes_in_group("cars").size(), " cars; projectiles alive: ", main.find_children("*", "FoamDart", true, false).size())
 		return true
 	return false

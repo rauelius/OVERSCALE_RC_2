@@ -118,6 +118,8 @@ func _process(delta: float) -> void:
 		state = "WALL RIDE"
 	elif car.is_hovering:
 		state = "HOVER"
+	elif car.is_sus():
+		state = "TRACK-SUS!"
 	elif car.is_surging():
 		state = "SURGE!"
 	elif car.is_towing():

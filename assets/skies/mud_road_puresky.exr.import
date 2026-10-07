@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://l6dgiwr82npe"
-path="res://.godot/imported/mud_road_puresky.exr-ecd58a1c0ad79556dc27c77498f41a84.ctex"
+path.bptc="res://.godot/imported/mud_road_puresky.exr-ecd58a1c0ad79556dc27c77498f41a84.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/skies/mud_road_puresky.exr"
-dest_files=["res://.godot/imported/mud_road_puresky.exr-ecd58a1c0ad79556dc27c77498f41a84.ctex"]
+dest_files=["res://.godot/imported/mud_road_puresky.exr-ecd58a1c0ad79556dc27c77498f41a84.bptc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

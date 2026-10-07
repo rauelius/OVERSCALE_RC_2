@@ -7,6 +7,8 @@ extends CanvasLayer
 signal retry_pressed
 signal menu_pressed
 signal reset_pressed
+## Grand Prix: "Next race" (or "Final standings") on the results.
+signal gp_next_pressed
 
 const GOOD := Color(0.35, 1.0, 0.45)
 const BAD := Color(1.0, 0.35, 0.3)
@@ -25,6 +27,10 @@ var _finish: PanelContainer
 var _finish_text: Label
 var _victory: TextureRect
 var _victory_label: Label
+## The player's reaction portrait, bottom-left.
+var reaction: CharacterReactionHUD
+var _defeat: TextureRect
+var _defeat_label: Label
 var _pause: PanelContainer
 var _settings_menu: SettingsMenu
 var _place: Label
@@ -36,7 +42,7 @@ var _items_on := false
 var _roll_left := 0.0
 var _roll_item := ""
 var _roll_tick := 0.0
-const ITEM_ICONS := ["dart", "balloon", "shield", "magnet", "surge", "drone"]
+const ITEM_ICONS := ["dart", "balloon", "shield", "magnet", "surge", "drone", "sus"]
 var _center_timer := 0.0
 var _split_timer := 0.0
 
@@ -169,6 +175,40 @@ func _ready() -> void:
 	_victory_label.visible = false
 	add_child(_victory_label)
 
+	# Your driver's reaction portrait (bottom-left), and their defeat pose for
+	# the results when you finish outside the top 3 (right of the results).
+	reaction = CharacterReactionHUD.new()
+	reaction.name = "CharacterReactionHUD"
+	reaction.visible = false
+	add_child(reaction)
+	move_child(reaction, 0)
+	_defeat = TextureRect.new()
+	_defeat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_defeat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_defeat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_defeat.offset_left = -470
+	_defeat.offset_right = -90
+	_defeat.offset_top = -260
+	_defeat.offset_bottom = 120
+	_defeat.visible = false
+	_defeat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_defeat)
+	_defeat_label = Label.new()
+	_defeat_label.add_theme_font_override("font", PRUI.font("display"))
+	_defeat_label.add_theme_font_size_override("font_size", 34)
+	_defeat_label.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
+	_defeat_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_defeat_label.add_theme_constant_override("outline_size", 8)
+	_defeat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_defeat_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_defeat_label.offset_left = -500
+	_defeat_label.offset_right = -60
+	_defeat_label.offset_top = 130
+	_defeat_label.offset_bottom = 180
+	_defeat_label.text = "NOT THIS TIME..."
+	_defeat_label.visible = false
+	add_child(_defeat_label)
+
 	_pause = _panel()
 	var pbox := _pause.get_child(0) as VBoxContainer
 	var ptitle := _label(pbox, "PAUSED", 48)
@@ -191,6 +231,28 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(self)
+
+
+## Grand Prix: the cup and race number, and who your nemesis is, at the start.
+func show_gp_intro(cup_name: String, race_index: int, nemesis_name: String) -> void:
+	var l := PRUI.label(self, "%s  ·  RACE %d / 5" % [cup_name.to_upper(), race_index + 1], 28, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	l.offset_left = -400
+	l.offset_right = 400
+	l.offset_top = 180
+	l.offset_bottom = 220
+	var n := PRUI.label(self, "YOUR NEMESIS: %s" % nemesis_name.to_upper(), 22, "heavy", Color(1.0, 0.45, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
+	n.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	n.offset_left = -400
+	n.offset_right = 400
+	n.offset_top = 222
+	n.offset_bottom = 254
+	var tw := create_tween()
+	tw.tween_interval(5.0)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.parallel().tween_property(n, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+	tw.tween_callback(n.queue_free)
 
 
 func set_track(track_name: String, laps: int, best_lap: float) -> void:
@@ -303,6 +365,76 @@ func show_victory(driver_id: String, caption: String) -> void:
 	_victory_label.visible = true
 
 
+var _gp_panel: Control
+
+
+## Grand Prix results: this race (place, +points) beside the cup standings,
+## and a button on to the next race (or the final standings).
+func show_gp_results(cup: Dictionary, race_index: int, results: Array, standings: Array, last: bool, nemesis_id: String) -> void:
+	_finish.visible = false
+	if _gp_panel:
+		_gp_panel.queue_free()
+	var root := PRUI.panel(self, Rect2(0, 0, 900, 640), PRUI.PANEL, Color(1, 0.5, 0.1, 0.45))
+	root.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	root.offset_left = -450
+	root.offset_right = 450
+	root.offset_top = -330
+	root.offset_bottom = 310
+	_gp_panel = root
+	var title := PRUI.label(root, "%s  ·  RACE %d OF 5" % [str(cup.name).to_upper(), race_index + 1], 34, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+	title.position = Vector2(0, 14)
+	title.size = Vector2(900, 44)
+	for side in 2:
+		var x := 40.0 + side * 440.0
+		var head := PRUI.label(root, "THIS RACE" if side == 0 else "STANDINGS", 22, "heavy", PRUI.AMBER)
+		head.position = Vector2(x, 70)
+		var rows: Array = results if side == 0 else standings
+		for i in rows.size():
+			var r: Dictionary = rows[i]
+			var me := str(r.id) == "you"
+			var nem := str(r.id) == nemesis_id
+			var name := str(r.name) + ("  (NEMESIS)" if nem else "")
+			var left := "%2d.  %s" % [i + 1, name]
+			var right := ("+%d" % int(r.points)) if side == 0 else str(int(r.points))
+			var col := PRUI.ORANGE if me else (Color(1.0, 0.45, 0.45) if nem else Color(1, 1, 1, 0.9))
+			var a := PRUI.label(root, left, 21, "medium", col)
+			a.position = Vector2(x, 104 + i * 36)
+			var b := PRUI.label(root, right, 21, "heavy", col, HORIZONTAL_ALIGNMENT_RIGHT)
+			b.position = Vector2(x + 290, 104 + i * 36)
+			b.size = Vector2(90, 30)
+	var next := PRUI.menu_button(root, "FINAL STANDINGS" if last else "NEXT RACE", 300.0)
+	next.position = Vector2(140, 560)
+	next.add_theme_font_size_override("font_size", 28)
+	next.pressed.connect(func(): gp_next_pressed.emit())
+	var quit := PRUI.menu_button(root, "QUIT GRAND PRIX", 300.0)
+	quit.position = Vector2(470, 560)
+	quit.add_theme_font_size_override("font_size", 28)
+	quit.pressed.connect(func(): menu_pressed.emit())
+	next.focus_neighbor_right = next.get_path_to(quit)
+	quit.focus_neighbor_left = quit.get_path_to(next)
+	next.grab_focus.call_deferred()
+	_victory.visible = false
+	_victory_label.visible = false
+
+
+## Shows your driver's reaction portrait and hooks it to the car's events.
+func watch_player(car: RCCar) -> void:
+	if ReactionArt.index_of(car.driver_id) < 0:
+		reaction.visible = false
+		return
+	reaction.watch(car)
+	reaction.visible = true
+
+
+## Finished outside the top 3: your driver's defeat pose next to the results.
+func show_defeat(driver_id: String) -> void:
+	if ReactionArt.index_of(driver_id) < 0:
+		return
+	_defeat.texture = ReactionArt.full(driver_id, "defeat")
+	_defeat.visible = true
+	_defeat_label.visible = true
+
+
 ## The race results; called again as the AI racers cross the line.
 func show_race_finish(lines: Array[String], place: int, first_time: bool) -> void:
 	var text := ["YOU FINISHED %s!" % ordinal(place).to_upper(), ""]
@@ -310,6 +442,7 @@ func show_race_finish(lines: Array[String], place: int, first_time: bool) -> voi
 	_finish_text.text = "\n".join(text)
 	if first_time:
 		_center.text = ""
+		reaction.visible = false
 		_finish.visible = true
 		(_finish.get_child(0).get_child(1) as Button).grab_focus()
 
@@ -324,6 +457,7 @@ func set_off_track(seconds_left: float) -> void:
 
 
 func show_finish(total: float, lap_times: Array[float], best_lap: float, best_total: float, total_record: bool) -> void:
+	reaction.visible = false
 	var lines := ["FINISH!", ""]
 	for i in lap_times.size():
 		if _laps == 0:

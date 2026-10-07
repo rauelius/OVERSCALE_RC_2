@@ -87,7 +87,8 @@ func _physics_process(delta: float) -> void:
 		if car == _owner_car and _age < 0.4:
 			continue
 		if (car.global_position + car.global_basis.y * 0.5).distance_to(global_position) < hit_radius:
-			car.take_hit()
+			if car.take_hit() and is_instance_valid(_owner_car):
+				_owner_car.scored_hit.emit()
 			_pop()
 			return
 

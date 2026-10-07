@@ -42,6 +42,13 @@ signal trick_landed(flips: int, boost_gained: float)
 signal item_dumped(item: String)
 ## Came out of a powerslide with a speed kick (tier 1, 1.5 or 2).
 signal drift_kicked(tier: float)
+## This car's item knocked another car out (a dart, balloon, drone, zap,
+## magnet steal or Track-Sus).
+signal scored_hit
+## Something bad that isn't a spin-out: a puddle slide, a grab, mud.
+signal negative_effect
+## Track-Sus (invincibility) started or ended.
+signal invincible_changed(on: bool)
 ## Hyper boost (drift kick + boost pad + boost button chained) started or ended.
 signal hyper_changed(on: bool)
 ## Scraping along a wall: `amount` 0..1 (0 = stopped scraping), and where.
@@ -157,6 +164,17 @@ var engine_voice := ""
 ## Hyper boost adds this to top speed and boost speed until you touch a wall
 ## or another car.
 @export var hyper_bonus := 7.0
+@export_group("Track-Sus")
+## Track-Sus (the invincibility item): how long it lasts; each car it knocks
+## out adds sus_bonus_time.
+@export var sus_time := 5.0
+@export var sus_bonus_time := 1.0
+## Top speed while it's on.
+@export var sus_speed := 64.0
+## Its pull on nearby cars: reach and strength at an empty meter, and at a
+## full one (it scales with your boost meter).
+@export var sus_reach := Vector2(9.0, 20.0)
+@export var sus_pull := Vector2(10.0, 30.0)
 
 @export_group("Air")
 ## Speed given by a jump, pushing away from whatever you're driving on.
@@ -320,6 +338,7 @@ func _feel() -> Array:
 ## of its own (the set piece moves it, then usually calls respawn()).
 func hold(seconds: float) -> void:
 	held_left = seconds
+	negative_effect.emit()
 	if is_grinding:
 		_end_grind(Vector3.ZERO)
 	is_hovering = false
@@ -424,6 +443,15 @@ var _t_pad := -99.0
 var _t_boost := -99.0
 var _was_boosting := false
 var _spin_total := 1.1
+## Seconds of Track-Sus left (0 = off).
+var sus_left := 0.0
+var _sus_t := 0.0
+var _sus_hits := {}           # car -> msec it can be hit again
+var _fedora: Node3D
+var _sus_overlay: ShaderMaterial
+var _model_top := 1.0
+## Pulls from outside (Track-Sus): added to the motion, fades fast.
+var external_velocity := Vector3.ZERO
 var _last_fall_speed := 0.0
 
 @onready var _body: Node3D = $Body
@@ -522,6 +550,7 @@ func _apply_model() -> void:
 	inst.scale = Vector3.ONE * k
 	var center := box.get_center() * k
 	inst.position = Vector3(-center.x, -box.position.y * k + model_lift, -center.z)
+	_model_top = box.size.y * k + model_lift
 	if rc_rig:
 		_shell_lift = -rc_rig.ground_y * k
 		landed.connect(func(impact: float): rc_rig.kick(-clampf(impact / 14.0, 0.0, 1.0) * 5.0))
@@ -662,6 +691,9 @@ func _physics_process(delta: float) -> void:
 	var pre_velocity := velocity
 	var pre_position := global_position
 	impact_speed = absf(speed)
+	if external_velocity.length_squared() > 0.01:
+		velocity += external_velocity
+		external_velocity = external_velocity.lerp(Vector3.ZERO, 1.0 - exp(-8.0 * delta))
 	move_and_slide()
 	_shove_cars(pre_velocity)
 	_check_wall_hit(pre_velocity)
@@ -703,6 +735,9 @@ func respawn() -> void:
 	_spin_left = 0.0
 	_slip_left = 0.0
 	_surge_left = 0.0
+	if sus_left > 0.0:
+		sus_left = 0.001   # ends on the next tick
+	external_velocity = Vector3.ZERO
 	_end_tow(false)
 	is_drifting = false
 	is_boosting = false
@@ -757,7 +792,7 @@ func slide_speed() -> float:
 
 ## True while boosting from the meter or from a pad/ring.
 func is_turbo() -> bool:
-	return is_boosting or _pad_boost_left > 0.0 or _surge_left > 0.0 or _tow_target != null or _drift_kick_left > 0.0
+	return is_boosting or _pad_boost_left > 0.0 or _surge_left > 0.0 or _tow_target != null or _drift_kick_left > 0.0 or sus_left > 0.0
 
 
 ## Called by boost pads: full boost speed for a moment, no meter needed.
@@ -1083,6 +1118,11 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		_pad_boost_left = 0.0
 		speed = move_toward(speed, 0.0, 22.0 * delta)
 		return
+	if sus_left > 0.0 and throttle >= 0.0:
+		# Track-Sus: massive top speed, no meter used.
+		is_boosting = false
+		speed = move_toward(speed, sus_speed, boost_acceleration * 1.5 * delta)
+		return
 	if _surge_left > 0.0 and throttle >= 0.0:
 		# Battery Surge: faster than boost, no meter used (brake to cancel).
 		is_boosting = false
@@ -1215,6 +1255,8 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 	if on_floor:
 		is_hovering = false
 		var current_grip := (drift_grip if is_drifting else grip) * float(_feel()[0])
+		if sus_left > 0.0:
+			current_grip = maxf(current_grip, grip * 3.0)   # Track-Sus: on rails
 		if _slip_left > 0.0:
 			current_grip *= 0.12   # in a puddle: barely any grip
 		# Just landed: let grip build up instead of snapping to the nose.
@@ -1688,6 +1730,8 @@ func _update_visuals(steer: float, delta: float) -> void:
 # ------------------------------------------------------------ weapons
 
 func _update_weapons(delta: float) -> void:
+	if sus_left > 0.0:
+		_update_sus(delta)
 	_spin_left = maxf(_spin_left - delta, 0.0)
 	_slip_left = maxf(_slip_left - delta, 0.0)
 	if shield_left > 0.0:
@@ -1748,8 +1792,8 @@ func take_hit(seconds := -1.0) -> bool:
 		return false
 	if _spin_left > 0.0:
 		return false
-	if _surge_left > 0.0:
-		return false   # nothing stops a Battery Surge
+	if _surge_left > 0.0 or sus_left > 0.0:
+		return false   # nothing stops a Battery Surge or Track-Sus
 	if is_grinding:
 		_end_grind(velocity * 0.5 + global_basis.y * 3.0)   # knocked off the rail
 		bailed.emit()
@@ -1768,8 +1812,9 @@ func take_hit(seconds := -1.0) -> bool:
 
 ## Driving through a puddle: lose grip and wobble for a moment.
 func slip() -> void:
-	if shield_left > 0.0 or _spin_left > 0.0 or in_cannon_flight():
+	if shield_left > 0.0 or _spin_left > 0.0 or in_cannon_flight() or sus_left > 0.0:
 		return
+	negative_effect.emit()
 	_slip_left = slip_time
 	_slip_seen = true
 	Weapons.play_at(get_parent(), global_position, "splash", -8.0)
@@ -1879,7 +1924,134 @@ func _zap_nearby() -> void:
 		if (other.global_position + other.global_basis.y * 0.5).distance_to(me) < model_length * 1.25:
 			_zapped[other] = true
 			Weapons.play_at(get_parent(), other.global_position, "zap", 0.0)
-			other.take_hit()
+			if other.take_hit():
+				scored_hit.emit()
+
+
+## Track-Sus: a fedora drops onto the car, it glows red then gold, and for
+## sus_time seconds it's untouchable, handles perfectly and tops out at
+## sus_speed. Cars nearby get pulled in (harder the fuller your meter) and
+## knocked into a spin; each one adds sus_bonus_time.
+func start_track_sus() -> void:
+	var was := sus_left > 0.0
+	sus_left = maxf(sus_left, 0.0) + sus_time
+	_sus_t = 0.0 if not was else _sus_t
+	_sus_hits.clear()
+	_end_tow(false)
+	_spin_left = 0.0
+	_slip_left = 0.0
+	if is_grinding:
+		pass
+	_ensure_fedora()
+	_fedora.visible = true
+	_set_sus_overlay(true)
+	Weapons.play_at(get_parent(), global_position, "sus_start", 0.0)
+	if not was:
+		invincible_changed.emit(true)
+
+
+func is_sus() -> bool:
+	return sus_left > 0.0
+
+
+func _update_sus(delta: float) -> void:
+	sus_left -= delta
+	_sus_t += delta
+	if sus_left <= 0.0:
+		sus_left = 0.0
+		if _fedora:
+			_fedora.visible = false
+		_set_sus_overlay(false)
+		invincible_changed.emit(false)
+		return
+	# Red as it kicks in, then gold; it pulses, and flickers in the last second.
+	var gold := clampf((_sus_t - 0.35) / 0.5, 0.0, 1.0)
+	var col := Color(1.0, 0.12, 0.08).lerp(Color(1.0, 0.72, 0.15), gold)
+	var pulse := 0.75 + 0.25 * sin(_sus_t * 12.0)
+	if sus_left < 1.0:
+		pulse *= 0.5 + 0.5 * sin(_sus_t * 40.0)
+	if _sus_overlay:
+		_sus_overlay.set_shader_parameter("color", col)
+		_sus_overlay.set_shader_parameter("strength", 2.2 * pulse)
+	if _fedora:
+		_fedora.rotation.y += delta * 2.0
+	# The pull: nearby cars drawn in, and knocked out when they arrive.
+	var power := clampf(boost / 100.0, 0.0, 1.0)
+	var reach := lerpf(sus_reach.x, sus_reach.y, power)
+	var pull := lerpf(sus_pull.x, sus_pull.y, power)
+	var me := global_position
+	var now := Time.get_ticks_msec()
+	for c in Weapons.cars(get_tree()):
+		var other := c as RCCar
+		if other == self or other.in_cannon_flight() or other.is_sus():
+			continue
+		var rel := me - other.global_position
+		var d := rel.length()
+		if d > reach or d < 0.01:
+			continue
+		var flat := rel - other.global_basis.y * rel.dot(other.global_basis.y)
+		other.external_velocity += flat.normalized() * pull * (1.0 - d / reach * 0.5) * delta * 4.0
+		if d < model_length * 1.3 and int(_sus_hits.get(other, 0)) < now:
+			_sus_hits[other] = now + 1500
+			other.external_velocity += (-flat.normalized() + Vector3.UP * 0.4) * 9.0   # knocked away
+			if other.take_hit(1.4):
+				sus_left += sus_bonus_time
+				scored_hit.emit()
+				Weapons.play_at(get_parent(), other.global_position, "zap", 0.0)
+
+
+func _ensure_fedora() -> void:
+	if _fedora:
+		return
+	_fedora = Node3D.new()
+	_fedora.name = "Fedora"
+	var felt := StandardMaterial3D.new()
+	felt.albedo_color = Color(0.09, 0.08, 0.08)
+	felt.roughness = 0.8
+	var band := StandardMaterial3D.new()
+	band.albedo_color = Color(0.75, 0.08, 0.06)
+	band.roughness = 0.5
+	band.emission_enabled = true
+	band.emission = Color(1.0, 0.2, 0.05)
+	band.emission_energy_multiplier = 0.6
+	var parts := [
+		[0.40, 0.42, 0.035, 0.0, felt],      # brim
+		[0.21, 0.25, 0.26, 0.15, felt],      # crown
+		[0.255, 0.255, 0.07, 0.07, band],    # band
+	]
+	for p in parts:
+		var m := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = p[0]
+		cm.bottom_radius = p[1]
+		cm.height = p[2]
+		cm.radial_segments = 24
+		m.mesh = cm
+		m.position.y = p[3]
+		m.material_override = p[4]
+		_fedora.add_child(m)
+	var dent := MeshInstance3D.new()      # the pinch on top
+	var dm := BoxMesh.new()
+	dm.size = Vector3(0.06, 0.04, 0.3)
+	dent.mesh = dm
+	dent.position.y = 0.28
+	dent.material_override = band
+	_fedora.add_child(dent)
+	_fedora.scale = Vector3.ONE * (model_length / 2.1) * 1.15
+	_fedora.position = Vector3(0, _model_top - 0.02, model_length * 0.04)
+	_fedora.rotation.z = 0.12
+	_body.add_child(_fedora)
+
+
+func _set_sus_overlay(on: bool) -> void:
+	if on and _sus_overlay == null:
+		_sus_overlay = ShaderMaterial.new()
+		_sus_overlay.shader = preload("res://shaders/sus_glow.gdshader")
+	for mi in _body.find_children("*", "MeshInstance3D", true, false):
+		var g := mi as MeshInstance3D
+		if _fedora and _fedora.is_ancestor_of(g):
+			continue
+		g.material_overlay = _sus_overlay if on else null
 
 
 ## Magnet: lock on to `target` and get towed toward it.
@@ -1975,6 +2147,8 @@ func _end_tow(slingshot: bool) -> void:
 		# Steal some of their boost (a shield blocks the steal) and shoot past.
 		if t.shield_left <= 0.0:
 			var taken := minf(t.boost, magnet_steal)
+			if taken > 1.0:
+				scored_hit.emit()
 			t._set_boost(t.boost - taken)
 			_set_boost(boost + taken)
 		_pad_boost_left = pad_boost_time

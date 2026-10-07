@@ -50,7 +50,9 @@ func _ready() -> void:
 	mark.size = Vector2(54, 72)
 	mark.cell = 14
 	add_child(mark)
-	var title := PRUI.label(self, "SELECT TRACK", 66, "display")
+	if RaceSetup.mode == "grand_prix":
+		RaceSetup.mode = "race"   # Arcade: any track, quick race or time trial
+	var title := PRUI.label(self, "ARCADE MODE", 66, "display")
 	title.position = Vector2(92, 12)
 	var who := Roster.current()
 	var car: Dictionary = Garage.CARS[maxi(Garage.selected, 0)]
