@@ -1,0 +1,1 @@
+# KayKit's forest_texture.png: the trunk strip repainted brown (Oct 6) to match Rauel's concept; the rest is as shipped.

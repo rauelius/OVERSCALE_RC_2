@@ -24,3 +24,13 @@ Cuts are made by `tools/cut_library_sounds.py` (it lists the exact source file a
 royalty-free, commercial use allowed, no attribution required, unlimited projects.
 Not allowed: AI/ML training, or redistributing the sounds on their own.
 Crediting the sound designers anyway is a nice touch for the game's credits.
+
+# Art from outside the project (all CC0, no credit required)
+
+| What | Where | Source |
+|---|---|---|
+| Garage backdrop (menus) | `assets/ui/garage_hdri.exr` | Poly Haven, *Abandoned Garage* |
+| Gillette Castle sky | `assets/skies/rural_asphalt_road.exr` | Poly Haven, *Rural Asphalt Road* (re-saved ZIP EXR) |
+| Round trees, bushes, rocks, grass | `assets/nature/kaykit/` | KayKit Forest Nature Pack 1.0, Kay Lousberg (trunk colour repainted brown) |
+| Pines | `assets/nature/kenney/` | Kenney Nature Kit 2.1 (leaves recoloured green in the track builder) |
+| Fonts | `assets/fonts/` | Barlow Condensed (SIL Open Font License, see OFL.txt) |

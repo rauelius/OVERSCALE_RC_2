@@ -81,6 +81,7 @@ const FUN := [Color(0.95, 0.3, 0.3), Color(0.25, 0.55, 0.95), Color(1.0, 0.8, 0.
 
 func _init() -> void:
 	rng.seed = 2026
+	_krng.seed = 7
 	_root = Node3D.new()
 	_configure()
 	_root.name = TRACK_NAME.replace(" ", "").replace("'", "")
@@ -97,6 +98,7 @@ func _init() -> void:
 		_terrain()
 	print("  roads + ground: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	_features()
+	_roadside_dressing()
 	print("  features: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	_race_objects()
 	_car_camera_hud()
@@ -1071,6 +1073,9 @@ func _trees(count: int, x0: float, z0: float, x1: float, z1: float, ok: Callable
 			cx.append(Transform3D(Basis.from_scale(Vector3(r, r * 1.15, r)), Vector3(x, gy + h * 0.6 + r * 0.7, z)))
 		cc.append(crown_a.lerp(crown_b, rng.randf()))
 	var g := _group("Trees", parent)
+	if LOOK.get("nature", false):
+		_kit_trees(tx, cc, conifer, g)
+		return tx.size()
 	_scatter("Trunks", _cyl(0.6, 1.0, 0.4, 6), _mat(Color(0.35, 0.24, 0.14)), tx, [], g)
 	var crown: Mesh = _cyl(1.0, 1.0, 0.0, 8) if conifer else _sphere(1.0, 8)
 	_scatter("Crowns", crown, _vertex_color_mat(0.9), cx, cc, g)
@@ -1090,7 +1095,186 @@ func _rocks(count: int, x0: float, z0: float, x1: float, z1: float, ok: Callable
 			continue
 		var r := rng.randf_range(size.x, size.y)
 		rx.append(Transform3D(Basis.from_scale(Vector3(r, r * 0.7, r * 1.1)).rotated(Vector3.UP, rng.randf() * TAU), Vector3(x, gy + r * 0.2, z)))
+	if LOOK.get("nature", false):
+		_kit_scatter("Rocks", KIT_ROCKS, rx, [], parent, 1.6)
+		return
 	_scatter("Rocks", _sphere(1.0, 6), _mat(color, 0.95), rx, [], parent)
+
+
+# ------------------------------------------------- nature kits (new look)
+## Models from the CC0 nature kits in assets/nature (KayKit Forest Nature,
+## Kenney Nature Kit), used instead of the cone-and-ball trees when
+## LOOK.nature is on. Each is merged into one mesh, sat on y = 0, centred,
+## and scaled so its height (trees) or width (bushes, rocks) is 1.
+const KIT_ROUND := ["kaykit/Tree_1_A_Color1.gltf", "kaykit/Tree_1_B_Color1.gltf", "kaykit/Tree_1_C_Color1.gltf"]
+const KIT_PINES := ["kenney/tree_pineTallA_detailed.glb", "kenney/tree_pineTallB_detailed.glb", "kenney/tree_pineTallC_detailed.glb", "kenney/tree_pineRoundA.glb", "kenney/tree_pineRoundC.glb"]
+const KIT_BUSHES := ["kaykit/Bush_1_A_Color1.gltf", "kaykit/Bush_1_C_Color1.gltf", "kaykit/Bush_3_A_Color1.gltf", "kaykit/Bush_3_B_Color1.gltf"]
+const KIT_ROCKS := ["kaykit/Rock_1_A_Color1.gltf", "kaykit/Rock_1_E_Color1.gltf", "kaykit/Rock_3_A_Color1.gltf", "kaykit/Rock_3_E_Color1.gltf"]
+const KIT_GRASS := ["kaykit/Grass_1_A_Color1.gltf", "kaykit/Grass_2_A_Color1.gltf"]
+## Kenney's pines come teal and "metal": they get these instead.
+const PINE_LEAF := Color(0.16, 0.34, 0.15)
+const PINE_BARK := Color(0.36, 0.24, 0.16)
+var _kit_cache := {}
+## Its own random numbers, so turning the new look on doesn't move anything
+## else the builder places at random.
+var _krng := RandomNumberGenerator.new()
+
+func _kit_mesh(rel: String, by_height := true) -> ArrayMesh:
+	var key := rel + str(by_height)
+	if _kit_cache.has(key):
+		return _kit_cache[key]
+	var scene := (load("res://assets/nature/" + rel) as PackedScene).instantiate()
+	var parts: Array = []   # [mesh, surface, transform]
+	var stack: Array = [[scene, Transform3D.IDENTITY]]
+	var box := AABB()
+	var first := true
+	while not stack.is_empty():
+		var it: Array = stack.pop_back()
+		var n: Node = it[0]
+		var xf: Transform3D = it[1]
+		if n is Node3D and n != scene:
+			xf = xf * (n as Node3D).transform
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+			var m := (n as MeshInstance3D).mesh
+			for si in m.get_surface_count():
+				parts.append([m, si, xf, (n as MeshInstance3D).get_surface_override_material(si)])
+			var b := xf * m.get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		for c in n.get_children():
+			stack.append([c, xf])
+	var k := 1.0 / maxf(box.size.y if by_height else maxf(box.size.x, box.size.z), 0.001)
+	var fit := Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k))
+	var out := ArrayMesh.new()
+	for part in parts:
+		var m: Mesh = part[0]
+		var si: int = part[1]
+		var xf: Transform3D = fit * (part[2] as Transform3D)
+		var arrays := m.surface_get_arrays(si)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in verts.size():
+			verts[i] = xf * verts[i]
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		if arrays[Mesh.ARRAY_NORMAL] != null:
+			var nb := xf.basis.inverse().transposed()
+			var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for i in norms.size():
+				norms[i] = (nb * norms[i]).normalized()
+			arrays[Mesh.ARRAY_NORMAL] = norms
+		arrays[Mesh.ARRAY_TANGENT] = null
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mat: Material = part[3] if part[3] else m.surface_get_material(si)
+		out.surface_set_material(out.get_surface_count() - 1, _kit_material(mat))
+	_kit_cache[key] = out
+	return out
+
+## Matte, takes the per-tree tint (instance colour), and recolours Kenney's
+## teal leaves.
+func _kit_material(src: Material) -> StandardMaterial3D:
+	var m: StandardMaterial3D = (src.duplicate() as StandardMaterial3D) if src is StandardMaterial3D else StandardMaterial3D.new()
+	m.metallic = 0.0
+	m.roughness = 0.9
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	var nm := String(src.resource_name if src else "").to_lower()
+	if nm.begins_with("leaf"):
+		m.albedo_color = PINE_LEAF
+	elif nm.begins_with("wood"):
+		m.albedo_color = PINE_BARK
+	return m
+
+## Scatter several model variants: instances are split between them.
+func _kit_scatter(node_name: String, models: Array, xforms: Array, colors: Array, parent: Node, size_scale := 1.0, by_height := false, shadows := true) -> void:
+	var buckets: Array = []
+	for i in models.size():
+		buckets.append([[], []])
+	for i in xforms.size():
+		var b: Array = buckets[_krng.randi() % models.size()]
+		var t: Transform3D = xforms[i]
+		(b[0] as Array).append(Transform3D(t.basis.scaled(Vector3.ONE * size_scale), t.origin))
+		(b[1] as Array).append(colors[i] if i < colors.size() else Color(1, 1, 1))
+	for i in models.size():
+		var b: Array = buckets[i]
+		if (b[0] as Array).is_empty():
+			continue
+		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("%s%d" % [node_name, i], _kit_mesh(models[i], by_height), b[0], b[1])
+		if not shadows:
+			mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(mm, parent)
+
+## The same tree spots as the old trees: one model each, as tall as the old
+## tree, turned at random; a light tint keeps a forest from looking stamped.
+func _kit_trees(trunks: Array, tints: Array, conifer: bool, g: Node) -> void:
+	var xf: Array = []
+	var col: Array = []
+	for i in trunks.size():
+		var t: Transform3D = trunks[i]
+		var h := t.basis.get_scale().y / 0.6                 # the old trunk was 0.6 x height
+		var base := t.origin - Vector3.UP * h * 0.3
+		h *= 1.25 if conifer else 1.05
+		var w := _krng.randf_range(0.9, 1.15)
+		xf.append(Transform3D(Basis.from_scale(Vector3(w, 1.0, w) * h).rotated(Vector3.UP, _krng.randf() * TAU), base))
+		var v := _krng.randf_range(0.82, 1.08)
+		col.append(Color(v, v * _krng.randf_range(0.97, 1.03), v * 0.95))
+	_kit_scatter("Pines" if conifer else "Trees", KIT_PINES if conifer else KIT_ROUND, xf, col, g, 1.0, true)
+
+## Bushes, rocks and grass tufts along the roadsides (new look only), on
+## ground near road level; DRESS_OK(x, z, ground_y) can veto spots
+## (inside buildings, in water).
+var DRESS_OK: Callable = func(_x, _z, _gy): return true
+func _roadside_dressing() -> void:
+	if not LOOK.get("nature", false) or dense.is_empty():
+		return
+	var g := _group("Roadside", _root)
+	var bush: Array = []
+	var rock: Array = []
+	var grass: Array = []
+	var bc: Array = []
+	var step := 2.4
+	var d := 0.0
+	var i := 0
+	while i < dense.size() - 1:
+		var s0: Dictionary = dense[i]
+		var s1: Dictionary = dense[i + 1]
+		i += 1
+		if int(s0.gap) == 1 or int(s0.fill) == 0:
+			continue
+		var p0: Vector3 = s0.p
+		var p1: Vector3 = s1.p
+		var fwd := Vector3(p1.x - p0.x, 0, p1.z - p0.z)
+		if fwd.length() < 0.01:
+			continue
+		d += fwd.length()
+		if d < step:
+			continue
+		d = 0.0
+		fwd = fwd.normalized()
+		var right := fwd.cross(Vector3.UP)
+		for side in [-1.0, 1.0]:
+			for k in 3:
+				var off := float(s0.w) * 0.5 + _krng.randf_range(1.8, 10.0)
+				var q: Vector3 = p0 + right * side * off + fwd * _krng.randf_range(-1.5, 1.5)
+				if _road_clear(q.x, q.z) < 1.8:
+					continue
+				var gy := _ground_at(q.x, q.z)
+				if absf(gy - p0.y) > 2.0 or not DRESS_OK.call(q.x, q.z, gy):
+					continue
+				var roll := _krng.randf()
+				var yaw := Basis(Vector3.UP, _krng.randf() * TAU)
+				if roll < 0.38:
+					var r := _krng.randf_range(1.6, 3.8)
+					bush.append(Transform3D(yaw.scaled(Vector3(r, r * _krng.randf_range(0.8, 1.1), r)), Vector3(q.x, gy - 0.1, q.z)))
+					var v := _krng.randf_range(0.8, 1.05)
+					bc.append(Color(v, v, v * 0.92))
+				elif roll < 0.5:
+					var r := _krng.randf_range(0.6, 1.8)
+					rock.append(Transform3D(yaw.scaled(Vector3.ONE * r), Vector3(q.x, gy - 0.15 * r, q.z)))
+				elif roll < 0.9:
+					var r := _krng.randf_range(0.8, 1.4)
+					grass.append(Transform3D(yaw.scaled(Vector3.ONE * r), Vector3(q.x, gy - 0.05, q.z)))
+	_kit_scatter("Bushes", KIT_BUSHES, bush, bc, g)
+	_kit_scatter("Stones", KIT_ROCKS, rock, [], g)
+	_kit_scatter("Grass", KIT_GRASS, grass, [], g, 1.0, true, false)
 
 
 # ---------------------------------------------------------------- race
