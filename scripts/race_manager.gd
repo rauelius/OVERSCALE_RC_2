@@ -206,6 +206,10 @@ func _build_grid() -> void:
 	var kicks := _kicker_spots()
 	var scene: PackedScene = load("res://scenes/car.tscn")
 	var drivers := _bot_drivers(count - 1)
+	# Racers sharing a car get its other factory colours (player's car first).
+	var car_uses := {}
+	if Garage.selected >= 0:
+		car_uses[Garage.selected] = 1
 	var b := 0
 	for k in count:
 		if k == player_slot:
@@ -222,7 +226,12 @@ func _build_grid() -> void:
 			# One of the other drivers, in one of their own cars, with their tune.
 			shown = str(who.first) if str(who.first) != "" else str(who.last)
 			var pool: Array = who.cars
-			Garage.apply(bot, Garage.index_of(str(pool[_bot_rng.randi() % pool.size()])))
+			var ci := Garage.index_of(str(pool[_bot_rng.randi() % pool.size()]))
+			Garage.apply(bot, ci)
+			var used := int(car_uses.get(ci, 0))
+			var paints := Garage.paints_of(Garage.CARS[ci])
+			bot.paint_color = paints[used % paints.size()]
+			car_uses[ci] = used + 1
 			bot.driver_id = who.id
 			DriverTune.apply(bot, who)
 		bot.name = "Bot_" + shown.replace(" ", "")

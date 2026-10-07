@@ -80,6 +80,7 @@ func _physics_process(_d: float) -> bool:
 			knocks[nm] = [0, 0]
 			(r.car as RCCar).wall_hit.connect(func(_v): knocks[nm][0] += 1)
 			(r.car as RCCar).car_bumped.connect(func(_v): knocks[nm][1] += 1)
+			(r.car as RCCar).hyper_changed.connect(func(on): events.append("f=%d %s hyper %s (speed %.1f)" % [f, nm, "ON" if on else "off", (r.car as RCCar).speed]))
 			items[nm] = {}
 			hits[nm] = 0
 			shields[nm] = 0

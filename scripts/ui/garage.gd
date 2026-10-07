@@ -33,7 +33,7 @@ func _ready() -> void:
 	_pool = Garage.pool_for(d)
 	if not Garage.selected in _pool:
 		Garage.choose(_pool[0])
-	_paint_i = maxi(PAINTS.find(Garage.paint), 0)
+	_paint_i = _paint_index(Garage.CARS[Garage.selected], Garage.paint)
 
 	_backdrop = GarageBackdrop.new()
 	add_child(_backdrop)
@@ -120,11 +120,27 @@ func _ready() -> void:
 		music.add_menu_sounds(self)
 
 
+## The paints to cycle through for a car: its factory colours, then the
+## custom swatches. Index 0 is the car's own colour (saved as "no paint").
+func _paints_for(c: Dictionary) -> Array:
+	var out: Array = [Color(0, 0, 0, 0)]
+	var factory := Garage.paints_of(c)
+	for k in range(1, factory.size()):
+		out.append(factory[k])
+	for k in range(1, PAINTS.size()):
+		out.append(PAINTS[k])
+	return out
+
+
+func _paint_index(c: Dictionary, col: Color) -> int:
+	return maxi(_paints_for(c).find(col), 0)
+
+
 func _show(idx: int) -> void:
 	_shown = idx
 	var c: Dictionary = Garage.CARS[idx]
 	var mine := idx == Garage.selected
-	var paint: Color = PAINTS[_paint_i] if mine else Color(0, 0, 0, 0)
+	var paint: Color = _paints_for(c)[_paint_i] if mine else Color(0, 0, 0, 0)
 	_backdrop.show_car(idx, paint)
 	_name.text = str(c.name).to_upper()
 	_kind.text = "CLASSIC  ·  ANY DRIVER" if c.get("classic", false) else "ROSTER CAR"
@@ -140,9 +156,15 @@ func _show(idx: int) -> void:
 func _update_paint() -> void:
 	var c: Dictionary = Garage.CARS[_shown]
 	var mine := _shown == Garage.selected
-	var col: Color = PAINTS[_paint_i] if mine and _paint_i > 0 else c.paint
+	var list := _paints_for(c)
+	var i := _paint_i if mine else 0
+	var col: Color = list[i] if i > 0 else c.paint
 	_swatch.color = col
-	_paint_label.text = ("PAINT: CUSTOM" if mine and _paint_i > 0 else "PAINT: FACTORY") + ("   (X TO CHANGE)" if mine else "")
+	var factory := Garage.paints_of(c).size()
+	var what := "CUSTOM"
+	if i < factory:
+		what = "FACTORY" if factory == 1 else "FACTORY %d OF %d" % [i + 1, factory]
+	_paint_label.text = "PAINT: " + what + ("   (X TO CHANGE)" if mine else "")
 
 
 func _take(idx: int) -> void:
@@ -157,10 +179,11 @@ func _take(idx: int) -> void:
 func _cycle_paint() -> void:
 	if _shown != Garage.selected:
 		_take(_shown)
-	_paint_i = (_paint_i + 1) % PAINTS.size()
-	Garage.set_paint(PAINTS[_paint_i])
 	var c: Dictionary = Garage.CARS[_shown]
-	_backdrop.set_paint(PAINTS[_paint_i] if _paint_i > 0 else c.paint)
+	var list := _paints_for(c)
+	_paint_i = (_paint_i + 1) % list.size()
+	Garage.set_paint(list[_paint_i])
+	_backdrop.set_paint(list[_paint_i] if _paint_i > 0 else c.paint)
 	_update_paint()
 
 

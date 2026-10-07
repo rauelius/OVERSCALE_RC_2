@@ -42,6 +42,10 @@ signal trick_landed(flips: int, boost_gained: float)
 signal item_dumped(item: String)
 ## Came out of a powerslide with a speed kick (tier 1, 1.5 or 2).
 signal drift_kicked(tier: float)
+## Hyper boost (drift kick + boost pad + boost button chained) started or ended.
+signal hyper_changed(on: bool)
+## Scraping along a wall: `amount` 0..1 (0 = stopped scraping), and where.
+signal scraping(amount: float, point: Vector3, normal: Vector3)
 ## A slam in the air: toward the ground (to_wall false) or onto a wall.
 signal slammed(to_wall: bool)
 
@@ -58,13 +62,12 @@ signal slammed(to_wall: bool)
 @export var model_lift := 0.0
 ## If the model has its own wheels, hide the placeholder wheels.
 @export var model_has_wheels := true
-## Body color, for models made by tools/convert_car.py (their body texture
-## marks which parts are paint). Other models keep their own colors.
+## Body color: the "Paint" material of a painted shell, or the paint mask of
+## a model made by tools/convert_car.py. Other models keep their own colors.
 @export var paint_color := Color(0.95, 0.36, 0.07):
 	set(value):
 		paint_color = value
-		if _paint_mat:
-			_paint_mat.set_shader_parameter("paint_color", value)
+		tint(_paint_mat, value)
 		if rc_rig:
 			rc_rig.set_paint(value)
 ## Use the car picked in the main menu (turned off for AI racers).
@@ -75,10 +78,22 @@ var car_class := "medium"
 @export var mass := 1.0
 ## Who's driving (a Roster id; "" = nobody in particular).
 var driver_id := ""
+## Engine sound (CarAudio.VOICES key; "" = the default Mustang). Set by Garage.apply.
+var engine_voice := ""
 
 @export_group("Weapons")
 ## How long a hit spins you out (seconds).
 @export var spin_time := 1.1
+@export_group("Walls")
+## Slide along walls with sparks (false = the old behaviour: a head-on hit
+## stops you).
+@export var wall_scrape := true
+## Speed kept when you hit a wall dead-on (glancing hits keep more). The car
+## turns to run along the wall instead of stopping.
+@export var wall_keep_head_on := 0.5
+## Speed lost per second while scraping along a wall.
+@export var wall_scrape_drag := 9.0
+@export_group("Weapons")
 ## How long a puddle makes you slide.
 @export var slip_time := 1.2
 ## How long a shield lasts if nothing hits it.
@@ -134,6 +149,14 @@ var driver_id := ""
 @export var boost_acceleration := 70.0
 ## Boost meter spent per second while boosting.
 @export var boost_drain_rate := 40.0
+## Meter a boost pad adds as you cross it (half a bar).
+@export var pad_boost_meter := 50.0
+## Hyper boost: a drift kick, a boost pad and the boost button all within
+## this many seconds of each other.
+@export var hyper_window := 3.0
+## Hyper boost adds this to top speed and boost speed until you touch a wall
+## or another car.
+@export var hyper_bonus := 7.0
 
 @export_group("Air")
 ## Speed given by a jump, pushing away from whatever you're driving on.
@@ -383,7 +406,7 @@ var _since_land := 99.0
 # Wheels inside the 3D model (named Wheel_FL / FR / RL / RR), if it has them.
 var _model_wheels := {}
 var _model_wheel_radius := 0.3
-var _paint_mat: ShaderMaterial
+var _paint_mat: Material
 const PAINT_SHADER := preload("res://shaders/car_paint.gdshader")
 var _wheel_spin := 0.0
 var _visual_steer := 0.0
@@ -391,6 +414,16 @@ var _visual_steer := 0.0
 var rc_rig: RCRig
 ## How far the shell sits above where it used to (the RC rig's big wheels).
 var _shell_lift := 0.0
+## A Drone Attack is coming for this car until this time (msec): HUD warning.
+var drone_warning_until := 0
+## True while hyper boost is on (see hyper_window).
+var is_hyper := false
+var _clock := 0.0
+var _t_kick := -99.0
+var _t_pad := -99.0
+var _t_boost := -99.0
+var _was_boosting := false
+var _spin_total := 1.1
 var _last_fall_speed := 0.0
 
 @onready var _body: Node3D = $Body
@@ -414,6 +447,15 @@ func _ready() -> void:
 	if model:
 		_apply_model()
 	_setup_effects()
+	if OS.has_environment("OLD_WALLS"):
+		wall_scrape = false   # tests: the old stop-dead walls
+	if OS.has_environment("NO_HYPER"):
+		hyper_window = -1.0
+	wall_hit.connect(func(_i: float): end_hyper())
+	car_bumped.connect(func(_i: float): end_hyper())
+	hit_taken.connect(end_hyper)
+	respawning.connect(end_hyper)
+	bailed.connect(end_hyper)
 	_maybe_headlights.call_deferred()
 
 
@@ -501,13 +543,22 @@ func _setup_paint(inst: Node3D) -> void:
 		rc_rig.set_paint(paint_color)
 
 
-## A converted body has one textured material whose alpha marks the paint.
-## Swap it for the paint shader so the paint color can change. Returns the
-## material (null if the model isn't a converted one). Also used by the menu.
-static func make_paintable(inst: Node3D, color: Color) -> ShaderMaterial:
+## Makes the body's paint recolourable. A painted shell (Rauel's, Oct 7) has
+## a material named "Paint": it gets its own copy in `color`. A converted body
+## has one textured material whose alpha marks the paint: it's swapped for the
+## paint shader. Returns the material to pass to tint() (null if the model has
+## neither). Also used by the menus.
+static func make_paintable(inst: Node3D, color: Color) -> Material:
 	var body := inst.find_child("Body", true, false) as MeshInstance3D
 	if body == null or body.mesh == null:
 		return null
+	for i in body.mesh.get_surface_count():
+		var m := body.mesh.surface_get_material(i)
+		if m and m.resource_name == "Paint" and m is BaseMaterial3D:
+			var own := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
+			own.albedo_color = color
+			body.set_surface_override_material(i, own)
+			return own
 	var src := body.mesh.surface_get_material(0) as BaseMaterial3D
 	if src == null or src.albedo_texture == null:
 		return null
@@ -519,6 +570,14 @@ static func make_paintable(inst: Node3D, color: Color) -> ShaderMaterial:
 	mat.set_shader_parameter("paint_color", color)
 	body.set_surface_override_material(0, mat)
 	return mat
+
+
+## Sets the colour on a material from make_paintable().
+static func tint(mat: Material, color: Color) -> void:
+	if mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("paint_color", color)
+	elif mat is BaseMaterial3D:
+		(mat as BaseMaterial3D).albedo_color = color
 
 
 func _measure(root: Node3D) -> AABB:
@@ -562,6 +621,7 @@ func _physics_process(delta: float) -> void:
 	_grind_cooldown_left = maxf(_grind_cooldown_left - delta, 0.0)
 	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
 	_since_land += delta
+	_clock += delta
 	_update_weapons(delta)
 
 	if global_position.y < kill_height:
@@ -607,7 +667,10 @@ func _physics_process(delta: float) -> void:
 	_check_wall_hit(pre_velocity)
 	_keep_speed_over_seams(on_floor, pre_velocity, pre_position, delta)
 	_track_air(on_floor, fall_speed, delta)
-	_sync_speed_after_hits()
+	if wall_scrape:
+		_scrape_walls(pre_velocity, delta)
+	else:
+		_sync_speed_after_hits()
 	_try_start_grind()
 	_update_visuals(steer, delta)
 
@@ -701,6 +764,9 @@ func is_turbo() -> bool:
 func apply_boost_pad() -> void:
 	if _pad_boost_left < pad_boost_time - 0.3:
 		pad_boosted.emit()
+		_set_boost(boost + pad_boost_meter)
+		_t_pad = _clock
+		_check_hyper()
 	_pad_boost_left = pad_boost_time
 	speed = maxf(speed, max_speed)
 
@@ -1003,6 +1069,8 @@ func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
 			speed = minf(maxf(speed, max_speed * 0.8) + drift_kick * tier, boost_speed)
 			_drift_kick_left = 0.25 * tier
 			drift_kicked.emit(tier)
+			_t_kick = _clock
+			_check_hyper()
 
 	if is_drifting and on_floor:
 		_drift_time += delta
@@ -1027,19 +1095,24 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		speed = move_toward(speed, pull, boost_acceleration * delta)
 		return
 	is_boosting = _pressed("boost") and boost > 0.0
+	if is_boosting and not _was_boosting:
+		_t_boost = _clock
+		_check_hyper()
+	_was_boosting = is_boosting
+	var hyper := hyper_bonus if is_hyper else 0.0
 	if is_boosting:
-		speed = move_toward(speed, boost_speed, boost_acceleration * delta)
+		speed = move_toward(speed, boost_speed + hyper, boost_acceleration * delta)
 		_set_boost(boost - boost_drain_rate * delta)
 		return
 	if _pad_boost_left > 0.0:
 		# A boost pad is pushing us: free boost speed, no meter used.
-		speed = move_toward(speed, boost_speed, boost_acceleration * delta)
+		speed = move_toward(speed, boost_speed + hyper, boost_acceleration * delta)
 		return
 
 	if not on_floor:
 		return  # Wheels can't push against air. Keep your momentum.
 
-	var top := max_speed * float(_feel()[1]) + draft_bonus * drafting
+	var top := max_speed * float(_feel()[1]) + draft_bonus * drafting + (hyper_bonus if is_hyper else 0.0)
 	if tractor_until > Time.get_ticks_msec():
 		top = minf(top, tractor_speed)
 	if drafting > 0.3 and throttle > 0.5:
@@ -1306,6 +1379,9 @@ func _shove_cars(before: Vector3) -> void:
 
 ## A hard knock into anything solid that isn't a car or the floor.
 var _wall_cool := 0
+var _scraping := 0.0            # 0..1, how hard we're scraping a wall right now
+var _was_on_wall := false
+var _scrape_normal := Vector3.ZERO
 func _check_wall_hit(before: Vector3) -> void:
 	if not is_on_wall() or Time.get_ticks_msec() < _wall_cool:
 		return
@@ -1319,6 +1395,87 @@ func _check_wall_hit(before: Vector3) -> void:
 	if closing > 6.0:
 		_wall_cool = Time.get_ticks_msec() + 300
 		wall_hit.emit(closing)
+
+
+## Hyper boost: three kinds of boost (drift kick, pad, boost button) chained
+## within hyper_window seconds. Holds until a wall, a car or a hit.
+func _check_hyper() -> void:
+	if is_hyper:
+		return
+	var times := [_t_kick, _t_pad, _t_boost]
+	if times.max() - times.min() <= hyper_window:
+		is_hyper = true
+		hyper_changed.emit(true)
+
+
+func end_hyper() -> void:
+	if is_hyper:
+		is_hyper = false
+		_t_kick = -99.0
+		_t_pad = -99.0
+		_t_boost = -99.0
+		hyper_changed.emit(false)
+
+
+## Hitting a wall: instead of stopping dead, the car turns to run along it,
+## loses some speed (more the straighter you hit it), and scrapes along it
+## with sparks while it keeps touching.
+func _scrape_walls(pre_velocity: Vector3, delta: float) -> void:
+	var touching := false
+	var n := Vector3.ZERO
+	var point := Vector3.ZERO
+	if is_on_wall() and wall_ride_left <= 0.0 and not on_magnetic and _slam_left <= 0.0:
+		n = get_wall_normal()
+		if absf(n.dot(up_direction)) < 0.6:
+			touching = true
+			for i in get_slide_collision_count():
+				var k := get_slide_collision(i)
+				if k.get_collider() is RCCar:
+					touching = false
+					break
+				if absf(k.get_normal().dot(up_direction)) < 0.6:
+					point = k.get_position()
+	if not touching or absf(speed) < 3.0:
+		_was_on_wall = false
+		if _scraping > 0.0:
+			# Contact flickers on and off along a wall: fade out at the last spot.
+			_scraping = move_toward(_scraping, 0.0, delta * 6.0)
+			scraping.emit(_scraping, _scrape_spot(_scrape_normal), _scrape_normal)
+		return
+	var up := up_direction
+	var dir := signf(speed)
+	var forward := -global_basis.z * dir
+	var flat_n := (n - up * n.dot(up)).normalized()
+	var into := clampf(-forward.dot(flat_n), 0.0, 1.0)     # 1 = dead-on
+	if not _was_on_wall:
+		# The hit: keep most of the speed on a glancing blow, half dead-on.
+		var closing := clampf(-pre_velocity.dot(flat_n) / maxf(pre_velocity.length(), 0.1), 0.0, 1.0)
+		speed *= lerpf(1.0, wall_keep_head_on, closing * closing)
+	_was_on_wall = true
+	# Turn the nose to run along the wall.
+	var along := forward - flat_n * forward.dot(flat_n)
+	along -= up * along.dot(up)
+	if along.length() < 0.15:
+		# Straight into it: slide off to whichever side we were already turning.
+		along = up.cross(flat_n) * (signf(_yaw_rate) if absf(_yaw_rate) > 0.05 else (1.0 if randf() < 0.5 else -1.0))
+	along = along.normalized()
+	var angle := forward.signed_angle_to(along, up)
+	if into > 0.05:
+		rotate(up, angle * (1.0 - exp(-14.0 * delta)))
+		_yaw_rate = 0.0
+		velocity += flat_n * 1.5            # ease off the wall so it can't pin us
+	# Scraping costs speed while we keep rubbing.
+	speed = move_toward(speed, 0.0, wall_scrape_drag * delta * (0.4 + into))
+	_scraping = clampf(0.3 + 0.7 * absf(speed) / maxf(max_speed, 1.0), 0.0, 1.0)
+	_scrape_normal = flat_n
+	scraping.emit(_scraping, _scrape_spot(flat_n), flat_n)
+	velocity = velocity.lerp(along * absf(speed) + up * velocity.dot(up), 0.5)
+
+
+## Where the sparks come off: the car's front corner on the wall side.
+func _scrape_spot(wall_normal: Vector3) -> Vector3:
+	var side := -wall_normal * model_length * 0.24
+	return global_position + global_basis.y * (model_length * 0.1 + _shell_lift * 0.6) + side - global_basis.z * model_length * 0.3
 
 
 func _sync_speed_after_hits() -> void:
@@ -1501,8 +1658,9 @@ func _update_visuals(steer: float, delta: float) -> void:
 	_body.rotation.z = lerp_angle(_body.rotation.z, target_roll, t)
 	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))   # snappy tail swing
 	if _spin_left > 0.0:
-		# Spinning out: two full turns, then it eases back straight.
-		_spin_angle += delta * TAU * 2.0 / spin_time
+		# Spinning out: two full turns a second or so, then it eases back straight.
+		var turns := clampf(roundf(_spin_total * 1.8), 1.0, 6.0)
+		_spin_angle += delta * TAU * turns / maxf(_spin_total, 0.1)
 		_body.rotation.y = wrapf(_spin_angle, -PI, PI)
 	if _bubble:
 		var pulse := 0.25 + 0.08 * sin(Time.get_ticks_msec() * 0.008)
@@ -1579,7 +1737,9 @@ func in_cannon_flight() -> bool:
 	return cannon_left > 0.0
 
 
-func take_hit() -> bool:
+## A hit spins you out for `seconds` (default spin_time). Returns false if
+## something stopped it (a shield, a surge, already spinning).
+func take_hit(seconds := -1.0) -> bool:
 	if in_cannon_flight():
 		return false
 	if shield_left > 0.0:
@@ -1595,9 +1755,10 @@ func take_hit() -> bool:
 		bailed.emit()
 	_end_tow(false)
 	is_hovering = false
-	_spin_left = spin_time
+	_spin_total = spin_time if seconds <= 0.0 else seconds
+	_spin_left = _spin_total
 	_spin_angle = _body.rotation.y
-	speed *= 0.35
+	speed *= 0.35 if _spin_total >= 1.0 else 0.6
 	is_drifting = false
 	is_boosting = false
 	hit_taken.emit()

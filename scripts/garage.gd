@@ -9,33 +9,35 @@ extends RefCounted
 ## end are open to every driver.
 ##
 ## To add a car: convert it into assets/cars/ (see README) and add a line
-## here. "paint" is its default color.
+## here. "paint" is its default color; roster cars also have "paints", the
+## three factory colours from Rauel's painted shells (Palette.csv), used in
+## the garage and when two racers share a car.
 
 const CARS := [
-	{"id": "aes_suvern", "name": "Aes Suvern", "model": "res://assets/cars/roster/aes_suvern.glb", "paint": Color(0.75, 0.12, 0.10), "class": "heavy"},
-	{"id": "anchor_bango", "name": "Anchor Bango", "model": "res://assets/cars/roster/anchor_bango.glb", "paint": Color(0.10, 0.60, 0.95), "class": "light"},
-	{"id": "anterra_breah", "name": "Anterra Breah", "model": "res://assets/cars/roster/anterra_breah.glb", "paint": Color(0.15, 0.35, 0.85), "class": "medium"},
-	{"id": "charffer_grexler", "name": "Charffer Grexler", "model": "res://assets/cars/roster/charffer_grexler.glb", "paint": Color(0.85, 0.85, 0.88), "class": "medium"},
-	{"id": "dedrat_3zo", "name": "Dedrat 3ZO", "model": "res://assets/cars/roster/dedrat_3zo.glb", "paint": Color(1.00, 0.45, 0.10), "class": "light"},
-	{"id": "fight_607", "name": "Fight 607", "model": "res://assets/cars/roster/fight_607.glb", "paint": Color(0.95, 0.85, 0.20), "class": "light"},
-	{"id": "filther_freinhert", "name": "Filther Freinhert", "model": "res://assets/cars/roster/filther_freinhert.glb", "paint": Color(0.20, 0.30, 0.45), "class": "heavy"},
-	{"id": "frumpline_boo", "name": "Frumpline Boo", "model": "res://assets/cars/roster/frumpline_boo.glb", "paint": Color(0.55, 0.25, 0.85), "class": "light"},
-	{"id": "giradzu_colif", "name": "Giradzu Colif", "model": "res://assets/cars/roster/giradzu_colif.glb", "paint": Color(0.95, 0.75, 0.10), "class": "medium"},
-	{"id": "grande_galaria", "name": "Grande Galaria", "model": "res://assets/cars/roster/grande_galaria.glb", "paint": Color(0.20, 0.60, 0.35), "class": "medium"},
-	{"id": "luminal_vanta", "name": "Luminal Vanta", "model": "res://assets/cars/roster/luminal_vanta.glb", "paint": Color(0.20, 0.80, 0.50), "class": "light"},
-	{"id": "monstru_demoth", "name": "Monstru Demoth", "model": "res://assets/cars/roster/monstru_demoth.glb", "paint": Color(0.55, 0.10, 0.15), "class": "medium"},
-	{"id": "necklect_puhh", "name": "Necklect Puhh", "model": "res://assets/cars/roster/necklect_puhh.glb", "paint": Color(0.30, 0.30, 0.32), "class": "medium"},
-	{"id": "needle_breaker", "name": "Needle Breaker", "model": "res://assets/cars/roster/needle_breaker.glb", "paint": Color(0.95, 0.30, 0.55), "class": "light"},
-	{"id": "rock_creeper", "name": "Rock Creeper", "model": "res://assets/cars/roster/rock_creeper.glb", "paint": Color(0.85, 0.60, 0.15), "class": "heavy"},
-	{"id": "sophus_titan", "name": "Sophus Titan", "model": "res://assets/cars/roster/sophus_titan.glb", "paint": Color(0.90, 0.40, 0.10), "class": "medium"},
-	{"id": "speedies_satin_7", "name": "Speedies Satin 7", "model": "res://assets/cars/roster/speedies_satin_7.glb", "paint": Color(0.90, 0.15, 0.15), "class": "light"},
-	{"id": "struggle_bug", "name": "Struggle Bug", "model": "res://assets/cars/roster/struggle_bug.glb", "paint": Color(0.15, 0.15, 0.18), "class": "light"},
-	{"id": "stunter_150_van", "name": "Stunter 150-Van", "model": "res://assets/cars/roster/stunter_150_van.glb", "paint": Color(0.30, 0.45, 0.25), "class": "heavy"},
-	{"id": "tillsdale_472e", "name": "Tillsdale 472E", "model": "res://assets/cars/roster/tillsdale_472e.glb", "paint": Color(0.10, 0.65, 0.70), "class": "medium"},
-	{"id": "time_car_t88", "name": "Time-Car T88", "model": "res://assets/cars/roster/time_car_t88.glb", "paint": Color(0.70, 0.55, 0.35), "class": "medium"},
-	{"id": "time_van_2000", "name": "Time-Van 2000", "model": "res://assets/cars/roster/time_van_2000.glb", "paint": Color(0.90, 0.90, 0.88), "class": "heavy"},
-	{"id": "ultruis_extremis", "name": "Ultruis Extremis", "model": "res://assets/cars/roster/ultruis_extremis.glb", "paint": Color(0.95, 0.95, 0.95), "class": "light"},
-	{"id": "venoms_strike", "name": "Venoms Strike", "model": "res://assets/cars/roster/venoms_strike.glb", "paint": Color(0.35, 0.75, 0.95), "class": "light"},
+	{"id": "aes_suvern", "name": "Aes Suvern", "model": "res://assets/cars/roster/aes_suvern.glb", "paint": Color(0.937, 0.294, 0.031), "paints": [Color(0.937, 0.294, 0.031), Color(0.071, 0.380, 0.549), Color(0.851, 0.851, 0.835)], "class": "heavy"},
+	{"id": "anchor_bango", "name": "Anchor Bango", "model": "res://assets/cars/roster/anchor_bango.glb", "paint": Color(0.843, 0.722, 0.196), "paints": [Color(0.843, 0.722, 0.196), Color(0.545, 0.686, 0.627), Color(0.624, 0.149, 0.208)], "class": "light"},
+	{"id": "anterra_breah", "name": "Anterra Breah", "model": "res://assets/cars/roster/anterra_breah.glb", "paint": Color(0.145, 0.129, 0.224), "paints": [Color(0.145, 0.129, 0.224), Color(0.471, 0.137, 0.224), Color(0.639, 0.678, 0.710)], "class": "medium"},
+	{"id": "charffer_grexler", "name": "Charffer Grexler", "model": "res://assets/cars/roster/charffer_grexler.glb", "paint": Color(0.780, 0.047, 0.094), "paints": [Color(0.780, 0.047, 0.094), Color(0.949, 0.847, 0.698), Color(0.102, 0.141, 0.231)], "class": "medium"},
+	{"id": "dedrat_3zo", "name": "Dedrat 3ZO", "model": "res://assets/cars/roster/dedrat_3zo.glb", "paint": Color(0.969, 0.808, 0.086), "paints": [Color(0.969, 0.808, 0.086), Color(0.843, 0.098, 0.141), Color(0.090, 0.427, 0.675)], "class": "light"},
+	{"id": "fight_607", "name": "Fight 607", "model": "res://assets/cars/roster/fight_607.glb", "paint": Color(0.843, 0.412, 0.129), "paints": [Color(0.843, 0.412, 0.129), Color(0.443, 0.533, 0.373), Color(0.420, 0.176, 0.204)], "class": "light"},
+	{"id": "filther_freinhert", "name": "Filther Freinhert", "model": "res://assets/cars/roster/filther_freinhert.glb", "paint": Color(0.714, 0.733, 0.714), "paints": [Color(0.714, 0.733, 0.714), Color(0.639, 0.212, 0.141), Color(0.188, 0.294, 0.212)], "class": "heavy"},
+	{"id": "frumpline_boo", "name": "Frumpline Boo", "model": "res://assets/cars/roster/frumpline_boo.glb", "paint": Color(0.251, 0.357, 0.310), "paints": [Color(0.251, 0.357, 0.310), Color(0.231, 0.380, 0.486), Color(0.561, 0.282, 0.212)], "class": "light"},
+	{"id": "giradzu_colif", "name": "Giradzu Colif", "model": "res://assets/cars/roster/giradzu_colif.glb", "paint": Color(0.082, 0.118, 0.098), "paints": [Color(0.082, 0.118, 0.098), Color(0.710, 0.725, 0.718), Color(0.804, 0.667, 0.188)], "class": "medium"},
+	{"id": "grande_galaria", "name": "Grande Galaria", "model": "res://assets/cars/roster/grande_galaria.glb", "paint": Color(0.482, 0.114, 0.196), "paints": [Color(0.482, 0.114, 0.196), Color(0.161, 0.294, 0.353), Color(0.729, 0.682, 0.627)], "class": "medium"},
+	{"id": "luminal_vanta", "name": "Luminal Vanta", "model": "res://assets/cars/roster/luminal_vanta.glb", "paint": Color(0.259, 0.416, 0.333), "paints": [Color(0.259, 0.416, 0.333), Color(0.714, 0.224, 0.173), Color(0.886, 0.827, 0.682)], "class": "light"},
+	{"id": "monstru_demoth", "name": "Monstru Demoth", "model": "res://assets/cars/roster/monstru_demoth.glb", "paint": Color(0.647, 0.137, 0.220), "paints": [Color(0.647, 0.137, 0.220), Color(0.141, 0.239, 0.341), Color(0.082, 0.094, 0.098)], "class": "medium"},
+	{"id": "necklect_puhh", "name": "Necklect Puhh", "model": "res://assets/cars/roster/necklect_puhh.glb", "paint": Color(0.824, 0.063, 0.106), "paints": [Color(0.824, 0.063, 0.106), Color(0.859, 0.851, 0.820), Color(0.094, 0.208, 0.353)], "class": "medium"},
+	{"id": "needle_breaker", "name": "Needle Breaker", "model": "res://assets/cars/roster/needle_breaker.glb", "paint": Color(0.678, 0.706, 0.722), "paints": [Color(0.678, 0.706, 0.722), Color(0.725, 0.114, 0.153), Color(0.212, 0.365, 0.259)], "class": "light"},
+	{"id": "rock_creeper", "name": "Rock Creeper", "model": "res://assets/cars/roster/rock_creeper.glb", "paint": Color(0.125, 0.243, 0.184), "paints": [Color(0.125, 0.243, 0.184), Color(0.616, 0.161, 0.149), Color(0.745, 0.651, 0.482)], "class": "heavy"},
+	{"id": "sophus_titan", "name": "Sophus Titan", "model": "res://assets/cars/roster/sophus_titan.glb", "paint": Color(0.894, 0.906, 0.894), "paints": [Color(0.894, 0.906, 0.894), Color(0.718, 0.145, 0.129), Color(0.165, 0.420, 0.710)], "class": "medium"},
+	{"id": "speedies_satin_7", "name": "Speedies Satin 7", "model": "res://assets/cars/roster/speedies_satin_7.glb", "paint": Color(0.114, 0.298, 0.200), "paints": [Color(0.114, 0.298, 0.200), Color(0.663, 0.110, 0.137), Color(0.141, 0.329, 0.506)], "class": "light"},
+	{"id": "struggle_bug", "name": "Struggle Bug", "model": "res://assets/cars/roster/struggle_bug.glb", "paint": Color(0.282, 0.427, 0.537), "paints": [Color(0.282, 0.427, 0.537), Color(0.706, 0.702, 0.596), Color(0.663, 0.282, 0.180)], "class": "light"},
+	{"id": "stunter_150_van", "name": "Stunter 150-Van", "model": "res://assets/cars/roster/stunter_150_van.glb", "paint": Color(0.718, 0.502, 0.227), "paints": [Color(0.718, 0.502, 0.227), Color(0.592, 0.702, 0.671), Color(0.424, 0.537, 0.620)], "class": "heavy"},
+	{"id": "tillsdale_472e", "name": "Tillsdale 472E", "model": "res://assets/cars/roster/tillsdale_472e.glb", "paint": Color(0.133, 0.329, 0.639), "paints": [Color(0.133, 0.329, 0.639), Color(0.765, 0.784, 0.780), Color(0.467, 0.149, 0.220)], "class": "medium"},
+	{"id": "time_car_t88", "name": "Time-Car T88", "model": "res://assets/cars/roster/time_car_t88.glb", "paint": Color(0.729, 0.596, 0.294), "paints": [Color(0.729, 0.596, 0.294), Color(0.741, 0.765, 0.765), Color(0.361, 0.400, 0.596)], "class": "medium"},
+	{"id": "time_van_2000", "name": "Time-Van 2000", "model": "res://assets/cars/roster/time_van_2000.glb", "paint": Color(0.894, 0.902, 0.886), "paints": [Color(0.894, 0.902, 0.886), Color(0.306, 0.443, 0.518), Color(0.773, 0.604, 0.322)], "class": "heavy"},
+	{"id": "ultruis_extremis", "name": "Ultruis Extremis", "model": "res://assets/cars/roster/ultruis_extremis.glb", "paint": Color(0.965, 0.780, 0.075), "paints": [Color(0.965, 0.780, 0.075), Color(0.765, 0.325, 0.137), Color(0.835, 0.851, 0.859)], "class": "light"},
+	{"id": "venoms_strike", "name": "Venoms Strike", "model": "res://assets/cars/roster/venoms_strike.glb", "paint": Color(0.329, 0.188, 0.471), "paints": [Color(0.329, 0.188, 0.471), Color(0.745, 0.188, 0.141), Color(0.137, 0.467, 0.490)], "class": "light"},
 	# The classics: anyone can drive these.
 	{"id": "slice_runner", "name": "Slice Runner", "model": "res://assets/cars/slice_runner.glb", "paint": Color(0.95, 0.36, 0.07), "class": "medium", "classic": true},
 	{"id": "coda_highspirit", "name": "Coda Highspirit", "model": "res://assets/cars/coda_highspirit.glb", "paint": Color(0.12, 0.42, 1.0), "class": "medium", "classic": true},
@@ -43,6 +45,8 @@ const CARS := [
 	{"id": "sirius_venom", "name": "Sirius Venom", "model": "res://assets/cars/sirius_venom.glb", "paint": Color(0.2, 0.8, 0.25), "class": "medium", "classic": true},
 ]
 const FILE := "user://settings.cfg"
+## Which recorded engine each class of roster car gets (CarAudio.VOICES).
+const ENGINE_BY_CLASS := {"light": "civic", "medium": "rx7", "heavy": "impala"}
 
 ## Index into CARS of the player's car; -1 = whatever car.tscn is set to.
 static var selected := -1
@@ -99,9 +103,16 @@ static func set_paint(c: Color) -> void:
 	cfg.save(FILE)
 
 
+## The factory colours of a car (just "paint" for the classics).
+static func paints_of(c: Dictionary) -> Array:
+	return c.get("paints", [c.paint])
+
+
 ## Puts car number `index` on an RCCar before it's added to the scene.
 static func apply(rc: Node, index: int) -> void:
 	var c: Dictionary = CARS[posmod(index, CARS.size())]
 	rc.set("model", load(c.model))
 	rc.set("paint_color", c.paint)
 	rc.set("car_class", c.get("class", "medium"))
+	# Engine sounds: the friends' cars by class; the classics keep the Mustang.
+	rc.set("engine_voice", "" if c.get("classic", false) else str(ENGINE_BY_CLASS.get(c.get("class", "medium"), "")))

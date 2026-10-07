@@ -12,12 +12,14 @@ extends RefCounted
 ## behind you: the dart flies backward, the balloon drops right behind.
 ##   surge   — Battery Surge: a fresh battery. Faster than boost for a few
 ##             seconds, full meter, and any car you touch gets zapped.
+##   drone   — Drone Attack: a drone flies to the leader and knocks them into
+##             a spin; the fuller your boost meter, the longer (DroneAttack).
 ## Who gets what depends on your place: the further back, the better.
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
-		"magnet": "MAGNET", "surge": "BATTERY SURGE"}
+		"magnet": "MAGNET", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
-		"magnet": Color(1.0, 0.25, 0.3), "surge": Color(0.55, 0.8, 1.0)}
+		"magnet": Color(1.0, 0.25, 0.3), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
@@ -29,6 +31,7 @@ static func roll(place: int, total: int) -> String:
 		"balloon": lerpf(0.05, 0.3, back),
 		"magnet": lerpf(0.0, 0.2, back),   # catch-up items: never for the leader
 		"surge": lerpf(0.0, 0.16, back),
+		"drone": 0.0 if back < 0.3 else lerpf(0.0, 0.12, back),   # for the back of the pack
 	}
 	var sum := 0.0
 	for k in weights:
@@ -71,6 +74,11 @@ static func use(car: RCCar) -> void:
 				car.start_tow(magnet_target(car))
 		"surge":
 			car.start_surge()
+		"drone":
+			var drone := DroneAttack.new()
+			world.add_child(drone)
+			drone.launch(car)
+			play_at(world, car.global_position, "drone_launch", -1.0)
 
 
 ## Can this car use its item right now? (A magnet needs someone to grab.)
@@ -79,6 +87,8 @@ static func can_use(car: RCCar) -> bool:
 		if car.in_cannon_flight():
 			return false
 		return magnet_target(car, car.aiming_back()) != null
+	if car.item == "drone":
+		return DroneAttack.pick_target(car) != null
 	return car.item != ""
 
 

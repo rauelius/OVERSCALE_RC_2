@@ -19,6 +19,9 @@ var _trick_left := 0.0
 var _lines: ColorRect
 var _lines_mat: ShaderMaterial
 var _map: MiniMap
+var _fish: ColorRect
+var _fish_mat: ShaderMaterial
+var _hyper_t := 0.0
 
 
 func _ready() -> void:
@@ -34,6 +37,19 @@ func _ready() -> void:
 	_lines_mat.set_shader_parameter("amount", 0.0)
 	add_child(_lines)
 	move_child(_lines, 0)
+	# Hyper boost fisheye: the very first thing drawn, so it bends the 3D view
+	# only (HUD stays flat).
+	_fish = ColorRect.new()
+	_fish.name = "Fisheye"
+	_fish.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fish_mat = ShaderMaterial.new()
+	_fish_mat.shader = load("res://shaders/fisheye.gdshader")
+	_fish.material = _fish_mat
+	_fish_mat.set_shader_parameter("amount", 0.0)
+	_fish.visible = false
+	add_child(_fish)
+	move_child(_fish, 0)
 	# The mini-map takes the speedometer's corner.
 	_speed_label.visible = false
 	_map = MiniMap.new()
@@ -53,6 +69,10 @@ func _ready() -> void:
 				_trick_text = "DRIFT BOOST!" if tier < 1.5 else ("SUPER DRIFT BOOST!" if tier < 2.0 else "ULTRA DRIFT BOOST!")
 				_trick_left = 0.8)
 		car.trick_landed.connect(_on_trick)
+		car.hyper_changed.connect(func(on: bool):
+			if on:
+				_trick_text = "HYPER BOOST!"
+				_trick_left = 1.4)
 		car.slammed.connect(func(to_wall: bool):
 			_trick_text = "WALL SLAM!" if to_wall else "SLAM!"
 			_trick_left = 0.7)
@@ -75,11 +95,21 @@ func _process(delta: float) -> void:
 	_lines_mat.set_shader_parameter("amount", amt)
 	_lines_mat.set_shader_parameter("aspect", _lines.size.x / maxf(_lines.size.y, 1.0))
 	_lines.visible = amt > 0.01
+	# Full bulge as hyper boost kicks in, then it settles to a gentler one
+	# for as long as it lasts.
+	_hyper_t = _hyper_t + delta if car.is_hyper else 0.0
+	var fish_want := (1.0 if _hyper_t < 1.2 else 0.5) if car.is_hyper else 0.0
+	var fa := move_toward(float(_fish_mat.get_shader_parameter("amount")), fish_want, delta * (3.0 if car.is_hyper else 2.5))
+	_fish_mat.set_shader_parameter("amount", fa)
+	_fish_mat.set_shader_parameter("aspect", _fish.size.x / maxf(_fish.size.y, 1.0))
+	_fish.visible = fa > 0.005
 	_boost_bar.value = car.boost
 
 	var state := ""
 	if _trick_left > 0.0:
 		state = _trick_text
+	elif car.drone_warning_until > Time.get_ticks_msec():
+		state = "DRONE INCOMING!"
 	elif car.tractor_until > Time.get_ticks_msec():
 		state = "TRACTOR BEAM!  BOOST + JUMP!"
 	elif car.is_grinding:
@@ -92,6 +122,8 @@ func _process(delta: float) -> void:
 		state = "SURGE!"
 	elif car.is_towing():
 		state = "MAGNET!"
+	elif car.is_hyper:
+		state = "HYPER BOOST"
 	elif car.is_turbo():
 		state = "BOOST!"
 	elif car.is_drifting:

@@ -21,6 +21,13 @@ var _spark_mat: StandardMaterial3D
 var _flame_ramps: Array[Gradient] = []   # [normal, surge]
 var _glow: OmniLight3D
 var _surging := false
+# Electric static while boosting: jagged arcs over the body, redrawn often.
+var _arcs: MeshInstance3D
+var _arc_mesh: ImmediateMesh
+var _arc_t := 0.0
+var _arc_on := 0.0
+var _scrape_sparks: CPUParticles3D
+var _scrape_amount := 0.0
 
 const SPARK_HOT := Color(1.0, 0.85, 0.4)
 const SPARK_ORANGE := Color(1.0, 0.45, 0.1)
@@ -65,6 +72,28 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 		pivot.visible = false
 		_hover_jets.append(m)
 	_flame_ramps = [_flame.color_ramp, _ramp(Color(0.6, 0.85, 1.0, 0.8), Color(0.2, 0.4, 1.0, 0.0))]
+	# Static arcs ride on the body too.
+	_arc_mesh = ImmediateMesh.new()
+	_arcs = MeshInstance3D.new()
+	_arcs.name = "BoostStatic"
+	_arcs.mesh = _arc_mesh
+	_arcs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var am := ShaderMaterial.new()
+	am.shader = preload("res://shaders/arc.gdshader")
+	_arcs.material_override = am
+	holder.add_child(_arcs)
+	# Sparks where the car scrapes a wall (placed at the contact each frame).
+	_scrape_sparks = _make_sparks()
+	_scrape_sparks.amount = 160
+	_scrape_sparks.lifetime = 0.45
+	_scrape_sparks.scale_amount_min = 1.4
+	_scrape_sparks.scale_amount_max = 3.0
+	_scrape_sparks.spread = 50.0
+	_scrape_sparks.color = SPARK_ORANGE
+	_scrape_sparks.initial_velocity_min = 3.0
+	_scrape_sparks.initial_velocity_max = 9.0
+	add_child(_scrape_sparks)
+	car.scraping.connect(_on_scraping)
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(0.45, 0.7, 1.0)
 	_glow.light_energy = 0.0
@@ -194,8 +223,12 @@ func _process(delta: float) -> void:
 		var inner: Color = Color(0.85, 0.95, 1.0) if surge else _jet_inner.get_meta("color")
 		_jet_mats[0].albedo_color = Color(outer.r, outer.g, outer.b, 0.85)
 		_jet_mats[1].albedo_color = Color(inner.r, inner.g, inner.b, 0.85)
-	_glow.light_energy = (1.6 + 0.8 * sin(Time.get_ticks_msec() * 0.05)) if surge else 0.0
 	var turbo := _car.is_turbo()
+	_update_arcs(turbo, delta)
+	if surge:
+		_glow.light_energy = 1.6 + 0.8 * sin(Time.get_ticks_msec() * 0.05)
+	else:
+		_glow.light_energy = _arc_on * (0.5 + 0.9 * randf()) * (1.6 if _car.is_hyper else 1.0)
 	_flame.emitting = turbo
 	_update_jet(turbo, delta)
 	_hover_on = move_toward(_hover_on, 1.0 if _car.is_hovering else 0.0, delta * 8.0)
@@ -221,3 +254,92 @@ func _update_jet(on: bool, delta: float) -> void:
 		m.position.z = length * 0.5 * k
 	# Sway the tip a little; the base stays put because it's the pivot.
 	_jet.rotation = Vector3(0.05 * sin(_t * 23.0), 0.07 * sin(_t * 31.0 + 0.7), 0.0)
+
+
+func _on_scraping(amount: float, point: Vector3, normal: Vector3) -> void:
+	_scrape_amount = amount
+	_scrape_sparks.emitting = amount > 0.05 and _car.speed > 4.0
+	if not _scrape_sparks.emitting:
+		return
+	_scrape_sparks.global_position = point
+	# Backward along the car, up, and away from the wall (in the car's frame).
+	var away := _car.global_basis.inverse() * normal
+	_scrape_sparks.direction = (Vector3(0, 0.3, 1.0 if _car.speed >= 0.0 else -1.0) + away * 0.6).normalized()
+	_scrape_sparks.speed_scale = 0.7 + 0.6 * amount
+
+
+## Electric static while boosting: a few jagged arcs crawling over the body
+## and trailing off the back, redrawn every few hundredths of a second.
+func _update_arcs(on: bool, delta: float) -> void:
+	_arc_on = move_toward(_arc_on, 1.0 if on else 0.0, delta * (10.0 if on else 4.0))
+	_arc_t -= delta
+	if _arc_on <= 0.01:
+		if _arc_t > -1.0:
+			_arc_mesh.clear_surfaces()
+			_arc_t = -2.0
+		return
+	if _arc_t > 0.0:
+		return
+	_arc_t = 0.035
+	_arc_mesh.clear_surfaces()
+	var L := _car.model_length
+	var lift: float = _car._shell_lift
+	var hw := L * 0.25
+	var top := L * 0.27 + lift
+	var bottom := lift * 0.6 + L * 0.04
+	var hyper := _car.is_hyper
+	var count := maxi(int(round((7.0 if not hyper else 11.0) * _arc_on)), 1)
+	_arc_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count:
+		var c := Color(0.55, 0.8, 1.0) if randf() < 0.7 else Color(0.85, 0.7, 1.0)
+		if hyper and randf() < 0.5:
+			c = Color(0.75, 0.55, 1.0)
+		c *= 0.9 + randf() * 0.6
+		var a: Vector3
+		var b: Vector3
+		var r := randf()
+		if r < 0.45:
+			# Over the body: from a point on the roof/sides toward the back.
+			a = Vector3(randf_range(-hw, hw), randf_range(bottom + (top - bottom) * 0.4, top), randf_range(-L * 0.45, L * 0.3))
+			b = a + Vector3(randf_range(-0.25, 0.25), randf_range(-0.15, 0.1), randf_range(0.2, 0.6)) * L * 0.5
+		elif r < 0.8:
+			# Down a side, toward the wheels.
+			var sx := -1.0 if randf() < 0.5 else 1.0
+			a = Vector3(sx * hw * randf_range(0.8, 1.05), randf_range(bottom, top), randf_range(-L * 0.45, L * 0.45))
+			b = a + Vector3(sx * randf_range(0.0, 0.15), -randf_range(0.15, 0.4), randf_range(-0.1, 0.35)) * L * 0.5
+		else:
+			# Trailing off the back.
+			a = Vector3(randf_range(-hw, hw) * 0.7, randf_range(bottom, top * 0.8), L * 0.48)
+			b = a + Vector3(randf_range(-0.3, 0.3), randf_range(-0.1, 0.25), randf_range(0.4, 0.9)) * L * 0.6
+		_bolt(a, b, L * 0.018 * (1.4 if hyper else 1.0), c)
+	_arc_mesh.surface_end()
+
+
+func _bolt(a: Vector3, b: Vector3, width: float, c: Color) -> void:
+	var n := 7
+	var dir := b - a
+	var len := dir.length()
+	if len < 0.01:
+		return
+	dir /= len
+	var side := dir.cross(Vector3.UP)
+	if side.length() < 0.1:
+		side = dir.cross(Vector3.RIGHT)
+	side = side.normalized()
+	var other := dir.cross(side).normalized()
+	var pts: Array[Vector3] = [a]
+	for k in range(1, n):
+		var t := float(k) / n
+		var jitter := side * randf_range(-1, 1) + other * randf_range(-1, 1)
+		pts.append(a + dir * len * t + jitter * len * 0.12)
+	pts.append(b)
+	for k in n:
+		var p := pts[k]
+		var q := pts[k + 1]
+		var w := width * (1.0 - float(k) / n * 0.6)
+		for axis in [side, other]:
+			# Two crossed ribbons, so the arc reads from any angle.
+			var o: Vector3 = axis * w
+			for v in [p - o, p + o, q + o, p - o, q + o, q - o]:
+				_arc_mesh.surface_set_color(c)
+				_arc_mesh.surface_add_vertex(v)

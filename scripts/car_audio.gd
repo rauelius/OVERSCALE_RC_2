@@ -37,6 +37,16 @@ extends Node3D
 ## Engine loudness (dB) at full throttle; off the gas is quieter.
 @export var engine_db := -12.0
 
+## Engine voices: file prefix -> the RPMs of its idle/low/mid/high loops.
+## "engine" is the Mustang V8 (SoundBits); the others are cut from Rauel's
+## friends' cars by tools/make_engine_voices.py (RPMs from engine_voices.json).
+const VOICES := {
+	"engine": [660.0, 1155.0, 1680.0, 0.0],
+	"civic": [933.0, 1354.0, 1965.0, 2850.0],   # Car 01 Jeffs Civic
+	"impala": [1410.0, 1548.0, 1704.0, 1886.0],   # Car 02 Carls Impala
+	"rx7": [1246.0, 1493.0, 1770.0, 2135.0],   # Car 04 Berts RX-7
+}
+
 const SFX := "res://assets/sfx/"
 ## Loudness of each surface's rolling sound at low speed (dB).
 const ROLL_DB := {"asphalt": -20.0, "wood": -16.0, "sand": -17.0, "magnetic": -19.0}
@@ -57,6 +67,8 @@ var _dirt_skid: AudioStreamPlayer3D
 var _wind: AudioStreamPlayer3D
 var _boost: AudioStreamPlayer3D
 var _grind: AudioStreamPlayer3D
+var _scrape: AudioStreamPlayer3D
+var _scrape_amount := 0.0
 var _oneshots: Array[AudioStreamPlayer3D] = []
 var _streams := {}
 var _was_turbo := false
@@ -67,14 +79,9 @@ func _ready() -> void:
 	for n in ["jump", "land", "bail", "pad", "ring", "boost_start", "gear_shift", "backfire", "wall_hit", "car_bump"]:
 		if ResourceLoader.exists(SFX + n + ".wav"):
 			_streams[n] = load(SFX + n + ".wav")
-	var parts := ["idle", "low", "mid", "high"]
-	for i in parts.size():
-		var file := "%s_%s_loop" % [engine_prefix, parts[i]]
-		if i < layer_rpm.size() and layer_rpm[i] > 0.0 and ResourceLoader.exists(SFX + file + ".wav"):
-			_layers.append(_loop(file, -80.0))
-			_layer_rpms.append(layer_rpm[i])
-	if off_layer_rpm > 0.0 and ResourceLoader.exists(SFX + engine_prefix + "_off_loop.wav"):
-		_off_layer = _loop(engine_prefix + "_off_loop", -80.0)
+	# The engine waits a frame: the car picks its voice in its own _ready
+	# (after this one runs).
+	_build_engine.call_deferred()
 	rpm = idle_rpm
 	# One rolling sound per surface; they crossfade as you drive between them.
 	_roll = {
@@ -88,6 +95,9 @@ func _ready() -> void:
 	_wind = _loop("wind_rush_loop", -80.0)
 	_boost = _loop("boost_loop", -80.0)
 	_grind = _loop("grind_loop", -80.0)
+	_scrape = _loop("wall_scrape_loop", -80.0)
+	_car.scraping.connect(func(a: float, _p: Vector3, _n: Vector3): _scrape_amount = a)
+	_car.hyper_changed.connect(func(on: bool): if on: _play("boost_start", 0.0, 0.78))
 	for i in 4:
 		var p := _player()
 		_oneshots.append(p)
@@ -150,7 +160,12 @@ func _process(delta: float) -> void:
 	if turbo and not _was_turbo:
 		_play("boost_start", -4.0)
 	_was_turbo = turbo
-	_set_vol(_boost, -9.0 if turbo else (-15.0 if _car.is_hovering else -80.0), delta, 10.0)
+	_set_vol(_boost, (-4.0 if _car.is_hyper else -7.0) if turbo else (-15.0 if _car.is_hovering else -80.0), delta, 10.0)
+	_boost.pitch_scale = 0.9 if _car.is_hyper else 1.0
+
+	# Scraping along a wall: grinding metal, louder and brighter the faster.
+	_set_vol(_scrape, (-16.0 + 12.0 * _scrape_amount) if _scrape_amount > 0.05 else -80.0, delta, 18.0)
+	_scrape.pitch_scale = 0.8 + 0.4 * _scrape_amount
 
 	# Grinding scrape: louder and harsher the more you lean.
 	if _car.is_grinding:
@@ -215,6 +230,21 @@ func _update_engine(speed: float, throttle: float, grounded: bool, delta: float)
 		var off := (1.0 - _load) * clampf((rpm - idle_rpm * 1.4) / 1500.0, 0.0, 1.0)
 		_set_vol(_off_layer, (engine_db - 4.0 + linear_to_db(off)) if off > 0.02 else -80.0, delta, 12.0)
 		_off_layer.pitch_scale = clampf(rpm / off_layer_rpm, 0.4, 3.0)
+
+
+func _build_engine() -> void:
+	var voice := str(_car.get("engine_voice")) if _car.get("engine_voice") else ""
+	if voice != "" and VOICES.has(voice):
+		engine_prefix = voice
+		layer_rpm = PackedFloat32Array(VOICES[voice])
+	var parts := ["idle", "low", "mid", "high"]
+	for i in parts.size():
+		var file := "%s_%s_loop" % [engine_prefix, parts[i]]
+		if i < layer_rpm.size() and layer_rpm[i] > 0.0 and ResourceLoader.exists(SFX + file + ".wav"):
+			_layers.append(_loop(file, -80.0))
+			_layer_rpms.append(layer_rpm[i])
+	if off_layer_rpm > 0.0 and ResourceLoader.exists(SFX + engine_prefix + "_off_loop.wav"):
+		_off_layer = _loop(engine_prefix + "_off_loop", -80.0)
 
 
 func _rpm_in(g: int, speed: float) -> float:

@@ -168,7 +168,8 @@ func _physics_process(delta: float) -> void:
 	_step_fades(delta)
 
 	var speed_fraction := clampf(vel.length() / target.boost_speed, 0.0, 1.0)
-	fov = lerpf(fov, lerpf(base_fov, fast_fov, speed_fraction), 1.0 - exp(-4.0 * delta))
+	var want_fov := lerpf(base_fov, fast_fov, speed_fraction) + (14.0 if target.is_hyper else 0.0)
+	fov = lerpf(fov, want_fov, 1.0 - exp(-4.0 * delta))
 
 
 func _desired_position() -> Vector3:

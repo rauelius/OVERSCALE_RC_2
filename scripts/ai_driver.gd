@@ -272,6 +272,8 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 					back = true
 		"surge":
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
+		"drone":
+			fire = _item_hold > 1.5 and Weapons.can_use(car)
 	if fire:
 		input["use_item"] = 1.0
 		if back:

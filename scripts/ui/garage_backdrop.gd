@@ -10,7 +10,7 @@ var _vp: SubViewport
 var _spin: Node3D
 var _car: Node3D
 var _cam: Camera3D
-var _paint_mat: ShaderMaterial
+var _paint_mat: Material
 var _rig: RCRig
 var _shown := ""
 
@@ -127,8 +127,7 @@ func show_car(index: int, paint := Color(0, 0, 0, 0)) -> void:
 
 
 func set_paint(c: Color) -> void:
-	if _paint_mat:
-		_paint_mat.set_shader_parameter("paint_color", c)
+	RCCar.tint(_paint_mat, c)
 	if _rig:
 		_rig.set_paint(c)
 
