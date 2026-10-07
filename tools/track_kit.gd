@@ -397,6 +397,8 @@ func _road_node(node_name: String, samples: Array, parent: Node, thickness := 1.
 	road.set_script(load("res://scripts/road_path.gd"))
 	road.curve = _curve(pts)
 	road.set("point_widths", widths)
+	if not LOOK.is_empty():
+		road.set("asphalt_tint", LOOK.get("asphalt", Color(0.6, 0.69, 0.92)))
 	road.set("point_barriers", bars)
 	road.set("point_fill", fills)
 	road.set("point_gap", gaps)
@@ -554,7 +556,7 @@ func _environment_v2() -> void:
 	# its own sun sits there too. Very low suns are lifted a little for the
 	# shadows, so the road isn't all shade.
 	var az := 180.0 - float(SUN.rot.y)                 # atan2(x, -z) of the sun
-	var el := maxf(float(info.el), float(LOOK.get("min_sun", 18.0)))
+	var el := maxf(float(LOOK.get("sun_el", info.el)), float(LOOK.get("min_sun", 18.0)))
 	var pano := PanoramaSkyMaterial.new()
 	pano.panorama = load("res://assets/skies/%s.exr" % LOOK.sky)
 	pano.energy_multiplier = float(LOOK.get("sky_energy", info.energy))
@@ -569,6 +571,11 @@ func _environment_v2() -> void:
 	env.sky_rotation = Vector3(0, deg_to_rad(float(info.u) * 360.0 - az), 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = float(LOOK.get("ambient", 0.6))
+	# Warmth (0..1): golden sun, warm fill in the shadows instead of pure
+	# blue sky light, and a warm colour grade.
+	var warm := float(LOOK.get("warmth", 0.0))
+	env.ambient_light_color = Color(1.0, 0.86, 0.7)
+	env.ambient_light_sky_contribution = 1.0 - 0.15 * warm
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	# Contact shadows in the creases (under trees, kerbs, cars).
@@ -594,13 +601,22 @@ func _environment_v2() -> void:
 	env.adjustment_enabled = true
 	env.adjustment_saturation = float(LOOK.get("saturation", 1.25))
 	env.adjustment_contrast = 1.08
+	if warm > 0.0:
+		var grade := Gradient.new()
+		grade.set_color(0, Color(0, 0, 0))
+		grade.set_color(1, Color(1, 1, 1))
+		grade.add_point(0.62, Color(0.62 + 0.035 * warm, 0.62 + 0.012 * warm, 0.62 - 0.02 * warm))   # (highlights only: the road stays grey)
+		var lut := GradientTexture1D.new()
+		lut.gradient = grade
+		lut.width = 256
+		env.adjustment_color_correction = lut
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
 	_own(we, _root)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.light_color = info.sun
+	sun.light_color = (info.sun as Color).lerp(Color(1.0, 0.74, 0.46), warm)
 	sun.light_energy = float(LOOK.get("sun_energy", 1.9))
 	sun.rotation_degrees = Vector3(-el, float(SUN.rot.y), 0)
 	sun.shadow_enabled = true

@@ -14,6 +14,9 @@ render_mode cull_disabled;
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
+// Multiplies the asphalt styles (0, 6) only, not the paint: tracks with the
+// newer warm lighting cool the road so it stays charcoal, not tan.
+uniform vec3 asphalt_tint : source_color = vec3(1.0);
 uniform vec3 paint : source_color = vec3(0.93, 0.93, 0.9);
 uniform vec3 wood : source_color = vec3(0.62, 0.42, 0.24);
 uniform vec3 hazard : source_color = vec3(1.0, 0.78, 0.1);
@@ -48,6 +51,9 @@ void fragment() {
 		// Fine grain so the surface reads as asphalt at speed.
 		float grain = hash(floor(vec2(x, d) * 3.0)) * 0.015;
 		vec3 col = base + vec3(grain);
+		if (style == 0) {
+			col *= asphalt_tint;
+		}
 		float lines = max(band(x, edge_inset, line_width * 0.5), band(x, w - edge_inset, line_width * 0.5));
 		float lanes = max(1.0, floor(w / lane_width + 0.5));
 		float lw = w / lanes;
@@ -73,6 +79,7 @@ void fragment() {
 			cracks = max(cracks, 1.0 - smoothstep(0.0, 0.025, c));
 		}
 		col = mix(col, vec3(0.015), cracks * 0.8);
+		col *= asphalt_tint;
 		float lines = max(band(x, edge_inset, line_width * 0.5), band(x, w - edge_inset, line_width * 0.5)) * step(0.35, noise2(p * 0.5));
 		ALBEDO = mix(col, paint * 0.7, lines);
 		ROUGHNESS = 0.9;

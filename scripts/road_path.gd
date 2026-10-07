@@ -35,6 +35,12 @@ enum Surface { ASPHALT, WOOD_PLANK, MAGNETIC, DIRT }
 	set(v):
 		barriers = v
 		_queue_rebuild()
+## Tints the asphalt (not the lines); the newer track look uses a cool
+## charcoal so warm sunlight doesn't turn the road tan.
+@export var asphalt_tint := Color(1, 1, 1):
+	set(v):
+		asphalt_tint = v
+		_queue_rebuild()
 @export var barrier_height := 1.4:
 	set(v):
 		barrier_height = v
@@ -354,6 +360,7 @@ func _rebuild() -> void:
 		var mat_top := ShaderMaterial.new()
 		mat_top.shader = ROAD_SHADER
 		mat_top.set_shader_parameter("style", int(style))
+		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
 		_add_mesh(tops[style], mat_top, "RoadSurface" if tops.size() == 1 else "RoadSurface%d" % int(style))
 	_add_mesh(sides, mat_side, "RoadSides")
 	_add_mesh(rails, mat_rail, "RoadBarriers")
