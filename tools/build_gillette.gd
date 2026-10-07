@@ -39,6 +39,7 @@ func _configure() -> void:
 	SKY = {"top": Color(0.3, 0.45, 0.72), "horizon": Color(0.78, 0.8, 0.82), "ground": Color(0.25, 0.28, 0.22)}
 	SUN = {"color": Color(1.0, 0.9, 0.75), "energy": 1.05, "rot": Vector3(-34, 120, 0)}
 	FOG = {"color": Color(0.72, 0.76, 0.8), "density": 0.0005}
+	LOOK = {"sky": "rural_asphalt_road"}
 	CHECKPOINTS = ["start", "river_n", "hp1", "hp2", "hp3", "hall_in", "tower_mid", "terrace", "cons_out", "tunnel_in", "tunnel_out", "hpd1", "hpd2"]
 	PADS = [["ferry_view", 0.0, 0.0], ["leg2", 0.0, 0.0], ["terrace", -6.0, 0.0], ["cliff_low", 0.0, 0.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.45], [8, 9, 0.5], [12, 0, 0.4]]

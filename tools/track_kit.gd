@@ -33,6 +33,24 @@ var SKY := {"top": Color(0.25, 0.48, 0.85), "horizon": Color(0.72, 0.84, 0.95), 
 var SUN := {"color": Color(1.0, 0.96, 0.88), "energy": 1.15, "rot": Vector3(-48, 150, 0)}
 var AMBIENT := 0.8
 var FOG := {"color": Color(0.75, 0.82, 0.9), "density": 0.00022}
+## The newer look (Oct 6, from Rauel's concept art): a real sky (one of
+## SKIES), sun lined up with it, soft shadows, ambient occlusion, distance
+## haze, glow and a warmer grade. Empty = the old procedural sky.
+## Keys: sky (SKIES key), and optional overrides haze, ao, saturation,
+## sun_energy, sky_energy, min_sun (lowest sun elevation, degrees).
+var LOOK := {}
+## Poly Haven skies (CC0) in assets/skies/<name>.exr. u = where the sun is
+## across the panorama (0..1), el = its height in degrees, sun = its colour.
+const SKIES := {
+	"rural_asphalt_road": {"u": 0.600, "el": 45.3, "sun": Color(1.0, 0.93, 0.82), "energy": 1.0},
+	"table_mountain_2_puresky": {"u": 0.638, "el": 7.3, "sun": Color(1.0, 0.87, 0.6), "energy": 1.4},
+	"umhlanga_sunrise": {"u": 0.600, "el": 2.0, "sun": Color(1.0, 0.62, 0.4), "energy": 1.0},
+	"bambanani_sunset": {"u": 0.600, "el": 3.8, "sun": Color(1.0, 0.6, 0.38), "energy": 1.0},
+	"victoria_sunset": {"u": 0.600, "el": 4.3, "sun": Color(1.0, 0.8, 0.5), "energy": 1.0},
+	"rural_evening_road": {"u": 0.609, "el": 7.5, "sun": Color(1.0, 0.81, 0.71), "energy": 1.0},
+	"construction_yard": {"u": 0.600, "el": 33.7, "sun": Color(1.0, 0.88, 0.7), "energy": 1.0},
+	"factory_yard": {"u": 0.630, "el": 57.6, "sun": Color(1.0, 0.92, 0.8), "energy": 1.0},
+}
 var CHECKPOINTS: Array = []     # route point names, in order (the first is the start line)
 var PADS: Array = []            # [point name, extra distance, lateral]
 var ITEM_ROWS: Array = []       # [cp_from, cp_to, fraction]
@@ -267,6 +285,9 @@ func _scatter(node_name: String, mesh: Mesh, mat: Material, xforms: Array, color
 func _vertex_color_mat(rough := 0.85) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
+	# The colours are written as ordinary (sRGB) colours; without this Godot
+	# reads them as linear and every tree comes out pale and minty.
+	m.vertex_color_is_srgb = not LOOK.is_empty()
 	m.roughness = rough
 	return m
 
@@ -489,6 +510,9 @@ func _ceiling(node_name: String, d0: float, d1: float, clearance: float, mat: Ma
 
 # ---------------------------------------------------------------- environment
 func _environment() -> void:
+	if not LOOK.is_empty():
+		_environment_v2()
+		return
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = SKY.top
 	sky_mat.sky_horizon_color = SKY.horizon
@@ -521,6 +545,70 @@ func _environment() -> void:
 	sun.rotation_degrees = SUN.rot
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 240.0
+	_own(sun, _root)
+
+
+func _environment_v2() -> void:
+	var info: Dictionary = SKIES[LOOK.sky]
+	# The sun keeps the track's direction (SUN.rot yaw); the sky is turned so
+	# its own sun sits there too. Very low suns are lifted a little for the
+	# shadows, so the road isn't all shade.
+	var az := 180.0 - float(SUN.rot.y)                 # atan2(x, -z) of the sun
+	var el := maxf(float(info.el), float(LOOK.get("min_sun", 18.0)))
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = load("res://assets/skies/%s.exr" % LOOK.sky)
+	pano.energy_multiplier = float(LOOK.get("sky_energy", info.energy))
+	var sky := Sky.new()
+	sky.sky_material = pano
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	# The panorama's sun is at u * 360 (Godot: u = atan2(x, -z) / 360);
+	# turning the sky by r moves it to u * 360 - r.
+	env.sky_rotation = Vector3(0, deg_to_rad(float(info.u) * 360.0 - az), 0)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = float(LOOK.get("ambient", 0.6))
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	# Contact shadows in the creases (under trees, kerbs, cars).
+	env.ssao_enabled = true
+	env.ssao_radius = 2.2
+	env.ssao_intensity = float(LOOK.get("ao", 2.2))
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.ssao_light_affect = 0.15
+	# Distance haze that takes the sky's colour (hills fade blue).
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = SKY.horizon
+	env.fog_density = float(LOOK.get("haze", 0.0016))
+	env.fog_aerial_perspective = 0.85
+	env.fog_sky_affect = 0.12   # (blends the far edge of the ground into the sky)
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.adjustment_enabled = true
+	env.adjustment_saturation = float(LOOK.get("saturation", 1.25))
+	env.adjustment_contrast = 1.08
+	var we := WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	we.environment = env
+	_own(we, _root)
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.light_color = info.sun
+	sun.light_energy = float(LOOK.get("sun_energy", 1.9))
+	sun.rotation_degrees = Vector3(-el, float(SUN.rot.y), 0)
+	sun.shadow_enabled = true
+	sun.light_angular_distance = 1.2      # soft shadow edges
+	sun.shadow_blur = 1.5
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 260.0
+	sun.directional_shadow_blend_splits = true
 	_own(sun, _root)
 
 

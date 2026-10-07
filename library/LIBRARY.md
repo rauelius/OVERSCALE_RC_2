@@ -19,3 +19,23 @@ Notes
   and decimates very dense scans to about 200k triangles.
 - Credits aren't required, but if any of these end up in the game, add them
   to `assets/sfx/SOURCES.md`'s art section and the README.
+
+## Outdoor skies (Oct 6, from Rauel; Poly Haven, CC0)
+2K, re-saved as ZIP-compressed half-float EXR so Godot imports them.
+In use: `assets/skies/rural_asphalt_road.exr` (Gillette Castle). The rest are
+here for later tracks; copy one to `assets/skies/<name>.exr` (no `_2k`) and
+set `LOOK = {"sky": "<name>"}` in the track builder. Sun positions are in
+`SKIES` in `tools/track_kit.gd`.
+
+| Sky | Sun | Suits |
+|---|---|---|
+| rural_asphalt_road | high, warm, puffy clouds | sunny daytime tracks (Gillette Castle) |
+| table_mountain_2_puresky | low over the sea | harbour / coast (Captain Kidd, Mystic) |
+| umhlanga_sunrise | sunrise over a beach | Hammonasset Beach |
+| bambanani_sunset | dramatic sunset clouds | Cheshire Cliffs, Berlin Turnpike |
+| victoria_sunset | almost night | Dudleytown |
+| rural_evening_road | dusk, clear | Jeremy Swamp Road |
+| construction_yard | town, sunny | I-84 Waterbury, Elm City |
+| factory_yard | town, overcast-bright | Powder Ridge, Wadsworth |
+| small_hangar_02 | indoor hangar | Falcon Field (lighting/reflections) |
+| brown_photostudio_02 | indoor studio | garage / menu backdrop |
