@@ -22,6 +22,10 @@ var _map: MiniMap
 var _fish: ColorRect
 var _fish_mat: ShaderMaterial
 var _hyper_t := 0.0
+## Rauel's boost meter (replaces the stock BoostBar, which stays hidden).
+var boost_meter: BoostHUD
+var _portrait: Control
+var _portrait_look := 0
 
 
 func _ready() -> void:
@@ -50,6 +54,15 @@ func _ready() -> void:
 	_fish.visible = false
 	add_child(_fish)
 	move_child(_fish, 0)
+	# The boost meter: bottom-left, beside the driver portrait when there is one.
+	_boost_bar.visible = false
+	boost_meter = BoostHUD.new()
+	boost_meter.name = "BoostHUD"
+	add_child(boost_meter)
+	boost_meter.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_place_boost_meter(false)
+	if car:
+		boost_meter.watch(car)
 	# The mini-map takes the speedometer's corner.
 	_speed_label.visible = false
 	_map = MiniMap.new()
@@ -104,6 +117,12 @@ func _process(delta: float) -> void:
 	_fish_mat.set_shader_parameter("aspect", _fish.size.x / maxf(_fish.size.y, 1.0))
 	_fish.visible = fa > 0.005
 	_boost_bar.value = car.boost
+	_portrait_look -= 1
+	if _portrait_look <= 0:
+		_portrait_look = 30
+		if _portrait == null:
+			_portrait = get_tree().root.find_child("CharacterReactionHUD", true, false) as Control
+		_place_boost_meter(_portrait != null and _portrait.is_visible_in_tree())
 
 	var state := ""
 	if _trick_left > 0.0:
@@ -145,3 +164,14 @@ func _process(delta: float) -> void:
 		_needle.position.x = (0.5 - 0.5 * lean) * width - _needle.size.x * 0.5
 		var danger := absf(lean)
 		_needle.color = Color(0.3, 1.0, 0.4).lerp(Color(1.0, 0.25, 0.2), clampf(danger * 1.4, 0.0, 1.0))
+
+
+## Beside the portrait (its bottom bar lines up with the meter) or, without
+## one, in the corner.
+func _place_boost_meter(beside_portrait: bool) -> void:
+	var w := boost_meter.size
+	var x := 318.0 if beside_portrait else 10.0
+	boost_meter.offset_left = x
+	boost_meter.offset_right = x + w.x
+	boost_meter.offset_bottom = -6.0
+	boost_meter.offset_top = -6.0 - w.y
