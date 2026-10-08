@@ -10,7 +10,9 @@ render_mode cull_disabled;
 // 19/20 = shore, 22 = pinball playfield, 23 = arcade carpet,
 // 24 = steel deck plate (hazard-striped edges), 25 = steel grating,
 // 26 = casino carpet with lit edge strips, 27 = aquarium floor with
-// moving water light, 28 = the cosmic ribbon (glowing, flowing).
+// moving water light, 28 = the cosmic ribbon (glowing, flowing),
+// 35 = indoor raceway (polished charcoal, yellow edge lines, white dashes;
+// a mall floor, so it drives like tile).
 
 uniform int style = 0;
 uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
@@ -378,6 +380,21 @@ void fragment() {
 		ALBEDO = col;
 		ROUGHNESS = 0.3;
 		METALLIC = 0.45;
+	} else if (style == 35) {
+		// Indoor raceway laid over a mall floor: polished charcoal with a
+		// soft sheen, yellow edge lines, white centre dashes.
+		vec3 col = asphalt * asphalt_tint * 1.1 + vec3(use_detail ? 0.0 : hash(floor(vec2(x, d) * 3.0)) * 0.015);
+		float edge = max(band(x, edge_inset + 0.15, line_width * 0.6), band(x, w - edge_inset - 0.15, line_width * 0.6));
+		float lanes = max(1.0, floor(w / lane_width + 0.5));
+		float lw = w / lanes;
+		float k = floor(x / lw + 0.5);
+		float dash = step(mod(d, 6.0), 2.4);
+		float centre = (k >= 1.0 && k <= lanes - 1.0) ? band(x, k * lw, line_width * 0.5) * dash : 0.0;
+		col = mix(col, vec3(0.95, 0.72, 0.12), edge);
+		col = mix(col, vec3(0.92, 0.92, 0.88), centre);
+		ALBEDO = col;
+		ROUGHNESS = 0.38;
+		SPECULAR = 0.6;
 	} else if (style == 4 || style == 5) {
 		// Dirt: dark churned middle, lighter packed edges, tyre ruts along it.
 		vec2 p = vec2(x, d);
@@ -418,7 +435,7 @@ void fragment() {
 	}
 
 	// Surface detail by family (see the det_ / nrm_ uniforms).
-	int fam = (style == 0 || style == 6 || style == 13) ? 1
+	int fam = (style == 0 || style == 6 || style == 13 || style == 35) ? 1
 		: (style == 1 || style == 3) ? 2
 		: (style == 14 || style == 15 || style == 19 || style == 20) ? 3
 		: (style >= 30 && style <= 32) ? 4
