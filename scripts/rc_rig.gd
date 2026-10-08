@@ -116,13 +116,17 @@ func drive(car: CharacterBody3D, delta: float) -> void:
 	_heave.x = clampf(_heave.x, -BUMP * radius, BUMP * radius)
 	_roll.x = clampf(_roll.x, -MAX_ROLL * 1.3, MAX_ROLL * 1.3)
 	_pitch.x = clampf(_pitch.x, -MAX_PITCH * 1.5, MAX_PITCH * 1.5)
-	# Each wheel finds the ground under it.
+	# Each wheel finds the ground under it (only near a camera: from far away
+	# nobody can see the wheels move, and the rays add up with a full grid).
+	var near := _near_camera(car.global_position)
 	var space := car.get_world_3d().direct_space_state
 	var ex: Array[RID] = [car.get_rid()]
 	for c in _corners:
 		var rest: Vector3 = c.rest
 		var target := -DROOP * float(c.r)
-		if grounded or car.get("on_magnetic") == true:
+		if not near:
+			target = 0.0 if grounded else target
+		elif grounded or car.get("on_magnetic") == true:
 			var from := to_global(rest + Vector3(0, float(c.r) * 0.9, 0))
 			var to := to_global(rest - Vector3(0, float(c.r) * (1.0 + DROOP), 0))
 			var q := PhysicsRayQueryParameters3D.create(from, to, car.collision_mask, ex)
@@ -134,6 +138,22 @@ func drive(car: CharacterBody3D, delta: float) -> void:
 		var rate := 30.0 if target > float(c.travel) else 9.0
 		c.travel = lerpf(float(c.travel), target, 1.0 - exp(-rate * delta))
 	_pose()
+
+
+## The cameras that matter (split screen registers one per player).
+static var cameras: Array[Camera3D] = []
+
+
+func _near_camera(p: Vector3) -> bool:
+	var list := cameras.filter(func(c): return is_instance_valid(c) and c.is_inside_tree())
+	if list.is_empty():
+		var vc := get_viewport().get_camera_3d() if get_viewport() else null
+		if vc:
+			list = [vc]
+	for c in list:
+		if (c as Camera3D).global_position.distance_squared_to(p) < 55.0 * 55.0:
+			return true
+	return list.is_empty()
 
 
 ## A hit from below (a landing) or the side (a bump): kicks the springs.

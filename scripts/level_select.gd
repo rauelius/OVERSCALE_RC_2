@@ -57,6 +57,11 @@ func _ready() -> void:
 	var who := Roster.current()
 	var car: Dictionary = Garage.CARS[maxi(Garage.selected, 0)]
 	var sub := PRUI.label(self, "%s  ·  %s" % [Roster.full_name(who).to_upper(), str(car.name).to_upper()], 20, "heavy", PRUI.AMBER)
+	if Players.multi():
+		var names: Array[String] = []
+		for i in Players.slots.size():
+			names.append(Players.label(i).to_upper())
+		sub.text = "%d-PLAYER SPLIT SCREEN  ·  %s" % [Players.slots.size(), "   ".join(names)]
 	sub.position = Vector2(96, 86)
 
 	_mode_button = Button.new()
@@ -171,7 +176,7 @@ func _show(index: int) -> void:
 	_detail_place.text = t.place
 	_detail_stars.text = TrackCatalog.stars_text(t)
 	var song := String(Music.CREDITS.get(t.music, "")).trim_prefix("Music: ")
-	_detail_info.text = "%s   |   %s   |   %s" % [TrackCatalog.laps_text(t).to_upper(), "RACE" if RaceSetup.mode == "race" else "TIME TRIAL", song]
+	_detail_info.text = "%s   |   %s   |   %s" % [TrackCatalog.laps_text(t).to_upper(), "RACE" if RaceSetup.mode == "race" else ("VERSUS, NO AI" if Players.multi() else "TIME TRIAL"), song]
 	_detail_blurb.text = t.blurb
 	if built:
 		var rec := Records.load_track(t.id)
@@ -202,7 +207,7 @@ func _toggle_mode() -> void:
 
 
 func _update_mode() -> void:
-	_mode_button.text = "◂   %s   ▸" % ("QUICK RACE" if RaceSetup.mode == "race" else "TIME TRIAL")
+	_mode_button.text = "◂   %s   ▸" % ("QUICK RACE" if RaceSetup.mode == "race" else ("VERSUS" if Players.multi() else "TIME TRIAL"))
 
 
 func _back() -> void:

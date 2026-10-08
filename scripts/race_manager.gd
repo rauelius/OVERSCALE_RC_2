@@ -92,8 +92,6 @@ var racers: Array[Dictionary] = []
 var place := 1
 
 var _checkpoints: Array[Area3D] = []
-var _next := 0
-var _crossed_start := false
 var _lap_start := 0.0
 var _splits := PackedFloat32Array()
 var _best_lap := INF
@@ -103,7 +101,6 @@ var _best_ghost := PackedFloat32Array()
 var _recording := PackedFloat32Array()
 var _tick := 0
 var _countdown := 0.0
-var _wrong_way := 0.0
 var _sfx: AudioStreamPlayer
 var _sounds := {}
 var _is_race := false
@@ -112,6 +109,15 @@ var _start_offset := 0.0
 var _finish_order: Array[Dictionary] = []
 var _pace_timer := 0.0
 var _finish_refresh := 0.0
+## The people playing (split screen: up to 4; player 1 is `car`). Each:
+## {i, racer, car, hud (their RaceHUD), lap, crossed, lap_start, splits,
+## lap_times, place, wrong, off_time, off_far, off_tick, done}.
+var humans: Array[Dictionary] = []
+## Split screen: everyone's done, or this long after the last bot finished
+## with someone still out there, the race is over.
+const STRAGGLER_WAIT := 30.0
+var _straggler_t := -1.0
+var _split: SplitScreen
 
 
 func _ready() -> void:
@@ -120,7 +126,7 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)   # each track has its own song
-	_is_race = RaceSetup.mode == "race" or _gp()
+	_is_race = RaceSetup.mode == "race" or _gp() or _multi()
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D
 	for child in checkpoints_root.get_children():
@@ -143,12 +149,25 @@ func _ready() -> void:
 	_place_snake_holes()
 	if auto_pads:
 		_place_straight_pads.call_deferred()
-	racers.append(_new_racer(car, "You", true))
+	Players.build_actions()   # (the controls may have been rebound since)
+	Players.lock_menus_to(null)
+	racers.append(_new_racer(car, "You" if not _multi() else Players.label(0), true))
+	humans.append(_new_human(0, racers[0], hud))
+	if _multi():
+		car.input_prefix = Players.prefix(0)
+		car.player_index = 0
+		car.add_to_group("human_cars")
+		var d0: Dictionary = Roster.DRIVERS[int(Players.slots[0].driver)]
+		if car.driver_id == "":
+			DriverTune.apply(car, d0)   # (no saved driver: player 1's pick)
+		car.driver_id = d0.id
 	if _is_race:
 		_build_grid()
 		_place_item_boxes()
-		car.item_changed.connect(hud.set_item)
-	hud.set_item("")
+	for h in humans:
+		if _is_race:
+			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)
+		(h.hud as RaceHUD).set_item("")
 
 	_sfx = AudioStreamPlayer.new()
 	_sfx.bus = "SFX"
@@ -173,11 +192,16 @@ func _ready() -> void:
 
 	hud.retry_pressed.connect(restart)
 	hud.reset_pressed.connect(func(): if state == State.RACING: car.respawn())
-	car.respawned.connect(func(): _off_time = 0.0)
+	car.respawned.connect(func(): humans[0].off_time = 0.0)
 	hud.menu_pressed.connect(go_to_menu)
 	hud.set_track(track_name, laps, _best_lap)
 	hud.set_place_visible(_is_race)
-	hud.watch_player.call_deferred(car)   # the car picks its driver in its _ready
+	if _multi():
+		# Split screen: each player's own view and HUD; the full-screen
+		# RaceHUD keeps the countdown, the results and the pause menu.
+		_setup_split.call_deferred()
+	else:
+		hud.watch_player.call_deferred(car)   # the car picks its driver in its _ready
 	if _gp():
 		hud.show_gp_intro(str(GrandPrix.current_cup().name), GrandPrix.race, GrandPrix.display_name(GrandPrix.nemesis))
 	_start_countdown()
@@ -190,6 +214,53 @@ func _gp() -> bool:
 
 func _p2p() -> bool:
 	return laps == 0
+
+
+## Split screen (more than one player on this computer).
+func _multi() -> bool:
+	return Players.multi()
+
+
+## Split screen with no AI racers ("Versus": the time trial slot).
+func _versus() -> bool:
+	return _multi() and RaceSetup.mode == "time_trial"
+
+
+func _new_human(i: int, r: Dictionary, h: RaceHUD) -> Dictionary:
+	r["human"] = i
+	return {"i": i, "racer": r, "car": r.car, "hud": h, "lap": 1, "crossed": false, "lap_start": 0.0,
+		"splits": PackedFloat32Array(), "lap_times": [] as Array[float], "place": 1, "wrong": 0.0,
+		"off_time": 0.0, "off_far": false, "off_tick": i * 2, "done": false}
+
+
+func _human_of(c: RCCar) -> Dictionary:
+	for h in humans:
+		if h.car == c:
+			return h
+	return {}
+
+
+## Builds the split screen once every car is in the scene.
+func _setup_split() -> void:
+	_split = SplitScreen.new()
+	_split.name = "SplitScreen"
+	get_parent().add_child(_split)
+	var cars: Array[RCCar] = []
+	for h in humans:
+		cars.append(h.car as RCCar)
+	var huds := _split.build(get_parent(), cars, hud)
+	for k in humans.size():
+		var h: Dictionary = humans[k]
+		var ph: RaceHUD = huds[k]
+		if _is_race:
+			(h.car as RCCar).item_changed.disconnect((h.hud as RaceHUD).set_item)
+			(h.car as RCCar).item_changed.connect(ph.set_item)
+		h.hud = ph
+		ph.set_track(track_name, laps, _best_lap)
+		ph.set_place_visible(_is_race)
+		ph.set_item("")
+		ph.watch_player(h.car as RCCar)
+	hud.set_role("shared")
 
 
 func _laps_needed() -> int:
@@ -205,11 +276,26 @@ func _new_racer(c: RCCar, racer_name: String, is_player: bool) -> Dictionary:
 
 func _build_grid() -> void:
 	# Two columns behind the start line. You start near the back.
-	var count := mini(RaceSetup.opponents, BOTS.size()) + 1
+	var people := Players.count()
+	var bots_n := mini(RaceSetup.opponents, BOTS.size())
+	if _multi():
+		bots_n = 0 if _versus() else maxi(MULTI_FIELD - people, 0)
+	var gp_field: Array = []
 	if _gp():
-		count = mini(GrandPrix.field.size(), BOTS.size()) + 1
+		# (Never a player's own driver, and never more than the field holds.)
+		var taken: Array = [car.driver_id]
+		for i in range(1, people):
+			taken.append(str(Roster.DRIVERS[int(Players.slots[i].driver)].id))
+		gp_field = GrandPrix.field.filter(func(e): return not str(e.id) in taken)
+		bots_n = mini(mini(gp_field.size(), BOTS.size()), maxi(GrandPrix.field_size() - people, 0))
+		gp_field = gp_field.slice(0, bots_n)
+	var count := bots_n + people
 	var start := car.global_transform
-	var player_slot := clampi(count - 2, 0, count - 1)
+	# You start near the back; split screen, the players side by side at the back.
+	var human_slots: Array[int] = []
+	for i in people:
+		human_slots.append(clampi(count - people + i, 0, count - 1) if people > 1 else clampi(count - 2, 0, count - 1))
+	var player_slot := human_slots[0]
 	var slot_xf := []
 	# Big fields line up three across (staggered) so the grid stays short.
 	var cols := 3 if count > 6 else 2
@@ -230,23 +316,27 @@ func _build_grid() -> void:
 		slot_xf.append(xf)
 	car.warp_to(slot_xf[player_slot])
 	car.freeze()
+	var scene: PackedScene = load("res://scenes/car.tscn")
+	for i in range(1, people):
+		_add_human(i, scene, slot_xf[human_slots[i]])
 
 	var kicks := _kicker_spots()
-	var scene: PackedScene = load("res://scenes/car.tscn")
-	var drivers := _bot_drivers(count - 1)
+	var drivers := _bot_drivers(bots_n)
 	if _gp():
 		drivers = []
-		for e in GrandPrix.field:
+		for e in gp_field:
 			var d := Roster.driver(str(e.id)).duplicate()
 			d["gp"] = e
 			drivers.append(d)
 	# Racers sharing a car get its other factory colours (player's car first).
 	var car_uses := {}
-	if Garage.selected >= 0:
-		car_uses[Garage.selected] = 1
+	for h in humans:
+		var hc := Garage.index_of((h.car as RCCar).get_meta("garage_id", "")) if (h.car as RCCar).has_meta("garage_id") else (Garage.selected if h.i == 0 else -1)
+		if hc >= 0:
+			car_uses[hc] = int(car_uses.get(hc, 0)) + 1
 	var b := 0
 	for k in count:
-		if k == player_slot:
+		if k in human_slots:
 			continue
 		var info: Dictionary = BOTS[b]
 		var who: Dictionary = drivers[b] if b < drivers.size() else {}
@@ -310,6 +400,47 @@ func _build_grid() -> void:
 	_quiet_bots.call_deferred()
 
 
+## Split screen: how many cars in an Arcade race, players included (each
+## extra view draws the whole track again, so fewer than solo).
+const MULTI_FIELD := 6
+
+
+## Player i (split screen) on the grid: their driver, car and paint, their
+## controller's actions.
+func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
+	var slot: Dictionary = Players.slots[i]
+	var c := scene.instantiate() as RCCar
+	c.name = "Car%d" % (i + 1)
+	c.use_garage = false
+	var ci := int(slot.car)
+	Garage.apply(c, ci)
+	c.set_meta("garage_id", str(Garage.CARS[ci].id))
+	var paint: Color = slot.get("paint", Color(0, 0, 0, 0))
+	if paint.a <= 0.0:
+		# Same car as someone ahead of them in the list: the next factory colour.
+		var used := 0
+		for j in i:
+			if int(Players.slots[j].car) == ci:
+				used += 1
+		var paints := Garage.paints_of(Garage.CARS[ci])
+		paint = paints[used % paints.size()]
+	c.paint_color = paint
+	var d: Dictionary = Roster.DRIVERS[int(slot.driver)]
+	c.driver_id = d.id
+	DriverTune.apply(c, d)
+	c.input_prefix = Players.prefix(i)
+	c.player_index = i
+	c.kill_height = car.kill_height
+	c.respawn_speed = respawn_speed
+	c.transform = xf
+	c.add_to_group("human_cars")
+	get_parent().add_child.call_deferred(c)
+	var r := _new_racer(c, Players.label(i), true)
+	racers.append(r)
+	humans.append(_new_human(i, r, hud))
+	c.respawned.connect(func(): _human_of(c).off_time = 0.0)
+
+
 var _bot_rng := RandomNumberGenerator.new()
 var _nemesis: RCCar
 var _nemesis_base := Vector2.ZERO
@@ -322,10 +453,13 @@ func _bot_drivers(n: int) -> Array:
 		_bot_rng.seed = int(OS.get_environment("BOT_SEED"))
 	else:
 		_bot_rng.randomize()
-	var mine: String = str(Roster.DRIVERS[Roster.selected].id) if Roster.selected >= 0 else ""
+	var mine: Array = [str(Roster.DRIVERS[Roster.selected].id) if Roster.selected >= 0 else ""]
+	if _multi():
+		for sl in Players.slots:
+			mine.append(str(Roster.DRIVERS[int(sl.driver)].id))
 	var pool: Array = []
 	for d in Roster.DRIVERS:
-		if d.id != mine:
+		if not d.id in mine:
 			pool.append(d)
 	for i in range(pool.size() - 1, 0, -1):
 		var j := _bot_rng.randi() % (i + 1)
@@ -592,7 +726,8 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.COUNTDOWN:
 			for r in racers:
-				(r.car as RCCar).freeze()
+				if (r.car as Node).is_inside_tree():
+					(r.car as RCCar).freeze()
 			var before := ceili(_countdown)
 			_countdown -= delta
 			var after := ceili(_countdown)
@@ -609,12 +744,26 @@ func _physics_process(delta: float) -> void:
 			if state == State.RACING:
 				if not _is_race:
 					_record_ghost()
-				_check_wrong_way(delta)
-				_check_off_track(delta)
+				for h in humans:
+					if h.done:
+						continue
+					_check_wrong_way(h, delta)
+					_check_off_track(h, delta)
+					(h.hud as RaceHUD).update_times(h.lap, race_time - float(h.lap_start), race_time)
 				ghost.set_time(race_time - _lap_start)
-				hud.update_times(lap, race_time - _lap_start, race_time)
+				_check_stragglers(delta)
 			if _is_race:
 				_update_positions(delta)
+			_sync_p1()
+
+
+## The old single-player fields (other scripts and the tests read them).
+func _sync_p1() -> void:
+	var h: Dictionary = humans[0]
+	lap = h.lap
+	place = h.place
+	lap_times = h.lap_times
+	_lap_start = h.lap_start
 
 
 func _go() -> void:
@@ -624,11 +773,13 @@ func _go() -> void:
 		if not (r.car as RCCar).respawning.is_connected(_missed_checkpoint):
 			(r.car as RCCar).respawning.connect(_missed_checkpoint.bind(r))
 	race_time = 0.0
-	_lap_start = 0.0
-	lap = 1
-	_next = 0
-	_crossed_start = false
-	_splits.clear()
+	for h in humans:
+		h.lap_start = 0.0
+		h.lap = 1
+		h.crossed = false
+		(h.splits as PackedFloat32Array).clear()
+	_sync_p1()
+	_splits = humans[0].splits
 	_recording.clear()
 	if not _is_race:
 		ghost.start(_best_ghost)
@@ -672,12 +823,13 @@ func _on_checkpoint(body: Node3D, index: int) -> void:
 	if r.is_empty() or index != r.next or r.finish_time >= 0.0:
 		return
 	(r.car as RCCar).set_respawn_point(_checkpoints[index].global_transform)
+	var hi := int(r.get("human", -1))
 	if _p2p() and index == _checkpoints.size() - 1:
 		r.laps_done = 1
 		r.finish_time = race_time
 		_finish_order.append(r)
-		if r.player:
-			_player_checkpoint(index)
+		if hi >= 0:
+			_human_checkpoint(humans[hi], index)
 		return
 	if index == 0:
 		if not r.crossed:
@@ -690,93 +842,136 @@ func _on_checkpoint(body: Node3D, index: int) -> void:
 		r.next = 1 % _checkpoints.size()
 	else:
 		r.next = (index + 1) % _checkpoints.size()
-	if r.player:
-		_player_checkpoint(index)
+	if hi >= 0:
+		_human_checkpoint(humans[hi], index)
 
 
-func _player_checkpoint(index: int) -> void:
-	if state != State.RACING:
+func _human_checkpoint(h: Dictionary, index: int) -> void:
+	if state != State.RACING or h.done:
 		return
 	if _p2p() and index == _checkpoints.size() - 1:
-		_complete_lap()
+		_complete_lap(h)
 		return
 	if index == 0:
-		if not _crossed_start:
-			_crossed_start = true
-			_next = 1 % _checkpoints.size()
+		if not h.crossed:
+			h.crossed = true
 			return
-		_complete_lap()
+		_complete_lap(h)
 		return
-	var t := race_time - _lap_start
-	_splits.append(t)
+	var t := race_time - float(h.lap_start)
+	(h.splits as PackedFloat32Array).append(t)
 	var slot := index - 1
 	if slot < _best_splits.size():
-		hud.show_split(t - _best_splits[slot])
+		(h.hud as RaceHUD).show_split(t - _best_splits[slot])
 	_play("checkpoint")
-	_next = (index + 1) % _checkpoints.size()
 
 
-func _complete_lap() -> void:
-	var t := race_time - _lap_start
-	lap_times.append(t)
+func _complete_lap(h: Dictionary) -> void:
+	var t := race_time - float(h.lap_start)
+	(h.lap_times as Array).append(t)
 	var record := t < _best_lap
 	if record:
 		_best_lap = t
 		if not _is_race:
-			_best_splits = _splits.duplicate()
+			_best_splits = (h.splits as PackedFloat32Array).duplicate()
 			_best_ghost = _recording.duplicate()
 			Records.save_ghost(track_id, _best_ghost)
 			Records.save_track(track_id, _best_lap, _best_total, _best_splits)
-	hud.show_lap(lap, t, record)
-	if lap >= _laps_needed():
-		_finish()
+	(h.hud as RaceHUD).show_lap(h.lap, t, record)
+	if int(h.lap) >= _laps_needed():
+		_human_finished(h)
 		return
 	_play("lap")
 	if ambience:
 		ambience.cheer(false)
-	lap += 1
-	if lap == giant_snake_lap and not _snake_rose:
+	h.lap = int(h.lap) + 1
+	if h.i == 0 and h.lap == giant_snake_lap and not _snake_rose:
 		_snake_rose = true
 		_giant_snake_rise()
 		_hop_wait = 5.0
-	_lap_start = race_time
-	_splits.clear()
-	_recording.clear()
-	_next = 1 % _checkpoints.size()
-	if not _is_race:
-		ghost.start(_best_ghost)
+	h.lap_start = race_time
+	(h.splits as PackedFloat32Array).clear()
+	if h.i == 0:
+		_recording.clear()
+		if not _is_race:
+			ghost.start(_best_ghost)
+	_sync_p1()
 
 
-func _finish() -> void:
-	state = State.FINISHED
-	car.controls_enabled = false
-	ghost.stop()
-	hud.set_wrong_way(false)
+## A player crossed the finish line. Alone, that ends the race; split
+## screen, it ends when everyone's in (or the stragglers run out of time).
+func _human_finished(h: Dictionary) -> void:
+	h.done = true
+	(h.car as RCCar).controls_enabled = false
+	(h.hud as RaceHUD).set_wrong_way(false)
+	(h.hud as RaceHUD).set_off_track(-1.0)
 	_play("finish")
 	if _fireworks.stream:
 		_fireworks.play()   # fireworks over the crowd for your finish
 	if ambience:
 		ambience.cheer(true)
+	if not _multi():
+		_finish()
+		return
+	_update_positions(0.0)
+	(h.hud as RaceHUD).show_player_done(int(h.place))
+	if humans.all(func(x): return x.done):
+		_finish()
+
+
+## Split screen: once every AI racer is in, the players still out there get
+## STRAGGLER_WAIT seconds (only if someone has finished already).
+func _check_stragglers(delta: float) -> void:
+	if not _multi() or not humans.any(func(x): return x.done):
+		return
+	var bots_in := racers.all(func(r): return int(r.get("human", -1)) >= 0 or float(r.finish_time) >= 0.0)
+	if not bots_in:
+		return
+	if _straggler_t < 0.0:
+		_straggler_t = STRAGGLER_WAIT
+		hud.show_countdown_text("%d SECONDS LEFT!" % int(STRAGGLER_WAIT))
+	_straggler_t -= delta
+	if _straggler_t <= 0.0:
+		for h in humans:
+			if not h.done:
+				h.done = true
+				(h.car as RCCar).controls_enabled = false
+		_finish()
+
+
+func _finish() -> void:
+	state = State.FINISHED
+	for h in humans:
+		(h.car as RCCar).controls_enabled = false
+		(h.hud as RaceHUD).set_wrong_way(false)
+	ghost.stop()
+	if not _multi():
+		hud.set_wrong_way(false)
 	if _is_race:
 		_update_positions(0.0)
-		hud.show_race_finish(_standings_lines(), place, true)
-		if place == 1:
+		var best_place := racers.size()
+		for h in humans:
+			best_place = mini(best_place, int(h.place))
+		var title := "" if not _multi() else "RACE OVER!"
+		hud.show_race_finish(_standings_lines(), place, true, title)
+		if best_place == 1:
 			_say("you_win")
 		# The winner's victory pose: you, if you won, else whoever did.
 		var winner: Dictionary = racers[0]
-		if place != 1:
-			if not _finish_order.is_empty():
-				winner = _finish_order[0]
-			else:
-				for r in racers:
-					if float(r.progress) > float(winner.progress):
-						winner = r
+		var order := racers.duplicate()
+		order.sort_custom(_ahead_of)
+		winner = order[0]
 		var wcar := winner.car as RCCar
-		hud.show_victory(wcar.driver_id, "YOU WIN!" if winner.player else "%s WINS" % str(winner.name).to_upper())
-		if place > 3:
+		var caption := "%s WINS" % str(winner.name).to_upper()
+		if winner.player:
+			caption = "YOU WIN!" if not _multi() else "%s WINS!" % ("P%d" % (int(winner.human) + 1))
+		hud.show_victory(wcar.driver_id, caption)
+		if not _multi() and place > 3:
 			hud.show_defeat(car.driver_id)
 		if _gp():
 			_gp_record()
+		if _multi():
+			return
 	elif car.driver_id != "":
 		hud.show_victory(car.driver_id, "FINISH!")
 		return
@@ -815,14 +1010,19 @@ func _update_positions(delta: float) -> void:
 
 	var order := racers.duplicate()
 	order.sort_custom(_ahead_of)
-	place = order.find(racers[0]) + 1
-	hud.set_place(place, racers.size())
+	for h in humans:
+		h.place = order.find(h.racer) + 1
+		(h.hud as RaceHUD).set_place(int(h.place), racers.size())
+	place = humans[0].place
 
-	# Ease off AI racers that run away from you (a little).
+	# Ease off AI racers that run away from you (a little). Split screen:
+	# from the player out in front.
 	_pace_timer -= delta
 	if _pace_timer <= 0.0:
 		_pace_timer = 1.0
-		var me := float(racers[0].progress)
+		var me := -INF
+		for h in humans:
+			me = maxf(me, float(h.racer.progress))
 		for r in racers:
 			var ai := (r.car as Node).get_node_or_null("AIDriver")
 			if ai:
@@ -842,7 +1042,7 @@ func _update_positions(delta: float) -> void:
 		_finish_refresh -= delta
 		if _finish_refresh <= 0.0:
 			_finish_refresh = 0.5
-			hud.show_race_finish(_standings_lines(), place, false)
+			hud.show_race_finish(_standings_lines(), place, false, "" if not _multi() else "RACE OVER!")
 
 
 func _ahead_of(a: Dictionary, b: Dictionary) -> bool:
@@ -881,21 +1081,22 @@ func _record_ghost() -> void:
 	_recording.append_array([p.x, p.y, p.z, q.x, q.y, q.z, q.w])
 
 
-func _check_wrong_way(delta: float) -> void:
+func _check_wrong_way(h: Dictionary, delta: float) -> void:
 	if main_route == null or main_route.curve == null:
 		return
+	var c := h.car as RCCar
 	var curve := main_route.curve
-	var offset := curve.get_closest_offset(main_route.to_local(car.global_position))
+	var offset := curve.get_closest_offset(main_route.to_local(c.global_position))
 	var point := main_route.to_global(curve.sample_baked(offset))
-	if point.distance_to(car.global_position) > 30.0:
-		_wrong_way = 0.0
+	if point.distance_to(c.global_position) > 30.0:
+		h.wrong = 0.0
 	else:
 		var length := curve.get_baked_length()
 		var a := main_route.to_global(curve.sample_baked(clampf(offset - 1.0, 0.0, length)))
 		var b := main_route.to_global(curve.sample_baked(clampf(offset + 1.0, 0.0, length)))
-		var along := car.velocity.dot((b - a).normalized())
-		_wrong_way = _wrong_way + delta if along < -6.0 else 0.0
-	hud.set_wrong_way(_wrong_way > 1.0)
+		var along := c.velocity.dot((b - a).normalized())
+		h.wrong = float(h.wrong) + delta if along < -6.0 else 0.0
+	(h.hud as RaceHUD).set_wrong_way(float(h.wrong) > 1.0)
 
 
 ## Off the track for too long (on the grass, on a roof, lost in the air)
@@ -906,12 +1107,10 @@ const OFF_TRACK_AIR := 6.0
 ## How far past a road's edge counts as off it.
 const OFF_TRACK_MARGIN := 7.0
 var _roads: Array[RoadPath] = []
-var _off_time := 0.0
-var _off_far := false
-var _off_tick := 0
 
 
-func _check_off_track(delta: float) -> void:
+func _check_off_track(h: Dictionary, delta: float) -> void:
+	var c := h.car as RCCar
 	if _roads.is_empty():
 		var root := car.owner if car.owner else get_parent()
 		var holder := root.get_node_or_null("Roads")
@@ -920,21 +1119,23 @@ func _check_off_track(delta: float) -> void:
 				_roads.append(n as RoadPath)
 		if _roads.is_empty():
 			return
-	_off_tick += 1
-	if _off_tick % 6 == 0:
-		_off_far = _far_from_roads(car.global_position)
+	h.off_tick = int(h.off_tick) + 1
+	if int(h.off_tick) % 6 == 0:
+		h.off_far = _far_from_roads(c.global_position)
 	# Grinding, wall riding, a cannon or launcher flight, or a hazard that
 	# deals with you itself (mud with something in it): not "off track".
-	var excused := car.is_grinding or car.wall_ride_left > 0.0 or car.cannon_left > 0.0 \
-			or car.held_left > 0.0 or car.offtrack_excused_until > Time.get_ticks_msec()
-	if _off_far and not excused and car.controls_enabled:
-		_off_time += delta / (OFF_TRACK_GROUND if car.is_on_floor() else OFF_TRACK_AIR)
+	var excused := c.is_grinding or c.wall_ride_left > 0.0 or c.cannon_left > 0.0 \
+			or c.held_left > 0.0 or c.offtrack_excused_until > Time.get_ticks_msec()
+	var t := float(h.off_time)
+	if h.off_far and not excused and c.controls_enabled:
+		t += delta / (OFF_TRACK_GROUND if c.is_on_floor() else OFF_TRACK_AIR)
 	else:
-		_off_time = maxf(_off_time - delta * 0.5, 0.0)
-	if _off_time >= 1.0:
-		_off_time = 0.0
-		car.respawn()
-	hud.set_off_track(OFF_TRACK_GROUND * (1.0 - _off_time) if _off_time > 0.25 else -1.0)
+		t = maxf(t - delta * 0.5, 0.0)
+	if t >= 1.0:
+		t = 0.0
+		c.respawn()
+	h.off_time = t
+	(h.hud as RaceHUD).set_off_track(OFF_TRACK_GROUND * (1.0 - t) if t > 0.25 else -1.0)
 
 
 func _far_from_roads(p: Vector3) -> bool:
@@ -984,7 +1185,7 @@ func _gp_record() -> void:
 	var rows: Array = []
 	for r in order:
 		var c := r.car as RCCar
-		rows.append({"id": "you" if r.player else c.driver_id, "name": str(r.name)})
+		rows.append({"id": GrandPrix.human_id(int(r.human)) if r.player else c.driver_id, "name": str(r.name)})
 	GrandPrix.record_race(rows)
 	hud.show_gp_results(GrandPrix.current_cup(), GrandPrix.race, GrandPrix.last_results, GrandPrix.standings(), GrandPrix.is_last_race(), GrandPrix.nemesis)
 	if not hud.gp_next_pressed.is_connected(_gp_next):

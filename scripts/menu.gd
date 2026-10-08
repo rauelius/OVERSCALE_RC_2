@@ -15,6 +15,7 @@ var _buttons: Array[Button] = []
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Players.lock_menus_to(null)
 	if is_demo():
 		DisplayServer.window_set_title("Pocket Racing - Demo")
 	if Garage.selected < 0:
@@ -93,7 +94,11 @@ func _add(text: String, action: Callable, parent: Node) -> Button:
 
 func _go_drivers(mode: String) -> void:
 	RaceSetup.mode = mode
-	get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
+	# With a controller plugged in, first the players screen (split screen).
+	if Input.get_connected_joypads().size() > 0 or Players.multi():
+		get_tree().change_scene_to_file("res://scenes/player_join.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -4,13 +4,14 @@ extends RefCounted
 ## cup harder than the last, every track used once. Inside a cup the easier
 ## tracks come first. Elite always ends at the Wadsworth Museum.
 ##
-## A Grand Prix field is all 12 drivers: you plus the other 11. Six of them
-## are real rivals (full pace); the other five are a step slower. One rival is
-## your nemesis: they stay close to you and race you hardest. The field (who
+## A Grand Prix field is 10 drivers: you plus 9 of the other 11. Six of
+## them are real rivals (full pace); the other three are a step slower. One rival is
+## your nemesis: they stay close to you and race you hardest. Split screen,
+## the field is 8 (players included) with 4 rivals. The field (who
 ## is a rival, the nemesis, everyone's car and colours) is picked when the
 ## cup starts and kept for all five races.
 ##
-## Points after every race (Mario Kart style, 12 racers), most points after
+## Points after every race (Mario Kart style), most points after
 ## five races wins the cup. Trophies: 1st gold, 2nd silver, 3rd bronze.
 ## Best finish per cup is saved in user://grand_prix.cfg.
 
@@ -28,12 +29,43 @@ const CUPS := [
 ]
 const POINTS := [15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 const RIVALS := 6
+## Racers in a Grand Prix field, you included (10 since Oct 7: 12 was too
+## heavy round the casino and arcade machines). The drivers left over sit
+## the cup out.
+const FIELD_SIZE := 10
+## Split screen (2 to 4 players): the whole field, players included.
+const MULTI_FIELD_SIZE := 8
 const FILE := "user://grand_prix.cfg"
 ## The slower half of the field: how much of their normal pace they get.
 const FILLER_PACE := 0.93
 const FILLER_SKILL := 0.9
 ## The whole field gets quicker cup by cup (top speed and boost speed).
 const CUP_PACE := [0.97, 0.99, 1.0, 1.02, 1.04]
+
+
+## Racers in this Grand Prix, players included (split screen: fewer, since
+## every extra view draws the whole track again).
+static func field_size() -> int:
+	return FIELD_SIZE if not _players().multi() else MULTI_FIELD_SIZE
+
+
+static func rivals() -> int:
+	return RIVALS if not _players().multi() else 4
+
+
+## The points key for player i: "you" alone; "p1".."p4" split screen.
+static func human_id(i: int) -> String:
+	return "you" if not _players().multi() else "p%d" % (i + 1)
+
+
+static func is_human(id: String) -> bool:
+	return id == "you" or (id.length() == 2 and id.begins_with("p") and id[1].is_valid_int())
+
+
+## The Players autoload (looked up, not named: tools that run as a script
+## load this class before the autoloads exist).
+static func _players() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("Players")
 
 
 static func pace() -> float:
@@ -54,22 +86,32 @@ static func start(cup_index: int) -> void:
 	active = true
 	cup = cup_index
 	race = 0
-	points = {"you": 0}
+	points = {}
+	for i in _players().count():
+		points[human_id(i)] = 0
 	last_results = []
 	if OS.has_environment("GP_SEED"):
 		_rng.seed = int(OS.get_environment("GP_SEED"))
 	else:
 		_rng.randomize()
-	var mine: String = str(Roster.DRIVERS[Roster.selected].id) if Roster.selected >= 0 else ""
+	var mine: Array = [str(Roster.DRIVERS[Roster.selected].id) if Roster.selected >= 0 else ""]
+	if _players().multi():
+		for sl in _players().slots:
+			mine.append(str(Roster.DRIVERS[int(sl.driver)].id))
 	var others: Array = []
 	for d in Roster.DRIVERS:
-		if d.id != mine:
+		if not d.id in mine:
 			others.append(d)
 	_shuffle(others)
 	field = []
 	var car_uses := {}
 	if Garage.selected >= 0:
 		car_uses[Garage.selected] = 1
+	if _players().multi():
+		car_uses = {}
+		for sl in _players().slots:
+			car_uses[int(sl.car)] = int(car_uses.get(int(sl.car), 0)) + 1
+	others = others.slice(0, field_size() - _players().count())
 	for i in others.size():
 		var d: Dictionary = others[i]
 		var pool: Array = d.cars
@@ -77,7 +119,7 @@ static func start(cup_index: int) -> void:
 		var used := int(car_uses.get(ci, 0))
 		var paints := Garage.paints_of(Garage.CARS[ci])
 		car_uses[ci] = used + 1
-		field.append({"id": d.id, "rival": i < RIVALS, "nemesis": i == 0, "car": ci, "paint": paints[used % paints.size()]})
+		field.append({"id": d.id, "rival": i < rivals(), "nemesis": i == 0, "car": ci, "paint": paints[used % paints.size()]})
 		points[d.id] = 0
 	nemesis = str(field[0].id)
 	_shuffle(field)    # so the nemesis isn't always on the same grid slot
@@ -111,14 +153,15 @@ static func standings() -> Array:
 	var out: Array = []
 	for id in points:
 		out.append({"id": id, "name": display_name(id), "points": int(points[id])})
-	out.sort_custom(func(a, b): return a.points > b.points if a.points != b.points else (a.id == "you"))
+	out.sort_custom(func(a, b): return a.points > b.points if a.points != b.points else (is_human(a.id) and not is_human(b.id)))
 	return out
 
 
+## Your place in the cup (split screen: the best-placed player's).
 static func player_rank() -> int:
 	var s := standings()
 	for i in s.size():
-		if s[i].id == "you":
+		if is_human(str(s[i].id)):
 			return i + 1
 	return s.size()
 
@@ -126,6 +169,8 @@ static func player_rank() -> int:
 static func display_name(id: String) -> String:
 	if id == "you":
 		return "You"
+	if is_human(id):
+		return _players().label(int(id.substr(1)) - 1)
 	var d := Roster.driver(id)
 	return str(d.get("first", "")) if str(d.get("first", "")) != "" else str(d.get("last", id))
 

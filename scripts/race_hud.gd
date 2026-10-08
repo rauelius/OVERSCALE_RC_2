@@ -45,6 +45,11 @@ var _roll_tick := 0.0
 const ITEM_ICONS := ["dart", "balloon", "shield", "magnet", "surge", "drone", "sus"]
 var _center_timer := 0.0
 var _split_timer := 0.0
+var _lap_box: Control
+## "full" (one player: everything), "shared" (split screen, full screen: the
+## countdown, results and pause menu) or "player" (split screen, one view:
+## that player's laps, place, item, portrait and warnings).
+var role := "full"
 
 
 func _ready() -> void:
@@ -52,6 +57,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.position = Vector2(24, 20)
 	add_child(box)
+	_lap_box = box
 	_lap_label = _label(box, "LAP 1/3", 44)
 	_time_label = _label(box, "0:00.00", 32)
 	_total_label = _label(box, "TOTAL 0:00.00", 20)
@@ -255,6 +261,38 @@ func show_gp_intro(cup_name: String, race_index: int, nemesis_name: String) -> v
 	tw.tween_callback(n.queue_free)
 
 
+func set_role(r: String) -> void:
+	role = r
+	var mine := r != "shared"
+	_lap_box.visible = mine
+	_place.visible = _place.visible and mine
+	_slot.visible = _slot.visible and mine
+	_item.visible = _item.visible and mine
+	_item_hint.visible = _item_hint.visible and mine
+	_split.visible = mine
+	_wrong.visible = false
+	_offtrack.visible = mine
+	if not mine:
+		reaction.visible = false
+		_items_on = false
+	if r == "player":
+		# The full-screen RaceHUD has the pause menu; no buttons in here.
+		set_process_unhandled_input(false)
+		_center.add_theme_font_size_override("font_size", 110)
+
+
+## Split screen: this player is over the line (their place, until the end).
+func show_player_done(place: int) -> void:
+	_center_text("%s!" % ordinal(place).to_upper(), GOLD if place == 1 else Color.WHITE, 9999.0)
+	_wrong.visible = false
+	_offtrack.text = ""
+
+
+## A message in the middle for a few seconds (e.g. the stragglers' clock).
+func show_countdown_text(text: String) -> void:
+	_center_text(text, GOLD, 2.5)
+
+
 func set_track(track_name: String, laps: int, best_lap: float) -> void:
 	_laps = laps
 	_best_label.text = ("BEST %s" if laps == 0 else "BEST LAP %s") % Records.format_time(best_lap)
@@ -333,6 +371,7 @@ func _S() -> Node:
 
 
 func set_place_visible(on: bool) -> void:
+	on = on and role != "shared"
 	_place.visible = on
 	# Items are a race thing: the slot shows in races only.
 	_items_on = on
@@ -391,7 +430,7 @@ func show_gp_results(cup: Dictionary, race_index: int, results: Array, standings
 		var rows: Array = results if side == 0 else standings
 		for i in rows.size():
 			var r: Dictionary = rows[i]
-			var me := str(r.id) == "you"
+			var me := GrandPrix.is_human(str(r.id))
 			var nem := str(r.id) == nemesis_id
 			var name := str(r.name) + ("  (NEMESIS)" if nem else "")
 			var left := "%2d.  %s" % [i + 1, name]
@@ -436,8 +475,8 @@ func show_defeat(driver_id: String) -> void:
 
 
 ## The race results; called again as the AI racers cross the line.
-func show_race_finish(lines: Array[String], place: int, first_time: bool) -> void:
-	var text := ["YOU FINISHED %s!" % ordinal(place).to_upper(), ""]
+func show_race_finish(lines: Array[String], place: int, first_time: bool, title := "") -> void:
+	var text := [title if title != "" else "YOU FINISHED %s!" % ordinal(place).to_upper(), ""]
 	text.append_array(lines)
 	_finish_text.text = "\n".join(text)
 	if first_time:
@@ -448,7 +487,7 @@ func show_race_finish(lines: Array[String], place: int, first_time: bool) -> voi
 
 
 func set_wrong_way(on: bool) -> void:
-	_wrong.visible = on
+	_wrong.visible = on and role != "shared"
 
 
 ## Off the track: "BACK TO THE TRACK" with the seconds left ("" hides it).

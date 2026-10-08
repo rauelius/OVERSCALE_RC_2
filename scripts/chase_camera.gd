@@ -69,6 +69,7 @@ const MOVING_SCRIPTS := ["airliner", "mover", "hammer", "spinner", "flipper", "p
 func _ready() -> void:
 	# Ignore the parent's movement; we position ourselves every frame.
 	top_level = true
+	add_to_group("chase_camera")
 	if target:
 		target.respawned.connect(snap_to_target)
 		snap_to_target()
@@ -115,10 +116,11 @@ func _physics_process(delta: float) -> void:
 
 	# Right stick: swing round the car; let go and it springs back.
 	# Look back (right stick click): snap round to face the car's front.
-	var sx := Input.get_action_strength("cam_right") - Input.get_action_strength("cam_left")
-	var sy := Input.get_action_strength("cam_down") - Input.get_action_strength("cam_up")
+	var ip := target.input_prefix
+	var sx := Input.get_action_strength(ip + "cam_right") - Input.get_action_strength(ip + "cam_left")
+	var sy := Input.get_action_strength(ip + "cam_down") - Input.get_action_strength(ip + "cam_up")
 	var was_back := _looking_back
-	_looking_back = Input.is_action_pressed("look_back") and target.controls_enabled
+	_looking_back = Input.is_action_pressed(ip + "look_back") and target.controls_enabled
 	var want_yaw := PI if _looking_back else -sx * orbit_yaw
 	var want_pitch := 0.0 if _looking_back else sy * orbit_pitch
 	if _looking_back != was_back:

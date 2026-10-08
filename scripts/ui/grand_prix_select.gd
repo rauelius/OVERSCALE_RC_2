@@ -45,7 +45,9 @@ func _ready() -> void:
 	title.position = Vector2(92, 12)
 	var who := Roster.current()
 	var car: Dictionary = Garage.CARS[maxi(Garage.selected, 0)]
-	var sub := PRUI.label(self, "%s  ·  %s  ·  12 RACERS, 5 RACES, ONE NEMESIS" % [Roster.full_name(who).to_upper(), str(car.name).to_upper()], 20, "heavy", PRUI.AMBER)
+	var sub := PRUI.label(self, "%s  ·  %s  ·  %d RACERS, 5 RACES, ONE NEMESIS" % [Roster.full_name(who).to_upper(), str(car.name).to_upper(), GrandPrix.field_size()], 20, "heavy", PRUI.AMBER)
+	if Players.multi():
+		sub.text = "%d-PLAYER SPLIT SCREEN  ·  %d RACERS, 5 RACES, ONE NEMESIS" % [Players.slots.size(), GrandPrix.field_size()]
 	sub.position = Vector2(96, 86)
 
 	var col := VBoxContainer.new()
@@ -76,7 +78,7 @@ func _ready() -> void:
 	_tracks = Control.new()
 	_tracks.position = Vector2(28, 130)
 	p.add_child(_tracks)
-	var rules := PRUI.label(p, "Points every race: 15, 12, 10, 9, 8 ... 1. Most points after five races takes the cup.\nSix rivals race flat out; one of them is your nemesis and won't let you go.", 19, "medium", Color(1, 1, 1, 0.7))
+	var rules := PRUI.label(p, "Points every race: 15, 12, 10, 9, 8 ... %d. Most points after five races takes the cup.\n%s rivals race flat out; one of them is your nemesis and won't let you go." % [GrandPrix.POINTS[GrandPrix.field_size() - 1], "Six" if GrandPrix.rivals() == 6 else "Four"], 19, "medium", Color(1, 1, 1, 0.7))
 	rules.position = Vector2(28, 470)
 	var go := Panel.new()
 	go.position = Vector2(680, 566)

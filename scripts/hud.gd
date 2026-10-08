@@ -29,7 +29,7 @@ var _portrait_look := 0
 
 
 func _ready() -> void:
-	$ControlsLabel.visible = show_controls
+	$ControlsLabel.visible = show_controls and not Players.multi()
 	# Speed lines when boosting (under everything else on the HUD).
 	_lines = ColorRect.new()
 	_lines.name = "SpeedLines"
@@ -121,7 +121,8 @@ func _process(delta: float) -> void:
 	if _portrait_look <= 0:
 		_portrait_look = 30
 		if _portrait == null:
-			_portrait = get_tree().root.find_child("CharacterReactionHUD", true, false) as Control
+			# (In this view: split screen, each player's HUD has its own.)
+			_portrait = get_viewport().find_child("CharacterReactionHUD", true, false) as Control
 		_place_boost_meter(_portrait != null and _portrait.is_visible_in_tree())
 
 	var state := ""

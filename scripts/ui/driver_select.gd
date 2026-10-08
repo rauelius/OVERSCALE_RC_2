@@ -39,6 +39,14 @@ func _ready() -> void:
 	t2.position = Vector2(40 + t1.get_theme_font("font").get_string_size("CHARACTER ", HORIZONTAL_ALIGNMENT_LEFT, -1, 70).x, 14)
 	var sub := PRUI.label(self, "C H O O S E   Y O U R   D R I V E R", 20, "heavy", Color(1, 1, 1, 0.7))
 	sub.position = Vector2(44, 94)
+	if Players.multi():
+		Players.picking = clampi(Players.picking, 0, Players.slots.size() - 1)
+		Players.lock_menus_to(int(Players.slots[Players.picking].device))
+		sub.text = "P L A Y E R   %d   ·   C H O O S E   Y O U R   D R I V E R" % (Players.picking + 1)
+		sub.add_theme_color_override("font_color", Players.COLORS[Players.picking])
+		var who := PRUI.label(self, "P%d" % (Players.picking + 1), 70, "display", Players.COLORS[Players.picking], HORIZONTAL_ALIGNMENT_RIGHT)
+		who.position = Vector2(1180, 52)
+		who.size = Vector2(380, 80)
 	var mode := PRUI.label(self, "GRAND PRIX" if RaceSetup.mode == "grand_prix" else "ARCADE MODE", 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
 	mode.position = Vector2(1280, 30)
 	mode.size = Vector2(280, 30)
@@ -108,6 +116,25 @@ func _ready() -> void:
 
 	PRUI.hint_bar(self, [PRUI.A + ["Select"], PRUI.B + ["Back"]])
 	var start := Roster.selected if Roster.selected >= 0 else Roster.load_choice()
+	if Players.multi():
+		# Drivers the players before you took are greyed out.
+		for k in _cards.size():
+			var by := Players.taken_by(k, Players.picking)
+			if by >= 0 and by < Players.picking:
+				_pics[k].modulate = Color(0.4, 0.4, 0.45)
+				var chip := Panel.new()
+				chip.add_theme_stylebox_override("panel", PRUI.box(Color(0.02, 0.02, 0.03, 0.9), Players.COLORS[by], 2, 0.0, 4))
+				chip.position = Vector2(CARD.x - 66, 6)
+				chip.size = Vector2(58, 34)
+				chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_cards[k].add_child(chip)
+				var tag := PRUI.label(chip, "P%d" % (by + 1), 26, "display", Players.COLORS[by].lightened(0.3), HORIZONTAL_ALIGNMENT_CENTER)
+				tag.size = Vector2(58, 34)
+				tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var mine := int(Players.slots[Players.picking].get("driver", -1))
+		start = mine if mine >= 0 else start
+		while Players.taken_by(start, Players.picking) >= 0 and Players.taken_by(start, Players.picking) < Players.picking:
+			start = (start + 1) % _cards.size()
 	_cards[start].grab_focus()
 	_show(start)
 	var music := get_node_or_null("/root/Music")
@@ -183,6 +210,9 @@ func _fill_cars(d: Dictionary) -> void:
 
 
 func _to_cars(i: int) -> void:
+	if Players.multi() and Players.taken_by(i, Players.picking) >= 0 and Players.taken_by(i, Players.picking) < Players.picking:
+		Music.play_sfx("deny")   # someone already has them
+		return
 	_show(i)
 	_picking_car = true
 	for c in _car_cards:
@@ -192,7 +222,8 @@ func _to_cars(i: int) -> void:
 	_cards[i].add_theme_stylebox_override("normal", (_cards[i].get_theme_stylebox("focus") as StyleBox))
 	# Start on the car you had, if this driver can take it.
 	var pool := Garage.pool_for(Roster.DRIVERS[i])
-	var at := maxi(pool.find(Garage.selected), 0)
+	var had := Garage.selected if Players.picking == 0 or not Players.multi() else int(Players.slots[Players.picking].get("car", -1))
+	var at := maxi(pool.find(had), 0)
 	_focus_car.call_deferred(at)
 	_step_hint.text = "PICK A CAR FOR %s" % Roster.full_name(Roster.DRIVERS[i]).to_upper()
 
@@ -217,11 +248,22 @@ func _back_to_drivers() -> void:
 
 
 func _pick_car(index: int) -> void:
-	Roster.choose(_current)
-	if Garage.selected != index:
-		Garage.choose(index)
-		Garage.set_paint(Color(0, 0, 0, 0))   # a new car comes in its own paint
+	if not Players.multi() or Players.picking == 0:
+		Roster.choose(_current)
+		if Garage.selected != index:
+			Garage.choose(index)
+			Garage.set_paint(Color(0, 0, 0, 0))   # a new car comes in its own paint
 	Music.play_sfx("car_select")
+	if Players.multi():
+		var slot: Dictionary = Players.slots[Players.picking]
+		slot.driver = _current
+		slot.car = index
+		slot.paint = Garage.paint if Players.picking == 0 else Color(0, 0, 0, 0)
+		if Players.picking + 1 < Players.slots.size():
+			Players.picking += 1   # next player's turn
+			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
+			return
+		Players.lock_menus_to(int(Players.slots[0].device))   # P1 picks the track
 	if RaceSetup.mode == "grand_prix":
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
 	else:
@@ -233,6 +275,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if _picking_car:
 			_back_to_drivers()
+		elif Players.multi() and Players.picking > 0:
+			Players.picking -= 1   # back to the previous player's pick
+			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
+		elif Players.multi() or Input.get_connected_joypads().size() > 0:
+			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 		else:
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 

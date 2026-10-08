@@ -366,7 +366,7 @@ func _hazard_lane(d: float) -> float:
 		if not h.has_method("pass_offset"):
 			continue
 		var hp: Vector3 = (h as Node3D).global_position
-		var hd := main_route.curve.get_closest_offset(main_route.to_local(hp))
+		var hd := _hazard_offset(h as Node3D, hp)
 		var ahead := hd - d
 		if ahead < -6.0 or ahead > 34.0 or ahead >= best_ahead:
 			continue
@@ -384,6 +384,22 @@ func _hazard_lane(d: float) -> float:
 		best_ahead = ahead
 		best = lat + side * po
 	return best
+
+
+## Where a hazard sits along the main road. Worked out once and shared by
+## every bot (it only changes if the hazard moves): finding the closest point
+## on a long road is slow, and 9-11 bots asked for every post every tick.
+static var _hazard_d := {}
+
+
+func _hazard_offset(h: Node3D, hp: Vector3) -> float:
+	var key := h.get_instance_id()
+	var e = _hazard_d.get(key)
+	if e != null and (e[0] as Vector3).distance_squared_to(hp) < 0.25 and e[2] == main_route:
+		return float(e[1])
+	var hd := main_route.curve.get_closest_offset(main_route.to_local(hp))
+	_hazard_d[key] = [hp, hd, main_route]
+	return hd
 
 
 func _approaching_kicker(d: float) -> bool:

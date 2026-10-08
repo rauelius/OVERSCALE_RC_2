@@ -96,6 +96,11 @@ func _draw() -> void:
 		if c == car or not (c is Node3D):
 			continue
 		var m := _to_map((c as Node3D).global_position)
+		if (c as Node).is_in_group("human_cars"):
+			# Split screen: the other players, bigger, in their colours.
+			draw_circle(m, 6.0, EDGE)
+			draw_circle(m, 4.6, Players.COLORS[int((c as RCCar).player_index) % Players.COLORS.size()])
+			continue
 		draw_circle(m, 4.5, EDGE)
 		draw_circle(m, 3.2, BOT)
 	var me := _to_map(car.global_position)
@@ -107,7 +112,13 @@ func _draw() -> void:
 		var tri := PackedVector2Array([me + fwd * 11.0, me - fwd * 5.0 + side * 6.5, me - fwd * 5.0 - side * 6.5])
 		draw_colored_polygon(tri, EDGE)
 		var inner := PackedVector2Array([me + fwd * 8.0, me - fwd * 3.0 + side * 4.3, me - fwd * 3.0 - side * 4.3])
-		draw_colored_polygon(inner, YOU)
+		draw_colored_polygon(inner, _me_color())
 	else:
 		draw_circle(me, 6.0, EDGE)
-		draw_circle(me, 4.5, YOU)
+		draw_circle(me, 4.5, _me_color())
+
+
+func _me_color() -> Color:
+	if car.is_in_group("human_cars"):
+		return Players.COLORS[car.player_index % Players.COLORS.size()]
+	return YOU

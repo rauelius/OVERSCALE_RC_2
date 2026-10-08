@@ -817,29 +817,34 @@ func apply_boost_ring(direction: Vector3) -> void:
 
 # ------------------------------------------------------------ input
 # All player input goes through these, so turning controls off is one switch.
+## Split screen: this car's player's actions ("p2_" reads "p2_accelerate"...;
+## "" = the shared actions, a solo game). Set by the RaceManager.
+var input_prefix := ""
+## Split screen: which player drives this car (0 = player 1; -1 = a bot).
+var player_index := 0
 
 func _pressed(action: String) -> bool:
 	if bot:
 		return controls_enabled and float(_bot_now.get(action, 0.0)) > 0.5
-	return controls_enabled and Input.is_action_pressed(action)
+	return controls_enabled and Input.is_action_pressed(input_prefix + action)
 
 
 func _just_pressed(action: String) -> bool:
 	if bot:
 		return _pressed(action) and float(_bot_last.get(action, 0.0)) <= 0.5
-	return controls_enabled and Input.is_action_just_pressed(action)
+	return controls_enabled and Input.is_action_just_pressed(input_prefix + action)
 
 
 func _strength(action: String) -> float:
 	if bot:
 		return clampf(float(_bot_now.get(action, 0.0)), 0.0, 1.0) if controls_enabled else 0.0
-	return Input.get_action_strength(action) if controls_enabled else 0.0
+	return Input.get_action_strength(input_prefix + action) if controls_enabled else 0.0
 
 
 func _axis(negative: String, positive: String) -> float:
 	if bot:
 		return _strength(positive) - _strength(negative)
-	return Input.get_axis(negative, positive) if controls_enabled else 0.0
+	return Input.get_axis(input_prefix + negative, input_prefix + positive) if controls_enabled else 0.0
 
 
 # ------------------------------------------------------------ surfaces
@@ -861,7 +866,13 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 	if not hit.is_empty():
 		var normal: Vector3 = hit["normal"]
 		var collider := hit["collider"] as Node
-		surface = _surface_of(collider)
+		# Which surface: looked up again when we touch something new, or every
+		# few ticks (it means finding our spot along the road, which is slow).
+		_surf_tick += 1
+		if collider != _surf_collider or _surf_tick >= 4:
+			surface = _surface_of(collider)
+			_surf_collider = collider
+			_surf_tick = 0
 		var magnetic := collider != null and collider.is_in_group("magnetic")
 		_on_ride_wall = false
 		if not magnetic and wall_ride_left > 0.0 and absf(speed) >= wall_ride_min_speed and normal.y < 0.8:
@@ -1424,6 +1435,8 @@ var _wall_cool := 0
 var _scraping := 0.0            # 0..1, how hard we're scraping a wall right now
 var _was_on_wall := false
 var _scrape_normal := Vector3.ZERO
+var _surf_collider: Node
+var _surf_tick := 0
 func _check_wall_hit(before: Vector3) -> void:
 	if not is_on_wall() or Time.get_ticks_msec() < _wall_cool:
 		return

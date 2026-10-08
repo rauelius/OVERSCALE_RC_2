@@ -65,8 +65,22 @@ func steer_toward(path: Path3D, lookahead: float) -> void:
 	if s > 0.05: Input.action_press("steer_left", s)
 	elif s < -0.05: Input.action_press("steer_right", -s)
 
+var _perf_phys := 0.0
+var _perf_proc := 0.0
+var _perf_n := 0
+
 func _physics_process(_d: float) -> bool:
 	f += 1
+	# PERF=1: average physics / process time (ms) every 2 s, with where you are.
+	if OS.has_environment("PERF"):
+		_perf_phys += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		_perf_proc += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		_perf_n += 1
+		if f % 120 == 0:
+			print("PERF f=%d phys %.2f ms proc %.2f ms objects %d at %s cp %d" % [f, _perf_phys / _perf_n, _perf_proc / _perf_n, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), car.global_position.round(), rm.racers[0].next])
+			_perf_phys = 0.0
+			_perf_proc = 0.0
+			_perf_n = 0
 	# Mix checks (with --write-movie): MIX_SOLO=music|sfx|ambience mutes the
 	# other buses so each one's level can be measured on its own (re-applied
 	# every frame, since the settings can reset the buses).

@@ -46,9 +46,9 @@ func _on_body(body: Node) -> void:
 	car.set_respawn_point(out)
 	car.reset_physics_interpolation()
 	if not car.bot:
-		var cam := get_tree().current_scene.find_child("ChaseCamera", true, false) if get_tree().current_scene else null
-		if cam == null:
-			for n in get_tree().get_nodes_in_group("chase_camera"):
+		var cam: Node = null
+		for n in get_tree().get_nodes_in_group("chase_camera"):
+			if n.get("target") == car:
 				cam = n
 		if cam == null:
 			cam = get_viewport().get_camera_3d()

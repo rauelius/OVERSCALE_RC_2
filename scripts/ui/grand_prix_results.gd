@@ -29,10 +29,13 @@ func _ready() -> void:
 	title.position = Vector2(40, 20)
 	var me := Roster.current()
 	var verdict := ""
+	var who := "YOU"
+	if Players.multi() and rank - 1 < standings.size():
+		who = GrandPrix.display_name(str(standings[rank - 1].id)).to_upper()
 	if rank <= 3:
-		verdict = "%s TROPHY!  YOU FINISHED %s" % [GrandPrix.trophy_name(rank), RaceHUD.ordinal(rank).to_upper()]
+		verdict = "%s TROPHY!  %s FINISHED %s" % [GrandPrix.trophy_name(rank), who, RaceHUD.ordinal(rank).to_upper()]
 	else:
-		verdict = "YOU FINISHED %s" % RaceHUD.ordinal(rank).to_upper()
+		verdict = "%s FINISHED %s" % [who, RaceHUD.ordinal(rank).to_upper()]
 	var v := PRUI.label(self, verdict, 34, "display", Color(1.0, 0.82, 0.25) if rank <= 3 else Color(0.6, 0.78, 1.0))
 	v.position = Vector2(44, 88)
 
@@ -53,6 +56,8 @@ func _ready() -> void:
 		caption.add_theme_color_override("font_color", Color(0.6, 0.78, 1.0))
 	else:
 		var wid: String = str(me.get("id", "")) if winner == "you" else winner
+		if GrandPrix.is_human(winner) and winner != "you":
+			wid = str(Roster.DRIVERS[int(Players.slots[int(winner.substr(1)) - 1].driver)].id)
 		pic.texture = Roster.art(Roster.driver(wid), "victory")
 		caption.text = "CHAMPION: " + (GrandPrix.display_name(winner).to_upper() if winner != "you" else "YOU!")
 
@@ -60,7 +65,7 @@ func _ready() -> void:
 	var p := PRUI.panel(self, Rect2(620, 150, 900, 600), Color(0.04, 0.04, 0.05, 0.85), Color(1, 1, 1, 0.1))
 	for i in standings.size():
 		var r: Dictionary = standings[i]
-		var mine := str(r.id) == "you"
+		var mine := GrandPrix.is_human(str(r.id))
 		var nem := str(r.id) == GrandPrix.nemesis
 		var col := PRUI.ORANGE if mine else (Color(1.0, 0.45, 0.45) if nem else Color(1, 1, 1, 0.9))
 		if i < 3 and not mine:
