@@ -39,8 +39,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var rm := get_tree().get_first_node_in_group("race_manager")
-	if rm and int(rm.get("state")) == 0:
-		return   # not during the countdown
+	if rm and int(rm.get("state")) in [0, 3]:
+		return   # not during the countdown (or the intro)
 	if _warn_left > 0.0:
 		_warn_left -= delta
 		var on := fposmod(_warn_left * 6.0, 1.0) < 0.5

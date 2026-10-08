@@ -135,7 +135,18 @@ func _scroll_to(index: int) -> void:
 	_scroll.ensure_control_visible(_cards[index])
 
 
+var _detail_logo: TextureRect
+
+
 func _build_detail() -> void:
+	# The track's logo (Rauel's, Oct 7) above its details.
+	_detail_logo = TextureRect.new()
+	_detail_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_detail_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_detail_logo.position = Vector2(1000, 250)
+	_detail_logo.size = Vector2(400, 214)
+	add_child(_detail_logo)
 	var p := PRUI.panel(self, Rect2(820, 470, 750, 340), Color(0.04, 0.04, 0.05, 0.82), Color(1, 1, 1, 0.1))
 	_detail_count = PRUI.label(p, "", 15, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	_detail_count.position = Vector2(520, 14)
@@ -172,6 +183,8 @@ func _show(index: int) -> void:
 	_bg.texture = TrackCatalog.thumbnail(t)
 	_bg.modulate = Color.WHITE if built else Color(0.4, 0.4, 0.45)
 	_detail_name.text = str(t.name).to_upper()
+	var lp := "res://assets/ui/logos/%s.png" % t.id
+	_detail_logo.texture = load(lp) if ResourceLoader.exists(lp) else null
 	_detail_count.text = "TRACK %d OF %d" % [index + 1, TrackCatalog.TRACKS.size()]
 	_detail_place.text = t.place
 	_detail_stars.text = TrackCatalog.stars_text(t)

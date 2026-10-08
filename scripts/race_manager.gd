@@ -79,7 +79,8 @@ const BOTS := [
 	{"name": "Gasket", "car": 2, "paint": Color(0.6, 0.3, 0.1), "plan": "main", "skill": 0.95, "lane": 1.0},
 ]
 
-enum State { COUNTDOWN, RACING, FINISHED }
+## (INTRO last, so the others keep their numbers: tests read them.)
+enum State { COUNTDOWN, RACING, FINISHED, INTRO }
 
 var state := State.COUNTDOWN
 var race_time := 0.0
@@ -202,9 +203,12 @@ func _ready() -> void:
 		_setup_split.call_deferred()
 	else:
 		hud.watch_player.call_deferred(car)   # the car picks its driver in its _ready
-	if _gp():
-		hud.show_gp_intro(str(GrandPrix.current_cup().name), GrandPrix.race, GrandPrix.display_name(GrandPrix.nemesis))
-	_start_countdown()
+	# Cars held on the grid until the intro (the fly-over and the logo) is
+	# done, then the countdown. Restarts skip it (so does INTRO=0, for tests).
+	state = State.INTRO
+	for r in racers:
+		(r.car as RCCar).controls_enabled = false
+	_start_intro.call_deferred()
 
 
 ## A Grand Prix race (12 racers, points, next track after).
@@ -711,6 +715,54 @@ func place_of(c: RCCar) -> int:
 
 # ------------------------------------------------------------ race flow
 
+## Set by restart(): the next load of this track goes straight to the countdown.
+static var skip_intro_once := false
+var _intro: RaceIntro
+
+
+func _start_intro() -> void:
+	# (A physics step first, so the new cars and the ground answer raycasts.)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var root := get_parent() as Node3D
+	var start := _checkpoints[0].global_transform if not _checkpoints.is_empty() else car.global_transform
+	start.basis = car.global_basis   # (the car faces down the road; a checkpoint box may not)
+	var width := 16.0
+	if main_route and main_route.has_method("width_at"):
+		width = float(main_route.call("width_at", _offset_of(start.origin)))
+	var sign := RaceIntro.place_logo(root, track_id, start, width)
+	var skip := skip_intro_once or OS.get_environment("INTRO") == "0"
+	skip_intro_once = false
+	if skip:
+		_after_intro()
+		return
+	var subtitle := ""
+	if _gp():
+		subtitle = "%s  ·  RACE %d OF 5" % [str(GrandPrix.current_cup().name).to_upper(), GrandPrix.race + 1]
+	elif _versus():
+		subtitle = "VERSUS"
+	elif not _is_race:
+		subtitle = "TIME TRIAL"
+	_intro = RaceIntro.new()
+	_intro.name = "RaceIntro"
+	root.add_child(_intro)
+	_intro.finished.connect(_after_intro)
+	_intro.reveal.connect(func(): if _split: _split.set_rendering(true))
+	var cars: Array = racers.map(func(r): return r.car)
+	var chase := root.get_node_or_null("ChaseCamera") as Camera3D
+	if _split:
+		_split.set_rendering(false)   # (nothing to see in the views yet)
+	_intro.play(root, main_route, start, sign, cars, chase, _multi(), subtitle)
+
+
+func _after_intro() -> void:
+	if _split:
+		_split.set_rendering(true)
+	if _gp():
+		hud.show_gp_intro(str(GrandPrix.current_cup().name), GrandPrix.race, GrandPrix.display_name(GrandPrix.nemesis))
+	_start_countdown()
+
+
 func _start_countdown() -> void:
 	state = State.COUNTDOWN
 	_countdown = 3.0
@@ -724,6 +776,10 @@ func _start_countdown() -> void:
 
 func _physics_process(delta: float) -> void:
 	match state:
+		State.INTRO:
+			for r in racers:
+				if (r.car as Node).is_inside_tree():
+					(r.car as RCCar).freeze()
 		State.COUNTDOWN:
 			for r in racers:
 				if (r.car as Node).is_inside_tree():
@@ -817,7 +873,7 @@ func _racer_of(body: Node3D) -> Dictionary:
 
 
 func _on_checkpoint(body: Node3D, index: int) -> void:
-	if state == State.COUNTDOWN:
+	if state == State.COUNTDOWN or state == State.INTRO:
 		return
 	var r := _racer_of(body)
 	if r.is_empty() or index != r.next or r.finish_time >= 0.0:
@@ -1203,6 +1259,7 @@ func _gp_next() -> void:
 
 func restart() -> void:
 	get_tree().paused = false
+	skip_intro_once = true
 	get_tree().reload_current_scene()
 
 

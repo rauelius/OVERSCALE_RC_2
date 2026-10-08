@@ -518,7 +518,7 @@ func show_finish(total: float, lap_times: Array[float], best_lap: float, best_to
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _finish.visible or is_instance_valid(_settings_menu):
+	if _finish.visible or is_instance_valid(_settings_menu) or not visible:
 		return
 	if event.is_action_pressed("pause") or (get_tree().paused and event.is_action_pressed("ui_cancel")):
 		_set_paused(not get_tree().paused)

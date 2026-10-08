@@ -164,6 +164,12 @@ func _layout() -> void:
 		_spare.size = cells[3].size
 
 
+## Off while the intro plays full screen (saves drawing views nobody sees).
+func set_rendering(on: bool) -> void:
+	for v in views:
+		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+
+
 ## Three players: the empty quarter shows the whole track with everyone on it.
 func _spare_quarter(track_root: Node, p1: RCCar) -> Control:
 	var box := Control.new()
