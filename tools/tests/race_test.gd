@@ -23,6 +23,8 @@ var gap_min_y := {}
 var jumps := {}
 var trace_from := -1
 var last_pos := {}
+var _spike_pos := {}
+var _spike_cool := {}
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -90,6 +92,22 @@ func _physics_process(_d: float) -> bool:
 			var bi := AudioServer.get_bus_index(b)
 			if bi >= 0:
 				AudioServer.set_bus_mute(bi, b.to_lower() != solo)
+	# SPIKE=1: report any car going much faster than its boost speed, or
+	# jumping further than it could have driven, with what it was doing.
+	if OS.has_environment("SPIKE") and f > 3:
+		for r in rm.racers:
+			var c := r.car as RCCar
+			if not c.is_inside_tree():
+				continue
+			var nm: String = r.name
+			var sp := c.velocity.length()
+			var prev: Vector3 = _spike_pos.get(nm, c.global_position)
+			var jump := prev.distance_to(c.global_position)
+			_spike_pos[nm] = c.global_position
+			var cool := int(_spike_cool.get(nm, 0))
+			if (sp > c.boost_speed * 1.6 or jump > maxf(c.boost_speed * 1.6, 60.0) / 60.0 * 1.5) and f > cool:
+				_spike_cool[nm] = f + 30
+				print("SPIKE f=%d %s speed %.0f (boost %.0f) jump %.1f at %s vel %s floor %s grind %s wallride %.1f held %.1f cannon %.1f hyper %s sus %s ext %s surf %s speedvar %.0f air %.1f" % [f, nm, sp, c.boost_speed, jump, c.global_position.round(), c.velocity.round(), c.is_on_floor(), c.is_grinding, c.wall_ride_left, c.held_left, c.cannon_left, c.is_hyper, c.is_sus(), c.external_velocity.round(), c.surface, c.speed, c.air_time() if c.has_method("air_time") else -1.0])
 	if f == 2:
 		for r in rm.racers:
 			var nm: String = r.name

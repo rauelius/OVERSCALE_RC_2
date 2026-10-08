@@ -237,8 +237,8 @@ func _environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.light_color = Color(1.0, 0.8, 0.56)
-	sun.light_energy = 2.0
+	sun.light_color = Color(1.0, 0.86, 0.68)
+	sun.light_energy = 1.9
 	sun.rotation_degrees = Vector3(-SUN_EL, SUN_YAW, 0)
 	sun.shadow_enabled = true
 	sun.light_angular_distance = 1.2
@@ -358,7 +358,7 @@ func _road(node_name: String, curve: Curve3D, widths: PackedFloat32Array, bars: 
 		road.set("side_material", _rock())   # (the plank ramp keeps its planks)
 	# A cool tint so the asphalt stays charcoal in the warm light (as on the
 	# new-look tracks).
-	road.set("asphalt_tint", Color(0.52, 0.62, 0.95))
+	road.set("asphalt_tint", Color(0.45, 0.56, 0.95))
 	_own(road, parent)
 	return road
 

@@ -30,7 +30,11 @@ func _configure() -> void:
 		"sand": Color(0.82, 0.74, 0.55), "gravel_zone": Vector4(370, -170, 460, 50), "gravel": Color(0.32, 0.32, 0.33)}
 	SKY = {"top": Color(0.28, 0.52, 0.9), "horizon": Color(0.82, 0.88, 0.95), "ground": Color(0.3, 0.36, 0.3), "saturation": 1.05}
 	SUN = {"color": Color(1.0, 0.95, 0.82), "energy": 1.2, "rot": Vector3(-45, 190, 0)}
-	LOOK = {"sky": "belfast_sunset_puresky", "warmth": 0.8, "haze": 0.0009, "nature": true, "kerbs": true}
+	# Sunny afternoon over the Sound (Oct 8, Rauel's concept): the sun out
+	# over the water, warm light on the clapboard.
+	SUN = {"color": Color(1.0, 0.92, 0.78), "energy": 1.2, "rot": Vector3(-30, 30, 0)}
+	LOOK = {"sky": "table_mountain_2_puresky", "sky_energy": 1.3, "warmth": 0.8, "sun_el": 24.0, "haze": 0.0006, "nature": true, "kerbs": true,
+		"roadside": true, "saturation": 1.3, "sun_energy": 2.0, "dress_far": 240.0, "asphalt": Color(0.45, 0.56, 0.95)}
 	AMBIENT = 0.9
 	FOG = {"color": Color(0.82, 0.87, 0.93), "density": 0.0008}
 	CHECKPOINTS = ["start", "town", "shore", "shore2", "outlet", "outlet2", "historic", "historic2", "harbor", "beach"]
@@ -115,6 +119,12 @@ func _features() -> void:
 	_historic()
 	_harbor()
 	_beach()
+	_concept()
+	# Fewer draws: houses, awnings, cafés and the rest are many small alike meshes.
+	for gname in ["Town", "Historic", "Harbor", "Beach", "Shoreline", "Outlets", "Concept/Awnings", "Concept/Flags", "Concept/Boats", "Concept/BeachUmbrellas", "Concept/LighthousePoint", "Concept/Islands"]:
+		var gn := _root.get_node_or_null(gname)
+		if gn:
+			_batch(gn, 14.0)
 	_trees(200, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, gy): return gy > 0.1 and _road_clear(x, z) > 9.0 and z < 120.0 and not (x > 370.0 and x < 460.0 and z > -170.0 and z < 50.0), _root, Color(0.2, 0.44, 0.17), Color(0.3, 0.52, 0.2), 9.0)
 	_sfx_loop("Waves", "res://assets/sfx/waves_loop.wav", Vector3(200, 0, 160), -8.0, 90.0, _root)
 	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.wav", Vector3(-120, 4, 140), -8.0, 80.0, _root)
@@ -167,7 +177,8 @@ func _town() -> void:
 	var ch := Vector3(-10, GY, 140)
 	_solid_box("Church", Vector3(16, 10, 26), Transform3D(Basis.IDENTITY, ch + Vector3(0, 5, 0)), white, g)
 	_own(_mi("Tower", _box(Vector3(6, 10, 6)), white, Transform3D(Basis.IDENTITY, ch + Vector3(0, 15, -10))), g)
-	_own(_mi("Steeple", _cyl(0.2, 12.0, 3.4, 8), white, Transform3D(Basis.IDENTITY, ch + Vector3(0, 26, -10))), g)
+	_own(_mi("Belfry", _box(Vector3(5.0, 4.0, 5.0)), white, Transform3D(Basis.IDENTITY, ch + Vector3(0, 22, -10))), g)
+	_own(_mi("Steeple", _cyl(3.0, 12.0, 0.15, 8), white, Transform3D(Basis.IDENTITY, ch + Vector3(0, 30, -10))), g)
 	for s: float in [-1.0, 1.0]:
 		_own(_mi("ChurchRoof", _box(Vector3(10.0, 0.5, 27)), _mat(Color(0.3, 0.32, 0.36), 0.6), Transform3D(Basis(Vector3.FORWARD, s * 0.6), ch + Vector3(s * 4.0, 12.0, 0))), g)
 	# Colonial shops and houses along the main street.
@@ -210,8 +221,7 @@ func _shoreline() -> void:
 		var f := _frame(d2)
 		var p: Vector3 = (f[0] as Vector3) - (f[2] as Vector3) * (_width_at(d2) * 0.5 + 4.0)
 		if _road_clear(p.x, p.z) > 2.5:
-			_own(_mi("Lamp", _cyl(0.12, 5.0, 0.1, 6), _mat(Color(0.15, 0.2, 0.3), 0.4, 0.5), Transform3D(Basis.IDENTITY, p + Vector3(0, 2.5, 0))), g)
-			_own(_mi("Globe", _sphere(0.35, 8), _mat(Color(1.0, 0.96, 0.85), 0.3, 0.0, 1.4), Transform3D(Basis.IDENTITY, p + Vector3(0, 5.2, 0))), g)
+			_own(_mi("Bench", _box(Vector3(2.4, 0.5, 0.7)), _mat(Color(0.4, 0.3, 0.2), 0.8), Transform3D(Basis.looking_at(f[1], Vector3.UP), p + Vector3(0, 0.45, 0))), g)
 		d2 += 24.0
 
 
@@ -344,3 +354,357 @@ func _beach() -> void:
 			continue
 		grass.append(Transform3D(Basis.from_scale(Vector3(0.5, 1.1, 0.5)), p + Vector3(0, 0.5, 0)))
 	_scatter("DuneGrass", _cyl(0.4, 1.0, 0.05, 5), _mat(Color(0.55, 0.6, 0.3), 0.9), grass, [], g, false)
+
+
+# ================================================================ the concept look
+# Rauel's level concept (Oct 8, design/concepts/clintons_crossing.jpg): a
+# sunny New England harbour town. Clapboard houses with slate roofs,
+# dormers, shutters and window boxes; striped awnings and café umbrellas;
+# black lantern street lamps; flags; a granite seawall and big rounded
+# boulders; docks on pilings with sailboats and motorboats; a lighthouse
+# with its keeper's house; rocky islands offshore; beach umbrellas.
+
+const SHUTTERS := [Color(0.12, 0.2, 0.36), Color(0.1, 0.1, 0.11), Color(0.16, 0.3, 0.22), Color(0.45, 0.12, 0.12)]
+const PETALS := [Color(1.0, 0.3, 0.3), Color(1.0, 0.75, 0.2), Color(0.95, 0.45, 0.75), Color(1.0, 1.0, 0.95), Color(0.7, 0.4, 0.95)]
+var _flowers: Array = []      # flower heads, drawn as one MultiMesh at the end
+var _flower_c: Array = []
+
+
+## The New England house (replaces the kit's box house on this track): walls
+## with white corner boards and trim, a slate roof with an overhang, two
+## dormers, a brick chimney, framed windows with shutters and flower boxes,
+## a door with a little portico. Parts go straight into `parent` (so the
+## builder can batch them), only the collision box is its own node.
+func _house(pos: Vector3, yaw: float, size: Vector3, wall: Color, roof: Color, parent: Node, i: int) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	var xf := Transform3D(b, pos)
+	var body := StaticBody3D.new()
+	body.name = "House%d" % i
+	body.transform = xf
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	cs.position.y = size.y * 0.5
+	body.add_child(cs)
+	_own(body, parent)
+	var add := func(nm: String, mesh: Mesh, mat: Material, local: Transform3D) -> void:
+		_own(_mi(nm, mesh, mat, xf * local), parent)
+	var trim := _mat(Color(0.97, 0.96, 0.93), 0.6)
+	var slate := _mat(Color(0.26, 0.28, 0.32).lerp(roof, 0.4), 0.75)
+	var shutter := _mat(SHUTTERS[i % SHUTTERS.size()], 0.6)
+	var glass := _mat(Color(0.95, 0.8, 0.55), 0.2, 0.0, 0.5)
+	glass.albedo_color = Color(0.25, 0.3, 0.38)
+	add.call("Walls", _box(size), _mat(wall, 0.8), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5, 0)))
+	for cx in [-1.0, 1.0]:
+		for cz in [-1.0, 1.0]:
+			add.call("Corner", _box(Vector3(0.45, size.y, 0.45)), trim, Transform3D(Basis.IDENTITY, Vector3(cx * size.x * 0.5, size.y * 0.5, cz * size.z * 0.5)))
+	add.call("Fascia", _box(Vector3(size.x + 0.3, 0.4, size.z + 0.3)), trim, Transform3D(Basis.IDENTITY, Vector3(0, size.y - 0.2, 0)))
+	var rh := size.y * 0.62
+	var pr := PrismMesh.new()
+	pr.size = Vector3(size.z + 1.8, rh, size.x + 1.6)
+	# (Turned so the ridge runs along x: gable ends to the sides, slopes front and back.)
+	add.call("Roof", pr, slate, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, size.y + rh * 0.5, 0)))
+	# Dormers on the front slope.
+	var dn := 2 if size.x > 10.0 else 1
+	for k in dn:
+		var dx := (k - (dn - 1) * 0.5) * size.x * 0.42
+		var dp := Vector3(dx, size.y + rh * 0.45, size.z * 0.3)
+		add.call("Dormer", _box(Vector3(2.0, 1.8, 2.4)), _mat(wall, 0.8), Transform3D(Basis.IDENTITY, dp))
+		var dr := PrismMesh.new()
+		dr.size = Vector3(2.6, 1.0, 2.8)
+		add.call("DormerRoof", dr, slate, Transform3D(Basis.IDENTITY, dp + Vector3(0, 1.4, 0)))
+		add.call("DormerWin", _box(Vector3(1.1, 1.0, 0.12)), glass, Transform3D(Basis.IDENTITY, dp + Vector3(0, 0.05, 1.22)))
+	add.call("Chimney", _box(Vector3(1.3, rh + 1.6, 1.3)), _mat(Color(0.58, 0.26, 0.2), 0.85), Transform3D(Basis.IDENTITY, Vector3(-size.x * 0.32, size.y + rh * 0.5 + 0.6, -size.z * 0.1)))
+	add.call("ChimneyCap", _box(Vector3(1.6, 0.25, 1.6)), _mat(Color(0.3, 0.3, 0.3), 0.8), Transform3D(Basis.IDENTITY, Vector3(-size.x * 0.32, size.y + rh + 1.45, -size.z * 0.1)))
+	# Windows: two floors, frames, shutters, flower boxes on the ground floor.
+	var cols := 3 if size.x > 10.0 else 2
+	for fl in 2:
+		var wy := size.y * (0.3 if fl == 0 else 0.7)
+		for c in cols:
+			var wx := (c - (cols - 1) * 0.5) * size.x * 0.3
+			if fl == 0 and c == cols / 2 and cols == 3:
+				continue   # the door's here
+			var z := size.z * 0.5 + 0.06
+			add.call("Frame", _box(Vector3(1.6, 1.9, 0.12)), trim, Transform3D(Basis.IDENTITY, Vector3(wx, wy, z)))
+			add.call("Window", _box(Vector3(1.25, 1.55, 0.14)), glass, Transform3D(Basis.IDENTITY, Vector3(wx, wy, z + 0.02)))
+			for sx in [-1.0, 1.0]:
+				add.call("Shutter", _box(Vector3(0.6, 1.8, 0.1)), shutter, Transform3D(Basis.IDENTITY, Vector3(wx + sx * 1.15, wy, z)))
+			if fl == 0:
+				add.call("FlowerBox", _box(Vector3(1.7, 0.4, 0.5)), _mat(Color(0.45, 0.3, 0.18), 0.85), Transform3D(Basis.IDENTITY, Vector3(wx, wy - 1.15, z + 0.25)))
+				var pc: Color = PETALS[(i + c) % PETALS.size()]
+				for f in 5:
+					_flowers.append(xf * Transform3D(Basis.from_scale(Vector3.ONE * 0.24), Vector3(wx - 0.65 + f * 0.32, wy - 0.85, z + 0.3)))
+					_flower_c.append(pc)
+	# The door and its portico.
+	var door_x := 0.0 if cols == 3 else size.x * 0.3
+	add.call("Door", _box(Vector3(1.3, 2.4, 0.15)), _mat(SHUTTERS[(i + 1) % SHUTTERS.size()].lightened(0.1), 0.6), Transform3D(Basis.IDENTITY, Vector3(door_x, 1.2, size.z * 0.5 + 0.07)))
+	add.call("Portico", _box(Vector3(2.4, 0.25, 1.2)), trim, Transform3D(Basis.IDENTITY, Vector3(door_x, 2.8, size.z * 0.5 + 0.6)))
+	for sx in [-1.0, 1.0]:
+		add.call("Column", _cyl(0.1, 2.7, -1.0, 6), trim, Transform3D(Basis.IDENTITY, Vector3(door_x + sx * 1.0, 1.35, size.z * 0.5 + 1.05)))
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	_awnings_and_cafes(g)
+	_lamps(g)
+	_flags(g)
+	_boats_and_docks(g)
+	_boulders(g)
+	_lighthouse(g)
+	_islands(g)
+	_beach_umbrellas(g)
+	# All the flower heads (window boxes, planters) as one MultiMesh.
+	var fm := _vertex_color_mat(0.6)
+	var low := SphereMesh.new()
+	low.radius = 1.0
+	low.height = 2.0
+	low.radial_segments = 6
+	low.rings = 3
+	_scatter("Flowers", low, fm, _flowers, _flower_c, g, false)
+
+
+# ---- striped awnings over the main-street shopfronts, café tables under umbrellas
+func _awnings_and_cafes(g0: Node) -> void:
+	var g := _group("Awnings", g0)
+	var specs := [[Color(0.15, 0.3, 0.7), Color(0.97, 0.97, 0.95)], [Color(1.0, 0.78, 0.15), Color(0.97, 0.97, 0.95)], [Color(0.75, 0.15, 0.15), Color(0.97, 0.97, 0.95)], [Color(0.2, 0.5, 0.35), Color(0.97, 0.97, 0.95)]]
+	var k := 0
+	for x in range(-50, 100, 18):
+		for side: float in [-1.0, 1.0]:
+			var p := Vector3(float(x), GY, 100.0 + side * 24.0)
+			if (side < 0.0 and absf(p.x - 10.0) < 40.0) or (side > 0.0 and absf(p.x + 10.0) < 14.0) or _road_clear(p.x, p.z) < 6.0:
+				continue
+			k += 1
+			if k % 2 == 1:
+				continue    # every other one is a shop
+			var face := -side     # toward the road
+			var front := p + Vector3(0, 0, face * 4.5)
+			var sp: Array = specs[k % specs.size()]
+			# The awning: alternating stripes, sloping down to the street.
+			for s in 8:
+				var sx := -4.2 + s * 1.2
+				_own(_mi("Stripe", _box(Vector3(1.2, 0.12, 2.6)), _mat(sp[s % 2], 0.7), Transform3D(Basis(Vector3.RIGHT, -0.4 * face), front + Vector3(sx, 3.6, face * 1.2))), g)
+			_own(_mi("Valance", _box(Vector3(9.6, 0.5, 0.1)), _mat(sp[0], 0.7), Transform3D(Basis.IDENTITY, front + Vector3(0, 3.0, face * 2.45))), g)
+			# Two café tables with umbrellas on the pavement.
+			for t in 2:
+				var tp := front + Vector3(-2.8 + t * 5.6, 0, face * 4.6)
+				if _road_clear(tp.x, tp.z) < 1.8:
+					continue
+				_own(_mi("CafeTable", _cyl(0.55, 0.08, -1.0, 12), _mat(Color(0.95, 0.95, 0.95), 0.5), Transform3D(Basis.IDENTITY, tp + Vector3(0, 0.75, 0))), g)
+				_own(_mi("CafeLeg", _cyl(0.06, 0.75, -1.0, 6), _mat(Color(0.15, 0.15, 0.15), 0.5), Transform3D(Basis.IDENTITY, tp + Vector3(0, 0.38, 0))), g)
+				_own(_mi("UmbrellaPole", _cyl(0.04, 2.4, -1.0, 6), _mat(Color(0.95, 0.95, 0.95), 0.5), Transform3D(Basis.IDENTITY, tp + Vector3(0, 1.2, 0))), g)
+				_own(_mi("Umbrella", _cyl(0.05, 0.55, 1.5, 12), _mat(sp[0] if t == 0 else Color(0.9, 0.2, 0.25), 0.7), Transform3D(Basis.IDENTITY, tp + Vector3(0, 2.45, 0))), g)
+				for c in 2:
+					_own(_mi("Chair", _box(Vector3(0.45, 0.9, 0.45)), _mat(Color(0.15, 0.15, 0.15), 0.5), Transform3D(Basis.IDENTITY, tp + Vector3(-0.8 + c * 1.6, 0.45, 0))), g)
+			# A planter of flowers by the door.
+			var pl := front + Vector3(4.2, 0, face * 1.0)
+			_own(_mi("Planter", _box(Vector3(1.4, 0.6, 0.8)), _mat(Color(0.45, 0.3, 0.18), 0.85), Transform3D(Basis.IDENTITY, pl + Vector3(0, 0.3, 0))), g)
+			for f in 8:
+				_flowers.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.28), pl + Vector3(rng.randf_range(-0.55, 0.55), 0.75, rng.randf_range(-0.3, 0.3))))
+				_flower_c.append(PETALS[(k + f) % PETALS.size()])
+
+
+# ---- black lantern street lamps along the town street, the promenade and the old streets
+func _lamps(g0: Node) -> void:
+	var g := _group("Lamps", g0)
+	var posts: Array = []
+	var bases: Array = []
+	var lanterns: Array = []
+	var caps: Array = []
+	for pair in [["start", "shore", 18.0], ["shore", "shore2", 26.0], ["historic", "harbor_in", 30.0], ["beach", "", 22.0]]:
+		var d := _nd(pair[0])
+		var d1 := _nd(pair[1]) if pair[1] != "" else d + 80.0
+		while d < d1:
+			var f := _frame(d)
+			for side: float in [-1.0, 1.0]:
+				var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (_width_at(d) * 0.5 + 2.4)
+				if _road_clear(p.x, p.z) < 1.6:
+					continue
+				p.y = _ground_at(p.x, p.z)
+				posts.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 2.0, 0)))
+				bases.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 0.3, 0)))
+				lanterns.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 4.3, 0)))
+				caps.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 4.8, 0)))
+			d += float(pair[2])
+	var black := _mat(Color(0.06, 0.06, 0.07), 0.45, 0.4)
+	_scatter("LampPosts", _cyl(0.09, 4.0, 0.07, 8), black, posts, [], g)
+	_scatter("LampBases", _cyl(0.28, 0.6, 0.16, 8), black, bases, [], g)
+	_scatter("Lanterns", _cyl(0.17, 0.6, 0.22, 6), _mat(Color(1.0, 0.8, 0.5), 0.3, 0.0, 1.6), lanterns, [], g, false)
+	_scatter("LampCaps", _cyl(0.3, 0.35, 0.05, 6), black, caps, [], g)
+
+
+# ---- flags on poles: the green, the church, the harbour
+func _flags(g0: Node) -> void:
+	var g := _group("Flags", g0)
+	for p: Vector3 in [Vector3(40, GY, 62), Vector3(-26, GY, 132), Vector3(-150, GY, 10), Vector3(-130, GY, 112)]:
+		if _road_clear(p.x, p.z) < 3.0:
+			continue
+		_own(_mi("FlagPole", _cyl(0.1, 12.0, 0.07, 8), _mat(Color(0.92, 0.92, 0.92), 0.4, 0.5), Transform3D(Basis.IDENTITY, p + Vector3(0, 6.0, 0))), g)
+		_own(_mi("Finial", _sphere(0.2, 8), _mat(Color(0.95, 0.8, 0.3), 0.3, 0.8), Transform3D(Basis.IDENTITY, p + Vector3(0, 12.1, 0))), g)
+		var top := p + Vector3(0.1, 11.4, 0)
+		for s in 7:
+			_own(_mi("Stripe", _box(Vector3(3.6, 0.2, 0.05)), _mat(Color(0.75, 0.1, 0.15) if s % 2 == 0 else Color(0.97, 0.97, 0.97), 0.7), Transform3D(Basis.IDENTITY, top + Vector3(1.8, -s * 0.2, 0))), g)
+		_own(_mi("Canton", _box(Vector3(1.5, 0.8, 0.06)), _mat(Color(0.12, 0.18, 0.45), 0.7), Transform3D(Basis.IDENTITY, top + Vector3(0.75, -0.3, 0))), g)
+
+
+# ---- the harbour: docks on pilings, sailboats and motorboats, buoys
+func _boats_and_docks(g0: Node) -> void:
+	var g := _group("Boats", g0)
+	var wood := _mat(Color(0.55, 0.42, 0.3), 0.85)
+	var piles: Array = []
+	for i in 5:
+		var z := -20.0 + i * 30.0
+		for k in 9:
+			for s: float in [-1.0, 1.0]:
+				piles.append(Transform3D(Basis.IDENTITY, Vector3(BASIN.end.x - 38.0 + k * 4.5, SEA_Y + 0.6, z + s * 1.6)))
+	_scatter("Pilings", _cyl(0.28, 3.6, -1.0, 8), wood, piles, [], g)
+	var hulls := [Color(0.95, 0.95, 0.93), Color(0.15, 0.3, 0.6), Color(0.8, 0.15, 0.15), Color(0.95, 0.95, 0.93)]
+	var n := 0
+	for i in 5:
+		var z := -20.0 + i * 30.0
+		for k in 2:
+			n += 1
+			var bp := Vector3(BASIN.end.x - 12.0 - k * 18.0, SEA_Y, z + 7.0)
+			_boat(bp, PI * 0.5, n % 2 == 0, hulls[n % hulls.size()], g)
+	# Out on the Sound: more sails.
+	for i in 10:
+		var p := Vector3(rng.randf_range(-300, 500), SEA_Y, rng.randf_range(COAST_Z + 70.0, COAST_Z + 460.0))
+		_boat(p, rng.randf() * TAU, true, Color(0.97, 0.97, 0.95), g)
+	var buoy := _mat(Color(1.0, 0.75, 0.1), 0.5)
+	for i in 8:
+		_own(_mi("Buoy", _sphere(0.6, 10), buoy, Transform3D(Basis.IDENTITY, Vector3(BASIN.position.x + 10.0 + i * 8.0, SEA_Y + 0.3, BASIN.end.y - 8.0 - (i % 2) * 6.0))), g)
+
+
+func _boat(p: Vector3, yaw: float, sail: bool, hull: Color, g: Node) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	var xf := Transform3D(b, p)
+	var white := _mat(Color(0.97, 0.97, 0.95), 0.5)
+	_own(_mi("Hull", _box(Vector3(3.0, 1.4, 9.0)), _mat(hull, 0.45), xf * Transform3D(Basis.IDENTITY, Vector3(0, 0.5, 0))), g)
+	var bow := PrismMesh.new()
+	bow.size = Vector3(3.0, 2.4, 1.4)
+	_own(_mi("Bow", bow, _mat(hull, 0.45), xf * Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.FORWARD, PI), Vector3(0, 0.5, -5.1))), g)
+	_own(_mi("Deck", _box(Vector3(2.8, 0.15, 9.0)), _mat(Color(0.75, 0.6, 0.42), 0.8), xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.25, 0))), g)
+	_own(_mi("Stripe", _box(Vector3(3.05, 0.25, 9.05)), _mat(Color(0.12, 0.25, 0.55) if hull.v > 0.8 else Color(0.97, 0.97, 0.95), 0.5), xf * Transform3D(Basis.IDENTITY, Vector3(0, 0.95, 0))), g)
+	if sail:
+		_own(_mi("Mast", _cyl(0.1, 12.0, 0.07, 6), _mat(Color(0.85, 0.85, 0.85), 0.4, 0.6), xf * Transform3D(Basis.IDENTITY, Vector3(0, 7.3, -1.0))), g)
+		var s := PrismMesh.new()
+		s.size = Vector3(4.6, 10.0, 0.08)
+		s.left_to_right = 0.0
+		_own(_mi("Sail", s, white, xf * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 6.6, 1.3))), g)
+		_own(_mi("Boom", _cyl(0.08, 4.6, -1.0, 6), _mat(Color(0.85, 0.85, 0.85), 0.4, 0.6), xf * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 1.9, 1.3))), g)
+	else:
+		_own(_mi("Cabin", _box(Vector3(2.4, 1.6, 3.2)), white, xf * Transform3D(Basis.IDENTITY, Vector3(0, 2.1, 0.8))), g)
+		_own(_mi("Windshield", _box(Vector3(2.2, 0.6, 0.1)), _mat(Color(0.2, 0.3, 0.4), 0.1, 0.4), xf * Transform3D(Basis(Vector3.RIGHT, 0.4), Vector3(0, 2.6, -0.85))), g)
+
+
+# ---- big rounded granite boulders along the shore, a granite seawall
+func _boulders(g0: Node) -> void:
+	var g := _group("Boulders", g0)
+	var rx: Array = []
+	var d := _nd("shore", -20.0)
+	while d < _nd("shore2", 60.0):
+		var f := _frame(d)
+		for k in 2:
+			var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * (_width_at(d) * 0.5 + rng.randf_range(5.0, 12.0))
+			var r := rng.randf_range(2.0, 4.8)
+			rx.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.75, r * 1.1)), Vector3(p.x, SEA_Y - r * 0.15, p.z)))
+		d += rng.randf_range(7.0, 13.0)
+	# Round the lighthouse point and the harbour mouth.
+	for i in 40:
+		var a := rng.randf() * TAU
+		var rr := rng.randf_range(10.0, 24.0)
+		var r := rng.randf_range(2.5, 6.0)
+		rx.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.7, r)), Vector3(470.0 + cos(a) * rr, SEA_Y - r * 0.1, 240.0 + sin(a) * rr)))
+	_kit_scatter("Granite", KIT_ROCKS, rx, [], g, 1.0)
+	# The seawall's blocks: granite, not plain grey.
+	var granite := ShaderMaterial.new()
+	granite.shader = load("res://shaders/stone_blocks.gdshader")
+	granite.set_shader_parameter("stone_a", Color(0.72, 0.7, 0.66))
+	granite.set_shader_parameter("stone_b", Color(0.55, 0.54, 0.52))
+	granite.set_shader_parameter("joint", Color(0.3, 0.3, 0.3))
+	granite.set_shader_parameter("block", Vector2(2.4, 1.0))
+	granite.set_shader_parameter("joint_w", 0.06)
+	for n in _root.get_node("Shoreline").get_children():
+		if String(n.name).begins_with("Seawall"):
+			for m in n.find_children("*", "MeshInstance3D", false, false):
+				(m as MeshInstance3D).material_override = granite
+
+
+# ---- the lighthouse and its keeper's house on the point
+func _lighthouse(g0: Node) -> void:
+	var g := _group("LighthousePoint", g0)
+	var old := _root.get_node_or_null("Sea")
+	if old:
+		for nm in ["Lighthouse", "Lantern"]:
+			var n := old.get_node_or_null(nm)
+			if n:
+				old.remove_child(n)
+				n.free()
+	var lh := Vector3(470, 0.0, 240)
+	var white := _mat(Color(0.97, 0.97, 0.95), 0.55)
+	var black := _mat(Color(0.08, 0.08, 0.09), 0.45, 0.4)
+	_own(_mi("Tower", _cyl(2.6, 20.0, 1.9, 20), white, Transform3D(Basis.IDENTITY, lh + Vector3(0, 12.0, 0))), g)
+	_own(_mi("Gallery", _cyl(2.8, 0.4, -1.0, 20), black, Transform3D(Basis.IDENTITY, lh + Vector3(0, 22.2, 0))), g)
+	_own(_mi("Lantern", _cyl(1.6, 2.6, -1.0, 16), _mat(Color(1.0, 0.92, 0.65), 0.2, 0.0, 3.0), Transform3D(Basis.IDENTITY, lh + Vector3(0, 23.7, 0))), g)
+	_own(_mi("LanternRoof", _cyl(0.2, 1.6, 2.0, 16), black, Transform3D(Basis.IDENTITY, lh + Vector3(0, 25.8, 0))), g)
+	_own(_mi("Vent", _sphere(0.35, 8), black, Transform3D(Basis.IDENTITY, lh + Vector3(0, 26.8, 0))), g)
+	var light := OmniLight3D.new()
+	light.name = "Beacon"
+	light.light_color = Color(1.0, 0.9, 0.6)
+	light.light_energy = 2.0
+	light.omni_range = 18.0
+	light.position = lh + Vector3(0, 23.7, 0)
+	_own(light, g)
+	_house(lh + Vector3(-12, 2.0, 4), PI * 0.5, Vector3(9, 5, 7), Color(0.97, 0.96, 0.92), Color(0.65, 0.15, 0.12), g, 900)
+	# (The keeper's house roof is red, like the concept's.)
+	for n in g.get_children():
+		if String(n.name).begins_with("Roof") and n is MeshInstance3D:
+			(n as MeshInstance3D).material_override = _mat(Color(0.68, 0.16, 0.12), 0.7)
+	_own(_mi("Point", _sphere(14.0, 14), _mat(Color(0.5, 0.48, 0.45), 0.95), Transform3D(Basis.from_scale(Vector3(1.4, 0.18, 1.0)), lh + Vector3(-4, 0.2, 2))), g)
+
+
+# ---- rocky islands offshore with pines and a few houses
+func _islands(g0: Node) -> void:
+	var g := _group("Islands", g0)
+	var specs := [[Vector3(260, 0, 520), 60.0], [Vector3(-120, 0, 640), 80.0], [Vector3(560, 0, 700), 50.0]]
+	var pines: Array = []
+	var rocks: Array = []
+	var k := 0
+	for sp in specs:
+		var c: Vector3 = sp[0]
+		var r: float = sp[1]
+		_own(_mi("Island", _sphere(1.0, 20), _mat(Color(0.34, 0.45, 0.24), 0.95), Transform3D(Basis.from_scale(Vector3(r, r * 0.16, r * 0.7)), c + Vector3(0, SEA_Y, 0))), g)
+		for i in 26:
+			var a := rng.randf() * TAU
+			var rr := sqrt(rng.randf()) * r * 0.75
+			var p := c + Vector3(cos(a) * rr, 0, sin(a) * rr * 0.7)
+			var top := sqrt(maxf(1.0 - pow(rr / r, 2.0), 0.0)) * r * 0.16 + SEA_Y
+			var h := rng.randf_range(8.0, 16.0)
+			pines.append(Transform3D(Basis.from_scale(Vector3(0.6, 1.0, 0.6) * h), Vector3(p.x, top - 0.5, p.z)))
+		for i in 16:
+			var a := rng.randf() * TAU
+			var rs := rng.randf_range(3.0, 7.0)
+			rocks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rs), c + Vector3(cos(a) * r * 0.95, SEA_Y - 0.5, sin(a) * r * 0.66)))
+		for i in 3:
+			var hp := c + Vector3(-r * 0.3 + i * r * 0.3, 0, -r * 0.2)
+			_house(Vector3(hp.x, SEA_Y + r * 0.12, hp.z), PI, Vector3(10, 6, 8), [Color(0.95, 0.94, 0.9), Color(0.55, 0.62, 0.7), Color(0.6, 0.25, 0.2)][(i + k) % 3], Color(0.3, 0.3, 0.33), g, 950 + k * 3 + i)
+		k += 1
+	_kit_scatter("IslandPines", KIT_PINES.slice(0, 3), pines, [], g, 1.0, true)
+	_kit_scatter("IslandRocks", KIT_ROCKS, rocks, [], g, 1.0)
+
+
+# ---- striped beach umbrellas and chairs on the sand
+func _beach_umbrellas(g0: Node) -> void:
+	var g := _group("BeachUmbrellas", g0)
+	var cols := [Color(0.15, 0.35, 0.8), Color(1.0, 0.8, 0.15), Color(0.9, 0.2, 0.25), Color(0.2, 0.6, 0.4)]
+	for i in 9:
+		var p := Vector3(rng.randf_range(-210, -70), GY, rng.randf_range(150, 166))
+		if _road_clear(p.x, p.z) < 4.0:
+			continue
+		p.y = _ground_at(p.x, p.z)
+		var c: Color = cols[i % cols.size()]
+		_own(_mi("Pole", _cyl(0.05, 2.6, -1.0, 6), _mat(Color(0.95, 0.95, 0.95), 0.5), Transform3D(Basis(Vector3.FORWARD, 0.12), p + Vector3(0, 1.3, 0))), g)
+		_own(_mi("Canopy", _cyl(0.05, 0.6, 1.7, 12), _mat(c, 0.7), Transform3D(Basis(Vector3.FORWARD, 0.12), p + Vector3(0.2, 2.6, 0))), g)
+		_own(_mi("Band", _cyl(1.25, 0.32, 1.42, 12), _mat(Color(0.97, 0.97, 0.95), 0.7), Transform3D(Basis(Vector3.FORWARD, 0.12), p + Vector3(0.22, 2.5, 0))), g)
+		_own(_mi("Chair", _box(Vector3(0.8, 0.1, 1.8)), _mat(c.lightened(0.3), 0.7), Transform3D(Basis(Vector3.RIGHT, 0.35), p + Vector3(1.2, 0.35, 0.6))), g)
+		_own(_mi("Towel", _box(Vector3(1.0, 0.03, 2.0)), _mat(cols[(i + 2) % cols.size()], 0.8), Transform3D(Basis(Vector3.UP, rng.randf()), p + Vector3(-1.4, 0.03, 0.8))), g)

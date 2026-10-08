@@ -452,6 +452,9 @@ var _sus_overlay: ShaderMaterial
 var _model_top := 1.0
 ## Pulls from outside (Track-Sus): added to the motion, fades fast.
 var external_velocity := Vector3.ZERO
+## The most an outside push can add, and the hard top speed (x boost speed).
+const EXTERNAL_MAX := 24.0
+const SPEED_CAP := 2.2
 var _last_fall_speed := 0.0
 
 @onready var _body: Node3D = $Body
@@ -691,10 +694,25 @@ func _physics_process(delta: float) -> void:
 	var pre_velocity := velocity
 	var pre_position := global_position
 	impact_speed = absf(speed)
-	if external_velocity.length_squared() > 0.01:
-		velocity += external_velocity
+	# A push from outside (Track-Sus pulling you in) moves you this tick
+	# only: it's taken back off afterwards. (It used to stay in the velocity,
+	# so in the air, where nothing steers the velocity back, a pull added up
+	# every tick and flung cars far off the track.)
+	var ext := external_velocity.limit_length(EXTERNAL_MAX)
+	if ext.length_squared() > 0.01:
+		velocity += ext
 		external_velocity = external_velocity.lerp(Vector3.ZERO, 1.0 - exp(-8.0 * delta))
+	else:
+		ext = Vector3.ZERO
 	move_and_slide()
+	if ext != Vector3.ZERO:
+		velocity -= ext
+	# Safety net: nothing on the track should ever have a car going this fast
+	# (cannon and launcher flights excepted).
+	if cannon_left <= 0.0:
+		var cap := boost_speed * SPEED_CAP
+		if velocity.length_squared() > cap * cap:
+			velocity = velocity.limit_length(cap)
 	_shove_cars(pre_velocity)
 	_check_wall_hit(pre_velocity)
 	_keep_speed_over_seams(on_floor, pre_velocity, pre_position, delta)
@@ -2006,7 +2024,7 @@ func _update_sus(delta: float) -> void:
 		other.external_velocity += flat.normalized() * pull * (1.0 - d / reach * 0.5) * delta * 4.0
 		if d < model_length * 1.3 and int(_sus_hits.get(other, 0)) < now:
 			_sus_hits[other] = now + 1500
-			other.external_velocity += (-flat.normalized() + Vector3.UP * 0.4) * 9.0   # knocked away
+			other.velocity += (-flat.normalized() + Vector3.UP * 0.4) * 9.0   # knocked away (one shove, not a push that keeps adding up)
 			if other.take_hit(1.4):
 				sus_left += sus_bonus_time
 				scored_hit.emit()

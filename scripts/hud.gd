@@ -15,6 +15,16 @@ extends CanvasLayer
 
 
 var _trick_text := ""
+var _trick_key := ""
+## Rauel's status banners (assets/ui/status/<key>.png), bottom middle; the
+## plain StateLabel is only the fallback for a state without a banner.
+var _status: TextureRect
+var _status_key := ""
+var _status_pop := 0.0
+const STATUS_DIR := "res://assets/ui/status/"
+const STATUS_W := 430.0      # on-screen width of an ongoing state's banner
+const EVENT_W := 520.0       # ...and of a moment (drift boost, flip, slam)
+static var _status_tex := {}
 var _trick_left := 0.0
 var _lines: ColorRect
 var _lines_mat: ShaderMaterial
@@ -80,20 +90,25 @@ func _ready() -> void:
 		car.drift_kicked.connect(func(tier: float):
 			if _trick_left <= 0.0:
 				_trick_text = "DRIFT BOOST!" if tier < 1.5 else ("SUPER DRIFT BOOST!" if tier < 2.0 else "ULTRA DRIFT BOOST!")
+				_trick_key = "drift_boost" if tier < 1.5 else ("super_drift_boost" if tier < 2.0 else "ultra_drift_boost")
 				_trick_left = 0.8)
 		car.trick_landed.connect(_on_trick)
 		car.hyper_changed.connect(func(on: bool):
 			if on:
 				_trick_text = "HYPER BOOST!"
+				_trick_key = "hyper_boost_big"
 				_trick_left = 1.4)
 		car.slammed.connect(func(to_wall: bool):
 			_trick_text = "WALL SLAM!" if to_wall else "SLAM!"
+			_trick_key = "wall_slam" if to_wall else "slam"
 			_trick_left = 0.7)
 
 
 func _on_trick(flips: int, gain: float) -> void:
 	var word := "FLIP" if flips == 1 else ("DOUBLE FLIP" if flips == 2 else "%dx FLIP" % flips)
 	_trick_text = "%s!  +%d BOOST" % [word, roundi(gain)]
+	# Rauel's banners show 25 boost a flip, 1x to 5x (what the car gives).
+	_trick_key = ("flip_%dx" % flips) if flips >= 1 and flips <= 5 and absf(gain - 25.0 * flips) < 0.5 else ("double_flip" if flips == 2 else "flip")
 	_trick_left = 1.6
 
 
@@ -126,35 +141,50 @@ func _process(delta: float) -> void:
 		_place_boost_meter(_portrait != null and _portrait.is_visible_in_tree())
 
 	var state := ""
+	var key := ""
 	if _trick_left > 0.0:
 		state = _trick_text
+		key = _trick_key
 	elif car.drone_warning_until > Time.get_ticks_msec():
 		state = "DRONE INCOMING!"
+		key = "drone_incoming"
 	elif car.tractor_until > Time.get_ticks_msec():
 		state = "TRACTOR BEAM!  BOOST + JUMP!"
+		key = "tractor_beam"
 	elif car.is_grinding:
 		state = "GRIND!"
+		key = "grind"
 	elif car.wall_ride_left > 0.0 and car.is_on_floor() and car.global_basis.y.y < 0.7:
 		state = "WALL RIDE"
+		key = "wall_ride"
 	elif car.is_hovering:
 		state = "HOVER"
+		key = "hover"
 	elif car.is_sus():
 		state = "TRACK-SUS!"
+		key = "track_sus"
 	elif car.is_surging():
 		state = "SURGE!"
+		key = "surge"
 	elif car.is_towing():
 		state = "MAGNET!"
+		key = "magnet_item"
 	elif car.is_hyper:
 		state = "HYPER BOOST"
+		key = "hyper_boost"
 	elif car.is_turbo():
 		state = "BOOST!"
+		key = "boost"
 	elif car.is_drifting:
 		state = "DRIFT"
+		key = "drift"
 	elif car.drafting > 0.5:
 		state = "DRAFT"
+		key = "draft"
 	elif car.on_magnetic and car.global_basis.y.dot(Vector3.UP) < 0.7:
 		state = "MAGNET"
-	_state_label.text = state
+		key = "magnet_wall"
+	_show_status(key, state, _trick_left > 0.0, delta)
 
 	# Balance meter: the needle slides toward the side you're leaning.
 	# Keep it in the green middle by steering the other way.
@@ -182,3 +212,53 @@ func _place_boost_meter(beside_portrait: bool) -> void:
 ## which run before autoloads exist, can still load this script).
 func _P() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Players")
+
+
+func _status_texture(key: String) -> Texture2D:
+	if key == "":
+		return null
+	if not _status_tex.has(key):
+		var p := STATUS_DIR + key + ".png"
+		_status_tex[key] = load(p) if ResourceLoader.exists(p) else null
+	return _status_tex[key]
+
+
+## Shows a state's banner (pops in when it changes, fades when it ends).
+func _show_status(key: String, text: String, event: bool, delta: float) -> void:
+	if _status == null:
+		_status = TextureRect.new()
+		_status.name = "StatusBanner"
+		_status.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_status.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_status.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		add_child(_status)
+		move_child(_status, _state_label.get_index())
+	var tex := _status_texture(key)
+	if key != _status_key:
+		_status_key = key
+		if tex:
+			var w := EVENT_W if event else STATUS_W
+			var h := w * float(tex.get_height()) / float(tex.get_width())
+			_status.texture = tex
+			_status.offset_left = -w * 0.5
+			_status.offset_right = w * 0.5
+			_status.offset_bottom = -54.0
+			_status.offset_top = -54.0 - h
+			_status.pivot_offset = Vector2(w * 0.5, h * 0.5)
+			_status_pop = 1.0
+			_status.modulate.a = 1.0
+	# Pop: in big and settle; a moment's banner also gives a little shake.
+	_status_pop = move_toward(_status_pop, 0.0, delta * 5.0)
+	var k := 1.0 + 0.28 * _status_pop * _status_pop
+	_status.scale = Vector2(k, k)
+	_status.rotation = sin(_status_pop * 18.0) * 0.03 * _status_pop if event else 0.0
+	if tex:
+		_status.visible = true
+		_status.modulate.a = move_toward(_status.modulate.a, 1.0, delta * 8.0)
+		_state_label.text = ""
+	else:
+		# Nothing (or no banner for it): fade the last one out, text fallback.
+		_status.modulate.a = move_toward(_status.modulate.a, 0.0, delta * 6.0)
+		_status.visible = _status.modulate.a > 0.01
+		_state_label.text = text
