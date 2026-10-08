@@ -93,6 +93,8 @@ var racers: Array[Dictionary] = []
 var place := 1
 
 var _checkpoints: Array[Area3D] = []
+## Each checkpoint's distance down the road from the start line.
+var _cp_rel: Array[float] = []
 var _lap_start := 0.0
 var _splits := PackedFloat32Array()
 var _best_lap := INF
@@ -146,6 +148,8 @@ func _ready() -> void:
 	if main_route:
 		_route_len = main_route.curve.get_baked_length()
 		_start_offset = _offset_of(_checkpoints[0].global_position)
+		for cp in _checkpoints:
+			_cp_rel.append(fposmod(_offset_of(cp.global_position) - _start_offset, _route_len))
 
 	_place_snake_holes()
 	if auto_pads:
@@ -865,6 +869,27 @@ func _missed_checkpoint(r: Dictionary) -> void:
 		c.set_respawn_point(_checkpoints[n].global_transform)
 
 
+## A car that drives past its next checkpoint without touching the box
+## (shoved wide round a boulder, a hop over it) still gets it, as long as it
+## really went by along the road (not through a shortcut far from it). Not
+## the start line: laps stay counted by the line itself.
+const BESIDE := 10.0
+
+func _passed_beside(r: Dictionary, was: float, now: float) -> void:
+	var n: int = r.next
+	if n <= 0 or n >= _cp_rel.size() or r.finish_time >= 0.0 or now <= was or now - was > 30.0:
+		return
+	var at := _cp_rel[n]
+	if not (was < at + 1.5 and now >= at + 1.5):
+		return
+	var c := r.car as RCCar
+	var on := main_route.to_global(main_route.curve.sample_baked(fposmod(at + _start_offset, _route_len)))
+	var half := float(main_route.call("width_at", fposmod(at + _start_offset, _route_len))) * 0.5 if main_route.has_method("width_at") else 8.0
+	var flat := c.global_position - on
+	if Vector2(flat.x, flat.z).length() < half + BESIDE and absf(flat.y) < 30.0:
+		_on_checkpoint(c, n)
+
+
 func _racer_of(body: Node3D) -> Dictionary:
 	for r in racers:
 		if r.car == body:
@@ -1055,6 +1080,8 @@ func _update_positions(delta: float) -> void:
 		var jump := rel - float(r.rel)
 		if absf(jump) > 150.0 and absf(jump) < _route_len - 150.0:
 			rel = float(r.rel) + c.velocity.length() * delta
+		if state == State.RACING:
+			_passed_beside(r, float(r.rel), rel)
 		r.rel = rel
 		var laps_counted: int = r.laps_done if r.crossed else -1
 		var p := laps_counted * _route_len + rel

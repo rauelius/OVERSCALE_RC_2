@@ -20,6 +20,7 @@ uniform vec3 asphalt_tint : source_color = vec3(1.0);
 uniform vec3 paint : source_color = vec3(0.93, 0.93, 0.9);
 uniform vec3 wood : source_color = vec3(0.62, 0.42, 0.24);
 uniform vec3 hazard : source_color = vec3(1.0, 0.78, 0.1);
+uniform vec3 hazard_b : source_color = vec3(0.05);   // the plank edge's other stripe
 uniform vec3 magnet : source_color = vec3(0.55, 0.3, 1.0);
 uniform vec3 dirt : source_color = vec3(0.32, 0.2, 0.12);
 uniform vec3 dirt_light : source_color = vec3(0.55, 0.4, 0.26);
@@ -409,7 +410,7 @@ void fragment() {
 		if (style == 1) {
 			float edge = step(x, 0.8) + step(w - 0.8, x);
 			float stripe = step(0.5, fract((d + x) / 2.4));
-			vec3 hz = mix(hazard, vec3(0.05), stripe);
+			vec3 hz = mix(hazard, hazard_b, stripe);
 			col = mix(col, hz, clamp(edge, 0.0, 1.0));
 		}
 		ALBEDO = col;

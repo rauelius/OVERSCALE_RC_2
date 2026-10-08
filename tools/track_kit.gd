@@ -460,6 +460,9 @@ func _road_node(node_name: String, samples: Array, parent: Node, thickness := 1.
 		road.set("asphalt_tint", LOOK.get("asphalt", Color(0.6, 0.69, 0.92)))
 		if LOOK.get("kerbs", false):
 			road.set("barrier_style", 1)
+		if LOOK.has("plank_edges"):
+			road.set("edge_a", LOOK.plank_edges[0])
+			road.set("edge_b", LOOK.plank_edges[1])
 	road.set("point_barriers", bars)
 	road.set("point_fill", fills)
 	road.set("point_gap", gaps)
@@ -1229,6 +1232,8 @@ const KIT_GRASS := ["kaykit/Grass_1_A_Color1.gltf", "kaykit/Grass_2_A_Color1.glt
 const PINE_LEAF := Color(0.16, 0.34, 0.15)
 const PINE_BARK := Color(0.36, 0.24, 0.16)
 var _kit_cache := {}
+## Meshes to draw instead of the kit's rocks (empty: the kit's).
+var rock_meshes: Array = []
 ## Its own random numbers, so turning the new look on doesn't move anything
 ## else the builder places at random.
 var _krng := RandomNumberGenerator.new()
@@ -1299,6 +1304,10 @@ func _kit_material(src: Material) -> StandardMaterial3D:
 
 ## Scatter several model variants: instances are split between them.
 func _kit_scatter(node_name: String, models: Array, xforms: Array, colors: Array, parent: Node, size_scale := 1.0, by_height := false, shadows := true) -> void:
+	# (A track can draw its rocks its own way: rock_meshes, 1 m wide, on y = 0.)
+	var own: Array = rock_meshes if models == KIT_ROCKS and not rock_meshes.is_empty() else []
+	if not own.is_empty():
+		models = own
 	var buckets: Array = []
 	for i in models.size():
 		buckets.append([[], []])
@@ -1311,7 +1320,7 @@ func _kit_scatter(node_name: String, models: Array, xforms: Array, colors: Array
 		var b: Array = buckets[i]
 		if (b[0] as Array).is_empty():
 			continue
-		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("%s%d" % [node_name, i], _kit_mesh(models[i], by_height), b[0], b[1])
+		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("%s%d" % [node_name, i], (models[i] as ArrayMesh) if models[i] is ArrayMesh else _kit_mesh(models[i], by_height), b[0], b[1])
 		if not shadows:
 			mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_own(mm, parent)

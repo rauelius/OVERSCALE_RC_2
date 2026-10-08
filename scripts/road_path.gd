@@ -57,6 +57,15 @@ var _guard: SurfaceTool
 	set(v):
 		barrier_height = v
 		_queue_rebuild()
+## The plank style's edge stripes (hazard yellow and black by default).
+@export var edge_a := Color(1.0, 0.78, 0.1):
+	set(v):
+		edge_a = v
+		_queue_rebuild()
+@export var edge_b := Color(0.05, 0.05, 0.05):
+	set(v):
+		edge_b = v
+		_queue_rebuild()
 ## A material for the road's sides and fill instead of the canyon rock
 ## (null = rock, or side_color if set).
 @export var side_material: Material:
@@ -406,6 +415,8 @@ func _rebuild() -> void:
 		mat_top.shader = ROAD_SHADER
 		mat_top.set_shader_parameter("style", int(style))
 		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
+		mat_top.set_shader_parameter("hazard", edge_a)
+		mat_top.set_shader_parameter("hazard_b", edge_b)
 		set_detail(mat_top)
 		(tops[style] as SurfaceTool).generate_tangents()   # for the detail normal maps
 		_add_mesh(tops[style], mat_top, "RoadSurface" if tops.size() == 1 else "RoadSurface%d" % int(style))

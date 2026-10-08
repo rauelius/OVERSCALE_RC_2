@@ -38,11 +38,15 @@ func _configure() -> void:
 	TERRAIN_SURFACE = "soft_sand"
 	HORIZON = false   # our own: land to the north and west, the Sound south and east
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1), "gravel_zone": Vector4(0, 0, 0, 0),
-		"sea_level": SEA_Y, "sand": Color(0.64, 0.56, 0.4), "dune_zone": DUNES, "marsh_zone": MARSH,
+		"sea_level": SEA_Y, "sand": Color(0.86, 0.75, 0.54), "dune_zone": DUNES, "marsh_zone": MARSH,
 		"grass_a": Color(0.42, 0.56, 0.22), "grass_b": Color(0.32, 0.46, 0.17)}
 	SKY = {"top": Color(0.22, 0.48, 0.88), "horizon": Color(0.78, 0.88, 0.96), "ground": Color(0.4, 0.42, 0.32)}
 	SUN = {"color": Color(1.0, 0.95, 0.84), "energy": 1.0, "rot": Vector3(-38, 200, 0)}
-	LOOK = {"sky": "umhlanga_sunrise", "warmth": 0.8, "nature": true, "kerbs": true}
+	# Golden afternoon over the Sound (Oct 8, Rauel's concept).
+	SUN = {"color": Color(1.0, 0.9, 0.74), "energy": 1.2, "rot": Vector3(-26, 30, 0)}
+	LOOK = {"sky": "table_mountain_2_puresky", "sky_energy": 1.3, "warmth": 0.9, "sun_el": 22.0, "haze": 0.0005, "nature": true, "kerbs": true,
+		"saturation": 1.3, "sun_energy": 2.0, "asphalt": Color(0.45, 0.56, 0.95),
+		"plank_edges": [Color(0.82, 0.16, 0.12), Color(0.95, 0.93, 0.88)]}
 	FOG = {"color": Color(0.8, 0.88, 0.95), "density": 0.00025}
 	CHECKPOINTS = ["start", "beach_end", "marsh", "marsh_mid", "marsh_far", "point_in", "slalom", "meigs", "boardwalk", "boardwalk_end", "campground", "route1", "entrance"]
 	PADS = [["beach_a", 20.0, 7.0], ["boardwalk", 0.0, 0.0], ["route1", 20.0, 0.0], ["connector", 0.0, 0.0]]
@@ -239,6 +243,9 @@ func _ground_post(x: float, z: float, h: float, dmin: float, nearest: Dictionary
 
 # ---------------------------------------------------------------- features
 func _features() -> void:
+	# Every rock here: rounded, mossy granite (the kit's are basalt columns).
+	for i in 4:
+		rock_meshes.append(_boulder_mesh(i * 17 + 3))
 	_sea()
 	_beach()
 	_marsh()
@@ -248,6 +255,7 @@ func _features() -> void:
 	_route1()
 	_entrance()
 	_scenery()
+	_concept()
 
 
 func _water_mat(shallow: Color, deep: Color) -> ShaderMaterial:
@@ -497,13 +505,19 @@ func _marsh() -> void:
 	_gulls(Vector3(320, 20, -150), 3, g)
 
 
+var _boulder_xf: Array = []
+var _boulder_c: Array = []
+
 func _boulder(node_name: String, pos: Vector3, r: float, mat: Material, parent: Node) -> void:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.position = pos
 	body.set_meta("surface", "concrete")
-	var m := _mi("Rock", _sphere(1.0, 10), mat, Transform3D(Basis.from_scale(Vector3(r, r * 0.75, r * 1.05)).rotated(Vector3.UP, rng.randf() * TAU), Vector3(0, r * 0.25, 0)))
-	body.add_child(m)
+	# (The look: a rounded granite boulder from the nature kit, drawn with
+	# the others as one MultiMesh; this body keeps the collision.)
+	_boulder_xf.append(Transform3D(Basis.from_scale(Vector3(r * 2.3, r * 1.9, r * 2.4)).rotated(Vector3.UP, rng.randf() * TAU), pos + Vector3(0, -r * 0.35, 0)))
+	var v := rng.randf_range(0.88, 1.08)
+	_boulder_c.append(Color(v, v * rng.randf_range(1.0, 1.06), v * 0.96))
 	var cs := CollisionShape3D.new()
 	var sh := SphereShape3D.new()
 	sh.radius = r * 0.9
@@ -884,3 +898,147 @@ func _plane(size: Vector2) -> PlaneMesh:
 	var q := PlaneMesh.new()
 	q.size = size
 	return q
+
+
+# ================================================================ the concept look
+# Rauel's level concept (Oct 8, design/concepts/hammonasset_beach.jpg):
+# golden afternoon, warm sand, rope-and-post fences, the boardwalk's edges
+# in red and white, big rounded granite boulders, a lighthouse island out
+# on the Sound.
+func _concept() -> void:
+	var g := _group("Concept")
+	# The boulders (collision bodies made in _boulder), drawn with rock_meshes.
+	_kit_scatter("Granite", KIT_ROCKS, _boulder_xf, _boulder_c, g, 1.0)
+	_rope_fence(g)
+	_lighthouse_island(g)
+
+
+## A low-poly granite boulder: a lumpy, flat-shaded icosphere, 1 m wide,
+## sitting on y = 0, grey with speckles and moss where it faces the sky.
+func _boulder_mesh(seed_n: int) -> ArrayMesh:
+	var t := (1.0 + sqrt(5.0)) * 0.5
+	var verts: Array[Vector3] = [Vector3(-1, t, 0), Vector3(1, t, 0), Vector3(-1, -t, 0), Vector3(1, -t, 0),
+		Vector3(0, -1, t), Vector3(0, 1, t), Vector3(0, -1, -t), Vector3(0, 1, -t),
+		Vector3(t, 0, -1), Vector3(t, 0, 1), Vector3(-t, 0, -1), Vector3(-t, 0, 1)]
+	var faces: Array = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+		[3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+	for i in verts.size():
+		verts[i] = verts[i].normalized()
+	for _s in 2:
+		var mid := {}
+		var nf: Array = []
+		for f: Array in faces:
+			var m: Array[int] = []
+			for e in 3:
+				var a: int = f[e]
+				var b: int = f[(e + 1) % 3]
+				var key := Vector2i(mini(a, b), maxi(a, b))
+				if not mid.has(key):
+					verts.append(((verts[a] + verts[b]) * 0.5).normalized())
+					mid[key] = verts.size() - 1
+				m.append(mid[key])
+			nf.append_array([[f[0], m[0], m[2]], [f[1], m[1], m[0]], [f[2], m[2], m[1]], [m[0], m[1], m[2]]])
+		faces = nf
+	var nz := FastNoiseLite.new()
+	nz.seed = seed_n
+	nz.frequency = 0.9
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = seed_n
+	var squash := Vector3(r2.randf_range(0.9, 1.1), r2.randf_range(0.62, 0.8), r2.randf_range(0.85, 1.05))
+	for i in verts.size():
+		var p := verts[i]
+		var k := 1.0 + 0.22 * nz.get_noise_3dv(p * 1.6) + 0.07 * nz.get_noise_3dv(p * 4.5 + Vector3(9, 9, 9))
+		p = p * k * squash
+		p.y = maxf(p.y, -0.35)   # (a flat bottom, sunk into the ground)
+		verts[i] = p
+	# Fit: 1 m wide, bottom at 0.
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for p in verts:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var k2 := 1.0 / maxf(hi.x - lo.x, hi.z - lo.z)
+	var c := Vector3((lo.x + hi.x) * 0.5, lo.y, (lo.z + hi.z) * 0.5)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var grey := Color(0.46, 0.45, 0.43)
+	var moss := Color(0.36, 0.45, 0.2)
+	for f: Array in faces:
+		var a: Vector3 = (verts[f[0]] - c) * k2
+		var b: Vector3 = (verts[f[1]] - c) * k2
+		var d: Vector3 = (verts[f[2]] - c) * k2
+		var n := (d - a).cross(b - a).normalized()
+		if n.dot(a + b + d - Vector3(0, 0.3, 0) * 3.0) < 0.0:
+			n = -n
+		var col := grey.darkened(r2.randf_range(-0.08, 0.16))
+		var up := n.y + 0.25 * nz.get_noise_3dv((a + b + d) * 3.0)
+		if up > 0.7:
+			col = col.lerp(moss.darkened(r2.randf_range(0.0, 0.2)), clampf((up - 0.7) * 3.5, 0.0, 0.8))
+		st.set_color(col)
+		st.set_normal(n)
+		# (Godot's front faces wind clockwise: (v2 - v0) x (v1 - v0) points out.)
+		for v: Vector3 in [a, b, d] if (d - a).cross(b - a).dot(n) > 0.0 else [a, d, b]:
+			st.add_vertex(v)
+	var out := st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	mat.metallic_specular = 0.12
+	out.surface_set_material(0, mat)
+	return out
+
+
+## The dune fence: chunky posts with two ropes (the old slat wall keeps
+## its collision but isn't drawn).
+func _rope_fence(g0: Node) -> void:
+	var g := _group("RopeFence", g0)
+	var beach := _root.get_node_or_null("Beach")
+	if beach:
+		var wall := beach.get_node_or_null("DuneFence")
+		if wall:
+			for m in wall.find_children("*", "MeshInstance3D", true, false):
+				(m as MeshInstance3D).visible = false
+		var old := beach.get_node_or_null("FencePosts")
+		if old:
+			(old as GeometryInstance3D).visible = false
+	var posts: Array = []
+	var ropes: Array = []
+	var d := _nd("start", -40.0)
+	var d1 := _nd("beach_end", 10.0)
+	var prev := Vector3.INF
+	while d < d1:
+		var p: Vector3 = _xform_on(d, -(_width_at(d) * 0.5 + 1.1), 0.0).origin
+		p.y = _ground_at(p.x, p.z)
+		posts.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.1, 0.1)), p + Vector3(0, 0.75, 0)))
+		if prev != Vector3.INF:
+			for h in [0.75, 1.3]:
+				var a: Vector3 = prev + Vector3(0, h, 0)
+				var b: Vector3 = p + Vector3(0, h, 0)
+				var mid := (a + b) * 0.5 - Vector3(0, 0.12, 0)
+				var dir := b - a
+				if dir.length() > 0.1:
+					ropes.append(Transform3D(Basis(Quaternion(Vector3.UP, dir.normalized())).scaled(Vector3(1.0, dir.length(), 1.0)), mid))
+		prev = p
+		d += 4.0
+	_scatter("RopePosts", _box(Vector3(0.32, 1.5, 0.32)), _mat(Color(0.48, 0.34, 0.22), 0.9), posts, [], g)
+	_scatter("Ropes", _cyl(0.05, 1.0, -1.0, 5), _mat(Color(0.78, 0.68, 0.48), 0.9), ropes, [], g, false)
+
+
+## A small rocky island with a lighthouse, far out on the Sound.
+func _lighthouse_island(g0: Node) -> void:
+	var g := _group("LighthouseIsland", g0)
+	var c := Vector3(360, SEA_Y, 760)
+	_own(_mi("Island", _sphere(1.0, 20), _mat(Color(0.36, 0.46, 0.25), 0.95), Transform3D(Basis.from_scale(Vector3(90, 9, 50)), c)), g)
+	var lh := c + Vector3(30, 7.5, 0)
+	_own(_mi("Tower", _cyl(2.6, 18.0, 1.9, 16), _mat(Color(0.97, 0.97, 0.95), 0.55), Transform3D(Basis.IDENTITY, lh + Vector3(0, 9.0, 0))), g)
+	_own(_mi("Lantern", _cyl(1.6, 2.4, -1.0, 12), _mat(Color(1.0, 0.92, 0.65), 0.2, 0.0, 3.0), Transform3D(Basis.IDENTITY, lh + Vector3(0, 19.2, 0))), g)
+	_own(_mi("Cap", _cyl(0.2, 1.8, 2.0, 12), _mat(Color(0.7, 0.15, 0.12), 0.6), Transform3D(Basis.IDENTITY, lh + Vector3(0, 21.3, 0))), g)
+	var pines: Array = []
+	for i in 30:
+		var a := rng.randf() * TAU
+		var rr := sqrt(rng.randf()) * 0.75
+		var p := c + Vector3(cos(a) * rr * 90.0, 0, sin(a) * rr * 50.0)
+		var top := sqrt(maxf(1.0 - rr * rr, 0.0)) * 9.0
+		var h := rng.randf_range(8.0, 15.0)
+		pines.append(Transform3D(Basis.from_scale(Vector3(0.6, 1.0, 0.6) * h), Vector3(p.x, c.y + top - 0.6, p.z)))
+	_kit_scatter("IslandPines", KIT_PINES.slice(0, 3), pines, [], g, 1.0, true)
