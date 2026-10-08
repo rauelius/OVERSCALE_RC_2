@@ -29,7 +29,7 @@ var _portrait_look := 0
 
 
 func _ready() -> void:
-	$ControlsLabel.visible = show_controls and not Players.multi()
+	$ControlsLabel.visible = show_controls and not (_P() != null and _P().multi())
 	# Speed lines when boosting (under everything else on the HUD).
 	_lines = ColorRect.new()
 	_lines.name = "SpeedLines"
@@ -176,3 +176,9 @@ func _place_boost_meter(beside_portrait: bool) -> void:
 	boost_meter.offset_right = x + w.x
 	boost_meter.offset_bottom = -6.0
 	boost_meter.offset_top = -6.0 - w.y
+
+
+## The Players autoload (looked up rather than named, so the track builders,
+## which run before autoloads exist, can still load this script).
+func _P() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Players")

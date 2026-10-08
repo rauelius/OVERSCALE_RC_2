@@ -99,7 +99,7 @@ func _draw() -> void:
 		if (c as Node).is_in_group("human_cars"):
 			# Split screen: the other players, bigger, in their colours.
 			draw_circle(m, 6.0, EDGE)
-			draw_circle(m, 4.6, Players.COLORS[int((c as RCCar).player_index) % Players.COLORS.size()])
+			draw_circle(m, 4.6, _P().COLORS[int((c as RCCar).player_index) % _P().COLORS.size()])
 			continue
 		draw_circle(m, 4.5, EDGE)
 		draw_circle(m, 3.2, BOT)
@@ -120,5 +120,11 @@ func _draw() -> void:
 
 func _me_color() -> Color:
 	if car.is_in_group("human_cars"):
-		return Players.COLORS[car.player_index % Players.COLORS.size()]
+		return _P().COLORS[car.player_index % _P().COLORS.size()]
 	return YOU
+
+
+## The Players autoload (looked up rather than named, so the track builders,
+## which run before autoloads exist, can still load this script).
+func _P() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Players")

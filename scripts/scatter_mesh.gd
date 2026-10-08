@@ -11,6 +11,8 @@ extends MultiMeshInstance3D
 ## Per instance: 12 floats of transform (rows of the 3x4 matrix), then
 ## 4 of colour when with_colors is on.
 @export var data := PackedFloat32Array()
+## Off for things that are always far away (a skyline): one draw is better.
+@export var chunked := true
 
 
 ## Big scatters are split into square chunks this size (metres) at load, so
@@ -18,27 +20,48 @@ extends MultiMeshInstance3D
 ## MultiMesh is culled as one box: a whole forest drawn, and drawn into every
 ## shadow split, wherever you looked).
 const CHUNK := 48.0
+const CHUNK_MAX := 160.0
 const CHUNK_MIN := 48
 
 
 func _ready() -> void:
 	var stride := 16 if with_colors else 12
 	var count := data.size() / stride
-	if Engine.is_editor_hint() or count < CHUNK_MIN:
+	if Engine.is_editor_hint() or count < CHUNK_MIN or not chunked:
 		multimesh = _build(data)
 		return
+	# (Which instances go in each cell first, then each cell's buffer in one
+	# go: a packed array in a dictionary is a copy, so appending to it there
+	# would add to nothing.)
+	# Sparse scatters get bigger cells (about 32 instances each), so a thin
+	# spread of trees isn't hundreds of tiny draws.
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for i in count:
+		var o := i * stride
+		lo = lo.min(Vector2(data[o + 3], data[o + 11]))
+		hi = hi.max(Vector2(data[o + 3], data[o + 11]))
+	var area := maxf((hi.x - lo.x) * (hi.y - lo.y), 1.0)
+	var cell := clampf(sqrt(32.0 * area / count), CHUNK, CHUNK_MAX)
 	var cells := {}
 	for i in count:
 		var o := i * stride
-		var key := Vector2i(floori(data[o + 3] / CHUNK), floori(data[o + 11] / CHUNK))
+		var key := Vector2i(floori(data[o + 3] / cell), floori(data[o + 11] / cell))
 		if not cells.has(key):
-			cells[key] = PackedFloat32Array()
-		(cells[key] as PackedFloat32Array).append_array(data.slice(o, o + stride))
+			cells[key] = []
+		(cells[key] as Array).append(i)
 	multimesh = null
 	for key in cells:
+		var ids: Array = cells[key]
+		var buf := PackedFloat32Array()
+		buf.resize(ids.size() * stride)
+		for k in ids.size():
+			var o: int = int(ids[k]) * stride
+			for j in stride:
+				buf[k * stride + j] = data[o + j]
 		var part := MultiMeshInstance3D.new()
 		part.name = "Chunk_%d_%d" % [key.x, key.y]
-		part.multimesh = _build(cells[key])
+		part.multimesh = _build(buf)
 		part.material_override = material_override
 		part.cast_shadow = cast_shadow
 		part.visibility_range_begin = visibility_range_begin

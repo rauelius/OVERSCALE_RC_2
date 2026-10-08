@@ -150,15 +150,15 @@ func _ready() -> void:
 	_place_snake_holes()
 	if auto_pads:
 		_place_straight_pads.call_deferred()
-	Players.build_actions()   # (the controls may have been rebound since)
-	Players.lock_menus_to(null)
-	racers.append(_new_racer(car, "You" if not _multi() else Players.label(0), true))
+	_P().build_actions()   # (the controls may have been rebound since)
+	_P().lock_menus_to(null)
+	racers.append(_new_racer(car, "You" if not _multi() else _P().label(0), true))
 	humans.append(_new_human(0, racers[0], hud))
 	if _multi():
-		car.input_prefix = Players.prefix(0)
+		car.input_prefix = _P().prefix(0)
 		car.player_index = 0
 		car.add_to_group("human_cars")
-		var d0: Dictionary = Roster.DRIVERS[int(Players.slots[0].driver)]
+		var d0: Dictionary = Roster.DRIVERS[int(_P().slots[0].driver)]
 		if car.driver_id == "":
 			DriverTune.apply(car, d0)   # (no saved driver: player 1's pick)
 		car.driver_id = d0.id
@@ -222,7 +222,7 @@ func _p2p() -> bool:
 
 ## Split screen (more than one player on this computer).
 func _multi() -> bool:
-	return Players.multi()
+	return _P().multi()
 
 
 ## Split screen with no AI racers ("Versus": the time trial slot).
@@ -280,7 +280,7 @@ func _new_racer(c: RCCar, racer_name: String, is_player: bool) -> Dictionary:
 
 func _build_grid() -> void:
 	# Two columns behind the start line. You start near the back.
-	var people := Players.count()
+	var people: int = _P().count()
 	var bots_n := mini(RaceSetup.opponents, BOTS.size())
 	if _multi():
 		bots_n = 0 if _versus() else maxi(MULTI_FIELD - people, 0)
@@ -289,7 +289,7 @@ func _build_grid() -> void:
 		# (Never a player's own driver, and never more than the field holds.)
 		var taken: Array = [car.driver_id]
 		for i in range(1, people):
-			taken.append(str(Roster.DRIVERS[int(Players.slots[i].driver)].id))
+			taken.append(str(Roster.DRIVERS[int(_P().slots[i].driver)].id))
 		gp_field = GrandPrix.field.filter(func(e): return not str(e.id) in taken)
 		bots_n = mini(mini(gp_field.size(), BOTS.size()), maxi(GrandPrix.field_size() - people, 0))
 		gp_field = gp_field.slice(0, bots_n)
@@ -412,7 +412,7 @@ const MULTI_FIELD := 6
 ## Player i (split screen) on the grid: their driver, car and paint, their
 ## controller's actions.
 func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
-	var slot: Dictionary = Players.slots[i]
+	var slot: Dictionary = _P().slots[i]
 	var c := scene.instantiate() as RCCar
 	c.name = "Car%d" % (i + 1)
 	c.use_garage = false
@@ -424,7 +424,7 @@ func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
 		# Same car as someone ahead of them in the list: the next factory colour.
 		var used := 0
 		for j in i:
-			if int(Players.slots[j].car) == ci:
+			if int(_P().slots[j].car) == ci:
 				used += 1
 		var paints := Garage.paints_of(Garage.CARS[ci])
 		paint = paints[used % paints.size()]
@@ -432,14 +432,14 @@ func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
 	var d: Dictionary = Roster.DRIVERS[int(slot.driver)]
 	c.driver_id = d.id
 	DriverTune.apply(c, d)
-	c.input_prefix = Players.prefix(i)
+	c.input_prefix = _P().prefix(i)
 	c.player_index = i
 	c.kill_height = car.kill_height
 	c.respawn_speed = respawn_speed
 	c.transform = xf
 	c.add_to_group("human_cars")
 	get_parent().add_child.call_deferred(c)
-	var r := _new_racer(c, Players.label(i), true)
+	var r := _new_racer(c, _P().label(i), true)
 	racers.append(r)
 	humans.append(_new_human(i, r, hud))
 	c.respawned.connect(func(): _human_of(c).off_time = 0.0)
@@ -459,7 +459,7 @@ func _bot_drivers(n: int) -> Array:
 		_bot_rng.randomize()
 	var mine: Array = [str(Roster.DRIVERS[Roster.selected].id) if Roster.selected >= 0 else ""]
 	if _multi():
-		for sl in Players.slots:
+		for sl in _P().slots:
 			mine.append(str(Roster.DRIVERS[int(sl.driver)].id))
 	var pool: Array = []
 	for d in Roster.DRIVERS:
@@ -1272,3 +1272,9 @@ func go_to_menu() -> void:
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
 		return
 	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
+
+
+## The Players autoload (looked up rather than named, so the track builders,
+## which run before autoloads exist, can still load this script).
+func _P() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Players")

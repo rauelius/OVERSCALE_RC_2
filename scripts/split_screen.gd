@@ -106,7 +106,7 @@ func build(track_root: Node, cars: Array[RCCar], shared_hud: RaceHUD) -> Array[R
 		rh.set_role("player")
 		out.append(rh)
 		# A tag in the player's colour in the corner of their view.
-		var tag := PRUI.label(rh, "P%d" % (i + 1), 54, "display", Players.COLORS[i % Players.COLORS.size()], HORIZONTAL_ALIGNMENT_RIGHT)
+		var tag := PRUI.label(rh, "P%d" % (i + 1), 54, "display", _P().COLORS[i % _P().COLORS.size()], HORIZONTAL_ALIGNMENT_RIGHT)
 		tag.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		tag.offset_left = -200
 		tag.offset_right = -30
@@ -119,7 +119,7 @@ func build(track_root: Node, cars: Array[RCCar], shared_hud: RaceHUD) -> Array[R
 		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sb := StyleBoxFlat.new()
 		sb.draw_center = false
-		sb.border_color = Players.COLORS[i % Players.COLORS.size()].darkened(0.15)
+		sb.border_color = _P().COLORS[i % _P().COLORS.size()].darkened(0.15)
 		sb.set_border_width_all(3)
 		f.add_theme_stylebox_override("panel", sb)
 		add_child(f)
@@ -190,3 +190,9 @@ func _spare_quarter(track_root: Node, p1: RCCar) -> Control:
 	box.add_child(map)
 	map.setup.call_deferred(track_root, p1)
 	return box
+
+
+## The Players autoload (looked up rather than named, so the track builders,
+## which run before autoloads exist, can still load this script).
+func _P() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Players")

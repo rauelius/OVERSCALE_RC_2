@@ -294,6 +294,53 @@ func _scatter(node_name: String, mesh: Mesh, mat: Material, xforms: Array, color
 		mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_own(mm, parent)
 
+## Fewer draws: the small plain meshes directly under `group` (parking bays,
+## lane dashes, doors, poles...) that share a shape and a look become one
+## ScatterMesh each. Only primitive meshes no longer than `max_size`, with
+## no children or script; at least `min_count` alike. (MultiMeshes aren't
+## faded by the chase camera, which is fine for things this small.)
+func _batch(group: Node, max_size := 6.0, min_count := 4) -> int:
+	var buckets := {}
+	for c in group.get_children():
+		var mi := c as MeshInstance3D
+		if mi == null or mi.get_class() != "MeshInstance3D" or mi.get_child_count() > 0 or mi.get_script() != null:
+			continue
+		if not (mi.mesh is PrimitiveMesh) or not (mi.material_override is StandardMaterial3D):
+			continue
+		var bb := mi.mesh.get_aabb()
+		var sc := mi.transform.basis.get_scale()
+		if maxf(bb.size.x * sc.x, maxf(bb.size.y * sc.y, bb.size.z * sc.z)) > max_size:
+			continue
+		var m := mi.material_override as StandardMaterial3D
+		var mk := "%s|%s|%s" % [mi.mesh.get_class(), bb.size.snappedf(0.001), _mesh_key(mi.mesh)]
+		var key := "%s|%s|%.3f|%.3f|%s|%.2f|%s" % [mk, m.albedo_color, m.roughness, m.metallic, m.emission_enabled, m.emission_energy_multiplier, m.transparency]
+		if not buckets.has(key):
+			buckets[key] = []
+		(buckets[key] as Array).append(mi)
+	var made := 0
+	for key in buckets:
+		var list: Array = buckets[key]
+		if list.size() < min_count:
+			continue
+		var xf: Array = []
+		for mi in list:
+			xf.append((mi as MeshInstance3D).transform)
+		var first := list[0] as MeshInstance3D
+		_scatter("Batch%d" % made, first.mesh, first.material_override, xf, [], group, first.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		for mi in list:
+			group.remove_child(mi)
+			(mi as Node).free()
+		made += 1
+	return made
+
+
+func _mesh_key(m: Mesh) -> String:
+	if m is CylinderMesh:
+		return "%.3f/%.3f/%.3f/%d" % [m.top_radius, m.bottom_radius, m.height, m.radial_segments]
+	if m is SphereMesh:
+		return "%.3f/%.3f/%d/%s" % [m.radius, m.height, m.radial_segments, m.is_hemisphere]
+	return ""
+
 func _vertex_color_mat(rough := 0.85) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
@@ -1342,6 +1389,14 @@ func _roadside_dressing() -> void:
 	_kit_scatter("Bushes", KIT_BUSHES, bush, bc, g)
 	_kit_scatter("Stones", KIT_ROCKS, rock, [], g)
 	_kit_scatter("Grass", KIT_GRASS, grass, [], g, 1.0, true, false)
+	# LOOK.dress_far: past this distance the dressing fades out (fewer draws).
+	if LOOK.has("dress_far"):
+		for mm in g.get_children():
+			if mm is GeometryInstance3D:
+				var far := float(LOOK.dress_far) * (0.5 if String(mm.name).begins_with("Grass") else 1.0)
+				(mm as GeometryInstance3D).visibility_range_end = far
+				(mm as GeometryInstance3D).visibility_range_end_margin = far * 0.15
+				(mm as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 # ---------------------------------------------------------------- race
