@@ -24,6 +24,7 @@ its license or terms.
 | land.wav, bail.wav, wall_hit.wav, car_bump.wav, spin_out.wav | IndieSFX *S017C Car Sounds* (Mark Sheeky): *CarLanding*, *CarCrashMedium1*, *CarImpactBang*, *CarBump1*, *SlideToSqueak* | Bought by Rauel (Oct 7, 2026). |
 | countdown.wav, go.wav, checkpoint.wav | IndieSFX *S017C Car Sounds*: *StartingBeepLo*, *StartingBeepHi*, *Checkpoint* | Same pack. |
 | lap.wav, finish.wav | Kenney *Music Jingles*: *jingles_HIT03*, *jingles_HIT15* | CC0. |
+| finish_win.wav | Synthesized (`tools/make_finish_sfx.py`): a rising brass arpeggio into a held major chord. | Plays when you finish on the podium (or in a time trial); finish.wav plays further back. |
 | pad.wav, shield_up.wav | Kenney *Sci-fi Sounds*: *thrusterFire_001* (first 0.7 s), *forceField_000* | CC0. |
 | ring.wav, surge_start.wav, zap.wav | Kenney *Digital Audio*: *highUp*, *zapThreeToneUp*, *zap1* | CC0. |
 | shield_pop.wav, glass_crack.wav, glass_shatter.wav | Kenney *Impact Sounds*: *impactGlass_light_000*, *impactGlass_medium_000*, *impactGlass_heavy_000* | CC0. |

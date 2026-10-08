@@ -1,9 +1,9 @@
 extends SceneTree
 ## Weapons round 2 on the start straight:
 ##  1. Gum Drops: three pop out and trail you; a dart fired from behind is
-##     stopped by one; one thrown ahead lands on the road and gums up the
-##     car parked there; the last one dropped behind gums up the car that
-##     drives into it, and the item's gone.
+##     stopped by one; one thrown ahead (holding up) lands on the road and
+##     gums up the car parked there; the last one dropped behind (the
+##     default) gums up the car that drives into it, and the item's gone.
 ##  3. Battery Surge: top speed > boost speed, full meter, zaps a car you
 ##     touch, ignores a dart.
 var main: Node
@@ -74,17 +74,17 @@ func _physics_process(_d: float) -> bool:
 		target.warp_to(road_xf(101.0))
 		target.freeze()
 		hit_frame = -1
+		Input.action_press("aim_ahead")
 		Input.action_press("use_item")
 	if step == 1 and f == 362:
 		Input.action_release("use_item")
+		Input.action_release("aim_ahead")
 	if step == 1 and f == 440:
 		lines.append("thrown ahead: target gummed %s (f=%d), drops left %d, on the road %d" % [hit_frame > 0, hit_frame, car.gum_drops.size(), get_nodes_in_group("gum_drops").size()])
 		# Drop the last one behind, then the target drives into it.
-		Input.action_press("aim_back")
-		Input.action_press("use_item")
+		Input.action_press("use_item")   # (dropping behind is the default now)
 	if step == 1 and f == 442:
 		Input.action_release("use_item")
-		Input.action_release("aim_back")
 		lines.append("dropped behind: item now '%s'" % car.item)
 		target.warp_to(road_xf(145.0))
 		hit_frame = -1
@@ -112,7 +112,7 @@ func _physics_process(_d: float) -> bool:
 		Input.action_press("accelerate")
 	if step == 3 and f == 616:
 		Input.action_release("use_item")
-		lines.append("surging %s, boost %.0f" % [car.is_surging(), car.boost])
+		lines.append("surging %s, boost %.0f, race state %d" % [car.is_surging(), car.boost, int(get_first_node_in_group("race_manager").get("state"))])
 	if step == 3 and f > 616:
 		top = maxf(top, car.speed)
 		if f % 30 == 0:

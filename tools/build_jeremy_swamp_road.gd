@@ -176,8 +176,12 @@ func _features() -> void:
 ## Not in the dry forest at the end.
 func _swamp_mud() -> void:
 	var g := _group("SwampMud")
-	var areas: Array[Rect2] = [Rect2(FOREST.end.x, GRID_Z0, GRID_X1 - FOREST.end.x, GRID_Z1 - GRID_Z0)]
-	_mud_field("MudField", "head", 4.5, g, areas, 40.0)
+	# (Oct 8, Rauel: too easy to get off the map. Mud beside every road now,
+	# the dry forest too, and a wall of fog along the edges that drags a car
+	# flying off the road back down like mud.)
+	var mf := _mud_field("MudField", "head", 4.5, g, [], 40.0)
+	mf.set("air_drag", 2.4)
+	_fog_curtains(g, 6.5, 9.0, 5.0, Color(0.56, 0.62, 0.55))
 
 
 func _wood() -> StandardMaterial3D:

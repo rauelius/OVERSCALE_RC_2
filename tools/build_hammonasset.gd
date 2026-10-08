@@ -415,8 +415,7 @@ func _beach() -> void:
 	_own(_mi("PavilionRoof", pr, roof, Transform3D(Basis.IDENTITY, _on_ground(pav.x, pav.z, 8.5))), g)
 	_solid_cyl("Cupola", 2.2, 4.0, _on_ground(pav.x, pav.z, 12.5), _mat(Color(0.95, 0.95, 0.92)), g)
 	_label("WEST BEACH PAVILION", _on_ground(pav.x, pav.z + 7.2, 4.0), Vector3(0, 0, 1), 90, Color(0.2, 0.3, 0.45), g)
-	_label("HAMMONASSET BEACH", Vector3(-150, 9, -12), Vector3(0, 0, 1), 260, Color(1, 0.95, 0.8), g)
-	_label("POCKET RACING", Vector3(-150, 5.5, -12), Vector3(0, 0, 1), 120, Color(1, 0.8, 0.3), g)
+	# (The old "HAMMONASSET BEACH / POCKET RACING" lettering by the start is gone: the logo sign does that now.)
 	# Umbrellas, towels and beachgoers behind the fence by the pavilion.
 	var cols := [Color(0.95, 0.3, 0.25), Color(0.2, 0.55, 0.9), Color(1.0, 0.85, 0.2), Color(0.3, 0.75, 0.45), Color(0.95, 0.95, 0.95)]
 	for i in 26:

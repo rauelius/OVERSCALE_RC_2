@@ -240,9 +240,11 @@ func _city_hall() -> void:
 	# Inside the lobby: walls, a coffered ceiling, columns, a security desk.
 	var d0 := _nd("doors", -2.0)
 	var d1 := _nd("tower_door", 2.0)
-	_edge_walls("LobbyL", d0, d1, -1.0, 12.0, stone, g, 2.5, 1.2, 1.0)
-	_edge_walls("LobbyR", d0, d1, 1.0, 12.0, stone, g, 2.5, 1.2, 1.0)
-	_ceiling("LobbyCeiling", d0, d1, 12.0, _mat(Color(0.85, 0.8, 0.7)), g, 4.0)
+	_edge_walls("LobbyL", d0, _nd("tower_door", -4.0), -1.0, 12.0, stone, g, 2.5, 1.2, 1.0)
+	_edge_walls("LobbyR", d0, _nd("tower_door", -4.0), 1.0, 12.0, stone, g, 2.5, 1.2, 1.0)
+	# (The ceiling stops short of the tower: its last piece, wider than the
+	# road, used to poke into the tower and cut through the ramp. Oct 8.)
+	_ceiling("LobbyCeiling", d0, _nd("tower_door", -7.0), 12.0, _mat(Color(0.85, 0.8, 0.7)), g, 4.0)
 	var d := d0 + 6.0
 	var k2 := 0
 	while d < d1 - 4.0:

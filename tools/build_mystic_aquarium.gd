@@ -251,7 +251,12 @@ func _aquarium() -> void:
 	# Outside: the murals and the sign, ticket booths, landscaping.
 	_label("MYSTIC AQUARIUM", Vector3(c.x, 15, c.z + s.z * 0.5 + 0.6), Vector3(0, 0, 1), 260, Color(0.1, 0.35, 0.6), g)
 	for i in 4:
-		_own(_mi("Mural%d" % i, _box(Vector3(18, 8, 0.2)), _mat([Color(0.2, 0.5, 0.8), Color(0.1, 0.6, 0.6), Color(0.3, 0.4, 0.85), Color(0.15, 0.55, 0.7)][i], 0.6), Transform3D(Basis.IDENTITY, Vector3(c.x - 45.0 + i * 30.0, 9.5, c.z + s.z * 0.5 + 0.15))), g)
+		var mxf := Transform3D(Basis.IDENTITY, Vector3(c.x - 45.0 + i * 30.0, 9.5, c.z + s.z * 0.5 + 0.15))
+		if not _box_clear(mxf, Vector3(18, 8, 0.2), 1.0):
+			continue   # (not across the doorway the road goes in by)
+		_own(_mi("Mural%d" % i, _box(Vector3(18, 8, 0.2)), _mat([Color(0.2, 0.5, 0.8), Color(0.1, 0.6, 0.6), Color(0.3, 0.4, 0.85), Color(0.15, 0.55, 0.7)][i], 0.6), mxf), g)
+	# The staff entrance's sign: a teal board over the door, the words on it.
+	_own(_mi("StaffSign", _box(Vector3(9.5, 2.0, 0.3)), _mat(Color(0.1, 0.6, 0.6), 0.6), Transform3D(Basis.IDENTITY, Vector3(-246, 9.5, 20.45))), g)
 	for i in 3:
 		_solid_box("Ticket%d" % i, Vector3(3, 3, 3), Transform3D(Basis.IDENTITY, Vector3(-225.0 + i * 8.0, 5.5, 34.0)), _mat(Color(0.95, 0.85, 0.4)), g)
 	_label("STAFF ONLY", Vector3(-246, 9.5, 20.7), Vector3(0, 0, 1), 60, Color(1, 1, 1), g)

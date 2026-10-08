@@ -5,9 +5,10 @@ extends Node3D
 ##   Trailing, they're a defense: a dart or a balloon that reaches one is
 ##   stopped by it (that drop is gone), and a car that runs into one gets
 ##   stuck in the gum.
-##   Use the item again to throw one ahead (it lands on the road a little in
-##   front: a trap for whoever's ahead, and for you if you drive into it), or
-##   hold down (aim_back) to drop one right behind you.
+##   Use the item again to drop one right behind you, or hold up (aim_ahead)
+##   to throw one ahead (it lands on the road a little in front: a trap for
+##   whoever's ahead, and for you if you drive into it). While they trail you
+##   the chase camera pulls back so you can see all three.
 ##   Get spun out (or dump the item) and the trailing ones fall where they are.
 ## A car that hits a gum drop is stuck for RCCar.gum_time: crawling, no boost,
 ## gum on its wheels (RCCar.get_gummed).
@@ -264,8 +265,8 @@ func _trail(delta: float) -> void:
 		queue_free()
 		return
 	var up := car.global_basis.y
-	var lead := car.global_position + car.global_basis.z * (car.model_length * 0.55)
-	var spacing := 0.75
+	var lead := car.global_position + car.global_basis.z * (car.model_length * 0.5)
+	var spacing := 0.58
 	var idx := car.gum_drops.find(self)
 	if idx > 0 and is_instance_valid(car.gum_drops[idx - 1]):
 		lead = (car.gum_drops[idx - 1] as Node3D).global_position

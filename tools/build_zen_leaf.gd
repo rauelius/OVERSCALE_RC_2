@@ -455,6 +455,10 @@ func _leaf_hall() -> void:
 		var c: Vector3 = spec[0]
 		# Upper part only, so the doorways stay clear.
 		_own(_mi("LivingWall", _box(Vector3(sz.x, 16, sz.z)), canopy, Transform3D(Basis.IDENTITY, c + Vector3(0, 4.5, 0))), g)
+	# Come off a leaf onto the moss and you're put back on the course
+	# (Rauel, Oct 8: it was a dead end down there). One zone over the whole
+	# floor: cars on a road down there (the way in and out) are left alone.
+	_catch("MossCatch", Vector3(HALL.get_center().x, GY + 1.3, HALL.get_center().y), Vector3(HALL.size.x - 4.0, 2.6, HALL.size.y - 4.0), 0.0, g)
 	# The leaves you drive on. Springy where you land.
 	var spans := [["Leaf1", _nd("rear_door", 14.0), _nd("launch_a"), 26.0, ""],
 		["Leaf2", _nd("land_a"), _nd("launch_b"), 28.0, "land_a"],

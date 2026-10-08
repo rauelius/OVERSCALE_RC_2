@@ -15,6 +15,7 @@ extends Camera3D
 
 ## The car to follow. Set this in the Inspector.
 @export var target: RCCar
+var _gum_extra := 0.0
 ## How far behind the car the camera sits.
 @export var distance := 7.0
 ## How high above the car (along the car's up) the camera sits.
@@ -94,7 +95,7 @@ func shake(strength: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not target:
 		return
-	if target.held_left > 0.0:
+	if target.held_left > 0.0 or target.in_beam():
 		# Something has the car (a hand, a hook, a tractor beam): stay put and
 		# watch, rather than following it down into the mud or up into a UFO.
 		_look(target.global_position + _cam_up * 0.8)
@@ -175,7 +176,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _desired_position() -> Vector3:
-	return target.global_position + _back * distance + _cam_up * height
+	# Gum drops trailing: pull back (and up) enough to see all three.
+	var want := 2.2 if not target.gum_drops.is_empty() else 0.0
+	_gum_extra = move_toward(_gum_extra, want, get_physics_process_delta_time() * 3.0)
+	return target.global_position + _back * (distance + _gum_extra) + _cam_up * (height + _gum_extra * 0.45)
 
 
 func _look(focus: Vector3) -> void:

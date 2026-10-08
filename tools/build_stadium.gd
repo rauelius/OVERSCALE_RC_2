@@ -237,7 +237,10 @@ func _features() -> Array:
 	f.append(["hill", 35, 18.0, 12.0, 1.35])
 	for k in 6:   # central whoops
 		f.append(["hill", 40, 14.0 + k * 12.5, 8.5, 1.0])
-	f.append(["dip", 42, 22.0, 46.0, 3.6])   # the depression
+	# (Oct 8: the depression that dipped below the floor is gone. Its
+	# barriers and the hole cut in the floor round it drew broken; Rauel's
+	# notes. A long, low hump in its place.)
+	f.append(["hill", 42, 22.0, 46.0, 1.4])
 	return f
 
 
@@ -338,6 +341,7 @@ func _build() -> void:
 	_race_objects()
 	_moguls()
 	_scenery()
+	_concept()
 	_car_camera_hud()
 	_report()
 
@@ -633,7 +637,7 @@ func _scenery() -> void:
 	_grandstands(g)
 	_light_towers(g)
 	_berms(g)
-	_start_gantry(g)
+	_start_gantry(g)   # (only its finish stripe is drawn now: see _concept)
 
 
 ## Grandstands all the way round, packed with a toy crowd.
@@ -864,3 +868,473 @@ func _report() -> void:
 			if p.y < -0.5:
 				break
 		print("jump at speed %.0f: %s" % [spd, result])
+
+
+# ================================================================ the concept look
+# Rauel's level concept (Oct 8, design/concepts/dirt_stadium.jpg): an indoor
+# dirt track in a big old warehouse on a sunny afternoon. Daylight through
+# tall windows, rusty steel roof trusses, floodlight towers on lattice legs,
+# strings of bunting, flags on poles, infield islands of grass with little
+# pines and boulders, stacked tyres and hay bales along the barriers,
+# colourful tents by the stands, wooden bleachers. The track is unchanged.
+const Kit := preload("res://tools/kit_util.gd")
+const HALL_X := 268.0     # the warehouse walls (half sizes)
+const HALL_Z := 228.0
+const HALL_H := 62.0
+var _crng := RandomNumberGenerator.new()
+## Repeated parts (struts, mullions, lamps, grass discs...) gathered by
+## mesh and material, then drawn as one MultiMesh each (_flush_parts).
+var _parts := {}
+var _unit_box := BoxMesh.new()
+var _unit_cyl := CylinderMesh.new()
+
+
+func _part(mesh: Mesh, mat: Material, xf: Transform3D, shadows := true) -> void:
+	var key := "%d|%d|%s" % [mesh.get_instance_id(), mat.get_instance_id(), shadows]
+	if not _parts.has(key):
+		_parts[key] = [mesh, mat, [], shadows]
+	(_parts[key][2] as Array).append(xf)
+
+
+func _flush_parts(g: Node) -> void:
+	var i := 0
+	for key in _parts:
+		var e: Array = _parts[key]
+		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("Parts%d" % i, e[0], e[2], [])
+		mm.material_override = e[1]
+		if not e[3]:
+			mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(mm, g)
+		i += 1
+	_parts.clear()
+
+
+## How far (x, z) is from the nearest road edge (negative: on it).
+func _clear(x: float, z: float) -> float:
+	var best := INF
+	for smp in dense:
+		var p: Vector3 = smp[0]
+		best = minf(best, Vector2(p.x - x, p.z - z).length() - float(smp[1]) * 0.5)
+	return best
+
+
+func _concept() -> void:
+	_crng.seed = 4021
+	var g := _group("Concept")
+	_daylight()
+	_warehouse(g)
+	_restyle_arena()
+	_lattice_towers(g)
+	_bunting(g)
+	_islands(g)
+	_trackside(g)
+	_tents(g)
+	_dirt_skirts(g)
+	_flush_parts(g)
+
+
+func _daylight() -> void:
+	var we := _root.get_node("WorldEnvironment") as WorldEnvironment
+	var env := we.environment
+	var sky := Sky.new()
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = load("res://assets/skies/table_mountain_2_puresky.exr")
+	pano.energy_multiplier = 1.2
+	sky.sky_material = pano
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(1.0, 0.88, 0.74)
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	env.ssao_radius = 2.2
+	env.ssao_intensity = 2.0
+	env.fog_light_color = Color(0.85, 0.72, 0.55)
+	env.fog_density = 0.0009
+	env.adjustment_saturation = 1.25
+	env.adjustment_contrast = 1.06
+	# Afternoon sun slanting in through the windows (the roof doesn't throw a
+	# shadow, its trusses do), plus the floodlights' cool fill.
+	var key := _root.get_node("Floodlights") as DirectionalLight3D
+	key.light_color = Color(1.0, 0.84, 0.64)
+	key.light_energy = 1.9
+	key.rotation_degrees = Vector3(-44, 52, 0)
+	key.light_angular_distance = 1.0
+	key.shadow_blur = 1.5
+	key.directional_shadow_max_distance = 320.0
+	var fill := _root.get_node("FillLight") as DirectionalLight3D
+	fill.light_color = Color(0.8, 0.88, 1.0)
+	fill.light_energy = 0.4
+
+
+func _box_mi(_node_name: String, size: Vector3, mat: Material, xf: Transform3D, _parent: Node, shadows := true) -> void:
+	_part(_unit_box, mat, Transform3D(Basis(xf.basis.x * size.x, xf.basis.y * size.y, xf.basis.z * size.z), xf.origin), shadows)
+
+
+## The warehouse round it all: block walls, a tall band of windows with the
+## day outside, a roof (no shadow) on rusty steel trusses (which do).
+func _warehouse(g0: Node) -> void:
+	var g := _group("Warehouse", g0)
+	var block := _mat(Color(0.62, 0.58, 0.52), 0.9)
+	var steel := _mat(Color(0.5, 0.3, 0.2), 0.6, 0.5)
+	var roof := _mat(Color(0.36, 0.33, 0.3), 0.9)
+	var glass := _mat(Color(0.75, 0.86, 0.95), 0.3, 0.0, 1.4)
+	var low := 18.0
+	var win_top := HALL_H - 6.0
+	for side in [[Vector3(0, 0, -HALL_Z), Vector3(1, 0, 0), HALL_X], [Vector3(0, 0, HALL_Z), Vector3(1, 0, 0), HALL_X],
+			[Vector3(-HALL_X, 0, 0), Vector3(0, 0, 1), HALL_Z], [Vector3(HALL_X, 0, 0), Vector3(0, 0, 1), HALL_Z]]:
+		var c: Vector3 = side[0]
+		var along: Vector3 = side[1]
+		var half: float = side[2]
+		var b := Basis(along, Vector3.UP, along.cross(Vector3.UP))
+		_box_mi("WallLow", Vector3(half * 2.0 + 2.0, low, 1.5), block, Transform3D(b, c + Vector3(0, low * 0.5, 0)), g, false)
+		_box_mi("WallTop", Vector3(half * 2.0 + 2.0, HALL_H - win_top, 1.5), block, Transform3D(b, c + Vector3(0, (win_top + HALL_H) * 0.5, 0)), g, false)
+		# The window band: panes of daylight between steel mullions.
+		_box_mi("Windows", Vector3(half * 2.0, win_top - low, 0.4), glass, Transform3D(b, c + Vector3(0, (low + win_top) * 0.5, 0)), g, false)
+		var n := int(half * 2.0 / 12.0)
+		for k in n + 1:
+			var x := -half + k * (half * 2.0 / n)
+			_box_mi("Mullion", Vector3(1.2, win_top - low, 1.0), steel, Transform3D(b, c + along * x + Vector3(0, (low + win_top) * 0.5, 0)), g, false)
+		for y in [low + (win_top - low) * 0.5]:
+			_box_mi("Transom", Vector3(half * 2.0, 0.8, 1.0), steel, Transform3D(b, c + Vector3(0, y, 0)), g, false)
+	_box_mi("Roof", Vector3(HALL_X * 2.0 + 4.0, 1.0, HALL_Z * 2.0 + 4.0), roof, Transform3D(Basis.IDENTITY, Vector3(0, HALL_H + 0.5, 0)), g, false)
+	# Trusses across the hall every 24 m: top and bottom chords and diagonals.
+	var x := -HALL_X + 12.0
+	var tk := 0
+	while x < HALL_X:
+		var top := HALL_H - 0.5
+		var bot := HALL_H - 7.0
+		_box_mi("TrussTop", Vector3(0.8, 0.8, HALL_Z * 2.0), steel, Transform3D(Basis.IDENTITY, Vector3(x, top, 0)), g)
+		_box_mi("TrussBot", Vector3(0.6, 0.6, HALL_Z * 2.0), steel, Transform3D(Basis.IDENTITY, Vector3(x, bot, 0)), g)
+		var z := -HALL_Z
+		var flip := 1.0
+		while z < HALL_Z:
+			var a := Vector3(x, bot, z)
+			var bpt := Vector3(x, top, z + 9.0)
+			if flip < 0.0:
+				a = Vector3(x, top, z)
+				bpt = Vector3(x, bot, z + 9.0)
+			_strut(a, bpt, 0.45, steel, g)
+			z += 9.0
+			flip = -flip
+		x += 24.0
+		tk += 1
+	# Purlins along the hall.
+	var z2 := -HALL_Z + 20.0
+	while z2 < HALL_Z:
+		_box_mi("Purlin", Vector3(HALL_X * 2.0, 0.5, 0.5), steel, Transform3D(Basis.IDENTITY, Vector3(0, HALL_H - 0.8, z2)), g)
+		z2 += 40.0
+
+
+func _strut(a: Vector3, b: Vector3, thick: float, mat: Material, g: Node) -> void:
+	var d := b - a
+	var len := d.length()
+	if len < 0.05:
+		return
+	var y := d / len
+	var xa := y.cross(Vector3.UP)
+	if xa.length() < 0.01:
+		xa = y.cross(Vector3.RIGHT)
+	xa = xa.normalized()
+	var za := xa.cross(y)
+	_part(_unit_box, mat, Transform3D(Basis(xa * thick, y * len, za * thick), (a + b) * 0.5))
+
+
+## The arena: blue sponsor boards, wooden bleachers, warmer dirt, and the old
+## start gantry gone (the logo sign is over the line now).
+func _restyle_arena() -> void:
+	var arena := _root.get_node("Arena")
+	var blues := [Color(0.16, 0.36, 0.78), Color(0.95, 0.95, 0.92), Color(0.85, 0.18, 0.2), Color(0.98, 0.78, 0.15)]
+	var i := 0
+	for c in arena.get_children():
+		if c is StaticBody3D and String(c.name).begins_with("Wall"):
+			var m := c.get_node_or_null("Mesh") as MeshInstance3D
+			if m:
+				m.material_override = _mat(blues[0] if i % 3 != 2 else blues[2 + (i / 3) % 2], 0.6)
+			i += 1
+	var stands := _root.get_node_or_null("Scenery/Grandstands")
+	if stands:
+		var wood := _mat(Color(0.55, 0.38, 0.22), 0.8)
+		for c in stands.get_children():
+			if c is MeshInstance3D and String(c.name).begins_with("Stand"):
+				(c as MeshInstance3D).material_override = wood
+	var start := _root.get_node_or_null("Scenery/StartArea")
+	if start:
+		for c in start.get_children():
+			if String(c.name) != "FinishStripe":
+				if c is Node3D:
+					(c as Node3D).visible = false
+				if c is CollisionObject3D:
+					(c as CollisionObject3D).collision_layer = 0
+	# Warmer, more orange dirt.
+	var fl := _root.get_node("Arena/Floor")
+	for c in fl.get_children():
+		if c is MeshInstance3D:
+			var sm := ((c as MeshInstance3D).material_override as ShaderMaterial)
+			if sm:
+				sm.set_shader_parameter("base_color", Color(0.66, 0.42, 0.22))
+				sm.set_shader_parameter("dark_color", Color(0.45, 0.27, 0.13))
+
+
+## Floodlight towers on four-legged lattice frames, each with a grid of lamps.
+func _lattice_towers(g0: Node) -> void:
+	var g := _group("Towers", g0)
+	var lt := _root.get_node("Scenery/LightTowers")
+	var steel := _mat(Color(0.25, 0.25, 0.27), 0.5, 0.6)
+	var lamp := _mat(Color(1.0, 0.97, 0.88), 0.2, 0.0, 7.0)
+	var frame := _mat(Color(0.15, 0.15, 0.16), 0.5, 0.5)
+	for c in lt.get_children():
+		var nm := String(c.name)
+		if not nm.begins_with("Pole"):
+			if nm.begins_with("Lamps") and c is MeshInstance3D:
+				(c as MeshInstance3D).visible = false
+			continue
+		(c as MeshInstance3D).visible = false
+		var base := (c as Node3D).position
+		base.y = 0.0
+		var top := 52.0
+		var w := 3.0
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				_strut(base + Vector3(sx * w, 0, sz * w), base + Vector3(sx * w * 0.5, top, sz * w * 0.5), 0.4, steel, g)
+		var y := 4.0
+		while y < top - 4.0:
+			var k := 1.0 - y / top * 0.5
+			for e in 4:
+				var a := Vector3(-1, 0, -1) if e == 0 else (Vector3(1, 0, -1) if e == 1 else (Vector3(1, 0, 1) if e == 2 else Vector3(-1, 0, 1)))
+				var b := Vector3(1, 0, -1) if e == 0 else (Vector3(1, 0, 1) if e == 1 else (Vector3(-1, 0, 1) if e == 2 else Vector3(-1, 0, -1)))
+				_strut(base + a * w * k + Vector3(0, y, 0), base + b * w * (1.0 - (y + 5.0) / top * 0.5) + Vector3(0, y + 5.0, 0), 0.22, steel, g)
+			y += 5.0
+		# The lamp head: a frame with a 3 x 4 grid of round lamps, aimed in.
+		var to_c := (-base).normalized()
+		var hb := Basis.looking_at(Vector3(to_c.x, -0.5, to_c.z).normalized(), Vector3.UP)
+		var head := base + Vector3(0, top + 3.0, 0)
+		_box_mi("LampFrame", Vector3(12, 8.5, 0.8), frame, Transform3D(hb, head), g)
+		for r in 3:
+			for q in 4:
+				var lp := head + hb * Vector3(-4.5 + q * 3.0, -2.6 + r * 2.6, -0.5)
+				_part(_unit_cyl, lamp, Transform3D(hb * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(2.2, 0.4, 2.2)), lp), false)
+
+
+## Strings of pennant bunting criss-crossing over the arena.
+func _bunting(g0: Node) -> void:
+	var g := _group("Bunting", g0)
+	var xf: Array = []
+	var cols: Array = []
+	var line_xf: Array = []
+	var palette := [Color(0.92, 0.2, 0.2), Color(1.0, 0.78, 0.15), Color(0.2, 0.45, 0.9), Color(0.98, 0.55, 0.15), Color(0.3, 0.75, 0.4)]
+	var y := 30.0
+	var specs: Array = []
+	for k in 7:
+		var z := -ARENA_Z + 20.0 + k * (ARENA_Z * 2.0 - 40.0) / 6.0
+		specs.append([Vector3(-ARENA_X - 30.0, y, z), Vector3(ARENA_X + 30.0, y, z + _crng.randf_range(-30.0, 30.0))])
+	for k in 5:
+		var x := -ARENA_X + 30.0 + k * (ARENA_X * 2.0 - 60.0) / 4.0
+		specs.append([Vector3(x, y + 3.0, -ARENA_Z - 30.0), Vector3(x + _crng.randf_range(-40.0, 40.0), y + 3.0, ARENA_Z + 30.0)])
+	for sp in specs:
+		var a: Vector3 = sp[0]
+		var b: Vector3 = sp[1]
+		var len := a.distance_to(b)
+		var n := int(len / 3.2)
+		var sag := len * 0.06
+		var dir := (b - a).normalized()
+		var prev := a
+		for i in n + 1:
+			var t := float(i) / n
+			var p := a.lerp(b, t) + Vector3.DOWN * sag * 4.0 * t * (1.0 - t)
+			if i > 0:
+				var seg := p - prev
+				var mid := (p + prev) * 0.5
+				var yb := seg.normalized()
+				var xb := yb.cross(Vector3.UP).normalized()
+				line_xf.append(Transform3D(Basis(xb * 0.08, yb * seg.length(), xb.cross(yb) * 0.08), mid))
+			prev = p
+			if i < n:
+				# A pennant: a triangle hanging from the line.
+				var side := dir.cross(Vector3.UP).normalized()
+				var fb := Basis(dir * 2.2, Vector3.UP * 2.6, side * 0.1)
+				xf.append(Transform3D(fb, p + Vector3.DOWN * 1.3 + dir * 1.6))
+				cols.append(palette[i % palette.size()])
+	var pennant := PrismMesh.new()
+	pennant.size = Vector3(1, 1, 1)
+	pennant.left_to_right = 0.5
+	var flag_mat := StandardMaterial3D.new()
+	flag_mat.vertex_color_use_as_albedo = true
+	flag_mat.roughness = 0.8
+	flag_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# (Upside down: the point hangs.)
+	var hang: Array = []
+	for t: Transform3D in xf:
+		hang.append(Transform3D(t.basis * Basis(Vector3.FORWARD, PI), t.origin))
+	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("Pennants", pennant, hang, cols)
+	mm.material_override = flag_mat
+	mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mm, g)
+	var cord: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("Cords", _box(Vector3.ONE), line_xf, [])
+	cord.material_override = _mat(Color(0.2, 0.2, 0.2), 0.8)
+	cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(cord, g)
+
+
+## The infield: islands of grass with little pines and grey boulders,
+## wherever there's room between the roads.
+func _islands(g0: Node) -> void:
+	var g := _group("Islands", g0)
+	var grass := _mat(Color(0.34, 0.55, 0.22), 0.9)
+	var pines: Array = []
+	var pine_c: Array = []
+	var rocks: Array = []
+	var rock_c: Array = []
+	var cell := 14.0
+	var x := -ARENA_X + cell
+	var made := 0
+	while x < ARENA_X - cell * 0.5:
+		var z := -ARENA_Z + cell
+		while z < ARENA_Z - cell * 0.5:
+			var px := x + _crng.randf_range(-3.0, 3.0)
+			var pz := z + _crng.randf_range(-3.0, 3.0)
+			var c := _clear(px, pz)
+			if c > 7.0:
+				var r := minf(c - 3.0, 9.0)
+				_part(_unit_cyl, grass, Transform3D(Basis(Vector3.UP, _crng.randf() * TAU) * Basis.from_scale(Vector3(r * 2.0, 0.25, r * 2.0 * _crng.randf_range(0.7, 1.0))), Vector3(px, 0.1, pz)), false)
+				made += 1
+				var n := 1 + _crng.randi() % 3
+				for k in n:
+					var a := _crng.randf() * TAU
+					var rr := _crng.randf_range(0.0, r * 0.6)
+					var h := _crng.randf_range(5.0, 9.0)
+					pines.append(Transform3D(Basis.from_scale(Vector3(h * 0.55, h, h * 0.55)).rotated(Vector3.UP, _crng.randf() * TAU), Vector3(px + cos(a) * rr, 0.2, pz + sin(a) * rr)))
+					pine_c.append(Color(1, 1, 1) * _crng.randf_range(0.85, 1.1))
+				if _crng.randf() < 0.7:
+					var a2 := _crng.randf() * TAU
+					var rs := _crng.randf_range(2.0, 3.6)
+					rocks.append(Transform3D(Basis.from_scale(Vector3(rs, rs * 0.7, rs * 1.1)).rotated(Vector3.UP, _crng.randf() * TAU), Vector3(px + cos(a2) * r * 0.5, 0.0, pz + sin(a2) * r * 0.5)))
+					rock_c.append(Color(0.7, 0.7, 0.72))
+			z += cell
+		x += cell
+	for mm in Kit.scatter("Pines", Kit.PINES.slice(0, 3), pines, pine_c, _crng, true):
+		_own(mm, g)
+	for mm in Kit.scatter("Boulders", [Kit.ROCKS[3]], rocks, rock_c, _crng, false):
+		_own(mm, g)
+	print("islands: %d" % made)
+
+
+## Along the barriers: stacks of tyres, hay bales, and flags on tall poles.
+func _trackside(g0: Node) -> void:
+	var g := _group("Trackside", g0)
+	var tyre := _mat(Color(0.08, 0.08, 0.09), 0.85)
+	var hay := _mat(Color(0.86, 0.72, 0.38), 0.95)
+	var pole := _mat(Color(0.5, 0.36, 0.22), 0.8)
+	var flag_cols := [Color(0.9, 0.2, 0.2), Color(0.2, 0.45, 0.9), Color(1.0, 0.75, 0.15), Color(0.95, 0.5, 0.15)]
+	var tyres: Array = []
+	var bales: Array = []
+	var d := 6.0
+	var k := 0
+	while d < road_len - 6.0:
+		var f := _frame(d)
+		var w := float(main_path.call("width_at", d))
+		var side := -1.0 if k % 2 == 0 else 1.0
+		var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 3.2)
+		p.y = 0.0
+		if (f[0] as Vector3).y < 1.0 and _clear(p.x, p.z) > 2.2 and absf(p.x) < ARENA_X - 4.0 and absf(p.z) < ARENA_Z - 4.0:
+			var roll := _crng.randf()
+			if roll < 0.45:
+				for t in 3:
+					tyres.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 0.35 + t * 0.62, 0)))
+				tyres.append(Transform3D(Basis.IDENTITY, p + (f[1] as Vector3) * 1.5 + Vector3(0, 0.35, 0)))
+			elif roll < 0.75:
+				var b := Basis.looking_at(Vector3((f[1] as Vector3).x, 0, (f[1] as Vector3).z).normalized(), Vector3.UP)
+				bales.append(Transform3D(b, p + Vector3(0, 0.6, 0)))
+				bales.append(Transform3D(b, p + b.z * 2.2 + Vector3(0, 0.6, 0)))
+				bales.append(Transform3D(b, p + b.z * 1.1 + Vector3(0, 1.8, 0)))
+			elif roll < 0.9:
+				_own(_mesh_node("FlagPole", _cyl(0.15, 10.0), pole, Transform3D(Basis.IDENTITY, p + Vector3(0, 5.0, 0))), g)
+				var fb := Basis.looking_at(Vector3((f[2] as Vector3).x, 0, (f[2] as Vector3).z).normalized(), Vector3.UP)
+				_own(_mesh_node("Flag", _box(Vector3(0.08, 3.6, 2.2)), _mat(flag_cols[k % flag_cols.size()], 0.8), Transform3D(fb, p + Vector3(0, 8.0, 0) + fb.z * 1.2)), g)
+		d += 14.0
+		k += 1
+	var tm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("Tyres", _cyl(0.9, 0.6), tyres, [])
+	tm.material_override = tyre
+	_own(tm, g)
+	var hm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("HayBales", _box(Vector3(1.4, 1.2, 2.2)), bales, [])
+	hm.material_override = hay
+	_own(hm, g)
+
+
+## Striped tents by the stands, at the corners of the arena floor.
+func _tents(g0: Node) -> void:
+	var g := _group("Tents", g0)
+	var cols := [Color(0.9, 0.2, 0.2), Color(0.2, 0.4, 0.85), Color(1.0, 0.75, 0.15), Color(0.95, 0.5, 0.15)]
+	var white := _mat(Color(0.95, 0.94, 0.9), 0.7)
+	var k := 0
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			for j in 3:
+				var p := Vector3(sx * (ARENA_X - 14.0 - j * 13.0), 0, sz * (ARENA_Z - 12.0))
+				if _clear(p.x, p.z) < 6.0:
+					continue
+				var col: Color = cols[k % cols.size()]
+				_own(_mesh_node("TentRoof", _cyl(6.5, 3.2, 0.2), _mat(col, 0.7), Transform3D(Basis(Vector3.UP, PI * 0.25), p + Vector3(0, 5.6, 0))), g)
+				_own(_mesh_node("TentValance", _cyl(6.6, 0.8), white, Transform3D(Basis(Vector3.UP, PI * 0.25), p + Vector3(0, 3.8, 0))), g)
+				for q in 4:
+					var a := PI * 0.25 + q * PI * 0.5
+					_own(_mesh_node("TentPost", _cyl(0.12, 4.2), white, Transform3D(Basis.IDENTITY, p + Vector3(cos(a) * 4.4, 2.1, sin(a) * 4.4))), g)
+				_own(_mesh_node("Table", _box(Vector3(4.0, 1.0, 1.4)), white, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.5, 0))), g)
+				k += 1
+
+
+
+## The raised stretches (the big hill, the landing deck, the climb to the
+## jump) stood on sheer brown walls. Packed-dirt slopes down to the floor
+## now, as in the concept (the look only: the road's own sides still hold).
+func _dirt_skirts(g0: Node) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var quads := 0
+	for i in dense.size() - 1:
+		var a: Array = dense[i]
+		var b: Array = dense[i + 1]
+		var pa: Vector3 = a[0]
+		var pb: Vector3 = b[0]
+		if maxf(pa.y, pb.y) < 0.5:
+			continue
+		var fwd := Vector3(pb.x - pa.x, 0.0, pb.z - pa.z)
+		if fwd.length() < 0.01:
+			continue
+		fwd = fwd.normalized()
+		var right := fwd.cross(Vector3.UP).normalized()
+		for side: float in [-1.0, 1.0]:
+			var ea := pa + right * side * (float(a[1]) * 0.5 + 0.6)
+			var eb := pb + right * side * (float(b[1]) * 0.5 + 0.6)
+			# Out to the floor at a 40 degree-ish slope, short of other roads.
+			var oa := ea + right * side * maxf(pa.y, 0.0) * 1.2
+			var ob := eb + right * side * maxf(pb.y, 0.0) * 1.2
+			for k in 6:
+				if _clear(oa.x, oa.z) > 1.5 and _clear(ob.x, ob.z) > 1.5:
+					break
+				oa = ea.lerp(oa, 0.7)
+				ob = eb.lerp(ob, 0.7)
+			oa.y = -0.05
+			ob.y = -0.05
+			var n := (eb - ea).cross(oa - ea).normalized()
+			if n.y < 0.0:
+				n = -n
+			for v in ([ea, eb, ob, ea, ob, oa] if side > 0.0 else [ea, ob, eb, ea, oa, ob]):
+				st.set_normal(n)
+				st.set_uv(Vector2((v as Vector3).x, (v as Vector3).z) * 0.1)
+				st.add_vertex(v)
+			quads += 1
+	if quads == 0:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "DirtSlopes"
+	mi.mesh = st.commit()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/dirt_floor.gdshader")
+	mat.set_shader_parameter("base_color", Color(0.6, 0.38, 0.2))
+	mat.set_shader_parameter("dark_color", Color(0.42, 0.26, 0.13))
+	mi.material_override = mat
+	_own(mi, g0)
+	print("dirt slopes: %d quads" % quads)

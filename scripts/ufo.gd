@@ -2,10 +2,11 @@ class_name Ufo
 extends Node3D
 ## Captain Kidd's long straight gets a visitor. On lap 2 a flying saucer
 ## drops out of the sky and hangs over the straight, humming. On lap 3 it
-## switches on its tractor beam and chases cars down the straight: caught in
-## the beam you slow right down and start to float; boost to outrun it and
-## jump to break its hold, or it takes you (and you're put back at the last
-## checkpoint).
+## switches on its tractor beam and chases cars down the straight. Caught in
+## the beam (Oct 8: a narrower beam, but it grabs at once), you're lifted off
+## the road toward the saucer; only shaking left and right breaks free
+## (RCCar.beam_hold); hang on too long and it takes you (and you're put back
+## at the last checkpoint).
 
 ## The straight it patrols (world points, ground level).
 @export var a := Vector3.ZERO
@@ -16,9 +17,9 @@ extends Node3D
 ## How fast it chases (cars are held to `held_speed` in the beam; boosting
 ## beats both).
 @export var chase_speed := 30.0
-@export var beam_radius := 6.0
-## Seconds in the beam before you're taken (jumping and boosting win time back).
-@export var abduct_time := 2.6
+@export var beam_radius := 4.2
+## Seconds in the beam before you're taken.
+@export var abduct_time := 3.0
 
 var _arrive_t := -1.0
 var _hover := Vector3.ZERO
@@ -28,7 +29,8 @@ var _beam: MeshInstance3D
 var _beam_mat: StandardMaterial3D
 var _hum: AudioStreamPlayer3D
 var _beam_snd: AudioStreamPlayer3D
-var _meter := {}
+var _meter := {}          # car -> msec it can be caught again
+var _caught := {}         # cars in the beam now
 var _taking: RCCar
 var _take_t := 0.0
 var _take_from := Vector3.ZERO
@@ -162,27 +164,33 @@ func _physics_process(delta: float) -> void:
 		return
 	_beam_mat.albedo_color.a = 0.1 + 0.05 * sin(_t * 9.0)
 	var now := Time.get_ticks_msec()
+	for c: RCCar in _caught.keys():
+		if is_instance_valid(c) and c.in_beam():
+			c.beam_point = global_position + Vector3.DOWN * 2.6
 	for node in get_tree().get_nodes_in_group("cars"):
 		var c := node as RCCar
-		if c == null or not c.controls_enabled or c.held_left > 0.0:
+		if c == null or not c.controls_enabled or c.held_left > 0.0 or c.in_beam() or _caught.has(c):
 			continue
+		if int(_meter.get(c, 0)) > now:
+			continue   # (just broke free)
 		var d := Vector2(c.global_position.x - global_position.x, c.global_position.z - global_position.z).length()
-		var m: float = _meter.get(c, 0.0)
-		if d < beam_radius and c.global_position.y < global_position.y:
-			c.tractor_until = now + 120
-			m += delta / abduct_time
-			if c.is_turbo():
-				m -= delta * 0.45             # boosting fights it
-			if not c.is_on_floor() and c.velocity.y > 2.0:
-				m -= delta * 1.6              # a jump breaks its grip
-		else:
-			m -= delta * 0.6
-		m = clampf(m, 0.0, 1.0)
-		_meter[c] = m
-		if m >= 1.0:
-			_meter[c] = 0.0
-			_start_take(c)
-			break
+		if d < beam_radius and c.global_position.y < global_position.y and not c.is_sus():
+			_caught[c] = true
+			c.beam_hold(abduct_time, global_position + Vector3.DOWN * 2.6, "ufo")
+			c.beam_ended.connect(_on_beam_ended.bind(c), CONNECT_ONE_SHOT)
+			Weapons.play_at(get_parent(), c.global_position, "zap", -4.0)
+
+
+func _on_beam_ended(escaped: bool, c: RCCar) -> void:
+	_caught.erase(c)
+	if not is_instance_valid(c):
+		return
+	if escaped:
+		_meter[c] = Time.get_ticks_msec() + 2500   # a moment to get clear
+	elif _taking == null:
+		_start_take(c)
+	else:
+		c.respawn()
 
 
 ## Who it's after: you if you're on the straight, else whoever is.

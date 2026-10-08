@@ -25,6 +25,12 @@ extends Node3D
 @export var y_max := 1.0e9
 ## Mud only on the ground (Terrain), not on roofs or decks.
 @export var terrain_only := true
+## The fog over the mud (Oct 8): a car flying off the road through it is
+## dragged back like mud (its sideways and forward speed bleeds away at
+## this rate), so a jump can't carry you off the map. 0 = no fog drag.
+@export var air_drag := 0.0
+## How far past the road's edge the fog starts dragging.
+@export var air_margin := 3.0
 
 var _roads: Array[RoadPath] = []
 var _state := {}       # car -> [seconds in, seconds out, in mud?]
@@ -49,9 +55,18 @@ func _physics_process(delta: float) -> void:
 		i += 1
 		if c == null or _busy.has(c) or not c.controls_enabled:
 			continue
-		var st: Array = _state.get(c, [0.0, 0.0, false])
+		var st: Array = _state.get(c, [0.0, 0.0, false, false])
+		if st.size() < 4:
+			st.append(false)
 		if (_tick + i) % 3 == 0:
 			st[2] = _in_mud(c)
+			st[3] = air_drag > 0.0 and not c.is_on_floor() and c.cannon_left <= 0.0 and _in_fog(c)
+		if st[3]:
+			var k := exp(-air_drag * delta)
+			c.velocity.x *= k
+			c.velocity.z *= k
+			c.speed *= k
+			c.mud_until = now + 160
 		if st[2]:
 			c.mud_until = now + 160
 			c.offtrack_excused_until = now + 400
@@ -101,6 +116,39 @@ func _in_mud(c: RCCar) -> bool:
 			continue
 		near = minf(near, Vector2(rp.x - p.x, rp.z - p.z).length() - r.width_at(off) * 0.5)
 	return near > road_margin and near < reach
+
+
+## Off the road's edge (by air_margin) and within the fog, any height.
+func _in_fog(c: RCCar) -> bool:
+	var p := c.global_position
+	if not areas.is_empty():
+		var inside := false
+		for r in areas:
+			if r.has_point(Vector2(p.x, p.z)):
+				inside = true
+				break
+		if not inside:
+			return false
+	for r in exclude_areas:
+		if r.has_point(Vector2(p.x, p.z)):
+			return false
+	var near := INF
+	var away := Vector2.ZERO
+	for r in _roads:
+		if not r.is_visible_in_tree():
+			continue
+		var cv := r.curve
+		var off := cv.get_closest_offset(r.to_local(p))
+		var rp := r.to_global(cv.sample_baked(off))
+		if absf(rp.y - p.y) > 25.0:
+			continue
+		var e := Vector2(rp.x - p.x, rp.z - p.z).length() - r.width_at(off) * 0.5
+		if e < near:
+			near = e
+			away = Vector2(p.x - rp.x, p.z - rp.z).normalized()
+	# Only while heading away from the road (not on the way back to it).
+	var moving_out := Vector2(c.velocity.x, c.velocity.z).dot(away) > 2.0
+	return moving_out and near > air_margin and near < reach + 20.0
 
 
 func _is_terrain(n: Node) -> bool:

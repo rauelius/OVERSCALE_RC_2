@@ -30,6 +30,7 @@ static var _active: DarkZone
 
 
 func _ready() -> void:
+	add_to_group("dark_zones")
 	collision_layer = 0
 	collision_mask = 1
 	var cs := CollisionShape3D.new()
@@ -60,6 +61,14 @@ func _capture_base() -> void:
 		_base_sky_contrib = _env.ambient_light_sky_contribution
 	if _sun:
 		_base_sun = _sun.light_energy
+
+
+## The light outside changed while we're holding it down (SkyCycle: a new
+## time of day): come back up to this instead. True if we're holding it.
+func rebase(ambient_energy: float, sun_energy: float) -> bool:
+	_base_ambient = ambient_energy
+	_base_sun = sun_energy
+	return _amount > 0.0
 
 
 ## Is any dark zone darkening things right now?

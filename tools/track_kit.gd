@@ -1538,6 +1538,42 @@ func _pothole(pos: Vector3, radius: float, wet: bool, parent: Node) -> void:
 	a.position = pos
 	_own(a, parent)
 
+## Walls of drifting fog along both sides of the main road, `offset` past
+## its edges (two rows, the outer one thinner), where `ok.call(x, z)` says
+## (empty: everywhere). With a MudField's air_drag they're where flying off
+## the road gets you dragged back (Jeremy Swamp Road, Dudleytown).
+func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, color := Color(0.62, 0.66, 0.62), ok := Callable()) -> void:
+	var g := _group("FogCurtains", parent)
+	for row in 2:
+		var xf: Array = []
+		var off := offset + row * 5.5
+		var d := 0.0
+		while d < road_len:
+			var f := _frame(d)
+			var fwd := Vector3((f[1] as Vector3).x, 0.0, (f[1] as Vector3).z)
+			if fwd.length() > 0.1:
+				fwd = fwd.normalized()
+				for s: float in [-1.0, 1.0]:
+					var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + off)
+					if _road_clear(p.x, p.z) < off - 1.0:
+						continue   # (another road there)
+					if ok.is_valid() and not ok.call(p.x, p.z):
+						continue
+					p.y = _ground_at(p.x, p.z) if USE_TERRAIN else (f[0] as Vector3).y
+					# Facing across the road, a little turned so rows don't line up.
+					var b := Basis.looking_at((f[2] as Vector3) * -s, Vector3.UP).rotated(Vector3.UP, rng.randf_range(-0.25, 0.25))
+					var w := spacing * rng.randf_range(1.5, 2.1)
+					xf.append(Transform3D(b.scaled(Vector3(w, height * rng.randf_range(0.8, 1.2), 1.0)), p + Vector3(0, height * 0.5 - 0.3, 0)))
+			d += spacing
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shaders/fog_curtain.gdshader")
+		mat.set_shader_parameter("color", color)
+		mat.set_shader_parameter("density", 0.55 if row == 0 else 0.4)
+		var q := QuadMesh.new()
+		q.size = Vector2(1, 1)
+		_scatter("Fog%d" % row, q, mat, xf, [], g, false)
+
+
 ## A simple house: walls, a pitched roof (prism), a chimney and a door.
 func _house(pos: Vector3, yaw: float, size: Vector3, wall: Color, roof: Color, parent: Node, i: int) -> void:
 	var g := Node3D.new()

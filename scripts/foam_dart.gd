@@ -1,11 +1,14 @@
 class_name FoamDart
 extends Node3D
-## A foam dart: flies straight ahead hugging the road, spins out the first car
-## it touches, and pops on walls. Made by Weapons.use().
+## A foam dart: flies straight ahead hugging the road and spins out the first
+## car it touches. Walls bounce it (it can come back at you); after
+## `bounces` bounces, or `life` seconds, it's gone. Made by Weapons.use().
 
 @export var speed := 85.0
-@export var life := 3.0
+@export var life := 7.0
 @export var hit_radius := 1.8
+@export var bounces := 7
+var _bounced := 0
 
 var _owner_car: RCCar
 var _dir := Vector3.FORWARD
@@ -65,7 +68,18 @@ func _physics_process(delta: float) -> void:
 	q.exclude = exclude
 	var wall := space.intersect_ray(q)
 	if not wall.is_empty() and absf((wall.normal as Vector3).dot(_up)) < 0.6:
-		_pop()
+		# Bounce off it, flat along the road.
+		_bounced += 1
+		if _bounced > bounces:
+			_pop()
+			return
+		var n: Vector3 = wall.normal
+		n = (n - _up * n.dot(_up)).normalized()
+		_dir = _dir.bounce(n)
+		_dir = (_dir - _up * _dir.dot(_up)).normalized()
+		global_position = (wall.position as Vector3) + n * 0.4
+		Weapons.play_at(get_parent(), global_position, "bumper", -14.0)
+		_face()
 		return
 	global_position += step
 	# Hug the road: follow its height and tilt over hills.

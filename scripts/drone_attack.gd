@@ -1,13 +1,16 @@
 class_name DroneAttack
 extends Node3D
 ## Drone Attack: a little quadcopter launched off your car that flies to
-## whoever is in first place (second place, if that's you) and dives into
-## them. How long they're down depends on your boost meter when you launch:
-##   full bar        3 s spin-out
+## whoever is in first place (second place, if that's you), hovers over them
+## and shines a red beam down that lifts their car off the road and holds it
+## there (Oct 8; it used to dive in for a spin-out). How long depends on
+## your boost meter when you launch:
+##   full bar        3 s
 ##   50 - 99 %       2 s
-##   under 50 %      a quick spin and back to driving
-## A shield blocks it (and pops). It flies over everything, so it always
-## arrives; it gives up after `max_time` seconds.
+##   under 50 %      0.6 s
+## Shaking left and right and jumping gets them out sooner (RCCar.beam_hold).
+## A shield: the beam just makes it vanish, and the drone flies off. It flies
+## over everything, so it always arrives; it gives up after `max_time` seconds.
 
 @export var cruise_speed := 72.0
 @export var height := 6.0
@@ -19,6 +22,9 @@ var spin_seconds := 2.0
 var _t := 0.0
 var _vel := Vector3.ZERO
 var _diving := false
+var _state := "chase"    # chase, beam, leave
+var _leave_t := 0.0
+var _beam: MeshInstance3D
 var _rotors: Array[Node3D] = []
 var _leds: Array[MeshInstance3D] = []
 var _hum: AudioStreamPlayer3D
@@ -69,43 +75,107 @@ func _physics_process(delta: float) -> void:
 	var blink := fmod(_t, 0.4) < 0.2
 	for i in _leds.size():
 		_leds[i].visible = blink == (i % 2 == 0)
-	if target == null or not is_instance_valid(target) or _t > max_time:
+	if _state == "leave":
+		_leave_t += delta
+		_vel = _vel.lerp(Vector3.UP * 14.0 + _vel * Vector3(1, 0, 1), 1.0 - exp(-2.0 * delta))
+		global_position += _vel * delta
+		if _beam:
+			_beam.visible = false
+		if _leave_t > 2.5:
+			queue_free()
+		return
+	if target == null or not is_instance_valid(target) or (_t > max_time and _state == "chase"):
 		_fizzle()
 		return
+	if _state == "beam":
+		# Hover over the car we're holding, beam on.
+		var over := target.global_position + Vector3.UP * 3.6
+		global_position = global_position.lerp(over, 1.0 - exp(-6.0 * delta))
+		_vel = Vector3.ZERO
+		rotation.x = lerpf(rotation.x, 0.0, 0.2)
+		_place_beam(target.global_position)
+		if not target.in_beam():
+			_let_go()
+		return
 	target.drone_warning_until = Time.get_ticks_msec() + 500
-	# Aim a little ahead of the target, at cruising height, then dive.
+	# Fly over to a spot above the target (a little ahead of it), at
+	# cruising height, then drop to beam height.
 	var tp := target.global_position + target.velocity * 0.25 + target.global_basis.y * 0.5
 	var to := tp - global_position
 	var flat := Vector3(to.x, 0.0, to.z)
-	var want: Vector3
-	if _diving or flat.length() < 14.0:
-		_diving = true
-		want = to.normalized() * (cruise_speed + target.velocity.length())
+	var aim := tp + Vector3.UP * (height if flat.length() > 14.0 else 3.6)
+	if flat.length() > 14.0:
+		var want := (aim - global_position).normalized() * (cruise_speed + target.velocity.length() * 0.8)
+		_vel = _vel.lerp(want, 1.0 - exp(-4.0 * delta))
+		global_position += _vel * delta
 	else:
-		var aim := tp + Vector3.UP * height
-		want = (aim - global_position).normalized() * (cruise_speed + target.velocity.length() * 0.8)
-	var turn := 4.0 if not _diving else 9.0
-	_vel = _vel.lerp(want, 1.0 - exp(-turn * delta))
-	global_position += _vel * delta
+		# Close in: straight onto the spot over the car.
+		var was := global_position
+		global_position = global_position.move_toward(aim, (cruise_speed * 0.6 + target.velocity.length()) * delta)
+		_vel = (global_position - was) / maxf(delta, 0.001)
 	if _vel.length() > 0.5:
 		var look := global_position + Vector3(_vel.x, 0.0, _vel.z)
 		if look.distance_to(global_position) > 0.1:
 			look_at(look, Vector3.UP)
 		rotation.x = clampf(-_vel.y * 0.01, -0.5, 0.5) - 0.25    # nose down, like a real one
-	if global_position.distance_to(tp) < 1.6:
+	if global_position.distance_to(aim) < 1.5:
 		_hit()
 
 
+## Over the target: beam down. A shield just vanishes and we fly off;
+## otherwise the car is lifted and held.
 func _hit() -> void:
 	var world := get_parent()
-	var landed := target.take_hit(spin_seconds)
-	Weapons.play_at(world, global_position, "drone_hit", 0.0)
-	_burst(Color(0.55, 0.8, 1.0) if landed else Color(0.45, 1.0, 0.85))
-	if landed and owner_car and is_instance_valid(owner_car):
+	target.drone_warning_until = 0
+	Weapons.play_at(world, global_position, "zap", 0.0)
+	_place_beam(target.global_position)
+	if target.shield_left > 0.0:
+		target.call("_drop_shield")
+		Weapons.play_at(world, target.global_position, "shield_pop", 0.0)
+		_burst(Color(0.45, 1.0, 0.85))
+		_let_go()
+		return
+	if target.in_cannon_flight() or target.is_sus() or target.is_surging() or target.in_beam():
+		_let_go()
+		return
+	target.beam_hold(spin_seconds, target.global_position + Vector3.UP * 1.3, "drone")
+	_state = "beam"
+	if owner_car and is_instance_valid(owner_car):
 		owner_car.item_used.emit("drone_hit")
 		owner_car.scored_hit.emit()
-	target.drone_warning_until = 0
-	queue_free()
+	Weapons.play_at(world, global_position, "drone_hit", -2.0)
+
+
+func _let_go() -> void:
+	_state = "leave"
+	_leave_t = 0.0
+	_vel = Vector3(randf_range(-6, 6), 10.0, randf_range(-6, 6))
+
+
+## The red laser, from the drone down to the car.
+func _place_beam(to: Vector3) -> void:
+	if _beam == null:
+		_beam = MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.12
+		cm.bottom_radius = 0.6
+		cm.height = 1.0
+		cm.radial_segments = 12
+		_beam.mesh = cm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(1.0, 0.1, 0.08, 0.35)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_beam.material_override = m
+		_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_beam.top_level = true
+		add_child(_beam)
+	var a := global_position
+	var len := maxf(a.distance_to(to), 0.1)
+	_beam.global_transform = Transform3D(Basis(Vector3.RIGHT, Vector3.UP * len, Vector3.BACK), (a + to) * 0.5)
+	_beam.visible = true
 
 
 func _fizzle() -> void:

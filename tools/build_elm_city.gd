@@ -1,12 +1,17 @@
 extends "res://tools/track_kit.gd"
 ## Track: Elm City Spiral (New Haven, CT), from the Connecticut track bible.
-## POINT TO POINT. Long Wharf → under the blue bridge → the downtown grid
+## THREE LAPS (Oct 8, Rauel's notes; it used to be a point-to-point
+## sprint). Long Wharf → under the blue bridge → the downtown grid
 ## → round the Green (three churches) → the food district → the steep
 ## university climb → the service entrance and loading area → the interior
 ## spiral round an atrium → the glass connector over the street → old
 ## corridors → the parking helix (three turns, one long drift) → the
 ## rooftop run → the steep descent ramp → a brutal hairpin → the long final
-## straight back toward the harbor.
+## straight back toward the harbor → down a cutting and under the wharf
+## into the secret society's hall (altars, candles, Roman pillars, the
+## all-seeing eye, chanting), three ways through it → the straightaway out
+## and back up onto the wharf to the line. Morning on lap 1, afternoon on
+## lap 2, night on lap 3: the sky changes while you're underground.
 ## Run: godot --headless --path . --script res://tools/build_elm_city.gd
 
 const SPIRAL_C := Vector2(430, -280)
@@ -14,6 +19,22 @@ const SPIRAL_R := 20.0
 const HELIX_C := Vector2(215, -338)
 const HELIX_R := 28.0
 const ROOF_Y := 98.0
+## The secret society's hall, 14 below the wharf (x, z).
+const HALL := Rect2(-298, 122, 206, 76)
+const HALL_Y := -14.0
+const HALL_TOP := -3.0
+## Where the cuttings meet the tunnels: each portal stands square across a
+## straight bit of road on a ground-grid line, the tunnel going +z from A
+## and -z from B. (The ground is a height grid, which can't go over a
+## tunnel: past a portal it's dropped right down out of the way and a lid
+## of the same ground is laid over the top. See _underground_post.)
+const MOUTH_A := Vector3(-40, -10, 125)
+const MOUTH_B := Vector3(-415, -11, 205)
+const PORTAL_HALF := 30.0
+var _ugb := {}        # underground road samples, bucketed
+var _deep := {}       # grid vertex (Vector2i) -> the ground height for the lid
+var _surface := PackedFloat32Array()
+var _night_win: Array = []
 
 
 func _configure() -> void:
@@ -21,19 +42,20 @@ func _configure() -> void:
 	TRACK_ID = "elm_city_spiral"
 	TRACK_NAME = "Elm City Spiral"
 	MUSIC = "elm_city"
-	LAPS = 0
-	KILL_HEIGHT = -6.0
-	GRID_X0 = -380.0
+	LAPS = 3
+	KILL_HEIGHT = -40.0    # (the hall is 14 below the street; the harbor has a catch zone)
+	GRID_X0 = -560.0
 	GRID_Z0 = -720.0
 	GRID_X1 = 620.0
 	GRID_Z1 = 420.0
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(-40, 520, 260), "gravel_zone": Vector4(0, 0, 0, 0)}
 	SKY = {"top": Color(0.32, 0.5, 0.8), "horizon": Color(0.8, 0.85, 0.9), "ground": Color(0.3, 0.3, 0.3)}
-	SUN = {"color": Color(1.0, 0.94, 0.85), "energy": 1.2, "rot": Vector3(-42, 160, 0)}
-	LOOK = {"sky": "qwantani_dusk_2_puresky", "warmth": 0.6, "haze": 0.0008, "nature": true, "kerbs": true}
-	CHECKPOINTS = ["start", "downtown", "green", "campus", "loading", "spiral_top", "corridor", "helix_top", "roof_end", "hairpin", "mid_final", "finish"]
-	PADS = [["wharf", 0.0, 0.0], ["bridge", 30.0, 4.0], ["green", 0.0, 0.0], ["food", 0.0, 0.0], ["campus", -20.0, 0.0], ["roof", 0.0, 0.0], ["descent", 40.0, 0.0], ["hairpin", 50.0, 0.0], ["mid_final", -120.0, 0.0], ["mid_final", 60.0, 0.0]]
-	ITEM_ROWS = [[0, 1, 0.45], [1, 2, 0.65], [2, 3, 0.3], [7, 8, 0.5], [9, 10, 0.4], [10, 11, 0.3]]
+	SUN = {"color": Color(1.0, 0.94, 0.85), "energy": 1.2, "rot": Vector3(-14, 120, 0)}
+	# Lap 1: morning (SkyCycle takes it to afternoon, then night).
+	LOOK = {"sky": "table_mountain_2_puresky", "sky_energy": 1.2, "warmth": 0.5, "sun_el": 14.0, "min_sun": 12.0, "haze": 0.0008, "nature": true, "kerbs": true}
+	CHECKPOINTS = ["start", "downtown", "green", "campus", "loading", "spiral_top", "corridor", "helix_top", "roof_end", "hairpin", "mid_final", "crypt_in", "society", "crypt_out"]
+	PADS = [["wharf", 0.0, 0.0], ["bridge", 30.0, 4.0], ["green", 0.0, 0.0], ["food", 0.0, 0.0], ["campus", -20.0, 0.0], ["roof", 0.0, 0.0], ["descent", 40.0, 0.0], ["hairpin", 50.0, 0.0], ["mid_final", -120.0, 0.0], ["mid_final", 60.0, 0.0], ["join", 16.0, 0.0]]
+	ITEM_ROWS = [[0, 1, 0.45], [1, 2, 0.65], [2, 3, 0.3], [7, 8, 0.5], [9, 10, 0.4], [10, 11, 0.3], [12, 13, 0.5]]
 	AMBIENCE_SPOTS = [["Wharf", Vector3(-200, 0, 255)], ["Green", Vector3(260, 0, -20)], ["Food", Vector3(370, 0, 40)]]
 	WIND_DB = -18.0
 	ROAD_SIDE_COLOR = Color(0.58, 0.58, 0.56)
@@ -123,10 +145,37 @@ func _route() -> void:
 	_pt(-45, 0, -450, 26, 0)
 	_pt(-40, 0, -300, 26, 0)
 	_pt(-45, 0, -150, 26, 0, "mid_final")
-	_pt(-42, 0, 0, 26, 0)
-	_pt(-40, 0, 110, 26, 0, "finish")
-	_pt(-40, 0, 150, 24, 0)
-	_pt(-30, 0, 178, 22, 0, "end")
+	_pt(-42, 0, -20, 26, 0)
+	_pt(-40, 0, 45, 22, 0, "sink")
+	# Down a cutting (dead straight at the bottom so the portal sits square
+	# across it: see MOUTH_A)...
+	_pt(-40, -2.5, 78, 18, 8)
+	_pt(-40, -7.0, 104, 16, 8)
+	# ...into the tunnel (fill 0: underground from here)...
+	_pt(-40, -10.0, 125, 16, 8, "crypt_in", 0, 0, 0)
+	_pt(-40, -12.0, 140, 16, 8, "", 0, 0, 0)
+	_pt(-50, -13.6, 154, 16, 8, "", 0, 0, 0)
+	_pt(-68, -14.0, 160, 16, 8, "", 0, 0, 0)
+	# ...the society's hall: the middle way (the other two are side roads).
+	_pt(-92, -14.0, 160, 16, 8, "hall_in", 0, 0, 0)
+	_pt(-108, -14.0, 160, 14, 8, "split", 0, 0, 0)
+	_pt(-150, -14.0, 160, 14, 8, "", 0, 0, 0)
+	_pt(-195, -14.0, 160, 14, 8, "society", 0, 0, 0)
+	_pt(-240, -14.0, 160, 14, 8, "", 0, 0, 0)
+	_pt(-282, -14.0, 160, 14, 8, "join", 0, 0, 0)
+	_pt(-298, -14.0, 160, 16, 8, "hall_out", 0, 0, 0)
+	# The straightaway out, curving round to the exit portal...
+	_pt(-330, -14.0, 161, 16, 8, "", 0, 0, 0)
+	_pt(-366, -14.0, 167, 16, 8, "", 0, 0, 0)
+	_pt(-396, -13.6, 177, 16, 8, "", 0, 0, 0)
+	_pt(-415, -12.6, 192, 16, 8, "", 0, 0, 0)
+	# ...and up a cutting onto the wharf, round to the line.
+	_pt(-415, -11.0, 205, 16, 8, "crypt_out")
+	_pt(-415, -8.5, 220, 18, 8)
+	_pt(-405, -5.0, 234, 20, 8)
+	_pt(-385, -2.5, 240, 22, 6)
+	_pt(-362, -0.8, 237, 24, 6)
+	_close()
 
 
 # ---------------------------------------------------------------- ground
@@ -139,13 +188,11 @@ func _base_height(x: float, z: float) -> float:
 	h = lerpf(h, -8.0, smoothstep(262.0, 285.0, z))
 	return h
 
-func _ground_post(x: float, z: float, h: float, dmin: float, nearest: Dictionary) -> float:
-	if nearest.is_empty():
-		return h
+func _ground_post(x: float, z: float, h: float, _dmin: float, nearest: Dictionary) -> float:
 	# Elevated roads (fill 0) don't drag the ground up to them.
-	if nearest.fill == 0 and (nearest.p as Vector3).y > _base_height(x, z) + 4.0:
-		return minf(h, _base_height(x, z))
-	return h
+	if not nearest.is_empty() and nearest.fill == 0 and (nearest.p as Vector3).y > _base_height(x, z) + 4.0:
+		h = minf(h, _base_height(x, z))
+	return _underground_post(x, z, h)
 
 func _ground_follows(_s: Dictionary) -> bool:
 	return false
@@ -163,6 +210,10 @@ func _features() -> void:
 	_rooftop()
 	_descent()
 	_final_straight()
+	_cuttings_and_tunnels()
+	_society_hall()
+	_sky_cycle()
+	_night_lights()
 
 
 func _city_mat(i: int) -> StandardMaterial3D:
@@ -190,19 +241,24 @@ func _line_buildings(d0: float, d1: float, setback: float, h_min: float, h_max: 
 			# Windows: a lit band on the street face.
 			for b in int(h / 6.0):
 				_own(_mi("Win", _box(Vector3(step - 4.0, 1.4, 0.1)), _mat(Color(0.7, 0.8, 0.9), 0.15, 0.4), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + 4.0 + b * 6.0, p.z) + face * (depth * 0.5 + 0.06))), parent)
+				# (At night they light up: see _night_lights.)
+				_night_win.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(step - 4.4, 1.2, 0.1)), Vector3(p.x, gy + 4.0 + b * 6.0, p.z) + face * (depth * 0.5 + 0.13)))
 			i += 1
 		d += step
 
 
 func _harbor() -> void:
 	var g := _group("Harbor")
+	# Into the harbor and you're put back (the kill height is way down
+	# because of the hall).
+	_catch("HarborCatch", Vector3(100, -7.5, 600), Vector3(1600, 3.0, 640), 0.0, g)
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	var q := PlaneMesh.new()
 	q.size = Vector2(1400, 600)
 	_own(_mi("HarborWater", q, water, Transform3D(Basis.IDENTITY, Vector3(100, -1.5, 560))), g)
 	# Seawall, warehouses, trucks, a food truck, distant cranes.
-	_own(_mi("Seawall", _box(Vector3(560, 2.5, 2)), _mat(Color(0.5, 0.5, 0.5)), Transform3D(Basis.IDENTITY, Vector3(-120, 0.25, 262))), g)
+	_own(_mi("Seawall", _box(Vector3(500, 2.5, 2)), _mat(Color(0.5, 0.5, 0.5)), Transform3D(Basis.IDENTITY, Vector3(-90, 0.25, 262))), g)
 	for i in 6:
 		var x := -330.0 + i * 50.0
 		_solid_box("Warehouse%d" % i, Vector3(40, 14, 26), Transform3D(Basis.IDENTITY, Vector3(x, 7, 190)), _mat(Color(0.55, 0.3 + i * 0.03, 0.25)), g)
@@ -232,7 +288,7 @@ func _harbor() -> void:
 	# Start banner.
 	var sf := _frame(_nd("start"))
 	_own(_mi("StartBanner", _box(Vector3(30, 2.0, 0.3)), _mat(Color(0.15, 0.15, 0.2)), Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 8, 0))), g)
-	_label("ELM CITY SPIRAL · START", (sf[0] as Vector3) + Vector3(0, 8, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(1, 0.85, 0.3), g)
+	_label("ELM CITY SPIRAL · START / FINISH", (sf[0] as Vector3) + Vector3(0, 8, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(1, 0.85, 0.3), g)
 	var n := 0
 	var d := _nd("start", 10.0)
 	while d < _nd("wharf", 40.0):
@@ -537,7 +593,7 @@ func _descent() -> void:
 		k += 1
 	_edge_catch("RampFallL", _nd("descent", 10.0), _nd("hairpin", -60.0), -1.0, g, 7.0, 4.0, 30.0)
 	_edge_catch("RampFallR", _nd("descent", 10.0), _nd("hairpin", -60.0), 1.0, g, 7.0, 4.0, 30.0)
-	_label("HAIRPIN!", _xform_on(_nd("hairpin", -60.0), 0.0, 7.0).origin, -(_frame(_nd("hairpin", -60.0))[1] as Vector3), 160, Color(1, 0.3, 0.2), g)
+	# (No "HAIRPIN!" sign any more: Rauel's notes. The chevrons stay.)
 	for s: float in [-1.0, 1.0]:
 		for c in 4:
 			_own(_mi("Chevron", _box(Vector3(1.6, 2.0, 0.2)), _mat(Color(1, 0.3, 0.1), 0.4, 0.0, 1.2), _xform_on(_nd("hairpin", -18.0 + c * 6.0), s * (_width_at(_nd("hairpin")) * 0.5 + 2.0), 1.4)), g)
@@ -546,21 +602,586 @@ func _descent() -> void:
 func _final_straight() -> void:
 	var g := _group("FinalStraight")
 	# West side all the way; the east side only once clear of the ramp.
-	_line_buildings(_nd("hairpin", 60.0), _nd("finish", -40.0), 10.0, 14.0, 45.0, g, 30.0, 18.0, 300, [1.0])
-	_line_buildings(_nd("mid_final", -120.0), _nd("finish", -40.0), 10.0, 14.0, 45.0, g, 30.0, 18.0, 500, [-1.0])
-	var ff := _frame(_nd("finish"))
-	_own(_mi("FinishBanner", _box(Vector3(34, 2.5, 0.3)), _mat(Color(0.1, 0.1, 0.12)), Transform3D(Basis.looking_at(ff[1], Vector3.UP), (ff[0] as Vector3) + Vector3(0, 9, 0))), g)
-	_label("FINISH", (ff[0] as Vector3) + Vector3(0, 9, 0) - (ff[1] as Vector3) * 0.2, -(ff[1] as Vector3), 200, Color(1, 1, 1), g)
-	for s: float in [-1.0, 1.0]:
-		var bp: Vector3 = (ff[0] as Vector3) + (ff[2] as Vector3) * s * 16.0
-		_own(_mi("FinishPole", _cyl(0.4, 10.0), _mat(Color(0.3, 0.3, 0.32)), Transform3D(Basis.IDENTITY, bp + Vector3(0, 5, 0))), g)
-	for k in 30:
-		var p := _xform_on(_nd("finish", -30.0 + k * 2.0), (1.0 if k % 2 == 0 else -1.0) * (_width_at(_nd("finish")) * 0.5 + 4.0), 0.0).origin
-		_person(_on_ground(p.x, p.z), g, 400 + k)
-	# Trees and street lamps on the way home.
+	_line_buildings(_nd("hairpin", 60.0), _nd("sink", -30.0), 10.0, 14.0, 45.0, g, 30.0, 18.0, 300, [1.0])
+	_line_buildings(_nd("mid_final", -120.0), _nd("sink", -30.0), 10.0, 14.0, 45.0, g, 30.0, 18.0, 500, [-1.0])
+	# Trees and street lamps on the way home (none down in the cuttings).
 	var tree_ok := func(x: float, z: float, _gy: float) -> bool:
-		return z > -650.0 and z < 200.0 and x < 0.0
+		return z > -650.0 and z < 200.0 and x < 0.0 and _cutting_clear(x, z) > 6.0
 	_trees(220, -340.0, -650.0, 0.0, 200.0, tree_ok, g, Color(0.2, 0.4, 0.13), Color(0.35, 0.55, 0.18), 8.0)
 	var lot_ok := func(x: float, z: float, _gy: float) -> bool:
 		return rng.randf() < 0.5
 	_trees(200, 100.0, -200.0, 600.0, 200.0, lot_ok, g, Color(0.2, 0.4, 0.13), Color(0.35, 0.55, 0.18), 10.0)
+
+
+# ---------------------------------------------------------------- underground
+# Underground road (everything below the street) doesn't shape the ground
+# the usual way: the cuttings are carved here instead, steep, and under the
+# tunnels and the hall the ground is dropped out of the way (a lid of the
+# same ground is laid back over the top, see _terrain).
+func _bucket_roads() -> void:
+	_buckets.clear()
+	for s in _all_samples():
+		if s.fill == 0 and s.gap == 1 and not _ground_follows(s):
+			continue
+		var p: Vector3 = s.p
+		if p.y < -0.6:
+			continue
+		var key := Vector2i(floori(p.x / BUCKET), floori(p.z / BUCKET))
+		if not _buckets.has(key):
+			_buckets[key] = []
+		_buckets[key].append(s)
+
+
+func _ug_init() -> void:
+	if not _ugb.is_empty():
+		return
+	for s in _all_samples():
+		var p: Vector3 = s.p
+		if p.y >= -0.6:
+			continue
+		var key := Vector2i(floori(p.x / BUCKET), floori(p.z / BUCKET))
+		if not _ugb.has(key):
+			_ugb[key] = []
+		_ugb[key].append(s)
+
+
+## [edge distance to the nearest cutting sample, that sample, edge distance
+## to the nearest tunnel sample]. (99 = none near.)
+func _ug_near(x: float, z: float) -> Array:
+	_ug_init()
+	var bx := floori(x / BUCKET)
+	var bz := floori(z / BUCKET)
+	var e1 := 99.0
+	var s1: Dictionary = {}
+	var e0 := 99.0
+	for ix in range(bx - 1, bx + 2):
+		for iz in range(bz - 1, bz + 2):
+			var key := Vector2i(ix, iz)
+			if not _ugb.has(key):
+				continue
+			for s in _ugb[key]:
+				var p: Vector3 = s.p
+				var e := Vector2(p.x - x, p.z - z).length() - float(s.w) * 0.5
+				if s.fill == 1:
+					if e < e1:
+						e1 = e
+						s1 = s
+				elif e < e0:
+					e0 = e
+	return [e1, s1, e0]
+
+
+## How far (x, z) is from the edge of a cutting's slopes (negative = in it).
+func _cutting_clear(x: float, z: float) -> float:
+	var near := _ug_near(x, z)
+	if float(near[0]) >= 99.0:
+		return 99.0
+	var ry: float = (near[1].p as Vector3).y
+	return float(near[0]) - (2.0 + absf(ry) * 1.3 + 3.0)
+
+
+func _past_a(x: float, z: float) -> bool:
+	return z >= MOUTH_A.z - 0.01 and Vector2(x - MOUTH_A.x, z - MOUTH_A.z).length() < 75.0
+
+func _past_b(x: float, z: float) -> bool:
+	return z <= MOUTH_B.z + 0.01 and Vector2(x - MOUTH_B.x, z - MOUTH_B.z).length() < 75.0
+
+func _near_a(x: float, z: float) -> bool:
+	return Vector2(x - MOUTH_A.x, z - MOUTH_A.z).length() < 40.0
+
+func _near_b(x: float, z: float) -> bool:
+	return Vector2(x - MOUTH_B.x, z - MOUTH_B.z).length() < 40.0
+
+
+func _underground_post(x: float, z: float, h: float) -> float:
+	var near := _ug_near(x, z)
+	var key := Vector2i(roundi((x - GRID_X0) / CELL), roundi((z - GRID_Z0) / CELL))
+	var on_grid := absf(GRID_X0 + key.x * CELL - x) < 0.01 and absf(GRID_Z0 + key.y * CELL - z) < 0.01
+	var pa := _past_a(x, z)
+	var pb := _past_b(x, z)
+	var in_hall := HALL.grow(7.0).has_point(Vector2(x, z))
+	var by_tunnel := float(near[2]) < 7.0 and (pa or not _near_a(x, z)) and (pb or not _near_b(x, z))
+	if in_hall or by_tunnel:
+		if on_grid:
+			_deep[key] = maxf(h, -0.3)
+		return -34.0
+	if pa or pb:
+		return h      # (the cuttings stop dead at the portals)
+	if float(near[0]) < 99.0:
+		var ry: float = (near[1].p as Vector3).y
+		var e: float = near[0]
+		var depth := maxf(h - ry, 0.0)
+		var span := depth * 1.3 + 3.0
+		var cut := ry - 0.35 if e < 2.0 else lerpf(ry - 0.35, h, smoothstep(0.0, 1.0, (e - 2.0) / span))
+		h = minf(h, cut)
+	return h
+
+
+func _terrain() -> void:
+	super()
+	_surface = heights.duplicate()
+	for key: Vector2i in _deep:
+		_surface[key.y * nx + key.x] = _deep[key]
+	_lid()
+
+
+## The ground over the tunnels and the hall: the same ground (same shader,
+## same heights it would have had), as its own mesh with its own collision.
+func _lid() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var faces := PackedVector3Array()
+	var cells := 0
+	for iz in nz - 1:
+		for ix in nx - 1:
+			var corners := [Vector2i(ix, iz), Vector2i(ix + 1, iz), Vector2i(ix, iz + 1), Vector2i(ix + 1, iz + 1)]
+			var any := false
+			for c: Vector2i in corners:
+				if _deep.has(c):
+					any = true
+			if not any:
+				continue
+			var x0 := GRID_X0 + ix * CELL
+			var z0 := GRID_Z0 + iz * CELL
+			var cx := x0 + CELL * 0.5
+			var cz := z0 + CELL * 0.5
+			# (Not in front of a portal: the portal's own block covers that.)
+			if _near_a(cx, cz) and z0 < MOUTH_A.z - 0.01:
+				continue
+			if _near_b(cx, cz) and z0 + CELL > MOUTH_B.z + 0.01:
+				continue
+			var v: Array[Vector3] = []
+			for c: Vector2i in corners:
+				v.append(Vector3(GRID_X0 + c.x * CELL, _surface[c.y * nx + c.x] + 0.06, GRID_Z0 + c.y * CELL))
+			for tri in [[0, 1, 2], [1, 3, 2]]:
+				for k: int in tri:
+					var c: Vector2i = corners[k]
+					var hl := _surface[c.y * nx + maxi(c.x - 1, 0)]
+					var hr := _surface[c.y * nx + mini(c.x + 1, nx - 1)]
+					var hd := _surface[maxi(c.y - 1, 0) * nx + c.x]
+					var hu := _surface[mini(c.y + 1, nz - 1) * nx + c.x]
+					st.set_normal(Vector3(hl - hr, 2.0 * CELL, hd - hu).normalized())
+					st.set_uv(Vector2(c.x, c.y))
+					st.add_vertex(v[k])
+					faces.append(v[k])
+			cells += 1
+	if cells == 0:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = load(TERRAIN_SHADER)
+	for k in TERRAIN_PARAMS:
+		mat.set_shader_parameter(k, TERRAIN_PARAMS[k])
+	var body := StaticBody3D.new()
+	body.name = "GroundLid"
+	body.set_meta("surface", TERRAIN_SURFACE)
+	body.add_child(_mi("Ground", st.commit(), mat))
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	shape.backface_collision = true
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	_own(body, _root)
+	print("  ground lid: %d cells over the tunnels and the hall" % cells)
+
+
+func _ground_at(x: float, z: float) -> float:
+	if _surface.is_empty():
+		return super(x, z)
+	var fx := clampf((x - GRID_X0) / CELL, 0.0, nx - 1.001)
+	var fz := clampf((z - GRID_Z0) / CELL, 0.0, nz - 1.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var h00 := _surface[iz * nx + ix]
+	var h10 := _surface[iz * nx + ix + 1]
+	var h01 := _surface[(iz + 1) * nx + ix]
+	var h11 := _surface[(iz + 1) * nx + ix + 1]
+	return lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
+
+
+# The other two ways through the hall: north and south of the middle one.
+func _side_roads() -> void:
+	for side: float in [-1.0, 1.0]:
+		var c: Array = []
+		var z := 160.0 + side * 20.0
+		_sp(c, -110, HALL_Y, 160.0 + side * 3.0, 12, 8, "", 0, 0, 0)
+		_sp(c, -124, HALL_Y, 160.0 + side * 12.0, 12, 8, "", 0, 0, 0)
+		_sp(c, -140, HALL_Y, z - side * 0.8, 12, 8, "", 0, 0, 0)
+		_sp(c, -165, HALL_Y, z, 12, 8, "", 0, 0, 0)
+		_sp(c, -225, HALL_Y, z, 12, 8, "", 0, 0, 0)
+		_sp(c, -250, HALL_Y, z - side * 0.8, 12, 8, "", 0, 0, 0)
+		_sp(c, -266, HALL_Y, 160.0 + side * 12.0, 12, 8, "", 0, 0, 0)
+		_sp(c, -280, HALL_Y, 160.0 + side * 3.0, 12, 8, "", 0, 0, 0)
+		var rec := _side_road("HallWay" + ("North" if side < 0 else "South"), c)
+		rec.path.set("ai_follow", true)
+
+
+# ---------------------------------------------------------------- the cuttings, tunnels and portals
+func _cuttings_and_tunnels() -> void:
+	var g := _group("Underground")
+	var stone := _mat(Color(0.36, 0.33, 0.3), 0.95)
+	var dark := _mat(Color(0.2, 0.18, 0.17), 0.95)
+	# Tunnels: stone walls, a vault overhead, a floor under the road.
+	for span in [[_nd("crypt_in", -6.0), _nd("hall_in", 2.0), "TunnelIn"], [_nd("hall_out", -2.0), _nd("crypt_out", 6.0), "TunnelOut"]]:
+		var d0: float = span[0]
+		var d1: float = span[1]
+		_edge_walls(span[2] + "L", d0, d1, -1.0, 8.0, stone, g, 0.6, 1.2, 3.0, "stone")
+		_edge_walls(span[2] + "R", d0, d1, 1.0, 8.0, stone, g, 0.6, 1.2, 3.0, "stone")
+		_ceiling(span[2] + "Roof", d0, d1, 7.5, dark, g, 2.4, 1.0)
+		_ceiling(span[2] + "Floor", d0, d1, -1.7, dark, g, 2.4, 1.0)   # (low: its flat pieces tilt past the road on the slopes)
+		# Torches on the walls.
+		var d := d0 + 10.0
+		var k := 0
+		while d < d1 - 6.0:
+			var side := -1.0 if k % 2 == 0 else 1.0
+			_torch(_xform_on(d, side * (_width_at(d) * 0.5 + 0.55), 4.2).origin, -(_frame(d)[2] as Vector3) * side, g, k % 2 == 0)
+			d += 16.0
+			k += 1
+	_audio_zone("TunnelInSound", Vector3(-55, -10, 145), Vector3(60, 14, 60), ["echo", "hush"], g)
+	_audio_zone("TunnelOutSound", Vector3(-370, -11, 180), Vector3(120, 14, 60), ["echo", "hush"], g)
+	# The portals.
+	_portal("PortalIn", MOUTH_A, 1.0, g)
+	_portal("PortalOut", MOUTH_B, -1.0, g)
+	# Kerb chevrons into the cutting, so you see it coming.
+	var warn := _mat(Color(1, 0.3, 0.1), 0.4, 0.0, 1.2)
+	for s: float in [-1.0, 1.0]:
+		for c in 3:
+			var d := _nd("sink", -20.0 + c * 8.0)
+			_own(_mi("CutChevron", _box(Vector3(1.4, 1.6, 0.2)), warn, _xform_on(d, s * (_width_at(d) * 0.5 + 2.0), 1.2)), g)
+	# Dark down there: lamps, torches and headlights.
+	var dz := Area3D.new()
+	dz.name = "UndergroundDark"
+	dz.set_script(load("res://scripts/dark_zone.gd"))
+	dz.set("size", Vector3(410, 15, 160))
+	dz.set("ambient", 0.1)
+	dz.set("sun", 0.04)
+	dz.set("fade", 1.2)
+	dz.position = Vector3(-228, -11.5, 172)
+	_own(dz, g)
+
+
+## A portal: a block of stone right across the end of a cutting (the ground
+## grid's step down to the tunnel is inside it), with the tunnel mouth
+## through it, an arch round that and the society's eye over it.
+## `dir` = which way along z the tunnel goes from `m`.
+func _portal(node_name: String, m: Vector3, dir: float, parent: Node) -> void:
+	var g := _group(node_name, parent)
+	var stone := _mat(Color(0.46, 0.43, 0.38), 0.95)
+	var trim := _mat(Color(0.62, 0.58, 0.5), 0.9)
+	var top := _ground_at(m.x + PORTAL_HALF + 4.0, m.z - dir * 8.0)
+	top = maxf(top, 0.0) + 1.2
+	var bottom := -36.0
+	var hw := 8.0 + 0.6       # the tunnel's inside: road half width + the gap to the walls
+	var hole_lo := m.y - 1.5
+	var hole_hi := m.y + 7.5
+	var z0 := m.z - dir * 5.0     # front face (cutting side)
+	var z1 := m.z + dir * 0.4
+	var zc := (z0 + z1) * 0.5
+	var zs := absf(z1 - z0)
+	var x0 := m.x - PORTAL_HALF
+	var x1 := m.x + PORTAL_HALF
+	for spec in [[x0, m.x - hw, bottom, top], [m.x + hw, x1, bottom, top], [m.x - hw, m.x + hw, hole_hi, top], [m.x - hw, m.x + hw, bottom, hole_lo]]:
+		var w: float = spec[1] - spec[0]
+		var h: float = spec[3] - spec[2]
+		_solid_box("Block", Vector3(w, h, zs), Transform3D(Basis.IDENTITY, Vector3((spec[0] + spec[1]) * 0.5, (spec[2] + spec[3]) * 0.5, zc)), stone, g, "stone")
+	# Arch trim, pilasters and a cornice on the face.
+	var face_z := z0 - dir * 0.3
+	for sx: float in [-1.0, 1.0]:
+		_own(_mi("Pilaster", _box(Vector3(1.6, hole_hi - m.y + 0.8, 0.6)), trim, Transform3D(Basis.IDENTITY, Vector3(m.x + sx * (hw + 0.8), (m.y - 0.2 + hole_hi + 0.6) * 0.5, face_z))), g)
+	_own(_mi("Lintel", _box(Vector3(hw * 2.0 + 3.2, 1.2, 0.7)), trim, Transform3D(Basis.IDENTITY, Vector3(m.x, hole_hi + 0.6, face_z))), g)
+	_own(_mi("Cornice", _box(Vector3(PORTAL_HALF * 2.0 + 0.4, 0.6, 1.0)), trim, Transform3D(Basis.IDENTITY, Vector3(m.x, top - 0.3, z0 - dir * 0.2))), g)
+	for k in 6:
+		var rx := m.x + (-PORTAL_HALF + 4.0 + k * ((PORTAL_HALF * 2.0 - 8.0) / 5.0))
+		if absf(rx - m.x) < hw + 3.0:
+			continue
+		_own(_mi("Rib", _box(Vector3(1.0, top - m.y + 1.0, 0.5)), trim, Transform3D(Basis.IDENTITY, Vector3(rx, (top + m.y - 1.0) * 0.5, face_z))), g)
+	var facing := Vector3(0, 0, -dir)
+	_eye_emblem(Vector3(m.x, hole_hi + 2.3, face_z - dir * 0.2), facing, 3.0, g, 2.0)
+	for sx: float in [-1.0, 1.0]:
+		_torch(Vector3(m.x + sx * (hw + 3.0), m.y + 4.0, face_z - dir * 0.4), facing, g, true)
+
+
+## A wall torch: a bracket, a bowl and a flame, and a flickering light.
+func _torch(pos: Vector3, facing: Vector3, parent: Node, with_light := true) -> void:
+	var iron := _mat(Color(0.12, 0.11, 0.1), 0.6, 0.6)
+	var b := Basis.looking_at(facing.normalized(), Vector3.UP)
+	_own(_mi("TorchBracket", _box(Vector3(0.18, 0.18, 0.7)), iron, Transform3D(b, pos + facing.normalized() * 0.3 - Vector3(0, 0.25, 0))), parent)
+	var bowl := pos + facing.normalized() * 0.6
+	_own(_mi("TorchBowl", _cyl(0.32, 0.3, 0.18, 10), iron, Transform3D(Basis.IDENTITY, bowl)), parent)
+	_own(_mi("TorchFlame", _sphere(1.0, 8), _mat(Color(1.0, 0.55, 0.15), 0.5, 0.0, 6.0), Transform3D(Basis.from_scale(Vector3(0.22, 0.45, 0.22)), bowl + Vector3(0, 0.45, 0))), parent)
+	if with_light:
+		var l := _light("TorchLight", bowl + Vector3(0, 0.8, 0) + facing.normalized() * 0.6, Color(1.0, 0.62, 0.32), 2.2, 16.0, parent)
+		l.set_script(load("res://scripts/flicker_light.gd"))
+		l.set("base", 2.2)
+
+
+## The eye in the triangle, with rays: gold, `size` across, facing `facing`.
+func _eye_emblem(pos: Vector3, facing: Vector3, size: float, parent: Node, glow := 1.0) -> Node3D:
+	var g := Node3D.new()
+	g.name = "Eye"
+	g.transform = Transform3D(Basis.looking_at(-facing.normalized(), Vector3.UP), pos)
+	_own(g, parent)
+	var gold := _mat(Color(0.95, 0.72, 0.25), 0.35, 0.8, glow)
+	var white := _mat(Color(0.95, 0.93, 0.85), 0.4, 0.0, glow * 0.6)
+	var iris := _mat(Color(0.05, 0.12, 0.25), 0.3, 0.0, glow * 0.3)
+	var pr := PrismMesh.new()
+	pr.size = Vector3(size, size * 0.87, 0.18)
+	_own(_mi("Triangle", pr, gold), g)
+	var inner := PrismMesh.new()
+	inner.size = Vector3(size * 0.78, size * 0.68, 0.2)
+	_own(_mi("Inner", inner, _mat(Color(0.12, 0.08, 0.05), 0.8)), g)
+	inner.size = Vector3(size * 0.78, size * 0.68, 0.2)
+	g.get_node("Inner").position = Vector3(0, -size * 0.04, 0.02)
+	_own(_mi("White", _sphere(1.0, 12), white, Transform3D(Basis.from_scale(Vector3(size * 0.2, size * 0.1, 0.06)), Vector3(0, -size * 0.1, 0.14))), g)
+	_own(_mi("Iris", _sphere(1.0, 10), iris, Transform3D(Basis.from_scale(Vector3(size * 0.075, size * 0.075, 0.05)), Vector3(0, -size * 0.1, 0.2))), g)
+	for k in 12:
+		var a := TAU * k / 12.0
+		var ray := _mi("Ray", _box(Vector3(size * 0.04, size * 0.45, 0.05)), gold)
+		ray.transform = Transform3D(Basis(Vector3.BACK, a), Vector3(sin(-a), cos(a), 0.0) * size * 0.72 + Vector3(0, -size * 0.08, -0.08))
+		_own(ray, g)
+	return g
+
+
+# ---------------------------------------------------------------- the hall
+func _society_hall() -> void:
+	var g := _group("SocietyHall")
+	var stone := _mat(Color(0.42, 0.39, 0.35), 0.95)
+	var marble := _mat(Color(0.78, 0.75, 0.7), 0.5)
+	var floor_mat := _mat(Color(0.5, 0.46, 0.41), 0.75)
+	var red := _mat(Color(0.42, 0.04, 0.05), 0.85)
+	var gold := _mat(Color(0.95, 0.72, 0.25), 0.35, 0.8, 0.4)
+	var cx := HALL.get_center().x
+	var cz := HALL.get_center().y
+	# The room: walls with openings where the road comes in and goes out,
+	# the ceiling, and a floor flush with the roads.
+	_hull("Walls", [Vector3(cx, (HALL_TOP + -36.0) * 0.5, cz), Vector3(HALL.size.x, HALL_TOP + 36.0, HALL.size.y)], stone, g, [], 8.5, false)
+	# (Its top a little under the roads' so they always show on top.)
+	_solid_box("HallFloor", Vector3(HALL.size.x, 2.0, HALL.size.y), Transform3D(Basis.IDENTITY, Vector3(cx, HALL_Y - 1.12, cz)), floor_mat, g, "stone")
+	# A great mosaic under the eye: red with gold rings.
+	for spec in [[17.0, -0.1, Color(0.75, 0.55, 0.2)], [15.5, -0.09, Color(0.42, 0.04, 0.05)], [9.0, -0.08, Color(0.75, 0.55, 0.2)], [8.0, -0.07, Color(0.1, 0.06, 0.06)]]:
+		_own(_mi("Mosaic", _cyl(float(spec[0]), 0.02, -1.0, 48), _mat(spec[2], 0.5, 0.3), Transform3D(Basis.IDENTITY, Vector3(-195, HALL_Y + float(spec[1]) - 0.01, cz))), g)
+	# Ceiling beams.
+	var x := HALL.position.x + 7.0
+	while x < HALL.end.x - 3.0:
+		_own(_mi("Beam", _box(Vector3(1.4, 1.2, HALL.size.y)), _mat(Color(0.25, 0.2, 0.17), 0.9), Transform3D(Basis.IDENTITY, Vector3(x, HALL_TOP - 1.6, cz))), g)
+		x += 14.0
+	# The colonnades along both long walls, with banners and torches
+	# between the columns.
+	var k := 0
+	x = HALL.position.x + 7.0
+	while x < HALL.end.x - 3.0:
+		for side: float in [-1.0, 1.0]:
+			var wz := cz + side * (HALL.size.y * 0.5 - 3.0)
+			_column(Vector3(x, HALL_Y - 0.12, wz), HALL_TOP - 2.2 - HALL_Y + 0.12, 1.0, marble, g)
+			var mid := x + 7.0
+			if mid < HALL.end.x - 4.0:
+				var wall_z := cz + side * (HALL.size.y * 0.5 - 0.6)
+				var facing := Vector3(0, 0, -side)
+				if k % 2 == 0:
+					_own(_mi("Banner", _box(Vector3(3.2, 6.5, 0.1)), red, Transform3D(Basis.IDENTITY, Vector3(mid, HALL_Y + 6.2, wall_z - side * 0.05))), g)
+					_own(_mi("BannerHem", _box(Vector3(3.4, 0.3, 0.14)), gold, Transform3D(Basis.IDENTITY, Vector3(mid, HALL_Y + 9.4, wall_z - side * 0.08))), g)
+					_eye_emblem(Vector3(mid, HALL_Y + 6.8, wall_z - side * 0.2), facing, 1.8, g, 0.6)
+				else:
+					_torch(Vector3(mid, HALL_Y + 5.0, wall_z), facing, g, k % 4 == 1)
+				# Candles on the floor along the wall.
+				_candle_cluster(Vector3(mid, HALL_Y - 0.12, wall_z - side * 1.4), 7, 1.4, g)
+		x += 14.0
+		k += 1
+	# The two dividers between the three ways: raised daises with columns,
+	# altars, candles and the society at its rites.
+	for side: float in [-1.0, 1.0]:
+		var dz := cz + side * 10.5
+		var d0 := -246.0
+		var d1 := -144.0
+		_solid_box("Dais", Vector3(d1 - d0, 0.82, 5.4), Transform3D(Basis.IDENTITY, Vector3((d0 + d1) * 0.5, HALL_Y + 0.29, dz)), stone, g, "stone")
+		_own(_mi("DaisTrim", _box(Vector3(d1 - d0 + 0.2, 0.12, 5.6)), gold, Transform3D(Basis.IDENTITY, Vector3((d0 + d1) * 0.5, HALL_Y + 0.72, dz))), g)
+		for px: float in [-150.0, -172.0, -218.0, -240.0]:
+			_column(Vector3(px, HALL_Y + 0.7, dz), HALL_TOP - 2.2 - HALL_Y - 0.7, 0.95, marble, g)
+		for ax: float in [-161.0, -195.0, -229.0]:
+			_altar(Vector3(ax, HALL_Y + 0.7, dz), side, g)
+	# The eye over it all: it follows you.
+	var eye := Node3D.new()
+	eye.name = "AllSeeingEye"
+	eye.set_script(load("res://scripts/watching_eye.gd"))
+	eye.position = Vector3(-195, HALL_Y + 7.4, cz)
+	_own(eye, g)
+	var frame_gold := _mat(Color(1.0, 0.78, 0.3), 0.3, 0.9, 1.6)
+	for k2 in 3:
+		var a := TAU * k2 / 3.0
+		var bar := _mi("Frame", _box(Vector3(0.35, 6.2, 0.35)), frame_gold)
+		# A triangle standing up, seen from the east (the way cars come).
+		var mid_pt := Vector3(0, cos(a + PI) * 1.8, sin(a + PI) * 1.8)
+		bar.transform = Transform3D(Basis(Vector3.RIGHT, a + PI * 0.5), mid_pt)
+		_own(bar, eye)
+	var ball := Node3D.new()
+	ball.name = "Ball"
+	_own(ball, eye)
+	_own(_mi("Eyeball", _sphere(1.3, 20), _mat(Color(0.97, 0.95, 0.9), 0.3, 0.0, 0.9)), ball)
+	_own(_mi("Iris", _cyl(0.62, 0.1, -1.0, 24), _mat(Color(0.1, 0.35, 0.75), 0.3, 0.0, 1.5), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, -1.25))), ball)
+	_own(_mi("Pupil", _cyl(0.28, 0.12, -1.0, 16), _mat(Color(0.01, 0.01, 0.02), 0.2), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, -1.31))), ball)
+	var glow := _light("EyeGlow", Vector3(0, 0, 0), Color(1.0, 0.8, 0.45), 3.0, 26.0, eye)
+	glow.set_script(load("res://scripts/flicker_light.gd"))
+	glow.set("base", 3.0)
+	glow.set("amount", 0.08)
+	# Rays of light from it (soft, additive).
+	var beam := _mat(Color(1.0, 0.8, 0.4, 0.06), 1.0, 0.0, 1.0)
+	beam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	beam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_own(_mi("EyeShaft", _cyl(0.8, 7.0, 6.0, 20), beam, Transform3D(Basis.IDENTITY, Vector3(0, -3.6, 0))), eye)
+	# Big emblems on the long walls, facing the middle way.
+	for side: float in [-1.0, 1.0]:
+		_eye_emblem(Vector3(-195, HALL_Y + 6.5, cz + side * (HALL.size.y * 0.5 - 0.5)), Vector3(0, 0, -side), 6.0, g, 1.2)
+	# The far walls: an emblem over each doorway.
+	_eye_emblem(Vector3(HALL.end.x - 0.6, HALL_Y + 9.6, cz), Vector3(-1, 0, 0), 3.0, g, 1.2)
+	_eye_emblem(Vector3(HALL.position.x + 0.6, HALL_Y + 9.6, cz), Vector3(1, 0, 0), 3.0, g, 1.2)
+	# Chanting, and the room's echo.
+	_sfx_loop("Chant", "res://assets/sfx/society_chant.wav", Vector3(-195, HALL_Y + 4.0, cz), 2.0, 34.0, g)
+	_audio_zone("HallSound", Vector3(cx, HALL_Y + 5.0, cz), Vector3(HALL.size.x, 12.0, HALL.size.y), ["echo", "hush"], g)
+	# Candlelight: a few warm lights down the hall (the altars have their own).
+	for lx: float in [-115.0, -275.0]:
+		for side: float in [-1.0, 1.0]:
+			var l := _light("HallLight", Vector3(lx, HALL_Y + 4.0, cz + side * 22.0), Color(1.0, 0.6, 0.3), 2.0, 22.0, g)
+			l.set_script(load("res://scripts/flicker_light.gd"))
+			l.set("base", 2.0)
+
+
+## A Roman column: plinth, fluted-looking shaft, capital. Solid.
+func _column(base: Vector3, height: float, r: float, mat: Material, parent: Node) -> void:
+	_solid_box("Plinth", Vector3(r * 2.7, 0.6, r * 2.7), Transform3D(Basis.IDENTITY, base + Vector3(0, 0.3, 0)), mat, parent, "stone")
+	_own(_mi("Torus", _cyl(r * 1.15, 0.35, r * 1.15, 20), mat, Transform3D(Basis.IDENTITY, base + Vector3(0, 0.78, 0))), parent)
+	_solid_cyl("Shaft", r, height - 1.9, base + Vector3(0, 0.95 + (height - 1.9) * 0.5, 0), mat, parent, r * 0.88)
+	_own(_mi("Echinus", _cyl(r * 0.9, 0.5, r * 1.25, 20), mat, Transform3D(Basis.IDENTITY, base + Vector3(0, height - 0.85, 0))), parent)
+	_own(_mi("Abacus", _box(Vector3(r * 2.8, 0.6, r * 2.8)), mat, Transform3D(Basis.IDENTITY, base + Vector3(0, height - 0.3, 0))), parent)
+
+
+## An altar on a dais: a stone block with a red cloth, candles, a bowl of
+## fire and two of the society in their robes.
+func _altar(p: Vector3, side: float, parent: Node) -> void:
+	var stone := _mat(Color(0.55, 0.52, 0.47), 0.9)
+	var red := _mat(Color(0.5, 0.05, 0.06), 0.8)
+	_solid_box("Altar", Vector3(3.4, 1.3, 2.0), Transform3D(Basis.IDENTITY, p + Vector3(0, 0.65, 0)), stone, parent, "stone")
+	_own(_mi("AltarCloth", _box(Vector3(3.6, 0.08, 2.2)), red, Transform3D(Basis.IDENTITY, p + Vector3(0, 1.34, 0))), parent)
+	_own(_mi("AltarRunner", _box(Vector3(0.9, 1.0, 2.24)), red, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.85, 0))), parent)
+	_own(_mi("FireBowl", _cyl(0.5, 0.35, 0.28, 12), _mat(Color(0.7, 0.55, 0.25), 0.4, 0.8), Transform3D(Basis.IDENTITY, p + Vector3(0, 1.55, 0))), parent)
+	_own(_mi("Fire", _sphere(1.0, 8), _mat(Color(1.0, 0.5, 0.12), 0.5, 0.0, 7.0), Transform3D(Basis.from_scale(Vector3(0.35, 0.6, 0.35)), p + Vector3(0, 2.0, 0))), parent)
+	_candle_cluster(p + Vector3(0, 1.38, 0), 8, 1.4, parent, 0.6)
+	_candle_cluster(p + Vector3(0, 0.0, 0), 10, 2.6, parent, 1.0, 1.8)
+	var l := _light("AltarLight", p + Vector3(0, 3.0, 0), Color(1.0, 0.58, 0.28), 2.6, 18.0, parent)
+	l.set_script(load("res://scripts/flicker_light.gd"))
+	l.set("base", 2.6)
+	for sx: float in [-1.0, 1.0]:
+		_cultist(p + Vector3(sx * 2.4, 0.0, 0.0), Vector3(-sx, 0, 0), parent)
+
+
+## Candles round a spot: `n` of them within `r` (none closer than `inner`).
+func _candle_cluster(c: Vector3, n: int, r: float, parent: Node, size := 1.0, inner := 0.0) -> void:
+	var wax: Array = []
+	var flames: Array = []
+	for i in n:
+		var a := rng.randf() * TAU
+		var d := rng.randf_range(inner, maxf(r, inner + 0.3))
+		var h := rng.randf_range(0.25, 0.8) * size
+		var w := rng.randf_range(0.07, 0.13) * size
+		var p := c + Vector3(cos(a) * d, 0.0, sin(a) * d)
+		wax.append(Transform3D(Basis.from_scale(Vector3(w, h, w)), p + Vector3(0, h * 0.5, 0)))
+		flames.append(Transform3D(Basis.from_scale(Vector3(0.05, 0.11, 0.05) * size), p + Vector3(0, h + 0.09 * size, 0)))
+	_scatter("Candles", _cyl(1.0, 1.0, -1.0, 8), _mat(Color(0.92, 0.88, 0.75), 0.6), wax, [], parent, false)
+	_scatter("Flames", _sphere(1.0, 6), _mat(Color(1.0, 0.65, 0.2), 0.5, 0.0, 8.0), flames, [], parent, false)
+
+
+## One of the society: a hooded robe, face in shadow.
+func _cultist(p: Vector3, facing: Vector3, parent: Node) -> void:
+	var robe := _mat(Color(0.3, 0.03, 0.05), 0.9)
+	var b := Basis.looking_at(facing.normalized(), Vector3.UP)
+	_own(_mi("Robe", _cyl(0.72, 2.0, 0.3, 12), robe, Transform3D(b, p + Vector3(0, 1.0, 0))), parent)
+	_own(_mi("Hood", _sphere(0.4, 10), robe, Transform3D(b, p + Vector3(0, 2.2, 0))), parent)
+	_own(_mi("HoodTip", _cyl(0.02, 0.5, 0.3, 8), robe, Transform3D(b * Basis(Vector3.RIGHT, -0.5), p + Vector3(0, 2.5, 0) - facing.normalized() * 0.12)), parent)
+	_own(_mi("Face", _sphere(0.26, 8), _mat(Color(0.02, 0.02, 0.02), 1.0), Transform3D(b, p + Vector3(0, 2.15, 0) + facing.normalized() * 0.2)), parent)
+	_own(_mi("Sash", _box(Vector3(0.12, 1.4, 0.05)), _mat(Color(0.95, 0.72, 0.25), 0.35, 0.8, 0.3), Transform3D(b, p + Vector3(0, 1.4, 0) + facing.normalized() * 0.5)), parent)
+
+
+# ---------------------------------------------------------------- time of day
+func _sky_entry(sky: String, exposure: float, el: float, yaw: float, warmth: float, sun_energy: float, ambient: float, fog: Color, haze: float, night := false, sun_color := Color(0, 0, 0, 0)) -> Dictionary:
+	var info: Dictionary = SKIES[sky]
+	var az := 180.0 - yaw
+	var col: Color = sun_color if sun_color.a > 0.0 else (info.sun as Color).lerp(Color(1.0, 0.74, 0.46), warmth)
+	var clip := float(info.get("clip", -90.0))
+	var e := {"sky": sky, "exposure": exposure, "sky_rot": deg_to_rad(float(info.u) * 360.0 - az),
+		"sun_rot": Vector3(-el, yaw, 0), "sun_color": col, "sun_energy": sun_energy,
+		"ambient": ambient, "fog": fog, "haze": haze, "night": night,
+		"clip": clip, "ground": info.get("ground", Color(0.15, 0.15, 0.15))}
+	if clip > -90.0:
+		e["band"] = _sky_band("res://assets/skies/%s.exr" % sky, clip)
+	return e
+
+
+## Morning, afternoon, night (SkyCycle). The switch happens in the hall.
+func _sky_cycle() -> void:
+	var sc := Node.new()
+	sc.name = "SkyCycle"
+	sc.set_script(load("res://scripts/sky_cycle.gd"))
+	var laps: Array[Dictionary] = [
+		_sky_entry("table_mountain_2_puresky", 1.2, 14.0, SUN.rot.y, 0.5, 1.9, 0.6, SKY.horizon, 0.0008),
+		_sky_entry("rural_asphalt_road", 1.0, 45.3, 205.0, 0.2, 2.0, 0.65, Color(0.78, 0.84, 0.92), 0.0007),
+		_sky_entry("qwantani_moonrise_puresky", 0.28, 32.0, 290.0, 0.0, 0.55, 0.3, Color(0.06, 0.08, 0.14), 0.0011, true, Color(0.6, 0.7, 1.0)),
+	]
+	sc.set("laps", laps)
+	_own(sc, _root)
+	var sw := Area3D.new()
+	sw.name = "SkySwitch"
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(10, 10, HALL.size.y)
+	cs.shape = box
+	sw.add_child(cs)
+	sw.position = Vector3(-200, HALL_Y + 3.0, HALL.get_center().y)
+	_own(sw, _root)
+	sc.set("switch_area", NodePath("../SkySwitch"))
+
+
+## At night the city lights up: every window band glows, and the street
+## lamps come on. (Shown and hidden by SkyCycle.)
+func _night_lights() -> void:
+	var g := _group("NightLights")
+	g.add_to_group("night_only", true)
+	g.visible = false
+	if not _night_win.is_empty():
+		var colors: Array = []
+		for i in _night_win.size():
+			colors.append(Color(1.0, 0.85, 0.55).lerp(Color(0.75, 0.85, 1.0), rng.randf() * 0.6) * rng.randf_range(0.5, 1.0))
+		var m := _vertex_color_mat(0.5)
+		m.emission_enabled = true
+		m.emission_energy_multiplier = 2.2
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		m.emission = Color(1, 1, 1)
+		_scatter("Windows", _box(Vector3.ONE), m, _night_win, colors, g, false)
+	# Street lamps along the main road at street level: poles always, the
+	# heads lit at night.
+	var poles: Array = []
+	var heads: Array = []
+	var d := 0.0
+	var k := 0
+	while d < road_len:
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		if p.y > -0.5 and p.y < 2.0:
+			var side := -1.0 if k % 2 == 0 else 1.0
+			var r: Vector3 = f[2]
+			var q := p + r * side * (_width_at(d) * 0.5 + 1.6)
+			var gy := _ground_at(q.x, q.z)
+			if _box_clear(Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 3.5, q.z)), Vector3(0.6, 7.0, 0.6), 0.6):
+				poles.append(Transform3D(Basis.from_scale(Vector3(0.16, 7.0, 0.16)), Vector3(q.x, gy + 3.5, q.z)))
+				var yaw := atan2(-r.x * side, -r.z * side)
+				heads.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(0.45, 0.22, 1.4)), Vector3(q.x, gy + 7.0, q.z) - r * side * 0.6))
+		d += 34.0
+		k += 1
+	var street := _group("StreetLamps")
+	_scatter("LampPoles", _cyl(1.0, 1.0, -1.0, 8), _mat(Color(0.25, 0.26, 0.28), 0.5, 0.6), poles, [], street)
+	var day_heads := _group("DayHeads", street)
+	day_heads.add_to_group("day_only", true)
+	_scatter("LampHeads", _box(Vector3.ONE), _mat(Color(0.8, 0.8, 0.78), 0.4, 0.2), heads, [], day_heads, false)
+	_scatter("LampHeads", _box(Vector3.ONE), _mat(Color(1.0, 0.85, 0.55), 0.4, 0.0, 6.0), heads, [], g, false)

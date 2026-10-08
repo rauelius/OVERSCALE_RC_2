@@ -125,13 +125,37 @@ static func place_logo(track_root: Node3D, track_id: String, start: Transform3D,
 	var top := bar.duplicate() as MeshInstance3D
 	top.position.y = bottom + height * 0.6
 	holder.add_child(top)
+	# The old start/finish gantries, arches and banner posts by the line go
+	# too (they stood in front of the sign).
+	for n in track_root.find_children("*", "Node3D", true, false):
+		var nm := String(n.name)
+		if not (nm.begins_with("Gantry") or nm.begins_with("ArchLeg") or nm == "ArchTop" or nm.begins_with("StartBanner") \
+				or nm.begins_with("BannerPole") or nm.begins_with("BannerPost") or nm.begins_with("StartGantry") or nm == "Arch"):
+			continue
+		if n == holder or holder.is_ancestor_of(n):
+			continue
+		var np := (n as Node3D).global_position
+		if Vector2(np.x - start.origin.x, np.z - start.origin.z).length() > 30.0 or absf(np.y - ground) > 25.0:
+			continue
+		(n as Node3D).visible = false
+		if n is CollisionObject3D:
+			(n as CollisionObject3D).collision_layer = 0
+			(n as CollisionObject3D).collision_mask = 0
+		# Its twin (the other post: same shape, a name Godot made unique).
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+			for sib in n.get_parent().get_children():
+				var m := sib as MeshInstance3D
+				if m and m != n and String(m.name).begins_with("@") and m.mesh and m.mesh.get_aabb().size.is_equal_approx((n as MeshInstance3D).mesh.get_aabb().size) \
+						and m.global_position.distance_to(np) < 40.0:
+					m.visible = false
 	# The old text banner near the start goes: the logo is the banner now.
 	for n in track_root.find_children("*", "Label3D", true, false):
 		var l := n as Label3D
 		var lp := l.global_position
 		var flat := Vector2(lp.x - start.origin.x, lp.z - start.origin.z).length()
 		var over_line := flat < 14.0 and lp.y - ground > 3.5 and lp.y - ground < 14.0
-		if over_line or (l.text.begins_with("POCKET RACING ·") and lp.distance_to(base) < 80.0):
+		var start_word := l.text.contains("START") and l.text.contains("FINISH") and flat < 30.0
+		if over_line or start_word or (l.text.begins_with("POCKET RACING ·") and lp.distance_to(base) < 80.0):
 			l.visible = false   # (a start-line banner: the logo has that job now)
 	return sign
 

@@ -150,6 +150,7 @@ func _ready() -> void:
 		_start_offset = _offset_of(_checkpoints[0].global_position)
 		for cp in _checkpoints:
 			_cp_rel.append(fposmod(_offset_of(cp.global_position) - _start_offset, _route_len))
+		_twin_checkpoints()
 
 	_place_snake_holes()
 	if auto_pads:
@@ -184,7 +185,7 @@ func _ready() -> void:
 	add_child(_fireworks)
 	if ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
 		_fireworks.stream = load("res://assets/sfx/fireworks.wav")
-	for n in ["countdown", "go", "checkpoint", "lap", "finish"]:
+	for n in ["countdown", "go", "checkpoint", "lap", "finish", "finish_win"]:
 		var path := "res://assets/sfx/%s.wav" % n
 		if ResourceLoader.exists(path):
 			_sounds[n] = load(path)
@@ -767,6 +768,11 @@ func _after_intro() -> void:
 	_start_countdown()
 
 
+## The start boost window: from this long before GO...
+const START_EARLY := 0.3
+## ...to this long after it.
+const START_LATE := 0.15
+
 func _start_countdown() -> void:
 	state = State.COUNTDOWN
 	_countdown = 3.0
@@ -788,6 +794,10 @@ func _physics_process(delta: float) -> void:
 			for r in racers:
 				if (r.car as Node).is_inside_tree():
 					(r.car as RCCar).freeze()
+			# A perfect start: gas pressed just as GO comes up (see _go).
+			for h in humans:
+				if Input.is_action_just_pressed((h.car as RCCar).input_prefix + "accelerate"):
+					h["gas_t"] = _countdown
 			var before := ceili(_countdown)
 			_countdown -= delta
 			var after := ceili(_countdown)
@@ -799,6 +809,11 @@ func _physics_process(delta: float) -> void:
 				_say(str(after))
 		State.RACING, State.FINISHED:
 			race_time += delta
+			if state == State.RACING and race_time < START_LATE:
+				for h in humans:
+					if not h.get("start_done", false) and Input.is_action_just_pressed((h.car as RCCar).input_prefix + "accelerate"):
+						h["start_done"] = true
+						(h.car as RCCar).start_boost()
 			if state == State.RACING and _snake_rose and lap == giant_snake_lap:
 				_snake_hops(delta)
 			if state == State.RACING:
@@ -846,6 +861,20 @@ func _go() -> void:
 	hud.show_go()
 	_play("go")
 	_say("go")
+	# The start boost: gas first pressed within START_EARLY of GO (and still
+	# held), or within START_LATE after it. Bots get one now and then.
+	for h in humans:
+		var c := h.car as RCCar
+		h["start_done"] = false
+		if float(h.get("gas_t", INF)) <= START_EARLY and Input.is_action_pressed(c.input_prefix + "accelerate"):
+			h["start_done"] = true
+			c.start_boost()
+		elif Input.is_action_pressed(c.input_prefix + "accelerate"):
+			h["start_done"] = true   # (held down too early: no boost)
+		h["gas_t"] = INF
+	for r in racers:
+		if int(r.get("human", -1)) < 0 and randf() < 0.3:
+			(r.car as RCCar).start_boost()
 
 
 ## A car about to be reset that is already past its next checkpoint (it
@@ -867,6 +896,109 @@ func _missed_checkpoint(r: Dictionary) -> void:
 	var spawn_back := fposmod(cp_d - _offset_of(c.respawn_point().origin), _route_len)
 	if past > 3.0 and past < seg - 3.0 and spawn_back > 3.0 and spawn_back < _route_len * 0.5:
 		c.set_respawn_point(_checkpoints[n].global_transform)
+
+
+## Side roads (shortcuts, the high road, ramps over a set piece) that leave
+## the main road and rejoin it further on skip any checkpoint in between: a
+## car taking one would miss it, not count the lap, and drop down the order
+## at the line. Each such checkpoint gets a twin box on the side road, the
+## same fraction of the way along it, that counts as the same checkpoint.
+func _twin_checkpoints() -> void:
+	var roads := main_route.get_parent()
+	if roads == null:
+		return
+	var made := 0
+	for n in roads.get_children():
+		var sr := n as Path3D
+		if sr == null or sr == main_route or sr.curve == null:
+			continue
+		var c := sr.curve
+		var len := c.get_baked_length()
+		if len < 20.0:
+			continue
+		var a := sr.to_global(c.sample_baked(0.0))
+		var b := sr.to_global(c.sample_baked(len))
+		var da := _offset_of(a)
+		var db := _offset_of(b)
+		if a.distance_to(main_route.to_global(main_route.curve.sample_baked(da))) > 25.0 \
+				or b.distance_to(main_route.to_global(main_route.curve.sample_baked(db))) > 25.0:
+			continue   # (doesn't join the main road at both ends)
+		var ra := fposmod(da - _start_offset, _route_len)
+		var span := fposmod(fposmod(db - _start_offset, _route_len) - ra, _route_len)
+		if span < 10.0 or span > _route_len * 0.5:
+			continue
+		for i in range(1, _checkpoints.size()):
+			var k := fposmod(_cp_rel[i] - ra, _route_len)
+			if k <= 3.0 or k >= span - 3.0:
+				continue
+			var cpp := _checkpoints[i].global_position
+			var near := sr.to_global(c.sample_baked(c.get_closest_offset(sr.to_local(cpp))))
+			if near.distance_to(cpp) < 6.0:
+				continue   # (it passes through the box anyway)
+			var d := clampf(k / span * len, 1.0, len - 1.0)
+			var p := sr.to_global(c.sample_baked(d))
+			var q := sr.to_global(c.sample_baked(minf(d + 1.0, len)))
+			var w := float(sr.call("width_at", d)) if sr.has_method("width_at") else 12.0
+			var twin := Area3D.new()
+			twin.name = "Checkpoint%dTwin%d" % [i, made]
+			var cs := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(w + 3.0, 14.0, 4.0)
+			cs.shape = box
+			cs.position = Vector3(0, 5, 0)
+			twin.add_child(cs)
+			twin.collision_mask = _checkpoints[i].collision_mask
+			checkpoints_root.add_child(twin)
+			var fwd := (q - p)
+			fwd.y = 0.0
+			twin.global_transform = Transform3D(Basis.looking_at(fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD, Vector3.UP), p)
+			twin.body_entered.connect(_on_checkpoint.bind(i))
+			made += 1
+	if made > 0:
+		print("  %d checkpoint twin(s) on side roads" % made)
+
+
+## A portal moved a car from `from` to `to` (Portal). Any checkpoints the
+## jump goes over, in order from the car's next one, count as passed; its
+## place along the road jumps with it.
+func teleported(c: RCCar, from: Vector3, to: Vector3) -> void:
+	if main_route == null or state != State.RACING:
+		return
+	var r := _racer_of(c)
+	if r.is_empty() or r.finish_time >= 0.0:
+		return
+	var ra := fposmod(_offset_of(from) - _start_offset, _route_len)
+	var rb := fposmod(_offset_of(to) - _start_offset, _route_len)
+	# Into somewhere off the map (Dudleytown's cursed passage): remember where
+	# it left the course; coming back out, the jump is from there.
+	var from_on := from.distance_to(main_route.to_global(main_route.curve.sample_baked(_offset_of(from)))) < 40.0
+	var to_on := to.distance_to(main_route.to_global(main_route.curve.sample_baked(_offset_of(to)))) < 30.0
+	if from_on and not to_on:
+		r["portal_from"] = ra
+		return
+	if not to_on:
+		return
+	if not from_on:
+		ra = float(r.get("portal_from", -1.0))
+		r.erase("portal_from")
+		if ra < 0.0:
+			return
+	var span := fposmod(rb - ra, _route_len)
+	if span > _route_len * 0.5:
+		return   # (backwards, or the far side of the map: leave it)
+	for _k in _checkpoints.size():
+		var n: int = r.next
+		if n <= 0 or n >= _cp_rel.size():
+			break
+		var k := fposmod(_cp_rel[n] - ra, _route_len)
+		if k > span:
+			break
+		_on_checkpoint(c, n)
+		if int(r.next) == n:
+			break   # (it didn't take)
+	r.rel = rb
+	r["raw_last"] = rb
+	r["jump_t"] = 0.0
 
 
 ## A car that drives past its next checkpoint without touching the box
@@ -986,7 +1118,11 @@ func _human_finished(h: Dictionary) -> void:
 	(h.car as RCCar).controls_enabled = false
 	(h.hud as RaceHUD).set_wrong_way(false)
 	(h.hud as RaceHUD).set_off_track(-1.0)
-	_play("finish")
+	# A fanfare on the podium (or any time-trial finish), the falling jingle
+	# further back.
+	if _is_race:
+		_update_positions(0.0)
+	_play("finish_win" if not _is_race or int(h.place) <= 3 else "finish")
 	if _fireworks.stream:
 		_fireworks.play()   # fireworks over the crowd for your finish
 	if ambience:
@@ -1078,8 +1214,19 @@ func _update_positions(delta: float) -> void:
 		# The closest point on the main road can jump when a car is up on the
 		# high road or flying; ignore sudden leaps that aren't the lap wrapping.
 		var jump := rel - float(r.rel)
+		var raw := rel
 		if absf(jump) > 150.0 and absf(jump) < _route_len - 150.0:
 			rel = float(r.rel) + c.velocity.length() * delta
+			# ...unless the new reading holds steady for half a second: then
+			# it's real (a shortcut, the end of a high road), so take it.
+			var steady := absf(raw - float(r.get("raw_last", raw))) < maxf(c.velocity.length(), 10.0) * delta * 2.5 + 1.0
+			r["jump_t"] = float(r.get("jump_t", 0.0)) + delta if steady else 0.0
+			if float(r.jump_t) > 0.5 and not r.has("portal_from"):
+				rel = raw
+				r["jump_t"] = 0.0
+		else:
+			r["jump_t"] = 0.0
+		r["raw_last"] = raw
 		if state == State.RACING:
 			_passed_beside(r, float(r.rel), rel)
 		r.rel = rel

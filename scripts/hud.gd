@@ -146,11 +146,17 @@ func _process(delta: float) -> void:
 	if _trick_left > 0.0:
 		state = _trick_text
 		key = _trick_key
+	elif car.in_beam():
+		state = "SHAKE LEFT AND RIGHT!" if car.beam_kind == "ufo" else "SHAKE + JUMP!"
+		key = "tractor_beam"
 	elif car.drone_warning_until > Time.get_ticks_msec():
 		state = "DRONE INCOMING!"
 		key = "drone_incoming"
+	elif car.top_warning_until > Time.get_ticks_msec():
+		state = "TOP OF DOOM!"
+		key = "top_incoming"
 	elif car.tractor_until > Time.get_ticks_msec():
-		state = "TRACTOR BEAM!  BOOST + JUMP!"
+		state = "TRACTOR BEAM!"
 		key = "tractor_beam"
 	elif car.is_grinding:
 		state = "GRIND!"
@@ -263,7 +269,7 @@ func _show_status(key: String, text: String, event: bool, delta: float) -> void:
 	if tex:
 		_status.visible = true
 		_status.modulate.a = move_toward(_status.modulate.a, 1.0, delta * 8.0)
-		_state_label.text = ""
+		_state_label.text = text if car.in_beam() else ""   # (in a beam: how to get out)
 	else:
 		# Nothing (or no banner for it): fade the last one out, text fallback.
 		_status.modulate.a = move_toward(_status.modulate.a, 0.0, delta * 6.0)

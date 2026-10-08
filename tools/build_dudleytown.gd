@@ -298,13 +298,14 @@ func _forest() -> void:
 		_rumble("Roots", _xform_on(_nd(spec[0], spec[1])), Vector3(9, 2, 5), g, 0.9)
 	var d := _nd("start", -40.0)
 	while d < _nd("village_in"):
-		if rng.randf() < 0.6:
-			_pothole(_xform_on(d, rng.randf_range(-2.5, 2.5), 0.0).origin, rng.randf_range(0.8, 1.2), rng.randf() < 0.4, g)
+		# (Far fewer since Oct 8: they interrupted the racing too much.)
+		if rng.randf() < 0.12:
+			_pothole(_xform_on(d, rng.randf_range(-2.5, 2.5), 0.0).origin, rng.randf_range(0.8, 1.2), false, g)
 		d += 17.0
 	d = _nd("grave_out", 10.0)
 	while d < road_len - 20.0:
-		if rng.randf() < 0.55:
-			_pothole(_xform_on(d, rng.randf_range(-2.5, 2.5), 0.0).origin, rng.randf_range(0.8, 1.2), rng.randf() < 0.4, g)
+		if rng.randf() < 0.12:
+			_pothole(_xform_on(d, rng.randf_range(-2.5, 2.5), 0.0).origin, rng.randf_range(0.8, 1.2), false, g)
 		d += 19.0
 	# Old lanterns on posts at the blind corners: the only guide.
 	for spec in [["forest", 0.0, 6.5], ["village_in", -10.0, -6.0], ["return", 0.0, -6.5], ["return_w", 0.0, 6.5], ["grave_out", 0.0, 6.5], ["marsh_in", 0.0, -6.0]]:
@@ -473,7 +474,7 @@ func _marsh() -> void:
 	while d < b - 6.0:
 		if rng.randf() < 0.5:
 			_rumble("LoosePlanks%d" % k, _xform_on(d), Vector3(6, 2, 3), g, 0.8)
-		if rng.randf() < 0.3:
+		if rng.randf() < 0.06:
 			_pothole(_xform_on(d, rng.randf_range(-1.2, 1.2), 0.0).origin, 0.8, true, g)
 		d += 9.0
 		k += 1
@@ -589,7 +590,7 @@ func _manor() -> void:
 	# Broken floorboards.
 	d = d0 + 8.0
 	while d < d1 - 8.0:
-		if rng.randf() < 0.45:
+		if rng.randf() < 0.15:
 			_pothole(_xform_on(d, rng.randf_range(-2.0, 2.0), 0.0).origin, 0.9, false, g)
 		d += 6.0
 	# The hazards: a beam that drops, a swinging timber round the hearth, a
@@ -858,6 +859,10 @@ func _mud() -> void:
 	# puts you back on the boards.
 	var ex: Array[Rect2] = [MARSH.grow(4.0)]
 	field.set("exclude_areas", ex)
+	# The fog along the edges (Oct 8): fly off the road and it drags you back.
+	field.set("air_drag", 2.4)
+	var marsh := MARSH.grow(6.0)
+	_fog_curtains(g, 6.0, 8.0, 5.0, Color(0.48, 0.5, 0.5), func(x, z): return not marsh.has_point(Vector2(x, z)) and x < 900.0)
 
 
 ## The tight turn after the DUDLEYTOWN sign: a low wall round the outside

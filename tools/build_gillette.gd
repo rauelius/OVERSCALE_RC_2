@@ -18,7 +18,7 @@ const SPIRAL_R := 10.0
 const CORE_R := 6.6
 const TOWER_TOP := 64.0
 const CASTLE := Rect2(80, -40, 80, 60)   # x, z, w, d of the main block
-const CONS := Rect2(85, 45, 80, 25)      # the conservatory
+const CONS := Rect2(85, 40, 80, 36)      # the conservatory (wider since Oct 8)
 var drain: Dictionary
 var drain_pts: Array = []
 
@@ -118,11 +118,12 @@ func _route() -> void:
 	_pt(66, 52, 44, 9, 8, "", 0, 1, 3)
 	_pt(78, 49, 56, 9, 8)
 	# The conservatory: glass, steam, a slick floor, and fire again.
-	_pt(90, PLATEAU, 58, 9, 10, "cons_in", 0, 0, 0)
-	_pt(107, PLATEAU, 60.5, 9, 10, "", 0, 0, 0)
-	_pt(124, PLATEAU, 56, 9, 10, "", 0, 0, 0)
-	_pt(142, PLATEAU, 60.5, 9, 10, "", 0, 0, 0)
-	_pt(158, PLATEAU, 58, 9, 10, "cons_out", 0, 0, 0)
+	# (Oct 8, Rauel: MUCH wider, so the fire can be driven round.)
+	_pt(90, PLATEAU, 58, 15, 10, "cons_in", 0, 0, 0)
+	_pt(107, PLATEAU, 59, 21, 10, "", 0, 0, 0)
+	_pt(124, PLATEAU, 57.5, 22, 10, "", 0, 0, 0)
+	_pt(142, PLATEAU, 59, 21, 10, "", 0, 0, 0)
+	_pt(158, PLATEAU, 58, 14, 10, "cons_out", 0, 0, 0)
 	# The railway yard, and into the tunnel through the ridge.
 	_pt(176, 47, 62, 10, 7, "rail_yard")
 	_pt(192, 46, 77, 10, 7, "tunnel_in", 0, 0, 0)
@@ -634,8 +635,8 @@ func _conservatory() -> void:
 	# Condensation: wet patches that make you slide.
 	d = d0 + 8.0
 	while d < d1 - 6.0:
-		_pothole(_xform_on(d, rng.randf_range(-2.5, 2.5), 0.0).origin, 1.2, true, g)
-		d += 11.0
+		_pothole(_xform_on(d, rng.randf_range(-6.0, 6.0), 0.0).origin, 1.2, true, g)
+		d += 16.0
 	var steam := Weapons.puffs(Color(0.92, 0.95, 0.97), 30, 4.0, 1.2)
 	steam.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	steam.emission_box_extents = Vector3(30, 0.5, 8)
@@ -647,8 +648,9 @@ func _conservatory() -> void:
 	# Fire, conservatory style: long arms that fill the passage. Pick a
 	# side and time it.
 	var cl := d1 - d0
-	_fire("ConsFire1", d0 + cl * 0.3, 2, 4.6, 0.16, 0.0, g)
-	_fire("ConsFire2", d0 + cl * 0.72, 2, 4.6, 0.16, 0.25, g)
+	# Off to one side each, so there's always a clear way round.
+	_fire("ConsFire1", d0 + cl * 0.3, 2, 4.6, 0.16, 0.0, g, -4.5)
+	_fire("ConsFire2", d0 + cl * 0.72, 2, 4.6, 0.16, 0.25, g, 4.5)
 	_label("THE CONSERVATORY", (_frame(d0 + 2.0)[0] as Vector3) + Vector3(0, 6.5, 0), -(_frame(d0 + 2.0)[1] as Vector3), 70, Color(0.85, 1.0, 0.85), g)
 	# The glass box outside, so it reads as a building from the grounds.
 	_light("ConsLight", Vector3(CONS.get_center().x, PLATEAU + 6.0, CONS.get_center().y), Color(1.0, 0.95, 0.8), 1.5, 40.0, g)

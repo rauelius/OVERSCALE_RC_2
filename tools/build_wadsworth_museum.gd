@@ -18,6 +18,14 @@ const EURO := [Vector3(-90, 4.5, -48), Vector3(120, 9, 32)]      # x -150..-30, 
 const COURT := [Vector3(-135, 7, -107), Vector3(70, 14, 86)]     # x -170..-100, z -150..-64
 const MODERN := [Vector3(-55, 5, -135), Vector3(90, 10, 50)]     # x -100..-10, z -160..-110
 const SITE := Rect2(-200, -190, 280, 330)
+## The void's set pieces (y above V).
+const SPIRAL_UP := Vector3(120, 0, 410)      # centre; 60 out at the bottom, 28 at the top
+const SPIRAL_DOWN := Vector3(-150, 0, 378)   # 28 at the top, 60 at the bottom
+const LOOP1 := Vector3(24, 64, 438)
+const LOOP2 := Vector3(-66, 72, 422)
+const LOOP_R := 11.0
+const LOOP_OFF := 16.0
+var loops: Array = []
 var portal_in: Transform3D
 var portal_out: Transform3D
 
@@ -39,9 +47,9 @@ func _configure() -> void:
 	SUN = {"color": Color(1.0, 0.95, 0.85), "energy": 1.15, "rot": Vector3(-50, 150, 0)}
 	LOOK = {"sky": "qwantani_dusk_2_puresky", "warmth": 0.4, "haze": 0.0006, "nature": true}
 	FOG = {"color": Color(0.8, 0.82, 0.85), "density": 0.00025}
-	CHECKPOINTS = ["start", "grand_hall", "door2", "court", "mirrors", "void", "nebula", "planet", "gravity", "asteroids", "grand_east"]
-	PADS = [["void", 20.0, 0.0], ["gravity", -30.0, 0.0], ["court", -16.0, 0.0]]
-	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.4], [6, 7, 0.5], [8, 9, 0.5]]
+	CHECKPOINTS = ["start", "grand_hall", "door2", "court", "mirrors", "void", "spiral_top", "loop2_out", "spiral_bottom", "asteroids", "grand_east"]
+	PADS = [["void", 20.0, 0.0], ["loop1_in", -24.0, 0.0], ["loop2_in", -24.0, 0.0], ["court", -16.0, 0.0]]
+	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.4], [7, 8, 0.15], [8, 9, 0.5]]
 	AMBIENCE_SPOTS = [["Plaza", Vector3(0, 1, 70)]]
 	WIND_DB = -24.0
 	ROAD_SIDE_COLOR = Color(0.75, 0.72, 0.68)
@@ -82,28 +90,44 @@ func _route() -> void:
 	_pt(-13, 0.5, -140, 9, 1, "door_b", 0, 1, 3)
 	_pt(-6, 0.5, -140, 9, 1, "portal", 1, 0, 0)
 	_pt(-3, 0.5, -140, 9, 1, "", 1, 0, 0)
-	_pt(0, V, 432, 16, 28, "", 1, 0, 0)
-	# Sector 7: the void. A luminous ribbon through space.
-	_pt(0, V, 420, 16, 28, "void", 0, 0, 0)
-	_pt(0, V + 8, 340, 16, 28, "", 0, 0, 0)
-	_pt(-60, V + 22, 280, 16, 28, "nebula", 0, 0, 0)
-	_pt(-150, V + 30, 250, 16, 28, "", 0, 0, 0)
-	_pt(-222, V + 18, 290, 16, 28, "", 0, 0, 0)
-	_pt(-240, V + 2, 360, 16, 28, "", 0, 0, 0)
-	_pt(-190, V - 12, 420, 16, 28, "planet", 0, 0, 0)
-	_pt(-100, V - 6, 440, 16, 28, "", 0, 0, 0)
-	_pt(-40, V + 12, 390, 16, 28, "", 0, 0, 0)
-	_pt(15, V + 24, 352, 16, 28, "over", 0, 0, 0)
-	_pt(70, V + 24, 320, 16, 28, "", 0, 0, 0)
-	_pt(140, V + 28, 300, 16, 28, "gravity", 0, 0, 0)
-	_pt(205, V + 14, 232, 16, 28, "", 0, 0, 0)
-	_pt(228, V, 150, 16, 28, "", 0, 0, 0)
-	_pt(178, V - 10, 92, 16, 28, "asteroids", 0, 0, 0)
-	_pt(100, V - 4, 72, 16, 28, "", 0, 0, 0)
-	_pt(40, V + 6, 110, 16, 28, "", 0, 0, 0)
-	_pt(4, V + 10, 160, 16, 28, "light", 0, 0, 0)
-	_pt(0, V + 10, 182, 16, 28, "return", 1, 0, 0)
-	_pt(0, V + 10, 186, 16, 28, "", 1, 0, 0)
+	_pt(232, V, 470, 16, 28, "", 1, 0, 0)
+	# Sector 7: the void (Oct 8, Rauel's layout). A luminous ribbon through
+	# space: a spiral climbing round and in (wide to narrow), a straight, a
+	# loop, a straight, another loop, a straight, a spiral winding down and
+	# out (narrow to wide), a straight, a few turns, and the white light.
+	_pt(215, V, 470, 16, 28, "void", 0, 0, 3)
+	_pt(170, V, 470, 16, 28, "", 0, 0, 3)
+	_pt(140, V, 470, 16, 28, "spiral_in", 0, 0, 3)
+	_coil(Vector2(SPIRAL_UP.x, SPIRAL_UP.z), 90.0, 810.0, 60.0, 28.0, 0.0, 64.0, "spiral_up", "spiral_top")
+	_pt(92, V + 64, 438, 16, 28, "", 0, 0, 3)
+	_pt(56, V + 64, 438, 14, 28, "straight1", 0, 0, 3)
+	# (The road stops where each loop's own run-up starts, 6 before it, and
+	# starts again where its run-out ends: no overlap to flicker.)
+	_pt(LOOP1.x + 6.0, V + LOOP1.y, LOOP1.z, 12, 28, "loop1_in", 1, 0, 3)
+	var x1 := _loop_points(Vector3(LOOP1.x, V + LOOP1.y, LOOP1.z), Vector3(-1, 0, 0), Vector3(0, 0, -1), LOOP_R, LOOP_OFF, 12.0, 28, "loop1")
+	_pt(x1.x - 6.0, x1.y, x1.z, 12, 28, "", 0, 0, 3)
+	_pt(x1.x - 30.0, x1.y + 3.0, x1.z, 14, 28, "straight2", 0, 0, 3)
+	_pt(LOOP2.x + 22.0, V + LOOP2.y, LOOP2.z, 14, 28, "", 0, 0, 3)
+	_pt(LOOP2.x + 6.0, V + LOOP2.y, LOOP2.z, 12, 28, "loop2_in", 1, 0, 3)
+	var x2 := _loop_points(Vector3(LOOP2.x, V + LOOP2.y, LOOP2.z), Vector3(-1, 0, 0), Vector3(0, 0, -1), LOOP_R, LOOP_OFF, 12.0, 28, "loop2")
+	_pt(x2.x - 6.0, x2.y, x2.z, 12, 28, "", 0, 0, 3)
+	_pt(x2.x - 12.0, x2.y, x2.z, 12, 28, "loop2_out", 0, 0, 3)
+	_pt(x2.x - 30.0, x2.y, x2.z, 14, 28, "straight3", 0, 0, 3)
+	_pt(SPIRAL_DOWN.x + 22.0, x2.y, SPIRAL_DOWN.z + 28.0, 16, 28, "spiral_down_in", 0, 0, 3)
+	_coil(Vector2(SPIRAL_DOWN.x, SPIRAL_DOWN.z), 90.0, 810.0, 28.0, 60.0, x2.y - V, 4.0, "spiral_down", "spiral_bottom")
+	# A straight, a few turns, the asteroids, and into the light.
+	_pt(-196, V + 3, 440, 16, 28, "", 0, 0, 3)
+	_pt(-238, V + 1, 428, 16, 28, "", 0, 0, 3)
+	_pt(-266, V - 2, 394, 16, 28, "", 0, 0, 3)
+	_pt(-262, V - 4, 346, 16, 28, "", 0, 0, 3)
+	_pt(-232, V - 4, 312, 16, 28, "asteroids", 0, 0, 3)
+	_pt(-188, V - 2, 292, 16, 28, "", 0, 0, 3)
+	_pt(-140, V, 298, 16, 28, "", 0, 0, 3)
+	_pt(-90, V + 4, 300, 16, 28, "final", 0, 0, 3)
+	_pt(-20, V + 8, 300, 16, 28, "", 0, 0, 3)
+	_pt(38, V + 10, 300, 16, 28, "light", 0, 0, 3)
+	_pt(60, V + 10, 300, 16, 28, "return", 1, 0, 0)
+	_pt(64, V + 10, 300, 16, 28, "", 1, 0, 0)
 	# Sector 8-9: back in the Grand Hall's east aisle, out to the plaza.
 	_pt(28, 0.5, -66, 12, 11, "", 1, 0, 0)
 	_pt(28, 0.5, -54, 12, 11, "grand_east", 0, 1, 3)
@@ -113,6 +137,19 @@ func _route() -> void:
 	_pt(24, 0.5, 72, 14, 8, "", 0, 1, 3)
 	_pt(6, 0.5, 92, 14, 8, "", 0, 1, 3)
 	_close()
+
+
+## A spiral round centre `c` (x, z): from angle a0 to a1 (degrees, every
+## 12), the radius going r0 to r1 and the height y0 to y1 (above V).
+## Barriers both sides (it's a long way down).
+func _coil(c: Vector2, a0: float, a1: float, r0: float, r1: float, y0: float, y1: float, mid_name: String, end_name: String) -> void:
+	var n := int(absf(a1 - a0) / 12.0)
+	for i in range(1, n + 1):
+		var k := float(i) / n
+		var a := deg_to_rad(lerpf(a0, a1, k))
+		var r := lerpf(r0, r1, k)
+		var nm := end_name if i == n else (mid_name if i == n / 2 else "")
+		_pt(c.x + r * cos(a), V + lerpf(y0, y1, smoothstep(0.0, 1.0, k) * 0.3 + k * 0.7), c.y + r * sin(a), 16, 28, nm, 0, 0, 3)
 
 
 # ---------------------------------------------------------------- ground
@@ -300,6 +337,7 @@ func _euro_wing() -> void:
 	for i in 5:
 		_light("EuroLight%d" % i, Vector3(-140.0 + i * 25.0, 7.0, c.z), Color(1.0, 0.88, 0.7), 1.4, 18.0, g)
 	_audio_zone("EuroEcho", c, s, ["echo"], g)
+	_indoors("EuroIndoors", c, s, g)
 
 
 func _sculpture_court() -> void:
@@ -377,7 +415,8 @@ func _modern_wing() -> void:
 		_light("RoomLight%d" % i, Vector3(-92.0 + i * 12.0, 7.0, -134.0), cols[i], 2.2, 14.0, g)
 	for i in 6:
 		var p := Vector3(-95.0 + i * 13.0, 0.5, -152.0 if i % 2 == 0 else -116.0)
-		if _road_clear(p.x, p.z) > 2.0:
+		# (Well clear of the road: tilted, they used to hang out over it.)
+		if _road_clear(p.x, p.z) > 5.5:
 			var b := Basis(Vector3.UP, i * 0.7) * Basis(Vector3.RIGHT, 0.4)
 			_own(_mi("Form%d" % i, _box(Vector3(3, 3, 3)), _mat(cols[i % 3], 0.2, 0.0, 0.6), Transform3D(b, p + Vector3(0, 3.0, 0))), g)
 	# The mirror room: polished walls along the line, lit floor edges, and
@@ -407,6 +446,21 @@ func _modern_wing() -> void:
 		d += 4.0
 	_label("MIRROR ROOM", _frame(m0)[0] + Vector3(0, 7.6, 0), -(_frame(m0)[1] as Vector3), 50, Color(0.2, 0.2, 0.25), g)
 	_audio_zone("ModernEcho", c, s, ["echo"], g)
+	_indoors("ModernIndoors", c, s, g)
+
+
+## Indoors (Oct 8): the low sun came in through the doorways and lit the
+## gallery walls in jagged patches. Inside, no sun: just the room's lights.
+func _indoors(node_name: String, c: Vector3, s: Vector3, parent: Node) -> void:
+	var dz := Area3D.new()
+	dz.name = node_name
+	dz.set_script(load("res://scripts/dark_zone.gd"))
+	dz.set("size", s - Vector3(2, 0, 2))
+	dz.set("ambient", 0.55)
+	dz.set("sun", 0.0)
+	dz.set("fade", 0.6)
+	dz.position = c
+	_own(dz, parent)
 
 
 func _the_door() -> void:
@@ -473,18 +527,25 @@ func _the_void() -> void:
 	# bust, a painting - slowly turning.
 	var gold := _mat(Color(0.85, 0.68, 0.3), 0.3, 0.8, 0.4)
 	var marble := _mat(Color(0.92, 0.9, 0.86), 0.4, 0.0, 0.2)
-	for i in 14:
-		var d := lerpf(_nd("void", 30.0), _nd("light", -30.0), float(i) / 13.0)
+	var placed := 0
+	for i in 40:
+		if placed >= 14:
+			break
+		var d := lerpf(_nd("void", 30.0), _nd("light", -30.0), float(i) / 39.0)
 		var f := _frame(d)
 		var side := -1.0 if i % 2 == 0 else 1.0
-		var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * rng.randf_range(18.0, 40.0) + Vector3(0, rng.randf_range(-8.0, 22.0), 0)
+		var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * rng.randf_range(24.0, 44.0) + Vector3(0, rng.randf_range(-10.0, 18.0), 0)
+		# (Clear of every turn of the spirals and of the loops.)
+		if _void_clear(p) < 18.0:
+			continue
+		placed += 1
 		var n := Node3D.new()
 		n.name = "Drift%d" % i
 		n.set_script(load("res://scripts/spinner.gd"))
 		n.set("axis", Vector3(rng.randf(), 1.0, rng.randf()).normalized())
 		n.set("speed", rng.randf_range(0.02, 0.06))
 		n.position = p
-		var sc := rng.randf_range(1.0, 3.5)
+		var sc := rng.randf_range(0.9, 2.0)
 		match i % 4:
 			0:
 				for e in 4:
@@ -504,12 +565,12 @@ func _the_void() -> void:
 	var debris: Array = []
 	for i in 400:
 		var p := VOID_C + Vector3(rng.randf_range(-330, 330), rng.randf_range(-90, 140), rng.randf_range(-260, 260))
-		if _clear3(p) < 6.0:
+		if _void_clear(p) < 7.0:
 			continue
 		var r := rng.randf_range(0.5, 3.0)
 		debris.append(Transform3D(Basis.from_scale(Vector3(r, r * 0.7, r * 1.2)).rotated(Vector3(0.3, 1, 0.2).normalized(), rng.randf() * TAU), p))
 	_scatter("Debris", _sphere(1.0, 6), _mat(Color(0.45, 0.4, 0.42), 0.9), debris, [], g)
-	var nf := _frame(_nd("nebula"))
+	var nf := _frame(_nd("spiral_up"))
 	for i in 6:
 		var holder := Node3D.new()
 		holder.name = "Storm%d" % i
@@ -524,22 +585,28 @@ func _the_void() -> void:
 		holder.add_child(l)
 		holder.add_child(_mi("Bolt", _box(Vector3(0.3, 18.0, 0.3)), _mat(Color(0.8, 0.9, 1.0), 0.2, 0.0, 6.0), Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.4, 0.4)), Vector3.ZERO)))
 		_own(holder, g)
-	# Gravity wells: you're pulled sideways (the streaks show which way).
-	for spec in [["gravity", -10.0, 1.0], ["gravity", 30.0, -1.0], ["planet", 0.0, 1.0]]:
-		var d := _nd(spec[0], float(spec[1]))
-		var f := _frame(d)
-		var w := Area3D.new()
-		w.name = "GravityWell"
-		w.set_script(load("res://scripts/wind_zone.gd"))
-		w.set("size", Vector3(26, 14, 26))
-		w.set("direction", (f[2] as Vector3) * float(spec[2]))
-		w.set("strength", 24.0)
-		w.set("gust", 0.6)
-		w.set("air_factor", 1.0)
-		w.position = (f[0] as Vector3) + Vector3(0, 4, 0)
-		_own(w, g)
-		_own(_mi("WellCore", _sphere(4.0, 14), _mat(Color(0.05, 0.0, 0.1), 0.1, 0.0, 0.0), Transform3D(Basis.IDENTITY, (f[0] as Vector3) + (f[2] as Vector3) * float(spec[2]) * 34.0 + Vector3(0, 6, 0))), g)
-		_own(_mi("WellHalo", _cyl(9.0, 0.3, -1.0, 32), _mat(Color(0.9, 0.5, 1.0, 0.5), 0.2, 0.0, 2.0), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), (f[0] as Vector3) + (f[2] as Vector3) * float(spec[2]) * 34.0 + Vector3(0, 6, 0))), g)
+	# The two loops (the route goes round them; these are the loops).
+	var ribbon := _mat(Color(0.35, 0.85, 1.0), 0.3, 0.1)
+	ribbon.emission_enabled = true
+	ribbon.emission = Color(0.3, 0.75, 1.0)
+	ribbon.emission_energy_multiplier = 0.45
+	for spec in [["Loop1", LOOP1], ["Loop2", LOOP2]]:
+		var e := Vector3(spec[1].x, V + spec[1].y, spec[1].z)
+		_vertical_loop(String(spec[0]), e, Vector3(-1, 0, 0), Vector3(0, 0, -1), LOOP_R, LOOP_OFF, 12.0, g, ribbon, 96, 0.0, 0.0)
+		var halo := TorusMesh.new()
+		halo.inner_radius = LOOP_R + 2.4
+		halo.outer_radius = LOOP_R + 3.0
+		halo.rings = 48
+		for zo: float in [0.0, -LOOP_OFF]:
+			_own(_mi("LoopHalo", halo, _mat(Color(0.6, 0.9, 1.0), 0.2, 0.0, 3.0), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), e + Vector3(0, LOOP_R, zo + 4.0 * signf(zo + 0.01)))), g)
+	# The spirals' cores: a slow column of light up each one.
+	for c: Vector3 in [SPIRAL_UP, SPIRAL_DOWN]:
+		var core := _mat(Color(0.6, 0.85, 1.0, 0.18), 0.5, 0.0, 2.0)
+		core.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		core.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		core.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_own(_mi("SpiralCore", _cyl(6.0, 110.0, 2.5, 24), core, Transform3D(Basis.IDENTITY, Vector3(c.x, V + 34.0, c.z))), g)
+		_light("SpiralLight", Vector3(c.x, V + 36.0, c.z), Color(0.6, 0.85, 1.0), 4.0, 70.0, g)
 	# Asteroids drifting across the ribbon on set paths.
 	var af := _frame(_nd("asteroids"))
 	var ap: Vector3 = af[0]
@@ -578,6 +645,21 @@ func _the_void() -> void:
 	pb.transform = Transform3D(Basis.looking_at(Vector3(lf[1].x, 0, lf[1].z).normalized(), Vector3.UP), lp + Vector3(0, -1.0, 0))
 	_own(pb, g)
 	_sfx_loop("VoidHum", "res://assets/sfx/hum_loop.wav", VOID_C + Vector3(0, 10, 0), -14.0, 200.0, g)
+
+
+## How far `p` is from the void's road (every turn of it, at any height
+## nearby) and from the loops.
+func _void_clear(p: Vector3) -> float:
+	var best := 9999.0
+	for s in dense:
+		var q: Vector3 = s.p
+		if q.y > -100.0 or absf(q.y - p.y) > 14.0:
+			continue
+		best = minf(best, Vector2(q.x - p.x, q.z - p.z).length() - float(s.w) * 0.5)
+	for l: Vector3 in [LOOP1, LOOP2]:
+		var lc := Vector3(l.x, V + l.y + LOOP_R, l.z - LOOP_OFF * 0.5)
+		best = minf(best, p.distance_to(lc) - LOOP_R - 8.0)
+	return best
 
 
 func _city() -> void:

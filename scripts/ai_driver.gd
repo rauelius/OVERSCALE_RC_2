@@ -43,6 +43,9 @@ var _plan_off_time := 0.0 # after a crash, take the main road for a while
 var _item_hold := 0.0     # how long we've held the current item
 ## Whether this bot notices gum drops on the road (some don't, now and then).
 var _sees_gum := true
+var _shake_t := 0.0
+var _off_time := 0.0      # seconds spent off the road, outside its barriers
+var _off_tick := 0
 var _gum_glance := 0.0
 var _waiting := false     # holding back for a timed hazard's gap
 var _wait_time := 0.0
@@ -85,6 +88,15 @@ func _physics_process(delta: float) -> void:
 
 	if car.is_grinding:
 		_balance(input)
+		car.bot_input = input
+		return
+	if car.in_beam():
+		# Held in a beam: shake left and right (and jump) to get out.
+		_shake_t += delta
+		var sgn := 1.0 if fmod(_shake_t, 0.6) < 0.3 else -1.0
+		input["steer_left" if sgn > 0.0 else "steer_right"] = 1.0
+		if car.beam_kind == "drone" and fmod(_shake_t, 1.0) < 0.1:
+			input["jump"] = 1.0
 		car.bot_input = input
 		return
 
@@ -251,6 +263,7 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 		return
 	var fire := false
 	var back := false
+	var ahead := false
 	match car.item:
 		"shield":
 			fire = true
@@ -260,25 +273,32 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 				fire = true
 				back = true
 		"balloon":
-			fire = _target_ahead(26.0, 0.2, 12.0) or _item_hold > 12.0   # where the lob lands
-			if not fire and _item_hold > 2.0 and _target_behind(18.0, 0.25, 3.0):
+			fire = _target_ahead(26.0, 0.2, 12.0)   # where the lob lands
+			ahead = fire
+			if not fire and (_item_hold > 12.0 or (_item_hold > 2.0 and _target_behind(18.0, 0.25, 3.0))):
 				fire = true   # drop it in front of whoever's on our tail
-				back = true
 		"gum":
 			if car.gum_drops.is_empty():
 				fire = true   # out they come: a defense straight away
 			elif _target_ahead(32.0, 0.15, 10.0):
 				fire = true   # lob one in front of whoever's ahead
+				ahead = true
 			elif _item_hold > 2.0 and _target_behind(14.0, 0.25, 3.0):
 				fire = true   # drop one in the face of whoever's on our tail
-				back = true
 			elif _item_hold > 20.0:
 				fire = true
-				back = true
 		"surge":
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
 		"drone":
 			fire = _item_hold > 1.5 and Weapons.can_use(car)
+		"top":
+			if _item_hold > 1.2 and TopOfDoom.pick_target(car, false) != null:
+				fire = true
+			elif _item_hold > 3.0 and _target_behind(30.0, 0.3, 3.0):
+				fire = true
+				back = true
+			elif _item_hold > 14.0:
+				fire = true
 		"sus":
 			# Huge speed: only where there's room for it (or it's been held a while).
 			fire = (clear_straight or _item_hold > 10.0) and car.is_on_floor() and not car.is_grinding
@@ -286,6 +306,8 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 		input["use_item"] = 1.0
 		if back:
 			input["aim_back"] = 1.0
+		if ahead:
+			input["aim_ahead"] = 1.0
 		if car.item == "gum":
 			_item_hold = 0.0   # (a pause before the next one)
 
@@ -497,6 +519,23 @@ func _check_stuck(delta: float, speed: float, main_dist: float, high_dist: float
 	_stuck_time = _stuck_time + delta if speed < 4.0 and not _waiting and car.held_left <= 0.0 else 0.0
 	var lost := minf(main_dist, high_dist) > 35.0
 	_lost_time = _lost_time + delta if lost else 0.0
+	# Out past the barriers (scraping along the outside of one, trying to get
+	# back in): after a few seconds, put back on the road.
+	# (Checked every 6th tick: finding the road's width costs a lookup.)
+	_off_tick += 1
+	if _off_tick % 6 == 0:
+		var outside := false
+		if main_dist > 7.0 and high_dist > 8.0 and car.is_on_floor() and car.held_left <= 0.0 and car.cannon_left <= 0.0:
+			var md := _offset_on(main_route, car.global_position)
+			var half := float(main_route.call("width_at", md)) * 0.5 if main_route.has_method("width_at") else 8.0
+			outside = main_dist > half + 4.0 and not _on_any_road()
+		_off_time = _off_time + delta * 6.0 if outside else 0.0
+	if _off_time > 3.0:
+		_off_time = 0.0
+		if OS.has_environment("AIDBG"):
+			print("AIDBG %s off-road reset at %s main_dist %.1f" % [car.name, car.global_position.round(), main_dist])
+		_reset()
+		return
 	if _stuck_time > 4.0 or _lost_time > 3.0:
 		_reset()
 
@@ -504,7 +543,43 @@ func _check_stuck(delta: float, speed: float, main_dist: float, high_dist: float
 ## Moving but getting nowhere (circling, pinned somewhere inside something
 ## that moves, wedged while the wheels spin): if a long while passes without
 ## 15 m of headway along the road, start again from the checkpoint.
+## Going round in circles (a spiral, a loop, back and forth along a wall)
+## isn't progress: if the race's own count of how far along we are hasn't
+## gone up by 15 m in 25 s, start again from the checkpoint.
+var _best_p := -INF
+var _best_t := 0.0
+var _rm: Node
+
+func _check_circles(delta: float) -> void:
+	if _rm == null:
+		_rm = get_tree().get_first_node_in_group("race_manager")
+		if _rm == null:
+			return
+	if int(_rm.get("state")) != 1 or car.held_left > 0.0 or car.in_beam():
+		_best_t = 0.0
+		return
+	var p := -INF
+	for r in _rm.get("racers"):
+		if r.car == car:
+			p = float(r.progress)
+			if float(r.finish_time) >= 0.0:
+				return
+			break
+	if p > _best_p + 15.0:
+		_best_p = p
+		_best_t = 0.0
+		return
+	_best_t += delta
+	if _best_t > 25.0:
+		_best_t = 0.0
+		_best_p = p
+		if OS.has_environment("AIDBG"):
+			print("AIDBG %s no progress in 25 s at %s" % [car.name, car.global_position.round()])
+		_reset()
+
+
 func _check_progress(delta: float, main_d: float) -> void:
+	_check_circles(delta)
 	var gain := absf(main_d - _prog_anchor)
 	gain = minf(gain, _route_len - gain)
 	if _prog_anchor < 0.0 or gain > 15.0 or _waiting or car.held_left > 0.0 or car.cannon_left > 0.0 or car.is_grinding:
@@ -523,9 +598,29 @@ func _reset() -> void:
 	car.respawn()
 
 
+## Is there road (any RoadPath: main, side, high) right under the car?
+func _on_any_road() -> bool:
+	var from := car.global_position + car.global_basis.y * 0.8
+	var q := PhysicsRayQueryParameters3D.create(from, from - car.global_basis.y * 3.0)
+	q.exclude = [car.get_rid()]
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	var n := hit.collider as Node
+	for _i in 3:
+		if n == null:
+			return false
+		if n is Path3D:
+			return true
+		n = n.get_parent()
+	return false
+
+
 ## Back at a checkpoint after a crash or fall: settle down, skip the stunt
 ## route this time round, drive down the middle for a bit.
 func _on_respawned() -> void:
+	_best_p = -INF
+	_best_t = 0.0
 	_prog_anchor = -1.0
 	_stuck_time = 0.0
 	_lost_time = 0.0

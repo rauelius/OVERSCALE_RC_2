@@ -35,6 +35,7 @@ func _on_body(body: Node) -> void:
 	if car == null or _recent.has(car):
 		return
 	_recent[car] = 1.0
+	var from := car.global_position
 	var spd := maxf(car.speed, 12.0)
 	# Keep any sideways offset through the doorway.
 	var lp := global_transform.affine_inverse() * car.global_position
@@ -43,6 +44,11 @@ func _on_body(body: Node) -> void:
 	car.global_transform = out
 	car.velocity = -out.basis.z * spd
 	car.speed = spd
+	# A shortcut through somewhere else: the race counts the checkpoints it
+	# jumps over, and the car's place follows it at once.
+	var rm := get_tree().get_first_node_in_group("race_manager")
+	if rm and rm.has_method("teleported"):
+		rm.teleported(car, from, out.origin)
 	car.set_respawn_point(out)
 	car.reset_physics_interpolation()
 	if not car.bot:

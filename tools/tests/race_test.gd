@@ -108,6 +108,20 @@ func _physics_process(_d: float) -> bool:
 			if (sp > c.boost_speed * 1.6 or jump > maxf(c.boost_speed * 1.6, 60.0) / 60.0 * 1.5) and f > cool:
 				_spike_cool[nm] = f + 30
 				print("SPIKE f=%d %s speed %.0f (boost %.0f) jump %.1f at %s vel %s floor %s grind %s wallride %.1f held %.1f cannon %.1f hyper %s sus %s ext %s surf %s speedvar %.0f air %.1f" % [f, nm, sp, c.boost_speed, jump, c.global_position.round(), c.velocity.round(), c.is_on_floor(), c.is_grinding, c.wall_ride_left, c.held_left, c.cannon_left, c.is_hyper, c.is_sus(), c.external_velocity.round(), c.surface, c.speed, c.air_time() if c.has_method("air_time") else -1.0])
+	# LAUNCH=1: report any car thrown well up into the air (more than 4 m
+	# over the road below it) where it isn't on a cannon flight.
+	if OS.has_environment("LAUNCH") and f > 3 and f % 6 == 0:
+		for r in rm.racers:
+			var c := r.car as RCCar
+			if not c.is_inside_tree() or c.is_on_floor() or c.cannon_left > 0.0:
+				continue
+			var nm: String = r.name
+			var off := route.curve.get_closest_offset(route.to_local(c.global_position))
+			var rp := route.to_global(route.curve.sample_baked(off))
+			var h := c.global_position.y - rp.y
+			if h > 4.0 and Vector2(rp.x - c.global_position.x, rp.z - c.global_position.z).length() < 20.0 and f > int(_spike_cool.get(nm + "L", 0)):
+				_spike_cool[nm + "L"] = f + 120
+				print("LAUNCH f=%d %s %.1f m up at %s (road offset %.0f) vel %s air %.1f" % [f, nm, h, c.global_position.round(), off, c.velocity.round(), c.air_time()])
 	if f == 2:
 		for r in rm.racers:
 			var nm: String = r.name
@@ -172,7 +186,7 @@ func _physics_process(_d: float) -> bool:
 	if f % 1200 == 0:
 		var line := "f=%d t=%.0f |" % [f, rm.race_time]
 		for r in rm.racers:
-			line += " %s L%d cp%d p=%.0f spd=%.0f |" % [r.name, r.laps_done, r.next, r.progress, (r.car as RCCar).velocity.length()]
+			line += " %s L%d cp%d p=%.0f spd=%.0f%s |" % [r.name, r.laps_done, r.next, r.progress, (r.car as RCCar).velocity.length(), (" @" + str((r.car as Node3D).global_position.round())) if OS.has_environment("POS") else ""]
 		events.append(line)
 	# Anyone crawling? Say where (every 5 s).
 	if f > 400 and f % 300 == 0:

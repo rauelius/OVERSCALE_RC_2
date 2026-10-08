@@ -255,6 +255,10 @@ var engine_voice := ""
 @export var slam_speed := 32.0
 ## How far away a wall can be and still be slammed onto.
 @export var slam_reach := 7.0
+## Slamming onto a wall (steer toward it while slamming). Off since Oct 8
+## (Rauel: it fired by accident and threw the car about); the slam straight
+## down onto the road stays.
+@export var wall_slam := false
 ## How long any wall holds you after a slam (purple magnetic surfaces hold
 ## you for good). Drop below wall_ride_min_speed and you fall off.
 @export var wall_ride_time := 4.0
@@ -389,6 +393,18 @@ var offtrack_excused_until := 0
 var mud_until := 0
 ## Seconds something else is holding (and moving) the car; see hold().
 var held_left := 0.0
+## In a beam (the Drone Attack's red laser, Captain Kidd's UFO): lifted off
+## the road and held there for `beam_left` seconds. Shaking the stick left
+## and right (and, for the drone, jumping) fills `beam_struggle`; at 1 you
+## break free. Whoever holds the car sets `beam_point` and hears the result
+## from `beam_ended(escaped)`.
+var beam_left := 0.0
+var beam_struggle := 0.0
+var beam_kind := ""
+var beam_point := Vector3.ZERO
+var _beam_side := 0
+var _beam_t := 0.0
+signal beam_ended(escaped: bool)
 ## Speed going into this frame's move (before any wall took it off): what
 ## breakable things measure a hit by.
 var impact_speed := 0.0
@@ -430,6 +446,8 @@ var rc_rig: RCRig
 var _shell_lift := 0.0
 ## A Drone Attack is coming for this car until this time (msec): HUD warning.
 var drone_warning_until := 0
+## A Top of Doom is after this car until this time.
+var top_warning_until := 0
 ## True while hyper boost is on (see hyper_window).
 var is_hyper := false
 var _clock := 0.0
@@ -635,6 +653,12 @@ func _physics_process(delta: float) -> void:
 	if bot:
 		_bot_last = _bot_now
 		_bot_now = bot_input.duplicate()
+	if not bot and controls_enabled and held_left <= 0.0 and _just_pressed("reset"):
+		respawn()   # (the Back / Select button, or R)
+		return
+	if beam_left > 0.0:
+		_update_beam(delta)
+		return
 	if held_left > 0.0:
 		# Something has hold of us (a hand, a head, a hook, a tractor beam):
 		# it moves the car; we just wait.
@@ -747,6 +771,9 @@ func respawn() -> void:
 	if sus_left > 0.0:
 		sus_left = 0.001   # ends on the next tick
 	external_velocity = Vector3.ZERO
+	if beam_left > 0.0:
+		beam_left = 0.0
+		beam_ended.emit(true)
 	_gum_left = 0.0
 	if not gum_drops.is_empty() and item == "gum":
 		set_item("")   # (a reset loses the trailing gum drops, item and all)
@@ -974,6 +1001,8 @@ func _check_crest(on_floor: bool, delta: float) -> void:
 	# Height (relative to now) a free car would be at after t, and where the
 	# ground will be.
 	var free_h := along.y * t - 0.5 * gravity * t * t
+	if sus_left > 0.0:
+		return   # Track-Sus sticks to the road (at its speed every crest was a launch)
 	if ahead - here < free_h - crest_margin:
 		_launch_left = 0.12
 		floor_snap_length = 0.0
@@ -1002,7 +1031,7 @@ func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 	is_hovering = false
 	_trick_pitch = 0.0
 	# Steering toward a wall that's close by? Slam onto it.
-	if absf(steer) > 0.3:
+	if wall_slam and absf(steer) > 0.3:
 		var side := -global_basis.x * signf(steer)   # steer > 0 is left
 		side.y = 0.0
 		if side.length() > 0.1:
@@ -1275,6 +1304,12 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 			return
 		else:
 			cannon_left = 0.0   # touched down
+			# Land flat: no bounce back up off the landing (Powder Ridge's
+			# summit), and stick to the road straight away.
+			away_speed = 0.0
+			velocity = along
+			_launch_left = 0.0
+			floor_snap_length = _snap_length
 	if on_floor:
 		is_hovering = false
 		var current_grip := (drift_grip if is_drifting else grip) * float(_feel()[0])
@@ -1730,10 +1765,10 @@ func _update_visuals(steer: float, delta: float) -> void:
 		_spin_angle += delta * TAU * turns / maxf(_spin_total, 0.1)
 		_body.rotation.y = wrapf(_spin_angle, -PI, PI)
 	if _bubble:
-		var pulse := 0.25 + 0.08 * sin(Time.get_ticks_msec() * 0.008)
+		var pulse := 1.0
 		if shield_left < 2.0:
-			pulse *= 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03)   # about to run out
-		(_bubble.material_override as StandardMaterial3D).albedo_color.a = pulse
+			pulse = 0.35 + 0.65 * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03))   # about to run out
+		(_bubble.material_override as ShaderMaterial).set_shader_parameter("strength", pulse)
 
 	for wheel in _front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, steer * 0.45, t)
@@ -1806,7 +1841,7 @@ func in_cannon_flight() -> bool:
 ## A hit spins you out for `seconds` (default spin_time). Returns false if
 ## something stopped it (a shield, a surge, already spinning).
 func take_hit(seconds := -1.0) -> bool:
-	if in_cannon_flight():
+	if in_cannon_flight() or beam_left > 0.0:
 		return false
 	if shield_left > 0.0:
 		_drop_shield()
@@ -1852,17 +1887,47 @@ func raise_shield() -> void:
 		var s := SphereMesh.new()
 		s.radius = 1.0
 		s.height = 2.0
+		s.radial_segments = 32
+		s.rings = 16
 		_bubble.mesh = s
-		var m := Weapons.flat_material(Weapons.COLORS.shield, 0.3, 0.9)
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/shield_bubble.gdshader")
+		m.set_shader_parameter("color", Weapons.COLORS.shield)
 		_bubble.material_override = m
 		_bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_bubble.scale = Vector3(0.62, 0.48, 1.0) * model_length * 0.62
-		_bubble.position = Vector3(0, model_length * 0.2, 0)
+		# Big enough for the whole car, wheels and all (some are wide and tall).
+		var box := _visual_box()
+		var half := box.size * 0.5 * Vector3(1.32, 1.45, 1.22) + Vector3.ONE * 0.12
+		half.x = maxf(half.x, model_length * 0.4)
+		half.y = maxf(half.y, model_length * 0.32)
+		half.z = maxf(half.z, model_length * 0.62)
+		_bubble.scale = half
+		_bubble.position = box.get_center()
 		_body.add_child(_bubble)
 	shield_changed.emit(true)
 	Weapons.play_at(get_parent(), global_position, "shield_up", -2.0)
+
+
+## The car's look (body, shell, wheels) as a box in the Body's space.
+var _vbox := AABB()
+
+func _visual_box() -> AABB:
+	if _vbox.size != Vector3.ZERO:
+		return _vbox
+	var first := true
+	var inv := _body.global_transform.affine_inverse()
+	for n in _body.find_children("*", "VisualInstance3D", true, false):
+		if n == _bubble or not (n as Node3D).visible or n is GPUParticles3D or n is CPUParticles3D:
+			continue
+		var vi := n as VisualInstance3D
+		var b := (inv * vi.global_transform) * vi.get_aabb()
+		if b.size.length() > model_length * 4.0:
+			continue   # (an effect, not the car)
+		_vbox = b if first else _vbox.merge(b)
+		first = false
+	if first:
+		_vbox = AABB(Vector3(-model_length * 0.3, 0.0, -model_length * 0.5), Vector3(model_length * 0.6, model_length * 0.4, model_length))
+	return _vbox
 
 
 func _drop_shield() -> void:
@@ -1880,6 +1945,67 @@ func is_spinning() -> bool:
 ## Holding down (stick down / K) while using an item fires it backward.
 func aiming_back() -> bool:
 	return _strength("aim_back") > 0.5
+
+
+## Holding up (stick up / I) while using a balloon or a gum drop throws it
+## ahead (they drop behind you otherwise).
+func aiming_ahead() -> bool:
+	return _strength("aim_ahead") > 0.5
+
+
+func in_beam() -> bool:
+	return beam_left > 0.0
+
+
+## Caught in a beam: held (rising toward `point`) for `seconds`. `kind`:
+## "drone" (jumping helps you out too) or "ufo".
+func beam_hold(seconds: float, point: Vector3, kind: String) -> void:
+	if is_grinding:
+		_end_grind(Vector3.ZERO)
+	is_hovering = false
+	is_drifting = false
+	is_boosting = false
+	beam_left = seconds
+	beam_struggle = 0.0
+	beam_kind = kind
+	beam_point = point
+	_beam_side = 0
+	_beam_t = 0.0
+	speed = 0.0
+	velocity = Vector3.ZERO
+	negative_effect.emit()
+
+
+func _update_beam(delta: float) -> void:
+	beam_left -= delta
+	_beam_t += delta
+	var s := _axis("steer_right", "steer_left")
+	var side := 0 if absf(s) < 0.5 else (1 if s > 0.0 else -1)
+	if side != 0 and side != _beam_side:
+		beam_struggle += 0.12 if beam_kind == "drone" else 0.15
+		_beam_side = side
+	if beam_kind == "drone" and _just_pressed("jump"):
+		beam_struggle += 0.15
+	global_position = global_position.lerp(beam_point, 1.0 - exp(-(3.0 if beam_kind == "drone" else 1.1) * delta))
+	rotate(Vector3.UP, sin(_beam_t * 9.0) * 1.2 * delta + side * 2.0 * delta)
+	velocity = Vector3.ZERO
+	speed = 0.0
+	is_drifting = false
+	is_boosting = false
+	if beam_struggle >= 1.0 or beam_left <= 0.0:
+		var escaped := beam_struggle >= 1.0
+		beam_left = 0.0
+		velocity = Vector3.DOWN * 2.0
+		beam_ended.emit(escaped)
+
+
+## A perfect start (gas right on GO): a burst of boost and a full meter.
+func start_boost() -> void:
+	_set_boost(100.0)
+	_pad_boost_left = pad_boost_time * 1.4
+	speed = maxf(speed, max_speed * 0.6)
+	pad_boosted.emit()
+	Weapons.play_at(get_parent(), global_position, "boost_start", -2.0)
 
 
 ## Shoved away from `from` (a castle hammer): loses most of its speed and

@@ -20,9 +20,11 @@ const ACTIONS := [
 	["jump", "Jump (again in the air: hover)"],
 	["use_item", "Use item"],
 	["aim_back", "Fire backward (hold)"],
+	["aim_ahead", "Throw ahead (hold: balloon, gum drop)"],
 	["pitch_down", "Flip forward (in the air)"],
 	["pitch_up", "Flip backward (in the air)"],
 	["dump_item", "Drop item (throw it away)"],
+	["reset", "Reset to the track"],
 	["look_back", "Look back (hold)"],
 	["cam_left", "Camera: swing left"],
 	["cam_right", "Camera: swing right"],
@@ -66,8 +68,7 @@ func load_settings() -> void:
 	announcer = str(cfg.get_value("audio", "announcer", announcer))
 	if cfg.has_section("controls"):
 		for action in cfg.get_section_keys("controls"):
-			# (Reset is in the pause menu now; old saves may still bind it.)
-			if InputMap.has_action(action) and action != "reset":
+			if InputMap.has_action(action):
 				var codes: Array = cfg.get_value("controls", action, [])
 				_set_events(action, codes)
 

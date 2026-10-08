@@ -129,7 +129,27 @@ func _base_height(_x: float, _z: float) -> float:
 func _ground_post(x: float, z: float, h: float, _dmin: float, _nearest: Dictionary) -> float:
 	# Flat commercial land everywhere but the interchange's embankments.
 	var near_ix := smoothstep(30.0, 0.0, maxf(260.0 - z, 0.0)) * smoothstep(120.0, 90.0, x) * smoothstep(-140.0, -110.0, x)
-	return lerpf(minf(h, GY), h, near_ix)
+	h = lerpf(minf(h, GY), h, near_ix)
+	# Never up through a road that runs lower than the embankment (the
+	# highway under the bridge had a grass hump across half of it).
+	if _buckets.is_empty():
+		_bucket_roads()
+	var bx := floori(x / BUCKET)
+	var bz := floori(z / BUCKET)
+	for ix in range(bx - 1, bx + 2):
+		for iz in range(bz - 1, bz + 2):
+			var key := Vector2i(ix, iz)
+			if not _buckets.has(key):
+				continue
+			for smp in _buckets[key]:
+				var p: Vector3 = smp.p
+				var reach := float(smp.w) * 0.5 + 3.0
+				var dd := Vector2(p.x - x, p.z - z).length()
+				if dd < reach + 4.0 and p.y < h + 0.3:
+					# Down to just under the road, easing back up beyond its edge.
+					var cap := p.y - 0.3 + maxf(dd - reach, 0.0) * 0.6
+					h = minf(h, cap)
+	return h
 
 
 func _edge_y(_x: float, _z: float) -> float:
