@@ -18,6 +18,8 @@ signal respawned
 ## Hit a wall hard (closing speed), or another car (closing speed): for sounds.
 signal wall_hit(impact: float)
 signal car_bumped(impact: float)
+## Same bump, with who it was (Battlesville's ramming damage uses it).
+signal rammed(other: Node, impact: float)
 ## Emitted just before a reset, so the race can still move the respawn point.
 signal respawning
 # Events for sounds and effects (CarAudio listens to these).
@@ -348,6 +350,17 @@ func squish(amount: float) -> void:
 		_body.scale = Vector3(1.0 + amount * 0.3, maxf(1.0 - amount, 0.15), 1.0 + amount * 0.3)
 ## When false, the car ignores the player (used for countdowns and finishes).
 var controls_enabled := true
+## Basher Park (the stunt mode): its StuntRig while the car is in that mode
+## (scripts/stunt/stunt_rig.gd). Everything the stunt mode changes about the
+## car goes through it: flips, rolls and spins in the air instead of the
+## racing air control, the preload jump, rail locks and lip holds, the
+## automatic throttle, landings judged. With no rig (racing) none of it
+## runs.
+var stunt: Node = null
+## Battlesville (the battle mode): its BattleRig while the car is in that
+## mode (scripts/battle/battle_rig.gd): health, guns, the special, turbo.
+## The driving underneath is the racing car's.
+var battle: Node = null
 ## True for AI racers: the car reads bot_input instead of the controller.
 var bot := false
 ## AI controls, by action name: 0..1 (e.g. {"accelerate": 1.0, "steer_left": 0.4}).
@@ -654,7 +667,10 @@ func _physics_process(delta: float) -> void:
 		_bot_last = _bot_now
 		_bot_now = bot_input.duplicate()
 	if not bot and controls_enabled and held_left <= 0.0 and _just_pressed("reset"):
-		respawn()   # (the Back / Select button, or R)
+		if battle != null:
+			battle.call("right_car")   # (Battlesville: no respawns; just back on its wheels)
+		else:
+			respawn()   # (the Back / Select button, or R)
 		return
 	if beam_left > 0.0:
 		_update_beam(delta)
@@ -668,6 +684,8 @@ func _physics_process(delta: float) -> void:
 		is_drifting = false
 		is_boosting = false
 		return
+	if stunt != null and stunt.call("take_over", delta):
+		return   # (stunt mode: locked on a rail, holding a lip, crashed)
 	_magnet_release_left = maxf(_magnet_release_left - delta, 0.0)
 	_grind_cooldown_left = maxf(_grind_cooldown_left - delta, 0.0)
 	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
@@ -685,6 +703,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var throttle := _strength("accelerate") - _strength("brake")
+	if stunt != null:
+		throttle = float(stunt.call("throttle", throttle))   # (always rolling forward)
 	var steer := _axis("steer_right", "steer_left")
 	if _spin_left > 0.0:
 		throttle = 0.0   # spinning out: no control for a moment
@@ -941,6 +961,8 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 			on_magnetic = true
 			target_up = _slam_normal
 			rate = 18.0
+	if not on_floor and not on_magnetic and stunt != null:
+		return   # stunt mode: the rig turns the car in the air, no auto-level
 	if not on_floor and not on_magnetic and _air_flip(delta):
 		return   # flipping: the stick is in charge, don't auto-level
 	if not on_floor and _trick_pitch != 0.0:
@@ -1024,8 +1046,8 @@ func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 		# Back on level ground, or too slow: the wall ride is over.
 		if (on_floor and global_basis.y.y > 0.85) or absf(speed) < wall_ride_min_speed * 0.8:
 			wall_ride_left = 0.0
-	if on_floor or is_grinding or _spin_left > 0.0 or not _just_pressed("drift"):
-		return
+	if on_floor or is_grinding or _spin_left > 0.0 or battle != null or not _just_pressed("drift"):
+		return   # (Battlesville: no air tricks)
 	if _air_time < 0.12:
 		return   # just left the ground: that drift press is for the landing
 	is_hovering = false
@@ -1139,7 +1161,7 @@ func _align_up(target_up: Vector3, weight: float) -> void:
 # ------------------------------------------------------------ driving
 
 func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
-	var wants_drift := _pressed("drift")
+	var wants_drift := _pressed("drift" if battle == null else "battle_drift")   # (Battlesville: RB is the gun; LB drifts)
 	_drift_kick_left = maxf(_drift_kick_left - delta, 0.0)
 	if not is_drifting:
 		# Start a drift: drift button held, turning, on the ground, moving fast enough.
@@ -1186,7 +1208,7 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		_pad_boost_left = 0.0
 		speed = move_toward(speed, max_speed * gum_crawl * maxf(throttle, 0.0), acceleration * 2.0 * delta)
 		return
-	is_boosting = _pressed("boost") and boost > 0.0
+	is_boosting = _pressed("boost") and boost > 0.0 and stunt == null
 	if is_boosting and not _was_boosting:
 		_t_boost = _clock
 		_check_hyper()
@@ -1253,6 +1275,9 @@ func _update_steering(steer: float, on_floor: bool, delta: float) -> void:
 	# wall or ceiling as it does on the floor.
 	var up := global_basis.y
 	_air_yaw_step = 0.0
+	if not on_floor and stunt != null:
+		_yaw_rate = 0.0
+		return   # stunt mode: in the air the stick picks flip and roll directions
 	if on_floor and _guide != Vector3.ZERO:
 		# On a guided surface: turn smoothly to follow its lane.
 		var fwd := -global_basis.z
@@ -1367,6 +1392,9 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 
 
 func _update_jump(on_floor: bool) -> void:
+	if stunt != null:
+		stunt.call("jump_step", on_floor)   # (the preload jump)
+		return
 	if _spin_left > 0.0:
 		return
 	var up := global_basis.y
@@ -1470,6 +1498,7 @@ func _shove_cars(before: Vector3) -> void:
 			continue
 		_shove_cool[other] = now + 250
 		car_bumped.emit(closing)
+		rammed.emit(other, closing)
 		other._shove_cool[self] = now + 250
 		var total := maxf(mass + other.mass, 0.01)
 		var push := minf(closing, 30.0) * 0.55

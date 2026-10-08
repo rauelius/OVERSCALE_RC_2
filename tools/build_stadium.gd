@@ -1138,7 +1138,7 @@ func _bunting(g0: Node) -> void:
 		var b: Vector3 = sp[1]
 		var len := a.distance_to(b)
 		var n := int(len / 3.2)
-		var sag := len * 0.06
+		var sag := minf(len * 0.03, 7.0)   # (long lines used to sag right down through the floor)
 		var dir := (b - a).normalized()
 		var prev := a
 		for i in n + 1:

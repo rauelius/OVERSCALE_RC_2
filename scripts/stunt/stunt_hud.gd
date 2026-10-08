@@ -1,0 +1,134 @@
+class_name StuntHUD
+extends CanvasLayer
+## Basher Park's HUD: the run clock, banked score and target, the combo in
+## progress (its tricks, base x multiplier), the P O C K E T letters and
+## laptops found, and big messages (LANDED +4,500 / CRASH).
+
+var _clock: Label
+var _score: Label
+var _target: Label
+var _combo: Label
+var _combo_pts: Label
+var _letters: Array[Label] = []
+var _laptops: Label
+var _msg: Label
+var _msg_t := 0.0
+var _sub: Label
+var _hint: Label
+const WORD := "POCKET"
+
+
+func _ready() -> void:
+	layer = 5
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	PRUI.panel(root, Rect2(24, 20, 330, 120), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
+	_clock = PRUI.label(root, "5:00", 64, "display", Color.WHITE)
+	_clock.position = Vector2(44, 18)
+	_score = PRUI.label(root, "0", 40, "heavy", PRUI.AMBER)
+	_score.position = Vector2(190, 26)
+	_target = PRUI.label(root, "", 20, "medium", PRUI.DIM)
+	_target.position = Vector2(190, 76)
+	var lrow := HBoxContainer.new()
+	lrow.position = Vector2(1180, 24)
+	lrow.add_theme_constant_override("separation", 8)
+	root.add_child(lrow)
+	for ch in WORD:
+		var l := PRUI.label(lrow, ch, 46, "display", Color(1, 1, 1, 0.22))
+		_letters.append(l)
+	_laptops = PRUI.label(root, "LAPTOPS 0 / 3", 22, "heavy", Color(0.5, 0.85, 1.0, 0.9))
+	_laptops.position = Vector2(1186, 86)
+	_combo = PRUI.label(root, "", 30, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_combo.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_combo.offset_left = -700
+	_combo.offset_right = 700
+	_combo.offset_top = -190
+	_combo.offset_bottom = -150
+	_combo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_combo_pts = PRUI.label(root, "", 44, "display", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
+	_combo_pts.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_combo_pts.offset_left = -400
+	_combo_pts.offset_right = 400
+	_combo_pts.offset_top = -140
+	_combo_pts.offset_bottom = -90
+	_msg = PRUI.label(root, "", 76, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_msg.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_msg.offset_left = -600
+	_msg.offset_right = 600
+	_msg.offset_top = 180
+	_msg.offset_bottom = 270
+	_sub = PRUI.label(root, "", 28, "heavy", Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+	_sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_sub.offset_left = -600
+	_sub.offset_right = 600
+	_sub.offset_top = 268
+	_sub.offset_bottom = 310
+	_hint = PRUI.label(root, "", 20, "medium", Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.offset_left = -760
+	_hint.offset_right = 760
+	_hint.offset_top = -44
+	_hint.offset_bottom = -14
+
+
+func set_clock(seconds: float) -> void:
+	var s := maxi(int(ceil(seconds)), 0)
+	_clock.text = "%d:%02d" % [s / 60, s % 60]
+	_clock.add_theme_color_override("font_color", Color(1, 0.35, 0.25) if seconds < 30.0 else Color.WHITE)
+
+
+func set_score(score: int, target: int) -> void:
+	_score.text = _commas(score)
+	_target.text = "TARGET %s" % _commas(target) if score < target else "TARGET BEATEN!"
+
+
+func set_combo(base: int, mult: int, names: Array) -> void:
+	if names.is_empty():
+		_combo.text = ""
+		_combo_pts.text = ""
+		return
+	_combo.text = " + ".join(names)
+	_combo_pts.text = "%s  x%d" % [_commas(base), mult]
+
+
+func set_letters(found: Array) -> void:
+	for i in _letters.size():
+		var on: bool = WORD[i] in found
+		_letters[i].add_theme_color_override("font_color", PRUI.ORANGE if on else Color(1, 1, 1, 0.22))
+
+
+func set_laptops(n: int) -> void:
+	_laptops.text = "LAPTOPS %d / 3" % n
+
+
+func set_hint(text: String) -> void:
+	_hint.text = text
+
+
+func message(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> void:
+	_msg.text = text
+	_msg.add_theme_color_override("font_color", color)
+	_sub.text = sub
+	_msg_t = seconds
+
+
+func _process(delta: float) -> void:
+	if _msg_t > 0.0:
+		_msg_t -= delta
+		var a := clampf(_msg_t / 0.4, 0.0, 1.0)
+		_msg.modulate.a = a
+		_sub.modulate.a = a
+		if _msg_t <= 0.0:
+			_msg.text = ""
+			_sub.text = ""
+
+
+static func _commas(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out

@@ -1,0 +1,392 @@
+extends "res://tools/track_kit.gd"
+## Shared parts for the arena modes (Basher Park stunt levels, Battlesville
+## battle arenas): flat floors, kickers and quarter pipes you can drive,
+## stunt rails and lips, pickups, recovery pads, containers, fences.
+## A level script extends this, sets ARENA = true in _configure() and
+## builds everything in _features().
+
+var _wedge_cache := {}
+
+
+## A solid floor slab, top at `y`.
+func _floor(node_name: String, rect: Rect2, y: float, mat: Material, parent: Node, surface := "concrete", thick := 2.0) -> StaticBody3D:
+	return _solid_box(node_name, Vector3(rect.size.x, thick, rect.size.y), Transform3D(Basis.IDENTITY, Vector3(rect.get_center().x, y - thick * 0.5, rect.get_center().y)), mat, parent, surface)
+
+
+## A kicker: a wedge `length` long rising to `height` at its far end, its
+## low edge at `at` (on the floor), facing `yaw` (the way you drive up it).
+## `top` adds a flat deck of that length after the lip (a table).
+func _kicker(node_name: String, at: Vector3, yaw: float, length: float, width: float, height: float, mat: Material, parent: Node, top := 0.0, surface := "concrete") -> StaticBody3D:
+	var w := width * 0.5
+	var pts := PackedVector3Array([
+		Vector3(-w, 0, 0), Vector3(w, 0, 0),
+		Vector3(-w, 0, -length - top), Vector3(w, 0, -length - top),
+		Vector3(-w, height, -length), Vector3(w, height, -length),
+		Vector3(-w, height, -length - top), Vector3(w, height, -length - top)])
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.transform = Transform3D(Basis(Vector3.UP, yaw), at)
+	sb.set_meta("surface", surface)
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	cs.shape = shape
+	sb.add_child(cs)
+	sb.add_child(_mi("Mesh", _hull_mesh(pts), mat))
+	_own(sb, parent)
+	return sb
+
+
+## A flat-shaded mesh of a small convex point set (kickers, tables).
+func _hull_mesh(pts: PackedVector3Array) -> ArrayMesh:
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	var dbg := shape.get_debug_mesh()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The debug mesh is only lines; build faces ourselves from the hull:
+	# every triangle of points whose plane has all the others behind it.
+	var n := pts.size()
+	var c := Vector3.ZERO
+	for p in pts:
+		c += p
+	c /= float(n)
+	var done := {}
+	for i in n:
+		for j in range(i + 1, n):
+			for k in range(j + 1, n):
+				var a := pts[i]
+				var b := pts[j]
+				var d := pts[k]
+				var nrm := (b - a).cross(d - a)
+				if nrm.length() < 0.0001:
+					continue
+				nrm = nrm.normalized()
+				if nrm.dot(a - c) < 0.0:
+					nrm = -nrm
+				var outside := false
+				for m in n:
+					if (pts[m] - a).dot(nrm) > 0.001:
+						outside = true
+						break
+				if outside:
+					continue
+				var key := "%.3f,%.3f,%.3f,%.3f" % [nrm.x, nrm.y, nrm.z, nrm.dot(a)]
+				# (Faces of four points come out as several triangles: all fine.)
+				st.set_normal(nrm)
+				var tri := [a, b, d] if (d - a).cross(b - a).dot(nrm) > 0.0 else [a, d, b]
+				for v: Vector3 in tri:
+					st.set_uv(Vector2(v.x + v.z, v.y))
+					st.add_vertex(v)
+				done[key] = true
+	dbg = null
+	return st.commit()
+
+
+## A quarter pipe: a curved transition `radius` tall-ish, rising to
+## `end_deg` (90 = vertical at the top), `length` along its edge, then a
+## flat deck `deck` deep. Its foot is at `at`; you ride up it facing
+## `yaw`. Returns [body, the lip's two ends (world), outward direction].
+func _quarter_pipe(node_name: String, at: Vector3, yaw: float, radius: float, length: float, mat: Material, parent: Node, end_deg := 78.0, deck := 4.0, surface := "concrete") -> Array:
+	var b := Basis(Vector3.UP, yaw)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var faces := PackedVector3Array()
+	var segs := 14
+	var w := length * 0.5
+	var prof: Array = []   # [z, y, normal] going up the curve (local, -z = forward)
+	for i in segs + 1:
+		var a := deg_to_rad(end_deg) * float(i) / segs
+		var z := -radius * sin(a)
+		var y := radius * (1.0 - cos(a))
+		prof.append([z, y, Vector3(0, cos(a), sin(a))])
+	var top_y: float = prof[segs][1]
+	var top_z: float = prof[segs][0]
+	prof.append([top_z - 0.01, top_y, Vector3.UP])
+	prof.append([top_z - deck, top_y, Vector3.UP])
+	for i in prof.size() - 1:
+		var p0: Array = prof[i]
+		var p1: Array = prof[i + 1]
+		var a0 := Vector3(-w, p0[1], p0[0])
+		var a1 := Vector3(w, p0[1], p0[0])
+		var b0 := Vector3(-w, p1[1], p1[0])
+		var b1 := Vector3(w, p1[1], p1[0])
+		for tri in [[a0, b0, b1, p0[2], p1[2], p1[2]], [a0, b1, a1, p0[2], p1[2], p0[2]]]:
+			for k in 3:
+				st.set_normal(tri[3 + k])
+				st.set_uv(Vector2((tri[k] as Vector3).x * 0.25, (tri[k] as Vector3).y * 0.25 - (tri[k] as Vector3).z * 0.25))
+				st.add_vertex(tri[k])
+			faces.append_array([tri[0], tri[1], tri[2]])
+	# The back and the two sides (solid, so nothing shows through).
+	var back_z := top_z - deck
+	var side_mesh: Array = []
+	for s: float in [-1.0, 1.0]:
+		for i in prof.size() - 1:
+			var p0: Array = prof[i]
+			var p1: Array = prof[i + 1]
+			var q0 := Vector3(s * w, p0[1], p0[0])
+			var q1 := Vector3(s * w, p1[1], p1[0])
+			var g0 := Vector3(s * w, 0, p0[0])
+			var g1 := Vector3(s * w, 0, p1[0])
+			side_mesh.append([q0, q1, g1, g0, Vector3(s, 0, 0)])
+	for q in side_mesh:
+		for tri in [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]:
+			var nrm: Vector3 = q[4]
+			var t2: Array = tri if ((tri[2] as Vector3) - (tri[0] as Vector3)).cross((tri[1] as Vector3) - (tri[0] as Vector3)).dot(nrm) > 0.0 else [tri[0], tri[2], tri[1]]
+			for v: Vector3 in t2:
+				st.set_normal(nrm)
+				st.set_uv(Vector2(v.z * 0.25, v.y * 0.25))
+				st.add_vertex(v)
+			faces.append_array(PackedVector3Array(t2))
+	var bk := [Vector3(-w, 0, back_z), Vector3(w, 0, back_z), Vector3(w, top_y, back_z), Vector3(-w, top_y, back_z)]
+	for tri in [[bk[0], bk[2], bk[1]], [bk[0], bk[3], bk[2]]]:
+		for v: Vector3 in tri:
+			st.set_normal(Vector3(0, 0, -1))
+			st.set_uv(Vector2(v.x * 0.25, v.y * 0.25))
+			st.add_vertex(v)
+		faces.append_array(PackedVector3Array(tri))
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.transform = Transform3D(b, at)
+	sb.set_meta("surface", surface)
+	var cs := CollisionShape3D.new()
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	cs.shape = shape
+	sb.add_child(cs)
+	var m := mat
+	if m is BaseMaterial3D:
+		m = (m as BaseMaterial3D).duplicate()
+		(m as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	sb.add_child(_mi("Mesh", st.commit(), m))
+	_own(sb, parent)
+	# The lip (coping) along the top edge.
+	var lip_a: Vector3 = at + b * Vector3(-w + 0.5, top_y, top_z)
+	var lip_b: Vector3 = at + b * Vector3(w - 0.5, top_y, top_z)
+	var out: Vector3 = b * Vector3(0, 0, -1)
+	_tube("Coping", [lip_a + Vector3.UP * 0.05, lip_b + Vector3.UP * 0.05], 0.14, _mat(Color(0.75, 0.77, 0.8), 0.3, 0.8), parent)
+	return [sb, lip_a, lip_b, out]
+
+
+## A tube along points (rails, coping, handrails): looks only.
+func _tube(node_name: String, pts: Array, r: float, mat: Material, parent: Node) -> void:
+	var xf: Array = []
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var bb: Vector3 = pts[i + 1]
+		var d := bb - a
+		if d.length() < 0.01:
+			continue
+		var q := Quaternion(Vector3.UP, d.normalized())
+		xf.append(Transform3D(Basis(q) * Basis.from_scale(Vector3(r, d.length(), r)), (a + bb) * 0.5))
+	_scatter(node_name, _cyl(1.0, 1.0, -1.0, 8), mat, xf, [], parent)
+
+
+## A stunt rail through `pts` (world), with posts down to `ground` (or
+## none: ground = INF). Returns the StuntRail.
+func _stunt_rail(node_name: String, rail_id: String, display: String, pts: Array, parent: Node, ground := 0.0, signature := false, mat: Material = null, r := 0.12) -> Path3D:
+	var path := Path3D.new()
+	path.name = node_name
+	path.set_script(load("res://scripts/stunt/stunt_rail.gd"))
+	var c := Curve3D.new()
+	for p: Vector3 in pts:
+		c.add_point(p)
+	c.bake_interval = 0.25
+	path.curve = c
+	path.set("rail_id", rail_id)
+	path.set("display", display)
+	path.set("kind", "rail")
+	path.set("signature", signature)
+	_own(path, parent)
+	var m := mat if mat else _mat(Color(0.95, 0.75, 0.15) if signature else Color(0.78, 0.8, 0.84), 0.3, 0.8)
+	_tube(node_name + "Tube", pts, r, m, parent)
+	if ground != INF:
+		var posts: Array = []
+		var total := 0.0
+		for i in pts.size() - 1:
+			total += (pts[i] as Vector3).distance_to(pts[i + 1])
+		var n := maxi(2, int(total / 6.0) + 1)
+		for k in n:
+			var p := c.sample_baked(c.get_baked_length() * float(k) / (n - 1))
+			var h := p.y - ground
+			if h > 0.3:
+				posts.append(Transform3D(Basis.from_scale(Vector3(0.09, h, 0.09)), Vector3(p.x, ground + h * 0.5, p.z)))
+		if not posts.is_empty():
+			_scatter(node_name + "Posts", _cyl(1.0, 1.0, -1.0, 6), _mat(Color(0.3, 0.3, 0.32), 0.5, 0.6), posts, [], parent)
+	if signature:
+		for e: Vector3 in [pts[0], pts[pts.size() - 1]]:
+			_own(_mi("SigMark", _cyl(0.5, 0.15, -1.0, 12), _mat(Color(1.0, 0.75, 0.1), 0.3, 0.0, 2.5), Transform3D(Basis.IDENTITY, e + Vector3.UP * 0.25)), parent)
+	return path
+
+
+## A lip you can hold (Y) between two points, `outward` = out of the ramp.
+func _lip(node_name: String, lip_id: String, display: String, a: Vector3, b: Vector3, outward: Vector3, parent: Node) -> Path3D:
+	var path := Path3D.new()
+	path.name = node_name
+	path.set_script(load("res://scripts/stunt/stunt_rail.gd"))
+	var c := Curve3D.new()
+	c.add_point(a)
+	c.add_point(b)
+	path.curve = c
+	path.set("rail_id", lip_id)
+	path.set("display", display)
+	path.set("kind", "lip")
+	path.set("outward", Vector3(outward.x, 0, outward.z).normalized())
+	_own(path, parent)
+	return path
+
+
+func _pickup(kind: String, value: String, pos: Vector3, parent: Node) -> void:
+	var a := Area3D.new()
+	a.name = ("Letter" if kind == "letter" else "Laptop") + value
+	a.set_script(load("res://scripts/stunt/stunt_pickup.gd"))
+	a.set("kind", kind)
+	a.set("value", value)
+	a.position = pos
+	_own(a, parent)
+
+
+## Where a crashed car is put back (facing `yaw`).
+func _recovery(node_name: String, pos: Vector3, yaw: float, parent: Node) -> void:
+	var m := Marker3D.new()
+	m.name = node_name
+	m.transform = Transform3D(Basis(Vector3.UP, yaw), pos + Vector3.UP * 0.6)
+	m.add_to_group("stunt_recovery", true)
+	_own(m, parent)
+	_own(_mi("Pad", _cyl(2.2, 0.05, -1.0, 24), _mat(Color(0.2, 0.75, 0.4, 0.5), 0.6, 0.0, 0.6), Transform3D(Basis.IDENTITY, pos + Vector3.UP * 0.03)), parent)
+
+
+## A shipping / luggage container: corrugated sides (ribs), solid.
+func _container(node_name: String, center: Vector3, yaw: float, size: Vector3, color: Color, parent: Node) -> StaticBody3D:
+	var b := Basis(Vector3.UP, yaw)
+	var sb := _solid_box(node_name, size, Transform3D(b, center), _mat(color, 0.7, 0.2), parent, "metal")
+	var ribs: Array = []
+	var n := int(size.x / 0.9)
+	for i in n:
+		var x := -size.x * 0.5 + (i + 0.5) * size.x / n
+		for s: float in [-1.0, 1.0]:
+			ribs.append(Transform3D(b * Basis.from_scale(Vector3(0.18, size.y * 0.92, 0.1)), center + b * Vector3(x, 0, s * (size.z * 0.5 + 0.04))))
+	_scatter(node_name + "Ribs", _box(Vector3.ONE), _mat(color.darkened(0.2), 0.7, 0.2), ribs, [], parent)
+	return sb
+
+
+## A low fence (the arena's edge): posts and a solid see-through panel.
+func _fence_line(node_name: String, a: Vector3, b: Vector3, height: float, parent: Node) -> void:
+	var d := b - a
+	var len := Vector2(d.x, d.z).length()
+	var mid := (a + b) * 0.5
+	var basis := Basis.looking_at(Vector3(d.x, 0, d.z).normalized(), Vector3.UP)
+	var mesh_mat := _mat(Color(0.55, 0.6, 0.62, 0.35), 0.5, 0.6)
+	mesh_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mesh_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_solid_box(node_name, Vector3(0.1, height, len), Transform3D(basis, mid + Vector3.UP * height * 0.5), mesh_mat, parent)
+	var posts: Array = []
+	var n := int(len / 4.0)
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / maxf(n, 1))
+		posts.append(Transform3D(Basis.from_scale(Vector3(0.12, height, 0.12)), p + Vector3.UP * height * 0.5))
+	_scatter(node_name + "Posts", _cyl(1.0, 1.0, -1.0, 6), _mat(Color(0.4, 0.42, 0.45), 0.5, 0.7), posts, [], parent)
+
+
+## The mode manager node (StuntManager / BattleManager) with its settings.
+func _manager(node_name: String, script_path: String, settings: Dictionary) -> Node:
+	var m := Node3D.new()
+	m.name = node_name
+	m.set_script(load(script_path))
+	for k in settings:
+		m.set(k, settings[k])
+	_own(m, _root)
+	return m
+
+
+# ---------------------------------------------------------------- textured
+## A material with one of the road detail maps, projected in world space
+## (asphalt, stone, planks, sand, snow), tinted `color`.
+func _tex_mat(color: Color, family: String, uv_scale := 0.12, rough := 0.9, metal := 0.0) -> StandardMaterial3D:
+	var m := _mat(color, rough, metal)
+	var files := {"asphalt": "asphalt_02", "stone": "stone_wall_04", "planks": "planks_brown_10", "sand": "sand_01", "snow": "snow_01"}
+	var base := "res://assets/textures/%s" % files.get(family, "asphalt_02")
+	if ResourceLoader.exists(base + "_detail.png"):
+		m.albedo_texture = load(base + "_detail.png")
+		m.normal_enabled = true
+		m.normal_texture = load(base + "_nrm.png")
+		m.normal_scale = 0.7
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3.ONE * uv_scale
+	return m
+
+
+## A solid convex shape from its corner points (local), placed at `xf`.
+func _hull_body(node_name: String, pts: PackedVector3Array, xf: Transform3D, mat: Material, parent: Node, surface := "concrete") -> StaticBody3D:
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.transform = xf
+	sb.set_meta("surface", surface)
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	cs.shape = shape
+	sb.add_child(cs)
+	sb.add_child(_mi("Mesh", _hull_mesh(pts), mat))
+	_own(sb, parent)
+	return sb
+
+
+## A low slab with chamfered edges you can roll over (parking islands,
+## speed bumps): `size` = footprint x height x depth.
+func _curb(node_name: String, center: Vector3, yaw: float, size: Vector3, mat: Material, parent: Node, chamfer := 0.8) -> StaticBody3D:
+	var w := size.x * 0.5
+	var d := size.z * 0.5
+	var c := minf(chamfer, minf(w, d) * 0.9)
+	var pts := PackedVector3Array([
+		Vector3(-w, 0, -d), Vector3(w, 0, -d), Vector3(-w, 0, d), Vector3(w, 0, d),
+		Vector3(-w + c, size.y, -d + c), Vector3(w - c, size.y, -d + c), Vector3(-w + c, size.y, d - c), Vector3(w - c, size.y, d - c)])
+	return _hull_body(node_name, pts, Transform3D(Basis(Vector3.UP, yaw), center), mat, parent)
+
+
+# ---------------------------------------------------------------- battle bits
+## A Battlesville pickup ("health" / "turbo" / "weapon" / "special").
+func _battle_pickup(kind: String, pos: Vector3, parent: Node, weapon := "") -> void:
+	var a := Area3D.new()
+	a.name = "Pickup_" + kind.capitalize()
+	a.set_script(load("res://scripts/battle/battle_pickup.gd"))
+	a.set("kind", kind)
+	a.set("weapon", weapon)
+	a.position = pos
+	_own(a, parent)
+
+
+## A protected corner spawn facing `facing` (flat).
+func _battle_spawn(node_name: String, pos: Vector3, facing: Vector3, parent: Node) -> void:
+	var f := Vector3(facing.x, 0, facing.z).normalized()
+	var m := Marker3D.new()
+	m.name = node_name
+	m.transform = Transform3D(Basis(Vector3.UP, atan2(-f.x, -f.z)), pos + Vector3.UP * 0.6)
+	m.add_to_group("battle_spawn", true)
+	_own(m, parent)
+
+
+## A hazard volume (see scripts/battle/battle_hazard.gd).
+func _hazard(node_name: String, kind: String, center: Vector3, extent: Vector3, parent: Node, settings := {}) -> void:
+	var a := Area3D.new()
+	a.name = node_name
+	a.set_script(load("res://scripts/battle/battle_hazard.gd"))
+	a.set("kind", kind)
+	a.set("extent", extent)
+	for k in settings:
+		a.set(k, settings[k])
+	a.position = center
+	_own(a, parent)
+
+
+## A point on the AI's route graph, linked to the named others.
+func _nav(id: String, pos: Vector3, links: Array, parent: Node) -> void:
+	var m := Marker3D.new()
+	m.name = "Nav_" + id
+	m.position = pos
+	m.set_meta("id", id)
+	m.set_meta("links", PackedStringArray(links))
+	m.add_to_group("battle_nav", true)
+	_own(m, parent)

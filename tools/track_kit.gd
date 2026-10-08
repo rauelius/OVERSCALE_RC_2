@@ -69,6 +69,10 @@ var AMBIENCE_SPOTS: Array = []  # [name, Vector3]
 var WIND_DB := -20.0
 var RACE_EXTRA := {}            # more RaceManager settings
 var ROAD_SIDE_COLOR := Color(0, 0, 0, 0)   # plain road sides (alpha 0 = canyon rock)
+## An arena, not a race track (Basher Park, Battlesville): no main road,
+## no checkpoints, no race car or RaceManager; _features() builds it all
+## and puts in its own mode manager.
+var ARENA := false
 
 # ---- built as we go
 var _root: Node3D
@@ -96,6 +100,17 @@ func _init() -> void:
 	_configure()
 	_root.name = TRACK_NAME.replace(" ", "").replace("'", "")
 	var t0 := Time.get_ticks_msec()
+	if ARENA:
+		_environment()
+		if USE_TERRAIN:
+			_terrain()
+		_features()
+		print("  arena: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+		var pk := PackedScene.new()
+		assert(pk.pack(_root) == OK)
+		print("saved %s: %s" % [OUT, ResourceSaver.save(pk, OUT)])
+		quit()
+		return
 	_route()
 	var d := _densify(R)
 	dense = d.dense
@@ -1026,7 +1041,9 @@ func _loop_points(entry: Vector3, heading: Vector3, side: Vector3, r: float, off
 ## It tells the car which way it runs (LoopGuide), so you're carried round
 ## the spiral. The flat run-up and run-out follow the road's slope there:
 ## `in_slope` / `out_slope` are the road's rise per metre before and after.
-func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: Vector3, r: float, offset: float, width: float, parent: Node, mat: Material = null, segments := 96, in_slope := 0.0, out_slope := 0.0) -> StaticBody3D:
+## `apron_len` is how far the flat run-up and run-out reach; `apron_lift`
+## raises them a touch over a road they overlap (so neither flickers).
+func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: Vector3, r: float, offset: float, width: float, parent: Node, mat: Material = null, segments := 96, in_slope := 0.0, out_slope := 0.0, apron_len := 6.0, apron_lift := 0.0) -> StaticBody3D:
 	var h := Vector3(heading.x, 0, heading.z).normalized()
 	var sd := Vector3(side.x, 0, side.z).normalized()
 	var sb := StaticBody3D.new()
@@ -1048,10 +1065,10 @@ func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: V
 	var rail_mat := _mat(Color(0.92, 0.93, 0.98), 0.3, 0.6)
 	# Rings along the loop, in the body's local frame: [centre, across, up].
 	var rings: Array = []
-	var apron := 6.0
+	var apron := apron_len
 	for k in 7:   # run-up (behind the entry, following the road's slope)
 		var z := apron * (1.0 - k / 6.0)
-		rings.append([Vector3(0, -in_slope * z, z), Vector3.RIGHT, Vector3(0, 1, in_slope).normalized(), false])
+		rings.append([Vector3(0, -in_slope * z + apron_lift * (1.0 - k / 6.0), z), Vector3.RIGHT, Vector3(0, 1, in_slope).normalized(), false])
 	for i in range(1, segments):
 		var th := TAU * i / segments
 		var c := Vector3(offset * th / TAU, r - r * cos(th), -r * sin(th))
@@ -1063,7 +1080,7 @@ func _vertical_loop(node_name: String, entry: Vector3, heading: Vector3, side: V
 		rings.append([c, x, n, i >= 4 and i <= segments - 4])
 	for k in 7:   # run-out
 		var z := -apron * k / 6.0
-		rings.append([Vector3(offset, out_slope * -z, z), Vector3.RIGHT, Vector3(0, 1, -out_slope).normalized(), false])
+		rings.append([Vector3(offset, out_slope * -z + apron_lift * k / 6.0, z), Vector3.RIGHT, Vector3(0, 1, -out_slope).normalized(), false])
 	var top := SurfaceTool.new()
 	top.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rails := SurfaceTool.new()

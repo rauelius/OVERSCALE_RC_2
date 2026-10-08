@@ -1,0 +1,474 @@
+class_name BattleAI
+extends Node
+## A Battlesville opponent. Like the racing AI it only "presses buttons"
+## (the car's bot_input), so it drives with exactly the car you have:
+##   hunts the nearest (or weakest) enemy, keeping it in front for the gun
+##   picks a weapon for the situation (straight / homing / rear / mine)
+##   fires its special when full and the target's in the right spot
+##   scavenges: health when hurt, weapon crates when empty, turbo to flee
+##   steers round cover (whisker rays) and through the arena's nav points
+##   when the way is blocked, never drives off an edge or into a shaft
+##   backs out when stuck
+## A child of the car (BattleManager adds it).
+
+## 0..1: aim, reactions, how readily it uses what it has.
+@export var skill := 0.75
+
+var car: RCCar
+var rig: BattleRig
+var target: Node3D
+var goal := Vector3.ZERO
+var mode := "hunt"
+var _nav: Array[Vector3] = []
+var _links: Array = []         # per nav point: indices it connects to
+var _lethal: Array[Node] = []
+var _via := Vector3.INF
+var _think_t := 0.0
+var _stuck_t := 0.0
+var _reverse_t := 0.0
+var _reverse_steer := 0.0
+var _stuck_from := Vector3.ZERO
+var _fire_t := 0.0
+var _hold_bee := 0.0
+var _strafe := 1.0
+var _strafe_t := 0.0
+var _jump_t := 0.0
+var _rng := RandomNumberGenerator.new()
+var _trace_on := OS.has_environment("BAI_TRACE")
+var trace: Array[String] = []
+var probe_note := ""
+
+
+func _ready() -> void:
+	car = get_parent() as RCCar
+	_rng.randomize()
+	_strafe = 1.0 if _rng.randf() < 0.5 else -1.0
+	_lethal.assign(get_tree().get_nodes_in_group("battle_lethal"))
+	# The arena's route graph (nav points and the links between them).
+	var ids := {}
+	var nodes := get_tree().get_nodes_in_group("battle_nav")
+	for m in nodes:
+		ids[str(m.get_meta("id", m.name))] = _nav.size()
+		_nav.append((m as Node3D).global_position)
+	for m in nodes:
+		var out: Array[int] = []
+		for l in m.get_meta("links", PackedStringArray()):
+			if ids.has(l):
+				out.append(int(ids[l]))
+		_links.append(out)
+	# (Links go both ways.)
+	for i in _links.size():
+		for j in _links[i]:
+			if not i in _links[j]:
+				_links[j].append(i)
+
+
+func _physics_process(delta: float) -> void:
+	if rig == null:
+		rig = car.battle as BattleRig
+	var input := {}
+	if rig == null or rig.wrecked or not car.controls_enabled:
+		car.bot_input = input
+		return
+	_think_t -= delta
+	_fire_t -= delta
+	_jump_t -= delta
+	_strafe_t -= delta
+	if _think_t <= 0.0:
+		_think_t = 0.35 + _rng.randf() * 0.2
+		_think()
+	var pos := car.global_position
+	var fwd := -car.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var aim := _via if _via != Vector3.INF else goal
+	# Circle the target at gun range instead of parking on it.
+	if mode == "hunt" and target and _via == Vector3.INF:
+		var to_t := target.global_position - pos
+		to_t.y = 0.0
+		var d := to_t.length()
+		if d < 16.0:
+			if _strafe_t <= 0.0:
+				_strafe_t = 2.5 + _rng.randf() * 2.0
+				_strafe = -_strafe
+			aim = target.global_position + to_t.normalized().cross(Vector3.UP) * _strafe * 10.0 - to_t.normalized() * 6.0
+			if _is_drop(aim, pos.y) or not _clear(pos, aim):
+				_strafe = -_strafe
+				aim = target.global_position + to_t.normalized().cross(Vector3.UP) * _strafe * 10.0 - to_t.normalized() * 6.0
+				if _is_drop(aim, pos.y) or not _clear(pos, aim):
+					aim = target.global_position
+	var to := aim - pos
+	to.y = 0.0
+	var ang := fwd.signed_angle_to(to.normalized(), Vector3.UP) if to.length() > 0.5 else 0.0
+	var steer := clampf(-ang * 2.2, -1.0, 1.0)
+	var throttle := 1.0
+	if absf(ang) > 1.6 and to.length() < 20.0:
+		throttle = 0.45
+	# Cover and walls: whiskers.
+	var avoid := _whiskers(pos, fwd)
+	steer = clampf(steer + avoid, -1.0, 1.0)
+	# Edges and shafts: never drive into a drop.
+	# (Probed along where we're actually going: a sliding car isn't going
+	# where it points.)
+	var hv := Vector3(car.velocity.x, 0, car.velocity.z)
+	var mdir := hv.normalized() if hv.length() > 4.0 else fwd
+	var drop := _drop_ahead(pos, mdir, maxf(hv.length() * 0.55, 5.0))
+	var edgy := drop != 0 or _drop_ahead(pos, mdir, maxf(hv.length() * 0.9, 8.0)) != 0
+	if drop != 0:
+		if car.speed < -1.0:
+			# Backing towards it: drive forward out of it (the brake would
+			# only reverse us in harder).
+			throttle = 1.0
+			_reverse_t = 0.0
+		else:
+			steer = float(drop)
+			if car.speed > 12.0:
+				throttle = 0.0
+			if _drop_ahead(pos, mdir, maxf(hv.length() * 0.3, 3.0)) != 0:
+				throttle = -1.0
+				if car.speed < 8.0 and _reverse_t <= 0.0 and _drop_ahead(pos, -fwd, 7.0) == 0:
+					# Nose at the edge: back off swinging the nose round towards
+					# where we want to go (a three-point turn).
+					_reverse_t = 0.8
+					_reverse_steer = signf(ang) if absf(ang) > 0.1 else float(drop)
+	# Stuck against something: back out with the wheel the other way.
+	if _reverse_t > 0.0 and _drop_ahead(pos, -fwd, 7.0) != 0:
+		_reverse_t = 0.0   # (never back off an edge)
+	if _reverse_t > 0.0:
+		_reverse_t -= delta
+		input["brake"] = 1.0
+		_steer(input, _reverse_steer)
+		car.bot_input = input
+		return
+	# (Judged by distance covered, not speed: a car rocking against a
+	# wall has speed but goes nowhere.)
+	_stuck_t += delta
+	if _stuck_t > 1.4:
+		var moved := pos.distance_to(_stuck_from)
+		_stuck_from = pos
+		_stuck_t = 0.0
+		if moved < 3.0:
+			_reverse_t = 1.0
+			# Back away turning the opposite way to where we want to go, so
+			# the nose comes round towards it.
+			_reverse_steer = signf(ang) if absf(ang) > 0.15 else (1.0 if _rng.randf() < 0.5 else -1.0)
+			if car.global_basis.y.y < 0.4:
+				rig.right_car()
+	if throttle > 0.0:
+		input["accelerate"] = throttle
+	else:
+		input["brake"] = -throttle
+	_steer(input, steer)
+	if absf(steer) > 0.75 and car.speed > 16.0 and not edgy:
+		input["battle_drift"] = 1.0
+	# Turbo: a long clear run (or running away).
+	if car.boost > 35.0 and absf(ang) < 0.25 and to.length() > 45.0 and avoid == 0.0 and not edgy:
+		input["boost"] = 1.0
+	_combat(input, pos, fwd)
+	# Hop incoming missiles now and then.
+	if _jump_t <= 0.0 and _incoming(pos):
+		_jump_t = 2.5
+		if _rng.randf() < skill * 0.6:
+			input["jump"] = 1.0
+	if _trace_on:
+		trace.append("%.2f p%s v%s ang%.2f drop%d(%s) edgy%s via%s goal%s in%s" % [Time.get_ticks_msec() / 1000.0, pos.round(), car.velocity.round(), ang, drop, probe_note, edgy, _via.round() if _via != Vector3.INF else "-", goal.round(), input])
+		if trace.size() > 40:
+			trace.pop_front()
+	car.bot_input = input
+
+
+func _steer(input: Dictionary, s: float) -> void:
+	if s < 0.0:
+		input["steer_left"] = -s
+	elif s > 0.0:
+		input["steer_right"] = s
+
+
+# ------------------------------------------------------------ deciding
+func _think() -> void:
+	var pos := car.global_position
+	target = _pick_target()
+	mode = "hunt"
+	goal = target.global_position if target else pos
+	var empty := true
+	for k in BattleRig.WEAPONS:
+		if int(rig.ammo[k]) > 0:
+			empty = false
+	var want := ""
+	if rig.health < 40.0:
+		want = "health"
+	elif empty and (target == null or pos.distance_to(target.global_position) > 30.0):
+		want = "weapon"
+	elif rig.special < 70.0 and target == null:
+		want = "special"
+	if want != "":
+		var pk := _nearest_pickup(want, 110.0 if want == "health" else 70.0)
+		if pk:
+			mode = want
+			goal = pk.global_position
+	_route(pos)
+
+
+func _pick_target() -> Node3D:
+	var best: Node3D = null
+	var best_score := INF
+	for c in get_tree().get_nodes_in_group("battle_cars"):
+		var o := c as Node3D
+		if o == car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):
+			continue
+		var d := o.global_position.distance_to(car.global_position)
+		var r: Node = o.get("battle")
+		var score := d + float(r.get("health")) * 0.35
+		if o == target:
+			score -= 15.0   # (stick with it)
+		if o == rig.last_hit_by:
+			score -= 20.0   # (and get even)
+		if score < best_score:
+			best_score = score
+			best = o
+	return best
+
+
+func _nearest_pickup(kind: String, reach: float) -> Node3D:
+	var best: Node3D = null
+	var bd := reach
+	for p in get_tree().get_nodes_in_group("battle_pickups"):
+		var pk := p as Node3D
+		if str(pk.get("kind")) != kind or not bool(pk.call("ready_now")):
+			continue
+		var d := pk.global_position.distance_to(car.global_position)
+		if d < bd:
+			bd = d
+			best = pk
+	return best
+
+
+## Straight there if nothing's in the way; otherwise along the route graph:
+## the distances to the goal from every nav point (Dijkstra from the points
+## that can see it), then head for the point we can see that's best (our
+## distance to it + its distance to the goal), or the one after it once
+## we're there.
+func _route(pos: Vector3) -> void:
+	_via = Vector3.INF
+	if _clear(pos, goal) or _nav.is_empty():
+		return
+	var n := _nav.size()
+	var dist: Array[float] = []
+	dist.resize(n)
+	dist.fill(INF)
+	for i in n:
+		if _nav[i].distance_to(goal) < 90.0 and _clear(_nav[i], goal):
+			dist[i] = _nav[i].distance_to(goal)
+	var any := false
+	for i in n:
+		if dist[i] < INF:
+			any = true
+	if not any:
+		var k := 0
+		for i in n:
+			if _nav[i].distance_to(goal) < _nav[k].distance_to(goal):
+				k = i
+		dist[k] = _nav[k].distance_to(goal)
+	var done: Array[bool] = []
+	done.resize(n)
+	done.fill(false)
+	for _it in n:
+		var u := -1
+		for i in n:
+			if not done[i] and dist[i] < INF and (u < 0 or dist[i] < dist[u]):
+				u = i
+		if u < 0:
+			break
+		done[u] = true
+		for v in _links[u]:
+			var nd := dist[u] + _nav[u].distance_to(_nav[v])
+			if nd < dist[v]:
+				dist[v] = nd
+	var best := -1
+	var bs := INF
+	for i in n:
+		if dist[i] == INF or _nav[i].distance_to(pos) > 100.0:
+			continue
+		var s := pos.distance_to(_nav[i]) + dist[i]
+		if s < bs and _clear(pos, _nav[i]):
+			bs = s
+			best = i
+	if best < 0:
+		return
+	if pos.distance_to(_nav[best]) < 5.0:
+		# There: on to the next point (the one nearer the goal).
+		var nb := -1
+		for v in _links[best]:
+			if dist[v] < dist[best] and (nb < 0 or dist[v] < dist[nb]):
+				nb = v
+		if nb < 0:
+			return   # (the goal's in sight of this one: go straight)
+		_via = _nav[nb]
+	else:
+		_via = _nav[best]
+
+
+func _clear(a: Vector3, b: Vector3) -> bool:
+	if absf(a.y - b.y) > 3.5:
+		return false   # (a different level: go round by the ramps)
+	# Never straight across a shaft or over an edge.
+	var d := a.distance_to(b)
+	var n := int(d / 4.0)
+	for k in range(1, n):
+		if _in_lethal(a.lerp(b, float(k) / float(n))):
+			return false
+	var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 0.8, b + Vector3.UP * 0.8)
+	q.exclude = _car_rids()
+	return car.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _in_lethal(p: Vector3) -> bool:
+	for l in _lethal:
+		var a := l as Node3D
+		var ext: Vector3 = a.get_meta("extent", Vector3.ZERO)
+		var lp := a.global_transform.affine_inverse() * p
+		if absf(lp.x) < ext.x + 0.4 and absf(lp.z) < ext.z + 0.4 and lp.y < ext.y + 6.0:
+			return true
+	return false
+
+
+func _car_rids() -> Array[RID]:
+	var ex: Array[RID] = []
+	for c in get_tree().get_nodes_in_group("battle_cars"):
+		ex.append((c as CollisionObject3D).get_rid())
+	for p in get_tree().get_nodes_in_group("battle_pickups"):
+		ex.append((p as CollisionObject3D).get_rid())
+	return ex
+
+
+# ------------------------------------------------------------ driving
+func _whiskers(pos: Vector3, fwd: Vector3) -> float:
+	var space := car.get_world_3d().direct_space_state
+	var reach := clampf(car.speed * 0.45, 5.0, 16.0)
+	var push := 0.0
+	var ex := _car_rids()
+	for a: float in [-0.45, 0.0, 0.45]:
+		var dir := fwd.rotated(Vector3.UP, a)
+		var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.6, pos + Vector3.UP * 0.6 + dir * reach)
+		q.exclude = ex
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		var n: Vector3 = hit.normal
+		if n.y > 0.6:
+			continue   # (a ramp: drive up it)
+		var k := 1.0 - pos.distance_to(hit.position) / reach
+		if a == 0.0:
+			push += (1.0 if fwd.cross(n).y < 0.0 else -1.0) * k * 1.4
+		else:
+			# (a < 0 is the right-hand whisker: something there, steer left)
+			push += (-1.0 if a < 0.0 else 1.0) * k
+	return clampf(push, -1.0, 1.0)
+
+
+## -1 / +1 = turn left / right to avoid a drop ahead, 0 = fine.
+func _drop_ahead(pos: Vector3, fwd: Vector3, dist: float) -> int:
+	var bad := [false, false, false]
+	var i := 0
+	var space := car.get_world_3d().direct_space_state
+	var ex := _car_rids()
+	for a: float in [-0.5, 0.0, 0.5]:
+		var p := pos + fwd.rotated(Vector3.UP, a) * dist
+		# (A wall in the way: that's the whiskers' business, not a drop.)
+		var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.5, p + Vector3.UP * 0.5)
+		q.exclude = ex
+		var wall := space.intersect_ray(q)
+		bad[i] = wall.is_empty() and _is_drop(p, pos.y)
+		if bad[i] and _trace_on:
+			probe_note = "%s@%s" % [["R", "C", "L"][i], str(p.round())]
+		i += 1
+	# (probe 0 is to the right, 2 to the left: steer away from the bad side)
+	if not bad[1] and not bad[0] and not bad[2]:
+		return 0
+	if bad[0] and not bad[2]:
+		return -1
+	if bad[2] and not bad[0]:
+		return 1
+	return 1 if bad[1] else 0
+
+
+func _is_drop(p: Vector3, y: float) -> bool:
+	if _in_lethal(p):
+		return true
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.5, p + Vector3.DOWN * 4.5)
+	q.exclude = _car_rids()
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or float(hit.position.y) < y - 3.5
+
+
+func _incoming(pos: Vector3) -> bool:
+	for s in car.get_parent().get_children():
+		if s is BattleShot and (s as BattleShot).kind != "gun" and (s as BattleShot).owner_car != car:
+			var bs := s as BattleShot
+			var to := pos - bs.global_position
+			if to.length() < 14.0 and bs.vel.normalized().dot(to.normalized()) > 0.9:
+				return true
+	return false
+
+
+# ------------------------------------------------------------ fighting
+func _combat(input: Dictionary, pos: Vector3, fwd: Vector3) -> void:
+	if _hold_bee > 0.0:
+		_hold_bee -= get_physics_process_delta_time()
+		if _hold_bee <= 0.0 and rig.special_hold != null:
+			input["battle_special"] = 1.0
+	if target == null or not BattleFX.is_alive(target):
+		return
+	var tp := target.global_position
+	var to := tp - pos
+	var d := to.length()
+	var flat := Vector3(to.x, 0, to.z).normalized()
+	var dot := fwd.dot(flat)
+	var sees := _clear(pos, tp) or absf(pos.y - tp.y) <= 3.5 and _clear(pos + Vector3.UP, tp + Vector3.UP)
+	var sloppy := lerpf(0.9, 0.97, skill)
+	if sees and d < 75.0 and dot > sloppy:
+		input["battle_gun"] = 1.0
+	if _fire_t > 0.0 or not sees:
+		pass
+	else:
+		var pick := ""
+		if dot > 0.96 and d < 55.0 and int(rig.ammo["missile"]) > 0:
+			pick = "missile"
+		elif dot > 0.3 and d < 90.0 and d > 12.0 and int(rig.ammo["homing"]) > 0:
+			pick = "homing"
+		elif dot < -0.92 and d < 40.0 and int(rig.ammo["rear"]) > 0:
+			pick = "rear"
+		elif dot < -0.7 and d < 22.0 and int(rig.ammo["mine"]) > 0:
+			pick = "mine"
+		if pick != "" and _rng.randf() < 0.35 + skill * 0.5:
+			rig.selected = BattleRig.WEAPONS.find(pick)
+			input["battle_fire"] = 1.0
+			_fire_t = lerpf(2.4, 1.0, skill)
+	if rig.special >= 100.0 and rig.special_hold == null and _special_ready(d, dot, sees):
+		input["battle_special"] = 1.0
+		if car.driver_id == "amelia":
+			_hold_bee = 1.6 + _rng.randf()
+	# Lethal edges: a little push towards trouble for the target is a bonus,
+	# but our own bot never jumps on purpose except to dodge.
+
+
+func _special_ready(d: float, dot: float, sees: bool) -> bool:
+	match car.driver_id:
+		"anthony":
+			return d < 11.0
+		"snakes":
+			return d < 14.0
+		"tyrone":
+			return d < 22.0 and dot > 0.9
+		"noah":
+			return sees and d < 60.0 and dot > 0.97
+		"chase":
+			return sees and d < 45.0 and dot > 0.9
+		"vincenzo":
+			return d < 30.0
+		"olivia":
+			return d < 40.0 and dot > 0.7
+		"wilson":
+			return d < 120.0
+		_:
+			return d < 90.0 and (sees or car.driver_id == "tabitha")

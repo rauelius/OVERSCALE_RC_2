@@ -14,9 +14,11 @@ extends "res://tools/track_kit.gd"
 const V := -1500.0                  # the void's height
 const VOID_C := Vector3(0, V, 260)
 const HALL := [Vector3(5, 8, -20), Vector3(70, 16, 80)]          # x -30..40, z -60..20
-const EURO := [Vector3(-90, 4.5, -48), Vector3(120, 9, 32)]      # x -150..-30, z -64..-32
+# (Oct 8: the wings' walls used to sit exactly on top of each other where
+# two rooms meet, and flickered. Each one now stops 0.6 short.)
+const EURO := [Vector3(-90, 4.5, -48), Vector3(118.8, 9, 30.8)]   # x -149.4..-30.6, z -63.4..-32.6
 const COURT := [Vector3(-135, 7, -107), Vector3(70, 14, 86)]     # x -170..-100, z -150..-64
-const MODERN := [Vector3(-55, 5, -135), Vector3(90, 10, 50)]     # x -100..-10, z -160..-110
+const MODERN := [Vector3(-54.7, 5, -135), Vector3(89.4, 10, 50)]  # x -99.4..-10, z -160..-110
 const SITE := Rect2(-200, -190, 280, 330)
 ## The void's set pieces (y above V).
 const SPIRAL_UP := Vector3(120, 0, 410)      # centre; 60 out at the bottom, 28 at the top
@@ -421,10 +423,16 @@ func _modern_wing() -> void:
 			_own(_mi("Form%d" % i, _box(Vector3(3, 3, 3)), _mat(cols[i % 3], 0.2, 0.0, 0.6), Transform3D(b, p + Vector3(0, 3.0, 0))), g)
 	# The mirror room: polished walls along the line, lit floor edges, and
 	# (from lap 3) stars in the reflections.
-	var mirror := _mat(Color(0.8, 0.85, 0.9), 0.0, 1.0)
+	# (Oct 8: the walls were separate slabs that stuck out at angles on the
+	# bends, and with nothing to reflect but the sky they flashed white. Now
+	# continuous walls along both edges, softer polish, and a reflection
+	# probe so they mirror the room.)
+	var mirror := _mat(Color(0.78, 0.83, 0.9), 0.2, 0.45)
 	var m0 := _nd("mirrors", -14.0)
 	var m1 := _nd("mirrors", 18.0)
-	_corridor("MirrorWalls", m0, m1, 6.0, mirror, g, 0.4)
+	_edge_walls("MirrorWallL", m0, m1, -1.0, 6.0, mirror, g, 0.6, 0.6, 0.6)
+	_edge_walls("MirrorWallR", m0, m1, 1.0, 6.0, mirror, g, 0.6, 0.6, 0.6)
+
 	var d := m0
 	var k := 0
 	while d < m1:
@@ -446,17 +454,17 @@ func _modern_wing() -> void:
 		d += 4.0
 	_label("MIRROR ROOM", _frame(m0)[0] + Vector3(0, 7.6, 0), -(_frame(m0)[1] as Vector3), 50, Color(0.2, 0.2, 0.25), g)
 	_audio_zone("ModernEcho", c, s, ["echo"], g)
-	_indoors("ModernIndoors", c, s, g)
+	_indoors("ModernIndoors", c, s, g, 0.8)
 
 
 ## Indoors (Oct 8): the low sun came in through the doorways and lit the
 ## gallery walls in jagged patches. Inside, no sun: just the room's lights.
-func _indoors(node_name: String, c: Vector3, s: Vector3, parent: Node) -> void:
+func _indoors(node_name: String, c: Vector3, s: Vector3, parent: Node, ambient := 0.55) -> void:
 	var dz := Area3D.new()
 	dz.name = node_name
 	dz.set_script(load("res://scripts/dark_zone.gd"))
 	dz.set("size", s - Vector3(2, 0, 2))
-	dz.set("ambient", 0.55)
+	dz.set("ambient", ambient)
 	dz.set("sun", 0.0)
 	dz.set("fade", 0.6)
 	dz.position = c
@@ -592,7 +600,16 @@ func _the_void() -> void:
 	ribbon.emission_energy_multiplier = 0.45
 	for spec in [["Loop1", LOOP1], ["Loop2", LOOP2]]:
 		var e := Vector3(spec[1].x, V + spec[1].y, spec[1].z)
-		_vertical_loop(String(spec[0]), e, Vector3(-1, 0, 0), Vector3(0, 0, -1), LOOP_R, LOOP_OFF, 12.0, g, ribbon, 96, 0.0, 0.0)
+		# (Long, slightly raised run-up and run-out: they cover the road's
+		# ends, so there's no gap to drop through.)
+		# The run-out follows the road it lands on (the road climbs away
+		# from the loop: a flat run-out left a step at its end that stopped
+		# cars dead).
+		var out_end := e + Vector3(-11.0, 0, -LOOP_OFF)
+		var out_slope := (_road_y_near(out_end, e.y) - e.y) / 11.0
+		var in_end := e + Vector3(11.0, 0, 0)
+		var in_slope := (e.y - _road_y_near(in_end, e.y)) / 11.0
+		_vertical_loop(String(spec[0]), e, Vector3(-1, 0, 0), Vector3(0, 0, -1), LOOP_R, LOOP_OFF, 12.0, g, ribbon, 96, in_slope, out_slope, 11.0, 0.05)
 		var halo := TorusMesh.new()
 		halo.inner_radius = LOOP_R + 2.4
 		halo.outer_radius = LOOP_R + 3.0
@@ -672,3 +689,19 @@ func _city() -> void:
 		var h := rng.randf_range(12, 50)
 		_own(_mi("Block%d" % i, _box(Vector3(rng.randf_range(16, 30), h, rng.randf_range(16, 30))), _mat(Color(0.62, 0.58, 0.52).lerp(Color(0.5, 0.42, 0.38), rng.randf())), Transform3D(Basis.IDENTITY, Vector3(x, _ground_at(x, z) + h * 0.5, z))), g)
 	_trees(160, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, _gy): return _rect_dist(x, z, SITE) > 10.0 or z > 60.0 and _road_clear(x, z) > 8.0, g, Color(0.2, 0.4, 0.16), Color(0.3, 0.5, 0.2), 8.0)
+
+
+## The main road's height at the sample nearest (in plan) to `p`, among
+## those within 6 m of height `near_y` (the loops' level, not the museum).
+func _road_y_near(p: Vector3, near_y: float) -> float:
+	var best := INF
+	var y := near_y
+	for smp in dense:
+		var q: Vector3 = smp.p
+		if absf(q.y - near_y) > 6.0:
+			continue
+		var d := Vector2(q.x - p.x, q.z - p.z).length()
+		if d < best:
+			best = d
+			y = q.y
+	return y

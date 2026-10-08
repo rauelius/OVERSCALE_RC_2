@@ -16,7 +16,9 @@ const KEYBOARD := -1
 ## The actions a player drives with (menus keep the shared ui_* ones).
 const ACTIONS := ["accelerate", "brake", "steer_left", "steer_right", "drift", "jump",
 	"boost", "reset", "use_item", "pitch_down", "pitch_up", "aim_back", "aim_ahead", "dump_item",
-	"look_back", "cam_left", "cam_right", "cam_up", "cam_down", "pause"]
+	"look_back", "cam_left", "cam_right", "cam_up", "cam_down", "pause",
+	"stunt_flip", "stunt_roll", "stunt_spin_left", "stunt_spin_right", "stunt_lock",
+	"battle_gun", "battle_fire", "battle_turbo", "battle_special", "battle_next", "battle_prev", "battle_drift"]
 ## Player colours (name tags, split-screen borders, the join screen).
 const COLORS := [Color(1.0, 0.55, 0.12), Color(0.25, 0.65, 1.0), Color(0.35, 0.9, 0.4), Color(1.0, 0.35, 0.6)]
 
