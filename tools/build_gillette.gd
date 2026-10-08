@@ -123,9 +123,11 @@ func _route() -> void:
 	_pt(107, PLATEAU, 59, 21, 10, "", 0, 0, 0)
 	_pt(124, PLATEAU, 57.5, 22, 10, "", 0, 0, 0)
 	_pt(142, PLATEAU, 59, 21, 10, "", 0, 0, 0)
-	_pt(158, PLATEAU, 58, 14, 10, "cons_out", 0, 0, 0)
-	# The railway yard, and into the tunnel through the ridge.
-	_pt(176, 47, 62, 10, 7, "rail_yard")
+	_pt(158, PLATEAU, 58, 14, 10, "cons_out", 0, 0, 3)
+	# The railway yard, and into the tunnel through the ridge. (Barriers
+	# from the conservatory door: cars came out wide and wedged themselves
+	# against the tunnel's left jamb.)
+	_pt(176, 47, 62, 12, 7, "rail_yard")
 	_pt(192, 46, 77, 10, 7, "tunnel_in", 0, 0, 0)
 	_pt(200, 45, 98, 10, 7, "", 0, 0, 0)
 	_pt(203, 44, 114, 10, 7, "split", 0, 0, 0)
@@ -666,8 +668,10 @@ func _tunnel() -> void:
 	var hgt := 7.5
 	# Main bore: the old rail bed. Left wall all the way; the right wall
 	# opens where the drainage channel leaves and comes back.
-	_edge_walls("BoreL", d0, d1, -1.0, hgt, rock, g, 0.4, 2.0, 2.0)
-	_edge_walls("BoreR1", d0, ds - 4.0, 1.0, hgt, rock, g, 0.4, 2.0, 2.0)
+	# (The side walls start well before the mouth so there's no gap
+	# between the barriers and the bore to get stuck in.)
+	_edge_walls("BoreL", d0 - 8.0, d1, -1.0, hgt, rock, g, 0.4, 2.0, 2.0)
+	_edge_walls("BoreR1", d0 - 8.0, ds - 4.0, 1.0, hgt, rock, g, 0.4, 2.0, 2.0)
 	_edge_walls("BoreR2", ds + 8.0, dr - 8.0, 1.0, hgt, rock, g, 0.4, 2.0, 2.0)
 	_edge_walls("BoreR3", dr + 4.0, d1, 1.0, hgt, rock, g, 0.4, 2.0, 2.0)
 	_ceiling("BoreRoof", d0, d1, hgt, rock, g, 3.5, 1.5)

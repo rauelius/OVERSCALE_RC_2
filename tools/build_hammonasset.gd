@@ -1016,7 +1016,7 @@ func _rope_fence(g0: Node) -> void:
 				var mid := (a + b) * 0.5 - Vector3(0, 0.12, 0)
 				var dir := b - a
 				if dir.length() > 0.1:
-					ropes.append(Transform3D(Basis(Quaternion(Vector3.UP, dir.normalized())).scaled(Vector3(1.0, dir.length(), 1.0)), mid))
+					ropes.append(Transform3D(Basis(Quaternion(Vector3.UP, dir.normalized())) * Basis.from_scale(Vector3(1.0, dir.length(), 1.0)), mid))
 		prev = p
 		d += 4.0
 	_scatter("RopePosts", _box(Vector3(0.32, 1.5, 0.32)), _mat(Color(0.48, 0.34, 0.22), 0.9), posts, [], g)

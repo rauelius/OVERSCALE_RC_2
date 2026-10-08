@@ -165,6 +165,7 @@ func _features() -> void:
 	_whale()
 	_seaport()
 	_town()
+	_concept()
 
 
 func _glass() -> StandardMaterial3D:
@@ -183,8 +184,8 @@ func _water() -> void:
 	var g := _group("Water")
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/sea.gdshader")
-	water.set_shader_parameter("shallow", Color(0.2, 0.45, 0.5))
-	water.set_shader_parameter("deep", Color(0.06, 0.22, 0.36))
+	water.set_shader_parameter("shallow", Color(0.12, 0.62, 0.72))   # (turquoise, like the concept)
+	water.set_shader_parameter("deep", Color(0.04, 0.3, 0.52))
 	water.set_shader_parameter("shore_point", Vector2(0, 0))
 	var q := PlaneMesh.new()
 	q.size = Vector2(GRID_X1 - GRID_X0 + 2000.0, GRID_Z1 - GRID_Z0 + 2000.0)
@@ -249,7 +250,7 @@ func _aquarium() -> void:
 	var c: Vector3 = AQUARIUM[0]
 	var s: Vector3 = AQUARIUM[1]
 	# Outside: the murals and the sign, ticket booths, landscaping.
-	_label("MYSTIC AQUARIUM", Vector3(c.x, 15, c.z + s.z * 0.5 + 0.6), Vector3(0, 0, 1), 260, Color(0.1, 0.35, 0.6), g)
+	_label("MYSTIC AQUARIUM", Vector3(c.x, 19.5, c.z + s.z * 0.5 + 0.6), Vector3(0, 0, 1), 260, Color(0.1, 0.35, 0.6), g)
 	for i in 4:
 		var mxf := Transform3D(Basis.IDENTITY, Vector3(c.x - 45.0 + i * 30.0, 9.5, c.z + s.z * 0.5 + 0.15))
 		if not _box_clear(mxf, Vector3(18, 8, 0.2), 1.0):
@@ -642,4 +643,239 @@ func _town() -> void:
 			continue
 		_house(Vector3(x, gy, z), rng.randf() * TAU, Vector3(rng.randf_range(8, 12), rng.randf_range(6, 9), rng.randf_range(8, 11)), [Color(0.95, 0.95, 0.92), Color(0.85, 0.82, 0.72), Color(0.7, 0.75, 0.8), Color(0.75, 0.35, 0.3)][k % 4], Color(0.3, 0.3, 0.32), g, 100 + k)
 		k += 1
-	_trees(600, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, gy): return gy > 1.2 and absf(x) > 30.0 and _rect_dist(x, z, PLAZA) > 6.0, g, Color(0.18, 0.38, 0.15), Color(0.3, 0.5, 0.18), 7.0, Vector2(8.0, 14.0))
+	# (Oct 8 concept: mostly pines, some round trees.)
+	var tree_ok := func(x, z, gy): return gy > 1.2 and absf(x) > 30.0 and _rect_dist(x, z, PLAZA) > 6.0
+	_trees(380, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, g, Color(0.12, 0.32, 0.14), Color(0.2, 0.42, 0.18), 7.0, Vector2(9.0, 16.0), true)
+	_trees(220, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, g, Color(0.22, 0.45, 0.16), Color(0.34, 0.55, 0.2), 7.0, Vector2(7.0, 12.0))
+
+
+# ================================================================ the concept look
+# Rauel's level concept (Oct 8, design/concepts/mystic_aquarium.jpg): a
+# bright summer coast. Pines on the hills, grey granite along every shore
+# with sea lions sunning on it, rope-and-post fences, black street lamps,
+# a great glass tank on the aquarium's front with a beluga in it, a blue
+# steel drawbridge with a white operator's house, a wooden pier with
+# boats, and a lighthouse on its rocks.
+func _concept() -> void:
+	var g := _group("Concept")
+	_shore_rocks(g)
+	_coast_fences(g)
+	_street_lamps(g)
+	_front_tank(g)
+	_bridge_paint(g)
+	_pier(g)
+	_lighthouse_dress(g)
+
+
+## Granite along the waterline: anywhere the ground slips down into the
+## river or the sea, off the road. A few have sea lions on top.
+func _shore_rocks(g0: Node) -> void:
+	var g := _group("ShoreRocks", g0)
+	var xf: Array = []
+	var lions := 0
+	var tries := 0
+	while xf.size() < 420 and tries < 30000:
+		tries += 1
+		var x := rng.randf_range(GRID_X0 + 20.0, GRID_X1 - 20.0)
+		var z := rng.randf_range(GRID_Z0 + 20.0, GRID_Z1 + 0.0)
+		var gy := _ground_at(x, z)
+		if gy < -1.2 or gy > 1.4 or _road_clear(x, z) < 4.5:
+			continue
+		if _rect_dist(x, z, PLAZA) < 4.0 or Vector2(x, z).distance_to(Vector2(BELUGA.x, BELUGA.z)) < BELUGA_R + 4.0 or Vector2(x, z).distance_to(Vector2(STADIUM.x, STADIUM.z)) < 40.0:
+			continue
+		var r := rng.randf_range(1.6, 4.5)
+		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * rng.randf_range(0.6, 1.0), r)), Vector3(x, minf(gy, 0.4) - 0.3, z)))
+		if r > 3.6 and lions < 9 and absf(x) > 30.0:
+			var sl := _sealion(Vector3(x, minf(gy, 0.4) - 0.3 + r * 0.75, z), rng.randf() * TAU)
+			sl.scale = Vector3.ONE * 0.9
+			_own(sl, g)
+			lions += 1
+	_kit_scatter("Granite", KIT_ROCKS, xf, [], g, 1.0)
+
+
+## Rope-and-post fences along the water side of the coast roads and the
+## river walk (behind the kerbs).
+func _coast_fences(g0: Node) -> void:
+	var g := _group("RopeFences", g0)
+	var posts: Array = []
+	var ropes: Array = []
+	for side: float in [-1.0, 1.0]:
+		var prev := Vector3.INF
+		var d := 0.0
+		while d < road_len:
+			var f := _frame(d)
+			var p0: Vector3 = f[0]
+			var w := _width_at(d)
+			var q: Vector3 = p0 + (f[2] as Vector3) * side * (w * 0.5 + 1.5)
+			var far: Vector3 = p0 + (f[2] as Vector3) * side * (w * 0.5 + 7.0)
+			var indoor := _rect_dist(q.x, q.z, Rect2(-282, -132, 124, 154)) < 2.0
+			var watery := _ground_at(far.x, far.z) < 0.9 and p0.y < 3.2
+			if watery and not indoor and _road_clear(q.x, q.z) > 0.8:
+				var y := maxf(_ground_at(q.x, q.z), p0.y - 0.4)
+				var p := Vector3(q.x, y, q.z)
+				posts.append(Transform3D(Basis.IDENTITY, p + Vector3(0, 0.6, 0)))
+				if prev != Vector3.INF and prev.distance_to(p) < 6.0:
+					for h in [0.55, 1.05]:
+						var a: Vector3 = prev + Vector3(0, h, 0)
+						var b: Vector3 = p + Vector3(0, h, 0)
+						var dir := b - a
+						if dir.length() > 0.1:
+							ropes.append(Transform3D(Basis(Quaternion(Vector3.UP, dir.normalized())) * Basis.from_scale(Vector3(1.0, dir.length(), 1.0)), (a + b) * 0.5 - Vector3(0, 0.08, 0)))
+				prev = p
+			else:
+				prev = Vector3.INF
+			d += 4.0
+	_scatter("FencePosts", _cyl(0.14, 1.2, 0.17, 8), _mat(Color(0.2, 0.17, 0.14), 0.8), posts, [], g)
+	_scatter("FenceRopes", _cyl(0.04, 1.0, -1.0, 5), _mat(Color(0.72, 0.62, 0.45), 0.9), ropes, [], g, false)
+
+
+## Black lamp posts with lantern heads along the outdoor roads.
+func _street_lamps(g0: Node) -> void:
+	var g := _group("StreetLamps", g0)
+	var poles: Array = []
+	var heads: Array = []
+	var caps: Array = []
+	var d := 8.0
+	var k := 0
+	while d < road_len:
+		var f := _frame(d)
+		var p0: Vector3 = f[0]
+		var side := 1.0 if k % 2 == 0 else -1.0
+		var q: Vector3 = p0 + (f[2] as Vector3) * side * (_width_at(d) * 0.5 + 2.4)
+		var gy := _ground_at(q.x, q.z)
+		var inside := _rect_dist(q.x, q.z, Rect2(-282, -132, 124, 154)) < 3.0 or Vector2(q.x, q.z).distance_to(Vector2(STADIUM.x, STADIUM.z)) < 50.0 or Vector2(q.x, q.z).distance_to(Vector2(BELUGA.x, BELUGA.z)) < 40.0
+		if not inside and gy > 0.8 and absf(gy - p0.y) < 2.0 and _box_clear(Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 2.5, q.z)), Vector3(0.6, 5.0, 0.6), 0.4):
+			poles.append(Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 2.5, q.z)))
+			heads.append(Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 5.35, q.z)))
+			caps.append(Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 5.95, q.z)))
+		d += 22.0
+		k += 1
+	var iron := _mat(Color(0.08, 0.08, 0.09), 0.5, 0.6)
+	_scatter("LampPoles", _cyl(0.1, 5.0, 0.16, 8), iron, poles, [], g)
+	_scatter("LampHeads", _cyl(0.28, 0.75, 0.2, 6), _mat(Color(1.0, 0.9, 0.62), 0.3, 0.0, 1.6), heads, [], g, false)
+	_scatter("LampCaps", _cyl(0.05, 0.45, 0.38, 6), iron, caps, [], g, false)
+
+
+## The great glass tank on the aquarium's front (seen from the coast road):
+## blue steel frame, water, rock and weed, a beluga and two dolphins.
+func _front_tank(g0: Node) -> void:
+	var g := _group("FrontTank", g0)
+	var c := Vector3(-198, 4.0, 25.0)
+	var size := Vector3(56, 11, 7)
+	if not _box_clear(Transform3D(Basis.IDENTITY, c + Vector3(0, size.y * 0.5, 0)), size, 0.5):
+		print("  front tank: in the way, skipped")
+		return
+	var steel := _mat(Color(0.16, 0.3, 0.58), 0.45, 0.5)
+	_solid_box("TankBase", Vector3(size.x + 1.0, 1.2, size.z + 1.0), Transform3D(Basis.IDENTITY, c + Vector3(0, 0.6, 0)), _mat(Color(0.62, 0.6, 0.56), 0.9), g)
+	_solid_box("TankGlass", Vector3(size.x, size.y, size.z), Transform3D(Basis.IDENTITY, c + Vector3(0, 1.2 + size.y * 0.5, 0)), _glass(), g)
+	var water := _mat(Color(0.05, 0.42, 0.78, 0.72), 0.1, 0.0, 0.3)
+	water.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_own(_mi("TankWater", _box(size - Vector3(0.3, 0.8, 0.3)), water, Transform3D(Basis.IDENTITY, c + Vector3(0, 1.2 + size.y * 0.5 - 0.4, 0))), g)
+	_own(_mi("TankTop", _box(Vector3(size.x + 1.2, 0.8, size.z + 1.2)), steel, Transform3D(Basis.IDENTITY, c + Vector3(0, 1.2 + size.y + 0.4, 0))), g)
+	for i in 5:
+		var x := c.x - size.x * 0.5 + i * size.x / 4.0
+		_own(_mi("TankPost", _box(Vector3(1.0, size.y + 1.2, 1.0)), steel, Transform3D(Basis.IDENTITY, Vector3(x, c.y + (size.y + 1.2) * 0.5 + 0.6, c.z + size.z * 0.5))), g)
+	for i in 3:
+		_own(_mi("TankLamp", _cyl(0.6, 0.5, 0.3, 10), _mat(Color(0.75, 0.78, 0.8), 0.3, 0.7), Transform3D(Basis.IDENTITY, Vector3(c.x - 18.0 + i * 18.0, c.y + size.y + 0.4, c.z + size.z * 0.5 + 0.8))), g)
+	# Rocks and weed on the floor of it.
+	var rx: Array = []
+	var weed: Array = []
+	for i in 22:
+		var p := c + Vector3(rng.randf_range(-size.x * 0.45, size.x * 0.45), 1.2, rng.randf_range(-size.z * 0.35, size.z * 0.35))
+		var r := rng.randf_range(0.8, 2.2)
+		rx.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.8, r)), p))
+		var h := rng.randf_range(2.0, 6.0)
+		weed.append(Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.15, 0.15)).scaled(Vector3(0.18, h, 0.18)), p + Vector3(rng.randf_range(-1, 1), h * 0.5, 0)))
+	_kit_scatter("TankRocks", KIT_ROCKS, rx, [], g, 1.0)
+	_scatter("Weed", _cyl(1.0, 1.0, 0.4, 6), _mat(Color(0.2, 0.55, 0.3), 0.8), weed, [], g, false)
+	var life := Node3D.new()
+	life.name = "TankLife"
+	life.set_script(load("res://scripts/swimmers.gd"))
+	life.position = c + Vector3(0, 6.5, 0)
+	var bel := _beluga_mesh()
+	bel.scale = Vector3.ONE * 1.3
+	bel.set_meta("rx", 20.0)
+	bel.set_meta("rz", 1.4)
+	bel.set_meta("speed", 0.12)
+	bel.set_meta("y", 0.5)
+	bel.set_meta("bob", 1.2)
+	life.add_child(bel)
+	for i in 2:
+		var dol := _fish_mesh(1.6, Color(0.6, 0.66, 0.72))
+		dol.set_meta("rx", 16.0)
+		dol.set_meta("rz", 1.2)
+		dol.set_meta("speed", -0.18 - i * 0.04)
+		dol.set_meta("y", -1.5 + i * 2.5)
+		dol.set_meta("phase", 1.5 + i)
+		life.add_child(dol)
+	for i in 14:
+		var fm := _fish_mesh(rng.randf_range(0.3, 0.6), FUN[i % FUN.size()])
+		fm.set_meta("rx", rng.randf_range(6.0, 24.0))
+		fm.set_meta("rz", rng.randf_range(0.8, 2.2))
+		fm.set_meta("speed", rng.randf_range(0.2, 0.5) * (1.0 if i % 2 else -1.0))
+		fm.set_meta("y", rng.randf_range(-3.5, 3.5))
+		fm.set_meta("phase", rng.randf() * TAU)
+		life.add_child(fm)
+	_own(life, g)
+	_light("TankGlowOut", c + Vector3(0, 8.0, size.z * 0.5 + 3.0), Color(0.4, 0.8, 1.0), 1.4, 20.0, g)
+
+
+## The drawbridge in blue steel, with a white operator's house (blue roof).
+func _bridge_paint(_g0: Node) -> void:
+	var g := _root.get_node_or_null("Drawbridge")
+	if g == null:
+		return
+	var blue := _mat(Color(0.2, 0.36, 0.62), 0.45, 0.5)
+	for n in g.find_children("*", "MeshInstance3D", true, false):
+		var nm := String(n.get_parent().name) + "/" + String(n.name)
+		if nm.contains("Tower") or nm.contains("Truss") or nm.contains("LampPost"):
+			(n as MeshInstance3D).material_override = blue
+	var house := g.get_node_or_null("OperatorHouse")
+	if house:
+		var m := house.get_node_or_null("Mesh") as MeshInstance3D
+		if m:
+			m.material_override = _mat(Color(0.95, 0.94, 0.9), 0.7)
+		var roof := PrismMesh.new()
+		roof.size = Vector3(6.2, 2.4, 6.2)
+		_own(_mi("HouseRoof", roof, _mat(Color(0.1, 0.2, 0.45), 0.6)), house)
+		(house.get_node("HouseRoof") as Node3D).position = Vector3(0, 3.7, 0)
+		for k in 4:
+			var a := k * PI * 0.5
+			var win := _mi("HouseWindow", _box(Vector3(2.4, 1.4, 0.08)), _mat(Color(0.35, 0.5, 0.65), 0.1, 0.3))
+			win.transform = Transform3D(Basis(Vector3.UP, a), Vector3(sin(a) * 2.53, 0.8, cos(a) * 2.53))
+			_own(win, house)
+
+
+## A wooden pier out into the harbour with boats alongside.
+func _pier(g0: Node) -> void:
+	var g := _group("Pier", g0)
+	var wood := _mat(Color(0.5, 0.36, 0.22), 0.9)
+	var x := 92.0
+	var z0 := 238.0
+	var z1 := 282.0
+	if _road_clear(x, z0) < 3.0:
+		return
+	_solid_box("PierDeck", Vector3(5.0, 0.4, z1 - z0), Transform3D(Basis.IDENTITY, Vector3(x, 1.6, (z0 + z1) * 0.5)), wood, g)
+	var posts: Array = []
+	var z := z0
+	while z <= z1:
+		for s: float in [-1.0, 1.0]:
+			posts.append(Transform3D(Basis.IDENTITY, Vector3(x + s * 2.6, 0.6, z)))
+		z += 4.0
+	_scatter("PierPosts", _cyl(0.22, 5.0, 0.25, 8), _mat(Color(0.38, 0.27, 0.17), 0.9), posts, [], g)
+	for i in 3:
+		_boat(Vector3(x + (5.5 if i % 2 == 0 else -5.5), 0.0, z0 + 10.0 + i * 12.0), rng.randf_range(-0.1, 0.1), g, 40 + i)
+
+
+## The lighthouse on a heap of rocks, with a black gallery.
+func _lighthouse_dress(g0: Node) -> void:
+	var g := _group("LighthouseDress", g0)
+	var lh := Vector3(-72, 1.6, 256)
+	var rx: Array = []
+	for i in 12:
+		var a := TAU * i / 12.0 + rng.randf() * 0.3
+		var r := rng.randf_range(1.8, 3.4)
+		rx.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.8, r)), lh + Vector3(cos(a) * 6.0, -1.8, sin(a) * 6.0)))
+	_kit_scatter("LighthouseRocks", KIT_ROCKS, rx, [], g, 1.0)
+	_own(_mi("Gallery", _cyl(3.2, 0.4, -1.0, 16), _mat(Color(0.08, 0.08, 0.09), 0.5, 0.5), Transform3D(Basis.IDENTITY, lh + Vector3(0, 16.0, 0))), g)
+	_own(_mi("Band", _cyl(2.62, 2.0, 2.5, 16), _mat(Color(0.12, 0.2, 0.35), 0.6), Transform3D(Basis.IDENTITY, lh + Vector3(0, 12.0, 0))), g)
