@@ -57,6 +57,12 @@ var _guard: SurfaceTool
 	set(v):
 		barrier_height = v
 		_queue_rebuild()
+## A material for the road's sides and fill instead of the canyon rock
+## (null = rock, or side_color if set).
+@export var side_material: Material:
+	set(v):
+		side_material = v
+		_queue_rebuild()
 ## If set (alpha above 0), the road's sides and underside are this plain
 ## colour instead of the canyon rock (concrete in a city, say).
 @export var side_color := Color(0, 0, 0, 0):
@@ -385,7 +391,9 @@ func _rebuild() -> void:
 		side_shader.shader = ROAD_SHADER
 		side_shader.set_shader_parameter("style", 3)
 	var mat_side: Material = side_shader
-	if side_color.a > 0.0:
+	if side_material:
+		mat_side = side_material
+	elif side_color.a > 0.0:
 		var plain := StandardMaterial3D.new()
 		plain.albedo_color = Color(side_color.r, side_color.g, side_color.b)
 		plain.roughness = 0.9

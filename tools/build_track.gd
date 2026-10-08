@@ -4,6 +4,7 @@ extends SceneTree
 
 const S := 0.7  # horizontal scale applied to all design coordinates
 const OUT := "res://scenes/tracks/backyard_canyon.tscn"
+const Kit := preload("res://tools/kit_util.gd")
 
 var _root: Node3D
 var main_curve: Curve3D
@@ -65,10 +66,11 @@ func _mat(color: Color, rough := 0.7, metal := 0.0, emit := 0.0) -> StandardMate
 	return m
 
 var _rock_mat: ShaderMaterial
+## The canyon walls are landscaping blocks now (Rauel's concept, Oct 8).
 func _rock() -> ShaderMaterial:
 	if _rock_mat == null:
 		_rock_mat = ShaderMaterial.new()
-		_rock_mat.shader = load("res://shaders/rock.gdshader")
+		_rock_mat.shader = load("res://shaders/stone_blocks.gdshader")
 	return _rock_mat
 
 func _mesh_node(node_name: String, mesh: Mesh, mat: Material, xform := Transform3D.IDENTITY) -> MeshInstance3D:
@@ -172,31 +174,62 @@ func _build() -> void:
 	_car_camera_hud()
 
 
+## The new look (Oct 8, from Rauel's concept): a real sky (Poly Haven HDRI,
+## its sun turned to match ours), warm late-afternoon sun, soft shadows,
+## contact shadows, a little haze, AgX and a warm grade.
+const SKY_FILE := "res://assets/skies/table_mountain_2_puresky.exr"
+const SKY_U := 0.638
+const SUN_EL := 26.0
+const SUN_YAW := 140.0
+
 func _environment() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.22, 0.42, 0.82)
-	sky_mat.sky_horizon_color = Color(0.98, 0.78, 0.58)
-	sky_mat.ground_horizon_color = Color(0.9, 0.66, 0.46)
-	sky_mat.ground_bottom_color = Color(0.5, 0.32, 0.2)
-	sky_mat.sun_angle_max = 20.0
+	var pano := ShaderMaterial.new()
+	pano.shader = load("res://shaders/sky_clip.gdshader")
+	pano.set_shader_parameter("source_panorama", load(SKY_FILE))
+	pano.set_shader_parameter("exposure", 1.25)
+	pano.set_shader_parameter("clip_deg", -90.0)
 	var sky := Sky.new()
-	sky.sky_material = sky_mat
+	sky.sky_material = pano
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
+	env.sky_rotation = Vector3(0, deg_to_rad(SKY_U * 360.0 - (180.0 - SUN_YAW)), 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.75
-	env.ambient_light_color = Color(0.95, 0.78, 0.62)
-	env.ambient_light_sky_contribution = 0.45
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 1.4
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.15
-	env.adjustment_contrast = 1.08
+	env.ambient_light_energy = 0.65
+	env.ambient_light_color = Color(1.0, 0.86, 0.7)
+	env.ambient_light_sky_contribution = 0.85
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	env.ssao_radius = 2.4
+	env.ssao_intensity = 2.2
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.ssao_light_affect = 0.15
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.95, 0.78, 0.6)
-	env.fog_density = 0.0006
-	env.fog_sky_affect = 0.3
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color(1.0, 0.84, 0.68)
+	env.fog_density = 0.0005
+	env.fog_aerial_perspective = 0.85
+	env.fog_sky_affect = 0.1
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.3
+	env.adjustment_contrast = 1.08
+	var grade := Gradient.new()
+	grade.set_color(0, Color(0, 0, 0))
+	grade.set_color(1, Color(1, 1, 1))
+	grade.add_point(0.62, Color(0.655, 0.632, 0.6))
+	var lut := GradientTexture1D.new()
+	lut.gradient = grade
+	lut.width = 256
+	env.adjustment_color_correction = lut
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
@@ -204,18 +237,22 @@ func _environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.light_color = Color(1.0, 0.95, 0.88)
-	sun.light_energy = 1.1
-	sun.rotation_degrees = Vector3(-38, 140, 0)
+	sun.light_color = Color(1.0, 0.8, 0.56)
+	sun.light_energy = 2.0
+	sun.rotation_degrees = Vector3(-SUN_EL, SUN_YAW, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 220.0
+	sun.light_angular_distance = 1.2
+	sun.shadow_blur = 1.5
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 300.0
+	sun.directional_shadow_blend_splits = true
 	_own(sun, _root)
 
 
 func _ground_and_water() -> void:
 	var g := _group("Ground")
 	var sand := ShaderMaterial.new()
-	sand.shader = load("res://shaders/sand.gdshader")
+	sand.shader = load("res://shaders/lawn.gdshader")   # (the canyon floor is lawn now)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1600, 1600)
 	var floor_body := StaticBody3D.new()
@@ -227,7 +264,7 @@ func _ground_and_water() -> void:
 	cs.shape = shape
 	cs.position = Vector3(0, -13, 0)
 	floor_body.add_child(cs)
-	floor_body.add_child(_mesh_node("Sand", plane, sand, Transform3D(Basis.IDENTITY, Vector3(0, -12, 0))))
+	floor_body.add_child(_mesh_node("Lawn", plane, sand, Transform3D(Basis.IDENTITY, Vector3(0, -12, 0))))
 	_own(floor_body, g)
 
 	var water := ShaderMaterial.new()
@@ -317,6 +354,11 @@ func _road(node_name: String, curve: Curve3D, widths: PackedFloat32Array, bars: 
 	road.set("point_fill", fills)
 	road.set("surface", surface)
 	road.set("thickness", 1.2)
+	if surface != 1:
+		road.set("side_material", _rock())   # (the plank ramp keeps its planks)
+	# A cool tint so the asphalt stays charcoal in the warm light (as on the
+	# new-look tracks).
+	road.set("asphalt_tint", Color(0.52, 0.62, 0.95))
 	_own(road, parent)
 	return road
 
@@ -447,6 +489,7 @@ func _scenery() -> void:
 	_party_zone(sc)
 	_landmarks(sc)
 	_backyard_edges(sc)
+	_garden(sc)
 
 
 func _rock_towers(parent: Node) -> void:
@@ -481,7 +524,17 @@ func _rock_towers(parent: Node) -> void:
 		var p: Vector3 = m[0]
 		var r: float = m[1]
 		var h: float = m[2]
-		_solid_cyl("Mesa%d" % i, r, h + 12.0, Vector3(p.x, -12.0 + (h + 12.0) * 0.5, p.z), _rock(), rocks, r * 0.8)
+		_blocked.append([Vector2(p.x, p.z), r * 1.3 + 4.0])
+		if i % 2 == 0:
+			# A giant terracotta flower pot (the concept's garden), plants on top.
+			var hh := minf(h, 30.0) + 12.0
+			_solid_cyl("Pot%d" % i, r * 0.82, hh, Vector3(p.x, -12.0 + hh * 0.5, p.z), _terracotta(), rocks, r)
+			_own(_mesh_node("PotRim", _cyl(r * 1.08, 3.0, r * 1.08), _terracotta(), Transform3D(Basis.IDENTITY, Vector3(p.x, -12.0 + hh - 1.0, p.z))), rocks)
+			_own(_mesh_node("PotSoil", _cyl(r * 0.98, 0.6, r * 0.98), _mat(Color(0.24, 0.16, 0.1), 0.95), Transform3D(Basis.IDENTITY, Vector3(p.x, -12.0 + hh + 0.2, p.z))), rocks)
+			_pot_plants.append([Vector3(p.x, -12.0 + hh + 0.3, p.z), r])
+		else:
+			_solid_cyl("Mesa%d" % i, r, h + 12.0, Vector3(p.x, -12.0 + (h + 12.0) * 0.5, p.z), _rock(), rocks, r * 0.8)
+			_pot_plants.append([Vector3(p.x, -12.0 + h + 12.0, p.z), r * 0.8])
 		i += 1
 	# Rock arch over the sweeping bend: "take the bend under the arch".
 	var fa := _frame(main_curve, _main_d(18, -10))
@@ -647,7 +700,7 @@ func _landmarks(parent: Node) -> void:
 	var bucket := Node3D.new()
 	bucket.name = "BucketTunnel"
 	bucket.transform = Transform3D(bt.basis * Basis(Vector3.RIGHT, PI * 0.5), bt.origin + bt.basis.y * 8.5)
-	var shell_mat := _mat(Color(1.0, 0.45, 0.08), 0.5)
+	var shell_mat := _mat(Color(0.12, 0.32, 0.85), 0.45)   # blue, like the concept
 	shell_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	bucket.add_child(_mesh_node("Shell", _cyl(14.0, 34.0, 15.0, false), shell_mat))
 	for k in 3:
@@ -720,19 +773,6 @@ func _landmarks(parent: Node) -> void:
 	blimp.add_child(bl_text2)
 	_own(blimp, g)
 
-	# Utility tower with cables near the low wash.
-	var tower := Node3D.new()
-	tower.name = "PowerTower"
-	tower.position = P(-300, -12, 190)
-	var steel := _mat(Color(0.55, 0.57, 0.6), 0.4, 0.8)
-	for k in 4:
-		var a := TAU * k / 4.0 + PI * 0.25
-		var leg := _mesh_node("Leg%d" % k, _cyl(0.5, 60.0, 0.25), steel, Transform3D(Basis(Vector3(cos(a + PI * 0.5), 0, sin(a + PI * 0.5)), 0.07), Vector3(cos(a) * 4.0, 30, sin(a) * 4.0)))
-		tower.add_child(leg)
-	for k in 3:
-		tower.add_child(_mesh_node("Arm%d" % k, _box(Vector3(22 - k * 4, 0.8, 0.8)), steel, Transform3D(Basis.IDENTITY, Vector3(0, 46 + k * 5, 0))))
-	_own(tower, g)
-
 	# Kiddie pool beside the low wash.
 	var kp := _xform_on(main_curve, _main_d(24, 20), -28.0, 0.0)
 	var pool := Node3D.new()
@@ -752,19 +792,41 @@ func _backyard_edges(parent: Node) -> void:
 	# A wooden fence and the house far away: the reminder that this whole
 	# canyon is somebody's backyard.
 	var g := _group("Backyard", parent)
-	var wood := _mat(Color(0.55, 0.38, 0.24), 0.9)
+	var wood := _mat(Color(0.62, 0.42, 0.26), 0.9)
 	var half := 640.0
 	var fence_h := 50.0
+	# Vertical slats with a little gap, two rails behind (Oct 8, the concept's
+	# garden fence), as two MultiMeshes.
+	var slats: Array = []
+	var rails: Array = []
 	for side in 4:
 		var along_x := side % 2 == 0
 		var side_sign := -1.0 if side < 2 else 1.0
-		for k in 26:
-			var t := -half + (k + 0.5) * (2.0 * half / 26.0)
-			var pos := Vector3(t, -12.0 + fence_h * 0.5, side_sign * half) if along_x else Vector3(side_sign * half, -12.0 + fence_h * 0.5, t)
-			var size := Vector3(2.0 * half / 26.0 - 1.2, fence_h + (k % 2) * 4.0, 2.0) if along_x else Vector3(2.0, fence_h + (k % 2) * 4.0, 2.0 * half / 26.0 - 1.2)
-			_own(_mesh_node("Plank%d_%d" % [side, k], _box(size), wood, Transform3D(Basis.IDENTITY, pos)), g)
-	var house := _mesh_node("House", _box(Vector3(600, 260, 60)), _mat(Color(0.85, 0.8, 0.72), 0.9), Transform3D(Basis.IDENTITY, Vector3(-60, 118, -half - 260)))
+		var t := -half
+		var k := 0
+		while t < half:
+			var hh := fence_h + (2.5 if k % 2 == 0 else 0.0)
+			var pos := Vector3(t + 2.6, -12.0 + hh * 0.5, side_sign * half) if along_x else Vector3(side_sign * half, -12.0 + hh * 0.5, t + 2.6)
+			var sz := Vector3(5.2, hh, 1.0) if along_x else Vector3(1.0, hh, 5.2)
+			slats.append(Transform3D(Basis.from_scale(sz), pos))
+			t += 6.2
+			k += 1
+		for ry in [10.0, 38.0]:
+			var rp := Vector3(0, -12.0 + ry, side_sign * (half + 1.2)) if along_x else Vector3(side_sign * (half + 1.2), -12.0 + ry, 0)
+			rails.append(Transform3D(Basis.from_scale(Vector3(half * 2.0, 2.4, 1.4) if along_x else Vector3(1.4, 2.4, half * 2.0)), rp))
+	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("FenceSlats", _box(Vector3.ONE), slats, [])
+	mm.material_override = wood
+	_own(mm, g)
+	var mr: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("FenceRails", _box(Vector3.ONE), rails, [])
+	mr.material_override = _mat(Color(0.5, 0.33, 0.2), 0.9)
+	_own(mr, g)
+	var house := _mesh_node("House", _box(Vector3(600, 260, 60)), _mat(Color(0.86, 0.74, 0.6), 0.9), Transform3D(Basis.IDENTITY, Vector3(-60, 118, -half - 260)))
 	_own(house, g)
+	var roof := PrismMesh.new()
+	roof.size = Vector3(640, 120, 90)
+	_own(_mesh_node("HouseRoof", roof, _mat(Color(0.45, 0.22, 0.16), 0.8), Transform3D(Basis.IDENTITY, Vector3(-60, 308, -half - 260))), g)
+	for k in 12:
+		_own(_mesh_node("Siding", _box(Vector3(602, 1.2, 61)), _mat(Color(0.76, 0.64, 0.5), 0.9), Transform3D(Basis.IDENTITY, Vector3(-60, 0 + k * 20.0, -half - 260))), g)
 	for k in 3:
 		var win := _mesh_node("Window%d" % k, _box(Vector3(90, 80, 2)), _mat(Color(0.5, 0.7, 0.9), 0.1, 0.3), Transform3D(Basis.IDENTITY, Vector3(-260 + k * 200, 150, -half - 229)))
 		_own(win, g)
@@ -823,3 +885,415 @@ func _car_camera_hud() -> void:
 	rm.set("snake_fields", [[4, 5, 0.12, 3, 3]])
 	rm.set("giant_snake_lap", 3)
 	_own(rm, _root)
+
+
+# ================================================================ the garden
+# Rauel's concept (Oct 8, design/concepts/backyard_canyon.jpg): a sunny
+# backyard. Lawn, landscaping-block walls, a big deck with a tree and string
+# lights, cypress and round trees, bushes and flower beds along the track,
+# solar garden lights, sunflowers by the fence, a patio umbrella and a
+# cooler, a watering can, a kiddie pool with a rubber duck and a beach
+# ball, the blue bucket tunnel, the plank ramp, hot air balloons.
+
+const GROUND_Y := -12.0
+var _blocked: Array = []          # [Vector2 centre, radius]: keep clear
+var _pot_plants: Array = []       # [top centre, radius]: mesas/pots to plant
+var _samples: Array = []          # [Vector2, half width] along both roads
+var _grng := RandomNumberGenerator.new()
+
+
+## A cheap sphere for things there are thousands of (flowers, bulbs).
+func _lowsphere() -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = 1.0
+	m.height = 2.0
+	m.radial_segments = 8
+	m.rings = 4
+	return m
+
+
+func _terracotta() -> StandardMaterial3D:
+	return _mat(Color(0.74, 0.38, 0.22), 0.85)
+
+
+func _road_samples() -> void:
+	for pair in [[main_curve, 15.0], [high_curve, 13.0]]:
+		var c: Curve3D = pair[0]
+		var d := 0.0
+		while d < c.get_baked_length():
+			var p := c.sample_baked(d)
+			_samples.append([Vector2(p.x, p.z), float(pair[1])])
+			d += 4.0
+
+
+## How far a spot on the lawn is from the nearest road edge (or obstacle).
+func _clear(x: float, z: float) -> float:
+	var best := 9999.0
+	var q := Vector2(x, z)
+	for s in _samples:
+		best = minf(best, q.distance_to(s[0]) - float(s[1]))
+	for b in _blocked:
+		best = minf(best, q.distance_to(b[0]) - float(b[1]))
+	return best
+
+
+func _garden(parent: Node) -> void:
+	var g := _group("Garden", parent)
+	_grng.seed = 1808
+	_road_samples()
+	# Keep clear of the start area, the party decks, the pools, the toolbox.
+	var line := _xform_on(main_curve, _main_d(9), 0.0, 0.0)
+	_blocked.append([Vector2(line.origin.x, line.origin.z) + Vector2(line.basis.x.x, line.basis.x.z) * 34.0, 30.0])
+	var party := _xform_on(main_curve, (_main_d(19, -20) + _main_d(20, 15)) * 0.5, 0.0, 0.0)
+	for side in [-1.0, 1.0]:
+		var pp: Vector3 = party.origin + party.basis.x * side * 30.0
+		_blocked.append([Vector2(pp.x, pp.z), 62.0])
+	_blocked.append([Vector2(party.origin.x, party.origin.z) + Vector2(party.basis.x.x, party.basis.x.z) * 52.0, 24.0])
+	for spot in [[P(-60, 0, -470), 85.0], [P(75, 0, 45), 40.0], [P(-200, 0, 40), 50.0]]:
+		_blocked.append([Vector2(spot[0].x, spot[0].z), spot[1]])
+	var tb := _xform_on(main_curve, _main_d(22, 10), -42.0, 0.0)
+	_blocked.append([Vector2(tb.origin.x, tb.origin.z), 26.0])
+	var kp := _xform_on(main_curve, _main_d(24, 20), -28.0, 0.0)
+	_blocked.append([Vector2(kp.origin.x, kp.origin.z), 22.0])
+	_deck(g, line)
+	_pool_toys(g, kp)
+	_trees(g)
+	_roadside(g)
+	_solar_lights(g)
+	_sunflowers(g)
+	_balloons_sky(g)
+	_plant_pots(g)
+
+
+# ---- the deck, the big tree and string lights (top left in the concept)
+func _deck(g0: Node, line: Transform3D) -> void:
+	var g := _group("Deck", g0)
+	var c: Vector3 = line.origin - line.basis.x * 95.0 + line.basis.z * 30.0
+	c.y = GROUND_Y
+	if _clear(c.x, c.z) < 40.0:
+		c = line.origin - line.basis.x * 130.0
+		c.y = GROUND_Y
+	var b := line.basis
+	var wood := _mat(Color(0.6, 0.38, 0.22), 0.8)
+	var dark := _mat(Color(0.42, 0.26, 0.15), 0.85)
+	var h := 32.0
+	var size := Vector3(70, 3, 54)
+	_blocked.append([Vector2(c.x, c.z), 52.0])
+	var deck := _solid_box("DeckFloor", size, Transform3D(b, c + Vector3(0, h, 0)), wood, g)
+	deck.set_meta("surface", "wood")
+	for ix in [-1.0, 0.0, 1.0]:
+		for iz in [-1.0, 1.0]:
+			var p: Vector3 = c + b.x * ix * (size.x * 0.5 - 2.0) + b.z * iz * (size.z * 0.5 - 2.0)
+			_solid_box("DeckPost", Vector3(2.6, h, 2.6), Transform3D(b, p + Vector3(0, h * 0.5, 0)), dark, g)
+	# Railings round three sides, the string lights strung above them.
+	var bulbs: Array = []
+	for e in [[b.z, size.z * 0.5, b.x, size.x], [-b.z, size.z * 0.5, b.x, size.x], [b.x, size.x * 0.5, b.z, size.z]]:
+		var n: Vector3 = e[0]
+		var off: float = e[1]
+		var along: Vector3 = e[2]
+		var len_e: float = e[3]
+		var base: Vector3 = c + n * off + Vector3(0, h + 1.5, 0)
+		_own(_mesh_node("Rail", _box(Vector3.ONE), dark, Transform3D(Basis(along, Vector3.UP, along.cross(Vector3.UP)).scaled(Vector3(len_e, 0.8, 0.8)), base + Vector3(0, 6.0, 0))), g)
+		var k := 0
+		while k <= int(len_e / 5.0):
+			var pp: Vector3 = base - along * (len_e * 0.5) + along * k * 5.0
+			_own(_mesh_node("Baluster", _box(Vector3(0.7, 6.5, 0.7)), wood, Transform3D(b, pp + Vector3(0, 3.0, 0))), g)
+			k += 1
+		for t in 24:
+			var u := float(t) / 23.0
+			var sag := sin(u * PI) * 3.0
+			bulbs.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.6), base - along * (len_e * 0.5) + along * u * len_e + Vector3(0, 16.0 - sag, 0)))
+	var lamp := _mat(Color(1.0, 0.86, 0.55), 0.3, 0.0, 3.0)
+	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("StringLights", _lowsphere(), bulbs, [])
+	mm.material_override = lamp
+	mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mm, g)
+	# Light posts for the strings at the corners.
+	for ix in [-1.0, 1.0]:
+		for iz in [-1.0, 1.0]:
+			var p: Vector3 = c + b.x * ix * (size.x * 0.5) + b.z * iz * (size.z * 0.5)
+			_own(_mesh_node("LightPost", _box(Vector3(1.2, 17.0, 1.2)), dark, Transform3D(b, p + Vector3(0, h + 9.0, 0))), g)
+	# The big tree beside the deck: a thick trunk and a wide round crown.
+	var tp: Vector3 = c - b.x * (size.x * 0.5 + 18.0) - b.z * 10.0
+	_solid_cyl("TreeTrunk", 8.0, 120.0, tp + Vector3(0, 60.0, 0), _mat(Color(0.4, 0.28, 0.18), 0.95), g, 6.0)
+	var crown: Array = Kit.scatter("BigTree", [Kit.ROUND[0]], [Transform3D(Basis.from_scale(Vector3(1.3, 1.0, 1.3) * 210.0), tp - Vector3(0, 0, 0))], [Color(1, 1, 1)], _grng, true)
+	for m in crown:
+		_own(m, g)
+	_blocked.append([Vector2(tp.x, tp.z), 30.0])
+	# Under the deck's edge: a patio umbrella, a table, a red cooler.
+	var u0: Vector3 = c + b.x * (size.x * 0.5 + 22.0) + b.z * 4.0
+	_own(_mesh_node("UmbrellaPole", _cyl(0.5, 30.0), _mat(Color(0.9, 0.9, 0.9), 0.4, 0.5), Transform3D(Basis.IDENTITY, u0 + Vector3(0, 15.0, 0))), g)
+	var canopy := Node3D.new()
+	canopy.name = "UmbrellaCanopy"
+	canopy.position = u0 + Vector3(0, 29.0, 0)
+	canopy.add_child(_mesh_node("Cone", _cyl(14.0, 5.0, 0.6), _mat(Color(0.88, 0.16, 0.14), 0.7)))
+	canopy.add_child(_mesh_node("Band", _cyl(10.2, 1.4, 8.4), _mat(Color(0.97, 0.95, 0.9), 0.7), Transform3D(Basis.IDENTITY, Vector3(0, 0.75, 0))))
+	canopy.add_child(_mesh_node("Fringe", _cyl(14.1, 0.8, 14.1), _mat(Color(0.97, 0.95, 0.9), 0.7), Transform3D(Basis.IDENTITY, Vector3(0, -2.6, 0))))
+	_own(canopy, g)
+	_own(_mesh_node("Table", _cyl(8.0, 1.0), _mat(Color(0.96, 0.96, 0.96), 0.5), Transform3D(Basis.IDENTITY, u0 + Vector3(0, 9.0, 0))), g)
+	_own(_mesh_node("TableLeg", _cyl(0.8, 9.0), _mat(Color(0.8, 0.8, 0.82), 0.4, 0.6), Transform3D(Basis.IDENTITY, u0 + Vector3(0, 4.5, 0))), g)
+	var cool: Vector3 = u0 + b.z * 22.0
+	_solid_box("Cooler", Vector3(18, 12, 11), Transform3D(b, cool + Vector3(0, 6.0, 0)), _mat(Color(0.85, 0.1, 0.12), 0.45), g)
+	_own(_mesh_node("CoolerLid", _box(Vector3(18.6, 2.4, 11.6)), _mat(Color(0.97, 0.97, 0.97), 0.5), Transform3D(b, cool + Vector3(0, 13.0, 0))), g)
+	_blocked.append([Vector2(u0.x, u0.z), 22.0])
+
+
+# ---- the kiddie pool's rubber duck and a beach ball
+func _pool_toys(g0: Node, kp: Transform3D) -> void:
+	var g := _group("PoolToys", g0)
+	var c := Vector3(kp.origin.x, GROUND_Y, kp.origin.z)
+	var yellow := _mat(Color(1.0, 0.82, 0.1), 0.35)
+	var duck := Node3D.new()
+	duck.name = "RubberDuck"
+	duck.position = c + Vector3(4.0, 5.2, -3.0)
+	duck.rotation.y = 0.6
+	duck.add_child(_mesh_node("Body", _sphere(3.6), yellow, Transform3D(Basis.from_scale(Vector3(1.0, 0.75, 1.25)), Vector3.ZERO)))
+	duck.add_child(_mesh_node("Head", _sphere(2.2), yellow, Transform3D(Basis.IDENTITY, Vector3(0, 3.4, -2.6))))
+	duck.add_child(_mesh_node("Beak", _sphere(1.1), _mat(Color(1.0, 0.45, 0.08), 0.4), Transform3D(Basis.from_scale(Vector3(1.0, 0.45, 1.3)), Vector3(0, 3.1, -4.6))))
+	for sx in [-1.0, 1.0]:
+		duck.add_child(_mesh_node("Eye", _sphere(0.35), _mat(Color(0.05, 0.05, 0.05), 0.3), Transform3D(Basis.IDENTITY, Vector3(sx * 0.95, 4.0, -4.3))))
+	duck.add_child(_mesh_node("Tail", _sphere(1.2), yellow, Transform3D(Basis.from_scale(Vector3(0.8, 0.8, 1.2)), Vector3(0, 1.6, 4.4))))
+	_own(duck, g)
+	# The beach ball, on the grass beside the pool.
+	var bp: Vector3 = c + kp.basis.z * 26.0 + Vector3(0, 6.0, 0)
+	var ball := Node3D.new()
+	ball.name = "BeachBall"
+	ball.position = bp
+	ball.add_child(_mesh_node("Ball", _sphere(6.0), _mat(Color(0.97, 0.97, 0.95), 0.35)))
+	var cols := [Color(0.9, 0.12, 0.15), Color(1.0, 0.8, 0.1), Color(0.15, 0.4, 0.9)]
+	for k in 3:
+		var band := TorusMesh.new()
+		band.inner_radius = 5.2
+		band.outer_radius = 6.12
+		band.rings = 32
+		ball.add_child(_mesh_node("Band", band, _mat(cols[k], 0.35), Transform3D(Basis(Vector3.UP, TAU * k / 6.0) * Basis(Vector3.FORWARD, PI * 0.5).scaled(Vector3(1.0, 1.6, 1.0)), Vector3.ZERO)))
+	_own(ball, g)
+	var body := StaticBody3D.new()
+	body.name = "BallBody"
+	body.position = bp
+	var cs := CollisionShape3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = 5.8
+	cs.shape = sh
+	body.add_child(cs)
+	_own(body, g)
+	# A green watering can by the flower bed past the pool.
+	var wc: Vector3 = c - kp.basis.z * 30.0 + kp.basis.x * 6.0
+	var green := _mat(Color(0.2, 0.55, 0.32), 0.4, 0.3)
+	_solid_cyl("WateringCan", 5.0, 9.0, wc + Vector3(0, 4.5, 0), green, g)
+	var spout := _mesh_node("Spout", _cyl(0.6, 10.0, 0.9), green, Transform3D(Basis(Vector3.FORWARD, -0.9), wc + Vector3(7.0, 6.5, 0)))
+	_own(spout, g)
+	_own(_mesh_node("Rose", _cyl(1.4, 1.2), green, Transform3D(Basis(Vector3.FORWARD, -0.9), wc + Vector3(10.8, 9.6, 0))), g)
+	var handle := TorusMesh.new()
+	handle.inner_radius = 3.2
+	handle.outer_radius = 4.0
+	_own(_mesh_node("Handle", handle, green, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), wc + Vector3(-1.0, 10.0, 0))), g)
+
+
+# ---- cypress, pines and round trees on the lawn
+func _trees(g0: Node) -> void:
+	var g := _group("Trees", g0)
+	var pine_xf: Array = []
+	var round_xf: Array = []
+	var cols: Array = []
+	var rcols: Array = []
+	var tries := 0
+	while (pine_xf.size() < 170 or round_xf.size() < 80) and tries < 9000:
+		tries += 1
+		var x := _grng.randf_range(-610, 610)
+		var z := _grng.randf_range(-610, 610)
+		var cl := _clear(x, z)
+		if cl < 16.0:
+			continue
+		var v := _grng.randf_range(0.85, 1.08)
+		if pine_xf.size() < 170 and (_grng.randf() < 0.68 or round_xf.size() >= 80):
+			var h := _grng.randf_range(26.0, 58.0) * (1.0 if cl > 30.0 else 0.75)
+			var w := _grng.randf_range(0.55, 0.8)
+			pine_xf.append(Transform3D(Basis.from_scale(Vector3(w, 1.0, w) * h).rotated(Vector3.UP, _grng.randf() * TAU), Vector3(x, GROUND_Y, z)))
+			cols.append(Color(v, v, v * 0.95))
+		elif cl > 26.0:
+			var h := _grng.randf_range(44.0, 80.0)
+			round_xf.append(Transform3D(Basis.from_scale(Vector3.ONE * h).rotated(Vector3.UP, _grng.randf() * TAU), Vector3(x, GROUND_Y, z)))
+			rcols.append(Color(v, v, v * 0.95))
+	for m in Kit.scatter("Cypress", Kit.PINES.slice(0, 3), pine_xf, cols, _grng, true):
+		_own(m, g)
+	for m in Kit.scatter("RoundTree", Kit.ROUND, round_xf, rcols, _grng, true):
+		_own(m, g)
+
+
+# ---- bushes, flowers and stones along the track
+func _roadside(g0: Node) -> void:
+	var g := _group("Roadside", g0)
+	var bush: Array = []
+	var bc: Array = []
+	var flowers: Array = []
+	var fc: Array = []
+	var stones: Array = []
+	var petal := [Color(1.0, 0.45, 0.72), Color(1.0, 0.85, 0.2), Color(0.75, 0.45, 1.0), Color(1.0, 0.35, 0.3), Color(1.0, 1.0, 1.0)]
+	var d := 0.0
+	var total := main_curve.get_baked_length()
+	while d < total:
+		d += _grng.randf_range(6.0, 11.0)
+		var f := _frame(main_curve, d)
+		var p: Vector3 = f[0]
+		var right: Vector3 = f[2]
+		for side in [-1.0, 1.0]:
+			var off := 15.0 + _grng.randf_range(5.0, 24.0)
+			var q: Vector3 = p + right * side * off
+			if _clear(q.x, q.z) < 3.0:
+				continue
+			var roll := _grng.randf()
+			if roll < 0.55:
+				var r := _grng.randf_range(4.0, 9.0)
+				bush.append(Transform3D(Basis(Vector3.UP, _grng.randf() * TAU).scaled(Vector3(r, r * 0.85, r)), Vector3(q.x, GROUND_Y - 0.4, q.z)))
+				var v := _grng.randf_range(0.82, 1.05)
+				bc.append(Color(v, v, v * 0.9))
+				# Some bushes are in flower.
+				if _grng.randf() < 0.45:
+					var pc: Color = petal[_grng.randi() % petal.size()]
+					for k in 7:
+						var a := _grng.randf() * TAU
+						var rr := sqrt(_grng.randf()) * r * 0.42
+						flowers.append(Transform3D(Basis.from_scale(Vector3.ONE * _grng.randf_range(0.7, 1.2)), Vector3(q.x + cos(a) * rr, GROUND_Y + r * _grng.randf_range(0.62, 0.78), q.z + sin(a) * rr)))
+						fc.append(pc)
+			elif roll < 0.7:
+				var r := _grng.randf_range(2.5, 6.0)
+				stones.append(Transform3D(Basis(Vector3.UP, _grng.randf() * TAU).scaled(Vector3.ONE * r), Vector3(q.x, GROUND_Y - 0.3 * r, q.z)))
+			else:
+				# A little flower bed: low leaves, flowers on top.
+				for k in 3:
+					var lr := _grng.randf_range(2.6, 4.2)
+					var la := _grng.randf() * TAU
+					bush.append(Transform3D(Basis(Vector3.UP, _grng.randf() * TAU).scaled(Vector3(lr, lr * 0.5, lr)), Vector3(q.x + cos(la) * 2.5, GROUND_Y - 0.3, q.z + sin(la) * 2.5)))
+					bc.append(Color(0.95, 1.0, 0.9))
+				var pc: Color = petal[_grng.randi() % petal.size()]
+				for k in 14:
+					var a := _grng.randf() * TAU
+					var rr := sqrt(_grng.randf()) * 5.0
+					flowers.append(Transform3D(Basis.from_scale(Vector3.ONE * _grng.randf_range(0.8, 1.3)), Vector3(q.x + cos(a) * rr, GROUND_Y + _grng.randf_range(1.0, 2.2), q.z + sin(a) * rr)))
+					fc.append(pc)
+	for m in Kit.scatter("Bush", Kit.BUSHES, bush, bc, _grng):
+		_own(m, g)
+	for m in Kit.scatter("Stone", Kit.ROCKS, stones, [], _grng):
+		_own(m, g)
+	var fm := StandardMaterial3D.new()
+	fm.vertex_color_use_as_albedo = true
+	fm.vertex_color_is_srgb = true
+	fm.roughness = 0.6
+	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("Flowers", _lowsphere(), flowers, fc)
+	mm.material_override = fm
+	mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mm, g)
+
+
+# ---- solar garden lights along both sides of the main road
+func _solar_lights(g0: Node) -> void:
+	var g := _group("SolarLights", g0)
+	var posts: Array = []
+	var heads: Array = []
+	var lens: Array = []
+	var d := 8.0
+	var total := main_curve.get_baked_length()
+	while d < total:
+		var f := _frame(main_curve, d)
+		var p: Vector3 = f[0]
+		var right: Vector3 = f[2]
+		var hw := 16.5
+		for side in [-1.0, 1.0]:
+			var q: Vector3 = p + right * side * hw
+			posts.append(Transform3D(Basis.IDENTITY, q + Vector3(0, 1.6, 0)))
+			heads.append(Transform3D(Basis.IDENTITY, q + Vector3(0, 3.6, 0)))
+			lens.append(Transform3D(Basis.IDENTITY, q + Vector3(0, 3.0, 0)))
+		d += 34.0
+	var black := _mat(Color(0.08, 0.08, 0.09), 0.5, 0.4)
+	var lit := _mat(Color(1.0, 0.9, 0.62), 0.3, 0.0, 2.5)
+	for spec in [["SolarPosts", _cyl(0.22, 3.2), black, posts], ["SolarHeads", _cyl(0.55, 0.5, 0.75), black, heads], ["SolarLens", _cyl(0.5, 0.8), lit, lens]]:
+		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make(spec[0], spec[1], spec[3], [])
+		mm.material_override = spec[2]
+		mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(mm, g)
+
+
+# ---- sunflowers along the fence
+func _sunflowers(g0: Node) -> void:
+	var g := _group("Sunflowers", g0)
+	var stems: Array = []
+	var heads: Array = []
+	var middles: Array = []
+	var half := 640.0 - 8.0
+	for side in 4:
+		var t := -half + 10.0
+		while t < half - 10.0:
+			t += _grng.randf_range(10.0, 22.0)
+			var x := t if side % 2 == 0 else (half if side == 1 else -half)
+			var z := (half if side == 0 else -half) if side % 2 == 0 else t
+			if _clear(x, z) < 8.0:
+				continue
+			var h := _grng.randf_range(24.0, 38.0)
+			stems.append(Transform3D(Basis.from_scale(Vector3(1, h, 1)), Vector3(x, GROUND_Y + h * 0.5, z)))
+			var face := Vector3(-x, 0, -z).normalized()
+			var hb := Basis.looking_at(face, Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5)
+			heads.append(Transform3D(hb.scaled(Vector3(4.2, 0.6, 4.2)), Vector3(x, GROUND_Y + h, z)))
+			middles.append(Transform3D(hb.scaled(Vector3(2.0, 0.8, 2.0)), Vector3(x, GROUND_Y + h, z) + face * 0.3))
+	for spec in [["SunStems", _cyl(0.5, 1.0), _mat(Color(0.3, 0.55, 0.18), 0.8), stems], ["SunHeads", _cyl(1.0, 1.0), _mat(Color(1.0, 0.78, 0.08), 0.6), heads], ["SunMiddles", _cyl(1.0, 1.0), _mat(Color(0.35, 0.2, 0.08), 0.9), middles]]:
+		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make(spec[0], spec[1], spec[3], [])
+		mm.material_override = spec[2]
+		_own(mm, g)
+
+
+# ---- hot air balloons over the fence
+func _balloons_sky(g0: Node) -> void:
+	var g := _group("HotAirBalloons", g0)
+	var specs := [[Vector3(260, 230, -420), 34.0, [Color(0.95, 0.75, 0.1), Color(0.9, 0.2, 0.2), Color(0.2, 0.45, 0.9)]],
+		[Vector3(430, 280, -160), 24.0, [Color(0.95, 0.4, 0.6), Color(1.0, 0.9, 0.85), Color(0.4, 0.7, 0.95)]],
+		[Vector3(520, 200, -540), 18.0, [Color(1.0, 0.6, 0.2), Color(0.95, 0.95, 0.9), Color(0.9, 0.3, 0.2)]],
+		[Vector3(-420, 260, -560), 26.0, [Color(0.3, 0.75, 0.4), Color(1.0, 0.85, 0.2), Color(0.9, 0.3, 0.3)]]]
+	for sp in specs:
+		var c: Vector3 = sp[0]
+		var r: float = sp[1]
+		var cols: Array = sp[2]
+		var b := Node3D.new()
+		b.name = "Balloon"
+		b.position = c
+		# The envelope in bands, a basket under it on its ropes.
+		b.add_child(_mesh_node("Envelope", _sphere(r), _mat(cols[0], 0.55), Transform3D(Basis.from_scale(Vector3(1.0, 1.12, 1.0)), Vector3.ZERO)))
+		for k in 2:
+			b.add_child(_mesh_node("Band", _cyl(r * (0.97 - k * 0.16), r * 0.32, r * (0.9 - k * 0.2)), _mat(cols[1 + k], 0.55), Transform3D(Basis.IDENTITY, Vector3(0, -r * (0.18 + k * 0.42), 0))))
+		b.add_child(_mesh_node("Skirt", _cyl(r * 0.35, r * 0.4, r * 0.22), _mat(cols[2], 0.6), Transform3D(Basis.IDENTITY, Vector3(0, -r * 1.12, 0))))
+		b.add_child(_mesh_node("Basket", _box(Vector3(r * 0.32, r * 0.24, r * 0.32)), _mat(Color(0.55, 0.36, 0.2), 0.9), Transform3D(Basis.IDENTITY, Vector3(0, -r * 1.75, 0))))
+		_own(b, g)
+
+
+# ---- plants on top of the stone columns and the pots
+func _plant_pots(g0: Node) -> void:
+	var g := _group("PotPlants", g0)
+	var xf: Array = []
+	var cols: Array = []
+	var fl: Array = []
+	var fc: Array = []
+	var petal := [Color(1.0, 0.45, 0.72), Color(1.0, 0.85, 0.2), Color(0.75, 0.45, 1.0), Color(1.0, 0.35, 0.3)]
+	for pp in _pot_plants:
+		var top: Vector3 = pp[0]
+		var r: float = pp[1]
+		for k in 4:
+			var a := TAU * k / 4.0 + _grng.randf() * 0.5
+			var rr := r * 0.45 * (0.0 if k == 0 else 1.0)
+			var s := r * _grng.randf_range(0.65, 0.95)
+			xf.append(Transform3D(Basis(Vector3.UP, _grng.randf() * TAU).scaled(Vector3(s, s * 0.8, s)), top + Vector3(cos(a) * rr, -0.3, sin(a) * rr)))
+			cols.append(Color(1, 1, 1))
+		var pc: Color = petal[_grng.randi() % petal.size()]
+		for k in 16:
+			var a := _grng.randf() * TAU
+			var rr := sqrt(_grng.randf()) * r * 0.8
+			fl.append(Transform3D(Basis.from_scale(Vector3.ONE * _grng.randf_range(1.0, 1.6)), top + Vector3(cos(a) * rr, r * _grng.randf_range(0.45, 0.7), sin(a) * rr)))
+			fc.append(pc)
+	for m in Kit.scatter("PotBush", Kit.BUSHES, xf, cols, _grng):
+		_own(m, g)
+	var fm := StandardMaterial3D.new()
+	fm.vertex_color_use_as_albedo = true
+	fm.vertex_color_is_srgb = true
+	fm.roughness = 0.6
+	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("PotFlowers", _lowsphere(), fl, fc)
+	mm.material_override = fm
+	mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mm, g)
