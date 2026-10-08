@@ -299,22 +299,22 @@ Every car can take from a box, so the pack ahead can't empty a row on you.
 | **Foam Dart** | Fires straight ahead, hugging the road. Spins out the car it hits, and knocks grinders off the rail. |
 | **Water Balloon** | Lobbed forward (lands about 20 car-lengths ahead). Soaks a car it lands on, or leaves a slippery puddle for 12 seconds. |
 | **Shield** | A bubble that blocks the next dart, balloon or puddle. Lasts 10 seconds; it flickers when it's about to run out. |
-| **Magnet** | Locks on to the nearest car in front of you (within about 70 units, in plain sight) and tows you to it at full speed for up to 3 seconds. When you catch it, you let go with a slingshot and steal up to 30 of its boost (a shield blocks the steal). With no one ahead, it buzzes and you keep it. |
+| **Gum Drops** | Three sugared gum drops (red, green, yellow) pop out and trail behind you. Trailing, they stop a dart or balloon from behind (one drop each) and gum up a car that runs into them. Use again to throw one ahead onto the road (a trap for the car in front, and for you if you drive into it), or hold down to drop one behind. A gummed car crawls for 1.4 s with no boost. Spun out, the trailing ones fall where they are. (Replaced the Magnet, Oct 8.) |
 | **Battery Surge** | A fresh battery: 3.5 seconds faster than boost, a full boost meter, no puddle slides, nothing can spin you out, and any car you touch gets zapped. Brake to cancel. |
 
-Hold **down** (left stick down / K) while using a dart, balloon or magnet to
-use it behind you: the dart flies backward, the balloon drops right behind you
-(you get a moment to drive clear of its puddle), and the magnet *repels* the
-car behind you.
+Hold **down** (left stick down / K) while using a dart, balloon or gum drop to
+use it behind you: the dart flies backward, the balloon or gum drop drops
+right behind you (you get a moment to drive clear of it).
 
 A hit spins you out for about a second and costs most of your speed. The AI
 racers pick up and use items too: darts when someone's lined up ahead,
 balloons when someone's about 12 to 26 units ahead, shields right away,
-magnets when someone's well ahead, surges on a straight. Magnet and Battery
-Surge are catch-up items: the leader never gets them.
+gum drops out at once then lobbed at whoever's ahead or dropped on whoever's
+close behind, surges on a straight (and they steer round gum drops on the road
+most of the time). Battery Surge is a catch-up item: the leader never gets it.
 
 **Tuning**: odds per place in `scripts/weapons.gd` (`roll`); dart speed and
-hit size in `scripts/foam_dart.gd`; balloon arc in `scripts/water_balloon.gd`;
+hit size in `scripts/foam_dart.gd`; balloon arc in `scripts/water_balloon.gd`; gum drops in `scripts/gum_drop.gd`;
 puddle size and time in `scripts/puddle.gd`; spin, slip and shield times on
 the Car (Inspector, *Weapons* group); box rows in RaceManager (`item_rows`).
 
@@ -371,7 +371,7 @@ the same name** (keep it a .wav). Looping sounds end in `_loop`.
 |---|---|---|
 | Engine (Ford Mustang V8 recordings) | `engine_idle_loop.wav`, `engine_low_loop.wav`, `engine_mid_loop.wav` (a `_high_loop` and `_off_loop` are used if added) | Always. A 6-speed gearbox turns speed into RPM; the recordings nearest that RPM are blended and pitched to match. Revs free in the air, rev limiter at redline. Tune in CarAudio → *Engine* (recording RPMs, redline, shift points, gear speeds). |
 | Gear shifts | `gear_shift.wav` (a `backfire.wav` is used if added) | Every gear change. |
-| Finish fireworks, car picker door, can't-use buzz | `fireworks.wav`, `car_select.wav`, `deny.wav` | Crossing the line; switching cars in the menu; Magnet with no one ahead. |
+| Finish fireworks, car picker door, can't-use buzz | `fireworks.wav`, `car_select.wav`, `deny.wav` | Crossing the line; switching cars in the menu; Drone Attack with no one to send it at. |
 | Tires on the road | `road_loop.wav` | Rolling on the ground |
 | Drift squeal | `skid_loop.wav` | Drifting or sliding sideways |
 | Boost rush / whoosh | `boost_loop.wav`, `boost_start.wav` | Boosting (meter, pad or ring). From ChatGPT (see `assets/sfx/SOURCES.md`). |

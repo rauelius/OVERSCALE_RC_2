@@ -3,8 +3,7 @@ extends SceneTree
 ##  1. dart backward at a car 25 behind -> hit
 ##  2. balloon dropped behind -> puddle right behind us, we don't slip,
 ##     the car behind drives into it and slips
-##  3. magnet backward at a car 15 behind -> repelled (slowed, shoved)
-##  4. magnet backward with no one behind -> keep the item
+## (Gum drops backward: weapon2_test.gd.)
 var main: Node
 var car: RCCar
 var target: RCCar
@@ -60,20 +59,6 @@ func _physics_process(_d: float) -> bool:
 	if f == 480:
 		lines.append("   car behind drove through it, slipped: %s" % target.get("_slip_seen"))
 		target.bot_input = {}
-		car.warp_to(road_xf(30.0)); car.freeze()
-		target.warp_to(road_xf(45.0)); target.freeze()
-		target.speed = 25.0
-		fire("magnet")
-	if f == 482:
-		release()
-		lines.append("3. magnet backward: target speed now %.1f, item left '%s'" % [target.speed, car.item])
-	if f == 520:
-		car.warp_to(road_xf(30.0)); car.freeze()
-		target.warp_to(road_xf(0.0)); target.freeze()   # ahead, not behind
-		fire("magnet")
-	if f == 522:
-		release()
-		lines.append("4. magnet backward, no one behind: kept '%s'" % car.item)
 		for l in lines: print(l)
 		return true
 	return false

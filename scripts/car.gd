@@ -43,7 +43,7 @@ signal item_dumped(item: String)
 ## Came out of a powerslide with a speed kick (tier 1, 1.5 or 2).
 signal drift_kicked(tier: float)
 ## This car's item knocked another car out (a dart, balloon, drone, zap,
-## magnet steal or Track-Sus).
+## gum drop or Track-Sus).
 signal scored_hit
 ## Something bad that isn't a spin-out: a puddle slide, a grab, mud.
 signal negative_effect
@@ -108,12 +108,10 @@ var engine_voice := ""
 ## Battery Surge: how long it lasts, and its top speed.
 @export var surge_time := 3.5
 @export var surge_speed := 56.0
-## Magnet: longest tow (seconds), how far it reaches, how much faster than
-## the target it pulls you, and how much boost it steals when you let go.
-@export var magnet_time := 3.0
-@export var magnet_reach := 70.0
-@export var magnet_pull := 14.0
-@export var magnet_steal := 30.0
+## Gum Drops: how long a car that hits one is stuck in the gum, and how
+## slow it crawls meanwhile (a fraction of top speed).
+@export var gum_time := 1.4
+@export var gum_crawl := 0.4
 
 @export_group("Drafting")
 ## Tucked in behind another car (within this distance, nearly straight
@@ -166,15 +164,11 @@ var engine_voice := ""
 @export var hyper_bonus := 7.0
 @export_group("Track-Sus")
 ## Track-Sus (the invincibility item): how long it lasts; each car it knocks
-## out adds sus_bonus_time.
-@export var sus_time := 5.0
-@export var sus_bonus_time := 1.0
+## out adds sus_bonus_time. (No pull since Oct 8: you have to hit them.)
+@export var sus_time := 20.0
+@export var sus_bonus_time := 2.0
 ## Top speed while it's on.
 @export var sus_speed := 64.0
-## Its pull on nearby cars: reach and strength at an empty meter, and at a
-## full one (it scales with your boost meter).
-@export var sus_reach := Vector2(9.0, 20.0)
-@export var sus_pull := Vector2(10.0, 30.0)
 
 @export_group("Air")
 ## Speed given by a jump, pushing away from whatever you're driving on.
@@ -356,8 +350,8 @@ var bot := false
 var bot_input := {}
 var _bot_now := {}
 var _bot_last := {}
-## Weapons: "" (none), "dart", "balloon", "shield", "magnet" or "surge".
-## See weapons.gd.
+## Weapons: "" (none), "dart", "balloon", "shield", "gum", "surge", "drone"
+## or "sus". See weapons.gd.
 var item := ""
 ## Seconds of shield left (0 = none).
 var shield_left := 0.0
@@ -368,10 +362,11 @@ var _slip_seen := false   # for tests: has this car ever slipped
 var _bubble: MeshInstance3D
 var _surge_left := 0.0
 var _zapped := {}         # cars this surge has already zapped
-var _tow_target: RCCar    # Magnet: the car we're being pulled toward
-var _tow_left := 0.0
-var _tow_blocked := 0.0   # seconds the view to the target has been blocked
-var _tow_beam: MeshInstance3D
+## Gum Drops trailing behind (GumDrop nodes; the item stays "gum" until the
+## last one is used).
+var gum_drops: Array = []
+var _gum_left := 0.0      # stuck in gum: seconds left
+var _goo: Node3D
 var _trick_pitch := 0.0   # how far we've flipped this jump (radians)
 var _fx: CarEffects
 
@@ -671,10 +666,6 @@ func _physics_process(delta: float) -> void:
 		throttle = 0.0   # spinning out: no control for a moment
 		steer = 0.0
 		is_drifting = false
-	if _tow_target:
-		throttle = 1.0   # the magnet drives: full throttle, nose on the target
-		steer = _tow_steer()
-		is_drifting = false
 	var on_floor := is_on_floor()
 
 	_update_surface(on_floor, delta)
@@ -756,7 +747,10 @@ func respawn() -> void:
 	if sus_left > 0.0:
 		sus_left = 0.001   # ends on the next tick
 	external_velocity = Vector3.ZERO
-	_end_tow(false)
+	_gum_left = 0.0
+	if not gum_drops.is_empty() and item == "gum":
+		set_item("")   # (a reset loses the trailing gum drops, item and all)
+	GumDrop.clear_trail(self)
 	is_drifting = false
 	is_boosting = false
 	on_magnetic = false
@@ -810,7 +804,7 @@ func slide_speed() -> float:
 
 ## True while boosting from the meter or from a pad/ring.
 func is_turbo() -> bool:
-	return is_boosting or _pad_boost_left > 0.0 or _surge_left > 0.0 or _tow_target != null or _drift_kick_left > 0.0 or sus_left > 0.0
+	return is_boosting or _pad_boost_left > 0.0 or _surge_left > 0.0 or _drift_kick_left > 0.0 or sus_left > 0.0
 
 
 ## Called by boost pads: full boost speed for a moment, no meter needed.
@@ -1157,11 +1151,11 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		is_boosting = false
 		speed = move_toward(speed, surge_speed, boost_acceleration * 1.3 * delta)
 		return
-	if _tow_target:
-		# Magnet: pulled along a bit faster than the car we're locked on to.
+	if _gum_left > 0.0:
+		# Stuck in gum: a crawl, no boost.
 		is_boosting = false
-		var pull := maxf(_tow_target.speed + magnet_pull, max_speed + 6.0)
-		speed = move_toward(speed, pull, boost_acceleration * delta)
+		_pad_boost_left = 0.0
+		speed = move_toward(speed, max_speed * gum_crawl * maxf(throttle, 0.0), acceleration * 2.0 * delta)
 		return
 	is_boosting = _pressed("boost") and boost > 0.0
 	if is_boosting and not _was_boosting:
@@ -1776,19 +1770,16 @@ func _update_weapons(delta: float) -> void:
 		_surge_left = maxf(_surge_left - delta, 0.0)
 		_slip_left = 0.0   # a surging car doesn't slide in puddles
 		_zap_nearby()
-	if _tow_target:
-		_update_tow(delta)
-	elif _beam_flash_left > 0.0:
-		_beam_flash_left -= delta
-		if _beam_flash_left > 0.0 and is_instance_valid(_beam_flash_target):
-			_tow_target = _beam_flash_target
-			_place_beam()
-			_tow_target = null
-		elif _tow_beam:
-			_tow_beam.visible = false
+	if _gum_left > 0.0:
+		_gum_left = maxf(_gum_left - delta, 0.0)
+		if _goo:
+			_goo.visible = _gum_left > 0.0
+			var k := minf(_gum_left / 0.3, 1.0)
+			_goo.scale = Vector3(1.0, 0.6 + 0.4 * sin(_gum_left * 18.0) * k, 1.0) * maxf(k, 0.05)
 	if item != "" and _just_pressed("dump_item"):
 		# Don't want it? Throw it away (and pick up another at the next boxes).
 		var old := item
+		GumDrop.release_trail(self)   # (trailing gum drops fall where they are)
 		set_item("")
 		item_dumped.emit(old)
 		Weapons.play_at(get_parent(), global_position, "deny", -10.0)
@@ -1797,7 +1788,7 @@ func _update_weapons(delta: float) -> void:
 		if Weapons.can_use(self):
 			Weapons.use(self)
 		else:
-			Weapons.play_at(get_parent(), global_position, "deny", -4.0)   # magnet: no one to grab
+			Weapons.play_at(get_parent(), global_position, "deny", -4.0)   # drone: no one to send it at
 
 
 func set_item(new_item: String) -> void:
@@ -1828,7 +1819,10 @@ func take_hit(seconds := -1.0) -> bool:
 	if is_grinding:
 		_end_grind(velocity * 0.5 + global_basis.y * 3.0)   # knocked off the rail
 		bailed.emit()
-	_end_tow(false)
+	GumDrop.release_trail(self)   # knocked loose: they stay on the road
+	if item == "gum":
+		set_item("")
+	_gum_left = 0.0
 	is_hovering = false
 	_spin_total = spin_time if seconds <= 0.0 else seconds
 	_spin_left = _spin_total
@@ -1888,18 +1882,8 @@ func aiming_back() -> bool:
 	return _strength("aim_back") > 0.5
 
 
-## Magnet fired backward: shove `target` away (it loses most of its speed
-## and gets knocked sideways). A shield blocks it.
-func repel(target: RCCar) -> void:
-	if target == null:
-		return
-	_ensure_beam()
-	_flash_beam(target, 0.35)
-	Weapons.play_at(get_parent(), target.global_position, "magnet_release", 0.0)
-	target.get_repelled(global_position)
-
-
-## Hit by a backward magnet from a car at `from`.
+## Shoved away from `from` (a castle hammer): loses most of its speed and
+## skids sideways. A shield blocks it.
 func get_repelled(from: Vector3) -> void:
 	if in_cannon_flight():
 		return
@@ -1919,21 +1903,66 @@ func get_repelled(from: Vector3) -> void:
 	hit_taken.emit()
 
 
-var _beam_flash_left := 0.0
-var _beam_flash_target: RCCar
-
-
-func _flash_beam(target: RCCar, seconds: float) -> void:
-	_beam_flash_target = target
-	_beam_flash_left = seconds
-
-
 func is_surging() -> bool:
 	return _surge_left > 0.0
 
 
-func is_towing() -> bool:
-	return _tow_target != null
+func is_gummed() -> bool:
+	return _gum_left > 0.0
+
+
+## Ran into a gum drop: stuck for gum_time, crawling. Returns false if
+## something stopped it (a shield, a surge, Track-Sus, a cannon flight).
+func get_gummed(color: Color) -> bool:
+	if in_cannon_flight() or _surge_left > 0.0 or sus_left > 0.0:
+		return false
+	if shield_left > 0.0:
+		_drop_shield()
+		Weapons.play_at(get_parent(), global_position, "shield_pop", 0.0)
+		return false
+	if _gum_left > 0.0 or _spin_left > 0.0:
+		return false
+	if is_grinding:
+		_end_grind(velocity * 0.4 + global_basis.y * 2.0)
+		bailed.emit()
+	is_hovering = false
+	is_drifting = false
+	is_boosting = false
+	_gum_left = gum_time
+	speed *= 0.4
+	velocity *= 0.5
+	_show_goo(color)
+	hit_taken.emit()
+	Weapons.play_at(get_parent(), global_position, "mud_squelch", 2.0)
+	return true
+
+
+## Gum stuck on the wheels and under the car while gummed.
+func _show_goo(color: Color) -> void:
+	if _goo == null:
+		_goo = Node3D.new()
+		_goo.name = "Goo"
+		_body.add_child(_goo)
+		var blob := SphereMesh.new()
+		blob.radius = 0.5
+		blob.height = 0.7
+		blob.radial_segments = 10
+		blob.rings = 5
+		var w := model_length * 0.26
+		var l := model_length * 0.33
+		var wy := model_length * 0.1
+		for p: Vector3 in [Vector3(-w, wy, -l), Vector3(w, wy, -l), Vector3(-w, wy, l), Vector3(w, wy, l), Vector3(0, 0.03, 0)]:
+			var m := MeshInstance3D.new()
+			m.mesh = blob
+			m.position = p
+			var sz := model_length * (0.24 if p.x != 0.0 else 0.5)
+			m.scale = Vector3(sz, sz * (0.55 if p.x != 0.0 else 0.18), sz * (1.0 if p.x != 0.0 else 1.6))
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_goo.add_child(m)
+	var mat := GumDrop.sugar_material(color)
+	for m in _goo.get_children():
+		(m as MeshInstance3D).material_override = mat
+	_goo.visible = true
 
 
 ## Battery Surge: a fresh battery. Top speed above boost for a few seconds,
@@ -1942,7 +1971,7 @@ func start_surge() -> void:
 	_surge_left = surge_time
 	_zapped.clear()
 	_set_boost(100.0)
-	_end_tow(false)
+	_gum_left = 0.0
 	Weapons.play_at(get_parent(), global_position, "surge_start", -1.0)
 
 
@@ -1961,14 +1990,14 @@ func _zap_nearby() -> void:
 
 ## Track-Sus: a fedora drops onto the car, it glows red then gold, and for
 ## sus_time seconds it's untouchable, handles perfectly and tops out at
-## sus_speed. Cars nearby get pulled in (harder the fuller your meter) and
-## knocked into a spin; each one adds sus_bonus_time.
+## sus_speed. Cars you run into are knocked into a spin; each one adds
+## sus_bonus_time.
 func start_track_sus() -> void:
 	var was := sus_left > 0.0
 	sus_left = maxf(sus_left, 0.0) + sus_time
 	_sus_t = 0.0 if not was else _sus_t
 	_sus_hits.clear()
-	_end_tow(false)
+	_gum_left = 0.0
 	_spin_left = 0.0
 	_slip_left = 0.0
 	if is_grinding:
@@ -2006,10 +2035,7 @@ func _update_sus(delta: float) -> void:
 		_sus_overlay.set_shader_parameter("strength", 2.2 * pulse)
 	if _fedora:
 		_fedora.rotation.y += delta * 2.0
-	# The pull: nearby cars drawn in, and knocked out when they arrive.
-	var power := clampf(boost / 100.0, 0.0, 1.0)
-	var reach := lerpf(sus_reach.x, sus_reach.y, power)
-	var pull := lerpf(sus_pull.x, sus_pull.y, power)
+	# Cars we run into get knocked out.
 	var me := global_position
 	var now := Time.get_ticks_msec()
 	for c in Weapons.cars(get_tree()):
@@ -2018,10 +2044,9 @@ func _update_sus(delta: float) -> void:
 			continue
 		var rel := me - other.global_position
 		var d := rel.length()
-		if d > reach or d < 0.01:
+		if d > model_length * 1.3 or d < 0.01:
 			continue
 		var flat := rel - other.global_basis.y * rel.dot(other.global_basis.y)
-		other.external_velocity += flat.normalized() * pull * (1.0 - d / reach * 0.5) * delta * 4.0
 		if d < model_length * 1.3 and int(_sus_hits.get(other, 0)) < now:
 			_sus_hits[other] = now + 1500
 			other.velocity += (-flat.normalized() + Vector3.UP * 0.4) * 9.0   # knocked away (one shove, not a push that keeps adding up)
@@ -2083,108 +2108,6 @@ func _set_sus_overlay(on: bool) -> void:
 		if _fedora and _fedora.is_ancestor_of(g):
 			continue
 		g.material_overlay = _sus_overlay if on else null
-
-
-## Magnet: lock on to `target` and get towed toward it.
-func start_tow(target: RCCar) -> void:
-	if target == null:
-		return
-	_tow_target = target
-	_tow_left = magnet_time
-	_tow_blocked = 0.0
-	_ensure_beam()
-	_place_beam()
-	Weapons.play_at(get_parent(), global_position, "magnet_lock", -1.0)
-
-
-func _ensure_beam() -> void:
-	if _tow_beam == null:
-		_tow_beam = MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.09
-		cyl.bottom_radius = 0.09
-		cyl.height = 1.0
-		cyl.radial_segments = 6
-		cyl.rings = 1
-		_tow_beam.mesh = cyl
-		var m := Weapons.flat_material(Weapons.COLORS.magnet, 0.7, 1.6)
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_tow_beam.material_override = m
-		_tow_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_tow_beam.top_level = true
-		add_child(_tow_beam)
-
-
-func _update_tow(delta: float) -> void:
-	var t := _tow_target
-	if not is_instance_valid(t) or t.is_spinning() or is_grinding:
-		_end_tow(false)
-		return
-	_tow_left -= delta
-	var gap := global_position.distance_to(t.global_position)
-	if gap < model_length * 2.6:
-		_end_tow(true)   # caught them: let go and slingshot
-		return
-	if _tow_left <= 0.0 or gap > magnet_reach * 1.3:
-		_end_tow(false)
-		return
-	_tow_blocked = 0.0 if Weapons.clear_view(self, t) else _tow_blocked + delta
-	if _tow_blocked > 0.3:
-		_end_tow(false)   # lost sight of them (round a corner, behind a wall)
-		return
-	_place_beam()
-
-
-## Steering that points the nose at the tow target.
-func _tow_steer() -> float:
-	var to := _tow_target.global_position - global_position
-	var up := global_basis.y
-	to -= up * to.dot(up)
-	if to.length() < 0.1:
-		return 0.0
-	var ang := (-global_basis.z).signed_angle_to(to, up)
-	return clampf(ang * 3.0, -1.0, 1.0)
-
-
-func _place_beam() -> void:
-	if _tow_beam == null or _tow_target == null:
-		return
-	var a := global_position + global_basis.y * 0.55
-	var b := _tow_target.global_position + _tow_target.global_basis.y * 0.55
-	var d := b - a
-	var len := d.length()
-	if len < 0.01:
-		return
-	var y := d / len
-	var x := y.cross(Vector3.UP)
-	if x.length() < 0.01:
-		x = y.cross(Vector3.RIGHT)
-	x = x.normalized()
-	var z := x.cross(y)
-	var wobble := 1.0 + 0.35 * sin(Time.get_ticks_msec() * 0.03)
-	_tow_beam.global_transform = Transform3D(Basis(x * wobble, y * len, z * wobble), (a + b) * 0.5)
-	_tow_beam.visible = true
-
-
-func _end_tow(slingshot: bool) -> void:
-	if _tow_target == null:
-		return
-	var t := _tow_target
-	_tow_target = null
-	_tow_left = 0.0
-	if _tow_beam:
-		_tow_beam.visible = false
-	if slingshot and is_instance_valid(t):
-		# Steal some of their boost (a shield blocks the steal) and shoot past.
-		if t.shield_left <= 0.0:
-			var taken := minf(t.boost, magnet_steal)
-			if taken > 1.0:
-				scored_hit.emit()
-			t._set_boost(t.boost - taken)
-			_set_boost(boost + taken)
-		_pad_boost_left = pad_boost_time
-		speed = maxf(speed, boost_speed)
-		Weapons.play_at(get_parent(), global_position, "magnet_release", -1.0)
 
 
 func _set_boost(value: float) -> void:

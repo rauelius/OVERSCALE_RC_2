@@ -1,6 +1,6 @@
 extends SceneTree
-## Track-Sus check: full meter, three bots parked around you; they should get
-## pulled in and spun, and each hit should add a second.
+## Track-Sus check: three bots on the road ahead of you; run into them and
+## each should spin and add 2 s (20 s to start with, no pull any more).
 var main: Node
 var car: RCCar
 var f := 0
@@ -29,7 +29,8 @@ func _physics_process(_d: float) -> bool:
 			var b := r.car as RCCar
 			b.hit_taken.connect(func(): hits += 1)
 			if k < 3:
-				b.warp_to(Transform3D(car.global_basis, car.global_position + car.global_basis.x * (6.0 + k * 3.0) * (1 if k % 2 == 0 else -1) - car.global_basis.z * k * 4.0))
+				b.warp_to(Transform3D(car.global_basis, car.global_position + car.global_basis.x * (k - 1) * 1.2 - car.global_basis.z * (25.0 + k * 20.0)))
+				b.freeze()
 			k += 1
 		car.start_track_sus()
 		start_left = car.sus_left
@@ -37,7 +38,7 @@ func _physics_process(_d: float) -> bool:
 		print("t=%.1f sus_left=%.2f speed=%.1f hits=%d scored=%d" % [(f - 30) / 60.0, car.sus_left, car.speed, hits, scored])
 	if f > 30:
 		Input.action_press("accelerate")
-	if f == 30 + 60 * 9:
+	if f == 30 + 60 * 24:
 		print("SUS RESULT: hits %d, scored %d, started %.1f s, immune check: take_hit -> %s" % [hits, scored, start_left, "n/a"])
 		quit()
 	return false

@@ -81,6 +81,10 @@ func _physics_process(delta: float) -> void:
 		_dir = (_dir - _up * _dir.dot(_up)).normalized()
 		global_position = (floor_hit.position as Vector3) + _up * 0.7
 	_face()
+	# A gum drop in the way stops it.
+	if GumDrop.block(get_tree(), global_position, 0.6, _owner_car):
+		_pop()
+		return
 	# Hit a car?
 	for c in Weapons.cars(get_tree()):
 		var car := c as RCCar

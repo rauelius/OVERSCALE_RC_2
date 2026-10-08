@@ -5,25 +5,26 @@ extends RefCounted
 ##   balloon — Water Balloon: lobbed forward; bursts into a slippery puddle,
 ##             or soaks a car directly (spin out).
 ##   shield  — Bubble Shield: blocks the next hit, for a while.
-##   magnet  — Magnet: locks on to the car ahead and tows you to it, then
-##             lets go with a slingshot and steals some of its boost.
-##             Fired backward it repels the car behind you instead.
-## Hold down (aim_back) when using a dart, balloon or magnet to use it
-## behind you: the dart flies backward, the balloon drops right behind.
+##   gum     — Gum Drops: three trail behind you (they stop darts and
+##             balloons, and gum up cars that run into them); use again to
+##             throw one ahead or (holding down) drop one behind (GumDrop).
+##             Replaced the Magnet (Oct 8).
+## Hold down (aim_back) when using a dart, balloon or gum drop to use it
+## behind you: the dart flies backward, the balloon or gum drop drops right
+## behind.
 ##   surge   — Battery Surge: a fresh battery. Faster than boost for a few
 ##             seconds, full meter, and any car you touch gets zapped.
 ##   sus     — Track-Sus: invincibility. A fedora, a red-then-gold glow,
-##             perfect handling and huge top speed for 5 s; nearby cars get
-##             pulled in and knocked out (+1 s each). The fuller your boost
-##             meter, the stronger the pull (RCCar.start_track_sus).
+##             perfect handling and huge top speed for 20 s; cars you run
+##             into are knocked out (+2 s each) (RCCar.start_track_sus).
 ##   drone   — Drone Attack: a drone flies to the leader and knocks them into
 ##             a spin; the fuller your boost meter, the longer (DroneAttack).
 ## Who gets what depends on your place: the further back, the better.
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
-		"magnet": "MAGNET", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS"}
+		"gum": "GUM DROPS", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
-		"magnet": Color(1.0, 0.25, 0.3), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2)}
+		"gum": Color(1.0, 0.35, 0.55), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
@@ -33,7 +34,7 @@ static func roll(place: int, total: int) -> String:
 		"shield": lerpf(0.5, 0.08, back),
 		"dart": lerpf(0.45, 0.3, back),
 		"balloon": lerpf(0.05, 0.3, back),
-		"magnet": lerpf(0.0, 0.2, back),   # catch-up items: never for the leader
+		"gum": lerpf(0.14, 0.2, back),
 		"surge": lerpf(0.0, 0.16, back),
 		"drone": 0.0 if back < 0.3 else lerpf(0.0, 0.12, back),   # for the back of the pack
 		"sus": 0.0 if back < 0.45 else lerpf(0.0, 0.09, back),    # rare, way back only
@@ -55,6 +56,17 @@ static func use(car: RCCar) -> void:
 	if item == "":
 		return
 	var back := car.aiming_back()
+	if item == "gum":
+		# First use: they pop out behind. Then one per use, until none are left.
+		if car.gum_drops.is_empty():
+			GumDrop.deploy(car)
+			car.item_used.emit("gum_out")
+			return
+		GumDrop.use_one(car, back)
+		car.item_used.emit("gum" + ("_back" if back else ""))
+		if car.gum_drops.is_empty():
+			car.set_item("")
+		return
 	car.set_item("")
 	car.item_used.emit(item + ("_back" if back else ""))
 	var world := car.get_parent()
@@ -71,12 +83,6 @@ static func use(car: RCCar) -> void:
 			play_at(world, car.global_position, "balloon_throw", -2.0)
 		"shield":
 			car.raise_shield()
-		"magnet":
-			if back:
-				var t := magnet_target(car, true)
-				car.repel(t)
-			else:
-				car.start_tow(magnet_target(car))
 		"surge":
 			car.start_surge()
 		"sus":
@@ -88,39 +94,11 @@ static func use(car: RCCar) -> void:
 			play_at(world, car.global_position, "drone_launch", -1.0)
 
 
-## Can this car use its item right now? (A magnet needs someone to grab.)
+## Can this car use its item right now? (A drone needs someone to chase.)
 static func can_use(car: RCCar) -> bool:
-	if car.item == "magnet":
-		if car.in_cannon_flight():
-			return false
-		return magnet_target(car, car.aiming_back()) != null
 	if car.item == "drone":
 		return DroneAttack.pick_target(car) != null
 	return car.item != ""
-
-
-## The car a Magnet would grab: the nearest car in front of you (within
-## reach, roughly straight ahead, about the same height, in plain sight).
-static func magnet_target(car: RCCar, behind := false) -> RCCar:
-	var fwd := car.global_basis.z if behind else -car.global_basis.z
-	var up := car.global_basis.y
-	var best: RCCar = null
-	var best_d := car.magnet_reach
-	for c in cars(car.get_tree()):
-		var other := c as RCCar
-		if other == car or other.is_spinning() or other.in_cannon_flight():
-			continue
-		var rel := other.global_position - car.global_position
-		var d := rel.length()
-		if d < 6.0 or d > best_d:
-			continue
-		if rel.normalized().dot(fwd) < 0.8 or absf(rel.dot(up)) > 4.0:
-			continue
-		if not clear_view(car, other):
-			continue
-		best = other
-		best_d = d
-	return best
 
 
 ## True if nothing solid is between two cars.

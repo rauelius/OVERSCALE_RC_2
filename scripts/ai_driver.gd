@@ -41,6 +41,9 @@ var _reverse_time := 0.0  # backing away from a wall
 var _tries := 0           # back-ups in a row without getting going again
 var _plan_off_time := 0.0 # after a crash, take the main road for a while
 var _item_hold := 0.0     # how long we've held the current item
+## Whether this bot notices gum drops on the road (some don't, now and then).
+var _sees_gum := true
+var _gum_glance := 0.0
 var _waiting := false     # holding back for a timed hazard's gap
 var _wait_time := 0.0
 var _commit_time := 0.0
@@ -261,15 +264,17 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			if not fire and _item_hold > 2.0 and _target_behind(18.0, 0.25, 3.0):
 				fire = true   # drop it in front of whoever's on our tail
 				back = true
-		"magnet":
-			# Worth it when someone's well ahead (not when they're right there).
-			var t := Weapons.magnet_target(car)
-			fire = t != null and (t.global_position.distance_to(car.global_position) > 18.0 or _item_hold > 12.0) and not car.is_grinding
-			if not fire and t == null and _item_hold > 3.0:
-				var b := Weapons.magnet_target(car, true)
-				if b != null and b.global_position.distance_to(car.global_position) < 25.0:
-					fire = true   # shove away whoever's close behind
-					back = true
+		"gum":
+			if car.gum_drops.is_empty():
+				fire = true   # out they come: a defense straight away
+			elif _target_ahead(32.0, 0.15, 10.0):
+				fire = true   # lob one in front of whoever's ahead
+			elif _item_hold > 2.0 and _target_behind(14.0, 0.25, 3.0):
+				fire = true   # drop one in the face of whoever's on our tail
+				back = true
+			elif _item_hold > 20.0:
+				fire = true
+				back = true
 		"surge":
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
 		"drone":
@@ -281,6 +286,8 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 		input["use_item"] = 1.0
 		if back:
 			input["aim_back"] = 1.0
+		if car.item == "gum":
+			_item_hold = 0.0   # (a pause before the next one)
 
 
 func _target_behind(reach: float, cone: float, near := 4.0) -> bool:
@@ -455,6 +462,10 @@ func _offset_on(route: Path3D, pos: Vector3) -> float:
 
 ## Nudge sideways around a car close in front, and reset if stuck or lost.
 func _check_stuck(delta: float, speed: float, main_dist: float, high_dist: float) -> void:
+	_gum_glance -= delta
+	if _gum_glance <= 0.0:
+		_gum_glance = 2.0
+		_sees_gum = randf() < 0.75
 	var fwd := -car.global_basis.z
 	var right := car.global_basis.x
 	var want := 0.0
@@ -466,6 +477,18 @@ func _check_stuck(delta: float, speed: float, main_dist: float, high_dist: float
 		var side := rel.dot(right)
 		if ahead > 0.0 and ahead < 14.0 and absf(side) < 3.2:
 			want = -4.0 if side > 0.0 else 4.0
+	# Gum drops on the road ahead: steer round them (most of the time).
+	if want == 0.0 and _sees_gum:
+		for n in get_tree().get_nodes_in_group("gum_drops"):
+			var gd := n as GumDrop
+			if gd.state != GumDrop.SET:
+				continue
+			var rel: Vector3 = gd.global_position - car.global_position
+			var ahead := rel.dot(fwd)
+			var side := rel.dot(right)
+			if ahead > 2.0 and ahead < 22.0 and absf(side) < 2.4:
+				want = -3.5 if side > 0.0 else 3.5
+				break
 	_avoid = move_toward(_avoid, want, 8.0 * delta)
 
 	_center_time = maxf(_center_time - delta, 0.0)

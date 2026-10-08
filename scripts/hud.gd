@@ -167,9 +167,9 @@ func _process(delta: float) -> void:
 	elif car.is_surging():
 		state = "SURGE!"
 		key = "surge"
-	elif car.is_towing():
-		state = "MAGNET!"
-		key = "magnet_item"
+	elif car.is_gummed():
+		state = "GUMMED UP!"
+		key = "gummed"
 	elif car.is_hyper:
 		state = "HYPER BOOST"
 		key = "hyper_boost"
