@@ -7,6 +7,8 @@ var keys: PackedStringArray
 var i := 0
 func _initialize() -> void:
 	RaceSetup.mode = "time_trial"
+	if OS.get_environment("DRIVER") != "":
+		Roster.selected = Roster.index_of(OS.get_environment("DRIVER"))
 	keys = OS.get_environment("KEYS").split(",")
 	main = load("res://scenes/tracks/%s.tscn" % OS.get_environment("TRACK")).instantiate()
 	root.add_child(main)

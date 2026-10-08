@@ -16,14 +16,15 @@ extends CanvasLayer
 
 var _trick_text := ""
 var _trick_key := ""
-## Rauel's status banners (assets/ui/status/<key>.png), bottom middle; the
-## plain StateLabel is only the fallback for a state without a banner.
+## Rauel's status banners (assets/ui/status/<key>.png), sitting on top of the
+## boost meter (right of the driver portrait); the plain StateLabel is only
+## the fallback for a state without a banner.
 var _status: TextureRect
 var _status_key := ""
 var _status_pop := 0.0
 const STATUS_DIR := "res://assets/ui/status/"
-const STATUS_W := 430.0      # on-screen width of an ongoing state's banner
-const EVENT_W := 520.0       # ...and of a moment (drift boost, flip, slam)
+const STATUS_W := 290.0      # on-screen width of an ongoing state's banner
+const EVENT_W := 340.0       # ...and of a moment (drift boost, flip, slam)
 static var _status_tex := {}
 var _trick_left := 0.0
 var _lines: ColorRect
@@ -231,7 +232,7 @@ func _show_status(key: String, text: String, event: bool, delta: float) -> void:
 		_status.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_status.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_status.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_status.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 		add_child(_status)
 		move_child(_status, _state_label.get_index())
 	var tex := _status_texture(key)
@@ -241,13 +242,19 @@ func _show_status(key: String, text: String, event: bool, delta: float) -> void:
 			var w := EVENT_W if event else STATUS_W
 			var h := w * float(tex.get_height()) / float(tex.get_width())
 			_status.texture = tex
-			_status.offset_left = -w * 0.5
-			_status.offset_right = w * 0.5
-			_status.offset_bottom = -54.0
-			_status.offset_top = -54.0 - h
-			_status.pivot_offset = Vector2(w * 0.5, h * 0.5)
+			_status.size = Vector2(w, h)
+			_status.pivot_offset = Vector2(w * 0.2, h)
 			_status_pop = 1.0
 			_status.modulate.a = 1.0
+	# Just above the boost meter, lined up with its left end (the meter
+	# moves when the portrait comes and goes).
+	var bw := _status.size
+	var x := boost_meter.offset_left + 14.0
+	var bottom := boost_meter.offset_top + 36.0   # (the meter art has room above its frame)
+	_status.offset_left = x
+	_status.offset_right = x + bw.x
+	_status.offset_bottom = bottom
+	_status.offset_top = bottom - bw.y
 	# Pop: in big and settle; a moment's banner also gives a little shake.
 	_status_pop = move_toward(_status_pop, 0.0, delta * 5.0)
 	var k := 1.0 + 0.28 * _status_pop * _status_pop
