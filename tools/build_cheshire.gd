@@ -1,4 +1,4 @@
-extends "res://tools/track_kit.gd"
+extends "res://tools/concept_kit.gd"
 ## Track: Cheshire Cliffs (Cheshire, CT), from the Connecticut track bible.
 ## Suburban start past Bartlem Park → orchard straight between stone walls
 ## → the Farmington Canal Trail bridge → the Sleeping Giant climb (five
@@ -7,10 +7,20 @@ extends "res://tools/track_kit.gd"
 ## THE CLIFFS: four narrow ledges stepping down the east face, rock wall
 ## inside, open drop outside → the quarry pit (machinery, green pools, a
 ## wet shortcut behind the waterfall) → the wide town return → finish.
+## Concept pass (M7c, Oct 9; design/concepts/cheshire_cliffs.jpg): a sunny
+## afternoon; granite cliff walls and outcrops with pines on top, every kit
+## rock granite; stone walls and piers in dressed stone; stone abutments at
+## the ravine bridges; chevrons on the bends; the quarry's stacks of cut
+## blocks, a yellow excavator and dump truck, a red steel conveyor tower;
+## the town's shops with windows, cornices and awnings.
 ## Run: godot --headless --path . --script res://tools/build_cheshire.gd
 
 const QUARRY_FLOOR := -4.0
 var shortcut: Dictionary
+var _stone_cache: Material
+var _granite_m: ShaderMaterial
+var _chunks: Array = []
+var _shops: Array = []   # [xform, size] of the town's shops (concept pass)
 
 
 func _configure() -> void:
@@ -27,7 +37,7 @@ func _configure() -> void:
 	TERRAIN_SURFACE = "sand"
 	SKY = {"top": Color(0.3, 0.5, 0.82), "horizon": Color(0.78, 0.84, 0.9), "ground": Color(0.25, 0.3, 0.22)}
 	SUN = {"color": Color(1.0, 0.93, 0.82), "energy": 1.2, "rot": Vector3(-38, 205, 0)}
-	LOOK = {"sky": "bambanani_sunset", "warmth": 0.9, "nature": true, "roadside": true, "kerbs": true}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.75, "min_sun": 26.0, "haze": 0.0012, "saturation": 1.2, "nature": true, "roadside": true, "kerbs": true}
 	CHECKPOINTS = ["start", "bartlem", "farm", "hpA", "hpC", "summit", "hpF", "quarry_far", "town"]
 	PADS = [["start", 40.0, 0.0], ["suburb", 10.0, -5.0], ["orchard", 20.0, 0.0], ["summit", 0.0, 0.0], ["quarry_in", 30.0, 0.0], ["town", -20.0, 4.0], ["school", 20.0, -4.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [1, 2, 0.45], [5, 6, 0.12], [7, 8, 0.45], [8, 0, 0.45]]
@@ -187,6 +197,7 @@ func _ground_post(x: float, z: float, h: float, dmin: float, nearest: Dictionary
 
 # ---------------------------------------------------------------- features
 func _features() -> void:
+	_concept_setup()
 	_suburbs()
 	_bartlem_park()
 	_orchard()
@@ -203,10 +214,14 @@ func _features() -> void:
 	_quarry()
 	_town()
 	_nature()
+	_concept()
 
 
-func _stone_mat() -> StandardMaterial3D:
-	return _mat(Color(0.52, 0.5, 0.46), 0.95)
+func _stone_mat() -> Material:
+	# (Concept pass: dressed grey stone.)
+	if _stone_cache == null:
+		_stone_cache = _blocks(Color(0.62, 0.6, 0.56), Color(0.54, 0.52, 0.49), Color(0.38, 0.37, 0.35), Vector2(1.0, 0.5), 0.05)
+	return _stone_cache
 
 
 func _suburbs() -> void:
@@ -424,7 +439,7 @@ func _summit() -> void:
 
 func _cliffs() -> void:
 	var g := _group("Cliffs")
-	var rock := _mat(Color(0.5, 0.47, 0.42), 1.0)
+	var rock := _granite_m
 	var post := _mat(Color(0.95, 0.95, 0.95), 0.4, 0.0, 0.6)
 	var red := _mat(Color(0.95, 0.15, 0.1), 0.4, 0.0, 1.5)
 	# Each ledge: rock wall on the inside (mountain side), reflector posts
@@ -466,9 +481,9 @@ func _quarry() -> void:
 		var lp := c0.lerp(c1, (k + 0.5) / 4.0)
 		_own(_mi("ConveyorLeg", _cyl(0.25, lp.y - y), rust, Transform3D(Basis.IDENTITY, Vector3(lp.x, (lp.y + y) * 0.5, lp.z))), g)
 	_solid_box("Crusher", Vector3(8, 7, 6), Transform3D(Basis(Vector3.UP, 0.4), Vector3(118, y + 3.5, -125)), rust, g)
-	_solid_box("Truck", Vector3(5, 4.5, 9), Transform3D(Basis(Vector3.UP, 1.1), Vector3(122, y + 2.25, -100)), yellow, g)
+	_solid_box("Truck", Vector3(5, 4.5, 9), Transform3D(Basis(Vector3.UP, 1.1), Vector3(122, y + 2.25, -100)), yellow, g).visible = false   # (drawn by the concept pass)
 	_solid_box("Shed", Vector3(10, 5, 7), Transform3D(Basis(Vector3.UP, -0.2), Vector3(235, y + 2.5, -120)), _mat(Color(0.5, 0.5, 0.5), 0.7, 0.3), g)
-	_solid_box("Excavator", Vector3(4, 4, 6), Transform3D(Basis(Vector3.UP, 2.3), Vector3(100, y + 2, -95)), yellow, g)
+	_solid_box("Excavator", Vector3(4, 4, 6), Transform3D(Basis(Vector3.UP, 2.3), Vector3(100, y + 2, -95)), yellow, g).visible = false   # (drawn by the concept pass)
 	# Pools of green water.
 	var pool := _mat(Color(0.25, 0.5, 0.35, 0.85), 0.05, 0.2)
 	for p in [Vector3(150, y + 0.05, -140), Vector3(95, y + 0.05, -170), Vector3(225, y + 0.05, -95)]:
@@ -483,7 +498,7 @@ func _quarry() -> void:
 	# The shortcut: a wet rock passage behind the waterfall. Rock walls
 	# both sides, a stone lintel at the falls, water on the floor.
 	var sc_curve: Curve3D = shortcut.path.curve
-	var rock := _mat(Color(0.42, 0.42, 0.4), 1.0)
+	var rock := _granite_m
 	var s0 := _snd(shortcut, "wet_in", -6.0)
 	var s1 := _snd(shortcut, "wet_out", 6.0)
 	var ds := s0
@@ -536,9 +551,10 @@ func _town() -> void:
 			var yaw := atan2(face.x, face.z)
 			var h := rng.randf_range(7, 13)
 			_solid_box("Shop%d" % i, Vector3(16, h, 10), Transform3D(Basis(Vector3.UP, yaw), _on_ground(p.x, p.z, h * 0.5)), _mat(shop_cols[i % shop_cols.size()]), g)
+			_shops.append([Transform3D(Basis(Vector3.UP, yaw), _on_ground(p.x, p.z, h * 0.5)), Vector3(16, h, 10)])
 			_own(_mi("Awning%d" % i, _box(Vector3(14, 0.3, 3)), _mat(FUN[i % FUN.size()]), Transform3D(Basis(Vector3.UP, yaw), _on_ground(p.x, p.z, 3.5) + face * 6.0)), g)
 			var sw: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 3.0)
-			_own(_mi("Sidewalk%d" % i, _box(Vector3(4.0, 0.25, 26.0)), _mat(Color(0.7, 0.7, 0.68)), Transform3D(Basis(Vector3.UP, yaw), _on_ground(sw.x, sw.z, 0.12))), g)
+			_own(_mi("Sidewalk%d" % i, _box(Vector3(26.0, 0.25, 4.0)), _mat(Color(0.7, 0.7, 0.68)), Transform3D(Basis(Vector3.UP, yaw), _on_ground(sw.x, sw.z, 0.12))), g)   # (was 4 x 26: it lay across the road)
 			i += 1
 		d += 26.0
 	# Town hall with columns, a white church with a steeple, the school.
@@ -580,3 +596,190 @@ func _nature() -> void:
 	_trees(900, -300.0, -60.0, 280.0, 370.0, lowland, g, Color(0.2, 0.4, 0.13), Color(0.35, 0.55, 0.18), 10.0)
 	_rocks(260, -60.0, -400.0, 90.0, -160.0, func(x: float, z: float, gy: float) -> bool: return gy > 8.0, g, Vector2(1.0, 3.5))
 	_rocks(120, 60.0, -240.0, 250.0, -40.0, func(x: float, z: float, gy: float) -> bool: return true, g, Vector2(0.8, 2.6), Color(0.55, 0.53, 0.5))
+
+
+# ---------------------------------------------------------------- concept
+## Before anything is built: the granite, and every kit rock made granite.
+func _concept_setup() -> void:
+	_granite_m = ShaderMaterial.new()
+	_granite_m.shader = load("res://shaders/granite.gdshader")
+	rock_meshes.clear()
+	for i in 5:
+		var m := _boulder_mesh(i * 11 + 3)
+		var mm := m.duplicate() as ArrayMesh
+		mm.surface_set_material(0, _granite_m)
+		rock_meshes.append(mm)
+		_chunks.append(_chunk_mesh(i * 7 + 1))
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	_outcrops()
+	_bridge_abutments()
+	_chevrons()
+	_quarry_dress(g)
+	for sh in _shops:
+		_dress_shop(sh[0], sh[1])
+	_flush_parts(g)
+
+
+## Granite outcrops along the climb and the cliff ledges, on the uphill
+## side, a pine or two on top.
+func _outcrops() -> void:
+	var d := _nd("hpA", -60.0)
+	var k := 0
+	var pine := _mat(Color(0.14, 0.32, 0.15), 0.9)
+	var bark := _mat(Color(0.36, 0.25, 0.16), 0.9)
+	while d < _nd("cliff_out", 10.0):
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		var right: Vector3 = f[2]
+		var l := _ground_at(p.x - right.x * 20.0, p.z - right.z * 20.0)
+		var r := _ground_at(p.x + right.x * 20.0, p.z + right.z * 20.0)
+		var side := 1.0 if r > l else -1.0
+		if k % 2 == 0 and p.y - _ground_at(p.x, p.z) < 3.0:
+			var s := rng.randf_range(6.0, 13.0)
+			var q := p + right * side * (_width_at(d) * 0.5 + 3.5 + s * 0.55 + rng.randf_range(0.0, 5.0))
+			if _road_clear(q.x, q.z) > s * 0.55 + 1.5:
+				var gy := _ground_at(q.x, q.z)
+				var hs := s * rng.randf_range(0.8, 1.5)
+				_part(_chunks[k % _chunks.size()], _granite_m, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, hs, s)), Vector3(q.x, gy - s * 0.25, q.z)))
+				if rng.randf() < 0.5:
+					var top := Vector3(q.x, gy - s * 0.25 + hs * 0.9, q.z)
+					var h := rng.randf_range(5.0, 9.0)
+					_part(_cyl(h * 0.04, h * 0.3, h * 0.03, 6), bark, Transform3D(Basis.IDENTITY, top + Vector3(0, h * 0.15, 0)))
+					for t in 3:
+						var kk := t / 3.0
+						_part(_cyl(h * (0.28 - 0.18 * kk), h * 0.36, 0.0, 8), pine, Transform3D(Basis.IDENTITY, top + Vector3(0, h * (0.22 + 0.6 * kk) + h * 0.18, 0)))
+		d += 6.0
+		k += 1
+
+
+## Dressed-stone abutments at both ends of the ravine bridges.
+func _bridge_abutments() -> void:
+	for b in [["bridge1_a", "bridge1_b"], ["bridge2_a", "bridge2_b"], ["bridge3_a", "bridge3_b"]]:
+		for nm: String in b:
+			var d := _nd(nm)
+			var f := _frame(d)
+			var p: Vector3 = f[0]
+			var w := _width_at(d) * 0.5
+			for sd: float in [-1.0, 1.0]:
+				var q: Vector3 = p + (f[2] as Vector3) * sd * (w + 1.2)
+				var gy := minf(_ground_at(q.x, q.z), p.y - 1.0)
+				var ph := p.y + 2.4 - (gy - 6.0)
+				_part(_box(Vector3(2.0, ph, 2.0)), _stone_mat(), Transform3D(Basis.looking_at(f[1], Vector3.UP), Vector3(q.x, gy - 6.0 + ph * 0.5, q.z)))
+				_part(_box(Vector3(2.4, 0.4, 2.4)), _stone_mat(), Transform3D(Basis.looking_at(f[1], Vector3.UP), Vector3(q.x, p.y + 2.6, q.z)))
+
+
+## Yellow-and-black chevrons on the outside of the hard bends.
+func _chevrons() -> void:
+	var iron := _mat(Color(0.1, 0.1, 0.11), 0.5, 0.5)
+	var yellow := _mat(Color(1.0, 0.78, 0.1), 0.5)
+	var black := _mat(Color(0.05, 0.05, 0.05), 0.6)
+	var d := 12.0
+	var last := -100.0
+	while d < road_len - 12.0:
+		var f := _frame(d)
+		var f0 := _frame(d - 12.0)
+		var f1 := _frame(d + 12.0)
+		var h0 := Vector2((f0[1] as Vector3).x, (f0[1] as Vector3).z).normalized()
+		var h1 := Vector2((f1[1] as Vector3).x, (f1[1] as Vector3).z).normalized()
+		if absf(h0.angle_to(h1)) > 0.6 and d - last > 10.0 and (f[3] as Vector3).y > 0.95:
+			var p: Vector3 = f[0]
+			var dh := Vector3(h1.x - h0.x, 0, h1.y - h0.y)
+			var s := -signf((f[2] as Vector3).dot(dh))
+			var q: Vector3 = p + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 1.8)
+			if _road_clear(q.x, q.z) > 0.8:
+				var bb := Basis.looking_at(Vector3(h0.x, 0, h0.y), Vector3.UP)
+				var gy := minf(_ground_at(q.x, q.z), p.y)
+				_part(_box(Vector3(0.12, p.y - gy + 1.3, 0.12)), iron, Transform3D(Basis.IDENTITY, Vector3(q.x, (gy + p.y + 1.3) * 0.5, q.z)))
+				_part(_box(Vector3(1.4, 1.0, 0.08)), black, Transform3D(bb, Vector3(q.x, p.y + 1.9, q.z)))
+				var dirx := -s
+				for j in 2:
+					var cp := Vector3(q.x, p.y + 1.9, q.z) + bb.x * (-0.3 + j * 0.4) * dirx + bb.z * 0.05
+					_part(_box(Vector3(0.14, 0.62, 0.04)), yellow, Transform3D(bb * Basis(Vector3.BACK, 0.6 * dirx), cp + Vector3(0, 0.15, 0)))
+					_part(_box(Vector3(0.14, 0.62, 0.04)), yellow, Transform3D(bb * Basis(Vector3.BACK, -0.6 * dirx), cp + Vector3(0, -0.15, 0)))
+				last = d
+		d += 4.0
+
+
+## The quarry: stacks of cut blocks, an excavator with its arm, a dump
+## truck, a red steel conveyor tower.
+func _quarry_dress(g: Node) -> void:
+	var y := QUARRY_FLOOR
+	var cut := _blocks(Color(0.84, 0.8, 0.72), Color(0.78, 0.74, 0.66), Color(0.6, 0.57, 0.5), Vector2(2.0, 1.0), 0.04)
+	var yellow := _mat(Color(0.95, 0.72, 0.1), 0.5, 0.2)
+	var dark := _mat(Color(0.12, 0.12, 0.13), 0.6)
+	var red := _mat(Color(0.7, 0.18, 0.12), 0.6, 0.4)
+	var glass := _mat(Color(0.3, 0.4, 0.5), 0.1, 0.4)
+	# Block stacks where the pit floor is clear.
+	var n := 0
+	for _tries in 400:
+		if n >= 14:
+			break
+		var x := rng.randf_range(80.0, 240.0)
+		var z := rng.randf_range(-220.0, -60.0)
+		if _road_clear(x, z) < 7.0 or absf(_ground_at(x, z) - y) > 1.5:
+			continue
+		var b := Basis(Vector3.UP, rng.randf() * PI)
+		for lx in 3:
+			for lz in 2:
+				for ly in 1 + rng.randi() % 3:
+					if rng.randf() < 0.2:
+						continue
+					_part(_box(Vector3(2.0, 1.1, 1.6)), cut, Transform3D(b, Vector3(x, y + 0.55 + ly * 1.12, z) + b * Vector3(-2.1 + lx * 2.1, 0, -0.85 + lz * 1.7)))
+		n += 1
+	# An excavator beside the old one's spot, arm raised over a pile.
+	var ex := Vector3(100, y, -95)
+	if _road_clear(ex.x, ex.z) > 4.0:
+		var eb := Basis(Vector3.UP, 2.3)
+		_part(_box(Vector3(4.6, 1.0, 5.6)), dark, Transform3D(eb, ex + Vector3(0, 0.5, 0)))
+		_part(_box(Vector3(4.0, 2.0, 4.4)), yellow, Transform3D(eb, ex + Vector3(0, 2.2, 0)))
+		_part(_box(Vector3(1.8, 1.8, 1.8)), glass, Transform3D(eb, ex + eb * Vector3(1.0, 3.8, -1.2)))
+		var a0 := ex + eb * Vector3(-0.8, 3.0, -2.2)
+		var a1 := a0 + eb * Vector3(0, 4.5, -4.0)
+		var a2 := a1 + eb * Vector3(0, -4.0, -2.4)
+		_beam(a0, a1, 0.45, yellow, 6)
+		_beam(a1, a2, 0.35, yellow, 6)
+		_part(_box(Vector3(1.8, 1.2, 1.2)), dark, Transform3D(eb, a2 + Vector3(0, -0.4, 0)))
+	# A dump truck with a load of rubble.
+	var tp := Vector3(122, y, -100)
+	if _road_clear(tp.x, tp.z) > 4.0:
+		var tb := Basis(Vector3.UP, 1.1)
+		_part(_box(Vector3(3.4, 1.4, 4.0)), yellow, Transform3D(tb, tp + tb * Vector3(0, 2.4, -3.0)))
+		_part(_box(Vector3(3.0, 1.2, 1.6)), glass, Transform3D(tb, tp + tb * Vector3(0, 3.6, -4.0)))
+		_part(_box(Vector3(3.8, 2.0, 6.0)), yellow, Transform3D(tb, tp + tb * Vector3(0, 3.0, 2.0)))
+		_part(_box(Vector3(3.4, 0.8, 5.4)), _mat(Color(0.6, 0.57, 0.52), 1.0), Transform3D(tb, tp + tb * Vector3(0, 4.2, 2.0)))
+		for wz: float in [-3.0, 1.0, 3.6]:
+			for wx: float in [-1.0, 1.0]:
+				_part(_cyl(0.9, 0.7, 0.9, 12), dark, Transform3D(tb * Basis(Vector3.FORWARD, PI * 0.5), tp + tb * Vector3(wx * 1.8, 0.9, wz)))
+	# The conveyor tower: a red steel lattice frame up to the rim.
+	var base := Vector3(80, y, -110)
+	var top_y := y + 26.0
+	for cx: float in [-2.0, 2.0]:
+		for cz: float in [-2.0, 2.0]:
+			_beam(base + Vector3(cx, 0, cz), Vector3(base.x + cx, top_y, base.z + cz), 0.22, red, 6)
+	var hh := y + 4.0
+	while hh < top_y:
+		for e in [[Vector3(-2, 0, -2), Vector3(2, 0, -2)], [Vector3(2, 0, -2), Vector3(2, 0, 2)], [Vector3(2, 0, 2), Vector3(-2, 0, 2)], [Vector3(-2, 0, 2), Vector3(-2, 0, -2)]]:
+			_beam(Vector3(base.x, hh, base.z) + e[0], Vector3(base.x, hh, base.z) + e[1], 0.12, red, 4)
+			_beam(Vector3(base.x, hh - 4.0, base.z) + e[0], Vector3(base.x, hh, base.z) + e[1], 0.08, red, 4)
+		hh += 4.0
+	_part(_box(Vector3(6.0, 3.0, 6.0)), red, Transform3D(Basis.IDENTITY, Vector3(base.x, top_y + 1.5, base.z)))
+
+
+## A town shop: windows above, a lit shop window, a cornice.
+func _dress_shop(bx: Transform3D, size: Vector3) -> void:
+	var b := bx.basis
+	var front := bx.origin + b.z * (size.z * 0.5)
+	var base_y := bx.origin.y - size.y * 0.5
+	var top_y := bx.origin.y + size.y * 0.5
+	var glass := _mat(Color(0.2, 0.27, 0.36), 0.12, 0.45)
+	var trim := _mat(Color(0.95, 0.93, 0.88), 0.6)
+	_part(_box(Vector3(size.x - 3.0, 2.4, 0.06)), _mat(Color(1.0, 0.86, 0.6), 0.2, 0.0, 0.6), Transform3D(b, Vector3(front.x, base_y + 1.8, front.z) + b.z * 0.04))
+	if size.y > 8.0:
+		for c in 4:
+			var p := Vector3(front.x, base_y + 6.2, front.z) + b.x * (-6.0 + c * 4.0)
+			_part(_box(Vector3(1.4, 1.8, 0.06)), glass, Transform3D(b, p + b.z * 0.04))
+			_part(_box(Vector3(1.8, 0.2, 0.25)), trim, Transform3D(b, p + b.z * 0.1 - Vector3(0, 1.0, 0)))
+	_part(_box(Vector3(size.x + 0.6, 0.6, 0.8)), trim, Transform3D(b, Vector3(front.x, top_y - 0.2, front.z)))
