@@ -1,4 +1,4 @@
-extends "res://tools/track_kit.gd"
+extends "res://tools/concept_kit.gd"
 ## Track: Foxwood Casino (Mashantucket, CT), from the Connecticut track
 ## bible part 2. Quiet → overwhelming → quiet. The wooded approach (the
 ## resort towers growing through the trees) → in by the service entrance
@@ -8,6 +8,13 @@ extends "res://tools/track_kit.gd"
 ## → down through the parking garage → the reservation road home.
 ## The cultural exhibit in the bingo hall is set well off the racing
 ## surface: scenery only, never a hazard or a target.
+## Concept pass (M7c, Oct 9; design/concepts/foxwood_casino.jpg): a golden
+## afternoon; cream stone and gold, red banners with card suits, gold
+## pillars with purple bands, crystal chandeliers under a coffered ceiling
+## with skylights, windows onto the pines, red-and-gold carpet, giant dice,
+## slot machines in purple and gold with red stools, the atrium's fountain
+## jets and purple-lit balconies, a stone waterfall by the service entrance,
+## pines, boulders, lanterns on stone pillars and chevrons at the bends.
 ## Run: godot --headless --path . --script res://tools/build_foxwood_casino.gd
 
 const CASINO := [Vector3(-19, 8, -40), Vector3(162, 16, 140)]     # x -100..62, z -110..30
@@ -24,6 +31,7 @@ const SPLIT_FROM := 337.5   # degrees round the spiral where the bridge leaves
 const SPLIT_TO := 472.5
 const LANDING := 10.0
 var bridge: Dictionary
+var _chandeliers: Array = []
 
 
 func _configure() -> void:
@@ -39,10 +47,10 @@ func _configure() -> void:
 	TERRAIN_SURFACE = "grass"
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1),
 		"gravel_zone": Vector4(RESORT.position.x, RESORT.position.y, RESORT.end.x, RESORT.end.y),
-		"gravel": Color(0.28, 0.28, 0.3)}
+		"gravel": Color(0.6, 0.58, 0.55)}
 	SKY = {"top": Color(0.3, 0.45, 0.75), "horizon": Color(0.85, 0.75, 0.65), "ground": Color(0.25, 0.3, 0.2)}
 	SUN = {"color": Color(1.0, 0.88, 0.7), "energy": 1.1, "rot": Vector3(-30, 200, 0)}
-	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.5, "haze": 0.001, "nature": true, "kerbs": true}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.8, "min_sun": 24.0, "haze": 0.0012, "saturation": 1.2, "nature": true, "kerbs": true}
 	FOG = {"color": Color(0.78, 0.76, 0.72), "density": 0.0006}
 	CHECKPOINTS = ["start", "service", "chips", "bingo", "spiral_low", "spiral_top", "roof", "g_mid", "garage_out", "reservation"]
 	PADS = [["bingo", -30.0, 0.0], ["bingo", 10.0, 0.0], ["reservation", 20.0, 0.0], ["garage_out", 20.0, 0.0]]
@@ -224,6 +232,7 @@ func _features() -> void:
 	_rooftop()
 	_garage()
 	_white_fox()
+	_concept()
 	# Knocked off the slots floor into the back of the hall: put back.
 	var c := Vector3(-48, 1.0, 36)
 	var sz := Vector3(96, 1.6, 22)
@@ -240,7 +249,7 @@ func _features() -> void:
 
 func _approach() -> void:
 	var g := _group("Approach")
-	_trees(900, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, _gy): return _rect_dist(x, z, RESORT) > 12.0, g, Color(0.16, 0.34, 0.13), Color(0.3, 0.46, 0.17), 7.0, Vector2(10.0, 18.0))
+	_trees(560, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, _gy): return _rect_dist(x, z, RESORT) > 12.0, g, Color(0.16, 0.34, 0.13), Color(0.3, 0.46, 0.17), 7.0, Vector2(10.0, 18.0))
 	var sf := _frame(_nd("start"))
 	_own(_mi("StartBanner", _box(Vector3(18, 1.4, 0.3)), _mat(Color(0.1, 0.25, 0.3)), Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 7, 0))), g)
 	_label("FOXWOOD", (sf[0] as Vector3) + Vector3(0, 7, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 110, Color(0.95, 0.85, 0.5), g)
@@ -288,24 +297,27 @@ func _resort_outside() -> void:
 # ---- Sector 2: the casino floor
 func _casino_floor() -> void:
 	var g := _group("CasinoFloor")
-	_hull("CasinoShell", CASINO, _mat(Color(0.32, 0.24, 0.3), 0.8), g, [], 7.5, false)
+	_hull("CasinoShell", CASINO, _cream(), g, [], 7.5, false)
 	var c: Vector3 = CASINO[0]
 	var s: Vector3 = CASINO[1]
-	_own(_mi("Floor", _box(Vector3(s.x - 1, 0.1, s.z - 1)), _mat(Color(0.12, 0.05, 0.08), 0.2, 0.3), Transform3D(Basis.IDENTITY, Vector3(c.x, 0.32, c.z))), g)
-	_own(_mi("Ceiling", _box(Vector3(s.x - 1, 0.4, s.z - 1)), _mat(Color(0.25, 0.2, 0.15), 0.6, 0.3), Transform3D(Basis.IDENTITY, Vector3(c.x, 9.0, c.z))), g)
+	var carpet := ShaderMaterial.new()
+	carpet.shader = load("res://shaders/casino_carpet.gdshader")
+	_own(_mi("Floor", _box(Vector3(s.x - 1, 0.1, s.z - 1)), carpet, Transform3D(Basis.IDENTITY, Vector3(c.x, 0.32, c.z))), g)
+	# (Oct 9: a high cream ceiling now, coffered, with skylights: concept pass.)
+	_own(_mi("Ceiling", _box(Vector3(s.x - 1, 0.4, s.z - 1)), _mat(Color(0.86, 0.78, 0.62), 0.7), Transform3D(Basis.IDENTITY, Vector3(c.x, 14.6, c.z))), g)
 	var dz := Area3D.new()
 	dz.name = "CasinoDark"
 	dz.set_script(load("res://scripts/dark_zone.gd"))
 	dz.set("size", s - Vector3(2, 0, 2))
-	dz.set("ambient", 0.3)
-	dz.set("sun", 0.0)
+	dz.set("ambient", 0.75)
+	dz.set("sun", 0.25)
 	dz.position = c
 	_own(dz, g)
 	# Slot machines line the chicane (and fill the floor behind them).
 	var mats: Array = []
 	for col in [Color(1.0, 0.3, 0.3), Color(0.3, 0.8, 1.0), Color(1.0, 0.85, 0.2), Color(0.6, 0.35, 1.0), Color(0.3, 1.0, 0.5)]:
-		mats.append(_mat(col, 0.3, 0.0, 2.4))
-	var body := _mat(Color(0.15, 0.13, 0.16), 0.3, 0.4)
+		mats.append(_mat(col, 0.3, 0.0, 1.3))
+	var body := _mat(Color(0.32, 0.1, 0.42), 0.3, 0.4)
 	var d := _nd("service", 4.0)
 	var k := 0
 	while d < _nd("roulette", -10.0):
@@ -324,7 +336,7 @@ func _casino_floor() -> void:
 		for i in 14:
 			var p := Vector3(-90.0 + i * 6.5, 0.35, -20.0 - row * 13.0)
 			if _road_clear(p.x, p.z) > 2.5 and CASINO_RECT().grow(-3.0).has_point(Vector2(p.x, p.z)):
-				_slot(p, Basis(Vector3.UP, PI * float(row % 2)), mats[(row + i) % mats.size()], body, g, k)
+				_slot(p, Basis(Vector3.UP, PI * float(row % 2)), mats[(row + i) % mats.size()], body, g, k, _road_clear(p.x, p.z) > 4.5)
 				k += 1
 	# Gaming tables, screens, signs, chandeliers.
 	for i in 8:
@@ -335,8 +347,8 @@ func _casino_floor() -> void:
 		var l := _label(spec[0], spec[1], spec[2], 140, Color(1.0, 0.85, 0.3), g)
 		var _u := l
 	for i in 10:
-		var lp := Vector3(-85.0 + (i % 5) * 34.0, 8.2, 10.0 - (i / 5) * 60.0)
-		_own(_mi("Chandelier%d" % i, _sphere(1.6, 10), _mat(Color(1.0, 0.92, 0.75), 0.2, 0.0, 3.0), Transform3D(Basis.IDENTITY, lp)), g)
+		var lp := Vector3(-85.0 + (i % 5) * 34.0, 10.4, 10.0 - (i / 5) * 60.0)
+		_chandeliers.append(lp)
 		_light("ChandelierLight%d" % i, lp + Vector3(0, -1, 0), Color(1.0, 0.85, 0.6), 1.6, 24.0, g)
 	# The giant roulette wheel across the floor.
 	var rw := Node3D.new()
@@ -376,7 +388,7 @@ func CASINO_RECT() -> Rect2:
 	return Rect2(c.x - s.x * 0.5, c.z - s.z * 0.5, s.x, s.z)
 
 
-func _slot(p: Vector3, b: Basis, screen: Material, body: Material, parent: Node, i: int) -> void:
+func _slot(p: Vector3, b: Basis, screen: Material, body: Material, parent: Node, i: int, stool := false) -> void:
 	var sb := StaticBody3D.new()
 	sb.name = "Slot%d" % i
 	sb.set_script(load("res://scripts/coin_bump.gd"))
@@ -391,13 +403,21 @@ func _slot(p: Vector3, b: Basis, screen: Material, body: Material, parent: Node,
 	sb.add_child(_mi("Cabinet", _box(Vector3(1.8, 3.0, 1.6)), body, Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 0))))
 	sb.add_child(_mi("Screen", _box(Vector3(1.4, 1.1, 0.05)), screen, Transform3D(Basis.IDENTITY, Vector3(0, 2.1, -0.83))))
 	sb.add_child(_mi("Topper", _box(Vector3(1.8, 0.5, 1.0)), screen, Transform3D(Basis.IDENTITY, Vector3(0, 3.25, -0.2))))
+	# (Concept pass: gold trim, an arched topper and a red stool.)
+	var gold := _gold()
+	sb.add_child(_mi("Trim", _box(Vector3(1.9, 0.12, 1.7)), gold, Transform3D(Basis.IDENTITY, Vector3(0, 1.2, 0))))
+	sb.add_child(_mi("Frame", _box(Vector3(1.6, 1.3, 0.04)), gold, Transform3D(Basis.IDENTITY, Vector3(0, 2.1, -0.81))))
+	sb.add_child(_mi("Arch", _cyl(0.9, 0.3, -1.0, 14), gold, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 3.5, -0.2))))
+	if stool:
+		sb.add_child(_mi("Stool", _cyl(0.45, 0.25, -1.0, 10), _mat(Color(0.75, 0.08, 0.1), 0.5), Transform3D(Basis.IDENTITY, Vector3(0, 0.9, -1.4))))
+		sb.add_child(_mi("StoolLeg", _cyl(0.08, 0.8, -1.0, 6), gold, Transform3D(Basis.IDENTITY, Vector3(0, 0.4, -1.4))))
 	_own(sb, parent)
 
 
 # ---- Sector 3: the bingo hall
 func _bingo_hall() -> void:
 	var g := _group("BingoHall")
-	_hull("BingoShell", BINGO, _mat(Color(0.55, 0.5, 0.45), 0.85), g, [], 7.0, false)
+	_hull("BingoShell", BINGO, _cream(), g, [], 7.0, false)
 	var c: Vector3 = BINGO[0]
 	var s: Vector3 = BINGO[1]
 	# Long rows of tables, empty chairs, the number board.
@@ -610,3 +630,460 @@ func _white_fox() -> void:
 			head.add_child(_mi("Eye", _sphere(0.04, 6), _mat(Color(0.1, 0.1, 0.1)), Transform3D(Basis.IDENTITY, Vector3(ex * 0.8, 0.06, -0.26))))
 		fox.add_child(head)
 		_own(fox, g)
+
+
+# ---------------------------------------------------------------- concept
+var _cream_m: ShaderMaterial
+var _gold_m: StandardMaterial3D
+var _plain_m: StandardMaterial3D
+var _suit_n := 0
+var _boulders: Array = []
+var _chunks: Array = []
+
+
+func _cream() -> ShaderMaterial:
+	if _cream_m == null:
+		_cream_m = _blocks(Color(0.93, 0.87, 0.75), Color(0.88, 0.81, 0.69), Color(0.72, 0.64, 0.52), Vector2(1.8, 0.9), 0.04)
+	return _cream_m
+
+
+func _gold() -> StandardMaterial3D:
+	if _gold_m == null:
+		_gold_m = _mat(Color(0.95, 0.72, 0.3), 0.28, 0.85)
+	return _gold_m
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	_plain_m = _mat(Color(0.94, 0.88, 0.76), 0.6)
+	_rope = _mat(Color(0.75, 0.6, 0.3), 0.4, 0.7)
+	# (A few shared rock meshes: each distinct mesh is its own draw.)
+	for i in 5:
+		_boulders.append(_boulder_mesh(7100 + i))
+	for i in 4:
+		_chunks.append(_chunk_mesh(7200 + i))
+	_hall_dress(CASINO_RECT(), 0.35, 14.4, true)
+	var bc: Vector3 = BINGO[0]
+	var bs: Vector3 = BINGO[1]
+	_hall_dress(Rect2(bc.x - bs.x * 0.5, bc.z - bs.z * 0.5, bs.x, bs.z), 0.35, 10.9, false)
+	for lp: Vector3 in _chandeliers:
+		_chandelier(lp, 1.0, 14.4)
+	for i in 4:
+		_chandelier(Vector3(BINGO[0].x, 8.6, -140.0 - i * 36.0), 0.8, 10.9)
+	_casino_outside()
+	_dice_all()
+	_atrium_dress(g)
+	_waterfall(g)
+	_pines()
+	_roadside()
+	_flush_parts(g)
+
+
+## Inside a hall: cream columns with gold rings and a purple band along the
+## walls, tall windows onto the pines between them, red banners with card
+## suits, a gold cornice, and a coffered ceiling with skylights.
+func _hall_dress(r: Rect2, floor_y: float, ceil_y: float, skylights: bool) -> void:
+	var view := ShaderMaterial.new()
+	view.shader = load("res://shaders/window_view.gdshader")
+	view.set_shader_parameter("bright", 1.1)
+	var purple := _mat(Color(0.45, 0.15, 0.7), 0.4, 0.0, 0.6)
+	var banner := _mat(Color(0.62, 0.06, 0.1), 0.8)
+	var walls := [
+		[Vector3(r.position.x, 0, 0), Vector3(1, 0, 0), r.position.y, r.end.y, true],
+		[Vector3(r.end.x, 0, 0), Vector3(-1, 0, 0), r.position.y, r.end.y, true],
+		[Vector3(0, 0, r.position.y), Vector3(0, 0, 1), r.position.x, r.end.x, false],
+		[Vector3(0, 0, r.end.y), Vector3(0, 0, -1), r.position.x, r.end.x, false],
+	]
+	var h := ceil_y - floor_y
+	for w in walls:
+		var plane: Vector3 = w[0]
+		var inn: Vector3 = w[1]
+		var along_z: bool = w[4]
+		var a0: float = w[2]
+		var a1: float = w[3]
+		var bas := Basis.looking_at(-inn, Vector3.UP)   # quads face +Z: into the hall
+		var u := a0 + 6.0
+		var k := 0
+		while u < a1 - 3.0:
+			var base := (Vector3(plane.x, floor_y, u) if along_z else Vector3(u, floor_y, plane.z)) + inn * 0.5
+			var col := base + inn * 0.9
+			if _road_clear(col.x, col.z) > 2.5:
+				_part(_cyl(0.75, h, 0.75, 14), _plain_m, Transform3D(Basis.IDENTITY, col + Vector3(0, h * 0.5, 0)))
+				for y: float in [0.3, h * 0.28, h - 0.6]:
+					_part(_cyl(0.85, 0.3, 0.85, 14), _gold(), Transform3D(Basis.IDENTITY, col + Vector3(0, y, 0)))
+				_part(_cyl(0.8, 1.4, 0.8, 14), purple, Transform3D(Basis.IDENTITY, col + Vector3(0, h * 0.28 + 1.0, 0)))
+				_part(_box(Vector3(2.0, 0.6, 2.0)), _gold(), Transform3D(Basis.IDENTITY, col + Vector3(0, h - 0.2, 0)))
+			# Between columns: a tall window, or a banner every third bay.
+			var mid := base + (Vector3(0, 0, 6.0) if along_z else Vector3(6.0, 0, 0))
+			if u + 6.0 < a1 - 3.0 and _road_clear(mid.x, mid.z) > 5.0 and not _near_label(mid):
+				if k % 3 == 1:
+					_part(_box(Vector3(3.2, h * 0.55, 0.12)), banner, Transform3D(bas, mid + Vector3(0, h * 0.62, 0) + inn * 0.08))
+					_part(_box(Vector3(3.6, 0.25, 0.25)), _gold(), Transform3D(bas, mid + Vector3(0, h * 0.62 + h * 0.275, 0) + inn * 0.15))
+					_suit(mid + Vector3(0, h * 0.66, 0) + inn * 0.2, inn, 1.0)
+				else:
+					var q := QuadMesh.new()
+					q.size = Vector2(6.4, h * 0.62)
+					_part(q, view, Transform3D(bas, mid + Vector3(0, h * 0.42, 0) + inn * 0.06))
+					for j in 3:
+						_part(_box(Vector3(0.18, h * 0.64, 0.16)), _gold(), Transform3D(bas, mid + Vector3(0, h * 0.42, 0) + inn * 0.1 + bas.x * (-3.2 + j * 3.2)))
+					for y: float in [h * 0.11, h * 0.42, h * 0.73]:
+						_part(_box(Vector3(6.6, 0.2, 0.16)), _gold(), Transform3D(bas, mid + Vector3(0, y, 0) + inn * 0.1))
+			u += 12.0
+			k += 1
+		# Gold cornice.
+		var len := a1 - a0
+		var cpos := (Vector3(plane.x, ceil_y - 0.5, (a0 + a1) * 0.5) if along_z else Vector3((a0 + a1) * 0.5, ceil_y - 0.5, plane.z)) + inn * 0.7
+		_part(_box(Vector3(len, 0.5, 0.5)), _gold(), Transform3D(bas, cpos))
+	# Coffers: a gold grid under the ceiling, skylights down the middle.
+	var x := r.position.x + 9.0
+	while x < r.end.x - 4.0:
+		_part(_box(Vector3(0.5, 0.5, r.size.y - 2.0)), _gold(), Transform3D(Basis.IDENTITY, Vector3(x, ceil_y - 0.1, r.get_center().y)))
+		x += 9.0
+	var z := r.position.y + 9.0
+	while z < r.end.y - 4.0:
+		_part(_box(Vector3(r.size.x - 2.0, 0.5, 0.5)), _gold(), Transform3D(Basis.IDENTITY, Vector3(r.get_center().x, ceil_y - 0.1, z)))
+		z += 9.0
+	if skylights:
+		var sky := _mat(Color(0.75, 0.88, 1.0), 0.2, 0.0, 1.4)
+		for i in 5:
+			var sx := r.position.x + r.size.x * (i + 0.5) / 5.0
+			_part(_box(Vector3(14.0, 0.1, r.size.y * 0.55)), sky, Transform3D(Basis.IDENTITY, Vector3(sx, ceil_y - 0.06, r.get_center().y)))
+
+
+func _near_label(p: Vector3) -> bool:
+	for q: Vector3 in [Vector3(-60, 7, 29.4), Vector3(-99.4, 7, -40), Vector3(61.4, 7, -10), Vector3(10, 7.5, -109.4), Vector3(BINGO[0].x, 8, -261.2)]:
+		if Vector2(p.x - q.x, p.z - q.z).length() < 9.0:
+			return true
+	return false
+
+
+## A gold card suit (spade, club, heart or diamond) facing n.
+func _suit(p: Vector3, n: Vector3, s: float) -> void:
+	var b := Basis.looking_at(-n, Vector3.UP)
+	var kind := _suit_n % 4
+	_suit_n += 1
+	var m := _gold()
+	if kind == 3:
+		_part(_box(Vector3(1.0, 1.0, 0.1) * s), m, Transform3D(b * Basis(Vector3.BACK, PI * 0.25), p))
+		return
+	var r := 0.42 * s
+	if kind == 1:
+		for o: Vector2 in [Vector2(0, 0.45), Vector2(-0.42, 0.0), Vector2(0.42, 0.0)]:
+			_part(_cyl(r, 0.1, r, 12), m, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), p + b * Vector3(o.x, o.y, 0) * s))
+	else:
+		var up := 1.0 if kind == 2 else -1.0   # heart lobes up, spade lobes down
+		for sx: float in [-1.0, 1.0]:
+			_part(_cyl(r, 0.1, r, 12), m, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), p + b * Vector3(sx * 0.32, 0.18 * up, 0) * s))
+		_part(_box(Vector3(0.78, 0.78, 0.1) * s), m, Transform3D(b * Basis(Vector3.BACK, PI * 0.25), p + b * Vector3(0, -0.18 * up, 0) * s))
+	if kind == 0 or kind == 1:
+		_part(_box(Vector3(0.18, 0.6, 0.1) * s), m, Transform3D(b, p + b * Vector3(0, -0.6, 0) * s))
+
+
+## A crystal chandelier: gold rings in tiers hung with glowing drops.
+func _chandelier(p: Vector3, s: float, top: float) -> void:
+	var crystal := _mat(Color(1.0, 0.94, 0.8), 0.1, 0.0, 3.5)
+	_beam(p + Vector3(0, 1.6 * s, 0), Vector3(p.x, top, p.z), 0.06, _gold(), 4)
+	for t in 3:
+		var r := (2.6 - t * 0.75) * s
+		var y := p.y + t * 0.9 * s
+		_part(_cyl(r, 0.18 * s, r, 20), _gold(), Transform3D(Basis.IDENTITY, Vector3(p.x, y, p.z)))
+		var n := 14 - t * 4
+		for i in n:
+			var a := TAU * i / n
+			var q := Vector3(p.x + cos(a) * r, y - 0.35 * s, p.z + sin(a) * r)
+			_part(_sphere(0.16 * s, 6), crystal, Transform3D(Basis.IDENTITY, q))
+			_part(_cyl(0.07 * s, 0.5 * s, 0.0, 4), crystal, Transform3D(Basis(Vector3.RIGHT, PI), q - Vector3(0, 0.3 * s, 0)))
+	_part(_sphere(0.6 * s, 10), crystal, Transform3D(Basis.IDENTITY, p + Vector3(0, -0.6 * s, 0)))
+
+
+## The outside of the casino: arched windows in two rows, a gold cornice,
+## red banners with suits, on the north (start) and west (service) faces.
+func _casino_outside() -> void:
+	var win := ShaderMaterial.new()
+	win.shader = load("res://shaders/window_arch.gdshader")
+	win.set_shader_parameter("aspect", 7.0 / 4.0)
+	win.set_shader_parameter("warm", Color(1.0, 0.75, 0.42))
+	win.set_shader_parameter("glow", 1.1)
+	win.set_shader_parameter("trim", Color(0.9, 0.82, 0.64))
+	var banner := _mat(Color(0.62, 0.06, 0.1), 0.8)
+	var r := CASINO_RECT()
+	for spec in [[Vector3(0, 0, r.end.y), Vector3(0, 0, 1), r.position.x, r.end.x, false], [Vector3(r.position.x, 0, 0), Vector3(-1, 0, 0), r.position.y, r.end.y, true]]:
+		var plane: Vector3 = spec[0]
+		var out: Vector3 = spec[1]
+		var along_z: bool = spec[4]
+		var bas := Basis.looking_at(-out, Vector3.UP)
+		var u: float = float(spec[2]) + 5.0
+		var k := 0
+		while u < float(spec[3]) - 4.0:
+			var w := (Vector3(plane.x, 0, u) if along_z else Vector3(u, 0, plane.z)) + out * 0.56
+			var probe := w + out * 2.0
+			if _road_clear(probe.x, probe.z) > 3.0 and absf(w.x - 30.0) > 6.0:
+				if k % 4 == 3:
+					_part(_box(Vector3(3.0, 9.0, 0.15)), banner, Transform3D(bas, w + Vector3(0, 8.5, 0) + out * 0.1))
+					_suit(w + Vector3(0, 9.5, 0) + out * 0.2, out, 1.1)
+				else:
+					var q := QuadMesh.new()
+					q.size = Vector2(4.0, 7.0)
+					_part(q, win, Transform3D(bas, w + Vector3(0, 4.4, 0)))
+					if not (out.z > 0.5 and absf(w.x + 19.0) < 26.0):   # (not behind the big sign)
+						var q2 := QuadMesh.new()
+						q2.size = Vector2(4.0, 4.0)
+						_part(q2, win, Transform3D(bas, w + Vector3(0, 11.2, 0)))
+			_part(_box(Vector3(0.9, 16.0, 0.5)), _plain_m, Transform3D(bas, w + Vector3(0, 8.0, 0) + bas.x * 3.0 + out * 0.2))
+			u += 6.0
+			k += 1
+		var len: float = float(spec[3]) - float(spec[2])
+		var mid := (Vector3(plane.x, 0, (float(spec[2]) + float(spec[3])) * 0.5) if along_z else Vector3((float(spec[2]) + float(spec[3])) * 0.5, 0, plane.z)) + out * 0.8
+		_part(_box(Vector3(len + 1.0, 0.7, 0.8)), _gold(), Transform3D(bas, mid + Vector3(0, 15.6, 0)))
+		_part(_box(Vector3(len + 1.0, 0.4, 0.6)), _gold(), Transform3D(bas, mid + Vector3(0, 8.0, 0)))
+	# The roof: warm slate with the skylights showing, a gold edge.
+	var rc := Vector3(r.get_center().x, 16.53, r.get_center().y)
+	_part(_box(Vector3(r.size.x - 0.6, 0.06, r.size.y - 0.6)), _mat(Color(0.46, 0.42, 0.4), 0.8), Transform3D(Basis.IDENTITY, rc))
+	for i in 5:
+		var sx := r.position.x + r.size.x * (i + 0.5) / 5.0
+		_part(_box(Vector3(14.0, 1.2, r.size.y * 0.55)), _mat(Color(0.55, 0.75, 0.85, 0.7), 0.05, 0.4), Transform3D(Basis.IDENTITY, Vector3(sx, 17.0, rc.z)))
+		_part(_box(Vector3(14.4, 0.2, r.size.y * 0.55 + 0.4)), _gold(), Transform3D(Basis.IDENTITY, Vector3(sx, 17.65, rc.z)))
+
+
+## Giant dice, red with white pips, scattered round the floor and outside.
+func _die(p: Vector3, s: float, b: Basis) -> void:
+	var red := _mat(Color(0.82, 0.1, 0.14), 0.3)
+	var pip := _mat(Color(0.97, 0.95, 0.92), 0.4)
+	_part(_box(Vector3(s, s, s)), red, Transform3D(b, p + b * Vector3(0, s * 0.5, 0)))
+	var faces := [[Vector3(0, 1, 0), 1], [Vector3(0, -1, 0), 6], [Vector3(1, 0, 0), 3], [Vector3(-1, 0, 0), 4], [Vector3(0, 0, 1), 2], [Vector3(0, 0, -1), 5]]
+	var layouts := {1: [Vector2(0, 0)], 2: [Vector2(-1, -1), Vector2(1, 1)], 3: [Vector2(-1, -1), Vector2(0, 0), Vector2(1, 1)], 4: [Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1)], 5: [Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(0, 0)], 6: [Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 0), Vector2(1, 1)]}
+	for f in faces:
+		var n: Vector3 = f[0]
+		if n.y < -0.5:
+			continue
+		var t := Vector3.RIGHT if absf(n.x) < 0.5 else Vector3.BACK
+		var bt := n.cross(t)
+		for o: Vector2 in layouts[int(f[1])]:
+			var c := Vector3(0, s * 0.5, 0) + n * s * 0.5 + (t * o.x + bt * o.y) * s * 0.27
+			var nb := b * Basis(t, n, t.cross(n))
+			_part(_cyl(s * 0.09, s * 0.03, s * 0.09, 10), pip, Transform3D(nb, p + b * c))
+
+
+func _dice_all() -> void:
+	var n := 0
+	for _tries in 3000:
+		if n >= 10:
+			break
+		var inside := false   # (the floor is full of slots: dice outside only)
+		var x: float
+		var z: float
+		if inside:
+			x = rng.randf_range(CASINO_RECT().position.x + 6.0, CASINO_RECT().end.x - 6.0)
+			z = rng.randf_range(CASINO_RECT().position.y + 6.0, CASINO_RECT().end.y - 6.0)
+		else:
+			x = rng.randf_range(RESORT.position.x - 40.0, RESORT.end.x + 40.0)
+			z = rng.randf_range(RESORT.position.y, RESORT.end.y + 80.0)
+			if CASINO_RECT().grow(3.0).has_point(Vector2(x, z)) or PODIUM.grow(3.0).has_point(Vector2(x, z)) or GARAGE.grow(3.0).has_point(Vector2(x, z)):
+				continue
+			if Vector2(x - ATRIUM.x, z - ATRIUM.z).length() < ATRIUM_R + 4.0:
+				continue
+			var bc: Vector3 = BINGO[0]
+			var bs: Vector3 = BINGO[1]
+			if Rect2(bc.x - bs.x * 0.5 - 3.0, bc.z - bs.z * 0.5 - 3.0, bs.x + 6.0, bs.z + 6.0).has_point(Vector2(x, z)):
+				continue
+		var s := rng.randf_range(2.6, 4.0) if inside else rng.randf_range(3.5, 6.0)
+		if _road_clear(x, z) < s + 2.0 or _road_clear(x, z) > 30.0:
+			continue
+		if inside and _clear3(Vector3(x, 1.0, z)) < s + 1.0:
+			continue
+		var y := 0.35 if inside else _ground_at(x, z)
+		var b := Basis(Vector3.UP, rng.randf() * TAU)
+		if rng.randf() < 0.4:
+			b = b * Basis(Vector3.FORWARD, 0.35)   # one tipped up on an edge
+			y += s * 0.15
+		_die(Vector3(x, y, z), s, b)
+		n += 1
+
+
+## The atrium: purple light under every balcony ring, gold rails along
+## their edges, red banners on the walls, jets in the fountain.
+func _atrium_dress(g: Node) -> void:
+	var purple := _mat(Color(0.55, 0.25, 0.95), 0.4, 0.0, 2.2)
+	var segs := 48
+	for f in 8:
+		var y := 6.0 + f * 5.0
+		for i in segs:
+			var a := TAU * (float(i) + 0.5) / segs
+			var wp := Vector3(ATRIUM.x + cos(a) * ATRIUM_R, 0, ATRIUM.z + sin(a) * ATRIUM_R)
+			if absf(wp.x - 31.0) < 11.0:
+				if wp.z > ATRIUM.z and y < 9.0:
+					continue
+				if wp.z < ATRIUM.z and y > TOP_Y - 3.5 and y < TOP_Y + 8.5:
+					continue
+			var bas := Basis(Vector3.UP, -a + PI * 0.5)
+			var len := TAU * ATRIUM_R / segs + 0.3
+			var e := Vector3(ATRIUM.x + cos(a) * (ATRIUM_R - 2.15), 0, ATRIUM.z + sin(a) * (ATRIUM_R - 2.15))
+			_part(_box(Vector3(len, 0.12, 0.3)), purple, Transform3D(bas, e + Vector3(0, y - 0.26, 0)))
+			_part(_box(Vector3(len, 0.08, 0.08)), _gold(), Transform3D(bas, e + Vector3(0, y + 1.1, 0)))
+			if i % 2 == 0:
+				_part(_box(Vector3(0.08, 0.9, 0.08)), _gold(), Transform3D(bas, e + Vector3(0, y + 0.65, 0)))
+			if f % 3 == 1 and i % 8 == 3:
+				var wi := Vector3(ATRIUM.x + cos(a) * (ATRIUM_R - 0.86), 0, ATRIUM.z + sin(a) * (ATRIUM_R - 0.86))
+				var inn := (ATRIUM - wi)
+				inn.y = 0.0
+				inn = inn.normalized()
+				_part(_box(Vector3(2.6, 3.6, 0.1)), _mat(Color(0.62, 0.06, 0.1), 0.8), Transform3D(bas, wi + Vector3(0, y + 2.6, 0)))
+				_suit(wi + Vector3(0, y + 2.9, 0) + inn * 0.1, inn, 0.8)
+	# Fountain jets.
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/falling_water.gdshader")
+	for k in 9:
+		var a := TAU * k / 9.0
+		var r := 0.0 if k == 0 else 6.5
+		var hgt := 8.0 if k == 0 else 4.0
+		var p := ATRIUM + Vector3(cos(a) * r, 1.05, sin(a) * r)
+		for j in 2:
+			var q := QuadMesh.new()
+			q.size = Vector2(0.9 if k == 0 else 0.5, hgt)
+			_part(q, fm, Transform3D(Basis(Vector3.UP, j * PI * 0.5 + a), p + Vector3(0, hgt * 0.5, 0)))
+	_part(_cyl(10.9, 0.5, 11.2, 40), _gold(), Transform3D(Basis.IDENTITY, ATRIUM + Vector3(0, 1.2, 0)))
+	_light("FountainGlow", ATRIUM + Vector3(0, 3.0, 0), Color(0.5, 0.75, 1.0), 2.0, 16.0, g)
+
+
+## A stone waterfall by the service entrance: stacked blocks, three falls
+## into pools, pines and bushes on the ledges.
+func _waterfall(g: Node) -> void:
+	var granite := ShaderMaterial.new()
+	granite.shader = load("res://shaders/granite.gdshader")
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/falling_water.gdshader")
+	var water := _mat(Color(0.3, 0.6, 0.85, 0.75), 0.05, 0.1, 0.25)
+	var best := Vector3.ZERO
+	for _tries in 600:
+		var x := rng.randf_range(-138.0, -106.0)
+		var z := rng.randf_range(36.0, 80.0)
+		var c := _road_clear(x, z)
+		if c > 10.0 and c < 22.0:
+			best = Vector3(x, _ground_at(x, z), z)
+			break
+	if best == Vector3.ZERO:
+		return
+	var to_road := Vector3.ZERO
+	var nearest := 1e9
+	for d in range(0, int(road_len), 4):
+		var q: Vector3 = _frame(float(d))[0]
+		var dd := Vector2(q.x - best.x, q.z - best.z).length()
+		if dd < nearest:
+			nearest = dd
+			to_road = Vector3(q.x - best.x, 0, q.z - best.z).normalized()
+	var b := Basis.looking_at(to_road, Vector3.UP)   # -Z toward the road
+	for tier in 3:
+		var y := best.y + tier * 3.2
+		var back := b * Vector3(0, 0, 3.0 + tier * 3.2)
+		for i in 5:
+			var o := b * Vector3(-6.0 + i * 3.0, 0, 0)
+			var s := rng.randf_range(3.0, 4.2)
+			_part(_chunks[rng.randi() % _chunks.size()], granite, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.1, s)), best + back + o + Vector3(0, y - best.y, 0)))
+		# The fall off this tier's lip and the pool below it.
+		var lip := best + back + b * Vector3(0, 0, -1.6) + Vector3(0, y - best.y + 3.0, 0)
+		var q := QuadMesh.new()
+		q.size = Vector2(2.4, 3.4)
+		_part(q, fm, Transform3D(b, lip + Vector3(0, -1.7, 0)))
+		_part(_cyl(2.6, 0.12, 2.6, 18), water, Transform3D(Basis.IDENTITY, lip + Vector3(0, -3.1, 0) + b * Vector3(0, 0, -1.2)))
+		for k in 2:
+			_pine(best + back + b * Vector3(-5.0 + k * 10.0, 0, 1.0) + Vector3(0, y - best.y + 3.0, 0), rng.randf_range(5.0, 8.0))
+	_sfx_loop("Waterfall", "res://assets/sfx/river_loop.wav", best + Vector3(0, 3, 0), -6.0, 18.0, g)
+
+
+var _pine_ms: Array = []
+
+## A low-poly pine: a trunk and three or four stacked cones.
+func _pine(p: Vector3, h: float) -> void:
+	if _pine_ms.is_empty():
+		for c: Color in [Color(0.13, 0.32, 0.16), Color(0.17, 0.38, 0.18), Color(0.11, 0.28, 0.15)]:
+			_pine_ms.append(_mat(c, 0.85))
+		_pine_ms.append(_mat(Color(0.38, 0.26, 0.17), 0.9))
+	_part(_cyl(h * 0.035, h * 0.3, h * 0.03, 6), _pine_ms[3], Transform3D(Basis.IDENTITY, p + Vector3(0, h * 0.15, 0)))
+	var tiers := 3 + rng.randi() % 2
+	var m: Material = _pine_ms[rng.randi() % 3]
+	for t in tiers:
+		var k := float(t) / tiers
+		var r := h * (0.3 - 0.2 * k)
+		var th := h * 0.38
+		_part(_cyl(r, th, 0.0, 8), m, Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(0, h * (0.22 + 0.62 * k) + th * 0.5, 0)))
+
+
+func _pines() -> void:
+	var n := 0
+	for _tries in 9000:
+		if n >= 420:
+			break
+		var x := rng.randf_range(GRID_X0 + 20.0, GRID_X1 - 20.0)
+		var z := rng.randf_range(GRID_Z0 + 20.0, GRID_Z1 - 20.0)
+		if _rect_dist(x, z, RESORT) < 14.0:
+			continue
+		var c := _road_clear(x, z)
+		if c < 5.0 or (c > 70.0 and rng.randf() < 0.75):
+			continue
+		_pine(Vector3(x, _ground_at(x, z) - 0.2, z), rng.randf_range(9.0, 17.0))
+		n += 1
+
+
+## Along the outdoor roads: granite boulders on the banks, lanterns on
+## stone pillars, and yellow-and-black chevrons on the outside of bends.
+func _roadside() -> void:
+	var granite := ShaderMaterial.new()
+	granite.shader = load("res://shaders/granite.gdshader")
+	var stone := _blocks(Color(0.7, 0.67, 0.62), Color(0.6, 0.58, 0.54), Color(0.42, 0.4, 0.37), Vector2(0.9, 0.45), 0.05)
+	var iron := _mat(Color(0.08, 0.08, 0.09), 0.45, 0.6)
+	var glow := _mat(Color(1.0, 0.82, 0.5), 0.3, 0.0, 3.0)
+	var yellow := _mat(Color(1.0, 0.78, 0.1), 0.5)
+	var black := _mat(Color(0.05, 0.05, 0.05), 0.6)
+	var d := 0.0
+	var k := 0
+	var last_chev := -100.0
+	while d < road_len:
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		var outside := _rect_dist(p.x, p.z, RESORT) > 2.0 and (f[3] as Vector3).y > 0.97 and p.y < 6.0
+		if outside:
+			var w := _width_at(d) * 0.5
+			# Boulders now and then on either bank.
+			if k % 3 == 0:
+				var s := 1.0 if rng.randf() < 0.5 else -1.0
+				var q: Vector3 = p + (f[2] as Vector3) * s * (w + rng.randf_range(3.5, 7.0))
+				if _road_clear(q.x, q.z) > 2.5:
+					var bs := rng.randf_range(1.6, 3.4)
+					_part(_boulders[rng.randi() % _boulders.size()], granite, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(bs, bs * 0.8, bs)), Vector3(q.x, _ground_at(q.x, q.z) - 0.3, q.z)))
+			# A lantern on a stone pillar every 32 m, alternating sides.
+			if k % 8 == 0:
+				var s := 1.0 if (k / 8) % 2 == 0 else -1.0
+				var q: Vector3 = p + (f[2] as Vector3) * s * (w + 2.0)
+				if _road_clear(q.x, q.z) > 1.0:
+					var gy := minf(_ground_at(q.x, q.z), p.y)
+					var ph := p.y - gy + 2.2
+					_part(_box(Vector3(1.0, ph, 1.0)), stone, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + ph * 0.5, q.z)))
+					_part(_box(Vector3(1.2, 0.2, 1.2)), stone, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + ph + 0.1, q.z)))
+					var top := Vector3(q.x, gy + ph + 0.2, q.z)
+					_part(_cyl(0.1, 2.2, 0.08, 6), iron, Transform3D(Basis.IDENTITY, top + Vector3(0, 1.1, 0)))
+					_part(_box(Vector3(0.5, 0.7, 0.5)), glow, Transform3D(Basis.IDENTITY, top + Vector3(0, 2.5, 0)))
+					_part(_cyl(0.42, 0.35, 0.05, 4), iron, Transform3D(Basis(Vector3.UP, PI * 0.25), top + Vector3(0, 3.0, 0)))
+			# Chevrons where the road bends hard.
+			var f0 := _frame(maxf(d - 12.0, 0.0))
+			var f1 := _frame(minf(d + 12.0, road_len - 0.1))
+			var h0 := Vector2((f0[1] as Vector3).x, (f0[1] as Vector3).z).normalized()
+			var h1 := Vector2((f1[1] as Vector3).x, (f1[1] as Vector3).z).normalized()
+			var turn := h0.angle_to(h1)
+			if absf(turn) > 0.55 and d - last_chev > 9.0:
+				# Outside of the bend: away from where the heading is going.
+				var dh := Vector3(h1.x - h0.x, 0, h1.y - h0.y)
+				var s := -signf((f[2] as Vector3).dot(dh))
+				var q: Vector3 = p + (f[2] as Vector3) * s * (w + 1.6)
+				if _road_clear(q.x, q.z) > 0.8:
+					var bb := Basis.looking_at(Vector3(h0.x, 0, h0.y), Vector3.UP)   # +Z faces the oncoming car
+					var gy := _ground_at(q.x, q.z)
+					_part(_box(Vector3(0.12, p.y - gy + 1.2, 0.12)), iron, Transform3D(Basis.IDENTITY, Vector3(q.x, (gy + p.y + 1.2) * 0.5, q.z)))
+					_part(_box(Vector3(1.4, 1.0, 0.08)), black, Transform3D(bb, Vector3(q.x, p.y + 1.8, q.z)))
+					var dirx := -s   # the arrows point into the bend
+					for j in 2:
+						var cp := Vector3(q.x, p.y + 1.8, q.z) + bb.x * (-0.3 + j * 0.4) * dirx + bb.z * 0.05
+						_part(_box(Vector3(0.14, 0.62, 0.04)), yellow, Transform3D(bb * Basis(Vector3.BACK, 0.6 * dirx), cp + Vector3(0, 0.15, 0)))
+						_part(_box(Vector3(0.14, 0.62, 0.04)), yellow, Transform3D(bb * Basis(Vector3.BACK, -0.6 * dirx), cp + Vector3(0, -0.15, 0)))
+					last_chev = d
+		d += 4.0
+		k += 1
