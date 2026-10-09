@@ -833,6 +833,32 @@ func _physics_process(delta: float) -> void:
 
 
 ## The old single-player fields (other scripts and the tests read them).
+## The finishing order fills in as the others cross the line: wait for them
+## (at most REPLAY_WAIT seconds), then RESULTS_HOLD more, then the replay.
+const REPLAY_WAIT := 20.0
+
+func _wait_for_field(waited := 0.0) -> void:
+	if not is_inside_tree():
+		return
+	var all_in := racers.all(func(r): return float(r.finish_time) >= 0.0)
+	if all_in or waited >= REPLAY_WAIT:
+		get_tree().create_timer(RESULTS_HOLD if all_in else 2.0).timeout.connect(_start_replay)
+		return
+	get_tree().create_timer(1.0).timeout.connect(_wait_for_field.bind(waited + 1.0))
+
+
+func _start_replay() -> void:
+	if not is_inside_tree() or _replay == null or _replay.playing:
+		return
+	if not _replay.done.is_connected(_after_replay):
+		_replay.done.connect(_after_replay)
+	_replay.play(car, get_parent() as Node3D)
+
+
+func _after_replay() -> void:
+	hud.refocus_results()
+
+
 func _sync_p1() -> void:
 	var h: Dictionary = humans[0]
 	lap = h.lap
@@ -841,8 +867,22 @@ func _sync_p1() -> void:
 	_lap_start = h.lap_start
 
 
+## The replay (RaceReplay): recorded from GO; plays this long after the
+## finishing order goes up (single player).
+const RESULTS_HOLD := 6.0
+var _replay: RaceReplay
+
+
 func _go() -> void:
 	state = State.RACING
+	if _replay == null:
+		_replay = RaceReplay.new()
+		_replay.name = "Replay"
+		add_child(_replay)
+	var rc: Array = []
+	for r in racers:
+		rc.append(r.car)
+	_replay.start_recording(rc)
 	for r in racers:
 		(r.car as RCCar).controls_enabled = true
 		if not (r.car as RCCar).respawning.is_connected(_missed_checkpoint):
@@ -1161,6 +1201,8 @@ func _check_stragglers(delta: float) -> void:
 
 func _finish() -> void:
 	state = State.FINISHED
+	if not _multi() and _replay and not OS.has_environment("NO_REPLAY"):
+		_wait_for_field()
 	for h in humans:
 		(h.car as RCCar).controls_enabled = false
 		(h.hud as RaceHUD).set_wrong_way(false)

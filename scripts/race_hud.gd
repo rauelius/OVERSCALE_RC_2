@@ -486,6 +486,16 @@ func show_race_finish(lines: Array[String], place: int, first_time: bool, title 
 		(_finish.get_child(0).get_child(1) as Button).grab_focus()
 
 
+## Back from the replay: the results' buttons take the focus again.
+func refocus_results() -> void:
+	if _gp_panel and is_instance_valid(_gp_panel) and _gp_panel.visible:
+		for b in _gp_panel.find_children("*", "Button", true, false):
+			(b as Button).grab_focus()
+			return
+	if _finish.visible:
+		(_finish.get_child(0).get_child(1) as Button).grab_focus()
+
+
 func set_wrong_way(on: bool) -> void:
 	_wrong.visible = on and role != "shared"
 

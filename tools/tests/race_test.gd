@@ -33,6 +33,9 @@ func _initialize() -> void:
 	if a.size() > 2: trace_name = a[2]
 	if a.size() > 3: trace_from = int(a[3])
 	RaceSetup.mode = "race"
+	# (No replay after the finish here: it stops every car. REPLAY=1 keeps it.)
+	if not OS.has_environment("REPLAY"):
+		OS.set_environment("NO_REPLAY", "1")
 	# DRIVER / CAR (env): race as that driver in that car (else the plain car).
 	if OS.get_environment("DRIVER") != "":
 		Roster.selected = Roster.index_of(OS.get_environment("DRIVER"))
