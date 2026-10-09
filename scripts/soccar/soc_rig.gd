@@ -24,7 +24,9 @@ const DODGE_TIME := 0.6
 const HOLD_JUMP_TIME := 0.2
 const AIR_BOOST := 1.55          # x gravity, along the nose
 const ROLL_SPEED := 5.5
-const WALL_MIN_SPEED := 7.0
+const WALL_MIN_SPEED := 14.0      # slower than this on a wall: you drop off
+const CEILING_MIN_SPEED := 27.0   # ...on the ceiling (near top speed only)
+const WALL_GRAVITY := 2.6         # gravity along the surface, x car gravity
 
 var car: RCCar
 var team := 0
@@ -176,9 +178,23 @@ func _physics_process(delta: float) -> void:
 		car.speed = v.length()
 		car._set_boost(maxf(car.boost - car.boost_drain_rate * delta, 0.0))
 		car.is_boosting = true
-	# Too slow on a wall or the ceiling: you drop off it.
-	if car.on_magnetic and car.global_basis.y.y < 0.55 and absf(car.speed) < WALL_MIN_SPEED:
-		car._magnet_release_left = 0.4
+	# Walls and the ceiling (Rauel, Oct 9): momentum carries you up, gravity
+	# pulls you back along the surface (climbing slows you, more than the
+	# engine can make up; only boost keeps you climbing), and too slow on a
+	# wall, or anything short of near top speed on the ceiling, you drop off.
+	if on:
+		var up := car.global_basis.y
+		if up.y < 0.95:
+			var fwd := -car.global_basis.z
+			car.speed += (Vector3.DOWN * car.gravity).dot(fwd) * WALL_GRAVITY * delta
+		var need := CEILING_MIN_SPEED if up.y < -0.3 else (WALL_MIN_SPEED if up.y < 0.5 else 0.0)
+		if need > 0.0 and absf(car.speed) < need:
+			# Off it: let go and come away from the surface, so the wheels
+			# don't keep driving you up it.
+			car._magnet_release_left = 0.6
+			car.on_magnetic = false
+			car.velocity += up * 4.0
+			_off_t = 0.2
 	# Stuck on the roof (or a side): after a moment, back on the wheels.
 	if car.global_basis.y.y < 0.3 and car.velocity.length() < 3.0 and _near_floor(1.6):
 		_upside_t += delta

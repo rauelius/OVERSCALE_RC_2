@@ -80,6 +80,12 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 		return
 	recording = false
 	playing = true
+	# (Watched again from the results: start clean. _ending stayed true from
+	# the last time, so the replay never finished and the menu never came
+	# back — Rauel, Oct 9, Dirt Stadium.)
+	_ending = false
+	_orbit = 0.0
+	_hidden.clear()
 	_focus = maxi(cars.find(focus_car), 0)
 	_prefix = focus_car.input_prefix
 	_len = (frames() - 1) / RATE
@@ -108,7 +114,7 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 	add_child(_overlay)
 	_label = PRUI.label(_overlay, "REPLAY", 40, "display", Color(1, 0.3, 0.25))
 	_label.position = Vector2(40, 30)
-	var hint := PRUI.label(_overlay, "A  skip      RT  fast forward", 22, "heavy", Color(1, 1, 1, 0.75))
+	var hint := PRUI.label(_overlay, "A / B  skip      RT  fast forward", 22, "heavy", Color(1, 1, 1, 0.75))
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hint.position = Vector2(40, -60)
 	hint.offset_top = -60
@@ -141,7 +147,7 @@ func _process(delta: float) -> void:
 	if not playing:
 		return
 	var rate := 3.0 if (Input.is_action_pressed(_prefix + "accelerate") or Input.is_action_pressed("accelerate")) else 1.0
-	if not _ending and _t > 0.5 and (Input.is_action_just_pressed(_prefix + "jump") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept")):
+	if not _ending and _t > 0.5 and (Input.is_action_just_pressed(_prefix + "jump") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("ui_cancel")):
 		_finish()
 		return
 	_t = minf(_t + delta * rate, _len)
@@ -271,6 +277,12 @@ func _clear(a: Vector3, b: Vector3) -> bool:
 
 func _finish() -> void:
 	_ending = true
+	# (The pieces of this showing, so a replay started again straight away
+	# doesn't get its new camera and overlay freed by this one's fade.)
+	var ov := _overlay
+	var cam := _cam
+	var black := _black
+	var label := _label
 	var tw := _black.create_tween()
 	tw.tween_property(_black, "color:a", 1.0, 0.5)
 	tw.tween_callback(func():
@@ -281,11 +293,12 @@ func _finish() -> void:
 		_hidden.clear()
 		if is_instance_valid(_old_cam):
 			_old_cam.make_current()
-		_label.visible = false
-		var tw2 := _black.create_tween()
-		tw2.tween_property(_black, "color:a", 0.0, 0.5)
+		label.visible = false
+		var tw2 := black.create_tween()
+		tw2.tween_property(black, "color:a", 0.0, 0.5)
 		tw2.tween_callback(func():
-			_overlay.queue_free()
-			if is_instance_valid(_cam):
-				_cam.queue_free()
+			if is_instance_valid(ov):
+				ov.queue_free()
+			if is_instance_valid(cam):
+				cam.queue_free()
 			done.emit()))

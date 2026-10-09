@@ -180,12 +180,12 @@ func _shell(g0: Node) -> void:
 	var cm := _mi("Ceiling", ceil_st.commit(), gl)
 	cm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_own(cm, g)
-	# Collision: floor and walls hold the car (it drives up them); the
-	# ceiling doesn't.
+	# Collision: floor, walls and ceiling all hold the car (it drives up
+	# them; SocRig lets go below the speed each needs).
 	var all := PackedVector3Array(floor_faces)
 	all.append_array(wall_faces)
 	_trimesh_body("ShellBody", all, g, true)
-	_trimesh_body("CeilingBody", ceil_faces, g, false)
+	_trimesh_body("CeilingBody", ceil_faces, g, true)   # (holds you only near top speed: SocRig)
 	# Trim: an amber line along the top of the boards, the team colour down
 	# each half's sides.
 	var trim := _mat(Color(0.95, 0.95, 0.97), 0.4, 0.0, 0.6)

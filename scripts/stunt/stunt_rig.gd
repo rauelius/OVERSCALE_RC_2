@@ -24,6 +24,12 @@ extends Node
 ##     the air roll the car; B boosts too
 ##   - jump at a wall (touching it, or just off it): WALL JUMP away from it
 ##   - landing sideways or backwards is fine: the car swings round
+##   - (Oct 9, Rauel's physics notes) MANUAL: pull the stick back on the
+##     ground and hold it: a wheelie that keeps the combo alive and keeps
+##     your speed; balance it with the throttle (more gas lifts the nose,
+##     less drops it); tip too far either way and you bail; let the stick
+##     go to put the wheels down (banks the combo); jump out of it into the
+##     next trick. Straight out of a landing it's a REVERT.
 ## Tricks: each full flip (front / back), each half turn of spin, BIG AIR,
 ## each rail (per second), each wall ride, each lip (per second), and a
 ## POWERSLIDE (a drift straight out of a landing keeps the combo going).
@@ -36,6 +42,7 @@ signal combo_changed(base: int, mult: int, names: Array)
 signal combo_banked(points: int, base: int, mult: int, names: Array)
 signal combo_lost(reason: String)
 signal signature_done(rail_id: String)
+signal manual_changed(active: bool, balance: float)
 
 const FLIP_POINTS := 200
 const SPIN_POINTS := 100          # per half turn
@@ -97,10 +104,21 @@ var _wall_jumps := 0
 var _jumps_after := -1
 var _dodge_axis := Vector3.RIGHT
 var _dodge_left := 0.0
+var _manual := false
+var _man_b := 0.0
+var _man_v := 0.0
+var _man_speed := 0.0
+var _man_emit := 0.0
+var _man_t := 0.0
 const WALL_PUSH := 13.0
 const DODGE_PUSH := 13.0
 const DODGE_TIME := 0.55
 const ROLL_SPEED := 5.5
+const MANUAL_PAY := 40.0          # per second
+const MANUAL_INSTAB := 1.0        # how fast a lean grows on its own (more the longer you hold it)
+const MANUAL_WOBBLE := 0.8
+const MANUAL_GAS := 2.4           # how much the throttle moves the balance
+const MANUAL_HOLD := 0.35         # the throttle that holds it level
 
 
 func _ready() -> void:
@@ -270,6 +288,8 @@ func _physics_process(delta: float) -> void:
 	elif car.wall_ride_left <= 0.0:
 		_walling = false
 	# --- air ---
+	if not on and _manual:
+		_end_manual(true, false)   # (jumped out of it: the combo carries on)
 	if not on:
 		_ground_t = 0.0
 		if not _air:
@@ -286,6 +306,15 @@ func _physics_process(delta: float) -> void:
 		_land()
 	_ground_t += delta
 	_air_t = 0.0
+	# --- manuals ---
+	if not _manual and car._strength("pitch_up") > 0.6 and absf(car.speed) > 5.0 and not car.is_drifting:
+		_start_manual()
+	if _manual:
+		if car._strength("pitch_up") < 0.3:
+			_end_manual(true)
+		else:
+			_tick_manual(delta)
+			return
 	# A drift straight out of a landing keeps the combo going (and pays).
 	if in_combo():
 		if car.is_drifting and (_sliding or _ground_t < SLIDE_LINK):
@@ -300,6 +329,51 @@ func _physics_process(delta: float) -> void:
 		elif _sliding or _ground_t >= SLIDE_LINK:
 			_sliding = false
 			_bank()
+
+
+func _start_manual() -> void:
+	_manual = true
+	_man_b = randf_range(-0.12, 0.12)
+	_man_v = 0.0
+	_man_speed = absf(car.speed)
+	_man_t = 0.0
+	if in_combo() and _ground_t < SLIDE_LINK:
+		_add_trick("revert", "REVERT", 100)
+	_add_trick("manual", "MANUAL", 0)
+	manual_changed.emit(true, _man_b)
+
+
+func _tick_manual(delta: float) -> void:
+	var gas := car._strength("accelerate") - car._strength("brake")
+	_man_t += delta
+	var harder := 1.0 + _man_t * 0.12
+	var push := _man_b * MANUAL_INSTAB * harder + randf_range(-1.0, 1.0) * MANUAL_WOBBLE * harder + (gas - MANUAL_HOLD) * MANUAL_GAS
+	_man_v = lerpf(_man_v, push, 1.0 - exp(-4.0 * delta))
+	_man_b += _man_v * delta
+	if absf(_man_b) >= 1.0:
+		_end_manual(false)
+		return
+	combo_base += MANUAL_PAY * delta
+	_emit_throttled()
+	# Manuals keep your speed (and don't add to it).
+	_man_speed *= 1.0 - 0.03 * delta
+	car.speed = signf(car.speed) * minf(absf(car.speed), _man_speed)
+	car.body_pitch_extra = 0.32 + _man_b * 0.22
+	_man_emit += delta
+	if _man_emit > 0.05:
+		_man_emit = 0.0
+		manual_changed.emit(true, _man_b)
+
+
+func _end_manual(clean: bool, bank := true) -> void:
+	_manual = false
+	car.body_pitch_extra = 0.0
+	manual_changed.emit(false, 0.0)
+	if not clean:
+		car.speed *= 0.35
+		_lose("BAILED THE MANUAL")
+	elif bank:
+		_ground_t = SLIDE_LINK   # (wheels down: it banks now)
 
 
 func _start_air() -> void:
@@ -491,6 +565,10 @@ func crashed() -> bool:
 
 
 func _on_respawning() -> void:
+	if _manual:
+		_manual = false
+		car.body_pitch_extra = 0.0
+		manual_changed.emit(false, 0.0)
 	_lip = null
 	_air = false
 	_grinding = false

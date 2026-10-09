@@ -37,6 +37,9 @@ func steer() -> void:
 	if s > 0.05: Input.action_press("steer_left", s)
 	elif s < -0.05: Input.action_press("steer_right", -s)
 
+var again := 0
+
+
 func _process(_d: float) -> bool:
 	f += 1
 	var rep: Node = rm.get("_replay")
@@ -67,8 +70,18 @@ func _process(_d: float) -> bool:
 		if absf(t - skip - 0.1) < 0.01:
 			Input.action_release("jump")
 		if done_f < 0 and not bool(rep.get("playing")):
-			done_f = f
 			print("replay ended %.1f s in; camera %s" % [t, root.get_viewport().get_camera_3d().name])
+			# AGAIN=1: watch it again from the results (Oct 9 bug: the second
+			# one never ended), skip it again, check the results come back.
+			if OS.has_environment("AGAIN") and again == 0:
+				again = 1
+				if OS.has_environment("QUICK"):
+					rep.call("play", car, main)
+				else:
+					rm.call("_start_replay", false)
+				rep_f = -1
+				return false
+			done_f = f
 			return true
 	if f > 60 * 400:
 		print("TIMEOUT fin %d rep %d" % [fin_f, rep_f])

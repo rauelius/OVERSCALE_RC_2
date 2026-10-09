@@ -17,6 +17,8 @@ var _sub: Label
 var _hint: Label
 var _boost: ProgressBar
 var _boost_txt: Label
+var _man: Control
+var _man_dot: ColorRect
 ## The car (for the boost meter).
 var car: RCCar
 const WORD := "POCKET"
@@ -93,6 +95,39 @@ func _ready() -> void:
 	_boost.add_theme_stylebox_override("background", bg)
 	_boost.add_theme_stylebox_override("fill", fg)
 	bp.add_child(_boost)
+	# The manual's balance meter, over the combo.
+	_man = Control.new()
+	_man.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_man.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_man.offset_left = -170
+	_man.offset_right = 170
+	_man.offset_top = -250
+	_man.offset_bottom = -222
+	_man.visible = false
+	root.add_child(_man)
+	var bar := ColorRect.new()
+	bar.color = Color(0, 0, 0, 0.55)
+	bar.size = Vector2(340, 14)
+	bar.position = Vector2(0, 7)
+	_man.add_child(bar)
+	for x: float in [0.0, 300.0]:
+		var red := ColorRect.new()
+		red.color = Color(1, 0.3, 0.2, 0.75)
+		red.size = Vector2(40, 14)
+		red.position = Vector2(x, 7)
+		_man.add_child(red)
+	var mid := ColorRect.new()
+	mid.color = Color(0.4, 1, 0.5, 0.6)
+	mid.size = Vector2(4, 22)
+	mid.position = Vector2(168, 3)
+	_man.add_child(mid)
+	_man_dot = ColorRect.new()
+	_man_dot.color = Color.WHITE
+	_man_dot.size = Vector2(10, 28)
+	_man.add_child(_man_dot)
+	var ml := PRUI.label(_man, "MANUAL  -  gas lifts, ease off drops", 15, "heavy", Color(1, 1, 1, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
+	ml.position = Vector2(0, -20)
+	ml.size = Vector2(340, 20)
 	_hint = PRUI.label(root, "", 20, "medium", Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.offset_left = -760
@@ -129,6 +164,13 @@ func set_letters(found: Array) -> void:
 
 func set_laptops(n: int) -> void:
 	_laptops.text = "LAPTOPS %d / 3" % n
+
+
+func set_manual(active: bool, balance: float) -> void:
+	_man.visible = active
+	if active:
+		# (Positive balance = tipping back: shown to the right.)
+		_man_dot.position = Vector2(165.0 + clampf(balance, -1.0, 1.0) * 165.0, 0)
 
 
 func set_hint(text: String) -> void:

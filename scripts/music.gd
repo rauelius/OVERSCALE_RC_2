@@ -96,10 +96,14 @@ func _ready() -> void:
 func play_track(name: String) -> void:
 	if name == current or not TRACKS.has(name):
 		return
-	var stream := load(TRACKS[name]) as AudioStreamMP3
+	# (MP3 or OGG: both loop. OGG files can carry their own loop point.)
+	var stream := load(TRACKS[name]) as AudioStream
 	if stream == null:
 		return
-	stream.loop = true
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+	elif stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
 	current = name
 	if _fade_tween:
 		_fade_tween.kill()

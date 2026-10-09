@@ -136,13 +136,21 @@ func _hangar(g0: Node) -> void:
 	for s: float in [-1.0, 1.0]:
 		var zc := s * (DOOR + (HZ - DOOR) * 0.5)
 		_solid_box("WallE", Vector3(1.5, HH, HZ - DOOR), Transform3D(Basis.IDENTITY, Vector3(HX1 + 0.75, HH * 0.5, zc)), wall, g, "metal")
-	_own(_mi("DoorHeader", _box(Vector3(1.5, 6.0, DOOR * 2.0)), wall, Transform3D(Basis.IDENTITY, Vector3(HX1 + 0.75, HH - 3.0, 0))), g)
+	_solid_box("DoorHeader", Vector3(1.5, 6.0, DOOR * 2.0), Transform3D(Basis.IDENTITY, Vector3(HX1 + 0.75, HH - 3.0, 0)), wall, g, "metal")
 	# The roof: a shallow arch of panels on trusses (light comes in the door).
-	for i in 10:
-		var a := lerpf(-0.35, 0.35, float(i) / 9.0)
-		var z := sin(a) * HZ * 1.05
-		var y := HH + cos(a) * 6.0 - 5.0
-		_own(_mi("Roof", _box(Vector3(HX1 - HX0 + 3.0, 0.5, HZ * 2.2 / 9.0 + 3.0)), wall, Transform3D(Basis(Vector3.RIGHT, -a), Vector3(cx, y, z))), g)
+	# (Oct 9: the arch now spans the whole hangar, wall to wall — it only
+	# covered the middle half, and you could fly out over the side bays.)
+	var rr := (HZ + 1.5) / sin(0.35)
+	for i in 14:
+		var a := lerpf(-0.35, 0.35, float(i) / 13.0)
+		var z := sin(a) * rr
+		var y := HH + rr * (cos(a) - cos(0.35))
+		# (Solid: Rauel, Oct 9 — you could fly out through it.)
+		_solid_box("Roof", Vector3(HX1 - HX0 + 3.0, 1.0, 2.0 * rr * sin(0.35 / 13.0) + 1.2), Transform3D(Basis(Vector3.RIGHT, -a), Vector3(cx, y, z)), wall, g, "metal")
+		# The gable ends above the end walls.
+		if y > HH + 0.3:
+			for xw: float in [HX0 - 0.75, HX1 + 0.75]:
+				_solid_box("Gable", Vector3(1.5, y - HH + 0.4, 2.0 * rr * sin(0.35 / 13.0) + 0.4), Transform3D(Basis.IDENTITY, Vector3(xw, (HH + y) * 0.5, z)), wall, g, "metal")
 	var trusses: Array = []
 	var x := HX0 + 6.0
 	while x < HX1:

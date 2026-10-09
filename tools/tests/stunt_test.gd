@@ -15,6 +15,9 @@ extends SceneTree
 ## 11. into a container's side in the air, jump: WALL JUMP away from it
 ## 12. jump, hold RB: BARREL ROLL
 ## 13. Y by a quarter pipe's curved side edge: grinds it
+## 14. stick back on the ground: a MANUAL, held level with part throttle,
+##     banked when the stick goes back to centre
+## 15. BACK resets an upside-down car onto its wheels
 var main: Node
 var mgr: Node
 var car: RCCar
@@ -248,6 +251,37 @@ func _physics_process(_d: float) -> bool:
 				grind_seen = true
 			if t == 60:
 				lines.append("13. curved edge: grinding %s (%s)" % [grind_seen, rig.get("combo_names")])
+				_next()
+				_lane()
+		14:
+			# A manual: gas up, stick back, hold it level with part throttle,
+			# let go: banked with MANUAL in it.
+			if t == 1: _press("accelerate")
+			if t == 70:
+				_press("pitch_up")
+				car.bot_input["accelerate"] = 0.35
+			if t > 70 and t < 160:
+				# (A player balancing it: more gas as it tips forward.)
+				car.bot_input["accelerate"] = clampf(0.35 - float(rig.get("_man_b")) * 1.2 - float(rig.get("_man_v")) * 0.5, 0.0, 1.0)
+				car.bot_input["brake"] = clampf(-(0.35 - float(rig.get("_man_b")) * 1.2 - float(rig.get("_man_v")) * 0.5), 0.0, 1.0)
+			if t == 100:
+				lines.append("14. manual: on %s, combo %s, pitch %.2f" % [bool(rig.get("_manual")), rig.get("combo_names"), car.body_pitch_extra])
+			if t == 160:
+				_press("pitch_up", false)
+			if t == 220:
+				lines.append("    manual banked %s, lost %s" % [banked, lost])
+				_next()
+				_lane()
+		15:
+			# BACK resets the car on its wheels where it is.
+			if t == 1:
+				car.global_transform = Transform3D(Basis(Vector3.FORWARD, PI), car.global_position + Vector3(0, 0.5, 0))
+			if t == 40:
+				Input.action_press("reset")
+			if t == 41:
+				Input.action_release("reset")
+			if t == 70:
+				lines.append("15. reset: upright %s at %s" % [car.global_basis.y.y > 0.9, car.global_position.round()])
 				for l in lines:
 					print(l)
 				return true

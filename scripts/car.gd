@@ -894,6 +894,8 @@ var action_alias := {}
 ## B, powerslide on X: {"boost": "use_item", "drift": "boost"}). Bots and
 ## the AI are unaffected (they press actions, not buttons).
 var action_map := {}
+## A mode can tip the visual body nose-up (Basher Park's manuals), radians.
+var body_pitch_extra := 0.0
 
 func _pressed(action: String) -> bool:
 	if bot:
@@ -1818,7 +1820,7 @@ func _update_visuals(steer: float, delta: float) -> void:
 	# small bumps. Only the visual Body moves here.
 	var ground_normal := get_floor_normal() if is_on_floor() else global_basis.y
 	var local_normal := global_basis.inverse() * ground_normal
-	var target_pitch := atan2(local_normal.z, local_normal.y)
+	var target_pitch := atan2(local_normal.z, local_normal.y) + body_pitch_extra
 	var lean := 0.0 if rc_rig else steer * 0.06 * clampf(speed / max_speed, 0.0, 1.0)
 	var target_roll := -atan2(local_normal.x, local_normal.y) - lean
 	if is_grinding:

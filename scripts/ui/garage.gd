@@ -1,3 +1,4 @@
+class_name GarageScreen
 extends Control
 ## The garage (Rauel's car-select concept): your car big in the garage,
 ## a carousel of the cars your driver can take along the bottom, the car's
@@ -23,6 +24,10 @@ var _who: Label
 var _paint_label: Label
 var _swatch: ColorRect
 var _taken: Label
+## "mine": your driver's cars, to pick and paint; "all": every car, to see
+## who can drive which (Garage → All cars).
+static var view := "mine"
+var _mine: Array[int] = []
 
 
 func _ready() -> void:
@@ -33,6 +38,11 @@ func _ready() -> void:
 	_pool = Garage.pool_for(d)
 	if not Garage.selected in _pool:
 		Garage.choose(_pool[0])
+	_mine = _pool.duplicate()
+	if view == "all":
+		_pool.clear()
+		for i in Garage.CARS.size():
+			_pool.append(i)
 	_paint_i = _paint_index(Garage.CARS[Garage.selected], Garage.paint)
 
 	_backdrop = GarageBackdrop.new()
@@ -45,7 +55,7 @@ func _ready() -> void:
 	add_child(shade)
 
 	PRUI.logo(self, Vector2(40, 26), 0.7)
-	var h := PRUI.label(self, "GARAGE", 60, "display", PRUI.ORANGE)
+	var h := PRUI.label(self, "GARAGE" if view == "mine" else "ALL CARS", 60, "display", PRUI.ORANGE)
 	h.position = Vector2(44, 150)
 
 	# The car's card.
@@ -110,7 +120,10 @@ func _ready() -> void:
 		b.focus_entered.connect(func(): _show(idx))
 		b.pressed.connect(func(): _take(idx))
 		_cards.append(b)
-	PRUI.hint_bar(self, [PRUI.A + ["Take this car"], PRUI.X + ["Paint"], PRUI.B + ["Back"]])
+	if view == "mine":
+		PRUI.hint_bar(self, [PRUI.A + ["Take this car"], PRUI.X + ["Paint"], PRUI.B + ["Back"]])
+	else:
+		PRUI.hint_bar(self, [PRUI.A + ["Take this car (if your driver can)"], PRUI.B + ["Back"]])
 	var at := _pool.find(Garage.selected)
 	_cards[at].grab_focus()
 	_show(Garage.selected)
@@ -149,7 +162,7 @@ func _show(idx: int) -> void:
 		if c.id in d.cars:
 			drivers.append(Roster.full_name(d))
 	_who.text = ("Driven by " + ", ".join(drivers) + ".") if not drivers.is_empty() else "Every driver can take this one."
-	_taken.text = "YOUR CAR" if mine else ""
+	_taken.text = "YOUR CAR" if mine else ("" if idx in _mine else "NOT %s'S" % str(Roster.current().get("first", "YOUR DRIVER")).to_upper())
 	_update_paint()
 
 
@@ -168,6 +181,9 @@ func _update_paint() -> void:
 
 
 func _take(idx: int) -> void:
+	if not idx in _mine:
+		Music.play_sfx("deny")
+		return
 	if idx != Garage.selected:
 		Garage.choose(idx)
 		_paint_i = 0
@@ -191,7 +207,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")
-	elif event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X):
+	elif view == "mine" and (event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X)):
 		get_viewport().set_input_as_handled()
 		_cycle_paint()
 

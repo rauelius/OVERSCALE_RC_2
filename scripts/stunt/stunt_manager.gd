@@ -86,6 +86,7 @@ func _spawn_car() -> void:
 	rig.combo_banked.connect(_on_banked)
 	rig.combo_lost.connect(_on_lost)
 	rig.signature_done.connect(_on_signature)
+	rig.manual_changed.connect(func(on, b): hud.set_manual(on, b))
 	camera = Camera3D.new()
 	camera.name = "ChaseCamera"
 	camera.set_script(load("res://scripts/chase_camera.gd"))
@@ -103,7 +104,7 @@ func _spawn_car() -> void:
 	hud.set_letters(letters)
 	hud.set_laptops(laptops.size())
 	hud.set_clock(time_left)
-	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, at a wall: wall jump   stick in the air: spins and flips   LB/RB in the air: roll   Y: grind rail, lip or edge   X or B: boost (fly)   drift out of a landing keeps the combo")
+	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind   X or B: boost (fly)   stick back on the ground: manual   BACK: reset the car")
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)
@@ -132,10 +133,31 @@ func _physics_process(delta: float) -> void:
 		return
 	if not running:
 		return
+	# BACK: unstick the car (Rauel, Oct 9): back on its wheels where it is,
+	# or at the start if it's fallen out of the level.
+	if Input.is_action_just_pressed(car.input_prefix + "reset"):
+		_reset_car()
 	time_left -= delta
 	hud.set_clock(time_left)
 	if time_left <= 0.0:
 		_end_run()
+
+
+func _reset_car() -> void:
+	rig._on_respawning()
+	var p := car.global_position
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 30.0)
+	q.exclude = [car.get_rid()]
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+		car.respawn()
+		return
+	var f := Vector3(-car.global_basis.z.x, 0, -car.global_basis.z.z)
+	f = f.normalized() if f.length() > 0.1 else Vector3.FORWARD
+	car.global_transform = Transform3D(Basis.looking_at(f, Vector3.UP), (hit["position"] as Vector3) + Vector3.UP * 0.8)
+	car.freeze()
+	car.velocity = Vector3.ZERO
+	hud.message("RESET", "", Color.WHITE, 0.8)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -344,6 +366,10 @@ func _pause_menu() -> void:
 		_overlay = null
 	var resume := PRUI.menu_button(col, "Resume", 360.0)
 	resume.pressed.connect(close)
+	var unstick := PRUI.menu_button(col, "Reset the car", 360.0)
+	unstick.pressed.connect(func():
+		close.call()
+		_reset_car())
 	var restart := PRUI.menu_button(col, "Restart the run", 360.0)
 	restart.pressed.connect(func():
 		get_tree().paused = false

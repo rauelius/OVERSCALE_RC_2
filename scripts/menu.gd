@@ -11,6 +11,11 @@ static func is_demo() -> bool:
 
 var _backdrop: GarageBackdrop
 var _buttons: Array[Button] = []
+var _col: VBoxContainer
+var _sub_title: Label
+var _in_sub := ""
+## Which main-menu button to focus when coming back to the menu.
+static var _last_main := 0
 
 
 func _ready() -> void:
@@ -37,35 +42,13 @@ func _ready() -> void:
 	add_child(shade)
 
 	PRUI.logo(self, Vector2(40, 30), 1.0)
-	var col := VBoxContainer.new()
-	col.position = Vector2(30, 222)
-	col.add_theme_constant_override("separation", 2)
-	add_child(col)
-	_add("Grand Prix", func(): _go_drivers("grand_prix"), col)
-	_add("Arcade Mode", func(): _go_drivers("race"), col)
-	_add("Basher Park", func():
-		# (One player: pick your driver and car, then the park.)
-		RaceSetup.mode = "basher"
-		Players.solo()
-		get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), col)
-	_add("Battlesville", func(): _go_drivers("battle"), col)
-	_add("Soc-Car", func():
-		# (One player for now: pick your driver and car, then the match.)
-		RaceSetup.mode = "soccar"
-		Players.solo()
-		get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), col)
-	_add("Garage", func(): get_tree().change_scene_to_file("res://scenes/garage.tscn"), col)
-	_add("Records", func(): get_tree().change_scene_to_file("res://scenes/records.tscn"), col)
-	_add("Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"), col)
-	var settings_button := _add("Settings", func(): pass, col)
-	settings_button.pressed.connect(func():
-		var m := SettingsMenu.open(self)
-		m.closed.connect(func(): settings_button.grab_focus()))
-	_add("Quit", func(): get_tree().quit(), col)
-	for i in _buttons.size():
-		_buttons[i].focus_neighbor_top = _buttons[i].get_path_to(_buttons[posmod(i - 1, _buttons.size())])
-		_buttons[i].focus_neighbor_bottom = _buttons[i].get_path_to(_buttons[(i + 1) % _buttons.size()])
-	_buttons[0].grab_focus()
+	_col = VBoxContainer.new()
+	_col.position = Vector2(30, 222)
+	_col.add_theme_constant_override("separation", 2)
+	add_child(_col)
+	_sub_title = PRUI.label(self, "", 26, "heavy", PRUI.AMBER)
+	_sub_title.position = Vector2(44, 186)
+	_main()
 
 	_next_up_card()
 	_driver_card(d)
@@ -94,13 +77,93 @@ func _ready() -> void:
 				get_tree().change_scene_to_file.call_deferred(TrackCatalog.scene_path(t))
 
 
-func _add(text: String, action: Callable, parent: Node) -> Button:
+func _add(text: String, action: Callable, parent: Node, enabled := true) -> Button:
 	var b := PRUI.menu_button(parent, text, 400.0)
 	b.custom_minimum_size.y = 58
 	b.add_theme_font_size_override("font_size", 36)
 	b.pressed.connect(action)
+	b.disabled = not enabled
 	_buttons.append(b)
 	return b
+
+
+func _clear() -> void:
+	for b in _buttons:
+		b.queue_free()
+	_buttons.clear()
+
+
+func _link_focus(first := 0) -> void:
+	var live: Array[Button] = []
+	for b in _buttons:
+		if not b.disabled:
+			live.append(b)
+	for i in live.size():
+		live[i].focus_neighbor_top = live[i].get_path_to(live[posmod(i - 1, live.size())])
+		live[i].focus_neighbor_bottom = live[i].get_path_to(live[(i + 1) % live.size()])
+	if not live.is_empty():
+		live[clampi(first, 0, live.size() - 1)].grab_focus.call_deferred()
+
+
+## The main menu: each mode opens its own little menu (Rauel, Oct 9).
+func _main() -> void:
+	_clear()
+	_in_sub = ""
+	_sub_title.text = ""
+	_add("Racing", func(): _sub("racing", 0), _col)
+	_add("Basher Park", func(): _sub("basher", 1), _col)
+	_add("Battlesville", func(): _sub("battle", 2), _col)
+	_add("Soc-Car", func(): _sub("soccar", 3), _col)
+	_add("Garage", func(): _sub("garage", 4), _col)
+	_add("Records", func(): get_tree().change_scene_to_file("res://scenes/records.tscn"), _col)
+	var settings_button := _add("Settings", func(): pass, _col)
+	settings_button.pressed.connect(func():
+		var m := SettingsMenu.open(self, true)
+		m.closed.connect(func(): settings_button.grab_focus()))
+	_add("Credits", func(): get_tree().change_scene_to_file("res://scenes/credits.tscn"), _col)
+	_add("Quit", func(): get_tree().quit(), _col)
+	_link_focus(_last_main)
+
+
+func _sub(which: String, main_index: int) -> void:
+	_last_main = main_index
+	_clear()
+	_in_sub = which
+	match which:
+		"racing":
+			_sub_title.text = "RACING"
+			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col)
+			_add("Arcade Mode", func(): _go_drivers("race"), _col)
+			_add("Story Mode (soon)", func(): pass, _col, false)
+		"basher":
+			_sub_title.text = "BASHER PARK"
+			_add("Parks", func():
+				RaceSetup.mode = "basher"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			_add("State Tour (soon)", func(): pass, _col, false)
+		"battle":
+			_sub_title.text = "BATTLESVILLE"
+			_add("Arenas", func(): _go_drivers("battle"), _col)
+			_add("State Tour (soon)", func(): pass, _col, false)
+		"soccar":
+			_sub_title.text = "SOC-CAR"
+			_add("Matches", func():
+				RaceSetup.mode = "soccar"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			_add("State Tour (soon)", func(): pass, _col, false)
+		"garage":
+			_sub_title.text = "GARAGE"
+			_add("My Car & Paint", func():
+				GarageScreen.view = "mine"
+				get_tree().change_scene_to_file("res://scenes/garage.tscn"), _col)
+			_add("All Cars", func():
+				GarageScreen.view = "all"
+				get_tree().change_scene_to_file("res://scenes/garage.tscn"), _col)
+			_add("Drivers", func(): get_tree().change_scene_to_file("res://scenes/drivers.tscn"), _col)
+	_add("Back", _main, _col)
+	_link_focus(0)
 
 
 func _go_drivers(mode: String) -> void:
@@ -113,8 +176,13 @@ func _go_drivers(mode: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _in_sub != "":
+		get_viewport().set_input_as_handled()
+		_main()
+		return
 	if event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X):
 		get_viewport().set_input_as_handled()
+		GarageScreen.view = "mine"
 		get_tree().change_scene_to_file("res://scenes/garage.tscn")
 
 

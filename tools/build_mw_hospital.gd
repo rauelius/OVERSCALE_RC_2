@@ -50,6 +50,26 @@ func _configure() -> void:
 	ROAD_SIDE_COLOR = Color(0.45, 0.45, 0.43)
 
 
+## The ER detour (Rauel, Oct 9): split off right just inside the doors and
+## slalom down the treatment bays, clear of the falling ceiling, back in
+## before the patient wing. About a quarter longer than the main line
+## through the two drops, and twistier.
+func _side_roads() -> void:
+	var s: Array = []
+	_sp(s, 41, Y, -3, 9, 10, "", 0, 1, 0)
+	_sp(s, 50, Y, -8, 9, 10, "detour_in", 0, 1, 3)
+	_sp(s, 60, Y, -15, 9, 10, "", 0, 1, 3)
+	_sp(s, 64, Y, -27, 9, 10, "", 0, 1, 3)
+	_sp(s, 58, Y, -38, 9, 10, "", 0, 1, 3)
+	_sp(s, 63, Y, -49, 9, 10, "", 0, 1, 3)
+	_sp(s, 60, Y, -60, 9, 10, "", 0, 1, 3)
+	_sp(s, 52, Y, -68, 9, 10, "", 0, 1, 3)
+	_sp(s, 38, Y, -71.5, 9, 10, "detour_out", 0, 1, 3)
+	_sp(s, 28, Y, -71, 9, 10, "", 0, 1, 0)
+	_sp(s, 20, Y, -70.5, 9, 10, "", 0, 1, 0)
+	_side_road("ERDetour", s)
+
+
 # ---------------------------------------------------------------- route
 func _route() -> void:
 	# Sector 1: the lot. The building fills the view.
@@ -57,12 +77,12 @@ func _route() -> void:
 	_pt(40, Y, 98, 18, 6, "start")
 	_pt(40, Y, 60, 18, 6, "lot")
 	_pt(40, Y, 24, 14, 6, "")
-	_pt(40, Y, 6, 12, 10, "er")
+	_pt(40, Y, 6, 12, 10, "er", 0, 1, 1)          # (open on the right: the detour)
 	# Sector 2: the emergency department.
 	_pt(38, Y, -14, 12, 10, "reception")
 	_pt(22, Y, -32, 12, 10, "")
 	_pt(40, Y, -50, 12, 10, "triage")
-	_pt(24, Y, -66, 11, 10, "")
+	_pt(24, Y, -66, 11, 10, "", 0, 1, 1)          # (the detour comes back in here)
 	# Sector 3: the patient wing: long corridors, a cross-corridor, the sag.
 	_pt(8, Y, -80, 11, 10, "ward_in")
 	_pt(-30, Y, -82, 11, 10, "ward")
@@ -354,11 +374,16 @@ func _emergency() -> void:
 			_own(_mi("Sheet", _box(Vector3(1.3, 0.15, 3.0)), sheet, Transform3D(b, p + Vector3(0, 1.15, 0))), g)
 		else:
 			_solid_box("Chair", Vector3(1.2, 1.0, 1.2), Transform3D(b * Basis(Vector3.FORWARD, 1.4 if i % 4 == 1 else 0.0), p + Vector3(0, 0.6, 0)), _mat(Color(0.35, 0.45, 0.55), 0.8), g)
-	_solid_box("Reception", Vector3(8.0, 1.6, 2.0), Transform3D(Basis.IDENTITY, Vector3(56, GY + 0.8, -14)), _mat(Color(0.6, 0.55, 0.45), 0.7), g)
+	_solid_box("Reception", Vector3(8.0, 1.6, 2.0), Transform3D(Basis.IDENTITY, Vector3(12, GY + 0.8, -10)), _mat(Color(0.6, 0.55, 0.45), 0.7), g)
+	# The detour's sign at the split.
+	var sp := Vector3(47, GY, 2.5)
+	_own(_mi("DetourPost", _cyl(0.12, 3.2, -1.0, 6), _mat(Color(0.4, 0.4, 0.4), 0.5, 0.5), Transform3D(Basis.IDENTITY, sp + Vector3(0, 1.6, 0))), g)
+	_own(_mi("DetourBoard", _box(Vector3(5.0, 1.2, 0.12)), _mat(Color(1.0, 0.55, 0.1), 0.6, 0.0, 0.5), Transform3D(Basis.IDENTITY, sp + Vector3(0, 3.4, 0))), g)
+	_label("DETOUR  >", sp + Vector3(0, 3.4, 0.08), Vector3(0, 0, 1), 60, Color(0.05, 0.05, 0.05), g)
 	_label("TRIAGE", Vector3(56, 6.2, -73.5), Vector3(0, 0, 1), 80, Color(0.2, 0.35, 0.6), g)
 	# Curtains on rails for the treatment bays.
 	for i in 4:
-		var p := Vector3(58.0, GY, -36.0 - i * 9.0)
+		var p := Vector3(6.0, GY, -36.0 - i * 9.0)
 		_own(_mi("Curtain", _box(Vector3(0.1, 4.0, 7.0)), _mat(Color(0.55, 0.7, 0.68), 0.9), Transform3D(Basis.IDENTITY, p + Vector3(0, 2.4, 0))), g)
 	# Light through the broken doors; flickering tubes; debris (warned).
 	for i in 4:

@@ -30,6 +30,7 @@ var b0 := Vector3.ZERO
 var secs := float(OS.get_environment("SECS")) if OS.has_environment("SECS") else 90.0
 var last_score := [0, 0]
 var ball_max := 0.0
+var jumped_off := -1
 
 
 func _initialize() -> void:
@@ -197,18 +198,47 @@ func _moves() -> bool:
 				step = 7
 				t0 = f
 		7:
-			# Up the side wall: fast at it, at an angle.
+			# Up the side wall, boosting: climbs; jump: off it, away.
 			if t == 1:
 				car.global_transform = Transform3D(Basis.looking_at(Vector3(0.3, 0, 1).normalized(), Vector3.UP), Vector3(-10, 0.6, 10))
 				car.freeze()
 				car.speed = 30.0
+				jumped_off = -1
 				_press("accelerate")
 				_press("boost")
-			elif t > 1 and t < 150:
+			elif t > 1 and t < 200:
 				max_y = maxf(max_y, car.global_position.y)
-			elif t == 150:
-				_ok(max_y > 7.0, "drives up the side wall (to %.1f m)" % max_y)
+				if jumped_off < 0 and car.on_magnetic and car.global_position.y > 8.0 and car.global_basis.y.y < 0.4:
+					jumped_off = t
+					_press("jump")
+				elif jumped_off > 0 and t == jumped_off + 4:
+					_press("jump", false)
+				elif jumped_off > 0 and t == jumped_off + 20:
+					var away := -car.velocity.z
+					_ok(not car.on_magnetic and away > 3.0, "jumps off the wall (away at %.1f m/s)" % away)
+			elif t == 200:
+				_ok(max_y > 7.0, "boosting drives up the side wall (to %.1f m)" % max_y)
+				if jumped_off < 0:
+					_ok(false, "jumps off the wall (never got on it)")
 				car.bot_input = {}
+				step = 70
+				t0 = f
+				max_y = 0.0
+		70:
+			# Up the wall without boost: gravity wins, back down.
+			if t == 1:
+				rig.infinite_boost = false
+				car._set_boost(0.0)
+				car.global_transform = Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), Vector3(10, 0.6, 22))
+				car.freeze()
+				car.speed = 26.0
+				_press("accelerate")
+			elif t > 1 and t < 300:
+				max_y = maxf(max_y, car.global_position.y)
+			elif t == 300:
+				_ok(max_y < 21.5 and car.global_position.y < 3.0, "no boost: up the wall but not onto the ceiling (%.1f m), then gravity brings it back (y %.1f)" % [max_y, car.global_position.y])
+				car.bot_input = {}
+				rig.infinite_boost = true
 				step = 8
 				t0 = f
 		8:

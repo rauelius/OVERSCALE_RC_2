@@ -8,7 +8,8 @@ extends Area3D
 ## A weapon crate's weapon ("" = a random one each time).
 @export var weapon := ""
 
-const RESPAWN := {"health": 30.0, "turbo": 20.0, "weapon": 20.0, "special": 40.0}
+## (Oct 9, Rauel: more boxes, back quicker — these were 30 / 20 / 20 / 40.)
+const RESPAWN := {"health": 16.0, "turbo": 10.0, "weapon": 8.0, "special": 22.0}
 const COLORS := {"health": Color(0.3, 1.0, 0.4), "turbo": Color(0.3, 0.7, 1.0), "weapon": Color(1.0, 0.7, 0.15), "special": Color(0.85, 0.35, 1.0)}
 const BUNDLE := {"missile": 3, "homing": 3, "mine": 2, "rear": 3}
 ## What a weapon crate holds, by chance (Oct 8, Rauel: "mostly mines";

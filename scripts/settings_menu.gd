@@ -23,10 +23,16 @@ var _prompt: Label
 var _first_focus: Control
 
 
-static func open(parent: Node) -> SettingsMenu:
+## `from_main_menu`: also show the Test Arena button (Rauel, Oct 9: moved
+## here off the main menu).
+static func open(parent: Node, from_main_menu := false) -> SettingsMenu:
 	var m := SettingsMenu.new()
+	m._from_main = from_main_menu
 	parent.add_child(m)
 	return m
+
+
+var _from_main := false
 
 
 func _ready() -> void:
@@ -111,6 +117,71 @@ func _ready() -> void:
 	bc.item_selected.connect(func(i: int): _S.basher_cam = str(bc.get_item_metadata(i)))
 	brow.add_child(bc)
 
+	# Graphics (Oct 9): a quality preset for laptops, the 3D render scale,
+	# the window mode and vsync. Applied straight away.
+	_heading(col, "Graphics", 32)
+	var qrow := HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 24)
+	col.add_child(qrow)
+	_text(qrow, "Quality", 24, 360)
+	var qb := OptionButton.new()
+	for o in [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"]]:
+		qb.add_item(o[0])
+		qb.set_item_metadata(qb.item_count - 1, o[1])
+		if o[1] == _S.quality:
+			qb.select(qb.item_count - 1)
+	qb.custom_minimum_size = Vector2(300, 40)
+	qb.focus_mode = Control.FOCUS_ALL
+	qb.item_selected.connect(func(i: int):
+		_S.quality = str(qb.get_item_metadata(i))
+		_S.apply_graphics())
+	qrow.add_child(qb)
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 24)
+	col.add_child(srow)
+	_text(srow, "Render scale (3D)", 24, 360)
+	var ss := HSlider.new()
+	ss.min_value = 50
+	ss.max_value = 100
+	ss.step = 5
+	ss.value = _S.render_scale
+	ss.custom_minimum_size = Vector2(420, 40)
+	ss.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ss.focus_mode = Control.FOCUS_ALL
+	srow.add_child(ss)
+	var sread := _text(srow, "%d%%" % int(ss.value), 24, 90)
+	ss.value_changed.connect(func(v: float):
+		_S.render_scale = v
+		sread.text = "%d%%" % int(v)
+		_S.apply_graphics())
+	var wrow := HBoxContainer.new()
+	wrow.add_theme_constant_override("separation", 24)
+	col.add_child(wrow)
+	_text(wrow, "Window", 24, 360)
+	var wb := OptionButton.new()
+	for o in [["Windowed", "windowed"], ["Borderless full screen", "borderless"], ["Full screen", "fullscreen"]]:
+		wb.add_item(o[0])
+		wb.set_item_metadata(wb.item_count - 1, o[1])
+		if o[1] == _S.window_mode:
+			wb.select(wb.item_count - 1)
+	wb.custom_minimum_size = Vector2(300, 40)
+	wb.focus_mode = Control.FOCUS_ALL
+	wb.item_selected.connect(func(i: int):
+		_S.window_mode = str(wb.get_item_metadata(i))
+		_S.apply_graphics())
+	wrow.add_child(wb)
+	var vrow := HBoxContainer.new()
+	vrow.add_theme_constant_override("separation", 24)
+	col.add_child(vrow)
+	_text(vrow, "VSync", 24, 360)
+	var vb := CheckButton.new()
+	vb.button_pressed = _S.vsync
+	vb.focus_mode = Control.FOCUS_ALL
+	vb.toggled.connect(func(on: bool):
+		_S.vsync = on
+		_S.apply_graphics())
+	vrow.add_child(vb)
+
 	_heading(col, "Controls", 32)
 	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)
 	hint.modulate = Color(1, 1, 1, 0.7)
@@ -136,6 +207,10 @@ func _ready() -> void:
 	_button(buttons, "Reset controls", func():
 		_S.reset_controls()
 		_refresh())
+	if _from_main:
+		_button(buttons, "Test Arena", func():
+			_S.save_settings()
+			get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
 	var back := _button(buttons, "Back", close)
 
 	_prompt = Label.new()

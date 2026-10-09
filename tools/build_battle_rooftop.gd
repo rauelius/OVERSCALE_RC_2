@@ -593,6 +593,14 @@ func _pickups(g0: Node) -> void:
 	_battle_pickup("weapon", Vector3(-32, PH + 0.15, -46), g, "homing")
 	_battle_pickup("weapon", Vector3(62, 0, 4), g)
 	_battle_pickup("turbo", Vector3(4, SHELF_Y, 23.5), g)
+	# (Oct 9, Rauel: more power-up boxes.) On the nav points, so they're
+	# all on open, drivable deck.
+	for p: Vector3 in [Vector3(-60, 0, -48), Vector3(60, 0, -48), Vector3(-58, 0, 51), Vector3(58, 0, 51), Vector3(-35, 0, -6), Vector3(36, 0, 2), Vector3(0, 0, -12)]:
+		_battle_pickup("weapon", p, g)
+	_battle_pickup("health", Vector3(66, 0, 30), g)
+	_battle_pickup("health", Vector3(-66, 0, 38), g)
+	_battle_pickup("turbo", Vector3(-63, 0, -30), g)
+	_battle_pickup("special", Vector3(4, 0, 14), g)
 
 
 func _navs(g0: Node) -> void:

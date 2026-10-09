@@ -47,6 +47,18 @@ var announcer := "male"
 ## Basher Park's camera when you flip: "watch" (it stays upright and you see
 ## the car flip) or "follow" (it turns over with the car).
 var basher_cam := "watch"
+## Graphics (Oct 9, Rauel: a mode for laptops). "low", "medium", "high".
+var quality := "high"
+## 50..100: the 3D is drawn at this % of the window and scaled up (FSR).
+var render_scale := 100.0
+## "windowed", "borderless" (borderless full screen), "fullscreen" (exclusive).
+var window_mode := "windowed"
+var vsync := true
+const QUALITY := {
+	"low": {"scale": 0.7, "shadow_atlas": 2048, "splits": 2, "omni_shadows": false, "ssao": false, "glow": false, "lod": 4.0, "msaa": 0},
+	"medium": {"scale": 0.85, "shadow_atlas": 4096, "splits": 4, "omni_shadows": false, "ssao": false, "glow": true, "lod": 2.0, "msaa": 0},
+	"high": {"scale": 1.0, "shadow_atlas": 8192, "splits": 4, "omni_shadows": true, "ssao": true, "glow": true, "lod": 1.0, "msaa": 0},
+}
 
 
 func announcer_on() -> bool:
@@ -60,6 +72,9 @@ func _ready() -> void:
 		var i := AudioServer.get_bus_index(VOLUMES[key])
 		_bus_base_db[key] = AudioServer.get_bus_volume_db(i) if i >= 0 else 0.0
 	load_settings()
+	# Graphics bits that live on nodes (environments, lights): set as each
+	# scene's nodes come in.
+	get_tree().node_added.connect(_on_node_added)
 
 
 func load_settings() -> void:
@@ -70,6 +85,13 @@ func load_settings() -> void:
 	apply_volumes()
 	announcer = str(cfg.get_value("audio", "announcer", announcer))
 	basher_cam = str(cfg.get_value("gameplay", "basher_cam", basher_cam))
+	quality = str(cfg.get_value("graphics", "quality", quality))
+	if not QUALITY.has(quality):
+		quality = "high"
+	render_scale = clampf(float(cfg.get_value("graphics", "render_scale", render_scale)), 50.0, 100.0)
+	window_mode = str(cfg.get_value("graphics", "window_mode", window_mode))
+	vsync = bool(cfg.get_value("graphics", "vsync", vsync))
+	apply_graphics()
 	if cfg.has_section("controls"):
 		for action in cfg.get_section_keys("controls"):
 			if InputMap.has_action(action):
@@ -84,6 +106,10 @@ func save_settings() -> void:
 		cfg.set_value("audio", key, volume[key])
 	cfg.set_value("audio", "announcer", announcer)
 	cfg.set_value("gameplay", "basher_cam", basher_cam)
+	cfg.set_value("graphics", "quality", quality)
+	cfg.set_value("graphics", "render_scale", render_scale)
+	cfg.set_value("graphics", "window_mode", window_mode)
+	cfg.set_value("graphics", "vsync", vsync)
 	if cfg.has_section("controls"):
 		cfg.erase_section("controls")
 	var defaults := _default_events()
@@ -93,6 +119,64 @@ func save_settings() -> void:
 		if now != defaults.get(action, []):
 			cfg.set_value("controls", action, now)
 	cfg.save(FILE)
+
+
+# ------------------------------------------------------------ graphics
+
+## Applies the window mode, vsync, the render scale and the quality preset
+## (and redoes the environments and lights already in the scene).
+func apply_graphics() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	match window_mode:
+		"borderless":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		"fullscreen":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		_:
+			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	var q: Dictionary = QUALITY[quality]
+	var vp := get_viewport()
+	var scale := float(q.scale) * render_scale / 100.0
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = scale
+	vp.mesh_lod_threshold = float(q.lod)
+	vp.positional_shadow_atlas_size = 4096 if bool(q.omni_shadows) else 2048
+	RenderingServer.directional_shadow_atlas_set_size(int(q.shadow_atlas), true)
+	if is_inside_tree():
+		for n in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+			_on_node_added(n)
+		for n in get_tree().root.find_children("*", "Light3D", true, false):
+			_on_node_added(n)
+
+
+func _on_node_added(n: Node) -> void:
+	if not (n is WorldEnvironment or n is Light3D):
+		return
+	var q: Dictionary = QUALITY[quality]
+	if n is WorldEnvironment:
+		var env := (n as WorldEnvironment).environment
+		if env == null:
+			return
+		if not env.has_meta("pr_ssao"):
+			env.set_meta("pr_ssao", env.ssao_enabled)
+			env.set_meta("pr_glow", env.glow_enabled)
+			env.set_meta("pr_ssil", env.ssil_enabled)
+			env.set_meta("pr_vol", env.volumetric_fog_enabled)
+		env.ssao_enabled = bool(env.get_meta("pr_ssao")) and bool(q.ssao)
+		env.ssil_enabled = bool(env.get_meta("pr_ssil")) and quality == "high"
+		env.glow_enabled = bool(env.get_meta("pr_glow")) and bool(q.glow)
+		env.volumetric_fog_enabled = bool(env.get_meta("pr_vol")) and quality != "low"
+	elif n is DirectionalLight3D:
+		var d := n as DirectionalLight3D
+		d.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(q.splits) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	elif n is OmniLight3D or n is SpotLight3D:
+		var l := n as Light3D
+		if not l.has_meta("pr_shadow"):
+			l.set_meta("pr_shadow", l.shadow_enabled)
+		l.shadow_enabled = bool(l.get_meta("pr_shadow")) and bool(q.omni_shadows)
 
 
 # ------------------------------------------------------------ volume

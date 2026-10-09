@@ -1,0 +1,96 @@
+extends Control
+## The credits: they roll up on their own (hold A to speed them up, B to go
+## back). Music titles come from Music.CREDITS; outside sounds and art from
+## assets/sfx/SOURCES.md (keep the two in step when something's added).
+
+const SPEED := 60.0
+
+var _roll: VBoxContainer
+var _y := 0.0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.03, 0.03, 0.04)
+	add_child(bg)
+	clip_contents = true
+	_roll = VBoxContainer.new()
+	_roll.add_theme_constant_override("separation", 6)
+	_roll.custom_minimum_size = Vector2(1600, 0)
+	add_child(_roll)
+	_space(420)
+	_title("POCKET RACING")
+	_line("a game by Rauel Crespo", 30, PRUI.AMBER)
+	_space(60)
+	_section("Created, designed and directed by", ["Rauel Crespo"])
+	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and Soc-Car design docs"])
+	_section("Car shells", ["Rauel's 24 painted RC shells (Palette and models by Rauel Crespo)"])
+	_section("Concept art direction", ["Rauel Crespo"])
+	_section("Engine sounds", ["Recorded by Rauel from his friends' cars:", "Jeff's Civic, Bert's RX-7, Carl's Impala"])
+	_section("Voices", ["Announcer and drivers: Rauel Crespo and family (coming soon)", "Placeholder announcer: Kenney Voiceover Pack (CC0)"])
+	var music: Array[String] = []
+	for key in Music.CREDITS:
+		music.append(str(Music.CREDITS[key]).trim_prefix("Music: "))
+	_section("Music", music)
+	_section("Sound effects", [
+		"SoundBits (Saro Sahihi), Ford Mustang Mercury and Honda CB500F libraries",
+		"Sonic Bat (Francisco Godinho), Fireworks Ambience",
+		"Cinematic Sound Design",
+		"from the Sonniss GDC 2026 Game Audio Bundle",
+		"IndieSFX (Mark Sheeky), S017C Car Sounds",
+		"Kenney: Sci-Fi Sounds, Impact Sounds, Interface Sounds, Digital Audio, Music Jingles (CC0)",
+		"Everything else synthesized for the game"])
+	_section("Art", [
+		"Skies, garage backdrop and surface textures: Poly Haven (CC0)",
+		"Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg (CC0)",
+		"Pines: Kenney Nature Kit (CC0)",
+		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
+	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
+	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur"])
+	_section("Thanks for playing", ["Early access build. Tell us what you think!"])
+	_space(500)
+	PRUI.hint_bar(self, [PRUI.A + ["Faster (hold)"], PRUI.B + ["Back"]])
+	_y = 0.0
+	var m := get_node_or_null("/root/Music")
+	if m:
+		m.play_track("menu")
+
+
+func _title(t: String) -> void:
+	var l := PRUI.label(_roll, t, 96, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+	l.custom_minimum_size = Vector2(1600, 110)
+
+
+func _line(t: String, size := 26, col := Color.WHITE) -> void:
+	var l := PRUI.label(_roll, t, size, "heavy", col, HORIZONTAL_ALIGNMENT_CENTER)
+	l.custom_minimum_size = Vector2(1600, size + 10)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _section(head: String, lines: Array) -> void:
+	_line(head.to_upper(), 24, PRUI.AMBER)
+	for t in lines:
+		_line(str(t), 26)
+	_space(40)
+
+
+func _space(h: float) -> void:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(10, h)
+	_roll.add_child(c)
+
+
+func _process(delta: float) -> void:
+	var fast := Input.is_action_pressed("ui_accept") or Input.is_action_pressed("jump")
+	_y += delta * SPEED * (5.0 if fast else 1.0)
+	_roll.position.y = -_y
+	if _y > _roll.size.y:
+		_y = 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")
