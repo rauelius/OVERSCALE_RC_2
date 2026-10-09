@@ -32,6 +32,8 @@ var health := 100.0
 var armor := 1.0
 var special := 0.0
 var team := -1
+## When last_hit_by last hit (the HUD shows who you are fighting).
+var last_hit_time := -100.0
 var wrecked := false
 var ammo := {"missile": 0, "homing": 0, "mine": 0, "rear": 0}
 var selected := 0
@@ -237,6 +239,7 @@ func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") ->
 	_flash = 0.25
 	if by != null and by != car:
 		last_hit_by = by
+		last_hit_time = Time.get_ticks_msec() / 1000.0
 		var br: Node = by.get("battle")
 		if br:
 			br.set("damage_dealt", float(br.get("damage_dealt")) + real)
