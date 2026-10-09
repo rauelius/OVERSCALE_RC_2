@@ -15,9 +15,18 @@ extends SceneTree
 ## return launcher (that jump is the wrap, like the other tracks). The
 ## summit jump is a gap in the road the AI follows through the air.
 ##
+## Concept pass (M7c, Oct 9; design/concepts/hubbard_park.jpg): a sunny
+## afternoon (HDRI sky, warm sun), the mountain road asphalt (was dirt and
+## gravel), pines and round trees from the nature kit, granite outcrops on
+## the slopes, stone pillars along the mountain barriers, Castle Craig in
+## dressed stone with arched windows and a pennant, posts at the bridges,
+## docks and rowboats on the lake. (`_concept()`, tools/concept_parts.gd.)
+##
 ## Run:  godot --headless --path . --script res://tools/build_park.gd
 
 const OUT := "res://scenes/tracks/hubbard_park.tscn"
+const Kit := preload("res://tools/kit_util.gd")
+const CP := preload("res://tools/concept_parts.gd")
 const GRID_X0 := -440.0
 const GRID_Z0 := -640.0
 const GRID_X1 := 480.0
@@ -221,32 +230,32 @@ func _route() -> void:
 	_pt(-178, 9, 132, 22, 6, "cracked")
 	_pt(-165, 11, 92, 22, 6)
 	_pt(-150, 14, 56, 20, 6)
-	_pt(-128, 18, 25, 20, 4, "dirt")
+	_pt(-128, 18, 25, 20, 0, "dirt")
 	# --- Sector 3: the boulder climb. Switchbacks up the mountain.
-	_pt(-98, 23, -4, 18, 4, "climb1")
-	_pt(-62, 29, -30, 18, 7)
-	_pt(-34, 33, -56, 18, 7, "hp1_in")
-	_pt(-30, 35, -82, 17, 7, "hp1")      # hairpin (left)
-	_pt(-48, 37, -100, 17, 7)
-	_pt(-85, 41, -106, 17, 7, "climb2")
-	_pt(-126, 45, -110, 17, 7)
-	_pt(-160, 48, -128, 17, 7, "hp2")    # hairpin (right)
-	_pt(-158, 50, -156, 16, 7)
-	_pt(-128, 52, -168, 16, 7, "bridge1_a", 1, 0)   # bridge 1: the shaking bridge
-	_pt(-82, 53, -172, 16, 7, "bridge1_b")
-	_pt(-46, 56, -186, 16, 7, "s_turn")
-	_pt(-28, 60, -214, 16, 7)
-	_pt(-48, 64, -240, 16, 7)
-	_pt(-90, 67, -251, 16, 7, "climb3")
-	_pt(-130, 70, -262, 16, 7, "hp3")    # hairpin
-	_pt(-145, 73, -292, 16, 7)
-	_pt(-118, 75.5, -306, 16, 7, "bridge2_a", 1, 0)  # bridge 2: the breaking bridge
-	_pt(-74, 77, -313, 16, 7, "bridge2_b")
-	_pt(-44, 80, -324, 16, 7, "vents")
-	_pt(-20, 82.5, -338, 15, 7, "bridge3_a", 1, 0)   # bridge 3: the disaster bridge
-	_pt(24, 84.5, -356, 15, 7, "bridge3_b")
+	_pt(-98, 23, -4, 18, 0, "climb1")
+	_pt(-62, 29, -30, 18, 0)
+	_pt(-34, 33, -56, 18, 0, "hp1_in")
+	_pt(-30, 35, -82, 17, 0, "hp1")      # hairpin (left)
+	_pt(-48, 37, -100, 17, 0)
+	_pt(-85, 41, -106, 17, 0, "climb2")
+	_pt(-126, 45, -110, 17, 0)
+	_pt(-160, 48, -128, 17, 0, "hp2")    # hairpin (right)
+	_pt(-158, 50, -156, 16, 0)
+	_pt(-128, 52, -168, 16, 0, "bridge1_a", 1, 0)   # bridge 1: the shaking bridge
+	_pt(-82, 53, -172, 16, 0, "bridge1_b")
+	_pt(-46, 56, -186, 16, 0, "s_turn")
+	_pt(-28, 60, -214, 16, 0)
+	_pt(-48, 64, -240, 16, 0)
+	_pt(-90, 67, -251, 16, 0, "climb3")
+	_pt(-130, 70, -262, 16, 0, "hp3")    # hairpin
+	_pt(-145, 73, -292, 16, 0)
+	_pt(-118, 75.5, -306, 16, 0, "bridge2_a", 1, 0)  # bridge 2: the breaking bridge
+	_pt(-74, 77, -313, 16, 0, "bridge2_b")
+	_pt(-44, 80, -324, 16, 0, "vents")
+	_pt(-20, 82.5, -338, 15, 0, "bridge3_a", 1, 0)   # bridge 3: the disaster bridge
+	_pt(24, 84.5, -356, 15, 0, "bridge3_b")
 	# --- Sector 4: summit approach and plaza, round to the tower door.
-	_pt(44, 87, -382, 18, 7, "summit_in")
+	_pt(44, 87, -382, 18, 0, "summit_in")
 	_pt(36, 90, -412, 24, 8, "plaza")
 	_pt(10, 92, -430, 28, 8)
 	_pt(-24, 92, -426, 18, 8)
@@ -382,44 +391,85 @@ func _build() -> void:
 	print("  _island_dressing: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	_trees_and_flowers()
 	print("  _trees_and_flowers: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	_concept()
+	print("  _concept: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	_car_camera_hud()
 	print("  _car_camera_hud: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	_report()
 	print("  _report: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 
 
+## The new look (Oct 9, from Rauel's concept): the table_mountain_2 sky
+## turned so its sun is ours, a warm afternoon sun, soft shadows, contact
+## shadows, warm haze, AgX and a warm grade (as Backyard Canyon).
+const SKY_FILE := "res://assets/skies/table_mountain_2_puresky.exr"
+const SKY_U := 0.638
+const SUN_EL := 32.0
+const SUN_YAW := 150.0
+
 func _environment() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.25, 0.48, 0.85)
-	sky_mat.sky_horizon_color = Color(0.72, 0.84, 0.95)
-	sky_mat.ground_horizon_color = Color(0.6, 0.7, 0.6)
-	sky_mat.ground_bottom_color = Color(0.25, 0.32, 0.22)
+	var pano := ShaderMaterial.new()
+	pano.shader = load("res://shaders/sky_clip.gdshader")
+	pano.set_shader_parameter("source_panorama", load(SKY_FILE))
+	pano.set_shader_parameter("exposure", 1.2)
+	pano.set_shader_parameter("clip_deg", -90.0)
 	var sky := Sky.new()
-	sky.sky_material = sky_mat
+	sky.sky_material = pano
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
+	env.sky_rotation = Vector3(0, deg_to_rad(SKY_U * 360.0 - (180.0 - SUN_YAW)), 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.8
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 1.3
+	env.ambient_light_energy = 0.65
+	env.ambient_light_color = Color(1.0, 0.86, 0.7)
+	env.ambient_light_sky_contribution = 0.85
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	env.ssao_radius = 2.4
+	env.ssao_intensity = 2.2
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.ssao_light_affect = 0.15
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.75, 0.82, 0.9)
-	env.fog_density = 0.00022
-	env.fog_sky_affect = 0.25
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color(0.85, 0.82, 0.78)
+	env.fog_density = 0.0009
+	env.fog_aerial_perspective = 0.85
+	env.fog_sky_affect = 0.1
+	env.glow_enabled = true
+	env.glow_intensity = 0.5
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.15
+	env.adjustment_saturation = 1.25
+	env.adjustment_contrast = 1.08
+	var grade := Gradient.new()
+	grade.set_color(0, Color(0, 0, 0))
+	grade.set_color(1, Color(1, 1, 1))
+	grade.add_point(0.62, Color(0.648, 0.628, 0.604))
+	var lut := GradientTexture1D.new()
+	lut.gradient = grade
+	lut.width = 256
+	env.adjustment_color_correction = lut
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
 	_own(we, _root)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.light_color = Color(1.0, 0.96, 0.88)
-	sun.light_energy = 1.15
-	sun.rotation_degrees = Vector3(-48, 150, 0)
+	sun.light_color = Color(1.0, 0.88, 0.72)
+	sun.light_energy = 1.9
+	sun.rotation_degrees = Vector3(-SUN_EL, SUN_YAW, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 240.0
+	sun.light_angular_distance = 1.2
+	sun.shadow_blur = 1.5
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 300.0
+	sun.directional_shadow_blend_splits = true
 	_own(sun, _root)
 
 
@@ -645,8 +695,9 @@ func _water() -> void:
 # ---------------------------------------------------------------- Castle Craig
 func _tower() -> void:
 	var g := _group("CastleCraig")
-	var stone := _mat(Color(0.5, 0.47, 0.43), 0.95)
-	var dark := _mat(Color(0.38, 0.36, 0.33), 0.95)
+	# (Concept pass: dressed stone blocks, grey-brown.)
+	var stone := CP.blocks(Color(0.6, 0.56, 0.5), Color(0.5, 0.47, 0.43), Color(0.34, 0.32, 0.3), Vector2(1.6, 0.8), 0.05)
+	var dark := CP.blocks(Color(0.52, 0.49, 0.45), Color(0.44, 0.42, 0.38), Color(0.3, 0.28, 0.26), Vector2(1.6, 0.8), 0.05)
 	var segs := 40
 	var h := 34.0
 	# Where the road crosses the wall going in (the door) and coming out.
@@ -676,7 +727,6 @@ func _tower() -> void:
 	# Central pillar the ramp winds around, and a flag on top.
 	_own(_mi("Pillar", _cyl(HELIX_R - 7.5, h + 2.0, -1.0, 24), dark, Transform3D(Basis.IDENTITY, TOWER + Vector3(0, (h + 2.0) * 0.5, 0))), g)
 	_own(_mi("FlagPole", _cyl(0.25, 10.0), _mat(Color(0.8, 0.8, 0.82), 0.4, 0.6), Transform3D(Basis.IDENTITY, TOWER + Vector3(0, h + 7.0, 0))), g)
-	_own(_mi("Flag", _box(Vector3(5.0, 3.0, 0.1)), _mat(Color(0.9, 0.2, 0.2)), Transform3D(Basis.IDENTITY, TOWER + Vector3(2.6, h + 10.5, 0))), g)
 	_label("CASTLE CRAIG", TOWER + Vector3(0, h + 6.0, 0) + Vector3(0, 0, TOWER_R + 1.5), Vector3(0, 0, 1), 220, Color(1, 0.95, 0.8), g)
 	# Torches round the inside walls so the spiral isn't a dark hole.
 	for k in 8:
@@ -1092,7 +1142,7 @@ func _trees_and_flowers() -> void:
 	var cx: Array[Transform3D] = []
 	var cc: Array[Color] = []
 	var tries := 0
-	while tx.size() < 1400 and tries < 30000:
+	while tx.size() + cx.size() < 1500 and tries < 30000:
 		tries += 1
 		var x := rng.randf_range(GRID_X0 + 20, GRID_X1 - 20)
 		var z := rng.randf_range(GRID_Z0 + 20, GRID_Z1 - 20)
@@ -1108,21 +1158,25 @@ func _trees_and_flowers() -> void:
 		var gy := _ground_at(x, z)
 		if gy > 86.0 and rng.randf() < 0.7:
 			continue   # sparse near the summit
-		var h := rng.randf_range(6.0, 12.0) * (0.8 if on_island else 1.0)
-		tx.append(Transform3D(Basis.from_scale(Vector3(1, h * 0.6, 1)), Vector3(x, gy + h * 0.3, z)))
-		var r := rng.randf_range(2.8, 4.6)
-		cx.append(Transform3D(Basis.from_scale(Vector3(r, r * 1.15, r)), Vector3(x, gy + h * 0.6 + r * 0.7, z)))
-		cc.append(Color(0.18, 0.38, 0.12).lerp(Color(0.3, 0.5, 0.15), rng.randf()))
+		# (Concept pass: kit pines, mostly, and round trees in the park.)
+		var v := rng.randf_range(0.85, 1.08)
+		var in_park := z > 150.0 and x > -230.0 and x < 220.0
+		if rng.randf() < (0.35 if in_park else 0.75):
+			var h := rng.randf_range(12.0, 24.0) * (0.75 if on_island else 1.0)
+			var w := rng.randf_range(0.8, 1.1)
+			tx.append(Transform3D(Basis.from_scale(Vector3(w, 1.0, w) * h).rotated(Vector3.UP, rng.randf() * TAU), Vector3(x, gy - 0.2, z)))
+			cc.append(Color(v, v, v * 0.95))
+		else:
+			var h := rng.randf_range(10.0, 17.0)
+			cx.append(Transform3D(Basis.from_scale(Vector3.ONE * h).rotated(Vector3.UP, rng.randf() * TAU), Vector3(x, gy - 0.2, z)))
 	var S := load("res://scripts/scatter_mesh.gd")
-	var tm: MultiMeshInstance3D = S.make("Trunks", trunk.mesh, tx)
-	tm.material_override = _mat(Color(0.35, 0.24, 0.14))
-	_own(tm, g)
-	var cm: MultiMeshInstance3D = S.make("Crowns", crown.mesh, cx, cc)
-	var crm := StandardMaterial3D.new()
-	crm.vertex_color_use_as_albedo = true
-	crm.roughness = 0.9
-	cm.material_override = crm
-	_own(cm, g)
+	var rcols: Array = []
+	for _i in cx.size():
+		rcols.append(Color(1, 1, 1))
+	for m in Kit.scatter("Pine", Kit.PINES, tx, cc, rng, true):
+		_own(m, g)
+	for m in Kit.scatter("RoundTree", Kit.ROUND, cx, rcols, rng, true):
+		_own(m, g)
 	print("trees: %d, road %.0f, dense %d, buckets %d" % [tx.size(), road_len, dense.size(), _buckets.size()])
 	# Daffodils: broad waves of yellow and white either side of the straight.
 	var fl := MultiMesh.new()
@@ -1175,9 +1229,14 @@ func _trees_and_flowers() -> void:
 		var r := rng.randf_range(0.8, 3.0)
 		rx.append(Transform3D(Basis.from_scale(Vector3(r, r * 0.7, r * 1.1)).rotated(Vector3.UP, rng.randf() * TAU), Vector3(x, gy + r * 0.2, z)))
 
-	var rmi: MultiMeshInstance3D = S.make("Rocks", rocks.mesh, rx)
-	rmi.material_override = _mat(Color(0.45, 0.43, 0.4), 0.95)
-	_own(rmi, g)
+	var granite := ShaderMaterial.new()
+	granite.shader = load("res://shaders/granite.gdshader")
+	var cp: RefCounted = CP.new()
+	var meshes := [CP.boulder_mesh(4101), CP.boulder_mesh(4102), CP.chunk_mesh(4103), CP.chunk_mesh(4104)]
+	for i in rx.size():
+		var xf: Transform3D = rx[i]
+		cp.part(meshes[i % meshes.size()], granite, Transform3D(xf.basis * Basis.from_scale(Vector3(1.4, 2.0, 1.3)), xf.origin - Vector3(0, xf.basis.get_scale().y * 0.5, 0)))
+	cp.flush(g, _root)
 
 
 ## How far (x, z) is from the edge of the nearest road (negative = on it).
@@ -1272,3 +1331,151 @@ func _report() -> void:
 	print("summit launcher %s -> island %s ; island launcher %s -> landing %s" % [launch1.round(), launch1_target.round(), launch2.round(), launch2_target.round()])
 	for nm in ["start", "dirt", "hp1", "hp2", "bridge1_a", "hp3", "bridge3_a", "plaza", "door", "helix_top", "launch1", "island_land", "launch2"]:
 		print("  %-12s at %6.0f along, y %.1f" % [nm, _nd(nm), _frame(_nd(nm))[0].y])
+
+
+# ---------------------------------------------------------------- concept
+## The concept pass: granite outcrops, stone pillars on the mountain,
+## Castle Craig dressed, bridge posts, docks on the lake.
+func _concept() -> void:
+	var g := _group("Concept")
+	var cp: RefCounted = CP.new()
+	var granite := ShaderMaterial.new()
+	granite.shader = load("res://shaders/granite.gdshader")
+	var chunks := [CP.chunk_mesh(5101), CP.chunk_mesh(5102), CP.chunk_mesh(5103), CP.boulder_mesh(5104)]
+	var pillar := CP.blocks(Color(0.62, 0.58, 0.52), Color(0.52, 0.49, 0.45), Color(0.36, 0.34, 0.31), Vector2(0.8, 0.4), 0.06)
+	var wood := _mat(Color(0.42, 0.28, 0.17), 0.9)
+	# Along the mountain road.
+	var d := 0.0
+	var k := 0
+	while d < road_len:
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		var right: Vector3 = f[2]
+		var dp := d * len_poly / road_len
+		# (Not where the road flies: the jumps off the tower and the summit.)
+		var on_mtn := p.y > 14.0 and p.y < 89.0 and not _in_tower_area(p.x, p.z) and p.y - _ground_at(p.x, p.z) < 5.0
+		if on_mtn and not _is_bridge(dp):
+			var w := _width_at(d) * 0.5
+			# Granite outcrops, mostly on the uphill side.
+			if k % 2 == 0:
+				var side := _uphill_side(d) if rng.randf() < 0.8 else -_uphill_side(d)
+				var s := rng.randf_range(5.0, 12.0)
+				var q := p + right * side * (w + 3.0 + s * 0.6 + rng.randf_range(0.0, 8.0))
+				if _road_clear(q.x, q.z) > s * 0.55 + 1.5:
+					var gy := _ground_at(q.x, q.z)
+					var b := Basis(Vector3.UP, rng.randf() * TAU)
+					cp.part(chunks[k % chunks.size()], granite, Transform3D(b.scaled(Vector3(s, s * rng.randf_range(0.7, 1.3), s)), Vector3(q.x, gy - s * 0.2, q.z)))
+					if rng.randf() < 0.4:
+						var s2 := s * 0.6
+						cp.part(chunks[(k + 1) % chunks.size()], granite, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s2, s2, s2)), Vector3(q.x, gy + s * 0.5, q.z) + right * side * s * 0.3))
+			# Stone pillars along the barriers, both sides, every 10 m.
+			if k % 5 == 0:
+				for sd: float in [-1.0, 1.0]:
+					var q := p + right * sd * (w + 0.75)
+					var gy := minf(_ground_at(q.x, q.z), p.y - 0.3)
+					var ph := p.y + 1.9 - gy
+					cp.part(CP.box(Vector3(0.9, ph, 0.9)), pillar, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + ph * 0.5, q.z)))
+					cp.part(CP.box(Vector3(1.1, 0.25, 1.1)), pillar, Transform3D(Basis.IDENTITY, Vector3(q.x, p.y + 2.0, q.z)))
+		d += 2.0
+		k += 1
+	# Posts at both ends of each rope bridge.
+	for b in [["bridge1_a", "bridge1_b"], ["bridge2_a", "bridge2_b"], ["bridge3_a", "bridge3_b"]]:
+		for nm: String in b:
+			var bd := _nd(nm)
+			var f := _frame(bd)
+			var w := _width_at(bd) * 0.5
+			for sd: float in [-1.0, 1.0]:
+				var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * sd * (w + 0.9)
+				var gy := minf(_ground_at(q.x, q.z), (f[0] as Vector3).y - 0.5)
+				var ph := (f[0] as Vector3).y + 5.0 - gy
+				cp.part(CP.cyl(0.45, ph, 0.4, 8), wood, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + ph * 0.5, q.z)))
+				cp.part(CP.cyl(0.55, 0.3, 0.55, 8), wood, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + ph - 0.6, q.z)))
+	_castle_dress(cp)
+	_docks(cp, wood)
+	cp.flush(g, _root)
+
+
+## Castle Craig: arched windows round the outside, a corbelled ring under
+## the battlements, a stone ring wall round the plaza, a red pennant.
+func _castle_dress(cp: RefCounted) -> void:
+	var h := 34.0
+	var stone := CP.blocks(Color(0.6, 0.56, 0.5), Color(0.5, 0.47, 0.43), Color(0.34, 0.32, 0.3), Vector2(1.6, 0.8), 0.05)
+	var dark := _mat(Color(0.08, 0.07, 0.07), 0.9)
+	var exit_dir := (tower_exit - TOWER)
+	var exit_a := atan2(exit_dir.z, exit_dir.x)
+	var door_a := atan2(HELIX_R, sqrt(TOWER_R * TOWER_R - HELIX_R * HELIX_R))
+	# The corbel ring and the battlement ring a little proud of the wall.
+	var segs := 40
+	for i in segs:
+		var a := TAU * (float(i) + 0.5) / segs
+		var basis := Basis(Vector3.UP, -a + PI * 0.5)
+		var pos := TOWER + Vector3(cos(a), 0, sin(a)) * (TOWER_R + 1.0)
+		var w := TAU * (TOWER_R + 1.0) / segs + 0.3
+		cp.part(CP.box(Vector3(w, 1.4, 1.2)), stone, Transform3D(basis, pos + Vector3(0, h - 0.4, 0)))
+		if i % 2 == 0:
+			cp.part(CP.box(Vector3(0.7, 0.9, 0.8)), stone, Transform3D(basis, pos + Vector3(0, h - 1.5, 0)))
+	# Arched windows, three rows, clear of the door and the exit.
+	for row in 3:
+		var y := 12.0 + row * 7.0
+		for i in 10:
+			var a := TAU * (float(i) + 0.25 * row) / 10.0
+			if absf(wrapf(a - door_a, -PI, PI)) < 0.5 or absf(wrapf(a - exit_a, -PI, PI)) < 0.45:
+				continue
+			var basis := Basis(Vector3.UP, -a + PI * 0.5)
+			var pos := TOWER + Vector3(cos(a), 0, sin(a)) * (TOWER_R + 1.22)
+			cp.part(CP.box(Vector3(1.6, 2.4, 0.1)), dark, Transform3D(basis, pos + Vector3(0, y, 0)))
+			cp.part(CP.cyl(0.8, 0.1, 0.8, 10), dark, Transform3D(basis * Basis(Vector3.RIGHT, PI * 0.5), pos + Vector3(0, y + 1.2, 0)))
+			cp.part(CP.box(Vector3(2.2, 0.3, 0.4)), stone, Transform3D(basis, pos + Vector3(0, y - 1.3, 0)))
+	# A low crenellated ring wall round the plaza edge (not across roads).
+	var rr := TOWER_R + 26.0
+	var n := 72
+	for i in n:
+		var a := TAU * (float(i) + 0.5) / n
+		var q := TOWER + Vector3(cos(a), 0, sin(a)) * rr
+		if _road_clear(q.x, q.z) < 2.0:
+			continue
+		var basis := Basis(Vector3.UP, -a + PI * 0.5)
+		var gy := _ground_at(q.x, q.z)
+		var top := maxf(TOWER.y + 1.4, gy + 1.4)
+		var hh := top - (gy - 2.0)
+		cp.part(CP.box(Vector3(TAU * rr / n + 0.2, hh, 1.4)), stone, Transform3D(basis, Vector3(q.x, gy - 2.0 + hh * 0.5, q.z)))
+		if i % 2 == 0:
+			cp.part(CP.box(Vector3(1.4, 0.9, 1.5)), stone, Transform3D(basis, Vector3(q.x, top + 0.45, q.z)))
+	# The pennant: a long red triangle off the flagpole.
+	var pen := PrismMesh.new()
+	pen.size = Vector3(3.0, 6.0, 0.08)
+	pen.left_to_right = 0.5
+	cp.part(pen, _mat(Color(0.9, 0.15, 0.12), 0.8), Transform3D(Basis(Vector3.BACK, -PI * 0.5), TOWER + Vector3(3.2, h + 10.5, 0)))
+
+
+## Little wooden docks and rowboats round the lake shore.
+func _docks(cp: RefCounted, wood: Material) -> void:
+	var planks := _mat(Color(0.55, 0.4, 0.26), 0.85)
+	var boat_cols := [Color(0.85, 0.2, 0.15), Color(0.2, 0.45, 0.8), Color(0.95, 0.95, 0.9), Color(0.25, 0.6, 0.35)]
+	var made := 0
+	for i in 16:
+		if made >= 6:
+			break
+		var a := TAU * i / 16.0 + 0.2
+		var dir := Vector3(cos(a), 0, sin(a))
+		var shore := Vector3(LAKE_C.x, 0, LAKE_C.y) + dir * (LAKE_R - 24.0)
+		if _road_clear(shore.x, shore.z) < 20.0:
+			continue
+		var tip := Vector3(LAKE_C.x, 0, LAKE_C.y) + dir * (LAKE_R - 46.0)
+		if Vector2(tip.x, tip.z).distance_to(ISLAND_C) < ISLAND_R + 20.0:
+			continue
+		var b := Basis.looking_at(-dir, Vector3.UP)
+		var mid := (shore + tip) * 0.5
+		cp.part(CP.box(Vector3(4.0, 0.3, shore.distance_to(tip))), planks, Transform3D(b, Vector3(mid.x, -0.7, mid.z)))
+		var t := 0.0
+		while t <= 1.0:
+			var q := shore.lerp(tip, t)
+			for sd: float in [-1.0, 1.0]:
+				cp.part(CP.cyl(0.2, 3.0, 0.2, 6), wood, Transform3D(Basis.IDENTITY, Vector3(q.x, -1.8, q.z) + b.x * sd * 1.8))
+			t += 0.2
+		var bp := tip + b.x * 4.0 - dir * 2.0
+		var hull := CP.cyl(1.0, 4.4, 1.0, 10)
+		var bb := b * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1.0, 1.0, 0.45))
+		cp.part(hull, _mat(boat_cols[made % boat_cols.size()], 0.6), Transform3D(bb, Vector3(bp.x, -1.25, bp.z)))
+		cp.part(CP.box(Vector3(1.8, 0.1, 3.8)), planks, Transform3D(b, Vector3(bp.x, -1.05, bp.z)))
+		made += 1
