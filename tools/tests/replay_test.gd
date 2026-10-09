@@ -12,8 +12,11 @@ var fin_f := -1
 var rep_f := -1
 var shots := 0
 var done_f := -1
+var FPS := 60.0   # (frames per second of game time: --fixed-fps)
 
 func _initialize() -> void:
+	if OS.has_environment("FPS"):
+		FPS = float(OS.get_environment("FPS"))
 	RaceSetup.mode = "race"
 	main = load("res://scenes/tracks/%s.tscn" % (OS.get_environment("TRACK") if OS.get_environment("TRACK") != "" else "backyard_canyon")).instantiate()
 	main.get_node("RaceManager").set("laps", 1)
@@ -41,7 +44,10 @@ func _process(_d: float) -> bool:
 		if int(rm.get("state")) == 1:
 			Input.action_press("accelerate")
 			steer()
-		if int(rm.get("state")) == 2:
+		# QUICK=<s>: don't wait for the finish, replay the first s seconds.
+		if OS.has_environment("QUICK") and int(rm.get("state")) == 1 and float(rm.get("race_time")) > float(OS.get_environment("QUICK")) and not bool(rep.get("playing")):
+			rep.call("play", car, main)
+		if int(rm.get("state")) == 2 or (rep and bool(rep.get("playing"))):
 			fin_f = f
 			Input.action_release("accelerate")
 			Input.action_release("steer_left"); Input.action_release("steer_right")
@@ -49,10 +55,10 @@ func _process(_d: float) -> bool:
 	elif rep_f < 0:
 		if rep and bool(rep.get("playing")):
 			rep_f = f
-			print("replay started %.1f s after the finish" % ((f - fin_f) / 60.0))
+			print("replay started %.1f s after the finish" % ((f - fin_f) / FPS))
 	else:
-		var t := (f - rep_f) / 60.0
-		if OS.has_environment("SHOTS") and shots < 4 and t > 1.0 + shots * 3.0:
+		var t := (f - rep_f) / float(Engine.get_frames_per_second() if false else FPS)
+		if OS.has_environment("SHOTS") and shots < 4 and t > 1.0 + shots * 2.5:
 			root.get_texture().get_image().save_png("%s_%d.png" % [OS.get_environment("SHOTS"), shots])
 			shots += 1
 		var skip := float(OS.get_environment("SKIP_AT")) if OS.has_environment("SKIP_AT") else 14.0

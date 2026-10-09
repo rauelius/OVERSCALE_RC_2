@@ -4,7 +4,8 @@ extends Node
 ## after the finishing order has been up for a few seconds the screen fades
 ## into a replay of the race that follows your car, like TV: a smooth chase
 ## camera, now and then a trackside camera the field drives past. A skips
-## it, RT/accelerate held plays it at 3x. At the end it fades back to the
+## it, RT/accelerate held plays it at 3x, the right stick swings the camera
+## round the car. At the end it fades back to the
 ## results.
 ##
 ## Only the cars are replayed (their positions, body lean, speed, boost and
@@ -37,6 +38,7 @@ var _look := Vector3.ZERO
 var _side := 1.0
 var _ending := false
 var _prefix := ""
+var _orbit := 0.0
 
 
 func start_recording(race_cars: Array) -> void:
@@ -215,12 +217,20 @@ func _direct(dt: float, real_dt: float) -> void:
 	var fwd := _flat_fwd()
 	match _shot:
 		"chase":
-			var want := p - fwd * 8.5 + Vector3.UP * 3.2
+			# The right stick swings the camera round the car (springs back).
+			var sx := Input.get_action_strength(_prefix + "cam_right") - Input.get_action_strength(_prefix + "cam_left")
+			if absf(sx) > 0.1:
+				_orbit = clampf(_orbit + sx * 2.2 * real_dt, -PI, PI)
+				_shot_t = 0.0
+			else:
+				_orbit = move_toward(_orbit, 0.0, 1.5 * real_dt)
+			var back := (-fwd).rotated(Vector3.UP, _orbit)
+			var want := p + back * 7.5 + Vector3.UP * 3.0
 			# Keep a wall from coming between: pull in along the line.
 			var hit := _ray(p + Vector3.UP * 1.0, want)
 			if not hit.is_empty():
 				want = (hit.position as Vector3) + (p - want).normalized() * 0.6
-			_cam_pos = _cam_pos.lerp(want, 1.0 - exp(-4.0 * real_dt))
+			_cam_pos = _cam_pos.lerp(want, 1.0 - exp(-7.0 * real_dt))
 			_look = _look.lerp(p + Vector3.UP * 0.8 + fwd * 3.0, 1.0 - exp(-6.0 * real_dt))
 			if _shot_t > 7.0:
 				_start_shot("trackside")
