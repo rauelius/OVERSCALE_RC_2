@@ -29,5 +29,7 @@ void fragment() {
 	float cam = length(wp - CAMERA_POSITION_WORLD);
 	float near = smoothstep(near_fade * 0.4, near_fade, cam);
 	ALBEDO = color * (0.9 + 0.2 * n);
-	ALPHA = clamp(density * edge * vertical * (0.45 + 0.75 * n) * near, 0.0, 0.9);
+	// Seen edge-on a quad reads as a pane of glass: fade those.
+	float facing = smoothstep(0.15, 0.6, abs(dot(NORMAL, VIEW)));
+	ALPHA = clamp(density * edge * vertical * (0.45 + 0.75 * n) * near * facing, 0.0, 0.9);
 }

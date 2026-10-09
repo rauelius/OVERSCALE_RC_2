@@ -97,7 +97,7 @@ void fragment() {
 			cracks = max(cracks, 1.0 - smoothstep(0.0, 0.025, c));
 		}
 		col = mix(col, vec3(0.015), cracks * 0.8);
-		col *= asphalt_tint;
+		col *= asphalt_tint * asphalt_gain;
 		float lines = max(band(x, edge_inset, line_width * 0.5), band(x, w - edge_inset, line_width * 0.5)) * step(0.35, noise2(p * 0.5));
 		ALBEDO = mix(col, paint * 0.7, lines);
 		ROUGHNESS = 0.9;

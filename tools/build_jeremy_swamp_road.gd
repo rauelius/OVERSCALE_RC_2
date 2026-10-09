@@ -1,4 +1,4 @@
-extends "res://tools/track_kit.gd"
+extends "res://tools/concept_kit.gd"
 ## Track: Jeremy Swamp Road (Southbury, CT), from the Connecticut track
 ## bible part 2. Water slowly taking back an old road. The narrow rutted
 ## swamp road → the first timber bridge (it moves) → through the
@@ -6,6 +6,11 @@ extends "res://tools/track_kit.gd"
 ## grind across) → the flooded road, driven by its marker posts → the big
 ## suspension bridge (or drop off it halfway onto the floating pontoons)
 ## → alligator alley, round the big scarred one → the dry forest sprint.
+## Dressed from Rauel's concept (Oct 9): a golden morning in a misty swamp:
+## bald cypresses dripping Spanish moss, cypress knees and lily pads in
+## dark water, sunbeams through the mist, an old plank mill with a rusty
+## tin roof, its waterwheel running and a wooden crane, a cracked wet
+## asphalt road with yellow reflector posts, boardwalk fences.
 ## Run: godot --headless --path . --script res://tools/build_jeremy_swamp_road.gd
 
 const WATER := 0.0
@@ -31,9 +36,9 @@ func _configure() -> void:
 		"marsh_zone": Vector4(-300, -160, 420, 460), "marsh": Color(0.28, 0.3, 0.16)}
 	SKY = {"top": Color(0.42, 0.5, 0.52), "horizon": Color(0.72, 0.75, 0.66), "ground": Color(0.22, 0.25, 0.16), "saturation": 1.05}
 	SUN = {"color": Color(1.0, 0.92, 0.75), "energy": 1.05, "rot": Vector3(-38, 120, 0)}
-	LOOK = {"sky": "rural_evening_road", "warmth": 0.6, "nature": true, "kerbs": true}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.8, "nature": true, "kerbs": true, "min_sun": 22.0, "haze": 0.0019, "saturation": 1.15, "asphalt": Color(0.78, 0.76, 0.72), "asphalt_gain": 1.45}
 	AMBIENT = 0.75
-	FOG = {"color": Color(0.62, 0.66, 0.55), "density": 0.0022}
+	FOG = {"color": Color(0.86, 0.8, 0.62), "density": 0.0019}
 	CHECKPOINTS = ["start", "ruts", "br1_b", "mill", "flood", "flood_out", "alley", "forest", "sprint"]
 	PADS = [["sprint", 10.0, 0.0], ["forest", 20.0, 0.0], ["br1_b", 18.0, 0.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.6], [6, 7, 0.5]]
@@ -45,30 +50,30 @@ func _configure() -> void:
 # ---------------------------------------------------------------- route
 func _route() -> void:
 	# Sector 1: the swamp road. Narrow dirt, ruts, mud, water at the edges.
-	_pt(-45, 0.6, 6, 12, 7, "road_in", 0, 1, 0)
-	_pt(0, 0.6, 0, 12, 9, "start", 0, 1, 0)
-	_pt(55, 0.6, -8, 11, 9, "", 0, 1, 0)
+	_pt(-45, 0.6, 6, 12, 6, "road_in", 0, 1, 0)
+	_pt(0, 0.6, 0, 12, 6, "start", 0, 1, 0)
+	_pt(55, 0.6, -8, 11, 6, "", 0, 1, 0)
 	_pt(100, 0.55, 2, 11, 16, "ruts", 0, 1, 0)
-	_pt(135, 0.6, 22, 11, 9, "", 0, 1, 0)
-	_pt(160, 0.8, 38, 10, 9, "br1_approach", 0, 1, 0)
+	_pt(135, 0.6, 22, 11, 6, "", 0, 1, 0)
+	_pt(160, 0.8, 38, 10, 6, "br1_approach", 0, 1, 0)
 	# Sector 2: the first timber bridge over the creek.
 	_pt(172, 1.2, 44, 9, 1, "br1_a", 1, 0, 0)
-	_pt(212, 1.2, 54, 10, 9, "br1_b", 0, 1, 0)
-	_pt(240, 0.6, 60, 11, 9, "", 0, 1, 0)
+	_pt(212, 1.2, 54, 10, 6, "br1_b", 0, 1, 0)
+	_pt(240, 0.6, 60, 11, 6, "", 0, 1, 0)
 	# Sector 3: the abandoned mill (open on the west side, the beam side).
 	_pt(268, 0.6, 72, 11, 1, "mill_in", 0, 1, 1)
 	_pt(286, 0.6, 86, 11, 1, "", 0, 1, 1)
 	_pt(299, 0.6, 110, 11, 1, "mill", 0, 1, 1)
 	_pt(289, 0.6, 134, 11, 1, "", 0, 1, 1)
-	_pt(274, 0.6, 152, 11, 9, "mill_out", 0, 1, 0)
-	_pt(258, 0.3, 170, 12, 9, "", 0, 1, 0)
+	_pt(274, 0.6, 152, 11, 6, "mill_out", 0, 1, 0)
+	_pt(258, 0.3, 170, 12, 6, "", 0, 1, 0)
 	# Sector 4: the road goes under. Follow the posts.
 	_pt(240, -0.15, 192, 12, 18, "flood_in", 0, 1, 0)
 	_pt(212, -0.15, 220, 12, 18, "", 0, 1, 0)
 	_pt(180, -0.15, 236, 12, 18, "flood", 0, 1, 0)
 	_pt(150, -0.15, 233, 12, 18, "", 0, 1, 0)
 	_pt(125, -0.15, 248, 12, 18, "", 0, 1, 0)
-	_pt(102, 0.6, 262, 11, 9, "flood_out", 0, 1, 0)
+	_pt(102, 0.6, 262, 11, 6, "flood_out", 0, 1, 0)
 	# Sector 5: the suspension bridge, two spans round a timber tower.
 	_pt(92, 2.4, 266, 10, 1, "br2_ramp", 0, 1, 3)
 	_pt(80, 4.0, 272, 10, 1, "br2_a", 1, 0, 0)
@@ -76,16 +81,16 @@ func _route() -> void:
 	_pt(13, 4.0, 348, 10, 1, "tower_b", 1, 0, 0)
 	_pt(-40, 4.0, 290, 10, 1, "br2_b", 0, 1, 3)
 	# Sector 6: alligator alley, between two bodies of water.
-	_pt(-55, 0.6, 280, 11, 9, "alley_in", 0, 1, 0)
+	_pt(-55, 0.6, 280, 11, 6, "alley_in", 0, 1, 0)
 	_pt(-80, 0.6, 262, 10, 16, "", 0, 1, 0)
-	_pt(-105, 0.6, 236, 11, 9, "alley", 0, 1, 0)
+	_pt(-105, 0.6, 236, 11, 6, "alley", 0, 1, 0)
 	_pt(-128, 0.6, 205, 10, 16, "", 0, 1, 0)
-	_pt(-145, 0.6, 172, 11, 9, "alley_out", 0, 1, 0)
+	_pt(-145, 0.6, 172, 11, 6, "alley_out", 0, 1, 0)
 	# Sector 7: firm forest road, the clean sprint home.
-	_pt(-155, 0.8, 130, 14, 7, "forest", 0, 1, 0)
-	_pt(-150, 1.0, 85, 15, 7, "", 0, 1, 0)
-	_pt(-128, 0.9, 40, 15, 7, "sprint", 0, 1, 0)
-	_pt(-90, 0.7, 15, 14, 7, "", 0, 1, 0)
+	_pt(-155, 0.8, 130, 14, 6, "forest", 0, 1, 0)
+	_pt(-150, 1.0, 85, 15, 6, "", 0, 1, 0)
+	_pt(-128, 0.9, 40, 15, 6, "sprint", 0, 1, 0)
+	_pt(-90, 0.7, 15, 14, 6, "", 0, 1, 0)
 	_close()
 	span_a = [Vector2(80, 272), Vector2(25, 345)]
 	span_b = [Vector2(13, 348), Vector2(-40, 290)]
@@ -169,6 +174,7 @@ func _features() -> void:
 	_forest_road()
 	_swamp_life()
 	_swamp_mud()
+	_concept()
 
 
 ## Off the road the swamp is thick mud: you crawl, and go in too deep (stay
@@ -181,7 +187,14 @@ func _swamp_mud() -> void:
 	# flying off the road back down like mud.)
 	var mf := _mud_field("MudField", "head", 4.5, g, [], 40.0)
 	mf.set("air_drag", 2.4)
-	_fog_curtains(g, 6.5, 9.0, 5.0, Color(0.56, 0.62, 0.55))
+	# (Oct 9: low, warm morning mist rather than tall grey walls.)
+	_fog_curtains(g, 8.0, 4.5, 6.0, Color(0.9, 0.86, 0.72), _not_mill, 0.6)
+
+
+func _not_mill(x: float, z: float) -> bool:
+	var mc: Vector3 = MILL[0]
+	var ms: Vector3 = MILL[1]
+	return _rect_dist(x, z, Rect2(mc.x - ms.x * 0.5, mc.z - ms.z * 0.5, ms.x, ms.z)) > 4.0
 
 
 func _wood() -> StandardMaterial3D:
@@ -192,8 +205,8 @@ func _water() -> void:
 	var g := _group("Water")
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/sea.gdshader")
-	water.set_shader_parameter("shallow", Color(0.2, 0.22, 0.12))
-	water.set_shader_parameter("deep", Color(0.08, 0.1, 0.06))
+	water.set_shader_parameter("shallow", Color(0.16, 0.26, 0.24))
+	water.set_shader_parameter("deep", Color(0.04, 0.1, 0.12))
 	water.set_shader_parameter("shore_point", Vector2(100, 150))
 	var q := PlaneMesh.new()
 	q.size = Vector2(GRID_X1 - GRID_X0, GRID_Z1 - GRID_Z0)
@@ -220,7 +233,9 @@ func _swamp_road() -> void:
 	while d < _nd("br1_approach"):
 		var s := -1.0 if int(d / 23.0) % 2 == 0 else 1.0
 		var p := _xform_on(d, s * (_width_at(d) * 0.5 - 1.2), 0.03)
-		_own(_mi("EdgeWater", _box(Vector3(3.2, 0.02, 7.0)), _mat(Color(0.2, 0.22, 0.14, 0.75), 0.05), p), g)
+		# (A soft-edged oval puddle, dark and glassy, not a grey slab.)
+		p.basis = p.basis * Basis.from_scale(Vector3(1.5, 1.0, 3.4))
+		_own(_mi("EdgeWater", _cyl(1.0, 0.02, 1.0, 18), _mat(Color(0.1, 0.12, 0.08, 0.7), 0.03, 0.3), p), g)
 		d += 23.0
 	var sf := _frame(_nd("start"))
 	_own(_mi("StartBanner", _box(Vector3(18, 1.4, 0.3)), _mat(Color(0.3, 0.22, 0.14)), Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 6.5, 0))), g)
@@ -252,7 +267,7 @@ func _bridge1() -> void:
 
 func _mill() -> void:
 	var g := _group("Mill")
-	var wood := _mat(Color(0.32, 0.24, 0.16), 0.95)
+	var wood := _tex_mat(Color(0.5, 0.4, 0.3), "planks", 0.18, 0.95)
 	var c: Vector3 = MILL[0]
 	var s: Vector3 = MILL[1]
 	# Holes in the roof where it's fallen in: shafts of sunlight.
@@ -260,13 +275,18 @@ func _mill() -> void:
 	_hull("MillShell", MILL, wood, g, holes, 7.0, false)
 	for h: Rect2 in holes:
 		var top := Vector3(h.get_center().x, c.y + s.y * 0.5, h.get_center().y)
-		var shaft := _mat(Color(1.0, 0.95, 0.75, 0.12), 1.0, 0.0, 0.6)
-		shaft.cull_mode = BaseMaterial3D.CULL_DISABLED
 		# (Only where it doesn't stand in the road: a pale box across the road
 		# read as a ramp you could drive up.)
 		var beam_xf := Transform3D(Basis(Vector3.FORWARD, 0.25), top + Vector3(-1.2, -s.y * 0.5, 0))
 		if _box_clear(beam_xf, Vector3(h.size.x * 0.8, s.y, h.size.y * 0.8), 1.0):
-			_own(_mi("Sunbeam", _box(Vector3(h.size.x * 0.8, s.y, h.size.y * 0.8)), shaft, beam_xf), g)
+			# (Oct 9: a soft additive shaft, not a pale glass box.)
+			var sm := ShaderMaterial.new()
+			sm.shader = load("res://shaders/light_shaft.gdshader")
+			sm.set_shader_parameter("strength", 0.16)
+			sm.set_shader_parameter("color", Color(1.0, 0.9, 0.65))
+			var sb := _mi("Sunbeam", _cyl(1.0, 1.0, -1.0, 14), sm, Transform3D(beam_xf.basis * Basis.from_scale(Vector3(h.size.x * 0.4, s.y, h.size.y * 0.4)), beam_xf.origin))
+			sb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_own(sb, g)
 		_light("ShaftLight", top + Vector3(0, -6, 0), Color(1.0, 0.92, 0.7), 1.6, 12.0, g)
 	# Machinery the road weaves round: great gears turning, millstones,
 	# drive shafts overhead, a broken stair, a fallen loft floor.
@@ -560,7 +580,7 @@ func _swamp_life() -> void:
 	var g := _group("SwampLife")
 	# Cypress-like trees on the hummocks, dead trunks standing in the water,
 	# lily pads, reeds, hanging moss.
-	_trees(420, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, gy): return gy > 0.3 and _rect_dist(x, z, FOREST) > 10.0, g, Color(0.16, 0.26, 0.12), Color(0.26, 0.34, 0.16), 5.0, Vector2(9.0, 16.0))
+	_trees(220, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, gy): return gy > 0.3 and _rect_dist(x, z, FOREST) > 10.0, g, Color(0.16, 0.26, 0.12), Color(0.26, 0.34, 0.16), 5.0, Vector2(9.0, 16.0))
 	var dead: Array = []
 	var pads: Array = []
 	var pc: Array = []
@@ -612,3 +632,290 @@ func _blade_mat() -> StandardMaterial3D:
 	var m := _vertex_color_mat(0.9)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
+
+
+# ================================================================ the concept
+var _bark: StandardMaterial3D
+var _moss_m: StandardMaterial3D
+var _crowns: Array[StandardMaterial3D] = []
+var _knee_m: StandardMaterial3D
+var _plank_m: StandardMaterial3D
+var _rust_m: ShaderMaterial
+var _reflect_m: StandardMaterial3D
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	_bark = _mat(Color(0.36, 0.26, 0.18), 0.95)
+	_moss_m = _mat(Color(0.6, 0.64, 0.44), 0.95)
+	for c: Color in [Color(0.28, 0.4, 0.14), Color(0.36, 0.48, 0.16), Color(0.24, 0.36, 0.13)]:
+		_crowns.append(_mat(c, 0.9))
+	_knee_m = _mat(Color(0.42, 0.3, 0.2), 0.95)
+	_plank_m = _tex_mat(Color(0.55, 0.42, 0.3), "planks", 0.2, 0.9)
+	_rust_m = _blocks(Color(0.58, 0.3, 0.16), Color(0.44, 0.24, 0.15), Color(0.3, 0.17, 0.1), Vector2(0.45, 3.2), 0.06)
+	_reflect_m = _mat(Color(1.0, 0.8, 0.1), 0.4, 0.0, 1.6)
+	_rope = _mat(Color(0.3, 0.26, 0.2), 0.9)
+	_cypresses()
+	_knees_and_logs()
+	_cattails()
+	_mill_dress()
+	_reflector_posts()
+	_bridge_fences()
+	_sunbeams(g)
+	_flush_parts(g)
+
+
+## A bald cypress: a flared, buttressed base, a straight trunk, flat
+## layered crowns and Spanish moss hanging from the branches.
+func _cypress(p: Vector3, h: float) -> void:
+	var r := h * 0.035
+	_part(_cyl(r * 3.0, h * 0.18, r * 1.2, 10), _bark, Transform3D(Basis.IDENTITY, p + Vector3(0, h * 0.09, 0)))
+	_part(_cyl(r * 1.2, h * 0.85, r * 0.55, 8), _bark, Transform3D(Basis.IDENTITY, p + Vector3(0, h * 0.18 + h * 0.42, 0)))
+	var layers := 2 + rng.randi() % 3
+	for k in layers:
+		var y := h * (0.62 + 0.13 * k)
+		var a := rng.randf() * TAU
+		var off := Vector3(cos(a), 0, sin(a)) * h * 0.08
+		var w := h * (0.34 - 0.06 * k) * rng.randf_range(0.85, 1.15)
+		var top := p + Vector3(0, y, 0) + off
+		_beam(p + Vector3(0, y - h * 0.05, 0), top, r * 0.5, _bark, 5)
+		_part(_sphere(1.0, 10), _crowns[(k + int(h)) % _crowns.size()], Transform3D(Basis.from_scale(Vector3(w, w * 0.3, w * 0.9)), top))
+		# Moss trailing under each crown.
+		for m in 4:
+			var ma := rng.randf() * TAU
+			var mp := top + Vector3(cos(ma), 0, sin(ma)) * w * rng.randf_range(0.3, 0.8) - Vector3(0, w * 0.2, 0)
+			var ml := rng.randf_range(2.0, 4.5) * h / 14.0
+			_part(_cyl(0.05, ml, 0.28, 5), _moss_m, Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.1, 0.1)), mp - Vector3(0, ml * 0.5, 0)))
+
+
+func _cypresses() -> void:
+	var n := 0
+	for tries in 6000:
+		if n >= 170:
+			break
+		var x := rng.randf_range(GRID_X0 + 25.0, GRID_X1 - 25.0)
+		var z := rng.randf_range(GRID_Z0 + 25.0, GRID_Z1 - 25.0)
+		if _rect_dist(x, z, FOREST) < 15.0:
+			continue
+		var c := _road_clear(x, z)
+		if c < 6.0:
+			continue
+		var gy := _ground_at(x, z)
+		if gy < -2.0 or gy > 2.0:
+			continue
+		# Thicker near the road (that's what you see), tall ones further out.
+		if c > 50.0 and tries % 3 != 0:
+			continue
+		var h := rng.randf_range(12.0, 22.0) if c < 40.0 else rng.randf_range(20.0, 30.0)
+		_cypress(Vector3(x, minf(gy, WATER + 0.3), z), h)
+		# Knees round the trunk.
+		for k in rng.randi_range(2, 5):
+			var a := rng.randf() * TAU
+			var q := Vector3(x, WATER - 0.2, z) + Vector3(cos(a), 0, sin(a)) * rng.randf_range(1.5, 4.0)
+			var kh := rng.randf_range(0.6, 1.8)
+			_part(_cyl(kh * 0.28, kh, 0.04, 6), _knee_m, Transform3D(Basis.IDENTITY, q + Vector3(0, kh * 0.5, 0)))
+		n += 1
+
+
+## Cypress knees and mossy logs in the water along the road.
+func _knees_and_logs() -> void:
+	var d := 0.0
+	while d < road_len:
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		if p.y < 2.0 and _rect_dist(p.x, p.z, FOREST) > 20.0:
+			for s: float in [-1.0, 1.0]:
+				if rng.randf() < 0.55:
+					var q: Vector3 = p + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + rng.randf_range(3.0, 8.0))
+					if _road_clear(q.x, q.z) > 2.0 and _ground_at(q.x, q.z) < 0.3:
+						var kh := rng.randf_range(0.6, 2.0)
+						_part(_cyl(kh * 0.3, kh, 0.05, 6), _knee_m, Transform3D(Basis.IDENTITY, Vector3(q.x, WATER - 0.3 + kh * 0.5, q.z)))
+				if rng.randf() < 0.12:
+					var q: Vector3 = p + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + rng.randf_range(4.0, 10.0))
+					if _road_clear(q.x, q.z) > 3.0:
+						var ll := rng.randf_range(5.0, 10.0)
+						var lb := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, PI * 0.5)
+						_part(_cyl(0.5, ll, 0.45, 8), _bark, Transform3D(lb, Vector3(q.x, WATER + 0.15, q.z)))
+						_part(_box(Vector3(0.7, 0.12, ll * 0.8)), _mat(Color(0.3, 0.45, 0.15), 0.95), Transform3D(Basis(Vector3.UP, lb.get_euler().y), Vector3(q.x, WATER + 0.6, q.z)))
+		d += 7.0
+
+
+func _cattails() -> void:
+	var n := 0
+	for _tries in 8000:
+		if n >= 500:
+			break
+		var x := rng.randf_range(GRID_X0 + 20.0, GRID_X1 - 20.0)
+		var z := rng.randf_range(GRID_Z0 + 20.0, GRID_Z1 - 20.0)
+		var c := _road_clear(x, z)
+		if c < 1.5 or c > 18.0 or not _not_mill(x, z):
+			continue
+		var gy := _ground_at(x, z)
+		if gy < -1.0 or gy > 0.9:
+			continue
+		var h := rng.randf_range(1.6, 2.8)
+		var base := Vector3(x, maxf(gy, WATER - 0.2), z)
+		_part(_cyl(0.035, h, 0.03, 4), _mat(Color(0.38, 0.48, 0.2), 0.9), Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.12, 0.12)), base + Vector3(0, h * 0.5, 0)))
+		_part(_cyl(0.11, 0.55, 0.11, 6), _mat(Color(0.45, 0.28, 0.14), 0.9), Transform3D(Basis.IDENTITY, base + Vector3(0, h - 0.3, 0)))
+		n += 1
+
+
+## The mill from the concept: weathered plank walls under a rusty tin
+## roof (broken where the sunlight comes in), small windows, a lean-to,
+## the flume feeding the waterwheel, and a wooden crane with its bucket.
+func _mill_dress() -> void:
+	var c: Vector3 = MILL[0]
+	var s: Vector3 = MILL[1]
+	var top := c.y + s.y * 0.5
+	var holes := [Rect2(275, 95, 10, 8), Rect2(295, 125, 8, 12), Rect2(300, 75, 9, 7)]
+	var rise := 11.0
+	var half := s.x * 0.5 + 1.5
+	var slope := Vector2(half, rise).length()
+	var ang := atan2(rise, half)
+	var seg := 8.0
+	var z := c.z - s.z * 0.5 - 1.5
+	while z < c.z + s.z * 0.5 + 1.5:
+		for side: float in [-1.0, 1.0]:
+			var cx := c.x + side * half * 0.5
+			var hit := false
+			for h: Rect2 in holes:
+				if h.end.y > z and h.position.y < z + seg and ((side < 0.0 and h.position.x < c.x) or (side > 0.0 and h.end.x > c.x)):
+					hit = true
+			if hit and rng.randf() < 0.85:
+				continue
+			var b := Basis(Vector3.FORWARD, side * ang)
+			_part(_box(Vector3(slope, 0.35, seg + 0.1)), _rust_m, Transform3D(b, Vector3(cx, top + rise * 0.5, z + seg * 0.5)))
+		z += seg
+	_part(_box(Vector3(0.6, 0.6, s.z + 3.0)), _plank_m, Transform3D(Basis.IDENTITY, Vector3(c.x, top + rise + 0.1, c.z)))
+	# Gable ends.
+	for zz: float in [c.z - s.z * 0.5 - 0.3, c.z + s.z * 0.5 + 0.3]:
+		var pr := PrismMesh.new()
+		pr.size = Vector3(s.x, rise, 0.4)
+		_part(pr, _plank_m, Transform3D(Basis.IDENTITY, Vector3(c.x, top + rise * 0.5, zz)))
+	# Small windows along the long walls, shutters askew.
+	for side: float in [-1.0, 1.0]:
+		var wx := c.x + side * (s.x * 0.5 + 0.55)
+		var wz := c.z - s.z * 0.5 + 8.0
+		while wz < c.z + s.z * 0.5 - 6.0:
+			if _road_clear(wx, wz) > 3.0:
+				_part(_box(Vector3(0.2, 2.6, 2.2)), _mat(Color(0.1, 0.09, 0.07), 0.6), Transform3D(Basis.IDENTITY, Vector3(wx, 5.6, wz)))
+				_part(_box(Vector3(0.3, 2.9, 0.25)), _plank_m, Transform3D(Basis.IDENTITY, Vector3(wx + side * 0.05, 5.6, wz - 1.2)))
+				_part(_box(Vector3(0.3, 2.9, 0.25)), _plank_m, Transform3D(Basis.IDENTITY, Vector3(wx + side * 0.05, 5.6, wz + 1.2)))
+				_part(_box(Vector3(0.3, 0.25, 2.6)), _plank_m, Transform3D(Basis.IDENTITY, Vector3(wx + side * 0.05, 7.0, wz)))
+				if rng.randf() < 0.5:
+					_part(_box(Vector3(0.15, 2.6, 1.1)), _plank_m, Transform3D(Basis(Vector3.UP, side * 0.9), Vector3(wx + side * 0.6, 5.6, wz + 1.7)))
+			# Ivy up the planks.
+			if rng.randf() < 0.4:
+				var iv := rng.randf_range(3.0, 8.0)
+				_part(_box(Vector3(0.25, iv, rng.randf_range(1.0, 2.4))), _mat(Color(0.24, 0.42, 0.14), 0.9), Transform3D(Basis.IDENTITY, Vector3(wx + side * 0.1, iv * 0.5, wz + 3.5)))
+			wz += 9.0
+	# The flume: a wooden trough on stilts bringing water to the wheel.
+	var wheel := Vector3(c.x + s.x * 0.5 + 3.0, 3.0, 110)
+	var f0 := Vector3(wheel.x, 9.8, wheel.z + 40.0)
+	var f1 := Vector3(wheel.x, 9.6, wheel.z - 1.5)
+	_part(_box(Vector3(2.4, 0.4, f0.distance_to(f1))), _plank_m, Transform3D(Basis.IDENTITY, (f0 + f1) * 0.5))
+	for sx: float in [-1.0, 1.0]:
+		_part(_box(Vector3(0.2, 1.0, f0.distance_to(f1))), _plank_m, Transform3D(Basis.IDENTITY, (f0 + f1) * 0.5 + Vector3(sx * 1.1, 0.5, 0)))
+	_part(_box(Vector3(2.0, 0.1, f0.distance_to(f1))), _mat(Color(0.55, 0.75, 0.8, 0.8), 0.1), Transform3D(Basis.IDENTITY, (f0 + f1) * 0.5 + Vector3(0, 0.3, 0)))
+	var k := 0.0
+	while k < f0.distance_to(f1):
+		var q := f0.lerp(f1, k / f0.distance_to(f1))
+		for sx: float in [-1.0, 1.0]:
+			_beam(q + Vector3(sx * 1.0, 0, 0), Vector3(q.x + sx * 1.6, WATER - 1.0, q.z), 0.15, _plank_m, 5)
+		k += 6.0
+	var fall := QuadMesh.new()
+	fall.size = Vector2(2.0, 7.0)
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/falling_water.gdshader")
+	_part(fall, fm, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(wheel.x, 6.2, wheel.z - 2.8)))
+	var splash := QuadMesh.new()
+	splash.size = Vector2(4.0, 3.0)
+	splash.orientation = PlaneMesh.FACE_Y
+	_part(splash, fm, Transform3D(Basis.IDENTITY, Vector3(wheel.x, WATER + 0.05, wheel.z - 4.0)))
+	# The lean-to on the south end.
+	var lt := Vector3(c.x + 14.0, 0.45, c.z + s.z * 0.5 + 5.0)
+	if _road_clear(lt.x, lt.z) > 6.0:
+		_part(_box(Vector3(14.0, 5.0, 8.0)), _plank_m, Transform3D(Basis.IDENTITY, lt + Vector3(0, 2.5, 0)))
+		_part(_box(Vector3(15.0, 0.3, 9.4)), _rust_m, Transform3D(Basis(Vector3.RIGHT, -0.25), lt + Vector3(0, 5.6, 0.3)))
+		for b in 4:
+			_part(_cyl(0.7, 1.2, 0.7, 10), _mat(Color(0.4, 0.28, 0.16), 0.9), Transform3D(Basis.IDENTITY, lt + Vector3(-5.0 + b * 1.6, 0.6, 5.0)))
+	# The wooden crane by the water, its bucket hanging.
+	var cb := Vector3(c.x + s.x * 0.5 + 12.0, 0.4, c.z + 34.0)
+	if _road_clear(cb.x, cb.z) > 6.0:
+		var mast := cb + Vector3(0, 12.0, 0)
+		_beam(cb, mast, 0.35, _plank_m, 6)
+		_beam(cb + Vector3(0, 2.0, 0), mast + Vector3(-9.0, 1.0, -2.0), 0.28, _plank_m, 6)
+		_beam(mast, mast + Vector3(-9.0, 1.0, -2.0), 0.12, _rope, 4)
+		for sx: float in [-1.0, 1.0]:
+			_beam(cb + Vector3(sx * 3.0, 0, 2.5), mast + Vector3(0, -2.0, 0), 0.18, _plank_m, 5)
+		var tip := mast + Vector3(-9.0, 1.0, -2.0)
+		_beam(tip, tip + Vector3(0, -6.0, 0), 0.06, _rope, 4)
+		_part(_cyl(0.9, 1.4, 1.1, 10), _plank_m, Transform3D(Basis.IDENTITY, tip + Vector3(0, -6.7, 0)))
+
+
+## Little wooden posts with yellow reflectors along the open-edged road.
+func _reflector_posts() -> void:
+	var d := 0.0
+	var k := 0
+	while d < road_len:
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		if p.y > -0.4 and p.y < 2.0 and _rect_dist(p.x, p.z, FOREST) > 5.0:
+			for s: float in [-1.0, 1.0]:
+				var q: Vector3 = p + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 0.9)
+				if _road_clear(q.x, q.z) > 0.5 and (k + int(s)) % 2 == 0:
+					var gy := maxf(_ground_at(q.x, q.z), WATER - 0.3)
+					var hh := p.y + 1.1 - gy
+					_part(_box(Vector3(0.22, hh, 0.22)), _plank_m, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + hh * 0.5, q.z)))
+					_part(_box(Vector3(0.24, 0.3, 0.24)), _reflect_m, Transform3D(Basis.IDENTITY, Vector3(q.x, p.y + 0.95, q.z)))
+		d += 10.0
+		k += 1
+
+
+## Post-and-rail fences on the road either side of each bridge.
+func _bridge_fences() -> void:
+	for spec: Array in [["br1_approach", "br1_a"], ["br1_b", "br1_b"], ["flood_out", "br2_a"], ["br2_b", "alley_in"]]:
+		var d0 := _nd(spec[0], -14.0)
+		var d1 := _nd(spec[1], 14.0)
+		var d := d0
+		while d < d1:
+			var f := _frame(d)
+			var nf := _frame(d + 3.0)
+			for s: float in [-1.0, 1.0]:
+				var a: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 0.4)
+				var b: Vector3 = (nf[0] as Vector3) + (nf[2] as Vector3) * s * (_width_at(d + 3.0) * 0.5 + 0.4)
+				if _road_clear(a.x, a.z) < 0.1:
+					continue
+				var gy := maxf(_ground_at(a.x, a.z), WATER - 0.5)
+				_part(_box(Vector3(0.28, a.y + 1.3 - gy, 0.28)), _plank_m, Transform3D(Basis.IDENTITY, Vector3(a.x, (gy + a.y + 1.3) * 0.5, a.z)))
+				_beam(a + Vector3(0, 1.1, 0), b + Vector3(0, 1.1, 0), 0.09, _plank_m, 4)
+				_beam(a + Vector3(0, 0.55, 0), b + Vector3(0, 0.55, 0), 0.08, _plank_m, 4)
+			d += 3.0
+
+
+## Shafts of morning sun slanting down through the mist.
+func _sunbeams(g0: Node) -> void:
+	var g := _group("Sunbeams", g0)
+	var sun := _root.get_node_or_null("Sun") as DirectionalLight3D
+	var to_sun := Vector3(0.5, 0.4, 0.75).normalized()
+	if sun:
+		to_sun = -(sun.transform.basis * Vector3(0, 0, -1)).normalized()
+	if to_sun.y < 0.15:
+		to_sun = Vector3(to_sun.x, 0.3, to_sun.z).normalized()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/light_shaft.gdshader")
+	mat.set_shader_parameter("strength", 0.06)
+	mat.set_shader_parameter("color", Color(1.0, 0.86, 0.58))
+	for i in 26:
+		var d := rng.randf() * road_len
+		var f := _frame(d)
+		var foot: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * rng.randf_range(-30.0, 30.0)
+		foot.y = WATER
+		var len := 40.0 / to_sun.y
+		var top := foot + to_sun * len
+		var xa := to_sun.cross(Vector3.UP).normalized()
+		var za := xa.cross(to_sun)
+		var w := rng.randf_range(2.0, 4.5)
+		var beam := _mi("Sunbeam", _cyl(1.0, 1.0, -1.0, 12), mat, Transform3D(Basis(xa * w, to_sun * len, za * w), (top + foot) * 0.5))
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(beam, g)

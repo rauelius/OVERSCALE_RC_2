@@ -1560,7 +1560,7 @@ func _pothole(pos: Vector3, radius: float, wet: bool, parent: Node) -> void:
 ## its edges (two rows, the outer one thinner), where `ok.call(x, z)` says
 ## (empty: everywhere). With a MudField's air_drag they're where flying off
 ## the road gets you dragged back (Jeremy Swamp Road, Dudleytown).
-func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, color := Color(0.62, 0.66, 0.62), ok := Callable()) -> void:
+func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, color := Color(0.62, 0.66, 0.62), ok := Callable(), thickness := 1.0) -> void:
 	var g := _group("FogCurtains", parent)
 	for row in 2:
 		var xf: Array = []
@@ -1586,7 +1586,7 @@ func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, c
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/fog_curtain.gdshader")
 		mat.set_shader_parameter("color", color)
-		mat.set_shader_parameter("density", 0.55 if row == 0 else 0.4)
+		mat.set_shader_parameter("density", (0.55 if row == 0 else 0.4) * thickness)
 		var q := QuadMesh.new()
 		q.size = Vector2(1, 1)
 		_scatter("Fog%d" % row, q, mat, xf, [], g, false)
