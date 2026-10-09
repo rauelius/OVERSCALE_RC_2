@@ -10,9 +10,15 @@ extends "res://tools/track_kit.gd"
 ## the medical drone's tight white corridors, the open-frame drone's bare
 ## girders in the strongest wind → the long descent back onto the hangar
 ## roof, which is the finish.
+## Concept pass (M7c, Oct 9; design/concepts/falcon_field.jpg): a sunny
+## airport: a terminal with curved glass roofs and jet bridges, airliners at
+## the gates, baggage trains and service trucks, the control tower dressed,
+## yellow chevrons up the launch run; the drones with red-and-white rims,
+## amber corner lights and glowing blue thrusters; a skyline on the horizon.
 ## Run: godot --headless --path . --script res://tools/build_falcon_field.gd
 
 const ROOF := 22.0
+const CP := preload("res://tools/concept_parts.gd")
 const HANGAR := Rect2(-45, -2, 90, 64)
 const AIRPORT := Rect2(-90, -300, 300, 420)
 # Drone hulls: centre, size.
@@ -43,10 +49,10 @@ func _configure() -> void:
 	TERRAIN_SURFACE = "asphalt"
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1),
 		"gravel_zone": Vector4(AIRPORT.position.x, AIRPORT.position.y, AIRPORT.end.x, AIRPORT.end.y),
-		"gravel": Color(0.36, 0.37, 0.36)}
+		"gravel": Color(0.6, 0.61, 0.6)}   # (Oct 9: a pale apron, not brown)
 	SKY = {"top": Color(0.18, 0.42, 0.88), "horizon": Color(0.75, 0.86, 0.97), "ground": Color(0.3, 0.38, 0.25)}
 	SUN = {"color": Color(1.0, 0.97, 0.9), "energy": 1.25, "rot": Vector3(-52, 160, 0)}
-	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.6, "nature": true, "kerbs": true}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.6, "saturation": 1.2, "min_sun": 30.0, "nature": true, "kerbs": true}
 	FOG = {"color": Color(0.78, 0.86, 0.95), "density": 0.0002}
 	CHECKPOINTS = ["start", "runway_mid", "d1_top", "d1_core", "d2_crates", "d3_north", "hold", "cabin", "d5_fast", "d6_zig", "d7_frame"]
 	PADS = [["runway", 20.0, -6.0], ["runway_mid", 30.0, 6.0], ["d5_s1", 4.0, 0.0], ["c5", 0.0, 0.0]]
@@ -199,6 +205,7 @@ func _features() -> void:
 	_sky_dressing()
 	_launchers()
 	_catches()
+	_concept()
 
 
 func _steel() -> StandardMaterial3D:
@@ -703,6 +710,9 @@ func _airliner() -> void:
 		post.name = "IslandPost%d" % k
 		post.set_script(load("res://scripts/road_post.gd"))
 		post.set("half_width", 1.4)
+		# (Oct 9: pass on the wide side. Left to choose, some bots went the
+		# narrow way onto the seat bank and stuck there, respawning forever.)
+		post.set("side", signf(float(spec[1])))
 		post.position = ip
 		_own(post, plane)
 		k += 1
@@ -875,3 +885,199 @@ func _catches() -> void:
 	# caught well above the ground (clear of the two big flights).
 	_catch("FallWest", Vector3(-132.5, 50.0, -425.0), Vector3(455.0, 20.0, 790.0), 0.0, g)
 	_catch("FallEast", Vector3(177.5, 50.0, -582.5), Vector3(165.0, 20.0, 475.0), 0.0, g)
+
+
+# ---------------------------------------------------------------- concept
+func _concept() -> void:
+	var g := _group("Concept")
+	var cp: RefCounted = CP.new()
+	_terminal(cp, g)
+	_service_vehicles(cp)
+	_tower_dress(cp)
+	_chevrons_up(cp)
+	for spec in [D1, D2, D3, D5, D6]:
+		_drone_dress(cp, spec)
+	_skyline(cp)
+	cp.flush(g, _root)
+
+
+## An airliner (parked at a gate, or anywhere): fuselage, nose, tail fin,
+## wings, engines; white with a red cheatline.
+func _airliner_model(cp: RefCounted, p: Vector3, yaw: float, s: float, tail_col: Color) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	var white := _mat(Color(0.95, 0.95, 0.94), 0.35)
+	var red := _mat(Color(0.85, 0.15, 0.12), 0.4)
+	var tail := _mat(tail_col, 0.4)
+	var dark := _mat(Color(0.12, 0.14, 0.18), 0.2, 0.4)
+	var len := 36.0 * s
+	var r := 2.4 * s
+	cp.part(CP.cyl(r, len, r, 16), white, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), p + Vector3(0, r + 1.5 * s, 0)))
+	cp.part(CP.cyl(r * 1.005, len * 0.96, r * 1.005, 16), red, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.12)), p + Vector3(0, r + 1.5 * s - r * 0.15, 0)))
+	var nose := SphereMesh.new()
+	nose.radius = r
+	nose.height = r * 3.0
+	nose.radial_segments = 16
+	nose.rings = 8
+	cp.part(nose, white, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), p + b * Vector3(0, r + 1.5 * s, -len * 0.5)))
+	cp.part(CP.box(Vector3(r * 1.2, r * 0.35, 0.1)), dark, Transform3D(b, p + b * Vector3(0, r * 1.45 + 1.5 * s, -len * 0.5 - r * 1.05)))
+	cp.part(CP.cyl(r, len * 0.2, r * 0.25, 16), white, Transform3D(b * Basis(Vector3.RIGHT, -PI * 0.5), p + b * Vector3(0, r + 1.5 * s + r * 0.3, len * 0.6)))
+	var fin := PrismMesh.new()
+	fin.size = Vector3(7.0 * s, 7.0 * s, 0.4 * s)   # (the triangle stood up along the fuselage)
+	fin.left_to_right = 1.0
+	cp.part(fin, tail, Transform3D(b * Basis(Vector3.UP, PI * 0.5), p + b * Vector3(0, r * 2.0 + 1.5 * s + 3.4 * s, len * 0.62)))
+	for sx: float in [-1.0, 1.0]:
+		var wing := CP.box(Vector3(16.0 * s, 0.5 * s, 5.0 * s))
+		cp.part(wing, white, Transform3D(b * Basis(Vector3.UP, sx * 0.35), p + b * Vector3(sx * 9.5 * s, r * 0.6 + 1.5 * s, 0.5 * s)))
+		cp.part(CP.cyl(1.0 * s, 4.0 * s, 1.0 * s, 12), white, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), p + b * Vector3(sx * 6.5 * s, r * 0.1 + 1.5 * s, -1.5 * s)))
+		cp.part(CP.cyl(0.8 * s, 0.1, 0.8 * s, 12), dark, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), p + b * Vector3(sx * 6.5 * s, r * 0.1 + 1.5 * s, -3.55 * s)))
+		cp.part(CP.box(Vector3(6.0 * s, 0.3 * s, 2.0 * s)), white, Transform3D(b * Basis(Vector3.UP, sx * 0.3), p + b * Vector3(sx * 3.5 * s, r * 1.6 + 1.5 * s, len * 0.62)))
+	# Gear.
+	for gz: float in [-len * 0.38, 2.0 * s]:
+		cp.part(CP.cyl(0.18 * s, 1.6 * s, 0.18 * s, 6), _mat(Color(0.6, 0.6, 0.62), 0.4, 0.6), Transform3D(Basis.IDENTITY, p + b * Vector3(0, 0.8 * s, gz)))
+		cp.part(CP.cyl(0.6 * s, 0.5 * s, 0.6 * s, 10), dark, Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5), p + b * Vector3(0, 0.6 * s, gz)))
+
+
+## The terminal east of the runway: glass vault roofs on a cream base,
+## jet bridges out to airliners at the gates.
+func _terminal(cp: RefCounted, g: Node) -> void:
+	var cream := _mat(Color(0.9, 0.88, 0.82), 0.6)
+	var glass := _mat(Color(0.55, 0.72, 0.85, 0.75), 0.05, 0.4)
+	var frame := _mat(Color(0.75, 0.77, 0.8), 0.3, 0.7)
+	var warm := _mat(Color(1.0, 0.85, 0.6), 0.3, 0.0, 0.8)
+	var tx := 225.0
+	var z0 := -230.0
+	var z1 := -30.0
+	var xf := Transform3D(Basis.IDENTITY, Vector3(tx, 6.0, (z0 + z1) * 0.5))
+	if not _box_clear(xf, Vector3(26.0, 12.0, z1 - z0), 2.0):
+		return
+	_solid_box("Terminal", Vector3(26.0, 12.0, z1 - z0), xf, cream, g)
+	cp.part(CP.box(Vector3(0.1, 3.0, z1 - z0 - 4.0)), warm, Transform3D(Basis.IDENTITY, Vector3(tx - 13.06, 3.0, (z0 + z1) * 0.5)))
+	cp.part(CP.box(Vector3(0.1, 2.0, z1 - z0 - 4.0)), _mat(Color(0.35, 0.5, 0.62), 0.1, 0.4), Transform3D(Basis.IDENTITY, Vector3(tx - 13.06, 8.0, (z0 + z1) * 0.5)))
+	# Glass vaults along the roof.
+	var z := z0 + 12.0
+	while z < z1 - 8.0:
+		cp.part(CP.cyl(11.0, 22.0, 11.0, 20), glass, Transform3D(Basis(Vector3.FORWARD, PI * 0.5) * Basis.from_scale(Vector3(1.0, 1.0, 0.55)), Vector3(tx, 12.0, z)))
+		for k in 5:
+			var a := PI * (k + 0.5) / 5.0
+			cp.part(CP.box(Vector3(0.3, 0.3, 22.0)), frame, Transform3D(Basis.IDENTITY, Vector3(tx - cos(a) * 11.05, 12.0 + sin(a) * 6.1, z)))
+		cp.part(CP.box(Vector3(22.4, 0.4, 0.4)), frame, Transform3D(Basis.IDENTITY, Vector3(tx, 12.2, z - 11.0)))
+		z += 24.0
+	# Gates: jet bridges and airliners nose-in.
+	var k := 0
+	z = z0 + 30.0
+	while z < z1 - 20.0:
+		var bridge_end := Vector3(tx - 30.0, 0, z)
+		if _box_clear(Transform3D(Basis.IDENTITY, Vector3(tx - 22.0, 5.0, z)), Vector3(18.0, 4.0, 3.0), 1.0):
+			cp.part(CP.box(Vector3(18.0, 3.0, 3.0)), _mat(Color(0.8, 0.82, 0.84), 0.4, 0.4), Transform3D(Basis.IDENTITY, Vector3(tx - 22.0, 5.5, z)))
+			cp.part(CP.box(Vector3(1.0, 4.0, 1.0)), frame, Transform3D(Basis.IDENTITY, Vector3(tx - 28.0, 2.0, z)))
+			var plane_p := bridge_end + Vector3(-22.0, 0, 0)
+			if _box_clear(Transform3D(Basis.IDENTITY, plane_p + Vector3(0, 5.0, 0)), Vector3(40.0, 10.0, 36.0), 2.0):
+				_airliner_model(cp, plane_p, -PI * 0.5, 1.0, [Color(0.85, 0.15, 0.12), Color(0.15, 0.35, 0.8), Color(0.95, 0.7, 0.15)][k % 3])
+		z += 46.0
+		k += 1
+	_label("FALCON FIELD · TERMINAL", Vector3(tx - 13.2, 10.5, (z0 + z1) * 0.5), Vector3(-1, 0, 0), 200, Color(0.2, 0.3, 0.5), g)
+
+
+## Baggage tugs pulling carts, a stair truck and a catering truck by the
+## terminal.
+func _service_vehicles(cp: RefCounted) -> void:
+	var cols := [Color(0.95, 0.75, 0.1), Color(0.9, 0.9, 0.88), Color(0.2, 0.4, 0.75), Color(0.85, 0.2, 0.15)]
+	var dark := _mat(Color(0.08, 0.08, 0.08), 0.6)
+	var n := 0
+	for _tries in 300:
+		if n >= 9:
+			break
+		var p := Vector3(rng.randf_range(155.0, 182.0), 0, rng.randf_range(-230.0, -30.0))
+		if not _box_clear(Transform3D(Basis.IDENTITY, p + Vector3(0, 1.5, 0)), Vector3(14.0, 3.0, 4.0), 1.5):
+			continue
+		var b := Basis(Vector3.UP, rng.randf_range(-0.3, 0.3) + (PI * 0.5 if n % 2 else 0.0))
+		var col: Color = cols[n % cols.size()]
+		if n % 3 == 2:
+			# A catering truck: box body raised on a scissor lift.
+			cp.part(CP.box(Vector3(2.4, 2.0, 3.0)), _mat(col, 0.5), Transform3D(b, p + b * Vector3(0, 1.3, -3.0)))
+			cp.part(CP.box(Vector3(2.6, 2.6, 5.0)), _mat(Color(0.95, 0.95, 0.95), 0.5), Transform3D(b, p + b * Vector3(0, 3.6, 1.0)))
+			cp.part(CP.box(Vector3(2.4, 1.6, 5.0)), _mat(Color(0.4, 0.42, 0.45), 0.5, 0.5), Transform3D(b, p + b * Vector3(0, 1.4, 1.0)))
+		else:
+			cp.part(CP.box(Vector3(1.8, 1.2, 2.6)), _mat(col, 0.5), Transform3D(b, p + b * Vector3(0, 0.9, -4.0)))
+			cp.part(CP.box(Vector3(1.6, 0.8, 1.0)), _mat(Color(0.2, 0.25, 0.3), 0.2, 0.4), Transform3D(b, p + b * Vector3(0, 1.85, -4.3)))
+			for c in 3:
+				var cpz := -1.0 + c * 3.0
+				cp.part(CP.box(Vector3(1.8, 1.4, 2.4)), _mat(cols[(n + c + 1) % cols.size()].darkened(0.1), 0.6), Transform3D(b, p + b * Vector3(0, 1.2, cpz)))
+				for wx: float in [-0.8, 0.8]:
+					cp.part(CP.cyl(0.35, 0.3, 0.35, 8), dark, Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5), p + b * Vector3(wx, 0.35, cpz)))
+		n += 1
+
+
+## The control tower: a gallery round the cab, window frames, red and
+## white antenna mast.
+func _tower_dress(cp: RefCounted) -> void:
+	var tw := Vector3(30, 0, -140)
+	var frame := _mat(Color(0.2, 0.22, 0.25), 0.4, 0.6)
+	cp.part(CP.cyl(8.2, 0.5, 8.2, 20), _mat(Color(0.85, 0.83, 0.78), 0.6), Transform3D(Basis.IDENTITY, tw + Vector3(0, 33.8, 0)))
+	for k in 12:
+		var a := TAU * k / 12.0
+		cp.part(CP.box(Vector3(0.25, 5.0, 0.25)), frame, Transform3D(Basis.IDENTITY, tw + Vector3(cos(a) * 6.6, 36.5, sin(a) * 6.6)))
+		cp.part(CP.box(Vector3(0.12, 1.0, 0.12)), frame, Transform3D(Basis.IDENTITY, tw + Vector3(cos(a) * 8.0, 34.5, sin(a) * 8.0)))
+	cp.part(CP.cyl(8.05, 0.12, 8.05, 24), frame, Transform3D(Basis.IDENTITY, tw + Vector3(0, 35.0, 0)))
+	for k in 6:
+		var col := _mat(Color(0.9, 0.15, 0.12) if k % 2 == 0 else Color(0.96, 0.96, 0.95), 0.5)
+		cp.part(CP.cyl(0.3, 1.5, 0.3, 8), col, Transform3D(Basis.IDENTITY, tw + Vector3(2.0, 40.6 + k * 1.5, 0)))
+	cp.part(CP.cyl(0.08, 4.0, 0.05, 6), frame, Transform3D(Basis.IDENTITY, tw + Vector3(-2.5, 42.0, 1.0)))
+
+
+## Yellow chevrons painted up the run to the launch ramp.
+func _chevrons_up(cp: RefCounted) -> void:
+	var yellow := _mat(Color(1.0, 0.82, 0.15), 0.5, 0.0, 0.3)
+	var d := _nd("runway_end", -60.0)
+	while d < _nd("launch1", -6.0):
+		var f := _frame(d)
+		var b := Basis.looking_at(f[1], f[3])
+		for sx: float in [-1.0, 1.0]:
+			cp.part(CP.box(Vector3(5.0, 0.04, 1.4)), yellow, Transform3D(b * Basis(Vector3.UP, sx * 0.6), (f[0] as Vector3) + (f[2] as Vector3) * sx * 2.0 + (f[3] as Vector3) * 0.04 - (f[1] as Vector3) * 1.3))
+		d += 10.0
+
+
+## A drone hull's dressing: alternating red and white blocks round its deck
+## rim, amber lights at the corners, blue thrusters glowing underneath.
+func _drone_dress(cp: RefCounted, spec: Array) -> void:
+	var c: Vector3 = spec[0]
+	var s: Vector3 = spec[1]
+	var top := c.y + s.y * 0.5
+	var bot := c.y - s.y * 0.5
+	var red := _mat(Color(0.88, 0.15, 0.12), 0.5)
+	var white := _mat(Color(0.96, 0.96, 0.95), 0.5)
+	var amber := _mat(Color(1.0, 0.7, 0.2), 0.4, 0.0, 4.0)
+	var blue := _mat(Color(0.35, 0.7, 1.0), 0.3, 0.0, 5.0)
+	var k := 0
+	for side in 4:
+		var along_x := side < 2
+		var len: float = s.x if along_x else s.z
+		var n := int(len / 3.0)
+		for i in n:
+			var u := -len * 0.5 + (i + 0.5) * len / n
+			var p: Vector3
+			if along_x:
+				p = Vector3(c.x + u, top - 0.6, c.z + (s.z * 0.5 + 0.35) * (1.0 if side == 0 else -1.0))
+			else:
+				p = Vector3(c.x + (s.x * 0.5 + 0.35) * (1.0 if side == 2 else -1.0), top - 0.6, c.z + u)
+			var sz := Vector3(len / n, 1.2, 0.5) if along_x else Vector3(0.5, 1.2, len / n)
+			cp.part(CP.box(sz), red if k % 2 == 0 else white, Transform3D(Basis.IDENTITY, p))
+			k += 1
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var corner := Vector3(c.x + sx * (s.x * 0.5 - 1.0), top + 0.4, c.z + sz * (s.z * 0.5 - 1.0))
+			cp.part(CP.box(Vector3(0.7, 0.7, 0.7)), amber, Transform3D(Basis.IDENTITY, corner))
+			var th := Vector3(c.x + sx * s.x * 0.3, bot - 0.4, c.z + sz * s.z * 0.3)
+			cp.part(CP.cyl(3.2, 0.8, 2.6, 16), _mat(Color(0.3, 0.32, 0.36), 0.4, 0.6), Transform3D(Basis.IDENTITY, th))
+			cp.part(CP.cyl(2.4, 0.1, 2.4, 16), blue, Transform3D(Basis.IDENTITY, th - Vector3(0, 0.45, 0)))
+
+
+## A city skyline and hills on the eastern horizon.
+func _skyline(cp: RefCounted) -> void:
+	var mats := [_mat(Color(0.7, 0.74, 0.8), 0.3, 0.3), _mat(Color(0.82, 0.8, 0.76), 0.6), _mat(Color(0.45, 0.55, 0.65), 0.2, 0.5)]
+	for i in 40:
+		var x := rng.randf_range(420.0, 620.0)
+		var z := rng.randf_range(-600.0, 50.0)
+		var h := rng.randf_range(20.0, 90.0)
+		var w := rng.randf_range(14.0, 30.0)
+		cp.part(CP.box(Vector3(w, h, w)), mats[i % mats.size()], Transform3D(Basis.IDENTITY, Vector3(x, h * 0.5 - 1.0, z)))
