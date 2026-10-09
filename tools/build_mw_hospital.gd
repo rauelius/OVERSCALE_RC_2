@@ -8,6 +8,12 @@ extends "res://tools/track_kit.gd"
 ## the rooftop (a missing section: go round, or take the cracked ramp and
 ## jump it) → the exterior fire escape in switchbacks → the lot and the line.
 ## The damage grows each lap; the racing line never changes.
+## Concept pass (M7c, Oct 9; design/concepts/mw_hospital.jpg): a golden
+## autumn evening; the hospital in cream stone with framed windows (some
+## boarded), ivy hanging off the roof, a canopy over the ER entrance with
+## its lights still on, an overgrown ambulance, tyre stacks, autumn trees
+## and fallen leaves, a blue stripe down the corridors, lanterns in the
+## flooded basement.
 ## Run: godot --headless --path . --script res://tools/build_mw_hospital.gd
 
 const Y := 0.4
@@ -22,6 +28,7 @@ const HOLE := Rect2(-16, -142, 30, 24)       # the missing roof section
 const LANE_A := 106.0
 const LANE_B := 124.0
 const FLIGHTS := 4
+const CP := preload("res://tools/concept_parts.gd")
 
 
 func _configure() -> void:
@@ -39,9 +46,10 @@ func _configure() -> void:
 		"gravel_zone": Vector4(-120, -345, 150, 170), "gravel": Color(0.33, 0.33, 0.32)}
 	SKY = {"top": Color(0.42, 0.46, 0.52), "horizon": Color(0.7, 0.7, 0.68), "ground": Color(0.28, 0.28, 0.26), "saturation": 0.6}
 	SUN = {"color": Color(0.95, 0.92, 0.85), "energy": 0.85, "rot": Vector3(-35, 210, 0)}
-	LOOK = {"sky": "kloppenheim_07_puresky", "warmth": 0.1, "haze": 0.0008, "nature": true}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.85, "sun_el": 15.0, "min_sun": 14.0, "haze": 0.001, "saturation": 1.15, "nature": true,
+		"asphalt": Color(0.74, 0.72, 0.7), "asphalt_gain": 1.6}
 	AMBIENT = 0.65
-	FOG = {"color": Color(0.62, 0.63, 0.62), "density": 0.0018}
+	FOG = {"color": Color(0.85, 0.72, 0.58), "density": 0.0014}
 	CHECKPOINTS = ["start", "er", "triage", "ward", "cross", "sag", "or2", "basement", "boilers", "shaft1", "shaft_top", "roof2", "roof_east", "escape", "lot_east"]
 	PADS = [["lot", 0.0, 0.0], ["ward", 10.0, 0.0], ["roof_east", 0.0, 0.0], ["lot_east", 10.0, 0.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.5], [7, 8, 0.5], [11, 12, 0.5]]
@@ -209,7 +217,11 @@ func _features() -> void:
 	_roof()
 	_fire_escape()
 	_decay()
-	_trees(90, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, _gy): return _rect_dist(x, z, Rect2(-120, -345, 270, 515)) > 4.0 and _road_clear(x, z) > 8.0, _root, Color(0.25, 0.35, 0.18), Color(0.35, 0.4, 0.22), 8.0)
+	# (Concept pass: autumn, orange and red with some green left.)
+	var tree_ok := func(x, z, _gy): return _rect_dist(x, z, Rect2(-120, -345, 270, 515)) > 4.0 and _road_clear(x, z) > 8.0
+	_trees(70, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, _root, Color(0.85, 0.45, 0.12), Color(0.72, 0.25, 0.1), 8.0)
+	_trees(60, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, _root, Color(0.25, 0.38, 0.16), Color(0.85, 0.65, 0.18), 8.0)
+	_concept()
 	_sfx_loop("Drips", "res://assets/sfx/drips_loop.wav", Vector3(0, -5, -280), -6.0, 40.0, _root)
 	_sfx_loop("Creak", "res://assets/sfx/creak_loop.wav", Vector3(-40, 4, -110), -10.0, 50.0, _root)
 	_sfx_loop("RoofWind", "res://assets/sfx/wind_loop.wav", Vector3(10, RY + 3, -120), -8.0, 60.0, _root)
@@ -233,6 +245,8 @@ func _wall(node_name: String, a: Vector2, b: Vector2, h: float, mat: Material, p
 			var p1 := a + dir * float(i) * (length / n)
 			var mid := (p0 + p1) * 0.5
 			_solid_box(node_name, Vector3(thick, h, p0.distance_to(p1)), Transform3D(Basis.looking_at(Vector3(dir.x, 0, dir.y), Vector3.UP), Vector3(mid.x, y0 + h * 0.5, mid.y)), mat, parent)
+			# (Concept pass: a blue stripe along the corridor walls.)
+			_own(_mi("Stripe", _box(Vector3(thick + 0.08, 0.5, p0.distance_to(p1))), _mat(Color(0.25, 0.42, 0.62), 0.7), Transform3D(Basis.looking_at(Vector3(dir.x, 0, dir.y), Vector3.UP), Vector3(mid.x, y0 + 1.3, mid.y))), parent)
 			run_start = -1
 
 
@@ -268,7 +282,8 @@ func _flicker_light(node_name: String, pos: Vector3, col: Color, energy: float, 
 # ---- the building
 func _building() -> void:
 	var g := _group("Hospital")
-	var brick := _mat(Color(0.55, 0.5, 0.45), 0.9)
+	# (Concept pass: cream stone.)
+	var brick := CP.blocks(Color(0.84, 0.79, 0.7), Color(0.78, 0.73, 0.64), Color(0.6, 0.55, 0.48), Vector2(1.6, 0.8), 0.04)
 	var top_holes := [HOLE]
 	_hull("Shell", HOSP, brick, g, top_holes, 7.5, false)
 	# Floors of dark, broken windows on every face.
@@ -288,9 +303,10 @@ func _building() -> void:
 			if fl > 0 or z < -110.0:
 				_own(_mi("WinE", _box(Vector3(0.2, 3.6, 6.0)), broken if rng.randf() < 0.35 else glass, Transform3D(Basis.IDENTITY, Vector3(100.55, wy, z))), g)
 	# The emergency sign, a letter gone.
-	_own(_mi("SignBox", _box(Vector3(22, 3.0, 1.0)), _mat(Color(0.9, 0.9, 0.88), 0.6), Transform3D(Basis.IDENTITY, Vector3(40, 10.0, 0.8))), g)
-	_label("EMERGEN Y", Vector3(40, 10.0, 1.35), Vector3(0, 0, 1), 200, Color(0.8, 0.1, 0.1), g)
-	_label("MERIDEN-WALLINGFORD HOSPITAL", Vector3(-30, 21.0, 0.7), Vector3(0, 0, 1), 220, Color(0.85, 0.85, 0.82), g)
+	# (Concept pass: the sign sits on the front of the ER canopy now.)
+	_own(_mi("SignBox", _box(Vector3(20, 2.2, 0.6)), _mat(Color(0.9, 0.9, 0.88), 0.6), Transform3D(Basis.IDENTITY, Vector3(40, 10.7, 15.4))), g)
+	_label("EMERGEN Y", Vector3(40, 10.7, 15.75), Vector3(0, 0, 1), 170, Color(0.8, 0.1, 0.1), g)
+	_label("MERIDEN-WALLINGFORD HOSPITAL", Vector3(-30, 24.4, 0.95), Vector3(0, 0, 1), 200, Color(0.85, 0.85, 0.82), g)
 	# The ground floor's ceiling (it's falling in), and the interior walls.
 	var tiles := _mat(Color(0.7, 0.7, 0.66), 0.95)
 	for ix in 10:
@@ -739,3 +755,171 @@ func _decay() -> void:
 			l.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), _frame(d)[0] + Vector3(0, 9.0, 0))
 			holder.add_child(l)
 		_own(holder, g)
+
+
+# ---------------------------------------------------------------- concept
+func _concept() -> void:
+	var g := _group("Concept")
+	var cp: RefCounted = CP.new()
+	_window_frames(cp)
+	_ivy(cp)
+	_er_canopy(cp, g)
+	_ambulance(cp)
+	_tyres_and_leaves(cp)
+	_basement_lanterns(cp, g)
+	cp.flush(g, _root)
+
+
+## Frames, sills and crossbars on the windows; a third boarded over.
+func _window_frames(cp: RefCounted) -> void:
+	var wood := _mat(Color(0.42, 0.3, 0.2), 0.85)
+	var trim := _mat(Color(0.9, 0.86, 0.78), 0.7)
+	var faces := []
+	for fl in 3:
+		var wy := 4.0 + fl * 8.0
+		for i in 18:
+			var x := -92.0 + i * 10.8
+			if not (absf(x - 40.0) < 8.0 and fl == 0):
+				faces.append([Vector3(x, wy, 0.7), Vector3(0, 0, 1)])
+			faces.append([Vector3(x, wy, -220.7), Vector3(0, 0, -1)])
+		for i in 20:
+			var z := -212.0 + i * 10.8
+			faces.append([Vector3(-100.7, wy, z), Vector3(-1, 0, 0)])
+			if fl > 0 or z < -110.0:
+				faces.append([Vector3(100.7, wy, z), Vector3(1, 0, 0)])
+	for f in faces:
+		var p: Vector3 = f[0]
+		var n: Vector3 = f[1]
+		var b := Basis.looking_at(-n, Vector3.UP)   # +Z out of the wall
+		cp.part(CP.box(Vector3(6.8, 0.35, 0.5)), trim, Transform3D(b, p - Vector3(0, 2.0, 0)))
+		cp.part(CP.box(Vector3(6.6, 0.3, 0.3)), trim, Transform3D(b, p + Vector3(0, 1.95, 0)))
+		cp.part(CP.box(Vector3(0.18, 3.6, 0.2)), wood, Transform3D(b, p))
+		cp.part(CP.box(Vector3(6.0, 0.16, 0.2)), wood, Transform3D(b, p))
+		if rng.randf() < 0.3:
+			for k in 2:
+				cp.part(CP.box(Vector3(7.0, 0.5, 0.12)), wood, Transform3D(b * Basis(Vector3.BACK, 0.5 if k == 0 else -0.5), p + n * 0.15))
+
+
+## Ivy hanging off the roof edge down the walls (and some climbing up).
+func _ivy(cp: RefCounted) -> void:
+	var leaf := [_mat(Color(0.22, 0.38, 0.14), 0.9), _mat(Color(0.3, 0.45, 0.16), 0.9)]
+	for k in 70:
+		var face := k % 4
+		var p: Vector3
+		var n: Vector3
+		match face:
+			0:
+				p = Vector3(rng.randf_range(-96.0, 96.0), 0, 0.75)
+				n = Vector3(0, 0, 1)
+			1:
+				p = Vector3(-100.75, 0, rng.randf_range(-216.0, -4.0))
+				n = Vector3(-1, 0, 0)
+			2:
+				p = Vector3(100.75, 0, rng.randf_range(-216.0, -112.0))
+				n = Vector3(1, 0, 0)
+			_:
+				p = Vector3(rng.randf_range(-96.0, 96.0), 0, -220.75)
+				n = Vector3(0, 0, -1)
+		var top := 26.1
+		var l := rng.randf_range(5.0, 16.0)
+		var b := Basis.looking_at(-n, Vector3.UP)
+		var y := top
+		var x := 0.0
+		while y > top - l:
+			x += rng.randf_range(-0.25, 0.25)
+			cp.part(CP.box(Vector3(rng.randf_range(0.6, 1.4), 0.9, 0.15)), leaf[int(y) % 2], Transform3D(b, p + b.x * x + Vector3(0, y - 0.45, 0) + n * 0.05))
+			y -= 0.8
+
+
+## The canopy over the ER doors: a slab on two square pillars, ceiling
+## lights still on underneath, ivy over its edge.
+func _er_canopy(cp: RefCounted, g: Node) -> void:
+	var stone := CP.blocks(Color(0.84, 0.79, 0.7), Color(0.78, 0.73, 0.64), Color(0.6, 0.55, 0.48), Vector2(1.6, 0.8), 0.04)
+	var light := _mat(Color(1.0, 0.92, 0.75), 0.3, 0.0, 3.0)
+	var leaf := _mat(Color(0.24, 0.4, 0.15), 0.9)
+	var c := Vector3(40, GY, 8.0)
+	for sx: float in [-1.0, 1.0]:
+		var pp := c + Vector3(sx * 11.5, 0, 5.0)
+		if _road_clear(pp.x, pp.z) < 1.0:
+			pp.x += sx * (1.0 - _road_clear(pp.x, pp.z) + 0.5)
+		_solid_box("CanopyPillar", Vector3(1.8, 8.6, 1.8), Transform3D(Basis.IDENTITY, Vector3(pp.x, GY + 4.3, pp.z)), stone, g)
+		cp.part(CP.box(Vector3(1.9, 0.5, 1.9)), _mat(Color(0.25, 0.42, 0.62), 0.7), Transform3D(Basis.IDENTITY, Vector3(pp.x, GY + 1.6, pp.z)))
+	cp.part(CP.box(Vector3(26.0, 1.0, 15.0)), stone, Transform3D(Basis.IDENTITY, c + Vector3(0, 9.1, 0)))
+	for k in 3:
+		cp.part(CP.box(Vector3(3.0, 0.12, 0.8)), light, Transform3D(Basis.IDENTITY, c + Vector3(-7.0 + k * 7.0, 8.55, 1.0)))
+	_light("CanopyLight", c + Vector3(0, 7.0, 1.0), Color(1.0, 0.9, 0.72), 1.6, 16.0, g)
+	for k in 12:
+		var x := c.x - 12.5 + k * 2.2
+		var l := rng.randf_range(1.0, 3.5)
+		cp.part(CP.box(Vector3(1.0, l, 0.2)), leaf, Transform3D(Basis.IDENTITY, Vector3(x, c.y + 8.6 - l * 0.5, c.z + 7.6)))
+
+
+## An old ambulance in the lot, ivy and weeds over it.
+func _ambulance(cp: RefCounted) -> void:
+	for p: Vector3 in [Vector3(72, GY, 22), Vector3(10, GY, 24), Vector3(80, GY, 50)]:
+		if _road_clear(p.x, p.z) < 5.0:
+			continue
+		var b := Basis(Vector3.UP, 0.3)
+		var white := _mat(Color(0.9, 0.9, 0.86), 0.7)
+		var red := _mat(Color(0.8, 0.15, 0.12), 0.6)
+		var dark := _mat(Color(0.08, 0.08, 0.08), 0.6)
+		var leaf := _mat(Color(0.24, 0.4, 0.15), 0.9)
+		cp.part(CP.box(Vector3(2.6, 2.8, 4.6)), white, Transform3D(b, p + b * Vector3(0, 1.9, 1.0)))
+		cp.part(CP.box(Vector3(2.5, 1.8, 2.0)), white, Transform3D(b, p + b * Vector3(0, 1.4, -2.3)))
+		cp.part(CP.box(Vector3(2.62, 0.35, 4.62)), red, Transform3D(b, p + b * Vector3(0, 2.0, 1.0)))
+		cp.part(CP.box(Vector3(2.2, 0.8, 0.1)), dark, Transform3D(b, p + b * Vector3(0, 1.9, -3.32)))
+		cp.part(CP.box(Vector3(1.6, 0.3, 0.4)), _mat(Color(0.2, 0.4, 0.9), 0.4, 0.0, 0.6), Transform3D(b, p + b * Vector3(0, 3.45, -1.0)))
+		for wz: float in [-2.0, 2.2]:
+			for wx: float in [-1.0, 1.0]:
+				cp.part(CP.cyl(0.55, 0.4, 0.55, 10), dark, Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5), p + b * Vector3(wx * 1.25, 0.5, wz)))
+		for k in 8:
+			cp.part(CP.box(Vector3(rng.randf_range(0.5, 1.2), rng.randf_range(0.8, 2.2), 0.2)), leaf, Transform3D(b, p + b * Vector3(rng.randf_range(-1.0, 1.0), 1.0, 3.35)))
+			cp.part(CP.box(Vector3(0.2, rng.randf_range(0.8, 2.0), rng.randf_range(0.6, 1.4))), leaf, Transform3D(b, p + b * Vector3(1.35, 1.2, rng.randf_range(-1.5, 3.0))))
+		return
+
+
+## Tyre stacks outside the lot barriers and fallen leaves in drifts.
+func _tyres_and_leaves(cp: RefCounted) -> void:
+	var rubber := _mat(Color(0.07, 0.07, 0.07), 0.8)
+	var d := _nd("start", -40.0)
+	var k := 0
+	while d < _nd("er", -6.0):
+		var f := _frame(d)
+		for sd: float in [-1.0, 1.0]:
+			if (k + int(sd)) % 3 != 0:
+				continue
+			var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * sd * (_width_at(d) * 0.5 + 1.4)
+			if _road_clear(q.x, q.z) < 0.8:
+				continue
+			for t in rng.randi_range(2, 4):
+				cp.part(CP.cyl(0.7, 0.42, 0.7, 12), rubber, Transform3D(Basis.IDENTITY, Vector3(q.x, GY + 0.21 + t * 0.43, q.z)))
+		d += 9.0
+		k += 1
+	var leaf_cols := [_mat(Color(0.9, 0.5, 0.12), 0.8), _mat(Color(0.8, 0.3, 0.1), 0.8), _mat(Color(0.95, 0.75, 0.2), 0.8)]
+	for i in 900:
+		var x := rng.randf_range(-110.0, 150.0)
+		var z := rng.randf_range(2.0, 170.0)
+		var c := _road_clear(x, z)
+		if c < 0.6 or c > 10.0:
+			continue
+		cp.part(CP.box(Vector3(0.3, 0.02, 0.22)), leaf_cols[i % 3], Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(x, GY + 0.04, z)))
+
+
+## Caged lanterns on the basement walls.
+func _basement_lanterns(cp: RefCounted, g: Node) -> void:
+	var glow := _mat(Color(1.0, 0.72, 0.38), 0.4, 0.0, 3.0)
+	var iron := _mat(Color(0.1, 0.1, 0.1), 0.5, 0.6)
+	var d := _nd("basement", -20.0)
+	var k := 0
+	var lights := 0
+	while d < _nd("boilers", 30.0):
+		var f := _frame(d)
+		var s := 1.0 if k % 2 == 0 else -1.0
+		var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 1.0) + Vector3(0, 3.0, 0)
+		cp.part(CP.box(Vector3(0.5, 0.7, 0.5)), glow, Transform3D(Basis.IDENTITY, q))
+		cp.part(CP.cyl(0.38, 0.2, 0.3, 6), iron, Transform3D(Basis.IDENTITY, q + Vector3(0, 0.45, 0)))
+		if lights < 8 and k % 2 == 0:
+			_light("BasementLantern%d" % lights, q, Color(1.0, 0.7, 0.4), 1.4, 12.0, g)
+			lights += 1
+		d += 14.0
+		k += 1
