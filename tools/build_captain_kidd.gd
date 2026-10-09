@@ -650,7 +650,7 @@ func _concept() -> void:
 	_glow = _mat(Color(1.0, 0.72, 0.36), 0.3, 0.0, 2.4)
 	_planks = _tex_mat(Color(0.72, 0.55, 0.38), "planks", 0.25, 0.85)
 	_white = _mat(Color(0.95, 0.94, 0.9), 0.7)
-	_foam = _mat(Color(0.97, 0.99, 1.0, 0.55), 0.6)
+	_foam = _mat(Color(0.97, 0.99, 1.0, 0.32), 0.6)
 	_foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_foam.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for i in 6:
@@ -813,7 +813,7 @@ func _foam_ring(p: Vector3, r: float) -> void:
 	if _sea_g == null:
 		_sea_g = _root.get_node("Sea") as Node3D
 	var t := TorusMesh.new()
-	t.inner_radius = 0.75
+	t.inner_radius = 0.84
 	t.outer_radius = 1.0
 	t.rings = 12
 	t.ring_segments = 3
@@ -1167,7 +1167,7 @@ func _wreck(g0: Node) -> void:
 	m.set_shader_parameter("port_step", 5.0)
 	m.set_shader_parameter("port_x0", -18.0)
 	m.set_shader_parameter("port_x1", 14.0)
-	var xf := Transform3D(Basis(Vector3.UP, 0.75) * Basis(Vector3.RIGHT, 0.3) * Basis(Vector3.FORWARD, -0.08), Vector3(-212, SEA_Y - 2.4, -196))
+	var xf := Transform3D(Basis(Vector3.UP, 0.75) * Basis(Vector3.RIGHT, 0.38) * Basis(Vector3.FORWARD, -0.1), Vector3(-212, SEA_Y - 2.8, -196))
 	var root := Node3D.new()
 	root.name = "WreckHull"
 	root.transform = xf
@@ -1183,11 +1183,11 @@ func _wreck(g0: Node) -> void:
 	mast.transform = Transform3D(Basis(Vector3.FORWARD, 0.22), Vector3(-6, 5.0, 0))
 	_own(mast, root)
 	_own(_mi("Pole", _cyl(0.55, 24.0, 0.4, 8), _wood_dark, Transform3D(Basis.IDENTITY, Vector3(0, 12.0, 0))), mast)
-	_own(_mi("Yard", _cyl(0.25, 15.0, -1.0, 6), _wood_dark, Transform3D(Basis(Vector3.UP, 0.25) * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.FORWARD, 0.25), Vector3(0, 18.0, 0))), mast)
-	_own(_mi("Sail", _sail_mesh(13.5, 9.0, 1.2), _cloth_mat("kidd_sail_skull"), Transform3D(Basis(Vector3.UP, 0.25) * Basis(Vector3.RIGHT, -0.25), Vector3(0.4, 18.0, 0))), mast)
+	_own(_mi("Yard", _cyl(0.25, 15.0, -1.0, 6), _wood_dark, Transform3D(Basis(Vector3.UP, -0.75) * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.FORWARD, 0.25), Vector3(0, 18.0, 0))), mast)
+	_own(_mi("Sail", _sail_mesh(13.5, 9.0, 1.2), _cloth_mat("kidd_sail_skull"), Transform3D(Basis(Vector3.UP, -0.75) * Basis(Vector3.RIGHT, -0.25), Vector3(0.4, 18.0, 0))), mast)
 	_own(_mi("Nest", _cyl(1.4, 1.5, 1.6, 10), _wood_dark, Transform3D(Basis.IDENTITY, Vector3(0, 21.5, 0))), mast)
 	_own(_mi("NestGold", _cyl(1.62, 0.25, -1.0, 10), _gold, Transform3D(Basis.IDENTITY, Vector3(0, 22.2, 0))), mast)
-	_own(_mi("Flag", _sail_mesh(4.0, 2.4, 0.4), _cloth_mat("kidd_flag"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-2.0, 24.6, 0))), mast)
+	_own(_mi("Flag", _sail_mesh(4.0, 2.4, 0.4), _cloth_mat("kidd_flag"), Transform3D(Basis(Vector3.UP, PI * 0.5 - 0.75), Vector3(-1.4, 24.6, 1.4))), mast)
 	_own(_mi("Stump", _cyl(0.5, 6.0, 0.35, 8), _wood_dark, Transform3D(Basis(Vector3.RIGHT, 0.3), Vector3(10, 7.5, 0))), root)
 	_own(_mi("Bowsprit", _cyl(0.35, 10.0, 0.2, 6), _wood_dark, Transform3D(Basis(Vector3.FORWARD, PI * 0.5 - 0.3), Vector3(26, 7.5, 0))), root)
 	# Rocks and foam round it, and floating wreckage.
@@ -1199,7 +1199,6 @@ func _wreck(g0: Node) -> void:
 		var q := c + Vector3(cos(a) * r, 0, sin(a) * r)
 		_rock(Vector3(q.x, SEA_Y - size * 0.3, q.z), size, k % 2 == 0)
 		_foam_ring(Vector3(q.x, SEA_Y + 0.05, q.z), size * 0.75)
-	_foam_ring(Vector3(c.x, SEA_Y + 0.05, c.z), 22.0)
 	for k in 6:
 		var q := c + Vector3(rng.randf_range(-30, 30), 0, rng.randf_range(-30, 30))
 		_part(_box(Vector3(rng.randf_range(2, 5), 0.3, 0.6)), _wood_dark, Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(q.x, SEA_Y + 0.1, q.z)))
