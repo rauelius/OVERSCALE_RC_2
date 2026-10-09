@@ -53,6 +53,12 @@ var _guard: SurfaceTool
 	set(v):
 		asphalt_tint = v
 		_queue_rebuild()
+## Brightens the asphalt styles (0, 6) by this much (Zen Leaf's indoor
+## asphalt is a mid grey, not charcoal).
+@export var asphalt_gain := 1.0:
+	set(v):
+		asphalt_gain = v
+		_queue_rebuild()
 @export var barrier_height := 1.4:
 	set(v):
 		barrier_height = v
@@ -415,6 +421,7 @@ func _rebuild() -> void:
 		mat_top.shader = ROAD_SHADER
 		mat_top.set_shader_parameter("style", int(style))
 		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
+		mat_top.set_shader_parameter("asphalt_gain", asphalt_gain)
 		mat_top.set_shader_parameter("hazard", edge_a)
 		mat_top.set_shader_parameter("hazard_b", edge_b)
 		set_detail(mat_top)

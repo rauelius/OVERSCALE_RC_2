@@ -473,6 +473,7 @@ func _road_node(node_name: String, samples: Array, parent: Node, thickness := 1.
 	road.set("point_widths", widths)
 	if not LOOK.is_empty():
 		road.set("asphalt_tint", LOOK.get("asphalt", Color(0.6, 0.69, 0.92)))
+		road.set("asphalt_gain", float(LOOK.get("asphalt_gain", 1.0)))
 		if LOOK.get("kerbs", false):
 			road.set("barrier_style", 1)
 		if LOOK.has("plank_edges"):

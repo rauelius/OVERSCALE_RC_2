@@ -19,6 +19,7 @@ uniform vec3 asphalt : source_color = vec3(0.045, 0.045, 0.055);
 // Multiplies the asphalt styles (0, 6) only, not the paint: tracks with the
 // newer warm lighting cool the road so it stays charcoal, not tan.
 uniform vec3 asphalt_tint : source_color = vec3(1.0);
+uniform float asphalt_gain = 1.0;
 uniform vec3 paint : source_color = vec3(0.93, 0.93, 0.9);
 uniform vec3 wood : source_color = vec3(0.62, 0.42, 0.24);
 uniform vec3 hazard : source_color = vec3(1.0, 0.78, 0.1);
@@ -69,7 +70,7 @@ void fragment() {
 		float grain = use_detail ? 0.0 : hash(floor(vec2(x, d) * 3.0)) * 0.015;
 		vec3 col = base + vec3(grain);
 		if (style == 0) {
-			col *= asphalt_tint;
+			col *= asphalt_tint * asphalt_gain;
 		}
 		float lines = max(band(x, edge_inset, line_width * 0.5), band(x, w - edge_inset, line_width * 0.5));
 		float lanes = max(1.0, floor(w / lane_width + 0.5));
@@ -329,9 +330,9 @@ void fragment() {
 		float vein = 1.0 - smoothstep(0.15, 0.55, c);
 		float side_v = band(fract((d - c * 0.9) / 5.0), 0.5, 0.04) * smoothstep(0.6, 1.2, c);
 		float n = noise2(vec2(x, d) * 0.3) * 0.5 + noise2(vec2(x, d) * 1.6) * 0.2;
-		vec3 leaf = mix(vec3(0.12, 0.38, 0.12), vec3(0.2, 0.55, 0.18), n);
-		leaf = mix(leaf, vec3(0.08, 0.26, 0.08), smoothstep(w * 0.35, w * 0.5, c));
-		vec3 vein_col = vec3(0.55, 0.85, 0.35);
+		vec3 leaf = mix(vec3(0.24, 0.5, 0.13), vec3(0.36, 0.62, 0.19), n);
+		leaf = mix(leaf, vec3(0.14, 0.36, 0.09), smoothstep(w * 0.32, w * 0.5, c));
+		vec3 vein_col = vec3(0.74, 0.9, 0.48);
 		vec3 col = mix(leaf, vein_col, max(vein, side_v * 0.7));
 		ALBEDO = col;
 		EMISSION = vein_col * (vein * 0.35 + side_v * 0.25) * (0.7 + 0.3 * sin(TIME * 1.5 + d * 0.05));
