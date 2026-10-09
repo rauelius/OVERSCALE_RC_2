@@ -7,8 +7,14 @@ extends "res://tools/track_kit.gd"
 ## swinging timber, round the hearth) → down into the flooded cellar (dry
 ## ramp, or the black-water tunnel) → the graveyard → back through the
 ## woods. A black dog watches from the marsh, and again from the graves.
+## Concept pass (M7c, Oct 9; design/concepts/dudleytown.jpg): a stormy
+## golden dusk (was a grey photo sky with its hills showing); mossy dressed
+## fieldstone; the boardwalk's edges orange and white, lanterns along it;
+## the manor's ruin with chimneys, gables, bare rafters, ivy and warm-lit
+## windows; dead trees, mushrooms, a lit stone culvert by the marsh.
 ## Run: godot --headless --path . --script res://tools/build_dudleytown.gd
 
+const CP := preload("res://tools/concept_parts.gd")
 const MARSH := Rect2(180, 60, 140, 155)     # x, z, w, d
 const MARSH_Y := -0.1
 const MANOR := Rect2(318, 128, 86, 76)
@@ -35,9 +41,10 @@ func _configure() -> void:
 		"marsh_zone": Vector4(MARSH.position.x, MARSH.position.y, MARSH.end.x, MARSH.end.y), "marsh": Color(0.24, 0.26, 0.15)}
 	SKY = {"top": Color(0.32, 0.34, 0.38), "horizon": Color(0.5, 0.52, 0.54), "ground": Color(0.18, 0.18, 0.16), "saturation": 0.4}
 	SUN = {"color": Color(0.82, 0.86, 0.92), "energy": 0.42, "rot": Vector3(-58, 30, 0)}
-	LOOK = {"sky": "victoria_sunset", "warmth": 0.4, "sky_energy": 1.6, "ambient": 0.5, "saturation": 0.7, "nature": true}
+	LOOK = {"sky": "belfast_sunset_puresky", "warmth": 0.7, "sky_energy": 0.7, "ambient": 0.45, "saturation": 1.05, "min_sun": 16.0, "nature": true,
+		"plank_edges": [Color(0.95, 0.42, 0.12), Color(0.95, 0.94, 0.9)]}
 	AMBIENT = 0.42
-	FOG = {"color": Color(0.42, 0.45, 0.47), "density": 0.0075}
+	FOG = {"color": Color(0.34, 0.32, 0.28), "density": 0.006}
 	# (No checkpoints in the graveyard: the cursed passage skips it.)
 	CHECKPOINTS = ["start", "forest", "village", "well", "marsh_in", "bw_mid", "manor_in", "hearth", "cellar", "return", "return_w"]
 	PADS = [["forest", 10.0, 0.0], ["return", 0.0, 0.0], ["return_w", 20.0, 0.0]]
@@ -217,6 +224,7 @@ func _features() -> void:
 	_strange()
 	_mud()
 	_village_turn()
+	_concept()
 
 
 ## Like _edge_walls, but leaves out any piece that would poke into the road
@@ -253,15 +261,12 @@ func _safe_walls(node_name: String, d0: float, d1: float, side: float, height: f
 		_solid_box("W%d" % i, Vector3(thick, top - low, len), Transform3D(Basis.looking_at(flat.normalized(), Vector3.UP), Vector3(mid.x, (low + top) * 0.5, mid.z)), mat, g)
 
 
+## (Concept pass: dressed grey fieldstone, the moss is laid on top.)
+var _field_m: Material
 func _fieldstone() -> Material:
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/rock.gdshader")
-	m.set_shader_parameter("deep", Color(0.25, 0.25, 0.24))
-	m.set_shader_parameter("burnt", Color(0.34, 0.33, 0.31))
-	m.set_shader_parameter("bright", Color(0.42, 0.41, 0.38))
-	m.set_shader_parameter("gold", Color(0.36, 0.38, 0.32))
-	m.set_shader_parameter("layer_size", 0.6)
-	return m
+	if _field_m == null:
+		_field_m = CP.blocks(Color(0.42, 0.41, 0.38), Color(0.33, 0.33, 0.31), Color(0.2, 0.21, 0.18), Vector2(0.7, 0.36), 0.07)
+	return _field_m
 
 
 func _loop_at(node_name: String, file: String, pos: Vector3, db: float, unit: float, parent: Node) -> void:
@@ -437,6 +442,8 @@ func _marsh() -> void:
 	water.set_shader_parameter("shallow", Color(0.1, 0.12, 0.09))
 	water.set_shader_parameter("deep", Color(0.05, 0.06, 0.05))
 	water.set_shader_parameter("shore_point", MARSH.get_center())
+	water.set_shader_parameter("rough", 0.45)
+	water.set_shader_parameter("spec", 0.25)
 	var q := PlaneMesh.new()
 	q.size = MARSH.size + Vector2(40, 40)
 	_own(_mi("MarshWater", q, water, Transform3D(Basis.IDENTITY, Vector3(MARSH.get_center().x, MARSH_Y, MARSH.get_center().y))), g)
@@ -955,3 +962,186 @@ func _plane(size: Vector2) -> PlaneMesh:
 	var q := PlaneMesh.new()
 	q.size = size
 	return q
+
+
+# ---------------------------------------------------------------- concept
+func _concept() -> void:
+	var g := _group("Concept")
+	var cp: RefCounted = CP.new()
+	_moss_on_walls(cp)
+	_boardwalk_lanterns(cp, g)
+	_manor_dress(cp, g)
+	_dead_trees(cp)
+	_mushrooms(cp)
+	_culvert(cp, g)
+	cp.flush(g, _root)
+
+
+## Moss along the tops of every stone wall, ruin and foundation.
+func _moss_on_walls(cp: RefCounted) -> void:
+	var moss := _mat(Color(0.24, 0.32, 0.12), 0.95)
+	var stack: Array = [_root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		var sb := n as StaticBody3D
+		if sb == null or sb.get_child_count() < 2:
+			continue
+		var mi := sb.get_child(1) as MeshInstance3D
+		if mi == null or mi.material_override != _fieldstone() or not (mi.mesh is BoxMesh):
+			continue
+		var sz := (mi.mesh as BoxMesh).size
+		if sz.y > 16.0:
+			continue
+		var xf := sb.global_transform if sb.is_inside_tree() else sb.transform
+		# (Groups sit at the origin: the body's own transform is enough.)
+		cp.part(CP.box(Vector3(sz.x + 0.1, 0.22, sz.z + 0.1)), moss, Transform3D(xf.basis, xf.origin + xf.basis.y * (sz.y * 0.5 + 0.06)))
+		if rng.randf() < 0.15:
+			cp.part(CP.box(Vector3(sz.x + 0.06, sz.y * 0.35, minf(sz.z, 1.2))), moss, Transform3D(xf.basis, xf.origin + xf.basis.y * (sz.y * 0.25) + xf.basis.z * rng.randf_range(-0.3, 0.3) * sz.z + xf.basis.x * 0.02))
+
+
+## Lanterns on posts along the boardwalk, alternating sides.
+func _boardwalk_lanterns(cp: RefCounted, g: Node) -> void:
+	var post := _mat(Color(0.22, 0.17, 0.12), 0.9)
+	var glow := _mat(Color(1.0, 0.72, 0.38), 0.4, 0.0, 3.5)
+	var iron := _mat(Color(0.08, 0.08, 0.08), 0.5, 0.6)
+	var d := _nd("boardwalk", 8.0)
+	var k := 0
+	var lights := 0
+	while d < _nd("manor_in", -10.0):
+		var f := _frame(d)
+		var s := 1.0 if k % 2 == 0 else -1.0
+		var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 0.5)
+		if _road_clear(p.x, p.z) > 0.3:
+			var gy := minf(_ground_at(p.x, p.z), p.y - 0.4)
+			var ph := p.y + 2.6 - gy
+			cp.part(CP.box(Vector3(0.28, ph, 0.28)), post, Transform3D(Basis.IDENTITY, Vector3(p.x, gy + ph * 0.5, p.z)))
+			cp.part(CP.box(Vector3(0.42, 0.55, 0.42)), glow, Transform3D(Basis.IDENTITY, Vector3(p.x, p.y + 2.95, p.z)))
+			cp.part(CP.cyl(0.36, 0.3, 0.05, 4), iron, Transform3D(Basis(Vector3.UP, PI * 0.25), Vector3(p.x, p.y + 3.38, p.z)))
+			if lights < 12 and k % 2 == 0:
+				_light("BoardwalkLamp%d" % lights, Vector3(p.x, p.y + 2.95, p.z), Color(1.0, 0.68, 0.36), 1.3, 11.0, g)
+				lights += 1
+		d += 16.0
+		k += 1
+
+
+## The manor: chimneys at the corners, gable ends with bare rafters on the
+## shell, ivy, windows glowing where someone (something) left a lamp.
+func _manor_dress(cp: RefCounted, g: Node) -> void:
+	var stone := _fieldstone()
+	var wood := _mat(Color(0.24, 0.17, 0.11), 0.95)
+	var ivy := _mat(Color(0.2, 0.34, 0.12), 0.95)
+	var warm := _mat(Color(1.0, 0.66, 0.32), 0.4, 0.0, 2.6)
+	var dark := _mat(Color(0.05, 0.05, 0.05), 0.9)
+	var m := MANOR
+	var corners := [Vector2(m.position.x + 3.0, m.position.y + 3.0), Vector2(m.end.x - 3.0, m.position.y + 3.0), Vector2(m.end.x - 3.0, m.end.y - 3.0), Vector2(m.position.x + 3.0, m.end.y - 3.0)]
+	for c: Vector2 in corners:
+		if _road_clear(c.x, c.y) < 4.0:
+			continue
+		var gy := _ground_at(c.x, c.y)
+		cp.part(CP.box(Vector3(3.2, 18.0, 3.2)), stone, Transform3D(Basis.IDENTITY, Vector3(c.x, gy + 9.0, c.y)))
+		for k in 2:
+			cp.part(CP.cyl(0.55, 1.6, 0.5, 8), _mat(Color(0.45, 0.25, 0.18), 0.9), Transform3D(Basis.IDENTITY, Vector3(c.x - 0.7 + k * 1.4, gy + 18.8, c.y)))
+	# Gables with rafters along the back (north) wall of the shell.
+	var z := m.end.y
+	var x := m.position.x + 10.0
+	while x < m.end.x - 8.0:
+		if _road_clear(x, z) > 5.0:
+			var gy := _ground_at(x, z)
+			var tri := PrismMesh.new()
+			tri.size = Vector3(10.0, 6.0, 1.4)
+			cp.part(tri, stone, Transform3D(Basis.IDENTITY, Vector3(x, gy + 14.0, z)))
+			cp.part(CP.box(Vector3(10.0, 11.0, 1.4)), stone, Transform3D(Basis.IDENTITY, Vector3(x, gy + 5.5, z)))
+			for r in 4:
+				var rx := x - 4.0 + r * 2.7
+				var top := Vector3(x, gy + 16.5, z - 4.0)
+				cp.beam(Vector3(rx, gy + 11.0, z - 0.4), top + Vector3(rx - x, 0, 0) * 0.3, 0.16, wood, 4)
+			# Two windows, one lit.
+			for wx: float in [-2.5, 2.5]:
+				cp.part(CP.box(Vector3(1.4, 2.2, 0.08)), warm if wx < 0.0 else dark, Transform3D(Basis.IDENTITY, Vector3(x + wx, gy + 7.0, z - 0.75)))
+				cp.part(CP.box(Vector3(1.4, 2.2, 0.08)), dark if wx < 0.0 else warm, Transform3D(Basis.IDENTITY, Vector3(x + wx, gy + 7.0, z + 0.75)))
+			# Ivy down one side.
+			cp.part(CP.box(Vector3(rng.randf_range(1.2, 2.2), rng.randf_range(4.0, 8.0), 1.6)), ivy, Transform3D(Basis.IDENTITY, Vector3(x + rng.randf_range(-3.0, 3.0), gy + 4.0, z)))
+		x += 14.0
+	_light("ManorWindowGlow", Vector3(m.get_center().x, 6.0, m.end.y - 4.0), Color(1.0, 0.62, 0.3), 1.4, 18.0, g)
+
+
+## Bare dead trees round the marsh and the village.
+func _dead_trees(cp: RefCounted) -> void:
+	var bark := _mat(Color(0.25, 0.21, 0.17), 0.95)
+	var n := 0
+	for _tries in 2000:
+		if n >= 45:
+			break
+		var x := rng.randf_range(MARSH.position.x - 40.0, MARSH.end.x + 60.0)
+		var z := rng.randf_range(-40.0, MARSH.end.y + 40.0)
+		if _road_clear(x, z) < 4.0 or _rect_dist(x, z, MANOR) < 4.0:
+			continue
+		var gy := _ground_at(x, z)
+		var h := rng.randf_range(7.0, 13.0)
+		var base := Vector3(x, gy - 0.3, z)
+		var top := base + Vector3(rng.randf_range(-0.6, 0.6), h, rng.randf_range(-0.6, 0.6))
+		cp.beam(base, top, h * 0.035, bark, 6)
+		for b in 5:
+			var t := rng.randf_range(0.45, 0.9)
+			var p0 := base.lerp(top, t)
+			var a := rng.randf() * TAU
+			var l := h * rng.randf_range(0.2, 0.4)
+			var p1 := p0 + Vector3(cos(a) * l, l * rng.randf_range(0.3, 0.8), sin(a) * l)
+			cp.beam(p0, p1, h * 0.012, bark, 4)
+			var p2 := p1 + Vector3(cos(a + 0.6) * l * 0.4, l * 0.35, sin(a + 0.6) * l * 0.4)
+			cp.beam(p1, p2, h * 0.007, bark, 4)
+		n += 1
+
+
+## Clusters of mushrooms by the road.
+func _mushrooms(cp: RefCounted) -> void:
+	var stem := _mat(Color(0.9, 0.86, 0.78), 0.8)
+	var caps := [_mat(Color(0.75, 0.18, 0.12), 0.6), _mat(Color(0.55, 0.38, 0.22), 0.7), _mat(Color(0.85, 0.7, 0.45), 0.7)]
+	var d := 10.0
+	var k := 0
+	while d < road_len - 10.0:
+		if rng.randf() < 0.35:
+			var f := _frame(d)
+			var s := 1.0 if rng.randf() < 0.5 else -1.0
+			var c: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + rng.randf_range(1.5, 4.0))
+			if _road_clear(c.x, c.z) > 1.0:
+				for j in rng.randi_range(2, 5):
+					var q := c + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.6, 0.6))
+					var gy := _ground_at(q.x, q.z)
+					var hh := rng.randf_range(0.2, 0.5)
+					cp.part(CP.cyl(0.05, hh, 0.04, 6), stem, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + hh * 0.5, q.z)))
+					var r := rng.randf_range(0.12, 0.26)
+					var cap := SphereMesh.new()
+					cap.radius = r
+					cap.height = r
+					cap.is_hemisphere = true
+					cap.radial_segments = 8
+					cap.rings = 3
+					cp.part(cap, caps[k % caps.size()], Transform3D(Basis.IDENTITY, Vector3(q.x, gy + hh, q.z)))
+			k += 1
+		d += 9.0
+
+
+## A stone culvert under the bank by the marsh, a lamp glowing inside.
+func _culvert(cp: RefCounted, g: Node) -> void:
+	var stone := _fieldstone()
+	var dark := _mat(Color(0.03, 0.03, 0.03), 0.9)
+	var glow := _mat(Color(1.0, 0.65, 0.3), 0.4, 0.0, 3.0)
+	for _tries in 300:
+		var x := rng.randf_range(MARSH.position.x - 6.0, MARSH.position.x + 10.0)
+		var z := rng.randf_range(MARSH.position.y + 20.0, MARSH.end.y - 20.0)
+		if _road_clear(x, z) < 6.0:
+			continue
+		var gy := _ground_at(x, z)
+		var b := Basis(Vector3.UP, PI * 0.5)
+		var p := Vector3(x, gy, z)
+		cp.part(CP.box(Vector3(9.0, 4.5, 2.0)), stone, Transform3D(b, p + Vector3(0, 1.5, 0)))
+		cp.part(CP.box(Vector3(2.6, 2.2, 0.1)), dark, Transform3D(b, p + b * Vector3(0, 1.0, 1.02)))
+		cp.part(CP.cyl(1.3, 0.1, 1.3, 12), dark, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), p + b * Vector3(0, 2.1, 1.02)))
+		cp.part(CP.box(Vector3(0.4, 0.5, 0.1)), glow, Transform3D(b, p + b * Vector3(0, 1.2, 1.05)))
+		for k in 5:
+			cp.part(CP.box(Vector3(0.08, 2.4, 0.08)), _mat(Color(0.12, 0.1, 0.08), 0.6, 0.5), Transform3D(b, p + b * Vector3(-1.0 + k * 0.5, 1.2, 1.1)))
+		_light("CulvertGlow", p + b * Vector3(0, 1.4, 2.0), Color(1.0, 0.6, 0.3), 1.2, 9.0, g)
+		return

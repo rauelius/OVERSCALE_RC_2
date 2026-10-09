@@ -6,6 +6,8 @@ shader_type spatial;
 uniform vec3 shallow : source_color = vec3(0.24, 0.55, 0.56);
 uniform vec3 deep : source_color = vec3(0.06, 0.26, 0.42);
 uniform vec2 shore_point = vec2(150.0, 25.0);   // roughly where the beach is
+uniform float rough = 0.12;   // (Dudleytown's marsh: duller, less sky in it)
+uniform float spec = 0.6;
 
 varying vec3 world_pos;
 
@@ -42,7 +44,7 @@ void fragment() {
 	vec3 col = mix(shallow, deep, clamp(far * 0.85 + (h0 - 0.5) * 0.4, 0.0, 1.0));
 	col *= 0.92 + fine * 0.14;
 	ALBEDO = col;
-	ROUGHNESS = 0.12;
-	SPECULAR = 0.6;
+	ROUGHNESS = rough;
+	SPECULAR = spec;
 	NORMAL_MAP = normalize(vec3(0.5 + (h0 - hx) * 3.0 + (fine - 0.5) * 0.08, 0.5 + (h0 - hz) * 3.0 + (fine - 0.5) * 0.08, 1.0));
 }
