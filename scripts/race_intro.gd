@@ -278,9 +278,17 @@ func _build_flight(track_root: Node3D, route: Path3D, start: Transform3D) -> voi
 		if score > best_score:
 			best_score = score
 			best_from = from
+	# A track can choose its own stretch (meta "intro_from": a distance
+	# along the main road) and height ("intro_height"), e.g. City Hall's
+	# trees and cemetery instead of its open roof.
+	if track_root.has_meta("intro_from"):
+		best_from = float(track_root.get_meta("intro_from"))
+		best_score = 7.0
 	var aerial := best_score >= 7.0
 	flight_kind = "aerial" if aerial else "low"
 	var height := 24.0 if aerial else 12.0
+	if track_root.has_meta("intro_height"):
+		height = float(track_root.get_meta("intro_height"))
 	var side_off := 16.0 if aerial else 0.0
 	var n := 48
 	var raw: Array = []      # [road point, wanted camera point, look point]

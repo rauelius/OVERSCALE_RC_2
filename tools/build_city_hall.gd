@@ -183,6 +183,10 @@ func _features() -> void:
 	_alley_and_shop()
 	_cemetery()
 	_concept()
+	# The intro's drone flight: along the cemetery's tree-lined carriage
+	# road and in past the plaza's trees (it picked the open roof before).
+	_root.set_meta("intro_from", _nd("cemetery", -50.0))
+	_root.set_meta("intro_height", 13.0)
 
 
 var _brick_m: ShaderMaterial
