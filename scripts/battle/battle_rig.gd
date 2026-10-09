@@ -49,11 +49,22 @@ var _flash := 0.0
 var _jam_until := 0
 var _push_budget := 1.0
 var _push_ms := 0
+## Lives (Oct 8, Rauel): solo, you have 5 and the AI 1; with 2-3 players
+## everyone has 5. Set by the BattleManager.
+var lives := 1
+var max_lives := 1
+var out := false                 # wrecked with no lives left
+var guard_t := 0.0               # just back in: can't be hurt for a moment
+var _layer := 1
+var _mask := 1
+var _smoke: Node3D
 
 
 func _ready() -> void:
 	car = get_parent() as RCCar
 	car.battle = self
+	_layer = car.collision_layer
+	_mask = car.collision_mask
 	car.add_to_group("battle_cars")
 	var b: Array = BUILD.get(car.driver_id, [1.0, 1.0, 1.0])
 	armor = float(b[0])
@@ -73,6 +84,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if guard_t > 0.0:
+		guard_t -= delta
+		car.visible = guard_t <= 0.0 or fmod(guard_t, 0.24) < 0.14
 	if wrecked:
 		return
 	_flash = maxf(_flash - delta, 0.0)
@@ -184,7 +198,7 @@ func is_jammed() -> bool:
 
 ## Take a hit. `push` is a shove (knockback). True if it landed.
 func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") -> bool:
-	if wrecked or invulnerable or amount <= 0.0:
+	if wrecked or invulnerable or guard_t > 0.0 or amount <= 0.0:
 		return false
 	if by != null and by != car and team >= 0 and is_instance_valid(by):
 		var obr: Node = by.get("battle")
@@ -230,7 +244,11 @@ func flashing() -> bool:
 func wreck(by: Node, source := "") -> void:
 	if wrecked or invulnerable:
 		return   # (the countdown, or the round's over: nobody's wrecked now)
+	if guard_t > 0.0 and source != "drop" and source != "fall":
+		return
 	wrecked = true
+	lives = maxi(lives - 1, 0)
+	out = lives <= 0
 	health = 0.0
 	if by == null:
 		by = last_hit_by
@@ -250,7 +268,30 @@ func wreck(by: Node, source := "") -> void:
 	smoke.gravity = Vector3(0, 3, 0)
 	car.add_child(smoke)
 	smoke.emitting = true
+	_smoke = smoke
 	wrecked_by.emit(by, source)
+
+
+## Back in for the next life at `xf`: full health, empty meters and ammo
+## (the doc's restart rule), a couple of seconds no one can hurt you
+## (the car blinks).
+func revive(xf: Transform3D) -> void:
+	wrecked = false
+	health = 100.0
+	special = 0.0
+	for k in ammo:
+		ammo[k] = 0
+	car.boost = 0.0
+	last_hit_by = null
+	if _smoke and is_instance_valid(_smoke):
+		_smoke.queue_free()
+	_smoke = null
+	car.collision_layer = _layer
+	car.collision_mask = _mask
+	car.respawn_speed = 0.0
+	car.warp_to(xf)
+	car.controls_enabled = true
+	guard_t = 2.5
 
 
 ## The reset button in this mode: no respawn, just back on its wheels

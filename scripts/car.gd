@@ -367,8 +367,8 @@ var bot := false
 var bot_input := {}
 var _bot_now := {}
 var _bot_last := {}
-## Weapons: "" (none), "dart", "balloon", "shield", "gum", "surge", "drone"
-## or "sus". See weapons.gd.
+## Weapons: "" (none), "dart", "balloon", "shield", "gum", "surge", "drone",
+## "sus", "slam" or "tornado". See weapons.gd.
 var item := ""
 ## Seconds of shield left (0 = none).
 var shield_left := 0.0
@@ -703,6 +703,10 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var throttle := _strength("accelerate") - _strength("brake")
+	if battle != null:
+		# Battlesville (Oct 8, Rauel): the left stick up is an extra gas
+		# pedal, down an extra brake.
+		throttle = maxf(_strength("accelerate"), _strength("pitch_down")) - maxf(_strength("brake"), _strength("pitch_up"))
 	if stunt != null:
 		throttle = float(stunt.call("throttle", throttle))   # (always rolling forward)
 	var steer := _axis("steer_right", "steer_left")
@@ -1083,6 +1087,12 @@ func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 
 func _air_flip(delta: float) -> bool:
 	var pitch := _strength("pitch_down") - _strength("pitch_up")
+	if battle != null:
+		# Battlesville: the stick is the gas and brake; in the air it only
+		# tips the nose a little (no flips in this mode).
+		if absf(_trick_pitch) > 0.45 and signf(-pitch) == signf(_trick_pitch):
+			pitch = 0.0
+		pitch *= 0.4
 	if absf(pitch) < 0.15:
 		return false
 	var origin := global_position + Vector3.UP * 0.5

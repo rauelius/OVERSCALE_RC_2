@@ -42,7 +42,7 @@ var _items_on := false
 var _roll_left := 0.0
 var _roll_item := ""
 var _roll_tick := 0.0
-const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus"]
+const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado"]
 var _center_timer := 0.0
 var _split_timer := 0.0
 var _lap_box: Control

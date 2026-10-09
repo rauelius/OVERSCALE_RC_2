@@ -2182,12 +2182,12 @@ roughness = 0.6
 [sub_resource type="BoxMesh" id="BoxMesh_whcrx"]
 size = Vector3(60, 18, 40)
 
-[node name="MeridenMarkhamAirport" type="Node3D" unique_id=235883995]
+[node name="MeridenMarkhamAirport" type="Node3D" unique_id=423147040]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1697300364]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=446117619]
 environment = SubResource("Environment_64g1o")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1198216247]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1099108614]
 transform = Transform3D(-0.34202006, 0.35201508, -0.8712679, 0, 0.92718387, 0.3746066, 0.9396927, 0.12812297, -0.3171155, 0, 0, 0)
 light_color = Color(1, 0.77250004, 0.495, 1)
 light_energy = 1.9
@@ -2197,320 +2197,321 @@ shadow_blur = 1.5
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 260.0
 
-[node name="Airport" type="Node3D" parent="." unique_id=607454275]
+[node name="Airport" type="Node3D" parent="." unique_id=1062220307]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 
-[node name="Grass" type="StaticBody3D" parent="Airport" unique_id=1740131470]
+[node name="Grass" type="StaticBody3D" parent="Airport" unique_id=831650432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.02, 0)
 metadata/surface = "grass"
 
-[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="Airport/Grass" unique_id=602619615]
+[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="Airport/Grass" unique_id=2144251720]
 shape = SubResource("BoxShape3D_wgjy5")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Grass" unique_id=679707777]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Grass" unique_id=588738214]
 material_override = SubResource("StandardMaterial3D_h1wmn")
 mesh = SubResource("BoxMesh_7wclb")
 
-[node name="HangarFloor" type="StaticBody3D" parent="Airport" unique_id=1282624148]
+[node name="HangarFloor" type="StaticBody3D" parent="Airport" unique_id=1993336790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, -1, 0)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Airport/HangarFloor" unique_id=234683293]
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Airport/HangarFloor" unique_id=1066688872]
 shape = SubResource("BoxShape3D_npt4k")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/HangarFloor" unique_id=600329352]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/HangarFloor" unique_id=1772551785]
 material_override = SubResource("StandardMaterial3D_jju57")
 mesh = SubResource("BoxMesh_422o6")
 
-[node name="Apron" type="StaticBody3D" parent="Airport" unique_id=347079914]
+[node name="Apron" type="StaticBody3D" parent="Airport" unique_id=1950094346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -1, 0)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="Airport/Apron" unique_id=1699821859]
+[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="Airport/Apron" unique_id=1239179735]
 shape = SubResource("BoxShape3D_xhieo")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Apron" unique_id=236565677]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Apron" unique_id=1737211526]
 material_override = SubResource("StandardMaterial3D_jju57")
 mesh = SubResource("BoxMesh_5bmqd")
 
-[node name="Runway" type="StaticBody3D" parent="Airport" unique_id=957536531]
+[node name="Runway" type="StaticBody3D" parent="Airport" unique_id=1326716610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, -0.99, 0)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Airport/Runway" unique_id=2029014758]
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Airport/Runway" unique_id=1246275420]
 shape = SubResource("BoxShape3D_d2u3i")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Runway" unique_id=850458636]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Runway" unique_id=263782996]
 material_override = SubResource("StandardMaterial3D_8k67a")
 mesh = SubResource("BoxMesh_jnhpd")
 
-[node name="TurnPadN" type="StaticBody3D" parent="Airport" unique_id=378351253]
+[node name="TurnPadN" type="StaticBody3D" parent="Airport" unique_id=362167664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, -0.995, -127)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Airport/TurnPadN" unique_id=1291897749]
+[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Airport/TurnPadN" unique_id=1931962088]
 shape = SubResource("BoxShape3D_1p7bm")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/TurnPadN" unique_id=83148697]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/TurnPadN" unique_id=1813365722]
 material_override = SubResource("StandardMaterial3D_8k67a")
 mesh = SubResource("BoxMesh_hfd1w")
 
-[node name="TurnPadS" type="StaticBody3D" parent="Airport" unique_id=107066150]
+[node name="TurnPadS" type="StaticBody3D" parent="Airport" unique_id=1469426969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92, -0.995, 127)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Airport/TurnPadS" unique_id=756309484]
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Airport/TurnPadS" unique_id=30974253]
 shape = SubResource("BoxShape3D_w302e")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/TurnPadS" unique_id=1017961303]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/TurnPadS" unique_id=349477745]
 material_override = SubResource("StandardMaterial3D_8k67a")
 mesh = SubResource("BoxMesh_g5b4l")
 
-[node name="Taxiway" type="StaticBody3D" parent="Airport" unique_id=1542159206]
+[node name="Taxiway" type="StaticBody3D" parent="Airport" unique_id=2062232583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -0.992, 0)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Airport/Taxiway" unique_id=1857752983]
+[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Airport/Taxiway" unique_id=824573745]
 shape = SubResource("BoxShape3D_cx1ko")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Taxiway" unique_id=1628450804]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Taxiway" unique_id=1921544349]
 material_override = SubResource("StandardMaterial3D_8k67a")
 mesh = SubResource("BoxMesh_851wa")
 
-[node name="Markings" type="Node3D" parent="Airport" unique_id=379014467]
+[node name="Markings" type="Node3D" parent="Airport" unique_id=1008999950]
 
-[node name="TaxiLine" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=1588194208]
+[node name="TaxiLine" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=1752877878]
 material_override = SubResource("StandardMaterial3D_owds6")
 cast_shadow = 0
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_5in4q")
 data = PackedFloat32Array(4, 0, 0, -16, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, -9, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, -2, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 5, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 12, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 19, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 26, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 33, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 40, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 47, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 54, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 61, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 68, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 75, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0, 4, 0, 0, 82, 0, 0.02, 0, 0.03, 0, 0, 0.4, 0)
 
-[node name="LeadLines" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=73661233]
+[node name="LeadLines" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=640653157]
 material_override = SubResource("StandardMaterial3D_owds6")
 cast_shadow = 0
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_7bqsp")
 data = PackedFloat32Array(2.4, 0, 0, 10, 0, 0.02, 0, 0.03, 0, 0, 0.35, 0, 2.4, 0, 0, 20, 0, 0.02, 0, 0.03, 0, 0, 0.35, 0, 2.3868527, 0, -0.25086832, 12.71774, 0, 0.02, 0, 0.03, 0.036584962, 0, 0.34808266, 0.14243072, 2.3868527, 0, 0.25086832, 22.71774, 0, 0.02, 0, 0.03, -0.036584962, 0, 0.34808266, -0.14243072, 2.3475544, 0, -0.4989881, 15.405704, 0, 0.02, 0, 0.03, 0.07276909, 0, 0.34235168, 0.5681624, 2.3475544, 0, 0.4989881, 25.405704, 0, 0.02, 0, 0.03, -0.07276909, 0, 0.34235168, -0.5681624, 2.2825358, 0, -0.7416408, 18.034441, 0, 0.02, 0, 0.03, 0.10815595, 0, 0.3328698, 1.2725306, 2.2825358, 0, 0.7416408, 28.034441, 0, 0.02, 0, 0.03, -0.10815595, 0, 0.3328698, -1.2725306, 2.1925092, 0, -0.976168, 20.575153, 0, 0.02, 0, 0.03, 0.14235783, 0, 0.3197409, 2.247818, 2.1925092, 0, 0.976168, 30.575153, 0, 0.02, 0, 0.03, -0.14235783, 0, 0.3197409, -2.247818, 2.078461, 0, -1.2, 23, 0, 0.02, 0, 0.03, 0.175, 0, 0.30310887, 3.4833395, 2.078461, 0, 1.2, 33, 0, 0.02, 0, 0.03, -0.175, 0, 0.30310887, -3.4833395, 1.9416409, 0, -1.4106846, 25.282417, 0, 0.02, 0, 0.03, 0.20572484, 0, 0.28315595, 4.965558, 1.9416409, 0, 1.4106846, 35.282417, 0, 0.02, 0, 0.03, -0.20572484, 0, 0.28315595, -4.965558, 1.7835476, 0, -1.6059135, 27.397396, 0, 0.02, 0, 0.03, 0.23419571, 0, 0.2601007, 6.6782346, 1.7835476, 0, 1.6059135, 37.397396, 0, 0.02, 0, 0.03, -0.23419571, 0, 0.2601007, -6.6782346, 1.6059134, 0, -1.7835478, 29.321766, 0, 0.02, 0, 0.03, 0.2601007, 0, 0.2341957, 8.602604, 1.6059134, 0, 1.7835478, 39.321766, 0, 0.02, 0, 0.03, -0.2601007, 0, 0.2341957, -8.602604, 1.4106846, 0, -1.9416409, 31.034441, 0, 0.02, 0, 0.03, 0.28315595, 0, 0.20572484, 10.717584, 1.4106846, 0, 1.9416409, 41.034443, 0, 0.02, 0, 0.03, -0.28315595, 0, 0.20572484, -10.717584, 1.1999999, 0, -2.0784612, 32.51666, 0, 0.02, 0, 0.03, 0.3031089, 0, 0.17499998, 13, 1.1999999, 0, 2.0784612, 42.51666, 0, 0.02, 0, 0.03, -0.3031089, 0, 0.17499998, -13, 0.9761679, 0, -2.1925092, 33.752182, 0, 0.02, 0, 0.03, 0.31974092, 0, 0.14235781, 15.424848, 0.9761679, 0, 2.1925092, 43.752182, 0, 0.02, 0, 0.03, -0.31974092, 0, 0.14235781, -15.424848, 0.74164075, 0, -2.2825358, 34.72747, 0, 0.02, 0, 0.03, 0.3328698, 0, 0.108155936, 17.965559, 0.74164075, 0, 2.2825358, 44.72747, 0, 0.02, 0, 0.03, -0.3328698, 0, 0.108155936, -17.965559, 0.498988, 0, -2.3475544, 35.43184, 0, 0.02, 0, 0.03, 0.34235168, 0, 0.072769076, 20.594296, 0.498988, 0, 2.3475544, 45.43184, 0, 0.02, 0, 0.03, -0.34235168, 0, 0.072769076, -20.594296, 0.25086823, 0, -2.3868527, 35.85757, 0, 0.02, 0, 0.03, 0.34808266, 0, 0.036584947, 23.28226, 0.25086823, 0, 2.3868527, 45.85757, 0, 0.02, 0, 0.03, -0.34808266, 0, 0.036584947, -23.28226, -1.04907336e-07, 0, -2.4, 36, 0, 0.02, 0, 0.03, 0.35, 0, -1.5298985e-08, 26, -1.04907336e-07, 0, 2.4, 46, 0, 0.02, 0, 0.03, -0.35, 0, -1.5298985e-08, -26)
 
-[node name="RunwayLines" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=1472590622]
+[node name="RunwayLines" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=857575172]
 material_override = SubResource("StandardMaterial3D_yfjmr")
 cast_shadow = 0
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_7328a")
 data = PackedFloat32Array(0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -132, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -118, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -104, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -90, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -76, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -62, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -48, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -34, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -20, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, -6, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 8, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 22, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 36, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 50, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 64, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 78, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 92, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 106, 0.9, 0, 0, 107, 0, 0.02, 0, 0.03, 0, 0, 6, 120, 0.5, 0, 0, 91.5, 0, 0.02, 0, 0.03, 0, 0, 276, 0, 1.3, 0, 0, 97.5, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 1.3, 0, 0, 100.2, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 1.3, 0, 0, 102.9, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 1.3, 0, 0, 105.6, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 1.3, 0, 0, 108.3, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 1.3, 0, 0, 111, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 1.3, 0, 0, 113.7, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 1.3, 0, 0, 116.4, 0, 0.02, 0, 0.03, 0, 0, 9, -122, 0.5, 0, 0, 122.5, 0, 0.02, 0, 0.03, 0, 0, 276, 0, 1.3, 0, 0, 97.5, 0, 0.02, 0, 0.03, 0, 0, 9, 122, 1.3, 0, 0, 100.2, 0, 0.02, 0, 0.03, 0, 0, 9, 122, 1.3, 0, 0, 102.9, 0, 0.02, 0, 0.03, 0, 0, 9, 122, 1.3, 0, 0, 105.6, 0, 0.02, 0, 0.03, 0, 0, 9, 122, 1.3, 0, 0, 108.3, 0, 0.02, 0, 0.03, 0, 0, 9, 122, 1.3, 0, 0, 111, 0, 0.02, 0, 0.03, 0, 0, 9, 122, 1.3, 0, 0, 113.7, 0, 0.02, 0, 0.03, 0, 0, 9, 122, 1.3, 0, 0, 116.4, 0, 0.02, 0, 0.03, 0, 0, 9, 122)
 
-[node name="Joints" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=1927186566]
+[node name="Joints" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=2029382259]
 material_override = SubResource("StandardMaterial3D_ecgvd")
 cast_shadow = 0
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_4mdc6")
 data = PackedFloat32Array(0.12, 0, 0, -110, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -100, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -90, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -80, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -60, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -50, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -40, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 0.12, 0, 0, -30, 0, 0.02, 0, 0.02, 0, 0, 128, 0, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, -54, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, -44, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, -34, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, -24, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, -14, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, -4, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, 6, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, 16, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, 26, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, 36, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, 46, 100, 0, 0, -70, 0, 0.02, 0, 0.02, 0, 0, 0.12, 56)
 
-[node name="Stains" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=955952304]
+[node name="Stains" type="MultiMeshInstance3D" parent="Airport/Markings" unique_id=370676268]
 material_override = SubResource("StandardMaterial3D_6d4yj")
 cast_shadow = 0
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_f47ex")
 data = PackedFloat32Array(2.0285208, 0, 0, -42.191223, 0, 0.01, 0, 0.015, 0, 0, 1.5240654, 20.812912, 1.7484641, 0, 0, -58.303467, 0, 0.01, 0, 0.015, 0, 0, 1.0917109, 2.1713371, 0.8636571, 0, 0, -111.52525, 0, 0.01, 0, 0.015, 0, 0, 0.79844874, -34.423386, 1.0059801, 0, 0, -26.55091, 0, 0.01, 0, 0.015, 0, 0, 1.0753905, 26.310501, 2.517526, 0, 0, -73.87452, 0, 0.01, 0, 0.015, 0, 0, 2.8713124, -1.6105804, 1.4531354, 0, 0, -85.14371, 0, 0.01, 0, 0.015, 0, 0, 1.2429081, -49.362076, 1.3592653, 0, 0, -62.51645, 0, 0.01, 0, 0.015, 0, 0, 1.5856551, -52.766388, 1.7500253, 0, 0, -88.893974, 0, 0.01, 0, 0.015, 0, 0, 1.3703941, -22.720432, 2.5080717, 0, 0, -60.888588, 0, 0.01, 0, 0.015, 0, 0, 2.1034238, 18.777824, 1.1637969, 0, 0, -43.220314, 0, 0.01, 0, 0.015, 0, 0, 1.0709308, -34.68393, 1.230559, 0, 0, -47.90661, 0, 0.01, 0, 0.015, 0, 0, 0.8157574, 28.357872, 1.0001988, 0, 0, -66.994125, 0, 0.01, 0, 0.015, 0, 0, 1.1782408, 50.75537, 1.3308022, 0, 0, -103.63334, 0, 0.01, 0, 0.015, 0, 0, 0.9260766, -9.836132, 2.417182, 0, 0, -77.58705, 0, 0.01, 0, 0.015, 0, 0, 2.8971553, -13.68206, 1.7544032, 0, 0, -40.58937, 0, 0.01, 0, 0.015, 0, 0, 1.4745973, 9.314598, 2.588282, 0, 0, -93.97664, 0, 0.01, 0, 0.015, 0, 0, 1.8968099, -53.29058, 1.6859231, 0, 0, -73.58478, 0, 0.01, 0, 0.015, 0, 0, 1.594883, 8.528931, 1.4054056, 0, 0, -110.65681, 0, 0.01, 0, 0.015, 0, 0, 0.9533681, 40.307556, 0.9376627, 0, 0, -81.0477, 0, 0.01, 0, 0.015, 0, 0, 0.6424833, -12.826286, 2.3052611, 0, 0, -26.499107, 0, 0.01, 0, 0.015, 0, 0, 1.4521184, 40.553368, 1.5350373, 0, 0, -81.93377, 0, 0.01, 0, 0.015, 0, 0, 0.9776122, -55.25358, 2.274704, 0, 0, -61.338104, 0, 0.01, 0, 0.015, 0, 0, 1.6813374, 13.805565, 1.9899716, 0, 0, -29.42852, 0, 0.01, 0, 0.015, 0, 0, 2.0648038, 37.368034, 2.2100916, 0, 0, -65.634514, 0, 0.01, 0, 0.015, 0, 0, 2.631005, -32.51155, 1.3971871, 0, 0, -101.666275, 0, 0.01, 0, 0.015, 0, 0, 1.2209489, 3.5029106, 1.5646694, 0, 0, -84.31599, 0, 0.01, 0, 0.015, 0, 0, 1.6337695, 46.306206)
 
-[node name="Hangar" type="Node3D" parent="Airport" unique_id=945500541]
+[node name="Hangar" type="Node3D" parent="Airport" unique_id=1460015522]
 
-[node name="WallW" type="StaticBody3D" parent="Airport/Hangar" unique_id=1472596922]
+[node name="WallW" type="StaticBody3D" parent="Airport/Hangar" unique_id=875734532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120.75, 12, 0)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Airport/Hangar/WallW" unique_id=1045397762]
+[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Airport/Hangar/WallW" unique_id=1290399828]
 shape = SubResource("BoxShape3D_y2imv")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallW" unique_id=1599519658]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallW" unique_id=1588568525]
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_k40ow")
 
-[node name="WallN" type="StaticBody3D" parent="Airport/Hangar" unique_id=1642029411]
+[node name="WallN" type="StaticBody3D" parent="Airport/Hangar" unique_id=2014277225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 12, -64.75)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Airport/Hangar/WallN" unique_id=284224168]
+[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Airport/Hangar/WallN" unique_id=496408755]
 shape = SubResource("BoxShape3D_4knpy")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallN" unique_id=869928082]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallN" unique_id=1683582168]
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_4a8sd")
 
-[node name="WallS" type="StaticBody3D" parent="Airport/Hangar" unique_id=1178751549]
+[node name="WallS" type="StaticBody3D" parent="Airport/Hangar" unique_id=794698870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 12, 64.75)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Airport/Hangar/WallS" unique_id=387283577]
+[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Airport/Hangar/WallS" unique_id=1265546820]
 shape = SubResource("BoxShape3D_laieh")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallS" unique_id=712105788]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallS" unique_id=858837659]
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_j5j4m")
 
-[node name="WallE" type="StaticBody3D" parent="Airport/Hangar" unique_id=1059235369]
+[node name="WallE" type="StaticBody3D" parent="Airport/Hangar" unique_id=532662466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.25, 12, -47)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@12" type="CollisionShape3D" parent="Airport/Hangar/WallE" unique_id=373612079]
+[node name="@CollisionShape3D@12" type="CollisionShape3D" parent="Airport/Hangar/WallE" unique_id=1046588432]
 shape = SubResource("BoxShape3D_53n8s")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallE" unique_id=1116978376]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/WallE" unique_id=161632696]
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_b1grk")
 
-[node name="@StaticBody3D@14" type="StaticBody3D" parent="Airport/Hangar" unique_id=16871615]
+[node name="@StaticBody3D@14" type="StaticBody3D" parent="Airport/Hangar" unique_id=8638119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.25, 12, 47)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="Airport/Hangar/@StaticBody3D@14" unique_id=773490778]
+[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="Airport/Hangar/@StaticBody3D@14" unique_id=610419686]
 shape = SubResource("BoxShape3D_x4nkp")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/@StaticBody3D@14" unique_id=481191985]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Hangar/@StaticBody3D@14" unique_id=1658571148]
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_kau64")
 
-[node name="DoorHeader" type="MeshInstance3D" parent="Airport/Hangar" unique_id=459464917]
+[node name="DoorHeader" type="MeshInstance3D" parent="Airport/Hangar" unique_id=207194917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.25, 21, 0)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_pbuq7")
 
-[node name="Roof" type="MeshInstance3D" parent="Airport/Hangar" unique_id=825547763]
+[node name="Roof" type="MeshInstance3D" parent="Airport/Hangar" unique_id=807332296]
 transform = Transform3D(1, 0, 0, 0, 0.9393727, -0.3428978, 0, 0.3428978, 0.9393727, -70, 24.636236, -23.042732)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_x8ae2")
 
-[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="Airport/Hangar" unique_id=690113385]
+[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="Airport/Hangar" unique_id=1476843095]
 transform = Transform3D(1, 0, 0, 0, 0.9631758, -0.2688725, 0, 0.2688725, 0.9631758, -70, 24.779055, -18.068232)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_qy6a4")
 
-[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="Airport/Hangar" unique_id=1340213102]
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="Airport/Hangar" unique_id=257199283]
 transform = Transform3D(1, 0, 0, 0, 0.98115516, -0.19322148, 0, 0.19322148, 0.98115516, -70, 24.88693, -12.984484)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_xdnnc")
 
-[node name="@MeshInstance3D@17" type="MeshInstance3D" parent="Airport/Hangar" unique_id=903399569]
+[node name="@MeshInstance3D@17" type="MeshInstance3D" parent="Airport/Hangar" unique_id=1771896510]
 transform = Transform3D(1, 0, 0, 0, 0.99320215, -0.11640219, 0, 0.11640219, 0.99320215, -70, 24.959213, -7.822227)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_mmjq8")
 
-[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="Airport/Hangar" unique_id=363213922]
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="Airport/Hangar" unique_id=884165394]
 transform = Transform3D(1, 0, 0, 0, 0.9992439, -0.03887909, 0, 0.03887909, 0.9992439, -70, 24.995464, -2.6126747)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_g1usg")
 
-[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="Airport/Hangar" unique_id=47274164]
+[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="Airport/Hangar" unique_id=1385630105]
 transform = Transform3D(1, 0, 0, 0, 0.9992439, 0.03887909, 0, -0.03887909, 0.9992439, -70, 24.995464, 2.6126747)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_8byle")
 
-[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="Airport/Hangar" unique_id=1382775738]
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="Airport/Hangar" unique_id=159590762]
 transform = Transform3D(1, 0, 0, 0, 0.99320215, 0.11640219, 0, -0.11640219, 0.99320215, -70, 24.959213, 7.822227)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_nnq24")
 
-[node name="@MeshInstance3D@21" type="MeshInstance3D" parent="Airport/Hangar" unique_id=724272585]
+[node name="@MeshInstance3D@21" type="MeshInstance3D" parent="Airport/Hangar" unique_id=526011694]
 transform = Transform3D(1, 0, 0, 0, 0.98115516, 0.19322148, 0, -0.19322148, 0.98115516, -70, 24.88693, 12.984484)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_eb2iw")
 
-[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="Airport/Hangar" unique_id=1757626901]
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="Airport/Hangar" unique_id=279300214]
 transform = Transform3D(1, 0, 0, 0, 0.9631758, 0.2688725, 0, -0.2688725, 0.9631758, -70, 24.779055, 18.068232)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_5px43")
 
-[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="Airport/Hangar" unique_id=1518474345]
+[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="Airport/Hangar" unique_id=897552136]
 transform = Transform3D(1, 0, 0, 0, 0.9393727, 0.3428978, 0, -0.3428978, 0.9393727, -70, 24.636236, 23.042732)
 material_override = SubResource("StandardMaterial3D_vbgjm")
 mesh = SubResource("BoxMesh_gal8p")
 
-[node name="Trusses" type="MultiMeshInstance3D" parent="Airport/Hangar" unique_id=151837625]
+[node name="Trusses" type="MultiMeshInstance3D" parent="Airport/Hangar" unique_id=2028343640]
 material_override = SubResource("StandardMaterial3D_u7ctc")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_5mmrc")
 data = PackedFloat32Array(0.6, 0, 0, -114, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -104, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -94, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -84, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -74, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -64, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -54, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -44, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -34, 0, 0.9, 0, 22.5, 0, 0, 128, 0, 0.6, 0, 0, -24, 0, 0.9, 0, 22.5, 0, 0, 128, 0)
 
-[node name="WorkLight" type="OmniLight3D" parent="Airport/Hangar" unique_id=1951308319]
+[node name="WorkLight" type="OmniLight3D" parent="Airport/Hangar" unique_id=1768317589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 20, -36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@24" type="OmniLight3D" parent="Airport/Hangar" unique_id=429226466]
+[node name="@OmniLight3D@24" type="OmniLight3D" parent="Airport/Hangar" unique_id=1432625698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 20, 0)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@25" type="OmniLight3D" parent="Airport/Hangar" unique_id=1362867859]
+[node name="@OmniLight3D@25" type="OmniLight3D" parent="Airport/Hangar" unique_id=75278668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 20, 36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@26" type="OmniLight3D" parent="Airport/Hangar" unique_id=2079592201]
+[node name="@OmniLight3D@26" type="OmniLight3D" parent="Airport/Hangar" unique_id=1464180473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 20, -36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@27" type="OmniLight3D" parent="Airport/Hangar" unique_id=2035247577]
+[node name="@OmniLight3D@27" type="OmniLight3D" parent="Airport/Hangar" unique_id=1903037111]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 20, 0)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@28" type="OmniLight3D" parent="Airport/Hangar" unique_id=1419643440]
+[node name="@OmniLight3D@28" type="OmniLight3D" parent="Airport/Hangar" unique_id=267904987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 20, 36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@29" type="OmniLight3D" parent="Airport/Hangar" unique_id=870878212]
+[node name="@OmniLight3D@29" type="OmniLight3D" parent="Airport/Hangar" unique_id=1150344742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 20, -36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@30" type="OmniLight3D" parent="Airport/Hangar" unique_id=1627932395]
+[node name="@OmniLight3D@30" type="OmniLight3D" parent="Airport/Hangar" unique_id=246600366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 20, 0)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@31" type="OmniLight3D" parent="Airport/Hangar" unique_id=920580501]
+[node name="@OmniLight3D@31" type="OmniLight3D" parent="Airport/Hangar" unique_id=297906407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 20, 36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@32" type="OmniLight3D" parent="Airport/Hangar" unique_id=629345791]
+[node name="@OmniLight3D@32" type="OmniLight3D" parent="Airport/Hangar" unique_id=982531279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 20, -36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@33" type="OmniLight3D" parent="Airport/Hangar" unique_id=1843808158]
+[node name="@OmniLight3D@33" type="OmniLight3D" parent="Airport/Hangar" unique_id=1853166175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 20, 0)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="@OmniLight3D@34" type="OmniLight3D" parent="Airport/Hangar" unique_id=1015262777]
+[node name="@OmniLight3D@34" type="OmniLight3D" parent="Airport/Hangar" unique_id=2129379896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 20, 36)
 light_color = Color(0.85, 0.92, 1, 1)
 light_energy = 1.6
-omni_range = 30.0
+omni_range = 54.0
 
-[node name="WorkLamps" type="MultiMeshInstance3D" parent="Airport/Hangar" unique_id=162470600]
+[node name="WorkLamps" type="MultiMeshInstance3D" parent="Airport/Hangar" unique_id=2974475]
 material_override = SubResource("StandardMaterial3D_gtje2")
 cast_shadow = 0
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_rt8fi")
 data = PackedFloat32Array(2.2, 0, 0, -104, 0, 0.3, 0, 21.4, 0, 0, 1.2, -36, 2.2, 0, 0, -104, 0, 0.3, 0, 21.4, 0, 0, 1.2, 0, 2.2, 0, 0, -104, 0, 0.3, 0, 21.4, 0, 0, 1.2, 36, 2.2, 0, 0, -80, 0, 0.3, 0, 21.4, 0, 0, 1.2, -36, 2.2, 0, 0, -80, 0, 0.3, 0, 21.4, 0, 0, 1.2, 0, 2.2, 0, 0, -80, 0, 0.3, 0, 21.4, 0, 0, 1.2, 36, 2.2, 0, 0, -56, 0, 0.3, 0, 21.4, 0, 0, 1.2, -36, 2.2, 0, 0, -56, 0, 0.3, 0, 21.4, 0, 0, 1.2, 0, 2.2, 0, 0, -56, 0, 0.3, 0, 21.4, 0, 0, 1.2, 36, 2.2, 0, 0, -32, 0, 0.3, 0, 21.4, 0, 0, 1.2, -36, 2.2, 0, 0, -32, 0, 0.3, 0, 21.4, 0, 0, 1.2, 0, 2.2, 0, 0, -32, 0, 0.3, 0, 21.4, 0, 0, 1.2, 36)
 
-[node name="@Label3D@35" type="Label3D" parent="Airport/Hangar" unique_id=189182415]
+[node name="@Label3D@35" type="Label3D" parent="Airport/Hangar" unique_id=2010356339]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.4, 22.5, 0)
 pixel_size = 0.02
 modulate = Color(0.12, 0.2, 0.4, 1)
@@ -2518,7 +2519,7 @@ text = "MERIDEN MARKHAM"
 font_size = 520
 outline_size = 18
 
-[node name="@Label3D@36" type="Label3D" parent="Airport/Hangar" unique_id=1849116926]
+[node name="@Label3D@36" type="Label3D" parent="Airport/Hangar" unique_id=1137640700]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.4, 19, 18)
 pixel_size = 0.02
 modulate = Color(0.9, 0.3, 0.15, 1)
@@ -2526,374 +2527,374 @@ text = "HANGAR 2"
 font_size = 260
 outline_size = 18
 
-[node name="HangarEchoEcho" type="Area3D" parent="Airport/Hangar" unique_id=1511173045]
+[node name="HangarEchoEcho" type="Area3D" parent="Airport/Hangar" unique_id=979019850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 10, 0)
 script = ExtResource("4_msuku")
 size = Vector3(100, 22, 128)
 
-[node name="Loader" type="Node3D" parent="Airport" unique_id=238356605]
+[node name="Loader" type="Node3D" parent="Airport" unique_id=1889353975]
 
-[node name="LoaderDeck" type="StaticBody3D" parent="Airport/Loader" unique_id=1488375710]
+[node name="LoaderDeck" type="StaticBody3D" parent="Airport/Loader" unique_id=336940442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 4.5, 54)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@37" type="CollisionShape3D" parent="Airport/Loader/LoaderDeck" unique_id=372268563]
+[node name="@CollisionShape3D@37" type="CollisionShape3D" parent="Airport/Loader/LoaderDeck" unique_id=585129983]
 shape = SubResource("BoxShape3D_qy4da")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/LoaderDeck" unique_id=954336231]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/LoaderDeck" unique_id=968378673]
 material_override = SubResource("StandardMaterial3D_bdh8q")
 mesh = SubResource("BoxMesh_ptnta")
 
-[node name="LoaderLeg" type="StaticBody3D" parent="Airport/Loader" unique_id=1092637929]
+[node name="LoaderLeg" type="StaticBody3D" parent="Airport/Loader" unique_id=1403271529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103, 2, 47)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@38" type="CollisionShape3D" parent="Airport/Loader/LoaderLeg" unique_id=968861994]
+[node name="@CollisionShape3D@38" type="CollisionShape3D" parent="Airport/Loader/LoaderLeg" unique_id=336703224]
 shape = SubResource("BoxShape3D_1pqv0")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/LoaderLeg" unique_id=366884402]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/LoaderLeg" unique_id=1470060036]
 material_override = SubResource("StandardMaterial3D_kcrqw")
 mesh = SubResource("BoxMesh_7lsf1")
 
-[node name="@StaticBody3D@40" type="StaticBody3D" parent="Airport/Loader" unique_id=753980734]
+[node name="@StaticBody3D@40" type="StaticBody3D" parent="Airport/Loader" unique_id=67288798]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103, 2, 61)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@39" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@40" unique_id=1548705713]
+[node name="@CollisionShape3D@39" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@40" unique_id=952083447]
 shape = SubResource("BoxShape3D_87d6f")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@40" unique_id=383909202]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@40" unique_id=1456723395]
 material_override = SubResource("StandardMaterial3D_kcrqw")
 mesh = SubResource("BoxMesh_owdea")
 
-[node name="@StaticBody3D@42" type="StaticBody3D" parent="Airport/Loader" unique_id=1822768418]
+[node name="@StaticBody3D@42" type="StaticBody3D" parent="Airport/Loader" unique_id=1364550280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81, 2, 47)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@41" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@42" unique_id=453874216]
+[node name="@CollisionShape3D@41" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@42" unique_id=752178039]
 shape = SubResource("BoxShape3D_3wq4y")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@42" unique_id=206742025]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@42" unique_id=155204565]
 material_override = SubResource("StandardMaterial3D_kcrqw")
 mesh = SubResource("BoxMesh_yh7fn")
 
-[node name="@StaticBody3D@44" type="StaticBody3D" parent="Airport/Loader" unique_id=1219148342]
+[node name="@StaticBody3D@44" type="StaticBody3D" parent="Airport/Loader" unique_id=1854395126]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81, 2, 61)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@43" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@44" unique_id=1359628221]
+[node name="@CollisionShape3D@43" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@44" unique_id=110188258]
 shape = SubResource("BoxShape3D_5fcw8")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@44" unique_id=877761154]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@44" unique_id=1034643977]
 material_override = SubResource("StandardMaterial3D_kcrqw")
 mesh = SubResource("BoxMesh_fa6cu")
 
-[node name="LoaderRail" type="MeshInstance3D" parent="Airport/Loader" unique_id=820624745]
+[node name="LoaderRail" type="MeshInstance3D" parent="Airport/Loader" unique_id=1366169239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 6.1, 61.6)
 material_override = SubResource("StandardMaterial3D_kcrqw")
 mesh = SubResource("BoxMesh_5reas")
 
-[node name="LoaderRamp" type="StaticBody3D" parent="Airport/Loader" unique_id=1769312467]
+[node name="LoaderRamp" type="StaticBody3D" parent="Airport/Loader" unique_id=162293618]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -92, 0, 26)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@45" type="CollisionShape3D" parent="Airport/Loader/LoaderRamp" unique_id=611084371]
+[node name="@CollisionShape3D@45" type="CollisionShape3D" parent="Airport/Loader/LoaderRamp" unique_id=577454742]
 shape = SubResource("ConvexPolygonShape3D_h7urg")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/LoaderRamp" unique_id=1701007786]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/LoaderRamp" unique_id=2067558045]
 material_override = SubResource("StandardMaterial3D_bdh8q")
 mesh = SubResource("ArrayMesh_dxwrr")
 
-[node name="PalletKicker" type="StaticBody3D" parent="Airport/Loader" unique_id=506705684]
+[node name="PalletKicker" type="StaticBody3D" parent="Airport/Loader" unique_id=642547734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 0, 18)
 metadata/surface = "wood"
 
-[node name="@CollisionShape3D@46" type="CollisionShape3D" parent="Airport/Loader/PalletKicker" unique_id=1872040194]
+[node name="@CollisionShape3D@46" type="CollisionShape3D" parent="Airport/Loader/PalletKicker" unique_id=1783682739]
 shape = SubResource("ConvexPolygonShape3D_t6pnk")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/PalletKicker" unique_id=560971472]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/PalletKicker" unique_id=1453239667]
 material_override = SubResource("StandardMaterial3D_c136b")
 mesh = SubResource("ArrayMesh_4raeh")
 
-[node name="Pallet" type="StaticBody3D" parent="Airport/Loader" unique_id=254014718]
+[node name="Pallet" type="StaticBody3D" parent="Airport/Loader" unique_id=492296658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -113, 0.25, 12)
 metadata/surface = "wood"
 
-[node name="@CollisionShape3D@47" type="CollisionShape3D" parent="Airport/Loader/Pallet" unique_id=1761245822]
+[node name="@CollisionShape3D@47" type="CollisionShape3D" parent="Airport/Loader/Pallet" unique_id=675331300]
 shape = SubResource("BoxShape3D_s40ap")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Pallet" unique_id=959225783]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Pallet" unique_id=1274695724]
 material_override = SubResource("StandardMaterial3D_c136b")
 mesh = SubResource("BoxMesh_bv6h7")
 
-[node name="@StaticBody3D@49" type="StaticBody3D" parent="Airport/Loader" unique_id=2048617308]
+[node name="@StaticBody3D@49" type="StaticBody3D" parent="Airport/Loader" unique_id=970308706]
 transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -112.8, 0.5, 8.6)
 metadata/surface = "wood"
 
-[node name="@CollisionShape3D@48" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@49" unique_id=1771247423]
+[node name="@CollisionShape3D@48" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@49" unique_id=1020040626]
 shape = SubResource("BoxShape3D_psue1")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@49" unique_id=1302057812]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@49" unique_id=1444078473]
 material_override = SubResource("StandardMaterial3D_c136b")
 mesh = SubResource("BoxMesh_om00w")
 
-[node name="@StaticBody3D@51" type="StaticBody3D" parent="Airport/Loader" unique_id=1318834951]
+[node name="@StaticBody3D@51" type="StaticBody3D" parent="Airport/Loader" unique_id=1972723148]
 transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, -112.6, 0.75, 5.2)
 metadata/surface = "wood"
 
-[node name="@CollisionShape3D@50" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@51" unique_id=1231915700]
+[node name="@CollisionShape3D@50" type="CollisionShape3D" parent="Airport/Loader/@StaticBody3D@51" unique_id=1935987093]
 shape = SubResource("BoxShape3D_uoqeq")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@51" unique_id=1416885480]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/@StaticBody3D@51" unique_id=1007244441]
 material_override = SubResource("StandardMaterial3D_c136b")
 mesh = SubResource("BoxMesh_m16v3")
 
-[node name="Cart0" type="StaticBody3D" parent="Airport/Loader" unique_id=1977558873]
+[node name="Cart0" type="StaticBody3D" parent="Airport/Loader" unique_id=1404749830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0.9, 14)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@52" type="CollisionShape3D" parent="Airport/Loader/Cart0" unique_id=919629471]
+[node name="@CollisionShape3D@52" type="CollisionShape3D" parent="Airport/Loader/Cart0" unique_id=1812656787]
 shape = SubResource("BoxShape3D_w4fde")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart0" unique_id=1678668090]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart0" unique_id=1885179976]
 material_override = SubResource("StandardMaterial3D_amx7k")
 mesh = SubResource("BoxMesh_8e135")
 
-[node name="Wheel" type="MeshInstance3D" parent="Airport/Loader" unique_id=1887293754]
+[node name="Wheel" type="MeshInstance3D" parent="Airport/Loader" unique_id=1955136585]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -77.6, 0.35, 16)
 material_override = SubResource("StandardMaterial3D_elpsy")
 mesh = SubResource("CylinderMesh_ke0df")
 
-[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="Airport/Loader" unique_id=78884084]
+[node name="@MeshInstance3D@53" type="MeshInstance3D" parent="Airport/Loader" unique_id=1088100452]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -74.4, 0.35, 16)
 material_override = SubResource("StandardMaterial3D_4cvgh")
 mesh = SubResource("CylinderMesh_1rg4n")
 
-[node name="Cart1" type="StaticBody3D" parent="Airport/Loader" unique_id=1455398414]
+[node name="Cart1" type="StaticBody3D" parent="Airport/Loader" unique_id=1900772033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0.9, 6.5)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@54" type="CollisionShape3D" parent="Airport/Loader/Cart1" unique_id=574241846]
+[node name="@CollisionShape3D@54" type="CollisionShape3D" parent="Airport/Loader/Cart1" unique_id=1802913155]
 shape = SubResource("BoxShape3D_tbkap")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart1" unique_id=1579951800]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart1" unique_id=2049913052]
 material_override = SubResource("StandardMaterial3D_m68e0")
 mesh = SubResource("BoxMesh_e8hje")
 
-[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="Airport/Loader" unique_id=1434670027]
+[node name="@MeshInstance3D@55" type="MeshInstance3D" parent="Airport/Loader" unique_id=894457491]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -77.6, 0.35, 8.5)
 material_override = SubResource("StandardMaterial3D_vj4ox")
 mesh = SubResource("CylinderMesh_dyg3h")
 
-[node name="@MeshInstance3D@56" type="MeshInstance3D" parent="Airport/Loader" unique_id=1399843783]
+[node name="@MeshInstance3D@56" type="MeshInstance3D" parent="Airport/Loader" unique_id=1257194653]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -74.4, 0.35, 8.5)
 material_override = SubResource("StandardMaterial3D_utr5h")
 mesh = SubResource("CylinderMesh_mrqqh")
 
-[node name="Cart2" type="StaticBody3D" parent="Airport/Loader" unique_id=1767365912]
+[node name="Cart2" type="StaticBody3D" parent="Airport/Loader" unique_id=2068526146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0.9, -1)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@57" type="CollisionShape3D" parent="Airport/Loader/Cart2" unique_id=668962748]
+[node name="@CollisionShape3D@57" type="CollisionShape3D" parent="Airport/Loader/Cart2" unique_id=551473522]
 shape = SubResource("BoxShape3D_dvypp")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart2" unique_id=2109778667]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart2" unique_id=831316741]
 material_override = SubResource("StandardMaterial3D_acewd")
 mesh = SubResource("BoxMesh_xn8ny")
 
-[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="Airport/Loader" unique_id=1226592742]
+[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="Airport/Loader" unique_id=1231746275]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -77.6, 0.35, 1)
 material_override = SubResource("StandardMaterial3D_0a8e6")
 mesh = SubResource("CylinderMesh_ofunm")
 
-[node name="@MeshInstance3D@59" type="MeshInstance3D" parent="Airport/Loader" unique_id=661601261]
+[node name="@MeshInstance3D@59" type="MeshInstance3D" parent="Airport/Loader" unique_id=1215214018]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -74.4, 0.35, 1)
 material_override = SubResource("StandardMaterial3D_y54g3")
 mesh = SubResource("CylinderMesh_tfrrl")
 
-[node name="Cart3" type="StaticBody3D" parent="Airport/Loader" unique_id=2061538960]
+[node name="Cart3" type="StaticBody3D" parent="Airport/Loader" unique_id=1757677321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0.9, -8.5)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@60" type="CollisionShape3D" parent="Airport/Loader/Cart3" unique_id=1670151196]
+[node name="@CollisionShape3D@60" type="CollisionShape3D" parent="Airport/Loader/Cart3" unique_id=2144766749]
 shape = SubResource("BoxShape3D_3n2fm")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart3" unique_id=847734229]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/Cart3" unique_id=429011983]
 material_override = SubResource("StandardMaterial3D_4csvp")
 mesh = SubResource("BoxMesh_vx5ob")
 
-[node name="@MeshInstance3D@61" type="MeshInstance3D" parent="Airport/Loader" unique_id=1393517962]
+[node name="@MeshInstance3D@61" type="MeshInstance3D" parent="Airport/Loader" unique_id=399729390]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -77.6, 0.35, -6.5)
 material_override = SubResource("StandardMaterial3D_kkkmf")
 mesh = SubResource("CylinderMesh_yehlm")
 
-[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="Airport/Loader" unique_id=1432959112]
+[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="Airport/Loader" unique_id=1726715330]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -74.4, 0.35, -6.5)
 material_override = SubResource("StandardMaterial3D_lw68s")
 mesh = SubResource("CylinderMesh_tp4fv")
 
-[node name="CartRamp" type="StaticBody3D" parent="Airport/Loader" unique_id=1487890693]
+[node name="CartRamp" type="StaticBody3D" parent="Airport/Loader" unique_id=1519040735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 22)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@63" type="CollisionShape3D" parent="Airport/Loader/CartRamp" unique_id=1358576426]
+[node name="@CollisionShape3D@63" type="CollisionShape3D" parent="Airport/Loader/CartRamp" unique_id=1374908394]
 shape = SubResource("ConvexPolygonShape3D_ou1px")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/CartRamp" unique_id=2034341154]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Loader/CartRamp" unique_id=952880083]
 material_override = SubResource("StandardMaterial3D_bdh8q")
 mesh = SubResource("ArrayMesh_e2ik3")
 
-[node name="BaggageRail" type="Path3D" parent="Airport/Loader" unique_id=984665847]
+[node name="BaggageRail" type="Path3D" parent="Airport/Loader" unique_id=69771396]
 curve = SubResource("Curve3D_r27c7")
 script = ExtResource("5_r16kj")
 rail_id = "baggage"
 display = "BAGGAGE CART RAIL"
 
-[node name="BaggageRailTube" type="MultiMeshInstance3D" parent="Airport/Loader" unique_id=706083391]
+[node name="BaggageRailTube" type="MultiMeshInstance3D" parent="Airport/Loader" unique_id=1525682679]
 material_override = SubResource("StandardMaterial3D_7hp0s")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_f4s16")
 data = PackedFloat32Array(0.12, 0, 0, -76, 0, 0, 0.12, 1.75, 0, -27, 0, 4)
 
-[node name="RecoverHangar" type="Marker3D" parent="Airport/Loader" unique_id=1764489762 groups=["stunt_recovery"]]
+[node name="RecoverHangar" type="Marker3D" parent="Airport/Loader" unique_id=1064187012 groups=["stunt_recovery"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 0.6, 10)
 
-[node name="Pad" type="MeshInstance3D" parent="Airport/Loader" unique_id=1196282086]
+[node name="Pad" type="MeshInstance3D" parent="Airport/Loader" unique_id=584635235]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 0.03, 10)
 material_override = SubResource("StandardMaterial3D_7j176")
 mesh = SubResource("CylinderMesh_kfhgw")
 
-[node name="ContainerPyramid" type="Node3D" parent="Airport" unique_id=55239014]
+[node name="ContainerPyramid" type="Node3D" parent="Airport" unique_id=2108686681]
 
-[node name="ULD_A" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=1938402077]
+[node name="ULD_A" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=38934723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.2, 2.5, -8)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@64" type="CollisionShape3D" parent="Airport/ContainerPyramid/ULD_A" unique_id=69835946]
+[node name="@CollisionShape3D@64" type="CollisionShape3D" parent="Airport/ContainerPyramid/ULD_A" unique_id=1775252604]
 shape = SubResource("BoxShape3D_yaben")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/ULD_A" unique_id=1989480961]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/ULD_A" unique_id=225439549]
 material_override = SubResource("StandardMaterial3D_26luf")
 mesh = SubResource("BoxMesh_o8qdp")
 
-[node name="ULD_ARibs" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=1143188820]
+[node name="ULD_ARibs" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=975051053]
 material_override = SubResource("StandardMaterial3D_jw4td")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_icfnh")
 data = PackedFloat32Array(0.18, 0, 0, -67.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -67.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -66.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -66.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -65.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -65.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -64.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -64.7, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -63.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -63.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -62.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -62.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -61.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -61.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -60.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -60.699997, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96)
 
-[node name="ULD_B" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=122848685]
+[node name="ULD_B" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=499224549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.8, 2.5, -8)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@65" type="CollisionShape3D" parent="Airport/ContainerPyramid/ULD_B" unique_id=1005491592]
+[node name="@CollisionShape3D@65" type="CollisionShape3D" parent="Airport/ContainerPyramid/ULD_B" unique_id=1057760920]
 shape = SubResource("BoxShape3D_beydw")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/ULD_B" unique_id=461008004]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/ULD_B" unique_id=1941318243]
 material_override = SubResource("StandardMaterial3D_8ks36")
 mesh = SubResource("BoxMesh_msub0")
 
-[node name="ULD_BRibs" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=453580220]
+[node name="ULD_BRibs" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=501963511]
 material_override = SubResource("StandardMaterial3D_2ea75")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_yab77")
 data = PackedFloat32Array(0.18, 0, 0, -59.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -59.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -58.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -58.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -57.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -57.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -56.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -56.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -55.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -55.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -54.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -54.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -53.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -53.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -52.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -52.3, 0, 4.6, 0, 2.5, 0, 0, 0.1, -1.96)
 
-[node name="ULD_C" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=297264037]
+[node name="ULD_C" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=1263381028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 7.5, -8)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@66" type="CollisionShape3D" parent="Airport/ContainerPyramid/ULD_C" unique_id=1781881839]
+[node name="@CollisionShape3D@66" type="CollisionShape3D" parent="Airport/ContainerPyramid/ULD_C" unique_id=998158730]
 shape = SubResource("BoxShape3D_pwusi")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/ULD_C" unique_id=630485098]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/ULD_C" unique_id=1957744030]
 material_override = SubResource("StandardMaterial3D_mmfbe")
 mesh = SubResource("BoxMesh_3k1rj")
 
-[node name="ULD_CRibs" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=1808786038]
+[node name="ULD_CRibs" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=109649135]
 material_override = SubResource("StandardMaterial3D_5tmi1")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("BoxMesh_rwvjf")
 data = PackedFloat32Array(0.18, 0, 0, -63.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -63.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -62.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -62.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -61.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -61.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -60.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -60.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -59.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -59.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -58.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -58.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -57.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -57.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96, 0.18, 0, 0, -56.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -14.04, 0.18, 0, 0, -56.5, 0, 4.6, 0, 7.5, 0, 0, 0.1, -1.96)
 
-[node name="RampW" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=652873953]
+[node name="RampW" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=1486552219]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -90, 0, -8)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@67" type="CollisionShape3D" parent="Airport/ContainerPyramid/RampW" unique_id=970593225]
+[node name="@CollisionShape3D@67" type="CollisionShape3D" parent="Airport/ContainerPyramid/RampW" unique_id=923495903]
 shape = SubResource("ConvexPolygonShape3D_cx45v")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/RampW" unique_id=961048238]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/RampW" unique_id=926708099]
 material_override = SubResource("StandardMaterial3D_optek")
 mesh = SubResource("ArrayMesh_xedj1")
 
-[node name="RampE" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=687043006]
+[node name="RampE" type="StaticBody3D" parent="Airport/ContainerPyramid" unique_id=826757094]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -38, 0, -8)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@68" type="CollisionShape3D" parent="Airport/ContainerPyramid/RampE" unique_id=1996262893]
+[node name="@CollisionShape3D@68" type="CollisionShape3D" parent="Airport/ContainerPyramid/RampE" unique_id=1283055091]
 shape = SubResource("ConvexPolygonShape3D_081dn")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/RampE" unique_id=1244128263]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/ContainerPyramid/RampE" unique_id=281363215]
 material_override = SubResource("StandardMaterial3D_optek")
 mesh = SubResource("ArrayMesh_bt2wx")
 
-[node name="ContainerRail" type="Path3D" parent="Airport/ContainerPyramid" unique_id=1982499225]
+[node name="ContainerRail" type="Path3D" parent="Airport/ContainerPyramid" unique_id=597727503]
 curve = SubResource("Curve3D_vbqid")
 script = ExtResource("5_r16kj")
 rail_id = "container"
 display = "CONTAINER HANDRAIL"
 
-[node name="ContainerRailTube" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=345110171]
+[node name="ContainerRailTube" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=1655646641]
 material_override = SubResource("StandardMaterial3D_ny653")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_y7368")
 data = PackedFloat32Array(0, 7.199997, 0, -60, -0.12, 0, 0, 10.6, 0, 0, 0.12, -13.2)
 
-[node name="ContainerRailPosts" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=1410378132]
+[node name="ContainerRailPosts" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=1674351516]
 material_override = SubResource("StandardMaterial3D_b8dfy")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_w8qxr")
 data = PackedFloat32Array(0.09, 0, 0, -63.6, 0, 0.6000004, 0, 10.3, 0, 0, 0.09, -13.2, 0.09, 0, 0, -56.4, 0, 0.6000004, 0, 10.3, 0, 0, 0.09, -13.2)
 
-[node name="ContainerRail2" type="Path3D" parent="Airport/ContainerPyramid" unique_id=668465909]
+[node name="ContainerRail2" type="Path3D" parent="Airport/ContainerPyramid" unique_id=1054184341]
 curve = SubResource("Curve3D_3u54i")
 script = ExtResource("5_r16kj")
 rail_id = "container2"
 display = "CONTAINER HANDRAIL"
 
-[node name="ContainerRail2Tube" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=1902617870]
+[node name="ContainerRail2Tube" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=114328225]
 material_override = SubResource("StandardMaterial3D_w26kj")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_2w6k0")
 data = PackedFloat32Array(0, 7.199997, 0, -60, -0.12, 0, 0, 10.6, 0, 0, 0.12, -2.8000002)
 
-[node name="ContainerRail2Posts" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=2038814957]
+[node name="ContainerRail2Posts" type="MultiMeshInstance3D" parent="Airport/ContainerPyramid" unique_id=1506037333]
 material_override = SubResource("StandardMaterial3D_u5yfs")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_6dk5u")
 data = PackedFloat32Array(0.09, 0, 0, -63.6, 0, 0.6000004, 0, 10.3, 0, 0, 0.09, -2.8000002, 0.09, 0, 0, -56.4, 0, 0.6000004, 0, 10.3, 0, 0, 0.09, -2.8000002)
 
-[node name="DoorRamp" type="Node3D" parent="Airport" unique_id=505078834]
+[node name="DoorRamp" type="Node3D" parent="Airport" unique_id=422341866]
 
-[node name="HangarDoor" type="StaticBody3D" parent="Airport/DoorRamp" unique_id=800160418]
+[node name="HangarDoor" type="StaticBody3D" parent="Airport/DoorRamp" unique_id=1478824615]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -111, 0, 0)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@69" type="CollisionShape3D" parent="Airport/DoorRamp/HangarDoor" unique_id=2087424176]
+[node name="@CollisionShape3D@69" type="CollisionShape3D" parent="Airport/DoorRamp/HangarDoor" unique_id=1167060342]
 shape = SubResource("ConcavePolygonShape3D_d78jc")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/DoorRamp/HangarDoor" unique_id=1240287389]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/DoorRamp/HangarDoor" unique_id=1965825364]
 material_override = SubResource("StandardMaterial3D_c1sf4")
 mesh = SubResource("ArrayMesh_cadok")
 
-[node name="Coping" type="MultiMeshInstance3D" parent="Airport/DoorRamp" unique_id=66562538]
+[node name="Coping" type="MultiMeshInstance3D" parent="Airport/DoorRamp" unique_id=799561975]
 material_override = SubResource("StandardMaterial3D_b500u")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_j6c7u")
 data = PackedFloat32Array(0.14, 0, 0, -117.893654, 0, 0, 0.14, 5.834463, 0, -69, 0, 0)
 
-[node name="DoorLip" type="Path3D" parent="Airport/DoorRamp" unique_id=1655261392]
+[node name="DoorLip" type="Path3D" parent="Airport/DoorRamp" unique_id=2073320409]
 curve = SubResource("Curve3D_iblpw")
 script = ExtResource("5_r16kj")
 rail_id = "door"
@@ -2901,43 +2902,43 @@ display = "HANGAR DOOR LIP"
 kind = "lip"
 outward = Vector3(-1, 0, 4.371139e-08)
 
-[node name="UTransition" type="Node3D" parent="Airport" unique_id=223999999]
+[node name="UTransition" type="Node3D" parent="Airport" unique_id=1551456908]
 
-[node name="U_North" type="StaticBody3D" parent="Airport/UTransition" unique_id=811665571]
+[node name="U_North" type="StaticBody3D" parent="Airport/UTransition" unique_id=1000085806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, 23)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@70" type="CollisionShape3D" parent="Airport/UTransition/U_North" unique_id=533114686]
+[node name="@CollisionShape3D@70" type="CollisionShape3D" parent="Airport/UTransition/U_North" unique_id=1978500525]
 shape = SubResource("ConcavePolygonShape3D_ouv4g")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/UTransition/U_North" unique_id=258714466]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/UTransition/U_North" unique_id=1721799832]
 material_override = SubResource("StandardMaterial3D_uk4sx")
 mesh = SubResource("ArrayMesh_536ln")
 
-[node name="Coping" type="MultiMeshInstance3D" parent="Airport/UTransition" unique_id=1590674886]
+[node name="Coping" type="MultiMeshInstance3D" parent="Airport/UTransition" unique_id=1069930763]
 material_override = SubResource("StandardMaterial3D_modxw")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_l57ds")
 data = PackedFloat32Array(0, 15, 0, -44, -0.14, 0, 0, 3.7559047, 0, 0, 0.14, 18.170372)
 
-[node name="U_South" type="StaticBody3D" parent="Airport/UTransition" unique_id=999686634]
+[node name="U_South" type="StaticBody3D" parent="Airport/UTransition" unique_id=222153272]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -44, 0, 37)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@71" type="CollisionShape3D" parent="Airport/UTransition/U_South" unique_id=887931508]
+[node name="@CollisionShape3D@71" type="CollisionShape3D" parent="Airport/UTransition/U_South" unique_id=952715323]
 shape = SubResource("ConcavePolygonShape3D_h8thq")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/UTransition/U_South" unique_id=1436732527]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/UTransition/U_South" unique_id=861887094]
 material_override = SubResource("StandardMaterial3D_6u1og")
 mesh = SubResource("ArrayMesh_tht57")
 
-[node name="@MultiMeshInstance3D@72" type="MultiMeshInstance3D" parent="Airport/UTransition" unique_id=1030164070]
+[node name="@MultiMeshInstance3D@72" type="MultiMeshInstance3D" parent="Airport/UTransition" unique_id=1285386226]
 material_override = SubResource("StandardMaterial3D_i7u1l")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_dtd2w")
 data = PackedFloat32Array(0, -15, 0, -44, 0.14, 0, 0, 3.7559047, 0, 0, 0.14, 41.829628)
 
-[node name="ULipN" type="Path3D" parent="Airport/UTransition" unique_id=410677408]
+[node name="ULipN" type="Path3D" parent="Airport/UTransition" unique_id=1873769731]
 curve = SubResource("Curve3D_syipk")
 script = ExtResource("5_r16kj")
 rail_id = "u_north"
@@ -2945,7 +2946,7 @@ display = "U-PIPE LIP"
 kind = "lip"
 outward = Vector3(0, 0, -1)
 
-[node name="ULipS" type="Path3D" parent="Airport/UTransition" unique_id=878311321]
+[node name="ULipS" type="Path3D" parent="Airport/UTransition" unique_id=444722083]
 curve = SubResource("Curve3D_gkitu")
 script = ExtResource("5_r16kj")
 rail_id = "u_south"
@@ -2953,119 +2954,119 @@ display = "U-PIPE LIP"
 kind = "lip"
 outward = Vector3(8.742278e-08, 0, 1)
 
-[node name="Dock" type="Node3D" parent="Airport" unique_id=859686664]
+[node name="Dock" type="Node3D" parent="Airport" unique_id=1374532368]
 
-[node name="DockW" type="StaticBody3D" parent="Airport/Dock" unique_id=791601596]
+[node name="DockW" type="StaticBody3D" parent="Airport/Dock" unique_id=949631956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 2, -55)
 
-[node name="@CollisionShape3D@73" type="CollisionShape3D" parent="Airport/Dock/DockW" unique_id=1387446388]
+[node name="@CollisionShape3D@73" type="CollisionShape3D" parent="Airport/Dock/DockW" unique_id=2003245505]
 shape = SubResource("BoxShape3D_etruj")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/DockW" unique_id=2138768304]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/DockW" unique_id=2083519806]
 material_override = SubResource("StandardMaterial3D_22g5l")
 mesh = SubResource("BoxMesh_3jxdb")
 
-[node name="DockE" type="StaticBody3D" parent="Airport/Dock" unique_id=1934894201]
+[node name="DockE" type="StaticBody3D" parent="Airport/Dock" unique_id=1536928307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 2, -55)
 
-[node name="@CollisionShape3D@74" type="CollisionShape3D" parent="Airport/Dock/DockE" unique_id=1273457715]
+[node name="@CollisionShape3D@74" type="CollisionShape3D" parent="Airport/Dock/DockE" unique_id=1795435620]
 shape = SubResource("BoxShape3D_ns1gw")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/DockE" unique_id=444297251]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/DockE" unique_id=1263516806]
 material_override = SubResource("StandardMaterial3D_22g5l")
 mesh = SubResource("BoxMesh_l0u5q")
 
-[node name="DockRamp" type="StaticBody3D" parent="Airport/Dock" unique_id=1590473312]
+[node name="DockRamp" type="StaticBody3D" parent="Airport/Dock" unique_id=124546661]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -38, 0, -50)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@75" type="CollisionShape3D" parent="Airport/Dock/DockRamp" unique_id=1099024170]
+[node name="@CollisionShape3D@75" type="CollisionShape3D" parent="Airport/Dock/DockRamp" unique_id=1952602112]
 shape = SubResource("ConvexPolygonShape3D_wp18b")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/DockRamp" unique_id=125646359]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/DockRamp" unique_id=663826859]
 material_override = SubResource("StandardMaterial3D_1vjn2")
 mesh = SubResource("ArrayMesh_7ytk7")
 
-[node name="Conveyor" type="StaticBody3D" parent="Airport/Dock" unique_id=1898130420]
+[node name="Conveyor" type="StaticBody3D" parent="Airport/Dock" unique_id=2000747625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, 4.5, -46.6)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@76" type="CollisionShape3D" parent="Airport/Dock/Conveyor" unique_id=773920411]
+[node name="@CollisionShape3D@76" type="CollisionShape3D" parent="Airport/Dock/Conveyor" unique_id=1546826333]
 shape = SubResource("BoxShape3D_pwr3l")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/Conveyor" unique_id=1692150724]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/Conveyor" unique_id=522346758]
 material_override = SubResource("StandardMaterial3D_1h1lx")
 mesh = SubResource("BoxMesh_tf3oj")
 
-[node name="ConveyorRail" type="Path3D" parent="Airport/Dock" unique_id=68565134]
+[node name="ConveyorRail" type="Path3D" parent="Airport/Dock" unique_id=1619262258]
 curve = SubResource("Curve3D_7h0y0")
 script = ExtResource("5_r16kj")
 rail_id = "conveyor"
 display = "DOCK CONVEYOR"
 
-[node name="ConveyorRailTube" type="MultiMeshInstance3D" parent="Airport/Dock" unique_id=1499336572]
+[node name="ConveyorRailTube" type="MultiMeshInstance3D" parent="Airport/Dock" unique_id=396020165]
 material_override = SubResource("StandardMaterial3D_31xq5")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_8rldy")
 data = PackedFloat32Array(0, 44, 0, -84, -0.12, 0, 0, 5.15, 0, 0, 0.12, -45.6)
 
-[node name="OfficeRoof" type="StaticBody3D" parent="Airport/Dock" unique_id=322342356]
+[node name="OfficeRoof" type="StaticBody3D" parent="Airport/Dock" unique_id=276173004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 3.7, -55)
 
-[node name="@CollisionShape3D@77" type="CollisionShape3D" parent="Airport/Dock/OfficeRoof" unique_id=1544464284]
+[node name="@CollisionShape3D@77" type="CollisionShape3D" parent="Airport/Dock/OfficeRoof" unique_id=1518740419]
 shape = SubResource("BoxShape3D_2uxlc")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/OfficeRoof" unique_id=1470691066]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/OfficeRoof" unique_id=130877596]
 material_override = SubResource("StandardMaterial3D_22g5l")
 mesh = SubResource("BoxMesh_dqul8")
 
-[node name="OfficeWall" type="StaticBody3D" parent="Airport/Dock" unique_id=1379439028]
+[node name="OfficeWall" type="StaticBody3D" parent="Airport/Dock" unique_id=2086360561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.75, 1.7, -55)
 
-[node name="@CollisionShape3D@78" type="CollisionShape3D" parent="Airport/Dock/OfficeWall" unique_id=432983697]
+[node name="@CollisionShape3D@78" type="CollisionShape3D" parent="Airport/Dock/OfficeWall" unique_id=2970903]
 shape = SubResource("BoxShape3D_pj6es")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/OfficeWall" unique_id=2014855545]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/OfficeWall" unique_id=259125277]
 material_override = SubResource("StandardMaterial3D_8t4m3")
 mesh = SubResource("BoxMesh_3e2x5")
 
-[node name="@StaticBody3D@80" type="StaticBody3D" parent="Airport/Dock" unique_id=1136554929]
+[node name="@StaticBody3D@80" type="StaticBody3D" parent="Airport/Dock" unique_id=24666169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.25, 1.7, -55)
 
-[node name="@CollisionShape3D@79" type="CollisionShape3D" parent="Airport/Dock/@StaticBody3D@80" unique_id=1783610732]
+[node name="@CollisionShape3D@79" type="CollisionShape3D" parent="Airport/Dock/@StaticBody3D@80" unique_id=961375180]
 shape = SubResource("BoxShape3D_w0yag")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/@StaticBody3D@80" unique_id=840595717]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/@StaticBody3D@80" unique_id=853880185]
 material_override = SubResource("StandardMaterial3D_8t4m3")
 mesh = SubResource("BoxMesh_3yqyb")
 
-[node name="OfficeBack" type="StaticBody3D" parent="Airport/Dock" unique_id=1266247996]
+[node name="OfficeBack" type="StaticBody3D" parent="Airport/Dock" unique_id=899886392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 1.7, -63.8)
 
-[node name="@CollisionShape3D@81" type="CollisionShape3D" parent="Airport/Dock/OfficeBack" unique_id=1457265133]
+[node name="@CollisionShape3D@81" type="CollisionShape3D" parent="Airport/Dock/OfficeBack" unique_id=1328777196]
 shape = SubResource("BoxShape3D_kpaun")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/OfficeBack" unique_id=871593930]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/OfficeBack" unique_id=658063797]
 material_override = SubResource("StandardMaterial3D_8t4m3")
 mesh = SubResource("BoxMesh_gk10o")
 
-[node name="Desk" type="StaticBody3D" parent="Airport/Dock" unique_id=465753031]
+[node name="Desk" type="StaticBody3D" parent="Airport/Dock" unique_id=76502839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, 0.5, -61)
 
-[node name="@CollisionShape3D@82" type="CollisionShape3D" parent="Airport/Dock/Desk" unique_id=758033878]
+[node name="@CollisionShape3D@82" type="CollisionShape3D" parent="Airport/Dock/Desk" unique_id=553448758]
 shape = SubResource("BoxShape3D_tytdt")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/Desk" unique_id=974252919]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Dock/Desk" unique_id=1943926194]
 material_override = SubResource("StandardMaterial3D_54r1j")
 mesh = SubResource("BoxMesh_4bme4")
 
-[node name="DeskLamp" type="OmniLight3D" parent="Airport/Dock" unique_id=894245632]
+[node name="DeskLamp" type="OmniLight3D" parent="Airport/Dock" unique_id=948912218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, 2.6, -60)
 light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 1.6
-omni_range = 9.0
+omni_range = 16.2
 
-[node name="@Label3D@83" type="Label3D" parent="Airport/Dock" unique_id=594208977]
+[node name="@Label3D@83" type="Label3D" parent="Airport/Dock" unique_id=129111528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 2.9, -45.9)
 pixel_size = 0.02
 modulate = Color(1, 0.85, 0.3, 1)
@@ -3073,50 +3074,50 @@ text = "STAFF"
 font_size = 90
 outline_size = 18
 
-[node name="RecoverDock" type="Marker3D" parent="Airport/Dock" unique_id=2056439888 groups=["stunt_recovery"]]
+[node name="RecoverDock" type="Marker3D" parent="Airport/Dock" unique_id=1522222638 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -62, 4.6, -54)
 
-[node name="Pad" type="MeshInstance3D" parent="Airport/Dock" unique_id=875044277]
+[node name="Pad" type="MeshInstance3D" parent="Airport/Dock" unique_id=409142844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 4.03, -54)
 material_override = SubResource("StandardMaterial3D_elijc")
 mesh = SubResource("CylinderMesh_0ju5x")
 
-[node name="@Node3D@84" type="Node3D" parent="Airport" unique_id=677288460]
+[node name="@Node3D@84" type="Node3D" parent="Airport" unique_id=529186125]
 
-[node name="TruckCab" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=221554497]
+[node name="TruckCab" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=931529788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 2.4, -33)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@85" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckCab" unique_id=737445602]
+[node name="@CollisionShape3D@85" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckCab" unique_id=919518909]
 shape = SubResource("BoxShape3D_ieos2")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckCab" unique_id=1015244182]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckCab" unique_id=1905220724]
 material_override = SubResource("StandardMaterial3D_x3l6k")
 mesh = SubResource("BoxMesh_k8uvy")
 
-[node name="TruckBed" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=1055764705]
+[node name="TruckBed" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=461243452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 1, -24)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@86" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckBed" unique_id=177446043]
+[node name="@CollisionShape3D@86" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckBed" unique_id=1375344893]
 shape = SubResource("BoxShape3D_hota4")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckBed" unique_id=413308176]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckBed" unique_id=2085052720]
 material_override = SubResource("StandardMaterial3D_2kfx3")
 mesh = SubResource("BoxMesh_l8igd")
 
-[node name="TruckTank" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=432903471]
+[node name="TruckTank" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=1330414887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 3.3, -23.7)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@87" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckTank" unique_id=1846900435]
+[node name="@CollisionShape3D@87" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckTank" unique_id=1213955521]
 shape = SubResource("BoxShape3D_qe0u4")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckTank" unique_id=752366535]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckTank" unique_id=1469661055]
 material_override = SubResource("StandardMaterial3D_6sq4n")
 mesh = SubResource("BoxMesh_5uppb")
 
-[node name="@Label3D@88" type="Label3D" parent="Airport/@Node3D@84" unique_id=575644986]
+[node name="@Label3D@88" type="Label3D" parent="Airport/@Node3D@84" unique_id=347153539]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 67.55, 3.4, -24)
 pixel_size = 0.02
 modulate = Color(0.82, 0.18, 0.15, 1)
@@ -3124,895 +3125,896 @@ text = "JET A"
 font_size = 160
 outline_size = 18
 
-[node name="Wheel" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1805816501]
+[node name="Wheel" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=942485821]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 63.4, 0.7, -32)
 material_override = SubResource("StandardMaterial3D_rgq8d")
 mesh = SubResource("CylinderMesh_hphgo")
 
-[node name="@MeshInstance3D@89" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1870881590]
+[node name="@MeshInstance3D@89" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1804221365]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 63.4, 0.7, -21)
 material_override = SubResource("StandardMaterial3D_jvbdb")
 mesh = SubResource("CylinderMesh_y1gnr")
 
-[node name="@MeshInstance3D@90" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1416706111]
+[node name="@MeshInstance3D@90" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=960579587]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 63.4, 0.7, -18)
 material_override = SubResource("StandardMaterial3D_tj6db")
 mesh = SubResource("CylinderMesh_fraul")
 
-[node name="@MeshInstance3D@91" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=946315488]
+[node name="@MeshInstance3D@91" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1978571735]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 67.6, 0.7, -32)
 material_override = SubResource("StandardMaterial3D_35omx")
 mesh = SubResource("CylinderMesh_jp4vj")
 
-[node name="@MeshInstance3D@92" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1980183070]
+[node name="@MeshInstance3D@92" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1316407920]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 67.6, 0.7, -21)
 material_override = SubResource("StandardMaterial3D_4kmj6")
 mesh = SubResource("CylinderMesh_kflqf")
 
-[node name="@MeshInstance3D@93" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=858435406]
+[node name="@MeshInstance3D@93" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=980114754]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 67.6, 0.7, -18)
 material_override = SubResource("StandardMaterial3D_xvmof")
 mesh = SubResource("CylinderMesh_jun71")
 
-[node name="TruckLaunch" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=293043640]
+[node name="TruckLaunch" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=1138945578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 0, -4)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@94" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckLaunch" unique_id=1338983187]
+[node name="@CollisionShape3D@94" type="CollisionShape3D" parent="Airport/@Node3D@84/TruckLaunch" unique_id=1785924548]
 shape = SubResource("ConvexPolygonShape3D_uquua")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckLaunch" unique_id=1889485759]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/TruckLaunch" unique_id=919585390]
 material_override = SubResource("StandardMaterial3D_cd2rn")
 mesh = SubResource("ArrayMesh_ljigm")
 
-[node name="Perch" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=355867868]
+[node name="Perch" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=1444658555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.6, -62)
 
-[node name="@CollisionShape3D@95" type="CollisionShape3D" parent="Airport/@Node3D@84/Perch" unique_id=1430464529]
+[node name="@CollisionShape3D@95" type="CollisionShape3D" parent="Airport/@Node3D@84/Perch" unique_id=2038445776]
 shape = SubResource("BoxShape3D_v5t0f")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/Perch" unique_id=573532156]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/Perch" unique_id=2137548604]
 material_override = SubResource("StandardMaterial3D_rl8ud")
 mesh = SubResource("BoxMesh_uucwb")
 
-[node name="PerchWedge" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=66279947]
+[node name="PerchWedge" type="StaticBody3D" parent="Airport/@Node3D@84" unique_id=1716123498]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -51)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@96" type="CollisionShape3D" parent="Airport/@Node3D@84/PerchWedge" unique_id=1717165100]
+[node name="@CollisionShape3D@96" type="CollisionShape3D" parent="Airport/@Node3D@84/PerchWedge" unique_id=241858845]
 shape = SubResource("ConvexPolygonShape3D_y1yqw")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/PerchWedge" unique_id=1583124891]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@84/PerchWedge" unique_id=1753511021]
 material_override = SubResource("StandardMaterial3D_yfcp3")
 mesh = SubResource("ArrayMesh_liumr")
 
-[node name="SockPole" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1892769980]
+[node name="SockPole" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=767262895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 6.2, -60.5)
 material_override = SubResource("StandardMaterial3D_gwnmq")
 mesh = SubResource("CylinderMesh_7f858")
 
-[node name="Sock" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1092025177]
+[node name="Sock" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1490512797]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 31, 8.8, -60.5)
 material_override = SubResource("StandardMaterial3D_hr0yb")
 mesh = SubResource("CylinderMesh_uu1hd")
 
-[node name="Cone" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1940919366]
+[node name="Cone" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=2094751150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.61, 0.45, 22.003624)
 material_override = SubResource("StandardMaterial3D_8omrj")
 mesh = SubResource("CylinderMesh_2hysa")
 
-[node name="@MeshInstance3D@97" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=427996931]
+[node name="@MeshInstance3D@97" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=193011368]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.50421, 0.45, -63.637775)
 material_override = SubResource("StandardMaterial3D_pkdog")
 mesh = SubResource("CylinderMesh_q4pob")
 
-[node name="@MeshInstance3D@98" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=2029502327]
+[node name="@MeshInstance3D@98" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=728323718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.164738, 0.45, -30.02671)
 material_override = SubResource("StandardMaterial3D_ot0hw")
 mesh = SubResource("CylinderMesh_rtpf5")
 
-[node name="@MeshInstance3D@99" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=2121595073]
+[node name="@MeshInstance3D@99" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1383420800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.22724, 0.45, 43.07937)
 material_override = SubResource("StandardMaterial3D_6nrk0")
 mesh = SubResource("CylinderMesh_00w8c")
 
-[node name="@MeshInstance3D@100" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=646920382]
+[node name="@MeshInstance3D@100" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=544578923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.068436, 0.45, 53.463135)
 material_override = SubResource("StandardMaterial3D_f6skf")
 mesh = SubResource("CylinderMesh_r22rd")
 
-[node name="@MeshInstance3D@101" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1136936394]
+[node name="@MeshInstance3D@101" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=208365630]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.021344185, 0.45, 21.476318)
 material_override = SubResource("StandardMaterial3D_a2hm0")
 mesh = SubResource("CylinderMesh_mte28")
 
-[node name="@MeshInstance3D@102" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1581199708]
+[node name="@MeshInstance3D@102" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=368280948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.593094, 0.45, 43.483894)
 material_override = SubResource("StandardMaterial3D_gb8lp")
 mesh = SubResource("CylinderMesh_awaq4")
 
-[node name="@MeshInstance3D@103" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=466502615]
+[node name="@MeshInstance3D@103" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=2065504649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.029743, 0.45, -20.044392)
 material_override = SubResource("StandardMaterial3D_tugqa")
 mesh = SubResource("CylinderMesh_28vru")
 
-[node name="@MeshInstance3D@104" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1715992983]
+[node name="@MeshInstance3D@104" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=1858834720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.524715, 0.45, 69.06294)
 material_override = SubResource("StandardMaterial3D_y4gxw")
 mesh = SubResource("CylinderMesh_jhfcu")
 
-[node name="RecoverTaxiway" type="Marker3D" parent="Airport/@Node3D@84" unique_id=564592346 groups=["stunt_recovery"]]
+[node name="RecoverTaxiway" type="Marker3D" parent="Airport/@Node3D@84" unique_id=299792495 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2, 0.6, 0)
 
-[node name="Pad" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=23038660]
+[node name="Pad" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=749226419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_h7m1q")
 mesh = SubResource("CylinderMesh_bjuoy")
 
-[node name="RecoverApron" type="Marker3D" parent="Airport/@Node3D@84" unique_id=92673091 groups=["stunt_recovery"]]
+[node name="RecoverApron" type="Marker3D" parent="Airport/@Node3D@84" unique_id=264539853 groups=["stunt_recovery"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 40, 0.6, 18)
 
-[node name="@MeshInstance3D@105" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=88913599]
+[node name="@MeshInstance3D@105" type="MeshInstance3D" parent="Airport/@Node3D@84" unique_id=67700649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.03, 18)
 material_override = SubResource("StandardMaterial3D_sjlbd")
 mesh = SubResource("CylinderMesh_g4ubf")
 
-[node name="CargoPlane" type="Node3D" parent="Airport" unique_id=222697349]
+[node name="CargoPlane" type="Node3D" parent="Airport" unique_id=1744651562]
 
-[node name="Fuselage" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=45197496]
+[node name="Fuselage" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=1000317239]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 70, 5.2, -46)
 
-[node name="@CollisionShape3D@106" type="CollisionShape3D" parent="Airport/CargoPlane/Fuselage" unique_id=1111638422]
+[node name="@CollisionShape3D@106" type="CollisionShape3D" parent="Airport/CargoPlane/Fuselage" unique_id=1494172208]
 shape = SubResource("CylinderShape3D_rshhi")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/Fuselage" unique_id=492351423]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/Fuselage" unique_id=2017824253]
 material_override = SubResource("StandardMaterial3D_lo8ck")
 mesh = SubResource("CylinderMesh_iqdaf")
 
-[node name="Nose" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1731261433]
+[node name="Nose" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1820642458]
 transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1, 50, 5.2, -46)
 material_override = SubResource("StandardMaterial3D_lo8ck")
 mesh = SubResource("SphereMesh_b2pg4")
 
-[node name="Stripe" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=385770211]
+[node name="Stripe" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1303484015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 5.6, -46)
 material_override = SubResource("StandardMaterial3D_bb38o")
 mesh = SubResource("BoxMesh_cnc0n")
 
-[node name="Tail" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1976655721]
+[node name="Tail" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1668426623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 11.5, -46)
 material_override = SubResource("StandardMaterial3D_bb38o")
 mesh = SubResource("BoxMesh_ce5wr")
 
-[node name="TailPlane" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1818744968]
+[node name="TailPlane" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1889823804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 7.5, -46)
 material_override = SubResource("StandardMaterial3D_lo8ck")
 mesh = SubResource("BoxMesh_j8ijh")
 
-[node name="Wing" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=1896504308]
+[node name="Wing" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=1236521988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69, 7.2, -60.5)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@107" type="CollisionShape3D" parent="Airport/CargoPlane/Wing" unique_id=160406499]
+[node name="@CollisionShape3D@107" type="CollisionShape3D" parent="Airport/CargoPlane/Wing" unique_id=932696144]
 shape = SubResource("BoxShape3D_lkvqo")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/Wing" unique_id=292017052]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/Wing" unique_id=541001963]
 material_override = SubResource("StandardMaterial3D_lo8ck")
 mesh = SubResource("BoxMesh_vhl18")
 
-[node name="@StaticBody3D@109" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=1318117663]
+[node name="@StaticBody3D@109" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=110172768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69, 7.2, -31.5)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@108" type="CollisionShape3D" parent="Airport/CargoPlane/@StaticBody3D@109" unique_id=232782309]
+[node name="@CollisionShape3D@108" type="CollisionShape3D" parent="Airport/CargoPlane/@StaticBody3D@109" unique_id=1405885493]
 shape = SubResource("BoxShape3D_7a8dl")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/@StaticBody3D@109" unique_id=493536035]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/@StaticBody3D@109" unique_id=18455456]
 material_override = SubResource("StandardMaterial3D_lo8ck")
 mesh = SubResource("BoxMesh_dke6n")
 
-[node name="WingRail" type="Path3D" parent="Airport/CargoPlane" unique_id=136715322]
+[node name="WingRail" type="Path3D" parent="Airport/CargoPlane" unique_id=2005801797]
 curve = SubResource("Curve3D_xr4yp")
 script = ExtResource("5_r16kj")
 rail_id = "wing"
 display = "CARGO PLANE WING"
 
-[node name="WingRailTube" type="MultiMeshInstance3D" parent="Airport/CargoPlane" unique_id=869718808]
+[node name="WingRailTube" type="MultiMeshInstance3D" parent="Airport/CargoPlane" unique_id=1589679689]
 material_override = SubResource("StandardMaterial3D_8ntn2")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_hs3ev")
 data = PackedFloat32Array(0.12, 0, 0, 65.5, 0, 0, 0.12, 7.6, 0, -50, 0, -46)
 
-[node name="Cowling" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=111799812]
+[node name="Cowling" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=277442017]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 68, 4.6, -56)
 material_override = SubResource("StandardMaterial3D_q06i7")
 mesh = SubResource("CylinderMesh_ddi31")
 
-[node name="Pylon" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1317595940]
+[node name="Pylon" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1942637507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 6.3999996, -56)
 material_override = SubResource("StandardMaterial3D_q06i7")
 mesh = SubResource("BoxMesh_02hj4")
 
-[node name="@MeshInstance3D@110" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=739376812]
+[node name="@MeshInstance3D@110" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1968769193]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 68, 4.6, -36)
 material_override = SubResource("StandardMaterial3D_05as5")
 mesh = SubResource("CylinderMesh_dsb5u")
 
-[node name="@MeshInstance3D@111" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1941131672]
+[node name="@MeshInstance3D@111" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=625558879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 6.3999996, -36)
 material_override = SubResource("StandardMaterial3D_05as5")
 mesh = SubResource("BoxMesh_gir2o")
 
-[node name="CowlingShelf" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=1642267200]
+[node name="CowlingShelf" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=744139248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 3.2, -36)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@112" type="CollisionShape3D" parent="Airport/CargoPlane/CowlingShelf" unique_id=406810641]
+[node name="@CollisionShape3D@112" type="CollisionShape3D" parent="Airport/CargoPlane/CowlingShelf" unique_id=1915579095]
 shape = SubResource("BoxShape3D_yaoc7")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/CowlingShelf" unique_id=1754836223]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/CowlingShelf" unique_id=1417972707]
 material_override = SubResource("StandardMaterial3D_aa5ia")
 mesh = SubResource("BoxMesh_8tb82")
 
-[node name="CowlingStep" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=385316988]
+[node name="CowlingStep" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=1516577951]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 60, 0, -36)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@113" type="CollisionShape3D" parent="Airport/CargoPlane/CowlingStep" unique_id=1924584750]
+[node name="@CollisionShape3D@113" type="CollisionShape3D" parent="Airport/CargoPlane/CowlingStep" unique_id=1127952221]
 shape = SubResource("ConvexPolygonShape3D_18io0")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/CowlingStep" unique_id=680508988]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/CowlingStep" unique_id=1448066756]
 material_override = SubResource("StandardMaterial3D_v8u8j")
 mesh = SubResource("ArrayMesh_hacf8")
 
-[node name="Gear" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=533678108]
+[node name="Gear" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=1874801721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 1, -46)
 
-[node name="@CollisionShape3D@114" type="CollisionShape3D" parent="Airport/CargoPlane/Gear" unique_id=559950238]
+[node name="@CollisionShape3D@114" type="CollisionShape3D" parent="Airport/CargoPlane/Gear" unique_id=1728309047]
 shape = SubResource("CylinderShape3D_jnxas")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/Gear" unique_id=138925937]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/Gear" unique_id=2065573244]
 material_override = SubResource("StandardMaterial3D_nqkwb")
 mesh = SubResource("CylinderMesh_4n8pa")
 
-[node name="Tyre" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=783134609]
+[node name="Tyre" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1977612707]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 55, 0.8, -46)
 material_override = SubResource("StandardMaterial3D_qltiv")
 mesh = SubResource("CylinderMesh_5anty")
 
-[node name="@StaticBody3D@116" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=59687588]
+[node name="@StaticBody3D@116" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=568748684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 1, -50)
 
-[node name="@CollisionShape3D@115" type="CollisionShape3D" parent="Airport/CargoPlane/@StaticBody3D@116" unique_id=1680896140]
+[node name="@CollisionShape3D@115" type="CollisionShape3D" parent="Airport/CargoPlane/@StaticBody3D@116" unique_id=2108902495]
 shape = SubResource("CylinderShape3D_xylia")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/@StaticBody3D@116" unique_id=1987293142]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/@StaticBody3D@116" unique_id=2077765510]
 material_override = SubResource("StandardMaterial3D_isxel")
 mesh = SubResource("CylinderMesh_kk8o6")
 
-[node name="@MeshInstance3D@117" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1032687230]
+[node name="@MeshInstance3D@117" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=969793604]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 72, 0.8, -50)
 material_override = SubResource("StandardMaterial3D_f3fmr")
 mesh = SubResource("CylinderMesh_yl5u8")
 
-[node name="@StaticBody3D@119" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=914415549]
+[node name="@StaticBody3D@119" type="StaticBody3D" parent="Airport/CargoPlane" unique_id=611140954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 1, -42)
 
-[node name="@CollisionShape3D@118" type="CollisionShape3D" parent="Airport/CargoPlane/@StaticBody3D@119" unique_id=550529897]
+[node name="@CollisionShape3D@118" type="CollisionShape3D" parent="Airport/CargoPlane/@StaticBody3D@119" unique_id=401536815]
 shape = SubResource("CylinderShape3D_v4ucw")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/@StaticBody3D@119" unique_id=899148001]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/CargoPlane/@StaticBody3D@119" unique_id=496136275]
 material_override = SubResource("StandardMaterial3D_bxpr0")
 mesh = SubResource("CylinderMesh_tisdp")
 
-[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=1179600449]
+[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="Airport/CargoPlane" unique_id=2080011934]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 72, 0.8, -42)
 material_override = SubResource("StandardMaterial3D_wu2fd")
 mesh = SubResource("CylinderMesh_hfofq")
 
-[node name="Tower" type="Node3D" parent="Airport" unique_id=315408514]
+[node name="Tower" type="Node3D" parent="Airport" unique_id=1653862044]
 
-[node name="TowerShaft" type="StaticBody3D" parent="Airport/Tower" unique_id=912398065]
+[node name="TowerShaft" type="StaticBody3D" parent="Airport/Tower" unique_id=1360084156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 13, 64)
 
-[node name="@CollisionShape3D@121" type="CollisionShape3D" parent="Airport/Tower/TowerShaft" unique_id=1481379673]
+[node name="@CollisionShape3D@121" type="CollisionShape3D" parent="Airport/Tower/TowerShaft" unique_id=643160404]
 shape = SubResource("CylinderShape3D_126hw")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/TowerShaft" unique_id=1818642005]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/TowerShaft" unique_id=406989461]
 material_override = SubResource("StandardMaterial3D_xchgs")
 mesh = SubResource("CylinderMesh_250kl")
 
-[node name="Cab" type="MeshInstance3D" parent="Airport/Tower" unique_id=922791407]
+[node name="Cab" type="MeshInstance3D" parent="Airport/Tower" unique_id=715076388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 28.2, 64)
 material_override = SubResource("StandardMaterial3D_ipo5s")
 mesh = SubResource("CylinderMesh_m4s1j")
 
-[node name="CabRoof" type="MeshInstance3D" parent="Airport/Tower" unique_id=271400741]
+[node name="CabRoof" type="MeshInstance3D" parent="Airport/Tower" unique_id=1898771917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 31, 64)
 material_override = SubResource("StandardMaterial3D_gamsn")
 mesh = SubResource("CylinderMesh_nh7n0")
 
-[node name="Ledge" type="StaticBody3D" parent="Airport/Tower" unique_id=2040118522]
+[node name="Ledge" type="StaticBody3D" parent="Airport/Tower" unique_id=693789246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 11.6, 64)
 
-[node name="@CollisionShape3D@122" type="CollisionShape3D" parent="Airport/Tower/Ledge" unique_id=1427780293]
+[node name="@CollisionShape3D@122" type="CollisionShape3D" parent="Airport/Tower/Ledge" unique_id=1043185218]
 shape = SubResource("CylinderShape3D_0lcmp")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Ledge" unique_id=716763887]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Ledge" unique_id=1471765304]
 material_override = SubResource("StandardMaterial3D_dqaur")
 mesh = SubResource("CylinderMesh_b13qh")
 
-[node name="Spiral0" type="StaticBody3D" parent="Airport/Tower" unique_id=1826360317]
+[node name="Spiral0" type="StaticBody3D" parent="Airport/Tower" unique_id=1298636733]
 transform = Transform3D(-0.98768824, 0.022829985, 0.15476047, 0, 0.98929375, -0.14593883, -0.15643533, -0.14414205, -0.97711366, 74.67502, 0.0032118857, 66.05185)
 
-[node name="@CollisionShape3D@123" type="CollisionShape3D" parent="Airport/Tower/Spiral0" unique_id=215058046]
+[node name="@CollisionShape3D@123" type="CollisionShape3D" parent="Airport/Tower/Spiral0" unique_id=1461969301]
 shape = SubResource("BoxShape3D_0lfhk")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral0" unique_id=679388554]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral0" unique_id=473818797]
 material_override = SubResource("StandardMaterial3D_o2e6m")
 mesh = SubResource("BoxMesh_qx8sx")
 
-[node name="Spiral1" type="StaticBody3D" parent="Airport/Tower" unique_id=701968160]
+[node name="Spiral1" type="StaticBody3D" parent="Airport/Tower" unique_id=322211324]
 transform = Transform3D(-0.89100665, 0.06625485, 0.44912976, 0, 0.98929375, -0.1459389, -0.45399034, -0.13003252, -0.8814672, 73.4206, 0.6032119, 69.86822)
 
-[node name="@CollisionShape3D@124" type="CollisionShape3D" parent="Airport/Tower/Spiral1" unique_id=1533653733]
+[node name="@CollisionShape3D@124" type="CollisionShape3D" parent="Airport/Tower/Spiral1" unique_id=72963423]
 shape = SubResource("BoxShape3D_qy520")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral1" unique_id=383907639]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral1" unique_id=853294398]
 material_override = SubResource("StandardMaterial3D_ektrq")
 mesh = SubResource("BoxMesh_xufik")
 
-[node name="Spiral2" type="StaticBody3D" parent="Airport/Tower" unique_id=16060977]
+[node name="Spiral2" type="StaticBody3D" parent="Airport/Tower" unique_id=1075804227]
 transform = Transform3D(-0.7071068, 0.103194214, 0.69953626, 0, 0.98929375, -0.14593866, -0.7071068, -0.103194214, -0.69953626, 71.04825, 1.2032119, 73.11017)
 
-[node name="@CollisionShape3D@125" type="CollisionShape3D" parent="Airport/Tower/Spiral2" unique_id=983509605]
+[node name="@CollisionShape3D@125" type="CollisionShape3D" parent="Airport/Tower/Spiral2" unique_id=595766355]
 shape = SubResource("BoxShape3D_23roa")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral2" unique_id=1710344372]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral2" unique_id=2011885808]
 material_override = SubResource("StandardMaterial3D_c373i")
 mesh = SubResource("BoxMesh_q0muu")
 
-[node name="Spiral3" type="StaticBody3D" parent="Airport/Tower" unique_id=1659177083]
+[node name="Spiral3" type="StaticBody3D" parent="Airport/Tower" unique_id=471909965]
 transform = Transform3D(-0.45399034, 0.13003254, 0.8814672, 0, 0.98929375, -0.14593892, -0.89100665, -0.066254854, -0.44912976, 67.7902, 1.8032118, 75.46035)
 
-[node name="@CollisionShape3D@126" type="CollisionShape3D" parent="Airport/Tower/Spiral3" unique_id=1562988206]
+[node name="@CollisionShape3D@126" type="CollisionShape3D" parent="Airport/Tower/Spiral3" unique_id=1697422966]
 shape = SubResource("BoxShape3D_g417o")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral3" unique_id=957498474]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral3" unique_id=1719046508]
 material_override = SubResource("StandardMaterial3D_kbnfo")
 mesh = SubResource("BoxMesh_jksup")
 
-[node name="Spiral4" type="StaticBody3D" parent="Airport/Tower" unique_id=59063718]
+[node name="Spiral4" type="StaticBody3D" parent="Airport/Tower" unique_id=794555685]
 transform = Transform3D(-0.15643533, 0.14414202, 0.97711366, 0, 0.98929375, -0.1459388, -0.98768824, -0.022829982, -0.15476047, 63.965363, 2.4032118, 76.68872)
 
-[node name="@CollisionShape3D@127" type="CollisionShape3D" parent="Airport/Tower/Spiral4" unique_id=1191964477]
+[node name="@CollisionShape3D@127" type="CollisionShape3D" parent="Airport/Tower/Spiral4" unique_id=161047996]
 shape = SubResource("BoxShape3D_rxjmx")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral4" unique_id=1665899579]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral4" unique_id=139239982]
 material_override = SubResource("StandardMaterial3D_70ld6")
 mesh = SubResource("BoxMesh_24fds")
 
-[node name="Spiral5" type="StaticBody3D" parent="Airport/Tower" unique_id=369557022]
+[node name="Spiral5" type="StaticBody3D" parent="Airport/Tower" unique_id=1158362473]
 transform = Transform3D(0.15643533, 0.14414202, 0.97711366, 0, 0.98929375, -0.1459388, -0.98768824, 0.022829982, 0.15476047, 59.948147, 3.0032117, 76.67502)
 
-[node name="@CollisionShape3D@128" type="CollisionShape3D" parent="Airport/Tower/Spiral5" unique_id=892300048]
+[node name="@CollisionShape3D@128" type="CollisionShape3D" parent="Airport/Tower/Spiral5" unique_id=476000341]
 shape = SubResource("BoxShape3D_74ot5")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral5" unique_id=631887769]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral5" unique_id=353361553]
 material_override = SubResource("StandardMaterial3D_arq8s")
 mesh = SubResource("BoxMesh_dtwfg")
 
-[node name="Spiral6" type="StaticBody3D" parent="Airport/Tower" unique_id=1848265634]
+[node name="Spiral6" type="StaticBody3D" parent="Airport/Tower" unique_id=1672906661]
 transform = Transform3D(0.45398995, 0.1300324, 0.8814674, 0, 0.98929363, -0.14593872, -0.8910068, 0.06625471, 0.44912937, 56.131775, 3.6032119, 75.4206)
 
-[node name="@CollisionShape3D@129" type="CollisionShape3D" parent="Airport/Tower/Spiral6" unique_id=1264438143]
+[node name="@CollisionShape3D@129" type="CollisionShape3D" parent="Airport/Tower/Spiral6" unique_id=402340906]
 shape = SubResource("BoxShape3D_1177a")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral6" unique_id=356247284]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral6" unique_id=2020135042]
 material_override = SubResource("StandardMaterial3D_18wy1")
 mesh = SubResource("BoxMesh_eecat")
 
-[node name="Spiral7" type="StaticBody3D" parent="Airport/Tower" unique_id=1623156879]
+[node name="Spiral7" type="StaticBody3D" parent="Airport/Tower" unique_id=730406422]
 transform = Transform3D(0.70710725, 0.103194274, 0.6995357, 0, 0.98929363, -0.14593884, -0.7071063, 0.103194416, 0.6995367, 52.889824, 4.203212, 73.04825)
 
-[node name="@CollisionShape3D@130" type="CollisionShape3D" parent="Airport/Tower/Spiral7" unique_id=1532457575]
+[node name="@CollisionShape3D@130" type="CollisionShape3D" parent="Airport/Tower/Spiral7" unique_id=948166003]
 shape = SubResource("BoxShape3D_htr25")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral7" unique_id=284969130]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral7" unique_id=626865977]
 material_override = SubResource("StandardMaterial3D_uknx0")
 mesh = SubResource("BoxMesh_gfoi4")
 
-[node name="Spiral8" type="StaticBody3D" parent="Airport/Tower" unique_id=49829909]
+[node name="Spiral8" type="StaticBody3D" parent="Airport/Tower" unique_id=1353345957]
 transform = Transform3D(0.89100623, 0.06625491, 0.4491305, 0, 0.98929363, -0.14593878, -0.4539911, 0.13003236, 0.8814668, 50.53965, 4.803212, 69.7902)
 
-[node name="@CollisionShape3D@131" type="CollisionShape3D" parent="Airport/Tower/Spiral8" unique_id=1260659963]
+[node name="@CollisionShape3D@131" type="CollisionShape3D" parent="Airport/Tower/Spiral8" unique_id=1826882638]
 shape = SubResource("BoxShape3D_bmece")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral8" unique_id=661945535]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral8" unique_id=324178199]
 material_override = SubResource("StandardMaterial3D_d1nq6")
 mesh = SubResource("BoxMesh_dtqpl")
 
-[node name="Spiral9" type="StaticBody3D" parent="Airport/Tower" unique_id=296550070]
+[node name="Spiral9" type="StaticBody3D" parent="Airport/Tower" unique_id=1176789590]
 transform = Transform3D(0.98768836, 0.02282985, 0.15475956, 0, 0.98929363, -0.1459388, -0.1564344, 0.14414205, 0.9771138, 49.311283, 5.4032116, 65.96536)
 
-[node name="@CollisionShape3D@132" type="CollisionShape3D" parent="Airport/Tower/Spiral9" unique_id=1202103098]
+[node name="@CollisionShape3D@132" type="CollisionShape3D" parent="Airport/Tower/Spiral9" unique_id=1743010468]
 shape = SubResource("BoxShape3D_oquu4")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral9" unique_id=2072005360]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral9" unique_id=116999423]
 material_override = SubResource("StandardMaterial3D_nt2kf")
 mesh = SubResource("BoxMesh_8im7i")
 
-[node name="Spiral10" type="StaticBody3D" parent="Airport/Tower" unique_id=993477424]
+[node name="Spiral10" type="StaticBody3D" parent="Airport/Tower" unique_id=2008316741]
 transform = Transform3D(0.98768836, -0.02282985, -0.15475956, 0, 0.98929363, -0.1459388, 0.1564344, 0.14414205, 0.9771138, 49.324978, 6.003212, 61.948147)
 
-[node name="@CollisionShape3D@133" type="CollisionShape3D" parent="Airport/Tower/Spiral10" unique_id=359298477]
+[node name="@CollisionShape3D@133" type="CollisionShape3D" parent="Airport/Tower/Spiral10" unique_id=882596518]
 shape = SubResource("BoxShape3D_6t0mr")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral10" unique_id=1189591035]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral10" unique_id=2083872237]
 material_override = SubResource("StandardMaterial3D_r0el0")
 mesh = SubResource("BoxMesh_voee3")
 
-[node name="Spiral11" type="StaticBody3D" parent="Airport/Tower" unique_id=1684479845]
+[node name="Spiral11" type="StaticBody3D" parent="Airport/Tower" unique_id=1499350405]
 transform = Transform3D(0.89100647, -0.066254795, -0.44913012, 0, 0.98929363, -0.14593866, 0.4539907, 0.1300323, 0.88146704, 50.5794, 6.6032114, 58.131775)
 
-[node name="@CollisionShape3D@134" type="CollisionShape3D" parent="Airport/Tower/Spiral11" unique_id=1800472915]
+[node name="@CollisionShape3D@134" type="CollisionShape3D" parent="Airport/Tower/Spiral11" unique_id=1615006897]
 shape = SubResource("BoxShape3D_6ug0x")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral11" unique_id=643400546]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral11" unique_id=121544375]
 material_override = SubResource("StandardMaterial3D_xylgu")
 mesh = SubResource("BoxMesh_6axfx")
 
-[node name="Spiral12" type="StaticBody3D" parent="Airport/Tower" unique_id=31874562]
+[node name="Spiral12" type="StaticBody3D" parent="Airport/Tower" unique_id=1939302104]
 transform = Transform3D(0.7071068, -0.10319442, -0.69953626, 0, 0.9892937, -0.14593896, 0.7071068, 0.10319442, 0.69953626, 52.951744, 7.203212, 54.889824)
 
-[node name="@CollisionShape3D@135" type="CollisionShape3D" parent="Airport/Tower/Spiral12" unique_id=1128126010]
+[node name="@CollisionShape3D@135" type="CollisionShape3D" parent="Airport/Tower/Spiral12" unique_id=160801482]
 shape = SubResource("BoxShape3D_ekq58")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral12" unique_id=2111568434]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral12" unique_id=390656402]
 material_override = SubResource("StandardMaterial3D_d4btq")
 mesh = SubResource("BoxMesh_qhnib")
 
-[node name="Spiral13" type="StaticBody3D" parent="Airport/Tower" unique_id=1948754467]
+[node name="Spiral13" type="StaticBody3D" parent="Airport/Tower" unique_id=441191082]
 transform = Transform3D(0.4539907, -0.13003218, -0.88146704, 0, 0.98929363, -0.14593855, 0.89100647, 0.06625474, 0.44913012, 56.209793, 7.803212, 52.53965)
 
-[node name="@CollisionShape3D@136" type="CollisionShape3D" parent="Airport/Tower/Spiral13" unique_id=150258920]
+[node name="@CollisionShape3D@136" type="CollisionShape3D" parent="Airport/Tower/Spiral13" unique_id=1166079629]
 shape = SubResource("BoxShape3D_a4o48")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral13" unique_id=275638957]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral13" unique_id=375838361]
 material_override = SubResource("StandardMaterial3D_b0q7f")
 mesh = SubResource("BoxMesh_y13u8")
 
-[node name="Spiral14" type="StaticBody3D" parent="Airport/Tower" unique_id=769397762]
+[node name="Spiral14" type="StaticBody3D" parent="Airport/Tower" unique_id=607714184]
 transform = Transform3D(0.1564344, -0.14414217, -0.9771137, 0, 0.9892936, -0.14593892, 0.98768836, 0.022829868, 0.15475956, 60.034634, 8.403212, 51.311283)
 
-[node name="@CollisionShape3D@137" type="CollisionShape3D" parent="Airport/Tower/Spiral14" unique_id=845223782]
+[node name="@CollisionShape3D@137" type="CollisionShape3D" parent="Airport/Tower/Spiral14" unique_id=2044567109]
 shape = SubResource("BoxShape3D_3qtcm")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral14" unique_id=1809112354]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral14" unique_id=125819767]
 material_override = SubResource("StandardMaterial3D_v55tb")
 mesh = SubResource("BoxMesh_lqb11")
 
-[node name="Spiral15" type="StaticBody3D" parent="Airport/Tower" unique_id=452673086]
+[node name="Spiral15" type="StaticBody3D" parent="Airport/Tower" unique_id=743424194]
 transform = Transform3D(-0.1564344, -0.14414217, -0.9771137, 0, 0.9892936, -0.14593892, 0.98768836, -0.022829868, -0.15475956, 64.05185, 9.003212, 51.324978)
 
-[node name="@CollisionShape3D@138" type="CollisionShape3D" parent="Airport/Tower/Spiral15" unique_id=2010913740]
+[node name="@CollisionShape3D@138" type="CollisionShape3D" parent="Airport/Tower/Spiral15" unique_id=1825486291]
 shape = SubResource("BoxShape3D_i8vxq")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral15" unique_id=386291448]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral15" unique_id=48963293]
 material_override = SubResource("StandardMaterial3D_8qjyj")
 mesh = SubResource("BoxMesh_s2j60")
 
-[node name="Spiral16" type="StaticBody3D" parent="Airport/Tower" unique_id=348239420]
+[node name="Spiral16" type="StaticBody3D" parent="Airport/Tower" unique_id=1996093591]
 transform = Transform3D(-0.4539911, -0.13003226, -0.8814668, 0, 0.98929363, -0.14593866, 0.89100623, -0.066254854, -0.4491305, 67.86822, 9.603211, 52.5794)
 
-[node name="@CollisionShape3D@139" type="CollisionShape3D" parent="Airport/Tower/Spiral16" unique_id=1503878582]
+[node name="@CollisionShape3D@139" type="CollisionShape3D" parent="Airport/Tower/Spiral16" unique_id=1321932891]
 shape = SubResource("BoxShape3D_h0fr3")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral16" unique_id=1712968463]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral16" unique_id=1651711459]
 material_override = SubResource("StandardMaterial3D_o7w7d")
 mesh = SubResource("BoxMesh_ciit3")
 
-[node name="Spiral17" type="StaticBody3D" parent="Airport/Tower" unique_id=710976831]
+[node name="Spiral17" type="StaticBody3D" parent="Airport/Tower" unique_id=1113503040]
 transform = Transform3D(-0.7071063, -0.103194416, -0.6995367, 0, 0.98929363, -0.14593884, 0.70710725, -0.103194274, -0.6995357, 71.11017, 10.203212, 54.951744)
 
-[node name="@CollisionShape3D@140" type="CollisionShape3D" parent="Airport/Tower/Spiral17" unique_id=88397281]
+[node name="@CollisionShape3D@140" type="CollisionShape3D" parent="Airport/Tower/Spiral17" unique_id=1738448393]
 shape = SubResource("BoxShape3D_1lv2s")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral17" unique_id=469145653]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral17" unique_id=514771743]
 material_override = SubResource("StandardMaterial3D_syfp2")
 mesh = SubResource("BoxMesh_cs26l")
 
-[node name="Spiral18" type="StaticBody3D" parent="Airport/Tower" unique_id=185052311]
+[node name="Spiral18" type="StaticBody3D" parent="Airport/Tower" unique_id=1624495047]
 transform = Transform3D(-0.8910068, -0.06625466, -0.44912937, 0, 0.98929363, -0.1459386, 0.45398995, -0.13003229, -0.8814674, 73.46035, 10.803212, 58.209793)
 
-[node name="@CollisionShape3D@141" type="CollisionShape3D" parent="Airport/Tower/Spiral18" unique_id=1171477180]
+[node name="@CollisionShape3D@141" type="CollisionShape3D" parent="Airport/Tower/Spiral18" unique_id=1506456281]
 shape = SubResource("BoxShape3D_2f1eb")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral18" unique_id=1405598212]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral18" unique_id=1732502092]
 material_override = SubResource("StandardMaterial3D_f8le8")
 mesh = SubResource("BoxMesh_x2fg8")
 
-[node name="Spiral19" type="StaticBody3D" parent="Airport/Tower" unique_id=1622796779]
+[node name="Spiral19" type="StaticBody3D" parent="Airport/Tower" unique_id=1808435525]
 transform = Transform3D(-0.98768824, -0.02283, -0.15476047, 0, 0.98929375, -0.14593892, 0.15643533, -0.14414214, -0.97711366, 74.68872, 11.403212, 62.034634)
 
-[node name="@CollisionShape3D@142" type="CollisionShape3D" parent="Airport/Tower/Spiral19" unique_id=1127163656]
+[node name="@CollisionShape3D@142" type="CollisionShape3D" parent="Airport/Tower/Spiral19" unique_id=151502561]
 shape = SubResource("BoxShape3D_66ja4")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral19" unique_id=1090626305]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/Spiral19" unique_id=247489972]
 material_override = SubResource("StandardMaterial3D_g5udy")
 mesh = SubResource("BoxMesh_n2a0n")
 
-[node name="SpiralTop" type="StaticBody3D" parent="Airport/Tower" unique_id=1154905591]
+[node name="SpiralTop" type="StaticBody3D" parent="Airport/Tower" unique_id=2071827406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.5, 11.7, 62)
 
-[node name="@CollisionShape3D@143" type="CollisionShape3D" parent="Airport/Tower/SpiralTop" unique_id=734412333]
+[node name="@CollisionShape3D@143" type="CollisionShape3D" parent="Airport/Tower/SpiralTop" unique_id=375793293]
 shape = SubResource("BoxShape3D_ksejy")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/SpiralTop" unique_id=1569917333]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Tower/SpiralTop" unique_id=1076097661]
 material_override = SubResource("StandardMaterial3D_mi212")
 mesh = SubResource("BoxMesh_yu1xc")
 
-[node name="TowerRail" type="Path3D" parent="Airport/Tower" unique_id=45259694]
+[node name="TowerRail" type="Path3D" parent="Airport/Tower" unique_id=226474599]
 curve = SubResource("Curve3D_hygmx")
 script = ExtResource("5_r16kj")
 rail_id = "tower"
 display = "TOWER LEDGE"
 
-[node name="TowerRailTube" type="MultiMeshInstance3D" parent="Airport/Tower" unique_id=1605669199]
+[node name="TowerRailTube" type="MultiMeshInstance3D" parent="Airport/Tower" unique_id=934442911]
 material_override = SubResource("StandardMaterial3D_it8aj")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_jba12")
 data = PackedFloat32Array(0.088943385, 2.599998, 0.052557398, 54.3, -0.06104746, 0, 0.10331121, 12.9, 0.052557398, -4.4000015, 0.03105661, 59.8, 0.03105661, 4.4000015, 0.052557398, 57.8, -0.10331121, 0, 0.06104746, 12.9, 0.052557398, -2.599998, 0.088943385, 56.3, 0, 4, 0, 62, -0.12, 0, 0, 12.9, 0, 0, 0.12, 55)
 
-[node name="TowerRailPosts" type="MultiMeshInstance3D" parent="Airport/Tower" unique_id=1966439870]
+[node name="TowerRailPosts" type="MultiMeshInstance3D" parent="Airport/Tower" unique_id=1088253238]
 material_override = SubResource("StandardMaterial3D_v3ift")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_0i7rv")
 data = PackedFloat32Array(0.09, 0, 0, 53, 0, 0.8999996, 0, 12.45, 0, 0, 0.09, 62, 0.09, 0, 0, 57.321854, 0, 0.8999996, 0, 12.45, 0, 0, 0.09, 56.58254, 0.09, 0, 0, 64, 0, 0.8999996, 0, 12.45, 0, 0, 0.09, 55)
 
-[node name="@Node3D@144" type="Node3D" parent="Airport" unique_id=339640574]
+[node name="@Node3D@144" type="Node3D" parent="Airport" unique_id=1956790397]
 
-[node name="SeamN0" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1139821254]
+[node name="SeamN0" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=679611851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.01, 106.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@145" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN0" unique_id=48686910]
+[node name="@CollisionShape3D@145" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN0" unique_id=518091231]
 shape = SubResource("ConvexPolygonShape3D_111pw")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN0" unique_id=562634049]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN0" unique_id=1297570406]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_y2pyj")
 
-[node name="SeamS0" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1507037851]
+[node name="SeamS0" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=916483103]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 107, 0.01, 93.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@146" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS0" unique_id=458993443]
+[node name="@CollisionShape3D@146" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS0" unique_id=1388002214]
 shape = SubResource("ConvexPolygonShape3D_nfoye")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS0" unique_id=1107103702]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS0" unique_id=612581265]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_n3xuw")
 
-[node name="SeamTop0" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=303191673]
+[node name="SeamTop0" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=854651660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.9, 100)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@147" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop0" unique_id=690089307]
+[node name="@CollisionShape3D@147" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop0" unique_id=550668867]
 shape = SubResource("BoxShape3D_asmno")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop0" unique_id=1242188259]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop0" unique_id=554496044]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("BoxMesh_agf0l")
 
-[node name="SeamN1" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=821768626]
+[node name="SeamN1" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=166368003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.01, 56.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@148" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN1" unique_id=1167078454]
+[node name="@CollisionShape3D@148" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN1" unique_id=41596688]
 shape = SubResource("ConvexPolygonShape3D_x15ug")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN1" unique_id=577899250]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN1" unique_id=27377601]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_0a4l6")
 
-[node name="SeamS1" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1682684181]
+[node name="SeamS1" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1202989181]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 107, 0.01, 43.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@149" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS1" unique_id=1505153618]
+[node name="@CollisionShape3D@149" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS1" unique_id=1346821964]
 shape = SubResource("ConvexPolygonShape3D_10t2d")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS1" unique_id=734646389]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS1" unique_id=1699791082]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_go4td")
 
-[node name="SeamTop1" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=2106361352]
+[node name="SeamTop1" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=2009945006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.9, 50)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@150" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop1" unique_id=2140370637]
+[node name="@CollisionShape3D@150" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop1" unique_id=1715669843]
 shape = SubResource("BoxShape3D_8l7t5")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop1" unique_id=704523889]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop1" unique_id=481713194]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("BoxMesh_4sb0b")
 
-[node name="SeamN2" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1690785624]
+[node name="SeamN2" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=284829149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.01, 6.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@151" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN2" unique_id=2048568490]
+[node name="@CollisionShape3D@151" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN2" unique_id=1642923244]
 shape = SubResource("ConvexPolygonShape3D_tiu5k")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN2" unique_id=2007283212]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN2" unique_id=960851365]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_5ltgp")
 
-[node name="SeamS2" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1024249490]
+[node name="SeamS2" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=293550356]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 107, 0.01, -6.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@152" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS2" unique_id=983994797]
+[node name="@CollisionShape3D@152" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS2" unique_id=2012002284]
 shape = SubResource("ConvexPolygonShape3D_hma10")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS2" unique_id=600475749]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS2" unique_id=1209542271]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_h6u4f")
 
-[node name="SeamTop2" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1652626360]
+[node name="SeamTop2" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=537448737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.9, 0)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@153" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop2" unique_id=1909542855]
+[node name="@CollisionShape3D@153" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop2" unique_id=226676422]
 shape = SubResource("BoxShape3D_ejs35")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop2" unique_id=1475579954]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop2" unique_id=1484307080]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("BoxMesh_lmm5t")
 
-[node name="SeamN3" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=940297316]
+[node name="SeamN3" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1223491364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.01, -43.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@154" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN3" unique_id=1729478799]
+[node name="@CollisionShape3D@154" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN3" unique_id=122556447]
 shape = SubResource("ConvexPolygonShape3D_4yfrj")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN3" unique_id=550693942]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN3" unique_id=1137269901]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_tb3ih")
 
-[node name="SeamS3" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1574906167]
+[node name="SeamS3" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=729839037]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 107, 0.01, -56.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@155" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS3" unique_id=1939011739]
+[node name="@CollisionShape3D@155" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS3" unique_id=458105289]
 shape = SubResource("ConvexPolygonShape3D_x6xpf")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS3" unique_id=907623182]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS3" unique_id=568186575]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_hdk6t")
 
-[node name="SeamTop3" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1677833171]
+[node name="SeamTop3" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1343909670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.9, -50)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@156" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop3" unique_id=930310451]
+[node name="@CollisionShape3D@156" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop3" unique_id=1742029532]
 shape = SubResource("BoxShape3D_r8env")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop3" unique_id=1713285406]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop3" unique_id=1643016553]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("BoxMesh_jsxom")
 
-[node name="SeamN4" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1990515881]
+[node name="SeamN4" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=915891395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.01, -93.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@157" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN4" unique_id=996149928]
+[node name="@CollisionShape3D@157" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamN4" unique_id=1896811766]
 shape = SubResource("ConvexPolygonShape3D_0y1ef")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN4" unique_id=99150799]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamN4" unique_id=40549167]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_5t80s")
 
-[node name="SeamS4" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=376335950]
+[node name="SeamS4" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1126685984]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 107, 0.01, -106.5)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@158" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS4" unique_id=1638964472]
+[node name="@CollisionShape3D@158" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamS4" unique_id=1677687699]
 shape = SubResource("ConvexPolygonShape3D_wo1o0")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS4" unique_id=1263978581]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamS4" unique_id=668143855]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("ArrayMesh_bvt5w")
 
-[node name="SeamTop4" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=848840837]
+[node name="SeamTop4" type="StaticBody3D" parent="Airport/@Node3D@144" unique_id=1233667784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.9, -100)
 metadata/surface = "asphalt"
 
-[node name="@CollisionShape3D@159" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop4" unique_id=1015083341]
+[node name="@CollisionShape3D@159" type="CollisionShape3D" parent="Airport/@Node3D@144/SeamTop4" unique_id=2058022160]
 shape = SubResource("BoxShape3D_6s5nh")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop4" unique_id=1894476966]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/@Node3D@144/SeamTop4" unique_id=1757233439]
 material_override = SubResource("StandardMaterial3D_wdmgy")
 mesh = SubResource("BoxMesh_2meni")
 
-[node name="RecoverRunway" type="Marker3D" parent="Airport/@Node3D@144" unique_id=2088351116 groups=["stunt_recovery"]]
+[node name="RecoverRunway" type="Marker3D" parent="Airport/@Node3D@144" unique_id=1346940817 groups=["stunt_recovery"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 100, 0.6, 0)
 
-[node name="Pad" type="MeshInstance3D" parent="Airport/@Node3D@144" unique_id=898943624]
+[node name="Pad" type="MeshInstance3D" parent="Airport/@Node3D@144" unique_id=1680113628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_mvyt6")
 mesh = SubResource("CylinderMesh_flfer")
 
-[node name="Fence" type="Node3D" parent="Airport" unique_id=763728742]
+[node name="Fence" type="Node3D" parent="Airport" unique_id=1728743301]
 
-[node name="Fence0" type="StaticBody3D" parent="Airport/Fence" unique_id=1927554556]
+[node name="Fence0" type="StaticBody3D" parent="Airport/Fence" unique_id=1501629781]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.5, 1.5, -150)
 
-[node name="@CollisionShape3D@160" type="CollisionShape3D" parent="Airport/Fence/Fence0" unique_id=1431590106]
+[node name="@CollisionShape3D@160" type="CollisionShape3D" parent="Airport/Fence/Fence0" unique_id=1031491758]
 shape = SubResource("BoxShape3D_wawpr")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence0" unique_id=2070880947]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence0" unique_id=224695891]
 material_override = SubResource("StandardMaterial3D_b137y")
 mesh = SubResource("BoxMesh_jy7rj")
 
-[node name="Fence0Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1978091268]
+[node name="Fence0Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1647105749]
 material_override = SubResource("StandardMaterial3D_2bj7a")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_onnfn")
 data = PackedFloat32Array(0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -130.98485, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -126.969696, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -122.954544, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -118.93939, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -114.92424, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -110.90909, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -106.893936, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -102.878784, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -98.86363, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -94.84848, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -90.83333, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -86.81818, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -82.803024, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -78.78787, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -74.77272, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -70.757576, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -66.742424, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -62.727272, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -58.71212, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -54.696968, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -50.681816, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -46.666664, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -42.65152, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -38.63636, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -34.621216, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -30.606056, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -26.590912, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -22.575752, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -18.560608, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -14.545448, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -10.530304, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -6.515152, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, -2.5, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 1.515152, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 5.5302887, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 9.545456, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 13.560608, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 17.57576, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 21.590897, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 25.606064, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 29.621216, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 33.636368, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 37.651505, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 41.66667, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 45.681824, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 49.69696, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 53.712112, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 57.72728, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 61.74243, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 65.75757, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 69.77272, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 73.78789, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 77.80304, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 81.81818, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 85.83333, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 89.848495, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 93.86363, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 97.878784, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 101.893936, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 105.9091, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 109.92424, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 113.93939, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 117.954544, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 121.969696, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 125.98486, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -150)
 
-[node name="Fence1" type="StaticBody3D" parent="Airport/Fence" unique_id=780221565]
+[node name="Fence1" type="StaticBody3D" parent="Airport/Fence" unique_id=807996415]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 130, 1.5, 0)
 
-[node name="@CollisionShape3D@161" type="CollisionShape3D" parent="Airport/Fence/Fence1" unique_id=256964894]
+[node name="@CollisionShape3D@161" type="CollisionShape3D" parent="Airport/Fence/Fence1" unique_id=1562478717]
 shape = SubResource("BoxShape3D_4gsoy")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence1" unique_id=1747529602]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence1" unique_id=1602638188]
 material_override = SubResource("StandardMaterial3D_q3p5o")
 mesh = SubResource("BoxMesh_jlbef")
 
-[node name="Fence1Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1497618101]
+[node name="Fence1Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1520607875]
 material_override = SubResource("StandardMaterial3D_3trol")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_tgefk")
 data = PackedFloat32Array(0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -150, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -146, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -142, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -138, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -134, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -130, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -126, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -122, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -118, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -114, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -110, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -106, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -102, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -98, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -94, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -90, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -86, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -82, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -78, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -74, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -69.99999, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -66, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -62, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -58, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -54, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -50, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -46, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -41.999992, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -38, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -34, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -30, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -26, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -22, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -18, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -14, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -10, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -6, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, -2, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 2, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 6, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 10.000015, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 14, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 18, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 22, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 26, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 30, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 34, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 38, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 42, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 45.999985, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 50, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 54, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 58, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 62, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 66.000015, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 70, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 74, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 78, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 82, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 86, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 90, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 94, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 98, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 101.999985, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 106, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 110, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 114, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 118, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 122, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 126, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 130, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 134, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 138, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 142, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 146, 0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 150)
 
-[node name="Fence2" type="StaticBody3D" parent="Airport/Fence" unique_id=1985528682]
+[node name="Fence2" type="StaticBody3D" parent="Airport/Fence" unique_id=1012983732]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 1.5, 150)
 
-[node name="@CollisionShape3D@162" type="CollisionShape3D" parent="Airport/Fence/Fence2" unique_id=1209975980]
+[node name="@CollisionShape3D@162" type="CollisionShape3D" parent="Airport/Fence/Fence2" unique_id=318901228]
 shape = SubResource("BoxShape3D_1kfpv")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence2" unique_id=1894919498]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence2" unique_id=7746251]
 material_override = SubResource("StandardMaterial3D_vk5b3")
 mesh = SubResource("BoxMesh_1g3ml")
 
-[node name="Fence2Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=2064419162]
+[node name="Fence2Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=2091170312]
 material_override = SubResource("StandardMaterial3D_2al40")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_ihbvk")
 data = PackedFloat32Array(0.12, 0, 0, 130, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 125.98485, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 121.969696, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 117.954544, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 113.93939, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 109.92424, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 105.90909, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 101.893936, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 97.878784, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 93.86363, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 89.84848, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 85.83333, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 81.81818, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 77.803024, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 73.78787, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 69.77272, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 65.757576, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 61.742424, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 57.727272, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 53.71212, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 49.696968, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 45.681816, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 41.666664, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 37.65152, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 33.63636, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 29.621216, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 25.606056, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 21.590912, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 17.575752, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 13.560608, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 9.545448, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 5.530304, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, 1.515152, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -2.5, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -6.515152, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -10.530289, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -14.545456, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -18.560608, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -22.57576, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -26.590897, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -30.606064, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -34.621216, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -38.636368, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -42.651505, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -46.66667, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -50.681824, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -54.69696, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -58.712112, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -62.72728, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -66.74243, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -70.75757, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -74.77272, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -78.78789, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -82.80304, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -86.81818, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -90.83333, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -94.848495, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -98.86363, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -102.878784, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -106.893936, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -110.9091, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -114.92424, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -118.93939, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -122.954544, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -126.969696, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -130.98486, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 150)
 
-[node name="Fence3" type="StaticBody3D" parent="Airport/Fence" unique_id=1751849140]
+[node name="Fence3" type="StaticBody3D" parent="Airport/Fence" unique_id=745155432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -135, 1.5, 0)
 
-[node name="@CollisionShape3D@163" type="CollisionShape3D" parent="Airport/Fence/Fence3" unique_id=560228865]
+[node name="@CollisionShape3D@163" type="CollisionShape3D" parent="Airport/Fence/Fence3" unique_id=854381661]
 shape = SubResource("BoxShape3D_lwsxm")
 
-[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence3" unique_id=1328722676]
+[node name="Mesh" type="MeshInstance3D" parent="Airport/Fence/Fence3" unique_id=826533505]
 material_override = SubResource("StandardMaterial3D_1lfwt")
 mesh = SubResource("BoxMesh_06b3e")
 
-[node name="Fence3Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1192491549]
+[node name="Fence3Posts" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1625977606]
 material_override = SubResource("StandardMaterial3D_f6nxb")
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("CylinderMesh_w4v2f")
 data = PackedFloat32Array(0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 150, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 146, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 142, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 138, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 134, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 130, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 126, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 122, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 118, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 114, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 110, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 106, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 102, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 98, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 94, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 90, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 86, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 82, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 78, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 74, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 69.99999, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 66, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 62, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 58, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 54, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 50, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 46, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 41.999992, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 38, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 34, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 30, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 26, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 22, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 18, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 14, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 10, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 6, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, 2, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -2, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -6, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -10.000015, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -14, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -18, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -22, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -26, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -30, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -34, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -38, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -42, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -45.999985, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -50, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -54, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -58, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -62, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -66.000015, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -70, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -74, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -78, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -82, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -86, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -90, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -94, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -98, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -101.999985, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -106, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -110, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -114, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -118, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -122, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -126, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -130, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -134, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -138, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -142, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -146, 0.12, 0, 0, -135, 0, 3, 0, 1.5, 0, 0, 0.12, -150)
 
-[node name="Pines0" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1156677515]
+[node name="Pines0" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1408826878]
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("ArrayMesh_5qxs2")
 with_colors = true
 data = PackedFloat32Array(14.814304, 0, 0, 169.62471, 0, 14.814304, 0, 0, 0, 0, 14.814304, -96.89589, 1, 1, 1, 1, 15.967299, 0, 0, 174.40804, 0, 15.967299, 0, 0, 0, 0, 15.967299, 56.048794, 1, 1, 1, 1, 14.112797, 0, 0, -86.63, 0, 14.112797, 0, 0, 0, 0, 14.112797, 152.84177, 1, 1, 1, 1, 12.556677, 0, 0, -170.23674, 0, 12.556677, 0, 0, 0, 0, 12.556677, 85.643875, 1, 1, 1, 1, 11.565975, 0, 0, 39.731426, 0, 11.565975, 0, 0, 0, 0, 11.565975, 221.97745, 1, 1, 1, 1, 14.686003, 0, 0, -215.5802, 0, 14.686003, 0, 0, 0, 0, 14.686003, 156.75471, 1, 1, 1, 1, 10.280895, 0, 0, 164.44202, 0, 10.280895, 0, 0, 0, 0, 10.280895, 118.90651, 1, 1, 1, 1, 12.652771, 0, 0, -196.25903, 0, 12.652771, 0, 0, 0, 0, 12.652771, 165.3002, 1, 1, 1, 1, 11.278543, 0, 0, 229.29657, 0, 11.278543, 0, 0, 0, 0, 11.278543, 164.84229, 1, 1, 1, 1, 14.3728485, 0, 0, -65.98155, 0, 14.3728485, 0, 0, 0, 0, 14.3728485, -189.82263, 1, 1, 1, 1, 17.396492, 0, 0, -176.3289, 0, 17.396492, 0, 0, 0, 0, 17.396492, 103.50627, 1, 1, 1, 1, 13.771763, 0, 0, 197.30774, 0, 13.771763, 0, 0, 0, 0, 13.771763, 49.689323, 1, 1, 1, 1, 14.07023, 0, 0, 168.84793, 0, 14.07023, 0, 0, 0, 0, 14.07023, 163.75023, 1, 1, 1, 1, 12.664391, 0, 0, -68.42912, 0, 12.664391, 0, 0, 0, 0, 12.664391, -187.49205, 1, 1, 1, 1, 13.875519, 0, 0, 238.81612, 0, 13.875519, 0, 0, 0, 0, 13.875519, -75.0338, 1, 1, 1, 1, 17.246647, 0, 0, -251.99367, 0, 17.246647, 0, 0, 0, 0, 17.246647, 141.98071, 1, 1, 1, 1, 16.133307, 0, 0, 254.34445, 0, 16.133307, 0, 0, 0, 0, 16.133307, 153.6981, 1, 1, 1, 1, 10.509563, 0, 0, -26.435188, 0, 10.509563, 0, 0, 0, 0, 10.509563, -289.21802, 1, 1, 1, 1, 10.8794, 0, 0, -81.43454, 0, 10.8794, 0, 0, 0, 0, 10.8794, -232.4976, 1, 1, 1, 1, 12.235606, 0, 0, -276.06808, 0, 12.235606, 0, 0, 0, 0, 12.235606, 16.404839, 1, 1, 1, 1, 17.823189, 0, 0, -274.58432, 0, 17.823189, 0, 0, 0, 0, 17.823189, 10.190461, 1, 1, 1, 1, 13.706837, 0, 0, -187.20937, 0, 13.706837, 0, 0, 0, 0, 13.706837, -19.140598, 1, 1, 1, 1, 11.50755, 0, 0, 31.881886, 0, 11.50755, 0, 0, 0, 0, 11.50755, 219.80821, 1, 1, 1, 1, 10.40086, 0, 0, -67.61607, 0, 10.40086, 0, 0, 0, 0, 10.40086, 263.41034, 1, 1, 1, 1, 15.371243, 0, 0, 171.73401, 0, 15.371243, 0, 0, 0, 0, 15.371243, 44.661903, 1, 1, 1, 1, 10.6415415, 0, 0, 156.04102, 0, 10.6415415, 0, 0, 0, 0, 10.6415415, 163.89507, 1, 1, 1, 1, 17.765535, 0, 0, -28.819687, 0, 17.765535, 0, 0, 0, 0, 17.765535, -242.28955, 1, 1, 1, 1, 13.007008, 0, 0, 125.74537, 0, 13.007008, 0, 0, 0, 0, 13.007008, -210.07207, 1, 1, 1, 1)
 
-[node name="Pines1" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=845242515]
+[node name="Pines1" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=151380204]
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("ArrayMesh_4s0ra")
 with_colors = true
 data = PackedFloat32Array(16.019196, 0, 0, -203.46783, 0, 16.019196, 0, 0, 0, 0, 16.019196, 173.65788, 1, 1, 1, 1, 12.202133, 0, 0, 110.26328, 0, 12.202133, 0, 0, 0, 0, 12.202133, 207.41243, 1, 1, 1, 1, 14.716618, 0, 0, -115.53295, 0, 14.716618, 0, 0, 0, 0, 14.716618, -260.17697, 1, 1, 1, 1, 17.824844, 0, 0, -109.74013, 0, 17.824844, 0, 0, 0, 0, 17.824844, 193.32098, 1, 1, 1, 1, 11.515171, 0, 0, 143.00156, 0, 11.515171, 0, 0, 0, 0, 11.515171, 263.46497, 1, 1, 1, 1, 13.024746, 0, 0, 157.85944, 0, 13.024746, 0, 0, 0, 0, 13.024746, -93.39905, 1, 1, 1, 1, 14.803318, 0, 0, -239.31339, 0, 14.803318, 0, 0, 0, 0, 14.803318, -112.718956, 1, 1, 1, 1, 15.663126, 0, 0, 150.4465, 0, 15.663126, 0, 0, 0, 0, 15.663126, 144.69374, 1, 1, 1, 1, 17.72571, 0, 0, -9.216902, 0, 17.72571, 0, 0, 0, 0, 17.72571, -282.71713, 1, 1, 1, 1, 15.920102, 0, 0, 26.934652, 0, 15.920102, 0, 0, 0, 0, 15.920102, 181.48398, 1, 1, 1, 1, 14.725014, 0, 0, -220.15964, 0, 14.725014, 0, 0, 0, 0, 14.725014, -114.127495, 1, 1, 1, 1, 10.517622, 0, 0, -140.66232, 0, 10.517622, 0, 0, 0, 0, 10.517622, 193.94238, 1, 1, 1, 1, 11.125547, 0, 0, 229.55862, 0, 11.125547, 0, 0, 0, 0, 11.125547, 126.85963, 1, 1, 1, 1, 12.155294, 0, 0, -137.89722, 0, 12.155294, 0, 0, 0, 0, 12.155294, 132.96776, 1, 1, 1, 1, 11.086088, 0, 0, -115.61049, 0, 11.086088, 0, 0, 0, 0, 11.086088, 183.35027, 1, 1, 1, 1, 14.712753, 0, 0, 16.994938, 0, 14.712753, 0, 0, 0, 0, 14.712753, 195.21725, 1, 1, 1, 1, 16.486107, 0, 0, 2.6406794, 0, 16.486107, 0, 0, 0, 0, 16.486107, -187.21756, 1, 1, 1, 1, 12.533392, 0, 0, 295.17358, 0, 12.533392, 0, 0, 0, 0, 12.533392, 39.579353, 1, 1, 1, 1, 13.693142, 0, 0, -19.039063, 0, 13.693142, 0, 0, 0, 0, 13.693142, -272.85797, 1, 1, 1, 1, 10.586737, 0, 0, -207.11421, 0, 10.586737, 0, 0, 0, 0, 10.586737, 73.05537, 1, 1, 1, 1, 12.468895, 0, 0, 88.06694, 0, 12.468895, 0, 0, 0, 0, 12.468895, 182.81158, 1, 1, 1, 1, 13.827275, 0, 0, -116.623535, 0, 13.827275, 0, 0, 0, 0, 13.827275, 225.93832, 1, 1, 1, 1, 16.60875, 0, 0, -271.7929, 0, 16.60875, 0, 0, 0, 0, 16.60875, -91.21128, 1, 1, 1, 1, 14.723308, 0, 0, 118.86675, 0, 14.723308, 0, 0, 0, 0, 14.723308, 152.49684, 1, 1, 1, 1, 12.052174, 0, 0, 7.9953876, 0, 12.052174, 0, 0, 0, 0, 12.052174, 244.49797, 1, 1, 1, 1)
 
-[node name="Pines2" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=364143761]
+[node name="Pines2" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=204205292]
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("ArrayMesh_ikt3l")
 with_colors = true
 data = PackedFloat32Array(15.468935, 0, 0, -203.11545, 0, 15.468935, 0, 0, 0, 0, 15.468935, -148.21994, 1, 1, 1, 1, 12.6445675, 0, 0, -75.97503, 0, 12.6445675, 0, 0, 0, 0, 12.6445675, -228.17227, 1, 1, 1, 1, 16.891953, 0, 0, 149.72531, 0, 16.891953, 0, 0, 0, 0, 16.891953, 214.28519, 1, 1, 1, 1, 10.347001, 0, 0, 267.6363, 0, 10.347001, 0, 0, 0, 0, 10.347001, 6.6001215, 1, 1, 1, 1, 12.461911, 0, 0, -153.92305, 0, 12.461911, 0, 0, 0, 0, 12.461911, 131.32288, 1, 1, 1, 1, 15.272959, 0, 0, -165.9327, 0, 15.272959, 0, 0, 0, 0, 15.272959, 119.475464, 1, 1, 1, 1, 14.442997, 0, 0, -185.63367, 0, 14.442997, 0, 0, 0, 0, 14.442997, -6.5191703, 1, 1, 1, 1, 14.101931, 0, 0, 124.49903, 0, 14.101931, 0, 0, 0, 0, 14.101931, -186.51689, 1, 1, 1, 1, 12.47407, 0, 0, 236.6457, 0, 12.47407, 0, 0, 0, 0, 12.47407, 30.012695, 1, 1, 1, 1, 10.933837, 0, 0, 179.14943, 0, 10.933837, 0, 0, 0, 0, 10.933837, 205.83844, 1, 1, 1, 1, 10.43624, 0, 0, 289.4891, 0, 10.43624, 0, 0, 0, 0, 10.43624, 21.946579, 1, 1, 1, 1, 10.762167, 0, 0, -164.74348, 0, 10.762167, 0, 0, 0, 0, 10.762167, 209.80508, 1, 1, 1, 1, 16.062656, 0, 0, 259.06787, 0, 16.062656, 0, 0, 0, 0, 16.062656, -50.878635, 1, 1, 1, 1, 15.670839, 0, 0, -79.16801, 0, 15.670839, 0, 0, 0, 0, 15.670839, -251.6471, 1, 1, 1, 1, 16.846739, 0, 0, -214.21504, 0, 16.846739, 0, 0, 0, 0, 16.846739, -26.02419, 1, 1, 1, 1, 13.245626, 0, 0, 37.779842, 0, 13.245626, 0, 0, 0, 0, 13.245626, 202.99269, 1, 1, 1, 1, 16.457916, 0, 0, -120.40849, 0, 16.457916, 0, 0, 0, 0, 16.457916, 214.98488, 1, 1, 1, 1, 11.028504, 0, 0, -68.6444, 0, 11.028504, 0, 0, 0, 0, 11.028504, 177.65703, 1, 1, 1, 1, 12.558924, 0, 0, -15.200762, 0, 12.558924, 0, 0, 0, 0, 12.558924, -188.40828, 1, 1, 1, 1, 13.805748, 0, 0, 181.42802, 0, 13.805748, 0, 0, 0, 0, 13.805748, -119.63365, 1, 1, 1, 1, 17.301605, 0, 0, -96.16944, 0, 17.301605, 0, 0, 0, 0, 17.301605, 196.0065, 1, 1, 1, 1, 17.831718, 0, 0, -127.588356, 0, 17.831718, 0, 0, 0, 0, 17.831718, -268.89764, 1, 1, 1, 1, 10.939594, 0, 0, -198.45062, 0, 10.939594, 0, 0, 0, 0, 10.939594, 187.10764, 1, 1, 1, 1, 13.914869, 0, 0, -68.2784, 0, 13.914869, 0, 0, 0, 0, 13.914869, 265.4806, 1, 1, 1, 1, 17.01064, 0, 0, -39.89395, 0, 17.01064, 0, 0, 0, 0, 17.01064, 214.48473, 1, 1, 1, 1, 13.308528, 0, 0, -286.9993, 0, 13.308528, 0, 0, 0, 0, 13.308528, -76.47208, 1, 1, 1, 1, 10.72353, 0, 0, -266.62466, 0, 10.72353, 0, 0, 0, 0, 10.72353, -84.469376, 1, 1, 1, 1, 13.8480015, 0, 0, 12.154533, 0, 13.8480015, 0, 0, 0, 0, 13.8480015, -239.08661, 1, 1, 1, 1, 10.967283, 0, 0, -272.59006, 0, 10.967283, 0, 0, 0, 0, 10.967283, -10.794486, 1, 1, 1, 1, 12.10405, 0, 0, -142.72551, 0, 12.10405, 0, 0, 0, 0, 12.10405, 169.28593, 1, 1, 1, 1)
 
-[node name="Pines3" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=1708288494]
+[node name="Pines3" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=363619582]
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("ArrayMesh_xxbov")
 with_colors = true
 data = PackedFloat32Array(16.067665, 0, 0, -227.27026, 0, 16.067665, 0, 0, 0, 0, 16.067665, 10.419708, 1, 1, 1, 1, 15.876402, 0, 0, 179.51869, 0, 15.876402, 0, 0, 0, 0, 15.876402, 186.82257, 1, 1, 1, 1, 17.655766, 0, 0, -16.853863, 0, 17.655766, 0, 0, 0, 0, 17.655766, -219.33818, 1, 1, 1, 1, 11.03486, 0, 0, -154.01578, 0, 11.03486, 0, 0, 0, 0, 11.03486, -231.14197, 1, 1, 1, 1, 13.40966, 0, 0, -86.85258, 0, 13.40966, 0, 0, 0, 0, 13.40966, -192.23735, 1, 1, 1, 1, 14.195242, 0, 0, -193.62796, 0, 14.195242, 0, 0, 0, 0, 14.195242, -189.37898, 1, 1, 1, 1, 14.917582, 0, 0, 20.983355, 0, 14.917582, 0, 0, 0, 0, 14.917582, 223.29561, 1, 1, 1, 1, 16.892136, 0, 0, -62.34243, 0, 16.892136, 0, 0, 0, 0, 16.892136, -186.10124, 1, 1, 1, 1, 14.971109, 0, 0, 50.367195, 0, 14.971109, 0, 0, 0, 0, 14.971109, -230.77208, 1, 1, 1, 1, 12.782297, 0, 0, 181.1792, 0, 12.782297, 0, 0, 0, 0, 12.782297, 61.916218, 1, 1, 1, 1, 14.818314, 0, 0, 185.85263, 0, 14.818314, 0, 0, 0, 0, 14.818314, 36.894253, 1, 1, 1, 1, 11.313817, 0, 0, 156.14183, 0, 11.313817, 0, 0, 0, 0, 11.313817, -188.62836, 1, 1, 1, 1, 12.388498, 0, 0, 43.08323, 0, 12.388498, 0, 0, 0, 0, 12.388498, 222.36638, 1, 1, 1, 1, 11.659094, 0, 0, -66.53839, 0, 11.659094, 0, 0, 0, 0, 11.659094, -164.40962, 1, 1, 1, 1, 12.737976, 0, 0, -141.96227, 0, 12.737976, 0, 0, 0, 0, 12.737976, -236.71118, 1, 1, 1, 1, 14.608864, 0, 0, -233.03726, 0, 14.608864, 0, 0, 0, 0, 14.608864, 21.22987, 1, 1, 1, 1, 15.556647, 0, 0, -63.2971, 0, 15.556647, 0, 0, 0, 0, 15.556647, -290.22137, 1, 1, 1, 1, 10.692183, 0, 0, 96.72429, 0, 10.692183, 0, 0, 0, 0, 10.692183, -223.30508, 1, 1, 1, 1, 14.746107, 0, 0, -178.36226, 0, 14.746107, 0, 0, 0, 0, 14.746107, 141.27863, 1, 1, 1, 1, 11.260023, 0, 0, -203.33243, 0, 11.260023, 0, 0, 0, 0, 11.260023, -127.898895, 1, 1, 1, 1, 14.604042, 0, 0, 219.29202, 0, 14.604042, 0, 0, 0, 0, 14.604042, -117.37288, 1, 1, 1, 1, 14.765412, 0, 0, -294.67197, 0, 14.765412, 0, 0, 0, 0, 14.765412, -30.568733, 1, 1, 1, 1)
 
-[node name="Pines4" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=132146789]
+[node name="Pines4" type="MultiMeshInstance3D" parent="Airport/Fence" unique_id=78403572]
 script = ExtResource("3_2fwxx")
 mesh_res = SubResource("ArrayMesh_kivow")
 with_colors = true
 data = PackedFloat32Array(13.962371, 0, 0, 264.29187, 0, 13.962371, 0, 0, 0, 0, 13.962371, 136.30058, 1, 1, 1, 1, 15.918513, 0, 0, 238.1924, 0, 15.918513, 0, 0, 0, 0, 15.918513, -76.42197, 1, 1, 1, 1, 14.991988, 0, 0, 28.382694, 0, 14.991988, 0, 0, 0, 0, 14.991988, 263.1916, 1, 1, 1, 1, 14.01624, 0, 0, 15.559953, 0, 14.01624, 0, 0, 0, 0, 14.01624, 221.16342, 1, 1, 1, 1, 10.356765, 0, 0, -211.77467, 0, 10.356765, 0, 0, 0, 0, 10.356765, -184.06583, 1, 1, 1, 1, 16.894613, 0, 0, -125.93448, 0, 16.894613, 0, 0, 0, 0, 16.894613, 141.42336, 1, 1, 1, 1, 10.988699, 0, 0, -59.8233, 0, 10.988699, 0, 0, 0, 0, 10.988699, -237.8414, 1, 1, 1, 1, 13.284704, 0, 0, -100.15502, 0, 13.284704, 0, 0, 0, 0, 13.284704, -161.62614, 1, 1, 1, 1, 13.1968775, 0, 0, 121.51857, 0, 13.1968775, 0, 0, 0, 0, 13.1968775, 158.19292, 1, 1, 1, 1, 11.4029255, 0, 0, 159.88786, 0, 11.4029255, 0, 0, 0, 0, 11.4029255, 156.02191, 1, 1, 1, 1, 11.428276, 0, 0, -20.992826, 0, 11.428276, 0, 0, 0, 0, 11.428276, 198.97696, 1, 1, 1, 1, 10.937486, 0, 0, 105.62818, 0, 10.937486, 0, 0, 0, 0, 10.937486, 184.815, 1, 1, 1, 1, 14.050333, 0, 0, -84.50961, 0, 14.050333, 0, 0, 0, 0, 14.050333, 169.71927, 1, 1, 1, 1, 14.647633, 0, 0, 164.38524, 0, 14.647633, 0, 0, 0, 0, 14.647633, -204.31938, 1, 1, 1, 1, 12.262941, 0, 0, -186.85246, 0, 12.262941, 0, 0, 0, 0, 12.262941, 52.20879, 1, 1, 1, 1)
 
-[node name="FarHangar" type="MeshInstance3D" parent="Airport/Fence" unique_id=1818061258]
+[node name="FarHangar" type="MeshInstance3D" parent="Airport/Fence" unique_id=862512231]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 9, -200)
 material_override = SubResource("StandardMaterial3D_pcw3t")
 mesh = SubResource("BoxMesh_pjm73")
 
-[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="Airport/Fence" unique_id=2117643932]
+[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="Airport/Fence" unique_id=1954141987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 9, -200)
 material_override = SubResource("StandardMaterial3D_ivvfi")
 mesh = SubResource("BoxMesh_fourv")
 
-[node name="@MeshInstance3D@165" type="MeshInstance3D" parent="Airport/Fence" unique_id=1729983144]
+[node name="@MeshInstance3D@165" type="MeshInstance3D" parent="Airport/Fence" unique_id=2113611509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 9, -200)
 material_override = SubResource("StandardMaterial3D_u6ucn")
 mesh = SubResource("BoxMesh_cghgw")
 
-[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="Airport/Fence" unique_id=483972137]
+[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="Airport/Fence" unique_id=1693253082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130, 9, -200)
 material_override = SubResource("StandardMaterial3D_wpnqx")
 mesh = SubResource("BoxMesh_whcrx")
 
-[node name="Collectibles" type="Node3D" parent="Airport" unique_id=682755876]
+[node name="Collectibles" type="Node3D" parent="Airport" unique_id=1660348305]
 
-[node name="LetterP" type="Area3D" parent="Airport/Collectibles" unique_id=103446597]
+[node name="LetterP" type="Area3D" parent="Airport/Collectibles" unique_id=765470959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 2, 6)
 script = ExtResource("6_yirmd")
 
-[node name="LetterO" type="Area3D" parent="Airport/Collectibles" unique_id=1854321111]
+[node name="LetterO" type="Area3D" parent="Airport/Collectibles" unique_id=768064056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0.6, 30)
 script = ExtResource("6_yirmd")
 value = "O"
 
-[node name="LetterC" type="Area3D" parent="Airport/Collectibles" unique_id=99276328]
+[node name="LetterC" type="Area3D" parent="Airport/Collectibles" unique_id=254421070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 11, -13.2)
 script = ExtResource("6_yirmd")
 value = "C"
 
-[node name="LetterK" type="Area3D" parent="Airport/Collectibles" unique_id=1180153004]
+[node name="LetterK" type="Area3D" parent="Airport/Collectibles" unique_id=2060077778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 12.6, 58)
 script = ExtResource("6_yirmd")
 value = "K"
 
-[node name="LetterE" type="Area3D" parent="Airport/Collectibles" unique_id=1017739242]
+[node name="LetterE" type="Area3D" parent="Airport/Collectibles" unique_id=903985921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77, 0.6, -56)
 script = ExtResource("6_yirmd")
 value = "E"
 
-[node name="LetterT" type="Area3D" parent="Airport/Collectibles" unique_id=458051785]
+[node name="LetterT" type="Area3D" parent="Airport/Collectibles" unique_id=1870422999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 5.8, -20)
 script = ExtResource("6_yirmd")
 value = "T"
 
-[node name="Laptop1" type="Area3D" parent="Airport/Collectibles" unique_id=990710372]
+[node name="Laptop1" type="Area3D" parent="Airport/Collectibles" unique_id=1632816230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, 1.1, -61)
 script = ExtResource("6_yirmd")
 kind = "laptop"
 value = "1"
 
-[node name="Laptop2" type="Area3D" parent="Airport/Collectibles" unique_id=433136121]
+[node name="Laptop2" type="Area3D" parent="Airport/Collectibles" unique_id=975150127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 3.5, -36)
 script = ExtResource("6_yirmd")
 kind = "laptop"
 value = "2"
 
-[node name="Laptop3" type="Area3D" parent="Airport/Collectibles" unique_id=2079756342]
+[node name="Laptop3" type="Area3D" parent="Airport/Collectibles" unique_id=1887682327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 0.2, 54)
 script = ExtResource("6_yirmd")
 kind = "laptop"
 value = "3"
 
-[node name="Start" type="Marker3D" parent="." unique_id=1761646439]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 5.2, 52)
+[node name="Start" type="Marker3D" parent="." unique_id=1633067131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -165.6, 8.88, 93.6)
 
-[node name="StuntManager" type="Node3D" parent="." unique_id=138499478]
+[node name="StuntManager" type="Node3D" parent="." unique_id=1799310004]
 script = ExtResource("7_adim4")
+kill_height = -54.0
 start_path = NodePath("../Start")

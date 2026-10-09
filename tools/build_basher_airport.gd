@@ -17,6 +17,10 @@ const HX1 := -20.0
 const HZ := 64.0
 const HH := 24.0
 const DOOR := 30.0      # half width of the hangar door (east wall)
+## The whole level is built at the first size and then scaled up by this
+## (Oct 8, Rauel: "enlarging the area to be ridiculously big would still
+## work"): bigger ramps, more air, more room. The car stays the same size.
+const K := 1.8
 
 
 func _configure() -> void:
@@ -56,13 +60,19 @@ func _features() -> void:
 	_runway(g)
 	_edges(g)
 	_collectibles(g)
+	g.scale = Vector3.ONE * K
+	for l in g.find_children("*", "Light3D", true, false):
+		if l is OmniLight3D:
+			(l as OmniLight3D).omni_range *= K
+		elif l is SpotLight3D:
+			(l as SpotLight3D).spot_range *= K
 	var start := Marker3D.new()
 	start.name = "Start"
-	start.transform = Transform3D(Basis(Vector3.UP, 0.0), Vector3(-92, 5.2, 52))
+	start.transform = Transform3D(Basis(Vector3.UP, 0.0), Vector3(-92 * K, 4.6 * K + 0.6, 52 * K))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
 		"level_id": "airport", "level_name": "Meriden Markham Airport", "target_score": 10000,
-		"music_track": "i84", "start_path": NodePath("../Start"), "kill_height": -30.0})
+		"music_track": "i84", "start_path": NodePath("../Start"), "kill_height": -30.0 * K})
 
 
 # ---------------------------------------------------------------- markings

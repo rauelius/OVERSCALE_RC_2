@@ -51,11 +51,22 @@ func _spawn() -> void:
 	for m in get_tree().get_nodes_in_group("battle_spawn"):
 		spawns.append(m as Node3D)
 	spawns.sort_custom(func(a, b): return str(a.name) < str(b.name))
-	var me := Roster.current()
-	var mine := str(me.get("id", "noah"))
+	_spawns = spawns
+	var P := get_node_or_null("/root/Players")
+	var people := 1
+	if P and bool(P.call("multi")):
+		people = mini(int(P.call("count")), 4)
+	humans = people
+	# Lives (Oct 8, Rauel): one player against the AI: you have 5, they
+	# have 1. Two or three players: everyone 5. Four players: all players.
+	var human_lives := 5
+	var ai_lives := 1 if people == 1 else 5
+	var taken: Array = []
+	for k in people:
+		taken.append(str(_driver_of(k).get("id", "")))
 	var others: Array = []
 	for d in Roster.DRIVERS:
-		if str(d.id) != mine:
+		if not str(d.id) in taken:
 			others.append(d)
 	others.shuffle()
 	var count := mini(4, maxi(spawns.size(), 1))
@@ -64,19 +75,23 @@ func _spawn() -> void:
 		var c := (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
 		c.use_garage = false
 		var d: Dictionary
-		if i == 0:
-			c.name = "Car1"
-			if Garage.selected < 0:
-				Garage.selected = Garage.load_choice()
-			Garage.apply(c, Garage.selected)
-			if Garage.paint.a > 0.0:
-				c.paint_color = Garage.paint
-			d = me
+		var is_human := i < people
+		if is_human:
+			c.name = "Car%d" % (i + 1)
+			d = _driver_of(i)
+			var ci := _car_of(i)
+			Garage.apply(c, ci)
+			var paint := _paint_of(i, ci)
+			if paint.a > 0.0:
+				c.paint_color = paint
 			c.add_to_group("human_cars")
+			if people > 1:
+				c.input_prefix = str(P.call("prefix", i))
+			c.player_index = i
 			if autopilot:
 				c.bot = true
 		else:
-			d = others[i - 1]
+			d = others[(i - people) % others.size()]
 			c.name = "Bot_" + (str(d.first) if str(d.first) != "" else str(d.last))
 			var pool := Garage.pool_for(d)
 			var ci: int = pool[randi() % pool.size()] if not pool.is_empty() else 0
@@ -85,8 +100,12 @@ func _spawn() -> void:
 			if not paints.is_empty():
 				c.paint_color = paints[randi() % paints.size()]
 			c.bot = true
+			c.player_index = -1
 		c.driver_id = str(d.get("id", ""))
-		c.set_meta("driver_name", str(d.first) if str(d.get("first", "")) != "" else str(d.get("last", "")))
+		var nm := str(d.first) if str(d.get("first", "")) != "" else str(d.get("last", ""))
+		if people > 1 and is_human:
+			nm = "P%d %s" % [i + 1, nm]
+		c.set_meta("driver_name", nm)
 		DriverTune.apply(c, d)
 		c.kill_height = kill_height - 20.0
 		c.transform = xf
@@ -96,8 +115,11 @@ func _spawn() -> void:
 		rig.name = "BattleRig"
 		c.add_child(rig)
 		rig.kill_height_override = kill_height
+		rig.lives = human_lives if is_human else ai_lives
+		rig.max_lives = rig.lives
 		if match_mode == "teams":
-			rig.team = 0 if i % 2 == 0 else 1
+			# (Two players: the two of you against the AI.)
+			rig.team = (0 if is_human else 1) if people == 2 else (0 if i % 2 == 0 else 1)
 		rig.wrecked_by.connect(_on_wrecked.bind(c))
 		rig.special_fired.connect(func(n): _on_special(c, n))
 		if c.bot:
@@ -105,25 +127,38 @@ func _spawn() -> void:
 			ai.name = "BattleAI"
 			ai.skill = 0.6 + 0.1 * i if i > 0 else 0.9
 			c.add_child(ai)
-		if i > 0:
+		if not (is_human and people == 1):
 			_tag(c)
 		cars.append(c)
 	player = cars[0]
-	camera = Camera3D.new()
-	camera.name = "ChaseCamera"
-	camera.set_script(load("res://scripts/chase_camera.gd"))
-	camera.set("target", player)
-	camera.far = 2500.0
-	get_parent().add_child(camera)
-	camera.make_current()
-	if camera.has_method("snap_to_target"):
-		camera.call_deferred("snap_to_target")
 	hud = BattleHUD.new()
 	hud.name = "BattleHUD"
-	get_parent().add_child(hud)
-	hud.watch(player.battle as BattleRig)
-	hud.set_left(cars.size() - 1)
-	hud.set_hint("RB gun   B weapon (d-pad: switch)   Y special   X turbo   A hop   LB drift   Back: back on your wheels")
+	if people == 1:
+		camera = Camera3D.new()
+		camera.name = "ChaseCamera"
+		camera.set_script(load("res://scripts/chase_camera.gd"))
+		camera.set("target", player)
+		camera.far = 2500.0
+		get_parent().add_child(camera)
+		camera.make_current()
+		if camera.has_method("snap_to_target"):
+			camera.call_deferred("snap_to_target")
+		get_parent().add_child(hud)
+		hud.watch(player.battle as BattleRig)
+	else:
+		var humans_cars: Array[RCCar] = []
+		for k in people:
+			humans_cars.append(cars[k])
+		_split = BattleSplit.new()
+		_split.name = "BattleSplit"
+		get_parent().add_child(_split)
+		_split.build(get_parent(), humans_cars)
+		hud.role = "shared"
+		get_parent().add_child(hud)
+		for k in people:
+			_watching.append(k)
+	_update_left()
+	hud.set_hint("RB gun   B weapon (d-pad: switch)   Y special   X turbo   A hop   LB drift   stick: gas / brake   Back: back on your wheels")
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)
@@ -131,11 +166,54 @@ func _spawn() -> void:
 		c.controls_enabled = false
 	_countdown = 3.0
 	_count_shown = 4
-	var sub := "Free for all: last car running wins" if match_mode != "teams" else "Team battle: you and %s against the rest" % str(cars[2].get_meta("driver_name")) if cars.size() > 2 else ""
+	var sub := "Free for all: last car running wins"
+	if match_mode == "teams":
+		sub = "Team battle: you two against the rest" if people == 2 else ("Team battle: you and %s against the rest" % str(cars[2].get_meta("driver_name")) if cars.size() > 2 else "")
+	if people == 1:
+		sub += "   ·   you have 5 lives, they have 1"
+	else:
+		sub += "   ·   5 lives each"
 	hud.message(arena_title.to_upper(), sub, PRUI.AMBER, 2.4)
 
 
-## The driver's name and health over a car (yours: none).
+var humans := 1
+var _split: BattleSplit
+var _watching: Array[int] = []    # split screen: which car each player's view follows
+var _spawns: Array[Node3D] = []
+
+
+func _driver_of(i: int) -> Dictionary:
+	var P := get_node_or_null("/root/Players")
+	if P and bool(P.call("multi")) and i < (P.get("slots") as Array).size():
+		return Roster.DRIVERS[int((P.get("slots") as Array)[i].driver)]
+	return Roster.current()
+
+
+func _car_of(i: int) -> int:
+	var P := get_node_or_null("/root/Players")
+	if P and bool(P.call("multi")) and i < (P.get("slots") as Array).size():
+		return int((P.get("slots") as Array)[i].car)
+	if Garage.selected < 0:
+		Garage.selected = Garage.load_choice()
+	return Garage.selected
+
+
+func _paint_of(i: int, ci: int) -> Color:
+	var P := get_node_or_null("/root/Players")
+	if P and bool(P.call("multi")) and i < (P.get("slots") as Array).size():
+		var paint: Color = (P.get("slots") as Array)[i].get("paint", Color(0, 0, 0, 0))
+		if paint.a > 0.0:
+			return paint
+		var used := 0
+		for j in i:
+			if _car_of(j) == ci:
+				used += 1
+		var paints := Garage.paints_of(Garage.CARS[ci])
+		return paints[used % paints.size()] if not paints.is_empty() else Color(0, 0, 0, 0)
+	return Garage.paint
+
+
+## The driver's name, a health bar and lives over a car.
 func _tag(c: RCCar) -> void:
 	var l := Label3D.new()
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -145,9 +223,33 @@ func _tag(c: RCCar) -> void:
 	l.font_size = 30
 	l.outline_size = 10
 	l.position = Vector3(0, 2.4, 0)
+	l.offset = Vector2(0, 24)   # (pixels: above the bar at any distance)
 	l.text = str(c.get_meta("driver_name"))
 	c.add_child(l)
-	_tags[c] = l
+	var img := Image.create(120, 14, false, Image.FORMAT_RGBA8)
+	var tex := ImageTexture.create_from_image(img)
+	var bar := Sprite3D.new()
+	bar.texture = tex
+	bar.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bar.no_depth_test = true
+	bar.fixed_size = true
+	bar.pixel_size = 0.0018
+	bar.position = Vector3(0, 2.4, 0)
+	bar.render_priority = 1
+	c.add_child(bar)
+	_tags[c] = [l, bar, img, tex, -1]
+
+
+func _draw_bar(t: Array, health: float, ally: bool) -> void:
+	var img: Image = t[2]
+	var w := img.get_width()
+	var h := img.get_height()
+	img.fill(Color(0.05, 0.05, 0.06, 0.85))
+	var fw := int(round((w - 4) * clampf(health / 100.0, 0.0, 1.0)))
+	var col := Color(0.45, 0.85, 1.0) if ally else (Color(0.3, 0.9, 0.35) if health > 50.0 else (PRUI.AMBER if health > 25.0 else Color(1, 0.3, 0.2)))
+	if fw > 0:
+		img.fill_rect(Rect2i(2, 2, fw, h - 4), col)
+	(t[3] as ImageTexture).update(img)
 
 
 func _physics_process(delta: float) -> void:
@@ -171,11 +273,17 @@ func _physics_process(delta: float) -> void:
 				(c.battle as BattleRig).invulnerable = false
 		return
 	for c in _tags:
-		var l := _tags[c] as Label3D
+		var t: Array = _tags[c]
 		var r := (c as RCCar).battle as BattleRig
-		var ally := match_mode == "teams" and r.team == (player.battle as BattleRig).team
-		l.text = "%s  %d" % [str(c.get_meta("driver_name")), int(ceil(r.health))] if not r.wrecked else ""
-		l.modulate = Color(0.45, 0.85, 1.0) if ally else (Color(1, 0.4, 0.3) if r.health < 30.0 else Color.WHITE)
+		var ally := match_mode == "teams" and humans == 1 and r.team == (player.battle as BattleRig).team
+		var l := t[0] as Label3D
+		(t[1] as Sprite3D).visible = not r.wrecked
+		l.text = "" if r.wrecked else (str(c.get_meta("driver_name")) + ("  x%d" % r.lives if r.max_lives > 1 else ""))
+		l.modulate = Color(0.45, 0.85, 1.0) if ally else Color.WHITE
+		var hp := int(ceil(r.health))
+		if hp != int(t[4]):
+			t[4] = hp
+			_draw_bar(t, r.health, ally)
 	if over:
 		_end_t -= delta
 		if _end_t <= 0.0 and _overlay == null:
@@ -183,11 +291,21 @@ func _physics_process(delta: float) -> void:
 		return
 	if not running:
 		return
-	# Spectating: switch cars.
-	var mine := player.battle as BattleRig
-	if mine.wrecked and not autopilot:
-		if Input.is_action_just_pressed("battle_next") or Input.is_action_just_pressed("battle_prev"):
-			_spectate(1 if Input.is_action_just_pressed("battle_next") else -1)
+	# Out of lives: watch the others (d-pad switches).
+	if autopilot:
+		return
+	if humans == 1:
+		if (player.battle as BattleRig).out:
+			if Input.is_action_just_pressed("battle_next") or Input.is_action_just_pressed("battle_prev"):
+				_spectate(1 if Input.is_action_just_pressed("battle_next") else -1)
+	else:
+		var P := get_node_or_null("/root/Players")
+		for k in humans:
+			if not (cars[k].battle as BattleRig).out:
+				continue
+			var pre := str(P.call("prefix", k)) if P else ""
+			if Input.is_action_just_pressed(pre + "battle_next") or Input.is_action_just_pressed(pre + "battle_prev"):
+				_spectate_view(k, 1 if Input.is_action_just_pressed(pre + "battle_next") else -1)
 
 
 func _alive() -> Array[RCCar]:
@@ -198,36 +316,98 @@ func _alive() -> Array[RCCar]:
 	return out
 
 
+## Still in the round: not out of lives (a car waiting to come back counts).
+func _in_round() -> Array[RCCar]:
+	var out: Array[RCCar] = []
+	for c in cars:
+		if not (c.battle as BattleRig).out:
+			out.append(c)
+	return out
+
+
+func _hud_of(c: RCCar) -> BattleHUD:
+	var k := cars.find(c)
+	if _split and k >= 0 and k < _split.huds.size():
+		return _split.huds[k]
+	return hud if c == player and humans == 1 else null
+
+
 func _on_wrecked(by: Node, source: String, c: RCCar) -> void:
 	if over:
 		return
-	order.append(c)
+	var rig := c.battle as BattleRig
 	var who := str(c.get_meta("driver_name"))
 	var killer := str(by.get_meta("driver_name")) if by != null and by != c and by.has_meta("driver_name") else ""
 	var how: String = {"fall": "fell", "drop": "went over the edge", "ram": "rammed", "landing": "landed too hard"}.get(source, "")
 	var text := ("%s wrecked %s" % [killer, who]) if killer != "" else ("%s %s" % [who, how if how != "" else "wrecked"])
-	hud.feed(text.to_upper(), PRUI.ORANGE if c == player or by == player else Color.WHITE)
+	if rig.out:
+		text += "  (OUT)"
+		order.append(c)
+	elif rig.max_lives > 1:
+		text += "  (%d left)" % rig.lives
+	var human_involved: bool = c.is_in_group("human_cars") or (by != null and (by as Node).is_in_group("human_cars"))
+	hud.feed(text.to_upper(), PRUI.ORANGE if human_involved else Color.WHITE)
 	finisher = _finisher_name(source)
-	var alive := _alive()
-	var enemies := 0
-	for a in alive:
-		if BattleFX.is_enemy(player, a) and a != player:
-			enemies += 1
-	hud.set_left(enemies)
-	if c == player and not autopilot:
-		hud.message("WRECKED", "d-pad: watch the others" if alive.size() > 1 else "", Color(1, 0.35, 0.25), 2.0)
-		_spectate(1)
-	elif by == player:
-		hud.message("WRECKED %s!" % who.to_upper(), "", PRUI.AMBER, 1.2)
+	var h := _hud_of(c)
+	if h and not autopilot:
+		if rig.out:
+			h.message("OUT!", "d-pad: watch the others" if _in_round().size() > 1 else "", Color(1, 0.35, 0.25), 2.2)
+			if humans == 1:
+				_spectate(1)
+			else:
+				_spectate_view(cars.find(c), 1)
+		else:
+			h.message("WRECKED", "%d %s left" % [rig.lives, "life" if rig.lives == 1 else "lives"], Color(1, 0.35, 0.25), 2.0)
+	if by != null and by != c and (by as Node).is_in_group("human_cars"):
+		var bh := _hud_of(by as RCCar)
+		if bh:
+			bh.message("WRECKED %s!" % who.to_upper(), "", PRUI.AMBER, 1.2)
+	if not rig.out:
+		get_tree().create_timer(2.6, false).timeout.connect(_revive.bind(c))
+	_update_left()
 	# Is it over?
+	var left := _in_round()
 	var teams_left := {}
-	for a in alive:
+	for a in left:
 		var t := (a.battle as BattleRig).team
 		teams_left[t if t >= 0 else a.get_instance_id()] = true
 	if teams_left.size() <= 1:
-		_finish(alive)
-	elif match_mode != "teams" and c == player and not autopilot:
-		pass   # (solo: you're out, but watch it play out)
+		_finish(left)
+
+
+## Back in for the next life at the spawn furthest from trouble.
+func _revive(c: RCCar) -> void:
+	var rig := c.battle as BattleRig
+	if over or rig.out or not rig.wrecked:
+		return
+	var best: Node3D = null
+	var bs := -INF
+	for sp in _spawns:
+		var nearest := INF
+		for o in cars:
+			if o == c or (o.battle as BattleRig).wrecked or not BattleFX.is_enemy(c, o):
+				continue
+			nearest = minf(nearest, o.global_position.distance_to(sp.global_position))
+		if nearest > bs:
+			bs = nearest
+			best = sp
+	var xf := best.global_transform if best else c.respawn_point()
+	rig.revive(xf)
+	var h := _hud_of(c)
+	if h:
+		h.message("BACK IN!", "", PRUI.ORANGE, 1.0)
+
+
+func _update_left() -> void:
+	var left := _in_round()
+	if humans == 1:
+		var enemies := 0
+		for a in left:
+			if a != player and BattleFX.is_enemy(player, a):
+				enemies += 1
+		hud.set_left(enemies)
+	else:
+		hud.set_left_text("%d CARS LEFT" % left.size())
 
 
 func _finisher_name(source: String) -> String:
@@ -250,10 +430,22 @@ func _finish(alive: Array[RCCar]) -> void:
 		result = "draw"
 		hud.message("DRAW!", "the last cars wrecked each other", PRUI.AMBER, 2.4)
 		_play("finish", -2.0)
+	elif humans > 1:
+		winner = alive[0]
+		var human_won := false
+		for a in alive:
+			if a.is_in_group("human_cars"):
+				human_won = true
+		result = "win" if human_won else "lose"
+		var who := str(winner.get_meta("driver_name")).to_upper()
+		if match_mode == "teams" and alive.size() > 1:
+			who = "TEAM " + ("BLUE" if (winner.battle as BattleRig).team == 0 else "ORANGE")
+		hud.message("%s WINS!" % who, "finished with the %s" % finisher, PRUI.ORANGE, 2.4)
+		_play("finish_win" if human_won else "finish", -2.0)
 	else:
 		winner = alive[0]
 		var mine := (player.battle as BattleRig)
-		var won := not mine.wrecked or (match_mode == "teams" and (winner.battle as BattleRig).team == mine.team)
+		var won := not mine.out or (match_mode == "teams" and (winner.battle as BattleRig).team == mine.team)
 		result = "win" if won else "lose"
 		hud.message("YOU WIN!" if won else "%s WINS" % str(winner.get_meta("driver_name")).to_upper(), "finished with the %s" % finisher, PRUI.ORANGE if won else Color.WHITE, 2.4)
 		_play("finish_win" if won else "finish", -2.0)
@@ -262,12 +454,25 @@ func _finish(alive: Array[RCCar]) -> void:
 
 
 func _spectate(dir: int) -> void:
-	var alive := _alive()
-	if alive.is_empty():
+	var alive := _in_round()
+	if alive.is_empty() or camera == null:
 		return
 	_watch = posmod(_watch + dir, alive.size())
 	camera.set("target", alive[_watch])
 	hud.watch(alive[_watch].battle as BattleRig)
+
+
+## Split screen: player k's view follows the next car still in.
+func _spectate_view(k: int, dir: int) -> void:
+	if _split == null or k < 0 or k >= _split.cameras.size():
+		return
+	var alive := _in_round()
+	if alive.is_empty():
+		return
+	var cur := alive.find(_split.cameras[k].get("target"))
+	var nxt := alive[posmod(cur + dir, alive.size())]
+	_split.cameras[k].set("target", nxt)
+	_split.huds[k].watch(nxt.battle as BattleRig)
 
 
 func _on_special(c: RCCar, n: String) -> void:
@@ -323,7 +528,7 @@ static func progress(id: String) -> Dictionary:
 ## reverse order.
 func placings() -> Array[RCCar]:
 	var out: Array[RCCar] = []
-	for c in _alive():
+	for c in _in_round():
 		out.append(c)
 	for i in range(order.size() - 1, -1, -1):
 		out.append(order[i])
@@ -343,6 +548,8 @@ func _results() -> void:
 	_overlay.add_child(dim)
 	var p := PRUI.panel(_overlay, Rect2(330, 110, 940, 660), PRUI.PANEL, PRUI.ORANGE, 0.0)
 	var head: String = {"win": "VICTORY", "lose": "DEFEATED", "draw": "DRAW"}[result]
+	if humans > 1 and result != "draw" and winner:
+		head = "%s WINS" % str(winner.get_meta("driver_name")).to_upper()
 	var t := PRUI.label(p, head, 64, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
 	t.size = Vector2(940, 80)
 	t.position = Vector2(0, 16)
@@ -358,7 +565,7 @@ func _results() -> void:
 	for c in placings():
 		var r := c.battle as BattleRig
 		var col := PRUI.AMBER if c == player else Color.WHITE
-		var vals := ["%d" % place, str(c.get_meta("driver_name")) + ("  (you)" if c == player else "") + ("" if r.wrecked else "  ★"), str(r.kills), str(int(r.damage_dealt)), str(r.specials_used)]
+		var vals := ["%d" % place, str(c.get_meta("driver_name")) + ("  (you)" if c == player and humans == 1 else "") + ("" if r.out else "  ★"), str(r.kills), str(int(r.damage_dealt)), str(r.specials_used)]
 		for k in vals.size():
 			var l := PRUI.label(p, vals[k], 30, "heavy", col)
 			l.position = Vector2(cols[k][1], y)

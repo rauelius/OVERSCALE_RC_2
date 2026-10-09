@@ -43,8 +43,12 @@ func _ready() -> void:
 	add_child(col)
 	_add("Grand Prix", func(): _go_drivers("grand_prix"), col)
 	_add("Arcade Mode", func(): _go_drivers("race"), col)
-	_add("Basher Park", func(): get_tree().change_scene_to_file("res://scenes/basher_select.tscn"), col)
-	_add("Battlesville", func(): get_tree().change_scene_to_file("res://scenes/battle_select.tscn"), col)
+	_add("Basher Park", func():
+		# (One player: pick your driver and car, then the park.)
+		RaceSetup.mode = "basher"
+		Players.solo()
+		get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), col)
+	_add("Battlesville", func(): _go_drivers("battle"), col)
 	_add("Garage", func(): get_tree().change_scene_to_file("res://scenes/garage.tscn"), col)
 	_add("Records", func(): get_tree().change_scene_to_file("res://scenes/records.tscn"), col)
 	_add("Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"), col)

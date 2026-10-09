@@ -21,12 +21,18 @@ func _ready() -> void:
 	add_to_group("stunt_rails")
 
 
+## (Lengths and offsets are in world metres: the level may be scaled up.)
+func _k() -> float:
+	return global_basis.get_scale().x if is_inside_tree() else 1.0
+
+
 func length() -> float:
-	return curve.get_baked_length()
+	return curve.get_baked_length() * _k()
 
 
 func point_at(d: float) -> Vector3:
-	return to_global(curve.sample_baked(clampf(d, 0.0, length()), true))
+	var k := _k()
+	return to_global(curve.sample_baked(clampf(d / k, 0.0, curve.get_baked_length()), true))
 
 
 func tangent_at(d: float) -> Vector3:
@@ -37,4 +43,4 @@ func tangent_at(d: float) -> Vector3:
 
 
 func closest_offset(p: Vector3) -> float:
-	return curve.get_closest_offset(to_local(p))
+	return curve.get_closest_offset(to_local(p)) * _k()

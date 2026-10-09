@@ -22,16 +22,22 @@ extends RefCounted
 ##             into are knocked out (+2 s each) (RCCar.start_track_sus).
 ##   drone   — Drone Attack: a drone flies to the leader and knocks them into
 ##             a spin; the fuller your boost meter, the longer (DroneAttack).
+##   slam    — Seismic Slam (Oct 8, from Battlesville): hop and slam; every
+##             car close round you spins out and is shoved away (SeismicSlam).
+##   tornado — Tornado (Oct 8, from Battlesville): a twister down the track
+##             ahead that throws up every car it meets (RaceTornado).
 ## Who gets what depends on your place: the further back, the better.
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
-		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS"}
+		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
-		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2)}
+		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
 static func roll(place: int, total: int) -> String:
+	if OS.has_environment("FORCE_ITEM"):   # (tests: FORCE_ITEM=slam,tornado)
+		return Array(OS.get_environment("FORCE_ITEM").split(",")).pick_random()
 	var back := 0.0 if total <= 1 else float(place - 1) / float(total - 1)   # 0 = leader, 1 = last
 	var weights := {
 		"shield": lerpf(0.5, 0.08, back),
@@ -43,6 +49,10 @@ static func roll(place: int, total: int) -> String:
 		# The drone: 5th place or worse only, and 30% rarer than it was (Oct 8).
 		"drone": 0.0 if place < 5 else lerpf(0.0, 0.12, back) * 0.7,
 		"sus": 0.0 if back < 0.45 else lerpf(0.0, 0.09, back),    # rare, way back only
+		# From Battlesville (Oct 8): the slam mid-pack (where you get boxed
+		# in), the tornado from the back half.
+		"slam": lerpf(0.04, 0.1, back) if back > 0.1 else 0.02,
+		"tornado": 0.0 if back < 0.3 else lerpf(0.0, 0.1, back),
 	}
 	var sum := 0.0
 	for k in weights:
@@ -98,6 +108,15 @@ static func use(car: RCCar) -> void:
 			var top := TopOfDoom.new()
 			world.add_child(top)
 			top.launch(car, back)
+		"slam":
+			var slam := SeismicSlam.new()
+			world.add_child(slam)
+			slam.launch(car)
+		"tornado":
+			var tw := RaceTornado.new()
+			world.add_child(tw)
+			tw.launch(car)
+			play_at(world, car.global_position, "hammer_wind", -2.0)
 		"drone":
 			var drone := DroneAttack.new()
 			world.add_child(drone)

@@ -299,6 +299,20 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 				back = true
 			elif _item_hold > 14.0:
 				fire = true
+		"slam":
+			# When there's company close by: two cars within 11 m, or one right beside.
+			var near := 0
+			var closest := INF
+			for c in Weapons.cars(car.get_tree()):
+				if c == car:
+					continue
+				var dd := (c as Node3D).global_position.distance_to(car.global_position)
+				closest = minf(closest, dd)
+				if dd < 11.0:
+					near += 1
+			fire = near >= 2 or closest < 6.0 or _item_hold > 18.0
+		"tornado":
+			fire = _target_ahead(70.0, 0.4, 6.0) or _item_hold > 8.0
 		"sus":
 			# Huge speed: only where there's room for it (or it's been held a while).
 			fire = (clear_straight or _item_hold > 10.0) and car.is_on_floor() and not car.is_grinding

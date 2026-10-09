@@ -25,7 +25,7 @@ func _ready() -> void:
 	mark.cell = 14
 	add_child(mark)
 	PRUI.label(self, "PLAYERS", 66, "display").position = Vector2(92, 12)
-	var mode := PRUI.label(self, "GRAND PRIX" if RaceSetup.mode == "grand_prix" else "ARCADE MODE", 22, "heavy", PRUI.AMBER)
+	var mode := PRUI.label(self, {"grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER)
 	mode.position = Vector2(96, 86)
 	var sub := PRUI.label(self, "Split screen on this computer. Each player needs their own controller (the keyboard counts as one).", 20, "medium", Color(1, 1, 1, 0.7))
 	sub.position = Vector2(96, 120)

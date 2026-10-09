@@ -82,7 +82,7 @@ func _show_mode() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+		get_tree().change_scene_to_file("res://scenes/driver_select.tscn")   # (back to the car)
 	elif event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X):
 		get_viewport().set_input_as_handled()
 		BattleManager.match_mode = "ffa" if BattleManager.match_mode == "teams" else "teams"
