@@ -486,7 +486,8 @@ class Turret:
 
 	func _physics_process(delta: float) -> void:
 		_age += delta
-		if _age > 10.0 or not is_instance_valid(owner_car):
+		# (Oct 8: 7 seconds, rounds a quarter of a car gun's.)
+		if _age > 7.0 or not is_instance_valid(owner_car):
 			BattleFX.boom(get_parent(), global_position + Vector3.UP, 2.0)
 			queue_free()
 			return
@@ -511,7 +512,8 @@ class Turret:
 			if _t <= 0.0:
 				_t = 0.14
 				var dir := (aim - _head.global_position).normalized()
-				BattleShot.fire(owner_car, "gun", _head.global_position + dir * 1.6, dir, 120.0)
+				var shot := BattleShot.fire(owner_car, "gun", _head.global_position + dir * 1.6, dir, 120.0)
+				shot.damage *= 0.25
 
 
 ## Olivia's tornado: drifts after the nearest enemy, lifts and flings cars

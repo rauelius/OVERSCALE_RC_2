@@ -412,6 +412,8 @@ func _incoming(pos: Vector3) -> bool:
 
 
 # ------------------------------------------------------------ fighting
+var _cooling := false
+
 func _combat(input: Dictionary, pos: Vector3, fwd: Vector3) -> void:
 	if _hold_bee > 0.0:
 		_hold_bee -= get_physics_process_delta_time()
@@ -426,7 +428,12 @@ func _combat(input: Dictionary, pos: Vector3, fwd: Vector3) -> void:
 	var dot := fwd.dot(flat)
 	var sees := _clear(pos, tp) or absf(pos.y - tp.y) <= 3.5 and _clear(pos + Vector3.UP, tp + Vector3.UP)
 	var sloppy := lerpf(0.9, 0.97, skill)
-	if sees and d < 75.0 and dot > sloppy:
+	# (Let the gun cool before it overheats, like a player would.)
+	if rig.overheated or rig.heat > 0.88:
+		_cooling = true
+	elif rig.heat < 0.25:
+		_cooling = false
+	if sees and d < 75.0 and dot > sloppy and not _cooling:
 		input["battle_gun"] = 1.0
 	if _fire_t > 0.0 or not sees:
 		pass

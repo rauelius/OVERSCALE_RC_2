@@ -87,7 +87,7 @@ func build(arena_root: Node, cars: Array[RCCar]) -> void:
 		var top := Camera3D.new()
 		top.far = 2500.0
 		_spare.add_child(top)
-		top.look_at_from_position(Vector3(0, 170, 120), Vector3.ZERO, Vector3.UP)
+		top.look_at_from_position(Vector3(0, 270, 190), Vector3.ZERO, Vector3.UP)
 		top.make_current()
 		_spare_rect = TextureRect.new()
 		_spare_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

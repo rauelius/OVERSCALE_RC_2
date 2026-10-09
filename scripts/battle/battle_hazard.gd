@@ -39,7 +39,7 @@ func _ready() -> void:
 			if kind == "lethal":
 				var r: Node = (n as RCCar).battle
 				if r:
-					r.call("wreck", r.get("last_hit_by"), "drop"))
+					r.call("fell"))
 	body_exited.connect(func(n: Node): _inside.erase(n))
 	match fx:
 		"steam":

@@ -20,6 +20,8 @@ var _lives: Label
 var _weapon: Label
 var _ammo: Label
 var _jam: Label
+var _heat: ProgressBar
+var _heat_txt: Label
 var _left: Label
 var _feed: VBoxContainer
 var _msg: Label
@@ -68,7 +70,7 @@ func _ready() -> void:
 	_weapons.offset_left = -424
 	_weapons.offset_top = 20
 	_root.add_child(_weapons)
-	PRUI.panel(_weapons, Rect2(0, 0, 400, 110), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
+	PRUI.panel(_weapons, Rect2(0, 0, 400, 140), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
 	_weapon = PRUI.label(_weapons, "GUN ONLY", 30, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
 	_weapon.position = Vector2(20, 6)
 	_weapon.size = Vector2(360, 40)
@@ -78,6 +80,10 @@ func _ready() -> void:
 	_jam = PRUI.label(_weapons, "", 18, "heavy", Color(1, 0.4, 0.3), HORIZONTAL_ALIGNMENT_RIGHT)
 	_jam.position = Vector2(20, 76)
 	_jam.size = Vector2(360, 26)
+	# The machine gun's heat.
+	_heat_txt = PRUI.label(_weapons, "GUN", 18, "heavy", PRUI.DIM)
+	_heat_txt.position = Vector2(30, 104)
+	_heat = _bar(_weapons, Rect2(160, 110, 210, 14), Color(1.0, 0.6, 0.15))
 	_left = PRUI.label(_root, "", 30, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
 	_left.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_left.offset_left = -300
@@ -88,7 +94,7 @@ func _ready() -> void:
 	_feed.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_feed.offset_left = -424
 	_feed.offset_right = -24
-	_feed.offset_top = 150
+	_feed.offset_top = 176
 	_feed.add_theme_constant_override("separation", 2)
 	_root.add_child(_feed)
 	_msg = PRUI.label(_root, "", 76, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
@@ -215,3 +221,8 @@ func _process(delta: float) -> void:
 			parts.append("%s %d" % [str(BattleRig.NAMES[k]).split(" ")[0], n])
 	_ammo.text = "   ".join(parts) if not parts.is_empty() else "pick up weapon crates"
 	_jam.text = "JAMMED" if rig.is_jammed() else ""
+	_heat.value = rig.heat * 100.0
+	var hot := Color(1.0, 0.25, 0.1) if rig.overheated else Color(1.0, 0.6, 0.15).lerp(Color(1.0, 0.25, 0.1), rig.heat)
+	(_heat.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = hot
+	_heat_txt.text = "OVERHEATED" if rig.overheated else "GUN"
+	_heat_txt.modulate.a = (0.6 + 0.4 * absf(sin(Time.get_ticks_msec() * 0.012))) if rig.overheated else 1.0

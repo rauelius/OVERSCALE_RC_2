@@ -10,7 +10,19 @@ extends Area3D
 
 const RESPAWN := {"health": 30.0, "turbo": 20.0, "weapon": 20.0, "special": 40.0}
 const COLORS := {"health": Color(0.3, 1.0, 0.4), "turbo": Color(0.3, 0.7, 1.0), "weapon": Color(1.0, 0.7, 0.15), "special": Color(0.85, 0.35, 1.0)}
-const BUNDLE := {"missile": 3, "homing": 2, "mine": 3, "rear": 3}
+const BUNDLE := {"missile": 3, "homing": 3, "mine": 2, "rear": 3}
+## What a weapon crate holds, by chance (Oct 8, Rauel: "mostly mines";
+## missiles and homing missiles much more often now).
+const ODDS := {"missile": 0.42, "homing": 0.38, "rear": 0.12, "mine": 0.08}
+
+
+static func roll_weapon() -> String:
+	var r := randf()
+	for w: String in ODDS:
+		r -= float(ODDS[w])
+		if r <= 0.0:
+			return w
+	return "missile"
 
 var _model: Node3D
 var _ring: MeshInstance3D
@@ -93,7 +105,8 @@ func _on_body(b: Node) -> void:
 		"turbo":
 			(b as RCCar)._set_boost(minf((b as RCCar).boost + 40.0, 100.0))
 		"weapon":
-			var w: String = weapon if weapon != "" else (["missile", "homing", "mine", "rear"] as Array).pick_random()
+			# (Every crate rolls now; a crate's own weapon is ignored.)
+			var w: String = roll_weapon()
 			rig.call("give_ammo", w, int(BUNDLE[w]))
 			b.set_meta("last_pickup", w)
 		"special":

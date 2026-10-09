@@ -41,6 +41,19 @@ var specials_used := 0
 var last_hit_by: Node = null
 ## Below this you're wrecked (the arena's drop; INF = the car's kill height).
 var kill_height_override := INF
+## The machine gun heats up as it fires (0..1). At full it overheats and
+## won't fire until it's cooled right down; let go before that and it cools
+## quickly.
+var heat := 0.0
+var overheated := false
+const HEAT_PER_SHOT := 0.03
+const COOL := 0.8
+const COOL_OVERHEATED := 0.32
+## Where the car was on solid ground lately ([time, transform]): a fall puts
+## it back at one of these.
+var _safe: Array = []
+var _safe_t := 0.0
+signal fell_off
 var invulnerable := true        # (the countdown: no damage)
 var special_hold: Node = null   # Amelia's bee, waiting for the second Y
 var _gun_t := 0.0
@@ -91,8 +104,14 @@ func _physics_process(delta: float) -> void:
 		return
 	_flash = maxf(_flash - delta, 0.0)
 	if car.global_position.y < (kill_height_override if kill_height_override != INF else car.kill_height + 2.0):
-		wreck(last_hit_by, "fall")
+		fell()
 		return
+	_safe_t -= delta
+	if _safe_t <= 0.0 and car.is_on_floor() and car.controls_enabled and not _near_lethal(car.global_position, 4.0):
+		_safe_t = 0.25
+		_safe.append([Time.get_ticks_msec() / 1000.0, car.global_transform])
+		if _safe.size() > 14:
+			_safe.pop_front()
 	if not car.controls_enabled:
 		return
 	# Turbo refills after a moment off it.
@@ -105,8 +124,17 @@ func _physics_process(delta: float) -> void:
 	special = minf(special + 8.0 * delta, 100.0)
 	_gun_t = maxf(_gun_t - delta, 0.0)
 	var jammed := Time.get_ticks_msec() < _jam_until
-	if car._pressed("battle_gun") and _gun_t <= 0.0:
+	var firing := car._pressed("battle_gun") and not overheated
+	if not firing or _gun_t > 0.0:
+		heat = maxf(heat - (COOL_OVERHEATED if overheated else (COOL if not car._pressed("battle_gun") else 0.0)) * delta, 0.0)
+		if overheated and heat <= 0.0:
+			overheated = false
+	if firing and _gun_t <= 0.0:
 		_gun_t = 0.09
+		heat = minf(heat + HEAT_PER_SHOT, 1.0)
+		if heat >= 1.0:
+			overheated = true
+			Weapons.play_at(car.get_parent(), car.global_position, "shield_pop", -8.0)
 		var fwd := -car.global_basis.z
 		var side := car.global_basis.x * (0.35 if randf() < 0.5 else -0.35)
 		BattleShot.fire(car, "gun", car.global_position + car.global_basis.y * 0.7 + fwd * 1.4 + side, fwd + Vector3(randf_range(-0.02, 0.02), randf_range(-0.01, 0.03), 0), 140.0 + car.velocity.length())
@@ -292,6 +320,54 @@ func revive(xf: Transform3D) -> void:
 	car.warp_to(xf)
 	car.controls_enabled = true
 	guard_t = 2.5
+
+
+## Fell off the roof (or into the shaft): not a lost life any more (Oct 8,
+## Rauel) - back on solid ground where it was a moment ago, 10 health down
+## (that can still wreck it).
+func fell() -> void:
+	if wrecked or invulnerable:
+		return
+	if health <= 10.0:
+		wreck(last_hit_by, "fall")
+		return
+	health -= 10.0
+	damaged.emit(10.0, null)
+	var now := Time.get_ticks_msec() / 1000.0
+	var xf := Transform3D()
+	var found := false
+	for i in range(_safe.size() - 1, -1, -1):
+		var e: Array = _safe[i]
+		if now - float(e[0]) >= 1.2:
+			xf = e[1]
+			found = true
+			break
+	if not found and not _safe.is_empty():
+		xf = (_safe[0] as Array)[1]
+		found = true
+	if not found:
+		xf = car.respawn_point()
+	var fwd := -xf.basis.z
+	fwd.y = 0.0
+	if fwd.length() < 0.1:
+		fwd = Vector3.FORWARD
+	car.respawn_speed = 0.0
+	car.warp_to(Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), xf.origin + Vector3.UP * 0.6))
+	car.velocity = Vector3.ZERO
+	car.speed = 0.0
+	_safe.clear()
+	guard_t = 1.5
+	fell_off.emit()
+
+
+func _near_lethal(p: Vector3, margin: float) -> bool:
+	for z in get_tree().get_nodes_in_group("battle_lethal"):
+		var a := z as Node3D
+		var ex: Vector3 = a.get_meta("extent", Vector3.ONE)
+		var l := a.global_transform.affine_inverse() * p
+		if absf(l.x) < ex.x + margin and absf(l.y) < ex.y + margin and absf(l.z) < ex.z + margin:
+			return true
+	return false
 
 
 ## The reset button in this mode: no respawn, just back on its wheels

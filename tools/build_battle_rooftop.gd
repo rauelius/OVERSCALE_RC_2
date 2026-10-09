@@ -26,6 +26,11 @@ const SHELF_Y := -3.5
 const SHELF_Z := 27.0                      # the shelf: z 20..27, the shaft beyond
 const TERRACE_Y := -3.0                    # the lower roof, south
 const PH := 7.0                            # penthouse / HVAC lane height
+## (Oct 8, Rauel: "MUCH larger, the players shouldn't feel bunched up".)
+## Everything is built at the first size and the roof scaled up by K; the
+## spawns, pickups and AI route points are moved out to the same places
+## at their own size.
+const K := 1.6
 
 var deck_mat: Material
 var concrete: Material
@@ -61,9 +66,26 @@ func _features() -> void:
 	_spawns(g)
 	_pickups(g)
 	_navs(g)
+	g.scale = Vector3.ONE * K
+	for l in g.find_children("*", "Light3D", true, false):
+		if l is OmniLight3D:
+			(l as OmniLight3D).omni_range *= K
+		elif l is SpotLight3D:
+			(l as SpotLight3D).spot_range *= K
+	for gn: String in ["Spawns", "Pickups", "Nav"]:
+		var sub := g.get_node(gn)
+		var out := _group(gn + "Placed")
+		for c in sub.get_children():
+			if not (c is Marker3D or c is Area3D):
+				continue
+			var t: Transform3D = (c as Node3D).transform
+			sub.remove_child(c)
+			out.add_child(c)
+			c.owner = _root
+			(c as Node3D).transform = Transform3D(t.basis, t.origin * K)
 	_manager("BattleManager", "res://scripts/battle/battle_manager.gd", {
 		"arena_id": "rooftop", "arena_name": "Meriden Square Mall", "arena_title": "Condemned",
-		"music_track": "mall", "kill_height": -9.0})
+		"music_track": "mall", "kill_height": -9.0 * K})
 
 
 # ---------------------------------------------------------------- the roof deck
