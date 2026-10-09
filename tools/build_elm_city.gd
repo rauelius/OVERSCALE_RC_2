@@ -1,4 +1,4 @@
-extends "res://tools/arena_kit.gd"
+extends "res://tools/concept_kit.gd"
 ## Track: Elm City Spiral (New Haven, CT), from the Connecticut track bible.
 ## THREE LAPS (Oct 8, Rauel's notes; it used to be a point-to-point
 ## sprint). Long Wharf → under the blue bridge → the downtown grid
@@ -12,6 +12,12 @@ extends "res://tools/arena_kit.gd"
 ## all-seeing eye, chanting), three ways through it → the straightaway out
 ## and back up onto the wharf to the line. Morning on lap 1, afternoon on
 ## lap 2, night on lap 3: the sky changes while you're underground.
+## Concept pass (M7c, Oct 9; design/concepts/elm_city_spiral.jpg): brick
+## and limestone buildings with rows of framed windows (lit at night),
+## cornices, shopfronts with green awnings, rooftop tanks and vents; the
+## university in Gothic stone with a great tower; a brick clock tower on
+## the Green; the harbor's stone seawall with granite, wooden piers,
+## sailboats and buoys; brick warehouses.
 ## Run: godot --headless --path . --script res://tools/build_elm_city.gd
 
 const SPIRAL_C := Vector2(430, -280)
@@ -35,6 +41,9 @@ var _ugb := {}        # underground road samples, bucketed
 var _deep := {}       # grid vertex (Vector2i) -> the ground height for the lid
 var _surface := PackedFloat32Array()
 var _night_win: Array = []
+var _bldgs: Array = []    # [xform, size, shopfront] of each lined building (concept pass)
+var _city_mats: Array = []
+var _halls: Array = []    # [xform, size] of each university hall
 
 
 func _configure() -> void:
@@ -212,14 +221,23 @@ func _features() -> void:
 	_final_straight()
 	_cuttings_and_tunnels()
 	_society_hall()
+	_concept()
 	_sky_cycle()
 	_night_lights()
 	_fireworks()
 
 
-func _city_mat(i: int) -> StandardMaterial3D:
-	var cols := [Color(0.62, 0.6, 0.58), Color(0.55, 0.36, 0.28), Color(0.75, 0.72, 0.65), Color(0.4, 0.45, 0.5), Color(0.68, 0.55, 0.42), Color(0.5, 0.52, 0.55)]
-	return _mat(cols[i % cols.size()], 0.85)
+## (Concept pass: red and dark brick, limestone and grey stone, as blocks.)
+func _city_mat(i: int) -> Material:
+	if _city_mats.is_empty():
+		_city_mats = [
+			_blocks(Color(0.62, 0.3, 0.22), Color(0.55, 0.26, 0.2), Color(0.78, 0.74, 0.68), Vector2(1.1, 0.48), 0.05),
+			_blocks(Color(0.86, 0.8, 0.68), Color(0.8, 0.74, 0.62), Color(0.62, 0.56, 0.48), Vector2(1.6, 0.8), 0.04),
+			_blocks(Color(0.5, 0.25, 0.2), Color(0.44, 0.22, 0.18), Color(0.7, 0.66, 0.6), Vector2(1.1, 0.48), 0.05),
+			_blocks(Color(0.7, 0.68, 0.64), Color(0.64, 0.62, 0.58), Color(0.5, 0.48, 0.45), Vector2(1.8, 0.9), 0.04),
+			_blocks(Color(0.7, 0.42, 0.3), Color(0.64, 0.38, 0.27), Color(0.8, 0.76, 0.7), Vector2(1.1, 0.48), 0.05),
+		]
+	return _city_mats[i % _city_mats.size()]
 
 ## Buildings lining the main road between two distances (both sides).
 func _line_buildings(d0: float, d1: float, setback: float, h_min: float, h_max: float, parent: Node, step := 22.0, depth := 16.0, seed_i := 0, sides: Array = [-1.0, 1.0]) -> void:
@@ -239,11 +257,8 @@ func _line_buildings(d0: float, d1: float, setback: float, h_min: float, h_max: 
 				i += 1
 				continue
 			_solid_box("Bldg%d" % i, Vector3(step - 2.0, h, depth), bx, _city_mat(i), parent)
-			# Windows: a lit band on the street face.
-			for b in int(h / 6.0):
-				_own(_mi("Win", _box(Vector3(step - 4.0, 1.4, 0.1)), _mat(Color(0.7, 0.8, 0.9), 0.15, 0.4), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + 4.0 + b * 6.0, p.z) + face * (depth * 0.5 + 0.06))), parent)
-				# (At night they light up: see _night_lights.)
-				_night_win.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(step - 4.4, 1.2, 0.1)), Vector3(p.x, gy + 4.0 + b * 6.0, p.z) + face * (depth * 0.5 + 0.13)))
+			# (Windows, cornice and roof clutter: the concept pass, _dress_building.)
+			_bldgs.append([bx, Vector3(step - 2.0, h, depth), gy])
 			i += 1
 		d += step
 
@@ -259,10 +274,10 @@ func _harbor() -> void:
 	q.size = Vector2(1400, 600)
 	_own(_mi("HarborWater", q, water, Transform3D(Basis.IDENTITY, Vector3(100, -1.5, 560))), g)
 	# Seawall, warehouses, trucks, a food truck, distant cranes.
-	_own(_mi("Seawall", _box(Vector3(500, 2.5, 2)), _mat(Color(0.5, 0.5, 0.5)), Transform3D(Basis.IDENTITY, Vector3(-90, 0.25, 262))), g)
+	_own(_mi("Seawall", _box(Vector3(500, 2.5, 2)), _blocks(Color(0.66, 0.63, 0.58), Color(0.58, 0.56, 0.52), Color(0.42, 0.4, 0.37), Vector2(1.4, 0.7), 0.05), Transform3D(Basis.IDENTITY, Vector3(-90, 0.25, 262))), g)
 	for i in 6:
 		var x := -330.0 + i * 50.0
-		_solid_box("Warehouse%d" % i, Vector3(40, 14, 26), Transform3D(Basis.IDENTITY, Vector3(x, 7, 190)), _mat(Color(0.55, 0.3 + i * 0.03, 0.25)), g)
+		_solid_box("Warehouse%d" % i, Vector3(40, 14, 26), Transform3D(Basis.IDENTITY, Vector3(x, 7, 190)), _city_mat(i * 2), g)
 	for i in 3:
 		_solid_box("Truck%d" % i, Vector3(3, 4, 9), Transform3D(Basis(Vector3.UP, 1.4), Vector3(-260.0 + i * 70.0, 2, 210)), _mat(FUN[i]), g)
 	_solid_box("FoodTruck", Vector3(3, 3.5, 7), Transform3D(Basis(Vector3.UP, 0.1), Vector3(-170, 1.75, 252)), _mat(Color(0.95, 0.85, 0.2)), g)
@@ -384,8 +399,9 @@ func _food() -> void:
 
 func _campus() -> void:
 	var g := _group("Campus")
-	var stone := _mat(Color(0.62, 0.58, 0.5), 0.95)
-	var dark := _mat(Color(0.45, 0.42, 0.38), 0.95)
+	# (Concept pass: Gothic stone blocks.)
+	var stone := _blocks(Color(0.7, 0.66, 0.58), Color(0.62, 0.58, 0.51), Color(0.48, 0.45, 0.4), Vector2(1.2, 0.6), 0.05)
+	var dark := _mat(Color(0.35, 0.36, 0.4), 0.8)
 	var d := _nd("campus", -90.0)
 	var i := 0
 	while d < _nd("crest", -6.0):
@@ -401,6 +417,7 @@ func _campus() -> void:
 				i += 1
 				continue
 			_solid_box("Hall%d" % i, Vector3(20, h, 14), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + h * 0.5 - 2.0, p.z)), stone, g)
+			_halls.append([Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, gy + h * 0.5 - 2.0, p.z)), Vector3(20, h, 14)])
 			# Gothic touches: pointed gables and a tower now and then.
 			var pr := PrismMesh.new()
 			pr.size = Vector3(20, 6, 14)
@@ -549,6 +566,9 @@ func _rooftop() -> void:
 		var x0: float = segs[i][1]
 		var x1: float = segs[i][0]
 		_solid_box("Tower%d" % i, Vector3(x1 - x0, ROOF_Y - 1.2, 46), Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, (ROOF_Y - 1.2) * 0.5, -318)), _city_mat(i + 3), g)
+		# (Concept pass: windows on both long faces.)
+		for yaw: float in [0.0, PI]:
+			_bldgs.append([Transform3D(Basis(Vector3.UP, yaw), Vector3((x0 + x1) * 0.5, (ROOF_Y - 1.2) * 0.5, -318)), Vector3(x1 - x0, ROOF_Y - 1.2, 46), 0.0])
 		_own(_mi("RoofTop%d" % i, _box(Vector3(x1 - x0, 0.5, 46)), roof, Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, ROOF_Y - 1.0, -318))), g)
 	# Helipad, vents, antennas, warning lights.
 	var hp := Vector3(150, ROOF_Y - 0.6, -330)
@@ -1227,3 +1247,208 @@ func _fireworks() -> void:
 	fw.set("trigger", NodePath("../FireworksTrigger"))
 	fw.set("center", Vector3(HELIX_C.x, 0, HELIX_C.y))
 	_own(fw, _root)
+
+
+# ---------------------------------------------------------------- concept
+var _glass_m: StandardMaterial3D
+var _trim_m: StandardMaterial3D
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	_glass_m = _mat(Color(0.2, 0.27, 0.36), 0.12, 0.45)
+	_trim_m = _mat(Color(0.93, 0.9, 0.84), 0.6)
+	for i in _bldgs.size():
+		var b: Array = _bldgs[i]
+		_dress_building(b[0], b[1], i)
+	for h in _halls:
+		_dress_hall(h[0], h[1])
+	_churches()
+	_clock_tower(g)
+	_great_tower(g)
+	_harbor_dress()
+	_flush_parts(g)
+
+
+## A street building: rows of framed windows on the street face (each lit
+## at night), a cornice, a shopfront with an awning on some, and a water
+## tank or vents on the roof.
+func _dress_building(bx: Transform3D, size: Vector3, i: int) -> void:
+	var b := bx.basis
+	var front := bx.origin + b.z * (size.z * 0.5)
+	var base_y := bx.origin.y - size.y * 0.5
+	var top_y := bx.origin.y + size.y * 0.5
+	var cols := maxi(2, int(size.x / 3.4))
+	var floors := int((size.y - 6.0) / 4.0)
+	for fl in floors:
+		var y := base_y + 6.5 + fl * 4.0
+		if y > top_y - 2.0:
+			break
+		for c in cols:
+			var x := -size.x * 0.5 + size.x * (c + 0.5) / cols
+			var p := front + b.x * x + Vector3(0, y - front.y, 0)
+			_part(_box(Vector3(1.5, 2.2, 0.06)), _glass_m, Transform3D(b, p + b.z * 0.04))
+			_part(_box(Vector3(1.9, 0.22, 0.3)), _trim_m, Transform3D(b, p + b.z * 0.12 - Vector3(0, 1.2, 0)))
+			_part(_box(Vector3(1.9, 0.3, 0.2)), _trim_m, Transform3D(b, p + b.z * 0.1 + Vector3(0, 1.25, 0)))
+			_night_win.append(Transform3D(b.scaled(Vector3(1.4, 2.0, 0.05)), p + b.z * 0.09))
+	# Cornice.
+	_part(_box(Vector3(size.x + 0.8, 0.8, 1.0)), _trim_m, Transform3D(b, Vector3(front.x, top_y - 0.3, front.z)))
+	# Shopfront and awning on every other building.
+	if i % 2 == 0:
+		var sp := Vector3(front.x, base_y + 3.4, front.z)
+		_part(_box(Vector3(size.x - 3.0, 2.6, 0.06)), _mat(Color(1.0, 0.86, 0.6), 0.2, 0.0, 0.7), Transform3D(b, sp + b.z * 0.04))
+		var awn := PrismMesh.new()
+		awn.size = Vector3(1.8, 0.9, size.x - 2.4)   # (high edge on the wall, sloping out)
+		awn.left_to_right = 0.0
+		_part(awn, _mat(Color(0.1, 0.36, 0.22), 0.7), Transform3D(b * Basis(Vector3.UP, -PI * 0.5), sp + b.z * 0.95 + Vector3(0, 1.9, 0)))
+	# Roof clutter.
+	var roof := Vector3(bx.origin.x, top_y, bx.origin.z)
+	if i % 4 == 1:
+		var wood := _mat(Color(0.45, 0.32, 0.22), 0.9)
+		var tp := roof + b.x * size.x * 0.2
+		for lx: float in [-1.0, 1.0]:
+			for lz: float in [-1.0, 1.0]:
+				_part(_box(Vector3(0.2, 3.0, 0.2)), _trim_m, Transform3D(b, tp + b.x * lx * 1.4 + b.z * lz * 1.4 + Vector3(0, 1.5, 0)))
+		_part(_cyl(2.0, 3.6, 2.0, 12), wood, Transform3D(Basis.IDENTITY, tp + Vector3(0, 4.8, 0)))
+		_part(_cyl(2.1, 1.2, 0.2, 12), wood, Transform3D(Basis.IDENTITY, tp + Vector3(0, 7.2, 0)))
+	elif i % 4 == 3:
+		_part(_box(Vector3(3.0, 1.8, 2.4)), _mat(Color(0.7, 0.71, 0.72), 0.4, 0.6), Transform3D(b, roof - b.x * size.x * 0.2 + Vector3(0, 0.9, 0)))
+
+
+## A university hall: tall pointed windows in rows, a stone string course.
+func _dress_hall(bx: Transform3D, size: Vector3) -> void:
+	var b := bx.basis
+	var front := bx.origin + b.z * (size.z * 0.5)
+	var base_y := bx.origin.y - size.y * 0.5
+	var dark := _mat(Color(0.16, 0.18, 0.24), 0.2, 0.3)
+	for row in 2:
+		var y := base_y + 12.0 + row * 8.0
+		if y > base_y + size.y - 4.0:
+			continue
+		for c in 4:
+			var p := front + b.x * (-7.5 + c * 5.0) + Vector3(0, y - front.y, 0)
+			_part(_box(Vector3(1.8, 3.6, 0.06)), dark, Transform3D(b, p + b.z * 0.04))
+			var tip := PrismMesh.new()
+			tip.size = Vector3(1.8, 1.2, 0.06)
+			_part(tip, dark, Transform3D(b, p + b.z * 0.04 + Vector3(0, 2.4, 0)))
+			_night_win.append(Transform3D(b.scaled(Vector3(1.6, 3.4, 0.05)), p + b.z * 0.09))
+		_part(_box(Vector3(size.x + 0.4, 0.4, 0.5)), _trim_m, Transform3D(b, Vector3(front.x, y - 2.4, front.z)))
+
+
+## A brick clock tower on the Green, a clock on each face, a slate spire.
+func _clock_tower(g: Node) -> void:
+	var c := Vector3(260, 0, -20)
+	var p := c + Vector3(30, 0, -22)
+	if _road_clear(p.x, p.z) < 8.0:
+		p = c + Vector3(-30, 0, -22)
+	if _road_clear(p.x, p.z) < 8.0:
+		return
+	var gy := _ground_at(p.x, p.z)
+	p.y = gy
+	_solid_box("ClockTower", Vector3(7, 30, 7), Transform3D(Basis.IDENTITY, p + Vector3(0, 15, 0)), _city_mat(0), g)
+	_part(_box(Vector3(8.0, 1.0, 8.0)), _trim_m, Transform3D(Basis.IDENTITY, p + Vector3(0, 30.5, 0)))
+	_part(_box(Vector3(6.0, 5.0, 6.0)), _trim_m, Transform3D(Basis.IDENTITY, p + Vector3(0, 33.5, 0)))
+	_part(_cyl(4.6, 9.0, 0.0, 4), _mat(Color(0.25, 0.27, 0.32), 0.6), Transform3D(Basis(Vector3.UP, PI * 0.25), p + Vector3(0, 40.5, 0)))
+	_part(_cyl(0.12, 3.0, 0.05, 6), _mat(Color(0.9, 0.7, 0.25), 0.3, 0.8), Transform3D(Basis.IDENTITY, p + Vector3(0, 46.5, 0)))
+	var black := _mat(Color(0.05, 0.05, 0.05), 0.5)
+	for k in 4:
+		var n := Vector3(cos(k * PI * 0.5), 0, sin(k * PI * 0.5))
+		var fb := Basis.looking_at(-n, Vector3.UP)
+		var cp := p + Vector3(0, 26.0, 0) + n * 3.56
+		_part(_cyl(2.0, 0.1, 2.0, 20), _mat(Color(0.97, 0.95, 0.88), 0.4, 0.0, 0.4), Transform3D(fb * Basis(Vector3.RIGHT, PI * 0.5), cp))
+		_part(_box(Vector3(0.18, 1.6, 0.06)), black, Transform3D(fb * Basis(Vector3.BACK, 0.4), cp + n * 0.08 + Vector3(0, 0.6, 0)))
+		_part(_box(Vector3(0.18, 1.1, 0.06)), black, Transform3D(fb * Basis(Vector3.BACK, -1.6), cp + n * 0.08 + Vector3(0.35, 0.2, 0).rotated(Vector3.UP, -k * PI * 0.5)))
+		for y: float in [8.0, 16.0]:
+			_part(_box(Vector3(1.2, 2.6, 0.06)), _glass_m, Transform3D(fb, p + Vector3(0, y, 0) + n * 3.53))
+
+
+## The university's great Gothic tower, standing over the campus climb.
+func _great_tower(g: Node) -> void:
+	var stone := _blocks(Color(0.72, 0.68, 0.6), Color(0.64, 0.6, 0.53), Color(0.5, 0.47, 0.42), Vector2(1.2, 0.6), 0.05)
+	var dark := _mat(Color(0.16, 0.18, 0.24), 0.2, 0.3)
+	for off: float in [60.0, -60.0, 100.0]:
+		var p := _beside("campus", 0.0, off)
+		if _road_clear(p.x, p.z) < 18.0:
+			continue
+		var gy := _ground_at(p.x, p.z)
+		p.y = gy
+		var xf := Transform3D(Basis.IDENTITY, p + Vector3(0, 28, 0))
+		if not _box_clear(xf, Vector3(14, 56, 14), 2.0):
+			continue
+		_solid_box("GreatTower", Vector3(14, 56, 14), xf, stone, g)
+		_part(_box(Vector3(11, 14, 11)), stone, Transform3D(Basis.IDENTITY, p + Vector3(0, 63, 0)))
+		for cx: float in [-1.0, 1.0]:
+			for cz: float in [-1.0, 1.0]:
+				var q := p + Vector3(cx * 6.5, 0, cz * 6.5)
+				_part(_box(Vector3(2.2, 74, 2.2)), stone, Transform3D(Basis.IDENTITY, q + Vector3(0, 37, 0)))
+				_part(_cyl(1.3, 6.0, 0.0, 4), _mat(Color(0.35, 0.36, 0.4), 0.7), Transform3D(Basis(Vector3.UP, PI * 0.25), q + Vector3(0, 77, 0)))
+		for k in 4:
+			var n := Vector3(cos(k * PI * 0.5), 0, sin(k * PI * 0.5))
+			var fb := Basis.looking_at(-n, Vector3.UP)
+			for y: float in [20.0, 36.0, 62.0]:
+				var wp := p + Vector3(0, y, 0) + n * (7.04 if y < 56.0 else 5.54)
+				_part(_box(Vector3(2.4, 7.0, 0.06)), dark, Transform3D(fb, wp))
+				var tip := PrismMesh.new()
+				tip.size = Vector3(2.4, 2.0, 0.06)
+				_part(tip, dark, Transform3D(fb, wp + Vector3(0, 4.5, 0)))
+		return
+
+
+## The harbor: granite at the foot of the seawall, wooden piers on posts,
+## sailboats and red buoys out on the water.
+func _harbor_dress() -> void:
+	var granite := ShaderMaterial.new()
+	granite.shader = load("res://shaders/granite.gdshader")
+	var rocks := [_boulder_mesh(9101), _boulder_mesh(9102), _chunk_mesh(9103)]
+	for i in 60:
+		var x := -335.0 + i * 8.3 + rng.randf_range(-2.0, 2.0)
+		var s := rng.randf_range(1.6, 3.2)
+		_part(rocks[i % rocks.size()], granite, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 0.7, s)), Vector3(x, -1.9, 264.5 + rng.randf_range(0.0, 2.0))))
+	var wood := _mat(Color(0.48, 0.34, 0.22), 0.9)
+	var white := _mat(Color(0.97, 0.97, 0.95), 0.4)
+	var sail := _mat(Color(0.98, 0.97, 0.94), 0.8)
+	sail.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var red := _mat(Color(0.9, 0.15, 0.15), 0.5)
+	for k in 5:
+		var px := -300.0 + k * 52.0
+		if absf(px + 110.0) < 20.0:
+			continue   # (the bridge towers)
+		_part(_box(Vector3(4.0, 0.4, 26.0)), wood, Transform3D(Basis.IDENTITY, Vector3(px, 0.2, 276.0)))
+		for j in 5:
+			for sd: float in [-1.0, 1.0]:
+				_part(_cyl(0.22, 3.2, 0.22, 6), wood, Transform3D(Basis.IDENTITY, Vector3(px + sd * 1.8, -1.2, 265.0 + j * 5.5)))
+		for sd: float in [-1.0, 1.0]:
+			if rng.randf() < 0.7:
+				var bp := Vector3(px + sd * 6.0, -1.5, 278.0 + rng.randf_range(-6.0, 6.0))
+				_part(_box(Vector3(2.4, 1.1, 8.0)), white, Transform3D(Basis.IDENTITY, bp + Vector3(0, 0.4, 0)))
+				_part(_cyl(0.09, 10.0, 0.07, 6), white, Transform3D(Basis.IDENTITY, bp + Vector3(0, 5.6, 0)))
+				var tri := PrismMesh.new()
+				tri.size = Vector3(0.05, 8.5, 4.4)
+				tri.left_to_right = 0.0
+				_part(tri, sail, Transform3D(Basis.IDENTITY, bp + Vector3(0, 5.6, 2.2)))
+	for i in 10:
+		var bp := Vector3(rng.randf_range(-320.0, 200.0), -1.5, rng.randf_range(300.0, 380.0))
+		_part(_cyl(0.5, 1.6, 0.05, 8), red, Transform3D(Basis.IDENTITY, bp + Vector3(0, 0.6, 0)))
+
+
+## The three churches on the Green: tall arched windows down the sides,
+## a door and a round window on the front, a clock on the brick one.
+func _churches() -> void:
+	var c := Vector3(260, 0, -20)
+	var dark := _mat(Color(0.18, 0.2, 0.28), 0.2, 0.3)
+	var door := _mat(Color(0.35, 0.18, 0.12), 0.7)
+	for k in 3:
+		var p := c + Vector3(-24 + k * 24, 0, 18)
+		for sx: float in [-1.0, 1.0]:
+			for j in 3:
+				var wp := p + Vector3(sx * 7.04, 6.0, -6.0 + j * 6.0)
+				var fb := Basis.looking_at(Vector3(-sx, 0, 0), Vector3.UP)
+				_part(_box(Vector3(1.6, 4.4, 0.06)), dark, Transform3D(fb, wp))
+				_part(_cyl(0.8, 0.06, 0.8, 10), dark, Transform3D(fb * Basis(Vector3.RIGHT, PI * 0.5), wp + Vector3(0, 2.2, 0)))
+		# Front (the tower side faces -z).
+		var fb2 := Basis.looking_at(Vector3(0, 0, 1), Vector3.UP)
+		_part(_box(Vector3(2.4, 4.0, 0.08)), door, Transform3D(fb2, p + Vector3(3.6, 2.0, -11.04)))
+		_part(_box(Vector3(2.4, 4.0, 0.08)), door, Transform3D(fb2, p + Vector3(-3.6, 2.0, -11.04)))
+		_part(_cyl(1.4, 0.08, 1.4, 16), dark, Transform3D(fb2 * Basis(Vector3.RIGHT, PI * 0.5), p + Vector3(4.2, 9.0, -11.04)))
+		_part(_box(Vector3(5.4, 0.4, 5.4)), _trim_m, Transform3D(Basis.IDENTITY, p + Vector3(0, 22.2, -9)))
+		_part(_box(Vector3(1.0, 3.0, 0.08)), dark, Transform3D(fb2, p + Vector3(0, 18.0, -11.54)))
