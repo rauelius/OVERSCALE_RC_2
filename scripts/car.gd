@@ -214,6 +214,9 @@ var engine_voice := ""
 @export var air_bank := 0.5
 ## Boost meter for each full flip you land.
 @export var flip_boost := 25.0
+## Mid-flip this close to the ground (m), the car is put back on its wheels
+## (a forgiving landing). Basher Park makes it shorter, so flips finish.
+@export var air_flip_guard := 3.5
 ## If the car falls below this height, it respawns.
 @export var kill_height := -40.0
 ## Speed the car is given when it respawns (0 = start from a standstill).
@@ -685,7 +688,7 @@ func _physics_process(delta: float) -> void:
 		is_boosting = false
 		return
 	if stunt != null and stunt.call("take_over", delta):
-		return   # (stunt mode: locked on a rail, holding a lip, crashed)
+		return   # (Basher Park: holding a lip)
 	_magnet_release_left = maxf(_magnet_release_left - delta, 0.0)
 	_grind_cooldown_left = maxf(_grind_cooldown_left - delta, 0.0)
 	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
@@ -707,8 +710,6 @@ func _physics_process(delta: float) -> void:
 		# Battlesville (Oct 8, Rauel): the left stick up is an extra gas
 		# pedal, down an extra brake.
 		throttle = maxf(_strength("accelerate"), _strength("pitch_down")) - maxf(_strength("brake"), _strength("pitch_up"))
-	if stunt != null:
-		throttle = float(stunt.call("throttle", throttle))   # (always rolling forward)
 	var steer := _axis("steer_right", "steer_left")
 	if _spin_left > 0.0:
 		throttle = 0.0   # spinning out: no control for a moment
@@ -965,8 +966,6 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 			on_magnetic = true
 			target_up = _slam_normal
 			rate = 18.0
-	if not on_floor and not on_magnetic and stunt != null:
-		return   # stunt mode: the rig turns the car in the air, no auto-level
 	if not on_floor and not on_magnetic and _air_flip(delta):
 		return   # flipping: the stick is in charge, don't auto-level
 	if not on_floor and _trick_pitch != 0.0:
@@ -1050,8 +1049,8 @@ func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 		# Back on level ground, or too slow: the wall ride is over.
 		if (on_floor and global_basis.y.y > 0.85) or absf(speed) < wall_ride_min_speed * 0.8:
 			wall_ride_left = 0.0
-	if on_floor or is_grinding or _spin_left > 0.0 or battle != null or not _just_pressed("drift"):
-		return   # (Battlesville: no air tricks)
+	if on_floor or is_grinding or _spin_left > 0.0 or battle != null or stunt != null or not _just_pressed("drift"):
+		return   # (Battlesville: no air tricks; Basher Park: no slam at all)
 	if _air_time < 0.12:
 		return   # just left the ground: that drift press is for the landing
 	is_hovering = false
@@ -1096,7 +1095,7 @@ func _air_flip(delta: float) -> bool:
 	if absf(pitch) < 0.15:
 		return false
 	var origin := global_position + Vector3.UP * 0.5
-	var q := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * 3.5)
+	var q := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * air_flip_guard)
 	q.exclude = [get_rid()]
 	var near_ground := not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 	if near_ground and global_basis.y.dot(Vector3.UP) < 0.6:
@@ -1218,7 +1217,7 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		_pad_boost_left = 0.0
 		speed = move_toward(speed, max_speed * gum_crawl * maxf(throttle, 0.0), acceleration * 2.0 * delta)
 		return
-	is_boosting = _pressed("boost") and boost > 0.0 and stunt == null
+	is_boosting = _pressed("boost") and boost > 0.0
 	if is_boosting and not _was_boosting:
 		_t_boost = _clock
 		_check_hyper()
@@ -1285,9 +1284,6 @@ func _update_steering(steer: float, on_floor: bool, delta: float) -> void:
 	# wall or ceiling as it does on the floor.
 	var up := global_basis.y
 	_air_yaw_step = 0.0
-	if not on_floor and stunt != null:
-		_yaw_rate = 0.0
-		return   # stunt mode: in the air the stick picks flip and roll directions
 	if on_floor and _guide != Vector3.ZERO:
 		# On a guided surface: turn smoothly to follow its lane.
 		var fwd := -global_basis.z
@@ -1402,9 +1398,6 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 
 
 func _update_jump(on_floor: bool) -> void:
-	if stunt != null:
-		stunt.call("jump_step", on_floor)   # (the preload jump)
-		return
 	if _spin_left > 0.0:
 		return
 	var up := global_basis.y
@@ -1737,7 +1730,7 @@ func _update_grind(delta: float) -> void:
 		_jumps_left = max_jumps - 1
 		return
 
-	_grind_offset += speed * _grind_dir * delta
+	_grind_offset += speed * _grind_dir * delta / maxf(rail.global_basis.get_scale().x, 0.01)   # (a scaled-up level: offsets are the rail's own units)
 	if _grind_offset <= 0.0 or _grind_offset >= length:
 		# Ran off the end of the rail: launch forward with a little pop.
 		_end_grind(tangent * speed + Vector3.UP * 4.0)

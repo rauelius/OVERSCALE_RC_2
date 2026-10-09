@@ -19,6 +19,8 @@ extends Path3D
 
 func _ready() -> void:
 	add_to_group("stunt_rails")
+	if kind == "rail":
+		add_to_group("grind_rails")   # (the racing car's own grinding rides it)
 
 
 ## (Lengths and offsets are in world metres: the level may be scaled up.)
