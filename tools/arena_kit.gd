@@ -14,15 +14,25 @@ var _edge_n := 0
 
 ## An invisible grindable edge (Basher Park): local points a, b under xf.
 func _edge(a: Vector3, b: Vector3, xf: Transform3D, display: String, parent: Node) -> void:
-	if not EDGE_RAILS or a.distance_to(b) < 1.5:
+	_edge_path([a, b], xf, display, parent)
+
+
+## The same along several points (curved edges: a quarter pipe's sides).
+func _edge_path(pts: Array, xf: Transform3D, display: String, parent: Node) -> void:
+	if not EDGE_RAILS or pts.size() < 2:
+		return
+	var total := 0.0
+	for i in pts.size() - 1:
+		total += (pts[i] as Vector3).distance_to(pts[i + 1])
+	if total < 1.5:
 		return
 	var path := Path3D.new()
 	_edge_n += 1
 	path.name = "Edge%d" % _edge_n
 	path.set_script(load("res://scripts/stunt/stunt_rail.gd"))
 	var c := Curve3D.new()
-	c.add_point(xf * a)
-	c.add_point(xf * b)
+	for p: Vector3 in pts:
+		c.add_point(xf * p)
 	c.bake_interval = 0.25
 	path.curve = c
 	path.set("rail_id", "edge%d" % _edge_n)
@@ -190,6 +200,16 @@ func _quarter_pipe(node_name: String, at: Vector3, yaw: float, radius: float, le
 		(m as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	sb.add_child(_mi("Mesh", st.commit(), m))
 	_own(sb, parent)
+	# Basher Park: both curved side edges grind (up to about 70 degrees,
+	# where the rail would stand on end), and the deck's sides.
+	for s: float in [-1.0, 1.0]:
+		var ep: Array = []
+		for i in segs + 1:
+			if rad_to_deg(deg_to_rad(end_deg) * float(i) / segs) > 70.0:
+				break
+			ep.append(Vector3(s * w, float(prof[i][1]) + 0.02, float(prof[i][0])))
+		_edge_path(ep, sb.transform, "PIPE EDGE", parent)
+		_edge(Vector3(s * w, top_y, top_z), Vector3(s * w, top_y, top_z - deck), sb.transform, "DECK EDGE", parent)
 	# The lip (coping) along the top edge.
 	var lip_a: Vector3 = at + b * Vector3(-w + 0.5, top_y, top_z)
 	var lip_b: Vector3 = at + b * Vector3(w - 0.5, top_y, top_z)

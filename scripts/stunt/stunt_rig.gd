@@ -19,6 +19,10 @@ extends Node
 ##   - boost flies: the jet pushes along the car's nose (aim the tail at
 ##     the ground and it lifts you), the stick steers and pitches
 ##   - the camera stays upright while you flip (Settings: or flips with you)
+##   - (Oct 9, from Rauel's Soc-Car controls) the second jump with the stick
+##     pushed is a DODGE: a flip that way with a burst of speed; LB/RB in
+##     the air roll the car; B boosts too
+##   - jump at a wall (touching it, or just off it): WALL JUMP away from it
 ##   - landing sideways or backwards is fine: the car swings round
 ## Tricks: each full flip (front / back), each half turn of spin, BIG AIR,
 ## each rail (per second), each wall ride, each lip (per second), and a
@@ -85,7 +89,18 @@ var _emit_t := 0.0
 var _floor_n := Vector3.UP
 var _floor_age := 9.0
 var _vert := false
+var _roll_acc := 0.0
 var _vert_cool := 0.0
+var _wall_n := Vector3.ZERO
+var _wall_t := 9.0
+var _wall_jumps := 0
+var _jumps_after := -1
+var _dodge_axis := Vector3.RIGHT
+var _dodge_left := 0.0
+const WALL_PUSH := 13.0
+const DODGE_PUSH := 13.0
+const DODGE_TIME := 0.55
+const ROLL_SPEED := 5.5
 
 
 func _ready() -> void:
@@ -105,6 +120,7 @@ func _ready() -> void:
 	car.wall_slam = false
 	car.grind_catch_width = 2.0
 	car.grind_catch_height = 2.6
+	car.action_alias = {"boost": "use_item"}
 	car.respawning.connect(_on_respawning)
 	car.bailed.connect(func(): _lose("BAIL"))
 	car.hit_taken.connect(func(): _lose("SPUN OUT"))
@@ -135,7 +151,55 @@ func on_lip() -> bool:
 ## the lip instead of holding it).
 func take_over(delta: float) -> bool:
 	_lock_cool = maxf(_lock_cool - delta, 0.0)
+	if not enabled or car.is_grinding:
+		return false
+	if car._just_pressed("jump") and not car.is_on_floor():
+		if _wall_t < 0.25 and _wall_jumps < 3:
+			_wall_jump()
+		elif car._jumps_left > 0 and _air_t > 0.1:
+			var stick := Vector2(car._axis("steer_left", "steer_right"), car._strength("pitch_down") - car._strength("pitch_up"))
+			if stick.length() > 0.5:
+				_dodge(stick)
 	return false
+
+
+## Off a wall: away from it and up, turned to face out.
+func _wall_jump() -> void:
+	var n := Vector3(_wall_n.x, 0, _wall_n.z).normalized()
+	if n.length() < 0.5:
+		return
+	var v := car.velocity
+	var along := v - n * v.dot(n)
+	along.y = 0.0
+	car.velocity = n * WALL_PUSH + along * 0.7 + Vector3.UP * car.jump_velocity * 1.1
+	var face := (n * WALL_PUSH + along * 0.7).normalized()
+	car.global_basis = Basis.looking_at(face, Vector3.UP).orthonormalized()
+	car.speed = car.velocity.length()
+	car._jumps_left = 0       # (this press is the wall jump, not a double jump)
+	_jumps_after = 1          # ...but one jump or dodge is left after it
+	_wall_t = 9.0
+	_wall_jumps += 1
+	if not _air:
+		_start_air()
+	_add_trick("wall_jump", "WALL JUMP", 150)
+	car.jumped.emit()
+
+
+## The Soc-Car dodge: the second jump with the stick pushed. A flip that way
+## (forward / back / sideways) and a burst of speed along it.
+func _dodge(stick: Vector2) -> void:
+	var fwd := Vector3(-car.global_basis.z.x, 0, -car.global_basis.z.z).normalized()
+	var right := fwd.cross(Vector3.UP)
+	var dir := (fwd * stick.y + right * stick.x).normalized()
+	car.velocity = Vector3(car.velocity.x, maxf(car.velocity.y, 0.0) + 2.5, car.velocity.z) + dir * DODGE_PUSH
+	car.speed = Vector2(car.velocity.x, car.velocity.z).length()
+	car._jumps_left = 0
+	# The flip itself: a full turn about the axis across the push.
+	_dodge_axis = dir.cross(Vector3.UP).normalized() * -1.0
+	_dodge_left = DODGE_TIME
+	var label := "FRONT DODGE" if stick.y > 0.5 and absf(stick.x) < 0.5 else ("BACK DODGE" if stick.y < -0.5 and absf(stick.x) < 0.5 else "SIDE DODGE")
+	_add_trick("dodge_" + label, label, 120)
+	car.jumped.emit()
 
 
 func _physics_process(delta: float) -> void:
@@ -143,6 +207,32 @@ func _physics_process(delta: float) -> void:
 		return
 	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0 and not car.is_grinding:
 		_grab_nearest()
+	# Walls touched lately (for wall jumps); the jump left after one.
+	_wall_t += delta
+	if car.is_on_wall() and not car.is_grinding:
+		_wall_n = car.get_wall_normal()
+		_wall_t = 0.0
+	if car.is_on_floor():
+		_wall_jumps = 0
+	if _jumps_after >= 0:
+		car._jumps_left = _jumps_after
+		_jumps_after = -1
+	# The dodge's flip, and air roll on LB/RB.
+	if _dodge_left > 0.0 and not car.is_on_floor():
+		var step := TAU * minf(delta, _dodge_left) / DODGE_TIME
+		car.global_basis = (Basis(_dodge_axis, step) * car.global_basis).orthonormalized()
+		_dodge_left -= delta
+	elif car.is_on_floor():
+		_dodge_left = 0.0
+	if not car.is_on_floor() and not car.is_grinding and _dodge_left <= 0.0:
+		var roll := car._strength("stunt_spin_right") - car._strength("stunt_spin_left")
+		if absf(roll) > 0.2:
+			var axis := -car.global_basis.z
+			car.global_basis = (Basis(axis, -roll * ROLL_SPEED * delta) * car.global_basis).orthonormalized()
+			_roll_acc += roll * ROLL_SPEED * delta
+			while absf(_roll_acc) >= TAU:
+				_roll_acc -= signf(_roll_acc) * TAU
+				_add_trick("roll", "BARREL ROLL", 150)
 	_jet(delta)
 	_vert_cool = maxf(_vert_cool - delta, 0.0)
 	if not car.is_grinding:
@@ -225,6 +315,7 @@ func _start_air() -> void:
 	_big_air = false
 	_sliding = false
 	_last_fwd = _flat(-car.global_basis.z)
+	_roll_acc = 0.0
 
 
 func _flat(v: Vector3) -> Vector3:

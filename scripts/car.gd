@@ -887,9 +887,15 @@ var input_prefix := ""
 ## Split screen: which player drives this car (0 = player 1; -1 = a bot).
 var player_index := 0
 
+## A mode can let another button do an action too ({"boost": "use_item"}:
+## Basher Park's B boosts, as in the Soc-Car controls).
+var action_alias := {}
+
 func _pressed(action: String) -> bool:
 	if bot:
 		return controls_enabled and float(_bot_now.get(action, 0.0)) > 0.5
+	if action_alias.has(action) and controls_enabled and Input.is_action_pressed(input_prefix + str(action_alias[action])):
+		return true
 	return controls_enabled and Input.is_action_pressed(input_prefix + action)
 
 

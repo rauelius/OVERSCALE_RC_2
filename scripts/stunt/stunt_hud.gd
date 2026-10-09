@@ -15,6 +15,10 @@ var _msg: Label
 var _msg_t := 0.0
 var _sub: Label
 var _hint: Label
+var _boost: ProgressBar
+var _boost_txt: Label
+## The car (for the boost meter).
+var car: RCCar
 const WORD := "POCKET"
 
 
@@ -65,6 +69,30 @@ func _ready() -> void:
 	_sub.offset_right = 600
 	_sub.offset_top = 268
 	_sub.offset_bottom = 310
+	# Boost, bottom right (Oct 9, Rauel: "need a boost meter").
+	var bp := Control.new()
+	bp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bp.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	bp.offset_left = -380
+	bp.offset_top = -130
+	root.add_child(bp)
+	PRUI.panel(bp, Rect2(0, 0, 350, 70), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
+	_boost_txt = PRUI.label(bp, "BOOST", 18, "heavy", PRUI.DIM)
+	_boost_txt.position = Vector2(20, 6)
+	_boost = ProgressBar.new()
+	_boost.position = Vector2(20, 34)
+	_boost.size = Vector2(310, 22)
+	_boost.max_value = 100.0
+	_boost.show_percentage = false
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(1, 1, 1, 0.08)
+	bg.set_corner_radius_all(3)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = Color(0.35, 0.65, 1.0)
+	fg.set_corner_radius_all(3)
+	_boost.add_theme_stylebox_override("background", bg)
+	_boost.add_theme_stylebox_override("fill", fg)
+	bp.add_child(_boost)
 	_hint = PRUI.label(root, "", 20, "medium", Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.offset_left = -760
@@ -115,6 +143,11 @@ func message(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> v
 
 
 func _process(delta: float) -> void:
+	if car and is_instance_valid(car):
+		_boost.value = car.boost
+		var full := car.boost >= 99.9
+		(_boost.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(0.5, 0.85, 1.0) if full else Color(0.35, 0.65, 1.0)
+		_boost_txt.text = "BOOST  %d" % int(car.boost) if not car.is_boosting else "BOOSTING"
 	if _msg_t > 0.0:
 		_msg_t -= delta
 		var a := clampf(_msg_t / 0.4, 0.0, 1.0)

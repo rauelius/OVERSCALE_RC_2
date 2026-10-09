@@ -97,12 +97,13 @@ func _spawn_car() -> void:
 		camera.call_deferred("snap_to_target")
 	hud = StuntHUD.new()
 	hud.name = "StuntHUD"
+	hud.car = car
 	get_parent().add_child(hud)
 	hud.set_score(0, target_score)
 	hud.set_letters(letters)
 	hud.set_laptops(laptops.size())
 	hud.set_clock(time_left)
-	hud.set_hint("RT gas   LT brake   A jump (twice)   stick in the air: spins and flips   Y: grind the nearest rail, lip or edge (stick picks the way)   boost: fly   drift out of a landing keeps the combo")
+	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, at a wall: wall jump   stick in the air: spins and flips   LB/RB in the air: roll   Y: grind rail, lip or edge   X or B: boost (fly)   drift out of a landing keeps the combo")
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)

@@ -11,6 +11,10 @@ extends SceneTree
 ##  7. Y by the hangar-door lip on the way up: grinds along it
 ##  8. boost in the air with the nose up: flies (climbs)
 ##  9. Y beside a container's top edge (after a jump): grinds the ledge
+## 10. jump, then jump with the stick forward: FRONT DODGE (a burst ahead)
+## 11. into a container's side in the air, jump: WALL JUMP away from it
+## 12. jump, hold RB: BARREL ROLL
+## 13. Y by a quarter pipe's curved side edge: grinds it
 var main: Node
 var mgr: Node
 var car: RCCar
@@ -179,6 +183,71 @@ func _physics_process(_d: float) -> bool:
 				grind_seen = true
 			if t == 120:
 				lines.append("9. edge grab: grinding %s (%s)" % [grind_seen, rig.get("combo_names")])
+				_next()
+				_lane()
+				grind_seen = false
+		10:
+			if t == 30: _press("jump")
+			if t == 33: _press("jump", false)
+			if t == 46:
+				y0 = Vector2(car.velocity.x, car.velocity.z).length()
+				_press("pitch_down")
+				_press("jump")
+			if t == 49:
+				_press("jump", false)
+				_press("pitch_down", false)
+			if t == 52:
+				lines.append("10. dodge: speed %.1f -> %.1f, combo %s" % [y0, Vector2(car.velocity.x, car.velocity.z).length(), rig.get("combo_names")])
+			if t == 200:
+				_next()
+				# The hangar's south wall, driving at it from inside.
+				var wall := main.find_child("WallS", true, false) as Node3D
+				var start := Vector3(wall.global_position.x + 20.0, 0.6, wall.global_position.z - 34.0)
+				car.warp_to(Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), start))
+				y0 = wall.global_position.z - 1.5
+		11:
+			if not grind_seen and car.global_position.z > y0 - 7.0 and car.is_on_floor():
+				_press("jump")
+			if car.is_on_wall() and not grind_seen and not car.is_on_floor():
+				grind_seen = true
+				_press("jump", false)
+			if grind_seen and t % 2 == 0:
+				_press("jump", grind_seen and not car.is_on_floor() and int(rig.get("_wall_jumps")) == 0)
+			if t == 150:
+				lines.append("11. wall jump: touched %s, vel %s, combo %s" % [grind_seen, car.velocity.round(), rig.get("combo_names")])
+				_press("jump", false)
+				_next()
+				_lane()
+				grind_seen = false
+		12:
+			if t == 30: _press("jump")
+			if t == 33: _press("jump", false)
+			if t == 46: _press("jump")
+			if t == 49: _press("jump", false)
+			if t >= 50 and t < 140: _press("stunt_spin_right")
+			if t == 140: _press("stunt_spin_right", false)
+			if t == 141:
+				lines.append("12. air roll: combo %s" % [rig.get("combo_names")])
+			if t == 260:
+				_next()
+				var pipe := main.find_child("HangarDoor", true, false) as Node3D
+				var edges := main.find_children("Edge*", "Path3D", true, false)
+				var best: Path3D = null
+				for e in edges:
+					if str(e.get("display")) == "PIPE EDGE":
+						best = e
+						break
+				if best:
+					var mid := best.to_global(best.curve.sample_baked(best.curve.get_baked_length() * 0.4))
+					car.warp_to(Transform3D(Basis.IDENTITY, mid + Vector3(0, 1.5, 0) + Vector3(1.5, 0, 1.5)))
+				var _p := pipe
+		13:
+			if t == 3: _press("stunt_lock")
+			if t == 6: _press("stunt_lock", false)
+			if car.is_grinding:
+				grind_seen = true
+			if t == 60:
+				lines.append("13. curved edge: grinding %s (%s)" % [grind_seen, rig.get("combo_names")])
 				for l in lines:
 					print(l)
 				return true
