@@ -14,6 +14,8 @@ extends Node3D
 @export var warn := 0.8
 @export var hold := 0.5
 @export var phase := 0.0
+## The frame's paint (Intl Silver's concept: olive green).
+@export var frame_color := Color(0.55, 0.12, 0.1)
 
 var _t := 0.0
 var _ram: Node3D
@@ -30,7 +32,7 @@ func _ready() -> void:
 	_t = phase * period
 	var steel := Weapons.lit(Color(0.32, 0.33, 0.35), 0.4)
 	steel.metallic = 0.7
-	var frame := Weapons.lit(Color(0.55, 0.12, 0.1), 0.6)
+	var frame := Weapons.lit(frame_color, 0.6)
 	# The frame: two columns and the crown.
 	for s: float in [-1.0, 1.0]:
 		var col := MeshInstance3D.new()
