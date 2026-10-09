@@ -1,4 +1,4 @@
-extends "res://tools/track_kit.gd"
+extends "res://tools/arena_kit.gd"
 ## Track: Elm City Spiral (New Haven, CT), from the Connecticut track bible.
 ## THREE LAPS (Oct 8, Rauel's notes; it used to be a point-to-point
 ## sprint). Long Wharf → under the blue bridge → the downtown grid
@@ -214,6 +214,7 @@ func _features() -> void:
 	_society_hall()
 	_sky_cycle()
 	_night_lights()
+	_fireworks()
 
 
 func _city_mat(i: int) -> StandardMaterial3D:
@@ -1001,6 +1002,27 @@ func _society_hall() -> void:
 			_column(Vector3(px, HALL_Y + 0.7, dz), HALL_TOP - 2.2 - HALL_Y - 0.7, 0.95, marble, g)
 		for ax: float in [-161.0, -195.0, -229.0]:
 			_altar(Vector3(ax, HALL_Y + 0.7, dz), side, g)
+		# Pointed stone noses on both ends of the dais (Oct 8: cars cutting
+		# the corner where the three ways split and join hit its square end
+		# and the end columns and got stuck): they glance you off instead.
+		for e: Array in [[d1, 1.0], [d0, -1.0]]:
+			var x0: float = e[0]
+			var dir: float = e[1]
+			var nose := PackedVector3Array([Vector3(0, 0, -2.7), Vector3(0, 0, 2.7), Vector3(dir * 9.0, 0, 0),
+				Vector3(0, 1.3, -2.7), Vector3(0, 1.3, 2.7), Vector3(dir * 9.0, 0.5, 0)])
+			_hull_body("DaisNose", nose, Transform3D(Basis.IDENTITY, Vector3(x0, HALL_Y - 0.12, dz)), stone, g, "stone")
+		# A kerb all round the dais so cars slide along it, not up onto it.
+		for zs: float in [-1.0, 1.0]:
+			var kerb := StaticBody3D.new()
+			kerb.name = "DaisKerb"
+			kerb.set_meta("surface", "stone")
+			var ks := CollisionShape3D.new()
+			var kb := BoxShape3D.new()
+			kb.size = Vector3(d1 - d0, 1.6, 0.3)
+			ks.shape = kb
+			kerb.add_child(ks)
+			kerb.position = Vector3((d0 + d1) * 0.5, HALL_Y + 0.68, dz + zs * 2.6)
+			_own(kerb, g)
 	# The eye over it all: it follows you.
 	var eye := Node3D.new()
 	eye.name = "AllSeeingEye"
@@ -1185,3 +1207,23 @@ func _night_lights() -> void:
 	day_heads.add_to_group("day_only", true)
 	_scatter("LampHeads", _box(Vector3.ONE), _mat(Color(0.8, 0.8, 0.78), 0.4, 0.2), heads, [], day_heads, false)
 	_scatter("LampHeads", _box(Vector3.ONE), _mat(Color(1.0, 0.85, 0.55), 0.4, 0.0, 6.0), heads, [], g, false)
+
+
+## Lap 3 (night): fireworks over the city from the parking-garage spiral to
+## the end of the race, seen through the gaps between its pillars.
+func _fireworks() -> void:
+	var a := Area3D.new()
+	a.name = "FireworksTrigger"
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(HELIX_R * 2.0 + 20.0, ROOF_Y - 58.0, HELIX_R * 2.0 + 20.0)
+	cs.shape = box
+	a.add_child(cs)
+	a.position = Vector3(HELIX_C.x, (ROOF_Y + 58.0) * 0.5, HELIX_C.y)
+	_own(a, _root)
+	var fw := Node3D.new()
+	fw.name = "Fireworks"
+	fw.set_script(load("res://scripts/fireworks_show.gd"))
+	fw.set("trigger", NodePath("../FireworksTrigger"))
+	fw.set("center", Vector3(HELIX_C.x, 0, HELIX_C.y))
+	_own(fw, _root)
