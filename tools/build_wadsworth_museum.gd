@@ -1,4 +1,4 @@
-extends "res://tools/track_kit.gd"
+extends "res://tools/concept_kit.gd"
 ## Track: Wadsworth Museum of Art (Hartford, CT), from the Connecticut
 ## track bible part 2. It starts as an elegant indoor course and then
 ## leaves physical reality. The Gothic front → the slick marble Grand Hall
@@ -9,6 +9,12 @@ extends "res://tools/track_kit.gd"
 ## gravity wells, drifting asteroids → a bright opening → straight back
 ## into the Grand Hall, as if nothing happened → out to the line.
 ## The void is a long way below the museum, inside its own sky.
+## Concept pass (M7c, Oct 9; design/concepts/wadsworth_museum.jpg): a warm
+## golden afternoon; the Grand Hall's walls deep red over marble wainscots,
+## Corinthian capitals on the columns, painted landscapes in gold frames
+## (painting.gdshader) here and in the European wing, marble statues, a
+## black rearing horse, topiary in planters and brass stanchions along the
+## road; the Gothic front in dressed stone; the court's mobile in reds.
 ## Run: godot --headless --path . --script res://tools/build_wadsworth_museum.gd
 
 const V := -1500.0                  # the void's height
@@ -47,7 +53,7 @@ func _configure() -> void:
 		"gravel_zone": Vector4(SITE.position.x, SITE.position.y, SITE.end.x, SITE.end.y), "gravel": Color(0.5, 0.5, 0.48)}
 	SKY = {"top": Color(0.35, 0.5, 0.75), "horizon": Color(0.8, 0.8, 0.82), "ground": Color(0.3, 0.32, 0.28)}
 	SUN = {"color": Color(1.0, 0.95, 0.85), "energy": 1.15, "rot": Vector3(-50, 150, 0)}
-	LOOK = {"sky": "qwantani_dusk_2_puresky", "warmth": 0.4, "haze": 0.0006, "nature": true}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.75, "sun_el": 24.0, "min_sun": 22.0, "haze": 0.0007, "saturation": 1.15, "nature": true}
 	FOG = {"color": Color(0.8, 0.82, 0.85), "density": 0.00025}
 	CHECKPOINTS = ["start", "grand_hall", "door2", "court", "mirrors", "void", "spiral_top", "loop2_out", "spiral_bottom", "asteroids", "grand_east"]
 	PADS = [["void", 20.0, 0.0], ["loop1_in", -24.0, 0.0], ["loop2_in", -24.0, 0.0], ["court", -16.0, 0.0]]
@@ -183,10 +189,15 @@ func _features() -> void:
 	_the_door()
 	_the_void()
 	_city()
+	_concept()
 
 
-func _stone() -> StandardMaterial3D:
-	return _mat(Color(0.72, 0.68, 0.6), 0.9)
+var _stone_cache: Material
+func _stone() -> Material:
+	# (Concept pass: dressed Gothic stone.)
+	if _stone_cache == null:
+		_stone_cache = _blocks(Color(0.76, 0.72, 0.64), Color(0.7, 0.66, 0.58), Color(0.52, 0.49, 0.44), Vector2(1.4, 0.7), 0.04)
+	return _stone_cache
 
 
 func _facade() -> void:
@@ -243,7 +254,7 @@ func _grand_hall() -> void:
 	for i in 6:
 		var p := Vector3(c.x - s.x * 0.5 + 0.7, 7.0, 10.0 - i * 12.0)
 		_own(_mi("Frame%d" % i, _box(Vector3(0.3, 5.0, 7.0)), frames, Transform3D(Basis.IDENTITY, p)), g)
-		_own(_mi("Canvas%d" % i, _box(Vector3(0.32, 4.2, 6.2)), _mat(Color.from_hsv(0.08 + i * 0.11, 0.45, 0.55)), Transform3D(Basis.IDENTITY, p + Vector3(0.05, 0, 0))), g)
+		_own(_mi("Canvas%d" % i, _canvas_quad(Vector2(6.2, 4.2)), _painting(i), Transform3D(Basis(Vector3.UP, PI * 0.5), p + Vector3(0.17, 0, 0))), g)
 	# Lap 2: one painting now shows a shape from the void.
 	var p2 := Vector3(c.x - s.x * 0.5 + 0.9, 7.0, -26.0)
 	var swap := Node3D.new()
@@ -296,7 +307,7 @@ func _cross_wall(node_name: String, x: float, z0: float, z1: float, h: float, ma
 
 func _euro_wing() -> void:
 	var g := _group("EuropeanWing")
-	var wall := _mat(Color(0.55, 0.15, 0.18), 0.8)    # deep red gallery walls
+	var wall := _mat(Color(0.6, 0.12, 0.13), 0.8)    # deep red gallery walls
 	_hull("EuroShell", EURO, wall, g, [], 7.0, false)
 	var c: Vector3 = EURO[0]
 	var s: Vector3 = EURO[1]
@@ -310,7 +321,7 @@ func _euro_wing() -> void:
 		for side: float in [-1.0, 1.0]:
 			var p := Vector3(-140.0 + i * 15.0, 4.5, c.z + side * (s.z * 0.5 - 0.6))
 			_own(_mi("Frame%d" % k, _box(Vector3(5.0, 3.6, 0.3)), gold, Transform3D(Basis.IDENTITY, p)), g)
-			_own(_mi("Canvas%d" % k, _box(Vector3(4.4, 3.0, 0.32)), _mat(Color.from_hsv(fposmod(0.05 + k * 0.13, 1.0), 0.4, 0.5)), Transform3D(Basis.IDENTITY, p - Vector3(0, 0, side * 0.05))), g)
+			_own(_mi("Canvas%d" % k, _canvas_quad(Vector2(4.4, 3.0)), _painting(20 + k), Transform3D(Basis(Vector3.UP, 0.0 if side < 0.0 else PI), p - Vector3(0, 0, side * 0.17))), g)
 			k += 1
 	for spec in [Vector3(-52, 0.5, -60), Vector3(-82, 0.5, -36), Vector3(-112, 0.5, -60), Vector3(-130, 0.5, -36)]:
 		if _road_clear(spec.x, spec.z) > 2.0:
@@ -705,3 +716,145 @@ func _road_y_near(p: Vector3, near_y: float) -> float:
 			best = d
 			y = q.y
 	return y
+
+
+# ---------------------------------------------------------------- concept
+func _canvas_quad(size: Vector2) -> QuadMesh:
+	var q := QuadMesh.new()
+	q.size = size
+	return q
+
+
+func _painting(i: int) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/painting.gdshader")
+	m.set_shader_parameter("seed", float(i) * 1.37 + 0.5)
+	return m
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	_hall_dress()
+	_statues(g)
+	_planters_and_stanchions()
+	_flush_parts(g)
+
+
+## The Grand Hall: red walls over a marble wainscot with a gold rail,
+## Corinthian capitals and bases on the columns.
+func _hall_dress() -> void:
+	var c: Vector3 = HALL[0]
+	var s: Vector3 = HALL[1]
+	var red := _mat(Color(0.62, 0.12, 0.13), 0.85)
+	var marble := _mat(Color(0.93, 0.9, 0.84), 0.35)
+	var gold := _mat(Color(0.9, 0.7, 0.3), 0.3, 0.85)
+	# A polished marble floor with a red carpet band round the walls.
+	var gy := _ground_at(c.x, c.z)
+	_part(_box(Vector3(s.x - 1.2, 0.06, s.z - 1.2)), _mat(Color(0.86, 0.82, 0.74), 0.22), Transform3D(Basis.IDENTITY, Vector3(c.x, gy + 0.03, c.z)))
+	for spec in [[Vector3(c.x - s.x * 0.5 + 2.6, 0, c.z), Vector3(2.4, 0.07, s.z - 2.0)], [Vector3(c.x + s.x * 0.5 - 2.6, 0, c.z), Vector3(2.4, 0.07, s.z - 2.0)]]:
+		_part(_box(spec[1]), _mat(Color(0.62, 0.08, 0.1), 0.9), Transform3D(Basis.IDENTITY, (spec[0] as Vector3) + Vector3(0, gy + 0.05, 0)))
+	var walls := [
+		[Vector3(c.x - s.x * 0.5 + 0.55, 0, 0), Vector3(1, 0, 0), c.z - s.z * 0.5, c.z + s.z * 0.5, true],
+		[Vector3(c.x + s.x * 0.5 - 0.55, 0, 0), Vector3(-1, 0, 0), c.z - s.z * 0.5, c.z + s.z * 0.5, true],
+		[Vector3(0, 0, c.z - s.z * 0.5 + 0.55), Vector3(0, 0, 1), c.x - s.x * 0.5, c.x + s.x * 0.5, false],
+	]
+	for w in walls:
+		var plane: Vector3 = w[0]
+		var inn: Vector3 = w[1]
+		var along_z: bool = w[4]
+		var u: float = float(w[2]) + 1.5
+		while u < float(w[3]) - 1.5:
+			var p := Vector3(plane.x, 0, u) if along_z else Vector3(u, 0, plane.z)
+			if _road_clear(p.x, p.z) > 3.0:
+				var b := Basis.looking_at(-inn, Vector3.UP)
+				_part(_box(Vector3(3.05, 11.0, 0.06)), red, Transform3D(b, p + Vector3(0, 9.0, 0)))
+				_part(_box(Vector3(3.05, 3.4, 0.12)), marble, Transform3D(b, p + Vector3(0, 1.9, 0)))
+				_part(_box(Vector3(3.05, 0.25, 0.2)), gold, Transform3D(b, p + Vector3(0, 3.65, 0)))
+				_part(_box(Vector3(3.05, 0.5, 0.25)), marble, Transform3D(b, p + Vector3(0, 14.4, 0)))
+			u += 3.0
+	for x in [-11.0, 15.5]:
+		for i in 7:
+			var p := Vector3(x, 0.0, 12.0 - i * 11.0)
+			if _road_clear(p.x, p.z) < 1.2:
+				continue
+			_part(_box(Vector3(2.8, 0.8, 2.8)), marble, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.4, 0)))
+			_part(_cyl(1.25, 0.5, 1.25, 16), marble, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.95, 0)))
+			_part(_cyl(1.1, 1.4, 1.6, 16), marble, Transform3D(Basis.IDENTITY, p + Vector3(0, 13.1, 0)))
+			_part(_box(Vector3(3.4, 0.6, 3.4)), marble, Transform3D(Basis.IDENTITY, p + Vector3(0, 14.1, 0)))
+			for k in 8:
+				var a := TAU * k / 8.0
+				_part(_sphere(0.35, 6), gold, Transform3D(Basis.IDENTITY, p + Vector3(cos(a) * 1.45, 13.3, sin(a) * 1.45)))
+
+
+## Marble statues on plinths and a black rearing horse in the hall.
+func _statues(g: Node) -> void:
+	var marble := _mat(Color(0.94, 0.92, 0.88), 0.4)
+	var bronze := _mat(Color(0.1, 0.1, 0.11), 0.3, 0.6)
+	var c: Vector3 = HALL[0]
+	var s: Vector3 = HALL[1]
+	var n := 0
+	for _tries in 300:
+		if n >= 5:
+			break
+		var p := Vector3(rng.randf_range(c.x - s.x * 0.5 + 4.0, c.x + s.x * 0.5 - 4.0), 0.0, rng.randf_range(c.z - s.z * 0.5 + 4.0, c.z + s.z * 0.5 - 4.0))
+		if _road_clear(p.x, p.z) < 3.5:
+			continue
+		p.y = _ground_at(p.x, p.z)
+		var b := Basis(Vector3.UP, rng.randf() * TAU)
+		_solid_box("StatuePlinth%d" % n, Vector3(2.4, 2.0, 2.4), Transform3D(b, p + Vector3(0, 1.0, 0)), marble, g)
+		var top := p + Vector3(0, 2.0, 0)
+		if n == 0:
+			# The horse, rearing.
+			var hb := b * Basis(Vector3.RIGHT, -0.5)
+			_part(_sphere(1.0, 12), bronze, Transform3D(hb * Basis.from_scale(Vector3(0.7, 0.75, 1.5)), top + Vector3(0, 2.2, 0)))
+			_part(_cyl(0.35, 2.0, 0.28, 8), bronze, Transform3D(hb * Basis(Vector3.RIGHT, -0.4), top + hb * Vector3(0, 1.0, -1.6) + Vector3(0, 2.2, 0)))
+			_part(_box(Vector3(0.45, 0.5, 1.1)), bronze, Transform3D(hb, top + hb * Vector3(0, 1.9, -2.3) + Vector3(0, 2.2, 0)))
+			for lx: float in [-0.35, 0.35]:
+				_part(_cyl(0.16, 1.8, 0.12, 6), bronze, Transform3D(Basis.IDENTITY, top + b * Vector3(lx, 0.9, 0.9)))
+				_part(_cyl(0.16, 1.4, 0.12, 6), bronze, Transform3D(hb * Basis(Vector3.RIGHT, 1.1), top + hb * Vector3(lx, -0.2, -1.2) + Vector3(0, 2.2, 0)))
+			_part(_cyl(0.2, 1.6, 0.05, 6), bronze, Transform3D(b * Basis(Vector3.RIGHT, 0.9), top + b * Vector3(0, 1.4, 1.6)))
+		else:
+			# A standing figure: legs, robe, torso, arms, head.
+			_part(_cyl(0.55, 1.6, 0.45, 10), marble, Transform3D(Basis.IDENTITY, top + Vector3(0, 0.8, 0)))
+			_part(_cyl(0.42, 1.4, 0.5, 10), marble, Transform3D(Basis.IDENTITY, top + Vector3(0, 2.3, 0)))
+			_part(_sphere(0.32, 10), marble, Transform3D(Basis.IDENTITY, top + Vector3(0, 3.35, 0)))
+			for sx: float in [-1.0, 1.0]:
+				_part(_cyl(0.12, 1.3, 0.1, 6), marble, Transform3D(b * Basis(Vector3.FORWARD, sx * 0.25), top + b * Vector3(sx * 0.55, 2.3, 0)))
+		n += 1
+
+
+## Topiary balls in dark planters and brass stanchions with red rope along
+## the road in the Grand Hall.
+func _planters_and_stanchions() -> void:
+	var pot := _mat(Color(0.18, 0.18, 0.2), 0.5, 0.3)
+	var leaf := _mat(Color(0.24, 0.45, 0.16), 0.9)
+	var brass := _mat(Color(0.82, 0.62, 0.25), 0.3, 0.85)
+	var rope := _mat(Color(0.65, 0.08, 0.1), 0.7)
+	var c: Vector3 = HALL[0]
+	var s: Vector3 = HALL[1]
+	var hall := Rect2(c.x - s.x * 0.5, c.z - s.z * 0.5, s.x, s.z)
+	var d := 0.0
+	var k := 0
+	while d < road_len:
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		if hall.grow(-2.0).has_point(Vector2(p.x, p.z)) and p.y < 3.0:
+			for sd: float in [-1.0, 1.0]:
+				var q: Vector3 = p + (f[2] as Vector3) * sd * (_width_at(d) * 0.5 + 1.0)
+				if _road_clear(q.x, q.z) < 0.5:
+					continue
+				var gy := _ground_at(q.x, q.z)
+				if k % 4 == 0:
+					var pq: Vector3 = p + (f[2] as Vector3) * sd * (_width_at(d) * 0.5 + 2.4)
+					if _road_clear(pq.x, pq.z) > 1.4:
+						_part(_box(Vector3(1.4, 1.1, 1.4)), pot, Transform3D(Basis.IDENTITY, Vector3(pq.x, gy + 0.55, pq.z)))
+						_part(_sphere(0.9, 10), leaf, Transform3D(Basis.IDENTITY, Vector3(pq.x, gy + 1.9, pq.z)))
+						_part(_sphere(0.6, 10), leaf, Transform3D(Basis.IDENTITY, Vector3(pq.x, gy + 2.9, pq.z)))
+				_part(_cyl(0.07, 1.1, 0.07, 6), brass, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 0.55, q.z)))
+				_part(_sphere(0.12, 6), brass, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 1.15, q.z)))
+				_part(_cyl(0.25, 0.08, 0.25, 8), brass, Transform3D(Basis.IDENTITY, Vector3(q.x, gy + 0.04, q.z)))
+				var nf := _frame(d + 2.5)
+				var q2: Vector3 = (nf[0] as Vector3) + (nf[2] as Vector3) * sd * (_width_at(d + 2.5) * 0.5 + 1.0)
+				_beam(Vector3(q.x, gy + 1.0, q.z), Vector3(q2.x, _ground_at(q2.x, q2.z) + 1.0, q2.z), 0.04, rope, 4)
+		d += 2.5
+		k += 1
