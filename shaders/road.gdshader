@@ -380,6 +380,27 @@ void fragment() {
 		ALBEDO = col;
 		ROUGHNESS = 0.3;
 		METALLIC = 0.45;
+	} else if (style == 36) {
+		// Plowed mountain road (Powder Ridge's concept): asphalt with white
+		// edge lines and centre dashes, snow dusted in from the edges and in
+		// drifts here and there. Drives as groomed snow (30).
+		vec2 p = vec2(x, d);
+		vec3 col = asphalt * asphalt_tint + vec3(use_detail ? 0.0 : hash(floor(p * 3.0)) * 0.015);
+		float lines = max(band(x, edge_inset + 0.3, line_width * 0.5), band(x, w - edge_inset - 0.3, line_width * 0.5));
+		float lanes = max(1.0, floor(w / lane_width + 0.5));
+		float lw = w / lanes;
+		float k = floor(x / lw + 0.5);
+		float dash = step(mod(d, dash_length * 2.0), dash_length);
+		if (k >= 1.0 && k <= lanes - 1.0) {
+			lines = max(lines, band(x, k * lw, line_width * 0.5) * dash);
+		}
+		col = mix(col, paint, lines * 0.9);
+		float n = noise2(p * 0.18) * 0.6 + noise2(p * 0.9) * 0.4;
+		float edge = min(x, w - x);
+		float dust = smoothstep(1.3 + n * 1.2, 0.2, edge) + smoothstep(0.78, 0.92, noise2(p * vec2(0.08, 0.03))) * 0.55;
+		col = mix(col, vec3(0.9, 0.93, 0.98), clamp(dust, 0.0, 1.0));
+		ALBEDO = col;
+		ROUGHNESS = mix(0.8, 0.7, dust);
 	} else if (style == 35) {
 		// Indoor raceway laid over a mall floor: polished charcoal with a
 		// soft sheen, yellow edge lines, white centre dashes.
@@ -435,7 +456,7 @@ void fragment() {
 	}
 
 	// Surface detail by family (see the det_ / nrm_ uniforms).
-	int fam = (style == 0 || style == 6 || style == 13 || style == 35) ? 1
+	int fam = (style == 0 || style == 6 || style == 13 || style == 35 || style == 36) ? 1
 		: (style == 1 || style == 3) ? 2
 		: (style == 14 || style == 15 || style == 19 || style == 20) ? 3
 		: (style >= 30 && style <= 32) ? 4

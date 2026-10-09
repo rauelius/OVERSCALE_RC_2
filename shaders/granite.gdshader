@@ -7,6 +7,8 @@ uniform vec3 light_col : source_color = vec3(0.66, 0.64, 0.6);
 uniform vec3 dark_col : source_color = vec3(0.42, 0.41, 0.4);
 uniform vec3 moss : source_color = vec3(0.34, 0.45, 0.2);
 uniform float moss_amount = 0.6;
+uniform float moss_lo = 0.62;      // (snow on the tops: lower these, moss = white)
+uniform float moss_hi = 0.86;
 uniform float wet_y = -0.3;        // the sea level (wet band just above it)
 
 varying vec3 wpos;
@@ -37,7 +39,7 @@ void fragment() {
 	col *= mix(0.72, 1.0, smoothstep(0.0, 0.012, vein));
 	// moss on the tops
 	float up = wnrm.y + (mid - 0.5) * 0.5;
-	col = mix(col, moss * (0.8 + 0.4 * big), smoothstep(0.62, 0.86, up) * moss_amount);
+	col = mix(col, moss * (0.8 + 0.4 * big), smoothstep(moss_lo, moss_hi, up) * moss_amount);
 	// wet and dark just above the waterline
 	col *= mix(0.55, 1.0, smoothstep(wet_y + 0.2, wet_y + 1.4, wpos.y));
 	ALBEDO = col;
