@@ -890,10 +890,16 @@ var player_index := 0
 ## A mode can let another button do an action too ({"boost": "use_item"}:
 ## Basher Park's B boosts, as in the Soc-Car controls).
 var action_alias := {}
+## A mode can move an action to another button outright (Soc-Car: boost on
+## B, powerslide on X: {"boost": "use_item", "drift": "boost"}). Bots and
+## the AI are unaffected (they press actions, not buttons).
+var action_map := {}
 
 func _pressed(action: String) -> bool:
 	if bot:
 		return controls_enabled and float(_bot_now.get(action, 0.0)) > 0.5
+	if action_map.has(action):
+		action = str(action_map[action])
 	if action_alias.has(action) and controls_enabled and Input.is_action_pressed(input_prefix + str(action_alias[action])):
 		return true
 	return controls_enabled and Input.is_action_pressed(input_prefix + action)
@@ -902,12 +908,16 @@ func _pressed(action: String) -> bool:
 func _just_pressed(action: String) -> bool:
 	if bot:
 		return _pressed(action) and float(_bot_last.get(action, 0.0)) <= 0.5
+	if action_map.has(action):
+		action = str(action_map[action])
 	return controls_enabled and Input.is_action_just_pressed(input_prefix + action)
 
 
 func _strength(action: String) -> float:
 	if bot:
 		return clampf(float(_bot_now.get(action, 0.0)), 0.0, 1.0) if controls_enabled else 0.0
+	if action_map.has(action):
+		action = str(action_map[action])
 	return Input.get_action_strength(input_prefix + action) if controls_enabled else 0.0
 
 

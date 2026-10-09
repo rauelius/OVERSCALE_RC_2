@@ -1,0 +1,575 @@
+class_name SocManager
+extends Node3D
+## Soc-Car: runs one match in an arena (Rauel's Soc-Car design doc, Oct 9).
+## Blue (you and any team-mates) defends the -X goal, orange the +X goal.
+##   kickoffs from the mirrored lanes, facing the ball, 33 boost each, a
+##     3-2-1 with the controls held
+##   five minutes; a goal when the whole ball is over the line; then both
+##     teams and the ball reset for the next kickoff
+##   at 0:00 play goes on until a goal or the ball next touches the floor;
+##     tied then: sudden-death overtime (the clock counts up)
+##   boost pads (4 full, 10 small) and the 33 at each kickoff are the only
+##     boost
+##   hit someone at supersonic speed (near top boost speed): they're
+##     demolished, back in 3 s in their own half with 33 boost
+##   PRACTICE: just you and the ball, unlimited boost, no clock; BACK resets
+##     to a kickoff, D-pad up sets up a shot to hit
+## Built into each Soc-Car arena scene by its builder (all arenas share the
+## same field: SocField).
+
+const F := preload("res://scripts/soccar/soc_field.gd")
+
+## Set by the Soc-Car menu before the arena loads.
+static var team_size := 1
+static var practice := false
+static var skill := 0.6
+
+@export var arena_name := "Trinity Stadium"
+@export var music_track := "stadium"
+@export var match_seconds := 300.0
+
+var ball: SocBall
+var cars: Array[RCCar] = []
+var rigs := {}          # car -> SocRig
+var teams := {}         # car -> 0 / 1
+var ais: Array[SocAI] = []
+var pads: Array[SocPad] = []
+var human: RCCar
+var camera: SocCamera
+var hud: SocHUD
+var score: Array[int] = [0, 0]
+var time_left := 300.0
+var state := "start"    # countdown, play, goal, over
+var overtime := false
+var zero_ball := false
+var _t := 0.0
+var _count_shown := 0
+var _kickoff_touched := false
+var _demo := {}         # car -> seconds until it's back
+var _overlay: Control
+var _role_t := 0.0
+var _drill := 0
+var _autoplay := OS.has_environment("SOC_AUTOPLAY")
+var _tags := {}         # car -> its team marker
+
+
+func _ready() -> void:
+	add_to_group("soc_manager")
+	time_left = match_seconds
+	_setup.call_deferred()
+
+
+func _setup() -> void:
+	var world := get_parent()
+	# The pads.
+	for p: Array in F.pads():
+		var pad := SocPad.new()
+		pad.setup(bool(p[2]))
+		pad.name = "Pad"
+		pad.position = Vector3(float(p[0]), 0.0, float(p[1]))
+		world.add_child(pad)
+		pads.append(pad)
+	# The ball.
+	ball = SocBall.new()
+	ball.name = "Ball"
+	world.add_child(ball)
+	ball.reset_to(Vector3(0, SocBall.RADIUS + 0.05, 0))
+	ball.touched.connect(_on_touched)
+	ball.floor_hit.connect(_on_ball_floor)
+	# The cars: you (blue), team-mates, the other team.
+	var others: Array = []
+	for d in Roster.DRIVERS:
+		if str(d.id) != str(Roster.current().get("id", "")):
+			others.append(d)
+	others.shuffle()
+	var n := 1 if practice else clampi(team_size, 1, 3)
+	var k := 0
+	for team in 2:
+		if practice and team == 1:
+			break
+		for i in n:
+			var is_human := team == 0 and i == 0
+			var c := _make_car(is_human, others[k % others.size()] if not is_human else Roster.current(), team, k)
+			if not is_human:
+				k += 1
+			cars.append(c)
+	ball.cars = cars
+	# Camera and HUD.
+	camera = SocCamera.new()
+	camera.name = "SocCamera"
+	camera.car = human
+	camera.rig = rigs[human]
+	camera.ball = ball
+	world.add_child(camera)
+	camera.make_current()
+	hud = SocHUD.new()
+	hud.name = "SocHUD"
+	hud.car = human
+	hud.rig = rigs[human]
+	world.add_child(hud)
+	hud.set_score(0, 0)
+	if practice:
+		hud.set_clock(0.0)
+		hud.set_names("PRACTICE  ·  %s" % arena_name.to_upper())
+		hud.set_hint("BACK reset   D-pad up: set up a shot   B boost (unlimited)   A jump, again + stick: dodge   X powerslide / air roll   Y ball cam")
+		(rigs[human] as SocRig).infinite_boost = true
+	else:
+		hud.set_clock(time_left)
+		hud.set_names("%dv%d  ·  %s" % [n, n, arena_name.to_upper()])
+		hud.set_hint("RT gas   LT brake   B boost   A jump, again + stick: dodge   X powerslide, in the air: roll   Y ball cam")
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_track(music_track)
+	hud.message("SOC-CAR", arena_name, PRUI.AMBER, 2.0)
+	_kickoff(true)
+
+
+func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
+	var c := (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
+	c.use_garage = false
+	if is_human:
+		c.name = "Car1"
+		if Garage.selected < 0:
+			Garage.selected = Garage.load_choice()
+		Garage.apply(c, Garage.selected)
+		if Garage.paint.a > 0.0:
+			c.paint_color = Garage.paint
+		c.add_to_group("human_cars")
+		c.player_index = 0
+		human = c
+		if _autoplay:
+			c.bot = true
+	else:
+		c.name = "Bot_%d" % idx
+		var pool := Garage.pool_for(d)
+		var ci: int = pool[randi() % pool.size()] if not pool.is_empty() else 0
+		Garage.apply(c, ci)
+		c.bot = true
+		c.player_index = -1
+	# Team colours: blue and orange paint (your own shade if it's blue-ish).
+	if not is_human or team == 1:
+		c.paint_color = Color(0.2, 0.45, 1.0).lerp(Color.WHITE, 0.1 * idx) if team == 0 else Color(1.0, 0.45, 0.1).lerp(Color(1, 0.8, 0.3), 0.15 * (idx % 3))
+	c.driver_id = str(d.get("id", ""))
+	c.set_meta("driver_name", str(d.first) if str(d.get("first", "")) != "" else str(d.get("last", "")))
+	DriverTune.apply(c, d)
+	c.kill_height = -30.0
+	get_parent().add_child(c)
+	var rig := SocRig.new()
+	rig.name = "SocRig"
+	rig.team = team
+	c.add_child(rig)
+	rigs[c] = rig
+	teams[c] = team
+	if c.bot:
+		var ai := SocAI.new()
+		ai.name = "SocAI"
+		ai.skill = skill if not is_human else 0.8
+		ai.rig = rig
+		ai.ball = ball
+		ai.team = team
+		ai.manager = self
+		c.add_child(ai)
+		ais.append(ai)
+	# A team marker over the car (a blue / orange arrow, seen through walls).
+	if not is_human:
+		var tag := MeshInstance3D.new()
+		tag.name = "TeamTag"
+		var pm := PrismMesh.new()
+		pm.size = Vector3(0.9, 0.7, 0.2)
+		tag.mesh = pm
+		var tm := StandardMaterial3D.new()
+		tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		tm.albedo_color = Color(0.4, 0.65, 1.0) if team == 0 else Color(1.0, 0.6, 0.2)
+		tm.no_depth_test = true
+		tm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		tag.material_override = tm
+		tag.top_level = true      # (stays above the car, upright, as it flips)
+		tag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		c.add_child(tag)
+		_tags[c] = tag
+	return c
+
+
+## Everyone to their kickoff lanes facing the ball, the ball in the middle,
+## 33 boost, then 3-2-1.
+func _kickoff(first := false) -> void:
+	state = "countdown"
+	_t = 3.0 if not first else 4.5
+	_count_shown = 4
+	_kickoff_touched = false
+	ball.reset_to(Vector3(0, SocBall.RADIUS + 0.05, 0))
+	ball.freeze = true
+	for p in pads:
+		p.reset()
+	var by_team := [[], []]
+	for c in cars:
+		by_team[int(teams[c])].append(c)
+	for team in 2:
+		var lanes := F.lanes(team)
+		var order := F.lane_order(maxi((by_team[team] as Array).size(), 1))
+		# (Rotate who takes which lane each kickoff.)
+		var shift := (score[0] + score[1]) % maxi(order.size(), 1)
+		for i in (by_team[team] as Array).size():
+			var c: RCCar = by_team[team][i]
+			var lane: Vector3 = lanes[order[(i + shift) % order.size()]]
+			_place(c, lane)
+	for ai in ais:
+		ai.kickoff = true
+
+
+func _place(c: RCCar, at: Vector3) -> void:
+	var face := (Vector3(0, at.y, 0) - at)
+	face.y = 0.0
+	var xf := Transform3D(Basis.looking_at(face.normalized(), Vector3.UP), at)
+	c.global_transform = xf
+	c.set_respawn_point(xf)
+	c.freeze()
+	c.visible = true
+	c.controls_enabled = false
+	c._set_boost(33.0)
+	c.process_mode = Node.PROCESS_MODE_INHERIT
+	_demo.erase(c)
+
+
+func _physics_process(delta: float) -> void:
+	if ball == null:
+		return
+	match state:
+		"countdown":
+			for c in cars:
+				c.freeze()
+			_t -= delta
+			var n := int(ceil(_t))
+			if n != _count_shown and n <= 3 and n >= 1:
+				_count_shown = n
+				hud.message(str(n), "", Color.WHITE, 0.9)
+				_play("countdown")
+			if _t <= 0.0:
+				hud.message("GO!", "", PRUI.ORANGE, 0.8)
+				_play("go")
+				ball.freeze = false
+				for c in cars:
+					c.controls_enabled = true
+				state = "play"
+		"play":
+			_tick_play(delta)
+		"goal":
+			_t -= delta
+			_tick_pads()
+			if _t <= 0.0:
+				if overtime or (zero_ball and score[0] != score[1]):
+					_end_match()
+				elif zero_ball:
+					_start_overtime()
+				else:
+					_kickoff()
+	_tick_demos(delta)
+	for c in _tags:
+		var tg := _tags[c] as Node3D
+		tg.global_transform = Transform3D(Basis(Vector3.RIGHT, PI), (c as Node3D).global_position + Vector3.UP * 2.7)
+		tg.visible = (c as Node3D).visible
+
+
+func _tick_play(delta: float) -> void:
+	if not practice:
+		if overtime:
+			time_left += delta
+			hud.set_clock(time_left, true)
+		elif not zero_ball:
+			time_left -= delta
+			if time_left <= 0.0:
+				time_left = 0.0
+				zero_ball = true
+				_play("finish", -4.0)
+				# Ball on the floor right now: it's over.
+				if ball.global_position.y < SocBall.RADIUS + 0.4:
+					_on_ball_floor()
+			hud.set_clock(time_left, false, zero_ball)
+	_tick_pads()
+	_tick_roles(delta)
+	_check_demos()
+	# A goal: the whole ball over the line, inside the goal.
+	var bp := ball.global_position
+	if absf(bp.x) > F.L * 0.5 + SocBall.RADIUS and absf(bp.z) < F.GOAL_W * 0.5 and bp.y < F.GOAL_H:
+		_goal(0 if bp.x > 0.0 else 1)
+		return
+	# Out of the arena somehow: back to the middle.
+	if bp.y < -10.0 or absf(bp.x) > F.L * 0.5 + F.GOAL_D + 4.0 or absf(bp.z) > F.W * 0.5 + 4.0:
+		ball.reset_to(Vector3(0, 8, 0))
+	if practice:
+		var ip := human.input_prefix
+		if Input.is_action_just_pressed(ip + "reset"):
+			_kickoff()
+			_t = 1.0
+		elif Input.is_action_just_pressed(ip + "dump_item"):
+			_shot_drill()
+
+
+func _tick_pads() -> void:
+	for c in cars:
+		if not c.visible:
+			continue
+		var p := c.global_position
+		if p.y > 3.5 or c.boost >= 99.9:
+			continue
+		for pad in pads:
+			if not pad.available():
+				continue
+			var d := Vector2(p.x - pad.global_position.x, p.z - pad.global_position.z).length()
+			if d < pad.radius():
+				var add := pad.take()
+				c._set_boost(minf(c.boost + add, 100.0))
+				if c == human:
+					_play("pad", -8.0 if not pad.full else -2.0)
+
+
+func nearest_full_pad(from: Vector3) -> Vector3:
+	var best := Vector3.INF
+	var bd := 1e9
+	for pad in pads:
+		if pad.full and pad.available():
+			var d := from.distance_to(pad.global_position)
+			if d < bd:
+				bd = d
+				best = pad.global_position
+	return best
+
+
+## Who goes for the ball: per team, nearest attacks, next supports, the
+## rest cover (you count, so team-mates play round you).
+func _tick_roles(delta: float) -> void:
+	_role_t -= delta
+	if _role_t > 0.0:
+		return
+	_role_t = 0.3
+	var bp := ball.global_position
+	for team in 2:
+		var mine: Array = []
+		for c in cars:
+			if int(teams[c]) == team and c.visible:
+				mine.append(c)
+		mine.sort_custom(func(a, b): return (a as Node3D).global_position.distance_to(bp) < (b as Node3D).global_position.distance_to(bp))
+		for i in mine.size():
+			var ai := (mine[i] as Node).get_node_or_null("SocAI") as SocAI
+			if ai:
+				ai.role = "attack" if i == 0 else ("support" if i == 1 else "cover")
+				if ai.kickoff and i > 0:
+					ai.kickoff = false
+					ai.role = "support" if i == 1 else "cover"
+
+
+func _on_touched(c: RCCar) -> void:
+	if not _kickoff_touched:
+		_kickoff_touched = true
+		for ai in ais:
+			ai.kickoff = false
+
+
+func _on_ball_floor() -> void:
+	# Zero clock: the next time the ball touches the main floor, it's over
+	# (or overtime if level).
+	if state != "play" or not zero_ball or overtime:
+		return
+	if score[0] == score[1]:
+		_start_overtime_soon()
+	else:
+		_end_match()
+
+
+func _start_overtime_soon() -> void:
+	state = "goal"
+	_t = 2.0
+	hud.message("TIME!", "Level at %d - %d" % [score[0], score[1]], Color.WHITE, 2.0)
+	for c in cars:
+		c.controls_enabled = false
+
+
+func _start_overtime() -> void:
+	overtime = true
+	zero_ball = false
+	time_left = 0.0
+	hud.message("OVERTIME", "next goal wins", PRUI.AMBER, 2.4)
+	_kickoff()
+
+
+func _goal(team: int) -> void:
+	state = "goal"
+	_t = 3.2 if not practice else 2.0
+	if not practice:
+		score[team] += 1
+	hud.set_score(score[0], score[1])
+	var who := ""
+	if ball.last_touch and is_instance_valid(ball.last_touch):
+		var t2 := int(teams.get(ball.last_touch, team))
+		who = str(ball.last_touch.get_meta("driver_name", ""))
+		if t2 != team:
+			who += " (own goal)"
+	var col := Color(0.45, 0.7, 1.0) if team == 0 else Color(1.0, 0.6, 0.25)
+	hud.message("GOAL!", ("%s scores" % who) if who != "" else "", col, 2.6)
+	BattleFX.boom(get_parent(), ball.global_position, 9.0, col)
+	_play("crowd_cheer_big", -2.0)
+	ball.freeze = true
+	ball.visible = false
+	for c in cars:
+		c.controls_enabled = false
+	if not practice and (overtime or zero_ball):
+		_t = 3.0
+	await get_tree().create_timer(_t - 0.2).timeout
+	if is_instance_valid(ball):
+		ball.visible = true
+
+
+# ------------------------------------------------------------ demolitions
+func _check_demos() -> void:
+	for a in cars:
+		if not a.visible or not (rigs[a] as SocRig).supersonic():
+			continue
+		for b in cars:
+			if b == a or not b.visible or int(teams[a]) == int(teams[b]):
+				continue
+			var d := b.global_position - a.global_position
+			if d.length() < 2.6 and a.velocity.normalized().dot(d.normalized()) > 0.6:
+				_demolish(b, a)
+
+
+func _demolish(victim: RCCar, by: RCCar) -> void:
+	BattleFX.boom(get_parent(), victim.global_position, 5.0, Color(1.0, 0.55, 0.15))
+	victim.visible = false
+	victim.controls_enabled = false
+	victim.freeze()
+	victim.global_position = Vector3(0, -200, 0)
+	victim.process_mode = Node.PROCESS_MODE_DISABLED
+	_demo[victim] = 3.0
+	if victim == human or by == human:
+		hud.message("DEMOLISHED!" if victim == human else "DEMOLITION!", str(by.get_meta("driver_name", "")) + " got " + str(victim.get_meta("driver_name", "")), Color(1, 0.5, 0.3), 1.4)
+
+
+func _tick_demos(delta: float) -> void:
+	for c in _demo.keys():
+		var car := c as RCCar
+		_demo[c] = float(_demo[c]) - delta
+		if float(_demo[c]) <= 0.0:
+			_demo.erase(c)
+			var team := int(teams[car])
+			var lane: Vector3 = F.lanes(team)[randi() % 3]
+			lane.x *= 1.15
+			_place(car, lane)
+			car.controls_enabled = state == "play"
+
+
+# ------------------------------------------------------------ practice
+## A shot to hit: the ball rolled or lobbed in front of you toward the
+## other goal, a different one each press.
+func _shot_drill() -> void:
+	_drill += 1
+	var p := human.global_position
+	var fwd := -human.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var to_goal := (F.own_goal(1) - p)
+	to_goal.y = 0.0
+	to_goal = to_goal.normalized()
+	match _drill % 3:
+		0:   # a rolling pass across you
+			var at := p + fwd * 22.0 + fwd.cross(Vector3.UP) * 14.0
+			ball.reset_to(Vector3(at.x, SocBall.RADIUS + 0.1, at.z), -fwd.cross(Vector3.UP) * 12.0)
+		1:   # a high lob landing ahead
+			var at := p + fwd * 10.0
+			ball.reset_to(Vector3(at.x, 4.0, at.z), fwd * 9.0 + Vector3.UP * 16.0)
+		_:   # off the side wall
+			var side := signf(p.z) if absf(p.z) > 1.0 else 1.0
+			ball.reset_to(Vector3(p.x + to_goal.x * 18.0, 6.0, side * (F.W * 0.5 - 8.0)), Vector3(to_goal.x * 6.0, 8.0, side * 14.0))
+	hud.message("SHOT %d" % (_drill % 3 + 1), ["rolling pass", "high lob", "off the wall"][_drill % 3], PRUI.AMBER, 1.0)
+
+
+# ------------------------------------------------------------ the end
+func _end_match() -> void:
+	state = "over"
+	for c in cars:
+		c.controls_enabled = false
+	var won := score[0] > score[1]
+	_play("finish_win" if won else "finish", -2.0)
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_overlay = Control.new()
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_overlay)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.5)
+	_overlay.add_child(dim)
+	var p := PRUI.panel(_overlay, Rect2(500, 200, 600, 460), PRUI.PANEL, Color(0.45, 0.7, 1.0) if won else Color(1.0, 0.6, 0.25), 0.0)
+	var t := PRUI.label(p, "BLUE WINS!" if won else "ORANGE WINS", 70, "display", Color(0.5, 0.75, 1.0) if won else Color(1.0, 0.62, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
+	t.size = Vector2(600, 90)
+	t.position = Vector2(0, 30)
+	var s := PRUI.label(p, "%d  -  %d" % [score[0], score[1]], 90, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	s.size = Vector2(600, 110)
+	s.position = Vector2(0, 130)
+	var sub := PRUI.label(p, ("after overtime" if overtime else "full time") + "  ·  " + arena_name, 26, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.size = Vector2(600, 40)
+	sub.position = Vector2(0, 250)
+	var row := HBoxContainer.new()
+	row.position = Vector2(70, 340)
+	row.add_theme_constant_override("separation", 30)
+	p.add_child(row)
+	var again := PRUI.menu_button(row, "Rematch", 210.0)
+	again.pressed.connect(func(): get_tree().reload_current_scene())
+	var out := PRUI.menu_button(row, "Soc-Car", 210.0)
+	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/soccar_select.tscn"))
+	again.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and _overlay == null and state != "over":
+		get_viewport().set_input_as_handled()
+		_pause_menu()
+
+
+func _pause_menu() -> void:
+	get_tree().paused = true
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	_overlay = Control.new()
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	layer.add_child(_overlay)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.5)
+	_overlay.add_child(dim)
+	var col := VBoxContainer.new()
+	col.position = Vector2(620, 300)
+	col.add_theme_constant_override("separation", 10)
+	_overlay.add_child(col)
+	var t := PRUI.label(col, "PAUSED", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	t.custom_minimum_size = Vector2(360, 70)
+	var resume := PRUI.menu_button(col, "Resume", 360.0)
+	resume.pressed.connect(func():
+		get_tree().paused = false
+		layer.queue_free()
+		_overlay = null)
+	var restart := PRUI.menu_button(col, "Restart the match", 360.0)
+	restart.pressed.connect(func():
+		get_tree().paused = false
+		get_tree().reload_current_scene())
+	var quit := PRUI.menu_button(col, "Soc-Car", 360.0)
+	quit.pressed.connect(func():
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://scenes/soccar_select.tscn"))
+	resume.grab_focus()
+
+
+func _play(sound: String, db := 0.0) -> void:
+	var path := "res://assets/sfx/%s.wav" % sound
+	if not ResourceLoader.exists(path):
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = load(path)
+	p.bus = "SFX"
+	p.volume_db = db
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()

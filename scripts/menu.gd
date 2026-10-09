@@ -49,6 +49,11 @@ func _ready() -> void:
 		Players.solo()
 		get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), col)
 	_add("Battlesville", func(): _go_drivers("battle"), col)
+	_add("Soc-Car", func():
+		# (One player for now: pick your driver and car, then the match.)
+		RaceSetup.mode = "soccar"
+		Players.solo()
+		get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), col)
 	_add("Garage", func(): get_tree().change_scene_to_file("res://scenes/garage.tscn"), col)
 	_add("Records", func(): get_tree().change_scene_to_file("res://scenes/records.tscn"), col)
 	_add("Test Arena", func(): get_tree().change_scene_to_file("res://scenes/test_arena.tscn"), col)

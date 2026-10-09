@@ -1,0 +1,149 @@
+class_name SocHUD
+extends CanvasLayer
+## Soc-Car's HUD: the scoreboard top centre (blue score, the clock, orange
+## score; OVERTIME counts up), the boost dial bottom right with the ball
+## camera state under it, and big centre messages (3, 2, 1, GO! / GOAL!).
+
+var car: RCCar
+var rig: SocRig
+var _blue: Label
+var _orange: Label
+var _clock: Label
+var _ot: Label
+var _msg: Label
+var _sub: Label
+var _msg_t := 0.0
+var _dial: Control
+var _boost_n: Label
+var _cam: Label
+var _hint: Label
+var _names: Label
+
+
+func _ready() -> void:
+	layer = 5
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	# Scoreboard.
+	var sb := Control.new()
+	sb.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	sb.offset_left = -230
+	sb.offset_right = 230
+	sb.offset_top = 14
+	sb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(sb)
+	PRUI.panel(sb, Rect2(0, 0, 110, 74), Color(0.12, 0.32, 0.8, 0.88), Color(0.5, 0.75, 1.0), 0.0)
+	PRUI.panel(sb, Rect2(350, 0, 110, 74), Color(0.85, 0.38, 0.08, 0.88), Color(1.0, 0.72, 0.4), 0.0)
+	PRUI.panel(sb, Rect2(116, 0, 228, 74), PRUI.PANEL, PRUI.LINE, 0.0)
+	_blue = PRUI.label(sb, "0", 56, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_blue.position = Vector2(0, 2)
+	_blue.size = Vector2(110, 70)
+	_orange = PRUI.label(sb, "0", 56, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_orange.position = Vector2(350, 2)
+	_orange.size = Vector2(110, 70)
+	_clock = PRUI.label(sb, "5:00", 50, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_clock.position = Vector2(116, 4)
+	_clock.size = Vector2(228, 64)
+	_ot = PRUI.label(sb, "", 18, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
+	_ot.position = Vector2(116, 76)
+	_ot.size = Vector2(228, 24)
+	_names = PRUI.label(sb, "", 17, "heavy", Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+	_names.position = Vector2(-120, 100)
+	_names.size = Vector2(700, 24)
+	# Messages.
+	_msg = PRUI.label(root, "", 96, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_msg.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_msg.offset_left = -700
+	_msg.offset_right = 700
+	_msg.offset_top = 200
+	_msg.offset_bottom = 310
+	_sub = PRUI.label(root, "", 30, "heavy", Color(1, 1, 1, 0.88), HORIZONTAL_ALIGNMENT_CENTER)
+	_sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_sub.offset_left = -700
+	_sub.offset_right = 700
+	_sub.offset_top = 312
+	_sub.offset_bottom = 356
+	# Boost dial, bottom right.
+	var bp := Control.new()
+	bp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bp.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	bp.offset_left = -230
+	bp.offset_top = -250
+	root.add_child(bp)
+	_dial = Control.new()
+	_dial.position = Vector2(10, 0)
+	_dial.size = Vector2(190, 190)
+	_dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dial.draw.connect(_draw_dial)
+	bp.add_child(_dial)
+	_boost_n = PRUI.label(bp, "33", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_boost_n.position = Vector2(10, 52)
+	_boost_n.size = Vector2(190, 70)
+	var bl := PRUI.label(bp, "BOOST", 16, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	bl.position = Vector2(10, 118)
+	bl.size = Vector2(190, 22)
+	_cam = PRUI.label(bp, "BALL CAM  (Y)", 17, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
+	_cam.position = Vector2(0, 196)
+	_cam.size = Vector2(210, 24)
+	_hint = PRUI.label(root, "", 19, "medium", Color(1, 1, 1, 0.68), HORIZONTAL_ALIGNMENT_CENTER)
+	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.offset_left = -640
+	_hint.offset_right = 640
+	_hint.offset_top = -40
+	_hint.offset_bottom = -12
+
+
+func _draw_dial() -> void:
+	var c := _dial.size * 0.5
+	var r := 82.0
+	_dial.draw_circle(c, r + 8.0, Color(0, 0, 0, 0.45))
+	_dial.draw_arc(c, r, PI * 0.75, PI * 2.25, 48, Color(1, 1, 1, 0.12), 14.0, true)
+	var f := clampf(car.boost / 100.0, 0.0, 1.0) if car else 0.0
+	if f > 0.005:
+		var col := Color(1.0, 0.62, 0.15) if car.is_boosting else Color(1.0, 0.78, 0.3)
+		_dial.draw_arc(c, r, PI * 0.75, PI * 0.75 + PI * 1.5 * f, 48, col, 14.0, true)
+
+
+func set_score(blue: int, orange: int) -> void:
+	_blue.text = str(blue)
+	_orange.text = str(orange)
+
+
+func set_clock(seconds: float, overtime := false, zero_ball := false) -> void:
+	var s := maxi(int(ceil(seconds)) if not overtime else int(floor(seconds)), 0)
+	_clock.text = ("+" if overtime else "") + "%d:%02d" % [s / 60, s % 60]
+	_ot.text = "OVERTIME" if overtime else ("BALL'S STILL LIVE" if zero_ball else "")
+	_clock.add_theme_color_override("font_color", Color(1, 0.4, 0.3) if (not overtime and seconds < 30.0) else Color.WHITE)
+
+
+func set_names(text: String) -> void:
+	_names.text = text
+
+
+func set_hint(text: String) -> void:
+	_hint.text = text
+
+
+func message(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> void:
+	_msg.text = text
+	_msg.add_theme_color_override("font_color", color)
+	_sub.text = sub
+	_msg_t = seconds
+
+
+func _process(delta: float) -> void:
+	if car and is_instance_valid(car):
+		_boost_n.text = str(int(round(car.boost)))
+		_dial.queue_redraw()
+	if rig:
+		_cam.text = "BALL CAM  (Y)" if rig.ball_cam else "CAR CAM  (Y)"
+	if _msg_t > 0.0:
+		_msg_t -= delta
+		var a := clampf(_msg_t / 0.4, 0.0, 1.0)
+		_msg.modulate.a = a
+		_sub.modulate.a = a
+		if _msg_t <= 0.0:
+			_msg.text = ""
+			_sub.text = ""

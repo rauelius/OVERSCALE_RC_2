@@ -1,0 +1,175 @@
+class_name SocAI
+extends Node
+## A Soc-Car opponent (or team-mate). Like every AI here it only presses
+## the car's buttons (bot_input), so it plays with exactly the car you have.
+##   the one nearest the ball (on its team) goes for it: lines up behind
+##     the ball toward the other goal and drives through it, boosting on
+##     long straight runs, jumping for a ball in the air in front, and a
+##     front dodge into it when it's close (the hard shot)
+##   the others support (between the ball and their own goal, a little
+##     back) or cover (back near their own goal)
+##   ball on the wrong side (between it and its own goal): races back the
+##     goal-side way round to get between the ball and the net
+##   kickoffs: straight at the ball, boost, dodge into it
+##   picks up a full boost pad when low and one's close to the way
+##   backs out when it's stuck against a wall
+## A child of the car (SocManager adds it).
+
+const F := preload("res://scripts/soccar/soc_field.gd")
+
+## 0..1: reactions, how readily it boosts and jumps, how well it lines up.
+@export var skill := 0.6
+
+var car: RCCar
+var rig: SocRig
+var ball: SocBall
+var manager: Node
+var team := 0
+var role := "attack"
+var kickoff := false
+var _stuck_t := 0.0
+var _reverse_t := 0.0
+var _jump_hold := 0.0
+var _dodge_wait := -1.0
+var _think := 0.0
+var _rng := RandomNumberGenerator.new()
+var _aim := Vector3.ZERO
+
+
+func _ready() -> void:
+	car = get_parent() as RCCar
+	_rng.randomize()
+
+
+func _physics_process(delta: float) -> void:
+	var input := {}
+	if rig == null or ball == null or not car.controls_enabled or not car.visible:
+		car.bot_input = input
+		return
+	var pos := car.global_position
+	var bp := ball.global_position
+	var fwd := -car.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var opp := F.own_goal(1 - team)
+	var own := F.own_goal(team)
+	var target := bp
+	_think -= delta
+	# Where to go.
+	if kickoff:
+		target = bp
+	elif role == "attack":
+		# Lead the ball a little, then line up behind it toward their goal.
+		var t := clampf(pos.distance_to(bp) / maxf(car.velocity.length(), 12.0), 0.0, 1.2) * (0.4 + skill * 0.6)
+		var lead := bp + ball.linear_velocity * t
+		lead.y = maxf(lead.y, SocBall.RADIUS)
+		lead.x = clampf(lead.x, -F.L * 0.5 + 3.0, F.L * 0.5 - 3.0)
+		lead.z = clampf(lead.z, -F.W * 0.5 + 3.0, F.W * 0.5 - 3.0)
+		var shot_dir := (opp - lead)
+		shot_dir.y = 0.0
+		shot_dir = shot_dir.normalized()
+		_aim = shot_dir
+		# On the right side of it (it's between us and their goal): drive
+		# at it, a touch off-centre so the hit sends it goalward. Else go
+		# round, back behind it on the side we're on.
+		var to_lead := lead - pos
+		to_lead.y = 0.0
+		var right_side := to_lead.length() < 0.5 or to_lead.normalized().dot(shot_dir) > 0.1
+		if right_side or to_lead.length() < 4.0:
+			target = lead - shot_dir * 1.2
+		else:
+			var perp := Vector3(-shot_dir.z, 0, shot_dir.x)
+			var side := signf((pos - lead).dot(perp))
+			side = side if side != 0.0 else 1.0
+			target = lead - shot_dir * 9.0 + perp * side * 7.0
+	elif role == "support":
+		target = bp.lerp(own, 0.45)
+		target.x = clampf(target.x, -F.L * 0.5 + 8.0, F.L * 0.5 - 8.0)
+	else:
+		target = own.lerp(bp, 0.18)
+		target.x = own.x * 0.82
+	# Low on boost, a full pad near the way: take it (the attacker only if
+	# the ball's well away).
+	if not kickoff and car.boost < 25.0 and manager and manager.has_method("nearest_full_pad") and (role != "attack" or (pos.distance_to(bp) > 30.0 and car.boost < 15.0)):
+		var pad: Vector3 = manager.call("nearest_full_pad", pos)
+		if pad != Vector3.INF and pos.distance_to(pad) < (30.0 if role != "attack" else 16.0):
+			target = pad
+	var to := target - pos
+	to.y = 0.0
+	var dist := to.length()
+	var ang := fwd.signed_angle_to(to.normalized(), Vector3.UP) if dist > 0.5 else 0.0
+	var steer := clampf(-ang * 2.4, -1.0, 1.0)
+	var throttle := 1.0
+	# Way behind us and close: reverse round rather than a big loop.
+	if absf(ang) > 2.4 and dist < 10.0:
+		throttle = -1.0
+		steer = -steer
+	if role != "attack" and dist < 4.0:
+		throttle = 0.0
+	# Turning hard near the target: ease off so the turn is tight enough
+	# (no circling round the ball forever).
+	if throttle > 0.0 and absf(ang) > 0.5 and dist < 20.0:
+		throttle = clampf(1.25 - absf(ang) * 0.65, 0.2, 1.0)
+	# Stuck (against a wall, in a corner): back out.
+	if car.velocity.length() < 2.5 and throttle > 0.0 and car.is_on_floor():
+		_stuck_t += delta
+	else:
+		_stuck_t = 0.0
+	if _stuck_t > 1.0:
+		_reverse_t = 0.9
+		_stuck_t = 0.0
+	if _reverse_t > 0.0:
+		_reverse_t -= delta
+		throttle = -1.0
+		steer = -steer
+	if throttle > 0.0:
+		input["accelerate"] = throttle
+	elif throttle < 0.0:
+		input["brake"] = -throttle
+	if steer < 0.0:
+		input["steer_left"] = -steer
+	elif steer > 0.0:
+		input["steer_right"] = steer
+	var on := car.is_on_floor() or car.on_magnetic
+	# Powerslide round a tight turn.
+	if on and absf(ang) > 1.3 and car.velocity.length() > 16.0 and throttle > 0.0:
+		input["drift"] = 1.0
+	# Boost: kickoffs, long straight runs at the ball, getting back.
+	var boost_ok := car.boost > (5.0 if kickoff else 20.0 - skill * 12.0)
+	if boost_ok and absf(ang) < 0.3 and throttle > 0.0 and (kickoff or dist > 20.0 or (role == "attack" and dist < 14.0 and _rng.randf() < skill * 0.2)):
+		input["boost"] = 1.0
+	# Jumps and the dodge into the ball.
+	var rel := bp - pos
+	var flat := Vector3(rel.x, 0, rel.z)
+	var ahead := flat.length() > 0.1 and fwd.dot(flat.normalized()) > 0.85
+	if _jump_hold > 0.0:
+		_jump_hold -= delta
+		input["jump"] = 1.0
+	if _dodge_wait >= 0.0:
+		_dodge_wait -= delta
+		if _dodge_wait < 0.0 and not on:
+			input["jump"] = 1.0
+			input["pitch_down"] = 1.0
+	elif on and ahead and _think <= 0.0:
+		var close := flat.length()
+		var high := rel.y
+		var stalled := role == "attack" and close < 5.0 and high < 3.2 and car.velocity.length() < 6.0 and _stuck_t > 0.35
+		if stalled or (kickoff and close < 9.0) or (role == "attack" and close < 6.5 and high < 3.2 and car.velocity.length() > 14.0 and _rng.randf() < 0.5 + skill * 0.5):
+			# The front dodge into it.
+			_jump_hold = 0.06
+			_dodge_wait = 0.12
+			_think = 1.2
+		elif role == "attack" and close < 9.0 and high > 3.5 and high < 9.0 and ball.linear_velocity.y < 6.0 and _rng.randf() < skill:
+			_jump_hold = 0.22
+			_think = 1.4
+			if high > 6.0 and car.boost > 20.0:
+				_dodge_wait = -1.0
+	# In the air going for a high ball: nose up a touch and boost at it.
+	if not on and role == "attack" and rel.y > 2.0 and flat.length() < 10.0 and car.boost > 10.0 and skill > 0.5:
+		var nose := -car.global_basis.z
+		var want := rel.normalized()
+		if nose.dot(want) > 0.75:
+			input["boost"] = 1.0
+		if want.y > nose.y + 0.1:
+			input["pitch_up"] = 0.6
+	car.bot_input = input

@@ -12,6 +12,9 @@ func _initialize() -> void:
 	main = load(OS.get_environment("SCENE")).instantiate()
 	root.add_child(main)
 	for c in OS.get_environment("CAMS").split(";", false):
+		if c == "game":
+			cams.append([])   # (the mode's own camera)
+			continue
 		var parts := c.split(">")
 		var p := parts[0].split(",")
 		var t := parts[1].split(",")
@@ -29,8 +32,15 @@ func _process(_d: float) -> bool:
 		cam = Camera3D.new()
 		cam.far = 3000.0
 		main.add_child(cam)
-	cam.current = true
-	cam.look_at_from_position(cams[i][0], cams[i][1], Vector3.UP)
+	if (cams[i] as Array).is_empty():
+		var own := main.find_children("*", "Camera3D", true, false)
+		for c in own:
+			if c != cam:
+				(c as Camera3D).make_current()
+				break
+	else:
+		cam.current = true
+		cam.look_at_from_position(cams[i][0], cams[i][1], Vector3.UP)
 	if f % 12 == 0:
 		root.get_texture().get_image().save_png(DIR + "%s_%d.png" % [OS.get_environment("OUT"), i])
 		i += 1
