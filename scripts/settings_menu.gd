@@ -95,6 +95,22 @@ func _ready() -> void:
 	ann.item_selected.connect(func(i: int): _S.announcer = str(ann.get_item_metadata(i)))
 	arow.add_child(ann)
 
+	# Basher Park: does the camera flip over with the car?
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 24)
+	col.add_child(brow)
+	_text(brow, "Basher Park flip camera", 24, 360)
+	var bc := OptionButton.new()
+	for o in [["Watch the car flip", "watch"], ["Flip with the car", "follow"]]:
+		bc.add_item(o[0])
+		bc.set_item_metadata(bc.item_count - 1, o[1])
+		if o[1] == _S.basher_cam:
+			bc.select(bc.item_count - 1)
+	bc.custom_minimum_size = Vector2(300, 40)
+	bc.focus_mode = Control.FOCUS_ALL
+	bc.item_selected.connect(func(i: int): _S.basher_cam = str(bc.get_item_metadata(i)))
+	brow.add_child(bc)
+
 	_heading(col, "Controls", 32)
 	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)
 	hint.modulate = Color(1, 1, 1, 0.7)

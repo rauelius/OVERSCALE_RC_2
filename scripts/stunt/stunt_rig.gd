@@ -10,7 +10,15 @@ extends Node
 ##   - faster air spins and flips (and spinning doesn't bend your path)
 ##   - no slam at all (the drift button in the air does nothing here)
 ##   - rails catch you from further away (more so holding Y)
-##   - Y by a lip (a ramp's top edge): hold it; A drops back in
+##   - Y grabs the nearest rail, lip (a ramp's top edge) or edge (a
+##     kicker's sides, a container's top edges) and grinds it, left or
+##     right with the stick (else the way you're going); holding Y in the
+##     air catches lips and edges too (rails catch you anyway)
+##   - up a steep ramp and off the top: straight up (vert air) and back
+##     down into it
+##   - boost flies: the jet pushes along the car's nose (aim the tail at
+##     the ground and it lifts you), the stick steers and pitches
+##   - the camera stays upright while you flip (Settings: or flips with you)
 ##   - landing sideways or backwards is fine: the car swings round
 ## Tricks: each full flip (front / back), each half turn of spin, BIG AIR,
 ## each rail (per second), each wall ride, each lip (per second), and a
@@ -34,6 +42,9 @@ const LIP_PAY_MAX := 5.0
 const SLIDE_PAY := 30.0
 const SLIDE_LINK := 0.6           # start drifting this soon after landing to keep the combo
 const LOCK_REACH := 4.5
+const JET := 1.08                 # boost thrust, x gravity, along the nose
+const JET_GROUND := 0.7           # extra when the tail is near the ground
+const BOOST_REFILL := 9.0         # meter a second back while not boosting
 
 var car: RCCar
 var enabled := true
@@ -71,6 +82,10 @@ var _blend := 1.0
 var _blend_from := Transform3D.IDENTITY
 var _lock_cool := 0.0
 var _emit_t := 0.0
+var _floor_n := Vector3.UP
+var _floor_age := 9.0
+var _vert := false
+var _vert_cool := 0.0
 
 
 func _ready() -> void:
@@ -96,7 +111,12 @@ func _ready() -> void:
 
 
 func camera_steady() -> bool:
-	return false   # (the racing camera, as in a race)
+	# In the air (flipping, spinning, flying) the camera stays upright and
+	# you watch the car flip, unless the player chose to flip with it.
+	var st := get_node_or_null("/root/Settings")
+	if st and str(st.get("basher_cam")) == "follow":
+		return false
+	return not car.is_on_floor() and not car.is_grinding
 
 
 func in_combo() -> bool:
@@ -111,24 +131,27 @@ func on_lip() -> bool:
 	return _lip != null
 
 
-## The car asks each tick; true only while holding a lip (the rig holds it).
+## The car asks each tick (the rig never takes the car over now: Y grinds
+## the lip instead of holding it).
 func take_over(delta: float) -> bool:
 	_lock_cool = maxf(_lock_cool - delta, 0.0)
-	if not enabled:
-		return false
-	if _lip:
-		_update_lip(delta)
-		return true
-	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0 and not car.is_grinding:
-		_try_lip()
-		if _lip:
-			return true
 	return false
 
 
 func _physics_process(delta: float) -> void:
-	if car == null or not enabled or _lip:
+	if car == null or not enabled:
 		return
+	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0 and not car.is_grinding:
+		_grab_nearest()
+	_jet(delta)
+	_vert_cool = maxf(_vert_cool - delta, 0.0)
+	if not car.is_grinding:
+		_check_lip_launch()
+	if car.is_on_floor():
+		_floor_n = car.get_floor_normal()
+		_floor_age = 0.0
+	else:
+		_floor_age += delta
 	# Holding Y: rails grab you from even further.
 	var magnet := car._pressed("stunt_lock")
 	car.grind_catch_width = 3.4 if magnet else 2.0
@@ -163,6 +186,7 @@ func _physics_process(delta: float) -> void:
 			_air_t += delta
 			if _air_t > 0.12:
 				_start_air()
+				_try_vert()
 		if _air:
 			_air_t += delta
 			_track_air()
@@ -242,6 +266,17 @@ func _land() -> void:
 	# Nearly round counts.
 	if rem >= 250.0:
 		_count_flip("frontflip" if _last_pitch < 0.0 else "backflip")
+	# Back down from vert air onto a steep ramp: nose down it, rolling.
+	if _vert:
+		_vert = false
+		var n := car.get_floor_normal() if car.is_on_floor() else Vector3.UP
+		var v3 := car.velocity
+		var along := v3 - n * v3.dot(n)
+		if along.length() > 2.0:
+			car.global_basis = Basis.looking_at(along.normalized(), n).orthonormalized()
+			car.speed = maxf(v3.length() * 0.9, 8.0)
+		_ground_t = 0.0
+		return
 	# Facing sideways or backwards? Swing round to where you're going.
 	var v := Vector3(car.velocity.x, 0, car.velocity.z)
 	var fwd := _flat(-car.global_basis.z)
@@ -371,62 +406,146 @@ func _on_respawning() -> void:
 	_lose("RESET")
 
 
-# ------------------------------------------------------------ lips (Y)
-func _try_lip() -> void:
+# ------------------------------------------------------------ Y: grab and grind
+## The nearest rail, lip or edge within reach: grind it, along the stick's
+## left/right if it's pushed, else the way the car is going.
+func _grab_nearest() -> void:
 	var p := car.global_position
-	var best: StuntRail = null
+	var best: Path3D = null
 	var bd := LOCK_REACH
 	var off := 0.0
-	for n in get_tree().get_nodes_in_group("stunt_rails"):
-		var r := n as StuntRail
-		if r.kind != "lip":
+	for n in get_tree().get_nodes_in_group("grind_rails"):
+		var r := n as Path3D
+		if r == null or r.curve == null or r.curve.point_count < 2:
 			continue
-		var o := r.closest_offset(p)
-		var d := r.point_at(o).distance_to(p)
+		var o := r.curve.get_closest_offset(r.to_local(p))
+		var ln := r.curve.get_baked_length()
+		o = clampf(o, 0.3, ln - 0.3)
+		var q := r.to_global(r.curve.sample_baked(o, true))
+		var d := q.distance_to(p)
 		if d < bd:
 			bd = d
 			best = r
 			off = o
 	if best == null:
 		return
-	_lip = best
-	_lip_d = off
-	_lip_t = 0.0
+	var ln2 := best.curve.get_baked_length()
+	var a := best.to_global(best.curve.sample_baked(clampf(off - 0.3, 0.0, ln2), true))
+	var b := best.to_global(best.curve.sample_baked(clampf(off + 0.3, 0.0, ln2), true))
+	var t := (b - a).normalized()
+	var stick := car._axis("steer_right", "steer_left")
+	var dir := 1.0
+	if absf(stick) > 0.3:
+		# Stick right = grind toward the car's right.
+		dir = signf(t.dot(car.global_basis.x) * -stick) if absf(t.dot(car.global_basis.x)) > 0.1 else signf(t.dot(-car.global_basis.z))
+	else:
+		var v := car.velocity
+		dir = signf(v.dot(t)) if absf(v.dot(t)) > 1.0 else signf(t.dot(-car.global_basis.z) + 0.001)
+	var spd := maxf(Vector3(car.velocity.x, 0, car.velocity.z).length(), 12.0)
+	_lock_cool = 0.3
 	_air = false
-	var id := "lip:" + best.rail_id
-	_add_trick(id, best.display, 0)
-	var out := best.outward.normalized() if best.outward != Vector3.ZERO else -car.global_basis.z
-	var fwd := (Vector3.UP * 0.85 + out * 0.5).normalized()
-	var side := fwd.cross(out).normalized()
-	var up := side.cross(fwd).normalized()
-	_lip_xf = Transform3D(Basis(side, up, -fwd).orthonormalized(), best.point_at(off) + Vector3.UP * 0.3)
-	_blend = 0.0
-	_blend_from = car.global_transform
-	car.velocity = Vector3.ZERO
-	car.speed = 0.0
+	car.start_grind_on(best, off, dir, spd)
 	Weapons.play_at(car.get_parent(), car.global_position, "magnet_lock", -8.0)
 
 
-func _update_lip(delta: float) -> void:
-	_lip_t += delta
-	_blend = minf(_blend + delta / 0.15, 1.0)
-	var e := 1.0 - pow(1.0 - _blend, 3.0)
-	car.global_transform = _blend_from.interpolate_with(_lip_xf, e) if _blend < 1.0 else _lip_xf
-	car.velocity = Vector3.ZERO
-	car.speed = 0.0
-	if _lip_t <= LIP_PAY_MAX:
-		combo_base += LIP_PAY * delta
-		_emit_throttled()
-	if car._just_pressed("jump") or car._just_pressed("stunt_lock"):
-		var r := _lip
-		var out := r.outward.normalized() if r.outward != Vector3.ZERO else Vector3.FORWARD
-		var p := r.point_at(_lip_d)
-		_lip = null
-		_lock_cool = 0.4
-		# Drop back in: nose down the transition, rolling.
-		var b := Basis.looking_at(-out, Vector3.UP)
-		b = Basis(b.x, deg_to_rad(-50.0)) * b
-		car.global_transform = Transform3D(b, p - out * 0.8 + Vector3.UP * 0.4)
-		car.velocity = -out * 8.0 + Vector3.DOWN * 3.0
-		car.speed = 10.0
-		_start_air()
+## Up a quarter pipe (anything with a lip) and over its top edge: straight
+## up into the sky (vert air) to trick, and back down into the pipe,
+## instead of rolling out onto the deck. (Y at the top grinds the lip.)
+func _check_lip_launch() -> void:
+	if _vert_cool > 0.0 or car.velocity.y < 2.0 or car._pressed("stunt_lock"):
+		return
+	var p := car.global_position
+	for n in get_tree().get_nodes_in_group("stunt_rails"):
+		var r := n as StuntRail
+		if r.kind != "lip" or r.outward == Vector3.ZERO:
+			continue
+		var o := r.outward.normalized()
+		var q := r.point_at(r.closest_offset(p))
+		var rel := p - q
+		var out := Vector3(rel.x, 0, rel.z).dot(o)
+		if out < -2.5 or out > 1.0 or rel.y < -3.0 or rel.y > 3.0:
+			continue
+		var v := car.velocity
+		if v.dot(o) <= 0.0:
+			continue
+		var spd := maxf(v.length() * 1.25, 18.0)
+		# Nose straight up, wheels to the wall, a little off it: the car's
+		# own driving then carries it up and off (and the air keeps it).
+		car.global_basis = Basis.looking_at(Vector3.UP, -o).orthonormalized()
+		car.global_position = p - o * (maxf(out + 0.6, 0.0) + 0.3)
+		car.speed = spd
+		car.velocity = Vector3.UP * spd - o * 1.2
+		_vert = true
+		_vert_cool = 1.2
+		if not _air:
+			_start_air()
+		return
+
+
+## Off the top of a steep ramp going up: straight up, so you come back down
+## into it (vert air) instead of sailing onto the deck.
+func _try_vert() -> void:
+	if _floor_age > 0.25 or _floor_n.y > 0.55 or car.velocity.y < 3.0:
+		return
+	var inward := Vector3(_floor_n.x, 0, _floor_n.z).normalized()
+	if inward.length() < 0.5:
+		return
+	var v := car.velocity
+	var out := v.dot(-inward)
+	if out > 0.0:
+		v += inward * out
+	v += inward * 1.0
+	car.velocity = v
+	_vert = true
+
+
+## Boost flies (Basher Park): thrust along the nose, more when the tail is
+## near the ground (the jet pushing off it). The meter comes back slowly.
+func _jet(delta: float) -> void:
+	# Vert air hangs a little at the top (more time for tricks).
+	if _vert and not car.is_on_floor() and car.velocity.y > -4.0:
+		car.velocity.y += car.gravity * 0.35 * delta
+	var flying := car._pressed("boost") and car.boost > 0.0 and not car.is_on_floor() and not car.is_grinding
+	if not flying:
+		_flying = false
+		if not car.is_boosting and car.boost < 100.0:
+			car._set_boost(minf(car.boost + BOOST_REFILL * delta, 100.0))
+		return
+	car._set_boost(maxf(car.boost - car.boost_drain_rate * delta, 0.0))
+	if not _flying:
+		_flying = true
+		_fly_basis = car.global_basis.orthonormalized()
+		_fly_pitch_hold = car._trick_pitch
+	# Flown like a plane: stick back/forward pitches the nose and it stays
+	# there, left/right turns (banking); no flips counted while flying.
+	var pitch := car._strength("pitch_up") - car._strength("pitch_down")
+	var turn := car._axis("steer_right", "steer_left")
+	var right := _fly_basis.x
+	_fly_basis = Basis(right, pitch * FLY_PITCH * delta) * _fly_basis
+	_fly_basis = Basis(Vector3.UP, turn * FLY_TURN * delta) * _fly_basis
+	_fly_basis = _fly_basis.orthonormalized()
+	car.global_basis = _fly_basis
+	car._trick_pitch = _fly_pitch_hold
+	var nose := -_fly_basis.z
+	var push := car.gravity * JET
+	# The jet pushing off the ground when the tail's near it.
+	var tail := car.global_position + _fly_basis.z * 0.8
+	var q := PhysicsRayQueryParameters3D.create(tail, tail + _fly_basis.z * 3.5)
+	q.exclude = [car.get_rid()]
+	if not car.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		push += car.gravity * JET_GROUND
+	var v := car.velocity + nose * push * delta
+	# Lift: the flight path swings round toward where the nose points.
+	v = v.lerp(nose * v.length(), 1.0 - exp(-1.6 * delta))
+	var cap := car.boost_speed * 1.15
+	if v.length() > cap:
+		v = v.normalized() * cap
+	car.velocity = v
+	car.speed = v.length()
+
+
+var _flying := false
+var _fly_basis := Basis.IDENTITY
+var _fly_pitch_hold := 0.0
+const FLY_PITCH := 1.7
+const FLY_TURN := 1.5

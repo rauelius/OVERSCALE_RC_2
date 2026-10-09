@@ -6,6 +6,29 @@ extends "res://tools/track_kit.gd"
 ## builds everything in _features().
 
 var _wedge_cache := {}
+## Basher Park: grindable edges (Y) along kickers' sides and lips and the
+## top edges of containers.
+var EDGE_RAILS := false
+var _edge_n := 0
+
+
+## An invisible grindable edge (Basher Park): local points a, b under xf.
+func _edge(a: Vector3, b: Vector3, xf: Transform3D, display: String, parent: Node) -> void:
+	if not EDGE_RAILS or a.distance_to(b) < 1.5:
+		return
+	var path := Path3D.new()
+	_edge_n += 1
+	path.name = "Edge%d" % _edge_n
+	path.set_script(load("res://scripts/stunt/stunt_rail.gd"))
+	var c := Curve3D.new()
+	c.add_point(xf * a)
+	c.add_point(xf * b)
+	c.bake_interval = 0.25
+	path.curve = c
+	path.set("rail_id", "edge%d" % _edge_n)
+	path.set("display", display)
+	path.set("kind", "edge")
+	_own(path, parent)
 
 
 ## A solid floor slab, top at `y`.
@@ -34,6 +57,12 @@ func _kicker(node_name: String, at: Vector3, yaw: float, length: float, width: f
 	sb.add_child(cs)
 	sb.add_child(_mi("Mesh", _hull_mesh(pts), mat))
 	_own(sb, parent)
+	var kx := sb.transform
+	for s: float in [-1.0, 1.0]:
+		_edge(Vector3(s * w, 0.05, -0.3), Vector3(s * w, height, -length), kx, "RAMP EDGE", parent)
+		if top > 0.0:
+			_edge(Vector3(s * w, height, -length), Vector3(s * w, height, -length - top), kx, "TABLE EDGE", parent)
+	_edge(Vector3(-w, height, -length - top), Vector3(w, height, -length - top), kx, "LIP", parent)
 	return sb
 
 
@@ -268,6 +297,13 @@ func _container(node_name: String, center: Vector3, yaw: float, size: Vector3, c
 		for s: float in [-1.0, 1.0]:
 			ribs.append(Transform3D(b * Basis.from_scale(Vector3(0.18, size.y * 0.92, 0.1)), center + b * Vector3(x, 0, s * (size.z * 0.5 + 0.04))))
 	_scatter(node_name + "Ribs", _box(Vector3.ONE), _mat(color.darkened(0.2), 0.7, 0.2), ribs, [], parent)
+	var cx := Transform3D(b, center)
+	var hx := size.x * 0.5
+	var hy := size.y * 0.5
+	var hz := size.z * 0.5
+	for s: float in [-1.0, 1.0]:
+		_edge(Vector3(-hx, hy, s * hz), Vector3(hx, hy, s * hz), cx, "LEDGE", parent)
+		_edge(Vector3(s * hx, hy, -hz), Vector3(s * hx, hy, hz), cx, "LEDGE", parent)
 	return sb
 
 

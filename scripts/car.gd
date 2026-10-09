@@ -1639,6 +1639,9 @@ func _try_start_grind() -> void:
 		var rail := node as Path3D
 		if rail == null or rail.curve == null or rail.curve.point_count < 2:
 			continue
+		# (Basher Park's ledges and lips: only while Y is held.)
+		if rail.has_meta("needs_lock") and not (stunt != null and _pressed("stunt_lock")):
+			continue
 		var offset := rail.curve.get_closest_offset(rail.to_local(center))
 		var rail_length := rail.curve.get_baked_length()
 		if offset < 0.5 or offset > rail_length - 0.5:
@@ -1667,6 +1670,7 @@ func _start_grind(rail: Path3D, offset: float, sideways: float) -> void:
 	speed = maxf(absf(velocity.dot(tangent)), grind_min_speed)
 	_grind_rail = rail
 	_grind_offset = offset
+	_grind_blend = 1.0
 	is_grinding = true
 	grind_started.emit()
 	is_drifting = false
@@ -1738,8 +1742,29 @@ func _update_grind(delta: float) -> void:
 
 	var point := rail.to_global(rail.curve.sample_baked(_grind_offset, true))
 	var up := (Vector3.UP - tangent * tangent.dot(Vector3.UP)).normalized()
-	global_transform = Transform3D(Basis.looking_at(tangent, up), point + up * grind_height)
+	var xf := Transform3D(Basis.looking_at(tangent, up), point + up * grind_height)
+	if _grind_blend < 1.0:
+		# Eased onto the rail (a grab from the ground, not a hard snap).
+		_grind_blend = minf(_grind_blend + delta / 0.2, 1.0)
+		var e := 1.0 - pow(1.0 - _grind_blend, 3.0)
+		xf = _grind_from.interpolate_with(xf, e)
+	global_transform = xf
 	velocity = tangent * speed
+
+
+var _grind_blend := 1.0
+var _grind_from := Transform3D()
+
+## Grab a rail from where the car is (Basher Park's Y): ride it in direction
+## `dir` (+1 / -1 along the curve) at `at_speed`, eased on.
+func start_grind_on(rail: Path3D, offset: float, dir: float, at_speed: float) -> void:
+	var tangent := _rail_tangent(rail, offset)
+	velocity = tangent * dir * at_speed
+	_start_grind(rail, offset, 0.0)
+	speed = maxf(at_speed, grind_min_speed)
+	grind_balance = randf_range(-0.08, 0.08)
+	_grind_from = global_transform
+	_grind_blend = 0.0
 
 
 func _bail(tangent: Vector3, left: Vector3) -> void:

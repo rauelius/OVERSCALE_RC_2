@@ -6,6 +6,11 @@ extends SceneTree
 ##  3. a flip let go half way round: SLOPPY LANDING, combo lost
 ##  4. jump onto the baggage cart rail (holding Y): grind it, banked
 ##  5. backflip, then drift straight out of the landing: POWERSLIDE x2
+##  6. up the hangar-door quarter pipe: vert air (straight up, back down
+##     into the pipe)
+##  7. Y by the hangar-door lip on the way up: grinds along it
+##  8. boost in the air with the nose up: flies (climbs)
+##  9. Y beside a container's top edge (after a jump): grinds the ledge
 var main: Node
 var mgr: Node
 var car: RCCar
@@ -17,6 +22,10 @@ var lines: Array[String] = []
 var banked: Array = []
 var lost: Array = []
 var K := 1.8
+var max_y := -INF
+var vert_seen := false
+var grind_seen := false
+var y0 := 0.0
 
 
 func _initialize() -> void:
@@ -116,8 +125,60 @@ func _physics_process(_d: float) -> bool:
 				car.warp_to(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-160, 0.6, 0)))
 		6:
 			# Full speed up the hangar-door quarter pipe and back.
+			max_y = maxf(max_y, car.global_position.y)
+			vert_seen = vert_seen or bool(rig.get("_vert"))
 			if t == 330:
-				lines.append("6. quarter pipe: banked %s, lost %s, pos %s, heading %s" % [banked, lost, car.global_position.round(), (-car.global_basis.z).snapped(Vector3.ONE * 0.1)])
+				lines.append("6. quarter pipe: vert %s, top %.1f, pos %s, heading %s, banked %s" % [vert_seen, max_y, car.global_position.round(), (-car.global_basis.z).snapped(Vector3.ONE * 0.1), banked])
+				_next()
+				max_y = -INF
+				car.warp_to(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-160, 0.6, 0)))
+		7:
+			# The same run, Y as the car nears the top: grind the lip.
+			if not grind_seen and car.global_position.y > 6.0 and car.velocity.y > 0.0:
+				_press("stunt_lock")
+			if car.is_grinding:
+				grind_seen = true
+				var b := car.grind_balance
+				car.bot_input["steer_right"] = clampf(b * 2.5, 0.0, 1.0)
+				car.bot_input["steer_left"] = clampf(-b * 2.5, 0.0, 1.0)
+			if t == 6 + 0 and grind_seen: _press("stunt_lock", false)
+			if t == 330:
+				lines.append("7. lip grab: grinding %s, banked %s" % [grind_seen, banked])
+				_next()
+				_lane()
+				max_y = -INF
+				grind_seen = false
+		8:
+			# Jump, nose up, boost: climbs.
+			if t == 1:
+				y0 = car.global_position.y
+				lines.append("   meter at the start: %.0f" % car.boost)
+			if t == 30: _press("jump")
+			if t == 33: _press("jump", false)
+			if t >= 40 and t < 140: _press("boost")
+			if t == 40: _press("pitch_up")
+			if t == 58: _press("pitch_up", false)
+			if t == 140: _press("boost", false)
+			max_y = maxf(max_y, car.global_position.y)
+			if t == 300:
+				lines.append("8. boost flight: rose %.1f m (a plain jump: about 3), meter now %.0f" % [max_y - y0, car.boost])
+				_next()
+				# Beside the ULD pyramid's lower container, heading along it.
+				car.warp_to(Transform3D(Basis.IDENTITY, Vector3(0, 0.6, 0)))
+		9:
+			if t == 2:
+				var e := main.find_child("Edge*", true, false) as Path3D
+				if e:
+					var a := e.to_global(e.curve.get_point_position(0))
+					var b := e.to_global(e.curve.get_point_position(1))
+					var dir := (b - a).normalized()
+					car.warp_to(Transform3D(Basis.looking_at(Vector3(dir.x, 0, dir.z).normalized(), Vector3.UP), a.lerp(b, 0.3) + Vector3.UP * 1.2))
+			if t == 8: _press("stunt_lock")
+			if t == 12: _press("stunt_lock", false)
+			if car.is_grinding:
+				grind_seen = true
+			if t == 120:
+				lines.append("9. edge grab: grinding %s (%s)" % [grind_seen, rig.get("combo_names")])
 				for l in lines:
 					print(l)
 				return true

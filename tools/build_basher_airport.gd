@@ -24,6 +24,7 @@ const K := 1.8
 
 
 func _configure() -> void:
+	EDGE_RAILS = true
 	OUT = "res://scenes/basher/airport.tscn"
 	TRACK_ID = "basher_airport"
 	TRACK_NAME = "Meriden Markham Airport"

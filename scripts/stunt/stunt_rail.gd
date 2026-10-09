@@ -8,7 +8,7 @@ extends Path3D
 @export var rail_id := ""
 ## Shown in the combo ("BAGGAGE CART RAIL").
 @export var display := "RAIL"
-@export_enum("rail", "lip") var kind := "rail"
+@export_enum("rail", "lip", "edge") var kind := "rail"
 ## The level's signature rail: lock its whole length in one go.
 @export var signature := false
 ## Lips: which way is out of the ramp (flat, away from the transition).
@@ -19,8 +19,12 @@ extends Path3D
 
 func _ready() -> void:
 	add_to_group("stunt_rails")
-	if kind == "rail":
-		add_to_group("grind_rails")   # (the racing car's own grinding rides it)
+	# (The racing car's own grinding rides all of them. Lips and edges - a
+	# ramp's top edge, a ledge, a kicker's sides - only catch you while Y is
+	# held, so landing on a box doesn't grab its edge.)
+	add_to_group("grind_rails")
+	if kind != "rail":
+		set_meta("needs_lock", true)
 
 
 ## (Lengths and offsets are in world metres: the level may be scaled up.)

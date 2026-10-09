@@ -44,6 +44,9 @@ const PAD_BUTTONS := {
 var volume := {"master": 100.0, "music": 100.0, "sfx": 100.0, "ambience": 100.0}
 ## The race announcer ("3, 2, 1, go!", "you win"). "off", "male" or "female".
 var announcer := "male"
+## Basher Park's camera when you flip: "watch" (it stays upright and you see
+## the car flip) or "follow" (it turns over with the car).
+var basher_cam := "watch"
 
 
 func announcer_on() -> bool:
@@ -66,6 +69,7 @@ func load_settings() -> void:
 		volume[key] = clampf(float(cfg.get_value("audio", key, volume[key])), 0.0, 100.0)
 	apply_volumes()
 	announcer = str(cfg.get_value("audio", "announcer", announcer))
+	basher_cam = str(cfg.get_value("gameplay", "basher_cam", basher_cam))
 	if cfg.has_section("controls"):
 		for action in cfg.get_section_keys("controls"):
 			if InputMap.has_action(action):
@@ -79,6 +83,7 @@ func save_settings() -> void:
 	for key in volume:
 		cfg.set_value("audio", key, volume[key])
 	cfg.set_value("audio", "announcer", announcer)
+	cfg.set_value("gameplay", "basher_cam", basher_cam)
 	if cfg.has_section("controls"):
 		cfg.erase_section("controls")
 	var defaults := _default_events()

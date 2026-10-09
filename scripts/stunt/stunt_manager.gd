@@ -102,7 +102,7 @@ func _spawn_car() -> void:
 	hud.set_letters(letters)
 	hud.set_laptops(laptops.size())
 	hud.set_clock(time_left)
-	hud.set_hint("Drive it like a race: RT gas   LT brake   A jump (twice)   in the air: stick spins and flips   land on rails to grind   drift out of a landing to keep the combo   Y hold a lip")
+	hud.set_hint("RT gas   LT brake   A jump (twice)   stick in the air: spins and flips   Y: grind the nearest rail, lip or edge (stick picks the way)   boost: fly   drift out of a landing keeps the combo")
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)
