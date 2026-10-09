@@ -1,4 +1,4 @@
-extends "res://tools/track_kit.gd"
+extends "res://tools/concept_kit.gd"
 ## Track: I-84 Waterbury (Waterbury, CT), from the Connecticut track bible
 ## part 2. The most demanding ground course: the elevated interstate with
 ## patterned traffic (trucks, cars, a bus, a car merging in, and the one
@@ -7,6 +7,12 @@ extends "res://tools/track_kit.gd"
 ## green, the theater) → the burning shopping mall (fire jets, sprinklers,
 ## a short hot route through a burning store) → up the parking garage's
 ## ramps to the roof → back onto I-84 and the finish.
+## Concept pass (M7c, Oct 9; design/concepts/i84_waterbury.jpg): a golden
+## late afternoon; downtown in brick and limestone with framed windows,
+## cornices, rooftop planters and vents; glass office towers; the clock
+## tower in brick with a copper top; the mall in cream stone under glass
+## vaults; lamps along the interstate, chevrons on the exit ramp, street
+## trees in planters.
 ## Run: godot --headless --path . --script res://tools/build_i84_waterbury.gd
 
 const HW := 13.5                      # the elevated interstate
@@ -15,6 +21,8 @@ const MALL := [Vector3(-149, 6, 360.5), Vector3(166, 12, 143)]   # centre, size 
 const GARAGE := Rect2(-262, 180, 92, 97)   # x -262..-170, z 180..277
 const LEVELS := [4.5, 9.0, 13.5]
 var hot: Dictionary
+var _bldgs: Array = []    # [xform, size, face normal, width axis] (concept pass)
+var _city_mats: Array = []
 
 
 func _configure() -> void:
@@ -33,7 +41,7 @@ func _configure() -> void:
 		"gravel": Color(0.27, 0.27, 0.28)}
 	SKY = {"top": Color(0.32, 0.36, 0.45), "horizon": Color(0.72, 0.62, 0.52), "ground": Color(0.25, 0.24, 0.22), "saturation": 1.0}
 	SUN = {"color": Color(1.0, 0.82, 0.62), "energy": 1.0, "rot": Vector3(-24, 235, 0)}
-	LOOK = {"sky": "rural_asphalt_road", "warmth": 0.45, "nature": true, "kerbs": true}
+	LOOK = {"sky": "table_mountain_2_puresky", "warmth": 0.85, "sun_el": 17.0, "min_sun": 15.0, "saturation": 1.15, "haze": 0.0011, "nature": true, "kerbs": true}
 	AMBIENT = 0.7
 	FOG = {"color": Color(0.55, 0.5, 0.47), "density": 0.0012}
 	CHECKPOINTS = ["start", "overpass", "exit", "grand", "green", "theater", "mall_doors", "concourse", "service", "level1", "roof"]
@@ -156,6 +164,7 @@ func _features() -> void:
 	_mall_inside()
 	_garage()
 	_skyline()
+	_concept()
 
 
 func _concrete() -> StandardMaterial3D:
@@ -419,10 +428,11 @@ func _downtown() -> void:
 						ok = false
 			if ok and _rect_dist(p.x, p.z, Rect2(40, 340, 76, 60)) > 2.0:
 				var bb := Basis.looking_at(fwd, Vector3.UP) * Basis(Vector3.UP, PI * 0.5)
-				_solid_box("Bldg%d" % n, Vector3(depth, h, bw), Transform3D(Basis.looking_at(fwd, Vector3.UP), p + Vector3(0, h * 0.5, 0)), _mat(cols[n % cols.size()], 0.9), g)
-				var face_p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 4.95)
-				for row in int(h / 4.0) - 1:
-					_own(_mi("Windows%d_%d" % [n, row], _box(Vector3(0.1, 1.4, bw - 2.0)), _mat(Color(0.25, 0.3, 0.35), 0.15, 0.3, 0.2 if (n + row) % 3 == 0 else 0.0), Transform3D(Basis.looking_at(fwd, Vector3.UP), face_p + Vector3(0, 3.5 + row * 4.0, 0))), g)
+				var bxf := Transform3D(Basis.looking_at(fwd, Vector3.UP), p + Vector3(0, h * 0.5, 0))
+				_solid_box("Bldg%d" % n, Vector3(depth, h, bw), bxf, _city_mat(n), g)
+				# (Windows, cornice, roof: the concept pass.)
+				_bldgs.append([bxf, Vector3(depth, h, bw), -(f[2] as Vector3) * side, bxf.basis.z])
+				var _c: Color = cols[n % cols.size()]
 				var _u := bb
 				n += 1
 			# Sidewalk strip (visual).
@@ -451,7 +461,7 @@ func _downtown() -> void:
 	# Landmarks: city hall, the bank, the green, the theater, the museum,
 	# the old brass mill, Union Station's clock tower by the highway.
 	var ch := Vector3(150, 0, 290)
-	_solid_box("CityHall", Vector3(30, 16, 22), Transform3D(Basis.IDENTITY, ch + Vector3(0, 8, 0)), _mat(Color(0.88, 0.85, 0.78)), g)
+	_solid_box("CityHall", Vector3(30, 16, 22), Transform3D(Basis.IDENTITY, ch + Vector3(0, 8, 0)), _city_mat(1), g)
 	for k in 6:
 		_own(_mi("CHColumn", _cyl(0.7, 12.0), _mat(Color(0.95, 0.93, 0.88)), Transform3D(Basis.IDENTITY, ch + Vector3(-14.5, 6, -9.0 + k * 3.6))), g)
 	_label("CITY HALL", ch + Vector3(-15.2, 14, 0), Vector3(-1, 0, 0), 100, Color(0.3, 0.25, 0.2), g)
@@ -472,15 +482,15 @@ func _downtown() -> void:
 	_solid_box("Museum", Vector3(30, 12, 26), Transform3D(Basis.IDENTITY, mu + Vector3(0, 6, 0)), _mat(Color(0.75, 0.72, 0.68)), g)
 	_label("MUSEUM", mu + Vector3(15.2, 9, 0), Vector3(1, 0, 0), 90, Color(0.2, 0.2, 0.22), g)
 	var mill := Vector3(250, 0, 320)
-	_solid_box("BrassMill", Vector3(36, 14, 60), Transform3D(Basis.IDENTITY, mill + Vector3(0, 7, 0)), _mat(Color(0.5, 0.26, 0.2), 0.95), g)
+	_solid_box("BrassMill", Vector3(36, 14, 60), Transform3D(Basis.IDENTITY, mill + Vector3(0, 7, 0)), _city_mat(0), g)
 	_solid_cyl("MillStack", 2.4, 40.0, mill + Vector3(10, 20, -20), _mat(Color(0.45, 0.24, 0.18), 0.95), g, 1.8)
 	_label("SCOVILL BRASS", mill + Vector3(-18.2, 11, 0), Vector3(-1, 0, 0), 90, Color(0.9, 0.85, 0.7), g)
 	var tw := Vector3(160, 0, 200)
-	_solid_box("ClockTower", Vector3(8, 70, 8), Transform3D(Basis.IDENTITY, tw + Vector3(0, 35, 0)), _mat(Color(0.6, 0.3, 0.22), 0.95), g)
-	_own(_mi("TowerTop", _box(Vector3(10, 8, 10)), _mat(Color(0.75, 0.72, 0.65)), Transform3D(Basis.IDENTITY, tw + Vector3(0, 74, 0))), g)
+	_solid_box("ClockTower", Vector3(8, 70, 8), Transform3D(Basis.IDENTITY, tw + Vector3(0, 35, 0)), _city_mat(0), g)
+	_own(_mi("TowerTop", _box(Vector3(10, 8, 10)), _city_mat(1), Transform3D(Basis.IDENTITY, tw + Vector3(0, 74, 0))), g)
 	for f in [Vector3(0, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(-1, 0, 0)]:
 		_own(_mi("Clock", _cyl(3.0, 0.3, -1.0, 20), _mat(Color(0.95, 0.93, 0.85), 0.5, 0.0, 0.4), Transform3D(Basis.looking_at(f, Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5), tw + Vector3(0, 66, 0) + f * 4.1)), g)
-	_own(_mi("Spire", _cyl(5.0, 10.0, 0.0, 4), _mat(Color(0.3, 0.32, 0.3)), Transform3D(Basis.IDENTITY, tw + Vector3(0, 83, 0))), g)
+	_own(_mi("Spire", _cyl(5.0, 10.0, 0.0, 4), _mat(Color(0.36, 0.6, 0.5), 0.5, 0.3), Transform3D(Basis(Vector3.UP, PI * 0.25), tw + Vector3(0, 83, 0))), g)   # (copper green)
 	_sfx_loop("Siren", "res://assets/sfx/siren_loop.wav", Vector3(60, 10, 330), -10.0, 50.0, g)
 
 
@@ -526,7 +536,7 @@ func _mall_outside() -> void:
 # ---- Sector 4: inside the mall
 func _mall_inside() -> void:
 	var g := _group("Mall")
-	var wall := _mat(Color(0.82, 0.78, 0.7), 0.8)
+	var wall := _city_mat(1)
 	_hull("Shell", MALL, wall, g, [], 7.0, false)
 	var inner := _mat(Color(0.75, 0.72, 0.66), 0.8)
 	var d0 := _nd("mall_doors", -3.0)
@@ -795,5 +805,191 @@ func _skyline() -> void:
 			continue
 		var h := rng.randf_range(10.0, 45.0)
 		var gy := _ground_at(x, z)
-		_own(_mi("Block%d" % i, _box(Vector3(rng.randf_range(16, 30), h, rng.randf_range(16, 30))), _mat(Color(0.5, 0.47, 0.44).lerp(Color(0.62, 0.4, 0.32), rng.randf()), 0.9), Transform3D(Basis.IDENTITY, Vector3(x, gy + h * 0.5, z))), g)
+		var bsz := Vector3(rng.randf_range(16, 30), h, rng.randf_range(16, 30))
+		var bxf := Transform3D(Basis.IDENTITY, Vector3(x, gy + h * 0.5, z))
+		_own(_mi("Block%d" % i, _box(bsz), _city_mat(i), bxf), g)
+		# (Windows on the two faces most seen: the concept pass.)
+		_bldgs.append([bxf, bsz, Vector3(0, 0, -1), Vector3(1, 0, 0)])
+		_bldgs.append([bxf, bsz, Vector3(1, 0, 0), Vector3(0, 0, 1)])
 	_trees(300, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, _gy): return _rect_dist(x, z, CITY) > 10.0, g, Color(0.22, 0.32, 0.15), Color(0.32, 0.42, 0.2), 10.0)
+
+
+# ---------------------------------------------------------------- concept
+## Red and dark brick, limestone, grey stone (stone_blocks).
+func _city_mat(i: int) -> Material:
+	if _city_mats.is_empty():
+		_city_mats = [
+			_blocks(Color(0.62, 0.3, 0.22), Color(0.55, 0.26, 0.2), Color(0.78, 0.74, 0.68), Vector2(1.1, 0.48), 0.05),
+			_blocks(Color(0.88, 0.82, 0.7), Color(0.82, 0.76, 0.64), Color(0.64, 0.58, 0.5), Vector2(1.6, 0.8), 0.04),
+			_blocks(Color(0.5, 0.25, 0.2), Color(0.44, 0.22, 0.18), Color(0.7, 0.66, 0.6), Vector2(1.1, 0.48), 0.05),
+			_blocks(Color(0.72, 0.7, 0.66), Color(0.66, 0.64, 0.6), Color(0.52, 0.5, 0.47), Vector2(1.8, 0.9), 0.04),
+			_blocks(Color(0.7, 0.42, 0.3), Color(0.64, 0.38, 0.27), Color(0.8, 0.76, 0.7), Vector2(1.1, 0.48), 0.05),
+		]
+	return _city_mats[i % _city_mats.size()]
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	var glass := _mat(Color(0.2, 0.27, 0.36), 0.12, 0.45)
+	var trim := _mat(Color(0.93, 0.9, 0.84), 0.6)
+	for i in _bldgs.size():
+		var b: Array = _bldgs[i]
+		_dress(b[0], b[1], b[2], b[3], i, glass, trim)
+	_glass_towers(g)
+	_mall_vaults()
+	_highway_lamps(g)
+	_ramp_chevrons()
+	_street_trees()
+	_flush_parts(g)
+
+
+## Framed windows on one face of a building, a cornice, a rooftop planter
+## or vents.
+func _dress(bx: Transform3D, size: Vector3, n: Vector3, wa: Vector3, i: int, glass: Material, trim: Material) -> void:
+	var b := bx.basis
+	# The face's half-depth (along n) and width (along wa) in the box's frame.
+	var local_n := (b.inverse() * n).abs()
+	var local_w := (b.inverse() * wa).abs()
+	var half_d := local_n.dot(size) * 0.5
+	var width := local_w.dot(size)
+	var front := bx.origin + n * half_d
+	var base_y := bx.origin.y - size.y * 0.5
+	var top_y := bx.origin.y + size.y * 0.5
+	var fb := Basis(wa.normalized(), Vector3.UP, n.normalized())   # +Z out of the face
+	var cols := maxi(2, int(width / 3.4))
+	var floors := int((size.y - 5.0) / 4.0)
+	for fl in floors:
+		var y := base_y + 5.5 + fl * 4.0
+		if y > top_y - 2.0:
+			break
+		for c in cols:
+			var x := -width * 0.5 + width * (c + 0.5) / cols
+			var p := Vector3(front.x, y, front.z) + wa.normalized() * x
+			_part(_box(Vector3(1.5, 2.2, 0.06)), glass, Transform3D(fb, p + n * 0.04))
+			_part(_box(Vector3(1.9, 0.22, 0.3)), trim, Transform3D(fb, p + n * 0.12 - Vector3(0, 1.2, 0)))
+			_part(_box(Vector3(1.9, 0.3, 0.2)), trim, Transform3D(fb, p + n * 0.1 + Vector3(0, 1.25, 0)))
+	_part(_box(Vector3(width + 0.6, 0.7, 0.9)), trim, Transform3D(fb, Vector3(front.x, top_y - 0.3, front.z)))
+	var roof := Vector3(bx.origin.x, top_y, bx.origin.z)
+	if i % 3 == 0:
+		_part(_box(Vector3(3.0, 0.8, 3.0)), _mat(Color(0.55, 0.5, 0.45), 0.8), Transform3D(Basis.IDENTITY, roof + Vector3(0, 0.4, 0)))
+		_part(_sphere(1.8, 8), _mat(Color(0.28, 0.48, 0.18), 0.9), Transform3D(Basis.IDENTITY, roof + Vector3(0, 2.2, 0)))
+	elif i % 3 == 1:
+		_part(_box(Vector3(3.2, 1.8, 2.4)), _mat(Color(0.7, 0.71, 0.72), 0.4, 0.6), Transform3D(Basis.IDENTITY, roof + Vector3(0, 0.9, 0)))
+
+
+## Two glass office towers among the downtown blocks.
+func _glass_towers(g: Node) -> void:
+	var glass := _mat(Color(0.35, 0.55, 0.72), 0.06, 0.6)
+	var frame := _mat(Color(0.75, 0.77, 0.8), 0.3, 0.7)
+	var n := 0
+	for _tries in 200:
+		if n >= 2:
+			break
+		var x := rng.randf_range(-100.0, 240.0)
+		var z := rng.randf_range(230.0, 470.0)
+		var h := rng.randf_range(60.0, 85.0)
+		var xf := Transform3D(Basis.IDENTITY, Vector3(x, h * 0.5, z))
+		if _road_clear(x, z) < 20.0 or not _box_clear(xf, Vector3(20, h, 20), 4.0) or _rect_dist(x, z, Rect2(-232, 289, 166, 143)) < 12.0:
+			continue
+		_solid_box("GlassTower%d" % n, Vector3(20, h, 20), xf, glass, g)
+		var y := 4.0
+		while y < h:
+			_part(_box(Vector3(20.2, 0.3, 20.2)), frame, Transform3D(Basis.IDENTITY, Vector3(x, y, z)))
+			y += 4.0
+		for k in 5:
+			for side in 4:
+				var a := side * PI * 0.5
+				var o := Vector3(cos(a), 0, sin(a))
+				var t := Vector3(-o.z, 0, o.x)
+				_part(_box(Vector3(0.3, h, 0.3)), frame, Transform3D(Basis.IDENTITY, Vector3(x, h * 0.5, z) + o * 10.05 + t * (-8.0 + k * 4.0)))
+		n += 1
+
+
+## Glass vaults over the mall roof.
+func _mall_vaults() -> void:
+	var c: Vector3 = MALL[0]
+	var s: Vector3 = MALL[1]
+	var top := c.y + s.y * 0.5
+	var glass := _mat(Color(0.55, 0.72, 0.85, 0.75), 0.05, 0.4)
+	var frame := _mat(Color(0.78, 0.8, 0.82), 0.3, 0.7)
+	for k in 3:
+		var z := c.z - s.z * 0.3 + k * s.z * 0.3
+		_part(_cyl(9.0, s.x * 0.7, 9.0, 20), glass, Transform3D(Basis(Vector3.FORWARD, PI * 0.5) * Basis.from_scale(Vector3(1.0, 1.0, 0.6)), Vector3(c.x, top + 0.2, z)))
+		var x := c.x - s.x * 0.35
+		while x <= c.x + s.x * 0.35:
+			for j in 7:
+				var a := PI * (j + 0.5) / 7.0
+				_part(_box(Vector3(0.3, 0.3, 0.3)), frame, Transform3D(Basis.IDENTITY, Vector3(x, top + 0.2 + sin(a) * 5.4, z - cos(a) * 9.0)))
+			_part(_box(Vector3(0.25, 5.6, 18.2)), frame, Transform3D(Basis.IDENTITY, Vector3(x, top + 2.9, z)))
+			x += 8.0
+
+
+## Lamps on the jersey walls along the interstate.
+func _highway_lamps(g: Node) -> void:
+	var pole := _mat(Color(0.55, 0.56, 0.58), 0.4, 0.6)
+	var head := _mat(Color(1.0, 0.85, 0.55), 0.3, 0.0, 3.0)
+	var d := _nd("merge", 6.0)
+	var k := 0
+	while d < _nd("exit"):
+		var f := _frame(d)
+		var s := 1.0 if k % 2 == 0 else -1.0
+		var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 1.3)
+		_part(_cyl(0.16, 8.0, 0.12, 8), pole, Transform3D(Basis.IDENTITY, q + Vector3(0, 4.5, 0)))
+		var arm := q + Vector3(0, 8.4, 0) - (f[2] as Vector3) * s * 1.6
+		_beam(q + Vector3(0, 8.3, 0), arm, 0.08, pole, 5)
+		_part(_box(Vector3(0.5, 0.25, 1.2)), head, Transform3D(Basis.looking_at(f[1], Vector3.UP), arm - Vector3(0, 0.15, 0)))
+		d += 30.0
+		k += 1
+
+
+## Yellow chevrons round the exit ramp's bend.
+func _ramp_chevrons() -> void:
+	var iron := _mat(Color(0.1, 0.1, 0.11), 0.5, 0.5)
+	var yellow := _mat(Color(1.0, 0.78, 0.1), 0.5)
+	var black := _mat(Color(0.05, 0.05, 0.05), 0.6)
+	var d := 12.0
+	var last := -100.0
+	while d < road_len - 12.0:
+		var f := _frame(d)
+		var f0 := _frame(d - 12.0)
+		var f1 := _frame(d + 12.0)
+		var h0 := Vector2((f0[1] as Vector3).x, (f0[1] as Vector3).z).normalized()
+		var h1 := Vector2((f1[1] as Vector3).x, (f1[1] as Vector3).z).normalized()
+		if absf(h0.angle_to(h1)) > 0.6 and d - last > 10.0 and (f[0] as Vector3).y > 2.0:
+			var p: Vector3 = f[0]
+			var dh := Vector3(h1.x - h0.x, 0, h1.y - h0.y)
+			var s := -signf((f[2] as Vector3).dot(dh))
+			var q: Vector3 = p + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 1.4)
+			if _road_clear(q.x, q.z) > 0.6:
+				var bb := Basis.looking_at(Vector3(h0.x, 0, h0.y), Vector3.UP)
+				_part(_box(Vector3(0.12, 1.4, 0.12)), iron, Transform3D(Basis.IDENTITY, q + Vector3(0, 1.4, 0)))
+				_part(_box(Vector3(1.4, 1.0, 0.08)), black, Transform3D(bb, q + Vector3(0, 2.4, 0)))
+				var dirx := -s
+				for j in 2:
+					var cp := q + Vector3(0, 2.4, 0) + bb.x * (-0.3 + j * 0.4) * dirx + bb.z * 0.05
+					_part(_box(Vector3(0.14, 0.62, 0.04)), yellow, Transform3D(bb * Basis(Vector3.BACK, 0.6 * dirx), cp + Vector3(0, 0.15, 0)))
+					_part(_box(Vector3(0.14, 0.62, 0.04)), yellow, Transform3D(bb * Basis(Vector3.BACK, -0.6 * dirx), cp + Vector3(0, -0.15, 0)))
+				last = d
+		d += 4.0
+
+
+## Street trees in square planters along the downtown sidewalks.
+func _street_trees() -> void:
+	var pot := _mat(Color(0.6, 0.57, 0.52), 0.8)
+	var trunk := _mat(Color(0.36, 0.25, 0.16), 0.9)
+	var crowns := [_mat(Color(0.28, 0.46, 0.17), 0.9), _mat(Color(0.34, 0.52, 0.2), 0.9)]
+	var d := _nd("i0", 6.0)
+	var k := 0
+	while d < _nd("mall_road", -6.0):
+		var f := _frame(d)
+		for sd: float in [-1.0, 1.0]:
+			if (k + int(sd)) % 2 != 0:
+				continue
+			var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * sd * (_width_at(d) * 0.5 + 3.0)
+			if _road_clear(q.x, q.z) < 1.5:
+				continue
+			_part(_box(Vector3(1.6, 0.7, 1.6)), pot, Transform3D(Basis.IDENTITY, Vector3(q.x, 0.35, q.z)))
+			_part(_cyl(0.18, 3.0, 0.14, 6), trunk, Transform3D(Basis.IDENTITY, Vector3(q.x, 2.0, q.z)))
+			_part(_sphere(1.8, 10), crowns[k % 2], Transform3D(Basis.from_scale(Vector3(1.0, 1.1, 1.0)), Vector3(q.x, 4.4, q.z)))
+		d += 14.0
+		k += 1
