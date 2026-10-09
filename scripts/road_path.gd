@@ -59,6 +59,11 @@ var _guard: SurfaceTool
 	set(v):
 		asphalt_gain = v
 		_queue_rebuild()
+## The block barriers' coloured stripe (Jester's: red and white).
+@export var barrier_b := Color(0.92, 0.32, 0.14):
+	set(v):
+		barrier_b = v
+		_queue_rebuild()
 @export var barrier_height := 1.4:
 	set(v):
 		barrier_height = v
@@ -415,6 +420,7 @@ func _rebuild() -> void:
 		mat_side = plain
 	var mat_rail := ShaderMaterial.new()
 	mat_rail.shader = BARRIER_SHADER
+	mat_rail.set_shader_parameter("color_b", barrier_b)
 
 	for style in tops:
 		var mat_top := ShaderMaterial.new()

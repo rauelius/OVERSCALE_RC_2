@@ -1,4 +1,4 @@
-extends "res://tools/track_kit.gd"
+extends "res://tools/concept_kit.gd"
 ## Track: Jester's Courtyard 2001 (Meriden, CT), from the Connecticut track
 ## bible part 2. An ordinary fast-food parking lot → the abandoned arcade
 ## attached to it (black neon carpet, weaving between the cabinets, the
@@ -8,6 +8,13 @@ extends "res://tools/track_kit.gd"
 ## if you time it, pop bumpers, rolling steel balls, the orbit) → the
 ## launch ramp → past the animatronic stage → back through the other half
 ## of the arcade → out the front for a short sprint to the line.
+## Concept pass (M7c, Oct 9; design/concepts/jesters_courtyard.jpg): night,
+## purple and warm. A red road with red-and-white barriers strung with
+## bulbs, flame lamps, toy blocks with stars, star balls, a rocket ride and
+## a giant claw machine out front, a castle round the animatronic stage,
+## printed playfield art, netting round the ball pit, and inside the
+## arcade hanging stars, pendant lamps, a disco ball, neon-trimmed
+## cabinets and tall windows onto the night trees.
 ## Run: godot --headless --path . --script res://tools/build_jesters_courtyard.gd
 
 const SLOPE := 0.08          # the playfield's tilt (rises toward -x)
@@ -24,6 +31,7 @@ const DEV := Rect2(-150, -330, 320, 410)     # paved, built-up ground
 var loops: Array = []   # [name, entry, heading, side] for each loop-de-loop
 var _screens: Array = []
 var _cab_n := 0
+var _cabs: Array = []   # [kind, p, basis, size] for the concept pass's neon
 
 
 func _ty(x: float) -> float:
@@ -46,8 +54,10 @@ func _configure() -> void:
 		"gravel": Color(0.2, 0.2, 0.21)}
 	SKY = {"top": Color(0.4, 0.55, 0.78), "horizon": Color(0.85, 0.8, 0.75), "ground": Color(0.3, 0.3, 0.28)}
 	SUN = {"color": Color(1.0, 0.9, 0.78), "energy": 1.1, "rot": Vector3(-35, 210, 0)}
-	LOOK = {"sky": "qwantani_moonrise_puresky", "warmth": 0.2, "haze": 0.0008, "nature": true}
-	FOG = {"color": Color(0.8, 0.78, 0.75), "density": 0.0003}
+	LOOK = {"sky": "qwantani_moonrise_puresky", "sky_energy": 0.16, "sun_energy": 0.7, "ambient": 0.9, "warmth": 0.0,
+		"haze": 0.0012, "nature": true, "saturation": 1.2, "asphalt": Color(1.0, 0.3, 0.24), "asphalt_gain": 90.0,
+		"barrier_b": Color(0.85, 0.1, 0.12)}
+	FOG = {"color": Color(0.16, 0.1, 0.3), "density": 0.0012}
 	CHECKPOINTS = ["start", "arcade", "jester", "backlot", "table_in", "orbit", "channel", "stage", "return"]
 	PADS = [["trailer", 20.0, 0.0], ["orbit_out", 14.0, 0.0], ["land", 2.0, 0.0], ["return", 6.0, 0.0]]
 	ITEM_ROWS = [[0, 1, 0.5], [3, 4, 0.2], [5, 6, 0.55], [8, 0, 0.5]]
@@ -59,12 +69,12 @@ func _configure() -> void:
 # ---------------------------------------------------------------- route
 func _route() -> void:
 	# Sector 1: the restaurant parking lot. Broad, cracked, ordinary.
-	_pt(0, 0, 12, 18, 6, "lot_in", 0, 1, 0)
-	_pt(22, 0, 24, 22, 6, "", 0, 1, 0)
-	_pt(45, 0, 28, 24, 6, "start", 0, 1, 0)
-	_pt(75, 0, 28, 24, 6, "", 0, 1, 0)
-	_pt(98, 0, 20, 20, 6, "turn", 0, 1, 3)
-	_pt(108, 0, 0, 14, 6, "approach", 0, 1, 3)
+	_pt(0, 0, 12, 18, 0, "lot_in", 0, 1, 0)
+	_pt(22, 0, 24, 22, 0, "", 0, 1, 0)
+	_pt(45, 0, 28, 24, 0, "start", 0, 1, 0)
+	_pt(75, 0, 28, 24, 0, "", 0, 1, 0)
+	_pt(98, 0, 20, 20, 0, "turn", 0, 1, 3)
+	_pt(108, 0, 0, 14, 0, "approach", 0, 1, 3)
 	# Sector 2: the arcade's side entrance, then weaving between cabinets.
 	_pt(106, 0, -18, 12, 23, "arcade_door", 0, 1, 3)
 	_pt(100, 0, -38, 11, 23, "arcade", 0, 1, 3)
@@ -83,7 +93,7 @@ func _route() -> void:
 	_pt(35, 0, -237, 24, 0, "", 0, 1, 3)
 	_pt(5, 0, -241, 30, 0, "trailer", 0, 1, 3)
 	_pt(-25, 0, -240, 24, 0, "", 0, 1, 3)
-	_pt(-48, 3.2, -236, 20, 13, "table_ramp", 0, 1, 3)
+	_pt(-48, 3.2, -236, 20, 0, "table_ramp", 0, 1, 3)
 	# Sector 5: the giant pinball machine. Up the table past the flippers
 	# and the bumpers, round the orbit at the top, back down across the
 	# ball channels to the launch ramp.
@@ -110,17 +120,17 @@ func _route() -> void:
 	_pt(-84, _ty(-84), -171, 12, 22, "", 0, 0, 3)
 	_pt(-70, _ty(-70), -172, 12, 22, "table_edge", 0, 0, 3)
 	# Down the ramp off the front of the table and round into loop 2.
-	_pt(-62, 4.2, -171, 12, 13, "", 0, 0, 3)
-	_pt(-57, 1.6, -166, 12, 13, "", 0, 1, 3)
-	_pt(-58, 0.4, -160, 12, 13, "land", 0, 1, 3)
-	_pt(-58, 0.4, -154, 11, 13, "loop2_in", 0, 1, 3)
+	_pt(-62, 4.2, -171, 12, 0, "", 0, 0, 3)
+	_pt(-57, 1.6, -166, 12, 0, "", 0, 1, 3)
+	_pt(-58, 0.4, -160, 12, 0, "land", 0, 1, 3)
+	_pt(-58, 0.4, -154, 11, 0, "loop2_in", 0, 1, 3)
 	var e2 := Vector3(-58, 0.4, -148)
-	var x2 := _loop_points(e2, Vector3(0, 0, 1), Vector3(-1, 0, 0), 8.0, 12.0, 9.0, 13, "loop2")
+	var x2 := _loop_points(e2, Vector3(0, 0, 1), Vector3(-1, 0, 0), 8.0, 12.0, 9.0, 0, "loop2")
 	loops.append(["Loop2", e2, Vector3(0, 0, 1), Vector3(-1, 0, 0), 0.0, 0.0])
-	_pt(x2.x, x2.y, x2.z, 11, 13, "", 0, 1, 3)
+	_pt(x2.x, x2.y, x2.z, 11, 0, "", 0, 1, 3)
 	# Across the table board (a strip of lit playfield) past the
 	# animatronic stage, right into loop 3.
-	_pt(-70, 0.4, -139, 12, 13, "", 0, 1, 3)
+	_pt(-70, 0.4, -139, 12, 0, "", 0, 1, 3)
 	_pt(-62, 0.4, -131, 12, 22, "board", 0, 1, 3)
 	_pt(-46, 0.4, -130, 12, 22, "", 0, 1, 3)
 	_pt(-34, 0.4, -130, 12, 22, "stage", 0, 1, 3)
@@ -129,14 +139,14 @@ func _route() -> void:
 	var e3 := Vector3(-10, 0.4, -130)
 	var x3 := _loop_points(e3, Vector3(1, 0, 0), Vector3(0, 0, 1), 8.0, 12.0, 9.0, 22, "loop3")
 	loops.append(["Loop3", e3, Vector3(1, 0, 0), Vector3(0, 0, 1), 0.0, -0.2 / Vector2(3.0, 2.0).length()])
-	_pt(x3.x, x3.y, x3.z, 11, 13, "", 0, 1, 3)
+	_pt(x3.x, x3.y, x3.z, 11, 0, "", 0, 1, 3)
 	_pt(1, 0.2, -116, 12, 0, "", 0, 1, 3)
 	_pt(10, 0, -110, 11, 23, "svc_door", 0, 1, 3)
 	# Sector 7: back through the other half of the arcade, faster.
 	_pt(3, 0, -88, 12, 23, "return", 0, 1, 3)
 	_pt(11, 0, -62, 12, 23, "", 0, 1, 3)
 	_pt(-3, 0, -38, 12, 23, "", 0, 1, 3)
-	_pt(-5, 0, -16, 14, 6, "front_exit", 0, 1, 3)
+	_pt(-5, 0, -16, 14, 0, "front_exit", 0, 1, 3)
 	_close()
 
 
@@ -175,6 +185,7 @@ func _features() -> void:
 	_table_hazards()
 	_stage()
 	_surroundings()
+	_concept()
 
 
 func _paint() -> StandardMaterial3D:
@@ -258,7 +269,7 @@ func _restaurant() -> void:
 	_solid_box("Building", Vector3(r.size.x, 9, r.size.y), Transform3D(Basis.IDENTITY, c + Vector3(0, 4.5, 0)), _mat(Color(0.85, 0.78, 0.62)), g)
 	_own(_mi("RoofBand", _box(Vector3(r.size.x + 1.0, 2.0, r.size.y + 1.0)), _mat(Color(0.75, 0.15, 0.12)), Transform3D(Basis.IDENTITY, c + Vector3(0, 9.5, 0))), g)
 	for k in 6:
-		_own(_mi("Window%d" % k, _box(Vector3(7.0, 4.0, 0.2)), _mat(Color(0.7, 0.8, 0.85), 0.1, 0.3, 0.3), Transform3D(Basis.IDENTITY, Vector3(r.position.x + 6.0 + k * 9.0, 3.2, r.end.y + 0.1))), g)
+		_own(_mi("Window%d" % k, _box(Vector3(7.0, 4.0, 0.2)), _mat(Color(1.0, 0.85, 0.6), 0.1, 0.3, 1.6), Transform3D(Basis.IDENTITY, Vector3(r.position.x + 6.0 + k * 9.0, 3.2, r.end.y + 0.1))), g)
 	_label("BURGERS · FRIES · SHAKES", Vector3(c.x, 7.5, r.end.y + 0.6), Vector3(0, 0, 1), 110, Color(1, 0.9, 0.6), g)
 	# The drive-thru lane on the west side: menu board, speaker post, window.
 	_own(_mi("DriveThruWindow", _box(Vector3(0.2, 2.5, 4)), _mat(Color(0.7, 0.8, 0.85), 0.1, 0.3, 0.5), Transform3D(Basis.IDENTITY, Vector3(r.position.x - 0.1, 2.5, c.z))), g)
@@ -483,6 +494,7 @@ func _cab_ok(p: Vector3, basis: Basis, size: Vector3) -> bool:
 
 func _cabinet(kind: String, p: Vector3, basis: Basis, parent: Node) -> void:
 	var size := _cab_size(kind)
+	_cabs.append([kind, p, basis, size])
 	var i := _cab_n
 	var body_col: Color = [Color(0.1, 0.1, 0.12), Color(0.35, 0.08, 0.1), Color(0.08, 0.12, 0.3), Color(0.25, 0.25, 0.27)][i % 4]
 	var body_mat := _mat(body_col, 0.6)
@@ -805,7 +817,8 @@ func _table() -> void:
 	var cz := (T_SOUTH + T_NORTH) * 0.5
 	var width := T_SOUTH - T_NORTH
 	# The playfield deck, a little below the lanes.
-	var deck_mat := _mat(Color(0.12, 0.08, 0.3), 0.15, 0.1)
+	var deck_mat := ShaderMaterial.new()
+	deck_mat.shader = load("res://shaders/pinball_art.gdshader")
 	var deck := _solid_box("Playfield", Vector3(len + 2.0, 1.0, width), Transform3D(tilt, Vector3(cx, _ty(cx) - 0.6 - 0.5, cz)), deck_mat, g, "playfield")
 	deck.set_meta("surface", "playfield")
 	# The cabinet body under it, the wooden side rails with chrome tops.
@@ -1024,14 +1037,8 @@ func _stage() -> void:
 	var basis := Basis.looking_at(face, Vector3.UP)   # local -Z faces the road
 	_solid_box("StageFloor", Vector3(40, 2.0, 16), Transform3D(Basis.IDENTITY, c + Vector3(0, 1.0, 0)), _mat(Color(0.35, 0.2, 0.12), 0.8), g)
 	_solid_box("StageBack", Vector3(42, 14, 1.2), Transform3D(Basis.IDENTITY, c + Vector3(0, 7, -8.5)), _mat(Color(0.3, 0.1, 0.3)), g)
-	# A sagging canopy on four posts.
-	for x in [-20.0, 20.0]:
-		for z in [-8.0, 7.5]:
-			_solid_cyl("CanopyPost", 0.5, 12.0, c + Vector3(x, 6, z), _mat(Color(0.6, 0.55, 0.5), 0.5, 0.4), g)
-	_own(_mi("CanopyL", _box(Vector3(21, 0.4, 17)), _mat(Color(0.6, 0.15, 0.2), 0.9), Transform3D(Basis(Vector3.FORWARD, -0.06), c + Vector3(-10.3, 11.6, 0))), g)
-	_own(_mi("CanopyR", _box(Vector3(21, 0.4, 17)), _mat(Color(0.7, 0.6, 0.2), 0.9), Transform3D(Basis(Vector3.FORWARD, 0.1), c + Vector3(10.3, 11.2, 0))), g)
-	_own(_mi("CanopyTorn", _box(Vector3(6, 0.2, 5)), _mat(Color(0.6, 0.15, 0.2), 0.9), Transform3D(Basis(Vector3.RIGHT, 0.9), c + Vector3(-6, 9.6, 8.5))), g)
-	_label("SHOWTIME!", c + Vector3(0, 12.5, 8.6), face, 150, Color(1.0, 0.85, 0.3), g)
+	# (The sagging canopy went: the concept pass builds a castle round it.)
+	_label("SHOWTIME!", c + Vector3(0, 14.6, 8.9), face, 150, Color(1.0, 0.85, 0.3), g)
 	# Three animatronics: a bear drummer, a rabbit with a guitar, the jester.
 	_bear(c + Vector3(-12, 2.0, -1), basis, g)
 	_rabbit(c + Vector3(0, 2.0, 0), basis, g)
@@ -1134,3 +1141,462 @@ func _surroundings() -> void:
 		return _rect_dist(x, z, DEV) > 8.0
 	_trees(320, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, out, g, Color(0.2, 0.38, 0.13), Color(0.32, 0.5, 0.17), 8.0)
 	_trees(40, -150.0, -330.0, 170.0, 80.0, func(x, z, _gy): return _road_clear(x, z) > 10.0 and not ARCADE.grow(4.0).has_point(Vector2(x, z)) and not ROOM.grow(4.0).has_point(Vector2(x, z)) and not RESTAURANT.grow(4.0).has_point(Vector2(x, z)) and not Rect2(T_BACK - 20.0, T_NORTH - 6.0, T_FRONT - T_BACK + 26.0, T_SOUTH - T_NORTH + 12.0).has_point(Vector2(x, z)) and not Rect2(-50, -175, 50, 30).has_point(Vector2(x, z)) and (z > 40.0 or z < -280.0 or x > 140.0 or x < -120.0), g, Color(0.22, 0.4, 0.14), Color(0.3, 0.48, 0.18), 6.0)
+
+
+# ---------------------------------------------------------------- concept
+var _bulb_m: StandardMaterial3D
+var _star: ArrayMesh
+var _star_mats := {}
+var _block_mats: Array = []
+var _lamp_lights := 0
+const BLOCK_COLS := [Color(0.42, 0.18, 0.62), Color(0.12, 0.5, 0.55), Color(0.95, 0.72, 0.15), Color(0.8, 0.16, 0.16), Color(0.18, 0.3, 0.8), Color(0.2, 0.55, 0.25)]
+const STAR_ON := [Color(1.0, 0.8, 0.15), Color(1.0, 0.8, 0.15), Color(0.85, 0.12, 0.15), Color(1.0, 0.8, 0.15), Color(1.0, 0.8, 0.15), Color(1.0, 0.85, 0.2)]
+
+
+func _concept() -> void:
+	var g := _group("Concept")
+	_night()
+	_bulb_m = _mat(Color(1.0, 0.78, 0.42), 0.4, 0.0, 4.5)
+	_star = _star_mesh(1.0, 0.45, 0.14)
+	for c: Color in BLOCK_COLS:
+		_block_mats.append(_mat(c, 0.7))
+	_bulb_strings()
+	_flame_lamps(g)
+	_toy_blocks()
+	_star_balls()
+	_rocket_ride(Vector3(66, 0, -3))
+	_claw_machine(Vector3(24, 0, -5), Basis(Vector3.UP, PI), 2.2)
+	_castle_stage(g)
+	_arcade_dress(g)
+	_pit_netting()
+	_flush_parts(g)
+
+
+## Night: moonlight, a purple fill, the bulbs blooming.
+func _night() -> void:
+	var we := _root.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we:
+		var env := we.environment
+		env.ambient_light_color = Color(0.55, 0.42, 0.95)
+		env.ambient_light_sky_contribution = 0.3
+		env.fog_light_color = Color(0.16, 0.1, 0.3)
+		env.glow_intensity = 0.95
+		env.glow_bloom = 0.1
+		env.glow_hdr_threshold = 0.85
+	var sun := _root.get_node_or_null("Sun") as DirectionalLight3D
+	if sun:
+		sun.light_color = Color(0.62, 0.6, 1.0)
+
+
+## A flat five-pointed star in the XY plane, facing +Z, depth d.
+func _star_mesh(r_out: float, r_in: float, d: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rim: Array[Vector2] = []
+	for i in 10:
+		var a := PI * 0.5 + i * TAU / 10.0
+		var r := r_out if i % 2 == 0 else r_in
+		rim.append(Vector2(cos(a), sin(a)) * r)
+	for z: float in [d * 0.5, -d * 0.5]:
+		st.set_normal(Vector3(0, 0, signf(z)))
+		for i in 10:
+			var a := rim[i]
+			var b := rim[(i + 1) % 10]
+			if z > 0.0:
+				st.add_vertex(Vector3(0, 0, z))
+				st.add_vertex(Vector3(b.x, b.y, z))
+				st.add_vertex(Vector3(a.x, a.y, z))
+			else:
+				st.add_vertex(Vector3(0, 0, z))
+				st.add_vertex(Vector3(a.x, a.y, z))
+				st.add_vertex(Vector3(b.x, b.y, z))
+	for i in 10:
+		var a := rim[i]
+		var b := rim[(i + 1) % 10]
+		var n := Vector3(b.y - a.y, a.x - b.x, 0).normalized()
+		st.set_normal(n)
+		for v: Vector3 in [Vector3(a.x, a.y, d * 0.5), Vector3(b.x, b.y, d * 0.5), Vector3(b.x, b.y, -d * 0.5), Vector3(a.x, a.y, d * 0.5), Vector3(b.x, b.y, -d * 0.5), Vector3(a.x, a.y, -d * 0.5)]:
+			st.add_vertex(v)
+	return st.commit()
+
+
+func _star_mat(c: Color, emit := 0.0) -> StandardMaterial3D:
+	var key := "%s|%.2f" % [c, emit]
+	if not _star_mats.has(key):
+		_star_mats[key] = _mat(c, 0.5, 0.0, emit)
+	return _star_mats[key]
+
+
+## A star of radius r at p, facing n (its flat side out along n).
+func _star_at(p: Vector3, n: Vector3, r: float, mat: Material, spin := 0.0) -> void:
+	var z := n.normalized()
+	var up := Vector3.UP if absf(z.y) < 0.95 else Vector3.FORWARD
+	var x := up.cross(z).normalized()
+	var y := z.cross(x)
+	var b := Basis(x, y, z) * Basis(Vector3.BACK, spin)
+	_part(_star, mat, Transform3D(b.scaled(Vector3(r, r, r)), p))
+
+
+## Strings of warm bulbs along the tops of the barriers, the whole lap.
+func _bulb_strings() -> void:
+	var bulb := _sphere(0.14, 6)
+	var d := _nd("turn")
+	var d_end := _nd("front_exit", 6.0)
+	var ga := _nd("glass_a", -1.0)
+	var gb := _nd("glass_b", 1.0)
+	while d < d_end:
+		if d > ga and d < gb:
+			d = gb
+			continue
+		var f := _frame(d)
+		var up: Vector3 = f[3]
+		if up.y > 0.97:
+			var w := _width_at(d) * 0.5
+			for s: float in [-1.0, 1.0]:
+				var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (w + 0.2) + up * 1.52
+				_part(bulb, _bulb_m, Transform3D(Basis.IDENTITY, p))
+		d += 1.7
+
+
+## Black iron lamp posts with a flame in a glass lantern, alternating
+## sides outside the barriers (not in the arcade: the cabinets are there).
+func _flame_lamps(g: Node) -> void:
+	var iron := _mat(Color(0.08, 0.07, 0.09), 0.45, 0.6)
+	var flame := _mat(Color(1.0, 0.55, 0.15), 0.5, 0.0, 7.0)
+	var glass := _mat(Color(1.0, 0.82, 0.5, 0.35), 0.1, 0.0, 1.2)
+	var d := _nd("turn", 8.0)
+	var k := 0
+	while d < _nd("front_exit"):
+		var f := _frame(d)
+		var s := 1.0 if k % 2 == 0 else -1.0
+		var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 1.2)
+		var inside := ARCADE.grow(1.0).has_point(Vector2(p.x, p.z)) or ROOM.has_point(Vector2(p.x, p.z))
+		if (f[3] as Vector3).y > 0.97 and not inside and _road_clear(p.x, p.z) > 0.7:
+			var base := Vector3(p.x, p.y - 0.4, p.z)
+			_part(_cyl(0.13, 4.6, 0.09, 8), iron, Transform3D(Basis.IDENTITY, base + Vector3(0, 2.3, 0)))
+			_part(_cyl(0.32, 0.25, 0.32, 8), iron, Transform3D(Basis.IDENTITY, base + Vector3(0, 0.12, 0)))
+			_part(_box(Vector3(0.55, 0.75, 0.55)), glass, Transform3D(Basis.IDENTITY, base + Vector3(0, 4.95, 0)))
+			_part(_cyl(0.45, 0.35, 0.04, 4), iron, Transform3D(Basis(Vector3.UP, PI * 0.25), base + Vector3(0, 5.5, 0)))
+			_part(_cyl(0.13, 0.45, 0.0, 6), flame, Transform3D(Basis.IDENTITY, base + Vector3(0, 5.0, 0)))
+			if _lamp_lights < 34:
+				_light("FlameLamp%d" % _lamp_lights, base + Vector3(0, 4.9, 0), Color(1.0, 0.68, 0.38), 1.5, 12.0, g)
+				_lamp_lights += 1
+		d += 26.0
+		k += 1
+
+
+## Big wooden toy blocks, worn paint, a star (or two) on the sides,
+## sometimes stacked, out of the way of every road.
+func _toy_block(p: Vector3, s: float, yaw: float) -> void:
+	var ci := rng.randi() % BLOCK_COLS.size()
+	var b := Basis(Vector3.UP, yaw)
+	_part(_box(Vector3(s, s, s)), _block_mats[ci], Transform3D(b, p + Vector3(0, s * 0.5, 0)))
+	var sm := _star_mat(STAR_ON[ci], 0.25)
+	for n: Vector3 in [b.z, -b.x, b.x, -b.z]:
+		if rng.randf() < 0.55:
+			_star_at(p + Vector3(0, s * 0.5, 0) + n * (s * 0.5 + 0.03), n, s * 0.3, sm, rng.randf() * 0.6)
+
+
+func _toy_blocks() -> void:
+	var table := Rect2(T_BACK - 22.0, T_NORTH - 8.0, T_FRONT - T_BACK + 28.0, T_SOUTH - T_NORTH + 16.0)
+	var stage := Rect2(-52, -178, 54, 30)
+	var stalls := Rect2(-130, -10, 132, 64)
+	var n := 0
+	for _tries in 6000:
+		if n >= 150:
+			break
+		var x := rng.randf_range(DEV.position.x - 10.0, DEV.end.x + 10.0)
+		var z := rng.randf_range(DEV.position.y - 10.0, DEV.end.y + 10.0)
+		var c := _road_clear(x, z)
+		if c < 3.5 or c > 28.0:
+			continue
+		var q := Vector2(x, z)
+		if ARCADE.grow(2.0).has_point(q) or ROOM.grow(2.0).has_point(q) or RESTAURANT.grow(4.0).has_point(q) or table.has_point(q) or stage.has_point(q) or stalls.has_point(q):
+			continue
+		var s := rng.randf_range(2.2, 4.5)
+		var gy := _ground_at(x, z)
+		var yaw := rng.randf() * TAU
+		_toy_block(Vector3(x, gy, z), s, yaw)
+		if rng.randf() < 0.3:
+			var s2 := s * rng.randf_range(0.5, 0.8)
+			_toy_block(Vector3(x, gy + s, z) + Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3)) * s, s2, yaw + rng.randf_range(-0.6, 0.6))
+		n += 1
+
+
+## Giant toy balls: yellow, a blue band, red stars.
+func _star_balls() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/star_ball.gdshader")
+	var n := 0
+	for _tries in 3000:
+		if n >= 7:
+			break
+		var x := rng.randf_range(DEV.position.x, DEV.end.x)
+		var z := rng.randf_range(DEV.position.y, DEV.end.y)
+		var r := rng.randf_range(2.5, 4.5)
+		var c := _road_clear(x, z)
+		var q := Vector2(x, z)
+		if c < r + 3.0 or c > r + 14.0:
+			continue
+		if ARCADE.grow(r + 1.0).has_point(q) or ROOM.grow(r + 1.0).has_point(q) or RESTAURANT.grow(r + 2.0).has_point(q) or Rect2(T_BACK - 22.0, T_NORTH - 8.0, T_FRONT - T_BACK + 28.0, T_SOUTH - T_NORTH + 16.0).has_point(q) or Rect2(-130, -10, 132, 64).has_point(q):
+			continue
+		var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.4, 0.4))
+		_part(_sphere(1.0, 24), m, Transform3D(b.scaled(Vector3(r, r, r)), Vector3(x, _ground_at(x, z) + r * 0.96, z)))
+		n += 1
+
+
+## The kiddie rocket ride from the concept, out front by the arcade.
+func _rocket_ride(p: Vector3) -> void:
+	if _road_clear(p.x, p.z) < 6.0:
+		return
+	var white := _mat(Color(0.92, 0.9, 0.86), 0.5)
+	var red := _mat(Color(0.82, 0.12, 0.14), 0.45)
+	var gold := _mat(Color(0.95, 0.7, 0.2), 0.3, 0.8)
+	var blue := _mat(Color(0.3, 0.6, 1.0), 0.1, 0.0, 2.0)
+	_part(_cyl(3.4, 0.7, 3.6, 20), _mat(Color(0.4, 0.15, 0.6), 0.6), Transform3D(Basis.IDENTITY, p + Vector3(0, 0.35, 0)))
+	for k in 16:
+		var a := k * TAU / 16.0
+		_part(_sphere(0.14, 6), _bulb_m, Transform3D(Basis.IDENTITY, p + Vector3(cos(a) * 3.45, 0.75, sin(a) * 3.45)))
+	_part(_cyl(1.7, 7.5, 1.7, 18), white, Transform3D(Basis.IDENTITY, p + Vector3(0, 4.45, 0)))
+	_part(_cyl(1.75, 1.2, 1.75, 18), red, Transform3D(Basis.IDENTITY, p + Vector3(0, 2.2, 0)))
+	_part(_cyl(1.7, 3.6, 0.0, 18), red, Transform3D(Basis.IDENTITY, p + Vector3(0, 10.0, 0)))
+	_part(_sphere(0.3, 8), gold, Transform3D(Basis.IDENTITY, p + Vector3(0, 11.9, 0)))
+	for k in 3:
+		var a := k * TAU / 3.0
+		var o := Vector3(cos(a), 0, sin(a))
+		var fin := PrismMesh.new()
+		fin.size = Vector3(2.4, 3.2, 0.3)
+		fin.left_to_right = 0.0
+		_part(fin, red, Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.UP, PI), p + o * 2.3 + Vector3(0, 2.1, 0)))
+	for k in 3:
+		var a := PI * 0.5 + (k - 1) * 0.9
+		var o := Vector3(cos(a), 0, sin(a))
+		var yy := 5.0 + (k % 2) * 1.6
+		_part(_cyl(0.75, 0.2, 0.75, 16), gold, Transform3D(Basis.looking_at(o, Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5), p + o * 1.68 + Vector3(0, yy, 0)))
+		_part(_cyl(0.55, 0.22, 0.55, 16), blue, Transform3D(Basis.looking_at(o, Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5), p + o * 1.72 + Vector3(0, yy, 0)))
+	_solid_cyl("RocketRide", 1.8, 9.0, p + Vector3(0, 4.5, 0), white, _group("RocketRideBody")).visible = false
+
+
+## A claw machine full of teddy bears, pink neon round the glass.
+func _claw_machine(p: Vector3, b: Basis, s: float) -> void:
+	if _road_clear(p.x, p.z) < 2.5 * s:
+		return
+	var body := _mat(Color(0.75, 0.1, 0.2), 0.5)
+	var neon := _mat(Color(1.0, 0.3, 0.85), 0.4, 0.0, 4.0)
+	var glass := _mat(Color(0.85, 0.9, 1.0, 0.18), 0.05)
+	var w := 2.6 * s
+	_part(_box(Vector3(w, 1.6 * s, w)), body, Transform3D(b, p + Vector3(0, 0.8 * s, 0)))
+	_part(_box(Vector3(w - 0.1, 2.2 * s, w - 0.1)), glass, Transform3D(b, p + Vector3(0, 2.7 * s, 0)))
+	_part(_box(Vector3(w + 0.1, 0.7 * s, w + 0.1)), body, Transform3D(b, p + Vector3(0, 4.15 * s, 0)))
+	_part(_box(Vector3(w * 0.8, 0.35 * s, 0.05)), _mat(Color(1.0, 0.85, 0.3), 0.4, 0.0, 2.5), Transform3D(b, p + b * Vector3(0, 4.15 * s, -w * 0.5 - 0.06)))
+	for cx: float in [-0.5, 0.5]:
+		for cz: float in [-0.5, 0.5]:
+			_part(_box(Vector3(0.08 * s, 2.3 * s, 0.08 * s)), neon, Transform3D(b, p + b * Vector3(cx * w, 2.7 * s, cz * w)))
+	for cz: float in [-0.5, 0.5]:
+		_part(_box(Vector3(w, 0.08 * s, 0.08 * s)), neon, Transform3D(b, p + b * Vector3(0, 3.8 * s, cz * w)))
+		_part(_box(Vector3(0.08 * s, 0.08 * s, w)), neon, Transform3D(b, p + b * Vector3(cz * w, 3.8 * s, 0)))
+	for k in 7:
+		var bp := p + b * Vector3(rng.randf_range(-0.8, 0.8) * s, 1.6 * s + 0.25 * s * (k % 2), rng.randf_range(-0.8, 0.8) * s)
+		_teddy(bp, s * 0.32, [Color(0.85, 0.6, 0.35), Color(0.95, 0.5, 0.65), Color(0.95, 0.85, 0.7)][k % 3], b * Basis(Vector3.UP, rng.randf_range(-1.0, 1.0)))
+	_beam(p + Vector3(0, 3.75 * s, 0), p + Vector3(0, 3.1 * s, 0), 0.05 * s, _mat(Color(0.8, 0.8, 0.85), 0.3, 0.9))
+	_part(_cyl(0.25 * s, 0.3 * s, 0.1 * s, 8), _mat(Color(0.8, 0.8, 0.85), 0.3, 0.9), Transform3D(Basis.IDENTITY, p + Vector3(0, 3.0 * s, 0)))
+	_solid_box("ClawMachine", Vector3(w, 4.5 * s, w), Transform3D(b, p + Vector3(0, 2.25 * s, 0)), body, _group("ClawMachineBody")).visible = false
+
+
+func _teddy(p: Vector3, s: float, c: Color, b: Basis) -> void:
+	var m := _star_mat(c)
+	_part(_sphere(1.0, 8), m, Transform3D(Basis.from_scale(Vector3(0.9, 1.0, 0.8) * s), p))
+	_part(_sphere(0.7, 8), m, Transform3D(Basis.from_scale(Vector3.ONE * s), p + Vector3(0, 1.4 * s, 0)))
+	for sx: float in [-1.0, 1.0]:
+		_part(_sphere(0.28, 6), m, Transform3D(Basis.from_scale(Vector3.ONE * s), p + b * Vector3(sx * 0.5 * s, 1.95 * s, 0)))
+		_part(_sphere(0.35, 6), m, Transform3D(Basis.from_scale(Vector3.ONE * s), p + b * Vector3(sx * 0.9 * s, 0.2 * s, -0.2 * s)))
+	_part(_sphere(0.28, 6), _star_mat(Color(0.95, 0.88, 0.78)), Transform3D(Basis.from_scale(Vector3.ONE * s), p + b * Vector3(0, 1.3 * s, -0.6 * s)))
+
+
+## The animatronic stage becomes the concept's castle: cream stone towers
+## with purple spires and star banners, battlements, red curtains, and a
+## marquee arch of bulbs round the stage.
+func _castle_stage(g0: Node) -> void:
+	var g := _group("Castle", g0)
+	var c := Vector3(-25, 0, -162)
+	var stone := _blocks(Color(0.88, 0.8, 0.66), Color(0.8, 0.72, 0.6), Color(0.55, 0.48, 0.4), Vector2(1.6, 0.8), 0.05)
+	var spire := _mat(Color(0.42, 0.16, 0.6), 0.6)
+	var banner := _mat(Color(0.4, 0.12, 0.55), 0.85)
+	var curtain := _mat(Color(0.6, 0.05, 0.08), 0.85)
+	var gold := _mat(Color(0.95, 0.72, 0.2), 0.35, 0.7)
+	var star := _star_mat(Color(1.0, 0.82, 0.2), 0.6)
+	# The wall behind the stage, with battlements.
+	_part(_box(Vector3(44, 16, 2.4)), stone, Transform3D(Basis.IDENTITY, c + Vector3(0, 8, -9.4)))
+	var x := -21.0
+	while x <= 21.0:
+		_part(_box(Vector3(1.8, 1.6, 2.4)), stone, Transform3D(Basis.IDENTITY, c + Vector3(x, 16.8, -9.4)))
+		x += 3.5
+	# Towers either side.
+	for sx: float in [-1.0, 1.0]:
+		var t := c + Vector3(sx * 22.0, 0, -2.0)
+		# (Pulled in toward the stage until it's clear of the ramp and loops.)
+		for _i in 6:
+			var ok := true
+			for cx: float in [-3.5, 3.5]:
+				for cz: float in [-3.5, 3.5]:
+					if _road_clear(t.x + cx, t.z + cz) < 1.5:
+						ok = false
+			if ok:
+				break
+			t.x -= sx
+		_solid_box("Tower", Vector3(7, 22, 7), Transform3D(Basis.IDENTITY, t + Vector3(0, 11, 0)), stone, g)
+		for k in 4:
+			var a := k * PI * 0.5
+			var o := Vector3(cos(a), 0, sin(a))
+			for j in 2:
+				var side := Vector3(-o.z, 0, o.x)
+				_part(_box(Vector3(1.4, 1.6, 1.4)), stone, Transform3D(Basis.IDENTITY, t + o * 3.0 + side * (-1.8 + j * 3.6) + Vector3(0, 22.8, 0)))
+		_part(_cyl(4.2, 9.0, 0.0, 12), spire, Transform3D(Basis.IDENTITY, t + Vector3(0, 27.0, 0)))
+		_beam(t + Vector3(0, 31.0, 0), t + Vector3(0, 35.0, 0), 0.08, gold, 4)
+		_part(_box(Vector3(0.05, 1.2, 2.0)), _mat(Color(0.95, 0.75, 0.2), 0.8), Transform3D(Basis.IDENTITY, t + Vector3(0, 34.3, 1.0)))
+		# A long purple banner with a gold star on the road side.
+		_part(_box(Vector3(3.6, 9.0, 0.15)), banner, Transform3D(Basis.IDENTITY, t + Vector3(0, 15.0, 3.6)))
+		var tip := PrismMesh.new()
+		tip.size = Vector3(3.6, 1.6, 0.15)
+		_part(tip, banner, Transform3D(Basis(Vector3.FORWARD, PI), t + Vector3(0, 9.7, 3.6)))
+		_star_at(t + Vector3(0, 16.0, 3.72), Vector3(0, 0, 1), 1.2, star)
+		_part(_box(Vector3(4.2, 0.3, 0.3)), gold, Transform3D(Basis.IDENTITY, t + Vector3(0, 19.6, 3.65)))
+		# Arrow slits.
+		for y: float in [6.0, 12.0]:
+			_part(_box(Vector3(0.5, 1.8, 0.1)), _mat(Color(1.0, 0.75, 0.4), 0.5, 0.0, 2.0), Transform3D(Basis.IDENTITY, t + Vector3(sx * -1.6, y, 3.52)))
+		_light("TowerGlow%d" % int(sx), t + Vector3(0, 8.0, 6.0), Color(1.0, 0.55, 0.3), 1.6, 16.0, g)
+	# Curtains: folds either side of the stage opening and a valance.
+	for sx: float in [-1.0, 1.0]:
+		for k in 5:
+			var fx := sx * (15.5 + k * 0.85)
+			_part(_cyl(0.5, 12.0, 0.45, 8), curtain, Transform3D(Basis.IDENTITY, c + Vector3(fx, 8.0, -6.8 + (k % 2) * 0.35)))
+		_beam(c + Vector3(sx * 15.8, 6.0, -6.0), c + Vector3(sx * 19.0, 6.5, -6.2), 0.12, gold, 5)
+	for k in 30:
+		_part(_cyl(0.42, 2.2 + (k % 2) * 0.5, 0.42, 8), curtain, Transform3D(Basis.IDENTITY, c + Vector3(-18.0 + k * 1.24, 13.2 - (k % 2) * 0.25, -6.4)))
+	# The marquee arch: a gold frame and a ring of bulbs.
+	var arch: Array[Vector3] = []
+	for i in 41:
+		var t := float(i) / 40.0
+		var a := PI * t
+		arch.append(c + Vector3(-cos(a) * 19.0, 2.4 + sin(a) * 13.5, 8.4))
+	for i in arch.size() - 1:
+		_beam(arch[i], arch[i + 1], 0.35, gold, 6)
+		_part(_sphere(0.22, 6), _bulb_m, Transform3D(Basis.IDENTITY, arch[i] + Vector3(0, 0, 0.32)))
+	for sx: float in [-1.0, 1.0]:
+		_part(_box(Vector3(1.0, 2.4, 1.0)), gold, Transform3D(Basis.IDENTITY, c + Vector3(sx * 19.0, 1.2, 8.4)))
+	# Stars hanging over the stage, and a footlight strip.
+	for k in 7:
+		var sp := c + Vector3(-15.0 + k * 5.0, 10.5 + (k % 3) * 1.2, 2.0)
+		_beam(sp, sp + Vector3(0, 14.0 - sp.y + c.y + 2.0, 0), 0.02, _mat(Color(0.1, 0.1, 0.1)), 3)
+		_star_at(sp, Vector3(0, 0, 1), 0.9, _star_mat([Color(1.0, 0.8, 0.2), Color(0.75, 0.35, 1.0)][k % 2], 1.5), k * 0.3)
+	for k in 26:
+		_part(_sphere(0.16, 6), _bulb_m, Transform3D(Basis.IDENTITY, c + Vector3(-19.0 + k * 1.52, 2.15, 7.8)))
+
+
+## Inside the arcade: hanging stars, pendant lamps over the road, a disco
+## ball over the dance machine, neon trim on the cabinets, and tall
+## windows onto the night trees.
+func _arcade_dress(g: Node) -> void:
+	var a := ARCADE
+	var cord := _mat(Color(0.05, 0.05, 0.06), 0.8)
+	var n := 0
+	for _tries in 800:
+		if n >= 46:
+			break
+		var x := rng.randf_range(a.position.x + 3.0, a.end.x - 3.0)
+		var z := rng.randf_range(a.position.y + 3.0, a.end.y - 3.0)
+		var y := rng.randf_range(6.2, 8.6)
+		var col: Color = [Color(1.0, 0.8, 0.2), Color(0.7, 0.35, 1.0), Color(1.0, 0.35, 0.7)][n % 3]
+		_beam(Vector3(x, y + 0.9, z), Vector3(x, 10.0, z), 0.02, cord, 3)
+		_star_at(Vector3(x, y, z), Vector3(cos(n * 1.7), 0, sin(n * 1.7)), rng.randf_range(0.6, 1.1), _star_mat(col, 1.2), rng.randf() * 0.5)
+		n += 1
+	# Pendant lamps along both passes.
+	var shade := _mat(Color(0.35, 0.12, 0.5), 0.35, 0.6)
+	var bulb := _mat(Color(1.0, 0.8, 0.5), 0.3, 0.0, 6.0)
+	for span in [["arcade_door", "glass_a"], ["svc_door", "front_exit"]]:
+		var d := _nd(span[0], 8.0)
+		var k := 0
+		while d < _nd(span[1]) - 4.0:
+			var f := _frame(d)
+			var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * (_width_at(d) * 0.28 * (1.0 if k % 2 else -1.0))
+			_beam(Vector3(p.x, 7.6, p.z), Vector3(p.x, 10.0, p.z), 0.03, cord, 3)
+			_part(_cyl(0.2, 0.9, 1.1, 12), shade, Transform3D(Basis.IDENTITY, Vector3(p.x, 7.2, p.z)))
+			_part(_sphere(0.3, 8), bulb, Transform3D(Basis.IDENTITY, Vector3(p.x, 6.75, p.z)))
+			d += 11.0
+			k += 1
+	# The disco ball over the dance machine, throwing coloured specks.
+	var dd := _nd("dance")
+	var df := _frame(dd)
+	var dp: Vector3 = (df[0] as Vector3) + (df[2] as Vector3) * (_width_at(dd) * 0.5 + 5.0)
+	var ball := Vector3(dp.x, 7.4, dp.z)
+	_beam(ball + Vector3(0, 1.2, 0), Vector3(ball.x, 10.0, ball.z), 0.04, cord, 3)
+	_part(_sphere(1.3, 18), _mat(Color(0.85, 0.85, 0.9), 0.05, 1.0), Transform3D(Basis.IDENTITY, ball))
+	for k in 70:
+		var v := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
+		_part(_box(Vector3(0.22, 0.22, 0.04)), _star_mat([Color(1.0, 1.0, 1.0), Color(0.6, 0.8, 1.0), Color(1.0, 0.6, 0.9)][k % 3], 3.0), Transform3D(Basis.looking_at(v, Vector3.UP if absf(v.y) < 0.95 else Vector3.FORWARD), ball + v * 1.31))
+	_light("DiscoPink", ball + Vector3(0, -1.5, 0), Color(1.0, 0.35, 0.8), 1.6, 14.0, g)
+	# Neon trim on the cabinets, claws with teddies.
+	for cab in _cabs:
+		var kind: String = cab[0]
+		var p: Vector3 = cab[1]
+		var b: Basis = cab[2]
+		var sz: Vector3 = cab[3]
+		var col: Color = [Color(1.0, 0.3, 0.85), Color(0.25, 0.9, 1.0), Color(0.7, 0.4, 1.0), Color(1.0, 0.75, 0.2)][int(absf(p.x + p.z)) % 4]
+		var m := _star_mat(col, 3.5)
+		if kind == "claw":
+			for cx: float in [-0.5, 0.5]:
+				for cz: float in [-0.5, 0.5]:
+					_part(_box(Vector3(0.07, 2.1, 0.07)), m, Transform3D(b, p + b * Vector3(cx * sz.x, 2.65, cz * sz.z)))
+			for k in 4:
+				_teddy(p + b * Vector3(-0.7 + (k % 2) * 1.4, 1.75, -0.4 + (k / 2) * 0.8), 0.28, [Color(0.85, 0.6, 0.35), Color(0.95, 0.5, 0.65)][k % 2], b)
+		elif kind != "pinball":
+			for sx: float in [-0.5, 0.5]:
+				_part(_box(Vector3(0.06, sz.y - 0.4, 0.06)), m, Transform3D(b, p + b * Vector3(sx * sz.x, sz.y * 0.5, -sz.z * 0.5 - 0.03)))
+	# Tall windows on the side walls: night sky and dark trees outside.
+	var view := ShaderMaterial.new()
+	view.shader = load("res://shaders/window_view.gdshader")
+	view.set_shader_parameter("sky_top", Color(0.04, 0.05, 0.16))
+	view.set_shader_parameter("sky_low", Color(0.2, 0.18, 0.42))
+	view.set_shader_parameter("leaf_lo", Color(0.01, 0.015, 0.03))
+	view.set_shader_parameter("leaf_hi", Color(0.05, 0.08, 0.14))
+	var frame := _mat(Color(0.12, 0.08, 0.16), 0.5, 0.3)
+	for spec in [[a.end.x - 0.65, -1.0, [-26.0, -56.0, -68.0, -96.0]], [a.position.x + 0.65, 1.0, [-46.0, -58.0, -94.0]]]:
+		var wx: float = spec[0]
+		var inward: float = spec[1]
+		for wz: float in spec[2]:
+			var face := Basis.looking_at(Vector3(-inward, 0, 0), Vector3.UP)   # quad faces +Z: turn it inward
+			var q := QuadMesh.new()
+			q.size = Vector2(6.0, 6.5)
+			_part(q, view, Transform3D(Basis(Vector3.UP, PI * 0.5 * inward), Vector3(wx, 4.6, wz)))
+			for k in 3:
+				_part(_box(Vector3(0.2, 6.9, 0.25)), frame, Transform3D(face, Vector3(wx + inward * 0.05, 4.6, wz - 3.0 + k * 3.0)))
+			for y: float in [1.35, 4.6, 7.85]:
+				_part(_box(Vector3(0.2, 0.25, 6.2)), frame, Transform3D(Basis.IDENTITY, Vector3(wx + inward * 0.05, y, wz)))
+
+
+## Netting round the ball pit, on striped posts (gaps where the road is).
+func _pit_netting() -> void:
+	var net := ShaderMaterial.new()
+	net.shader = load("res://shaders/net.gdshader")
+	var posts := [_mat(Color(0.95, 0.75, 0.15), 0.6), _mat(Color(0.45, 0.18, 0.62), 0.6)]
+	var corners := [Vector3(PIT.position.x, 0, PIT.position.y), Vector3(PIT.end.x, 0, PIT.position.y), Vector3(PIT.end.x, 0, PIT.end.y), Vector3(PIT.position.x, 0, PIT.end.y)]
+	var k := 0
+	for i in 4:
+		var a: Vector3 = corners[i]
+		var b: Vector3 = corners[(i + 1) % 4]
+		var l := a.distance_to(b)
+		var nseg := int(ceil(l / 4.0))
+		for j in nseg:
+			var p0 := a.lerp(b, float(j) / nseg)
+			var p1 := a.lerp(b, float(j + 1) / nseg)
+			var mid := (p0 + p1) * 0.5
+			if _road_clear(mid.x, mid.z) < 1.2 or _road_clear(p0.x, p0.z) < 1.0:
+				continue
+			_part(_cyl(0.16, 3.4, 0.16, 8), posts[k % 2], Transform3D(Basis.IDENTITY, p0 + Vector3(0, 1.7, 0)))
+			_part(_sphere(0.24, 8), posts[(k + 1) % 2], Transform3D(Basis.IDENTITY, p0 + Vector3(0, 3.45, 0)))
+			var q := QuadMesh.new()
+			q.size = Vector2(p0.distance_to(p1), 3.0)
+			var dir := (p1 - p0).normalized()
+			_part(q, net, Transform3D(Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), mid + Vector3(0, 1.75, 0)))
+			_beam(p0 + Vector3(0, 3.25, 0), p1 + Vector3(0, 3.25, 0), 0.06, posts[1], 4)
+			k += 1
