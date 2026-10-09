@@ -198,6 +198,7 @@ func _ready() -> void:
 
 	hud.retry_pressed.connect(restart)
 	hud.reset_pressed.connect(func(): if state == State.RACING: car.respawn())
+	hud.replay_pressed.connect(func(): _start_replay(false))
 	car.respawned.connect(func(): humans[0].off_time = 0.0)
 	hud.menu_pressed.connect(go_to_menu)
 	hud.set_track(track_name, laps, _best_lap)
@@ -835,7 +836,7 @@ func _physics_process(delta: float) -> void:
 ## The old single-player fields (other scripts and the tests read them).
 ## The finishing order fills in as the others cross the line: wait for them
 ## (at most REPLAY_WAIT seconds), then RESULTS_HOLD more, then the replay.
-const REPLAY_WAIT := 20.0
+const REPLAY_WAIT := 12.0
 
 func _wait_for_field(waited := 0.0) -> void:
 	if not is_inside_tree():
@@ -847,12 +848,18 @@ func _wait_for_field(waited := 0.0) -> void:
 	get_tree().create_timer(1.0).timeout.connect(_wait_for_field.bind(waited + 1.0))
 
 
-func _start_replay() -> void:
-	if not is_inside_tree() or _replay == null or _replay.playing:
+var _replay_seen := false
+
+## (auto: the timed start after the results; skipped once it's been seen.)
+func _start_replay(auto := true) -> void:
+	if not is_inside_tree() or _replay == null or _replay.playing or state != State.FINISHED:
 		return
+	if auto and _replay_seen:
+		return
+	_replay_seen = true
 	if not _replay.done.is_connected(_after_replay):
 		_replay.done.connect(_after_replay)
-	_replay.play(car, get_parent() as Node3D)
+	_replay.play(car, get_parent() as Node3D, _standings_lines())
 
 
 func _after_replay() -> void:
@@ -869,7 +876,7 @@ func _sync_p1() -> void:
 
 ## The replay (RaceReplay): recorded from GO; plays this long after the
 ## finishing order goes up (single player).
-const RESULTS_HOLD := 6.0
+const RESULTS_HOLD := 3.0
 var _replay: RaceReplay
 
 

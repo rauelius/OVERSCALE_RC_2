@@ -9,6 +9,7 @@ signal menu_pressed
 signal reset_pressed
 ## Grand Prix: "Next race" (or "Final standings") on the results.
 signal gp_next_pressed
+signal replay_pressed
 
 const GOOD := Color(0.35, 1.0, 0.45)
 const BAD := Color(1.0, 0.35, 0.3)
@@ -153,6 +154,7 @@ func _ready() -> void:
 	_finish_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(fbox, "Race again", func(): retry_pressed.emit())
 	_button(fbox, "Track select", func(): menu_pressed.emit())
+	_button(fbox, "Watch replay", func(): replay_pressed.emit())
 	_finish.visible = false
 	# The winner's victory pose, left of the results.
 	_victory = TextureRect.new()
@@ -449,8 +451,15 @@ func show_gp_results(cup: Dictionary, race_index: int, results: Array, standings
 	quit.position = Vector2(470, 560)
 	quit.add_theme_font_size_override("font_size", 28)
 	quit.pressed.connect(func(): menu_pressed.emit())
+	var watch := PRUI.menu_button(root, "WATCH REPLAY", 300.0)
+	watch.position = Vector2(300, 500)
+	watch.add_theme_font_size_override("font_size", 24)
+	watch.pressed.connect(func(): replay_pressed.emit())
 	next.focus_neighbor_right = next.get_path_to(quit)
 	quit.focus_neighbor_left = quit.get_path_to(next)
+	next.focus_neighbor_top = next.get_path_to(watch)
+	quit.focus_neighbor_top = quit.get_path_to(watch)
+	watch.focus_neighbor_bottom = watch.get_path_to(next)
 	next.grab_focus.call_deferred()
 	_victory.visible = false
 	_victory_label.visible = false

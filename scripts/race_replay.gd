@@ -74,7 +74,7 @@ func frames() -> int:
 
 
 ## Plays the recording, following `focus_car`, in `world` (the track).
-func play(focus_car: RCCar, world: Node3D) -> void:
+func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> void:
 	if frames() < RATE * 3.0:
 		done.emit()
 		return
@@ -113,6 +113,18 @@ func play(focus_car: RCCar, world: Node3D) -> void:
 	hint.position = Vector2(40, -60)
 	hint.offset_top = -60
 	hint.offset_bottom = -30
+	# The finishing order, small, in the top right corner.
+	if not standings.is_empty():
+		var box := PRUI.panel(_overlay, Rect2(0, 0, 330, 34 + standings.size() * 26), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
+		box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		box.offset_left = -360
+		box.offset_top = 24
+		box.offset_right = -30
+		box.offset_bottom = 24 + 34 + standings.size() * 26
+		box.modulate.a = 0.9
+		for i in standings.size():
+			var l := PRUI.label(box, standings[i], 19, "heavy", Color(1, 1, 1, 0.92))
+			l.position = Vector2(18, 14 + i * 26)
 	_black = ColorRect.new()
 	_black.color = Color(0, 0, 0, 1)
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
