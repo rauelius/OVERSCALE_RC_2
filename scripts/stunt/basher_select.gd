@@ -9,10 +9,10 @@ const LEVELS := [
 	{"id": "mall", "name": "Meriden Square Mall", "target": 20000, "scene": "res://scenes/basher/mall.tscn"},
 	{"id": "meriden_skatepark", "name": "Meriden Skatepark", "target": 25000, "scene": "res://scenes/basher/meriden_skatepark.tscn"},
 	{"id": "east_haven", "name": "East Haven", "target": 30000, "scene": "res://scenes/basher/east_haven.tscn"},
-	{"id": "daffodil", "name": "Daffodil Festival", "target": 35000, "scene": ""},
-	{"id": "cheshire_skatepark", "name": "Cheshire Skatepark", "target": 40000, "scene": ""},
-	{"id": "orange", "name": "Streets of Orange", "target": 45000, "scene": ""},
-	{"id": "twain", "name": "The Mark Twain House and Museum", "target": 50000, "scene": ""},
+	{"id": "daffodil", "name": "Daffodil Festival", "target": 35000, "scene": "res://scenes/basher/daffodil.tscn"},
+	{"id": "cheshire_skatepark", "name": "Cheshire Skatepark", "target": 40000, "scene": "res://scenes/basher/cheshire_skatepark.tscn"},
+	{"id": "orange", "name": "Streets of Orange", "target": 45000, "scene": "res://scenes/basher/orange.tscn"},
+	{"id": "twain", "name": "The Mark Twain House and Museum", "target": 50000, "scene": "res://scenes/basher/twain.tscn"},
 ]
 
 
