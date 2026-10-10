@@ -6,8 +6,8 @@ extends Control
 
 const ARENAS := [
 	{"id": "rooftop", "name": "Meriden Square Mall", "title": "Condemned", "scene": "res://scenes/battle/rooftop.tscn"},
-	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Suicide Slide", "scene": ""},
-	{"id": "washington_park", "name": "Washington Park", "title": "Monumental Disaster", "scene": ""},
+	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Suicide Slide", "scene": "res://scenes/battle/missile_site.tscn"},
+	{"id": "washington_park", "name": "Washington Park", "title": "Monumental Disaster", "scene": "res://scenes/battle/washington_park.tscn"},
 	{"id": "trailer_park", "name": "Groton Trailer Park", "title": "Fire Walk", "scene": ""},
 	{"id": "hartford", "name": "Hartford", "title": "The Big Leap", "scene": ""},
 	{"id": "powder_ridge", "name": "Powder Ridge", "title": "The Drop Zone", "scene": ""},

@@ -5,8 +5,8 @@ extends Control
 
 const LEVELS := [
 	{"id": "airport", "name": "Meriden Markham Municipal Airport", "target": 10000, "scene": "res://scenes/basher/airport.tscn"},
-	{"id": "high_school", "name": "Meriden Spartans High School", "target": 15000, "scene": ""},
-	{"id": "mall", "name": "Meriden Square Mall", "target": 20000, "scene": ""},
+	{"id": "high_school", "name": "Meriden Spartans High School", "target": 15000, "scene": "res://scenes/basher/high_school.tscn"},
+	{"id": "mall", "name": "Meriden Square Mall", "target": 20000, "scene": "res://scenes/basher/mall.tscn"},
 	{"id": "meriden_skatepark", "name": "Meriden Skatepark", "target": 25000, "scene": ""},
 	{"id": "east_haven", "name": "East Haven", "target": 30000, "scene": ""},
 	{"id": "daffodil", "name": "Daffodil Festival", "target": 35000, "scene": ""},
