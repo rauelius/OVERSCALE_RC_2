@@ -46,8 +46,11 @@ var _t := 0.0
 var _count_shown := 0
 var _kickoff_touched := false
 var _demo := {}         # car -> seconds until it's back
+var _demo_guard := {}   # car -> seconds of protection after spawning
+var _demo_contacts: Array = []
 var _overlay: Control
 var _role_t := 0.0
+var _attackers := {}     # retain the attacker until another car is clearly closer
 var _drill := 0
 var _autoplay := OS.has_environment("SOC_AUTOPLAY")
 var _tags := {}         # car -> its team marker
@@ -61,6 +64,8 @@ func _ready() -> void:
 
 func _setup() -> void:
 	var world := get_parent()
+	F.add_goal_transitions(world)
+	F.round_goal_interiors(world)
 	# The pads.
 	for p: Array in F.pads():
 		var pad := SocPad.new()
@@ -160,6 +165,9 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 	c.add_child(rig)
 	rigs[c] = rig
 	teams[c] = team
+	c.rammed.connect(func(other: Node, closing: float):
+		if other is RCCar and c.speed >= SocRig.BOOST_BASE * 0.97:
+			_demo_contacts.append([c, other, closing]))
 	if c.bot:
 		var ai := SocAI.new()
 		ai.name = "SocAI"
@@ -197,6 +205,8 @@ func _kickoff(first := false) -> void:
 	_t = 3.0 if not first else 4.5
 	_count_shown = 4
 	_kickoff_touched = false
+	_attackers.clear()
+	_role_t = 0.0
 	ball.reset_to(Vector3(0, SocBall.RADIUS + 0.05, 0))
 	ball.freeze = true
 	for p in pads:
@@ -224,11 +234,14 @@ func _place(c: RCCar, at: Vector3) -> void:
 	c.global_transform = xf
 	c.set_respawn_point(xf)
 	c.freeze()
+	if rigs.has(c):
+		(rigs[c] as SocRig).reset_motion()
 	c.visible = true
 	c.controls_enabled = false
 	c._set_boost(33.0)
 	c.process_mode = Node.PROCESS_MODE_INHERIT
 	_demo.erase(c)
+	_demo_guard[c] = 2.0
 
 
 func _physics_process(delta: float) -> void:
@@ -282,8 +295,9 @@ func _tick_play(delta: float) -> void:
 				zero_ball = true
 				_play("finish", -4.0)
 				# Ball on the floor right now: it's over.
-				if ball.global_position.y < SocBall.RADIUS + 0.4:
+				if ball.on_main_floor():
 					_on_ball_floor()
+					return
 			hud.set_clock(time_left, false, zero_ball)
 	_tick_pads()
 	_tick_roles(delta)
@@ -349,6 +363,14 @@ func _tick_roles(delta: float) -> void:
 			if int(teams[c]) == team and c.visible:
 				mine.append(c)
 		mine.sort_custom(func(a, b): return (a as Node3D).global_position.distance_to(bp) < (b as Node3D).global_position.distance_to(bp))
+		if not mine.is_empty():
+			var previous = _attackers.get(team)
+			if is_instance_valid(previous) and mine.has(previous) and _kickoff_touched:
+				var nearest: RCCar = mine[0]
+				if previous.global_position.distance_to(bp) <= nearest.global_position.distance_to(bp) + 4.0:
+					mine.erase(previous)
+					mine.push_front(previous)
+			_attackers[team] = mine[0]
 		for i in mine.size():
 			var ai := (mine[i] as Node).get_node_or_null("SocAI") as SocAI
 			if ai:
@@ -421,15 +443,23 @@ func _goal(team: int) -> void:
 
 # ------------------------------------------------------------ demolitions
 func _check_demos() -> void:
-	for a in cars:
-		if not a.visible or not (rigs[a] as SocRig).supersonic():
+	for contact: Array in _demo_contacts:
+		var a: RCCar = contact[0]
+		var b: RCCar = contact[1]
+		if not a.visible or not b.visible or not teams.has(b) or teams[a] == teams[b]:
 			continue
-		for b in cars:
-			if b == a or not b.visible or int(teams[a]) == int(teams[b]):
-				continue
-			var d := b.global_position - a.global_position
-			if d.length() < 2.6 and a.velocity.normalized().dot(d.normalized()) > 0.6:
-				_demolish(b, a)
+		if can_demolish(a, b, b.global_position - a.global_position, float(contact[2])):
+			_demolish(b, a)
+	_demo_contacts.clear()
+
+
+func can_demolish(a: RCCar, b: RCCar, d: Vector3, closing := -1.0) -> bool:
+	if float(_demo_guard.get(a, 0.0)) > 0.0 or float(_demo_guard.get(b, 0.0)) > 0.0:
+		return false
+	if d.length() < 0.01 or closing < 26.0:
+		return false
+	var toward := d.normalized()
+	return a.speed >= SocRig.BOOST_BASE * 0.97 and (-a.global_basis.z).dot(toward) > 0.85
 
 
 func _demolish(victim: RCCar, by: RCCar) -> void:
@@ -445,6 +475,10 @@ func _demolish(victim: RCCar, by: RCCar) -> void:
 
 
 func _tick_demos(delta: float) -> void:
+	for c in _demo_guard.keys():
+		_demo_guard[c] = maxf(float(_demo_guard[c]) - delta, 0.0)
+		if float(_demo_guard[c]) <= 0.0:
+			_demo_guard.erase(c)
 	for c in _demo.keys():
 		var car := c as RCCar
 		_demo[c] = float(_demo[c]) - delta

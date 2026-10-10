@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddq6rl0jt50ib"
-path="res://.godot/imported/bolla_coveil_2.png-87db68579f3236b0988a37218ac06b7f.ctex"
+path.s3tc="res://.godot/imported/bolla_coveil_2.png-87db68579f3236b0988a37218ac06b7f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "98d9143e56f97c7f156c906f47efe7a9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/cars/bolla_coveil_2.png"
-dest_files=["res://.godot/imported/bolla_coveil_2.png-87db68579f3236b0988a37218ac06b7f.ctex"]
+dest_files=["res://.godot/imported/bolla_coveil_2.png-87db68579f3236b0988a37218ac06b7f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

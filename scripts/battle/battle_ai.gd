@@ -24,6 +24,7 @@ var _links: Array = []         # per nav point: indices it connects to
 var _lethal: Array[Node] = []
 var _via := Vector3.INF
 var _think_t := 0.0
+var _health_seek_cooldown := 0.0
 var _stuck_t := 0.0
 var _reverse_t := 0.0
 var _reverse_steer := 0.0
@@ -37,6 +38,7 @@ var _rng := RandomNumberGenerator.new()
 var _trace_on := OS.has_environment("BAI_TRACE")
 var trace: Array[String] = []
 var probe_note := ""
+const SAFE_DROP := 6.0   # low cover is escapable; rooftop edges are not
 
 
 func _ready() -> void:
@@ -70,6 +72,7 @@ func _physics_process(delta: float) -> void:
 	if rig == null or rig.wrecked or not car.controls_enabled:
 		car.bot_input = input
 		return
+	_health_seek_cooldown = maxf(_health_seek_cooldown - delta, 0.0)
 	_think_t -= delta
 	_fire_t -= delta
 	_jump_t -= delta
@@ -195,18 +198,32 @@ func _think() -> void:
 		if int(rig.ammo[k]) > 0:
 			empty = false
 	var want := ""
-	if rig.health < 40.0:
+	var late := _enemy_count() <= 2
+	if rig.health < (18.0 if late else 40.0) and _health_seek_cooldown <= 0.0:
 		want = "health"
 	elif empty and (target == null or pos.distance_to(target.global_position) > 30.0):
 		want = "weapon"
 	elif rig.special < 70.0 and target == null:
 		want = "special"
 	if want != "":
-		var pk := _nearest_pickup(want, 110.0 if want == "health" else 70.0)
+		var pk := _nearest_pickup(want, (35.0 if late else 110.0) if want == "health" else 70.0)
 		if pk:
 			mode = want
 			goal = pk.global_position
 	_route(pos)
+
+
+func _enemy_count() -> int:
+	var count := 0
+	for other in get_tree().get_nodes_in_group("battle_cars"):
+		if other != car and BattleFX.is_alive(other) and BattleFX.is_enemy(car, other):
+			count += 1
+	return count
+
+
+func health_picked_up() -> void:
+	_health_seek_cooldown = 18.0 if _enemy_count() <= 2 else 8.0
+	_think_t = 0.0
 
 
 func _pick_target() -> Node3D:
@@ -395,10 +412,10 @@ func _drop_ahead(pos: Vector3, fwd: Vector3, dist: float) -> int:
 func _is_drop(p: Vector3, y: float) -> bool:
 	if _in_lethal(p):
 		return true
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.5, p + Vector3.DOWN * 4.5)
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.5, p + Vector3.DOWN * (SAFE_DROP + 0.5))
 	q.exclude = _car_rids()
 	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
-	return hit.is_empty() or float(hit.position.y) < y - 3.5
+	return hit.is_empty() or float(hit.position.y) < y - SAFE_DROP or (hit.normal as Vector3).y < 0.6
 
 
 func _incoming(pos: Vector3) -> bool:

@@ -134,7 +134,7 @@ func _physics_process(_d: float) -> bool:
 			# Full speed up the hangar-door quarter pipe and back.
 			max_y = maxf(max_y, car.global_position.y)
 			vert_seen = vert_seen or bool(rig.get("_vert"))
-			if t == 330:
+			if t == 420:
 				lines.append("6. quarter pipe: vert %s, top %.1f, pos %s, heading %s, banked %s" % [vert_seen, max_y, car.global_position.round(), (-car.global_basis.z).snapped(Vector3.ONE * 0.1), banked])
 				_next()
 				max_y = -INF

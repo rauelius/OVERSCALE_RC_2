@@ -17,6 +17,8 @@ var _look := Vector3.ZERO
 var _up := Vector3.UP
 var _orbit := 0.0
 var _ready_once := false
+var _last_back := Vector3.BACK
+var _last_car_pos := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -32,26 +34,28 @@ func _physics_process(delta: float) -> void:
 	if car == null or not is_instance_valid(car):
 		return
 	var cp := car.global_position
-	var grounded := car.is_on_floor() or car.on_magnetic
-	# "Up" for the camera: the car's up on the ground (walls too), else the sky.
-	var want_up := car.global_basis.y if grounded and car.global_basis.y.y > -0.2 else Vector3.UP
-	var nu := _up.lerp(want_up.normalized(), 1.0 - exp(-4.0 * delta))
-	_up = nu.normalized() if nu.length() > 0.1 else Vector3.UP
+	if _ready_once and cp.distance_to(_last_car_pos) > 20.0:
+		snap()
+	_last_car_pos = cp
+	# Keep the arena horizon upright while the car drives on walls or rolls.
+	# Attitude belongs to the car; the camera supplies a stable aiming frame.
+	_up = Vector3.UP
 	var back := car.global_basis.z
 	back = (back - _up * back.dot(_up))
 	if back.length() < 0.2:
 		back = Vector3(car.velocity.x, 0, car.velocity.z) * -1.0
-	back = back.normalized() if back.length() > 0.01 else Vector3.BACK
+	back = back.normalized() if back.length() > 0.01 else _last_back
 	var look := cp + _up * 1.0 - back * 4.0
 	if rig and rig.ball_cam and ball and is_instance_valid(ball):
 		var to_ball := ball.global_position - cp
 		var flat := to_ball - _up * to_ball.dot(_up)
 		if flat.length() > 1.0:
 			back = -flat.normalized()
-		# (Tilted up no more than keeps the car in the bottom of the frame.)
-		var tb := to_ball.limit_length(24.0) * 0.8
-		tb -= _up * maxf(tb.dot(_up) - 4.5, 0.0)
+		# Follow height too: the old 4.5-unit clamp lost high balls. A point
+		# between ball and car keeps both readable during an aerial challenge.
+		var tb := to_ball.limit_length(24.0) * 0.65
 		look = cp + tb + _up * 0.6
+	_last_back = back
 	# The right stick swings it round the car.
 	var ip := car.input_prefix
 	var sx := Input.get_action_strength(ip + "cam_right") - Input.get_action_strength(ip + "cam_left")
@@ -69,10 +73,25 @@ func _physics_process(delta: float) -> void:
 		_look = look
 		_ready_once = true
 	_pos = _pos.lerp(want, 1.0 - exp(-12.0 * delta))
+	_pos = _clip_camera(_pos, cp)
 	_look = _look.lerp(look, 1.0 - exp(-10.0 * delta))
 	fov = lerpf(fov, 74.0 + speed_f * 10.0, 1.0 - exp(-3.0 * delta))
 	if _pos.distance_to(_look) > 0.2:
-		look_at_from_position(_pos, _look, _up if absf(_up.dot((_look - _pos).normalized())) < 0.95 else Vector3.UP)
+		var toward := _look - _pos
+		if Vector2(toward.x, toward.z).length() < 0.05:
+			_look -= _last_back * 0.1
+		look_at_from_position(_pos, _look, _up)
+
+
+## A rectangular clamp is insufficient at rounded corners and the goal lip.
+func _clip_camera(p: Vector3, cp: Vector3) -> Vector3:
+	var anchor := cp + car.global_basis.y * 0.8
+	var q := PhysicsRayQueryParameters3D.create(anchor, p, 1)
+	q.exclude = [car.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty():
+		return (hit.position as Vector3) + (hit.normal as Vector3) * 0.3
+	return p
 
 
 ## Keep the camera inside the walls and under the ceiling.
@@ -84,4 +103,11 @@ func _inside(p: Vector3) -> Vector3:
 	p.x = clampf(p.x, -hx, hx)
 	p.z = clampf(p.z, -hz, hz)
 	p.y = clampf(p.y, 0.8, F.H - 1.0)
+	var center := Vector2(F.L * 0.5 - F.CORNER, F.W * 0.5 - F.CORNER)
+	var corner := Vector2(absf(p.x), absf(p.z)) - center
+	var radius := F.CORNER - 1.0
+	if corner.x > 0.0 and corner.y > 0.0 and corner.length() > radius:
+		corner = corner.normalized() * radius
+		p.x = signf(p.x) * (center.x + corner.x)
+		p.z = signf(p.z) * (center.y + corner.y)
 	return p

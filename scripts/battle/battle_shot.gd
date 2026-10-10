@@ -157,35 +157,46 @@ func _physics_process(delta: float) -> void:
 	var to := from + vel * delta
 	if vel.length() > 0.1:
 		look_at(to, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.FORWARD)
-	# Cars close to the path (rounds are thin; a car is easier to hit).
-	for c in get_tree().get_nodes_in_group("battle_cars"):
-		var car := c as Node3D
-		if car == owner_car or not BattleFX.is_alive(car):
-			continue
-		var p := car.global_position + Vector3.UP * 0.5
-		var seg := to - from
-		var t := clampf((p - from).dot(seg) / maxf(seg.length_squared(), 0.0001), 0.0, 1.0)
-		if (from + seg * t).distance_to(p) < (1.4 if kind != "gun" else 1.1):
-			_hit_car(car, from + seg * t)
-			return
+	# Resolve the nearest obstruction first. Testing cars before cover let
+	# a fast shot damage a car behind a wall within the same physics tick.
+	var hit := {}
+	var wall_t := INF
+	var seg := to - from
 	if not ghost:
 		var q := PhysicsRayQueryParameters3D.create(from, to)
 		var ex: Array[RID] = []
 		for c in get_tree().get_nodes_in_group("battle_cars"):
 			ex.append((c as CollisionObject3D).get_rid())
 		q.exclude = ex
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		hit = get_world_3d().direct_space_state.intersect_ray(q)
 		if not hit.is_empty():
-			var at: Vector3 = hit.position
-			if splash > 0.0:
-				_explode(at)
-			else:
-				_spark(at)
-			var col: Object = hit.collider
-			if col and col.has_method("battle_hit"):
-				col.call("battle_hit", damage, owner_car)
-			queue_free()
-			return
+			wall_t = (hit.position as Vector3).distance_to(from) / maxf(seg.length(), 0.0001)
+	var first_car: Node3D = null
+	var first_t := wall_t
+	# Cars close to the path (rounds are thin; a car is easier to hit).
+	for c in get_tree().get_nodes_in_group("battle_cars"):
+		var car := c as Node3D
+		if car == owner_car or not BattleFX.is_alive(car):
+			continue
+		var p := car.global_position + Vector3.UP * 0.5
+		var t := clampf((p - from).dot(seg) / maxf(seg.length_squared(), 0.0001), 0.0, 1.0)
+		if t < first_t and (from + seg * t).distance_to(p) < (1.4 if kind != "gun" else 1.1):
+			first_car = car
+			first_t = t
+	if first_car != null:
+		_hit_car(first_car, from + seg * first_t)
+		return
+	if not hit.is_empty():
+		var at: Vector3 = hit.position
+		if splash > 0.0:
+			_explode(at)
+		else:
+			_spark(at)
+		var col: Object = hit.collider
+		if col and col.has_method("battle_hit"):
+			col.call("battle_hit", damage, owner_car)
+		queue_free()
+		return
 	global_position = to
 
 

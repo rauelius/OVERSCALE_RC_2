@@ -215,7 +215,12 @@ func add_special(v: float) -> void:
 
 
 func heal(v: float) -> void:
+	var previous := health
 	health = minf(health + v, 100.0)
+	if health > previous:
+		for child in car.get_children():
+			if child is BattleAI:
+				child.health_picked_up()
 
 
 func jam(seconds: float) -> void:

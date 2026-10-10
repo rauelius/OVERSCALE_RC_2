@@ -315,6 +315,8 @@ var is_grinding := false
 var grind_balance := 0.0
 ## True when the surface under the car is magnetic.
 var on_magnetic := false
+## A mode rig can own airborne thrust and resource use; racing keeps defaults.
+var rig_air_boost := false
 ## What the wheels are on: "asphalt", "wood", "sand" or "magnetic"
 ## (for sounds and, later, effects). Set a "surface" metadata on any
 ## StaticBody3D to tag it.
@@ -1103,6 +1105,8 @@ func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 
 
 func _air_flip(delta: float) -> bool:
+	if stunt != null and stunt.has_method("air_pitch_step"):
+		return bool(stunt.call("air_pitch_step", delta))
 	var pitch := _strength("pitch_down") - _strength("pitch_up")
 	if battle != null:
 		# Battlesville: the stick is the gas and brake; in the air it only
@@ -1188,6 +1192,9 @@ func _align_up(target_up: Vector3, weight: float) -> void:
 # ------------------------------------------------------------ driving
 
 func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
+	if stunt != null and stunt.has_method("update_powerslide"):
+		stunt.call("update_powerslide", steer, on_floor, delta)
+		return
 	var wants_drift := _pressed("drift" if battle == null else "battle_drift")   # (Battlesville: RB is the gun; LB drifts)
 	_drift_kick_left = maxf(_drift_kick_left - delta, 0.0)
 	if not is_drifting:
@@ -1236,6 +1243,8 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		speed = move_toward(speed, max_speed * gum_crawl * maxf(throttle, 0.0), acceleration * 2.0 * delta)
 		return
 	is_boosting = _pressed("boost") and boost > 0.0
+	if rig_air_boost and not on_floor and not on_magnetic:
+		return   # Soc-Car supplies nose-directed thrust, once per physics tick.
 	if is_boosting and not _was_boosting:
 		_t_boost = _clock
 		_check_hyper()
@@ -1298,6 +1307,9 @@ func _update_draft(on_floor: bool, delta: float) -> void:
 
 
 func _update_steering(steer: float, on_floor: bool, delta: float) -> void:
+	if stunt != null and stunt.has_method("steering_step"):
+		stunt.call("steering_step", steer, on_floor, delta)
+		return
 	# We turn around the car's OWN up axis, so steering works the same on a
 	# wall or ceiling as it does on the floor.
 	var up := global_basis.y
@@ -1390,7 +1402,7 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 	if _air_yaw_step != 0.0 and along.length() > 0.5:
 		along = along.rotated(up, _air_yaw_step * air_carve)
 		velocity = along + up * away_speed
-	if is_boosting:
+	if is_boosting and not rig_air_boost:
 		along = along.lerp(forward * speed, 1.0 - exp(-3.0 * delta))
 		velocity = along + up * away_speed
 	if is_hovering:

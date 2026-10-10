@@ -1,0 +1,39 @@
+# Pocket Racing — Codex working instructions
+
+Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` before changing gameplay. Consult `MARKETING_BRIEF.md` when changes touch public names, advertised features, or the release roadmap.
+
+## Project and goals
+- Godot 4.7, GDScript, 3D Forward+ project; main scene `res://scenes/menu.tscn`.
+- Four gameplay modes: Racing (Grand Prix and Arcade), Basher Park, Battlesville, Soc-Car.
+- The objective is a polished, stable, enjoyable paid indie release, **not** a large rewrite or a new mode.
+- The developer owns design choices. Ask before changing game rules, physics feel, save formats, player-facing names, or scope.
+
+## Non-negotiable engineering practice
+1. Inspect relevant scenes, scripts, and existing tests before editing. Do not assume the code is broken because a handoff lists a potential issue.
+2. Make the smallest change that fixes a demonstrable problem. Preserve current handling/controls unless a requested task explicitly changes them.
+3. For every change: describe the issue, root cause/evidence, touched files, test performed, and remaining risks. If you cannot launch the engine, say so clearly.
+4. No silent refactors of `scripts/car.gd`, movement, collision layers, AI behavior, input actions, autoloads, or save semantics. Propose a plan and tests first for substantial refactors.
+5. Prefer existing GDScript conventions and existing test harnesses under `tools/tests/` over introducing a separate framework.
+6. Validate with Godot available in the environment. Locate the installed executable/version before proposing a command. Headless checks are useful but **not** substitutes for controller-based gameplay testing.
+7. Keep game performance in mind, particularly multiple AI cars and split screen. Avoid expensive per-frame scans and allocations where possible; measure before optimizing.
+8. Avoid touching generated `.godot/` caches or committing temporary exports, crash logs, or machine-specific files.
+9. Don't remove art, sounds, credits, or licensing documentation without approval. Don't introduce assets of unclear origin.
+10. Use clear, actionable issue labels: CONFIRMED (reproduced), SUSPECTED (code/footage suggests), or TEST NEEDED. Rank severity separately.
+
+## Key implementation locations
+- Car movement: `scripts/car.gd`, `scripts/rc_rig.gd`, `scripts/chase_camera.gd`
+- Racing: `scripts/ai_driver.gd`, `scripts/race_manager.gd`, `scripts/grand_prix.gd`, `scripts/race_replay.gd`
+- Stunts: `scripts/stunt/stunt_rig.gd`, `scripts/stunt/stunt_manager.gd`, `scripts/stunt/stunt_rail.gd`
+- Combat: `scripts/battle/battle_rig.gd`, `scripts/battle/battle_ai.gd`, `scripts/battle/battle_manager.gd`, `scripts/battle/battle_specials.gd`
+- Soccer: `scripts/soccar/soc_rig.gd`, `scripts/soccar/soc_ball.gd`, `scripts/soccar/soc_ai.gd`, `scripts/soccar/soc_manager.gd`, `scripts/soccar/soc_camera.gd`
+- Players and config: `scripts/players.gd`, `scripts/settings.gd`, `scripts/split_screen.gd`, `scripts/records.gd`
+- Existing diagnostics: `tools/tests/` (inspect scripts to establish how each is run)
+
+## Public-facing boundaries
+- Do not refer to other companies' games or trademarks in store descriptions, marketing copy, trailers, tags, or press pitches.
+- Do not promise online multiplayer, Android, Steam, or additional unbuilt levels.
+- Feature and release claims must match verified build functionality; early access needs clear disclosure.
+- The game title and some real-world names have unresolved clearance questions. Do not make a mass rename without authorization.
+
+## Typical task flow
+Read relevant code → reproduce or instrument → outline minimum fix → implement → verify test(s) → summarize changes and any manual playtest needed.

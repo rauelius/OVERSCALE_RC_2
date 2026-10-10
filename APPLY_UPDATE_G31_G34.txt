@@ -1,0 +1,29 @@
+Pocket Racing update: G00031 -> G00034
+
+This is a small overlay patch, NOT a complete project or Godot-importable project ZIP.
+It includes every added or changed file compared with the original pocket-racing-G00031.zip,
+including the earlier G00032/G00033 updates and the latest G00034 playtest changes.
+Unchanged art and other large assets are omitted. No files need to be deleted.
+
+APPLY
+1. Close Godot and keep a backup of the recipient's existing project.
+2. Extract this ZIP directly into their existing pocket-racing-main folder:
+   the folder containing project.godot, scripts, scenes and assets.
+   Merge the folders and replace the included files. Do not use Godot's ZIP importer.
+3. Open their existing project.godot in Godot 4.7.2 and allow asset import to finish.
+
+If the recipient has edited an included file, merge that file with their work instead
+of blindly overwriting it. UPDATE_MANIFEST_G31_G34.json contains original and updated
+SHA-256 hashes and a complete file list for comparison. The patch expects G00031;
+it is not a generic patch for any older or newer revision.
+
+READ
+SOC_CAR_CHANGES.md: earlier Soc-Car fixes and reference review.
+MODE_POLISH_G00033.md: speed/weight, demolition, goals, battle cover and stunt fixes.
+MODE_FEEDBACK_G00034.md: forward-flip landing kick, sustained boost, late-match health
+decisions, vertical ramp launch and ceiling protection, test results and Racing audit.
+AGENTS.md and CODEX_START_HERE.md: development handoff instructions.
+
+The latest G00034 pass leaves Racing unchanged. Earlier updates include shared-car
+hooks used by the mode rigs, so scripts/car.gd is included in this cumulative patch.
+Controller testing is still needed to judge feel; see the included change notes.

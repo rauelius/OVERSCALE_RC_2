@@ -63,8 +63,7 @@ func _physics_process(delta: float) -> void:
 		var t := clampf(pos.distance_to(bp) / maxf(car.velocity.length(), 12.0), 0.0, 1.2) * (0.4 + skill * 0.6)
 		var lead := bp + ball.linear_velocity * t
 		lead.y = maxf(lead.y, SocBall.RADIUS)
-		lead.x = clampf(lead.x, -F.L * 0.5 + 3.0, F.L * 0.5 - 3.0)
-		lead.z = clampf(lead.z, -F.W * 0.5 + 3.0, F.W * 0.5 - 3.0)
+		lead = F.clamp_drive_target(lead)
 		var shot_dir := (opp - lead)
 		shot_dir.y = 0.0
 		shot_dir = shot_dir.normalized()
@@ -76,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		to_lead.y = 0.0
 		var right_side := to_lead.length() < 0.5 or to_lead.normalized().dot(shot_dir) > 0.1
 		if right_side or to_lead.length() < 4.0:
-			target = lead - shot_dir * 1.2
+			target = lead
 		else:
 			var perp := Vector3(-shot_dir.z, 0, shot_dir.x)
 			var side := signf((pos - lead).dot(perp))
@@ -94,6 +93,7 @@ func _physics_process(delta: float) -> void:
 		var pad: Vector3 = manager.call("nearest_full_pad", pos)
 		if pad != Vector3.INF and pos.distance_to(pad) < (30.0 if role != "attack" else 16.0):
 			target = pad
+	target = F.clamp_drive_target(target)
 	var to := target - pos
 	to.y = 0.0
 	var dist := to.length()
@@ -110,6 +110,11 @@ func _physics_process(delta: float) -> void:
 	# (no circling round the ball forever).
 	if throttle > 0.0 and absf(ang) > 0.5 and dist < 20.0:
 		throttle = clampf(1.25 - absf(ang) * 0.65, 0.2, 1.0)
+		# Coast alone cannot shed enough speed for the new turning radius.
+		# Brake before the turn; keep forward steering while slowing down.
+		var turn_speed := clampf(dist * 1.5, 6.0, 16.0)
+		if car.speed > turn_speed + 2.0:
+			throttle = -1.0
 	# Stuck (against a wall, in a corner): back out.
 	if car.velocity.length() < 2.5 and throttle > 0.0 and car.is_on_floor():
 		_stuck_t += delta
@@ -132,7 +137,7 @@ func _physics_process(delta: float) -> void:
 		input["steer_right"] = steer
 	var on := car.is_on_floor() or car.on_magnetic
 	# Powerslide round a tight turn.
-	if on and absf(ang) > 1.3 and car.velocity.length() > 16.0 and throttle > 0.0:
+	if on and absf(ang) > 0.8 and dist < 20.0 and car.speed > 6.0 and _reverse_t <= 0.0:
 		input["drift"] = 1.0
 	# Boost: kickoffs, long straight runs at the ball, getting back.
 	var boost_ok := car.boost > (5.0 if kickoff else 20.0 - skill * 12.0)

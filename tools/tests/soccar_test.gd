@@ -31,6 +31,7 @@ var secs := float(OS.get_environment("SECS")) if OS.has_environment("SECS") else
 var last_score := [0, 0]
 var ball_max := 0.0
 var jumped_off := -1
+var escaped_cars := {}
 
 
 func _initialize() -> void:
@@ -82,6 +83,11 @@ func _physics_process(_d: float) -> bool:
 
 
 func _match() -> bool:
+	for c in mgr.cars:
+		if c.visible and (c.global_position.y < -1.0 or absf(c.global_position.x) > SocField.L * 0.5 + SocField.GOAL_D + 3.0 or absf(c.global_position.z) > SocField.W * 0.5 + 3.0):
+			if not escaped_cars.has(c.name):
+				escaped_cars[c.name] = c.global_position
+				lines.append("car out: %s at %s (f=%d)" % [c.name, c.global_position, f])
 	ball_max = maxf(ball_max, mgr.ball.linear_velocity.length())
 	var bp := mgr.ball.global_position
 	if absf(bp.x) > 70.0 or absf(bp.z) > 50.0 or bp.y < -5.0 or bp.y > 30.0:
@@ -99,6 +105,7 @@ func _match() -> bool:
 	if f > secs * 60.0 or mgr.state == "over":
 		lines.append("touches %d, goals %d-%d, ball top speed %.1f, state %s" % [touches, mgr.score[0], mgr.score[1], ball_max, mgr.state])
 		_ok(touches >= 10, "the AI plays the ball (%d touches)" % touches)
+		_ok(escaped_cars.is_empty(), "active cars stay in the arena")
 		_ok(lines.filter(func(l): return l.begins_with("ball out")).is_empty(), "ball stays in the arena")
 		return _done()
 	return false
@@ -151,7 +158,7 @@ func _moves() -> bool:
 				_press("jump", false)
 			elif t == 76:
 				var v1 := Vector2(car.velocity.x, car.velocity.z).length()
-				_ok(v1 > v0 + 8.0, "dodge: %.1f -> %.1f m/s" % [v0, v1])
+				_ok(v1 > v0 + 4.5, "dodge takeoff kick: %.1f -> %.1f m/s" % [v0, v1])
 				_press("pitch_down", false)
 			elif t == 130:
 				car.bot_input = {}

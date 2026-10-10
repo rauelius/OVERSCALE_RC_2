@@ -110,6 +110,8 @@ var _man_v := 0.0
 var _man_speed := 0.0
 var _man_emit := 0.0
 var _man_t := 0.0
+var _landing_left := 0.0
+var _landing_target := Basis.IDENTITY
 const WALL_PUSH := 13.0
 const DODGE_PUSH := 13.0
 const DODGE_TIME := 0.55
@@ -223,6 +225,7 @@ func _dodge(stick: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	if car == null or not enabled:
 		return
+	_settle_landing(delta)
 	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0 and not car.is_grinding:
 		_grab_nearest()
 	# Walls touched lately (for wall jumps); the jump left after one.
@@ -252,6 +255,7 @@ func _physics_process(delta: float) -> void:
 				_roll_acc -= signf(_roll_acc) * TAU
 				_add_trick("roll", "BARREL ROLL", 150)
 	_jet(delta)
+	_limit_ceiling_motion(delta)
 	_vert_cool = maxf(_vert_cool - delta, 0.0)
 	if not car.is_grinding:
 		_check_lip_launch()
@@ -438,6 +442,9 @@ func _land() -> void:
 		var v3 := car.velocity
 		var along := v3 - n * v3.dot(n)
 		if along.length() > 2.0:
+			# A vert landing must immediately point back down the pipe;
+			# easing this turn keeps the engine pushing up and relaunches it.
+			_landing_left = 0.0
 			car.global_basis = Basis.looking_at(along.normalized(), n).orthonormalized()
 			car.speed = maxf(v3.length() * 0.9, 8.0)
 		_ground_t = 0.0
@@ -450,9 +457,49 @@ func _land() -> void:
 		var target := v.normalized()
 		target = (target - up * target.dot(up)).normalized()
 		if target.length() > 0.5:
-			car.global_basis = Basis.looking_at(target, up).orthonormalized()
+			_queue_landing(target, up)
 			car.speed = v.length()
 	_ground_t = 0.0
+
+
+func _queue_landing(forward: Vector3, up: Vector3) -> void:
+	_landing_target = Basis.looking_at(forward, up).orthonormalized()
+	_landing_left = 0.18
+
+
+func _settle_landing(delta: float) -> void:
+	if _landing_left <= 0.0:
+		return
+	if not car.is_on_floor() or car.is_grinding or absf(car._axis("steer_left", "steer_right")) > 0.2:
+		_landing_left = 0.0
+		return
+	var weight := clampf(delta / _landing_left, 0.0, 1.0)
+	car.global_basis = car.global_basis.orthonormalized().slerp(_landing_target, weight).orthonormalized()
+	_landing_left = maxf(_landing_left - delta, 0.0)
+
+
+## A scripted dodge or jet flight already owns pitch. Applying the shared
+## stick flip simultaneously doubled rotation and distorted the trick.
+func air_pitch_step(delta: float) -> bool:
+	if _dodge_left > 0.0 or _flying:
+		return true
+	var pitch := car._strength("pitch_up") - car._strength("pitch_down")
+	if absf(pitch) < 0.15:
+		return false
+	var origin := car.global_position + Vector3.UP * 0.5
+	var q := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * car.air_flip_guard)
+	q.exclude = [car.get_rid()]
+	if not car.get_world_3d().direct_space_state.intersect_ray(q).is_empty() and car.global_basis.y.y < 0.6:
+		car._align_up(Vector3.UP, 1.0 - exp(-10.0 * delta))
+		return true
+	var step := pitch * car.air_pitch_speed * delta
+	car.rotate(car.global_basis.x, step)
+	car._trick_pitch += step
+	if absf(car._trick_pitch) < car.air_glide_range:
+		var turned := car.velocity.rotated(car.global_basis.x, step * car.air_glide_follow)
+		if step < 0.0 or turned.y <= maxf(car.velocity.y, 0.0):
+			car.velocity = turned
+	return true
 
 
 func _count_flip(name: String) -> void:
@@ -565,6 +612,9 @@ func crashed() -> bool:
 
 
 func _on_respawning() -> void:
+	_landing_left = 0.0
+	_dodge_left = 0.0
+	_flying = false
 	if _manual:
 		_manual = false
 		car.body_pitch_extra = 0.0
@@ -641,9 +691,13 @@ func _check_lip_launch() -> void:
 		# Nose straight up, wheels to the wall, a little off it: the car's
 		# own driving then carries it up and off (and the air keeps it).
 		car.global_basis = Basis.looking_at(Vector3.UP, -o).orthonormalized()
-		car.global_position = p - o * (maxf(out + 0.6, 0.0) + 0.3)
+		var shift := -o * (maxf(out + 0.6, 0.0) + 0.3)
+		var obstruction := KinematicCollision3D.new()
+		if car.test_move(car.global_transform, shift, obstruction):
+			shift = obstruction.get_travel()
+		car.global_position = p + shift
 		car.speed = spd
-		car.velocity = Vector3.UP * spd - o * 1.2
+		car.velocity = Vector3.UP * spd
 		_vert = true
 		_vert_cool = 1.2
 		if not _air:
@@ -659,13 +713,21 @@ func _try_vert() -> void:
 	var inward := Vector3(_floor_n.x, 0, _floor_n.z).normalized()
 	if inward.length() < 0.5:
 		return
-	var v := car.velocity
-	var out := v.dot(-inward)
-	if out > 0.0:
-		v += inward * out
-	v += inward * 1.0
-	car.velocity = v
+	car.velocity = Vector3.UP * car.velocity.y
 	_vert = true
+
+
+## Sweep the actual car shape before an upward step, including thin roofs.
+func _limit_ceiling_motion(delta: float) -> void:
+	if car.velocity.y <= 0.0 or car.is_grinding:
+		return
+	var hit := KinematicCollision3D.new()
+	if car.test_move(car.global_transform, Vector3.UP * (car.velocity.y * delta + 0.08), hit):
+		for i in hit.get_collision_count():
+			if hit.get_normal(i).y < -0.4:
+				car.velocity.y = minf(car.velocity.y, maxf(hit.get_travel().y - 0.08, 0.0) / delta)
+				_vert = false
+				return
 
 
 ## Boost flies (Basher Park): thrust along the nose, more when the tail is

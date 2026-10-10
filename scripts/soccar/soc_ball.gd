@@ -25,6 +25,8 @@ var last_touch: RCCar = null
 var _cool := {}
 var _was_on_floor := false
 var _shadow: MeshInstance3D
+var _impact: AudioStreamPlayer3D
+var _sound_cool := 0.0
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 	mass = 1.0
 	continuous_cd = true
 	can_sleep = false
+	max_contacts_reported = 8
 	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	linear_damp = 0.03
 	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
@@ -44,6 +47,11 @@ func _ready() -> void:
 	pm.friction = 0.35
 	physics_material_override = pm
 	process_physics_priority = 10     # after the cars have moved
+	_impact = AudioStreamPlayer3D.new()
+	_impact.stream = load("res://assets/sfx/dodgeball_impact.wav")
+	_impact.bus = "SFX"
+	_impact.max_distance = 90.0
+	add_child(_impact)
 	if get_node_or_null("Shape") == null:
 		var cs := CollisionShape3D.new()
 		cs.name = "Shape"
@@ -115,6 +123,7 @@ func reset_to(p: Vector3, v := Vector3.ZERO) -> void:
 	angular_velocity = Vector3.ZERO
 	last_touch = null
 	_cool.clear()
+	_was_on_floor = false
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -126,21 +135,39 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	# The main floor (for the zero-clock rule): a contact below the ball
 	# that faces straight up, near floor level.
 	var on_floor := false
+	var impact := 0.0
+	_sound_cool = maxf(0.0, _sound_cool - state.step)
 	for i in state.get_contact_count():
+		impact = maxf(impact, state.get_contact_impulse(i).length())
+		# "Local" identifies this body's contact; Godot supplies the normal
+		# in world axes. Rotating it again would make a spinning ball miss landings.
 		var n := state.get_contact_local_normal(i)
 		if n.y > 0.9 and state.transform.origin.y < RADIUS + 0.6:
 			on_floor = true
 	if on_floor and not _was_on_floor:
 		floor_hit.emit.call_deferred()
 	_was_on_floor = on_floor
+	if impact > 2.0 and _sound_cool <= 0.0:
+		_sound_cool = 0.09
+		_play_impact.call_deferred(impact)
+
+
+func _play_impact(strength: float) -> void:
+	if _impact == null:
+		return
+	_impact.volume_db = clampf(-22.0 + strength * 0.45, -22.0, -2.0)
+	_impact.pitch_scale = lerpf(1.12, 0.85, clampf(strength / 60.0, 0.0, 1.0))
+	_impact.play()
+
+
+func on_main_floor() -> bool:
+	return _was_on_floor
 
 
 func _physics_process(delta: float) -> void:
 	for k in _cool.keys():
 		_cool[k] = float(_cool[k]) - delta
-	for c in cars:
-		if is_instance_valid(c) and c.visible and c.is_inside_tree():
-			_touch(c)
+	_resolve_car_contacts()
 	# The shadow straight below (where it'll land), fading with height.
 	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 60.0, 1)
 	q.exclude = [get_rid()]
@@ -154,21 +181,49 @@ func _physics_process(delta: float) -> void:
 		(_shadow.material_override as ShaderMaterial).set_shader_parameter("fade", clampf(1.0 - (global_position.y - p.y) / 30.0, 0.25, 1.0))
 
 
-func _touch(c: RCCar) -> void:
+## All contacts use the same starting state, so a pinch does not depend on
+## which team was added to the cars array first. Single touches stay identical.
+func _resolve_car_contacts() -> void:
+	var at := global_position
+	var incoming := linear_velocity
+	var correction := Vector3.ZERO
+	var impulse := Vector3.ZERO
+	var count := 0
+	var active: Array[RCCar] = []
+	for c in cars:
+		if is_instance_valid(c) and c.visible and c.is_inside_tree():
+			active.append(c)
+	active.sort_custom(func(a, b): return a.get_instance_id() < b.get_instance_id())
+	for c in active:
+		var contact := _contact(c, at, incoming)
+		if contact.is_empty():
+			continue
+		correction += (contact.out as Vector3) - at
+		impulse += (contact.velocity as Vector3) - incoming
+		count += 1
+	if count == 0:
+		return
+	var out := at + correction / count
+	PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, Transform3D(global_basis, out))
+	global_position = out
+	linear_velocity = (incoming + impulse).limit_length(MAX_SPEED)
+
+
+func _contact(c: RCCar, at: Vector3, incoming: Vector3) -> Dictionary:
 	var xf := c.global_transform
-	var local := xf.affine_inverse() * global_position - HIT_CENTER
+	var local := xf.affine_inverse() * at - HIT_CENTER
 	var closest := local.clamp(-HALF, HALF)
 	var d := local - closest
 	var dist := d.length()
 	var inside := dist < 0.001
 	if dist >= RADIUS and not inside:
-		return
+		return {}
 	var n_local := d / dist if not inside else Vector3(0, 1, 0)
 	var n := (xf.basis * n_local).normalized()
 	var hit_point := xf * (closest + HIT_CENTER)
 	# Out of the car.
 	var out := hit_point + n * (RADIUS + 0.02)
-	var v := linear_velocity
+	var v := incoming
 	var cv := c.velocity
 	var rel := v - cv
 	var vn := rel.dot(n)
@@ -178,8 +233,9 @@ func _touch(c: RCCar) -> void:
 		# than it really is, stronger for a quick hit, more for a dodge.
 		var key := c.get_instance_id()
 		if float(_cool.get(key, 0.0)) <= 0.0:
-			var dv := minf(rel.length(), 46.0)
-			var line := global_position - xf * HIT_CENTER
+			# Closing speed powers a shot; sideways skimming should only nudge it.
+			var dv := minf(-vn, 46.0)
+			var line := at - xf * HIT_CENTER
 			line.y *= 0.35
 			line = line.normalized()
 			var s := lerpf(0.65, 0.5, clampf(dv / 46.0, 0.0, 1.0))
@@ -190,10 +246,8 @@ func _touch(c: RCCar) -> void:
 			last_touch = c
 			touched.emit(c)
 			if dv > 6.0:
-				Weapons.play_at(get_parent(), global_position, "bumper", clampf(-14.0 + dv * 0.3, -14.0, 0.0))
-	PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, Transform3D(global_basis, out))
-	global_position = out
-	linear_velocity = v
+				_play_impact(dv)
 	# (The car feels it a little.)
 	if vn < -4.0:
 		c.speed *= 0.97
+	return {"out": out, "velocity": v}

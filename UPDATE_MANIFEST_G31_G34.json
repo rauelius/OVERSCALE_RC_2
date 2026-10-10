@@ -1,0 +1,289 @@
+[
+  {
+    "path": "AGENTS.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "e0da3afae86842bb55f9bee4c71a37c00ae19d9d5e5bdc1db54c64f2994d663f",
+    "bytes": 3761
+  },
+  {
+    "path": "CODEX_START_HERE.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "350f172942282ef046e03aecb3d94f31e11814bf0bf2971e9a42539fd154f3f0",
+    "bytes": 2694
+  },
+  {
+    "path": "MARKETING_BRIEF.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "6cd9edd382a50f29f0c3e7ee281552d1aeb42c2770a3b5f3b026e3148b1a4152",
+    "bytes": 3693
+  },
+  {
+    "path": "MODE_FEEDBACK_G00034.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "17d96346e37de14de316cab0e0c0e9bc62a6b19c1256b3a17e4265b38726b219",
+    "bytes": 5970
+  },
+  {
+    "path": "MODE_POLISH_G00033.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "5578b15bd5ded6b7d061da501b152696c8df22d66ce582d3637ec20d03842b17",
+    "bytes": 7395
+  },
+  {
+    "path": "POLISH_CHECKLIST.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "be6235403ef60f61faa31440b0324da8cb9cdbd5a22e086ff6d7f63a455c0c4e",
+    "bytes": 4830
+  },
+  {
+    "path": "PROJECT_OVERVIEW.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "c00f1ae814d2a250e7171a85bb9e30f51357eb8937e130e658e0120192f5eb04",
+    "bytes": 4180
+  },
+  {
+    "path": "project.godot",
+    "action": "replace",
+    "baseline_sha256": "cfb2be95e31d6b1c382fb55623cfa26e79839f140ccaea7e59054fe35f1d2a56",
+    "updated_sha256": "a0951bddead738f10f0593bd8b6181ee244b58ee129c6fcbe97c789593fd9aa6",
+    "bytes": 20439
+  },
+  {
+    "path": "SOC_CAR_CHANGES.md",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "7e0a11bf09b70f0074e81cf06a939e6d03c0c8c58525dc152bb1d85a150f294c",
+    "bytes": 7389
+  },
+  {
+    "path": "assets/cars/bolla_coveil_1.png.import",
+    "action": "replace",
+    "baseline_sha256": "9a2d2393180307421931d371eaa40aae02994f1daf647a5c43042d009f88762e",
+    "updated_sha256": "9e8a21aa72c09a57acead555257dfab901272f25d88186a5ab1f332c1e0d40f5",
+    "bytes": 1072
+  },
+  {
+    "path": "assets/cars/bolla_coveil_2.png.import",
+    "action": "replace",
+    "baseline_sha256": "b3c65a7ba6841991ea7e921392736bcde734729fd0876c2a86bd362547885ccf",
+    "updated_sha256": "cf8f618b9e7507288014b6cb3b9a94dea3cde03fee0f08b16f9998a34dee385b",
+    "bytes": 1073
+  },
+  {
+    "path": "assets/cars/coda_highspirit_1.png.import",
+    "action": "replace",
+    "baseline_sha256": "61157cba6ba2ff215971d9848578e197d0452c0068221d340bdd4c49b908cf10",
+    "updated_sha256": "6c137f929f59feae59803b73c9f699c3e0825f57b4fa1fcdc931b099e5f212ac",
+    "bytes": 1081
+  },
+  {
+    "path": "assets/cars/coda_highspirit_2.png.import",
+    "action": "replace",
+    "baseline_sha256": "db702d84651512cb384740fd680a6222e405dce038b71d7f81d48e75e846874e",
+    "updated_sha256": "e45e6fd29bb75f58a1e5dde638f7030d8ab8459a55e43a6f552fb73833bc00ee",
+    "bytes": 1081
+  },
+  {
+    "path": "assets/cars/sirius_venom_1.png.import",
+    "action": "replace",
+    "baseline_sha256": "d9f90b292a94cdf7012ae4dede997f60f4c2a50646996d02871b0687e0d0ee12",
+    "updated_sha256": "014410e4b15e0ce89bcf102c250286044afb303858b44158541f2dde32d4e1e1",
+    "bytes": 1073
+  },
+  {
+    "path": "assets/cars/sirius_venom_2.png.import",
+    "action": "replace",
+    "baseline_sha256": "4e9cc7d84ab94b3b8aeee955d130c364972c07af9669d86560efcbdf8919ea65",
+    "updated_sha256": "5659901e5f5860ff8dcc8130f7773822a01b70e72b8b950716c182c76b1d038b",
+    "bytes": 1072
+  },
+  {
+    "path": "assets/cars/slice_runner_1.png.import",
+    "action": "replace",
+    "baseline_sha256": "0b5dd33f5008abed09468b52df89c3931de233f9c99e9a5051f6728e9e983a30",
+    "updated_sha256": "04b7ed6be82992f2f15c82c1ca7849dded30ef40e82eaaca885d60d4cd806499",
+    "bytes": 1073
+  },
+  {
+    "path": "assets/cars/slice_runner_2.png.import",
+    "action": "replace",
+    "baseline_sha256": "f8e11d7debae279f44678dc27a35422acf8d80402b93f89ab7e20f9950467621",
+    "updated_sha256": "e8f97f7c1fcf9047153aa11b740ade8930bbf2fcedfd0894e0da7b3374f0516e",
+    "bytes": 1073
+  },
+  {
+    "path": "assets/nature/kaykit/forest_texture.png.import",
+    "action": "replace",
+    "baseline_sha256": "3d84ca873b3497bbae1bf0e4bfd280a4559212122b14547c2556920791aa6720",
+    "updated_sha256": "2507e56dc7e7c043de55fe6033600f07da815be1648104b3a2c4cb0ac3691ce8",
+    "bytes": 1015
+  },
+  {
+    "path": "assets/sfx/dodgeball_impact.wav",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "6f9a09a351fa878c2b1484cf62016997e887ab9f25be6f646c0e49787e993f36",
+    "bytes": 28268
+  },
+  {
+    "path": "assets/sfx/dodgeball_impact.wav.import",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "bd7fbd353dcdeb418d59b1817c469ae444fb283a1e0bd04b3f7d55b9b595763d",
+    "bytes": 517
+  },
+  {
+    "path": "assets/sfx/SOURCES.md",
+    "action": "replace",
+    "baseline_sha256": "09ba2c35241019c491eb57bdd7653adca66906a9c0f0ff384806ea29d4868de0",
+    "updated_sha256": "3a017a078eb2ecc48c9ec491e94521a26c60d8114bf51637db6a249850f55e7f",
+    "bytes": 5881
+  },
+  {
+    "path": "scripts/car.gd",
+    "action": "replace",
+    "baseline_sha256": "4fa8d08e7fe3a91594b0f703a48ae77e87e276127815720089285e285f6375f5",
+    "updated_sha256": "3f608833e9d3783d1636fb4ab7b7829e8b2bd481d614d682ed3d477b5d0ac566",
+    "bytes": 88464
+  },
+  {
+    "path": "scripts/battle/battle_ai.gd",
+    "action": "replace",
+    "baseline_sha256": "592653ef9ab44b7e13a8834ed922128ca873603393a06d8d77aff78660d44082",
+    "updated_sha256": "17500e1e8c5477fe041ba8239a891e58de9b02e854c7204279dcc4de0d22a464",
+    "bytes": 16444
+  },
+  {
+    "path": "scripts/battle/battle_rig.gd",
+    "action": "replace",
+    "baseline_sha256": "2e50a5e60d2829c9e0b5995b608dd3be4699e66f530d87e88dd759e803ea2f33",
+    "updated_sha256": "d80512e9cd7e9f05342f09f89c03e2d8928f4b1953b27f7d8f0c85c35a8aeef6",
+    "bytes": 13550
+  },
+  {
+    "path": "scripts/battle/battle_shot.gd",
+    "action": "replace",
+    "baseline_sha256": "f7c8645bbf2ee3b4b3367f6e2b3b235c5b25147a30fa200392b10ecfb321ea2f",
+    "updated_sha256": "dbf8cd7961a47dde2821c12a613db94b0f17bff87304da18029b8d25f1848cba",
+    "bytes": 7324
+  },
+  {
+    "path": "scripts/soccar/soc_ai.gd",
+    "action": "replace",
+    "baseline_sha256": "f35e7b5fdf3638cc987d9b79b93e4357a78511bb8499365caec2c8c77173fba0",
+    "updated_sha256": "156d413925e96c8d89bf6661f5ce6f00c05cf61e5df1370329050fbdb7a922d7",
+    "bytes": 6861
+  },
+  {
+    "path": "scripts/soccar/soc_ball.gd",
+    "action": "replace",
+    "baseline_sha256": "5eb5545d06729df52d6fc74bfcea440fc6f40efb08b9e17c609830a2f5dcd862",
+    "updated_sha256": "b33aa6c8d1569d0a52efb525f9d7ef2a6f1013773e3444b19d8004a681cdb721",
+    "bytes": 8356
+  },
+  {
+    "path": "scripts/soccar/soc_camera.gd",
+    "action": "replace",
+    "baseline_sha256": "ab75c01eca19216e0320860e13b94c788fe16be10100e95740e8e33dc9356249",
+    "updated_sha256": "b8930058bbede81870933df3e13c3181204448981c1fe26105dcf41e222c93fe",
+    "bytes": 3951
+  },
+  {
+    "path": "scripts/soccar/soc_field.gd",
+    "action": "replace",
+    "baseline_sha256": "b43bb7a372cfd80872e65f80d21c15e2b464c59bf84b73986fba5ff33f2e145e",
+    "updated_sha256": "5bdf3635847f844c7e3efcd17f282b642cd32baf49c1dc9eff63594e721bae66",
+    "bytes": 7126
+  },
+  {
+    "path": "scripts/soccar/soc_manager.gd",
+    "action": "replace",
+    "baseline_sha256": "82da52e9dd4332e3b6eb54812101e867db549f5fe5d0da355dc4beb860e52227",
+    "updated_sha256": "38d7567f843f9433714afb0390ec3b129097f1247d9d3fd12690a49d4db1d12c",
+    "bytes": 19772
+  },
+  {
+    "path": "scripts/soccar/soc_rig.gd",
+    "action": "replace",
+    "baseline_sha256": "93fc33abf33be3faaf42b7259bac07c24336d72d60bc4070a375e14b231e9860",
+    "updated_sha256": "9a235724d89a8f85a93962bc3366620a66b73f24121debc29ee07c94ca2f864b",
+    "bytes": 13234
+  },
+  {
+    "path": "scripts/stunt/stunt_rig.gd",
+    "action": "replace",
+    "baseline_sha256": "a2aa5042c4403e2e9cd380c593b5b0156fdb043c55d79189861fba96d9e39937",
+    "updated_sha256": "64d55c24bb492b88e1f4eafe272c7fc4964c0f2c250af7c65246e873a41fc1c7",
+    "bytes": 26430
+  },
+  {
+    "path": "shaders/soc_ball.gdshader",
+    "action": "replace",
+    "baseline_sha256": "521796e1f3e4a01bf0b1327cc071ceeeffbc590b456d16fa641251e11de79c14",
+    "updated_sha256": "cd8bb5d5d328fd81e819d2d58fe7a4eb0e9a1b75fcb28f60d94b838ba6ff0756",
+    "bytes": 614
+  },
+  {
+    "path": "tools/make_dodgeball_sfx.py",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "600cc2872c97d69426a04c3d10c356a4bbe40a9a39dc278745bb71fe37e6b9af",
+    "bytes": 1081
+  },
+  {
+    "path": "tools/tests/battle_cover_escape_test.gd",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "cc9b4d8a64c861866bbe162e7c385bf1096d6b1b80e92c1311cd21cc8b0bb781",
+    "bytes": 1467
+  },
+  {
+    "path": "tools/tests/feedback_g34_test.gd",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "fd0aabba5a673a5ca4768f0f1597feaac6c225272b1fac2cec9ae56ae1de0b6e",
+    "bytes": 5963
+  },
+  {
+    "path": "tools/tests/mode_polish_test.gd",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "0e5879d4a9b3253ec3465f616f14412f4fdb6153cd31aa6f5b01769628980284",
+    "bytes": 6484
+  },
+  {
+    "path": "tools/tests/soccar_feel_test.gd",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "12f70d084e8e4bb49fe2ce7819edacb35632989bf35ab3bbe3e1149ad531b059",
+    "bytes": 4066
+  },
+  {
+    "path": "tools/tests/soccar_goal_exit_test.gd",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "3997f1db514115f8fdcb5f321a74d2fc3f291864c08c97d40b3d599b9b46e5ad",
+    "bytes": 1975
+  },
+  {
+    "path": "tools/tests/soccar_regression.gd",
+    "action": "add",
+    "baseline_sha256": null,
+    "updated_sha256": "b94ac15f80b819f9722f0333eece1c12288f302db736fcc48af801e524d8c17a",
+    "bytes": 5907
+  },
+  {
+    "path": "tools/tests/soccar_test.gd",
+    "action": "replace",
+    "baseline_sha256": "b063f5c7ce26bc3e6dfc1861b322217c4c789f3195a6839eee1305bdff20598e",
+    "updated_sha256": "9e0cb9e84e93fecaf7142c362ce08c7b1f5b53f4a61c63e00125c51c134595ed",
+    "bytes": 9680
+  }
+]
