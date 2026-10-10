@@ -1,6 +1,7 @@
 extends Node3D
-## Washington Park's set-piece hazards (Battlesville arena 3, "Monumental
-## Disaster"). Each one gives its tell before it hurts:
+## Battlesville set-piece hazards (first made for Washington Park, arena 3;
+## also Groton Trailer Park's propane and ceilings, Hartford's burning cars
+## and falling lamp). Each one gives its tell before it hurts:
 ##   "car"   an abandoned car leaking fuel (it always smokes a little): a
 ##           car coming within `trigger` sets it off - thick smoke, a hiss
 ##           and a flickering glow for `warn` seconds, then it bursts

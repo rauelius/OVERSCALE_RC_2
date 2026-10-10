@@ -353,7 +353,7 @@ func _fuel_car(node_name: String, at: Vector3, yaw: float, col: Color, parent: N
 	_own(_mi("FuelCan", _box(Vector3(1.0, 1.4, 0.5)), jerry, Transform3D(b, at + b * Vector3(3.4, 0.7, 2.0))), parent)
 	var bl := Node3D.new()
 	bl.name = node_name + "Fuse"
-	bl.set_script(load("res://scripts/battle/washington_park_blast.gd"))
+	bl.set_script(load("res://scripts/battle/battle_blast.gd"))
 	bl.set("kind", "car")
 	bl.set("trigger", 8.0)
 	bl.set("radius", 10.0)
@@ -370,7 +370,7 @@ func _fuel_car(node_name: String, at: Vector3, yaw: float, col: Color, parent: N
 func _loose(node_name: String, at: Vector3, drop: float, piece: Mesh, mat: Material, parent: Node, dmg := 18.0, reach := 4.0) -> void:
 	var bl := Node3D.new()
 	bl.name = node_name
-	bl.set_script(load("res://scripts/battle/washington_park_blast.gd"))
+	bl.set_script(load("res://scripts/battle/battle_blast.gd"))
 	bl.set("kind", "drop")
 	bl.set("trigger", reach)
 	bl.set("radius", reach)
