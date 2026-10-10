@@ -38,6 +38,9 @@ const CARS := [
 	{"id": "time_van_2000", "name": "Time-Van 2000", "model": "res://assets/cars/roster/time_van_2000.glb", "paint": Color(0.894, 0.902, 0.886), "paints": [Color(0.894, 0.902, 0.886), Color(0.306, 0.443, 0.518), Color(0.773, 0.604, 0.322)], "class": "heavy"},
 	{"id": "ultruis_extremis", "name": "Ultruis Extremis", "model": "res://assets/cars/roster/ultruis_extremis.glb", "paint": Color(0.965, 0.780, 0.075), "paints": [Color(0.965, 0.780, 0.075), Color(0.765, 0.325, 0.137), Color(0.835, 0.851, 0.859)], "class": "light"},
 	{"id": "venoms_strike", "name": "Venoms Strike", "model": "res://assets/cars/roster/venoms_strike.glb", "paint": Color(0.329, 0.188, 0.471), "paints": [Color(0.329, 0.188, 0.471), Color(0.745, 0.188, 0.141), Color(0.137, 0.467, 0.490)], "class": "light"},
+	# Rauel's new models from his own RC cars (Oct 10): one car and one truck per driver.
+	{"id": "amelia_car", "name": "Amelia's Car", "model": "res://assets/cars/roster/amelia_car.glb", "paint": Color(1.0, 0.812, 0.0), "paints": [Color(1.0, 0.812, 0.0), Color(0.278, 0.553, 0.851), Color(0.906, 0.902, 0.886)], "class": "light"},
+	{"id": "amelia_truck", "name": "Amelia's Truck", "model": "res://assets/cars/roster/amelia_truck.glb", "paint": Color(1.0, 0.812, 0.0), "paints": [Color(1.0, 0.812, 0.0), Color(0.278, 0.553, 0.851), Color(0.906, 0.902, 0.886)], "class": "heavy"},
 	# The classics: anyone can drive these.
 	{"id": "slice_runner", "name": "Slice Runner", "model": "res://assets/cars/slice_runner.glb", "paint": Color(0.95, 0.36, 0.07), "class": "medium", "classic": true},
 	{"id": "coda_highspirit", "name": "Coda Highspirit", "model": "res://assets/cars/coda_highspirit.glb", "paint": Color(0.12, 0.42, 1.0), "class": "medium", "classic": true},

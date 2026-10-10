@@ -43,7 +43,7 @@ const DRIVERS := [
 	{"id": "amelia", "first": "Amelia", "last": "Winters", "archetype": "Lightweight / Nimble", "skill": "Beginner",
 		"control": 8, "drift": 8, "boost": 6, "speed": 7, "bias": "Fast recovery",
 		"blurb": "Light, friendly and easy to save when a line goes wrong.",
-		"cars": ["frumpline_boo", "struggle_bug", "anchor_bango", "needle_breaker", "fight_607"]},
+		"cars": ["amelia_car", "amelia_truck", "frumpline_boo", "struggle_bug", "anchor_bango", "needle_breaker", "fight_607"]},
 	{"id": "vincenzo", "first": "Vincenzo", "last": "Viento", "archetype": "Aggressive Speed", "skill": "Advanced",
 		"control": 7, "drift": 7, "boost": 9, "speed": 10, "bias": "Front-running momentum",
 		"blurb": "The most assertive fast tune on the grid. He expects to be in front.",
