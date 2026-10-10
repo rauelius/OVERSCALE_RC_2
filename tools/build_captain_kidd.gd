@@ -390,7 +390,7 @@ func _cave() -> void:
 		var side := -1.0 if k % 2 == 0 else 1.0
 		var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (_width_at(d) * 0.5 - 0.2)
 		# Heaps of coins and open chests along the walls.
-		_own(_mi("Coins", _sphere(1.2, 8), gold, Transform3D(Basis.from_scale(Vector3(1.3, 0.45, 1.0)), p + Vector3(0, 0.4, 0) + (f[2] as Vector3) * side * 0.8)), g)
+		_own(_mi("Coins", _sphere(1.2, 8), gold, Transform3D(Basis.from_scale(Vector3(1.3, 0.45, 1.0)), p + Vector3(0, 0.4, 0) + (f[2] as Vector3) * side * 1.6)), g)   # (heaped against the wall: at 0.8 they spilled onto the road)
 		if k % 2 == 0:
 			_own(_mi("Chest", _box(Vector3(1.6, 1.0, 1.0)), wood, Transform3D(Basis.looking_at(f[1], Vector3.UP), p + Vector3(0, 0.9, 0) + (f[2] as Vector3) * side * 1.4)), g)
 			_own(_mi("ChestGold", _box(Vector3(1.4, 0.3, 0.8)), gold, Transform3D(Basis.looking_at(f[1], Vector3.UP), p + Vector3(0, 1.45, 0) + (f[2] as Vector3) * side * 1.4)), g)
@@ -468,7 +468,9 @@ func _ship() -> void:
 	# The ship's guns along both sides (scenery), barrels and crates.
 	for i in 6:
 		for s: float in [-1.0, 1.0]:
-			var p := Vector3(-150.0 + i * 16.0, DECK + 0.6, -399.0 + s * 13.0)
+			var p := Vector3(-150.0 + i * 16.0, DECK + 0.6, -399.0 + s * 14.4)
+			if _clear3(p) < 1.6:
+				continue   # (the deck road runs out to the rail here: no gun across it)
 			_own(_mi("Gun", _cyl(0.5, 3.0, 0.4, 8), _mat(Color(0.12, 0.12, 0.12), 0.5, 0.6), Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * s), p)), g)
 	for i in 14:
 		var p := Vector3(rng.randf_range(SHIP_X0 + 3, SHIP_X1 - 3), HOLD, rng.randf_range(-412, -399))

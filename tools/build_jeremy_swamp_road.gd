@@ -419,10 +419,16 @@ func _bridge2() -> void:
 			var top := t0.lerp(t1, k) + Vector3(0, -sin(k * PI) * 7.0, 0)
 			var deck: Vector3 = _frame(lerpf(_nd(spec[2]), _nd(spec[3]), k))[0] + Vector3(0, -sin(k * PI) * 1.3, 0)
 			for s: float in [-1.0, 1.0]:
-				var r: Vector3 = _frame(lerpf(_nd(spec[2]), _nd(spec[3]), k))[2]
-				var dp := deck + r * s * 5.2
-				var tpp := top + r * s * 6.5
-				_own(_mi("Hanger", _box(Vector3(0.08, maxf(tpp.y - dp.y, 0.5), 0.08)), cable, Transform3D(Basis.IDENTITY, Vector3((dp.x + tpp.x) * 0.5, (dp.y + tpp.y) * 0.5, (dp.z + tpp.z) * 0.5))), g)
+				var dk := lerpf(_nd(spec[2]), _nd(spec[3]), k)
+				var r: Vector3 = _frame(dk)[2]
+				# (Hung just outside the deck's edge: at 5.2 m they came down
+				# onto the road where it's narrower.)
+				var hw := maxf(_width_at(dk) * 0.5 + 0.4, 5.2)
+				var dp := deck + r * s * hw
+				var tpp := top + r * s * maxf(hw, 6.5)
+				# (Straight up from the deck's edge: halfway to the cable over a
+				# curving deck put some on the road.)
+				_own(_mi("Hanger", _box(Vector3(0.08, maxf(tpp.y - dp.y, 0.5), 0.08)), cable, Transform3D(Basis.IDENTITY, Vector3(dp.x, (dp.y + tpp.y) * 0.5, dp.z))), g)
 	# The marker for the drop: halfway across span A, a broken rail.
 	var mid: Vector3 = _frame(lerpf(_nd("br2_a"), _nd("tower_a"), 0.45))[0]
 	_label("↙ PONTOONS", mid + Vector3(0, 4.0, 0), -(_frame(lerpf(_nd("br2_a"), _nd("tower_a"), 0.4))[1] as Vector3), 50, Color(0.95, 0.85, 0.5), g)
@@ -555,6 +561,18 @@ func _gator(node_name: String, p: Vector3, basis: Basis, s: float, parent: Node,
 			body.add_child(_mi("Scar", _box(Vector3(1.4, 0.05, 0.12) * s), _mat(Color(0.65, 0.62, 0.5)), Transform3D(Basis(Vector3.UP, 0.4 * (i - 1.5)), Vector3(0.1, 0.87, -0.8 + i * 0.6) * s)))
 	_own(body, parent)
 	if solid:
+		# A solid one is drawn to fit its box: a shorter tail, legs tucked in
+		# (they stuck out of it and cars drove through them). The box stays
+		# the size the AI's way past is set for (wider, the player's car
+		# caught on it in Alligator Alley).
+		var tail := body.get_node_or_null("Tail") as MeshInstance3D
+		if tail:
+			tail.mesh = _cyl(0.5 * s, 1.6 * s, 0.1 * s, 8)
+			tail.position = Vector3(0, 0.4, 2.9) * s
+		for c in body.get_children():
+			var mi := c as MeshInstance3D
+			if mi and mi.mesh is BoxMesh and ((mi.mesh as BoxMesh).size - Vector3(0.5, 0.35, 0.6) * s).length() < 0.01:
+				mi.position.x = signf(mi.position.x) * 0.72 * s   # (a leg)
 		_solid_box(node_name + "Body", Vector3(1.8, 1.2, 8.5) * s, Transform3D(basis, p + basis * (Vector3(0, 0.6, -0.5) * s)), _mat(Color(0, 0, 0, 0.0)), parent)
 
 

@@ -564,16 +564,25 @@ func _drawbridge() -> void:
 	lights.name = "BridgeLights"
 	for s: float in [-1.0, 1.0]:
 		for e: float in [-1.0, 1.0]:
-			lights.add_child(_mi("Lamp", _sphere(0.4, 8), _mat(Color(1.0, 0.1, 0.05), 0.3, 0.0, 6.0), Transform3D(Basis.IDENTITY, Vector3(e * 20.0, 5.0, s * 7.2))))
+			lights.add_child(_mi("Lamp", _sphere(0.4, 8), _mat(Color(1.0, 0.1, 0.05), 0.3, 0.0, 6.0), Transform3D(Basis.IDENTITY, Vector3(e * 20.0, 5.0, s * _lamp_z(e * 20.0)))))
 	_own(lights, g)
 	for s: float in [-1.0, 1.0]:
 		for e: float in [-1.0, 1.0]:
-			_own(_mi("LampPost", _cyl(0.15, 2.6), steel, Transform3D(Basis.IDENTITY, Vector3(e * 20.0, 3.6, s * 7.2))), g)
+			_own(_mi("LampPost", _cyl(0.15, 2.6), steel, Transform3D(Basis.IDENTITY, Vector3(e * 20.0, 3.6, s * _lamp_z(e * 20.0)))), g)
 	lb.set("lights", lb.get_path_to(lights))
 	_label("DRAWBRIDGE · RAMP IT", _frame(_nd("bridge_w", -20.0))[0] + Vector3(0, 6, 0), -(_frame(_nd("bridge_w", -20.0))[1] as Vector3), 60, Color(1, 0.85, 0.3), g)
 	# Approach-span piers.
 	for x in [-24.0, -18.0, 18.0, 24.0]:
 		_own(_mi("SpanPier", _box(Vector3(2.0, 7.0, 10)), _mat(Color(0.6, 0.6, 0.58)), Transform3D(Basis.IDENTITY, Vector3(x, -1.5, 0))), g)
+
+
+## How far out from the bridge's line a lamp post stands clear of the road
+## (at 7.2 m one stood on the wider approach).
+func _lamp_z(x: float) -> float:
+	var z := 7.2
+	while z < 14.0 and (_road_clear(x, z) < 0.6 or _road_clear(x, -z) < 0.6):
+		z += 0.2
+	return z
 
 
 # ---- Sector 7: the whale

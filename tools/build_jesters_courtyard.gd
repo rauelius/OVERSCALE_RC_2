@@ -1574,6 +1574,19 @@ func _arcade_dress(g: Node) -> void:
 				_part(_box(Vector3(0.2, 0.25, 6.2)), frame, Transform3D(Basis.IDENTITY, Vector3(wx + inward * 0.05, y, wz)))
 
 
+## Clearance from every road sample, the open stretches (the way into the
+## ball pit) too: _road_clear leaves those out.
+var _any_samples: Array = []
+func _clear_any(x: float, z: float) -> float:
+	if _any_samples.is_empty():
+		_any_samples = _all_samples()
+	var best := 9999.0
+	for smp in _any_samples:
+		var q: Vector3 = smp.p
+		best = minf(best, Vector2(q.x - x, q.z - z).length() - float(smp.w) * 0.5)
+	return best
+
+
 ## Netting round the ball pit, on striped posts (gaps where the road is).
 func _pit_netting() -> void:
 	var net := ShaderMaterial.new()
@@ -1590,7 +1603,14 @@ func _pit_netting() -> void:
 			var p0 := a.lerp(b, float(j) / nseg)
 			var p1 := a.lerp(b, float(j + 1) / nseg)
 			var mid := (p0 + p1) * 0.5
-			if _road_clear(mid.x, mid.z) < 1.2 or _road_clear(p0.x, p0.z) < 1.0:
+			# Clear of the road along the whole panel (Rauel, Oct 10: checking
+			# only its middle and start let panels end out over the road).
+			var near_road := false
+			for t in 9:
+				var sp := p0.lerp(p1, t / 8.0)
+				if _clear_any(sp.x, sp.z) < 1.5:
+					near_road = true
+			if near_road:
 				continue
 			_part(_cyl(0.16, 3.4, 0.16, 8), posts[k % 2], Transform3D(Basis.IDENTITY, p0 + Vector3(0, 1.7, 0)))
 			_part(_sphere(0.24, 8), posts[(k + 1) % 2], Transform3D(Basis.IDENTITY, p0 + Vector3(0, 3.45, 0)))

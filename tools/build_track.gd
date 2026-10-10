@@ -638,10 +638,13 @@ func _party_zone(parent: Node) -> void:
 		# Toy tents along the road edge.
 		for k in 4:
 			var along := -36.0 + k * 24.0
-			var tp: Vector3 = mid.origin + mid.basis.x * side * 16.5 - mid.basis.z * along
+			# (On the road's own frame where each one stands: placed off the
+			# middle's frame, the end tents sat out on the bending road.)
+			var tx := _xform_on(main_curve, (d_start + d_end) * 0.5 + along, side * 17.0)
+			var tp: Vector3 = tx.origin
 			var tent := PrismMesh.new()
 			tent.size = Vector3(6, 5, 6)
-			_own(_mesh_node("Tent%d_%d" % [int(side), k], tent, _mat(FUN_COLORS[(k + int(side) + 2) % 6]), Transform3D(mid.basis, Vector3(tp.x, top_y + 2.5, tp.z))), g)
+			_own(_mesh_node("Tent%d_%d" % [int(side), k], tent, _mat(FUN_COLORS[(k + int(side) + 2) % 6]), Transform3D(tx.basis, Vector3(tp.x, top_y + 2.5, tp.z))), g)
 		# Balloon bunches.
 		for k in 3:
 			var bp: Vector3 = mid.origin + mid.basis.x * side * rng.randf_range(20, 40) - mid.basis.z * (-40.0 + k * 40.0)

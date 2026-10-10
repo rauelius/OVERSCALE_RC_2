@@ -374,7 +374,7 @@ func _runway(g0: Node) -> void:
 		_kicker("SeamN%d" % k, Vector3(107, 0.01, z + 6.5), 0.0, 6.0, 14.0, 1.8, mat, g, 0.0, "asphalt")
 		_kicker("SeamS%d" % k, Vector3(107, 0.01, z - 6.5), PI, 6.0, 14.0, 1.8, mat, g, 0.0, "asphalt")
 		_solid_box("SeamTop%d" % k, Vector3(14, 1.8, 1.0), Transform3D(Basis.IDENTITY, Vector3(107, 0.9, z)), mat, g, "asphalt")
-	_recovery("RecoverRunway", Vector3(100, 0.0, 0), PI, g)
+	_recovery("RecoverRunway", Vector3(95, 0.0, 0), PI, g)   # (clear of the middle seam hump: at x 100 it sat in its edge)
 
 
 ## The arena's edge: a fence round the airfield; the closed field beyond.

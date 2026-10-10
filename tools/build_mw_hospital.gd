@@ -437,7 +437,7 @@ func _wards() -> void:
 		var pxf := _xform_on(_nd("sag", -6.0), (k - 2.5) * 1.8, 0.03)
 		_own(_mi("Paint", _box(Vector3(0.3, 0.03, 1.5)), orange, Transform3D(pxf.basis * Basis(Vector3.UP, 0.5 * (k % 2)), pxf.origin)), g)
 	for k in 8:
-		_own(_mi("Rebar", _cyl(0.06, 3.0, -1.0, 4), _mat(Color(0.45, 0.3, 0.2), 0.7, 0.5), Transform3D(Basis(Vector3.FORWARD, rng.randf_range(0.5, 1.2)), sp + (sf[2] as Vector3) * (6.0 + k * 0.6) + Vector3(0, 1.6, rng.randf_range(-2, 2)))), g)
+		_own(_mi("Rebar", _cyl(0.06, 3.0, -1.0, 4), _mat(Color(0.45, 0.3, 0.2), 0.7, 0.5), Transform3D(Basis(Vector3.FORWARD, rng.randf_range(0.5, 1.2)), sp + (sf[2] as Vector3) * (maxf(6.0, _width_at(_nd("sag")) * 0.5 + 1.2) + k * 0.6) + Vector3(0, 1.6, rng.randf_range(-2, 2)))), g)   # (past the road's edge)
 	_label("UNSAFE - DO NOT ENTER", sp + (sf[2] as Vector3) * -6.4 + Vector3(0, 4.2, 0), (sf[2] as Vector3), 40, Color(1.0, 0.5, 0.1), g)
 
 
@@ -632,6 +632,15 @@ func _shaft() -> void:
 			if rng.randf() < 0.35:
 				continue
 			var fy := 1.0 + fl * 8.0
+			var lc := Vector3(mid.x, fy, mid.y) - Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5)) * 1.6
+			var on_road := false
+			for k2 in 3:
+				var q2 := p0.lerp(p1, k2 * 0.5)
+				var qq := Vector3(q2.x, fy + 0.6, q2.y) - Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5)) * 1.6
+				if _clear3(qq) < 2.0 or _clear3(lc + Vector3(0, 0.6, 0)) < 2.0:
+					on_road = true
+			if on_road:
+				continue   # (a ledge across the way in or out: cars drove through it)
 			_own(_mi("Ledge", _box(Vector3(p0.distance_to(p1) + 0.2, 0.5, 3.0)), concrete, Transform3D(Basis.looking_at(Vector3(-dir.y, 0, dir.x), Vector3.UP), Vector3(mid.x, fy, mid.y) - Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5)) * 1.6)), g)
 	# The old elevator core in the middle, cables hanging.
 	_solid_cyl("Core", SHAFT_R - 7.5, RY + 6.0 - BY, Vector3(SHAFT.x, (RY + 6.0 + BY) * 0.5, SHAFT.y), _mat(Color(0.42, 0.42, 0.4), 0.9), g)

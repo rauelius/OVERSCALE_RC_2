@@ -283,7 +283,7 @@ func _tunnel() -> void:
 			# The collapse: a heap of snow blocks beside the line.
 			var f := _frame((d + dn) * 0.5)
 			for k in 3:
-				_own(_mi("Chunk", _box(Vector3(2.2, 1.4, 2.0)), snow, Transform3D(Basis(Vector3.UP, k * 0.9), (f[0] as Vector3) + (f[2] as Vector3) * (_width_at(d) * 0.5 - 0.6) * (1.0 if k % 2 == 0 else -1.0) + Vector3(0, 0.6, 0))), g)
+				_own(_mi("Chunk", _box(Vector3(2.2, 1.4, 2.0)), snow, Transform3D(Basis(Vector3.UP, k * 0.9), (f[0] as Vector3) + (f[2] as Vector3) * (_width_at(d) * 0.5 + 1.0) * (1.0 if k % 2 == 0 else -1.0) + Vector3(0, 0.6, 0))), g)   # (against the wall, not on the road)
 		d = dn
 		i += 1
 	for k in 6:
@@ -532,9 +532,14 @@ func _chairlift() -> void:
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
 		p.y = _ground_at(p.x, p.z)
-		if _road_clear(p.x, p.z) < 3.0:
-			p.x -= 8.0
-			p.y = _ground_at(p.x, p.z)
+		# (Stepped aside until it's clear of every road: one 8 m step put a
+		# tower onto the next road over.)
+		var x0 := p.x
+		for off: float in [0.0, -8.0, 8.0, -16.0, 16.0, -24.0, 24.0, -32.0, 32.0]:
+			p.x = x0 + off
+			if _road_clear(p.x, p.z) >= 3.0:
+				break
+		p.y = _ground_at(p.x, p.z)
 		_own(_mi("Tower", _cyl(0.5, 12.0, 0.4, 8), _mat(Color(0.3, 0.3, 0.33), 0.45, 0.6), Transform3D(Basis.IDENTITY, p + Vector3(0, 6, 0))), g)
 		_own(_mi("Crossarm", _box(Vector3(6.0, 0.5, 0.5)), steel, Transform3D(Basis.IDENTITY, p + Vector3(0, 12, 0))), g)
 		tops.append(p + Vector3(0, 12, 0))

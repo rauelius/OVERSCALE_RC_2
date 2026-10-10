@@ -110,6 +110,10 @@ func _main() -> void:
 	_clear()
 	_in_sub = ""
 	_sub_title.text = ""
+	# Story Mode is its own open world (Rauel, Oct 10): Connecticut from
+	# Meriden out, each town's "doors" leading into a race, a park, an arena
+	# or a match. The modes themselves keep all their levels open.
+	_add("Story Mode (soon)", func(): pass, _col, false)
 	_add("Racing", func(): _sub("racing", 0), _col)
 	_add("Basher Park", func(): _sub("basher", 1), _col)
 	_add("Battlesville", func(): _sub("battle", 2), _col)
@@ -134,25 +138,21 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "RACING"
 			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col)
 			_add("Arcade Mode", func(): _go_drivers("race"), _col)
-			_add("Story Mode (soon)", func(): pass, _col, false)
 		"basher":
 			_sub_title.text = "BASHER PARK"
 			_add("Parks", func():
 				RaceSetup.mode = "basher"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
-			_add("State Tour (soon)", func(): pass, _col, false)
 		"battle":
 			_sub_title.text = "BATTLESVILLE"
 			_add("Arenas", func(): _go_drivers("battle"), _col)
-			_add("State Tour (soon)", func(): pass, _col, false)
 		"soccar":
 			_sub_title.text = "SOC-CAR"
 			_add("Matches", func():
 				RaceSetup.mode = "soccar"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
-			_add("State Tour (soon)", func(): pass, _col, false)
 		"garage":
 			_sub_title.text = "GARAGE"
 			_add("My Car & Paint", func():

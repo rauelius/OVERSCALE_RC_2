@@ -24,8 +24,8 @@ const DODGE_TIME := 0.5
 const HOLD_JUMP_TIME := 0.2
 const AIR_BOOST := 1.5           # x gravity, along the nose
 const ROLL_SPEED := 5.5
-const WALL_MIN_SPEED := 10.0      # slower than this on a wall: you drop off
-const CEILING_MIN_SPEED := 21.0   # ...on the ceiling (near top speed only)
+const WALL_MIN_SPEED := 8.5       # slower than this on a wall: you drop off
+const CEILING_MIN_SPEED := 17.5   # ...on the ceiling (near top speed only)
 const WALL_GRAVITY := 1.35        # gravity along the surface, x car gravity
 const GROUND_TURN_LOW := 3.1
 const GROUND_TURN_FAST := 1.55
@@ -33,8 +33,13 @@ const POWERSLIDE_TURN := 3.5
 const AIR_YAW_RATE := 3.2
 const AIR_PITCH_RATE := 4.8
 const ROTATION_RESPONSE := 10.0
-const BOOST_BASE := 34.0
-const BOOST_EXTENDED := 36.0
+# Speeds (Rauel, Oct 10: "still seems too fast" at 24 / 34 / 36; about 17%
+# down). The field is 100 x 84 m.
+const DRIVE_SPEED := 20.0
+const BOOST_BASE := 28.0
+const BOOST_EXTENDED := 29.6
+const ACCEL := 15.0
+const BOOST_ACCEL := 27.0
 const FORWARD_FLIP_TIME := 0.32
 const LANDING_PUSH := 5.0
 
@@ -66,10 +71,10 @@ func _ready() -> void:
 	car.stunt = self
 	car.action_map = {"boost": "use_item", "drift": "boost"}
 	car.gravity = 32.0
-	car.max_speed = 24.0
-	car.boost_speed = 34.0
-	car.acceleration = 18.0
-	car.boost_acceleration = 32.0
+	car.max_speed = DRIVE_SPEED
+	car.boost_speed = BOOST_BASE
+	car.acceleration = ACCEL
+	car.boost_acceleration = BOOST_ACCEL
 	car.reverse_speed = 9.0
 	car.brake_force = 38.0
 	car.grip = 9.0

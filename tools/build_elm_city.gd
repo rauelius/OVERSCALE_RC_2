@@ -472,7 +472,8 @@ func _complex() -> void:
 		if k % 3 == 0:
 			_light("AtriumLight%d" % k, (f[0] as Vector3) + Vector3(0, 5.0, 0), Color(1.0, 0.95, 0.85), 1.4, 16.0, g)
 		if k % 4 == 1:
-			_own(_mi("Vending%d" % k, _box(Vector3(1.6, 3.0, 1.0)), _mat(FUN[k % FUN.size()], 0.4, 0.0, 0.6), _xform_on(d, -(_width_at(d) * 0.5 - 0.3), 1.5)), g)
+			# (Set back into the outer wall: they stood out on the road.)
+			_own(_mi("Vending%d" % k, _box(Vector3(0.9, 3.0, 1.6)), _mat(FUN[k % FUN.size()], 0.4, 0.0, 0.6), _xform_on(d, -(_width_at(d) * 0.5 + 0.5), 1.5)), g)
 		d += 7.0
 		k += 1
 	_own(_mi("AtriumFloor", _cyl(SPIRAL_R - 4.0, 0.4, -1.0, 32), _mat(Color(0.75, 0.7, 0.6)), Transform3D(Basis.IDENTITY, Vector3(SPIRAL_C.x, 33.6, SPIRAL_C.y))), g)

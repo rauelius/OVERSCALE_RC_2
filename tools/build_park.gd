@@ -832,7 +832,11 @@ func _race_objects() -> void:
 	# The fallen log on the island: a short grind shortcut through the sweep.
 	var f0 := _frame(_nd("isl_sweep", -26.0))
 	var f1 := _frame(_nd("isl_sweep", -4.0))
-	var log_pts := [f0[0] - (f0[2] as Vector3) * 3.0 + Vector3.UP * 1.6, f1[0] - (f1[2] as Vector3) * 3.0 + Vector3.UP * 1.6]
+	# (Just off the road's inside edge: 3 m in from the middle, cars drove
+	# through its ends where it crossed the road.)
+	var lw0 := _width_at(_nd("isl_sweep", -26.0)) * 0.5 + 1.2
+	var lw1 := _width_at(_nd("isl_sweep", -4.0)) * 0.5 + 1.2
+	var log_pts := [f0[0] - (f0[2] as Vector3) * lw0 + Vector3.UP * 1.6, f1[0] - (f1[2] as Vector3) * lw1 + Vector3.UP * 1.6]
 	var rail := Path3D.new()
 	rail.name = "FallenLog"
 	rail.set_script(load("res://scripts/grind_rail.gd"))

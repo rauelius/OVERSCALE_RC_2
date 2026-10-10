@@ -308,6 +308,12 @@ func _store() -> void:
 		var x := 50.0 + i * 12.0
 		if absf(x - 100.0) < 7.0 or absf(x - 148.0) < 7.0:
 			continue
+		var on_road := false
+		for t in 6:
+			if _road_clear(x - 5.0 + t * 2.0, front + 0.55) < 0.8:
+				on_road = true
+		if on_road:
+			continue   # (the road through the doors is wider than the gap)
 		var q := QuadMesh.new()
 		q.size = Vector2(10.0, 6.0)
 		_own(_mi("Window", q, glass, Transform3D(Basis.IDENTITY, Vector3(x, GY + 4.0, front + 0.55))), g)
@@ -565,7 +571,7 @@ func _cave() -> void:
 			var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * s * (_width_at(d) * 0.5 + 0.6)
 			var col: Color = glow_cols[k % glow_cols.size()]
 			# Overlapping leaves lining the walls, some glowing.
-			_own(_mi("WallLeaf", _leaf_mesh(6.0, 3.0), _two_sided(col.darkened(0.5), 0.6, 0.8) if k % 5 == 0 else leaf, Transform3D(Basis.looking_at(f[1], Vector3.UP) * Basis(Vector3.FORWARD, s * 1.2) * Basis(Vector3.RIGHT, -1.4), p + Vector3(0, 2.0 + (k % 2) * 2.0, 0))), g)
+			_own(_mi("WallLeaf", _leaf_mesh(6.0, 3.0), _two_sided(col.darkened(0.5), 0.6, 0.8) if k % 5 == 0 else leaf, Transform3D(Basis.looking_at(f[1], Vector3.UP) * Basis(Vector3.FORWARD, s * 1.2) * Basis(Vector3.RIGHT, -1.4), p + Vector3(0, 2.9 + (k % 2) * 2.0, 0))), g)   # (at 2 m their tips hung into the road at car height)
 			k += 1
 		if k % 4 == 0:
 			_light("CaveLight", (f[0] as Vector3) + Vector3(0, 5.0, 0), glow_cols[(k / 4) % glow_cols.size()], 1.6, 14.0, g)

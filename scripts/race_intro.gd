@@ -59,7 +59,7 @@ var flight_kind := ""
 ## a light truss gantry, sized to the road and kept under any ceiling.
 ## Hides the old "POCKET RACING · <track>" banner it replaces. Returns the
 ## sign (a Sprite3D, its centre at its position) or null without a logo.
-static func place_logo(track_root: Node3D, track_id: String, start: Transform3D, road_width: float) -> Sprite3D:
+static func place_logo(track_root: Node3D, track_id: String, start: Transform3D, road_width: float, route: Path3D = null) -> Sprite3D:
 	var path := "res://assets/ui/logos/%s.png" % track_id
 	if not ResourceLoader.exists(path):
 		return null
@@ -70,6 +70,21 @@ static func place_logo(track_root: Node3D, track_id: String, start: Transform3D,
 	var right := fwd.cross(Vector3.UP).normalized()
 	var space := track_root.get_world_3d().direct_space_state
 	var base := start.origin + fwd * 7.0
+	# Centred on the road where the gantry stands, square to it (on a bend,
+	# straight ahead of the car put a post out on the road: Dudleytown).
+	if route and route.curve and route.curve.point_count > 1:
+		var off := route.curve.get_closest_offset(route.to_local(base))
+		var blen := route.curve.get_baked_length()
+		var c := route.to_global(route.curve.sample_baked(off, true))
+		var tan := route.to_global(route.curve.sample_baked(minf(off + 1.0, blen), true)) - route.to_global(route.curve.sample_baked(maxf(off - 1.0, 0.0), true))
+		tan.y = 0.0
+		if tan.length() > 0.01 and Vector2(c.x - base.x, c.z - base.z).length() < 12.0:
+			tan = tan.normalized()
+			fwd = tan if tan.dot(fwd) > 0.0 else -tan
+			right = fwd.cross(Vector3.UP).normalized()
+			base = Vector3(c.x, base.y, c.z)
+			if route.has_method("width_at"):
+				road_width = maxf(road_width, float(route.call("width_at", off)))
 	var ground := base.y
 	var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(base + Vector3.UP * 3.0, base + Vector3.DOWN * 8.0, 1))
 	if not down.is_empty():

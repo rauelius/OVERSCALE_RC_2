@@ -493,6 +493,8 @@ func _dock() -> void:
 			continue
 		_solid_box("Container", Vector3(5.0, 5.0, 7.0), Transform3D(Basis.IDENTITY, p + Vector3(0, 2.5, 0)), _mat(FUN[i % FUN.size()].darkened(0.4), 0.8, 0.3), g)
 	for i in 4:
+		if _road_clear(200.4, -90.0 + i * 9.0) < 3.5:
+			continue   # (the road comes in through this bay)
 		_own(_mi("BayDoor", _box(Vector3(0.3, 5.0, 6.0)), _mat(Color(0.5, 0.52, 0.55), 0.6, 0.5), Transform3D(Basis.IDENTITY, Vector3(200.4, DY + 2.5, -90.0 + i * 9.0))), g)
 	_label("DOCK 4", Vector3(200.6, DY + 6.0, -72), Vector3(1, 0, 0), 80, Color(0.95, 0.85, 0.2), g)
 	_sign_post("SLOW - RAMP", _beside("dock", 10.0, 8.0), Vector3(0, 0, -1), g)
@@ -578,6 +580,8 @@ func _facade(a: Vector2, b: Vector2, out: Vector2, top: float) -> void:
 	var bw := length / bays
 	for i in bays + 1:
 		var c := a + along * i * bw
+		if _road_clear(c.x + out.x * 0.85, c.y + out.y * 0.85) < 0.8:
+			continue   # (not in the doorway the road comes through)
 		_part(_box(Vector3(1.3, top - GY, 0.7)), _brick_m, Transform3D(bas, Vector3(c.x, (top + GY) * 0.5, c.y) + o3 * 0.85))
 	for i in bays:
 		var c := a + along * (i + 0.5) * bw
@@ -605,8 +609,24 @@ func _facade(a: Vector2, b: Vector2, out: Vector2, top: float) -> void:
 				l.shadow_enabled = false
 				_lamps += 1
 	# Plinth and cornice along the whole wall.
+	# (The plinth stops either side of a doorway the road comes through: it
+	# ran straight across it.)
+	var runs: Array = []
+	var r0 := -0.7
+	var t := -0.7
+	while t <= length + 0.7:
+		var cpt := a + along * t + out * 0.9
+		if _road_clear(cpt.x, cpt.y) < 0.6:
+			if t - r0 > 0.5:
+				runs.append([r0, t])
+			r0 = t + 1.0
+		t += 1.0
+	if length + 0.7 - r0 > 0.5:
+		runs.append([r0, length + 0.7])
+	for run: Array in runs:
+		var rm := a + along * (float(run[0]) + float(run[1])) * 0.5
+		_part(_box(Vector3(float(run[1]) - float(run[0]), 1.4, 0.9)), _stone_m, Transform3D(bas, Vector3(rm.x, GY + 0.7, rm.y) + o3 * 0.9))
 	var mid := (a + b) * 0.5
-	_part(_box(Vector3(length + 1.4, 1.4, 0.9)), _stone_m, Transform3D(bas, Vector3(mid.x, GY + 0.7, mid.y) + o3 * 0.9))
 	_part(_box(Vector3(length + 2.0, 0.9, 1.6)), _stone_m, Transform3D(bas, Vector3(mid.x, top - 0.2, mid.y) + o3 * 1.0))
 	var k := 0.0
 	while k < length:

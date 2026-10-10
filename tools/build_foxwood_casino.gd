@@ -515,9 +515,14 @@ func _atrium() -> void:
 	# spiral well before the split.
 	var bc: Curve3D = bridge.path.curve
 	_light("BridgeGlow", _frame_on(bc, bridge.len * 0.5)[0] + Vector3(0, -3, 0), Color(0.6, 0.85, 1.0), 2.4, 18.0, g)
+	# (A pair at the deck's edges: hung from its middle, they came down
+	# through the road.)
+	var bw: float = float(bridge.dense[0].w) * 0.5 + 0.3
 	for i in 6:
-		var p: Vector3 = _frame_on(bc, bridge.len * (i + 0.5) / 6.0)[0]
-		_own(_mi("BridgeCable", _box(Vector3(0.08, h - p.y, 0.08)), _mat(Color(0.2, 0.2, 0.22), 0.4, 0.6), Transform3D(Basis.IDENTITY, Vector3(p.x, (p.y + h) * 0.5, p.z))), g)
+		var bf: Array = _frame_on(bc, bridge.len * (i + 0.5) / 6.0)
+		for s: float in [-1.0, 1.0]:
+			var p: Vector3 = (bf[0] as Vector3) + (bf[2] as Vector3) * s * bw
+			_own(_mi("BridgeCable", _box(Vector3(0.08, h - p.y, 0.08)), _mat(Color(0.2, 0.2, 0.22), 0.4, 0.6), Transform3D(Basis.IDENTITY, Vector3(p.x, (p.y + h) * 0.5, p.z))), g)
 	_label("← BRIDGE", _frame(_nd("split", -14.0))[0] + Vector3(0, 3.2, 0), -(_frame(_nd("split", -14.0))[1] as Vector3), 50, Color(0.6, 0.9, 1.0), g)
 
 
@@ -606,7 +611,8 @@ func _white_fox() -> void:
 	# home. It just watches.
 	for spec in [["start", 26.0, 8.5], ["reservation", 30.0, -8.5]]:
 		var d := _nd(spec[0], float(spec[1]))
-		var p := _xform_on(d, float(spec[2]), 0.0).origin
+		# (Off the road's edge wherever it's wider than 17 m.)
+		var p := _xform_on(d, signf(float(spec[2])) * maxf(absf(float(spec[2])), _width_at(d) * 0.5 + 2.5), 0.0).origin
 		p = _on_ground(p.x, p.z)
 		var to_road: Vector3 = _frame(d)[0] - p
 		var fox := Node3D.new()

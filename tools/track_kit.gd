@@ -108,6 +108,7 @@ func _init() -> void:
 		print("  arena: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 		var pk := PackedScene.new()
 		assert(pk.pack(_root) == OK)
+		print("road clutter: %d scenery copies dropped, %d nudged off the roads" % [road_clutter_dropped, road_clutter_nudged])
 		print("saved %s: %s" % [OUT, ResourceSaver.save(pk, OUT)])
 		quit()
 		return
@@ -130,6 +131,7 @@ func _init() -> void:
 	_report()
 	var packed := PackedScene.new()
 	assert(packed.pack(_root) == OK)
+	print("road clutter: %d scenery copies dropped, %d nudged off the roads" % [road_clutter_dropped, road_clutter_nudged])
 	print("saved %s: %s" % [OUT, ResourceSaver.save(packed, OUT)])
 	quit()
 
@@ -303,6 +305,12 @@ func _prop(kind: String, pos: Vector3, size: Vector3, color: Color, parent: Node
 	_own(p, parent)
 
 func _scatter(node_name: String, mesh: Mesh, mat: Material, xforms: Array, colors: Array, parent: Node, shadows := true) -> void:
+	if road_clutter_filter:
+		var keep := _clear_of_roads(mesh, xforms, colors)
+		xforms = keep[0]
+		colors = keep[1]
+		if xforms.is_empty():
+			return
 	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make(node_name, mesh, xforms, colors)
 	mm.material_override = mat
 	if not shadows:
@@ -1340,7 +1348,13 @@ func _kit_scatter(node_name: String, models: Array, xforms: Array, colors: Array
 		var b: Array = buckets[i]
 		if (b[0] as Array).is_empty():
 			continue
-		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("%s%d" % [node_name, i], (models[i] as ArrayMesh) if models[i] is ArrayMesh else _kit_mesh(models[i], by_height), b[0], b[1])
+		var kmesh: Mesh = (models[i] as ArrayMesh) if models[i] is ArrayMesh else _kit_mesh(models[i], by_height)
+		if road_clutter_filter:
+			var keep := _clear_of_roads(kmesh, b[0], b[1])
+			b = keep
+			if (b[0] as Array).is_empty():
+				continue
+		var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("%s%d" % [node_name, i], kmesh, b[0], b[1])
 		if not shadows:
 			mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_own(mm, parent)
@@ -1851,3 +1865,203 @@ func _report() -> void:
 	names.sort_custom(func(x, y): return named[x] < named[y])
 	for nm in names:
 		print("  %-14s at %6.0f along, y %.1f" % [nm, _nd(nm), _frame(_nd(nm))[0].y])
+
+
+# ---------------------------------------------------------- road clutter
+## Scenery batches drop the copies that would stand in a car's way on a
+## road (in the band 0.35–0.9 m over the surface, inside 92% of the width)
+## unless they overlap something solid (then they're the look of an
+## obstacle and stay). Rauel, Oct 10: cars drove through nets, posts and
+## props that hung over the road. `tools/tests/road_clutter_check.gd`
+## finds the ones left.
+var _lane_buckets := {}
+var _solid_aabbs: Array = []
+var _solids_ready := false
+var road_clutter_dropped := 0
+var road_clutter_nudged := 0
+## DBG_CLUTTER="x,y,z": print what the road filter does with parts near there.
+var _dbg_clutter: Vector3 = str_to_var("Vector3(%s)" % OS.get_environment("DBG_CLUTTER")) if OS.get_environment("DBG_CLUTTER") != "" else Vector3.INF
+## Off for a builder whose scatters belong on its roads.
+var road_clutter_filter := true
+
+
+func _lane_samples() -> void:
+	_lane_buckets.clear()
+	var lists: Array = [dense]
+	for r in side_roads:
+		lists.append(r.dense)
+	for list: Array in lists:
+		for k in list.size() - 1:
+			var a: Dictionary = list[k]
+			var b: Dictionary = list[k + 1]
+			var pa: Vector3 = a.p
+			var pb: Vector3 = b.p
+			var fwd := pb - pa
+			if fwd.length() < 0.01:
+				continue
+			fwd = fwd.normalized()
+			var right := fwd.cross(Vector3.UP).normalized()
+			if right.length() < 0.5:
+				continue
+			var up := right.cross(fwd).normalized()
+			var e := {"a": pa, "b": pb, "w": float(a.w), "r": right, "u": up}
+			var key := Vector2i(floori(pa.x / BUCKET), floori(pa.z / BUCKET))
+			if not _lane_buckets.has(key):
+				_lane_buckets[key] = []
+			_lane_buckets[key].append(e)
+
+
+func _gather_solids() -> void:
+	_solid_aabbs.clear()
+	var stack: Array[Node] = [_root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if n is CollisionShape3D and (n as CollisionShape3D).shape:
+			var sh: Shape3D = (n as CollisionShape3D).shape
+			if sh is ConcavePolygonShape3D or sh is HeightMapShape3D or sh is WorldBoundaryShape3D:
+				continue
+			var parent := n.get_parent()
+			if parent is Area3D:
+				continue
+			var mesh := sh.get_debug_mesh()
+			if mesh == null:
+				continue
+			var xf := _global_xf(n as Node3D)
+			_solid_aabbs.append([xf.affine_inverse(), mesh.get_aabb().grow(0.2)])
+	_solids_ready = true
+
+
+## (Build-time scenes aren't in the tree, so global_transform isn't valid.)
+func _global_xf(n: Node3D) -> Transform3D:
+	var xf := n.transform
+	var p := n.get_parent()
+	while p != null and p is Node3D:
+		xf = (p as Node3D).transform * xf
+		p = p.get_parent()
+	return xf
+
+
+## Where a car would drive through the part: {p (world point), e (the road
+## segment)}, or null. Exact box overlap between the part and the car band
+## over each road segment (0.3–1.0 m up, the road's full width).
+func _blocks_road(xf: Transform3D, lab: AABB) -> Variant:
+	var wb := xf * lab
+	var pc := xf * lab.get_center()
+	var pax: Array = [xf.basis.x, xf.basis.y, xf.basis.z]
+	var pext := Vector3()
+	for k in 3:
+		var l := (pax[k] as Vector3).length()
+		pext[k] = lab.size[k] * 0.5 * l
+		pax[k] = (pax[k] as Vector3) / maxf(l, 1e-6)
+	for bx in range(floori((wb.position.x - 16.0) / BUCKET), floori((wb.end.x + 16.0) / BUCKET) + 1):
+		for bz in range(floori((wb.position.z - 16.0) / BUCKET), floori((wb.end.z + 16.0) / BUCKET) + 1):
+			var key := Vector2i(bx, bz)
+			if not _lane_buckets.has(key):
+				continue
+			for e: Dictionary in _lane_buckets[key]:
+				var pa: Vector3 = e.a
+				var pb: Vector3 = e.b
+				if wb.end.y < minf(pa.y, pb.y) + 0.2 or wb.position.y > maxf(pa.y, pb.y) + 1.4:
+					continue
+				var u: Vector3 = e.u
+				var r: Vector3 = e.r
+				var f := pb - pa
+				var half_len := f.length() * 0.5
+				f = f / maxf(half_len * 2.0, 1e-6)
+				var bc := (pa + pb) * 0.5 + u * 0.65
+				var bax: Array = [r, u, f]
+				var bext := Vector3(float(e.w) * 0.5, 0.35, half_len + 0.05)
+				if (bc - pc).length() > bext.length() + pext.length():
+					continue
+				if _obb_overlap(pc, pax, pext, bc, bax, bext):
+					# The part's middle pulled into the band: where it's met.
+					var d := pc - bc
+					var q := bc
+					for k in 3:
+						q += (bax[k] as Vector3) * clampf(d.dot(bax[k]), -bext[k], bext[k])
+					if _on_solid(q):
+						continue   # (something solid there: it's the look of an obstacle)
+					return {"p": q, "e": e}
+	return null
+
+
+static func _obb_overlap(c1: Vector3, a1: Array, e1: Vector3, c2: Vector3, a2: Array, e2: Vector3) -> bool:
+	var axes: Array = []
+	for i in 3:
+		axes.append(a1[i])
+		axes.append(a2[i])
+	for i in 3:
+		for j in 3:
+			var cr := (a1[i] as Vector3).cross(a2[j])
+			if cr.length_squared() > 1e-8:
+				axes.append(cr.normalized())
+	var t := c2 - c1
+	for ax: Vector3 in axes:
+		var r1 := 0.0
+		var r2 := 0.0
+		for k in 3:
+			r1 += e1[k] * absf((a1[k] as Vector3).dot(ax))
+			r2 += e2[k] * absf((a2[k] as Vector3).dot(ax))
+		if absf(t.dot(ax)) > r1 + r2:
+			return false
+	return true
+
+
+func _nudge_off_road(xf: Transform3D, lab: AABB, hit: Dictionary) -> Variant:
+	var wb := xf * lab
+	var e: Dictionary = hit.e
+	var r: Vector3 = e.r
+	var c := wb.get_center()
+	var side := signf((c - (e.a as Vector3)).dot(r))
+	if side == 0.0:
+		side = 1.0
+	var out := Vector3(r.x, 0, r.z).normalized() * side
+	var reach := clampf(maxf(wb.size.x, wb.size.z) * 0.5, 1.5, 14.0)
+	var step := 0.5
+	while step <= reach:
+		var t := Transform3D(xf.basis, xf.origin + out * step)
+		if _blocks_road(t, lab) == null:
+			return t
+		step += 0.5
+	return null
+
+
+## Something solid right where a car would drive through the part.
+func _on_solid(p: Vector3) -> bool:
+	for sv: Array in _solid_aabbs:
+		if (sv[1] as AABB).has_point((sv[0] as Transform3D) * p):
+			return true
+	return false
+
+
+## The copies of a batch clear of the roads (see above): [xforms, colors].
+func _clear_of_roads(mesh: Mesh, xforms: Array, colors: Array = []) -> Array:
+	if dense.is_empty() or mesh == null:
+		return [xforms, colors]
+	if _lane_buckets.is_empty():
+		_lane_samples()
+	_gather_solids()   # (each time: solids get added as the build goes)
+	var lab := mesh.get_aabb()
+	var with_col := colors.size() == xforms.size() and not colors.is_empty()
+	var out: Array = []
+	var out_c: Array = []
+	for k in xforms.size():
+		var xf: Transform3D = xforms[k]
+		var hit: Variant = _blocks_road(xf, lab)
+		if _dbg_clutter != Vector3.INF and (xf * lab).get_center().distance_to(_dbg_clutter) < 6.0:
+			print("DBG clutter part ", (xf * lab).get_center(), " size ", (xf * lab).size, " hit ", hit.p if hit != null else null)
+		if hit != null:
+			# Nudge it off the road (square to it), as far as about half its
+			# own size; if that doesn't clear it, drop it.
+			var moved: Variant = _nudge_off_road(xf, lab, hit)
+			if moved == null:
+				road_clutter_dropped += 1
+				continue
+			xf = moved
+			road_clutter_nudged += 1
+		out.append(xf)
+		if with_col:
+			out_c.append(colors[k])
+	return [out, out_c if with_col else colors]

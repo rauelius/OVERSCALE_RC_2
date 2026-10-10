@@ -13,7 +13,7 @@ signal floor_hit
 
 const RADIUS := 1.6
 const GRAVITY := 16.0
-const MAX_SPEED := 75.0
+const MAX_SPEED := 64.0   # (75 with the faster cars)
 const RESTITUTION := 0.55
 ## Car hitbox (half sizes, about the car's middle): a little bigger than
 ## the car's own collision, so a touch looks like a touch.

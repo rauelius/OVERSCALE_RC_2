@@ -453,10 +453,15 @@ func _check_demos() -> void:
 	_demo_contacts.clear()
 
 
+## Closing speed a demolition needs (was 26 at the old 34 boost; scaled
+## with the slower cars).
+const DEMO_CLOSING := 21.5
+
+
 func can_demolish(a: RCCar, b: RCCar, d: Vector3, closing := -1.0) -> bool:
 	if float(_demo_guard.get(a, 0.0)) > 0.0 or float(_demo_guard.get(b, 0.0)) > 0.0:
 		return false
-	if d.length() < 0.01 or closing < 26.0:
+	if d.length() < 0.01 or closing < DEMO_CLOSING:
 		return false
 	var toward := d.normalized()
 	return a.speed >= SocRig.BOOST_BASE * 0.97 and (-a.global_basis.z).dot(toward) > 0.85

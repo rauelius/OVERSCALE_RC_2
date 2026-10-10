@@ -736,7 +736,7 @@ func _start_intro() -> void:
 	var width := 16.0
 	if main_route and main_route.has_method("width_at"):
 		width = float(main_route.call("width_at", _offset_of(start.origin)))
-	var sign := RaceIntro.place_logo(root, track_id, start, width)
+	var sign := RaceIntro.place_logo(root, track_id, start, width, main_route as Path3D)
 	var skip := skip_intro_once or OS.get_environment("INTRO") == "0"
 	skip_intro_once = false
 	if skip:

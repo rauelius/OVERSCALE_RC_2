@@ -631,7 +631,8 @@ func _conservatory() -> void:
 					var leaf_dir := Vector3(cos(ang), 0, sin(ang))
 					_own(_mi("Leaf", _box(Vector3(0.9, 0.08, 3.6)), _mat(Color(0.15, 0.45, 0.18), 0.6), Transform3D(Basis.looking_at(leaf_dir, Vector3.UP) * Basis(Vector3.RIGHT, -0.35), palm + Vector3(0, 5.0, 0) + leaf_dir * 1.6)), g)
 			else:
-				_own(_mi("Fern", _sphere(1.3, 8), _mat(Color(0.2, 0.5, 0.2), 0.7), Transform3D(Basis.from_scale(Vector3(1, 0.7, 1)), p + Vector3(0, 0.7, 0))), g)
+				# (Out behind the post: at the post it bulged over the road.)
+				_own(_mi("Fern", _sphere(1.3, 8), _mat(Color(0.2, 0.5, 0.2), 0.7), Transform3D(Basis.from_scale(Vector3(1, 0.7, 1)), p + (f[2] as Vector3) * s * 1.1 + Vector3(0, 0.7, 0))), g)
 		k += 1
 		d += 6.0
 	# Condensation: wet patches that make you slide.

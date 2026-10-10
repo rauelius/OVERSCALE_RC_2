@@ -156,12 +156,12 @@ func _physics_process(_delta: float) -> bool:
 		soccer.bot_input = {"boost": 1.0, "accelerate": 1.0}
 		soccer.boost = 100
 	if frame == 130:
-		_ok(soccer.boost_speed == 34, "short boost stays at the base speed cap")
+		_ok(soccer.boost_speed == SocRig.BOOST_BASE, "short boost stays at the base speed cap")
 	if frame == 220:
-		_ok(soccer.boost_speed > 35.9 and soccer.speed > 34.2, "extended straight boost reaches the modest extra stage")
+		_ok(soccer.boost_speed > SocRig.BOOST_EXTENDED - 0.1 and soccer.speed > SocRig.BOOST_BASE + 0.2, "extended straight boost reaches the modest extra stage")
 		soccer.bot_input = {}
 	if frame == 222:
-		_ok(soccer.boost_speed == 34, "releasing boost resets its extra stage")
+		_ok(soccer.boost_speed == SocRig.BOOST_BASE, "releasing boost resets its extra stage")
 		print("G34 FEEDBACK: %d failed" % failures)
 		quit(failures)
 	return false
