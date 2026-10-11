@@ -14,6 +14,7 @@ var _msg: Label
 var _sub: Label
 var _msg_t := 0.0
 var _dial: Control
+var _meter: TextureProgressBar   # Rauel's meter art (Oct 11), when it's there
 var _boost_n: Label
 var _cam: Label
 var _hint: Label
@@ -49,6 +50,18 @@ func _ready() -> void:
 	_ot = PRUI.label(sb, "", 18, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 	_ot.position = Vector2(116, 76)
 	_ot.size = Vector2(228, 24)
+	# Rauel's team crests (Oct 11) beside the scores.
+	for side: Array in [["team_blue", -84.0], ["team_orange", 466.0]]:
+		var tp := "res://assets/ui/soccar/%s.png" % side[0]
+		if ResourceLoader.exists(tp):
+			var crest := TextureRect.new()
+			crest.texture = load(tp)
+			crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			crest.position = Vector2(float(side[1]), -4)
+			crest.size = Vector2(78, 78)
+			crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sb.add_child(crest)
 	_names = PRUI.label(sb, "", 17, "heavy", Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
 	_names.position = Vector2(-120, 100)
 	_names.size = Vector2(700, 24)
@@ -78,6 +91,22 @@ func _ready() -> void:
 	_dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dial.draw.connect(_draw_dial)
 	bp.add_child(_dial)
+	if ResourceLoader.exists("res://assets/ui/soccar/meter_full.png"):
+		# The full ring revealed clockwise over the empty one, round from the
+		# gap at the bottom.
+		_meter = TextureProgressBar.new()
+		_meter.texture_under = load("res://assets/ui/soccar/meter_empty.png")
+		_meter.texture_progress = load("res://assets/ui/soccar/meter_full.png")
+		_meter.nine_patch_stretch = true
+		_meter.fill_mode = TextureProgressBar.FILL_CLOCKWISE
+		_meter.radial_initial_angle = 205.0
+		_meter.radial_fill_degrees = 310.0
+		_meter.position = Vector2(0, -10)
+		_meter.size = Vector2(210, 210)
+		_meter.max_value = 100.0
+		_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bp.add_child(_meter)
+		_dial.visible = false
 	_boost_n = PRUI.label(bp, "33", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	_boost_n.position = Vector2(10, 52)
 	_boost_n.size = Vector2(190, 70)
@@ -85,8 +114,17 @@ func _ready() -> void:
 	bl.position = Vector2(10, 118)
 	bl.size = Vector2(190, 22)
 	_cam = PRUI.label(bp, "BALL CAM  (Y)", 17, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
-	_cam.position = Vector2(0, 196)
+	_cam.position = Vector2(0, 202)
 	_cam.size = Vector2(210, 24)
+	if ResourceLoader.exists("res://assets/ui/soccar/ball.png"):
+		var ball := TextureRect.new()
+		ball.texture = load("res://assets/ui/soccar/ball.png")
+		ball.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ball.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ball.position = Vector2(30, 200)
+		ball.size = Vector2(28, 28)
+		ball.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bp.add_child(ball)
 	_hint = PRUI.label(root, "", 19, "medium", Color(1, 1, 1, 0.68), HORIZONTAL_ALIGNMENT_CENTER)
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.offset_left = -640
@@ -136,6 +174,8 @@ func message(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> v
 func _process(delta: float) -> void:
 	if car and is_instance_valid(car):
 		_boost_n.text = str(int(round(car.boost)))
+		if _meter:
+			_meter.value = car.boost
 		_dial.queue_redraw()
 	if rig:
 		_cam.text = "BALL CAM  (Y)" if rig.ball_cam else "CAR CAM  (Y)"

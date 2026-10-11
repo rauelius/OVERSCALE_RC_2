@@ -44,20 +44,33 @@ func _ready() -> void:
 	var col: Color = COLORS[kind]
 	_model = Node3D.new()
 	add_child(_model)
-	var box := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3.ONE * 1.1
-	box.mesh = bm
-	box.material_override = Weapons.lit(col, 0.4, 1.6)
-	_model.add_child(box)
-	var label := Label3D.new()
-	label.text = {"health": "+", "turbo": "»", "weapon": "!", "special": "★"}[kind]
-	label.font_size = 160
-	label.pixel_size = 0.01
-	label.outline_size = 24
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position.y = 1.2
-	_model.add_child(label)
+	var art := "res://assets/ui/battle/items/%s.png" % kind
+	if ResourceLoader.exists(art):
+		# Rauel's item art (Oct 11), facing the camera.
+		var spr := Sprite3D.new()
+		spr.texture = load(art)
+		spr.pixel_size = 2.0 / 256.0      # two metres across
+		spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		spr.shaded = false
+		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		spr.position.y = 0.3
+		_model.add_child(spr)
+	else:
+		var box := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3.ONE * 1.1
+		box.mesh = bm
+		box.material_override = Weapons.lit(col, 0.4, 1.6)
+		_model.add_child(box)
+		var label := Label3D.new()
+		label.text = {"health": "+", "turbo": "»", "weapon": "!", "special": "★"}[kind]
+		label.font_size = 160
+		label.pixel_size = 0.01
+		label.outline_size = 24
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.position.y = 1.2
+		_model.add_child(label)
 	_model.position.y = 1.0
 	_ring = MeshInstance3D.new()
 	var tm := TorusMesh.new()

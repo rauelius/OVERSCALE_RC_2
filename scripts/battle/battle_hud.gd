@@ -32,6 +32,8 @@ var _flash: ColorRect
 var _root: Control
 var _meters: Control
 var _weapons: Control
+var _weapon_icon: TextureRect
+var _icons := {}
 var _radar: BattleRadar
 var _target: Control
 var _target_name: Label
@@ -120,6 +122,28 @@ func _ready() -> void:
 	_heat_txt = PRUI.label(_weapons, "GUN", 16, "heavy", PRUI.DIM)
 	_heat_txt.position = Vector2(18, 110)
 	_heat = _bar(_weapons, Rect2(150, 116, 212, 12), Color(1.0, 0.6, 0.15))
+	# Rauel's item art (Oct 11): the selected weapon (or the gun) beside the
+	# panel, and the special orb by the special's name.
+	for k in ["missile", "homing", "mine", "rear", "gun", "special"]:
+		var p := "res://assets/ui/battle/items/%s.png" % k
+		if ResourceLoader.exists(p):
+			_icons[k] = load(p)
+	_weapon_icon = TextureRect.new()
+	_weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_weapon_icon.position = Vector2(-100, 30)
+	_weapon_icon.size = Vector2(96, 96)
+	_weapon_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weapons.add_child(_weapon_icon)
+	if _icons.has("special"):
+		var orb := TextureRect.new()
+		orb.texture = _icons["special"]
+		orb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		orb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		orb.position = Vector2(334, 2)
+		orb.size = Vector2(30, 30)
+		orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_weapons.add_child(orb)
 	# Opponents left, top middle.
 	_left = PRUI.label(_root, "", 30, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
 	_left.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -253,6 +277,7 @@ func _process(delta: float) -> void:
 	_lives.text = ("LIVES %d" % rig.lives) if rig.max_lives > 1 else ""
 	var w := rig.current_weapon()
 	_weapon.text = (str(BattleRig.NAMES[w]) + "  x%d" % int(rig.ammo[w])) if w != "" else "GUN ONLY"
+	_weapon_icon.texture = _icons.get(w if w != "" else "gun", null)
 	var parts: Array[String] = []
 	for k in BattleRig.WEAPONS:
 		var n := int(rig.ammo[k])
