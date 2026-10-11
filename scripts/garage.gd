@@ -8,8 +8,8 @@ extends RefCounted
 ## from his models of his own RC cars. Which driver has which is in Roster.
 ## The old roster (Rauel's 24 painted shells) and the four classics are
 ## retired: "bonus": true. They stay here and on disk as future DLC / bonus
-## cars, but only cars some driver lists are ever offered or raced. Until a
-## driver's new pair arrives they keep two of their old cars as stand-ins.
+## cars, but only cars some driver lists are ever offered or raced (a
+## driver can list one as a stand-in; the garage then tags it STAND-IN).
 ##
 ## To add a car: put its GLB in assets/cars/roster/ (Body mesh, Hub_FL/FR/
 ## RL/RR markers, a "Paint" material, length 1, front -Z) and add a line
@@ -61,6 +61,12 @@ const CARS := [
 	{"id": "snakes_truck", "name": "Snakes' Truck", "model": "res://assets/cars/roster/snakes_truck.glb", "paint": Color(0.584, 0.556, 0.537), "paints": [Color(0.584, 0.556, 0.537), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
 	{"id": "tabitha_car", "name": "Tabitha's Car", "model": "res://assets/cars/roster/tabitha_car.glb", "paint": Color(0.485, 0.496, 0.506), "paints": [Color(0.485, 0.496, 0.506), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
 	{"id": "tabitha_truck", "name": "Tabitha's Truck", "model": "res://assets/cars/roster/tabitha_truck.glb", "paint": Color(0.349, 0.357, 0.366), "paints": [Color(0.349, 0.357, 0.366), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
+	{"id": "tyrone_car", "name": "Tyrone's Car", "model": "res://assets/cars/roster/tyrone_car.glb", "paint": Color(1.000, 0.556, 0.000), "paints": [Color(1.000, 0.556, 0.000), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	{"id": "tyrone_truck", "name": "Tyrone's Truck", "model": "res://assets/cars/roster/tyrone_truck.glb", "paint": Color(0.506, 0.190, 0.701), "paints": [Color(0.506, 0.190, 0.701), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
+	{"id": "vincenzo_car", "name": "Vincenzo's Car", "model": "res://assets/cars/roster/vincenzo_car.glb", "paint": Color(0.767, 0.128, 0.152), "paints": [Color(0.767, 0.128, 0.152), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	{"id": "vincenzo_truck", "name": "Vincenzo's Truck", "model": "res://assets/cars/roster/vincenzo_truck.glb", "paint": Color(0.865, 0.680, 0.248), "paints": [Color(0.865, 0.680, 0.248), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
+	{"id": "wilson_car", "name": "Wilson's Car", "model": "res://assets/cars/roster/wilson_car.glb", "paint": Color(0.152, 0.584, 0.293), "paints": [Color(0.152, 0.584, 0.293), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	{"id": "wilson_truck", "name": "Wilson's Truck", "model": "res://assets/cars/roster/wilson_truck.glb", "paint": Color(0.128, 0.272, 0.735), "paints": [Color(0.128, 0.272, 0.735), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
 	# The classics (retired Oct 10 with the old roster: kept as bonus / DLC).
 	{"id": "slice_runner", "name": "Slice Runner", "model": "res://assets/cars/slice_runner.glb", "paint": Color(0.95, 0.36, 0.07), "class": "medium", "classic": true, "bonus": true},
 	{"id": "coda_highspirit", "name": "Coda Highspirit", "model": "res://assets/cars/coda_highspirit.glb", "paint": Color(0.12, 0.42, 1.0), "class": "medium", "classic": true, "bonus": true},

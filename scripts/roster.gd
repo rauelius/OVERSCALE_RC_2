@@ -5,10 +5,9 @@ extends RefCounted
 ##
 ## A driver is the car's personality: their four stats (1-10) tune whatever
 ## car they're in (see DriverTune). Each driver has two vehicles of their
-## own (Oct 10, Rauel): a Car and a Truck from his models of his RC cars.
-## Drivers whose pair hasn't arrived yet keep two of their old roster cars
-## as stand-ins (the old roster and the classics are retired bonus cars,
-## see Garage). Light / Medium / Heavy is a car's hidden class: it changes
+## own (Oct 10-11, Rauel): a Car and a Truck from his models of his RC
+## cars. The old roster and the classics are retired bonus cars (see
+## Garage); a driver can list an old car as a stand-in if ever needed. Light / Medium / Heavy is a car's hidden class: it changes
 ## the feel, but the menus never show it.
 ##
 ## Art per driver lives in assets/ui/drivers/<id>_portrait.png,
@@ -30,7 +29,7 @@ const DRIVERS := [
 	{"id": "tyrone", "first": "Tyrone", "last": "Barrens", "archetype": "Flow / Drift", "skill": "Beginner",
 		"control": 7, "drift": 10, "boost": 7, "speed": 8, "bias": "Natural drift recovery",
 		"blurb": "Pure flow. The car rotates on its own and drifting just feels right.",
-		"cars": ["frumpline_boo", "needle_breaker"]},
+		"cars": ["tyrone_car", "tyrone_truck"]},
 	{"id": "tabitha", "first": "Tabitha", "last": "Summers", "archetype": "Defensive Grip", "skill": "Intermediate",
 		"control": 10, "drift": 5, "boost": 6, "speed": 7, "bias": "Line holding",
 		"blurb": "Planted and grippy. She holds her line and refuses to be moved.",
@@ -50,7 +49,7 @@ const DRIVERS := [
 	{"id": "vincenzo", "first": "Vincenzo", "last": "Viento", "archetype": "Aggressive Speed", "skill": "Advanced",
 		"control": 7, "drift": 7, "boost": 9, "speed": 10, "bias": "Front-running momentum",
 		"blurb": "The most assertive fast tune on the grid. He expects to be in front.",
-		"cars": ["luminal_vanta", "ultruis_extremis"]},
+		"cars": ["vincenzo_car", "vincenzo_truck"]},
 	{"id": "snakes", "first": "", "last": "Snakes", "archetype": "Trickster / Unorthodox", "skill": "Advanced",
 		"control": 6, "drift": 9, "boost": 8, "speed": 7, "bias": "Item / route trickery",
 		"blurb": "Strange at first. Learn its hidden strengths and it bites.",
@@ -58,7 +57,7 @@ const DRIVERS := [
 	{"id": "wilson", "first": "Wilson", "last": "Firestone", "archetype": "Strategist / Momentum", "skill": "Intermediate",
 		"control": 8, "drift": 6, "boost": 8, "speed": 7, "bias": "Boost efficiency",
 		"blurb": "Rewards planning: reliable pace and clever use of boost over pure reflex.",
-		"cars": ["grande_galaria", "filther_freinhert"]},
+		"cars": ["wilson_car", "wilson_truck"]},
 	{"id": "noah", "first": "Noah", "last": "Winters", "archetype": "Heavy / Honest Power", "skill": "Beginner",
 		"control": 8, "drift": 4, "boost": 8, "speed": 7, "bias": "Contact stability",
 		"blurb": "Big, strong and dependable. Easy to understand, hard to push around.",
