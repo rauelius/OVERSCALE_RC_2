@@ -584,37 +584,10 @@ func _results() -> void:
 
 
 func _pause_menu() -> void:
-	get_tree().paused = true
-	var layer := CanvasLayer.new()
-	layer.layer = 10
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(layer)
-	_overlay = Control.new()
-	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	layer.add_child(_overlay)
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.5)
-	_overlay.add_child(dim)
-	var col := VBoxContainer.new()
-	col.position = Vector2(620, 300)
-	col.add_theme_constant_override("separation", 10)
-	_overlay.add_child(col)
-	var t := PRUI.label(col, "PAUSED", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	t.custom_minimum_size = Vector2(360, 70)
-	var close := func():
-		get_tree().paused = false
-		layer.queue_free()
-		_overlay = null
-	var resume := PRUI.menu_button(col, "Resume", 360.0)
-	resume.pressed.connect(close)
-	var restart := PRUI.menu_button(col, "Restart the round", 360.0)
-	restart.pressed.connect(func():
-		get_tree().paused = false
-		get_tree().reload_current_scene())
-	var quit := PRUI.menu_button(col, "Battlesville", 360.0)
-	quit.pressed.connect(func():
-		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/battle_select.tscn"))
-	resume.grab_focus()
+	var m := ModePause.open(self, "Restart the round", "Battlesville", "res://scenes/battle_select.tscn", [["Back on your wheels", func():
+		for c in get_tree().get_nodes_in_group("human_cars"):
+			var rig: Node = (c as RCCar).battle
+			if rig and not bool(rig.get("wrecked")):
+				rig.call("right_car")]])
+	_overlay = m.get_child(0) as Control
+	m.closed.connect(func(): _overlay = null)

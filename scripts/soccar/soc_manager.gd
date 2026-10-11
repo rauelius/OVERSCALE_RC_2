@@ -568,39 +568,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pause_menu() -> void:
-	get_tree().paused = true
-	var layer := CanvasLayer.new()
-	layer.layer = 10
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(layer)
-	_overlay = Control.new()
-	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	layer.add_child(_overlay)
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.5)
-	_overlay.add_child(dim)
-	var col := VBoxContainer.new()
-	col.position = Vector2(620, 300)
-	col.add_theme_constant_override("separation", 10)
-	_overlay.add_child(col)
-	var t := PRUI.label(col, "PAUSED", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	t.custom_minimum_size = Vector2(360, 70)
-	var resume := PRUI.menu_button(col, "Resume", 360.0)
-	resume.pressed.connect(func():
-		get_tree().paused = false
-		layer.queue_free()
-		_overlay = null)
-	var restart := PRUI.menu_button(col, "Restart the match", 360.0)
-	restart.pressed.connect(func():
-		get_tree().paused = false
-		get_tree().reload_current_scene())
-	var quit := PRUI.menu_button(col, "Soc-Car", 360.0)
-	quit.pressed.connect(func():
-		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/soccar_select.tscn"))
-	resume.grab_focus()
+	var m := ModePause.open(self, "Restart the match", "Soc-Car", "res://scenes/soccar_select.tscn")
+	_overlay = m.get_child(0) as Control
+	m.closed.connect(func(): _overlay = null)
 
 
 func _play(sound: String, db := 0.0) -> void:
