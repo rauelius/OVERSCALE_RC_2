@@ -13,6 +13,10 @@ var _backdrop: GarageBackdrop
 var _buttons: Array[Button] = []
 var _col: VBoxContainer
 var _sub_title: Label
+## Rauel's menu art (Oct 11): the highlighted mode's picture, top middle.
+var _showcase: TextureRect
+var _showcase_tween: Tween
+var _sub_art := ""
 var _in_sub := ""
 ## Which main-menu button to focus when coming back to the menu.
 static var _last_main := 0
@@ -48,6 +52,14 @@ func _ready() -> void:
 	add_child(_col)
 	_sub_title = PRUI.label(self, "", 26, "heavy", PRUI.AMBER)
 	_sub_title.position = Vector2(44, 186)
+	_showcase = TextureRect.new()
+	_showcase.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_showcase.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_showcase.position = Vector2(470, 40)
+	_showcase.size = Vector2(600, 330)
+	_showcase.pivot_offset = _showcase.size * 0.5
+	_showcase.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_showcase)
 	_main()
 
 	_next_up_card()
@@ -77,8 +89,10 @@ func _ready() -> void:
 				get_tree().change_scene_to_file.call_deferred(TrackCatalog.scene_path(t))
 
 
-func _add(text: String, action: Callable, parent: Node, enabled := true) -> Button:
+func _add(text: String, action: Callable, parent: Node, enabled := true, art := "") -> Button:
 	var b := PRUI.menu_button(parent, text, 400.0)
+	var a := art if art != "" else _sub_art
+	b.focus_entered.connect(func(): _show_art(a))
 	b.custom_minimum_size.y = 58
 	b.add_theme_font_size_override("font_size", 36)
 	b.pressed.connect(action)
@@ -105,19 +119,38 @@ func _link_focus(first := 0) -> void:
 		live[clampi(first, 0, live.size() - 1)].grab_focus.call_deferred()
 
 
+## Pops in a menu picture (assets/ui/menu/<art>.png); "" hides it.
+func _show_art(art: String) -> void:
+	var p := "res://assets/ui/menu/%s.png" % art
+	var tex: Texture2D = load(p) if art != "" and ResourceLoader.exists(p) else null
+	if tex == _showcase.texture:
+		return
+	_showcase.texture = tex
+	if _showcase_tween:
+		_showcase_tween.kill()
+	if tex == null:
+		return
+	_showcase.scale = Vector2.ONE * 0.86
+	_showcase.modulate.a = 0.0
+	_showcase_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_showcase_tween.tween_property(_showcase, "scale", Vector2.ONE, 0.28)
+	_showcase_tween.tween_property(_showcase, "modulate:a", 1.0, 0.16)
+
+
 ## The main menu: each mode opens its own little menu (Rauel, Oct 9).
 func _main() -> void:
 	_clear()
+	_sub_art = ""
 	_in_sub = ""
 	_sub_title.text = ""
 	# Story Mode is its own open world (Rauel, Oct 10): Connecticut from
 	# Meriden out, each town's "doors" leading into a race, a park, an arena
 	# or a match. The modes themselves keep all their levels open.
 	_add("Story Mode (soon)", func(): pass, _col, false)
-	_add("Racing", func(): _sub("racing", 0), _col)
-	_add("Basher Park", func(): _sub("basher", 1), _col)
-	_add("Battlesville", func(): _sub("battle", 2), _col)
-	_add("Soc-Car", func(): _sub("soccar", 3), _col)
+	_add("Racing", func(): _sub("racing", 0), _col, true, "racing")
+	_add("Basher Park", func(): _sub("basher", 1), _col, true, "basher")
+	_add("Battlesville", func(): _sub("battle", 2), _col, true, "battle")
+	_add("Soc-Car", func(): _sub("soccar", 3), _col, true, "soccar")
 	_add("Garage", func(): _sub("garage", 4), _col)
 	_add("Records", func(): get_tree().change_scene_to_file("res://scenes/records.tscn"), _col)
 	var settings_button := _add("Settings", func(): pass, _col)
@@ -133,11 +166,12 @@ func _sub(which: String, main_index: int) -> void:
 	_last_main = main_index
 	_clear()
 	_in_sub = which
+	_sub_art = which if which != "garage" else ""
 	match which:
 		"racing":
 			_sub_title.text = "RACING"
-			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col)
-			_add("Arcade Mode", func(): _go_drivers("race"), _col)
+			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col, true, "grand_prix")
+			_add("Arcade Mode", func(): _go_drivers("race"), _col, true, "arcade")
 		"basher":
 			_sub_title.text = "BASHER PARK"
 			_add("Parks", func():
