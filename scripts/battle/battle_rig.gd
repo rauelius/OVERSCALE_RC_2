@@ -396,6 +396,7 @@ func right_car() -> void:
 func _on_landed(fall: float) -> void:
 	if fall > 17.0:
 		take_damage((fall - 17.0) * 1.1, null, Vector3.ZERO, "landing")
+		VFX.ring(car.get_parent(), car.global_position, "dust", 7.0, 0.6)
 
 
 static var _ram_cool := {}

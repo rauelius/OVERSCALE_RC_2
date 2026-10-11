@@ -183,13 +183,25 @@ func _make_flame(size: float, hot: Color, edge: Color, life: float) -> CPUPartic
 	p.amount = 28
 	p.lifetime = life
 	p.local_coords = true   # the flame stays attached to the exhaust
-	var sphere := SphereMesh.new()
-	sphere.radius = size
-	sphere.height = size * 2.0
-	sphere.radial_segments = 8
-	sphere.rings = 4
-	sphere.material = _glow_material()
-	p.mesh = sphere
+	var ft := VFX.tex("flame_puff_0")
+	if ft:
+		# Rauel's flame puff (Oct 11) on the bits fluttering off the jet.
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * size * 4.0
+		var fm := _glow_material()
+		fm.albedo_texture = ft
+		q.material = fm
+		p.mesh = q
+		p.angle_min = 0.0
+		p.angle_max = 360.0
+	else:
+		var sphere := SphereMesh.new()
+		sphere.radius = size
+		sphere.height = size * 2.0
+		sphere.radial_segments = 8
+		sphere.rings = 4
+		sphere.material = _glow_material()
+		p.mesh = sphere
 	p.direction = Vector3(0, 0.05, 1)   # straight out the back
 	p.spread = 8.0
 	p.initial_velocity_min = 4.0

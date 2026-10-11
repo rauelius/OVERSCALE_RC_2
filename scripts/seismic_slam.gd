@@ -66,7 +66,9 @@ func _slam() -> void:
 			o.velocity += away * shove * (1.0 - rel.length() / radius * 0.5) + owner_car.global_basis.y * 3.0
 	if hits > 0:
 		owner_car.scored_hit.emit()
-	# The look: an expanding ring of dust and a thump.
+	# The look: an expanding ring of dust and a thump (and Rauel's heavy
+	# impact ring, Oct 11).
+	VFX.ring(get_parent(), p, "heavy", radius * 2.3, 0.75)
 	var t := TorusMesh.new()
 	t.inner_radius = radius - 1.2
 	t.outer_radius = radius

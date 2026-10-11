@@ -118,6 +118,8 @@ static func _ring_wave(car: RCCar, radius: float, dmg: float, knock: float, colo
 	ring.material_override = m
 	car.get_parent().add_child(ring)
 	ring.global_position = p + Vector3.UP * 0.4
+	# Rauel's shockwave ring art (Oct 11) over the glow ring.
+	VFX.ring(car.get_parent(), p, "sonic" if src == "sonic" else "heavy", radius * 2.3, 0.7)
 	var tw := ring.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(ring, "scale", Vector3(radius, 1.5, radius), 0.45)
@@ -156,6 +158,7 @@ static func _hammer(car: RCCar) -> void:
 	tw.tween_callback(func():
 		Weapons.play_at(h.get_parent(), at, "hand_slam", 4.0)
 		BattleFX.boom(h.get_parent(), at, 4.0, Color(0.9, 0.8, 0.6))
+		VFX.ring(h.get_parent(), at, "hammer", 18.0, 0.8)
 		for c in h.get_tree().get_nodes_in_group("battle_cars"):
 			var o := c as Node3D
 			if o == car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):

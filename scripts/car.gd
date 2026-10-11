@@ -2186,6 +2186,7 @@ func start_surge() -> void:
 	_set_boost(100.0)
 	_gum_left = 0.0
 	Weapons.play_at(get_parent(), global_position, "surge_start", -1.0)
+	VFX.ring(get_parent(), global_position, "electric", 9.0, 0.6)   # (looks only)
 
 
 func _zap_nearby() -> void:

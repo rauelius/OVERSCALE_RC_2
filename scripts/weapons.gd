@@ -202,19 +202,36 @@ static func puffs(color: Color, amount: int, life: float, size: float) -> CPUPar
 	p.emitting = false
 	p.amount = amount
 	p.lifetime = life
-	var s := SphereMesh.new()
-	s.radius = size
-	s.height = size * 2.0
-	s.radial_segments = 8
-	s.rings = 4
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
 	m.roughness = 1.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	s.material = m
-	p.mesh = s
+	# Rauel's smoke puff (Oct 11) on camera-facing quads, turned at random;
+	# hot colours (fire bursts, sparks) get his flame puff instead.
+	var hot := color.r > 0.85 and color.b < 0.55 and color.g > 0.3
+	var t := VFX.tex("flame_puff_1" if hot else "smoke_puff")
+	if t:
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * size * 2.6
+		m.albedo_texture = t
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.disable_receive_shadows = true
+		if hot:
+			m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		q.material = m
+		p.mesh = q
+		p.angle_min = 0.0
+		p.angle_max = 360.0
+	else:
+		var s := SphereMesh.new()
+		s.radius = size
+		s.height = size * 2.0
+		s.radial_segments = 8
+		s.rings = 4
+		s.material = m
+		p.mesh = s
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(1, 1, 1, 0.85))
 	ramp.set_color(1, Color(1, 1, 1, 0.0))

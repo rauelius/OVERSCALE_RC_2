@@ -36,6 +36,8 @@ static func blast(tree: SceneTree, pos: Vector3, radius: float, amount: float, k
 
 ## The look and sound of an explosion.
 static func boom(parent: Node, pos: Vector3, size: float, color := Color(1.0, 0.55, 0.15)) -> void:
+	# Rauel's explosion flipbook and star flash (Oct 11) at the heart of it.
+	VFX.explosion(parent, pos, size)
 	var p := Weapons.puffs(color, 30, 0.6, maxf(size * 0.12, 0.6))
 	p.one_shot = true
 	p.explosiveness = 0.95
