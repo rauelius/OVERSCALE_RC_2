@@ -161,7 +161,8 @@ func _spawn() -> void:
 	hud.set_hint("RB gun   B weapon (d-pad: switch)   Y special   X turbo   A hop   LB drift   stick: gas / brake   Back: back on your wheels")
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track(music_track)
+		# The arena's own song (Rauel's Battlesville list) when there is one.
+		music.play_track("bv_" + arena_id if music.TRACKS.has("bv_" + arena_id) else music_track)
 	for c in cars:
 		c.controls_enabled = false
 	_countdown = 3.0

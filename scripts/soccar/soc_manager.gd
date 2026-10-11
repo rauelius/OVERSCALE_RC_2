@@ -124,7 +124,9 @@ func _setup() -> void:
 		hud.set_hint("RT gas   LT brake   B boost   A jump, again + stick: dodge   X powerslide, in the air: roll   Y ball cam")
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track(music_track)
+		# The arena's own song (Rauel's Soc-Car list), by its name in snake case.
+		var own := "sc_" + arena_name.to_lower().replace("'", "").replace(" ", "_")
+		music.play_track(own if music.TRACKS.has(own) else music_track)
 	hud.message("SOC-CAR", arena_name, PRUI.AMBER, 2.0)
 	_kickoff(true)
 

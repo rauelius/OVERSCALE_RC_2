@@ -72,7 +72,7 @@ func _ready() -> void:
 	PRUI.hint_bar(self, [PRUI.A + ["Fight"], PRUI.X + ["Free for all / team battle"], PRUI.B + ["Back"]])
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		music.play_track("bv_menu")
 
 
 func _show_mode() -> void:

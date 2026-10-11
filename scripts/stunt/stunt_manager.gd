@@ -107,7 +107,8 @@ func _spawn_car() -> void:
 	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind   X or B: boost (fly)   stick back on the ground: manual   BACK: reset the car")
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track(music_track)
+		# The level's own song (Rauel's Basher Park list) when there is one.
+		music.play_track("bp_" + level_id if music.TRACKS.has("bp_" + level_id) else music_track)
 	car.controls_enabled = false
 	_countdown = 3.0
 	_count_shown = 4
