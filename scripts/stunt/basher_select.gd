@@ -11,9 +11,9 @@ const LEVELS := [
 	{"id": "meriden_skatepark", "name": "Meriden Skatepark", "target": 25000, "scene": "res://scenes/basher/meriden_skatepark.tscn"},
 	{"id": "east_haven", "name": "East Haven", "target": 30000, "scene": "res://scenes/basher/east_haven.tscn"},
 	{"id": "daffodil", "name": "Daffodil Festival", "target": 35000, "scene": "res://scenes/basher/daffodil.tscn"},
-	{"id": "cheshire_skatepark", "name": "Cheshire Skatepark", "target": 40000, "scene": "res://scenes/basher/cheshire_skatepark.tscn"},
-	{"id": "orange", "name": "Streets of Orange", "target": 45000, "scene": "res://scenes/basher/orange.tscn"},
-	{"id": "twain", "name": "The Mark Twain House and Museum", "target": 50000, "scene": "res://scenes/basher/twain.tscn"},
+	{"id": "cheshire_skatepark", "name": "Cheshire Circuit", "target": 40000, "scene": "res://scenes/basher/cheshire_skatepark.tscn"},
+	{"id": "orange", "name": "Orange Oval", "target": 45000, "scene": "res://scenes/basher/orange.tscn"},
+	{"id": "twain", "name": "Mark Twain Manor", "target": 50000, "scene": "res://scenes/basher/twain.tscn"},
 ]
 
 

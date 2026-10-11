@@ -11,7 +11,7 @@ extends Node3D
 ## Built into each arena scene by its builder.
 
 @export var arena_id := "rooftop"
-@export var arena_name := "Meriden Square Mall"
+@export var arena_name := "Meriden Square Rooftop"   # (arena 1 uses the default; renamed Oct 11)
 @export var arena_title := "Condemned"
 @export var music_track := "mall"
 @export var kill_height := -10.0
@@ -163,6 +163,12 @@ func _spawn() -> void:
 	if music:
 		# The arena's own song (Rauel's Battlesville list) when there is one.
 		music.play_track("bv_" + arena_id if music.TRACKS.has("bv_" + arena_id) else music_track)
+	if arena_id == "daffodil":
+		_see_through_flowers()
+	if arena_id == "powder_ridge":
+		var snow := load("res://scripts/battle/battle_snow.gd").new() as Node3D
+		snow.name = "Snowfall"
+		get_parent().add_child(snow)
 	for c in cars:
 		c.controls_enabled = false
 	_countdown = 3.0
@@ -591,3 +597,38 @@ func _pause_menu() -> void:
 				rig.call("right_car")]])
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
+
+
+## Daffodil Festival (Oct 11, Rauel): the daffodils go see-through near the
+## camera, so a car driving through them stays in view. Every material with
+## a daffodil colour (stem, yellow and white petals, trumpet) fades out
+## close to the camera and back in a few metres on.
+const DAFFODIL_COLOURS := [Color(0.22, 0.48, 0.16), Color(1.0, 0.86, 0.18), Color(0.98, 0.96, 0.85), Color(1.0, 0.6, 0.08)]
+
+
+func _see_through_flowers() -> void:
+	var done := {}
+	for n in get_parent().find_children("*", "GeometryInstance3D", true, false):
+		var mats: Array[Material] = []
+		var gi := n as GeometryInstance3D
+		if gi.material_override:
+			mats.append(gi.material_override)
+		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh:
+			var mi := gi as MeshInstance3D
+			for i in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(i)
+				if m:
+					mats.append(m)
+		for m in mats:
+			var sm := m as StandardMaterial3D
+			if sm == null or done.has(sm):
+				continue
+			for c: Color in DAFFODIL_COLOURS:
+				var a := sm.albedo_color
+				if absf(a.r - c.r) + absf(a.g - c.g) + absf(a.b - c.b) < 0.03:
+					sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+					sm.distance_fade_min_distance = 3.5
+					sm.distance_fade_max_distance = 9.0
+					done[sm] = true
+					break
+

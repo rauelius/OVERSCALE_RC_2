@@ -62,8 +62,8 @@ func _ready() -> void:
 	add_child(_showcase)
 	_main()
 
-	_next_up_card()
-	_driver_card(d)
+	# (Oct 11, Rauel: no NEXT UP or CURRENT DRIVER cards here - nothing's
+	# been picked yet on the main menu. The car on show is the last one used.)
 	PRUI.hint_bar(self, [PRUI.A + ["Select"], PRUI.X + ["Change car"]])
 
 	var credit := PRUI.label(self, Music.CREDITS["menu"], 16, "medium", Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_RIGHT)
@@ -189,9 +189,6 @@ func _sub(which: String, main_index: int) -> void:
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"garage":
 			_sub_title.text = "GARAGE"
-			_add("My Car & Paint", func():
-				GarageScreen.view = "mine"
-				get_tree().change_scene_to_file("res://scenes/garage.tscn"), _col)
 			_add("All Cars", func():
 				GarageScreen.view = "all"
 				get_tree().change_scene_to_file("res://scenes/garage.tscn"), _col)
@@ -216,7 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X):
 		get_viewport().set_input_as_handled()
-		GarageScreen.view = "mine"
+		GarageScreen.view = "all"
 		get_tree().change_scene_to_file("res://scenes/garage.tscn")
 
 

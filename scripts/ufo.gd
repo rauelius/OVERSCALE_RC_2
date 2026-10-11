@@ -35,6 +35,10 @@ var _taking: RCCar
 var _take_t := 0.0
 var _take_from := Vector3.ZERO
 var _t := 0.0
+# Lap 3 (Oct 11, Rauel): first a low pass over the pirate ship, then the
+# chase. -1 = not started, -2 = done or no ship.
+var _flyover := -1.0
+var _fly_path: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -144,6 +148,9 @@ func _physics_process(delta: float) -> void:
 	if _taking:
 		_play_take(delta)
 		return
+	if lap >= beam_lap and _flyover > -2.0:
+		_fly_over_ship(delta)
+		return
 	var beaming := lap >= beam_lap
 	var target := _target()
 	var want := _hover
@@ -245,3 +252,38 @@ func _play_take(delta: float) -> void:
 	if _take_t >= 1.6:
 		_taking = null
 		c.respawn()
+
+
+## Lap 3's low pass over the galleon: out to the ship's stern, low along
+## the deck over the masts, up and back to the straight (about 9 s).
+func _fly_over_ship(delta: float) -> void:
+	if _flyover == -1.0:
+		var g := get_tree().current_scene.find_child("Galleon", true, false) if get_tree().current_scene else null
+		var keel := g.find_child("Keel", true, false) as Node3D if g else null
+		if keel == null:
+			_flyover = -2.0
+			return
+		var ship := keel.global_position
+		var along := (ship - global_position)
+		along.y = 0.0
+		along = along.normalized() if along.length() > 1.0 else Vector3.FORWARD
+		# (the mast tops are at y 40.5, ~41 m above the keel: skim just over them)
+		_fly_path = [global_position, ship - along * 45.0 + Vector3.UP * 54.0, ship + Vector3.UP * 47.0,
+			ship + along * 45.0 + Vector3.UP * 54.0, _hover]
+		_flyover = 0.0
+	_flyover += delta
+	_spin(delta)
+	_beam.visible = false
+	if _beam_snd.playing:
+		_beam_snd.stop()
+	var legs := [2.6, 1.6, 1.6, 3.2]
+	var t := _flyover
+	for i in legs.size():
+		if t <= float(legs[i]):
+			var k := smoothstep(0.0, 1.0, t / float(legs[i])) if i in [0, 3] else t / float(legs[i])
+			global_position = _fly_path[i].lerp(_fly_path[i + 1], k)
+			return
+		t -= float(legs[i])
+	global_position = _hover
+	_flyover = -2.0
+

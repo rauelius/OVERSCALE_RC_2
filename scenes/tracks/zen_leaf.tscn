@@ -69302,7 +69302,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3, 90)
 [node name="RaceManager" type="Node" parent="." unique_id=1763824821 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
 script = ExtResource("33_2viu8")
 track_id = "zen_leaf"
-track_name = "Zen Leaf Shop"
+track_name = "Inda-Zone Shop"
 music_track = "zenleaf"
 car = NodePath("../Car")
 checkpoints_root = NodePath("../Race/Checkpoints")

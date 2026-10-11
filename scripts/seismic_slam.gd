@@ -1,7 +1,7 @@
 class_name SeismicSlam
 extends Node3D
 ## Seismic Slam as a racing item (Oct 8, Rauel: try Anthony's battle special
-## in racing). You hop, then slam the road: every car close round you (in
+## in racing). You slam the road (no hop since Oct 11): every car close round you (in
 ## front, beside or behind) spins out and is shoved away from you. A
 ## shield blocks it. A defence when you're boxed in, a way to clear the
 ## pack. Made by Weapons.use().
@@ -18,9 +18,9 @@ var _ring: MeshInstance3D
 
 func launch(car: RCCar) -> void:
 	owner_car = car
-	car.velocity += car.global_basis.y * 6.5
-	car.floor_snap_length = 0.0
-	car.set("_launch_left", 0.3)
+	# (Oct 11, Rauel: it seemed to hit the user too. It used to throw your
+	# own car up and force it back down hard; now your car stays planted and
+	# the slam goes off round you a moment later.)
 	global_position = car.global_position
 	Weapons.play_at(car.get_parent(), car.global_position, "hammer_wind", -2.0)
 
@@ -32,10 +32,7 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if not _slammed:
 		global_position = owner_car.global_position
-		# Down hard, and slam on the landing (or after a moment anyway).
-		if _t > 0.18:
-			owner_car.velocity -= owner_car.global_basis.y * 40.0 * delta
-		if (_t > 0.25 and owner_car.is_on_floor()) or _t > 0.7:
+		if (_t > 0.15 and owner_car.is_on_floor()) or _t > 0.5:
 			_slam()
 		return
 	if _ring:

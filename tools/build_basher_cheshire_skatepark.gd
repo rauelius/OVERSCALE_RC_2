@@ -157,7 +157,7 @@ func _configure() -> void:
 	EDGE_RAILS = true
 	OUT = "res://scenes/basher/cheshire_skatepark.tscn"
 	TRACK_ID = "basher_cheshire_skatepark"
-	TRACK_NAME = "Cheshire Skatepark"
+	TRACK_NAME = "Cheshire Circuit"
 	ARENA = true
 	USE_TERRAIN = false
 	# Late autumn afternoon: the sun low in the south-south-west, so the
@@ -194,7 +194,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-104, TY + 0.6, -31))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "cheshire_skatepark", "level_name": "Cheshire Skatepark", "target_score": 40000,
+		"level_id": "cheshire_skatepark", "level_name": "Cheshire Circuit", "target_score": 40000,
 		"music_track": "cheshire", "start_path": NodePath("../Start"), "kill_height": -25.0,
 		"has_signature": true, "signature_name": "GRAFFITI WALL"})
 

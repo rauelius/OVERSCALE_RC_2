@@ -71,6 +71,11 @@ func _ready() -> void:
 	# Ignore the parent's movement; we position ourselves every frame.
 	top_level = true
 	add_to_group("chase_camera")
+	# Races sit closer behind the car for more sense of speed (Oct 11,
+	# Rauel); Basher Park and Battlesville keep the wider view.
+	if get_parent() and get_parent().has_node("RaceManager") and is_equal_approx(distance, 7.0):
+		distance = 5.6
+		height = 2.2
 	if target:
 		target.respawned.connect(snap_to_target)
 		snap_to_target()

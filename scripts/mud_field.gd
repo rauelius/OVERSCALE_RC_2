@@ -29,6 +29,9 @@ extends Node3D
 ## dragged back like mud (its sideways and forward speed bleeds away at
 ## this rate), so a jump can't carry you off the map. 0 = no fog drag.
 @export var air_drag := 0.0
+## The bogging down and the grabber (Oct 11, Rauel: off at Dudleytown -
+## "I want these environmental effects removed"). The fog drag stays.
+@export var bog := true
 ## How far past the road's edge the fog starts dragging.
 @export var air_margin := 3.0
 
@@ -67,7 +70,7 @@ func _physics_process(delta: float) -> void:
 			c.velocity.z *= k
 			c.speed *= k
 			c.mud_until = now + 160
-		if st[2]:
+		if st[2] and bog:
 			c.mud_until = now + 160
 			c.offtrack_excused_until = now + 400
 			st[0] += delta

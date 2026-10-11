@@ -27246,7 +27246,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -138
 [node name="StuntManager" type="Node3D" parent="." unique_id=1978446181]
 script = ExtResource("20_kcp5n")
 level_id = "twain"
-level_name = "The Mark Twain House and Museum"
+level_name = "Mark Twain Manor"
 target_score = 50000
 music_track = "wadsworth"
 has_signature = true

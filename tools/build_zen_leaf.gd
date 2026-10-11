@@ -31,7 +31,7 @@ var arc_targets := {}
 func _configure() -> void:
 	OUT = "res://scenes/tracks/zen_leaf.tscn"
 	TRACK_ID = "zen_leaf"
-	TRACK_NAME = "Zen Leaf Shop"
+	TRACK_NAME = "Inda-Zone Shop"
 	MUSIC = "zenleaf"
 	KILL_HEIGHT = -8.0
 	GRID_X0 = -300.0

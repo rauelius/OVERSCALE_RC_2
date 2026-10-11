@@ -40,7 +40,7 @@ var rust: Material
 func _configure() -> void:
 	OUT = "res://scenes/battle/rooftop.tscn"
 	TRACK_ID = "battle_rooftop"
-	TRACK_NAME = "Meriden Square Mall"
+	TRACK_NAME = "Meriden Square Rooftop"
 	ARENA = true
 	USE_TERRAIN = false
 	SUN = {"color": Color(0.92, 0.94, 1.0), "energy": 0.8, "rot": Vector3(-50, 200, 0)}
@@ -84,7 +84,7 @@ func _features() -> void:
 			c.owner = _root
 			(c as Node3D).transform = Transform3D(t.basis, t.origin * K)
 	_manager("BattleManager", "res://scripts/battle/battle_manager.gd", {
-		"arena_id": "rooftop", "arena_name": "Meriden Square Mall", "arena_title": "Condemned",
+		"arena_id": "rooftop", "arena_name": "Meriden Square Rooftop", "arena_title": "Condemned",
 		"music_track": "mall", "kill_height": -9.0 * K})
 
 

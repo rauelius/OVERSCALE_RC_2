@@ -68,6 +68,9 @@ var _push_ms := 0
 ## everyone has 5. Set by the BattleManager.
 var lives := 1
 var max_lives := 1
+## Battlesville's own pace: a little slower and heavier than racing.
+const MODE_SPEED := 0.88
+const MODE_MASS := 1.2
 var out := false                 # wrecked with no lives left
 var guard_t := 0.0               # just back in: can't be hurt for a moment
 var _layer := 1
@@ -83,9 +86,10 @@ func _ready() -> void:
 	car.add_to_group("battle_cars")
 	var b: Array = BUILD.get(car.driver_id, [1.0, 1.0, 1.0])
 	armor = float(b[0])
-	car.max_speed *= float(b[1])
-	car.boost_speed *= float(b[1])
-	car.mass *= float(b[2])
+	# (Oct 11, Rauel: "a little slower with a bit more weight" in this mode.)
+	car.max_speed *= float(b[1]) * MODE_SPEED
+	car.boost_speed *= float(b[1]) * MODE_SPEED
+	car.mass *= float(b[2]) * MODE_MASS
 	# Battle tuning (this mode only).
 	car.boost = 0.0
 	car.boost_drain_rate = 30.0
@@ -392,10 +396,11 @@ func right_car() -> void:
 	car.speed = 0.0
 
 
-## High landings hurt (in proportion to the drop).
+## High landings: a dust ring, no damage any more (Oct 11, Rauel: falling
+## off a high point shouldn't cost health; falling out of the arena still
+## does, see the fall check).
 func _on_landed(fall: float) -> void:
 	if fall > 17.0:
-		take_damage((fall - 17.0) * 1.1, null, Vector3.ZERO, "landing")
 		VFX.ring(car.get_parent(), car.global_position, "dust", 7.0, 0.6)
 
 

@@ -155,7 +155,7 @@ func _configure() -> void:
 	EDGE_RAILS = true
 	OUT = "res://scenes/basher/twain.tscn"
 	TRACK_ID = "basher_twain"
-	TRACK_NAME = "The Mark Twain House"
+	TRACK_NAME = "Mark Twain Manor"
 	ARENA = true
 	USE_TERRAIN = false
 	# Magic hour: the sun low in the west-south-west, on the front of the
@@ -197,7 +197,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-138, 0.6, 0))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "twain", "level_name": "The Mark Twain House and Museum", "target_score": 50000,
+		"level_id": "twain", "level_name": "Mark Twain Manor", "target_score": 50000,
 		"music_track": "wadsworth", "start_path": NodePath("../Start"), "kill_height": -15.0,
 		"has_signature": true, "signature_name": "FRONT PORCH RAILING"})
 

@@ -5,7 +5,7 @@ extends ModeSelect
 ## driver and car chosen before this; your driver's special is shown.
 
 const ARENAS := [
-	{"id": "rooftop", "name": "Meriden Square Mall", "title": "Condemned", "scene": "res://scenes/battle/rooftop.tscn"},
+	{"id": "rooftop", "name": "Meriden Square Rooftop", "title": "Condemned", "scene": "res://scenes/battle/rooftop.tscn"},
 	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Suicide Slide", "scene": "res://scenes/battle/missile_site.tscn"},
 	{"id": "washington_park", "name": "Washington Park", "title": "Monumental Disaster", "scene": "res://scenes/battle/washington_park.tscn"},
 	{"id": "trailer_park", "name": "Groton Trailer Park", "title": "Fire Walk", "scene": "res://scenes/battle/trailer_park.tscn"},

@@ -133,7 +133,11 @@ func _ready() -> void:
 	car.air_carve = 0.0
 	car.air_pitch_speed = 8.6
 	car.air_flip_guard = 1.0
-	car.jump_velocity *= 1.3
+	# (Oct 11, Rauel: jumps much too high, and "a tiny bit of weight":
+	# jump x1.1, was x1.3; a little more gravity and mass.)
+	car.jump_velocity *= 1.1
+	car.gravity *= 1.1
+	car.mass *= 1.15
 	car.balance_instability = 2.0
 	car.balance_control = 5.5
 	car.balance_wobble = 1.0
@@ -687,7 +691,9 @@ func _check_lip_launch() -> void:
 		var v := car.velocity
 		if v.dot(o) <= 0.0:
 			continue
-		var spd := maxf(v.length() * 1.25, 18.0)
+		# (Oct 11: was 1.25x your speed, at least 18 m/s straight up - at full
+		# speed ~27 m of air, through the airport hangar's roof.)
+		var spd := maxf(v.length() * 0.95, 12.0)
 		# Nose straight up, wheels to the wall, a little off it: the car's
 		# own driving then carries it up and off (and the air keeps it).
 		car.global_basis = Basis.looking_at(Vector3.UP, -o).orthonormalized()

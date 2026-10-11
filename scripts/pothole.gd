@@ -12,6 +12,11 @@ var _hit := {}
 
 
 func _ready() -> void:
+	# Puddles are gone game-wide (Oct 11, Rauel: they made you lose control);
+	# dry potholes stay. (The Water Balloon's puddle is the Puddle weapon.)
+	if wet:
+		queue_free()
+		return
 	collision_layer = 0
 	collision_mask = 1
 	var cs := CollisionShape3D.new()

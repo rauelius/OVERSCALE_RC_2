@@ -26,8 +26,12 @@ var _swatch: ColorRect
 var _taken: Label
 ## "mine": your driver's cars, to pick and paint; "all": every car, to see
 ## who can drive which (Garage → All cars).
-static var view := "mine"
+static var view := "all"   # (Oct 11, Rauel: "My Car & Paint" is gone; All Cars paints too)
 var _mine: Array[int] = []
+var _prof_pic: TextureRect
+var _prof_name: Label
+var _prof_arch: Label
+var _prof_bars: Array = []
 
 
 func _ready() -> void:
@@ -76,12 +80,15 @@ func _ready() -> void:
 	_taken.position = Vector2(220, 200)
 	_taken.size = Vector2(190, 24)
 
-	# Your driver.
+	# The driver of the car on show (Oct 11, Rauel: not just the last one
+	# you played).
 	var prof := PRUI.panel(self, Rect2(1140, 350, 430, 186), PRUI.PANEL, Color(1, 0.5, 0.1, 0.35))
 	PRUI.tab(prof, "DRIVER PROFILE", Vector2(-8, -18), 20)
-	PRUI.picture(prof, Roster.art(d, "portrait"), Rect2(14, 26, 140, 140))
-	PRUI.label(prof, Roster.full_name(d).to_upper(), 28, "display").position = Vector2(168, 24)
-	PRUI.label(prof, str(d.archetype).to_upper(), 18, "heavy", PRUI.AMBER).position = Vector2(170, 62)
+	_prof_pic = PRUI.picture(prof, Roster.art(d, "portrait"), Rect2(14, 26, 140, 140))
+	_prof_name = PRUI.label(prof, Roster.full_name(d).to_upper(), 28, "display")
+	_prof_name.position = Vector2(168, 24)
+	_prof_arch = PRUI.label(prof, str(d.archetype).to_upper(), 18, "heavy", PRUI.AMBER)
+	_prof_arch.position = Vector2(170, 62)
 	var stats := VBoxContainer.new()
 	stats.position = Vector2(170, 92)
 	stats.add_theme_constant_override("separation", 0)
@@ -89,6 +96,7 @@ func _ready() -> void:
 	for s in [["Control", d.control], ["Drift", d.drift], ["Boost", d.boost], ["Speed", d.speed]]:
 		var row := PRUI.stat_row(stats, s[0], s[1], 244)
 		row.get_parent().custom_minimum_size.y = 18
+		_prof_bars.append(row)
 
 	# The carousel.
 	var scroll := ScrollContainer.new()
@@ -121,7 +129,7 @@ func _ready() -> void:
 	if view == "mine":
 		PRUI.hint_bar(self, [PRUI.A + ["Take this car"], PRUI.X + ["Paint"], PRUI.B + ["Back"]])
 	else:
-		PRUI.hint_bar(self, [PRUI.A + ["Take this car (if your driver can)"], PRUI.B + ["Back"]])
+		PRUI.hint_bar(self, [PRUI.A + ["Take this car (if your driver can)"], PRUI.X + ["Paint (your cars)"], ["RS", Color(0.85, 0.85, 0.9), "Turn the car"], PRUI.B + ["Back"]])
 	var at := _pool.find(Garage.selected)
 	_cards[at].grab_focus()
 	_show(Garage.selected)
@@ -160,6 +168,13 @@ func _show(idx: int) -> void:
 		if c.id in d.cars:
 			drivers.append(Roster.full_name(d))
 	_who.text = ("Driven by " + ", ".join(drivers) + ".") if not drivers.is_empty() else "Every driver can take this one."
+	var owner_d := Roster.current()
+	if view == "all":
+		for dd in Roster.DRIVERS:
+			if c.id in dd.cars:
+				owner_d = dd
+				break
+	_show_driver(owner_d)
 	_taken.text = "YOUR CAR" if mine else ("" if idx in _mine else "NOT %s'S" % str(Roster.current().get("first", "YOUR DRIVER")).to_upper())
 	_update_paint()
 
@@ -175,7 +190,7 @@ func _update_paint() -> void:
 	var what := "CUSTOM"
 	if i < factory:
 		what = "FACTORY" if factory == 1 else "FACTORY %d OF %d" % [i + 1, factory]
-	_paint_label.text = "PAINT: " + what + ("   (X TO CHANGE)" if mine else "")
+	_paint_label.text = "PAINT: " + what + ("   (X TO CHANGE)" if _shown in _mine else "")
 
 
 func _take(idx: int) -> void:
@@ -205,9 +220,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")
-	elif view == "mine" and (event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X)):
+	elif (event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X)) and _shown in _mine:
 		get_viewport().set_input_as_handled()
 		_cycle_paint()
+
+
+## The driver panel: the driver of the car on show.
+func _show_driver(d: Dictionary) -> void:
+	_prof_pic.texture = Roster.art(d, "portrait")
+	_prof_name.text = Roster.full_name(d).to_upper()
+	_prof_arch.text = str(d.archetype).to_upper()
+	var vals := [d.control, d.drift, d.boost, d.speed]
+	for i in mini(vals.size(), _prof_bars.size()):
+		_prof_bars[i].value = int(vals[i])
+
+
+## The right stick turns the car on show (Oct 11, Rauel).
+func _process(delta: float) -> void:
+	var x := 0.0
+	for pad in Input.get_connected_joypads():
+		var a := Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X)
+		if absf(a) > absf(x):
+			x = a
+	if absf(x) > 0.15:
+		_backdrop.turn(x * 3.0 * delta)
 
 
 func _shade() -> ShaderMaterial:

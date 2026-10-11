@@ -13719,7 +13719,7 @@ step = 1.5
 metadata/minimap_hide = true
 
 [node name="Terrain" type="StaticBody3D" parent="." unique_id=2129851909]
-metadata/surface = "mud"
+metadata/surface = "leaf"
 
 [node name="Ground" type="MeshInstance3D" parent="Terrain" unique_id=698313150]
 material_override = SubResource("ShaderMaterial_8vwuq")
@@ -26130,6 +26130,7 @@ script = ExtResource("24_6f3of")
 reach = 24.0
 exclude_areas = Array[Rect2]([Rect2(176, 56, 148, 163)])
 air_drag = 2.4
+bog = false
 
 [node name="FogCurtains" type="Node3D" parent="Mud" unique_id=1785252737]
 

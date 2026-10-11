@@ -9910,7 +9910,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -104
 [node name="StuntManager" type="Node3D" parent="." unique_id=614178815]
 script = ExtResource("20_xptnq")
 level_id = "cheshire_skatepark"
-level_name = "Cheshire Skatepark"
+level_name = "Cheshire Circuit"
 target_score = 40000
 music_track = "cheshire"
 has_signature = true

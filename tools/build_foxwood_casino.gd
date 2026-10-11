@@ -37,7 +37,7 @@ var _chandeliers: Array = []
 func _configure() -> void:
 	OUT = "res://scenes/tracks/foxwood_casino.tscn"
 	TRACK_ID = "foxwood_casino"
-	TRACK_NAME = "Foxwood Casino"
+	TRACK_NAME = "Wolf Forest Casino"
 	MUSIC = "casino"
 	KILL_HEIGHT = -10.0
 	GRID_X0 = -380.0

@@ -6,6 +6,7 @@ extends SubViewportContainer
 ## right of centre, the garage wants it centred).
 
 var spin_speed := 0.12
+var _hold := 0.0
 var _vp: SubViewport
 var _spin: Node3D
 var _car: Node3D
@@ -133,4 +134,13 @@ func set_paint(c: Color) -> void:
 
 
 func _process(delta: float) -> void:
+	if _hold > 0.0:
+		_hold -= delta   # (turned by hand: the slow spin waits)
+		return
 	_spin.rotate_y(spin_speed * delta)
+
+
+## Turn the car by hand (the garage's right stick); the auto-spin pauses.
+func turn(angle: float) -> void:
+	_spin.rotate_y(angle)
+	_hold = 2.5

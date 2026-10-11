@@ -11,6 +11,7 @@ const BIOS := {}
 var _i := 0
 var _cards: Array[Button] = []
 var _pic: TextureRect
+var _face: TextureRect
 var _name: Label
 var _arch: Label
 var _skill: Label
@@ -32,7 +33,10 @@ func _ready() -> void:
 	_i = Roster.selected if Roster.selected >= 0 else Roster.load_choice()
 
 	var big := PRUI.panel(self, Rect2(40, 210, 520, 380), PRUI.PANEL, Color(1, 0.5, 0.1, 0.4))
-	_pic = PRUI.picture(big, null, Rect2(10, 10, 500, 360))
+	# (Oct 11, Rauel: the full-body art filling this box cropped to the
+	# middle - now the face portrait big and the full figure uncropped.)
+	_face = PRUI.picture(big, null, Rect2(10, 20, 340, 340))
+	_pic = PRUI.picture(big, null, Rect2(352, 10, 158, 360), false)
 	var info := PRUI.panel(self, Rect2(590, 210, 970, 380), PRUI.PANEL, Color(1, 0.5, 0.1, 0.3))
 	_name = PRUI.label(info, "", 46, "display")
 	_name.position = Vector2(24, 12)
@@ -88,7 +92,8 @@ func _show(k: int) -> void:
 	_i = k
 	var d: Dictionary = Roster.DRIVERS[k]
 	var vic := Roster.art(d, "victory")
-	_pic.texture = vic if vic else Roster.art(d, "portrait")
+	_pic.texture = vic
+	_face.texture = Roster.art(d, "portrait")
 	_name.text = Roster.full_name(d).to_upper()
 	_arch.text = str(d.archetype).to_upper()
 	_skill.text = "SKILL: %s   ·   %s" % [str(d.skill).to_upper(), str(d.bias).to_upper()]

@@ -149,7 +149,7 @@ func _configure() -> void:
 	EDGE_RAILS = true
 	OUT = "res://scenes/basher/orange.tscn"
 	TRACK_ID = "basher_orange"
-	TRACK_NAME = "Streets of Orange"
+	TRACK_NAME = "Orange Oval"
 	ARENA = true
 	USE_TERRAIN = true
 	GRID_X0 = -280.0
@@ -1043,7 +1043,7 @@ func _features() -> void:
 	start.transform = _start_xf
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "orange", "level_name": "Streets of Orange", "target_score": 45000,
+		"level_id": "orange", "level_name": "Orange Oval", "target_score": 45000,
 		"music_track": "elm_city", "start_path": NodePath("../Start"), "kill_height": -25.0,
 		"has_signature": true, "signature_name": "STATION CANOPY"})
 

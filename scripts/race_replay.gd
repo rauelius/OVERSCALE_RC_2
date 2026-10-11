@@ -141,6 +141,34 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 	_apply(0.0)
 	_start_shot("chase", true)
 	_cam.make_current()
+	# The race behind the replay is only frozen: its engines, hazards and
+	# anything still in flight would keep sounding (Rauel, Oct 11: sounds
+	# that don't match the replay). Game sounds off, the music stays.
+	_mute_game(true)
+
+
+var _was_muted := {}
+
+
+func _mute_game(on: bool) -> void:
+	for bus_name in ["SFX", "Ambience"]:
+		var i := AudioServer.get_bus_index(bus_name)
+		if i < 0:
+			continue
+		if on:
+			if not _was_muted.has(bus_name):
+				_was_muted[bus_name] = AudioServer.is_bus_mute(i)
+			AudioServer.set_bus_mute(i, true)
+		else:
+			# Back as the player had it (Settings mutes a bus at volume 0).
+			AudioServer.set_bus_mute(i, bool(_was_muted.get(bus_name, false)))
+	if not on:
+		_was_muted.clear()
+
+
+func _exit_tree() -> void:
+	if playing:
+		_mute_game(false)
 
 
 func _process(delta: float) -> void:
@@ -287,6 +315,7 @@ func _finish() -> void:
 	tw.tween_property(_black, "color:a", 1.0, 0.5)
 	tw.tween_callback(func():
 		playing = false
+		_mute_game(false)
 		for cl in _hidden:
 			if is_instance_valid(cl):
 				cl.visible = true

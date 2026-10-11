@@ -167,7 +167,7 @@ var engine_voice := ""
 @export_group("Track-Sus")
 ## Track-Sus (the invincibility item): how long it lasts; each car it knocks
 ## out adds sus_bonus_time. (No pull since Oct 8: you have to hit them.)
-@export var sus_time := 20.0
+@export var sus_time := 6.67   # (Oct 11, Rauel: was 20; 5 before Oct 8)
 @export var sus_bonus_time := 2.0
 ## Top speed while it's on.
 @export var sus_speed := 64.0
@@ -321,6 +321,7 @@ var rig_air_boost := false
 ## (for sounds and, later, effects). Set a "surface" metadata on any
 ## StaticBody3D to tag it.
 var surface := "asphalt"
+var _stunt_grip := 1.0   # Basher Park's eased surface grip (see _update_surface)
 ## How each surface drives: [grip multiplier, top-speed multiplier].
 ## Anything not listed drives like asphalt.
 const SURFACE_FEEL := {
@@ -934,6 +935,12 @@ func _axis(negative: String, positive: String) -> float:
 # ------------------------------------------------------------ surfaces
 
 func _update_surface(on_floor: bool, delta: float) -> void:
+	# Basher Park (Oct 11, Rauel: the car slips drifting from grass onto the
+	# road): the surface's grip eases over ~0.25 s and mild surfaces never
+	# drop below 80%. Racing still switches at once (stunt is null there).
+	if stunt != null:
+		var want := maxf(float(_feel()[0]), 0.8)
+		_stunt_grip = lerpf(_stunt_grip, want, 1.0 - exp(-10.0 * delta))
 	# Shoot a ray "down" from the car (down = opposite of the car's own up)
 	# to find out what we're driving on.
 	var up := global_basis.y
@@ -1226,8 +1233,9 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 		_pad_boost_left = 0.0
 		speed = move_toward(speed, 0.0, 22.0 * delta)
 		return
-	if sus_left > 0.0 and throttle >= 0.0:
-		# Track-Sus: massive top speed, no meter used.
+	if sus_left > 0.0 and throttle > 0.1:
+		# Track-Sus: massive top speed while you're on the gas, no meter used
+		# (off the gas or braking it drives normally, so you can stop).
 		is_boosting = false
 		speed = move_toward(speed, sus_speed, boost_acceleration * 1.5 * delta)
 		return
@@ -1373,7 +1381,7 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 			floor_snap_length = _snap_length
 	if on_floor:
 		is_hovering = false
-		var current_grip := (drift_grip if is_drifting else grip) * float(_feel()[0])
+		var current_grip := (drift_grip if is_drifting else grip) * (_stunt_grip if stunt != null else float(_feel()[0]))
 		if sus_left > 0.0:
 			current_grip = maxf(current_grip, grip * 3.0)   # Track-Sus: on rails
 		if _slip_left > 0.0:
@@ -1892,6 +1900,8 @@ func _update_weapons(delta: float) -> void:
 		_surge_left = maxf(_surge_left - delta, 0.0)
 		_slip_left = 0.0   # a surging car doesn't slide in puddles
 		_zap_nearby()
+	if _goo and _goo.visible and _gum_left <= 0.0:
+		_goo.visible = false   # (a reset, shield or surge can clear the gum early)
 	if _gum_left > 0.0:
 		_gum_left = maxf(_gum_left - delta, 0.0)
 		if _goo:

@@ -35,7 +35,7 @@ func _configure() -> void:
 	GRID_Z0 = -330.0
 	GRID_X1 = 620.0
 	GRID_Z1 = 420.0
-	TERRAIN_SURFACE = "mud"
+	TERRAIN_SURFACE = "leaf"   # (Oct 11, Rauel: no mud effects; forest floor)
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1), "gravel_zone": Vector4(0, 0, 0, 0),
 		"grass_a": Color(0.24, 0.25, 0.15), "grass_b": Color(0.17, 0.17, 0.1),
 		"marsh_zone": Vector4(MARSH.position.x, MARSH.position.y, MARSH.end.x, MARSH.end.y), "marsh": Color(0.24, 0.26, 0.15)}
@@ -862,6 +862,7 @@ func _mud() -> void:
 	_mud_banks("MudBanksA", 4.0, _nd("marsh_in", -6.0), 16.0, g)
 	_mud_banks("MudBanksB", _nd("grave_out", 4.0), road_len - 4.0, 16.0, g)
 	var field := _mud_field("MudField", "hand", 7.0, g, [], 24.0)
+	field.set("bog", false)   # (Oct 11: no bogging or hand; the fog drag stays)
 	# Not the marsh: that has its own mud route, and falling in there just
 	# puts you back on the boards.
 	var ex: Array[Rect2] = [MARSH.grow(4.0)]

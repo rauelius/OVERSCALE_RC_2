@@ -1,6 +1,6 @@
 extends SceneTree
 ## Track-Sus check: three bots on the road ahead of you; run into them and
-## each should spin and add 2 s (20 s to start with, no pull any more).
+## each should spin and add 2 s (6.67 s to start with since Oct 11; no pull).
 var main: Node
 var car: RCCar
 var f := 0
