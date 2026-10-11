@@ -40,9 +40,7 @@ func _ready() -> void:
 		Garage.choose(_pool[0])
 	_mine = _pool.duplicate()
 	if view == "all":
-		_pool.clear()
-		for i in Garage.CARS.size():
-			_pool.append(i)
+		_pool = Garage.in_game()
 	_paint_i = _paint_index(Garage.CARS[Garage.selected], Garage.paint)
 
 	_backdrop = GarageBackdrop.new()
@@ -115,8 +113,8 @@ func _ready() -> void:
 		stripe.position = Vector2(12, 112)
 		var n := PRUI.label(b, str(c.name).to_upper(), 22, "display")
 		n.position = Vector2(40, 110)
-		if c.get("classic", false):
-			PRUI.label(b, "CLASSIC", 14, "heavy", PRUI.DIM).position = Vector2(CARD.x - 72, 8)
+		var tag := Garage.kind_label(c)
+		PRUI.label(b, tag, 14, "heavy", PRUI.DIM).position = Vector2(CARD.x - 12 - 9 * tag.length(), 8)
 		b.focus_entered.connect(func(): _show(idx))
 		b.pressed.connect(func(): _take(idx))
 		_cards.append(b)
@@ -156,7 +154,7 @@ func _show(idx: int) -> void:
 	var paint: Color = _paints_for(c)[_paint_i] if mine else Color(0, 0, 0, 0)
 	_backdrop.show_car(idx, paint)
 	_name.text = str(c.name).to_upper()
-	_kind.text = "CLASSIC  ·  ANY DRIVER" if c.get("classic", false) else "ROSTER CAR"
+	_kind.text = Garage.kind_label(c)
 	var drivers: Array[String] = []
 	for d in Roster.DRIVERS:
 		if c.id in d.cars:

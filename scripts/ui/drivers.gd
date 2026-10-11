@@ -1,7 +1,7 @@
 extends Control
 ## Garage → Drivers: all twelve drivers. Left/right through them; each with
 ## their portrait, archetype, skill level, stats, the five cars that are
-## theirs (plus the classics), their Battlesville special and a bio panel
+## theirs, their Battlesville special and a bio panel
 ## (Rauel is writing the bios: the blurb shows until then). A makes them
 ## your driver.
 
@@ -102,7 +102,7 @@ func _show(k: int) -> void:
 	var names: Array[String] = []
 	for id in d.cars:
 		names.append(str(Garage.car(id).name))
-	_cars.text = "CARS: " + ", ".join(names) + "   (plus the four classics anyone can drive)"
+	_cars.text = "CARS: " + ", ".join(names)
 	_yours.text = "YOUR DRIVER" if k == Roster.selected else ""
 
 

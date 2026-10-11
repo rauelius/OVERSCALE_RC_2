@@ -206,7 +206,7 @@ func _fill_cars(d: Dictionary) -> void:
 		n.size = Vector2(CAR_CARD.x, 24)
 		b.pressed.connect(func(): _pick_car(idx))
 		_car_cards.append(b)
-	_car_count.text = "%d CARS  +  4 CLASSICS" % d.cars.size()
+	_car_count.text = "CAR  +  TRUCK" if d.cars.size() == 2 else "%d CARS" % d.cars.size()
 
 
 func _to_cars(i: int) -> void:
