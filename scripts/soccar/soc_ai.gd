@@ -11,7 +11,8 @@ extends Node
 ##   ball on the wrong side (between it and its own goal): races back the
 ##     goal-side way round to get between the ball and the net
 ##   kickoffs: straight at the ball, boost, dodge into it
-##   picks up a full boost pad when low and one's close to the way
+##   powerslides through turns to charge boost when it's low (no pads since
+##     Oct 11; it still takes a full pad if USE_PADS brings them back)
 ##   backs out when it's stuck against a wall
 ## A child of the car (SocManager adds it).
 
@@ -139,6 +140,13 @@ func _physics_process(delta: float) -> void:
 	# Powerslide round a tight turn.
 	if on and absf(ang) > 0.8 and dist < 20.0 and car.speed > 6.0 and _reverse_t <= 0.0:
 		input["drift"] = 1.0
+	# Low on boost: slide through any real turn to charge it (Oct 11: the
+	# only way to get boost back), and carve a little on long runs.
+	elif on and not kickoff and car.boost < 40.0 and car.speed > 9.0 and _reverse_t <= 0.0 and (absf(ang) > 0.35 or (dist > 30.0 and role != "attack")):
+		input["drift"] = 1.0
+		if absf(ang) <= 0.35:
+			var carve := signf(sin(Time.get_ticks_msec() * 0.0021 + float(get_instance_id() % 7)))
+			input["steer_left" if carve > 0.0 else "steer_right"] = 0.7
 	# Boost: kickoffs, long straight runs at the ball, getting back.
 	var boost_ok := car.boost > (5.0 if kickoff else 20.0 - skill * 12.0)
 	if boost_ok and absf(ang) < 0.3 and throttle > 0.0 and (kickoff or dist > 20.0 or (role == "attack" and dist < 14.0 and _rng.randf() < skill * 0.2)):

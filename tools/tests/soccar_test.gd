@@ -4,8 +4,8 @@ extends SceneTree
 ##   1. drive at the ball from the kickoff: it's hit, and goes
 ##   2. jump, then jump with the stick forward: a dodge (a burst ahead)
 ##   3. jump, nose up, boost: flies up (air boost along the nose)
-##   4. over a full boost pad: 100 boost (practice has unlimited anyway:
-##      checked on the pad's timer instead)
+##   4. a powerslide in a circle charges the boost (no pads since Oct 11;
+##      practice has unlimited boost, so the test turns that off)
 ##   5. at the side wall fast: drives up it
 ##   6. the ball rolled into the orange goal: GOAL
 ##   7. hold X in the air with the stick right: rolls
@@ -191,16 +191,20 @@ func _moves() -> bool:
 				t0 = f
 				max_y = 0.0
 		6:
-			# A full pad: drive over the one at (-42, -29).
+			# No pads (Oct 11): a powerslide in a circle charges the boost.
 			if t == 1:
 				car.bot_input = {}
 				rig.infinite_boost = false
 				car._set_boost(10.0)
-				car.global_transform = Transform3D(Basis.looking_at(Vector3(0, 0, -1), Vector3.UP), Vector3(-42, 0.6, -25))
+				car.global_transform = Transform3D(Basis.looking_at(Vector3(0, 0, -1), Vector3.UP), Vector3(-30, 0.6, 0))
 				car.freeze()
 				_press("accelerate")
-			elif t == 50:
-				_ok(car.boost > 90.0, "full pad fills the boost (%d)" % int(car.boost))
+			elif t == 40:
+				_press("drift")
+				_press("steer_left")
+			elif t == 160:
+				_ok(car.boost > 45.0, "a 2 s powerslide charges the boost (10 -> %d)" % int(car.boost))
+				_ok(root.find_children("Pad", "", true, false).is_empty(), "no boost pads on the field")
 				car.bot_input = {}
 				step = 7
 				t0 = f

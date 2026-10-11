@@ -12,8 +12,10 @@ extends Node
 ##   X powerslide on the ground; held in the air, the stick rolls the car
 ##   LB / RB roll the car in the air too
 ##   Y ball camera on / off; right stick looks round
-## No boost from drifting, flips or drafting here: only from the pads and
-## the 33 you start each kickoff with. The arena's walls hold the car (you
+## Boost comes from the 33 you start each kickoff with and from
+## powersliding (Rauel, Oct 11: no pads): SLIDE_CHARGE a second at speed in
+## a full-lock slide, less when slow or sliding straight. None from flips
+## or drafting. The arena's walls hold the car (you
 ## can drive up them) until you slow right down or jump off.
 
 signal ball_cam_toggled(on: bool)
@@ -30,6 +32,9 @@ const WALL_GRAVITY := 1.35        # gravity along the surface, x car gravity
 const GROUND_TURN_LOW := 3.1
 const GROUND_TURN_FAST := 1.55
 const POWERSLIDE_TURN := 3.5
+## Boost a second from a powerslide on the ground, at full speed and full
+## lock (x 0.45..1 with speed, x 0.5..1 with steering).
+const SLIDE_CHARGE := 26.0
 const AIR_YAW_RATE := 3.2
 const AIR_PITCH_RATE := 4.8
 const ROTATION_RESPONSE := 10.0
@@ -128,6 +133,9 @@ func update_powerslide(steer: float, on: bool, delta: float) -> void:
 	if car.is_drifting:
 		car._drift_direction = signf(steer)
 		car._drift_time += delta
+		if on and car.boost < 100.0:
+			var fast := clampf(absf(car.speed) / maxf(car.max_speed, 1.0), 0.0, 1.0)
+			car._set_boost(minf(100.0, car.boost + SLIDE_CHARGE * delta * lerpf(0.45, 1.0, fast) * lerpf(0.5, 1.0, absf(steer))))
 	else:
 		car._drift_time = 0.0
 	car._drift_kick_left = 0.0

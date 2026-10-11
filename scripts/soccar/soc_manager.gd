@@ -8,8 +8,9 @@ extends Node3D
 ##     teams and the ball reset for the next kickoff
 ##   at 0:00 play goes on until a goal or the ball next touches the floor;
 ##     tied then: sudden-death overtime (the clock counts up)
-##   boost pads (4 full, 10 small) and the 33 at each kickoff are the only
-##     boost
+##   boost: the 33 at each kickoff, then powersliding (SocRig.SLIDE_CHARGE;
+##     Rauel, Oct 11: no boost pads; USE_PADS brings the 4 full + 10 small
+##     back)
 ##   hit someone at supersonic speed (near top boost speed): they're
 ##     demolished, back in 3 s in their own half with 33 boost
 ##   PRACTICE: just you and the ball, unlimited boost, no clock; BACK resets
@@ -18,6 +19,8 @@ extends Node3D
 ## same field: SocField).
 
 const F := preload("res://scripts/soccar/soc_field.gd")
+## Boost pads on the field (off since Oct 11: powerslides charge the boost).
+const USE_PADS := false
 
 ## Set by the Soc-Car menu before the arena loads.
 static var team_size := 1
@@ -67,7 +70,7 @@ func _setup() -> void:
 	F.add_goal_transitions(world)
 	F.round_goal_interiors(world)
 	# The pads.
-	for p: Array in F.pads():
+	for p: Array in (F.pads() if USE_PADS else []):
 		var pad := SocPad.new()
 		pad.setup(bool(p[2]))
 		pad.name = "Pad"
