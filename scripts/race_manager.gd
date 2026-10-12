@@ -1403,6 +1403,8 @@ const OFF_TRACK_BELOW := 3.0
 ## since your last reset (and dropped at least FELL_DROP in that flight).
 const OFF_TRACK_FELL_BACK := 45.0
 const OFF_TRACK_FELL_DROP := 30.0
+## How far under a jump's arc (a gap in the road) still counts as on it.
+const OFF_TRACK_UNDER_GAP := 9.0
 const RescueDrone := preload("res://scripts/rescue_drone.gd")
 var _roads: Array[RoadPath] = []
 var _road_dy := 0.0   # (from _far_from_roads: your height over the nearest road)
@@ -1546,7 +1548,11 @@ func _far_from_roads(p: Vector3) -> bool:
 			_road_dy = p.y - q.y
 		# (Underneath a road doesn't count as on it: a car that's dropped
 		# under a deck or a bridge is off the track.)
-		if q.distance_to(p) < r.width_at(off) * 0.5 + OFF_TRACK_MARGIN and p.y > q.y - 4.0:
+		# Under a jump's arc there's no deck, just the ground the jump crosses
+		# (Captain Kidd's breach: 4+ m under the arc's line when you drive it
+		# rather than fly it), so there you're on the track much further down.
+		var under := OFF_TRACK_UNDER_GAP if r.is_gap_at(off) else 4.0
+		if q.distance_to(p) < r.width_at(off) * 0.5 + OFF_TRACK_MARGIN + (under - 4.0) and p.y > q.y - under:
 			_road_dy = p.y - q.y
 			return false
 	return true

@@ -218,6 +218,12 @@ func _per_point(arr: PackedInt32Array, distance: float, fallback: int) -> int:
 	return arr[arr.size() - 1]
 
 
+## True over a gap in the road (a jump's arc, or a stretch something else
+## carries): there's no deck under the curve there.
+func is_gap_at(distance: float) -> bool:
+	return _per_point(point_gap, distance, 0) == 1
+
+
 func _style_at(distance: float) -> int:
 	var st := _per_point(point_styles, distance, -1)
 	if st < 0:

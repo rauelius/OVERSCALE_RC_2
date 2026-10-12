@@ -111,6 +111,48 @@ environment variables, then run `res://tools/tests/soccar_test.gd` with the
 same engine flags. Some existing collision cooldowns use wall-clock time,
 so accelerated simulation is not a substitute for normal-speed playtesting.
 
+## Oct 11–12: dodge and boost rework, supersonic (from Rauel's write-up)
+
+Boost pads are gone (Oct 11 morning): powerslides charge the meter.
+
+**Dodges** (`scripts/soccar/soc_rig.gd`). One system for every direction:
+- The stick picks one of 8 directions relative to the car; how far it's
+  pushed doesn't matter. With no stick, the second press is a plain double
+  jump.
+- An instant push of `DODGE_IMPULSE` (8 m/s) that way. It can go past the
+  boost cap; drag brings the speed back.
+- A fixed full turn over 0.5 s around the car's middle, with air control
+  off. Near the floor in the last half of the turn, it finishes early so
+  the car lands on its wheels.
+- Pulling the stick the opposite way within 0.2 s cancels the turn. The
+  speed stays and air control comes back.
+- Available for 1.25 s after leaving the ground, by a jump or by driving
+  off something. One per airtime, except a flip reset: all four wheels on
+  the ball give it back (`soc_ball.gd`).
+- The racing wall scrape is off during dodges (it took the floor for a
+  wall). The camera holds the pre-dodge heading.
+
+**Boost** pushes along the nose on the ground, in the air and mid-flip. In
+the air, only the speed along the nose is capped. On the ground, boosting
+no longer drags an over-cap speed back down. The 3 s meter and powerslide
+charging are unchanged.
+
+**Supersonic** starts at 99% of 28 m/s while boosting and ends below 95%.
+It fires a sonic boom: a shockwave ring, a flash, a ground ring,
+`sonic_boom.wav` and a camera kick (+8° field of view, 1.6 m pull-back).
+Two light streaks trail while it lasts. The demolition rule is unchanged
+(≥ 97% of top speed).
+
+**AI** (`soc_ai.gd`) no longer pitches up mid-dodge.
+
+**Tests:** `soccar_regression`, `soccar_feel_test` (7 new checks),
+`soccar_test PART=moves`, `soccar_goal_exit_test`, `feedback_g34_test` and
+`mode_polish_test` all pass (0 failed, Oct 12).
+
+**For Rauel to confirm with a controller:** the burst size (8 m/s), turn
+time (0.5 s), dodge window (1.25 s), cancel window (0.2 s), and the
+supersonic camera kick.
+
 ## Remaining checks
 
 Controller response, camera comfort, dodgeball appearance and sound need
