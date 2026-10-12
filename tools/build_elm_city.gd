@@ -637,6 +637,49 @@ func _final_straight() -> void:
 	var lot_ok := func(x: float, z: float, _gy: float) -> bool:
 		return rng.randf() < 0.5
 	_trees(200, 100.0, -200.0, 600.0, 200.0, lot_ok, g, Color(0.2, 0.4, 0.13), Color(0.35, 0.55, 0.18), 10.0)
+	_behind_barriers(g)
+
+
+## Behind the barriers on the way home (Oct 12, race tests: the autopilot
+## player sat for 200 s at (-49, -9, 118), still showing 16 m/s, and a bot
+## had to be reset there). Running wide out of the hairpin you could carry
+## on past where the outside barrier starts again, then drive the whole
+## final straight on the grass just behind it (nearer than the 4 m the
+## off-track check allows) and down the cutting into the corner between
+## the barrier, the bank and the portal: no way back onto the road, and
+## nothing to fetch you. Now a strip behind both barriers, from where the
+## outside one starts again all the way down to the portal, sends anyone
+## who gets there (round the barrier's end, or over it) to the rescue
+## drone. (An angled rail at the barrier's start, to steer a wide car back
+## on, was tried and made a worse pocket: the road's edge stands 0.35 over
+## the grass and the car can't climb it, so it wedged between the two.)
+func _behind_barriers(g: Node) -> void:
+	# Where the outside barrier starts again after the hairpin.
+	var d0 := _nd("hairpin")
+	while d0 < _nd("mid_final") and int(main_path.call("_barrier_mask_at", d0)) != 3:
+		d0 += 0.5
+	var d1 := _nd("crypt_in", -5.0)   # (the portal's front face, 5 before the mouth)
+	# The strip: 0.3 to 4.7 m past each edge, from 2 m under the road to 6
+	# over it (the cutting's banks rise beside it).
+	var k := 0
+	for side: float in [-1.0, 1.0]:
+		var d := d0
+		while d < d1:
+			var dn := minf(d + 16.0, d1)
+			var f: Array = _frame((d + dn) * 0.5)
+			# (The widest the road gets along the piece, so it never laps
+			# over the edge where the road narrows into the cutting.)
+			var w := maxf(maxf(_width_at(d), _width_at(dn)), _width_at((d + dn) * 0.5))
+			var fwd := Vector3((f[1] as Vector3).x, 0.0, (f[1] as Vector3).z).normalized()
+			var c: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 2.5) + Vector3.UP * 2.0
+			var zone := Area3D.new()
+			zone.name = "BehindBarrier%d" % k
+			zone.set_script(load("res://scripts/catch_zone.gd"))
+			zone.set("size", Vector3(4.4, 8.0, dn - d + 0.5))
+			zone.transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), c)
+			_own(zone, g)
+			d = dn
+			k += 1
 
 
 # ---------------------------------------------------------------- underground
