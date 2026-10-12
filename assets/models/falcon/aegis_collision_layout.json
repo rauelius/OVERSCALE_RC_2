@@ -1,0 +1,782 @@
+[
+  {
+    "name": "Drive-through roadway",
+    "position": [
+      0,
+      -0.5,
+      0
+    ],
+    "size": [
+      14,
+      1,
+      96
+    ]
+  },
+  {
+    "name": "Port hull",
+    "position": [
+      -12,
+      -3.5,
+      0
+    ],
+    "size": [
+      11.6,
+      9.4,
+      72
+    ]
+  },
+  {
+    "name": "Road edge curb",
+    "position": [
+      -7.25,
+      0.45,
+      0
+    ],
+    "size": [
+      0.5,
+      0.9,
+      96
+    ]
+  },
+  {
+    "name": "Entry apron side wing",
+    "position": [
+      -10,
+      -1.5,
+      44
+    ],
+    "size": [
+      7,
+      2.2,
+      8
+    ]
+  },
+  {
+    "name": "Entry apron side wing",
+    "position": [
+      -10,
+      -1.5,
+      -44
+    ],
+    "size": [
+      7,
+      2.2,
+      8
+    ]
+  },
+  {
+    "name": "Side deck bastion",
+    "position": [
+      -12.8,
+      3.7,
+      25
+    ],
+    "size": [
+      10,
+      5.3,
+      12
+    ]
+  },
+  {
+    "name": "Bastion top deck",
+    "position": [
+      -12.8,
+      6.6,
+      25
+    ],
+    "size": [
+      10.4,
+      0.6,
+      12.5
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      -12.8,
+      7.3,
+      29.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      -12.8,
+      7.3,
+      20.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Side deck bastion",
+    "position": [
+      -12.8,
+      3.7,
+      0
+    ],
+    "size": [
+      10,
+      5.3,
+      12
+    ]
+  },
+  {
+    "name": "Bastion top deck",
+    "position": [
+      -12.8,
+      6.6,
+      0
+    ],
+    "size": [
+      10.4,
+      0.6,
+      12.5
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      -12.8,
+      7.3,
+      4.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      -12.8,
+      7.3,
+      -4.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Side deck bastion",
+    "position": [
+      -12.8,
+      3.7,
+      -25
+    ],
+    "size": [
+      10,
+      5.3,
+      12
+    ]
+  },
+  {
+    "name": "Bastion top deck",
+    "position": [
+      -12.8,
+      6.6,
+      -25
+    ],
+    "size": [
+      10.4,
+      0.6,
+      12.5
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      -12.8,
+      7.3,
+      -20.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      -12.8,
+      7.3,
+      -29.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Watchtower",
+    "position": [
+      -12.8,
+      12,
+      25
+    ],
+    "size": [
+      6.4,
+      10,
+      7.5
+    ]
+  },
+  {
+    "name": "Tower roof",
+    "position": [
+      -12.8,
+      17.4,
+      25
+    ],
+    "size": [
+      7.5,
+      0.8,
+      8.5
+    ]
+  },
+  {
+    "name": "Watchtower",
+    "position": [
+      -12.8,
+      12,
+      -25
+    ],
+    "size": [
+      6.4,
+      10,
+      7.5
+    ]
+  },
+  {
+    "name": "Tower roof",
+    "position": [
+      -12.8,
+      17.4,
+      -25
+    ],
+    "size": [
+      7.5,
+      0.8,
+      8.5
+    ]
+  },
+  {
+    "name": "Starboard hull",
+    "position": [
+      12,
+      -3.5,
+      0
+    ],
+    "size": [
+      11.6,
+      9.4,
+      72
+    ]
+  },
+  {
+    "name": "Road edge curb",
+    "position": [
+      7.25,
+      0.45,
+      0
+    ],
+    "size": [
+      0.5,
+      0.9,
+      96
+    ]
+  },
+  {
+    "name": "Entry apron side wing",
+    "position": [
+      10,
+      -1.5,
+      44
+    ],
+    "size": [
+      7,
+      2.2,
+      8
+    ]
+  },
+  {
+    "name": "Entry apron side wing",
+    "position": [
+      10,
+      -1.5,
+      -44
+    ],
+    "size": [
+      7,
+      2.2,
+      8
+    ]
+  },
+  {
+    "name": "Side deck bastion",
+    "position": [
+      12.8,
+      3.7,
+      25
+    ],
+    "size": [
+      10,
+      5.3,
+      12
+    ]
+  },
+  {
+    "name": "Bastion top deck",
+    "position": [
+      12.8,
+      6.6,
+      25
+    ],
+    "size": [
+      10.4,
+      0.6,
+      12.5
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      12.8,
+      7.3,
+      29.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      12.8,
+      7.3,
+      20.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Side deck bastion",
+    "position": [
+      12.8,
+      3.7,
+      0
+    ],
+    "size": [
+      10,
+      5.3,
+      12
+    ]
+  },
+  {
+    "name": "Bastion top deck",
+    "position": [
+      12.8,
+      6.6,
+      0
+    ],
+    "size": [
+      10.4,
+      0.6,
+      12.5
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      12.8,
+      7.3,
+      4.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      12.8,
+      7.3,
+      -4.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Side deck bastion",
+    "position": [
+      12.8,
+      3.7,
+      -25
+    ],
+    "size": [
+      10,
+      5.3,
+      12
+    ]
+  },
+  {
+    "name": "Bastion top deck",
+    "position": [
+      12.8,
+      6.6,
+      -25
+    ],
+    "size": [
+      10.4,
+      0.6,
+      12.5
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      12.8,
+      7.3,
+      -20.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Bastion parapet",
+    "position": [
+      12.8,
+      7.3,
+      -29.5
+    ],
+    "size": [
+      9.5,
+      1.2,
+      0.6
+    ]
+  },
+  {
+    "name": "Watchtower",
+    "position": [
+      12.8,
+      12,
+      25
+    ],
+    "size": [
+      6.4,
+      10,
+      7.5
+    ]
+  },
+  {
+    "name": "Tower roof",
+    "position": [
+      12.8,
+      17.4,
+      25
+    ],
+    "size": [
+      7.5,
+      0.8,
+      8.5
+    ]
+  },
+  {
+    "name": "Watchtower",
+    "position": [
+      12.8,
+      12,
+      -25
+    ],
+    "size": [
+      6.4,
+      10,
+      7.5
+    ]
+  },
+  {
+    "name": "Tower roof",
+    "position": [
+      12.8,
+      17.4,
+      -25
+    ],
+    "size": [
+      7.5,
+      0.8,
+      8.5
+    ]
+  },
+  {
+    "name": "Gateway pillar",
+    "position": [
+      -7.7,
+      5,
+      32
+    ],
+    "size": [
+      3.4,
+      10,
+      3.0
+    ]
+  },
+  {
+    "name": "Gateway pillar",
+    "position": [
+      7.7,
+      5,
+      32
+    ],
+    "size": [
+      3.4,
+      10,
+      3.0
+    ]
+  },
+  {
+    "name": "Gateway overhead beam",
+    "position": [
+      0,
+      11.0,
+      32
+    ],
+    "size": [
+      19,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "Gateway pillar",
+    "position": [
+      -7.7,
+      5,
+      0
+    ],
+    "size": [
+      3.4,
+      10,
+      3.0
+    ]
+  },
+  {
+    "name": "Gateway pillar",
+    "position": [
+      7.7,
+      5,
+      0
+    ],
+    "size": [
+      3.4,
+      10,
+      3.0
+    ]
+  },
+  {
+    "name": "Gateway overhead beam",
+    "position": [
+      0,
+      11.0,
+      0
+    ],
+    "size": [
+      19,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "Gateway pillar",
+    "position": [
+      -7.7,
+      5,
+      -32
+    ],
+    "size": [
+      3.4,
+      10,
+      3.0
+    ]
+  },
+  {
+    "name": "Gateway pillar",
+    "position": [
+      7.7,
+      5,
+      -32
+    ],
+    "size": [
+      3.4,
+      10,
+      3.0
+    ]
+  },
+  {
+    "name": "Gateway overhead beam",
+    "position": [
+      0,
+      11.0,
+      -32
+    ],
+    "size": [
+      19,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "Command bridge",
+    "position": [
+      0,
+      15.0,
+      0
+    ],
+    "size": [
+      25,
+      5.2,
+      12
+    ]
+  },
+  {
+    "name": "Bridge roof",
+    "position": [
+      0,
+      18.1,
+      0
+    ],
+    "size": [
+      27,
+      1.1,
+      14
+    ]
+  },
+  {
+    "name": "Lift engine outrigger",
+    "position": [
+      -19,
+      -2,
+      -21
+    ],
+    "size": [
+      9,
+      3,
+      6
+    ]
+  },
+  {
+    "name": "Lift fan safety volume",
+    "position": [
+      -24.0,
+      -1.0,
+      -21.0
+    ],
+    "size": [
+      14.4,
+      3.2,
+      14.4
+    ]
+  },
+  {
+    "name": "Lift engine outrigger",
+    "position": [
+      19,
+      -2,
+      -21
+    ],
+    "size": [
+      9,
+      3,
+      6
+    ]
+  },
+  {
+    "name": "Lift fan safety volume",
+    "position": [
+      24.0,
+      -1.0,
+      -21.0
+    ],
+    "size": [
+      14.4,
+      3.2,
+      14.4
+    ]
+  },
+  {
+    "name": "Lift engine outrigger",
+    "position": [
+      -19,
+      -2,
+      21
+    ],
+    "size": [
+      9,
+      3,
+      6
+    ]
+  },
+  {
+    "name": "Lift fan safety volume",
+    "position": [
+      -24.0,
+      -1.0,
+      21.0
+    ],
+    "size": [
+      14.4,
+      3.2,
+      14.4
+    ]
+  },
+  {
+    "name": "Lift engine outrigger",
+    "position": [
+      19,
+      -2,
+      21
+    ],
+    "size": [
+      9,
+      3,
+      6
+    ]
+  },
+  {
+    "name": "Lift fan safety volume",
+    "position": [
+      24.0,
+      -1.0,
+      21.0
+    ],
+    "size": [
+      14.4,
+      3.2,
+      14.4
+    ]
+  }
+]

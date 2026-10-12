@@ -92,20 +92,23 @@ func _route() -> void:
 	_pt(136, 0, -262, 24, 24, "runway_end", 0, 1, 3)
 	_pt(136, 3.5, -300, 20, 24, "launch1", 1, 0, 0)
 	_arc("launch1", Vector3(136, 3.5, -300), Vector3(135, 121.62, -486), 4.5, 14.0)
-	# Sector 2: the first drone. Its deck (rotor wash), down the cargo
-	# hatch, through the red-lit core and out of its west side.
+	# Sector 2: the first drone, the Aegis air fortress (Oct 12, Rauel's
+	# model): land on its south apron, straight through between its twin
+	# hulls under the three gateways, off the north apron. (Its own curbs
+	# and hulls are the barriers; the road runs kerb to kerb, 14 wide.)
 	var top: float = D1[0].y + D1[1].y * 0.5 + 0.02
-	_pt(135, top, -486, 18, 24, "d1_land", 0, 0, 3)
-	_pt(137, top, -498, 16, 24, "d1_top", 0, 0, 3)
-	_pt(140, top, -510, 11, 24, "d1_hatch", 0, 0, 3)
-	_pt(140, 114.02, -542, 11, 24, "d1_in", 0, 0, 3)
-	_pt(138, 114.02, -556, 11, 24, "", 0, 0, 3)
-	_pt(124, 114.02, -561, 11, 24, "d1_core", 0, 0, 3)
-	_pt(108, 114.02, -556, 11, 24, "", 0, 0, 3)
-	_pt(92, 114.02, -549, 10, 24, "d1_exit", 0, 0, 3)
-	# Sector 3: the drone chain. The cable walkway down to the cargo drone.
-	_pt(70, 112, -553, 8, 25, "c1", 0, 0, 3)
-	_pt(46, 108, -566, 8, 25, "", 0, 0, 3)
+	_pt(135, top, -486, 14, 24, "d1_land", 0, 0, 0)
+	_pt(135, top, -506, 14, 24, "d1_top", 0, 0, 0)
+	_pt(135, top, -530, 14, 24, "d1_core", 0, 0, 0)
+	_pt(135, top, -556, 14, 24, "d1_in", 0, 0, 0)
+	_pt(135, top, -576, 12, 24, "d1_exit", 0, 0, 3)
+	# Sector 3: the drone chain. Off the north apron, round to the west and
+	# down the cable walkway to the cargo drone.
+	_pt(133, top - 0.6, -590, 10, 25, "", 0, 0, 3)
+	_pt(121, 119.6, -600, 9, 25, "", 0, 0, 3)
+	_pt(98, 116.5, -603, 8, 25, "c1", 0, 0, 3)
+	_pt(70, 112, -598, 8, 25, "", 0, 0, 3)
+	_pt(45, 107.5, -589, 8, 25, "", 0, 0, 3)
 	_pt(26, 104.02, -579, 16, 24, "d2_in", 0, 0, 3)
 	_pt(8, 104.02, -588, 20, 24, "d2_crates", 0, 0, 3)
 	_pt(-12, 104.02, -596, 20, 24, "", 0, 0, 3)
@@ -422,45 +425,73 @@ func _launch_ramp() -> void:
 		_own(_mi("RampPylon", _box(Vector3(1.0, 10.0, 1.0)), _mat(Color(0.95, 0.4, 0.1), 0.5), Transform3D(Basis.IDENTITY, (f[0] as Vector3) + (f[2] as Vector3) * s * 12.0 + Vector3(0, 4, 0))), g)
 
 
-# ---- Sector 2: the first drone
+# ---- Sector 2: the first drone: the Aegis air fortress
+const FORTRESS := "res://assets/models/falcon/aegis_air_fortress.glb"
+const FORTRESS_BOXES := "res://assets/models/falcon/aegis_collision_layout.json"
+## Its colours in Falcon Field's palette (the drones' grey hulls, red and
+## white rims, amber and blue lights). Keyed by the model's material names.
+const FORTRESS_PAINT := {
+	"Slate armour": [Color(0.5, 0.52, 0.56), 0.5, 0.5, 0.0],
+	"Pale armour panels": [Color(0.96, 0.96, 0.95), 0.5, 0.0, 0.0],
+	"Titanium edge plating": [Color(0.88, 0.15, 0.12), 0.5, 0.0, 0.0],
+	"Dark mechanical structure": [Color(0.25, 0.25, 0.28), 0.6, 0.4, 0.0],
+	"Cyan power conduits": [Color(0.35, 0.7, 1.0), 0.3, 0.0, 5.0],
+	"Amber navigation lights": [Color(1.0, 0.7, 0.2), 0.4, 0.0, 4.0],
+	"Bridge windows": [Color(0.06, 0.1, 0.14), 0.15, 0.3, 0.0],
+}
+
+
 func _drone1() -> void:
 	var g := _group("Drone1")
-	var hull := _mat(Color(0.5, 0.52, 0.56), 0.5, 0.5)
-	_hull("Hull", D1, hull, g, [Rect2(134.0, -536.0, 12.0, 28.0)], 7.0)
-	_rotors(D1, g)
 	var top: float = D1[0].y + D1[1].y * 0.5
-	# Orange hazard bands and the drone's name on its flanks.
-	_label("FALCON-1", Vector3(D1[0].x, D1[0].y + 4, D1[0].z + D1[1].z * 0.5 + 0.6), Vector3(0, 0, 1), 400, Color(1.0, 0.55, 0.15), g)
-	# A rotor on a boom over the deck: its wash shoves you west.
-	var boom := Vector3(168, top + 14.0, -498)
-	_own(_mi("DeckBoom", _box(Vector3(2.0, 14.0, 2.0)), _steel(), Transform3D(Basis.IDENTITY, Vector3(172, top + 7.0, -498))), g)
-	var rotor := Node3D.new()
-	rotor.name = "DeckRotor"
-	rotor.set_script(load("res://scripts/spinner.gd"))
-	rotor.set("axis", Vector3.UP)
-	rotor.set("speed", 3.0)
-	rotor.position = boom
-	for k in 3:
-		rotor.add_child(_mi("Blade", _box(Vector3(22.0, 0.3, 1.6)), _mat(Color(0.12, 0.12, 0.14)), Transform3D(Basis(Vector3.UP, k * PI / 3.0), Vector3.ZERO)))
-	_own(rotor, g)
-	_wind("DeckWash", Vector3(155, top + 3.0, -498), Vector3(44, 8, 30), Vector3(-1, 0, 0), 34.0, g, false, 0.5)
-	_label("◀ ROTOR WASH", Vector3(135, top + 5.0, -470), Vector3(0, 0, 1), 60, Color(1, 1, 1), g)
-	# Inside: red light, pipes, a low ceiling, observation windows.
-	var d0 := _nd("d1_hatch", 6.0)
-	var d1 := _nd("d1_exit", -1.0)
-	var inner := _mat(Color(0.3, 0.28, 0.3), 0.6, 0.5)
-	_corridor("D1Corridor", _nd("d1_in", -8.0), d1, 6.0, inner, g)
-	_ceiling("D1Ceiling", _nd("d1_in", -4.0), d1, 6.0, inner, g, 1.5)
-	_lights_along("RedLamp", _nd("d1_in", -6.0), d1, 9.0, 5.0, Color(1.0, 0.15, 0.1), 2.2, 13.0, g)
-	var d := _nd("d1_in")
+	var origin := Vector3(135, top, -526)   # the model's origin: the middle of its road
+	var inst := (load(FORTRESS) as PackedScene).instantiate() as Node3D
+	inst.name = "AegisFortress"
+	inst.scene_file_path = ""   # saved into the track, so the new colours stay
+	inst.position = origin
+	_own(inst, g)
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for i in m.mesh.get_surface_count():
+			var src := m.mesh.surface_get_material(i)
+			var key := src.resource_name if src else ""
+			if key == "Roadway asphalt" or key == "Lane markings":
+				m.visible = false   # (the track's own road runs through)
+			elif FORTRESS_PAINT.has(key):
+				var p: Array = FORTRESS_PAINT[key]
+				m.set_surface_override_material(i, _mat(p[0], p[1], p[2], p[3]))
 	var k := 0
-	while d < d1:
-		for s: float in [-1.0, 1.0]:
-			_own(_mi("Pipe%d" % k, _cyl(0.35, 3.2, -1.0, 8), _mat(Color(0.6, 0.45, 0.3), 0.4, 0.6), Transform3D(Basis.looking_at((_frame(d)[1] as Vector3), Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5), _xform_on(d, s * (_width_at(d) * 0.5 - 0.2), 4.6 + (k % 2) * 0.6).origin)), g)
-		d += 3.0
+	for fan in inst.find_children("LiftFan_*", "", true, false):
+		fan.set_script(load("res://scripts/spinner.gd"))
+		fan.set("axis", Vector3.UP)
+		fan.set("speed", 0.6 if k % 2 == 0 else -0.6)
 		k += 1
-	_dark(Vector3(D1[0].x, 117, D1[0].z - 15.0), Vector3(D1[1].x - 4, 9, 50), g, 0.08)
-	_audio_zone("D1Inside", Vector3(D1[0].x, 117, D1[0].z - 15.0), Vector3(D1[1].x, 9, 50), ["echo", "hush"], g)
+	# Collision: the model's own layout of boxes. Its road slab stays, 2 cm
+	# under the track's road: a thin road alone lets a car landing hard off
+	# the launch ramp punch through (the old drone's solid hull caught it).
+	var body := StaticBody3D.new()
+	body.name = "FortressBody"
+	body.position = origin
+	_own(body, g)
+	var boxes: Array = JSON.parse_string(FileAccess.get_file_as_string(FORTRESS_BOXES))
+	var n := 0
+	for e: Dictionary in boxes:
+		var cs := CollisionShape3D.new()
+		cs.name = "%s%d" % [str(e.name).replace(" ", ""), n]
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(e.size[0], e.size[1], e.size[2])
+		cs.shape = sh
+		cs.position = Vector3(e.position[0], e.position[1], e.position[2])
+		_own(cs, body)
+		n += 1
+	# Its name on both hulls' south ends, facing the launch ramp.
+	for sx: float in [-12.0, 12.0]:
+		_label("FALCON-1", origin + Vector3(sx, -4.6, 36.4), Vector3(0, 0, 1), 150, Color(1.0, 0.55, 0.15), g)
+	# The lift fans' wash blows across the road between the hulls.
+	_wind("DeckWash", _frame(_nd("d1_top"))[0] + Vector3(0, 3.0, 0), Vector3(14, 8, 18), Vector3(-1, 0, 0), 26.0, g, false, 0.5)
+	_label("◀ ROTOR WASH", _frame(_nd("d1_land"))[0] + Vector3(0, 5.0, 0), Vector3(0, 0, 1), 60, Color(1, 1, 1), g)
+	# Under the gateways: the engines' hum and the deck shaking.
+	_audio_zone("D1Inside", _frame(_nd("d1_core"))[0] + Vector3(0, 4, 0), Vector3(14, 9, 60), ["echo"], g)
 	_loop_at("D1Hum", "res://assets/sfx/hum_loop.wav", _frame(_nd("d1_core"))[0] + Vector3(0, 3, 0), -2.0, 14.0, g)
 	_rumble("D1Vibration", _xform_on(_nd("d1_core"), 0.0, 0.5), Vector3(12, 3, 40), g, 0.5)
 
@@ -895,7 +926,7 @@ func _concept() -> void:
 	_service_vehicles(cp)
 	_tower_dress(cp)
 	_chevrons_up(cp)
-	for spec in [D1, D2, D3, D5, D6]:
+	for spec in [D2, D3, D5, D6]:   # (D1 is the Aegis fortress: its own rims)
 		_drone_dress(cp, spec)
 	_skyline(cp)
 	cp.flush(g, _root)
