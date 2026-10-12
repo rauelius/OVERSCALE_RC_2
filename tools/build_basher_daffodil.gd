@@ -277,6 +277,82 @@ func _on(x: float, z: float, lift := 0.0) -> Vector3:
 	return Vector3(x, _H(x, z) + lift, z)
 
 
+# ---------------------------------------------------------------- seams
+# Oct 11 notes (drifting from grass onto a road or path slipped, hopped or
+# flipped the car): every path, road, plaza and floor lying on the ground
+# stood 2-14 cm proud of the terrain's collision somewhere along its edge
+# (the terrain's 2.5 m cells cut across the hill's curves, so even an edge
+# "on the ground" sat above it), and that lip threw a drifting car 4-9 m/s
+# up. Now their collision meets the ground flush: just under it all along
+# their edges (FLUSH_EDGE), at their looks' height (or FLUSH_TOP above a
+# flat floor) inside; their looks are as before (nothing z-fights).
+const FLUSH_TOP := 0.005
+const FLUSH_EDGE := -0.01
+const FLUSH_CH := 0.4
+
+
+## The terrain's collision height at (x, z): the lower of the two ways a
+## cell can be cut into triangles, so it's never above the real one.
+func _th(x: float, z: float) -> float:
+	var fx := clampf((x - GRID_X0) / CELL, 0.0, nx - 1.001)
+	var fz := clampf((z - GRID_Z0) / CELL, 0.0, nz - 1.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var h00 := heights[iz * nx + ix]
+	var h10 := heights[iz * nx + ix + 1]
+	var h01 := heights[(iz + 1) * nx + ix]
+	var h11 := heights[(iz + 1) * nx + ix + 1]
+	var a := h00 + (h10 - h00) * tx + (h01 - h00) * tz if tx + tz <= 1.0 else h11 + (h01 - h11) * (1.0 - tx) + (h10 - h11) * (1.0 - tz)
+	var b := h00 + (h10 - h00) * tx + (h11 - h10) * tz if tx >= tz else h00 + (h01 - h00) * tz + (h11 - h01) * tx
+	return minf(a, b)
+
+
+## The lowest the terrain gets along a..b (x, z), every 0.25 m.
+func _th_min(a: Vector2, b: Vector2) -> float:
+	var n := maxi(1, int(ceil(a.distance_to(b) / 0.25)))
+	var m := INF
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		m = minf(m, _th(p.x, p.y))
+	return m
+
+
+## The collision height for a point `v` on the edge of a piece lying on
+## the ground (its looks there at v.y), its edge running on to the points
+## `nbs`: just under the terrain all along those edges, so the straight
+## edge between them never stands above it (the terrain's cells cut
+## across the hill's ridges: up to ~30 cm under the looks there); never
+## more than 50 cm under its looks.
+func _seam_y(v: Vector3, nbs: Array) -> float:
+	var m := _th(v.x, v.z)
+	for q: Vector3 in nbs:
+		m = minf(m, _th_min(Vector2(v.x, v.z), Vector2(q.x, q.z)))
+	return clampf(m + FLUSH_EDGE, v.y - 0.5, v.y)
+
+
+## A box floor (_floor, _bx: not turned) lying on a floor at `floor_y`:
+## its collision a convex slab FLUSH_TOP above that floor inside, coming
+## down to FLUSH_EDGE under it at its edges over FLUSH_CH.
+func _flush_box(sb: StaticBody3D, floor_y: float) -> void:
+	var cs := sb.get_child(0) as CollisionShape3D
+	var size := (cs.shape as BoxShape3D).size
+	var base := floor_y - sb.position.y
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
+	var c := minf(FLUSH_CH, minf(hx, hz) * 0.5)
+	var pts := PackedVector3Array()
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			pts.append(Vector3(sx * hx, base - 0.3, sz * hz))
+			pts.append(Vector3(sx * hx, base + FLUSH_EDGE, sz * hz))
+			pts.append(Vector3(sx * (hx - c), base + FLUSH_TOP, sz * (hz - c)))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	cs.shape = shape
+
+
 ## A basis lying on the ground at (x, z), turned `yaw` (its -Z forward).
 func _slope_basis(x: float, z: float, yaw: float) -> Basis:
 	var n := _normal(x, z)
@@ -555,6 +631,23 @@ func _drape(nm: String, x0: float, x1: float, z0: float, z1: float, mat: Materia
 			var edge := ix == 0 or iz == 0 or ix == nx or iz == nz
 			row.append(_on(x, z, lift * 0.35 if edge else lift))
 		grid.append(row)
+	# Its collision: flush with the ground along its edges (see FLUSH_EDGE).
+	var grid_c: Array = []
+	for iz in nz + 1:
+		var row_c: Array = []
+		for ix in nx + 1:
+			var v: Vector3 = grid[iz][ix]
+			var nbs: Array = []
+			if iz == 0 or iz == nz:
+				for j: int in [ix - 1, ix + 1]:
+					if j >= 0 and j <= nx:
+						nbs.append(grid[iz][j])
+			if ix == 0 or ix == nx:
+				for j: int in [iz - 1, iz + 1]:
+					if j >= 0 and j <= nz:
+						nbs.append(grid[j][ix])
+			row_c.append(Vector3(v.x, _seam_y(v, nbs), v.z) if not nbs.is_empty() else v)
+		grid_c.append(row_c)
 	for iz in nz:
 		for ix in nx:
 			var a: Vector3 = grid[iz][ix]
@@ -566,7 +659,7 @@ func _drape(nm: String, x0: float, x1: float, z0: float, z1: float, mat: Materia
 					st.set_normal(_normal(v.x, v.z))
 					st.set_uv(Vector2(v.x, v.z) * 0.1)
 					st.add_vertex(v)
-				faces.append_array(PackedVector3Array(t))
+			faces.append_array(PackedVector3Array([grid_c[iz][ix], grid_c[iz][ix + 1], grid_c[iz + 1][ix], grid_c[iz][ix + 1], grid_c[iz + 1][ix + 1], grid_c[iz + 1][ix]]))
 	# A skirt round the edge (no gap shows under it).
 	for side in 4:
 		var n := nx if side < 2 else nz
@@ -625,7 +718,10 @@ func _spline(ctrl: Array, step := 2.0) -> Array:
 
 ## A strip following the ground along a spline (a road, a path), solid.
 ## Returns the centre samples (Vector2) for kerbs and rails.
-func _ribbon(nm: String, ctrl: Array, width: float, mat: Material, parent: Node, lift := 0.07, surface := "asphalt", step := 2.0) -> Array:
+## `drop_side`: 0 or 2, a side that is an edge over a drop (the lake, its
+## balustrade and the docks along it), its collision left at its looks;
+## -1: none.
+func _ribbon(nm: String, ctrl: Array, width: float, mat: Material, parent: Node, lift := 0.07, surface := "asphalt", step := 2.0, drop_side := -1) -> Array:
 	var c := _spline(ctrl, step)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -642,6 +738,28 @@ func _ribbon(nm: String, ctrl: Array, width: float, mat: Material, parent: Node,
 			var q := p + nrm * width * k
 			row.append(_on(q.x, q.y, lift if k == 0.0 else lift * 0.35))
 		rows.append(row)
+	# Its collision: flush with the ground along both sides and across both
+	# ends (see FLUSH_EDGE), the middle at its looks' height.
+	var rows_c: Array = []
+	var last := rows.size() - 1
+	for i in rows.size():
+		var row_c: Array = []
+		for k in 3:
+			var v: Vector3 = rows[i][k]
+			var nbs: Array = []
+			if k == drop_side:
+				row_c.append(v)
+				continue
+			if k != 1:
+				for j: int in [i - 1, i + 1]:
+					if j >= 0 and j <= last:
+						nbs.append(rows[j][k])
+			if i == 0 or i == last:
+				for j: int in [k - 1, k + 1]:
+					if j >= 0 and j <= 2:
+						nbs.append(rows[i][j])
+			row_c.append(Vector3(v.x, _seam_y(v, nbs), v.z) if not nbs.is_empty() else v)
+		rows_c.append(row_c)
 	for i in rows.size() - 1:
 		for k in 2:
 			var a: Vector3 = rows[i][k]
@@ -653,7 +771,7 @@ func _ribbon(nm: String, ctrl: Array, width: float, mat: Material, parent: Node,
 					st.set_normal(_normal(v.x, v.z))
 					st.set_uv(Vector2(v.x, v.z) * 0.1)
 					st.add_vertex(v)
-				faces.append_array(PackedVector3Array(tri))
+			faces.append_array(PackedVector3Array([rows_c[i][k], rows_c[i + 1][k], rows_c[i][k + 1], rows_c[i][k + 1], rows_c[i + 1][k], rows_c[i + 1][k + 1]]))
 		for k: int in [0, 2]:
 			var p0: Vector3 = rows[i][k]
 			var p1: Vector3 = rows[i + 1][k]
@@ -1005,11 +1123,16 @@ func _bench(x: float, z: float, yaw: float, parent: Node, length := 6.0) -> void
 		_put("Iron", _bxf(p + b * Vector3(s * (length * 0.5 - 0.3), 0.8, 0), Vector3(0.35, 1.6, 1.6), b))
 
 
-## A flat ring (r0 = 0: a disc) with its top at `y`, solid.
-func _disc(nm: String, c: Vector3, r0: float, r1: float, y: float, mat: Material, parent: Node, surface := "concrete", segs := 48, thick := 0.5) -> StaticBody3D:
+## A flat ring (r0 = 0: a disc) with its top at `y`, solid. `flush_y` (if
+## not NAN): its collision meets the floor at that height flush instead
+## (FLUSH_TOP above it inside, FLUSH_EDGE under it at its rims), its looks
+## still at `y`.
+func _disc(nm: String, c: Vector3, r0: float, r1: float, y: float, mat: Material, parent: Node, surface := "concrete", segs := 48, thick := 0.5, flush_y := NAN) -> StaticBody3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
+	var flush := not is_nan(flush_y)
+	var flush_faces := PackedVector3Array()
 	for i in segs:
 		var a0 := TAU * float(i) / segs
 		var a1 := TAU * float(i + 1) / segs
@@ -1042,7 +1165,22 @@ func _disc(nm: String, c: Vector3, r0: float, r1: float, y: float, mat: Material
 					st.set_uv(Vector2(v.x + v.z, v.y))
 					st.add_vertex(v)
 				faces.append_array(PackedVector3Array(t))
-	var sb := _mesh_body(nm, st.commit(), faces, mat, parent, surface)
+		if flush:
+			var ch := minf(FLUSH_CH, (r1 - r0) * 0.4)
+			var rs: Array = [r0, r0 + ch, r1 - ch, r1] if r0 > 0.01 else [0.0, r1 - ch, r1]
+			var hs: Array = [FLUSH_EDGE, FLUSH_TOP, FLUSH_TOP, FLUSH_EDGE] if r0 > 0.01 else [FLUSH_TOP, FLUSH_TOP, FLUSH_EDGE]
+			var by := flush_y - c.y
+			for k in rs.size() - 1:
+				var ra: float = rs[k]
+				var rb: float = rs[k + 1]
+				var p00 := Vector3(sin(a0) * ra, by + float(hs[k]), cos(a0) * ra)
+				var p01 := Vector3(sin(a1) * ra, by + float(hs[k]), cos(a1) * ra)
+				var p10 := Vector3(sin(a0) * rb, by + float(hs[k + 1]), cos(a0) * rb)
+				var p11 := Vector3(sin(a1) * rb, by + float(hs[k + 1]), cos(a1) * rb)
+				flush_faces.append_array(PackedVector3Array([p00, p11, p10]))
+				if ra > 0.01:
+					flush_faces.append_array(PackedVector3Array([p00, p01, p11]))
+	var sb := _mesh_body(nm, st.commit(), flush_faces if flush else faces, mat, parent, surface)
 	sb.position = c
 	return sb
 
@@ -1092,7 +1230,7 @@ func _ground(g0: Node) -> void:
 	var g := _group("Ground", g0)
 	_trunks = _group("Trunks", g0)
 	# The summit paving round Castle Craig.
-	_floor("SummitPaving", Rect2(-50, -296, 100, 68), PLAT_Y + 0.04, m_flag, g, "concrete")
+	_flush_box(_floor("SummitPaving", Rect2(-50, -296, 100, 68), PLAT_Y + 0.04, m_flag, g, "concrete"), PLAT_Y)
 	# The convergence plaza at the top of the midway.
 	_drape("Plaza", -48.0, 48.0, -96.0, -64.0, m_pavers, g, 0.08, "concrete", 2.0)
 	# The midway lane (downhill), its centre line and edge lines.
@@ -2093,7 +2231,7 @@ func _funhouse(g0: Node) -> void:
 	var h := 8.0
 	var wall := _mat(Color(0.62, 0.28, 0.62), 0.6)
 	# The floor (a checkerboard) and the roof.
-	_bx("FunFloor", x0, x1, y - 0.5, y + 0.05, z0, z1, _shader("res://shaders/grid.gdshader", {"base_color": Color(0.12, 0.12, 0.14), "line_color": Color(0.95, 0.95, 0.92), "cell_size": 2.0, "line_width": 0.5}), g, "tile")
+	_flush_box(_bx("FunFloor", x0, x1, y - 0.5, y + 0.05, z0, z1, _shader("res://shaders/grid.gdshader", {"base_color": Color(0.12, 0.12, 0.14), "line_color": Color(0.95, 0.95, 0.92), "cell_size": 2.0, "line_width": 0.5}), g, "tile"), y)
 	_bx("FunRoof", x0 - 0.5, x1 + 0.5, y + h, y + h + 0.7, z0 - 0.5, z1 + 0.5, _mat(Color(0.95, 0.85, 0.3), 0.6), g)
 	# Outer walls with the entrance (north, west end), the exit (south,
 	# east end) and the alcove (south, west end).
@@ -2107,7 +2245,7 @@ func _funhouse(g0: Node) -> void:
 	_bx("FunExitHead", 66.0, 74.0, y + 5.5, y + h, z1, z1 + 0.6, wall, g)
 	_bx("FunAlcoveHead", x0, 49.0, y + 5.0, y + h, z1, z1 + 0.6, wall, g)
 	# The alcove (laptop 2): 9 wide, 5 deep, out the back.
-	_bx("AlcoveFloor", x0, 49.0, y - 0.5, y + 0.05, z1, z1 + 5.6, m_planks, g, "wood")
+	_flush_box(_bx("AlcoveFloor", x0, 49.0, y - 0.5, y + 0.05, z1, z1 + 5.6, m_planks, g, "wood"), y)
 	_bx("AlcoveBack", x0 - 0.6, 49.6, y - 0.3, y + 5.6, z1 + 5.6, z1 + 6.2, wall, g)
 	_bx("AlcoveW", x0 - 0.6, x0, y - 0.3, y + 5.6, z1, z1 + 5.6, wall, g)
 	_bx("AlcoveE", 49.0, 49.6, y - 0.3, y + 5.6, z1, z1 + 5.6, wall, g)
@@ -2170,7 +2308,7 @@ func _lake(g0: Node) -> void:
 	wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_own(wmi, g)
 	# The boardwalk along the east shore (down the slope at its north end).
-	var bc := _ribbon("Boardwalk", [Vector2(-12, 147), Vector2(-12, 170), Vector2(-12, 238)], 12.0, m_planks, g, 0.08, "wood")
+	var bc := _ribbon("Boardwalk", [Vector2(-12, 147), Vector2(-12, 170), Vector2(-12, 238)], 12.0, m_planks, g, 0.08, "wood", 2.0, 2)
 	# Its water edge: a timber fascia, pilings.
 	var z := 156.0
 	while z < 237.0:
@@ -2352,7 +2490,12 @@ func _bridge(g: Node) -> void:
 				st.set_normal(nrm)
 				st.set_uv(Vector2(v.x, v.z) * 0.3)
 				st.add_vertex(v)
-			faces.append_array(PackedVector3Array(tri))
+				# (Its collision's two ends just under the ground they
+				# meet: they stood 8 cm proud, a lip, Oct 11.)
+				var cv := v
+				if (i == 0 and v.x == a.x) or (i == n - 1 and v.x == b.x):
+					cv.y = minf(v.y, _seam_y(Vector3(v.x, v.y, zc - w * 0.5), [Vector3(v.x, v.y, zc + w * 0.5)]))
+				faces.append(cv)
 		# The arch's faces (down to the water, an arch cut under the middle).
 		var ta := float(i) / n
 		var tb := float(i + 1) / n
@@ -2396,7 +2539,7 @@ func _lower_park(g0: Node) -> void:
 	var f0 := Vector3(f.x, 0, f.z)
 	# The dry fountain: a paved plaza, the basin (tiled, dry), its rim (a
 	# round rail, C on it), the tiered centre.
-	_disc("FountainPlaza", f0, 0.0, 15.0, LOW_Y + 0.05, m_pavers, g, "concrete", 48, 0.6)
+	_disc("FountainPlaza", f0, 0.0, 15.0, LOW_Y + 0.05, m_pavers, g, "concrete", 48, 0.6, LOW_Y)
 	_disc("Basin", f0, 0.0, 9.6, LOW_Y + 0.2, m_tile, g, "tile", 40, 0.4)
 	var n := 32
 	for i in n:
@@ -2454,7 +2597,7 @@ func _bandstand(g: Node) -> void:
 		ring_top.append(Vector3(c.x + cos(a) * r, top, c.z + sin(a) * r))
 		ring_bot.append(Vector3(c.x + cos(a) * r, LOW_Y - 0.4, c.z + sin(a) * r))
 	_hull_body("BandDeck", PackedVector3Array(ring_top + ring_bot), Transform3D.IDENTITY, m_white_wood, g, "wood")
-	_disc("BandFloor", Vector3(c.x, 0, c.z), 0.0, r * 0.9, top + 0.02, m_wood, g, "wood", 8, 0.1)
+	_disc("BandFloor", Vector3(c.x, 0, c.z), 0.0, r * 0.9, top + 0.02, m_wood, g, "wood", 8, 0.1, top)
 	var ap := r * cos(PI / 8.0)
 	_ramp("BandRampN", Vector3(c.x, LOW_Y, c.z - ap - 6.0), PI, 6.0, 7.0, top, m_white_wood, g, 0.0, "wood")
 	_ramp("BandRampS", Vector3(c.x, LOW_Y, c.z + ap + 6.0), 0.0, 6.0, 7.0, top, m_white_wood, g, 0.0, "wood")
@@ -2516,7 +2659,7 @@ func _stage(g0: Node) -> void:
 	_light("UnderStage", Vector3(40, 2.8, 221), Color(1.0, 0.82, 0.6), 1.3, 18.0, g)
 	for e: Array in [[22.0, z0 - 0.02], [58.0, z0 - 0.02]]:
 		_label("CRAWL", Vector3(e[0], y - 1.0, e[1]), Vector3(0, 0, -1), 60, Color(1.0, 0.9, 0.4), g)
-	_floor("CrawlFloor", Rect2(x0 + 0.5, z0 + 0.5, x1 - x0 - 1.0, z1 - z0 - 1.0), floor_y + 0.04, _blocks(Color(0.42, 0.4, 0.38), Color(0.36, 0.35, 0.33), Color(0.26, 0.25, 0.24), Vector2(3.0, 3.0), 0.04), g, "concrete", 0.4)
+	_flush_box(_floor("CrawlFloor", Rect2(x0 + 0.5, z0 + 0.5, x1 - x0 - 1.0, z1 - z0 - 1.0), floor_y + 0.04, _blocks(Color(0.42, 0.4, 0.38), Color(0.36, 0.35, 0.33), Color(0.26, 0.25, 0.24), Vector2(3.0, 3.0), 0.04), g, "concrete", 0.4), floor_y)
 	# The front quarter pipe up onto the stage, its lip.
 	var qpr := (y - floor_y) / (1.0 - cos(deg_to_rad(62.0)))
 	var qp := _quarter_pipe("StageQP", Vector3(40, floor_y, z0 - 0.6 - qpr * sin(deg_to_rad(62.0))), PI, qpr, 16.0, _mat(Color(0.95, 0.82, 0.25), 0.5), g, 62.0, 0.6, "wood")
@@ -2592,7 +2735,7 @@ func _stage(g0: Node) -> void:
 func _parking(g0: Node) -> void:
 	var g := _group("Parking", g0)
 	var y := LOW_Y + 0.03
-	_floor("ParkingLot", Rect2(-86, 238, 172, SZ - 238 + 2.0), y, m_asphalt, g, "asphalt")
+	_flush_box(_floor("ParkingLot", Rect2(-86, 238, 172, SZ - 238 + 2.0), y, m_asphalt, g, "asphalt"), LOW_Y)
 	# The lakeside wall (its top a rail) between the lake and the lot.
 	_bx("LakesideWall", -86.0, LAKE_X1 - 0.2, LOW_Y - 0.5, LOW_Y + 1.1, 236.4, 237.4, m_granite, g)
 	_stunt_rail("LakesideWallRail", "lakeside_wall", "LAKESIDE WALL", [Vector3(-84.0, LOW_Y + 1.2, 236.9), Vector3(LAKE_X1 - 1.0, LOW_Y + 1.2, 236.9)], g, INF, false, m_granite, 0.1)

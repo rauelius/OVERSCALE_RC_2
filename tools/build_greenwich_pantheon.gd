@@ -24,6 +24,10 @@ const R_OCU := 22.0
 const R_IN := 32.0
 const TOP := 28.0                    # where the climb ends
 const OCU_Y := 32.0
+# (Oct 11, Rauel: "the big spiral should be a little wider". Both spirals:
+# up the wall 14.5 wide (was 12), the marble spiral down the inside 15.)
+const ASC_W := 14.5
+const DESC_W := 15.0
 const SEA_Y := -0.6
 var _facades: Array = []   # [x, w, h, side, z] of each avenue shop (concept pass)
 
@@ -106,12 +110,12 @@ func _route() -> void:
 	# The rotunda: up the wall (one and a quarter turns), in toward the
 	# oculus, half a turn round it, out a little, then the marble spiral
 	# down the inside and out.
-	_ring(R_OUT, R_OUT, 0.0, 450.0, Y, TOP, 15.0, 13, 12, {0: "ascent"}, false)
-	_ring(R_OUT, R_OUT, 450.0, 520.0, TOP, TOP + 1.5, 15.0, 11, 12)
+	_ring(R_OUT, R_OUT, 0.0, 450.0, Y, TOP, 15.0, 13, ASC_W, {0: "ascent"}, false)
+	_ring(R_OUT, R_OUT, 450.0, 520.0, TOP, TOP + 1.5, 15.0, 11, ASC_W)
 	_ring(R_OUT, R_OCU, 520.0, 585.0, TOP + 1.5, OCU_Y, 13.0, 11, 12)
 	_ring(R_OCU, R_OCU, 585.0, 765.0, OCU_Y, OCU_Y, 15.0, 11, 11, {6: "oculus"})
-	_ring(R_OCU, R_IN, 765.0, 810.0, OCU_Y, OCU_Y - 2.0, 15.0, 11, 11)
-	_ring(R_IN, R_IN, 810.0, 1260.0, OCU_Y - 2.0, Y, 15.0, 11, 12, {2: "descent"})
+	_ring(R_OCU, R_IN, 765.0, 810.0, OCU_Y, OCU_Y - 2.0, 15.0, 11, 13)
+	_ring(R_IN, R_IN, 810.0, 1260.0, OCU_Y - 2.0, Y, 15.0, 11, DESC_W, {2: "descent"})
 	# Out across the floor and through the wall.
 	var a := deg_to_rad(205.0)
 	for r in [40.0, 50.0, 60.0, 72.0]:

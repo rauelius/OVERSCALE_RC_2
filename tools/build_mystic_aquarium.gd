@@ -85,9 +85,13 @@ func _route() -> void:
 	_pt(-42, 1.6, -200, 12, 8, "riverwalk", 0, 1, 0)
 	_pt(-38, 1.6, -130, 12, 8, "", 0, 1, 0)
 	_pt(-42, 1.6, -62, 12, 8, "pizza", 0, 1, 0)
-	_pt(-38, 2.0, -24, 12, 8, "", 0, 1, 0)
+	# Into the bend onto the bridge: wider, with guard rails from here (Oct
+	# 11, Rauel: "around the drawbridge I went off track easily and bounced
+	# off" - it used to stay 12 wide through the bend and the rails only
+	# began at the bridge itself, square on to a car that ran wide).
+	_pt(-38, 2.0, -24, 16, 8, "", 0, 1, 3)
 	# The drawbridge (its leaf is a moving body, built separately).
-	_pt(-30, 2.5, -6, 12, 0, "bridge_w", 0, 0, 3)
+	_pt(-30, 2.5, -6, 14, 0, "bridge_w", 0, 0, 3)
 	_pt(-12, 2.5, 0, 12, 0, "leaf", 1, 0, 0)
 	_pt(12, 2.5, 0, 12, 0, "leaf_end", 0, 0, 3)
 	_pt(30, 2.4, 4, 14, 0, "bridge_e", 0, 0, 3)
@@ -166,6 +170,101 @@ func _features() -> void:
 	_seaport()
 	_town()
 	_concept()
+	_shoulders()
+
+
+## Grass shoulders along the open road edges (Oct 11, Rauel: "a lip when you
+## get a little off-road that makes it rough getting back on the road"). The
+## ground beside an open edge sits 0.15 below the road (_ground_post), a
+## step a car climbing back on hits square. Each shoulder is a strip of the
+## same ground that slopes from just under the road edge down into the
+## ground 3 m out, so coming back on is a gentle ramp, not a kerb that
+## stopped a car dead (33 m/s to 0 in the probe, 20 degrees back on).
+## Where the ground beside drops away (banks, water) there is none.
+const SHOULDER_W := 3.0
+const SHOULDER_DROP := 0.45
+
+func _shoulders() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var faces := PackedVector3Array()
+	var prev := {-1: [], 1: []}
+	var d := 0.0
+	while d <= road_len:
+		var smp: Dictionary = dense[clampi(int(round(d * len_poly / road_len / 3.0)), 0, dense.size() - 1)]
+		var f := _frame(d)
+		var p: Vector3 = f[0]
+		var right: Vector3 = f[2]
+		var w := _width_at(d)
+		for side: int in [-1, 1]:
+			var open := int(smp.fill) == 1 and int(smp.gap) == 0 and (int(smp.bar) & (1 if side < 0 else 2)) == 0
+			var inner := p + right * float(side) * (w * 0.5 - 0.05)
+			inner.y = p.y - 0.01
+			var near := p + right * float(side) * (w * 0.5 + 0.3)
+			var g_near := _ground_at(near.x, near.z)
+			# (Only where there's a lip to soften, and the strip's outer
+			# edge ends up buried in the ground: narrower and a little
+			# steeper where the ground falls away toward the water.)
+			open = open and g_near < p.y - 0.04 and g_near > p.y - 0.6
+			var outer := Vector3.INF
+			if open:
+				for sw: Vector2 in [Vector2(SHOULDER_W, SHOULDER_DROP), Vector2(2.0, 0.36), Vector2(1.4, 0.32)]:
+					var o := p + right * float(side) * (w * 0.5 + sw.x)
+					o.y = p.y - sw.y
+					if _ground_at(o.x, o.z) > o.y + 0.04:
+						outer = o
+						break
+			open = open and outer != Vector3.INF
+			# A flatter first metre off the road edge (1 in 17), then 1 in 7
+			# down into the ground: two gentle creases instead of one.
+			var mid := inner.lerp(outer, 1.2 / (outer - inner).length())
+			mid.y = p.y - 0.08
+			var last: Array = prev[side]
+			if open and not last.is_empty():
+				for strip: Array in [[last[0], last[1], mid, inner], [last[1], last[2], outer, mid]]:
+					var quad: Array[Vector3] = [strip[0], strip[1], strip[2], strip[0], strip[2], strip[3]]
+					var n := ((quad[1] - quad[0]).cross(quad[2] - quad[0])).normalized()
+					if n.y < 0.0:
+						quad.reverse()
+						n = -n
+					for v in quad:
+						st.set_normal(n)
+						st.add_vertex(v)
+						faces.append(v)
+			prev[side] = [inner, mid, outer] if open else []
+		d += 1.5
+	if faces.is_empty():
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = load(TERRAIN_SHADER)
+	for k in TERRAIN_PARAMS:
+		mat.set_shader_parameter(k, TERRAIN_PARAMS[k])
+	var body := StaticBody3D.new()
+	body.name = "Shoulders"
+	body.set_meta("surface", TERRAIN_SURFACE)
+	body.add_child(_mi("Mesh", st.commit(), mat))
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	shape.backface_collision = true
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	_own(body, _root)
+
+
+## The ground's height at x, z (bilinear over the height grid).
+func _ground_at(x: float, z: float) -> float:
+	var fx := clampf((x - GRID_X0) / CELL, 0.0, nx - 1.001)
+	var fz := clampf((z - GRID_Z0) / CELL, 0.0, nz - 1.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var h00 := heights[iz * nx + ix]
+	var h10 := heights[iz * nx + ix + 1]
+	var h01 := heights[(iz + 1) * nx + ix]
+	var h11 := heights[(iz + 1) * nx + ix + 1]
+	return lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
 
 
 func _glass() -> StandardMaterial3D:
@@ -552,6 +651,15 @@ func _drawbridge() -> void:
 	lb.add_child(_mi("Grid", _box(Vector3(11.6, 0.04, 24.0)), _mat(Color(0.5, 0.52, 0.55), 0.4, 0.7), Transform3D(Basis.IDENTITY, Vector3(0, 0.02, -12.0))))
 	for s: float in [-1.0, 1.0]:
 		lb.add_child(_mi("Truss", _box(Vector3(0.5, 2.4, 24.4)), steel, Transform3D(Basis.IDENTITY, Vector3(s * 6.3, 0.7, -12.0))))
+		# (The trusses are the leaf's guard rails: solid, in line with the
+		# approach rails, so you can't slip off the leaf into the river.)
+		var tc := CollisionShape3D.new()
+		tc.name = "TrussShape"
+		var tb := BoxShape3D.new()
+		tb.size = Vector3(0.5, 2.4, 24.4)
+		tc.shape = tb
+		tc.position = Vector3(s * 6.3, 0.7, -12.0)
+		lb.add_child(tc)
 	_own(lb, g)
 	leaf = lb
 	# The counterweight towers and the operator's house on the west bank.

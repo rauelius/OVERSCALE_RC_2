@@ -65,11 +65,10 @@ func _configure() -> void:
 
 # ---------------------------------------------------------------- route
 func _route() -> void:
-	# Sector 1: the plaza in front of the Gothic facade. Short.
-	# (Wide here so the whole starting grid is on the road.)
-	_pt(-16, 0.5, 82, 20, 8, "plaza", 0, 1, 3)
-	_pt(0, 0.5, 56, 20, 8, "start", 0, 1, 3)
-	_pt(0, 0.5, 30, 14, 8, "doors", 0, 1, 3)
+	# (Oct 11: the lap's first point is in the front doorway now, where the
+	# road's start and end meet: the join in the paving shows less there
+	# than behind the grid. Sector 1, the plaza, is at the end of the list.)
+	_pt(0, 0.5, 20, 14, 8, "threshold", 0, 1, 3)
 	# Sector 2: the Grand Hall. Marble: slippery.
 	_pt(0, 0.5, 2, 14, 11, "grand_hall", 0, 1, 3)
 	_pt(2, 0.5, -28, 14, 11, "", 0, 1, 3)
@@ -89,15 +88,16 @@ func _route() -> void:
 	_pt(-148, 0.5, -128, 16, 11, "", 0, 1, 3)
 	_pt(-126, 0.5, -142, 14, 11, "", 0, 1, 3)
 	# Sector 5: the Modern Wing: light rooms, the mirror room.
-	_pt(-96, 0.5, -138, 12, 13, "modern", 0, 1, 3)
-	_pt(-78, 0.5, -128, 12, 13, "", 0, 1, 3)
-	_pt(-58, 0.5, -136, 12, 13, "mirrors", 0, 1, 3)
-	_pt(-34, 0.5, -142, 12, 13, "", 0, 1, 3)
+	# (Oct 11, Rauel: a little wider from here to the door.)
+	_pt(-96, 0.5, -138, 14, 13, "modern", 0, 1, 3)
+	_pt(-78, 0.5, -128, 14, 13, "", 0, 1, 3)
+	_pt(-58, 0.5, -136, 14, 13, "mirrors", 0, 1, 3)
+	_pt(-34, 0.5, -142, 13, 13, "", 0, 1, 3)
 	# Sector 6: the old wooden door. Then nothing. Then the void.
-	_pt(-18, 0.5, -140, 9, 1, "door", 0, 1, 3)
-	_pt(-13, 0.5, -140, 9, 1, "door_b", 0, 1, 3)
-	_pt(-6, 0.5, -140, 9, 1, "portal", 1, 0, 0)
-	_pt(-3, 0.5, -140, 9, 1, "", 1, 0, 0)
+	_pt(-18, 0.5, -140, 11, 1, "door", 0, 1, 3)
+	_pt(-13, 0.5, -140, 11, 1, "door_b", 0, 1, 3)
+	_pt(-6, 0.5, -140, 11, 1, "portal", 1, 0, 0)
+	_pt(-3, 0.5, -140, 11, 1, "", 1, 0, 0)
 	_pt(232, V, 470, 16, 28, "", 1, 0, 0)
 	# Sector 7: the void (Oct 8, Rauel's layout). A luminous ribbon through
 	# space: a spiral climbing round and in (wide to narrow), a straight, a
@@ -143,7 +143,23 @@ func _route() -> void:
 	_pt(30, 0.5, 12, 12, 11, "", 0, 1, 3)
 	_pt(32, 0.5, 40, 13, 8, "east_door", 0, 1, 3)
 	_pt(24, 0.5, 72, 14, 8, "", 0, 1, 3)
-	_pt(6, 0.5, 92, 14, 8, "", 0, 1, 3)
+	# (Oct 11: round the hairpin behind the grid on a true arc, radius 13,
+	# its last points here and its first ones at the top of the list. The
+	# old corner at the plaza was a kink, radius 4.5 for a road 20 wide:
+	# the inside edge folded over itself in a fan of stretched paving with a
+	# barrier spike in it, on the floor to the right of the grid behind the
+	# line.)
+	_pt(7.2, 0.5, 93.6, 14, 8, "", 0, 1, 3)
+	_pt(1.6, 0.5, 97.3, 15, 8, "", 0, 1, 3)
+	_pt(-5.2, 0.5, 97.6, 16, 8, "", 0, 1, 3)
+	_pt(-11.1, 0.5, 94.6, 17, 8, "", 0, 1, 3)
+	_pt(-14.8, 0.5, 88.9, 17, 8, "", 0, 1, 3)
+	# Sector 1: the plaza in front of the Gothic facade. Short.
+	# (Wide here so the whole starting grid is on the road.)
+	_pt(-15.2, 0.5, 82.2, 18, 8, "plaza", 0, 1, 3)
+	_pt(-13.5, 0.5, 78.1, 19, 8, "", 0, 1, 3)
+	_pt(0, 0.5, 56, 20, 8, "start", 0, 1, 3)
+	_pt(0, 0.5, 30, 14, 8, "doors", 0, 1, 3)
 	_close()
 
 
@@ -487,34 +503,40 @@ func _the_door() -> void:
 	# An old wooden door in the white wall. No sign. It's just there.
 	var dp: Vector3 = _frame(_nd("door"))[0]
 	var wood := _mat(Color(0.32, 0.2, 0.12), 0.85)
+	# (The frame follows the road's width: Oct 11, wider.)
+	var hw := _width_at(_nd("door")) * 0.5 + 0.4
 	for s: float in [-1.0, 1.0]:
-		_own(_mi("Jamb", _box(Vector3(0.6, 7.0, 0.8)), wood, Transform3D(Basis.IDENTITY, Vector3(-10.4, 4.0, dp.z + s * 4.9))), g)
-	_own(_mi("Lintel", _box(Vector3(0.8, 0.8, 10.6)), wood, Transform3D(Basis.IDENTITY, Vector3(-10.4, 7.6, dp.z))), g)
-	_own(_mi("Leaf", _box(Vector3(0.25, 6.6, 4.6)), wood, Transform3D(Basis(Vector3.UP, 1.2), Vector3(-8.5, 3.8, dp.z + 6.2))), g)
-	_own(_mi("Knob", _sphere(0.18, 6), _mat(Color(0.75, 0.6, 0.3), 0.3, 0.8), Transform3D(Basis.IDENTITY, Vector3(-7.4, 3.6, dp.z + 7.6))), g)
+		_own(_mi("Jamb", _box(Vector3(0.6, 7.0, 0.8)), wood, Transform3D(Basis.IDENTITY, Vector3(-10.4, 4.0, dp.z + s * hw))), g)
+	_own(_mi("Lintel", _box(Vector3(0.8, 0.8, hw * 2.0 + 0.8)), wood, Transform3D(Basis.IDENTITY, Vector3(-10.4, 7.6, dp.z))), g)
+	_own(_mi("Leaf", _box(Vector3(0.25, 6.6, 4.6)), wood, Transform3D(Basis(Vector3.UP, 1.2), Vector3(-8.5, 3.8, dp.z + hw + 1.3))), g)
+	_own(_mi("Knob", _sphere(0.18, 6), _mat(Color(0.75, 0.6, 0.3), 0.3, 0.8), Transform3D(Basis.IDENTITY, Vector3(-7.4, 3.6, dp.z + hw + 2.7))), g)
 	# Behind it: a small black room. Nothing. Then the void.
+	# (Oct 11: its sides and roof began at x -10.5, flush with the Modern
+	# Wing's wall face: two black slabs flickered on the white wall either
+	# side of the door. They start inside the wall now, at -10.)
 	var black := _mat(Color(0.0, 0.0, 0.0), 1.0)
-	_solid_box("VoidRoomBack", Vector3(1.0, 9, 14), Transform3D(Basis.IDENTITY, Vector3(1.0, 4.5, dp.z)), black, g)
+	var half := hw + 2.1
+	_solid_box("VoidRoomBack", Vector3(1.0, 9, half * 2.0), Transform3D(Basis.IDENTITY, Vector3(1.0, 4.5, dp.z)), black, g)
 	for s: float in [-1.0, 1.0]:
-		_solid_box("VoidRoomSide", Vector3(12, 9, 1.0), Transform3D(Basis.IDENTITY, Vector3(-4.5, 4.5, dp.z + s * 7.0)), black, g)
-	_own(_mi("VoidRoomRoof", _box(Vector3(12, 1, 15)), black, Transform3D(Basis.IDENTITY, Vector3(-4.5, 9.5, dp.z))), g)
+		_solid_box("VoidRoomSide", Vector3(11.5, 9, 1.0), Transform3D(Basis.IDENTITY, Vector3(-4.25, 4.5, dp.z + s * half)), black, g)
+	_own(_mi("VoidRoomRoof", _box(Vector3(11.5, 1, half * 2.0 + 1.0)), black, Transform3D(Basis.IDENTITY, Vector3(-4.25, 9.5, dp.z))), g)
 	var dz := Area3D.new()
 	dz.name = "Nothing"
 	dz.set_script(load("res://scripts/dark_zone.gd"))
-	dz.set("size", Vector3(10, 8, 13))
+	dz.set("size", Vector3(10, 8, half * 2.0 - 1.0))
 	dz.set("ambient", 0.0)
 	dz.set("sun", 0.0)
 	dz.set("fade", 0.1)
 	dz.position = Vector3(-4.5, 4.0, dp.z)
 	_own(dz, g)
-	_audio_zone("Silence", Vector3(-4.5, 4.0, dp.z), Vector3(10, 8, 13), ["hush"], g)
+	_audio_zone("Silence", Vector3(-4.5, 4.0, dp.z), Vector3(10, 8, half * 2.0 - 1.0), ["hush"], g)
 	# The way through.
 	var exit := _frame(_nd("void"))
 	portal_in = Transform3D(Basis.looking_at(exit[1], Vector3.UP), (exit[0] as Vector3) + Vector3(0, 0.6, 0))
 	var pa := Area3D.new()
 	pa.name = "DoorPortal"
 	pa.set_script(load("res://scripts/portal.gd"))
-	pa.set("size", Vector3(10, 7, 2))
+	pa.set("size", Vector3(half * 2.0 - 2.0, 7, 2))
 	pa.set("exit", portal_in)
 	pa.transform = Transform3D(Basis.looking_at(Vector3(1, 0, 0), Vector3.UP), Vector3(-5.0, 0.0, dp.z))
 	_own(pa, g)

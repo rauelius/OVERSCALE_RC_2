@@ -145,7 +145,59 @@ func _side_roads() -> void:
 	_sp(s, 189, QUARRY_FLOOR, -120, 7, 8, "wet_out", 0, 1, 0)
 	_sp(s, 197, QUARRY_FLOOR, -107, 9, 7, "", 0, 1, 0)
 	_sp(s, 200, QUARRY_FLOOR + 0.04, -100, 10, 7, "", 0, 1, 0)
-	shortcut = _side_road("QuarryShortcut", s)
+	shortcut = _flush_side_road("QuarryShortcut", s)
+
+
+## Like _side_road(), but where the shortcut lies on the main road it is
+## tucked 1.5 cm under it everywhere across its width, easing back to its
+## own height beyond the main road's edge (Rauel, Oct 11: "big bumps that
+## sent the player a bit too high"). Its ends sat 4-6 cm above the quarry
+## floor, and that slab edge popped cars ~1 m into the air (vy 6.5 m/s at
+## 40 m/s) on the main road at the rejoin and turning in at the split.
+## (Roads are level side to side - road_path._frame - so each cross-section
+## takes the lowest main-road height under it.)
+func _flush_side_road(node_name: String, ctrl: Array) -> Dictionary:
+	var d := _densify(ctrl, 1.0)
+	var orig: Array = []
+	for smp: Dictionary in d.dense:
+		orig.append(smp.p)
+	for i in d.dense.size():
+		var smp: Dictionary = d.dense[i]
+		var p: Vector3 = orig[i]
+		var a: Vector3 = orig[maxi(i - 1, 0)]
+		var b: Vector3 = orig[mini(i + 1, orig.size() - 1)]
+		var right := (b - a).cross(Vector3.UP)
+		right.y = 0.0
+		right = right.normalized()
+		var low := INF
+		var high := -INF
+		var e_min := INF
+		var near_y := p.y
+		for k in 7:
+			var t := p + right * (float(k) / 3.0 - 1.0) * float(smp.w) * 0.55
+			var off := main_curve.get_closest_offset(t)
+			var q := main_curve.sample_baked(off, true)
+			var e := Vector2(t.x - q.x, t.z - q.z).length() - _width_at(off) * 0.5
+			if e < 0.0:
+				low = minf(low, q.y)
+				high = maxf(high, q.y)
+			if e < e_min:
+				e_min = e
+				near_y = q.y
+		# Turning in, the shortcut dips under the main road (you roll off its
+		# edge onto it); merging back it sits a hair over it (you roll off it
+		# onto the main road).
+		var exit_end := float(smp.d) > float(d.len) * 0.5
+		var tuck := -0.003 if exit_end else -0.015
+		if low != INF:
+			p.y = low + tuck
+		elif e_min < 5.0:
+			p.y = lerpf(near_y + tuck, p.y, e_min / 5.0)
+		smp.p = p
+	var path := _road_node(node_name, d.dense, _root.get_node("Roads"))
+	var rec := {"name": node_name, "dense": d.dense, "named": d.named, "path": path, "len": path.curve.get_baked_length(), "len_poly": d.len}
+	side_roads.append(rec)
+	return rec
 
 
 # ---------------------------------------------------------------- ground

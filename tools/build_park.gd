@@ -272,6 +272,15 @@ func _helix_and_launch() -> void:
 	var y0 := 92.0
 	var y1 := 108.0
 	var steps := 48
+	# Lead-in from the door to the foot of the spiral, spaced down to the
+	# helix's own spacing (Rauel, Oct 11: "a bump at the entry to the tower
+	# that sends the player up and off the track"). With the door 28 m from
+	# the first helix point and helix points 3.4 m apart, the spline kinked
+	# there and folded the road's inner edge into a steep ridge (floor normal
+	# 0.53, 0.84, 0.11) that threw cars 3-4 m up.
+	for lx in [-58.0, -64.0, -68.5, -71.9]:
+		_pt(lx, y0, TOWER.z + HELIX_R, 10.5, 8, "", 0, 1)
+	_pt(TOWER.x + HELIX_R * cos(a0), y0, TOWER.z + HELIX_R * sin(a0), 10, 8, "", 0, 0)
 	for i in range(1, steps + 1):
 		var k := float(i) / steps
 		var a := lerpf(a0, a1, k)

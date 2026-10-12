@@ -634,14 +634,20 @@ func _drape(nm: String, x0: float, x1: float, z0: float, z1: float, mat: Materia
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
 	var grid: Array = []
+	var grid_c: Array = []
 	for iz in cz + 1:
 		var row: Array = []
+		var row_c: Array = []
 		for ix in cx + 1:
 			var x := lerpf(x0, x1, float(ix) / cx)
 			var z := lerpf(z0, z1, float(iz) / cz)
 			var edge := ix == 0 or iz == 0 or ix == cx or iz == cz
 			row.append(_on(x, z, lift * 0.4 if edge else lift))
+			# (its collision meets the ground flush at the edges: the lip
+			# there tipped and launched drifting cars, Oct 11)
+			row_c.append(_on(x, z, -0.02 if edge else lift))
 		grid.append(row)
+		grid_c.append(row_c)
 	for iz in cz:
 		for ix in cx:
 			var a: Vector3 = grid[iz][ix]
@@ -653,7 +659,7 @@ func _drape(nm: String, x0: float, x1: float, z0: float, z1: float, mat: Materia
 					st.set_normal(_normal(v.x, v.z))
 					st.set_uv(Vector2(v.x, v.z) * 0.1)
 					st.add_vertex(v)
-				faces.append_array(PackedVector3Array(t))
+			faces.append_array(PackedVector3Array([grid_c[iz][ix], grid_c[iz][ix + 1], grid_c[iz + 1][ix], grid_c[iz][ix + 1], grid_c[iz + 1][ix + 1], grid_c[iz + 1][ix]]))
 	return _mesh_body(nm, st.commit(), faces, mat, parent, surface)
 
 
@@ -667,23 +673,35 @@ func _road_strip(nm: String, ri: int, i0: int, i1: int, mat: Material, parent: N
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
 	var rows: Array = []
+	var rows_c: Array = []
 	var last := mini(i1, pts.size() - 1)
 	for i in range(i0, last + 1):
 		var p: Vector2 = pts[i]
 		var nn: Vector2 = rd.n[i]
 		var row: Array = []
+		var row_c: Array = []
+		var end := i == i0 or i == last
 		for k in 5:
 			var lat := lerpf(-hw, hw, float(k) / 4.0)
 			var q := p + nn * lat
-			row.append(_on(q.x, q.y, lift if k > 0 and k < 4 else lift * 0.5))
+			var side := k == 0 or k == 4
+			row.append(_on(q.x, q.y, lift * 0.5 if side else (lift * 0.25 if end else lift)))
+			# (Oct 11: the collision meets the grass flush along the sides
+			# (just under it) and the flat streets at the ends: the 4-8 cm
+			# lips there tipped drifting cars and launched them)
+			row_c.append(_on(q.x, q.y, -0.02 if side else (0.0 if end else lift)))
 		rows.append(row)
+		rows_c.append(row_c)
 	for i in rows.size() - 1:
 		for k in 4:
 			var a: Vector3 = rows[i][k]
 			var b: Vector3 = rows[i][k + 1]
 			var c: Vector3 = rows[i + 1][k]
 			var d: Vector3 = rows[i + 1][k + 1]
-			for tri: Array in [[a, c, b], [b, c, d]]:
+			# (Wound clockwise seen from above, Godot's front face: wound
+			# the other way the road was culled and only the grass under it
+			# showed, its paint floating on the grass - Oct 11 notes.)
+			for tri: Array in [[a, b, c], [b, d, c]]:
 				var nrm := ((tri[1] as Vector3) - (tri[0] as Vector3)).cross((tri[2] as Vector3) - (tri[0] as Vector3)).normalized()
 				if nrm.y < 0.0:
 					nrm = -nrm
@@ -691,15 +709,15 @@ func _road_strip(nm: String, ri: int, i0: int, i1: int, mat: Material, parent: N
 					st.set_normal(nrm)
 					st.set_uv(Vector2(v.x, v.z) * 0.1)
 					st.add_vertex(v)
-				faces.append_array(PackedVector3Array(tri))
-		# Skirts down the sides (no gap shows under the edge).
+			faces.append_array(PackedVector3Array([rows_c[i][k], rows_c[i][k + 1], rows_c[i + 1][k], rows_c[i][k + 1], rows_c[i + 1][k + 1], rows_c[i + 1][k]]))
+		# Skirts down the sides (no gap shows under the edge), facing out.
 		for k: int in [0, 4]:
 			var p0: Vector3 = rows[i][k]
 			var p1: Vector3 = rows[i + 1][k]
 			var q0 := p0 + Vector3.DOWN * 0.6
 			var q1 := p1 + Vector3.DOWN * 0.6
 			var sn := (p1 - p0).cross(Vector3.DOWN).normalized() * (1.0 if k == 4 else -1.0)
-			for v: Vector3 in [p0, p1, q1, p0, q1, q0]:
+			for v: Vector3 in ([p0, p1, q1, p0, q1, q0] if k == 0 else [p0, q1, p1, p0, q0, q1]):
 				st.set_normal(sn)
 				st.set_uv(Vector2(v.x + v.z, v.y) * 0.1)
 				st.add_vertex(v)
@@ -709,11 +727,13 @@ func _road_strip(nm: String, ri: int, i0: int, i1: int, mat: Material, parent: N
 		var p0: Vector2 = pts[i]
 		var p1: Vector2 = pts[i + 1]
 		for s: float in [-1.0, 1.0]:
-			var a := _on(p0.x + (rd.n[i] as Vector2).x * s * (hw + 0.5), p0.y + (rd.n[i] as Vector2).y * s * (hw + 0.5), 0.12)
-			var b := _on(p1.x + (rd.n[i + 1] as Vector2).x * s * (hw + 0.5), p1.y + (rd.n[i + 1] as Vector2).y * s * (hw + 0.5), 0.12)
+			# (flat edging now, 3 cm proud: the 27 cm kerbs had no collision,
+			# cars drove through them, Oct 11)
+			var a := _on(p0.x + (rd.n[i] as Vector2).x * s * (hw + 0.5), p0.y + (rd.n[i] as Vector2).y * s * (hw + 0.5), 0.0)
+			var b := _on(p1.x + (rd.n[i + 1] as Vector2).x * s * (hw + 0.5), p1.y + (rd.n[i + 1] as Vector2).y * s * (hw + 0.5), 0.0)
 			var d := b - a
 			if d.length() > 0.1:
-				_put("Granite", _bxf((a + b) * 0.5, Vector3(1.0, 0.3, d.length() + 0.05), Basis.looking_at(d.normalized(), Vector3.UP)))
+				_put("Granite", _bxf((a + b) * 0.5, Vector3(1.0, 0.06, d.length() + 0.05), Basis.looking_at(d.normalized(), Vector3.UP)))
 		if i % 3 == 0:
 			var a2 := _on(p0.x, p0.y, lift + 0.03)
 			var b2 := _on(p1.x, p1.y, lift + 0.03)
@@ -1043,7 +1063,7 @@ func _features() -> void:
 	start.transform = _start_xf
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "orange", "level_name": "Orange Oval", "target_score": 45000,
+		"level_id": "orange", "bounds_polygon": PackedVector2Array([Vector2(-195, -128), Vector2(222, -128), Vector2(222, 128), Vector2(-195, 128)]), "level_name": "Orange Oval", "target_score": 45000,
 		"music_track": "elm_city", "start_path": NodePath("../Start"), "kill_height": -25.0,
 		"has_signature": true, "signature_name": "STATION CANOPY"})
 
@@ -1363,13 +1383,17 @@ func _center_road(g0: Node) -> void:
 	for bx: float in [-108.0, -94.0, -78.0]:
 		var bas := _slope_basis(bx, AXIS_Z, PI * 0.5)
 		var c := _on(bx, AXIS_Z, -0.05)
-		var w := 9.6
+		# (its ends ramp down to the road edge: a 0.6 m square end there, by
+		# the stone walls, made a pocket a car sliding along the edge got
+		# wedged in, Oct 11)
+		var w := 9.9
+		var wt := 8.6
 		var pts := PackedVector3Array([Vector3(-w, 0, -1.7), Vector3(w, 0, -1.7), Vector3(-w, 0, 1.7), Vector3(w, 0, 1.7),
-			Vector3(-w, 0.62, -0.5), Vector3(w, 0.62, -0.5), Vector3(-w, 0.62, 0.5), Vector3(w, 0.62, 0.5),
+			Vector3(-wt, 0.62, -0.5), Vector3(wt, 0.62, -0.5), Vector3(-wt, 0.62, 0.5), Vector3(wt, 0.62, 0.5),
 			Vector3(-w, -0.5, -1.7), Vector3(w, -0.5, -1.7), Vector3(-w, -0.5, 1.7), Vector3(w, -0.5, 1.7)])
 		_hull_body("SpeedBump", pts, Transform3D(bas, c), m_yellow, g, "asphalt")
-		var k := -w + 0.8
-		while k < w - 0.5:
+		var k := -wt + 0.6
+		while k < wt - 0.4:
 			_put("Dark", _bxf(c + bas * Vector3(k, 0.63, 0), Vector3(0.7, 0.02, 0.7), bas))
 			k += 1.6
 		for side: float in [-1.0, 1.0]:
@@ -1463,7 +1487,7 @@ func _drive_strip(nm: String, a: Vector2, b: Vector2, w: float, g: Node) -> void
 	for i in n:
 		var p0 := a.lerp(b, float(i) / n)
 		var p1 := a.lerp(b, float(i + 1) / n)
-		var q := [_on(p0.x - side.x, p0.y - side.y, 0.1), _on(p0.x + side.x, p0.y + side.y, 0.1), _on(p1.x - side.x, p1.y - side.y, 0.1), _on(p1.x + side.x, p1.y + side.y, 0.1)]
+		var q := [_on(p0.x - side.x, p0.y - side.y, 0.04), _on(p0.x + side.x, p0.y + side.y, 0.04), _on(p1.x - side.x, p1.y - side.y, 0.04), _on(p1.x + side.x, p1.y + side.y, 0.04)]
 		for t: Array in [[q[0], q[2], q[1]], [q[1], q[2], q[3]]]:
 			var nrm := ((t[1] as Vector3) - (t[0] as Vector3)).cross((t[2] as Vector3) - (t[0] as Vector3)).normalized()
 			if nrm.y < 0.0:
@@ -1472,7 +1496,9 @@ func _drive_strip(nm: String, a: Vector2, b: Vector2, w: float, g: Node) -> void
 				st.set_normal(nrm)
 				st.set_uv(Vector2(v.x, v.z) * 0.1)
 				st.add_vertex(v)
-			faces.append_array(PackedVector3Array(t))
+				# (4 cm up, its collision flush with the ground: it was 10 cm
+				# up, a lip all round, Oct 11)
+				faces.append(Vector3(v.x, v.y - 0.04, v.z))
 	_mesh_body(nm, st.commit(), faces, m_concrete, g, "concrete")
 
 

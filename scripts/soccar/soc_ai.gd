@@ -178,7 +178,7 @@ func _physics_process(delta: float) -> void:
 			if high > 6.0 and car.boost > 20.0:
 				_dodge_wait = -1.0
 	# In the air going for a high ball: nose up a touch and boost at it.
-	if not on and role == "attack" and rel.y > 2.0 and flat.length() < 10.0 and car.boost > 10.0 and skill > 0.5:
+	if not on and not rig.in_dodge() and role == "attack" and rel.y > 2.0 and flat.length() < 10.0 and car.boost > 10.0 and skill > 0.5:
 		var nose := -car.global_basis.z
 		var want := rel.normalized()
 		if nose.dot(want) > 0.75:

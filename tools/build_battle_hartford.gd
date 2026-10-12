@@ -37,6 +37,10 @@ extends "res://tools/arena_kit.gd"
 ## its own bank and reaches the lower crossing. The AI never takes the leap
 ## or the barge jump: the crossing is its only way over.
 ## The doc's 150 x 105 m at about 1.75x: 260 x 184.
+## Oct 11 (Rauel: "the level should have been at night, with rain and
+## randomly thunder and lightning"): a moonlit stormy night, the street
+## lamps lit (real lights), more windows lit, wet streets, and the storm
+## (rain, lightning, thunder: scripts/battle/bv_storm.gd, added below).
 ## Run: godot --headless --path . --script res://tools/build_battle_hartford.gd
 
 const CP := preload("res://tools/concept_parts.gd")
@@ -117,29 +121,32 @@ func _configure() -> void:
 	TRACK_NAME = "Hartford"
 	ARENA = true
 	USE_TERRAIN = false
-	SUN = {"color": Color(1.0, 0.8, 0.58), "energy": 1.1, "rot": Vector3(-24, 300, 0)}
-	SKY = {"top": Color(0.36, 0.42, 0.6), "horizon": Color(0.94, 0.72, 0.55), "ground": Color(0.25, 0.22, 0.2)}
-	LOOK = {"sky": "qwantani_dusk_2_puresky", "sky_energy": 1.0, "warmth": 0.85, "sun_el": 22.0, "min_sun": 20.0,
-		"haze": 0.00035, "saturation": 1.22, "ao": 2.3, "sun_energy": 1.9, "ambient": 0.75}
+	# (the "sun" is the moon)
+	SUN = {"color": Color(0.62, 0.72, 1.0), "energy": 0.3, "rot": Vector3(-32, 300, 0)}
+	SKY = {"top": Color(0.05, 0.07, 0.12), "horizon": Color(0.1, 0.12, 0.18), "ground": Color(0.04, 0.05, 0.07)}
+	LOOK = {"sky": "qwantani_moonrise_puresky", "sky_energy": 0.12, "warmth": 0.0, "sun_el": 32.0, "min_sun": 20.0,
+		"haze": 0.0024, "saturation": 1.0, "ao": 2.0, "sun_energy": 0.3, "ambient": 0.26}
 
 
 func _features() -> void:
 	var g := _group("Hartford")
 	terrain = _group("Terrain", g)
-	asphalt = _tex_mat(Color(0.3, 0.3, 0.31), "asphalt", 0.1, 0.6)
-	walk = _tex_mat(Color(0.68, 0.66, 0.62), "sand", 0.15, 0.9)
+	_night()
+	# (wet: darker and glossy, the lamps shine in the streets)
+	asphalt = _tex_mat(Color(0.25, 0.25, 0.27), "asphalt", 0.1, 0.22)
+	walk = _tex_mat(Color(0.6, 0.58, 0.55), "sand", 0.15, 0.5)
 	quay = CP.blocks(Color(0.64, 0.62, 0.58), Color(0.54, 0.52, 0.49), Color(0.3, 0.29, 0.28), Vector2(2.6, 1.25), 0.06)
 	brown = CP.blocks(Color(0.56, 0.37, 0.28), Color(0.47, 0.3, 0.23), Color(0.26, 0.18, 0.14), Vector2(3.0, 1.4), 0.07)
 	lime = CP.blocks(Color(0.88, 0.84, 0.74), Color(0.8, 0.76, 0.67), Color(0.55, 0.52, 0.46), Vector2(4.0, 2.0), 0.05)
 	gconc = _tex_mat(Color(0.72, 0.71, 0.68), "sand", 0.1, 0.92)
-	gdeck = _tex_mat(Color(0.48, 0.48, 0.49), "asphalt", 0.08, 0.85)
+	gdeck = _tex_mat(Color(0.44, 0.44, 0.45), "asphalt", 0.08, 0.4)
 	planks = _tex_mat(Color(0.56, 0.41, 0.27), "planks", 0.3, 0.85)
 	steel = _mat(Color(0.36, 0.39, 0.43), 0.5, 0.7)
 	iron = _mat(Color(0.1, 0.11, 0.12), 0.5, 0.6)
 	rust = _mat(Color(0.5, 0.25, 0.12), 0.9, 0.35)
 	glass = _mat(Color(0.32, 0.5, 0.62), 0.06, 0.7)
 	dark_glass = _mat(Color(0.12, 0.2, 0.27), 0.08, 0.6)
-	lit_glass = _mat(Color(1.0, 0.72, 0.38), 0.4, 0.0, 1.6)
+	lit_glass = _mat(Color(1.0, 0.72, 0.38), 0.4, 0.0, 2.2)
 	yellow = _mat(Color(0.98, 0.76, 0.1), 0.6, 0.0, 0.5)
 	black = _mat(Color(0.07, 0.07, 0.07), 0.7)
 	white = _mat(Color(0.93, 0.93, 0.9), 0.6)
@@ -183,6 +190,30 @@ func _features() -> void:
 	_manager("BattleManager", "res://scripts/battle/battle_manager.gd", {
 		"arena_id": "hartford", "arena_name": "Hartford", "arena_title": "The Big Leap",
 		"music_track": "i84", "kill_height": -12.0})
+	var storm := Node3D.new()
+	storm.name = "Storm"
+	storm.set_script(load("res://scripts/battle/bv_storm.gd"))
+	storm.set("area", Rect2(X0 - 4.0, Z0 - 4.0, X1 - X0 + 8.0, Z1 - Z0 + 8.0))
+	_own(storm, _root)
+
+
+## Night (Oct 11): the moon's cold light, a blue fill so the cars and the
+## pickups still read in the dark, black-blue rain haze, more glow.
+func _night() -> void:
+	var we := _root.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we:
+		var env := we.environment
+		env.ambient_light_color = Color(0.42, 0.5, 0.78)
+		env.ambient_light_sky_contribution = 0.3
+		env.fog_light_color = Color(0.07, 0.09, 0.14)
+		env.fog_aerial_perspective = 0.3
+		env.fog_sky_affect = 0.05
+		env.glow_intensity = 0.9
+		env.glow_bloom = 0.1
+		env.adjustment_color_correction = null
+	var sun := _root.get_node_or_null("Sun") as DirectionalLight3D
+	if sun:
+		sun.light_color = SUN.color
 
 
 # ================================================================ helpers
@@ -325,7 +356,7 @@ func _windows(r: Rect2, y0: float, y1: float, row := 4.0, col := 3.4, pane := Ve
 				var p := a.lerp(b, t) + out * 0.05
 				var size := Vector3(pane.x, pane.y, 0.1) if along_x else Vector3(0.1, pane.y, pane.x)
 				var xf := Transform3D(Basis.from_scale(size), Vector3(p.x, y + pane.y * 0.5, p.y))
-				if rng.randf() < lit:
+				if rng.randf() < lit * 1.8:   # (night: more of them on)
 					win_lit.append(xf)
 				else:
 					win_dark.append(xf)
@@ -1870,6 +1901,8 @@ func _flush(g0: Node) -> void:
 		poles.append(Transform3D(Basis.from_scale(Vector3(0.18, h, 0.18)), p + Vector3.UP * h * 0.5))
 		heads.append(Transform3D(Basis.from_scale(Vector3(1.0, 0.4, 1.0)), p + Vector3.UP * (h + 0.2)))
 		glow.append(Transform3D(Basis.from_scale(Vector3(0.7, 0.9, 0.7)), p + Vector3.UP * (h - 0.4)))
+		# (night: each lamp lights the street round it)
+		_light("StreetLight", p + Vector3.UP * (h - 1.0), Color(1.0, 0.76, 0.48), 3.2, 20.0, g)
 	var green := _mat(Color(0.12, 0.18, 0.16), 0.45, 0.6)
 	_scatter("LampPoles", _cyl(1.0, 1.0, -1.0, 8), green, poles, [], g)
 	_scatter("LampHeads", _cyl(0.3, 1.0, 1.0, 8), green, heads, [], g)

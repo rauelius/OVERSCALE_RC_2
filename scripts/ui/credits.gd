@@ -48,7 +48,7 @@ func _ready() -> void:
 		"Pines: Kenney Nature Kit (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
-	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur"])
+	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])
 	_section("Thanks for playing", ["Early access build. Tell us what you think!"])
 	_space(500)
 	PRUI.hint_bar(self, [PRUI.A + ["Faster (hold)"], PRUI.B + ["Back"]])

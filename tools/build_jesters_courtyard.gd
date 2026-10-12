@@ -76,18 +76,20 @@ func _route() -> void:
 	_pt(98, 0, 20, 20, 0, "turn", 0, 1, 3)
 	_pt(108, 0, 0, 14, 0, "approach", 0, 1, 3)
 	# Sector 2: the arcade's side entrance, then weaving between cabinets.
-	_pt(106, 0, -18, 12, 23, "arcade_door", 0, 1, 3)
-	_pt(100, 0, -38, 11, 23, "arcade", 0, 1, 3)
-	_pt(82, 0, -52, 11, 23, "", 0, 1, 3)
-	_pt(100, 0, -68, 11, 23, "dance", 0, 1, 3)
-	_pt(85, 0, -86, 11, 23, "", 0, 1, 3)
-	_pt(68, 0, -98, 10, 23, "jester", 0, 1, 3)
+	# (Oct 11, Rauel: the arcade and the ball pit crossing were "a bit
+	# tight": both arcade passes and the glass are about 3 m wider.)
+	_pt(106, 0, -18, 14, 23, "arcade_door", 0, 1, 3)
+	_pt(100, 0, -38, 14.5, 23, "arcade", 0, 1, 3)
+	_pt(82, 0, -52, 14.5, 23, "", 0, 1, 3)
+	_pt(100, 0, -68, 14.5, 23, "dance", 0, 1, 3)
+	_pt(85, 0, -86, 14, 23, "", 0, 1, 3)
+	_pt(68, 0, -98, 13, 23, "jester", 0, 1, 3)
 	# Sector 3: the glass crossing over the ball pit (glass built separately).
-	_pt(65, 0, -114, 8, 13, "glass_a", 1, 0, 0)
-	_pt(55, 0, -135, 7.5, 13, "", 1, 0, 0)
-	_pt(70, 0, -158, 7.5, 13, "ballpit", 1, 0, 0)
-	_pt(58, 0, -180, 7.5, 13, "", 1, 0, 0)
-	_pt(65, 0, -200, 9, 0, "glass_b", 0, 1, 3)
+	_pt(65, 0, -114, 11, 13, "glass_a", 1, 0, 0)
+	_pt(55, 0, -135, 10.5, 13, "", 1, 0, 0)
+	_pt(70, 0, -158, 10.5, 13, "ballpit", 1, 0, 0)
+	_pt(58, 0, -180, 10.5, 13, "", 1, 0, 0)
+	_pt(65, 0, -200, 11.5, 0, "glass_b", 0, 1, 3)
 	# Sector 4: the back lot, the parked semi-trailer splitting the line.
 	_pt(60, 0, -222, 16, 0, "backlot", 0, 1, 3)
 	_pt(35, 0, -237, 24, 0, "", 0, 1, 3)
@@ -118,11 +120,14 @@ func _route() -> void:
 	_pt(x1.x, x1.y, x1.z, 11, 22, "", 0, 0, 3)
 	_pt(-96, _ty(-96), -170, 12, 22, "", 0, 0, 3)
 	_pt(-84, _ty(-84), -171, 12, 22, "", 0, 0, 3)
-	_pt(-70, _ty(-70), -172, 12, 22, "table_edge", 0, 0, 3)
+	_pt(-70, _ty(-70), -172, 13, 22, "table_edge", 0, 0, 3)
 	# Down the ramp off the front of the table and round into loop 2.
-	_pt(-62, 4.2, -171, 12, 0, "", 0, 0, 3)
-	_pt(-57, 1.6, -166, 12, 0, "", 0, 1, 3)
-	_pt(-58, 0.4, -160, 12, 0, "land", 0, 1, 3)
+	# (Oct 11, Rauel: this turn after the first loop was "a bit too tight".
+	# It was an ~8 m radius; now a 13 m quarter circle, 14 wide, down the
+	# same drop.)
+	_pt(-64.5, 4.6, -169.3, 14, 0, "", 0, 0, 3)
+	_pt(-59.7, 2.0, -164.5, 14, 0, "", 0, 1, 3)
+	_pt(-58, 0.4, -158, 13, 0, "land", 0, 1, 3)
 	_pt(-58, 0.4, -154, 11, 0, "loop2_in", 0, 1, 3)
 	var e2 := Vector3(-58, 0.4, -148)
 	var x2 := _loop_points(e2, Vector3(0, 0, 1), Vector3(-1, 0, 0), 8.0, 12.0, 9.0, 0, "loop2")
@@ -141,12 +146,12 @@ func _route() -> void:
 	loops.append(["Loop3", e3, Vector3(1, 0, 0), Vector3(0, 0, 1), 0.0, -0.2 / Vector2(3.0, 2.0).length()])
 	_pt(x3.x, x3.y, x3.z, 11, 0, "", 0, 1, 3)
 	_pt(1, 0.2, -116, 12, 0, "", 0, 1, 3)
-	_pt(10, 0, -110, 11, 23, "svc_door", 0, 1, 3)
+	_pt(10, 0, -110, 13.5, 23, "svc_door", 0, 1, 3)
 	# Sector 7: back through the other half of the arcade, faster.
-	_pt(3, 0, -88, 12, 23, "return", 0, 1, 3)
-	_pt(11, 0, -62, 12, 23, "", 0, 1, 3)
-	_pt(-3, 0, -38, 12, 23, "", 0, 1, 3)
-	_pt(-5, 0, -16, 14, 0, "front_exit", 0, 1, 3)
+	_pt(3, 0, -88, 14.5, 23, "return", 0, 1, 3)
+	_pt(11, 0, -62, 14.5, 23, "", 0, 1, 3)
+	_pt(-3, 0, -38, 14.5, 23, "", 0, 1, 3)
+	_pt(-5, 0, -16, 15, 0, "front_exit", 0, 1, 3)
 	_close()
 
 

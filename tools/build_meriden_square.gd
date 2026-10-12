@@ -12,6 +12,7 @@ extends "res://tools/track_kit.gd"
 const UP_Y := 14.0
 const CORE := Vector2(-115, -122)
 const CORE_R := 10.0
+const FOUNTAIN := Vector3(102, 0, -72)   # center court's dry fountain (rim radius 9)
 var upper_route: Dictionary
 var right_flight: Dictionary
 var shortcut: Dictionary
@@ -70,7 +71,7 @@ func _route() -> void:
 	_pt(58, 0, -70, 18, 35, "court_in", 0, 1, 2)
 	# Center court: the lower route round the south side of the fountain.
 	_pt(82, 0, -54, 15, 35, "", 0, 1, 2)
-	_pt(102, 0, -49, 15, 35, "court")
+	_pt(102, 0, -49, 15, 35, "court", 0, 1, 2)   # (no kerb on the inside: you can cut round the fountain)
 	_pt(122, 0, -54, 15, 35, "", 0, 1, 2)
 	_pt(142, 0, -70, 18, 35, "court_out", 0, 1, 2)
 	# The food court: weave between the tables.
@@ -127,14 +128,14 @@ func _side_roads() -> void:
 	_sp(u, 126, 2.5, -90, 11, 35, "", 0, 1, 1)
 	_sp(u, 136, 0.04, -77, 12, 35, "", 0, 0, 0)
 	_sp(u, 142, 0.04, -70, 14, 35, "", 0, 0, 0)
-	upper_route = _side_road("FountainRamp", u)
+	upper_route = _flush_side_road("FountainRamp", u)
 	# The right-hand escalator flight.
 	var e: Array = []
 	_sp(e, 200, 0.05, -112, 8, 35, "", 0, 0, 0)
 	_sp(e, 200, 0.2, -128, 6, 17, "", 0, 0)
 	_sp(e, 200, UP_Y - 0.2, -166, 6, 17, "", 0, 0, 2)
 	_sp(e, 194, UP_Y + 0.04, -178, 8, 35, "", 0, 0, 0)
-	right_flight = _side_road("RightEscalator", e)
+	right_flight = _flush_side_road("RightEscalator", e)
 	# Through the old electronics store (straight, narrow, shelves).
 	var s: Array = []
 	_sp(s, -76, 0.04, -71, 8, 10, "", 0, 0, 0)
@@ -142,7 +143,70 @@ func _side_roads() -> void:
 	_sp(s, -26, 0, -58, 6, 10, "shop_b", 0, 0, 0)
 	_sp(s, -8, 0, -60, 6, 10, "", 0, 0, 0)
 	_sp(s, 22, 0.04, -71, 8, 10, "", 0, 0, 0)
-	shortcut = _side_road("ElectronicsShortcut", s)
+	shortcut = _flush_side_road("ElectronicsShortcut", s)
+	# Round the fountain (Oct 11, Rauel: only the fountain should be out of
+	# bounds, not the whole plaza round it - "the player should be able to
+	# use going around the fountain as a shortcut"). A tiled lane round the
+	# fountain's south side, a centimetre over the plaza floor and tucked
+	# under the main road where they overlap: the race manager counts it as
+	# track (the off-track test; a twin of the "court" checkpoint for a car
+	# that cuts inside it), and so do the AI (a bot knocked into the plaza
+	# isn't reset). The fountain itself gets a catch zone (_center_court).
+	var fc: Array = []
+	for k in 13:
+		var a := deg_to_rad(lerpf(200.0, -20.0, float(k) / 12.0))
+		_sp(fc, FOUNTAIN.x + 14.5 * cos(a), -0.04, FOUNTAIN.z + 14.5 * sin(a), 9, 35, "", 0, 0, 0)
+	_side_road("FountainCut", fc)
+
+
+## Like _side_road(), but where the side road lies on the main road it is
+## tucked just under it everywhere across its width, easing back to its own
+## height past the main road's edge (Oct 11: bumps flinging cars up). The
+## ends sat 4-5 cm over the main road and their slab edges popped cars on
+## the main road 0.7-0.95 m into the air (vy 6.5 m/s at 40 m/s) where the
+## fountain ramp, the electronics shortcut and the right escalator leave and
+## rejoin it. (Roads are level side to side - road_path._frame - so each
+## cross-section takes the lowest main-road height under it. Same as
+## tools/build_cheshire.gd.)
+func _flush_side_road(node_name: String, ctrl: Array) -> Dictionary:
+	var d := _densify(ctrl, 1.0)
+	var orig: Array = []
+	for smp: Dictionary in d.dense:
+		orig.append(smp.p)
+	for i in d.dense.size():
+		var smp: Dictionary = d.dense[i]
+		var p: Vector3 = orig[i]
+		var a: Vector3 = orig[maxi(i - 1, 0)]
+		var b: Vector3 = orig[mini(i + 1, orig.size() - 1)]
+		var right := (b - a).cross(Vector3.UP)
+		right.y = 0.0
+		right = right.normalized()
+		var low := INF
+		var e_min := INF
+		var near_y := p.y
+		for k in 7:
+			var t := p + right * (float(k) / 3.0 - 1.0) * float(smp.w) * 0.55
+			var off := main_curve.get_closest_offset(t)
+			var q := main_curve.sample_baked(off, true)
+			if absf(q.y - p.y) > 3.0:
+				continue   # (a level above or below: not this junction)
+			var e := Vector2(t.x - q.x, t.z - q.z).length() - _width_at(off) * 0.5
+			if e < 0.0:
+				low = minf(low, q.y)
+			if e < e_min:
+				e_min = e
+				near_y = q.y
+		var exit_end := float(smp.d) > float(d.len) * 0.5
+		var tuck := -0.003 if exit_end else -0.015
+		if low != INF:
+			p.y = low + tuck
+		elif e_min < 5.0:
+			p.y = lerpf(near_y + tuck, p.y, e_min / 5.0)
+		smp.p = p
+	var path := _road_node(node_name, d.dense, _root.get_node("Roads"))
+	var rec := {"name": node_name, "dense": d.dense, "named": d.named, "path": path, "len": path.curve.get_baked_length(), "len_poly": d.len}
+	side_roads.append(rec)
+	return rec
 
 
 # ---------------------------------------------------------------- features
@@ -457,9 +521,14 @@ func _concourse() -> void:
 
 func _center_court() -> void:
 	var g := _group("CenterCourt")
-	var c := Vector3(102, 0, -72)
+	var c := FOUNTAIN
 	# The dry fountain: a stone ring with an empty basin and a dead jet.
 	_solid_cyl("FountainRim", 9.0, 1.4, c + Vector3(0, 0.7, 0), _mat(Color(0.65, 0.6, 0.55)), g)
+	# Land in it (off the ramp) and you're out of bounds: two square boxes
+	# inside the rim, from just under its top up (a car on the plaza floor
+	# never reaches them).
+	for yaw: float in [0.0, PI * 0.25]:
+		_catch("FountainCatch%d" % int(yaw * 10.0), c + Vector3(0, 3.2, 0), Vector3(11.4, 4.0, 11.4), yaw, g)
 	_own(_mi("Basin", _cyl(8.2, 0.2, -1.0, 24), _mat(Color(0.45, 0.48, 0.5)), Transform3D(Basis.IDENTITY, c + Vector3(0, 1.45, 0))), g)
 	_own(_mi("Jet", _cyl(0.6, 4.0, 0.3), _mat(Color(0.6, 0.6, 0.62), 0.3, 0.6), Transform3D(Basis.IDENTITY, c + Vector3(0, 3.4, 0))), g)
 	# Kiosks cluttering the lower route.

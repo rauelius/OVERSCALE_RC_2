@@ -55,3 +55,5 @@ Crediting the sound designers anyway is a nice touch for the game's credits.
 | Round trees, bushes, rocks, grass | `assets/nature/kaykit/` | KayKit Forest Nature Pack 1.0, Kay Lousberg (trunk colour repainted brown) |
 | Pines | `assets/nature/kenney/` | Kenney Nature Kit 2.1 (leaves recoloured green in the track builder) |
 | Fonts | `assets/fonts/` | Barlow Condensed (SIL Open Font License, see OFL.txt) |
+| sonic_boom.wav, intro_whiz.wav | Original synthesis, no outside samples | Soc-Car supersonic boom and the launch intro's car whiz-by (Oct 11, 2026). `tools/make_sc_sfx.py`. |
+| dudleytown_whistle.wav | Original synthesis, no outside samples | Dudleytown hidden-shortcut whistle (Oct 11, 2026). `tools/make_whistle_sfx.py`. |

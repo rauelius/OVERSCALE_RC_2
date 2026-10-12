@@ -12,10 +12,14 @@ extends "res://tools/track_kit.gd"
 const RIVER_X := -52.0          # the water starts west of this
 const RIVER_Y := -0.8
 const PLATEAU := 48.0
-const TOWER := Vector2(175, -10)
-const TOWER_R := 13.5           # outer wall (centre of the stone)
-const SPIRAL_R := 10.0
-const CORE_R := 6.6
+# (Oct 11, Rauel: "the spiral going up the tower a bit too tight". The road
+# up it is 8.5 wide, was 6, on a wider turn (11 m, was 10); the tower is
+# bigger round it (and 2 m further east, clear of the castle's east wall).)
+const TOWER := Vector2(177, -10)
+const TOWER_R := 16.2           # outer wall (centre of the stone)
+const SPIRAL_R := 11.0
+const SPIRAL_W := 8.5
+const CORE_R := 6.4
 const TOWER_TOP := 64.0
 const CASTLE := Rect2(80, -40, 80, 60)   # x, z, w, d of the main block
 const CONS := Rect2(85, 40, 80, 36)      # the conservatory (wider since Oct 8)
@@ -94,7 +98,7 @@ func _route() -> void:
 	_pt(118, PLATEAU, -22, 16, 10, "", 0, 0, 0)
 	_pt(136, PLATEAU, -13, 16, 10, "", 0, 0, 0)
 	_pt(152, PLATEAU, -18, 14, 10, "hall_out", 0, 0, 3)
-	_pt(165, PLATEAU, -20, 7, 8, "tower_door", 0, 0, 3)
+	_pt(165, PLATEAU, -20, SPIRAL_W, 8, "tower_door", 0, 0, 3)
 	# The tower: a tight, steep spiral between stone walls, a turn and a half.
 	var n := 54
 	for i in range(1, n + 1):
@@ -106,7 +110,7 @@ func _route() -> void:
 			nm = "tower_mid"
 		elif i == n:
 			nm = "tower_top"
-		_pt(TOWER.x + SPIRAL_R * cos(a), lerpf(PLATEAU, TOWER_TOP, k), TOWER.y + SPIRAL_R * sin(a), 6.0, 8, nm, 0, 0, 0)
+		_pt(TOWER.x + SPIRAL_R * cos(a), lerpf(PLATEAU, TOWER_TOP, k), TOWER.y + SPIRAL_R * sin(a), SPIRAL_W, 8, nm, 0, 0, 0)
 	# Out onto the roof: sky at last. Short and fast.
 	_pt(160, TOWER_TOP, 0, 9, 8, "tower_exit", 0, 0, 3)
 	_pt(138, TOWER_TOP, -2, 10, 8, "terrace", 0, 0, 3)
@@ -564,8 +568,8 @@ func _tower() -> void:
 		var pos := Vector3(TOWER.x + cos(a) * TOWER_R, 0, TOWER.y + sin(a) * TOWER_R)
 		var basis := Basis(Vector3.UP, -a + PI * 0.5)
 		# The doors sit where the straight roads in and out cross the wall.
-		var north := deg > 206.0 and deg < 250.0
-		var south := deg > 100.0 and deg < 158.0
+		var north := deg > 193.0 and deg < 247.0
+		var south := deg > 108.0 and deg < 166.0
 		var y0 := low
 		var y1 := top
 		if north:

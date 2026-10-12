@@ -1,4 +1,4 @@
-extends "res://tools/arena_kit.gd"
+extends "res://tools/basher_kit.gd"
 ## Basher Park level 3: Meriden Square Mall (Rauel's design doc, level 3;
 ## concept B3). The mall at closing time under its glass roof pyramids,
 ## built as one two-level ring round a long atrium:
@@ -24,6 +24,15 @@ extends "res://tools/arena_kit.gd"
 ## ring. Floors at 0 and 14 (the mall columns' bands match), roof at 42.
 ## Scale: the doc's 100 x 85 m about 2.2 times (222 x 164 m of mall, the
 ## garage behind it). Built at full size (not scaled afterwards).
+## Oct 11 (Rauel's concept art, tools/basher_kit.gd): golden hour through a
+## glass barrel vault, polished granite floors with yellow and navy bands,
+## palms and tropical planters, pink-neon balconies, triangle-wrapped
+## columns, gold rails, a lit fountain; the floors meet flush; fewer, bigger
+## lights (85 omni lights before: 20 now, the glow is in the materials).
+## Fixes: the service ramp and corridor block sat in the east wall's inner
+## face (a grainy z-fighting wedge between the shop fronts), and the
+## marquee's gold trim was a slab coplanar with its top (the orange slab
+## with the red flicker the car drove on).
 ## Run: godot --headless --path . --script res://tools/build_basher_mall.gd
 
 const UP := 14.0          # the upper floor's top
@@ -68,6 +77,9 @@ var m_dark: StandardMaterial3D
 var m_panel: StandardMaterial3D
 var m_soil: StandardMaterial3D
 var m_wood: StandardMaterial3D
+var m_wrap: StandardMaterial3D
+var m_neon: StandardMaterial3D
+var m_led: StandardMaterial3D
 var _sign_i := 0
 const SIGNS := ["BOUTIQUE", "SHOES", "JEWELRY", "HOME", "SPORTS", "GIFTS", "TOYS", "BOOKS", "MUSIC", "ARCADE", "CANDY", "OPTICAL", "HATS", "CARDS", "PETS", "PHONES", "VIDEO", "PERFUME"]
 
@@ -82,14 +94,26 @@ func _configure() -> void:
 	# The last sun of the day from the west-south-west, low through the
 	# glass: long beams down the atrium onto center court.
 	SUN = {"color": Color(1.0, 0.85, 0.68), "energy": 1.0, "rot": Vector3(-38, 262, 0)}
-	LOOK = {"sky": "table_mountain_2_puresky", "sky_energy": 1.2, "warmth": 0.85, "sun_el": 38.0, "min_sun": 30.0,
-		"sun_energy": 2.4, "haze": 0.0002, "saturation": 1.28, "ambient": 0.85}
+	LOOK = {"sky": "table_mountain_2_puresky", "sky_energy": 1.2, "warmth": 0.7, "sun_el": 38.0, "min_sun": 30.0,
+		"sun_energy": 2.2, "haze": 0.0002, "saturation": 1.15, "ambient": 0.9}
 
 
 func _materials() -> void:
+	# The concept's polished granite: big grey tiles, a few darker ones.
 	m_tile = ShaderMaterial.new()
 	m_tile.shader = load("res://shaders/mall_floor.gdshader")
-	m_tile.set_shader_parameter("tile", 3.0)
+	m_tile.set_shader_parameter("tile", 4.0)
+	m_tile.set_shader_parameter("base", Color(0.74, 0.72, 0.72))
+	m_tile.set_shader_parameter("c1", Color(0.5, 0.5, 0.54))
+	m_tile.set_shader_parameter("c2", Color(0.62, 0.6, 0.62))
+	m_tile.set_shader_parameter("c3", Color(0.82, 0.78, 0.74))
+	m_tile.set_shader_parameter("c4", Color(0.42, 0.44, 0.5))
+	m_tile.set_shader_parameter("grout", Color(0.55, 0.52, 0.5))
+	m_tile.set_shader_parameter("coloured", 0.35)
+	m_wrap = _bp_mat("bp_column_wrap", Color(1.05, 1.0, 1.05), 0.0, 0.35, 0.1)
+	m_wrap.uv1_scale = Vector3(2.0, 4.0, 1.0)
+	m_neon = _mat(Color(1.0, 0.25, 0.6), 0.3, 0.0, 4.0)
+	m_led = _mat(Color(1.0, 0.82, 0.55), 0.3, 0.0, 3.0)
 	m_marble = ShaderMaterial.new()
 	m_marble.shader = load("res://shaders/mall_column.gdshader")
 	m_leaf = ShaderMaterial.new()
@@ -100,7 +124,7 @@ func _materials() -> void:
 	m_ceiling = _mat(Color(0.92, 0.9, 0.86), 0.85)
 	m_glass = _mat(Color(0.7, 0.88, 0.95, 0.26), 0.05, 0.2)
 	m_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m_chrome = _mat(Color(0.86, 0.87, 0.9), 0.15, 0.95)
+	m_chrome = _mat(Color(0.95, 0.82, 0.55), 0.18, 0.95)   # (the concept's brass rails)
 	m_mirror = _mat(Color(0.9, 0.92, 0.95), 0.04, 1.0)
 	m_stone = _tex_mat(Color(0.95, 0.9, 0.82), "stone", 0.18, 0.6)
 	m_concrete = _tex_mat(Color(0.66, 0.66, 0.64), "asphalt", 0.08, 0.92)
@@ -117,6 +141,7 @@ func _materials() -> void:
 func _features() -> void:
 	_materials()
 	var g := _group("Mall")
+	BP_BATCH_ROOT = g
 	_shell(g)
 	_atrium(g)
 	_cinema(g)
@@ -137,17 +162,45 @@ func _features() -> void:
 	_collectibles(g)
 	_flush_windows(g)
 	_flush_parts(g)
+	_bp_flush()
+	_bp_sky("bp_sky_sunset", 0.25, 1.3)
+	_bp_env({"glow": 0.7, "glow_bloom": 0.05, "glow_threshold": 1.0, "ambient_color": Color(1.0, 0.86, 0.76), "sky_contribution": 0.55,
+		"contrast": 1.1, "exposure": 0.95})
 	var start := Marker3D.new()
 	start.name = "Start"
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-104, BAL + 0.6, -41))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "mall", "level_name": "Meriden Square Mall", "target_score": 20000,
+		"level_id": "mall", "bounds_polygon": PackedVector2Array([Vector2(-135, -115), Vector2(145, -115), Vector2(145, 185), Vector2(-135, 185)]), "level_name": "Meriden Square Mall", "target_score": 20000,
 		"music_track": "mall", "start_path": NodePath("../Start"), "kill_height": -20.0,
 		"has_signature": true, "signature_name": "CENTRAL PLANTER RIM"})
 
 
 # ================================================================ helpers
+## (Oct 11) A light budget for split screen (about 30 a park, 9 of them the
+## pickups' glows; the mall had 85): the ceiling grids keep one light in
+## seven, a few small ones go, the rest stay; the kept ones reach further.
+## The glow is carried by the emissive panels, neon and lamps.
+var _light_n := {}
+func _light(node_name: String, pos: Vector3, color: Color, energy: float, rng_m: float, parent: Node) -> OmniLight3D:
+	var k := int(_light_n.get(node_name, 0))
+	_light_n[node_name] = k + 1
+	var keep := true
+	match node_name:
+		"CeilLight":
+			keep = k % 7 == 3
+		"LobbyLight", "CorridorLight":
+			keep = k == 1
+		"GarageLight":
+			keep = k == 2 or k == 9
+		"RingLightN2", "ElevatorCab", "PendantLight", "LoadingLight", "DockLight2", "CartBeacon", "WalkLight", "RingLightW":
+			keep = false
+	if not keep:
+		return null
+	return super(node_name, pos, color, energy * 1.2, rng_m * 1.6, parent)
+
+
+
 ## A slab x0..x1, z0..z1 with its top at `top` (tiled), and a ceiling panel
 ## under it (the floor's tiles don't show from below).
 func _deck(node_name: String, x0: float, z0: float, x1: float, z1: float, top: float, parent: Node, mat: Material = null, surface := "tile", ceiling := true) -> void:
@@ -219,6 +272,7 @@ func _shopfront(p: Vector3, facing: Vector3, width: float, height: float, text: 
 	var col: Color = (FUN[ci] as Color).lerp(Color(0.95, 0.92, 0.85), 0.2)
 	_part(_box(Vector3(width + 0.6, 1.3, 0.35)), _mat(col, 0.6), Transform3D(Basis.looking_at(-facing, Vector3.UP), p + Vector3.UP * (height + 1.1) + facing * 0.18))
 	_label(text, p + Vector3.UP * (height + 1.1) + facing * 0.4, facing, 64, Color(1.0, 0.97, 0.88), parent)
+	_part(_box(Vector3(width + 0.8, 0.1, 0.08)), m_neon, Transform3D(Basis.looking_at(-facing, Vector3.UP), p + Vector3.UP * (height + 1.9) + facing * 0.2))
 
 
 ## The tall upper walls over the shops: a gold band, a teal band, a row
@@ -359,11 +413,19 @@ func _planter(node_name: String, center: Vector3, size: Vector3, parent: Node, y
 			_part(_cyl(0.1, 0.8, -1.0, 6), m_wood, Transform3D(Basis.IDENTITY, at + Vector3.UP * 0.4))
 
 
+## (Oct 11, the concept's tropical planters) The planters' plants: the
+## mall props sheet's foliage as crossed cut-outs where the clipped topiary
+## stood (cones and balls give the spots and sizes).
 func _flush_topiary(g: Node) -> void:
-	var cone := _cyl(1.0, 1.0, 0.0, 12)
-	cone.rings = 3
-	_scatter("TopiaryCones", cone, m_leaf, _cones, [], g)
-	_scatter("TopiaryBalls", _sphere(1.0, 12), m_leaf, _balls, [], g)
+	var tex := ["bp_foliage_a", "bp_foliage_b", "bp_foliage_c"]
+	var k := 0
+	for xf: Transform3D in _cones:
+		var h := xf.basis.get_scale().y
+		_bp_cross(tex[k % 3], xf.origin - Vector3.UP * (h * 0.5 + 0.25), clampf(h * 0.95, 2.2, 3.4), g, float(k) * 0.7)
+		k += 1
+	for xf: Transform3D in _balls:
+		_bp_cross(tex[(k + 1) % 3], xf.origin - Vector3.UP * 1.65, 2.6, g, float(k) * 0.9)
+		k += 1
 	_cones.clear()
 	_balls.clear()
 
@@ -443,7 +505,7 @@ func _yaw_to(f: Vector3) -> float:
 
 ## A marble column with a gold capital (upper level) or a mirrored one.
 func _column(pos: Vector3, y0: float, y1: float, r: float, parent: Node, mirrored := false) -> void:
-	_solid_cyl("Column", r, y1 - y0, Vector3(pos.x, (y0 + y1) * 0.5, pos.z), m_mirror if mirrored else m_marble, parent)
+	_solid_cyl("Column", r, y1 - y0, Vector3(pos.x, (y0 + y1) * 0.5, pos.z), m_mirror if mirrored else m_wrap, parent)
 	_part(_cyl(r * 1.3, 0.6, r * 1.55, 16), m_gold, Transform3D(Basis.IDENTITY, Vector3(pos.x, y1 - 0.3, pos.z)))
 	_part(_cyl(r * 1.25, 0.6, -1.0, 16), _mat(Color(0.82, 0.78, 0.72), 0.3), Transform3D(Basis.IDENTITY, Vector3(pos.x, y0 + 0.3, pos.z)))
 
@@ -451,8 +513,16 @@ func _column(pos: Vector3, y0: float, y1: float, r: float, parent: Node, mirrore
 # ================================================================ the shell
 func _shell(g0: Node) -> void:
 	var g := _group("Shell", g0)
-	# The ground floor: one tiled slab under the whole mall.
-	_floor("FloorGround", Rect2(BX0, BZ0, BX1 - BX0 + 14.0, BZ1 - BZ0), 0.0, m_tile, g, "tile")
+	# The ground floor: one flush plane - the tiled mall, the dock, the
+	# service corridor's foot, the loading corridor and the garage's lower
+	# deck (Oct 11: those four sat 2 cm proud of the tiles, a lip at each).
+	_bp_ground([
+		["FloorGround", Rect2(BX0, BZ0, BX1 - BX0 + 14.0, BZ1 - BZ0), m_tile, "tile"],
+		["DockFloor", Rect2(60, SF, 66, BZ1 - SF), m_concrete, "concrete"],
+		["CorridorFoot", Rect2(112, 36, 14, 8), m_concrete, "concrete"],
+		["LoadingCorridorFloor", Rect2(80, BZ1, 16, GZ0 - BZ1 + 1.0), m_concrete, "concrete"],
+		["GarageFloor", Rect2(GX0, GZ0 - 1.0, GX1 - GX0, GZ1 - GZ0 + 1.0), m_concrete, "concrete"],
+	], g)
 	# The upper floor round the atrium (holes: the north store's escalator
 	# well, the south ring's balcony gap).
 	_deck("DeckN1", BX0, BZ0, ET, -VZ, UP, g)
@@ -482,12 +552,7 @@ func _shell(g0: Node) -> void:
 	for r: Rect2 in [Rect2(-112, -86, 240, 24), Rect2(-112, -62, 192, 34), Rect2(106, -62, 22, 34),
 			Rect2(-112, -28, 18, 46), Rect2(74, -28, 6, 46), Rect2(106, -28, 22, 46), Rect2(-112, 18, 18, 10), Rect2(74, 18, 54, 10), Rect2(-112, 28, 240, 54)]:
 		_part(_box(Vector3(r.size.x, 1.0, r.size.y)), opaque, Transform3D(Basis.IDENTITY, Vector3(r.get_center().x, ROOF + 0.5, r.get_center().y)))
-	var glass := _mat(Color(0.75, 0.88, 0.95, 0.1), 0.05)
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for r: Rect2 in [Rect2(VX0, -VZ, VX1 - VX0, VZ * 2.0), Rect2(80, -62, 26, 80)]:
-		var pane := _mi("RoofGlass", _box(Vector3(r.size.x, 0.1, r.size.y)), glass, Transform3D(Basis.IDENTITY, Vector3(r.get_center().x, ROOF + 0.2, r.get_center().y)))
-		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_own(pane, g)
+	# (the glass: the barrel vaults over the openings, _glass_roof)
 	# Outer walls, floor to roof (2 thick), with the openings: the service
 	# corridor door (east, upper), the dock's east end (ground), the loading
 	# corridor and the covered walkway (south).
@@ -549,6 +614,10 @@ func _atrium(g0: Node) -> void:
 			[Vector3(VX0 + 0.3, UP - 1.6, 0), Vector3(0.5, 2.2, VZ * 2.0)], [Vector3(VX1 - 0.3, UP - 1.6, 0), Vector3(0.5, 2.2, VZ * 2.0)]]:
 		_part(_box(r[1]), _mat(Color(0.96, 0.93, 0.86), 0.5), Transform3D(Basis.IDENTITY, r[0]))
 		_part(_box((r[1] as Vector3) + Vector3(0.05, -2.05, 0.05)), m_gold, Transform3D(Basis.IDENTITY, (r[0] as Vector3) + Vector3(0, -0.8, 0)))
+		# The concept's balconies: a pink neon line under the fascia, a warm
+		# LED line along its top.
+		_part(_box((r[1] as Vector3) + Vector3(0.12, -2.08, 0.12)), m_neon, Transform3D(Basis.IDENTITY, (r[0] as Vector3) + Vector3(0, -1.08, 0)))
+		_part(_box((r[1] as Vector3) + Vector3(0.1, -2.1, 0.1)), m_led, Transform3D(Basis.IDENTITY, (r[0] as Vector3) + Vector3(0, 1.05, 0)))
 	# The cinema balcony's front (the void edge, 6 m up).
 	_part(_box(Vector3(34.0, BAL - UP, 0.5)), _mat(Color(0.5, 0.12, 0.14), 0.6), Transform3D(Basis.IDENTITY, Vector3(-77, (UP + BAL) * 0.5, -VZ + 0.3)))
 	_glass_roof(g)
@@ -556,20 +625,54 @@ func _atrium(g0: Node) -> void:
 	_hanging_balls(g)
 
 
+## (Oct 11, the concept's atrium) Glass barrel vaults over the atrium and
+## the food court, on white steel ribs (looks only: the roof's collision is
+## the flat box at ROOF). The ribs throw striped shadows down the atrium.
 func _glass_roof(g: Node) -> void:
-	var steel := _mat(Color(0.95, 0.95, 0.93), 0.4, 0.3)
-	var glass := _mat(Color(0.75, 0.88, 0.95, 0.12), 0.05)
+	var steel := _mat(Color(0.96, 0.95, 0.92), 0.35, 0.3)
+	var glass := _mat(Color(0.82, 0.9, 1.0, 0.08), 0.04, 0.1)
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var x := VX0 + 5.0
-	while x < VX1:
-		_part(_box(Vector3(0.45, 0.8, VZ * 2.0)), steel, Transform3D(Basis.IDENTITY, Vector3(x, ROOF + 0.1, 0)))
-		x += 10.0
-	var z := -VZ + 7.0
-	while z < VZ:
-		_part(_box(Vector3(VX1 - VX0, 0.6, 0.35)), steel, Transform3D(Basis.IDENTITY, Vector3((VX0 + VX1) * 0.5, ROOF, z)))
-		z += 14.0
-	for p: Array in [[Vector3(-62, ROOF, 0), 42.0], [Vector3(-12, ROOF, 0), 46.0], [Vector3(38, ROOF, -4), 50.0], [Vector3(93, ROOF, -22), 26.0]]:
-		_pyramid(p[0], p[1], glass, steel, g)
+	_vault(VX0, VX1, 0.0, VZ, 13.0, true, glass, steel, g)
+	_vault(-62.0, 18.0, 93.0, 13.0, 7.0, false, glass, steel, g)
+
+
+## A point on a barrel vault: `t` along it, `ang` round its arc.
+func _vault_pt(t: float, ang: float, mid: float, R: float, cy: float, along_x: bool) -> Vector3:
+	var across := mid + sin(ang) * R
+	var y := cy + cos(ang) * R
+	return Vector3(t, y, across) if along_x else Vector3(across, y, t)
+
+
+## A barrel vault from a0 to a1 along x (or z), centred on `mid` across, half
+## `hw` wide, rising `rise` over the roof line.
+func _vault(a0: float, a1: float, mid: float, hw: float, rise: float, along_x: bool, glass: Material, steel: Material, g: Node) -> void:
+	var R := (hw * hw + rise * rise) / (2.0 * rise)
+	var cy := ROOF + rise - R
+	var amax := asin(hw / R)
+	var n := 18
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in n:
+		var ang0 := lerpf(-amax, amax, float(i) / n)
+		var ang1 := lerpf(-amax, amax, float(i + 1) / n)
+		var q00 := _vault_pt(a0, ang0, mid, R, cy, along_x)
+		var q01 := _vault_pt(a0, ang1, mid, R, cy, along_x)
+		var q10 := _vault_pt(a1, ang0, mid, R, cy, along_x)
+		var q11 := _vault_pt(a1, ang1, mid, R, cy, along_x)
+		for v: Vector3 in [q00, q10, q11, q00, q11, q01]:
+			st.set_normal(Vector3.DOWN)
+			st.add_vertex(v)
+	var pane := _mi("RoofVault", st.commit(), glass)
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(pane, g)
+	var t := a0
+	while t <= a1 + 0.01:
+		for i in n:
+			_rod(_vault_pt(t, lerpf(-amax, amax, float(i) / n), mid, R, cy, along_x), _vault_pt(t, lerpf(-amax, amax, float(i + 1) / n), mid, R, cy, along_x), 0.35, steel)
+		t += 8.0
+	for k in 7:
+		var ang := lerpf(-amax, amax, float(k) / 6.0)
+		_rod(_vault_pt(a0, ang, mid, R, cy, along_x), _vault_pt(a1, ang, mid, R, cy, along_x), 0.2, steel)
 
 
 func _pyramid(base: Vector3, size: float, glass: Material, steel: Material, g: Node) -> void:
@@ -687,7 +790,13 @@ func _cinema(g0: Node) -> void:
 	# deck to ride (T), its front edge a rail lined up with the balcony rail.
 	var mq := _solid_box("Marquee", Vector3(18, 4.5, 8), Transform3D(Basis.IDENTITY, Vector3(-75, BAL + 2.25, -32)), red, g, "metal")
 	mq.set_meta("surface", "metal")
-	_part(_box(Vector3(18.2, 0.3, 8.2)), m_gold, Transform3D(Basis.IDENTITY, Vector3(-75, BAL + 4.35, -32)))
+	# The gold trim round its top edge (Oct 11: it was an 18.2 x 8.2 slab whose
+	# top lay in the marquee's top - they z-fought under the car, the orange
+	# slab with the red flicker), and a steel deck on top.
+	for s2: float in [-1.0, 1.0]:
+		_part(_box(Vector3(18.24, 0.3, 0.12)), m_gold, Transform3D(Basis.IDENTITY, Vector3(-75, BAL + 4.3, -32 + s2 * 4.06)))
+		_part(_box(Vector3(0.12, 0.3, 8.0)), m_gold, Transform3D(Basis.IDENTITY, Vector3(-75 + s2 * 9.06, BAL + 4.3, -32)))
+	_part(_box(Vector3(17.6, 0.02, 7.6)), _bp_surface("diamond", 2.0, 0.35, true, Color(0.85, 0.8, 0.8)), Transform3D(Basis.IDENTITY, Vector3(-75, BAL + 4.512, -32)))
 	_part(_box(Vector3(16, 2.2, 0.1)), _mat(Color(1.0, 0.97, 0.88), 0.4, 0.0, 1.6), Transform3D(Basis.IDENTITY, Vector3(-75, BAL + 2.2, -27.94)))
 	_label("NOW SHOWING", Vector3(-75, BAL + 2.8, -27.85), Vector3(0, 0, 1), 140, Color(0.1, 0.05, 0.05), g)
 	_label("DOUBLE FEATURE  7 : 30", Vector3(-75, BAL + 1.6, -27.85), Vector3(0, 0, 1), 90, Color(0.6, 0.05, 0.1), g)
@@ -891,6 +1000,11 @@ func _concourse(g0: Node) -> void:
 		k += 1
 		x += 4.5
 	_stunt_rail("PlanterRim", "planter_rim", "CENTRAL PLANTER RIM", [Vector3(x0 + 0.4, 1.4, 14.3), Vector3(x1 - 0.4, 1.4, 14.3)], g, INF, true)
+	# Palms along it (the concept's atrium), and in the big planters.
+	for px: float in [-78.0, -54.0, -30.0, -6.0]:
+		_bp_palm(Vector3(px, 1.3, 18.2), 13.0, g)
+	for pp: Vector3 in [Vector3(-40, 1.2, -34), Vector3(-80, 1.2, 34)]:
+		_bp_palm(pp, 11.0, g)
 	# Checkpoint plaques down its face, START and FINISH at the ends.
 	for i in 6:
 		var px := lerpf(x0 + 1.0, x1 - 1.0, float(i) / 5.0)
@@ -1056,6 +1170,20 @@ func _fountain(g0: Node) -> void:
 	_part(_cyl(0.6, 2.4, -1.0, 12), m_stone, Transform3D(Basis.IDENTITY, c + Vector3(0, 4.7, 0)))
 	_part(_cyl(1.8, 0.4, 1.2, 20), m_stone, Transform3D(Basis.IDENTITY, c + Vector3(0, 6.0, 0)))
 	_part(_sphere(0.8, 12), m_gold, Transform3D(Basis.IDENTITY, c + Vector3(0, 7.0, 0)))
+	# Water (the concept's lit fountain): a tall jet out of the top dish and
+	# a ring of arcs falling back into it, looks only.
+	var water := _mat(Color(0.75, 0.92, 1.0, 0.45), 0.05, 0.0, 0.6)
+	water.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var jet := _mi("Jet", _cyl(0.5, 7.0, 0.12, 12), water, Transform3D(Basis.IDENTITY, c + Vector3(0, 9.8, 0)))
+	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(jet, g)
+	for i in 8:
+		var a := TAU * i / 8.0
+		var d := Vector3(cos(a), 0, sin(a))
+		var arc := _mi("JetArc", _cyl(0.12, 2.6, 0.05, 8), water, Transform3D(Basis(Quaternion(Vector3.UP, (d * 0.8 + Vector3.UP).normalized())), c + Vector3(0, 7.4, 0) + d * 1.0))
+		arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(arc, g)
+	_light("FountainGlow", c + Vector3(0, 3.0, 0), Color(0.6, 0.85, 1.0), 1.2, 16.0, g)
 	# The rim lip: round the rim, and at both ends (short of the notch) it
 	# curves in and runs down the bowl (a gold trim line), so a jump or the
 	# pop at its end drops you into the basin, clear of the sculpture.
@@ -1088,6 +1216,7 @@ func _fountain(g0: Node) -> void:
 	for a: float in [deg_to_rad(60.0), deg_to_rad(100.0), deg_to_rad(330.0)]:
 		var p := c + Vector3(cos(a), 0, sin(a)) * (R + 6.0)
 		_planter("CourtPlanter", p, Vector3(3.0, 1.0, 3.0), g, -a)
+		_bp_palm(p + Vector3.UP * 1.0, 10.0, g)
 	_recovery("RecoverFountain", c + Vector3(cos(notch_a), 0, sin(notch_a)) * (R + 6.0), _yaw_to(-Vector3(cos(notch_a), 0, sin(notch_a))), g)
 	_flush_topiary(g)
 
@@ -1138,7 +1267,33 @@ func _center_court(g0: Node) -> void:
 	_bench(Vector3(46, 0, 14), 0.0, g)
 	_bench(Vector3(36, 0, 18), 0.0, g)
 	_cart_kicker("CartCourt", Vector3(10, 0, 32), -PI * 0.5, Color(0.85, 0.75, 0.3), g, "KITES")
+	# The concept's floor: sweeping navy and yellow bands round center court
+	# and down the concourse (paint: looks only).
+	var navy := _mat(Color(0.14, 0.18, 0.4), 0.22, 0.1)
+	var yel := _mat(Color(1.0, 0.74, 0.1), 0.28, 0.0, 0.15)
+	for band: Array in [[FR + 3.6, 1.8, navy], [FR + 5.2, 0.7, yel], [FR + 6.4, 0.35, yel]]:
+		var arc: Array = []
+		for i in 41:
+			var a := lerpf(-0.9, 4.0, float(i) / 40.0)
+			arc.append(FC + Vector3(cos(a), 0, sin(a)) * float(band[0]))
+		_band(arc, float(band[1]), band[2])
+	for off: Array in [[0.0, 1.8, navy], [2.2, 0.7, yel]]:
+		var curve: Array = []
+		var x := -90.0
+		while x <= 14.0:
+			curve.append(Vector3(x, 0, 2.0 + 6.5 * sin(x / 22.0) + float(off[0])))
+			x += 2.5
+		_band(curve, float(off[1]), off[2])
 	_flush_topiary(g)
+
+
+## A painted band along points on the ground floor (looks only).
+func _band(pts: Array, w: float, mat: Material) -> void:
+	for i in pts.size() - 1:
+		var p0: Vector3 = pts[i]
+		var p1: Vector3 = pts[i + 1]
+		var d := p1 - p0
+		_part(_box(Vector3(w, 0.02, d.length() + 0.08)), mat, Transform3D(Basis.looking_at(d.normalized(), Vector3.UP), (p0 + p1) * 0.5 + Vector3.UP * 0.012))
 
 
 # ================================================================ food court
@@ -1210,7 +1365,7 @@ func _food_court(g0: Node) -> void:
 		var a := TAU * i / 8.0
 		var p := cc + Vector3(cos(a) * 4.6, 0, sin(a) * 4.6)
 		_solid_cyl("CarouselPole", 0.18, eave_y - y - 1.0, p + Vector3(0, 1.0 + (eave_y - y - 1.0) * 0.5, 0), m_gold, g)
-		_part(_box(Vector3(0.8, 1.4, 2.4)), _mat(FUN[i % FUN.size()], 0.5), Transform3D(Basis(Vector3.UP, -a), p + Vector3(0, 2.6 + 0.5 * float(i % 2), 0)))
+		_bp_cutout("bp_carousel_horse", p + Vector3(0, 1.5 + 0.5 * float(i % 2), 0), Vector3(cos(a), 0, sin(a)), 2.6, g)
 	var rp := PackedVector3Array()
 	var er := eave_y - y
 	var tr := top_y - y
@@ -1461,7 +1616,6 @@ func _south_store(g0: Node) -> void:
 func _dock(g0: Node) -> void:
 	var g := _group("Dock", g0)
 	var conc := m_concrete
-	_floor("DockFloor", Rect2(60, SF, 66, BZ1 - SF), 0.02, conc, g, "concrete")
 	_wall("DockWallN", true, SF + 0.5, 60.0, BX1, 0.0, UP - 1.0, [], m_cream, g)
 	_shopfronts(Vector3(BX1, 0, SF), Vector3(60, 0, SF), Vector3(0, 0, -1), [], g, 16.0)
 	_solid_box("DockCeilingE", Vector3(16, 1.0, BZ1 - SF + 2.0), Transform3D(Basis.IDENTITY, Vector3(119, UP - 0.5, (SF + BZ1) * 0.5)), m_ceiling, g)
@@ -1509,13 +1663,21 @@ func _dock(g0: Node) -> void:
 	_label("SECURITY", Vector3(110, 5.0, 63.7), Vector3(0, 0, -1), 90, Color(0.2, 0.3, 0.6), g)
 	_light("OfficeLamp", Vector3(114, 5.0, 72), Color(1.0, 0.85, 0.6), 1.4, 12.0, g)
 	# The loading corridor south to the garage (x 80..96, z 80..96).
-	_floor("LoadingCorridorFloor", Rect2(80, BZ1, 16, GZ0 - BZ1 + 1.0), 0.02, conc, g, "concrete")
 	for x: float in [79.5, 96.5]:
 		_solid_box("LoadingWall", Vector3(1.0, 11.0, GZ0 - BZ1 + 2.0), Transform3D(Basis.IDENTITY, Vector3(x, 5.5, (BZ1 + GZ0) * 0.5)), m_cplain, g)
 	_solid_box("LoadingCeiling", Vector3(18, 1.0, GZ0 - BZ1 + 2.0), Transform3D(Basis.IDENTITY, Vector3(88, 10.5, (BZ1 + GZ0) * 0.5)), m_cplain, g)
 	_light("LoadingLight", Vector3(88, 8.5, 88), Color(0.9, 0.95, 1.0), 1.4, 16.0, g)
 	_label("PARKING", Vector3(88, 7.5, BZ1 - 0.2), Vector3(0, 0, -1), 120, Color(1, 0.85, 0.3), g)
 	_light("DockLight1", Vector3(76, 10, 60), Color(0.9, 0.95, 1.0), 1.4, 26.0, g)
+	# (Oct 11, the concept's dock) Hazard paint on the bay's edge, chevron
+	# boards and red-and-white barriers along the east wall, yellow bollards
+	# by the roll-up doors.
+	_part(_box(Vector3(16.04, 0.5, 0.06)), _bp_surface("hazard", 1.2), Transform3D(Basis.IDENTITY, Vector3(70, 1.3, 69.97)))
+	for z: float in [52.0, 70.0]:
+		_bp_cutout("bp_chevron_sign", Vector3(125.9, 1.5, z), Vector3(-1, 0, 0), 2.4, g, false, 0.5)
+	_bp_barrier_line("DockBarriers", Vector3(124.8, 0, 56), Vector3(124.8, 0, 66), g)
+	for x: float in [61.0, 79.0]:
+		_solid_cyl("Bollard", 0.35, 1.6, Vector3(x, 0.8, 79.0), _bp_surface("paint_yellow", 1.0, -1.0, false), g)
 	_light("DockLight2", Vector3(104, 10, 52), Color(0.9, 0.95, 1.0), 1.4, 26.0, g)
 	_recovery("RecoverDock", Vector3(86, 0, 66), PI, g)
 
@@ -1526,9 +1688,11 @@ func _dock(g0: Node) -> void:
 func _service_corridor(g0: Node) -> void:
 	var g := _group("ServiceCorridor", g0)
 	var conc := m_concrete
-	_solid_box("CorridorTop", Vector3(14, UP, 16), Transform3D(Basis.IDENTITY, Vector3(119, UP * 0.5, -32)), conc, g, "concrete")
-	_kicker("CorridorRamp", Vector3(119, 0, 36), 0.0, 60.0, 14.0, UP, conc, g, 0.0, "concrete")
-	_floor("CorridorFoot", Rect2(112, 36, 14, 8), 0.02, conc, g, "concrete")
+	# (Oct 11: both are 13 wide from x 113, inside the east wall (112..114):
+	# at 14 wide from 112 their west faces lay in the wall's inner face and
+	# z-fought with it - Rauel's grainy wedge between the shop fronts.)
+	_solid_box("CorridorTop", Vector3(13, UP, 16), Transform3D(Basis.IDENTITY, Vector3(119.5, UP * 0.5, -32)), conc, g, "concrete")
+	_kicker("CorridorRamp", Vector3(119.5, 0, 36), 0.0, 60.0, 13.0, UP, conc, g, 0.0, "concrete")
 	_wall("CorridorE", false, 127.0, -42.0, SF, 0.0, 25.0, [], m_cplain, g, 2.0)
 	_solid_box("CorridorN", Vector3(16, 25.0, 2.0), Transform3D(Basis.IDENTITY, Vector3(119, 12.5, -41)), m_cplain, g)
 	_solid_box("CorridorCeiling", Vector3(16, 1.0, SF + 42.0), Transform3D(Basis.IDENTITY, Vector3(119, 24.5, (SF - 42.0) * 0.5)), m_cplain, g)
@@ -1538,7 +1702,7 @@ func _service_corridor(g0: Node) -> void:
 	var stripes := _mat(Color(1.0, 0.8, 0.1), 0.6)
 	for z: float in [-20.0, 0.0, 20.0]:
 		_light("CorridorLight", Vector3(119, 22, z), Color(0.9, 0.95, 1.0), 1.3, 20.0, g)
-	_part(_box(Vector3(0.3, 0.05, 60)), stripes, Transform3D(Basis(Vector3.RIGHT, atan2(UP, 60.0)), Vector3(113, UP * 0.5 + 0.05, 6)))
+	_part(_box(Vector3(0.3, 0.05, 60)), stripes, Transform3D(Basis(Vector3.RIGHT, atan2(UP, 60.0)), Vector3(113.6, UP * 0.5 + 0.05, 6)))
 	_part(_box(Vector3(0.3, 0.05, 60)), stripes, Transform3D(Basis(Vector3.RIGHT, atan2(UP, 60.0)), Vector3(125, UP * 0.5 + 0.05, 6)))
 	_label("DOCK", Vector3(126, 18, -26), Vector3(-1, 0, 0), 100, Color(1, 0.85, 0.3), g)
 
@@ -1608,7 +1772,6 @@ func _garage(g0: Node) -> void:
 	var g := _group("Garage", g0)
 	var conc := m_cplain
 	var y1 := UP
-	_floor("GarageFloor", Rect2(GX0, GZ0 - 1.0, GX1 - GX0, GZ1 - GZ0 + 1.0), 0.02, m_concrete, g, "concrete")
 	# The upper deck (a hole for the ramp: x 8..62, z 148..166).
 	for r: Rect2 in [Rect2(GX0, GZ0, GX1 - GX0, 148 - GZ0), Rect2(GX0, 148, 8 - GX0, GZ1 - 148), Rect2(62, 148, GX1 - 62, GZ1 - 148), Rect2(8, 166, 54, GZ1 - 166)]:
 		_deck("GarageDeck", r.position.x, r.position.y, r.end.x, r.end.y, y1, g, conc, "concrete", false)

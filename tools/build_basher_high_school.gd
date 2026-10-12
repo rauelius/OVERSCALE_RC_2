@@ -1,4 +1,4 @@
-extends "res://tools/arena_kit.gd"
+extends "res://tools/basher_kit.gd"
 ## Basher Park level 2: Meriden Spartans High School (Rauel's design doc,
 ## level 2; concept art direction B2: early evening, warm sun behind the
 ## stadium stands, crimson and gold Spartans colours, red brick).
@@ -15,6 +15,11 @@ extends "res://tools/arena_kit.gd"
 ## Scale: the doc's 110 x 90 m, about 2.5 times over (the interiors are
 ## sized for the features), built straight in world metres (no group scale).
 ## North is -z.
+## Oct 11 (Rauel's concept art, tools/basher_kit.gd): golden hour under the
+## concept's sunset sky, Spartan banners and helmet crests, autumn trees,
+## red bleachers and lockers, terrazzo halls, kit ramps and coping; the
+## floors meet flush (lawn, paving, track and turf used to sit a few cm
+## apart: a lip at every change of surface).
 ## Run: godot --headless --path . --script res://tools/build_basher_high_school.gd
 
 const FC := Vector3(0, 0, -2)          # the dry fountain's centre
@@ -63,9 +68,10 @@ func _configure() -> void:
 	ARENA = true
 	USE_TERRAIN = false
 	# Early evening: the sun low in the south-west, behind the stadium stands.
-	SUN = {"color": Color(1.0, 0.82, 0.6), "energy": 1.2, "rot": Vector3(-17, 330, 0)}
-	SKY = {"top": Color(0.32, 0.45, 0.72), "horizon": Color(0.95, 0.78, 0.6), "ground": Color(0.25, 0.3, 0.2)}
-	LOOK = {"sky": "table_mountain_2_puresky", "sky_energy": 1.2, "warmth": 0.85, "sun_el": 17.0, "min_sun": 17.0, "haze": 0.0006, "saturation": 1.2}
+	SUN = {"color": Color(1.0, 0.78, 0.5), "energy": 1.2, "rot": Vector3(-15, 330, 0)}
+	SKY = {"top": Color(0.32, 0.45, 0.72), "horizon": Color(1.0, 0.7, 0.45), "ground": Color(0.25, 0.3, 0.2)}
+	LOOK = {"sky": "table_mountain_2_puresky", "sky_energy": 1.2, "warmth": 0.9, "sun_el": 15.0, "min_sun": 15.0, "haze": 0.0004, "saturation": 1.2,
+		"sun_energy": 2.2, "ambient": 0.75}
 
 
 func _features() -> void:
@@ -88,16 +94,47 @@ func _features() -> void:
 	_outside(g)
 	_collectibles(g)
 	_flush(g)
+	_bp_flush()
+	_bp_sky("bp_sky_sunset", 0.25, 1.2)
+	_bp_env({"glow": 0.55, "glow_bloom": 0.03, "glow_threshold": 1.2, "fog_color": Color(0.95, 0.66, 0.45), "fog_sun_scatter": 0.2,
+		"ambient_color": Color(1.0, 0.72, 0.52), "sky_contribution": 0.55, "contrast": 1.1, "exposure": 0.95})
 	var start := Marker3D.new()
 	start.name = "Start"
 	start.transform = Transform3D(Basis(Vector3.UP, 0.0), Vector3(0, 9.0 + 0.6, 74))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "high_school", "level_name": "Meriden Spartans High School", "target_score": 15000,
+		"level_id": "high_school", "bounds_polygon": PackedVector2Array([Vector2(-115, -155), Vector2(215, -155), Vector2(215, 240), Vector2(-115, 240)]), "level_name": "Meriden Spartans High School", "target_score": 15000,
 		"music_track": "stadium", "start_path": NodePath("../Start"), "kill_height": -20.0})
 
 
 # ---------------------------------------------------------------- helpers
+## (Oct 11) A light budget for split screen (about 30 a park with the 9
+## pickups' glows and the 4 stadium spots; it had 38): every other street
+## lamp and hall light, three of the gym's and the cafeteria's five, the
+## small trophy / bus-seat ones go (their glow is emissive); the kept ones
+## reach a little further.
+var _light_n := {}
+func _light(node_name: String, pos: Vector3, color: Color, energy: float, rng_m: float, parent: Node) -> OmniLight3D:
+	var k := int(_light_n.get(node_name, 0))
+	_light_n[node_name] = k + 1
+	var keep := true
+	match node_name:
+		"LampLight", "HallLight":
+			keep = k % 2 == 0
+		"GymLight":
+			keep = k == 0 or k == 3 or k == 4
+		"CafeLight":
+			keep = k == 0 or k == 3 or k == 4
+		"LotLight":
+			keep = k != 1
+		"TrophyLight":
+			keep = false
+	if node_name.ends_with("SeatLight"):
+		keep = false
+	if not keep:
+		return null
+	return super(node_name, pos, color, energy * 1.15, rng_m * 1.3, parent)
+
 func _shader(path: String, params: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(path)
@@ -113,13 +150,14 @@ func _mats() -> void:
 	m_granite = _shader("res://shaders/stone_blocks.gdshader", {"stone_a": Color(0.74, 0.72, 0.7), "stone_b": Color(0.62, 0.6, 0.58), "joint": Color(0.42, 0.4, 0.38), "block": Vector2(2.4, 1.0), "joint_w": 0.06})
 	m_lawn = _shader("res://shaders/lawn.gdshader", {"grass_a": Color(0.36, 0.56, 0.2), "grass_b": Color(0.25, 0.43, 0.13), "stripe": 16.0})
 	m_turf = _shader("res://shaders/lawn.gdshader", {"grass_a": Color(0.25, 0.62, 0.22), "grass_b": Color(0.18, 0.5, 0.16), "stripe": 8.0})
-	m_tile = _shader("res://shaders/grid.gdshader", {"base_color": Color(0.86, 0.84, 0.78), "line_color": Color(0.5, 0.5, 0.48), "cell_size": 1.8, "line_width": 0.05})
+	# (the locker hall: the concept's terrazzo, crimson and gold chips)
+	m_tile = _shader("res://shaders/mall_floor.gdshader", {"tile": 2.4, "base": Color(0.86, 0.82, 0.76), "c1": Color(0.62, 0.1, 0.13), "c2": Color(0.95, 0.72, 0.22), "c3": Color(0.82, 0.78, 0.72), "c4": Color(0.75, 0.7, 0.64), "grout": Color(0.62, 0.58, 0.54), "coloured": 0.25})
 	m_basin = _shader("res://shaders/grid.gdshader", {"base_color": Color(0.45, 0.66, 0.78), "line_color": Color(0.92, 0.94, 0.95), "cell_size": 1.0, "line_width": 0.06})
 	m_cafe_floor = _shader("res://shaders/mall_floor.gdshader", {"tile": 2.4, "base": Color(0.84, 0.86, 0.88), "c1": Color(0.6, 0.12, 0.16), "c2": Color(0.95, 0.74, 0.25), "c3": Color(0.7, 0.75, 0.8), "c4": Color(0.62, 0.66, 0.72), "grout": Color(0.6, 0.62, 0.64), "coloured": 0.22})
 	m_concrete = _mat(Color(0.74, 0.73, 0.7), 0.88)
 	m_roofdeck = _shader("res://shaders/stone_blocks.gdshader", {"stone_a": Color(0.72, 0.71, 0.68), "stone_b": Color(0.64, 0.63, 0.6), "joint": Color(0.42, 0.41, 0.4), "block": Vector2(2.4, 2.4), "joint_w": 0.07})
-	m_asphalt = _tex_mat(Color(0.3, 0.3, 0.32), "asphalt", 0.08, 0.9)
-	m_wood_floor = _tex_mat(Color(0.98, 0.72, 0.42), "planks", 0.3, 0.42)
+	m_asphalt = _bp_surface("asphalt", 4.0, 0.55, true, Color(0.9, 0.9, 0.92))
+	m_wood_floor = _tex_mat(Color(0.98, 0.72, 0.42), "planks", 0.3, 0.22)
 	m_track = _tex_mat(Color(0.72, 0.22, 0.15), "sand", 0.25, 0.95)
 	m_trim = _mat(Color(0.92, 0.88, 0.78), 0.7)
 	m_crimson = _mat(Color(0.6, 0.06, 0.11), 0.6)
@@ -131,7 +169,7 @@ func _mats() -> void:
 	m_bus = _mat(Color(1.0, 0.7, 0.05), 0.45, 0.15)
 	m_bronze = _mat(Color(0.55, 0.36, 0.2), 0.4, 0.75)
 	m_mat_blue = _mat(Color(0.16, 0.34, 0.78), 0.75)
-	m_laminate = _mat(Color(0.86, 0.8, 0.68), 0.5)
+	m_laminate = _mat(Color(0.72, 0.12, 0.14), 0.35, 0.1)
 	m_bench_wood = _tex_mat(Color(0.8, 0.55, 0.32), "planks", 0.4, 0.7)
 	# The batched kinds.
 	var unit := _box(Vector3.ONE)
@@ -158,7 +196,8 @@ func _mats() -> void:
 	_reg("Vent", unit, _mat(Color(0.12, 0.08, 0.08), 0.8), false)
 	_reg("LampPanel", unit, _mat(Color(1.0, 0.92, 0.78), 0.3, 0.0, 2.2), false)
 	_reg("CoolPanel", unit, _mat(Color(0.88, 0.95, 1.0), 0.3, 0.0, 2.2), false)
-	_reg("Plank", unit, _tex_mat(Color(0.95, 0.72, 0.45), "planks", 0.5, 0.5))
+	_reg("Plank", unit, _bp_surface("paint_red", 2.0, 0.45, true, Color(0.95, 0.85, 0.85)))
+	_reg("SeatRed", unit, _bp_surface("paint_red", 2.0, 0.45, true, Color(0.95, 0.85, 0.85)))
 	_reg("Concrete", unit, m_concrete)
 	_reg("Post", _cyl(1.0, 1.0, -1.0, 8), m_steel)
 	_reg("AluPost", _cyl(1.0, 1.0, -1.0, 8), m_alu)
@@ -185,10 +224,40 @@ func _flush(parent: Node) -> void:
 		var e: Array = _sc[k]
 		if not (e[2] as Array).is_empty():
 			_scatter(k, e[0], e[1], e[2], [], g, bool(e[3]))
-	if not _tree_xf.is_empty():
-		_kit_scatter("Trees", KIT_ROUND, _tree_xf, [], g, 1.0, true)
-	if not _tree_far.is_empty():
-		_kit_scatter("FarTrees", KIT_ROUND, _tree_far, [], g, 1.0, true, false)
+	# Autumn trees (the concept: orange, red, gold, a few still green).
+	for xf: Transform3D in _tree_xf:
+		_autumn_tree(xf, g, true)
+	for xf: Transform3D in _tree_far:
+		_autumn_tree(xf, g, false)
+
+
+var _leaf_mats: Array = []
+## An autumn tree (looks only: the solid trunk is _tree's): a trunk and a
+## few leafy blobs in fall colours, batched. `xf`: the old kit tree's
+## transform (its scale = the height).
+func _autumn_tree(xf: Transform3D, g: Node, near: bool) -> void:
+	if _leaf_mats.is_empty():
+		for c: Color in [Color(0.95, 0.42, 0.08), Color(0.85, 0.18, 0.08), Color(0.98, 0.7, 0.12), Color(0.55, 0.62, 0.15), Color(0.9, 0.55, 0.1)]:
+			var m := _mat(c, 0.85)
+			m.albedo_texture = _bp_tex("bp_grass")
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = true
+			m.uv1_scale = Vector3.ONE * 0.5
+			_leaf_mats.append(m)
+		_bp_mat_cache["bark"] = _mat(Color(0.3, 0.2, 0.13), 0.9)
+	var h := xf.basis.get_scale().y
+	var p := xf.origin
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = int(absf(p.x * 13.0 + p.z * 7.0))
+	_bp_put(_bp_unit_mesh("cyl8"), _bp_mat_cache["bark"], g, Transform3D(Basis.from_scale(Vector3(0.09 * h, 0.55 * h, 0.09 * h)), p + Vector3.UP * 0.27 * h))
+	var pick: Material = _leaf_mats[r2.randi() % _leaf_mats.size()]
+	var blobs := 4 if near else 2
+	for k in blobs:
+		var a := r2.randf() * TAU
+		var off := Vector3(cos(a), 0, sin(a)) * h * r2.randf_range(0.0, 0.16)
+		var sz := h * r2.randf_range(0.32, 0.42)
+		var m2: Material = pick if r2.randf() < 0.7 else _leaf_mats[r2.randi() % _leaf_mats.size()]
+		_bp_put(_bp_unit_mesh("sphere"), m2, g, Transform3D(Basis.from_scale(Vector3(sz, sz * 0.85, sz)), p + off + Vector3.UP * h * r2.randf_range(0.62, 0.8)), Color.WHITE, near)
 
 
 ## A unit-box transform: centre, size, turned by `b`.
@@ -325,25 +394,46 @@ func _chevrons(at: Vector3, d: Vector3, n: int, key := "GoldPaint") -> void:
 
 
 # ---------------------------------------------------------------- ground
+## (Oct 11) One flush plane (it used to be boxes: the outer lawn 5 cm under
+## everything, the track 4 cm and the turf 6 cm over the field: a lip at
+## every change of surface, and the car slipped crossing them mid-drift).
+## The track and the turf are laid in here too (see _field).
 func _ground(g0: Node) -> void:
 	var g := _group("Ground", g0)
-	_floor("OuterLawn", Rect2(-320, -320, 760, 760), -0.05, m_lawn, g, "grass")
-	_floor("Courtyard", Rect2(-50, -25, 100, 83), 0.0, m_paving, g, "concrete")
-	_floor("WalkW", Rect2(-50, 58, 20, 54), 0.0, m_paving, g, "concrete")
-	_floor("WalkE", Rect2(30, 58, 20, 54), 0.0, m_paving, g, "concrete")
-	_floor("PlazaPath", Rect2(-30, 93, 60, 7), 0.0, m_paving, g, "concrete")
-	_floor("PlazaPath2", Rect2(-4, 100, 8, 12), 0.0, m_paving, g, "concrete")
-	_floor("GymFloor", Rect2(-70, -120, 75, 95), 0.0, m_wood_floor, g, "wood")
-	_floor("HallFloor", Rect2(5, -70, 55, 16), 0.0, m_tile, g, "tile")
-	_floor("CafeFloor", Rect2(60, -85, 60, 70), 0.0, m_cafe_floor, g, "tile")
-	_floor("Parking", Rect2(120, -125, 80, 110), 0.0, m_asphalt, g, "asphalt")
-	_floor("BusLoop", Rect2(60, -15, 140, 77), 0.0, m_asphalt, g, "asphalt")
-	_floor("FieldBase", Rect2(-100, 112, 200, 116), 0.0, m_lawn, g, "grass")
-	# The path from the bus loop to the track (south-west across the lawn).
-	var a := Vector3(86, 0, 62)
-	var b := Vector3(62, 0, 112)
-	var d := b - a
-	_solid_box("BusPath", Vector3(10, 1.0, d.length()), Transform3D(Basis.looking_at(d.normalized(), Vector3.UP), (a + b) * 0.5 + Vector3(0, -0.488, 0)), m_paving, g, "concrete")
+	var a := Vector2(86, 62)
+	var b := Vector2(62, 112)
+	var d := (b - a).normalized()
+	var n := Vector2(-d.y, d.x) * 5.0
+	var path := PackedVector2Array([a + n, b + n, b - n, a - n])
+	var track: Array = [Rect2(-55, 118, 90, 12), Rect2(-55, 174, 90, 12)]
+	for side: float in [-1.0, 1.0]:
+		var c := Vector2(35, 152) if side > 0.0 else Vector2(-55, 152)
+		var ring := PackedVector2Array()
+		for i in 21:
+			var ang := -PI * 0.5 + PI * float(i) / 20.0
+			ring.append(c + Vector2(cos(ang) * side, sin(ang)) * 34.0)
+		for i in 21:
+			var ang := PI * 0.5 - PI * float(i) / 20.0
+			ring.append(c + Vector2(cos(ang) * side, sin(ang)) * 22.0)
+		track.append(ring)
+	_bp_ground([
+		["OuterLawn", Rect2(-320, -320, 760, 760), m_lawn, "grass"],
+		["FieldBase", Rect2(-100, 112, 200, 116), m_lawn, "grass"],
+		["Courtyard", Rect2(-50, -25, 100, 83), m_paving, "concrete"],
+		["WalkW", Rect2(-50, 58, 20, 54), m_paving, "concrete"],
+		["WalkE", Rect2(30, 58, 20, 54), m_paving, "concrete"],
+		["PlazaPath", Rect2(-30, 93, 60, 7), m_paving, "concrete"],
+		["PlazaPath2", Rect2(-4, 100, 8, 12), m_paving, "concrete"],
+		["GymFloor", Rect2(-70, -120, 75, 95), m_wood_floor, "wood"],
+		["HallFloor", Rect2(5, -70, 55, 16), m_tile, "tile"],
+		["CafeFloor", Rect2(60, -85, 60, 70), m_cafe_floor, "tile"],
+		["Parking", Rect2(120, -125, 80, 110), m_asphalt, "asphalt"],
+		["BusLoop", Rect2(60, -15, 140, 77), m_asphalt, "asphalt"],
+		["BusPath", path, m_paving, "concrete"],
+		["Track", track, m_track, "asphalt"],
+		["Turf", Rect2(-50, 136, 80, 32), m_turf, "carpet"],
+		["StandsApron", Rect2(-50, 186.5, 80, 3.5), m_concrete, "concrete"],
+	], g)
 
 
 # ---------------------------------------------------------------- buildings
@@ -400,14 +490,18 @@ func _buildings(g0: Node) -> void:
 	for p: Vector3 in [Vector3(-61, 15.6, 0), Vector3(-60, 15.6, 30), Vector3(30, 15.6, -40), Vector3(55, 15.6, 20), Vector3(-30, 25, -70), Vector3(-5, 25, -100), Vector3(90, 14.4, -50)]:
 		_bx("AirHandler", p.x - 2.5, p.x + 2.5, p.y, p.y + 2.4, p.z - 3.5, p.z + 3.5, m_alu, g, "metal")
 		_put("Dark", _bxf(p + Vector3(0, 2.45, 0), Vector3(3.6, 0.1, 3.6)))
-	# Crimson banners on the courtyard walls.
+	# Spartan banners on the courtyard walls (the concept's crimson pennants
+	# with the gold helmet), on a gold rod.
 	for z: float in [-10.0, 14.0, 38.0]:
 		for s: float in [-1.0, 1.0]:
 			var x := s * 49.9
-			_put("Crimson", _bxf(Vector3(x, 10.0, z), Vector3(0.12, 7.0, 3.2)))
-			_put("Gold", _bxf(Vector3(x - s * 0.03, 10.0, z), Vector3(0.1, 7.3, 3.5)))
-			_put("Gold", _bxf(Vector3(x - s * 0.1, 11.2, z), Vector3(0.1, 1.6, 1.6), Basis(Vector3.RIGHT, PI * 0.25)))
-			_label("SPARTANS", Vector3(x - s * 0.15, 8.4, z), Vector3(-s, 0, 0), 46, Color(1.0, 0.85, 0.4), g)
+			_bp_cutout("bp_spartan_banner", Vector3(x - s * 0.12, 6.4, z), Vector3(-s, 0, 0), 7.6, g)
+			_put("Gold", _bxf(Vector3(x - s * 0.2, 14.05, z), Vector3(0.2, 0.2, 4.4)))
+	# Banners on the outside walls too: the entrance block and the wings.
+	for x: float in [-22.0, 22.0]:
+		_bp_cutout("bp_spartan_banner", Vector3(x, 1.6, 86.18), Vector3(0, 0, 1), 6.4, g)
+	for z: float in [0.0, 30.0]:
+		_bp_cutout("bp_spartan_banner", Vector3(60.18, 5.0, z), Vector3(1, 0, 0), 8.0, g)
 
 
 # ---------------------------------------------------------------- entrance roof (start)
@@ -427,7 +521,8 @@ func _entrance_roof(g0: Node) -> void:
 	_solid_cyl("FlagPole", 0.3, 26.0, pole + Vector3(0, 13.8, 0), m_alu, g)
 	_own(_mi("FlagBall", _sphere(0.6, 10), m_gold, Transform3D(Basis.IDENTITY, pole + Vector3(0, 27.4, 0))), g)
 	_put("Crimson", _bxf(pole + Vector3(4.6, 23.6, 0), Vector3(8.6, 5.2, 0.1)))
-	_put("Gold", _bxf(pole + Vector3(4.6, 23.6, 0), Vector3(3.0, 3.0, 0.14), Basis(Vector3.BACK, PI * 0.25)))
+	for fs: float in [-1.0, 1.0]:
+		_bp_cutout("bp_spartan_logo", pole + Vector3(4.6, 21.8, fs * 0.07), Vector3(0, 0, fs), 3.6, g)
 	# Bike racks on the right: two long rails toward the access ramp (the
 	# learning line: lock one, jump off its end, flip, land on the ramp).
 	var rail_mat := _mat(Color(0.2, 0.42, 0.8), 0.35, 0.6)
@@ -468,7 +563,7 @@ func _courtyard(g0: Node) -> void:
 		var T := 6.0
 		var at := lip - d * (L + T)
 		var yaw := _yaw_to(d)
-		_kicker("Planter%d" % int(th), at, yaw, L, 9.0, 2.2, m_brick, g, T, "concrete")
+		_bp_dress(_kicker("Planter%d" % int(th), at, yaw, L, 9.0, 2.2, m_brick, g, T, "concrete"), m_paving, m_brick, 3.0)
 		# Flower beds along its sides (solid beds, flowers on top).
 		var side := Vector3.UP.cross(d).normalized()
 		for s: float in [-1.0, 1.0]:
@@ -479,6 +574,16 @@ func _courtyard(g0: Node) -> void:
 				_put("Flower" if k % 2 == 0 else "FlowerR", Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(0.35, 0.55)), fp))
 				_put("Hedge", _bxf(fp + Vector3(0, -0.2, 0), Vector3(1.3, 0.35, 1.6), Basis(Vector3.UP, yaw)))
 		_chevrons(at - d * 2.0, d, 2)
+	# The concept's painted bands round the fountain: crimson and gold arcs.
+	for ring: Array in [[15.4, "CrimsonPaint", 0.7], [16.5, "GoldPaint", 0.35], [19.5, "CrimsonPaint", 0.35]]:
+		var rr: float = ring[0]
+		var segs := 48
+		for i in segs:
+			var a0 := TAU * float(i) / float(segs)
+			var a1 := TAU * float(i + 1) / float(segs)
+			var p0 := FC + Vector3(cos(a0), 0, sin(a0)) * rr
+			var p1 := FC + Vector3(cos(a1), 0, sin(a1)) * rr
+			_put(String(ring[1]), _bxf((p0 + p1) * 0.5 + Vector3.UP * 0.012, Vector3(float(ring[2]), 0.02, p0.distance_to(p1) + 0.05), Basis.looking_at((p1 - p0).normalized(), Vector3.UP)))
 	# Benches round the fountain, pinwheeled: each on the line you leave the
 	# rim along (grind the lip, jump: onto a bench rail).
 	for psi: float in [8.0, 172.0]:
@@ -699,7 +804,7 @@ func _gym(g0: Node) -> void:
 	_bx("HoopPost", -67.2, -65.8, 2.0, 15.0, -74.7, -73.3, m_steel, g, "metal")
 	_bx("HoopArm", -66.5, -60.4, 13.8, 14.8, -74.6, -73.4, m_steel, g, "metal")
 	_hoop("WestHoop", "hoop_west", "HOOP RIM", Vector3(-58.6, 10.8, -74), Vector3(1, 0, 0), g)
-	_kicker("HoopTakeoff", Vector3(-35, 0, -74), PI * 0.5, 9.0, 6.0, 2.5, m_mat_blue, g, 0.0, "wood")
+	_bp_kicker("HoopTakeoff", Vector3(-35, 0, -74), PI * 0.5, 9.0, 6.0, 2.5, g, 0.0, "wood")
 	_chevrons(Vector3(-32, 0, -74), Vector3(-1, 0, 0), 3, "CrimsonPaint")
 	# The east hoop, on a wall frame over the court's end.
 	_bx("EastHoopFrame", -1.8, 5, 13.6, 14.6, -74.6, -73.4, m_steel, g, "metal")
@@ -725,10 +830,17 @@ func _gym(g0: Node) -> void:
 	_label("HOME  48", Vector3(-11, 16.0, -27.15), Vector3(0, 0, -1), 130, Color(1.0, 0.35, 0.2), g)
 	_label("GUEST 45", Vector3(2, 16.0, -27.15), Vector3(0, 0, -1), 130, Color(1.0, 0.8, 0.25), g)
 	_label("SPARTANS", Vector3(-5, 14.0, -27.15), Vector3(0, 0, -1), 70, Color(0.95, 0.95, 0.9), g)
-	for z: float in [-112.0, -104.0, -66.0, -58.0, -50.0, -42.0]:
-		_put("Crimson", _bxf(Vector3(-69.9, 13.6, z), Vector3(0.1, 4.6, 3.6)))
-		_put("Gold", _bxf(Vector3(-69.85, 11.6, z), Vector3(0.1, 0.5, 3.6)))
-		_put("Gold", _bxf(Vector3(-69.84, 14.2, z), Vector3(0.1, 1.4, 1.4), Basis(Vector3.RIGHT, PI * 0.25)))
+	for z: float in [-112.0, -100.0, -66.0, -56.0, -46.0, -36.0]:
+		_bp_cutout("bp_spartan_banner", Vector3(-69.85, 9.6, z), Vector3(1, 0, 0), 7.4, g)
+	for bxv: float in [-60.0, -46.0, -18.0, -4.0]:
+		_bp_cutout("bp_spartan_banner", Vector3(bxv, 13.0, -119.85), Vector3(0, 0, 1), 7.0, g)
+	# The centre circle's helmet, the stage backdrop's.
+	var logo_q := QuadMesh.new()
+	logo_q.size = Vector2(8.0, 8.0)
+	var lg := _mi("CourtLogo", logo_q, _bp_sprite_mat("bp_spartan_logo"), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-33, 0.035, -74)))
+	lg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(lg, g)
+	_bp_cutout("bp_spartan_logo", Vector3(-39, 7.0, -119.2), Vector3(0, 0, 1), 9.0, g, false, 0.25)
 	_audio_zone("GymEcho", Vector3(-32, 10, -73), Vector3(74, 22, 94), ["echo"], g)
 	_recovery("RecoverGym", Vector3(-12, 0, -64), PI * 0.5, g)
 
@@ -843,8 +955,8 @@ func _bleachers(nm: String, x0: float, x1: float, z0: float, z1: float, h: float
 			break
 		if solid:
 			_put("Concrete", _bxf(Vector3(cx, yk * 0.5 - 0.02, zk + tread * 0.5), Vector3(w, yk - 0.04, tread)))
-			# The aluminium seat plank at the nosing.
-			_put("Alu", _bxf(Vector3(cx, yk - 0.08, zk + tread * 0.35), Vector3(w - 0.2, 0.16, tread * 0.6)))
+			# The seat plank at the nosing (red: the concept's stands).
+			_put("SeatRed", _bxf(Vector3(cx, yk - 0.08, zk + tread * 0.35), Vector3(w - 0.2, 0.16, tread * 0.6)))
 		else:
 			_put("Plank", _bxf(Vector3(cx, yk - 0.12, zk + tread * 0.5), Vector3(w, 0.24, tread)))
 			_put("Steel", _bxf(Vector3(cx, yk - rise * 0.5, zk + 0.05), Vector3(w, rise, 0.08)))
@@ -915,6 +1027,9 @@ func _locker_hall(g0: Node) -> void:
 	_bx("TrophyBase", 20, 28, 0, 1.0, -56.2, -54, _mat(Color(0.36, 0.22, 0.12), 0.6), g, "wood")
 	_bx("TrophyTop", 20, 28, 5.5, ly, -56.2, -54, _mat(Color(0.36, 0.22, 0.12), 0.6), g, "wood")
 	_bx("TrophyBack", 20, 28, 1.0, 5.5, -54.6, -54, _mat(Color(0.5, 0.06, 0.1), 0.9), g)
+	var tq := QuadMesh.new()
+	tq.size = Vector2(8.0, 4.5)
+	_own(_mi("TrophyArt", tq, _bp_mat("bp_trophy_case", Color.WHITE, 0.0, 0.4, 0.0, true, 0.3), Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), Vector3(24, 3.25, -54.62))), g)
 	_solid_box("TrophyGlass", Vector3(8.0, 4.5, 0.1), Transform3D(Basis.IDENTITY, Vector3(24, 3.25, -56.15)), _mat(Color(0.7, 0.85, 0.95, 0.25), 0.05, 0.3), g, "glass")
 	for k in 3:
 		_put("Trim", _bxf(Vector3(24, 1.05 + float(k) * 1.5, -55.4), Vector3(7.8, 0.08, 1.4)))
@@ -923,30 +1038,29 @@ func _locker_hall(g0: Node) -> void:
 			_own(_mi("Cup", _cyl(0.25, 0.9, 0.45, 10), m_gold, Transform3D(Basis.IDENTITY, cp + Vector3(0, 0.45, 0))), g)
 	_light("TrophyLight", Vector3(24, 4.8, -55.3), Color(1.0, 0.9, 0.7), 1.4, 6.0, g)
 	_label("CHAMPIONS", Vector3(24, 6.0, -56.25), Vector3(0, 0, -1), 50, Color(1.0, 0.85, 0.4), g)
-	# Locker doors (alternating crimson and gold), vents, handles.
-	var x := x0 + 0.85
-	var i := 0
-	while x < x1 - 0.5:
-		for side: float in [-1.0, 1.0]:
-			var zf := -67.8 + 0.04 if side < 0.0 else -56.2 - 0.04
-			if side < 0.0 and x > 29.6 and x < 36.4:
-				continue
-			if side > 0.0 and x > 19.6 and x < 28.4:
-				continue
-			_put("LockerRed" if i % 2 == 0 else "LockerGold", _bxf(Vector3(x, ly * 0.5, zf), Vector3(1.5, ly - 0.3, 0.06)))
-			for v in 3:
-				_put("Vent", _bxf(Vector3(x, ly - 0.7 - float(v) * 0.3, zf - side * 0.04), Vector3(1.0, 0.08, 0.04)))
-			_put("Steel", _bxf(Vector3(x + 0.5, ly * 0.45, zf - side * 0.06), Vector3(0.12, 0.6, 0.08)))
-		x += 1.6
-		i += 1
+	# The locker doors: the concept's red lockers (props sheet), 1.6 m a
+	# door, on the banks' fronts; a gold helmet every few bays.
+	for seg: Array in [[x0, 30.0, -67.8 + 0.03, 1.0], [36.0, x1, -67.8 + 0.03, 1.0], [x0, 20.0, -56.2 - 0.03, -1.0], [28.0, x1, -56.2 - 0.03, -1.0]]:
+		var xa: float = seg[0]
+		var xb: float = seg[1]
+		var fz: float = seg[3]
+		var q := QuadMesh.new()
+		q.size = Vector2(xb - xa, ly - 0.2)
+		var mat := _bp_mat("bp_lockers", Color(1.05, 1.0, 1.0), 0.0, 0.35, 0.35).duplicate() as StandardMaterial3D
+		mat.uv1_scale = Vector3((xb - xa) / 6.4, 1.0, 1.0)
+		_own(_mi("Lockers", q, mat, Transform3D(Basis.looking_at(Vector3(0, 0, -fz), Vector3.UP), Vector3((xa + xb) * 0.5, (ly - 0.2) * 0.5 + 0.05, float(seg[2])))), g)
+		var lx := xa + 4.0
+		while lx < xb - 3.0:
+			_bp_cutout("bp_spartan_logo", Vector3(lx, 2.4, float(seg[2]) + fz * 0.02), Vector3(0, 0, fz), 2.6, g)
+			lx += 9.6
 	# The locker tops: one continuous rail each side.
 	_stunt_rail("LockerRailN", "locker_n", "LOCKER TOP", [Vector3(x0 + 0.3, ly + 0.1, -67.95), Vector3(x1 - 0.3, ly + 0.1, -67.95)], g, INF, false, m_alu, 0.08)
 	_stunt_rail("LockerRailS", "locker_s", "LOCKER TOP", [Vector3(x0 + 0.3, ly + 0.1, -56.05), Vector3(x1 - 0.3, ly + 0.1, -56.05)], g, INF, false, m_alu, 0.08)
 	# Two small kickers angled at the locker tops.
 	var fa := Vector3(cos(deg_to_rad(12.0)), 0, -sin(deg_to_rad(12.0)))
 	var fb := Vector3(cos(deg_to_rad(12.0)), 0, sin(deg_to_rad(12.0)))
-	_kicker("LockerKickerN", Vector3(14, 0, -61), _yaw_to(fa), 8.0, 5.0, 2.0, m_mat_blue, g, 0.0, "tile")
-	_kicker("LockerKickerS", Vector3(38, 0, -63), _yaw_to(fb), 8.0, 5.0, 2.0, m_mat_blue, g, 0.0, "tile")
+	_bp_kicker("LockerKickerN", Vector3(14, 0, -61), _yaw_to(fa), 8.0, 5.0, 2.0, g, 0.0, "wood")
+	_bp_kicker("LockerKickerS", Vector3(38, 0, -63), _yaw_to(fb), 8.0, 5.0, 2.0, g, 0.0, "wood")
 	# Ceiling lights, banners.
 	var lx := 10.0
 	while lx < 58.0:
@@ -1036,11 +1150,13 @@ func _cafeteria(g0: Node) -> void:
 	# (little takeoffs) round them.
 	for k in 4:
 		var vz := -83.0 + float(k) * 3.0
-		_bx("Vending", 116.4, 120, 0, 8.6, vz - 1.4, vz + 1.4, _mat([Color(0.8, 0.1, 0.1), Color(0.15, 0.3, 0.75), Color(0.9, 0.55, 0.1), Color(0.2, 0.55, 0.3)][k], 0.4, 0.3), g, "metal")
-		_put("WinLit", _bxf(Vector3(116.35, 5.0, vz), Vector3(0.08, 5.0, 2.0)))
+		_bx("Vending", 116.4, 120, 0, 8.6, vz - 1.4, vz + 1.4, _mat([Color(0.7, 0.08, 0.1), Color(0.12, 0.12, 0.13), Color(0.7, 0.08, 0.1), Color(0.12, 0.12, 0.13)][k], 0.4, 0.3), g, "metal")
+		var vq := QuadMesh.new()
+		vq.size = Vector2(2.7, 8.4)
+		_own(_mi("VendingFront", vq, _bp_mat("bp_vending", Color.WHITE, 0.0, 0.3, 0.2, true, 0.35), Transform3D(Basis.looking_at(Vector3(1, 0, 0), Vector3.UP), Vector3(116.37, 4.3, vz))), g)
 	var crate := _mat(Color(0.95, 0.5, 0.1), 0.7)
-	_kicker("CrateKickN", Vector3(106, 0, -70), 0.0, 4.0, 4.0, 1.4, crate, g, 0.0, "wood")
-	_kicker("CrateKickS", Vector3(100, 0, -84), PI, 4.0, 4.0, 1.4, crate, g, 0.0, "wood")
+	_bp_kicker("CrateKickN", Vector3(106, 0, -70), 0.0, 4.0, 4.0, 1.4, g, 0.0, "wood")
+	_bp_kicker("CrateKickS", Vector3(100, 0, -84), PI, 4.0, 4.0, 1.4, g, 0.0, "wood")
 	for p: Vector3 in [Vector3(112, 0, -82), Vector3(110.5, 0, -79), Vector3(112, 1.6, -80.5)]:
 		_bx("Crate", p.x - 1.0, p.x + 1.0, p.y, p.y + 1.6, p.z - 1.0, p.z + 1.0, crate, g, "wood")
 	_audio_zone("CafeEcho", Vector3(90, 6, -50), Vector3(58, 12, 70), ["echo"], g)
@@ -1094,8 +1210,8 @@ func _parking(g0: Node) -> void:
 	_bus("BusB", Vector3(160, 0, -16), true, true, "bus_b", g)
 	# The wheelchair lift platform beside bus B (past its open window).
 	_bx("LiftDeck", 164, 167, 0, 3.2, -24, -8, m_steel, g, "metal")
-	_kicker("LiftRampN", Vector3(165.5, 0, -36), PI, 12.0, 3.0, 3.2, m_steel, g, 0.0, "metal")
-	_kicker("LiftRampS", Vector3(165.5, 0, 4), 0.0, 12.0, 3.0, 3.2, m_steel, g, 0.0, "metal")
+	_bp_kicker("LiftRampN", Vector3(165.5, 0, -36), PI, 12.0, 3.0, 3.2, g, 0.0, "metal", "diamond")
+	_bp_kicker("LiftRampS", Vector3(165.5, 0, 4), 0.0, 12.0, 3.0, 3.2, g, 0.0, "metal", "diamond")
 	for z: float in [-23.5, -8.5]:
 		_put("GoldPaint", _bxf(Vector3(165.5, 3.22, z), Vector3(3.0, 0.03, 0.5)))
 	# Light poles.
@@ -1184,6 +1300,7 @@ func _bus(nm: String, c: Vector3, along_z: bool, window: bool, rail_id: String, 
 	var lab := _label("SCHOOL BUS", xf * Vector3(0, 7.5, hl + 0.08), b * Vector3(0, 0, 1), 70, Color(0.05, 0.05, 0.05), g)
 	lab.outline_size = 0
 	for s: float in [-1.0, 1.0]:
+		_bp_cutout("bp_spartan_logo", xf * Vector3(s * (hw + 0.07), 2.4, -9.0), b * Vector3(s, 0, 0), 2.6, g)
 		var l2 := _label("MERIDEN SPARTANS", xf * Vector3(s * (hw + 0.08), 4.3, 8.0 if window else 0.0), b * Vector3(s, 0, 0), 56, Color(0.05, 0.05, 0.05), g)
 		l2.outline_size = 0
 	# The stop arm.
@@ -1255,11 +1372,9 @@ func _field(g0: Node) -> void:
 	var ce := Vector3(35, 0, 152)
 	var r0 := 22.0
 	var r1 := 34.0
-	var ty := 0.04
-	# The track (thin solid pieces, rubber).
-	for s: float in [-1.0, 1.0]:
-		var zc := 152.0 + s * (r0 + r1) * 0.5
-		_bx("TrackStraight", cw.x, ce.x, ty - 0.3, ty, zc - 6.0, zc + 6.0, m_track, g, "asphalt")
+	# (Oct 11: the track and the turf are in the flush ground now, _ground;
+	# they stood 4 and 6 cm proud of the field.)
+	var ty := 0.0
 	var n := 20
 	for side: float in [-1.0, 1.0]:
 		var c := ce if side > 0.0 else cw
@@ -1268,8 +1383,6 @@ func _field(g0: Node) -> void:
 			var a1 := -PI * 0.5 + PI * float(i + 1) / float(n)
 			var d0 := Vector3(cos(a0) * side, 0, sin(a0))
 			var d1 := Vector3(cos(a1) * side, 0, sin(a1))
-			var pts := PackedVector3Array([d0 * r0, d1 * r0, d0 * r1, d1 * r1, d0 * r0 + Vector3(0, ty + 0.3, 0), d1 * r0 + Vector3(0, ty + 0.3, 0), d0 * r1 + Vector3(0, ty + 0.3, 0), d1 * r1 + Vector3(0, ty + 0.3, 0)])
-			_hull_body("TrackCurve", pts, Transform3D(Basis.IDENTITY, c + Vector3(0, -0.3, 0)), m_track, g, "asphalt")
 			# Lane lines on the curve.
 			for k in 6:
 				var r := r0 + 2.4 * float(k)
@@ -1283,20 +1396,23 @@ func _field(g0: Node) -> void:
 			_put("Line", _bxf(Vector3((cw.x + ce.x) * 0.5, ty + 0.02, z), Vector3(ce.x - cw.x, 0.02, 0.14)))
 	# The start / finish line and lane numbers' blocks.
 	_put("Line", _bxf(Vector3(-10, ty + 0.025, 124), Vector3(0.6, 0.02, 12)))
-	# The football field (turf, slower), yard lines, end zones.
-	_bx("Turf", -50, 30, -0.3, 0.06, 136, 168, m_turf, g, "carpet")
+	# The football field (turf, slower: in _ground), yard lines, end zones.
 	var x := -42.0
 	while x <= 22.01:
-		_put("Line", _bxf(Vector3(x, 0.075, 152), Vector3(0.25, 0.02, 32)))
+		_put("Line", _bxf(Vector3(x, 0.02, 152), Vector3(0.25, 0.02, 32)))
 		x += 8.0
 	for xx: float in [-50.0, 30.0]:
-		_put("Line", _bxf(Vector3(xx, 0.075, 152), Vector3(0.25, 0.02, 32)))
+		_put("Line", _bxf(Vector3(xx, 0.02, 152), Vector3(0.25, 0.02, 32)))
 	for zz: float in [136.0, 168.0]:
-		_put("Line", _bxf(Vector3(-10, 0.075, zz), Vector3(80, 0.02, 0.25)))
+		_put("Line", _bxf(Vector3(-10, 0.02, zz), Vector3(80, 0.02, 0.25)))
 	for xx: float in [-46.0, 26.0]:
-		_put("CrimsonPaint", _bxf(Vector3(xx, 0.065, 152), Vector3(7.6, 0.02, 31.6)))
-	_own(_mi("MidLogo", _cyl(5.0, 0.03, -1.0, 32), m_gold, Transform3D(Basis.IDENTITY, Vector3(-10, 0.075, 152))), g)
-	_own(_mi("MidLogoRing", _cyl(5.6, 0.02, -1.0, 32), m_crimson, Transform3D(Basis.IDENTITY, Vector3(-10, 0.07, 152))), g)
+		_put("CrimsonPaint", _bxf(Vector3(xx, 0.012, 152), Vector3(7.6, 0.02, 31.6)))
+	_own(_mi("MidLogoRing", _cyl(5.6, 0.02, -1.0, 32), m_crimson, Transform3D(Basis.IDENTITY, Vector3(-10, 0.012, 152))), g)
+	var mid_q := QuadMesh.new()
+	mid_q.size = Vector2(8.8, 8.8)
+	var ml := _mi("MidLogo", mid_q, _bp_sprite_mat("bp_spartan_logo"), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-10, 0.03, 152)))
+	ml.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(ml, g)
 	# Goalposts: the crossbar is a rail; kickers on the approaches.
 	for s: float in [-1.0, 1.0]:
 		var gx := -50.0 if s < 0.0 else 30.0
@@ -1308,8 +1424,8 @@ func _field(g0: Node) -> void:
 			_solid_cyl("Upright", 0.22, 9.5, Vector3(gx, 7.6 + 4.75, zz), yellow, g)
 		_stunt_rail("GoalRail%s" % ("W" if s < 0.0 else "E"), "goal_%s" % ("w" if s < 0.0 else "e"), "GOALPOST", [Vector3(gx, 8.0, 145.4), Vector3(gx, 8.0, 158.6)], g, INF, false, yellow, 0.05)
 		var kd := Vector3(s, 0, 0)
-		_kicker("GoalKicker%s" % ("W" if s < 0.0 else "E"), Vector3(gx - s * 22.0, 0.06, 152), _yaw_to(kd), 9.0, 6.0, 2.6, m_white, g, 0.0, "concrete")
-		_chevrons(Vector3(gx - s * 24.0, 0.06, 152), kd, 2, "GoldPaint")
+		_bp_kicker("GoalKicker%s" % ("W" if s < 0.0 else "E"), Vector3(gx - s * 22.0, 0.0, 152), _yaw_to(kd), 9.0, 6.0, 2.6, g, 0.0, "wood")
+		_chevrons(Vector3(gx - s * 24.0, 0.0, 152), kd, 2, "GoldPaint")
 	# Hurdle lines on the inside lane of both straights: their bars line up
 	# into one long rail each.
 	for s: float in [-1.0, 1.0]:
@@ -1352,7 +1468,7 @@ func _field(g0: Node) -> void:
 	_label("SPARTANS", Vector3(sp.x + 0.66, 17.2, 152), Vector3(1, 0, 0), 80, Color(1.0, 0.85, 0.4), g)
 	_label("HOME 21   GUEST 14", Vector3(sp.x + 0.66, 13.5, 152), Vector3(1, 0, 0), 120, Color(1.0, 0.45, 0.2), g)
 	_label("QTR 4", Vector3(sp.x + 0.66, 10.6, 152), Vector3(1, 0, 0), 80, Color(1.0, 0.85, 0.3), g)
-	_recovery("RecoverTrack", Vector3(0, 0.04, 124), PI * 0.5, g)
+	_recovery("RecoverTrack", Vector3(0, 0.0, 124), PI * 0.5, g)
 
 
 ## The home stands south of the track: aluminium bleachers up to a deck at
@@ -1361,7 +1477,7 @@ func _field(g0: Node) -> void:
 func _stadium(g: Node) -> void:
 	var h := 11.0
 	_bleachers("Stands", -50, 30, 190, 208, h, 22, 14.0, true, "concrete", g)
-	_bx("StandsApron", -50, 30, -0.3, 0.02, 186.5, 190, m_concrete, g)
+	# (the apron in front of them is in the flush ground, _ground)
 	for xx: float in [-42.0, -26.0, -10.0, 6.0, 22.0]:
 		var top := Vector3(xx, h + 1.0, 207.6)
 		var bot := Vector3(xx, 1.0 + h * 0.5 / 18.0, 190.5)
@@ -1380,6 +1496,9 @@ func _stadium(g: Node) -> void:
 	_roof("PressRoof", -24, 4, 216, 222, h + 7.1, g)
 	_windows(Vector3(-23, 0, 215.98), Vector3(3, 0, 215.98), Vector3(0, 0, -1), h + 3.6, 6, 3.4, 2.6, 1.0)
 	_bx("Windscreen", -50, 30, 0, h + 7.0, 222, 222.8, m_crimson, g)
+	_bp_cutout("bp_spartan_logo", Vector3(-10, h + 0.8, 221.96), Vector3(0, 0, -1), 6.0, g)
+	for bx: float in [-46.0, 26.0]:
+		_bp_cutout("bp_spartan_banner", Vector3(bx, h + 0.4, 221.95), Vector3(0, 0, -1), 6.4, g)
 	_label("SPARTANS", Vector3(-36, h + 3.6, 221.95), Vector3(0, 0, -1), 200, Color(1.0, 0.8, 0.3), g)
 	_label("SPARTANS", Vector3(17, h + 3.6, 221.95), Vector3(0, 0, -1), 200, Color(1.0, 0.8, 0.3), g)
 	_put("Gold", _bxf(Vector3(-10, h + 7.1, 222.4), Vector3(80.4, 0.4, 1.0)))

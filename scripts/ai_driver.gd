@@ -192,7 +192,11 @@ func _physics_process(delta: float) -> void:
 	var drifting_corner := bend > 0.55 and car.speed > 22.0 and absf(steer) > 0.35 and car.is_on_floor()
 	# (Not on narrow roads: boardwalks and bridges have nowhere to slide to.)
 	var narrow := main_route.has_method("width_at") and float(main_route.call("width_at", main_d)) < 8.5 and pos.distance_to(main_point) < 8.0
-	if not _on_high and not narrow and (drifting_corner or (car.is_drifting and absf(steer) > 0.2)):
+	# Hold a drift only while it's still a drift: off the road or slowed
+	# right down, let go so the car can steer back (it used to slide on,
+	# full lock, until the stuck timer reset it; Oct 11).
+	var keep_drift := car.is_drifting and absf(steer) > 0.2 and car.speed > 20.0 and _off_time <= 0.0
+	if not _on_high and not narrow and (drifting_corner or keep_drift):
 		input["drift"] = 1.0
 	var straight := bend < 0.25 and absf(ang) < 0.15
 	var wants_boost := car.boost > (20.0 if pace >= 1.0 or on_line else 60.0)

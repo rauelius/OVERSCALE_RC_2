@@ -1024,6 +1024,13 @@ func fire_cannon(v: Vector3, seconds: float, land_speed: float) -> void:
 
 ## Over a crest: if the ground ahead falls away faster than the car would on
 ## its own, stop pressing it into the road and let it fly.
+## The upward speed a crest launches you with is capped to give at most
+## CREST_BUMP_AIR metres of air, or CREST_AIR_PER_M times the height of
+## what you're going over (measured CREST_LOOK_BACK metres back), if more.
+## Not in Basher Park, where every little kicker is meant for air.
+const CREST_BUMP_AIR := 0.7
+const CREST_AIR_PER_M := 1.5
+const CREST_LOOK_BACK := 6.0
 func _check_crest(on_floor: bool, delta: float) -> void:
 	if _launch_left > 0.0:
 		_launch_left -= delta
@@ -1059,6 +1066,19 @@ func _check_crest(on_floor: bool, delta: float) -> void:
 		_launch_left = 0.12
 		floor_snap_length = 0.0
 		var vy := along.y * bump_pop if along.y > 0.0 else along.y
+		if stunt == null and vy > sqrt(2.0 * gravity * CREST_BUMP_AIR):
+			# (Oct 11, Rauel: ordinary bumps flung cars high.) Only as much
+			# air as the thing you're going over is tall: the climb behind
+			# you plus any drop ahead (a kicker's lip). A roller or a seam
+			# gives a hop; a real ramp keeps its launch.
+			var bp := global_position - Vector3(along.x, 0.0, along.z).normalized() * CREST_LOOK_BACK
+			var bq := PhysicsRayQueryParameters3D.create(bp + Vector3.UP * 2.0, bp + Vector3.DOWN * 8.0)
+			bq.exclude = [get_rid()]
+			var bh := space.intersect_ray(bq)
+			var climb := here - (bh.position as Vector3).y if not bh.is_empty() else 0.0
+			var tall := maxf(here - ahead, 0.0) + maxf(climb, 0.0)
+			var cap := sqrt(2.0 * gravity * maxf(CREST_BUMP_AIR, tall * CREST_AIR_PER_M))
+			vy = minf(vy, cap)
 		velocity = Vector3(along.x, vy, along.z)
 
 

@@ -18,6 +18,10 @@ const CP := preload("res://tools/concept_parts.gd")
 const MARSH := Rect2(180, 60, 140, 155)     # x, z, w, d
 const MARSH_Y := -0.1
 const MANOR := Rect2(318, 128, 86, 76)
+## (Oct 11, Rauel: "way too narrow across the entire track". Every width
+## below is the old one; the whole road is built half as wide again.)
+const WIDEN := 1.5
+const FLOOD_W := 8.0      # the flooded tunnel (the hidden shortcut)
 var lower: Dictionary
 var flooded: Dictionary
 var passage: Dictionary
@@ -120,6 +124,8 @@ func _route() -> void:
 	_pt(-255, 0.8, -75, 9, 5, "", 0, 1, 0)
 	_pt(-275, 0.6, -40, 10, 4, "", 0, 1, 0)
 	_close()
+	for p: Dictionary in R:
+		p.w = float(p.w) * WIDEN
 
 
 func _side_roads() -> void:
@@ -134,6 +140,8 @@ func _side_roads() -> void:
 	_sp(c, 299, 1.3, 169, 7, 1, "", 0, 0, 0)
 	_sp(c, 311, 1.3, 168, 6.5, 1, "", 0, 0, 0)
 	_sp(c, 318, 1.3, 166, 6.5, 1, "lo_b", 0, 0, 0)
+	for q: Dictionary in c:
+		q.w = float(q.w) * WIDEN
 	lower = _side_road("MarshMud", c)
 	lower.path.set("ai_follow", true)
 	for s in lower.dense:
@@ -142,11 +150,22 @@ func _side_roads() -> void:
 	# shouldn't be there. Through it is the cursed passage (somewhere else
 	# entirely), which comes out on the road by the boost pad past the
 	# graveyard. The racers don't go this way.
+	# (Oct 11, Rauel: it took a hard left or a dead stop to get in. Now it
+	# forks off the left side of the cellar road ten metres earlier, at a
+	# shallow angle, and runs on nearly straight while the road bends away
+	# to the right: a gentle steer at speed. The mouth is hidden behind
+	# vines, and something in there is watching.)
 	var f: Array = []
-	_sp(f, 432, -3.5, 104, 8, 8, "fl_a", 0, 1, 0)
-	_sp(f, 426, -3.9, 84, 6, 18, "", 0, 1, 0)
-	_sp(f, 421, -3.8, 62, 6, 18, "", 0, 1, 0)
-	_sp(f, 419, -3.8, 48, 6, 18, "fl_door", 0, 1, 0)
+	var fa := _frame(_nd("cellar", -10.0))
+	var fb := _frame(_nd("cellar", -2.0))
+	var p0: Vector3 = (fa[0] as Vector3) - (fa[2] as Vector3) * 2.0
+	var p1: Vector3 = (fb[0] as Vector3) - (fb[2] as Vector3) * 3.6
+	_sp(f, p0.x, p0.y, p0.z, FLOOD_W, 8, "fl_a", 0, 1, 0)
+	_sp(f, p1.x, p1.y, p1.z, FLOOD_W, 18, "", 0, 1, 0)
+	_sp(f, 421, -3.7, 100, FLOOD_W, 18, "", 0, 1, 0)
+	_sp(f, 422, -3.9, 84, FLOOD_W, 18, "", 0, 1, 0)
+	_sp(f, 421, -3.8, 66, FLOOD_W, 18, "", 0, 1, 0)
+	_sp(f, 419, -3.8, 50, FLOOD_W, 18, "fl_door", 0, 1, 0)
 	flooded = _side_road("FloodedTunnel", f)
 	flooded.path.set("ai_follow", false)
 	for s in flooded.dense:
@@ -194,7 +213,7 @@ func _ground_post(x: float, z: float, h: float, dmin: float, nearest: Dictionary
 	# The cellar is a cut under its own stone roof.
 	if x > 380.0 and x < 480.0 and z > 15.0 and z < 160.0:
 		var c := _near(cellar_pts, x, z)
-		var e := c.z - 4.5
+		var e := c.z - 6.5   # (past the widest cellar road's edge)
 		if e < 12.0:
 			h = minf(h, lerpf(c.y - 0.3, h, smoothstep(0.0, 12.0, e)))
 	# Open-edged roads sit flush with the ground (no kerb to catch on).
@@ -300,7 +319,8 @@ func _forest() -> void:
 	_rocks(500, -420.0, -330.0, 620.0, 420.0, func(_x, _z, gy): return gy > 0.0, g, Vector2(0.5, 1.8), Color(0.32, 0.32, 0.3), 2.5)
 	# Dead leaves and roots: small jolts on the old road.
 	for spec in [["start", 30.0], ["forest", -20.0], ["forest", 40.0], ["return", 30.0], ["return_w", -40.0], ["return_w", 50.0], ["grave_out", 25.0]]:
-		_rumble("Roots", _xform_on(_nd(spec[0], spec[1])), Vector3(9, 2, 5), g, 0.9)
+		var rd := _nd(spec[0], spec[1])
+		_rumble("Roots", _xform_on(rd), Vector3(_width_at(rd), 2, 5), g, 0.9)
 	var d := _nd("start", -40.0)
 	while d < _nd("village_in"):
 		# (Far fewer since Oct 8: they interrupted the racing too much.)
@@ -313,8 +333,8 @@ func _forest() -> void:
 			_pothole(_xform_on(d, rng.randf_range(-2.5, 2.5), 0.0).origin, rng.randf_range(0.8, 1.2), false, g)
 		d += 19.0
 	# Old lanterns on posts at the blind corners: the only guide.
-	for spec in [["forest", 0.0, 6.5], ["village_in", -10.0, -6.0], ["return", 0.0, -6.5], ["return_w", 0.0, 6.5], ["grave_out", 0.0, 6.5], ["marsh_in", 0.0, -6.0]]:
-		var p := _beside(spec[0], spec[1], spec[2])
+	for spec in [["forest", 0.0, 1.0], ["village_in", -10.0, -1.0], ["return", 0.0, -1.0], ["return_w", 0.0, 1.0], ["grave_out", 0.0, 1.0], ["marsh_in", 0.0, -1.0]]:
+		var p := _beside(spec[0], spec[1], float(spec[2]) * (_width_at(_nd(spec[0], spec[1])) * 0.5 + 1.8))
 		_solid_cyl("LanternPost", 0.12, 2.6, p + Vector3(0, 1.3, 0), _mat(Color(0.2, 0.17, 0.14)), g)
 		_own(_mi("Lantern", _box(Vector3(0.45, 0.6, 0.45)), _mat(Color(1.0, 0.7, 0.35), 0.5, 0.0, 2.5), Transform3D(Basis.IDENTITY, p + Vector3(0, 2.8, 0))), g)
 		_light("LanternLight", p + Vector3(0, 2.8, 0), Color(1.0, 0.7, 0.35), 1.2, 12.0, g)
@@ -402,7 +422,7 @@ func _village() -> void:
 		_catch("Pit%d" % i, Vector3(c.x, gy - 2.0, c.z), Vector3(5.5, 3.0, 4.6), 0.0, g)
 	# The well: stacked stone, a broken roof, the bucket. Right after it,
 	# the tight right.
-	var wp := _beside("well", -6.0, -7.0)
+	var wp := _beside("well", -6.0, -(_width_at(_nd("well", -6.0)) * 0.5 + 2.6))
 	_solid_cyl("Well", 1.5, 1.1, wp + Vector3(0, 0.55, 0), stone, g)
 	for s: float in [-1.0, 1.0]:
 		_own(_mi("WellPost", _box(Vector3(0.25, 3.0, 0.25)), _mat(Color(0.25, 0.2, 0.15)), Transform3D(Basis.IDENTITY, wp + Vector3(s * 1.3, 1.5, 0))), g)
@@ -480,7 +500,7 @@ func _marsh() -> void:
 	var k := 0
 	while d < b - 6.0:
 		if rng.randf() < 0.5:
-			_rumble("LoosePlanks%d" % k, _xform_on(d), Vector3(6, 2, 3), g, 0.8)
+			_rumble("LoosePlanks%d" % k, _xform_on(d), Vector3(_width_at(d), 2, 3), g, 0.8)
 		if rng.randf() < 0.06:
 			_pothole(_xform_on(d, rng.randf_range(-1.2, 1.2), 0.0).origin, 0.8, true, g)
 		d += 9.0
@@ -591,7 +611,7 @@ func _manor() -> void:
 	_solid_box("HearthStack", Vector3(3, 9, 2.4), Transform3D(hb, hearth + Vector3(0, 8.5, 0)), stone, g)
 	_own(_mi("Firebox", _box(Vector3(3.2, 2.2, 0.4)), _mat(Color(0.03, 0.02, 0.02)), Transform3D(hb, hearth + Vector3(0, 1.2, 0) + hb.x * 0.0 + (hf[2] as Vector3) * 1.35)), g)
 	# A staircase to nowhere.
-	var sp := _beside("manor_out", -10.0, -7.0)
+	var sp := _beside("manor_out", -10.0, -(_width_at(_nd("manor_out", -10.0)) * 0.5 + 3.5))
 	for i in 8:
 		_own(_mi("Stair%d" % i, _box(Vector3(2.4, 0.5, 1.0)), wood, Transform3D(hb, sp + Vector3(0, 0.6 + i * 0.55, 0) + hb.z * -float(i) * 0.9)), g)
 	# Broken floorboards.
@@ -658,24 +678,43 @@ func _cellar() -> void:
 	var g := _group("Cellar")
 	var stone := _fieldstone()
 	var d0 := _nd("manor_out", 10.0)
-	var ds := _nd("cellar_split", 2.0)
 	var d1 := _nd("dry_exit", -4.0)
 	var hgt := 4.4
-	# Walls and a low vault over the dry way.
-	# (The flooded tunnel leaves on the left.)
-	_safe_walls("CellarR", d0, d1, 1.0, hgt, stone, g, 0.3, 1.6, 1.0)
-	_safe_walls("CellarL1", d0, ds - 3.0, -1.0, hgt, stone, g, 0.3, 1.6, 1.0)
-	_safe_walls("CellarL2", ds + 8.0, d1, -1.0, hgt, stone, g, 0.3, 1.6, 1.0)
-	_ceiling("Vault", d0 + 6.0, d1 - 2.0, hgt, stone, g, 2.0, 1.2)
-	# The flooded tunnel: tight walls and roof of its own.
 	var fc: Curve3D = flooded.path.curve
 	var fl: float = flooded.len
+	var fhw := FLOOD_W * 0.5
+	# Where the flooded tunnel forks off the left side; where the cellar's
+	# left wall can stand again (clear of the tunnel); and the tunnel's
+	# mouth, where its own wall on the road side can start (clear of the
+	# road).
+	var dfork := _nd("cellar", -10.0)
+	var dgore := dfork
+	while dgore < d1 and _clear_of(fc, FLOOD_W, _edge_points(dgore, dgore, -1.0, 1.1)[0]) < 1.0:
+		dgore += 1.0
+	var mouth := 1.0
+	while mouth < fl - 12.0:
+		var mf := _frame_on(fc, mouth)
+		if _main_clear((mf[0] as Vector3) + (mf[2] as Vector3) * (fhw + 1.0)) > 1.0:
+			break
+		mouth += 1.0
+	# Walls and a low vault over the dry way.
+	_safe_walls("CellarR", d0, d1, 1.0, hgt, stone, g, 0.3, 1.6, 1.0)
+	_safe_walls("CellarL1", d0, dfork, -1.0, hgt, stone, g, 0.3, 1.6, 1.0)
+	_safe_walls("CellarL2", dgore, d1, -1.0, hgt, stone, g, 0.3, 1.6, 1.0)
+	_ceiling("Vault", d0 + 6.0, d1 - 2.0, hgt, stone, g, 2.0, 1.2)
+	# Out of the cellar the road keeps bending right toward the graves: a
+	# low wall round the outside (on the wider road bots came up out of the
+	# dry way faster and slid off across the field).
+	_safe_walls("ExitWall", d1 - 1.0, _nd("graveyard", 12.0), -1.0, 1.1, stone, g, 0.4, 1.0, 1.0)
+	# The flooded tunnel: walls and roof of its own. Its outer wall carries
+	# on from the cellar's at the fork; the one on the road side starts at
+	# the mouth.
 	for side: float in [-1.0, 1.0]:
 		var pts: Array = []
-		var d := 6.0 if side < 0.0 else 10.0
+		var d := 0.0 if side < 0.0 else mouth
 		while d <= fl - 6.0:
 			var f := _frame_on(fc, d)
-			pts.append((f[0] as Vector3) + (f[2] as Vector3) * side * 4.0)
+			pts.append((f[0] as Vector3) + (f[2] as Vector3) * side * (fhw + 1.0))
 			d += 3.0
 		for i in pts.size() - 1:
 			var p: Vector3 = pts[i]
@@ -686,23 +725,23 @@ func _cellar() -> void:
 			var lo := minf(p.y, q.y) - 1.0
 			var hi := maxf(p.y, q.y) + hgt - 0.4
 			_solid_box("FloodWall%d_%d" % [int(side), i], Vector3(1.6, hi - lo, flat.length() + 0.4), Transform3D(Basis.looking_at(flat.normalized(), Vector3.UP), Vector3((p.x + q.x) * 0.5, (lo + hi) * 0.5, (p.z + q.z) * 0.5)), stone, g)
-	var d := 8.0
+	var d := maxf(1.0, mouth - 8.0)
 	var k := 0
 	while d < fl - 6.0:
 		var dn := minf(d + 4.0, fl - 6.0)
 		var f := _frame_on(fc, (d + dn) * 0.5)
-		_own(_mi("FloodRoof%d" % k, _box(Vector3(9.5, 1.2, dn - d + 0.6)), stone, Transform3D(Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), (f[0] as Vector3) + Vector3(0, hgt - 0.4 + 0.6, 0))), g)
+		_own(_mi("FloodRoof%d" % k, _box(Vector3(FLOOD_W + 3.5, 1.2, dn - d + 0.6)), stone, Transform3D(Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), (f[0] as Vector3) + Vector3(0, hgt - 0.4 + 0.6, 0))), g)
 		k += 1
 		d = dn
 	# Black water on the floor (the road's water style does the grip); a
 	# dark sheet over it so you can't see the bottom.
 	var black := _mat(Color(0.02, 0.025, 0.03, 0.82), 0.05, 0.3)
-	d = 0.0
+	d = maxf(0.0, mouth - 4.0)
 	while d < fl:
 		var f := _frame_on(fc, d)
 		var p: Vector3 = f[0]
 		if p.y < -3.0:
-			_own(_mi("BlackWater", _box(Vector3(6.2, 0.04, 3.4)), black, Transform3D(Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), p + Vector3(0, 0.12, 0))), g)
+			_own(_mi("BlackWater", _box(Vector3(FLOOD_W + 0.2, 0.04, 3.4)), black, Transform3D(Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), p + Vector3(0, 0.12, 0))), g)
 		d += 3.0
 	d = _nd("cellar", -8.0)
 	while d < _nd("cellar_split", 4.0):
@@ -714,33 +753,26 @@ func _cellar() -> void:
 	while d < d1 - 6.0:
 		for s: float in [-1.0, 1.0]:
 			var p: Vector3 = _xform_on(d, s * (_width_at(d) * 0.5 + 0.2), 0.0).origin
+			if _clear_of(fc, FLOOD_W, p) < 1.0:
+				continue   # (not in the tunnel's way)
 			_solid_cyl("Column", 0.5, hgt, p + Vector3(0, hgt * 0.5, 0), stone, g)
 		d += 12.0
 	var lp: Vector3 = _xform_on(_nd("cellar_split", 30.0), 0.0, hgt - 0.8).origin
 	_light("CellarLamp", lp, Color(0.9, 0.7, 0.4), 0.7, 9.0, g)
 	_loop_at("Drips", "res://assets/sfx/drips_loop.wav", _xform_on(_nd("cellar")).origin, -4.0, 10.0, g)
 	_loop_at("Drips2", "res://assets/sfx/drips_loop.wav", (_frame_on(fc, fl * 0.5)[0] as Vector3), -4.0, 10.0, g)
-	for spec in [[d0 + 4.0, d1], [0.0, 0.0]]:
-		var a: float = spec[0]
-		var b: float = spec[1]
-		var c: Vector3
-		var sz: Vector3
-		var basis := Basis.IDENTITY
-		if b > a:
-			var dd := a
-			while dd < b:
-				var dn := minf(dd + 14.0, b)
-				var f := _frame((dd + dn) * 0.5)
-				_dark(f[0], Vector3(14, 8, dn - dd + 4.0), Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), g)
-				dd = dn
-		else:
-			var dd := 6.0
-			while dd < fl - 6.0:
-				var dn := minf(dd + 14.0, fl - 6.0)
-				var f := _frame_on(fc, (dd + dn) * 0.5)
-				_dark(f[0], Vector3(12, 8, dn - dd + 4.0), Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), g)
-				dd = dn
-		var _u := [c, sz, basis]
+	d = d0 + 4.0
+	while d < d1:
+		var dn := minf(d + 14.0, d1)
+		var f := _frame((d + dn) * 0.5)
+		_dark(f[0], Vector3(14, 8, dn - d + 4.0), Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), g)
+		d = dn
+	d = mouth
+	while d < fl - 6.0:
+		var dn := minf(d + 14.0, fl - 6.0)
+		var f := _frame_on(fc, (d + dn) * 0.5)
+		_dark(f[0], Vector3(FLOOD_W + 4.0, 8, dn - d + 4.0), Basis.looking_at(Vector3(f[1].x, 0, f[1].z).normalized(), Vector3.UP), g)
+		d = dn
 	_audio_zone("CellarEcho", Vector3(435, -1, 80), Vector3(70, 10, 120), ["echo", "hush"], g)
 	# The doorway at the end of the flooded tunnel: a stone frame round a
 	# darkness the headlights don't reach into.
@@ -748,23 +780,207 @@ func _cellar() -> void:
 	var eb := Basis.looking_at(Vector3(ef[1].x, 0, ef[1].z).normalized(), Vector3.UP)
 	var ep: Vector3 = ef[0]
 	for side: float in [-1.0, 1.0]:
-		_solid_box("DoorPost", Vector3(1.2, 4.4, 1.2), Transform3D(eb, ep + eb.x * side * 3.6 + Vector3(0, 2.2, 0)), stone, g)
-	_solid_box("DoorLintel", Vector3(8.4, 1.0, 1.4), Transform3D(eb, ep + Vector3(0, 4.6, 0)), stone, g)
-	_solid_box("DoorBack", Vector3(8.4, 6.0, 1.0), Transform3D(eb, ep - eb.z * 3.0 + Vector3(0, 2.5, 0)), stone, g)
+		_solid_box("DoorPost", Vector3(1.2, 4.4, 1.2), Transform3D(eb, ep + eb.x * side * (fhw + 0.6) + Vector3(0, 2.2, 0)), stone, g)
+	_solid_box("DoorLintel", Vector3(FLOOD_W + 2.4, 1.0, 1.4), Transform3D(eb, ep + Vector3(0, 4.6, 0)), stone, g)
+	_solid_box("DoorBack", Vector3(FLOOD_W + 2.4, 6.0, 1.0), Transform3D(eb, ep - eb.z * 3.0 + Vector3(0, 2.5, 0)), stone, g)
 	var void_mat := _mat(Color(0, 0, 0), 1.0)
 	void_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_own(_mi("TheDark", _box(Vector3(6.2, 4.2, 0.1)), void_mat, Transform3D(eb, ep - eb.z * 0.6 + Vector3(0, 2.1, 0))), g)
+	_own(_mi("TheDark", _box(Vector3(FLOOD_W + 0.2, 4.2, 0.1)), void_mat, Transform3D(eb, ep - eb.z * 0.6 + Vector3(0, 2.1, 0))), g)
 	_label("D O N ' T", ep + Vector3(0, 5.6, 0) + eb.z * 0.8, eb.z, 34, Color(0.55, 0.15, 0.1), g)
 	var pc: Curve3D = passage.path.curve
 	var sf := _frame_on(pc, 2.0)
 	var pin := Area3D.new()
 	pin.name = "IntoThePassage"
 	pin.set_script(load("res://scripts/portal.gd"))
-	pin.set("size", Vector3(7.0, 5.0, 2.0))
+	pin.set("size", Vector3(FLOOD_W + 1.0, 5.0, 2.0))
 	pin.set("exit", Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 0.6, 0)))
 	pin.transform = Transform3D(eb, ep + eb.z * 1.6)
 	_own(pin, g)
-	_label("↙ FLOODED", (_frame(_nd("cellar_split", -10.0))[0] as Vector3) + Vector3(0, 3.2, 0) + (_frame(_nd("cellar_split", -10.0))[2] as Vector3) * 2.0, -(_frame(_nd("cellar_split", -10.0))[1] as Vector3), 40, Color(0.6, 0.7, 0.75), g)
+	# (No sign for it any more: Oct 11, "not too obvious".)
+	_shortcut_mouth(fc, mouth, hgt - 0.4, dfork, g)
+
+
+## How far `p` is outside the edge of a road of width `w` along `curve`
+## (negative: on it).
+func _clear_of(curve: Curve3D, w: float, p: Vector3) -> float:
+	var q := curve.get_closest_point(p)
+	return Vector2(q.x - p.x, q.z - p.z).length() - w * 0.5
+
+
+func _main_clear(p: Vector3) -> float:
+	var off := main_curve.get_closest_offset(p)
+	var q := main_curve.sample_baked(off)
+	return Vector2(q.x - p.x, q.z - p.z).length() - _width_at(off) * 0.5
+
+
+## The shortcut's mouth (Oct 11 notes): a curtain of hanging vines across
+## it (drive-through: no collision), a blackness behind, red eyes blinking
+## in it, and a whistle from in there as a driver comes down the cellar.
+func _shortcut_mouth(fc: Curve3D, mouth: float, top: float, dfork: float, g0: Node) -> void:
+	var g := _group("ShortcutMouth", g0)
+	var fhw := FLOOD_W * 0.5
+	var mf := _frame_on(fc, mouth)
+	var mp: Vector3 = mf[0]
+	var mb := Basis.looking_at(Vector3(mf[1].x, 0, mf[1].z).normalized(), Vector3.UP)
+	# Vines: strands hanging from the lintel in two staggered rows, most of
+	# them nearly to the water, leaves all down them; more over the stone
+	# either side and trailing over the cellar wall before it. One mesh,
+	# swaying a little.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var greens := [Color(0.13, 0.22, 0.07), Color(0.18, 0.28, 0.09), Color(0.1, 0.16, 0.06), Color(0.22, 0.3, 0.1)]
+	for row in 2:
+		var x := -fhw - 0.6 + row * 0.14
+		while x < fhw + 0.6:
+			var long := rng.randf() < 0.7
+			var length := rng.randf_range(top - 0.8, top - 0.15) if long else rng.randf_range(1.2, 2.8)
+			_vine(st, Vector3(x, top, -row * 0.45 + rng.randf_range(-0.1, 0.1)), length, greens)
+			x += rng.randf_range(0.2, 0.34)
+	# Over the stone round the opening (the walls start ~0.2 past the edge).
+	for side: float in [-1.0, 1.0]:
+		for j in 6:
+			_vine(st, Vector3(side * (fhw + 0.6 + j * 0.3), top + 0.6, 0.85), rng.randf_range(1.0, top), greens)
+	var lintel_leaves := 0
+	while lintel_leaves < 140:
+		_leaf(st, Vector3(rng.randf_range(-fhw - 1.4, fhw + 1.4), top + rng.randf_range(-0.2, 0.9), rng.randf_range(-0.5, 0.9)), rng.randf_range(0.14, 0.24), greens[lintel_leaves % greens.size()])
+		lintel_leaves += 1
+	var vine_mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode cull_disabled;
+uniform float top_y = 4.0;
+void vertex() {
+	float hang = clamp((top_y - VERTEX.y) / 4.0, 0.0, 1.0);
+	float ph = VERTEX.x * 1.7 + VERTEX.z * 0.6;
+	VERTEX.z += sin(TIME * 1.1 + ph) * 0.07 * hang * hang;
+	VERTEX.x += sin(TIME * 0.8 + ph * 1.3) * 0.04 * hang * hang;
+}
+void fragment() {
+	ALBEDO = pow(COLOR.rgb, vec3(2.2));   // (vertex colours are sRGB)
+	ROUGHNESS = 0.85;
+}
+"""
+	vine_mat.shader = sh
+	vine_mat.set_shader_parameter("top_y", top)
+	st.generate_normals()
+	var vines := _mi("Vines", st.commit(), vine_mat, Transform3D(mb, mp))
+	vines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(vines, g)
+	# Trailing over the cellar's left wall in the last stretch before the
+	# fork: the vines look like they belong to the place.
+	var st2 := SurfaceTool.new()
+	st2.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var dd := dfork - 26.0
+	while dd < dfork:
+		var f := _frame(dd)
+		var p: Vector3 = (f[0] as Vector3) - (f[2] as Vector3) * (_width_at(dd) * 0.5 + 0.5)   # (on the wall's face)
+		if rng.randf() < 0.6:
+			_vine(st2, p + Vector3(0, top, 0) - mp, rng.randf_range(0.8, 2.6), greens)
+		dd += rng.randf_range(0.6, 1.4)
+	st2.generate_normals()
+	var wall_vines := _mi("WallVines", st2.commit(), vine_mat, Transform3D(Basis.IDENTITY, mp))
+	wall_vines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(wall_vines, g)
+	# The blackness: veils of dark, each darker, a few metres apart inside.
+	for i in 3:
+		var vd := mouth + 2.4 + i * 3.0
+		var vf := _frame_on(fc, vd)
+		var veil := StandardMaterial3D.new()
+		veil.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		veil.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		veil.cull_mode = BaseMaterial3D.CULL_DISABLED
+		veil.albedo_color = Color(0, 0, 0, [0.55, 0.68, 0.8][i])
+		var q := QuadMesh.new()
+		q.size = Vector2(FLOOD_W + 0.6, top + 0.2)
+		var vb := Basis.looking_at(Vector3(vf[1].x, 0, vf[1].z).normalized(), Vector3.UP)
+		var vm := _mi("Blackness%d" % i, q, veil, Transform3D(vb, (vf[0] as Vector3) + Vector3(0, (top + 0.2) * 0.5 - 0.05, 0)))
+		vm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(vm, g)
+	# Eyes in the dark: red, blinking at random.
+	var eyes := Node3D.new()
+	eyes.name = "Eyes"
+	eyes.set_script(load("res://scripts/rw_eyes.gd"))
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color(0.2, 0.0, 0.0)
+	red.emission_enabled = true
+	red.emission = Color(1.0, 0.03, 0.01)
+	red.emission_energy_multiplier = 9.0
+	var eye := _sphere(0.11, 8)
+	# (Up the sides and high: over the cars' heads where they drive through.)
+	var spots := [[2.0, -2.4, 1.9], [2.1, 3.0, 1.4], [4.9, 0.4, 2.9], [5.1, -3.1, 1.3], [5.0, 2.7, 2.2], [7.9, -2.9, 2.6], [8.1, 1.1, 2.4]]
+	for i in spots.size():
+		var s: Array = spots[i]
+		var ef := _frame_on(fc, mouth + float(s[0]))
+		var eb := Basis.looking_at(-Vector3(ef[1].x, 0, ef[1].z).normalized(), Vector3.UP)   # facing out
+		var pair := Node3D.new()
+		pair.name = "Pair%d" % i
+		var sep := rng.randf_range(0.24, 0.34)
+		pair.transform = Transform3D(eb.rotated(Vector3.UP, rng.randf_range(-0.3, 0.3)), (ef[0] as Vector3) + (ef[2] as Vector3) * float(s[1]) + Vector3(0, float(s[2]), 0))
+		for side: float in [-1.0, 1.0]:
+			var m := _mi("Eye", eye, red, Transform3D(Basis.from_scale(Vector3(1.25, 0.8, 0.6)).rotated(Vector3.FORWARD, side * 0.12), Vector3(side * sep * 0.5, 0, 0)))
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			pair.add_child(m)
+		eyes.add_child(pair)
+	eyes.set("seed_val", 1011)
+	_own(eyes, g)
+	# The whistle: comes out of the mouth as a player drives down past the
+	# manor's last room toward it (about a second and a half away).
+	var wd := dfork - 34.0
+	var wf := _frame(wd)
+	var wh := Area3D.new()
+	wh.name = "Whistle"
+	wh.set_script(load("res://scripts/rw_whistle.gd"))
+	wh.set("size", Vector3(_width_at(wd) + 6.0, 6.0, 3.0))
+	wh.set("source", mp + Vector3(0, 2.0, 0) + (mf[1] as Vector3) * 2.0)
+	wh.transform = Transform3D(Basis.looking_at(Vector3(wf[1].x, 0, wf[1].z).normalized(), Vector3.UP), wf[0])
+	_own(wh, g)
+
+
+## One hanging vine into `st`: a thin strand from `at` (local to the mesh)
+## `length` down, wandering a little, leaves all the way down.
+func _vine(st: SurfaceTool, at: Vector3, length: float, greens: Array) -> void:
+	var c: Color = greens[rng.randi() % greens.size()]
+	var lean := Vector3(rng.randf_range(-0.12, 0.12), 0, rng.randf_range(-0.12, 0.12))
+	var n := maxi(2, int(length / 0.25))
+	var prev := at
+	for i in n:
+		var t := float(i + 1) / n
+		var p := at + Vector3(sin(t * 7.0 + at.x * 3.0) * 0.05, -length * t, 0) + lean * t * length * 0.3
+		_strand(st, prev, p, 0.035, c.darkened(0.25))
+		if rng.randf() < 0.85:
+			_leaf(st, p + Vector3(rng.randf_range(-0.08, 0.08), 0, rng.randf_range(-0.08, 0.08)), rng.randf_range(0.1, 0.19), greens[rng.randi() % greens.size()])
+		prev = p
+
+
+func _strand(st: SurfaceTool, a: Vector3, b: Vector3, r: float, c: Color) -> void:
+	var d := (b - a).normalized()
+	var s1 := d.cross(Vector3.FORWARD).normalized() * r if absf(d.dot(Vector3.FORWARD)) < 0.9 else d.cross(Vector3.RIGHT).normalized() * r
+	var s2 := d.cross(s1).normalized() * r
+	st.set_color(c)
+	for q in [[s1, s2], [s2, -s1], [-s1, -s2], [-s2, s1]]:
+		var u: Vector3 = q[0]
+		var v: Vector3 = q[1]
+		st.add_vertex(a + u)
+		st.add_vertex(b + u)
+		st.add_vertex(b + v)
+		st.add_vertex(a + u)
+		st.add_vertex(b + v)
+		st.add_vertex(a + v)
+
+
+## A leaf: a small pointed diamond, turned at random.
+func _leaf(st: SurfaceTool, p: Vector3, s: float, c: Color) -> void:
+	var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-1.0, 1.0)) * Basis(Vector3.FORWARD, rng.randf_range(-0.6, 0.6))
+	var tip := b * Vector3(0, -s * 1.1, 0)
+	var l := b * Vector3(-s * 0.45, -s * 0.35, 0)
+	var r := b * Vector3(s * 0.45, -s * 0.35, 0)
+	st.set_color(c.lightened(rng.randf_range(0.0, 0.12)))
+	st.add_vertex(p)
+	st.add_vertex(p + l)
+	st.add_vertex(p + tip)
+	st.add_vertex(p)
+	st.add_vertex(p + tip)
+	st.add_vertex(p + r)
 
 
 ## The cursed passage: walls, roof and floor all black, no light but your
@@ -922,7 +1138,8 @@ func _graveyard() -> void:
 		stones.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)) * lean * Basis.from_scale(Vector3(s, s, s)), Vector3(x, gy + 0.55 * s, z)))
 	_scatter("Headstones", _box(Vector3(0.9, 1.2, 0.22)), pale, stones, [], g)
 	for i in 5:
-		var p := _beside("graves", -60.0 + i * 30.0, (8.0 if i % 2 == 0 else -8.0))
+		var md := _nd("graves", -60.0 + i * 30.0)
+		var p := _beside("graves", -60.0 + i * 30.0, (1.0 if i % 2 == 0 else -1.0) * (_width_at(md) * 0.5 + 2.5))
 		_solid_box("Monument%d" % i, Vector3(1.4, 3.5 + i * 0.4, 1.4), Transform3D(Basis.IDENTITY, p + Vector3(0, 1.75 + i * 0.2, 0)), stone, g)
 	# The iron fence along the edge, rusted, bent.
 	var bars: Array = []

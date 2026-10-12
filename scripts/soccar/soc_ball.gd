@@ -220,6 +220,10 @@ func _contact(c: RCCar, at: Vector3, incoming: Vector3) -> Dictionary:
 		return {}
 	var n_local := d / dist if not inside else Vector3(0, 1, 0)
 	var n := (xf.basis * n_local).normalized()
+	# The ball square under the car's floor (all four wheels on it): a flip
+	# reset, the dodge comes back (SocRig).
+	if n_local.y < -0.85 and absf(local.x) < 0.45 and absf(local.z) < 0.7 and c.stunt != null and c.stunt.has_method("wheels_on_ball"):
+		c.stunt.call("wheels_on_ball")
 	var hit_point := xf * (closest + HIT_CENTER)
 	# Out of the car.
 	var out := hit_point + n * (RADIUS + 0.02)

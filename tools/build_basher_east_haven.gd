@@ -129,7 +129,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-117, 5.2 + 0.6, -20))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "east_haven", "level_name": "East Haven", "target_score": 30000,
+		"level_id": "east_haven", "bounds_polygon": PackedVector2Array([Vector2(-150, -117), Vector2(130, -117), Vector2(130, -86), Vector2(190, -86), Vector2(190, -42), Vector2(130, -42), Vector2(130, 22), Vector2(196, 22), Vector2(196, 58), Vector2(130, 58), Vector2(130, 117), Vector2(-150, 117)]), "level_name": "East Haven", "target_score": 30000,
 		"music_track": "beach", "start_path": NodePath("../Start"), "kill_height": -20.0,
 		"has_signature": true, "signature_name": "BOARDWALK RAILING"})
 
@@ -302,11 +302,48 @@ func _slope_slab(nm: String, a: Vector3, b: Vector3, width: float, thick: float,
 	return sb
 
 
-## A flat ring (r0 = 0: a disc) with its top at `y`, solid.
-func _disc(nm: String, c: Vector3, r0: float, r1: float, y: float, mat: Material, parent: Node, surface := "concrete", segs := 48, thick := 0.5) -> StaticBody3D:
+## Seams (Oct 11 notes: drifting from grass onto a path slipped, hopped or
+## flipped the car): a floor piece lying on another floor gets a collision
+## that meets that floor flush - just under it at the piece's edges,
+## rising over `FLUSH_CH` to FLUSH_TOP above it inside - so there's no lip
+## anywhere for a drifting car's capsule to catch (a 2-8 cm lip threw it
+## 4-11 m/s up). The looks stay a little proud (nothing z-fights).
+const FLUSH_TOP := 0.005
+const FLUSH_EDGE := -0.01
+const FLUSH_CH := 0.4
+
+
+## That collision for a box `size` (its own axes) lying on a floor at
+## local height `base_local`: a convex slab chamfered down to its edges.
+func _flush_box_shape(size: Vector3, base_local: float) -> ConvexPolygonShape3D:
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
+	var c := minf(FLUSH_CH, minf(hx, hz) * 0.5)
+	var pts := PackedVector3Array()
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			pts.append(Vector3(sx * hx, base_local - 0.3, sz * hz))
+			pts.append(Vector3(sx * hx, base_local + FLUSH_EDGE, sz * hz))
+			pts.append(Vector3(sx * (hx - c), base_local + FLUSH_TOP, sz * (hz - c)))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	return shape
+
+
+## Gives a _solid_box / _bx body that collision (`floor_y`: the world
+## height of the floor it lies on; the body is not tilted).
+func _flush_box(sb: StaticBody3D, size: Vector3, floor_y: float) -> void:
+	(sb.get_child(0) as CollisionShape3D).shape = _flush_box_shape(size, floor_y - sb.position.y)
+
+
+## A flat ring (r0 = 0: a disc) with its top at `y`, solid. `flush_y` (if
+## not NAN): its collision meets the floor at that height flush instead
+## (see FLUSH_TOP), its looks still at `y`.
+func _disc(nm: String, c: Vector3, r0: float, r1: float, y: float, mat: Material, parent: Node, surface := "concrete", segs := 48, thick := 0.5, flush_y := NAN) -> StaticBody3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
+	var flush := not is_nan(flush_y)
 	for i in segs:
 		var a0 := TAU * float(i) / segs
 		var a1 := TAU * float(i + 1) / segs
@@ -323,14 +360,33 @@ func _disc(nm: String, c: Vector3, r0: float, r1: float, y: float, mat: Material
 				st.set_normal(Vector3.UP)
 				st.set_uv(Vector2(v.x, v.z))
 				st.add_vertex(v)
-			faces.append_array(PackedVector3Array(t))
+			if not flush:
+				faces.append_array(PackedVector3Array(t))
 		var nrm := Vector3(sin((a0 + a1) * 0.5), 0, cos((a0 + a1) * 0.5))
 		for t: Array in [[o0, o1, d1], [o0, d1, d0]]:
 			for v: Vector3 in t:
 				st.set_normal(nrm)
 				st.set_uv(Vector2(v.x + v.z, v.y))
 				st.add_vertex(v)
-			faces.append_array(PackedVector3Array(t))
+			if not flush:
+				faces.append_array(PackedVector3Array(t))
+		if flush:
+			# Radii and heights across the ring: just under the floor at
+			# its edges, FLUSH_TOP above it FLUSH_CH in from them.
+			var ch := minf(FLUSH_CH, (r1 - r0) * 0.4)
+			var rs: Array = [r0, r0 + ch, r1 - ch, r1] if r0 > 0.01 else [0.0, r1 - ch, r1]
+			var hs: Array = [FLUSH_EDGE, FLUSH_TOP, FLUSH_TOP, FLUSH_EDGE] if r0 > 0.01 else [FLUSH_TOP, FLUSH_TOP, FLUSH_EDGE]
+			var by := flush_y - c.y
+			for k in rs.size() - 1:
+				var ra: float = rs[k]
+				var rb: float = rs[k + 1]
+				var p00 := Vector3(sin(a0) * ra, by + float(hs[k]), cos(a0) * ra)
+				var p01 := Vector3(sin(a1) * ra, by + float(hs[k]), cos(a1) * ra)
+				var p10 := Vector3(sin(a0) * rb, by + float(hs[k + 1]), cos(a0) * rb)
+				var p11 := Vector3(sin(a1) * rb, by + float(hs[k + 1]), cos(a1) * rb)
+				faces.append_array(PackedVector3Array([p00, p11, p10]))
+				if ra > 0.01:
+					faces.append_array(PackedVector3Array([p00, p01, p11]))
 	var sb := StaticBody3D.new()
 	sb.name = nm
 	sb.position = c
@@ -347,10 +403,12 @@ func _disc(nm: String, c: Vector3, r0: float, r1: float, y: float, mat: Material
 
 
 ## A straight paved path on the lawn from a to b (y = top).
+## (Its collision meets the lawn flush, see FLUSH_TOP; its looks `y` up.)
 func _path(nm: String, a: Vector3, b: Vector3, w: float, y: float, parent: Node) -> void:
 	var d := Vector3(b.x - a.x, 0, b.z - a.z)
 	var c := (a + b) * 0.5
-	_solid_box(nm, Vector3(w, 0.5, d.length()), Transform3D(Basis(Vector3.UP, _yaw_of(d)), Vector3(c.x, y - 0.25, c.z)), m_pavers, parent)
+	var size := Vector3(w, 0.5, d.length())
+	_flush_box(_solid_box(nm, size, Transform3D(Basis(Vector3.UP, _yaw_of(d)), Vector3(c.x, y - 0.25, c.z)), m_pavers, parent), size, a.y)
 
 
 func _tree(p: Vector3, h: float, parent: Node) -> void:
@@ -490,7 +548,9 @@ func _parked_car(nm: String, c: Vector3, yaw: float, col: Color, parent: Node) -
 	sb.transform = Transform3D(b, c)
 	sb.set_meta("surface", "metal")
 	_own(sb, parent)
-	for part: Array in [[Vector3(0, 1.45, 0), Vector3(4.4, 1.9, 10.0)], [Vector3(0, 3.1, 0.6), Vector3(3.9, 1.4, 5.6)]]:
+	# (the body's own collision goes on down to the ground: under its 0.5 m
+	# of clearance a car's nose got pinned against the floor, Oct 11)
+	for part: Array in [[Vector3(0, 1.45, 0), Vector3(4.4, 1.9, 10.0)], [Vector3(0, 3.1, 0.6), Vector3(3.9, 1.4, 5.6)], [Vector3(0, 0.25, 0), Vector3(4.4, 0.5, 10.0)]]:
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
 		bs.size = part[1]
@@ -498,6 +558,8 @@ func _parked_car(nm: String, c: Vector3, yaw: float, col: Color, parent: Node) -
 		cs.position = part[0]
 		sb.add_child(cs)
 		cs.owner = _root
+		if (part[0] as Vector3).y < 0.5:
+			continue
 		var mi := _mi("Body", _box(part[1]), body, Transform3D(Basis.IDENTITY, part[0]))
 		sb.add_child(mi)
 		mi.owner = _root
@@ -567,7 +629,8 @@ func _main_street(g0: Node) -> void:
 	# of the street (the "two heights" of the concept: the track and the
 	# overhead wire).
 	var band := _mat(Color(0.6, 0.59, 0.56), 0.85)
-	_solid_box("TrackBand", Vector3(254, 0.04, 5.6), Transform3D(Basis.IDENTITY, Vector3(-21, 0.0, 5.0)), band, g)
+	# (Its collision flush with the street, its looks 2 cm proud: Oct 11.)
+	_flush_box(_solid_box("TrackBand", Vector3(254, 0.04, 5.6), Transform3D(Basis.IDENTITY, Vector3(-21, 0.0, 5.0)), band, g), Vector3(254, 0.04, 5.6), 0.0)
 	for z: float in [3.2, 6.8]:
 		_put("Rail", _bxf(Vector3(-21, 0.05, z), Vector3(254, 0.07, 0.28)))
 	_stunt_rail("TrolleyTrack", "trolley_track", "TROLLEY TRACKS", [Vector3(-46, 0.12, 3.2), Vector3(4, 0.12, 3.2)], g, INF, false, _mat(Color(0.62, 0.62, 0.64), 0.25, 0.9), 0.1)
@@ -633,6 +696,7 @@ func _trolley(nm: String, cx: float, g: Node) -> void:
 	var hl := 13.0
 	var hw := 3.5
 	_bx(nm, cx - hl, cx + hl, 0.25, 6.6, z - hw, z + hw, m_red, g, "metal")
+	_skirt(nm + "Skirt", Vector3(cx, 0.125, z), Vector3(hl * 2.0, 0.25, hw * 2.0), g)
 	_curb(nm + "Clerestory", Vector3(cx, 6.6, z), 0.0, Vector3(hl * 2.0 - 6.0, 0.7, 3.4), m_cream, g, 1.2)
 	_vb("Cream", cx - hl - 0.05, cx + hl + 0.05, 3.0, 5.7, z - hw - 0.05, z + hw + 0.05)
 	_vb("Red", cx - hl - 0.1, cx + hl + 0.1, 6.3, 6.75, z - hw - 0.1, z + hw + 0.1)
@@ -658,6 +722,22 @@ func _trolley(nm: String, cx: float, g: Node) -> void:
 		_edge(Vector3(cx - hl, 6.6, z + s * hw), Vector3(cx + hl, 6.6, z + s * hw), Transform3D.IDENTITY, "TROLLEY ROOF", g)
 
 
+## Collision only from the ground up to a vehicle body's underside (its
+## clearance), so cars meet a plain wall instead of the body's lower edge
+## pressing them into the floor (Oct 11).
+func _skirt(nm: String, center: Vector3, size: Vector3, g: Node) -> void:
+	var sb := StaticBody3D.new()
+	sb.name = nm
+	sb.position = center
+	sb.set_meta("surface", "metal")
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	sb.add_child(cs)
+	_own(sb, g)
+
+
 ## The tow truck, its bed tilted up toward the trolleys (a 16 m launch from
 ## the street to 5 m, over the cab).
 func _tow_truck(foot: Vector3, g: Node) -> void:
@@ -666,6 +746,7 @@ func _tow_truck(foot: Vector3, g: Node) -> void:
 	var x1 := foot.x + 16.0
 	# Its cab, just under the lip, and the bed's ram.
 	_bx("TowCab", x1 + 0.6, x1 + 6.4, 0.3, 5.0, foot.z - 2.8, foot.z + 2.8, _mat(Color(0.18, 0.3, 0.62), 0.45, 0.3), g, "metal")
+	_skirt("TowCabSkirt", Vector3(x1 + 3.5, 0.15, foot.z), Vector3(5.8, 0.3, 5.6), g)
 	_vb("WinDark", x1 + 0.9, x1 + 6.1, 3.0, 4.5, foot.z - 2.85, foot.z + 2.85)
 	_vb("Lamp", x1 + 2.0, x1 + 4.0, 5.0, 5.3, foot.z - 1.2, foot.z + 1.2)
 	_rod("RodSteel", Vector3(x1 - 6.0, 0.6, foot.z), Vector3(x1 - 2.0, 3.6, foot.z), 0.35)
@@ -733,15 +814,19 @@ func _start_corner(g0: Node) -> void:
 # ================================================================ Town Green
 func _green(g0: Node) -> void:
 	var g := _group("TownGreen", g0)
-	# Paths (warm brick pavers) across the slower grass.
-	_disc("RingPath", FC, 15.0, 21.0, 0.04, m_pavers, g, "concrete", 40)
-	_path("PathSW", Vector3(-118, 0, -28), FC + Vector3(-13, 0, 15), 7.0, 0.05, g)
-	_path("PathW", Vector3(-121, 0, -70), FC + Vector3(-19, 0, 0), 7.0, 0.06, g)
-	_path("PathMem", Vector3(-24, 0, -70), FC + Vector3(19, 0, 0), 7.0, 0.065, g)
-	_path("PathGaz", FC + Vector3(-12, 0, -16), GZ + Vector3(5, 0, 16), 7.0, 0.07, g)
-	_path("PathBand", FC + Vector3(13, 0, -15), Vector3(-8, 0, -80), 7.0, 0.075, g)
-	_path("PathAisle", Vector3(-8, 0, -82), Vector3(12, 0, -95), 7.0, 0.08, g)
-	_path("PathSE", Vector3(8, 0, -26), Vector3(2, 0, -80), 7.0, 0.085, g)
+	# Paths (warm brick pavers) across the slower grass. (Oct 11: they
+	# drive flush with the grass now - they stood 4-8.5 cm proud, solid,
+	# and that lip threw a drifting car 8-11 m/s up; their looks stand
+	# half as proud as before, each a little above the last so crossings
+	# don't z-fight.)
+	_disc("RingPath", FC, 15.0, 21.0, 0.02, m_pavers, g, "concrete", 40, 0.5, 0.0)
+	_path("PathSW", Vector3(-118, 0, -28), FC + Vector3(-13, 0, 15), 7.0, 0.025, g)
+	_path("PathW", Vector3(-121, 0, -70), FC + Vector3(-19, 0, 0), 7.0, 0.03, g)
+	_path("PathMem", Vector3(-24, 0, -70), FC + Vector3(19, 0, 0), 7.0, 0.0325, g)
+	_path("PathGaz", FC + Vector3(-12, 0, -16), GZ + Vector3(5, 0, 16), 7.0, 0.035, g)
+	_path("PathBand", FC + Vector3(13, 0, -15), Vector3(-8, 0, -80), 7.0, 0.0375, g)
+	_path("PathAisle", Vector3(-8, 0, -82), Vector3(12, 0, -95), 7.0, 0.04, g)
+	_path("PathSE", Vector3(8, 0, -26), Vector3(2, 0, -80), 7.0, 0.0425, g)
 	_fountain(g)
 	_gazebo(g)
 	_memorial(g)
@@ -761,7 +846,7 @@ func _green(g0: Node) -> void:
 ## The dry fountain: a blue-tiled bowl, a rolled granite rim (its top a
 ## round rail, P on it) with a notch to drive in, a tiered centre.
 func _fountain(g: Node) -> void:
-	_disc("FountainBowl", FC, 0.0, 10.4, 0.03, m_basin, g, "tile", 40)
+	_disc("FountainBowl", FC, 0.0, 10.4, 0.03, m_basin, g, "tile", 40, 0.5, 0.0)
 	var segs := 36
 	var r_in0 := 9.8
 	var r_in1 := 11.4
@@ -894,7 +979,8 @@ func _bandstand(g: Node) -> void:
 	var c := Vector3(-8, 0, -97)
 	var h := 2.0
 	_bx("Stage", c.x - 12, c.x + 12, 0.0, h, c.z - 8, c.z + 8, m_white_wood, g, "wood")
-	_bx("StageDeck", c.x - 11.8, c.x + 11.8, h, h + 0.02, c.z - 7.8, c.z + 7.8, m_wood, g, "wood")
+	var deck := _bx("StageDeck", c.x - 11.8, c.x + 11.8, h, h + 0.02, c.z - 7.8, c.z + 7.8, m_wood, g, "wood")
+	_flush_box(deck, Vector3(23.6, 0.02, 15.6), h)
 	_kicker("StageSteps", Vector3(c.x, 0, c.z + 8 + 8), 0.0, 8.0, 16.0, h, m_white_wood, g, 0.0, "wood")
 	var qp := _quarter_pipe("BandShell", Vector3(c.x, h, c.z), 0.0, 6.5, 22.0, _mat(Color(0.95, 0.92, 0.86), 0.55), g, 84.0, 1.5, "wood")
 	_lip("BandShellLip", "band_shell", "BAND SHELL LIP", qp[1], qp[2], qp[3], g)
@@ -1007,6 +1093,7 @@ func _bus(nm: String, c: Vector3, rail_id: String, rack_side: float, g: Node) ->
 	var y0 := 0.5
 	var y1 := 6.8
 	_bx(nm, c.x - hl, c.x + hl, y0, y1, c.z - hw, c.z + hw, m_white, g, "metal")
+	_skirt(nm + "Skirt", Vector3(c.x, y0 * 0.5, c.z), Vector3(hl * 2.0, y0, hw * 2.0), g)
 	_vb("Teal", c.x - hl - 0.05, c.x + hl + 0.05, y0 + 0.2, 2.4, c.z - hw - 0.05, c.z + hw + 0.05)
 	_vb("Navy", c.x - hl - 0.06, c.x + hl + 0.06, 2.4, 2.7, c.z - hw - 0.06, c.z + hw + 0.06)
 	for s: float in [-1.0, 1.0]:
@@ -1203,7 +1290,7 @@ func _beach(g0: Node) -> void:
 		bk.append(Vector3(sin(a) * 3.6, 0, cos(a) * 3.6))
 		bk.append(Vector3(sin(a) * 4.3, 4.75, cos(a) * 4.3))
 	_hull_body("Bucket", bk, Transform3D(Basis.IDENTITY, bc), _mat(Color(0.92, 0.2, 0.18), 0.4), g, "metal")
-	_disc("BucketSand", bc, 0.0, 4.0, 4.77, m_sand, g, "sand", 24, 0.05)
+	_disc("BucketSand", bc, 0.0, 4.0, 4.77, m_sand, g, "sand", 24, 0.05, 4.75)
 	var rim: Array = []
 	for k in 25:
 		var a := TAU * float(k) / 24.0
@@ -1262,12 +1349,36 @@ func _construction(g0: Node) -> void:
 	_crane(g)
 	_mixer(g)
 	# Stacked concrete pipes with a plank ramp up the side.
+	# (Oct 11 notes, "my car lost control and started jumping around": a
+	# car landing on the stack off the plank ramp dropped into the crevice
+	# between the top pipe and a bottom one and stuck there, wedged and
+	# sliding sideways, then fell off; the round undersides at the ground
+	# pinned cars against the floor too. The pipes are looks now; one
+	# convex collider round the whole stack, so there's no pocket to fall
+	# into.)
 	var pipe := _mat(Color(0.72, 0.71, 0.68), 0.9)
+	var hull := PackedVector3Array()
 	for e: Vector3 in [Vector3(-84.0, 2.6, 70.0), Vector3(-78.8, 2.6, 70.0), Vector3(-81.4, 7.1, 70.0)]:
-		var sb := _solid_cyl("Pipe", 2.6, 12.0, e, pipe, g)
-		sb.rotation = Vector3(PI * 0.5, 0, 0)
+		_own(_mi("Pipe", _cyl(2.6, 12.0), pipe, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), e)), g)
 		for s: float in [-1.0, 1.0]:
 			_put("DarkDisc", Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1.9, 0.05, 1.9)), e + Vector3(0, 0, s * 6.02)))
+			for k in 30:
+				var a := TAU * k / 30.0
+				var q := e + Vector3(cos(a) * 2.6, sin(a) * 2.6, s * 6.0)
+				if q.y >= 0.0:
+					hull.append(q)
+	for x: float in [-86.6, -76.2]:
+		for s: float in [-1.0, 1.0]:
+			hull.append(Vector3(x, 0.0, 70.0 + s * 6.0))
+	var stack := StaticBody3D.new()
+	stack.name = "PipeStack"
+	stack.set_meta("surface", "concrete")
+	var cs := CollisionShape3D.new()
+	var shp := ConvexPolygonShape3D.new()
+	shp.points = hull
+	cs.shape = shp
+	stack.add_child(cs)
+	_own(stack, g)
 	_kicker("PipeRamp", Vector3(-66, 0, 70), PI * 0.5, 9.0, 5.0, 4.6, m_plywood, g, 0.0, "wood")
 	# I-beams on trestles (rails).
 	for bx: float in [-110.0, -104.0]:

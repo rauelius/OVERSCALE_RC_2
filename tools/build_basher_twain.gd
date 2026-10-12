@@ -197,7 +197,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-138, 0.6, 0))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "twain", "level_name": "Mark Twain Manor", "target_score": 50000,
+		"level_id": "twain", "bounds_polygon": PackedVector2Array([Vector2(-150, -125), Vector2(140, -125), Vector2(140, 112), Vector2(-150, 112)]), "level_name": "Mark Twain Manor", "target_score": 50000,
 		"music_track": "wadsworth", "start_path": NodePath("../Start"), "kill_height": -15.0,
 		"has_signature": true, "signature_name": "FRONT PORCH RAILING"})
 
@@ -416,7 +416,9 @@ func _circle_pts(c: Vector3, r: float, n: int) -> Array:
 
 
 ## A pie / ring slice between radii r0..r1 and angles a0..a1, y0..y1.
-func _sector(nm: String, c: Vector3, r0: float, r1: float, a0: float, a1: float, y0: float, y1: float, mat: Material, parent: Node, surface := "concrete") -> void:
+## `col_top` (if not NAN): its collision's top there instead of y1 (a path
+## that looks proud of the lawn but drives flush with it).
+func _sector(nm: String, c: Vector3, r0: float, r1: float, a0: float, a1: float, y0: float, y1: float, mat: Material, parent: Node, surface := "concrete", col_top := NAN) -> void:
 	var pts := PackedVector3Array()
 	for a: float in [a0, a1]:
 		var d := Vector3(cos(a), 0, sin(a))
@@ -427,7 +429,12 @@ func _sector(nm: String, c: Vector3, r0: float, r1: float, a0: float, a1: float,
 	if r0 <= 0.01:
 		pts.append(Vector3.UP * y0)
 		pts.append(Vector3.UP * y1)
-	_hull_body(nm, pts, Transform3D(Basis.IDENTITY, c), mat, parent, surface)
+	var sb := _hull_body(nm, pts, Transform3D(Basis.IDENTITY, c), mat, parent, surface)
+	if not is_nan(col_top):
+		var cp := PackedVector3Array()
+		for q in pts:
+			cp.append(Vector3(q.x, minf(q.y, col_top), q.z))
+		((sb.get_child(0) as CollisionShape3D).shape as ConvexPolygonShape3D).points = cp
 
 
 ## A low solid balustrade along a..b (both at its foot), h tall: turned
@@ -569,35 +576,97 @@ func _bookcase(a: Vector3, b: Vector3, n: Vector3, top: float, deep := 1.2) -> v
 # ================================================================ ground
 func _ground(g0: Node) -> void:
 	var g := _group("Ground", g0)
-	# The grounds (solid) and the lawn beyond the fence (looks only: a car
-	# that gets over the fence falls out and is put back).
-	_floor("Grounds", Rect2(X0, Z0, X1 - X0, Z1 - Z0), 0.0, m_lawn, g, "grass")
+	# Oct 11 notes ("the car flipping going from grass to the road / brick
+	# path"): every path, drive and lot used to stand 2-4 cm proud of the
+	# lawn, solid, and that little lip tipped a drifting car and threw it
+	# 4-6 m/s into the air. Now the ground is flush everywhere for the car:
+	# the lawn's collision has the paths cut out of it and the paths' own
+	# collision tops are at 0; only their looks stand proud as before (so
+	# nothing z-fights).
+	var paths: Array = [
+		["FrontWalk", Rect2(X0, -5, -76.0 - X0, 10), 0.03, m_paving, "concrete"],
+		["CrossWalkN", Rect2(FC.x - 4.0, -88, 8, 88 - 54.0), 0.025, m_paving, "concrete"],
+		["CrossWalkM", Rect2(FC.x - 4.0, -14.0, 8, 28), 0.02, m_paving, "concrete"],
+		["CrossWalkS", Rect2(FC.x - 4.0, 56, 8, 104 - 56.0), 0.025, m_paving, "concrete"],
+		["ServiceDrive", Rect2(-40, -68, 112, 12), 0.03, m_gravel, "gravel"],
+		["CarriageYard", Rect2(50, -86, 22, 92), 0.035, m_gravel, "gravel"],
+		["Parking", Rect2(-44, -123, 184, 37), 0.03, m_asphalt, "asphalt"],
+		["ParkingLink", Rect2(-64, -100, 20, 14), 0.025, m_asphalt, "asphalt"],
+		["GardenWalk", Rect2(-6, 18, 146, 7), 0.03, m_gravel, "gravel"],
+		["GardenWalkN", Rect2(40, 25, 7, 75), 0.025, m_gravel, "gravel"],
+		["SouthWalk", Rect2(-150, 100, 290, 7), 0.035, m_gravel, "gravel"],
+		["ServantsYard", Rect2(-40, 40, 26, 30), 0.03, m_gravel, "gravel"],
+		["EastYard", Rect2(10, 20, 14, 18), 0.04, m_gravel, "gravel"]]
+	# The grounds: one lawn to look at, its collision in strips round the
+	# paths; the lawn beyond the fence (looks only: a car that gets over
+	# the fence falls out and is put back).
+	_own(_mi("GroundsMesh", _box(Vector3(X1 - X0, 2.0, Z1 - Z0)), m_lawn, Transform3D(Basis.IDENTITY, Vector3((X0 + X1) * 0.5, -1.0, (Z0 + Z1) * 0.5))), g)
+	var holes: Array = []
+	for e: Array in paths:
+		holes.append(e[1])
+	var k := 0
+	for r: Rect2 in _rects_minus(Rect2(X0, Z0, X1 - X0, Z1 - Z0), holes):
+		var sb := StaticBody3D.new()
+		sb.name = "Grounds%d" % k
+		sb.position = Vector3(r.get_center().x, -1.0, r.get_center().y)
+		sb.set_meta("surface", "grass")
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(r.size.x, 2.0, r.size.y)
+		cs.shape = bs
+		sb.add_child(cs)
+		_own(sb, g)
+		k += 1
 	var outer := _mi("OuterLawn", _box(Vector3(5000, 0.1, 5000)), m_lawn2, Transform3D(Basis.IDENTITY, Vector3(0, -0.12, 0)))
 	_own(outer, g)
-	# Brick paths across the front lawn: the drive from the gates to the
-	# porch steps, the cross walk, rings round the fountain and the statue.
-	_floor("FrontWalk", Rect2(X0, -5, -76.0 - X0, 10), 0.03, m_paving, g, "concrete", 0.5)
-	_floor("CrossWalkN", Rect2(FC.x - 4.0, -88, 8, 88 - 54.0), 0.025, m_paving, g, "concrete", 0.5)
-	_floor("CrossWalkM", Rect2(FC.x - 4.0, -14.0, 8, 28), 0.02, m_paving, g, "concrete", 0.5)
-	_floor("CrossWalkS", Rect2(FC.x - 4.0, 56, 8, 104 - 56.0), 0.025, m_paving, g, "concrete", 0.5)
+	# Brick paths across the front lawn (the drive from the gates to the
+	# porch steps, the cross walk), rings round the fountain and the
+	# statue; the service drive along the north of the house to the
+	# carriage yard, the carriage yard, the parking lot; garden walks
+	# (gravel) along the south of the conservatory and the carriage house,
+	# round the turret, along the south fence.
+	for e: Array in paths:
+		var sb2 := _floor(str(e[0]), e[1], 0.0, e[3], g, str(e[4]), 0.5)
+		(sb2.get_node("Mesh") as Node3D).position.y += float(e[2])
 	for c: Vector3 in [FC, SC]:
 		for i in 32:
 			var a0 := TAU * float(i) / 32.0
 			var a1 := TAU * float(i + 1) / 32.0
-			_sector("RingWalk", c, 16.0, 21.0, a0, a1, -0.4, 0.035 + 0.005 * float(i % 2), m_paving, g)
-	# The service drive along the north of the house to the carriage yard,
-	# the carriage yard, the parking lot.
-	_floor("ServiceDrive", Rect2(-40, -68, 112, 12), 0.03, m_gravel, g, "gravel", 0.5)
-	_floor("CarriageYard", Rect2(50, -86, 22, 92), 0.035, m_gravel, g, "gravel", 0.5)
-	_floor("Parking", Rect2(-44, -123, 184, 37), 0.03, m_asphalt, g, "asphalt", 0.5)
-	_floor("ParkingLink", Rect2(-64, -100, 20, 14), 0.025, m_asphalt, g, "asphalt", 0.5)
-	# Garden walks (gravel): along the south of the conservatory and the
-	# carriage house, round the turret, along the south fence.
-	_floor("GardenWalk", Rect2(-6, 18, 146, 7), 0.03, m_gravel, g, "gravel", 0.5)
-	_floor("GardenWalkN", Rect2(40, 25, 7, 75), 0.025, m_gravel, g, "gravel", 0.5)
-	_floor("SouthWalk", Rect2(-150, 100, 290, 7), 0.035, m_gravel, g, "gravel", 0.5)
-	_floor("ServantsYard", Rect2(-40, 40, 26, 30), 0.03, m_gravel, g, "gravel", 0.5)
-	_floor("EastYard", Rect2(10, 20, 14, 18), 0.04, m_gravel, g, "gravel", 0.5)
+			_sector("RingWalk", c, 16.0, 21.0, a0, a1, -0.4, 0.035 + 0.005 * float(i % 2), m_paving, g, "concrete", 0.0)
+
+
+## The rectangles left of `outer` once the `holes` are taken out (cut on
+## every hole edge, the kept cells merged into strips along x).
+func _rects_minus(outer: Rect2, holes: Array) -> Array:
+	var xs: Array[float] = [outer.position.x, outer.end.x]
+	var zs: Array[float] = [outer.position.y, outer.end.y]
+	for h: Rect2 in holes:
+		for v: float in [h.position.x, h.end.x]:
+			if v > outer.position.x and v < outer.end.x and not xs.has(v):
+				xs.append(v)
+		for v: float in [h.position.y, h.end.y]:
+			if v > outer.position.y and v < outer.end.y and not zs.has(v):
+				zs.append(v)
+	xs.sort()
+	zs.sort()
+	var out: Array = []
+	for j in zs.size() - 1:
+		var start := -1
+		for i in xs.size():
+			var keep := false
+			if i < xs.size() - 1:
+				keep = true
+				var cp := Vector2((xs[i] + xs[i + 1]) * 0.5, (zs[j] + zs[j + 1]) * 0.5)
+				for h: Rect2 in holes:
+					if h.has_point(cp):
+						keep = false
+						break
+			if keep and start < 0:
+				start = i
+			elif not keep and start >= 0:
+				out.append(Rect2(xs[start], zs[j], xs[i] - xs[start], zs[j + 1] - zs[j]))
+				start = -1
+	return out
 
 
 # ================================================================ the fence

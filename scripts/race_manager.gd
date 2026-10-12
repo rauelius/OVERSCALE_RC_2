@@ -1009,6 +1009,9 @@ func _twin_checkpoints() -> void:
 ## jump goes over, in order from the car's next one, count as passed; its
 ## place along the road jumps with it.
 func teleported(c: RCCar, from: Vector3, to: Vector3) -> void:
+	var hc := _human_of(c)
+	if not hc.is_empty():
+		hc["prog_reset"] = true   # (for the off-track check: a jump, not a fall)
 	if main_route == null or state != State.RACING:
 		return
 	var r := _racer_of(c)
@@ -1381,14 +1384,29 @@ func _check_wrong_way(h: Dictionary, delta: float) -> void:
 	(h.hud as RaceHUD).set_wrong_way(float(h.wrong) > 1.0)
 
 
-## Off the track for too long (on the grass, on a roof, lost in the air)
-## puts you back at the last checkpoint, so you never need a reset button.
-## How long you get, on the ground and in the air:
-const OFF_TRACK_GROUND := 2.5
-const OFF_TRACK_AIR := 6.0
+## Off the track (on the grass, on a roof, lost in the air) the rescue drone
+## (scripts/rescue_drone.gd) fetches you back to your last checkpoint, so you
+## never need a reset button (Oct 11, Rauel: off the track you "stop real
+## quick and a checkerboard drone ... flies the car back to the map"). How
+## long you get, as you are: on the ground; falling away below the road; in
+## the air otherwise (a jump over a gap); and landed back on an earlier part
+## of the main road (fallen off a spiral or a ramp onto the road below).
+const OFF_TRACK_GROUND := 0.5
+const OFF_TRACK_FALLING := 0.2
+const OFF_TRACK_AIR := 3.5
+const OFF_TRACK_FELL := 0.4
 ## How far past a road's edge counts as off it.
-const OFF_TRACK_MARGIN := 7.0
+const OFF_TRACK_MARGIN := 4.0
+## This far below the nearest road and still going down: falling away.
+const OFF_TRACK_BELOW := 3.0
+## Landed this far back along the main road from the furthest you'd got
+## since your last reset (and dropped at least FELL_DROP in that flight).
+const OFF_TRACK_FELL_BACK := 45.0
+const OFF_TRACK_FELL_DROP := 30.0
+const RescueDrone := preload("res://scripts/rescue_drone.gd")
 var _roads: Array[RoadPath] = []
+var _road_dy := 0.0   # (from _far_from_roads: your height over the nearest road)
+var _drops: Variant = null   # DropReset areas (a fountain, tar): falls there are theirs
 
 
 func _check_off_track(h: Dictionary, delta: float) -> void:
@@ -1401,26 +1419,119 @@ func _check_off_track(h: Dictionary, delta: float) -> void:
 				_roads.append(n as RoadPath)
 		if _roads.is_empty():
 			return
+	if int(h.get("resp_ms", -1)) != c._last_respawn_ms:
+		h["resp_ms"] = c._last_respawn_ms   # (put back: start counting afresh)
+		h.off_time = 0.0
+		h["prog_reset"] = true
+	var on_floor := c.is_on_floor()
+	if not on_floor:
+		h["air_seen"] = true
 	h.off_tick = int(h.off_tick) + 1
 	if int(h.off_tick) % 6 == 0:
 		h.off_far = _far_from_roads(c.global_position)
-	# Grinding, wall riding, a cannon or launcher flight, or a hazard that
-	# deals with you itself (mud with something in it): not "off track".
+		h["off_dy"] = _road_dy
+		if h.off_far and on_floor and _on_road_surface(c):
+			h.off_far = false   # (on a road's own deck, wider than its path)
+		_track_progress(h, c, on_floor)
+	# Grinding, wall riding, a cannon or launcher flight, held by a hazard,
+	# a hazard that deals with you itself (mud with something in it), or
+	# the drone already on its way: not "off track".
 	var excused := c.is_grinding or c.wall_ride_left > 0.0 or c.cannon_left > 0.0 \
-			or c.held_left > 0.0 or c.offtrack_excused_until > Time.get_ticks_msec()
+			or c.held_left > 0.0 or c.offtrack_excused_until > Time.get_ticks_msec() \
+			or c.in_beam() or RescueDrone.busy(c)
+	if excused or not c.controls_enabled:
+		h.off_time = 0.0
+		h["fell_t"] = 0.0
+		(h.hud as RaceHUD).set_off_track(-1.0)
+		return
+	var limit := 0.0   # (0: on the track)
+	if h.off_far:
+		if on_floor:
+			limit = OFF_TRACK_GROUND
+		elif float(h.get("off_dy", 0.0)) < -OFF_TRACK_BELOW and c.velocity.y < 0.0:
+			if _drops == null:
+				_drops = RescueDrone.drop_resets(get_parent())
+			limit = OFF_TRACK_AIR if RescueDrone.over_drop(_drops, c.global_position) else OFF_TRACK_FALLING
+		else:
+			limit = OFF_TRACK_AIR
 	var t := float(h.off_time)
-	if h.off_far and not excused and c.controls_enabled:
-		t += delta / (OFF_TRACK_GROUND if c.is_on_floor() else OFF_TRACK_AIR)
-	else:
-		t = maxf(t - delta * 0.5, 0.0)
-	if t >= 1.0:
+	t = t + delta / limit if limit > 0.0 else maxf(t - delta, 0.0)
+	var fell := float(h.get("fell_t", 0.0)) + delta if bool(h.get("fell_back", false)) and on_floor else 0.0
+	h["fell_t"] = fell
+	if t >= 1.0 or fell >= OFF_TRACK_FELL:
+		if OS.has_environment("OOB_TRACE"):
+			print("OOB %s at %s: %s (floor %s, %.1f m over the road, along the main road %.0f, best %.0f)" % [c.name, c.global_position.round(),
+				"fell back" if fell >= OFF_TRACK_FELL else "off the track", on_floor, float(h.get("off_dy", 0.0)), float(h.get("prog_take", -1.0)), float(h.get("prog_best", -1.0))])
 		t = 0.0
-		c.respawn()
+		h["fell_t"] = 0.0
+		h["fell_back"] = false
+		if RescueDrone.rescue(c) == null and not RescueDrone.busy(c):
+			c.respawn()   # (it can't be fetched: the old way)
 	h.off_time = t
-	(h.hud as RaceHUD).set_off_track(OFF_TRACK_GROUND * (1.0 - t) if t > 0.25 else -1.0)
+	# A countdown only for a long time in the air off the track.
+	(h.hud as RaceHUD).set_off_track((1.0 - t) * OFF_TRACK_AIR if limit == OFF_TRACK_AIR and t > 0.3 else -1.0)
+
+
+## The rescue drone is about to fetch `c` (RescueDrone): if it slipped past
+## its next checkpoint before going off, it's taken there (_missed_checkpoint
+## decides now, while the car is still where it went off).
+func before_rescue(c: RCCar) -> void:
+	var r := _racer_of(c)
+	if not r.is_empty():
+		_missed_checkpoint(r)
+
+
+## How far along the main road you are (every few ticks, from _check_off_track):
+## the furthest you've got on it since your last reset, and whether you've
+## just landed well back from there (fell onto an earlier part of the track:
+## the bottom of a spiral, a lower deck). Only counted on the main road's
+## own surface, at its level (not up on a bridge or a high road over it).
+func _track_progress(h: Dictionary, c: RCCar, on_floor: bool) -> void:
+	if main_route == null or main_route.curve == null:
+		return
+	var curve := main_route.curve
+	var p := c.global_position
+	var off := curve.get_closest_offset(main_route.to_local(p))
+	var q := main_route.to_global(curve.sample_baked(off))
+	var half := float(main_route.call("width_at", off)) * 0.5 if main_route.has_method("width_at") else 6.0
+	var on_main := on_floor and absf(p.y - q.y) < 2.5 and Vector2(p.x - q.x, p.z - q.z).length() < half + 1.5
+	if bool(h.get("prog_reset", true)):
+		if not on_main:
+			return
+		h["prog_reset"] = false
+		h["prog_best"] = off
+		h["prog_take"] = off
+		h["fell_back"] = false
+		h["air_seen"] = false
+		return
+	if not on_main:
+		return
+	var behind := _along_gap(float(h.prog_best), off)
+	if behind < 0.0:
+		h.prog_best = off
+		behind = 0.0
+	if bool(h.get("air_seen", false)):
+		# Just landed: how far back from where you took off?
+		if _along_gap(float(h.prog_take), off) > OFF_TRACK_FELL_DROP and behind > OFF_TRACK_FELL_BACK:
+			h["fell_back"] = true
+	if behind < OFF_TRACK_FELL_BACK:
+		h["fell_back"] = false
+	h["air_seen"] = false
+	h.prog_take = off
+
+
+## How far `b` is behind `a` along the main road (negative: ahead), across
+## the start line on a lap track.
+func _along_gap(a: float, b: float) -> float:
+	var d := a - b
+	if not _p2p():
+		d = wrapf(d, -_route_len * 0.5, _route_len * 0.5)
+	return d
 
 
 func _far_from_roads(p: Vector3) -> bool:
+	var best := INF
+	_road_dy = 0.0
 	for r in _roads:
 		if not r.is_visible_in_tree():
 			continue
@@ -1429,11 +1540,31 @@ func _far_from_roads(p: Vector3) -> bool:
 			continue
 		var off := c.get_closest_offset(r.to_local(p))
 		var q := r.to_global(c.sample_baked(off))
+		var out := Vector2(p.x - q.x, p.z - q.z).length() - r.width_at(off) * 0.5
+		if out < best:
+			best = out
+			_road_dy = p.y - q.y
 		# (Underneath a road doesn't count as on it: a car that's dropped
 		# under a deck or a bridge is off the track.)
 		if q.distance_to(p) < r.width_at(off) * 0.5 + OFF_TRACK_MARGIN and p.y > q.y - 4.0:
+			_road_dy = p.y - q.y
 			return false
 	return true
+
+
+## Driving on a road's own surface (anything under Roads).
+func _on_road_surface(c: RCCar) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(c.global_position + c.global_basis.y * 0.5, c.global_position - c.global_basis.y * 1.5)
+	q.exclude = [c.get_rid()]
+	var hit := c.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	var n := hit.collider as Node
+	while n:
+		if String(n.name) == "Roads":
+			return true
+		n = n.get_parent()
+	return false
 
 
 var _fireworks: AudioStreamPlayer

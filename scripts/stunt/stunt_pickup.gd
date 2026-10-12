@@ -65,6 +65,20 @@ func _ready() -> void:
 	glow.position.y = 1.2
 	add_child(glow)
 	body_entered.connect(_on_body)
+	# Every park gets the kit's toy letter / laptop look (Oct 11); the
+	# restyled parks already add it from tools/basher_kit.gd.
+	var has_look := false
+	for c in get_children():
+		if c.get_script() == _LOOK:
+			has_look = true
+	if not has_look:
+		var look := Node3D.new()
+		look.name = "KitLook"
+		look.set_script(_LOOK)
+		add_child(look)
+
+
+const _LOOK := preload("res://scripts/stunt/ba_pickup_look.gd")
 
 
 func _process(delta: float) -> void:

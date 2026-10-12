@@ -1,7 +1,11 @@
 class_name CatchZone
 extends Area3D
 ## An invisible box that sends any car falling into it back to its last
-## checkpoint (under cliff edges, into ravines, off a roof...).
+## checkpoint (under cliff edges, into ravines, off a roof...). A player's
+## car is fetched by the rescue drone (scripts/rescue_drone.gd, Oct 11);
+## the AI racers are just put back.
+
+const RescueDrone := preload("res://scripts/rescue_drone.gd")
 
 @export var size := Vector3(10, 8, 10)
 
@@ -22,11 +26,12 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	for b in get_overlapping_bodies():
 		var c := b as RCCar
-		if c == null or c.held_left > 0.0:
+		if c == null or c.held_left > 0.0 or RescueDrone.busy(c):
 			continue
 		if c.since_respawn() < 0.6 or (c.is_on_floor() and _on_road(c)):
 			continue   # only just put back, or driving across it on a road
-		c.respawn()
+		if c.bot or RescueDrone.rescue(c) == null:
+			c.respawn()
 
 
 func _on_road(c: RCCar) -> bool:

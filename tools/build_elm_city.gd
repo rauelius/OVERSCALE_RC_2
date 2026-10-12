@@ -177,7 +177,11 @@ func _route() -> void:
 	_pt(-330, -14.0, 161, 16, 8, "", 0, 0, 0)
 	_pt(-366, -14.0, 167, 16, 8, "", 0, 0, 0)
 	_pt(-396, -13.6, 177, 16, 8, "", 0, 0, 0)
-	_pt(-415, -12.6, 192, 16, 8, "", 0, 0, 0)
+	# (Oct 11, Rauel: "another bump here that interrupts flow". This point
+	# was at x -415, in line with the portal: the spline overshot west of
+	# it and swung back, an S the road's inside edge couldn't follow, so it
+	# was held at its old height and left a 0.3-0.5 m step in the climb.)
+	_pt(-412, -12.75, 190, 16, 8, "", 0, 0, 0)
 	# ...and up a cutting onto the wharf, round to the line.
 	_pt(-415, -11.0, 205, 16, 8, "crypt_out")
 	_pt(-415, -8.5, 220, 18, 8)
@@ -569,7 +573,7 @@ func _rooftop() -> void:
 		_solid_box("Tower%d" % i, Vector3(x1 - x0, ROOF_Y - 1.2, 46), Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, (ROOF_Y - 1.2) * 0.5, -318)), _city_mat(i + 3), g)
 		# (Concept pass: windows on both long faces.)
 		for yaw: float in [0.0, PI]:
-			_bldgs.append([Transform3D(Basis(Vector3.UP, yaw), Vector3((x0 + x1) * 0.5, (ROOF_Y - 1.2) * 0.5, -318)), Vector3(x1 - x0, ROOF_Y - 1.2, 46), 0.0])
+			_bldgs.append([Transform3D(Basis(Vector3.UP, yaw), Vector3((x0 + x1) * 0.5, (ROOF_Y - 1.2) * 0.5, -318)), Vector3(x1 - x0, ROOF_Y - 1.2, 46), 0.0, true])
 		_own(_mi("RoofTop%d" % i, _box(Vector3(x1 - x0, 0.5, 46)), roof, Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, ROOF_Y - 1.0, -318))), g)
 	# Helipad, vents, antennas, warning lights.
 	var hp := Vector3(150, ROOF_Y - 0.6, -330)
@@ -633,6 +637,49 @@ func _final_straight() -> void:
 	var lot_ok := func(x: float, z: float, _gy: float) -> bool:
 		return rng.randf() < 0.5
 	_trees(200, 100.0, -200.0, 600.0, 200.0, lot_ok, g, Color(0.2, 0.4, 0.13), Color(0.35, 0.55, 0.18), 10.0)
+	_behind_barriers(g)
+
+
+## Behind the barriers on the way home (Oct 12, race tests: the autopilot
+## player sat for 200 s at (-49, -9, 118), still showing 16 m/s, and a bot
+## had to be reset there). Running wide out of the hairpin you could carry
+## on past where the outside barrier starts again, then drive the whole
+## final straight on the grass just behind it (nearer than the 4 m the
+## off-track check allows) and down the cutting into the corner between
+## the barrier, the bank and the portal: no way back onto the road, and
+## nothing to fetch you. Now a strip behind both barriers, from where the
+## outside one starts again all the way down to the portal, sends anyone
+## who gets there (round the barrier's end, or over it) to the rescue
+## drone. (An angled rail at the barrier's start, to steer a wide car back
+## on, was tried and made a worse pocket: the road's edge stands 0.35 over
+## the grass and the car can't climb it, so it wedged between the two.)
+func _behind_barriers(g: Node) -> void:
+	# Where the outside barrier starts again after the hairpin.
+	var d0 := _nd("hairpin")
+	while d0 < _nd("mid_final") and int(main_path.call("_barrier_mask_at", d0)) != 3:
+		d0 += 0.5
+	var d1 := _nd("crypt_in", -5.0)   # (the portal's front face, 5 before the mouth)
+	# The strip: 0.3 to 4.7 m past each edge, from 2 m under the road to 6
+	# over it (the cutting's banks rise beside it).
+	var k := 0
+	for side: float in [-1.0, 1.0]:
+		var d := d0
+		while d < d1:
+			var dn := minf(d + 16.0, d1)
+			var f: Array = _frame((d + dn) * 0.5)
+			# (The widest the road gets along the piece, so it never laps
+			# over the edge where the road narrows into the cutting.)
+			var w := maxf(maxf(_width_at(d), _width_at(dn)), _width_at((d + dn) * 0.5))
+			var fwd := Vector3((f[1] as Vector3).x, 0.0, (f[1] as Vector3).z).normalized()
+			var c: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 2.5) + Vector3.UP * 2.0
+			var zone := Area3D.new()
+			zone.name = "BehindBarrier%d" % k
+			zone.set_script(load("res://scripts/catch_zone.gd"))
+			zone.set("size", Vector3(4.4, 8.0, dn - d + 0.5))
+			zone.transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), c)
+			_own(zone, g)
+			d = dn
+			k += 1
 
 
 # ---------------------------------------------------------------- underground
@@ -1261,7 +1308,7 @@ func _concept() -> void:
 	_trim_m = _mat(Color(0.93, 0.9, 0.84), 0.6)
 	for i in _bldgs.size():
 		var b: Array = _bldgs[i]
-		_dress_building(b[0], b[1], i)
+		_dress_building(b[0], b[1], i, b.size() > 3 and bool(b[3]))
 	for h in _halls:
 		_dress_hall(h[0], h[1])
 	_churches()
@@ -1274,7 +1321,7 @@ func _concept() -> void:
 ## A street building: rows of framed windows on the street face (each lit
 ## at night), a cornice, a shopfront with an awning on some, and a water
 ## tank or vents on the roof.
-func _dress_building(bx: Transform3D, size: Vector3, i: int) -> void:
+func _dress_building(bx: Transform3D, size: Vector3, i: int, road_on_roof := false) -> void:
 	var b := bx.basis
 	var front := bx.origin + b.z * (size.z * 0.5)
 	var base_y := bx.origin.y - size.y * 0.5
@@ -1302,9 +1349,12 @@ func _dress_building(bx: Transform3D, size: Vector3, i: int) -> void:
 		awn.size = Vector3(1.8, 0.9, size.x - 2.4)   # (high edge on the wall, sloping out)
 		awn.left_to_right = 0.0
 		_part(awn, _mat(Color(0.1, 0.36, 0.22), 0.7), Transform3D(b * Basis(Vector3.UP, -PI * 0.5), sp + b.z * 0.95 + Vector3(0, 1.9, 0)))
-	# Roof clutter.
+	# Roof clutter (not on the buildings the rooftop run drives across: Oct
+	# 11, Rauel found "this water tower in the middle of the road").
 	var roof := Vector3(bx.origin.x, top_y, bx.origin.z)
-	if i % 4 == 1:
+	if road_on_roof:
+		pass
+	elif i % 4 == 1:
 		var wood := _mat(Color(0.45, 0.32, 0.22), 0.9)
 		var tp := roof + b.x * size.x * 0.2
 		for lx: float in [-1.0, 1.0]:

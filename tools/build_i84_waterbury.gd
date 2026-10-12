@@ -912,9 +912,16 @@ func _mall_vaults() -> void:
 	var top := c.y + s.y * 0.5
 	var glass := _mat(Color(0.55, 0.72, 0.85, 0.75), 0.05, 0.4)
 	var frame := _mat(Color(0.78, 0.8, 0.82), 0.3, 0.7)
+	# (Oct 11, Rauel: "tubes of water showing in the ceiling" inside the mall.
+	# These were whole cylinders turned the wrong way, 18 tall and 11 wide,
+	# so their lower halves hung 9 m down through the roof into the mall.
+	# Now each is the half barrel its frames outline: 18 wide, 5.4 high,
+	# all above the roof.)
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var vault := _vault_mesh(s.x * 0.7, 9.0, 5.4, 20)
 	for k in 3:
 		var z := c.z - s.z * 0.3 + k * s.z * 0.3
-		_part(_cyl(9.0, s.x * 0.7, 9.0, 20), glass, Transform3D(Basis(Vector3.FORWARD, PI * 0.5) * Basis.from_scale(Vector3(1.0, 1.0, 0.6)), Vector3(c.x, top + 0.2, z)))
+		_part(vault, glass, Transform3D(Basis.IDENTITY, Vector3(c.x, top + 0.2, z)))
 		var x := c.x - s.x * 0.35
 		while x <= c.x + s.x * 0.35:
 			for j in 7:
@@ -922,6 +929,31 @@ func _mall_vaults() -> void:
 				_part(_box(Vector3(0.3, 0.3, 0.3)), frame, Transform3D(Basis.IDENTITY, Vector3(x, top + 0.2 + sin(a) * 5.4, z - cos(a) * 9.0)))
 			_part(_box(Vector3(0.25, 5.6, 18.2)), frame, Transform3D(Basis.IDENTITY, Vector3(x, top + 2.9, z)))
 			x += 8.0
+
+
+## A half barrel vault along x: `length` long, `half_w` either side of its
+## axis, `height` tall, its springing line at y 0, with end caps.
+func _vault_mesh(length: float, half_w: float, height: float, segs: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hx := length * 0.5
+	var arc: Array[Vector3] = []
+	var nrm: Array[Vector3] = []
+	for i in segs + 1:
+		var a := PI * float(i) / segs
+		arc.append(Vector3(0.0, sin(a) * height, -cos(a) * half_w))
+		nrm.append(Vector3(0.0, sin(a) / height, -cos(a) / half_w).normalized())
+	for i in segs:
+		var quad := [[-hx, i], [hx, i], [hx, i + 1], [-hx, i], [hx, i + 1], [-hx, i + 1]]
+		for v: Array in quad:
+			st.set_normal(nrm[int(v[1])])
+			st.add_vertex(arc[int(v[1])] + Vector3(float(v[0]), 0.0, 0.0))
+	for end: float in [-1.0, 1.0]:
+		for i in segs:
+			for v: Vector3 in [Vector3.ZERO, arc[i], arc[i + 1]]:
+				st.set_normal(Vector3(end, 0.0, 0.0))
+				st.add_vertex(v + Vector3(hx * end, 0.0, 0.0))
+	return st.commit()
 
 
 ## Lamps on the jersey walls along the interstate.

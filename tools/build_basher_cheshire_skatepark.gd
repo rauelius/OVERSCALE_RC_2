@@ -194,7 +194,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-104, TY + 0.6, -31))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "cheshire_skatepark", "level_name": "Cheshire Circuit", "target_score": 40000,
+		"level_id": "cheshire_skatepark", "bounds_polygon": PackedVector2Array([Vector2(-120, -100), Vector2(60, -100), Vector2(60, -70.5), Vector2(120, -70.5), Vector2(120, 122), Vector2(88, 122), Vector2(88, 108), Vector2(-120, 108)]), "level_name": "Cheshire Circuit", "target_score": 40000,
 		"music_track": "cheshire", "start_path": NodePath("../Start"), "kill_height": -25.0,
 		"has_signature": true, "signature_name": "GRAFFITI WALL"})
 
@@ -514,7 +514,13 @@ func _quad_n(st: SurfaceTool, faces: PackedVector3Array, a: Vector3, b: Vector3,
 ## down to y 0: its top, both sides, and the end faces where they stand up
 ## (`close_start` / `close_end`). Smooth normals along the profile. With
 ## EDGE_RAILS both top edges grind ("RAMP EDGE").
-func _profile_ramp(nm: String, origin: Vector3, dir: Vector3, prof: Array, width: float, mat: Material, parent: Node, surface := "concrete", close_start := true, close_end := true, edges := true) -> StaticBody3D:
+## (Oct 11: an end of the profile that sits on a floor - a roll-in's toe 1
+## cm up, so it doesn't z-fight - has its collision just under that floor
+## instead: the 1 cm lip there threw a car 4-6 m/s up and off the floor
+## driving onto the ramp. `start_floor`, if not NAN: the height of the
+## floor the profile's start sits on, for a ramp that starts 1 cm above
+## a raised one.)
+func _profile_ramp(nm: String, origin: Vector3, dir: Vector3, prof: Array, width: float, mat: Material, parent: Node, surface := "concrete", close_start := true, close_end := true, edges := true, start_floor := NAN) -> StaticBody3D:
 	var f := Vector3(dir.x, 0, dir.z).normalized()
 	var side := Vector3.UP.cross(f).normalized()
 	var w := width * 0.5
@@ -559,6 +565,21 @@ func _profile_ramp(nm: String, origin: Vector3, dir: Vector3, prof: Array, width
 			var g0 := Vector3(p.x, origin.y, p.z)
 			var nf := f * float(e[2])
 			_quad_n(st, faces, p - side * w, p + side * w, g0 + side * w, g0 - side * w, nf, nf, nf, nf)
+	# The ends on a floor: collision 1 cm under it (the looks stay put).
+	var ends: Array = []
+	var p_last: Vector2 = prof[n - 1]
+	if p_last.y < 0.05:
+		ends.append([p_last.x, origin.y])
+	var p_first: Vector2 = prof[0]
+	if p_first.y < 0.05:
+		ends.append([p_first.x, origin.y])
+	elif not is_nan(start_floor):
+		ends.append([p_first.x, start_floor])
+	for i in faces.size():
+		var v := faces[i]
+		for e: Array in ends:
+			if absf((v - origin).dot(f) - float(e[0])) < 0.001 and v.y < float(e[1]) + 0.05:
+				faces[i] = Vector3(v.x, minf(v.y, float(e[1]) - 0.01), v.z)
 	var sb := StaticBody3D.new()
 	sb.name = nm
 	sb.set_meta("surface", surface)
@@ -1650,7 +1671,7 @@ func _mega(g0: Node) -> void:
 	_bx("MegaTower", X0, -100.0, 0.0, top, Z0, TZ0, m_conc, g)
 	_bx("TowerParapetN", X0, -100.0, top, top + 1.2, Z0, Z0 + 0.6, m_conc_dark, g)
 	_bx("TowerParapetW", X0, X0 + 0.6, top, top + 1.2, Z0, TZ0, m_conc_dark, g)
-	_profile_ramp("TowerRamp", Vector3(-115, 0, 20), Vector3(0, 0, -1), [Vector2(0, TY + 0.01), Vector2(98.0, top)], 10.0, m_wood, g, "wood", false, false)
+	_profile_ramp("TowerRamp", Vector3(-115, 0, 20), Vector3(0, 0, -1), [Vector2(0, TY + 0.01), Vector2(98.0, top)], 10.0, m_wood, g, "wood", false, false, true, TY)
 	_profile_ramp("TowerRampParapet", Vector3(-119.7, 0, 20), Vector3(0, 0, -1), [Vector2(0, TY + 1.2), Vector2(98.0, top + 1.2)], 0.6, m_conc_dark, g, "concrete", true, false, false)
 	for k in 13:
 		var z := 20.0 - k * 7.6
@@ -2076,6 +2097,10 @@ func _wall(g0: Node) -> void:
 func _road(g0: Node) -> void:
 	var g := _group("ServiceRoad", g0)
 	_floor("Road", Rect2(X0, 90, DX1 - X0, 16), 0.0, m_asphalt, g, "asphalt")
+	# The grass verge between the road and the south fence (Oct 11 notes:
+	# "a section with no ground, I fell through the floor": the 2 m strip
+	# z 106..108 had no floor at all, the outside lawn's edge showing in it).
+	_floor("Verge", Rect2(X0, 106, 88 - X0, 2.2), 0.0, m_lawn, g, "grass")
 	_floor("TurnPad", Rect2(88, 106, DX1 - 88, 16), 0.0, m_asphalt, g, "asphalt")
 	_floor("TurnPadE", Rect2(DX1, 108, X1 - DX1, 14), 0.0, m_asphalt, g, "asphalt")
 	_floor("TurnPadEE", Rect2(118.6, 106, X1 - 118.6, 2), 0.0, m_asphalt, g, "asphalt")

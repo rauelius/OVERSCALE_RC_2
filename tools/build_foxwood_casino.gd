@@ -79,24 +79,25 @@ func _route() -> void:
 	# (Wide and straight behind the line, so the whole grid is on the road.)
 	_pt(28, 3.0, 106, 20, 0, "road_in", 0, 1, 0)
 	_pt(-20, 3.0, 110, 20, 0, "start", 0, 1, 0)
-	_pt(-100, 3.0, 112, 14, 0, "towers_view", 0, 1, 3)
-	_pt(-150, 2.0, 75, 12, 0, "", 0, 1, 3)
-	_pt(-142, 1.0, 35, 12, 13, "service_road", 0, 1, 3)
+	# (Oct 11: the whole lap a little wider, the casino floor clearly so.)
+	_pt(-100, 3.0, 112, 16, 0, "towers_view", 0, 1, 3)
+	_pt(-150, 2.0, 75, 14, 0, "", 0, 1, 3)
+	_pt(-142, 1.0, 35, 14, 13, "service_road", 0, 1, 3)
 	# Sector 2: the casino floor.
-	_pt(-94, 0.5, 12, 12, 26, "service", 0, 1, 3)
-	_pt(-80, 0.5, 4, 11, 26, "slots", 0, 1, 3)
-	_pt(-63, 0.5, 16, 11, 26, "", 0, 1, 3)
-	_pt(-46, 0.5, 2, 11, 26, "", 0, 1, 3)
-	_pt(-28, 0.5, 14, 11, 26, "", 0, 1, 3)
-	_pt(-10, 0.5, 2, 16, 26, "", 0, 1, 3)
-	_pt(9, 0.5, -12, 22, 26, "roulette", 0, 1, 3)
-	_pt(25, 0.5, -32, 14, 26, "", 0, 1, 3)
-	_pt(31, 0.5, -58, 14, 26, "chips", 0, 1, 3)
-	_pt(31, 0.5, -92, 14, 26, "", 0, 1, 3)
+	_pt(-94, 0.5, 12, 15, 26, "service", 0, 1, 3)
+	_pt(-80, 0.5, 4, 15, 26, "slots", 0, 1, 3)
+	_pt(-63, 0.5, 16, 15, 26, "", 0, 1, 3)
+	_pt(-46, 0.5, 2, 15, 26, "", 0, 1, 3)
+	_pt(-28, 0.5, 14, 15, 26, "", 0, 1, 3)
+	_pt(-10, 0.5, 2, 18, 26, "", 0, 1, 3)
+	_pt(9, 0.5, -12, 24, 26, "roulette", 0, 1, 3)
+	_pt(25, 0.5, -32, 17, 26, "", 0, 1, 3)
+	_pt(31, 0.5, -58, 17, 26, "chips", 0, 1, 3)
+	_pt(31, 0.5, -92, 17, 26, "", 0, 1, 3)
 	# Sector 3: the bingo hall, a long empty straight.
-	_pt(31, 0.5, -130, 16, 10, "bingo_in", 0, 1, 3)
-	_pt(31, 0.5, -196, 16, 10, "bingo", 0, 1, 3)
-	_pt(31, 0.5, -262, 14, 10, "atrium_in", 0, 1, 3)
+	_pt(31, 0.5, -130, 18, 10, "bingo_in", 0, 1, 3)
+	_pt(31, 0.5, -196, 18, 10, "bingo", 0, 1, 3)
+	_pt(31, 0.5, -262, 15, 10, "atrium_in", 0, 1, 3)
 	# Sector 4: the atrium spiral, two turns up round the elevator core.
 	var n := 96
 	for i in n + 1:
@@ -112,14 +113,14 @@ func _route() -> void:
 			nm = "spiral_top"
 		var near_split := absf(deg + SPLIT_FROM) < 14.0 or absf(deg + SPLIT_TO) < 14.0
 		var p := _spiral_at(deg)
-		_pt(p.x, p.y, p.z, 12.0, 11, nm, 0, 0, 2 if near_split else 3)
+		_pt(p.x, p.y, p.z, 13.0, 11, nm, 0, 0, 2 if near_split else 3)
 	# Out of the top onto the hotel roof.
-	_pt(31, TOP_Y + 0.02, -330, 12, 7, "atrium_out", 0, 0, 3)
-	_pt(38, TOP_Y + 0.02, -350, 12, 7, "", 0, 0, 3)
-	_pt(56, TOP_Y + 0.02, -362, 12, 7, "roof", 0, 0, 3)
-	_pt(82, TOP_Y + 0.02, -370, 12, 13, "roof_ramp", 0, 0, 3)
-	_pt(112, 15.2, -388, 12, 13, "", 0, 0, 3)
-	_pt(138, 11.8, -394, 12, 13, "", 0, 0, 3)
+	_pt(31, TOP_Y + 0.02, -330, 13, 7, "atrium_out", 0, 0, 3)
+	_pt(38, TOP_Y + 0.02, -350, 13, 7, "", 0, 0, 3)
+	_pt(56, TOP_Y + 0.02, -362, 13, 7, "roof", 0, 0, 3)
+	_pt(82, TOP_Y + 0.02, -370, 13, 13, "roof_ramp", 0, 0, 3)
+	_pt(112, 15.2, -388, 13, 13, "", 0, 0, 3)
+	_pt(138, 11.8, -394, 13, 13, "", 0, 0, 3)
 	_pt(153, 9.4, -386, 11, 13, "", 0, 0, 3)
 	# Sector 6: down through the parking garage (its ramps stacked in the
 	# east bay), round and down, round and down.
@@ -127,12 +128,12 @@ func _route() -> void:
 	for i in g.size():
 		var q: Vector3 = g[i][0]
 		_pt(q.x, q.y, q.z, 10, 13, g[i][1], 0, 1 if q.y < 0.5 else 0, 3)
-	_pt(147, 0.5, -262, 12, 0, "garage_out", 0, 1, 0)
+	_pt(147, 0.5, -262, 13, 0, "garage_out", 0, 1, 0)
 	# Sector 7: the reservation road home through the woods.
-	_pt(150, 1.0, -200, 12, 0, "", 0, 1, 0)
-	_pt(140, 2.0, -100, 12, 0, "", 0, 1, 0)
-	_pt(122, 3.0, 0, 12, 0, "reservation", 0, 1, 0)
-	_pt(100, 3.0, 60, 12, 0, "", 0, 1, 0)
+	_pt(150, 1.0, -200, 14, 0, "", 0, 1, 0)
+	_pt(140, 2.0, -100, 14, 0, "", 0, 1, 0)
+	_pt(122, 3.0, 0, 14, 0, "reservation", 0, 1, 0)
+	_pt(100, 3.0, 60, 14, 0, "", 0, 1, 0)
 	_close()
 
 
@@ -506,6 +507,17 @@ func _atrium() -> void:
 	_solid_cyl("Fountain", 11.0, 1.0, ATRIUM + Vector3(0, 0.5, 0), _mat(Color(0.75, 0.72, 0.68)), g)
 	_own(_mi("FountainWater", _cyl(10.4, 0.1, -1.0, 32), _mat(Color(0.4, 0.65, 0.8, 0.8), 0.05), Transform3D(Basis.IDENTITY, ATRIUM + Vector3(0, 1.05, 0))), g)
 	_catch("AtriumFloor", ATRIUM + Vector3(0, 2.0, 0), Vector3(26, 4.0, 26), 0.0, g)
+	# (Oct 11) Fall off the spiral, either side, and you're out of bounds,
+	# back to your last checkpoint: you used to land on the turn below, the
+	# bridge or the floor round the edge and carry on from there.
+	var fall := Area3D.new()
+	fall.name = "SpiralFall"
+	fall.set_script(load("res://scripts/rc_fall_catch.gd"))
+	# (Out to past the wall: a car sliding down its inside face counts too.)
+	fall.set("size", Vector3(ATRIUM_R * 2.0 + 5.0, TOP_Y + 8.0, ATRIUM_R * 2.0 + 5.0))
+	fall.set("radius", ATRIUM_R + 2.0)
+	fall.position = ATRIUM + Vector3(0, (TOP_Y + 4.0) * 0.5, 0)
+	_own(fall, g)
 	_sfx_loop("FountainSound", "res://assets/sfx/river_loop.wav", ATRIUM + Vector3(0, 2, 0), -10.0, 20.0, g)
 	_audio_zone("AtriumEcho", ATRIUM + Vector3(0, 20, 0), Vector3(ATRIUM_R * 2.0, 42, ATRIUM_R * 2.0), ["echo"], g)
 	for i in 10:

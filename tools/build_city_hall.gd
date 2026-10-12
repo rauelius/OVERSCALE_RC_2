@@ -314,6 +314,23 @@ func _tower() -> void:
 	_light("CatwalkLight", _frame_on(cw, catwalk.len * 0.5)[0] + Vector3(0, -3.0, 0), Color(0.7, 0.85, 1.0), 2.0, 16.0, g)
 	_label("← CATWALK", _frame(_nd("cat_from", -10.0))[0] + Vector3(0, 3.5, 0), -(_frame(_nd("cat_from", -10.0))[1] as Vector3), 50, Color(1, 0.8, 0.2), g)
 	_audio_zone("Tower", Vector3(TOWER.x, TOP_Y * 0.5, TOWER.y), Vector3(TOWER_R * 2.0, TOP_Y + 6.0, TOWER_R * 2.0), ["echo", "hush"], g)
+	# (Oct 11) Fall off the ramp and you're out of bounds, back to your last
+	# checkpoint: you used to land on the turn below (or the catwalk) and
+	# carry on from there, and nothing sent you back.
+	# (Out to past the wall: a car sliding down its inside face counts too.)
+	_fall_catch("TowerFall", Vector3(TOWER.x, (TOP_Y + 4.0) * 0.5, TOWER.y), Vector3(TOWER_R * 2.0 + 4.0, TOP_Y + 8.0, TOWER_R * 2.0 + 4.0), TOWER_R + 1.5, g)
+
+
+## A spiral's fall-off zone (scripts/rc_fall_catch.gd): a car more than 3 m
+## below the road it was last on, inside `radius` of the centre, goes back.
+func _fall_catch(node_name: String, center: Vector3, size: Vector3, radius: float, parent: Node) -> void:
+	var a := Area3D.new()
+	a.name = node_name
+	a.set_script(load("res://scripts/rc_fall_catch.gd"))
+	a.set("size", size)
+	a.set("radius", radius)
+	a.position = center
+	_own(a, parent)
 
 
 func _roof_and_connector() -> void:

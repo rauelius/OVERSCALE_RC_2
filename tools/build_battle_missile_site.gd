@@ -687,7 +687,12 @@ func _silo(node_name: String, c: Vector2, m: float, g0: Node) -> void:
 		var a := rng.randf() * 360.0
 		var hh := rng.randf_range(1.5, 4.0)
 		var p := _ang(c, a, R_PIT - 0.03, -2.2 - hh * 0.5)
-		streaks.append(Transform3D(Basis(Vector3.UP, -deg_to_rad(a) + PI * 0.5) * Basis.from_scale(Vector3(rng.randf_range(0.3, 0.9), hh, 0.04)), p))
+		var sw := rng.randf_range(0.3, 0.9)
+		# (none in the tunnel mouth's gap in the wall: they hung in the air
+		# there, Oct 11 notes)
+		if absf(wrapf(a - _fa(m, tt), -180.0, 180.0)) < 17.0:
+			continue
+		streaks.append(Transform3D(Basis(Vector3.UP, -deg_to_rad(a) + PI * 0.5) * Basis.from_scale(Vector3(sw, hh, 0.04)), p))
 	_scatter("RustStreaks", _box(Vector3.ONE), _mat(Color(0.45, 0.24, 0.12, 0.6), 0.9), streaks, [], g, false)
 	var ledge_mid := _ang(c, _fa(m, 160.0), R_PIT + 3.5, 0.0)
 	_sign(node_name + "Sign", _ang(c, _fa(m, 136.0), R_PIT + 2.0, 0.0), (ledge_mid - Vector3(c.x, 0, c.y)).normalized(), g, "fall")
@@ -781,10 +786,13 @@ func _launch_pit(g0: Node) -> void:
 	_scatter("CatchStripes", _box(Vector3.ONE), yellow, cstripes, [], g, false)
 	# Pipes, a ladder and hazard bands on the pit walls.
 	for s: float in [-1.0, 1.0]:
-		_tube("PitPipe", [Vector3(s * 14.6, -6.0, 39.0), Vector3(s * 14.6, -6.0, 65.0)], 0.35, _mat(Color(0.55, 0.33, 0.2), 0.6, 0.5), g)
-		_tube("PitPipe", [Vector3(s * 14.7, -7.2, 39.0), Vector3(s * 14.7, -7.2, 65.0)], 0.22, steel, g)
+		# (the west wall's pipes and bands stop at the service tunnel's
+		# opening, z 59-66: they hung across it, Oct 11 notes)
+		var pz := 65.0 if s > 0.0 else 59.0
+		_tube("PitPipe", [Vector3(s * 14.6, -6.0, 39.0), Vector3(s * 14.6, -6.0, pz)], 0.35, _mat(Color(0.55, 0.33, 0.2), 0.6, 0.5), g)
+		_tube("PitPipe", [Vector3(s * 14.7, -7.2, 39.0), Vector3(s * 14.7, -7.2, pz)], 0.22, steel, g)
 		var hb: Array = []
-		for k in 13:
+		for k in (13 if s > 0.0 else 10):
 			hb.append(Transform3D(Basis.from_scale(Vector3(0.05, 0.7, 1.0)), Vector3(s * 14.98, PIT + 0.6, 39.0 + k * 2.0)))
 		_scatter("PitBandY", _box(Vector3.ONE), yellow, hb, [], g, false)
 	var rungs: Array = []
@@ -878,9 +886,15 @@ func _tunnels(g0: Node) -> void:
 	# Pipes and an olive band round the walls; each way out has its own
 	# colour (frame and floor arrows) so you know where you're going.
 	var band := _mat(Color(0.34, 0.37, 0.22), 0.85)
+	# (in pieces between the openings: one band the whole width ran across
+	# every way out, Oct 11 notes)
+	for xs: Array in [[-28.0, -26.0], [-18.0, 28.0]]:
+		_own(_mi("WallBand", _box(Vector3(xs[1] - xs[0], 0.9, 0.05)), band, Transform3D(Basis.IDENTITY, Vector3((xs[0] + xs[1]) * 0.5, TUN + 0.9, -29.97))), g)
+	for xs: Array in [[-28.0, -25.5], [-18.5, 12.0], [22.0, 28.0]]:
+		_own(_mi("WallBand", _box(Vector3(xs[1] - xs[0], 0.9, 0.05)), band, Transform3D(Basis.IDENTITY, Vector3((xs[0] + xs[1]) * 0.5, TUN + 0.9, 7.97))), g)
 	for s: float in [-1.0, 1.0]:
-		_own(_mi("WallBand", _box(Vector3(56, 0.9, 0.05)), band, Transform3D(Basis.IDENTITY, Vector3(0, TUN + 0.9, -29.97 if s < 0.0 else 7.97))), g)
-		_own(_mi("WallBand", _box(Vector3(0.05, 0.9, 38)), band, Transform3D(Basis.IDENTITY, Vector3(s * 27.97, TUN + 0.9, -11))), g)
+		for zs: Array in [[-30.0, -2.5], [6.5, 8.0]]:
+			_own(_mi("WallBand", _box(Vector3(0.05, 0.9, zs[1] - zs[0])), band, Transform3D(Basis.IDENTITY, Vector3(s * 27.97, TUN + 0.9, (zs[0] + zs[1]) * 0.5))), g)
 		_tube("HallPipe", [Vector3(-17, -3.0, -29.5 if s < 0.0 else 7.5), Vector3(28.0 if s < 0.0 else 11.5, -3.0, -29.5 if s < 0.0 else 7.5)], 0.3, _mat(Color(0.55, 0.33, 0.2), 0.6, 0.5), g)
 	var exits := [[Vector3(-22, TUN, -29.6), Vector3(0, 0, -1), Color(0.95, 0.75, 0.15)], [Vector3(-27.6, TUN, 2), Vector3(-1, 0, 0), Color(0.25, 0.55, 0.95)],
 		[Vector3(27.6, TUN, 2), Vector3(1, 0, 0), Color(0.9, 0.25, 0.2)], [Vector3(-22, TUN, 7.6), Vector3(0, 0, 1), Color(0.3, 0.8, 0.4)], [Vector3(17, TUN, 7.6), Vector3(0, 0, 1), Color(0.95, 0.5, 0.1)]]
@@ -959,11 +973,14 @@ func _bunker(g0: Node) -> void:
 	_wall("WallE", 22.5, 24, -62, -52, 5, 6, bw, g)
 	_wall("WallE", 22.5, 24, -52, -43.5, -2, 6, bw, g)
 	# An olive band round the outside and the floodlit door frames.
-	for s: float in [-1.0, 1.0]:
-		var z := -72.05 if s < 0.0 else -41.95
-		_own(_mi("Band", _box(Vector3(54.2, 1.2, 0.05)), olive, Transform3D(Basis.IDENTITY, Vector3(-3, 4.6, z))), g)
+	# (the south and east bands stop at the doors: they ran across both
+	# doorways, Oct 11 notes)
+	_own(_mi("Band", _box(Vector3(54.2, 1.2, 0.05)), olive, Transform3D(Basis.IDENTITY, Vector3(-3, 4.6, -72.05))), g)
+	for xs: Array in [[-30.1, 7.4], [20.6, 24.1]]:
+		_own(_mi("Band", _box(Vector3(xs[1] - xs[0], 1.2, 0.05)), olive, Transform3D(Basis.IDENTITY, Vector3((xs[0] + xs[1]) * 0.5, 4.6, -41.95))), g)
 	_own(_mi("Band", _box(Vector3(0.05, 1.2, 30.2)), olive, Transform3D(Basis.IDENTITY, Vector3(-30.05, 4.6, -57))), g)
-	_own(_mi("Band", _box(Vector3(0.05, 1.2, 30.2)), olive, Transform3D(Basis.IDENTITY, Vector3(24.05, 4.6, -57))), g)
+	for zs: Array in [[-72.1, -62.0], [-52.0, -41.9]]:
+		_own(_mi("Band", _box(Vector3(0.05, 1.2, zs[1] - zs[0])), olive, Transform3D(Basis.IDENTITY, Vector3(24.05, 4.6, (zs[0] + zs[1]) * 0.5))), g)
 	_solid_box("DoorFrame", Vector3(14.0, 0.8, 1.2), Transform3D(Basis.IDENTITY, Vector3(14, 5.5, -41.6)), rust, g, "metal")
 	for x: float in [7.4, 20.6]:
 		_solid_box("DoorJamb", Vector3(1.2, 6.0, 1.4), Transform3D(Basis.IDENTITY, Vector3(x, 3.0, -41.6)), rust, g, "metal")

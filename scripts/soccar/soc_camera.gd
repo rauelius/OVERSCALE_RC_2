@@ -19,11 +19,16 @@ var _orbit := 0.0
 var _ready_once := false
 var _last_back := Vector3.BACK
 var _last_car_pos := Vector3.ZERO
+## The sonic boom's kick (1 at the boom, easing to 0): the view punches
+## wider and the camera's knocked back a little.
+var _kick := 0.0
 
 
 func _ready() -> void:
 	fov = 76.0
 	far = 3000.0
+	if rig:
+		rig.sonic_boom.connect(func(): _kick = 1.0)
 
 
 func snap() -> void:
@@ -45,6 +50,10 @@ func _physics_process(delta: float) -> void:
 	if back.length() < 0.2:
 		back = Vector3(car.velocity.x, 0, car.velocity.z) * -1.0
 	back = back.normalized() if back.length() > 0.01 else _last_back
+	# Mid-dodge the car turns right over (its back points the other way
+	# halfway round): hold the heading it had going in.
+	if rig and rig.in_dodge() and rig.dodge_back() != Vector3.ZERO:
+		back = rig.dodge_back()
 	var look := cp + _up * 1.0 - back * 4.0
 	if rig and rig.ball_cam and ball and is_instance_valid(ball):
 		var to_ball := ball.global_position - cp
@@ -66,7 +75,9 @@ func _physics_process(delta: float) -> void:
 		_orbit = move_toward(_orbit, 0.0, 4.0 * delta)
 	back = back.rotated(_up, _orbit)
 	var speed_f := clampf(car.velocity.length() / car.boost_speed, 0.0, 1.0)
-	var want := cp + back * (distance + speed_f * 1.2) + _up * height
+	_kick = maxf(_kick - delta * 2.2, 0.0)
+	var kick := _kick * _kick
+	var want := cp + back * (distance + speed_f * 1.2 + kick * 1.6) + _up * (height + kick * 0.35 * sin(_kick * 40.0))
 	want = _inside(want)
 	if not _ready_once:
 		_pos = want
@@ -75,7 +86,10 @@ func _physics_process(delta: float) -> void:
 	_pos = _pos.lerp(want, 1.0 - exp(-12.0 * delta))
 	_pos = _clip_camera(_pos, cp)
 	_look = _look.lerp(look, 1.0 - exp(-10.0 * delta))
-	fov = lerpf(fov, 74.0 + speed_f * 10.0, 1.0 - exp(-3.0 * delta))
+	var ss := 2.0 if rig and rig.is_supersonic() else 0.0
+	fov = lerpf(fov, 74.0 + speed_f * 10.0 + ss, 1.0 - exp(-3.0 * delta))
+	if kick > 0.0:
+		fov = maxf(fov, 74.0 + speed_f * 10.0 + ss + kick * 8.0)
 	if _pos.distance_to(_look) > 0.2:
 		var toward := _look - _pos
 		if Vector2(toward.x, toward.z).length() < 0.05:

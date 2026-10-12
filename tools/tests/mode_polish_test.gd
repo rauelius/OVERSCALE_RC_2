@@ -74,10 +74,10 @@ func _physics_process(_delta: float) -> bool:
 		_ok(a.max_speed == SocRig.DRIVE_SPEED and a.boost_speed == SocRig.BOOST_BASE and a.acceleration == SocRig.ACCEL and a.gravity == 32, "Soc-Car has independent slower, heavier tuning")
 		a.velocity = Vector3(0, 6, -14)
 		rig._dodge(Vector2(0, 1))
-		_ok(-a.velocity.z > 24 and a.velocity.y > 5, "high aerial dodge builds speed without forcing a ground landing")
+		_ok(-a.velocity.z > 14.0 + SocRig.DODGE_IMPULSE - 0.1 and a.velocity.y > 5, "high aerial dodge builds speed without forcing a ground landing")
 		a.velocity = Vector3(0, 0, -(SocRig.BOOST_BASE - 1.0))
 		rig._dodge(Vector2(0, 1))
-		_ok(a.velocity.length() <= SocRig.BOOST_BASE + 0.01, "repeated dodge pushes cannot exceed the soccer speed cap")
+		_ok(a.velocity.length() > SocRig.BOOST_BASE - 1.0 + SocRig.DODGE_IMPULSE - 0.1, "a dodge near top speed bursts past the boost cap")
 		for sx: float in [-1.0, 1.0]:
 			for sz: float in [-1.0, 1.0]:
 				var query := PhysicsRayQueryParameters3D.create(Vector3(sx * 56, 4, sz * 8), Vector3(sx * 62, 4, sz * 14), 1)

@@ -773,7 +773,10 @@ func _grounds(g0: Node) -> void:
 	# the coal chute's open run.
 	_floor_minus("Ground", Rect2(X0, Z0, X1 - X0, Z1 - Z0), [Rect2(-50, -25, 34.4, 33.4), Rect2(CHUTE.position.x, CHUTE.position.y, 23, CHUTE.size.y)], 0.0, lawn, g, "sand", 2.0)
 	# Gravel paths through the gardens and round the house (looks only).
-	var paths := [Rect2(-86, -22, 37, 6), Rect2(-60, -72, 6, 48), Rect2(-16, -60, 40, 6), Rect2(24, -66, 24, 5), Rect2(49, -30, 37, 6),
+	# (the west path stops at the coal chute's top end, x -74: it ran on
+	# over the open chute, a gravel slab floating over the cars in it, Oct
+	# 11 notes)
+	var paths := [Rect2(-86, -22, 11.9, 6), Rect2(-60, -72, 6, 48), Rect2(-16, -60, 40, 6), Rect2(24, -66, 24, 5), Rect2(49, -30, 37, 6),
 		Rect2(50, -20, 14, 52), Rect2(-86, 30, 37, 6), Rect2(-6, 32, 12, 4), Rect2(-6, 64, 12, 8)]
 	for r: Rect2 in paths:
 		_vis(r.position.x, r.end.x, 0.0, 0.04, r.position.y, r.end.y, gravel)
@@ -1011,9 +1014,17 @@ func _foyer(g0: Node) -> void:
 	_vis(-7.0, 7.0, UP - 2.6, UP - 0.6, -13.75, -13.65, lacquer)
 	_vis(-7.2, 7.2, UP - 0.75, UP - 0.55, -13.8, -13.6, gold)
 	_vis(-7.2, 7.2, UP - 2.75, UP - 2.55, -13.8, -13.6, gold)
-	# The front doors: one off its hinges, one hanging open.
-	_bx(Vector3(3.4, 7.0, 0.3), wood, Transform3D(Basis(Vector3.UP, 1.3), Vector3(-6.2, 3.6, HS - 1.4)))
-	_bx(Vector3(3.4, 0.3, 7.0), wood, Transform3D(Basis(Vector3.UP, 0.25), Vector3(6.4, 0.15, HS - 4.8)))
+	# The front doors: one off its hinges, one hanging open. (Oct 11 notes:
+	# they stood and lay in the doorway with no collision, cars and the
+	# camera went through them; now the open one is swung right back
+	# against the wall and the loose one leans against the wall on the
+	# other side, both solid, the doorway clear.)
+	var dxf := Transform3D(Basis(Vector3.UP, 0.05), Vector3(-8.7, 3.6, HS - 0.4))
+	_bx(Vector3(3.2, 7.0, 0.3), wood, dxf)
+	_col_box("FrontDoor", Vector3(3.2, 7.0, 0.3), dxf, g, "wood")
+	var lxf := Transform3D(Basis(Vector3.UP, -0.04) * Basis(Vector3.RIGHT, 0.12), Vector3(8.7, 3.45, HS - 0.82))
+	_bx(Vector3(3.2, 7.0, 0.3), wood, lxf)
+	_col_box("FrontDoor", Vector3(3.2, 7.0, 0.3), lxf, g, "wood")
 	_vis(-8.0, 8.0, 7.3, 7.8, HS - 0.2, HS + 1.3, trim)
 
 

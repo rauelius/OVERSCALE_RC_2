@@ -19,8 +19,25 @@ extends Node3D
 @export var signature_name := ""
 @export var kill_height := -30.0
 @export var start_path: NodePath
+## The park's edge (Oct 11, Rauel: "levels need boundaries"): land on the
+## ground outside it and the rescue drone (scripts/rescue_drone.gd) flies in,
+## picks the car up, the screen fades and the car is put back down where it
+## last was in the park. Points (x, z) round the edge, in order. Left empty,
+## it's worked out from the level: round the start, the pickups, the rails,
+## lips and edges and the recovery pads, BOUNDS_MARGIN metres further out.
+@export var bounds_polygon := PackedVector2Array()
 
 const SAVE := "user://basher_park.json"
+const RescueDrone := preload("res://scripts/rescue_drone.gd")
+const BOUNDS_MARGIN := 20.0
+## Outside the edge: on the ground this long (so a water drop or a hazard
+## that deals with the car gets it first), falling this long (off into the
+## void: caught before it drops to the kill height), or in the air this long.
+const OUT_FLOOR := 0.15
+const OUT_FALL := 0.5
+const OUT_AIR := 5.0
+## Put back at the latest spot you drove over at least this far inside.
+const SAFE_INSET := 8.0
 const WORD := "POCKET"
 
 var car: RCCar
@@ -38,6 +55,13 @@ var _count_shown := 0
 var _overlay: Control
 var _record := {}
 var _new_this_run: Array[String] = []
+## The park's edge in use (bounds_polygon, or the worked-out one).
+var bounds := PackedVector2Array()
+var _crumbs: Array[Transform3D] = []   # the last few spots on the ground in the park
+var _crumb_t := 0.0
+var _out_floor := 0.0
+var _out_air := 0.0
+var _drops: Array = []   # DropReset areas (East Haven's water): falls there are theirs
 
 
 func _ready() -> void:
@@ -78,6 +102,8 @@ func _spawn_car() -> void:
 	car.add_to_group("human_cars")
 	get_parent().add_child(car)
 	car.set_respawn_point(xf)
+	bounds = bounds_polygon if bounds_polygon.size() >= 3 else auto_bounds()
+	_drops = RescueDrone.drop_resets(get_parent())
 	rig = StuntRig.new()
 	rig.name = "StuntRig"
 	car.add_child(rig)
@@ -136,8 +162,9 @@ func _physics_process(delta: float) -> void:
 		return
 	# BACK: unstick the car (Rauel, Oct 9): back on its wheels where it is,
 	# or at the start if it's fallen out of the level.
-	if Input.is_action_just_pressed(car.input_prefix + "reset"):
+	if Input.is_action_just_pressed(car.input_prefix + "reset") and not RescueDrone.busy(car):
 		_reset_car()
+	_watch_bounds(delta)
 	time_left -= delta
 	hud.set_clock(time_left)
 	if time_left <= 0.0:
@@ -145,6 +172,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _reset_car() -> void:
+	if RescueDrone.busy(car):
+		return
 	rig._on_respawning()
 	var p := car.global_position
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 30.0)
@@ -159,6 +188,130 @@ func _reset_car() -> void:
 	car.freeze()
 	car.velocity = Vector3.ZERO
 	hud.message("RESET", "", Color.WHITE, 0.8)
+
+
+# ------------------------------------------------------------ the park's edge
+## The edge worked out from the level: the start, pickups, rails / lips /
+## edges and recovery pads, wrapped round (convex) and grown BOUNDS_MARGIN.
+func auto_bounds() -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var start := get_node_or_null(start_path) as Node3D
+	if start:
+		pts.append(Vector2(start.global_position.x, start.global_position.z))
+	var level := get_parent()
+	for n in level.find_children("*", "StuntPickup", true, false):
+		var p := (n as Node3D).global_position
+		pts.append(Vector2(p.x, p.z))
+	for n in get_tree().get_nodes_in_group("stunt_recovery"):
+		if level.is_ancestor_of(n):
+			var p := (n as Node3D).global_position
+			pts.append(Vector2(p.x, p.z))
+	for n in get_tree().get_nodes_in_group("stunt_rails"):
+		var path := n as Path3D
+		if path == null or path.curve == null or not level.is_ancestor_of(path):
+			continue
+		var baked := path.curve.get_baked_points()
+		var step := maxi(1, baked.size() / 8)
+		for i in range(0, baked.size(), step):
+			var p := path.to_global(baked[i])
+			pts.append(Vector2(p.x, p.z))
+		if baked.size() > 0:
+			var e := path.to_global(baked[baked.size() - 1])
+			pts.append(Vector2(e.x, e.z))
+	if pts.size() < 3:
+		return PackedVector2Array()
+	var hull := Geometry2D.convex_hull(pts)
+	if hull.size() > 1 and hull[0] == hull[hull.size() - 1]:
+		hull.remove_at(hull.size() - 1)
+	var grown := Geometry2D.offset_polygon(hull, BOUNDS_MARGIN)
+	var best := PackedVector2Array()
+	for poly in grown:
+		if (poly as PackedVector2Array).size() > best.size():
+			best = poly
+	return best
+
+
+func in_bounds(p: Vector3) -> bool:
+	return bounds.size() < 3 or Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), bounds)
+
+
+## How far inside the edge a spot is (negative: outside).
+func inset(p: Vector3) -> float:
+	var q := Vector2(p.x, p.z)
+	var d := INF
+	for i in bounds.size():
+		var a := bounds[i]
+		var b := bounds[(i + 1) % bounds.size()]
+		d = minf(d, q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)))
+	return d if in_bounds(p) else -d
+
+
+## Inside: leave a breadcrumb now and then (on the ground, upright, not
+## just put back). Outside: once the car lands (or after a long time in the
+## air), the drone fetches it.
+func _watch_bounds(delta: float) -> void:
+	if bounds.size() < 3 or RescueDrone.busy(car) or car.held_left > 0.0 or car.in_beam():
+		_out_floor = 0.0
+		_out_air = 0.0
+		return
+	var p := car.global_position
+	var grounded := car.is_on_floor() and not car.is_grinding
+	if in_bounds(p):
+		_out_floor = 0.0
+		_out_air = 0.0
+		_crumb_t -= delta
+		if grounded and _crumb_t <= 0.0 and car.since_respawn() > 0.5 and car.global_basis.y.y > 0.85:
+			_crumb_t = 0.25
+			_drop_crumb(p)
+		return
+	if car.is_grinding:
+		return   # (a rail out over the edge: wait till it's off it)
+	if grounded:
+		_out_floor += delta
+	elif RescueDrone.over_drop(_drops, p):
+		_out_air = 0.0   # (falling into the water: the splash and its reset)
+	else:
+		_out_air += delta
+	var falling := _out_air >= OUT_FALL and car.velocity.y < -4.0
+	if _out_floor >= OUT_FLOOR or _out_air >= OUT_AIR or falling:
+		_out_floor = 0.0
+		_out_air = 0.0
+		var xf := _safe_spot()
+		if RescueDrone.rescue(car, {"fade": true, "to": xf}) != null:
+			hud.message("OUT OF BOUNDS", "", Color(1.0, 0.85, 0.3), 1.4)
+
+
+func _drop_crumb(p: Vector3) -> void:
+	if not _crumbs.is_empty() and _crumbs[_crumbs.size() - 1].origin.distance_to(p) < 4.0:
+		return
+	var f := Vector3(car.velocity.x, 0.0, car.velocity.z)
+	if f.length() < 3.0:
+		f = -car.global_basis.z
+		f.y = 0.0
+	f = f.normalized() if f.length() > 0.1 else Vector3.FORWARD
+	_crumbs.append(Transform3D(Basis.looking_at(f, Vector3.UP), p + Vector3.UP * 0.6))
+	if _crumbs.size() > 12:
+		_crumbs.remove_at(0)
+
+
+## Where to put the car back: the latest breadcrumb well inside the edge,
+## facing back in if it was heading out (else the start).
+func _safe_spot() -> Transform3D:
+	for i in range(_crumbs.size() - 1, -1, -1):
+		var xf := _crumbs[i]
+		if inset(xf.origin) < SAFE_INSET:
+			continue
+		var fwd := -xf.basis.z
+		if inset(xf.origin + fwd * 6.0) < inset(xf.origin):
+			var c := Vector2.ZERO
+			for v in bounds:
+				c += v
+			c /= float(bounds.size())
+			var to := Vector3(c.x - xf.origin.x, 0.0, c.y - xf.origin.z)
+			if to.length() > 1.0:
+				xf.basis = Basis.looking_at(to.normalized(), Vector3.UP)
+		return xf
+	return car.respawn_point()
 
 
 func _unhandled_input(event: InputEvent) -> void:

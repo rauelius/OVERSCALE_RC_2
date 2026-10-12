@@ -136,21 +136,17 @@ func _physics_process(_delta: float) -> bool:
 	if frame == 54:
 		soccer.bot_input = {"accelerate": 1.0}
 	if frame == 66:
+		before_landing = Vector2(soccer.velocity.x, soccer.velocity.z).length()
 		soccer.bot_input = {"accelerate": 1.0, "jump": 1.0, "pitch_down": 1.0}
 		dodge_frame = frame
 	if frame == 70:
 		soccer.bot_input = {"pitch_down": 1.0}
-		_ok(soc._forward_dodge and soc._landing_push_left > 0, "near-ground second jump arms the forward landing kick")
-	if dodge_frame > 0 and landed_frame < 0:
-		if had_pending and soc._landing_push_left <= 0:
-			landed_frame = frame
-			landing_gain = Vector2(soccer.velocity.x, soccer.velocity.z).length() - before_landing
-		else:
-			before_landing = Vector2(soccer.velocity.x, soccer.velocity.z).length()
-			had_pending = soc._landing_push_left > 0
+		landing_gain = Vector2(soccer.velocity.x, soccer.velocity.z).length() - before_landing
+		_ok(soc.in_dodge() and landing_gain > SocRig.DODGE_IMPULSE - 1.0, "second jump with the stick forward: a dodge, its burst at once (+%.2f m/s)" % landing_gain)
+	if dodge_frame > 0 and landed_frame < 0 and frame > 70 and soccer.is_on_floor():
+		landed_frame = frame
 	if frame == 115:
-		_ok(landed_frame > dodge_frame and landed_frame - dodge_frame < 40, "forward flip touches down within two-thirds of a second (%d frames)" % (landed_frame - dodge_frame))
-		_ok(landing_gain > 3.5 and landing_gain < 6, "small speed kick occurs at touchdown (%.2f m/s)" % landing_gain)
+		_ok(landed_frame > dodge_frame and landed_frame - dodge_frame < 45, "forward flip touches down within three-quarters of a second (%d frames)" % (landed_frame - dodge_frame))
 		_ok(soccer.global_basis.y.y > 0.98, "holding forward through the dodge still lands wheels-down")
 		soccer.global_transform = Transform3D(Basis.IDENTITY, Vector3(120, 0.6, 35))
 		soccer.bot_input = {"boost": 1.0, "accelerate": 1.0}

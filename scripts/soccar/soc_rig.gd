@@ -5,9 +5,9 @@ extends Node
 ## controller's steering, powerslide, aerial moves and resources for this mode
 ## only:
 ##   RT gas, LT brake / reverse, left stick steer (in the air: pitch & yaw)
-##   A jump (hold for a little more height); A again within 1.25 s: a
-##     second jump, or with the stick pushed a DODGE (a flip that way with
-##     a burst of speed: the hard shot)
+##   A jump (hold for a little more height). Once you leave the ground (a
+##     jump, or just driving off something) you have DODGE_WINDOW to press A
+##     again: a second jump, or with the stick pushed a DODGE that way
 ##   B boost along the nose, on the ground and in the air (100 lasts ~3 s)
 ##   X powerslide on the ground; held in the air, the stick rolls the car
 ##   LB / RB roll the car in the air too
@@ -17,12 +17,55 @@ extends Node
 ## a full-lock slide, less when slow or sliding straight. None from flips
 ## or drafting. The arena's walls hold the car (you
 ## can drive up them) until you slow right down or jump off.
+##
+## Boost and dodges (Rauel's Oct 11 write-ups), in this game's units:
+##   BOOST is a steady push along the car's nose every tick it's held and the
+##   meter lasts (ground, air, mid-dodge). It can't raise the speed ALONG THE
+##   NOSE past the boost cap (sideways or dodge speed isn't clipped by it).
+##   Let go or run dry and the push stops; the speed stays, and drag,
+##   gravity and grip take over.
+##   SUPERSONIC: boosting up to top speed sets off a sonic boom (shockwave,
+##   flash, boom, camera kick) and a trail while it lasts; it ends below
+##   SUPERSONIC_OFF of top speed.
+##   A DODGE picks one of 8 directions from the stick (local to the car; how
+##   far it's pushed doesn't matter), adds a one-tick DODGE_IMPULSE that way
+##   (it can go past the boost cap for a moment) and turns the car a full
+##   circle about the matching axis at a fixed rate over DODGE_TIME, with
+##   normal air control off. Pull the stick the other way in the first
+##   DODGE_CANCEL_TIME to cancel it: the turn stops, the speed stays, air
+##   control comes back. One per time in the air, unless the car's wheels
+##   land on the ball (a flip reset).
 
 signal ball_cam_toggled(on: bool)
+## Boosted up to top speed: the boom (the camera and effects listen).
+signal sonic_boom
+signal supersonic_changed(on: bool)
 
+## The second jump / dodge is there this long after the car leaves the
+## ground (Rauel's write-up: ~1.5 s in a game whose single jump hangs much
+## longer; ours lands in ~0.9 s even holding A).
 const DODGE_WINDOW := 1.25
-const DODGE_PUSH := 11.0
+## Speed added by a dodge in one tick, along its direction (~29% of top
+## speed: the write-up's +500 on a 2300 top is 22%; the old forward flip
+## gave 6 at takeoff + 5 on landing).
+const DODGE_IMPULSE := 8.0
+## One full turn over this (12.6 rad/s). The write-up's 0.65 s scaled to
+## this game's quicker, heavier arcs (its gravity relative to speed is ~2.5x).
 const DODGE_TIME := 0.5
+## Stick pulled the opposite way within this: the dodge is cancelled.
+const DODGE_CANCEL_TIME := 0.2
+const DODGE_DEADZONE := 0.45
+## Falling when you dodge: only this much of the fall is kept (the flip
+## "catches" the car a little, so a late flip still has room to turn).
+const DODGE_FALL_KEEP := 0.5
+## The car turns about its middle (the collision capsule's centre).
+const COM := Vector3(0, 0.4, 0)
+## Supersonic starts at this x BOOST_BASE (reached while boosting) and
+## ends below SUPERSONIC_OFF x BOOST_BASE.
+const SUPERSONIC_ON := 0.99
+const SUPERSONIC_OFF := 0.95
+## In the air, sideways/flip speed above the boost cap bleeds off this fast.
+const AIR_OVERSPEED_DRAG := 8.0
 const HOLD_JUMP_TIME := 0.2
 const AIR_BOOST := 1.5           # x gravity, along the nose
 const ROLL_SPEED := 5.5
@@ -45,8 +88,6 @@ const BOOST_BASE := 28.0
 const BOOST_EXTENDED := 29.6
 const ACCEL := 15.0
 const BOOST_ACCEL := 27.0
-const FORWARD_FLIP_TIME := 0.32
-const LANDING_PUSH := 5.0
 
 var car: RCCar
 var team := 0
@@ -57,18 +98,32 @@ var infinite_boost := false
 var _since_jump := 9.0
 var _first_jump := false
 var _second_used := false
+## Time left to use the second jump / dodge (0: none).
+var _air_window := 0.0
+var _was_on := true
+var _dodging := false
 var _dodge_axis := Vector3.RIGHT
 var _dodge_left := 0.0
+var _dodge_t := 0.0
+var _dodge_turned := 0.0
+var _dodge_stick := Vector2.ZERO
+var _dodge_start := Basis.IDENTITY
 var _air_steer := 0.0
 var _upside_t := 0.0
 var _off_t := 0.0
-var _boost_sound: AudioStreamPlayer3D
 var _pitch_rate := 0.0
 var _boost_hold := 0.0
-var _forward_dodge := false
-var _landing_push_left := 0.0
-var _dodge_duration := DODGE_TIME
-var _dodge_start := Basis.IDENTITY
+var _pre_speed := 0.0
+## Just after a dodge: the stick still held the dodge's way doesn't pitch
+## the car on over (Rauel, G34) until it's let go, for up to this long.
+var _post_dodge_hold := 0.0
+var _supersonic := false
+var _boom_t := 9.0
+var _trail: MeshInstance3D
+var _trail_mesh: ImmediateMesh
+var _trail_pts: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
+const TRAIL_LEN := 16
+const TRAIL_SIDES := [Vector3(-0.42, 0.32, 0.9), Vector3(0.42, 0.32, 0.9)]
 
 
 func _ready() -> void:
@@ -112,23 +167,30 @@ func _ready() -> void:
 func reset_motion() -> void:
 	_boost_hold = 0.0
 	car.boost_speed = BOOST_BASE
-	_forward_dodge = false
-	_landing_push_left = 0.0
 	_pitch_rate = 0.0
 	car._yaw_rate = 0.0
 	_first_jump = false
 	_second_used = false
+	_air_window = 0.0
+	_was_on = true
 	_since_jump = 9.0
-	_dodge_left = 0.0
+	_end_dodge()
+	_post_dodge_hold = 0.0
 	_off_t = 0.0
 	_upside_t = 0.0
 	car._trick_pitch = 0.0
+	_set_supersonic(false)
+	for p in _trail_pts:
+		p.clear()
+	if _trail:
+		_trail.visible = false
 
 
 ## Soccer powerslide loosens grip only while held. There is no racing
 ## drift-direction bias, charge or release kick (even a zero-strength racing
 ## kick used to raise a slow car to 80% of normal top speed).
 func update_powerslide(steer: float, on: bool, delta: float) -> void:
+	_pre_speed = car.speed   # (before the shared controller's speed step)
 	car.is_drifting = enabled and on and car._pressed("drift") and absf(car.speed) > 1.5
 	if car.is_drifting:
 		car._drift_direction = signf(steer)
@@ -142,6 +204,10 @@ func update_powerslide(steer: float, on: bool, delta: float) -> void:
 
 
 func steering_step(steer: float, on: bool, delta: float) -> void:
+	# Boosting already above the cap (off a dodge): boost doesn't pull you
+	# back down to it; the extra bleeds off like any other overspeed.
+	if on and car.is_boosting and _pre_speed > car.boost_speed and car.speed < _pre_speed:
+		car.speed = maxf(car.speed, move_toward(_pre_speed, car.boost_speed, car.coast_drag * 2.0 * delta))
 	# A small second stage rewards a sustained straight run, not tapping.
 	if car.controls_enabled and car._pressed("boost") and car.boost > 0.0 and absf(steer) < 0.3:
 		_boost_hold += delta
@@ -157,7 +223,7 @@ func steering_step(steer: float, on: bool, delta: float) -> void:
 			if car.is_drifting:
 				rate = POWERSLIDE_TURN
 			target = steer * rate * clampf(absf(car.speed) / 6.0, 0.0, 1.0) * signf(car.speed)
-		elif _dodge_left <= 0.0 and not car._pressed("drift"):
+		elif not _dodging and not car._pressed("drift"):
 			target = steer * AIR_YAW_RATE
 	car._yaw_rate = lerpf(car._yaw_rate, target, 1.0 - exp(-ROTATION_RESPONSE * delta))
 	car.rotate(car.global_basis.y, car._yaw_rate * delta)
@@ -166,10 +232,15 @@ func steering_step(steer: float, on: bool, delta: float) -> void:
 func air_pitch_step(delta: float) -> bool:
 	if not enabled:
 		return false
-	if _dodge_left > 0.0 or (_forward_dodge and _landing_push_left > 0.0):
+	if _dodging:
 		_pitch_rate = 0.0
 		return true
 	var pitch := car._strength("pitch_up") - car._strength("pitch_down")
+	if _post_dodge_hold > 0.0:
+		if absf(pitch) < 0.2 or signf(-pitch) != signf(_dodge_stick.y):
+			_post_dodge_hold = 0.0
+		else:
+			pitch = 0.0
 	var target := pitch * AIR_PITCH_RATE if car.controls_enabled else 0.0
 	_pitch_rate = lerpf(_pitch_rate, target, 1.0 - exp(-ROTATION_RESPONSE * delta))
 	car.rotate(car.global_basis.x, _pitch_rate * delta)
@@ -181,19 +252,42 @@ func camera_steady() -> bool:
 	return false
 
 
+## The first part of a dodge (the ball takes a dodge hit a little harder).
 func dodging() -> bool:
-	return _dodge_left > _dodge_duration - 0.3
+	return _dodging and _dodge_t < 0.3
 
 
-## The car asks each tick, before its own jump: the second press in the
-## air is ours (a jump or a dodge), never the racing hover.
+## Mid-dodge (the whole turn).
+func in_dodge() -> bool:
+	return _dodging
+
+
+## Which way the car was heading flat when the dodge began (the camera
+## holds it while the car turns over).
+func dodge_back() -> Vector3:
+	var b := _dodge_start.z
+	b.y = 0.0
+	return b.normalized() if b.length() > 0.2 else Vector3.ZERO
+
+
+func is_supersonic() -> bool:
+	return _supersonic
+
+
+## Supersonic: boosted up to top speed (the trail and boom state).
+func supersonic() -> bool:
+	return _supersonic
+
+
+## The second press in the air is ours (a jump or a dodge), never the
+## racing hover. The car asks each tick, before its own jump.
 func take_over(_delta: float) -> bool:
 	if not enabled:
 		return false
 	if car._just_pressed("jump") and not car.is_on_floor() and not car.on_magnetic:
-		if _first_jump and not _second_used and _since_jump < DODGE_WINDOW:
-			var stick := Vector2(car._axis("steer_left", "steer_right"), car._strength("pitch_down") - car._strength("pitch_up"))
-			if stick.length() > 0.45:
+		if not _second_used and _air_window > 0.0 and not _dodging:
+			var stick := _stick()
+			if stick.length() > DODGE_DEADZONE:
 				_dodge(stick)
 			else:
 				car.velocity += car.global_basis.y * car.jump_velocity * 0.85
@@ -203,53 +297,119 @@ func take_over(_delta: float) -> bool:
 	return false
 
 
+## The left stick as a dodge would read it: x = right, y = forward.
+func _stick() -> Vector2:
+	return Vector2(car._axis("steer_left", "steer_right"), car._strength("pitch_down") - car._strength("pitch_up"))
+
+
 func _on_jumped() -> void:
 	if car.is_on_floor() or car.on_magnetic or _since_jump > 0.3:
 		_first_jump = true
 		_second_used = false
 		_since_jump = 0.0
+		_air_window = DODGE_WINDOW
+
+
+## Flip reset: SocBall calls this while the ball is pressed against the
+## car's underside (all four wheels on it) in the air.
+func wheels_on_ball() -> void:
+	if not car.is_on_floor() and not car.on_magnetic and not _dodging and _since_jump > 0.15:
+		_second_used = false
+		_air_window = DODGE_WINDOW
 
 
 func _dodge(stick: Vector2) -> void:
+	# One of eight directions; how far the stick is pushed doesn't matter.
+	var a := snappedf(stick.angle(), PI * 0.25)
+	var s := Vector2(cos(a), sin(a))
+	s = Vector2(snappedf(s.x, 0.001), snappedf(s.y, 0.001)).normalized()
 	var fwd := -car.global_basis.z
 	var right := car.global_basis.x
-	var dir := (fwd * stick.y + right * stick.x).normalized()
-	# A forward dodge flattens the hop and builds speed along the nose.
-	# A neutral second press remains a double jump. Land to dodge again.
-	_forward_dodge = stick.y > 0.5 and absf(stick.x) < 0.5 and car.global_basis.y.y > 0.7 and _near_floor(3.5)
-	_landing_push_left = 0.9 if _forward_dodge else 0.0
-	_dodge_duration = FORWARD_FLIP_TIME if _forward_dodge else DODGE_TIME
-	_dodge_start = car.global_basis.orthonormalized()
-	if _forward_dodge:
-		car.velocity.y = 0.0
-	car.velocity = (car.velocity + dir * (DODGE_PUSH - LANDING_PUSH if _forward_dodge else DODGE_PUSH)).limit_length(car.boost_speed)
-	car.speed = car.velocity.length()
+	var dir := (fwd * s.y + right * s.x).normalized()
+	if car.velocity.y < 0.0:
+		car.velocity.y *= DODGE_FALL_KEEP
+	car.velocity += dir * DODGE_IMPULSE
+	car.speed = car.velocity.dot(fwd)
 	_dodge_axis = -dir.cross(car.global_basis.y).normalized()
-	_dodge_left = _dodge_duration
+	_dodge_start = car.global_basis.orthonormalized()
+	_dodge_stick = s
+	_dodging = true
+	_dodge_t = 0.0
+	_dodge_turned = 0.0
+	_dodge_left = DODGE_TIME
 	_pitch_rate = 0.0
 	car._yaw_rate = 0.0
+	# Tumbling, the floor can come at the car side-on: the racing wall
+	# scrape would read it as a wall and swing the car along it.
+	car.wall_scrape = false
 	Weapons.play_at(car.get_parent(), car.global_position, "jump", -6.0)
+	if OS.has_environment("SOC_TRACE_DODGE"):
+		print("DODGE %s stick %s dir %s v %s" % [car.name, s, dir.snappedf(0.01), car.velocity.snappedf(0.1)])
+
+
+func _end_dodge(cancelled := false) -> void:
+	if _dodging and not cancelled and absf(_dodge_stick.y) > 0.3:
+		_post_dodge_hold = 0.4
+	_dodging = false
+	car.wall_scrape = true
+	_dodge_left = 0.0
+	_dodge_t = 0.0
+	_pitch_rate = 0.0
+
+
+## Seconds until the car's wheels would reach the floor below, falling as
+## it is (INF if there's nothing close below).
+func _time_to_floor() -> float:
+	var from := car.global_position + car.global_basis * COM
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 6.0, 1)
+	q.exclude = [car.get_rid()]
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return INF
+	var h := from.distance_to(hit.position as Vector3) - COM.y
+	if h <= 0.0:
+		return 0.0
+	var vy := car.velocity.y
+	var g := car.gravity
+	return (vy + sqrt(vy * vy + 2.0 * g * h)) / g
+
+
+func _dodge_step(delta: float) -> void:
+	_dodge_t += delta
+	# Pulled the stick the other way early on: cancelled (the speed stays).
+	if _dodge_t <= DODGE_CANCEL_TIME:
+		var s := _stick()
+		if s.length() > DODGE_DEADZONE and s.normalized().dot(_dodge_stick) < -0.5:
+			_end_dodge(true)
+			return
+	var rate := TAU / DODGE_TIME
+	var remaining := TAU - _dodge_turned
+	# About to touch down on the last part of the turn: finish it in time
+	# to land on the wheels.
+	if remaining < PI:
+		var tc := _time_to_floor()
+		if tc < remaining / rate:
+			rate = minf(remaining / maxf(tc, delta), rate * 2.5)
+	var step := minf(rate * delta, remaining)
+	var center := car.global_position + car.global_basis * COM
+	var nb := (Basis(_dodge_axis, step) * car.global_basis).orthonormalized()
+	_dodge_turned += step
+	if _dodge_turned >= TAU - 0.0001:
+		nb = _dodge_start
+	car.global_basis = nb
+	car.global_position = center - nb * COM
+	_dodge_left = maxf(DODGE_TIME - _dodge_t, 0.0)
+	if _dodge_turned >= TAU - 0.0001 or _dodge_t > DODGE_TIME * 2.0:
+		_end_dodge()
 
 
 func _physics_process(delta: float) -> void:
 	if car == null or not enabled:
 		return
 	_since_jump += delta
+	_boom_t += delta
+	_post_dodge_hold = maxf(_post_dodge_hold - delta, 0.0)
 	var on := car.is_on_floor()
-	if _landing_push_left > 0.0:
-		_landing_push_left = maxf(_landing_push_left - delta, 0.0)
-		if on and car.get_floor_normal().y > 0.7:
-			var forward := -_dodge_start.z
-			forward.y = 0
-			forward = forward.normalized()
-			var horizontal := Vector3(car.velocity.x, 0, car.velocity.z)
-			horizontal = (horizontal + forward * LANDING_PUSH).limit_length(car.boost_speed)
-			car.velocity = horizontal
-			car.speed = horizontal.dot(forward)
-			car.global_basis = Basis.looking_at(forward, Vector3.UP)
-			_landing_push_left = 0.0
-			_dodge_left = 0.0
-			_forward_dodge = false
 	# The arena holds the car only while its wheels are on it: once it's
 	# been off for a moment (a jump, off the top of a bounce) it flies.
 	_off_t = 0.0 if on else _off_t + delta
@@ -257,9 +417,24 @@ func _physics_process(delta: float) -> void:
 		car._magnet_release_left = maxf(car._magnet_release_left, 0.05)
 		car.on_magnetic = false
 		on = false
-	if on and _since_jump > 0.15:
+	var grounded := on or car.on_magnetic
+	if grounded and _since_jump > 0.15:
+		if not _was_on:
+			# Touched down: the engine carries on at the speed we land with.
+			var fwd := -car.global_basis.z
+			car.speed = car.velocity.dot(fwd)
 		_first_jump = false
-		_dodge_left = 0.0
+		_second_used = false
+		_air_window = 0.0
+		if _dodging:
+			_end_dodge()
+	elif not grounded:
+		if _was_on and _since_jump > 0.15:
+			# Drove off something (or it fell away): the dodge is there too.
+			_air_window = DODGE_WINDOW
+			_second_used = false
+		_air_window = maxf(_air_window - delta, 0.0)
+	_was_on = grounded
 	# Ball camera.
 	if car._just_pressed("stunt_lock") and not car.bot:
 		ball_cam = not ball_cam
@@ -267,21 +442,13 @@ func _physics_process(delta: float) -> void:
 	# Holding the first jump: a little higher.
 	if _first_jump and not _second_used and _since_jump < HOLD_JUMP_TIME and car._pressed("jump"):
 		car.velocity += car.global_basis.y * car.gravity * 0.7 * delta
-	# The dodge's flip.
-	if _dodge_left > 0.0 and not on:
-		var step := TAU * minf(delta, _dodge_left) / _dodge_duration
-		car.global_basis = (Basis(_dodge_axis, step) * car.global_basis).orthonormalized()
-		_dodge_left -= delta
-		if _forward_dodge:
-			if _dodge_left > 0.06:
-				car.velocity.y = maxf(car.velocity.y, -1.0)
-			if _dodge_left <= 0.0:
-				car.global_basis = _dodge_start
-				car.velocity.y = minf(car.velocity.y, -6.0)
+	# The dodge's turn.
+	if _dodging and not grounded:
+		_dodge_step(delta)
 	# Air roll: X held turns the stick's left/right into roll; LB/RB roll too.
 	var airborne := not on and not car.on_magnetic
 	var roll := 0.0
-	if airborne and _dodge_left <= 0.0:
+	if airborne and not _dodging:
 		roll = car._strength("stunt_spin_right") - car._strength("stunt_spin_left")
 		if car._pressed("drift"):
 			roll += car._axis("steer_left", "steer_right")
@@ -301,19 +468,29 @@ func _physics_process(delta: float) -> void:
 			car.global_basis = (Basis(-car.global_basis.z, -roll * ROLL_SPEED * delta) * car.global_basis).orthonormalized()
 	else:
 		car.air_steer_speed = _air_steer
-	# Boost: the racing boost on the ground; in the air, along the nose.
+	# Boost: the racing boost on the ground (a push to the cap along the
+	# nose); in the air the same push along the nose, here.
 	if infinite_boost:
 		car._set_boost(100.0)
 	if airborne and car._pressed("boost") and car.boost > 0.0 and car.controls_enabled:
 		var nose := -car.global_basis.z
 		var boost_time := minf(delta, car.boost / car.boost_drain_rate)
-		var v := car.velocity + nose * car.gravity * AIR_BOOST * boost_time
-		if v.length() > car.boost_speed:
-			v = v.normalized() * maxf(car.velocity.length(), car.boost_speed)
-		car.velocity = v
-		car.speed = v.length()
+		var along := car.velocity.dot(nose)
+		var add := clampf(car.boost_speed - along, 0.0, car.gravity * AIR_BOOST * boost_time)
+		car.velocity += nose * add
 		car._set_boost(maxf(car.boost - car.boost_drain_rate * delta, 0.0))
 		car.is_boosting = true
+	if airborne:
+		# Flat speed past the cap (a dodge's burst) bleeds back down to it.
+		var flat := Vector3(car.velocity.x, 0.0, car.velocity.z)
+		var cap := car.boost_speed
+		if flat.length() > cap:
+			var keep := maxf(flat.length() - AIR_OVERSPEED_DRAG * delta, cap)
+			flat = flat.normalized() * keep
+			car.velocity = Vector3(flat.x, car.velocity.y, flat.z)
+		var heading := Vector3(-car.global_basis.z.x, 0.0, -car.global_basis.z.z)
+		if heading.length() > 0.3:
+			car.speed = flat.dot(heading.normalized())
 	# Walls and the ceiling (Rauel, Oct 9): momentum carries you up, gravity
 	# pulls you back along the surface (climbing slows you, more than the
 	# engine can make up; only boost keeps you climbing), and too slow on a
@@ -344,6 +521,9 @@ func _physics_process(delta: float) -> void:
 			car.velocity = Vector3.UP * 4.0
 	else:
 		_upside_t = 0.0
+	_update_supersonic(on)
+	if _supersonic or not _trail_pts[0].is_empty():
+		_sample_trail()
 
 
 func _near_floor(reach: float) -> bool:
@@ -352,7 +532,130 @@ func _near_floor(reach: float) -> bool:
 	return not car.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
-## Supersonic: fast enough to demolish whoever you hit.
-func supersonic() -> bool:
-	var nose := -car.global_basis.z
-	return car.velocity.dot(nose) >= BOOST_BASE * 0.97
+# ------------------------------------------------------------ supersonic
+
+func _update_supersonic(on: bool) -> void:
+	if not car.visible:
+		_set_supersonic(false)
+		return
+	if not _supersonic:
+		# On the ground the engine's speed (the real motion trails it a
+		# moment while the grip catches up: it has to be past the end
+		# threshold too, or it would end at once); in the air the motion.
+		var along := car.speed if on else car.velocity.dot(-car.global_basis.z)
+		if car.is_boosting and along >= BOOST_BASE * SUPERSONIC_ON and car.velocity.length() >= BOOST_BASE * SUPERSONIC_OFF:
+			_set_supersonic(true)
+			if _boom_t > 1.5:
+				_boom_t = 0.0
+				_boom()
+	elif car.velocity.length() < BOOST_BASE * SUPERSONIC_OFF:
+		_set_supersonic(false)
+
+
+func _set_supersonic(on: bool) -> void:
+	if on == _supersonic:
+		return
+	_supersonic = on
+	supersonic_changed.emit(on)
+
+
+## The sonic boom: a shockwave ring across the path, a flash at the nose, a
+## ring on the ground if it's there, the boom, and (SocCamera) a kick.
+func _boom() -> void:
+	sonic_boom.emit()
+	var world := car.get_parent()
+	if world == null:
+		return
+	var up := car.global_basis.y
+	var dir := car.velocity.normalized() if car.velocity.length() > 1.0 else -car.global_basis.z
+	var at := car.global_position + up * 0.45
+	Weapons.play_at(world, at, "sonic_boom", 0.0)
+	var s := VFX.flipbook(world, at - dir * 0.6, "ring_sonic_4x4", 6.5, 0.5, true, Color(0.85, 0.95, 1.0))
+	if s:
+		(s.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		s.axis = Vector3.AXIS_Z
+		var ref_up := up if absf(dir.dot(up)) < 0.9 else -car.global_basis.z
+		s.global_basis = Basis.looking_at(dir, ref_up)
+		s.scale = Vector3(1.0, 1.75, 1.0)
+		var tw := s.create_tween()
+		tw.tween_property(s, "scale", Vector3(1.6, 2.8, 1.0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	VFX.flash(world, at - car.global_basis.z * 1.3, 3.2, Color(0.8, 0.92, 1.0), 0.22)
+	if car.is_on_floor() and up.y > 0.8:
+		VFX.ring(world, car.global_position, "sonic", 7.0, 0.55)
+
+
+## Two streaks from the back corners while supersonic (and a moment after,
+## as they shrink away).
+func _sample_trail() -> void:
+	if not car.visible:
+		for p in _trail_pts:
+			p.clear()
+		return
+	for i in 2:
+		var pts := _trail_pts[i]
+		if _supersonic:
+			pts.insert(0, car.global_transform * (TRAIL_SIDES[i] as Vector3))
+			if pts.size() > TRAIL_LEN:
+				pts.resize(TRAIL_LEN)
+		else:
+			pts.resize(maxi(pts.size() - 2, 0))
+		_trail_pts[i] = pts
+	if _trail == null:
+		_trail_mesh = ImmediateMesh.new()
+		_trail = MeshInstance3D.new()
+		_trail.name = "SupersonicTrail"
+		_trail.top_level = true
+		_trail.mesh = _trail_mesh
+		_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.vertex_color_use_as_albedo = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.disable_receive_shadows = true
+		_trail.material_override = m
+		car.add_child(_trail)
+		_trail.global_transform = Transform3D.IDENTITY
+
+
+func _process(_delta: float) -> void:
+	if _trail == null:
+		return
+	_trail_mesh.clear_surfaces()
+	var any := _trail_pts[0].size() >= 2
+	_trail.visible = any and car.visible
+	if not _trail.visible:
+		return
+	var cam := car.get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam else car.global_position + Vector3.UP * 3.0
+	var xf := car.get_global_transform_interpolated()
+	var verts := PackedVector3Array()
+	var cols := PackedColorArray()
+	for i in 2:
+		var pts := _trail_pts[i].duplicate()
+		if pts.size() < 2:
+			continue
+		pts[0] = xf * (TRAIL_SIDES[i] as Vector3)   # (the head rides the drawn car)
+		var n := pts.size()
+		for k in n - 1:
+			var a: Vector3 = pts[k]
+			var b: Vector3 = pts[k + 1]
+			var seg := b - a
+			if seg.length() < 0.001:
+				continue
+			var fa := 1.0 - float(k) / float(n - 1)
+			var fb := 1.0 - float(k + 1) / float(n - 1)
+			var side_a := seg.cross(eye - a).normalized() * 0.16 * (0.4 + 0.6 * fa)
+			var side_b := seg.cross(eye - b).normalized() * 0.16 * (0.4 + 0.6 * fb)
+			var ca := Color(0.75, 0.9, 1.0, 0.7 * fa)
+			var cb := Color(0.75, 0.9, 1.0, 0.7 * fb)
+			verts.append_array([a - side_a, a + side_a, b + side_b, a - side_a, b + side_b, b - side_b])
+			cols.append_array([ca, ca, cb, ca, cb, cb])
+	if verts.is_empty():
+		return
+	_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v in verts.size():
+		_trail_mesh.surface_set_color(cols[v])
+		_trail_mesh.surface_add_vertex(verts[v])
+	_trail_mesh.surface_end()

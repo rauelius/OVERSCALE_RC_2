@@ -49,7 +49,7 @@ func _action(name: String, events: Array, deadzone := 0.2) -> void:
 func _setup_project_settings() -> void:
 	ProjectSettings.set_setting("application/config/name", "Pocket Racing")
 	ProjectSettings.set_setting("application/config/description", "Arcade RC car racing: drift, boost, jump, grind.")
-	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/menu.tscn")
+	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/intro.tscn")
 	ProjectSettings.set_setting("autoload/Music", "*res://scripts/music.gd")
 	ProjectSettings.set_setting("autoload/Settings", "*res://scripts/settings.gd")
 	ProjectSettings.set_setting("physics/common/physics_interpolation", true)

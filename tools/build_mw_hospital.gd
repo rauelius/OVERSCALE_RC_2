@@ -64,14 +64,15 @@ func _configure() -> void:
 ## through the two drops, and twistier.
 func _side_roads() -> void:
 	var s: Array = []
-	_sp(s, 41, Y, -3, 9, 10, "", 0, 1, 0)
-	_sp(s, 50, Y, -8, 9, 10, "detour_in", 0, 1, 3)
-	_sp(s, 60, Y, -15, 9, 10, "", 0, 1, 3)
-	_sp(s, 64, Y, -27, 9, 10, "", 0, 1, 3)
-	_sp(s, 58, Y, -38, 9, 10, "", 0, 1, 3)
-	_sp(s, 63, Y, -49, 9, 10, "", 0, 1, 3)
-	_sp(s, 60, Y, -60, 9, 10, "", 0, 1, 3)
-	_sp(s, 52, Y, -68, 9, 10, "", 0, 1, 3)
+	# (Oct 11: a metre wider, except along the ER's back wall at the end.)
+	_sp(s, 41, Y, -3, 10, 10, "", 0, 1, 0)
+	_sp(s, 50, Y, -8, 10, 10, "detour_in", 0, 1, 3)
+	_sp(s, 60, Y, -15, 10, 10, "", 0, 1, 3)
+	_sp(s, 64, Y, -27, 10, 10, "", 0, 1, 3)
+	_sp(s, 58, Y, -38, 10, 10, "", 0, 1, 3)
+	_sp(s, 63, Y, -49, 10, 10, "", 0, 1, 3)
+	_sp(s, 60, Y, -60, 10, 10, "", 0, 1, 3)
+	_sp(s, 52, Y, -68, 10, 10, "", 0, 1, 3)
 	_sp(s, 38, Y, -71.5, 9, 10, "detour_out", 0, 1, 3)
 	_sp(s, 28, Y, -71, 9, 10, "", 0, 1, 0)
 	_sp(s, 20, Y, -70.5, 9, 10, "", 0, 1, 0)
@@ -85,40 +86,42 @@ func _route() -> void:
 	_pt(40, Y, 98, 18, 6, "start")
 	_pt(40, Y, 60, 18, 6, "lot")
 	_pt(40, Y, 24, 14, 6, "")
-	_pt(40, Y, 6, 12, 10, "er", 0, 1, 1)          # (open on the right: the detour)
+	# (Oct 11: the tight stretches a little wider: the ER, the wards, the
+	# operating wing, the basement, the core and the fire escape.)
+	_pt(40, Y, 6, 13, 10, "er", 0, 1, 1)          # (open on the right: the detour)
 	# Sector 2: the emergency department.
-	_pt(38, Y, -14, 12, 10, "reception")
-	_pt(22, Y, -32, 12, 10, "")
-	_pt(40, Y, -50, 12, 10, "triage")
-	_pt(24, Y, -66, 11, 10, "", 0, 1, 1)          # (the detour comes back in here)
+	_pt(38, Y, -14, 14, 10, "reception")
+	_pt(22, Y, -32, 14, 10, "")
+	_pt(40, Y, -50, 14, 10, "triage")
+	_pt(24, Y, -66, 13, 10, "", 0, 1, 1)          # (the detour comes back in here)
 	# Sector 3: the patient wing: long corridors, a cross-corridor, the sag.
-	_pt(8, Y, -80, 11, 10, "ward_in")
-	_pt(-30, Y, -82, 11, 10, "ward")
-	_pt(-62, Y, -80, 11, 10, "")
-	_pt(-84, Y, -88, 11, 10, "")
-	_pt(-86, Y, -110, 11, 10, "cross")
-	_pt(-84, Y, -136, 11, 10, "")
-	_pt(-70, Y, -150, 11, 10, "")
-	_pt(-48, Y, -150, 11, 10, "sag_in")
-	_pt(-31, -1.0, -151, 11, 10, "sag")
-	_pt(-14, Y, -150, 11, 10, "sag_out")
+	_pt(8, Y, -80, 12.5, 10, "ward_in")
+	_pt(-30, Y, -82, 12.5, 10, "ward")
+	_pt(-62, Y, -80, 12.5, 10, "")
+	_pt(-84, Y, -88, 12.5, 10, "")
+	_pt(-86, Y, -110, 12.5, 10, "cross")
+	_pt(-84, Y, -136, 12.5, 10, "")
+	_pt(-70, Y, -150, 12.5, 10, "")
+	_pt(-48, Y, -150, 12.5, 10, "sag_in")
+	_pt(-31, -1.0, -151, 12.5, 10, "sag")
+	_pt(-14, Y, -150, 12.5, 10, "sag_out")
 	# Sector 4: the operating wing: dark, wet, compact rooms.
-	_pt(6, Y, -152, 11, 10, "")
-	_pt(22, Y, -165, 11, 10, "or1")
-	_pt(40, Y, -152, 11, 10, "")
-	_pt(56, Y, -166, 11, 10, "or2")
-	_pt(72, Y, -156, 11, 10, "")
-	_pt(83, Y, -174, 11, 10, "or3")
-	_pt(83, Y, -198, 11, 13, "ramp_top")
+	_pt(6, Y, -152, 13, 10, "")
+	_pt(22, Y, -165, 13, 10, "or1")
+	_pt(40, Y, -152, 13, 10, "")
+	_pt(56, Y, -166, 13, 10, "or2")
+	_pt(72, Y, -156, 13, 10, "")
+	_pt(83, Y, -174, 13, 10, "or3")
+	_pt(83, Y, -198, 12, 13, "ramp_top")
 	# Sector 5: down into the flooded basement.
-	_pt(82, -3.2, -222, 11, 13, "")
-	_pt(78, BY, -246, 12, 18, "basement")
-	_pt(60, BY, -266, 12, 18, "")
-	_pt(28, BY, -258, 12, 13, "")
-	_pt(-2, BY, -284, 12, 18, "boilers")
-	_pt(-24, BY, -304, 12, 18, "")
-	_pt(-42, BY, -294, 12, 13, "")
-	_pt(-44, BY, -270, 11, 13, "shaft_in")
+	_pt(82, -3.2, -222, 12, 13, "")
+	_pt(78, BY, -246, 13, 18, "basement")
+	_pt(60, BY, -266, 13, 18, "")
+	_pt(28, BY, -258, 13, 13, "")
+	_pt(-2, BY, -284, 13, 18, "boilers")
+	_pt(-24, BY, -304, 13, 18, "")
+	_pt(-42, BY, -294, 13, 13, "")
+	_pt(-44, BY, -270, 12, 13, "shaft_in")
 	# Sector 6: the spiral up the gutted service core: three turns.
 	var n := 36
 	for i in n + 1:
@@ -133,7 +136,7 @@ func _route() -> void:
 			nm = "shaft2"
 		elif i == n:
 			nm = "shaft_top"
-		_pt(SHAFT.x + SHAFT_R * cos(a), y, SHAFT.y + SHAFT_R * sin(a), 11, 25, nm, 0, 0, 3)
+		_pt(SHAFT.x + SHAFT_R * cos(a), y, SHAFT.y + SHAFT_R * sin(a), 12, 25, nm, 0, 0, 3)
 	# Sector 7: the rooftop. Round the missing section (or jump it).
 	_pt(-44, RY, -224, 12, 6, "", 0, 0, 3)
 	_pt(-44, RY, -204, 14, 6, "roof", 0, 0, 3)
@@ -150,14 +153,14 @@ func _route() -> void:
 	# Sector 8: the fire escape: four flights, three landings.
 	var y := RY
 	var drop := (RY - Y) / FLIGHTS
-	_pt(LANE_A, y, -38, 9, 25, "escape", 0, 0, 3)
+	_pt(LANE_A, y, -38, 10, 25, "escape", 0, 0, 3)
 	for f in FLIGHTS:
 		var down := f % 2 == 0          # flights on lane A head -z
 		var lane := LANE_A if down else LANE_B
 		y -= drop
 		var z_end := -102.0 if down else -38.0
-		_pt(lane, lerpf(y + drop, y, 0.5), (-38.0 - 102.0) * 0.5, 9, 25, "", 0, 0, 3)
-		_pt(lane, y, z_end, 9, 25, "", 0, 0, 3)
+		_pt(lane, lerpf(y + drop, y, 0.5), (-38.0 - 102.0) * 0.5, 10, 25, "", 0, 0, 3)
+		_pt(lane, y, z_end, 10, 25, "", 0, 0, 3)
 		if f < FLIGHTS - 1:
 			# The landing: a 180 round the corner of the stair tower.
 			var cz := -102.0 if down else -38.0
@@ -170,7 +173,7 @@ func _route() -> void:
 			for k in 4:
 				var o: Vector2 = offs[k]
 				var ox := o.x if down else -o.x
-				_pt(cx + ox * r, y, cz + s * o.y * r, 10, 25, "landing%d" % f if k == 1 else "", 0, 0, 3)
+				_pt(cx + ox * r, y, cz + s * o.y * r, 11, 25, "landing%d" % f if k == 1 else "", 0, 0, 3)
 	# Sector 9: back across the lot to the line.
 	_pt(LANE_B, Y, -18, 12, 6, "escape_out")
 	_pt(122, Y, 20, 16, 6, "lot_east")
@@ -217,6 +220,7 @@ func _features() -> void:
 	_roof()
 	_fire_escape()
 	_decay()
+	_seal_open_edges()
 	# (Concept pass: autumn, orange and red with some green left.)
 	var tree_ok := func(x, z, _gy): return _rect_dist(x, z, Rect2(-120, -345, 270, 515)) > 4.0 and _road_clear(x, z) > 8.0
 	_trees(70, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, _root, Color(0.85, 0.45, 0.12), Color(0.72, 0.25, 0.1), 8.0)
@@ -237,7 +241,9 @@ func _wall(node_name: String, a: Vector2, b: Vector2, h: float, mat: Material, p
 		var open := true
 		if i < n:
 			var m := a + dir * (float(i) + 0.5) * (length / n)
-			open = _clear3(Vector3(m.x, y0 + 1.0, m.y)) < 0.6
+			# (Or where the ER detour, now wider, would have it standing on
+			# the road: right next to the detour's edge it stays.)
+			open = _clear3(Vector3(m.x, y0 + 1.0, m.y)) < 0.6 or _side_clear(Vector3(m.x, y0 + 1.0, m.y)) < -0.4
 		if not open and run_start < 0:
 			run_start = i
 		elif open and run_start >= 0:
@@ -248,6 +254,98 @@ func _wall(node_name: String, a: Vector2, b: Vector2, h: float, mat: Material, p
 			# (Concept pass: a blue stripe along the corridor walls.)
 			_own(_mi("Stripe", _box(Vector3(thick + 0.08, 0.5, p0.distance_to(p1))), _mat(Color(0.25, 0.42, 0.62), 0.7), Transform3D(Basis.looking_at(Vector3(dir.x, 0, dir.y), Vector3.UP), Vector3(mid.x, y0 + 1.3, mid.y))), parent)
 			run_start = -1
+
+
+## Like _clear3, for the side roads (the ER detour).
+func _side_clear(p: Vector3) -> float:
+	var best := 9999.0
+	for r: Dictionary in side_roads:
+		for smp: Dictionary in r.dense:
+			var q: Vector3 = smp.p
+			if absf(q.y - p.y) > 5.0:
+				continue
+			best = minf(best, Vector2(q.x - p.x, q.z - p.z).length() - float(smp.w) * 0.5)
+	return best
+
+
+## Is this point on (or within `pad` of) the surface of that road?
+func _on_road_surface(path: Path3D, q: Vector3, pad := 0.3) -> bool:
+	var c := path.curve
+	var off := c.get_closest_offset(path.to_local(q))
+	var cp := path.to_global(c.sample_baked(off, true))
+	return absf(cp.y - q.y) < 3.0 and Vector2(cp.x - q.x, cp.z - q.z).length() < float(path.call("width_at", off)) * 0.5 + pad
+
+
+## (Oct 11, Rauel: "a few parts of the track in the brown area go to a dead
+## end".) Where the ER detour leaves the main road and where it comes back,
+## both roads' edges are left open so they can meet, and the brown floor
+## beyond them led into pockets between the two and into the empty rooms
+## behind the ER, none of which go anywhere. Barrier blocks now run along
+## every open edge there except where the other road joins.
+func _seal_open_edges() -> void:
+	var g := _group("DeadEndBarriers")
+	var det: Dictionary = side_roads[0]
+	var dp: Path3D = det.path
+	var red := _mat(Color(0.92, 0.32, 0.14), 0.7)
+	var white := _mat(Color(0.93, 0.93, 0.9), 0.7)
+	# [road, the other road, from, to, side (+1 right, -1 left)]
+	var runs := [
+		[main_path, dp, _nd("er", -4.0), _nd("reception", 4.0), 1.0],
+		[main_path, dp, _nd("triage", 8.0), _nd("ward_in", 2.0), 1.0],
+		[dp, main_path, 0.0, _snd(det, "detour_in", 2.0), -1.0],
+		[dp, main_path, 0.0, _snd(det, "detour_in", 2.0), 1.0],
+		[dp, main_path, _snd(det, "detour_out", -2.0), float(det.len), -1.0],
+		[dp, main_path, _snd(det, "detour_out", -2.0), float(det.len), 1.0],
+	]
+	var n := 0
+	for run: Array in runs:
+		var path: Path3D = run[0]
+		var other: Path3D = run[1]
+		var c := path.curve
+		var d := float(run[2])
+		var step := 0.75
+		while d < float(run[3]) - 0.01:
+			var dn := minf(d + step, float(run[3]))
+			var ends: Array = []
+			for dd: float in [d, (d + dn) * 0.5, dn]:
+				var f := _frame_on(c, dd)
+				ends.append((f[0] as Vector3) + (f[2] as Vector3) * float(run[4]) * (float(path.call("width_at", dd)) * 0.5 + 0.3))
+			var covered := false
+			for e: Vector3 in ends:
+				if _on_road_surface(other, e, 0.2):
+					covered = true
+			if not covered:
+				var a: Vector3 = ends[0]
+				var b: Vector3 = ends[2]
+				var along := b - a
+				along.y = 0.0
+				if along.length() > 0.05:
+					var xf := Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (a + b) * 0.5 + Vector3(0, 0.7, 0))
+					_solid_box("Block%d" % n, Vector3(0.5, 1.4, along.length() + 0.2), xf, red if int(d / 3.0) % 2 == 0 else white, g)
+					n += 1
+			d = dn
+	print("dead-end barrier blocks: %d" % n)
+	# The ER's back wall used to stand on the detour's last stretch (2 m in
+	# from its edge): it's left out there now (see _wall), and this one
+	# follows the detour's edge instead, just behind its barrier.
+	var plaster := _mat(Color(0.78, 0.8, 0.74), 0.9)
+	var stripe := _mat(Color(0.25, 0.42, 0.62), 0.7)
+	var dc := dp.curve
+	var d := _snd(det, "detour_out", -18.0)
+	var k := 0
+	while d < float(det.len) - 0.01:
+		var dn := minf(d + 2.0, float(det.len))
+		var a: Vector3 = _frame_on(dc, d)[0] + (_frame_on(dc, d)[2] as Vector3) * (float(dp.call("width_at", d)) * 0.5 + 1.0)
+		var b: Vector3 = _frame_on(dc, dn)[0] + (_frame_on(dc, dn)[2] as Vector3) * (float(dp.call("width_at", dn)) * 0.5 + 1.0)
+		var along := b - a
+		along.y = 0.0
+		if not _on_road_surface(main_path, a, 1.0) and not _on_road_surface(main_path, b, 1.0) and along.length() > 0.05 and _side_clear(Vector3(a.x, Y, a.z)) > 0.5:
+			var bas := Basis.looking_at(along.normalized(), Vector3.UP)
+			var mid := (a + b) * 0.5
+			_solid_box("ERBackWall%d" % k, Vector3(0.8, 7.8, along.length() + 0.3), Transform3D(bas, Vector3(mid.x, GY + 3.9, mid.z)), plaster, g)
+			_own(_mi("Stripe", _box(Vector3(0.88, 0.5, along.length() + 0.3)), stripe, Transform3D(bas, Vector3(mid.x, GY + 1.3, mid.z))), g)
+			k += 1
+		d = dn
 
 
 func _beam(node_name: String, d: float, phase: float, parent: Node, height := 7.0) -> void:
