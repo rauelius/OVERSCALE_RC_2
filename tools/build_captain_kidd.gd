@@ -110,16 +110,7 @@ func _route() -> void:
 	_pt(-112, HOLD, -405, 10, 1, "hold", 0, 0, 3)
 	_pt(-96, HOLD, -404, 10, 1, "", 0, 0, 3)
 	_pt(-84, HOLD, -403, 10, 1, "breach", 1, 0, 0)
-	# Out of the breach and across the grass to the landing. (Oct 12: this
-	# was a jump's arc, peaking 6.3 up, but nothing launches you there: you
-	# drive across the grass under it, more than 4 below the "road", so the
-	# quicker off-track check sent the drone every time you weren't going
-	# flat out, and took you back into the hold to try again, round and
-	# round. The road's line now runs about 1.5 over the grass: no lower,
-	# or the ground under a gap's line is cut away.)
-	for q: Vector3 in [Vector3(-83.6, 3.4, -391), Vector3(-83.6, 3.5, -379), Vector3(-83.5, 3.5, -367), Vector3(-83.4, 3.4, -355)]:
-		_pt(q.x, q.y, q.z, 12.0, 9, "", 1, 0, 0)
-	_pt(-83, 2.4, -343, 12.0, 9, "", 1, 0, 0)
+	_arc("breach", Vector3(-84, HOLD, -403), Vector3(-83, 1.5 + 0.6, -331), 1.0, 12.0)
 	# Sector 7: the rough western shore.
 	_pt(-80, 1.5, -338, 13, 14, "land", 0, 1, 3)
 	_pt(-96, 1.5, -300, 12, 14, "", 0, 1, 3)
