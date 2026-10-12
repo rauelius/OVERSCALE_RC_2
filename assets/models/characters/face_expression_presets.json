@@ -1,0 +1,272 @@
+{
+  "Neutral": {},
+  "Happy": {
+    "mouth-corner-puller": 0.65,
+    "mouth-upward-retraction": 0.18,
+    "eyebrows-left-up": 0.12,
+    "eyebrows-right-up": 0.12
+  },
+  "Joyful": {
+    "mouth-corner-puller": 0.85,
+    "mouth-open": 0.25,
+    "mouth-upward-retraction": 0.3,
+    "eye-left-slit": 0.3,
+    "eye-right-slit": 0.3
+  },
+  "Laughing": {
+    "mouth-corner-puller": 0.9,
+    "mouth-open": 0.65,
+    "mouth-upward-retraction": 0.32,
+    "eye-left-slit": 0.65,
+    "eye-right-slit": 0.65,
+    "eyebrows-left-extern-up": 0.2,
+    "eyebrows-right-extern-up": 0.2
+  },
+  "Chuckling": {
+    "mouth-corner-puller": 0.8,
+    "mouth-open": 0.25,
+    "eye-left-slit": 0.45,
+    "eye-right-slit": 0.45
+  },
+  "Amused": {
+    "mouth-corner-puller": 0.48,
+    "eye-left-slit": 0.23,
+    "eye-right-slit": 0.23
+  },
+  "Excited": {
+    "mouth-corner-puller": 0.75,
+    "mouth-open": 0.32,
+    "eye-left-opened-up": 0.45,
+    "eye-right-opened-up": 0.45,
+    "eyebrows-left-up": 0.65,
+    "eyebrows-right-up": 0.65
+  },
+  "Sad": {
+    "mouth-depression": 0.45,
+    "eyebrows-left-inner-up": 0.62,
+    "eyebrows-right-inner-up": 0.62,
+    "eye-left-slit": 0.12,
+    "eye-right-slit": 0.12
+  },
+  "Crying": {
+    "mouth-depression": 0.65,
+    "mouth-open": 0.28,
+    "eyebrows-left-inner-up": 0.85,
+    "eyebrows-right-inner-up": 0.85,
+    "eye-left-closure": 0.6,
+    "eye-right-closure": 0.6,
+    "neck-platysma": 0.15
+  },
+  "Heartbroken": {
+    "mouth-depression": 0.75,
+    "mouth-open": 0.4,
+    "eyebrows-left-inner-up": 0.95,
+    "eyebrows-right-inner-up": 0.95,
+    "eye-left-closure": 0.4,
+    "eye-right-closure": 0.4
+  },
+  "Disappointed": {
+    "mouth-depression": 0.32,
+    "eyebrows-left-inner-up": 0.25,
+    "eyebrows-right-inner-up": 0.25,
+    "eye-left-slit": 0.35,
+    "eye-right-slit": 0.35
+  },
+  "Surprised": {
+    "mouth-open": 0.62,
+    "mouth-pursing": 0.16,
+    "eye-left-opened-up": 0.75,
+    "eye-right-opened-up": 0.75,
+    "eyebrows-left-up": 0.72,
+    "eyebrows-right-up": 0.72
+  },
+  "Shocked": {
+    "mouth-open": 0.85,
+    "mouth-pursing": 0.1,
+    "eye-left-opened-up": 0.95,
+    "eye-right-opened-up": 0.95,
+    "eyebrows-left-up": 0.9,
+    "eyebrows-right-up": 0.9
+  },
+  "Hopeful": {
+    "mouth-corner-puller": 0.32,
+    "eyebrows-left-inner-up": 0.32,
+    "eyebrows-right-inner-up": 0.32,
+    "eye-left-opened-up": 0.2,
+    "eye-right-opened-up": 0.2
+  },
+  "Angry": {
+    "mouth-compression": 0.45,
+    "eyebrows-left-down": 0.7,
+    "eyebrows-right-down": 0.7,
+    "eye-left-slit": 0.32,
+    "eye-right-slit": 0.32,
+    "nose-compression": 0.15
+  },
+  "Furious": {
+    "mouth-open": 0.27,
+    "mouth-retraction": 0.45,
+    "eyebrows-left-down": 0.9,
+    "eyebrows-right-down": 0.9,
+    "eye-left-slit": 0.45,
+    "eye-right-slit": 0.45,
+    "nose-compression": 0.35,
+    "neck-platysma": 0.2
+  },
+  "Annoyed": {
+    "mouth-compression": 0.35,
+    "eyebrows-left-down": 0.35,
+    "eyebrows-right-down": 0.35,
+    "eye-left-slit": 0.3,
+    "eye-right-slit": 0.3
+  },
+  "Confused": {
+    "eyebrows-left-up": 0.45,
+    "eyebrows-right-down": 0.15,
+    "mouth-pursing": 0.2,
+    "eye-right-slit": 0.16
+  },
+  "Curious": {
+    "eyebrows-left-up": 0.35,
+    "eyebrows-right-up": 0.12,
+    "eye-left-opened-up": 0.18,
+    "mouth-part-later": 0.12
+  },
+  "Concerned": {
+    "eyebrows-left-inner-up": 0.45,
+    "eyebrows-right-inner-up": 0.45,
+    "mouth-depression": 0.18,
+    "mouth-compression": 0.1
+  },
+  "Worried": {
+    "eyebrows-left-inner-up": 0.65,
+    "eyebrows-right-inner-up": 0.65,
+    "mouth-depression": 0.25,
+    "mouth-open": 0.12,
+    "eye-left-opened-up": 0.2,
+    "eye-right-opened-up": 0.2
+  },
+  "Afraid": {
+    "eyebrows-left-inner-up": 0.6,
+    "eyebrows-right-inner-up": 0.6,
+    "eye-left-opened-up": 0.55,
+    "eye-right-opened-up": 0.55,
+    "mouth-open": 0.3,
+    "mouth-retraction": 0.2
+  },
+  "Terrified": {
+    "eyebrows-left-inner-up": 0.85,
+    "eyebrows-right-inner-up": 0.85,
+    "eye-left-opened-up": 0.85,
+    "eye-right-opened-up": 0.85,
+    "mouth-open": 0.65,
+    "mouth-retraction": 0.35
+  },
+  "Disgusted": {
+    "nose-compression": 0.65,
+    "nose-left-elevation": 0.3,
+    "nose-right-elevation": 0.3,
+    "mouth-elevation": 0.3,
+    "mouth-depression-retraction": 0.2,
+    "eye-left-slit": 0.25,
+    "eye-right-slit": 0.25
+  },
+  "Skeptical": {
+    "eyebrows-left-up": 0.5,
+    "eyebrows-right-down": 0.15,
+    "eye-right-slit": 0.35,
+    "mouth-compression": 0.25
+  },
+  "Embarrassed": {
+    "mouth-corner-puller": 0.28,
+    "eyebrows-left-inner-up": 0.25,
+    "eyebrows-right-inner-up": 0.25,
+    "eye-left-slit": 0.2,
+    "eye-right-slit": 0.2,
+    "mouth-compression": 0.1
+  },
+  "Shy": {
+    "mouth-corner-puller": 0.2,
+    "eye-left-slit": 0.32,
+    "eye-right-slit": 0.32,
+    "eyebrows-left-inner-up": 0.16,
+    "eyebrows-right-inner-up": 0.16
+  },
+  "Relieved": {
+    "mouth-corner-puller": 0.38,
+    "eye-left-slit": 0.3,
+    "eye-right-slit": 0.3,
+    "eyebrows-left-extern-up": 0.12,
+    "eyebrows-right-extern-up": 0.12
+  },
+  "Determined": {
+    "mouth-compression": 0.38,
+    "eyebrows-left-down": 0.3,
+    "eyebrows-right-down": 0.3,
+    "eye-left-slit": 0.14,
+    "eye-right-slit": 0.14
+  },
+  "Proud": {
+    "mouth-corner-puller": 0.45,
+    "mouth-compression": 0.12,
+    "eyebrows-left-up": 0.16,
+    "eyebrows-right-up": 0.16
+  },
+  "Thinking": {
+    "mouth-pursing": 0.3,
+    "eyebrows-left-up": 0.25,
+    "eye-right-slit": 0.2
+  },
+  "Tired": {
+    "eye-left-closure": 0.4,
+    "eye-right-closure": 0.4,
+    "mouth-depression": 0.12,
+    "eyebrows-left-down": 0.1,
+    "eyebrows-right-down": 0.1
+  },
+  "Bored": {
+    "eye-left-slit": 0.55,
+    "eye-right-slit": 0.55,
+    "mouth-depression": 0.12,
+    "mouth-compression": 0.15
+  },
+  "Pain": {
+    "eye-left-closure": 0.65,
+    "eye-right-closure": 0.65,
+    "eyebrows-left-down": 0.6,
+    "eyebrows-right-down": 0.6,
+    "mouth-open": 0.25,
+    "mouth-retraction": 0.25,
+    "nose-compression": 0.18
+  },
+  "Calm": {
+    "mouth-corner-puller": 0.15,
+    "eye-left-slit": 0.12,
+    "eye-right-slit": 0.12
+  },
+  "Blink": {
+    "eye-left-closure": 1.0,
+    "eye-right-closure": 1.0
+  },
+  "Wink_Left": {
+    "eye-left-closure": 1.0,
+    "mouth-corner-puller": 0.35
+  },
+  "Wink_Right": {
+    "eye-right-closure": 1.0,
+    "mouth-corner-puller": 0.35
+  },
+  "Kiss": {
+    "mouth-pursing": 0.72,
+    "mouth-protusion": 0.45,
+    "eye-left-slit": 0.1,
+    "eye-right-slit": 0.1
+  },
+  "Yawn": {
+    "mouth-open": 0.85,
+    "eye-left-closure": 0.75,
+    "eye-right-closure": 0.75,
+    "eyebrows-left-up": 0.2,
+    "eyebrows-right-up": 0.2
+  }
+}

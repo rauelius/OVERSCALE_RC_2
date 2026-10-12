@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxiiwxhg2fx24"
-path="res://.godot/imported/amelia_brown_eye.png-6796ee74b207059b835ad2673dcb077e.ctex"
+uid="uid://cve51ov57o85v"
+path="res://.godot/imported/amelia_tongue01_diffuse.png-060e850fe633b20ead1afc39b508e01c.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "1b93ce1fc9dfa16177a6d61005cdb4fd"
+"md5": "03f3c7040385e3ed039d14478b4cedb3"
 }
 
 [deps]
 
-source_file="res://assets/models/characters/amelia_brown_eye.png"
-dest_files=["res://.godot/imported/amelia_brown_eye.png-6796ee74b207059b835ad2673dcb077e.ctex"]
+source_file="res://assets/models/characters/amelia_tongue01_diffuse.png"
+dest_files=["res://.godot/imported/amelia_tongue01_diffuse.png-060e850fe633b20ead1afc39b508e01c.ctex"]
 
 [params]
 

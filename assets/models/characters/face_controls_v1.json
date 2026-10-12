@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "strength_range": [
+    0,
+    1
+  ],
+  "controls": {
+    "Blink_Left": {
+      "eye-left-closure": 1.0
+    },
+    "Blink_Right": {
+      "eye-right-closure": 1.0
+    },
+    "Smile": {
+      "mouth-corner-puller": 0.75,
+      "mouth-upward-retraction": 0.18
+    },
+    "Frown": {
+      "mouth-depression": 0.5,
+      "eyebrows-left-inner-up": 0.35,
+      "eyebrows-right-inner-up": 0.35
+    },
+    "Surprised": {
+      "mouth-open": 0.62,
+      "mouth-pursing": 0.16,
+      "eye-left-opened-up": 0.75,
+      "eye-right-opened-up": 0.75,
+      "eyebrows-left-up": 0.72,
+      "eyebrows-right-up": 0.72
+    },
+    "Angry": {
+      "mouth-compression": 0.45,
+      "eyebrows-left-down": 0.7,
+      "eyebrows-right-down": 0.7,
+      "eye-left-slit": 0.32,
+      "eye-right-slit": 0.32,
+      "nose-compression": 0.15
+    },
+    "Mouth_Open": {
+      "mouth-open": 0.8
+    },
+    "Viseme_AH": {
+      "mouth-open": 0.6,
+      "mouth-retraction": 0.12
+    },
+    "Viseme_OH": {
+      "mouth-open": 0.4,
+      "mouth-pursing": 0.65,
+      "mouth-protusion": 0.22
+    },
+    "Viseme_EE": {
+      "mouth-open": 0.14,
+      "mouth-retraction": 0.65,
+      "mouth-corner-puller": 0.25
+    }
+  }
+}
