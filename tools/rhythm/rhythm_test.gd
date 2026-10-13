@@ -115,6 +115,13 @@ func _trigger(axis: JoyAxis, v: float) -> InputEventJoypadMotion:
 	return e
 
 
+func _pad(button: JoyButton, pressed: bool) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.button_index = button
+	e.pressed = pressed
+	return e
+
+
 func _test_input() -> void:
 	RhythmInput.ensure_actions()
 	var all_there := true
@@ -126,14 +133,13 @@ func _test_input() -> void:
 	_check(lanes.pressed_lane(_key(KEY_D, true, true)) == -1, "input: key repeat ignored")
 	lanes.pressed_lane(_key(KEY_D, false))
 	_check(lanes.pressed_lane(_key(KEY_SPACE, true)) == 2 and lanes.pressed_lane(_key(KEY_K, true)) == 4, "input: Space = lane 3, K = lane 5")
-	_check(lanes.pressed_lane(_trigger(JOY_AXIS_TRIGGER_LEFT, 0.8)) == 0, "input: LT past half-way = lane 1")
-	_check(lanes.pressed_lane(_trigger(JOY_AXIS_TRIGGER_LEFT, 0.95)) == -1, "input: holding LT doesn't repeat")
-	lanes.pressed_lane(_trigger(JOY_AXIS_TRIGGER_LEFT, 0.1))
-	_check(lanes.pressed_lane(_trigger(JOY_AXIS_TRIGGER_LEFT, 0.7)) == 0, "input: LT again after letting go")
-	var b := InputEventJoypadButton.new()
-	b.button_index = JOY_BUTTON_RIGHT_SHOULDER
-	b.pressed = true
-	_check(lanes.pressed_lane(b) == 3, "input: RB = lane 4")
+	lanes.release_all()   # Space and K above are still held
+	var pad_names := ["LB", "D-pad right", "A", "RB", "B"]
+	for i in RhythmInput.PAD_BUTTONS.size():
+		_check(lanes.pressed_lane(_pad(RhythmInput.PAD_BUTTONS[i], true)) == i, "input: %s = lane %d" % [pad_names[i], i + 1])
+		lanes.pressed_lane(_pad(RhythmInput.PAD_BUTTONS[i], false))
+	_check(lanes.pressed_lane(_pad(JOY_BUTTON_LEFT_SHOULDER, true)) == 0 and lanes.pressed_lane(_pad(JOY_BUTTON_LEFT_SHOULDER, true)) == -1, "input: holding LB doesn't repeat")
+	_check(lanes.pressed_lane(_pad(JOY_BUTTON_X, true)) == -1 and lanes.pressed_lane(_trigger(JOY_AXIS_TRIGGER_LEFT, 1.0)) == -1, "input: X and the triggers aren't lanes")
 	_check(lanes.pressed_lane(_key(KEY_W, true)) == -1, "input: other keys ignored")
 
 
@@ -146,17 +152,16 @@ func _test_clock() -> void:
 	_check(t0 < -0.25 and t0 > -0.5, "clock: lead-in starts at about -0.3 s (%.3f)" % t0)
 	var start := Time.get_ticks_msec()
 	var last := t0
-	var monotonic := true
+	var worst_back := 0.0
 	var worst_jump := 0.0
 	while Time.get_ticks_msec() - start < 900:
 		await process_frame
 		var t := clock.time()
-		if t < last:
-			monotonic = false
+		worst_back = maxf(worst_back, last - t)
 		worst_jump = maxf(worst_jump, t - last)
 		last = t
 	_check(clock.state == RhythmClock.PLAYING, "clock: song started after the lead-in")
-	_check(monotonic, "clock: never runs backwards")
+	_check(worst_back <= 0.0, "clock: never runs backwards (worst step back %.3f s)" % worst_back)
 	print("INFO clock after 0.9 s: %.3f s, biggest step %.3f s (dummy audio driver: TEST NEEDED on real audio)" % [last, worst_jump])
 	clock.set_paused(true)
 	var held := clock.time()

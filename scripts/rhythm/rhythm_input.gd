@@ -1,8 +1,9 @@
 class_name RhythmInput
 extends RefCounted
-## The five lane buttons (approved by Rauel, Oct 13, 2026):
-##   keyboard  D  F  Space  J  K
-##   pad       LT LB  A    RB RT
+## The five lane buttons (Rauel, Oct 13, 2026; pad layout changed after
+## his first try):
+##   keyboard  D   F             Space  J   K
+##   pad       LB  D-pad right   A      RB  B
 ##
 ## The actions are added at run time, only if project.godot doesn't already
 ## have them, so the branch leaves project.godot alone. At merge they move
@@ -10,12 +11,14 @@ extends RefCounted
 ## then does nothing.
 ##
 ## An instance also turns the events into "lane newly pressed", which works
-## the same for keys, buttons and the analogue triggers (a trigger sends many
-## motion events while it's held; only the first one past half-way counts).
+## the same for keys and buttons (and for an analogue trigger, should one be
+## mapped later: it sends many motion events while it's held, and only the
+## first one past half-way counts).
 
 const ACTIONS: Array[String] = ["rhythm_lane_1", "rhythm_lane_2", "rhythm_lane_3", "rhythm_lane_4", "rhythm_lane_5"]
 const KEY_NAMES: Array[String] = ["D", "F", "SPACE", "J", "K"]
-const PAD_NAMES: Array[String] = ["LT", "LB", "A", "RB", "RT"]
+const PAD_NAMES: Array[String] = ["LB", "D-RIGHT", "A", "RB", "B"]
+const PAD_BUTTONS: Array[JoyButton] = [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_B]
 const DEADZONE := 0.5
 
 var _held := PackedByteArray([0, 0, 0, 0, 0])
@@ -31,32 +34,12 @@ static func ensure_actions() -> void:
 		var k := InputEventKey.new()
 		k.physical_keycode = keys[i]
 		InputMap.action_add_event(action, k)
-		var pad: InputEvent
-		match i:
-			0:
-				pad = _axis(JOY_AXIS_TRIGGER_LEFT)
-			1:
-				pad = _button(JOY_BUTTON_LEFT_SHOULDER)
-			2:
-				pad = _button(JOY_BUTTON_A)
-			3:
-				pad = _button(JOY_BUTTON_RIGHT_SHOULDER)
-			4:
-				pad = _axis(JOY_AXIS_TRIGGER_RIGHT)
-		InputMap.action_add_event(action, pad)
-
-
-static func _axis(axis: JoyAxis) -> InputEventJoypadMotion:
-	var e := InputEventJoypadMotion.new()
-	e.device = -1   # any controller
-	e.axis = axis
-	e.axis_value = 1.0
-	return e
+		InputMap.action_add_event(action, _button(PAD_BUTTONS[i]))
 
 
 static func _button(button: JoyButton) -> InputEventJoypadButton:
 	var e := InputEventJoypadButton.new()
-	e.device = -1
+	e.device = -1   # any controller
 	e.button_index = button
 	return e
 

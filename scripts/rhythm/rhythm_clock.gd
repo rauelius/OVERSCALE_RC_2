@@ -27,6 +27,7 @@ var _paused_raw := 0.0
 var _done_raw := 0.0
 var _done_usec := 0
 var _last := -INF
+var _last_usec := 0
 
 
 func _init() -> void:
@@ -122,11 +123,20 @@ func raw_time() -> float:
 
 
 ## Song time for judging and drawing notes.
+## The audio position only moves when a chunk is mixed, so it arrives in
+## small jumps. While the song plays, the time runs on the system clock and
+## is pulled 15% of the way toward the audio time on each call: smooth notes,
+## no drift, never backwards. A gap of more than 0.1 s (a seek, a stall)
+## snaps straight to the audio time.
 func time() -> float:
-	var t := raw_time() - offset
-	# The audio clock jitters by a few ms between mixes; never step backwards
-	# by a hair (a real jump back, such as a seek or a loop, still goes through).
-	if t < _last and _last - t < 0.03:
-		t = _last
+	var audio := raw_time() - offset
+	var now := Time.get_ticks_usec()
+	var t := audio
+	if state == PLAYING and not _paused and _last_usec != 0 and not is_inf(_last):
+		var predicted := _last + float(now - _last_usec) / 1000000.0
+		var err := audio - predicted
+		if absf(err) <= 0.1:
+			t = maxf(predicted + err * 0.15, _last)
 	_last = t
+	_last_usec = now
 	return t

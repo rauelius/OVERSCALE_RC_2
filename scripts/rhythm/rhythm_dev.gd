@@ -59,7 +59,7 @@ func _ready() -> void:
 	PRUI.menu_button(col, "Main menu", 520).pressed.connect(
 		func(): get_tree().change_scene_to_file(RhythmSession.MAIN_MENU))
 
-	var notes := PRUI.label(self, "Lanes: D  F  Space  J  K   ·   LT  LB  A  RB  RT\nCharts: assets/rhythm/charts/<song id>.json\nOnly songs with a chart are listed. Make more in the charting tool.", 22, "body", PRUI.DIM)
+	var notes := PRUI.label(self, "Lanes: D  F  Space  J  K   ·   LB  D-pad right  A  RB  B\nCharts: assets/rhythm/charts/<song id>.json\nOnly songs with a chart are listed. Make more in the charting tool.", 22, "body", PRUI.DIM)
 	notes.position = Vector2(760, 250)
 	notes.size = Vector2(760, 120)
 

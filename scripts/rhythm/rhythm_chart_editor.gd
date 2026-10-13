@@ -145,7 +145,7 @@ func _build_ui() -> void:
 	_tl.gui_input.connect(_timeline_input)
 	add_child(_tl)
 
-	var help := PRUI.label(self, "Enter play/pause  ·  R record (tap D F Space J K / LT LB A RB RT)  ·  T play-test from the playhead  ·  Ctrl+S save  ·  Ctrl+Z undo  ·  Ctrl+Y redo\n"
+	var help := PRUI.label(self, "Enter play/pause  ·  R record (tap D F Space J K / LB, D-pad right, A, RB, B)  ·  T play-test from the playhead  ·  Ctrl+S save  ·  Ctrl+Z undo  ·  Ctrl+Y redo\n"
 		+ "Click select (Shift adds)  ·  drag move  ·  drag on empty box-select  ·  double-click add  ·  right-click delete  ·  wheel scroll, Ctrl+wheel zoom\n"
 		+ ", .  nudge 10 ms (Shift 1 ms, Ctrl one grid step)  ·  Up/Down lane  ·  Q snap selection  ·  Del delete  ·  Left/Right a beat (Shift a bar)  ·  Ctrl+A all  ·  Esc deselect", 19, "body", PRUI.DIM)
 	help.position = Vector2(22, 716)
