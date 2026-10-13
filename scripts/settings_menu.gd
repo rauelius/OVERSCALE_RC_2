@@ -212,6 +212,12 @@ func _ready() -> void:
 		_button(buttons, "Test Arena", func():
 			_S.save_settings()
 			get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
+	# Music Mode test (Rauel, Oct 13): in every build (Demo, Early Access and
+	# dev), from the main menu only. Its scenes live in scenes/rhythm/.
+	if _from_main and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):
+		_button(buttons, "Music Mode", func():
+			_S.save_settings()
+			get_tree().change_scene_to_file("res://scenes/rhythm/rhythm_dev.tscn"))
 	var back := _button(buttons, "Back", close)
 
 	_prompt = Label.new()

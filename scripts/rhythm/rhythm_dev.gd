@@ -1,9 +1,10 @@
 extends Control
-## Rhythm mode dev launcher (Oct 13, 2026): the only way in until the mode is
-## merged, so it stays hidden from players. Open scenes/rhythm/rhythm_dev.tscn
-## in the editor and press F6 (Run Current Scene), or run
-##   godot --path . res://scenes/rhythm/rhythm_dev.tscn
-## In an exported build it only opens with `-- --dev`, like the Test Arena.
+## Music Mode test launcher (Oct 13, 2026; "rhythm mode" in the code).
+## Reached from Settings > Music Mode on the main menu, in every build (Demo,
+## Early Access and dev; Rauel, Oct 13), or from the editor: open
+## scenes/rhythm/rhythm_dev.tscn and press F6 (Run Current Scene).
+## The charting tool is a dev tool: it only shows in the editor or a build
+## run with `-- --dev`, like the Test Arena.
 
 var _songs: OptionButton
 var _ids: Array = []
@@ -11,9 +12,6 @@ var _play: Button
 
 
 func _ready() -> void:
-	if not RhythmSession.is_dev():
-		get_tree().change_scene_to_file.call_deferred(RhythmSession.MAIN_MENU)
-		return
 	RhythmInput.ensure_actions()
 	RhythmSession.silence_game_music(get_tree())
 	RhythmSession.test_chart = null
@@ -25,8 +23,8 @@ func _ready() -> void:
 	bg.color = Color(0.045, 0.035, 0.07)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	PRUI.label(self, "RHYTHM MODE", 72, "display", Color.WHITE).position = Vector2(110, 70)
-	PRUI.label(self, "Dev test  ·  working title  ·  hidden from players until it's merged", 24, "medium", PRUI.DIM).position = Vector2(114, 160)
+	PRUI.label(self, "MUSIC MODE", 72, "display", Color.WHITE).position = Vector2(110, 70)
+	PRUI.label(self, "Test version  ·  working title", 24, "medium", PRUI.DIM).position = Vector2(114, 160)
 
 	var col := VBoxContainer.new()
 	col.position = Vector2(110, 240)
@@ -53,13 +51,17 @@ func _ready() -> void:
 	_play.disabled = _ids.is_empty()
 	PRUI.menu_button(col, "Calibrate timing  (%+d ms)" % int(RhythmSave.offset_ms()), 520).pressed.connect(
 		func(): get_tree().change_scene_to_file(RhythmSession.CALIBRATION_SCENE))
-	PRUI.menu_button(col, "Charting tool", 520).pressed.connect(func():
-		RhythmSession.song_id = _selected()
-		get_tree().change_scene_to_file(RhythmSession.EDITOR_SCENE))
+	if RhythmSession.is_dev():
+		PRUI.menu_button(col, "Charting tool", 520).pressed.connect(func():
+			RhythmSession.song_id = _selected()
+			get_tree().change_scene_to_file(RhythmSession.EDITOR_SCENE))
 	PRUI.menu_button(col, "Main menu", 520).pressed.connect(
 		func(): get_tree().change_scene_to_file(RhythmSession.MAIN_MENU))
 
-	var notes := PRUI.label(self, "Lanes: D  F  Space  J  K   ·   LB  D-pad right  X  RB  B\nCharts: assets/rhythm/charts/<song id>.json\nOnly songs with a chart are listed. Make more in the charting tool.", 22, "body", PRUI.DIM)
+	var info := "Lanes: D  F  Space  J  K   ·   LB  D-pad right  X  RB  B"
+	if RhythmSession.is_dev():
+		info += "\nCharts: assets/rhythm/charts/<song id>.json\nOnly songs with a chart are listed. Make more in the charting tool."
+	var notes := PRUI.label(self, info, 22, "body", PRUI.DIM)
 	notes.position = Vector2(760, 250)
 	notes.size = Vector2(760, 120)
 

@@ -355,7 +355,7 @@ func _build_ui() -> void:
 	_progress.position = track.position
 	_progress.size = Vector2(0, 6)
 	p.add_child(_progress)
-	var dev := PRUI.label(root, "DEV TEST  ·  timing offset %+d ms  ·  output latency %d ms" % [int(RhythmSave.offset_ms()), int(AudioServer.get_output_latency() * 1000.0)], 16, "medium", Color(1, 1, 1, 0.4), HORIZONTAL_ALIGNMENT_RIGHT)
+	var dev := PRUI.label(root, "TEST  ·  timing offset %+d ms  ·  output latency %d ms" % [int(RhythmSave.offset_ms()), int(AudioServer.get_output_latency() * 1000.0)], 16, "medium", Color(1, 1, 1, 0.4), HORIZONTAL_ALIGNMENT_RIGHT)
 	dev.position = Vector2(1130, 212)
 	dev.size = Vector2(440, 24)
 	PRUI.hint_bar(root, [["II", PRUI.ORANGE, "Pause (Esc / Start)"]]).offset_left = 760
