@@ -270,9 +270,7 @@ func _process(delta: float) -> void:
 	_update_target()
 	_special.value = rig.special
 	var sp := BattleSpecials.name_of(rig.car.driver_id)
-	if rig.special_hold != null and is_instance_valid(rig.special_hold):
-		_special_txt.text = "Y AGAIN: SWARM"
-	elif rig.special >= 100.0:
+	if rig.special >= 100.0:
 		_special_txt.text = "%s READY  (Y)" % sp
 		_special_txt.modulate.a = 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() * 0.006))
 	else:

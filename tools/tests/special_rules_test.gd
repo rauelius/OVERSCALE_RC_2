@@ -1,10 +1,14 @@
 extends SceneTree
-## Specials v2, Job 1: checks the shared rules and the six new specials
-## with numbers. Four cars parked side by side on the rooftop (bots off),
-## then each special fired by one car at the others:
-##   meter rate, EMP crawl + no shooting, stun immunity, freeze, spikes,
-##   invincibility (no damage, no stun), instant wreck through it,
-##   Aim-Bot homing + damage, Noah's giant (size, collision, jump, back).
+## Specials v2: checks the shared rules and all twelve specials with
+## numbers. Four cars parked side by side on the rooftop (bots off), then
+## each special fired by one car at the others:
+##   meter rate, EMP crawl + no shooting, stun immunity, freeze, spikes
+##   (a moving car too), invincibility (no damage, no stun), instant wreck
+##   through it, Aim-Bot homing + damage, Noah's giant (size, collision,
+##   jump, landing wave, back), the bee's lasers, the gold turret, the
+##   green tornado, the heart (follow, warn, instant wreck), Wilson's pull,
+##   the ghost zone (half health once, a life on 1), and a bot running
+##   clear of the heart's warning.
 ## Run: godot --headless --path . -s tools/tests/special_rules_test.gd
 ## Prints PASS/FAIL per check and a total; exits 1 on any failure.
 
@@ -39,6 +43,41 @@ func _fx_count(car: Node) -> int:
 		if str(ch.name).begins_with("StatusFX") and not ch.is_queued_for_deletion():
 			n += 1
 	return n
+
+
+## Put `who` `dist` m to the side of `of` (the row's side), stopped.
+func _put(who: RCCar, of: RCCar, dist: float) -> void:
+	var fwd := -of.global_basis.z
+	fwd.y = 0.0
+	var side := fwd.normalized().cross(Vector3.UP)
+	who.warp_to(Transform3D(who.global_basis, of.global_position + side * dist + Vector3.UP * 0.3))
+	who.velocity = Vector3.ZERO
+	who.speed = 0.0
+
+
+func _find(n: Node, cls: String) -> Node:
+	for ch in n.find_children("*", "", true, false):
+		if _cls(ch) == cls and not ch.is_queued_for_deletion():
+			return ch
+	return null
+
+
+func _cls(n: Node) -> String:
+	if n is BattleSpecials.HoneyBee: return "HoneyBee"
+	if n is BattleSpecials.BlackHeart: return "BlackHeart"
+	if n is BattleSpecials.GhostHopper: return "GhostHopper"
+	if n is BattleSpecials.OldManSpeech: return "OldManSpeech"
+	if n is BattleSpecials.Turret: return "Turret"
+	if n is BattleSpecials.Tornado: return "Tornado"
+	return ""
+
+
+func _count(n: Node, cls: String) -> int:
+	var k := 0
+	for ch in n.find_children("*", "", true, false):
+		if _cls(ch) == cls and not ch.is_queued_for_deletion():
+			k += 1
+	return k
 
 
 func _cars() -> Array:
@@ -83,9 +122,18 @@ func _run() -> void:
 	var rc: BattleRig = c.battle
 
 	print("meter")
+	a.driver_id = "chase"
 	ra.special = 0.0
 	await _wait(5.0)
-	_ok(absf(ra.special - 15.0) < 1.5, "fills about 3 a second (5 s -> %.1f; full in %.0f s)" % [ra.special, 100.0 / BattleRig.SPECIAL_RATE])
+	_ok(absf(ra.special - 25.0) < 1.5, "Chase's fills in 20 s (5 s -> %.1f)" % ra.special)
+	a.driver_id = "olivia"
+	ra.special = 0.0
+	await _wait(5.0)
+	_ok(absf(ra.special - 500.0 / 42.0) < 1.5, "Olivia's in 42 s (5 s -> %.1f)" % ra.special)
+	var times := {}
+	for k in BattleSpecials.CHARGE_TIME.values():
+		times[k] = true
+	_ok(times.size() == 12, "all twelve charge times different")
 
 	print("Olivia SYSTEMS DOWN (EMP)")
 	a.driver_id = "olivia"
@@ -131,9 +179,12 @@ func _run() -> void:
 	print("Anthony DOWNTIME (spikes)")
 	a.driver_id = "anthony"
 	var hb := rb.health
+	c.bot_input = {"accelerate": 1.0}
 	BattleSpecials.fire(ra)
 	await _wait(2.6)
+	c.bot_input = {}
 	_ok(rb.stun_kind == "pin", "the car next to him pinned")
+	_ok(rc.stun_kind == "pin", "and the one driving off (its spike follows it down)")
 	_ok(absf((hb - rb.health) - 20.0 * rb.armor) < 0.5, "20 damage (x armor %.2f): took %.1f" % [rb.armor, hb - rb.health])
 	b.bot_input = {"accelerate": 1.0, "battle_gun": 1.0}
 	p0 = b.global_position
@@ -193,6 +244,113 @@ func _run() -> void:
 	_ok(rb.health < hb, "a landing shockwave hurts a car next to him (%.1f)" % (hb - rb.health))
 	await _wait(5.5)
 	_ok(ra.size_scale == 1.0 and absf(cap.radius - 0.4) < 0.01 and absf(a.jump_velocity - 7.5) < 0.01, "back to normal after 7 s")
+
+	await _park(cars)
+	print("Amelia HONEY BEE")
+	a.driver_id = "amelia"
+	_put(c, a, 30.0)
+	var hc := rc.health
+	hb = rb.health
+	BattleSpecials.fire(ra)
+	await _wait(2.1)
+	var took := hb - rb.health
+	_ok(took > 3.5 * 4.0 * rb.armor and took < 6.5 * 4.0 * rb.armor, "lasers the car 6 m away: %.1f in 2 s (4 x armor a shot, every 0.4 s)" % took)
+	_ok(rc.health == hc, "not the one 30 m away")
+	await _wait(6.4)
+	_ok(_count(main, "HoneyBee") == 0, "gone after 8 s")
+
+	await _park(cars)
+	print("Vincenzo FUNDED CHAOS")
+	a.driver_id = "vincenzo"
+	BattleSpecials.fire(ra)
+	await _wait(0.2)
+	var tur := _find(main, "Turret")
+	var gold := false
+	if tur:
+		for m in tur.find_children("*", "MeshInstance3D", true, false):
+			gold = gold or (m as MeshInstance3D).material_overlay != null
+	_ok(tur != null and gold, "the turret, with its gold look")
+
+	print("Snakes FRIDGE IS OPEN")
+	a.driver_id = "snakes"
+	BattleSpecials.fire(ra)
+	await _wait(0.1)
+	var tor := _find(main, "Tornado")
+	_ok(tor != null and (tor.get("color") as Color).g > 0.8 and str(tor.get("source")) == "fridge", "the tornado, green")
+
+	await _park(cars)
+	print("Tabitha BLACK HEART")
+	a.driver_id = "tabitha"
+	_put(c, a, 40.0)
+	BattleSpecials.fire(ra)
+	await _wait(0.2)
+	var heart := _find(main, "BlackHeart")
+	heart.set("target", b)
+	await _wait(3.0)
+	_ok(heart.global_position.distance_to(b.global_position + Vector3.UP * 2.5) < 3.0, "follows its target")
+	_ok(float(heart.call("danger_radius")) == 0.0, "no danger zone while it follows")
+	await _wait(2.0)
+	_ok(float(heart.call("danger_radius")) == 12.0, "stops and warns at 5 s")
+	rb.make_invincible(10.0)
+	lives = rb.lives
+	var clives := rc.lives
+	await _wait(1.7)
+	_ok(rb.wrecked and rb.lives == lives - 1, "goes off: the car under it is wrecked, invincible or not")
+	_ok(not rc.wrecked and rc.lives == clives, "the one 40 m away isn't")
+	_ok(not ra.wrecked, "nor Tabitha")
+
+	await _park(cars)
+	print("Wilson OLD MAN SPEECH")
+	a.driver_id = "wilson"
+	_put(b, a, 12.0)
+	_put(c, a, 30.0)
+	hb = rb.health
+	hc = rc.health
+	var d0 := b.global_position.distance_to(a.global_position)
+	BattleSpecials.fire(ra)
+	await _wait(2.0)
+	var d1 := b.global_position.distance_to(a.global_position)
+	_ok(d1 < d0 - 3.0, "pulls a car 12 m away in (%.1f -> %.1f m)" % [d0, d1])
+	took = hb - rb.health
+	_ok(took > 10.5 * rb.armor and took < 15.5 * rb.armor, "6 a second (x armor): %.1f in 2 s (1.5 every 0.25 s)" % took)
+	_ok(rc.health == hc, "not the one 30 m away")
+	await _wait(4.2)
+	_ok(_count(main, "OldManSpeech") == 0, "over after 6 s")
+
+	await _park(cars)
+	print("Samantha HOPPER DRONE")
+	a.driver_id = "samantha"
+	rb.health = 80.0
+	rc.health = 1.0
+	_put(cars[3], a, 30.0)
+	var rd: BattleRig = (cars[3] as RCCar).battle
+	var hd := rd.health
+	BattleSpecials.fire(ra)
+	await _wait(1.0)
+	_ok(absf(rb.health - 40.0) < 0.01, "a car in it loses exactly half (80 -> %.2f, armor %.2f)" % [rb.health, rb.armor])
+	_ok(rc.wrecked, "a car on 1 health loses a life")
+	_ok(rd.health == hd, "a car outside it is fine")
+	await _wait(1.5)
+	_ok(absf(rb.health - 40.0) < 0.01, "only once per use (%.2f)" % rb.health)
+
+	await _park(cars)
+	print("bots run from the heart's warning")
+	a.driver_id = "tabitha"
+	var ai := b.get_node_or_null("BattleAI")
+	ai.set_physics_process(true)
+	BattleSpecials.fire(ra)
+	await _wait(0.1)
+	heart = _find(main, "BlackHeart")
+	heart.set("target", b)
+	heart.global_position = b.global_position + Vector3.UP * 2.5
+	heart.set("_age", 4.99)
+	await _wait(1.35)
+	var at: Vector3 = heart.call("danger_at")
+	var flat := Vector2(b.global_position.x - at.x, b.global_position.z - at.z).length()
+	_ok(flat > 12.0, "the bot runs clear of the warning (%.1f m from the middle at 1.35 s, reach 12)" % flat)
+	await _wait(0.4)
+	_ok(not rb.wrecked, "and isn't wrecked when it goes off")
+	ai.set_physics_process(false)
 
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

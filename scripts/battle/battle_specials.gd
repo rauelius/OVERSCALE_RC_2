@@ -1,8 +1,7 @@
 class_name BattleSpecials
 extends RefCounted
-## The twelve drivers' specials, Y at a full meter. Specials v2 (Rauel,
-## Oct 13; project doc claude/battlesville-specials-v2.md) is going in in
-## two jobs. Job 1, built:
+## The twelve drivers' specials, Y at a full meter: specials v2 (Rauel,
+## Oct 13; project doc claude/battlesville-specials-v2.md).
 ##   Noah      NOT TODAY      7 s giant: double size, full health, higher
 ##                            jumps, every landing a shockwave
 ##   Tyrone    HAMMER THYME   the hammer drop, plus full health and 5 s
@@ -14,22 +13,48 @@ extends RefCounted
 ##                            everyone round her (16 m) for 8 s
 ##   Anthony   DOWNTIME       spikes up into the air rain down round him
 ##                            (20 m): 20 damage and 7 s pinned
-## Still the old ones until Job 2:
-##   Samantha  HOPPER DRONE   a grasshopper hops to the nearest enemy, boom
-##   Tabitha   BLACK HEART    homing heart latches on, drains, heals her
-##   Vincenzo  AUTO-TURRET    a turret that shoots at whoever's near
-##   Amelia    HONEY BEE      a bee trails honey and homes; Y again: swarm
-##   Wilson    GHOST MISSILE  homes through walls
-##   Snakes    SONIC PULSE    a wider radial wave
-## (The Tornado class below is Snakes's FRIDGE IS OPEN in Job 2.)
+##   Amelia    HONEY BEE      8 s: the bee hovers over her and lasers
+##                            anyone within 14 m
+##   Vincenzo  FUNDED CHAOS   the turret, glowing gold
+##   Snakes    FRIDGE IS OPEN the tornado, green
+##   Tabitha   BLACK HEART    follows an enemy 5 s, warns 1.5 s, then
+##                            wrecks every enemy within 12 m outright
+##   Wilson    OLD MAN SPEECH a cane over him whips up a whirlwind: pulls
+##                            enemies within 18 m in, 6 damage a second
+##   Samantha  HOPPER DRONE   a ghost grasshopper over 15 m round her for
+##                            5 s: half your health, or a life if you're on 1
 ## Plain numbers are starting values for playtests.
 
 const NAMES := {
 	"anthony": "DOWNTIME", "samantha": "HOPPER DRONE", "tyrone": "HAMMER THYME",
-	"tabitha": "BLACK HEART", "casandra": "SLAP DOWN", "vincenzo": "AUTO-TURRET",
-	"chase": "AIM-BOT", "amelia": "HONEY BEE", "wilson": "GHOST MISSILE",
-	"noah": "NOT TODAY", "snakes": "SONIC PULSE", "olivia": "SYSTEMS DOWN",
+	"tabitha": "BLACK HEART", "casandra": "SLAP DOWN", "vincenzo": "FUNDED CHAOS",
+	"chase": "AIM-BOT", "amelia": "HONEY BEE", "wilson": "OLD MAN SPEECH",
+	"noah": "NOT TODAY", "snakes": "FRIDGE IS OPEN", "olivia": "SYSTEMS DOWN",
 }
+
+## Seconds to charge each driver's special from empty (Oct 13, Rauel:
+## "the more AOE the longer the charge", all different). Ordered by how
+## much of the arena it reaches: a self buff charges fastest, the 22 m EMP
+## slowest; 2 s apart, 31 s on average.
+const CHARGE_TIME := {
+	"chase": 20.0,      # AIM-BOT: himself only
+	"amelia": 22.0,     # HONEY BEE: one target at a time, 14 m
+	"vincenzo": 24.0,   # FUNDED CHAOS: the turret, one target at a time
+	"snakes": 26.0,     # FRIDGE IS OPEN: a 4.5 m tornado
+	"tyrone": 28.0,     # HAMMER THYME: a line about 24 x 7 m
+	"noah": 30.0,       # NOT TODAY: 10 m landing waves
+	"tabitha": 32.0,    # BLACK HEART: 12 m blast
+	"samantha": 34.0,   # HOPPER DRONE: 15 m zone
+	"casandra": 36.0,   # SLAP DOWN: 16 m freeze
+	"wilson": 38.0,     # OLD MAN SPEECH: 18 m pull
+	"anthony": 40.0,    # DOWNTIME: 20 m spike rain
+	"olivia": 42.0,     # SYSTEMS DOWN: 22 m EMP
+}
+
+
+static func charge_time(driver_id: String) -> float:
+	return float(CHARGE_TIME.get(driver_id, 31.0))
+
 
 const NOAH_TIME := 7.0
 const NOAH_WAVE_RADIUS := 10.0
@@ -44,6 +69,22 @@ const CASANDRA_RADIUS := 16.0
 const ANTHONY_TIME := 7.0
 const ANTHONY_RADIUS := 20.0
 const ANTHONY_DAMAGE := 20.0
+const AMELIA_TIME := 8.0
+const AMELIA_RANGE := 14.0
+const AMELIA_RATE := 0.4
+const AMELIA_DAMAGE := 4.0
+const TABITHA_FOLLOW := 5.0
+const TABITHA_WARN := 1.5
+const TABITHA_RADIUS := 12.0
+const TABITHA_SPEED := 28.0
+const WILSON_TIME := 6.0
+const WILSON_RADIUS := 18.0
+const WILSON_DPS := 6.0
+const WILSON_PULL := 12.0         # m/s in towards him (9 in the first balance run: too easy to drive out of)
+const SAMANTHA_TIME := 5.0
+const SAMANTHA_RADIUS := 15.0
+const SAMANTHA_SPREAD := 0.6      # seconds to spread to full size
+const SNAKES_GREEN := Color(0.35, 0.95, 0.4, 0.55)
 
 
 static func name_of(driver_id: String) -> String:
@@ -63,15 +104,22 @@ static func fire(rig: Node) -> String:
 		"anthony":
 			_downtime(car)
 		"snakes":
-			_ring_wave(car, 18.0, 20.0, 22.0, Color(0.7, 0.35, 1.0), "sonic")
+			var tw := Tornado.new()
+			tw.owner_car = car
+			tw.target = BattleFX.nearest_enemy(car, 150.0)
+			tw.color = SNAKES_GREEN
+			tw.source = "fridge"
+			world.add_child(tw)
+			tw.global_position = p + fwd * 6.0
 		"tyrone":
 			_hammer(car)
 			rig.set("health", 100.0)
 			rig.call("make_invincible", TYRONE_TIME)
 			Weapons.play_at(world, p, "shield_up", 2.0)
 		"tabitha":
-			var h := Seeker.new()
-			h.setup(car, "heart", BattleFX.nearest_enemy(car, 140.0))
+			var h := BlackHeart.new()
+			h.owner_car = car
+			h.target = BattleFX.nearest_enemy(car, 140.0)
 			world.add_child(h)
 			h.global_position = p + up * 1.5 + fwd * 1.5
 		"casandra":
@@ -85,23 +133,24 @@ static func fire(rig: Node) -> String:
 			rig.call("start_homing", CHASE_TIME, CHASE_DAMAGE)
 			Weapons.play_at(world, p, "magnet_lock", 2.0)
 		"amelia":
-			var b := Seeker.new()
-			b.setup(car, "bee", BattleFX.nearest_enemy(car, 160.0))
+			var b := HoneyBee.new()
+			b.owner_car = car
 			world.add_child(b)
 			b.global_position = p + up * 1.8
-			rig.set("special_hold", b)
 		"wilson":
-			var s := BattleShot.fire(car, "ghost", p + up * 1.2 + fwd * 1.8, fwd + Vector3.UP * 0.1, 40.0)
-			s.target = BattleFX.nearest_enemy(car, 200.0)
+			var w := OldManSpeech.new()
+			w.owner_car = car
+			world.add_child(w)
+			w.global_position = p
 		"noah":
 			rig.call("start_giant", NOAH_TIME)
 			VFX.ring(world, p, "heavy", 9.0, 0.6)
 			Weapons.play_at(world, p, "sus_start", 2.0)
 		"samantha":
-			var d := Seeker.new()
-			d.setup(car, "hopper", BattleFX.nearest_enemy(car, 150.0))
-			world.add_child(d)
-			d.global_position = p + fwd * 2.0 + up * 0.5
+			var g := GhostHopper.new()
+			g.owner_car = car
+			world.add_child(g)
+			g.global_position = _ground(world, p)
 		"olivia":
 			_emp(car)
 	return name_of(id)
@@ -326,27 +375,29 @@ static func spike_mesh(length: float, pos := Vector3.ZERO) -> MeshInstance3D:
 
 
 ## Anthony: a volley of spikes shoots up, then rains down round him: one
-## at each enemy within 20 m (where they are when it's fired; a red mark
-## shows where it'll land, so they can get out of the way) and a scatter
-## more. A spike that lands on a car does 20 damage and pins it.
+## for each enemy within 20 m (it follows them down, a red mark on the
+## ground under them, like the EMP and the freeze catch everyone in reach)
+## and a scatter more that land where they land. A spike that lands on a
+## car does 20 damage and pins it.
 static func _downtime(car: RCCar) -> void:
 	var world := car.get_parent()
 	var p := car.global_position
-	var spots: Array[Vector3] = []
+	var hit := {}
+	var n := 0
 	for c in car.get_tree().get_nodes_in_group("battle_cars"):
-		var o := c as Node3D
+		var o := c as RCCar
 		if o == car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):
 			continue
 		var rel := o.global_position - p
 		if Vector2(rel.x, rel.z).length() <= ANTHONY_RADIUS and absf(rel.y) < 6.0:
-			spots.append(o.global_position)
+			_spike(car, o, o.global_position, 0.9 + n * 0.08, hit)
+			n += 1
 	for i in 10:
 		var a := randf() * TAU
 		var r := sqrt(randf()) * ANTHONY_RADIUS
-		spots.append(p + Vector3(cos(a) * r, 0.0, sin(a) * r))
+		_spike(car, null, p + Vector3(cos(a) * r, 0.0, sin(a) * r), 0.9 + (n + i) * 0.05, hit)
 	Weapons.play_at(world, p, "drone_launch", 2.0)
-	var hit := {}
-	for i in spots.size():
+	for i in n + 10:
 		var up := spike_mesh(1.8)
 		up.rotation.x = PI   # (point up on the way out)
 		world.add_child(up)
@@ -354,284 +405,510 @@ static func _downtime(car: RCCar) -> void:
 		var t := up.create_tween()
 		t.tween_property(up, "global_position", p + Vector3(randf_range(-3, 3), 26.0 + i * 0.4, randf_range(-3, 3)), 0.45).set_ease(Tween.EASE_OUT)
 		t.tween_callback(up.queue_free)
-		_after(car, 0.25, func(): _spike_fall(car, spots[i], 0.9 + i * 0.04, hit))
 
 
-static func _spike_fall(car: RCCar, spot: Vector3, delay: float, hit: Dictionary) -> void:
-	var world := car.get_parent()
-	var ground := spot
-	var q := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 4.0, spot + Vector3.DOWN * 8.0)
-	var ex: Array[RID] = []
-	for c in car.get_tree().get_nodes_in_group("battle_cars"):
-		ex.append((c as CollisionObject3D).get_rid())
-	q.exclude = ex
-	var g := car.get_world_3d().direct_space_state.intersect_ray(q)
-	if not g.is_empty():
-		ground = g.position
-	var mark := MeshInstance3D.new()
-	var dm := CylinderMesh.new()
-	dm.top_radius = 1.8
-	dm.bottom_radius = 1.8
-	dm.height = 0.05
-	mark.mesh = dm
-	var mm := Weapons.lit(Color(1.0, 0.2, 0.1, 0.55), 0.3, 2.0)
-	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mark.material_override = mm
-	world.add_child(mark)
-	mark.global_position = ground + Vector3.UP * 0.06
-	var s := spike_mesh(2.2)
-	world.add_child(s)
-	s.global_position = ground + Vector3.UP * 30.0
-	var tw := s.create_tween()
-	tw.tween_interval(delay)
-	tw.tween_property(s, "global_position", ground + Vector3.UP * 0.8, 0.35).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func():
-		mark.queue_free()
-		Weapons.play_at(world, ground, "wall_hit", -2.0)
-		if not is_instance_valid(car):
-			return
-		for c in car.get_tree().get_nodes_in_group("battle_cars"):
-			var o := c as RCCar
-			if o == car or hit.has(o) or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):
-				continue
-			var rel := o.global_position - ground
-			if Vector2(rel.x, rel.z).length() < 2.4 and absf(rel.y) < 3.0:
-				hit[o] = true
-				BattleFX.hurt(o, ANTHONY_DAMAGE, car, Vector3.ZERO, "spikes")
-				if o.battle:
-					o.battle.call("stun", "pin", ANTHONY_TIME, car))
-	tw.tween_interval(1.2)
-	tw.tween_callback(s.queue_free)
+static func _spike(car: RCCar, target: RCCar, spot: Vector3, delay: float, hit: Dictionary) -> void:
+	var s := Spike.new()
+	s.owner_car = car
+	s.target = target
+	s.spot = spot
+	s.delay = delay
+	s.hit = hit
+	car.get_parent().add_child(s)
 
 
-# ---------------------------------------------------------------- seekers
-## Things that go after the nearest enemy: Tabitha's black heart (latches
-## on and drains), Amelia's bee (honey trail; the second Y or arriving
-## sets off the swarm), Samantha's hopper drone (hops, then boom). Guns
-## can shoot the bee and the hopper down.
-class Seeker:
+## One of Anthony's spikes coming down: waits `delay` up high, then drops.
+## With a target it stays over it (and its red mark under it) all the way.
+class Spike:
 	extends Node3D
 	var owner_car: RCCar
-	var kind := "heart"
+	var target: RCCar
+	var spot := Vector3.ZERO
+	var delay := 1.0
+	var hit: Dictionary
+	var _age := 0.0
+	var _h := 30.0
+	var _mesh: MeshInstance3D
+	var _mark: MeshInstance3D
+	var _ground := Vector3.ZERO
+
+	func _ready() -> void:
+		_mesh = BattleSpecials.spike_mesh(2.2)
+		add_child(_mesh)
+		_mark = MeshInstance3D.new()
+		var dm := CylinderMesh.new()
+		dm.top_radius = 1.8
+		dm.bottom_radius = 1.8
+		dm.height = 0.05
+		_mark.mesh = dm
+		var mm := Weapons.lit(Color(1.0, 0.2, 0.1, 0.55), 0.3, 2.0)
+		mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mark.material_override = mm
+		get_parent().add_child.call_deferred(_mark)
+		_place()
+
+	func _place() -> void:
+		if target and is_instance_valid(target) and BattleFX.is_alive(target):
+			spot = target.global_position
+		else:
+			target = null
+		_ground = BattleSpecials._ground(get_parent() as Node3D, spot)
+		global_position = _ground + Vector3.UP * (_h + 0.8)
+		if _mark.is_inside_tree():
+			_mark.global_position = _ground + Vector3.UP * 0.06
+
+	func _physics_process(delta: float) -> void:
+		_age += delta
+		if _age > delay:
+			_h -= 85.0 * delta   # (about a third of a second down)
+		_place()
+		if _h > 0.0:
+			return
+		_mark.queue_free()
+		Weapons.play_at(get_parent(), _ground, "wall_hit", -2.0)
+		if is_instance_valid(owner_car):
+			for c in get_tree().get_nodes_in_group("battle_cars"):
+				var o := c as RCCar
+				if o == owner_car or hit.has(o) or not BattleFX.is_alive(o) or not BattleFX.is_enemy(owner_car, o):
+					continue
+				var rel := o.global_position - _ground
+				if Vector2(rel.x, rel.z).length() < 2.4 and absf(rel.y) < 3.0:
+					hit[o] = true
+					BattleFX.hurt(o, ANTHONY_DAMAGE, owner_car, Vector3.ZERO, "spikes")
+					if o.battle:
+						o.battle.call("stun", "pin", ANTHONY_TIME, owner_car)
+		set_physics_process(false)
+		get_tree().create_timer(1.2).timeout.connect(queue_free)
+
+
+# ---------------------------------------------------------------- specials v2, Job 2
+## Things the bots should get away from (Tabitha's heart once it's about to
+## go off, Samantha's ghost zone, Wilson's pull) are in the "battle_danger"
+## group with owner_car, danger_at() and danger_radius() (0 = not now).
+
+## A ground point under `p` (cars ignored), or `p` if there's nothing.
+static func _ground(world: Node3D, p: Vector3) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 12.0)
+	var ex: Array[RID] = []
+	for c in world.get_tree().get_nodes_in_group("battle_cars"):
+		ex.append((c as CollisionObject3D).get_rid())
+	q.exclude = ex
+	var hit := world.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.position if not hit.is_empty() else p
+
+
+## A flat ring on the ground (torus), for showing a reach.
+static func _ground_ring(radius: float, color: Color, glow := 2.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = radius - 0.45
+	tm.outer_radius = radius
+	tm.rings = 64
+	tm.ring_segments = 6
+	mi.mesh = tm
+	var m := Weapons.lit(color, 0.3, glow)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mi.material_override = m
+	mi.scale = Vector3(1.0, 0.15, 1.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Amelia's HONEY BEE: hovers over her car and fires eye lasers at any
+## enemy that comes close (and that it can see).
+class HoneyBee:
+	extends Node3D
+	var owner_car: RCCar
+	var _age := 0.0
+	var _t := 0.0
+	var _model: Node3D
+
+	func _ready() -> void:
+		_model = Node3D.new()
+		add_child(_model)
+		var toy := SpecialModels.make("bee", 1.7)
+		if toy:
+			_model.add_child(toy)
+		else:
+			var body := MeshInstance3D.new()
+			var s := SphereMesh.new()
+			s.radius = 0.8
+			s.height = 1.6
+			body.mesh = s
+			body.material_override = Weapons.lit(Color(1.0, 0.8, 0.1), 0.3, 0.5)
+			_model.add_child(body)
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.85, 0.3)
+		l.light_energy = 1.5
+		l.omni_range = 5.0
+		add_child(l)
+		Weapons.play_at(get_parent(), global_position, "drone_launch", -4.0)
+
+	func _physics_process(delta: float) -> void:
+		_age += delta
+		if _age > AMELIA_TIME or not is_instance_valid(owner_car) or not BattleFX.is_alive(owner_car):
+			BattleFX.boom(get_parent(), global_position, 1.5, Color(1.0, 0.8, 0.1))
+			queue_free()
+			return
+		var home := owner_car.global_position + Vector3.UP * (2.6 + sin(_age * 4.0) * 0.25)
+		global_position = global_position.lerp(home, 1.0 - exp(-10.0 * delta))
+		_t -= delta
+		var target := _nearest()
+		if target:
+			var to := target.global_position - global_position
+			_model.rotation.y = atan2(-to.x, -to.z)
+			if _t <= 0.0:
+				_t = AMELIA_RATE
+				_laser(target)
+		else:
+			_model.rotation.y += 1.5 * delta
+
+	func _nearest() -> Node3D:
+		var best: Node3D = null
+		var bd := AMELIA_RANGE
+		for c in get_tree().get_nodes_in_group("battle_cars"):
+			var o := c as Node3D
+			if o == owner_car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(owner_car, o):
+				continue
+			var d := o.global_position.distance_to(owner_car.global_position)
+			if d < bd and _sees(o):
+				bd = d
+				best = o
+		return best
+
+	func _sees(o: Node3D) -> bool:
+		var q := PhysicsRayQueryParameters3D.create(global_position, o.global_position + Vector3.UP * 0.5)
+		var ex: Array[RID] = []
+		for c in get_tree().get_nodes_in_group("battle_cars"):
+			ex.append((c as CollisionObject3D).get_rid())
+		q.exclude = ex
+		return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+	func _laser(o: Node3D) -> void:
+		var a := global_position
+		var b := o.global_position + Vector3.UP * 0.5
+		var beam := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.06
+		cm.bottom_radius = 0.06
+		cm.height = a.distance_to(b)
+		cm.radial_segments = 6
+		cm.rings = 1
+		beam.mesh = cm
+		var m := Weapons.lit(Color(1.0, 0.25, 0.15, 0.9), 0.3, 8.0)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		beam.material_override = m
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		get_parent().add_child(beam)
+		beam.global_position = (a + b) * 0.5
+		beam.look_at(b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.FORWARD)
+		beam.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+		var tw := beam.create_tween()
+		tw.tween_property(m, "albedo_color:a", 0.0, 0.15)
+		tw.tween_callback(beam.queue_free)
+		BattleFX.hurt(o, AMELIA_DAMAGE, owner_car, Vector3.ZERO, "bee")
+		Weapons.play_at(get_parent(), a, "zap", -10.0)
+
+
+## Tabitha's BLACK HEART: follows an enemy for a while, stops, pulses a
+## warning (a red ring shows the reach), then goes off: every enemy within
+## reach is wrecked outright, invincible or giant or not. Can't be shot.
+class BlackHeart:
+	extends Node3D
+	var owner_car: RCCar
 	var target: Node3D
 	var _age := 0.0
 	var _vel := Vector3.ZERO
-	var _hp := 12.0
-	var _latched := 0.0
-	var _hop_t := 0.0
-	var _honey_t := 0.0
 	var _model: Node3D
-
-	func setup(c: RCCar, k: String, t: Node3D) -> void:
-		owner_car = c
-		kind = k
-		target = t
+	var _glow: OmniLight3D
+	var _ring: MeshInstance3D
+	var _at := Vector3.ZERO
 
 	func _ready() -> void:
-		add_to_group("battle_targets")
+		add_to_group("battle_danger")
 		_model = Node3D.new()
 		add_child(_model)
-		var toy := SpecialModels.make(kind, {"heart": 1.7, "bee": 2.2, "hopper": 2.6}[kind])
+		var toy := SpecialModels.make("heart", 1.9)
 		if toy:
 			_model.add_child(toy)
-			if kind == "heart":
-				var glow := OmniLight3D.new()
-				glow.light_color = Color(0.8, 0.0, 0.2)
-				glow.light_energy = 2.5
-				glow.omni_range = 6.0
-				add_child(glow)
-			Weapons.play_at(get_parent(), global_position, "drone_launch", -4.0)
-			return
-		var col: Color = {"heart": Color(0.1, 0.0, 0.05), "bee": Color(1.0, 0.8, 0.1), "hopper": Color(0.3, 0.75, 0.25)}[kind]
-		var body := MeshInstance3D.new()
-		var s := SphereMesh.new()
-		s.radius = 0.6 if kind != "bee" else 0.9
-		s.height = s.radius * 2.0
-		body.mesh = s
-		body.material_override = Weapons.lit(col, 0.3, 1.5 if kind == "heart" else 0.5)
-		body.scale = Vector3(1, 0.9, 1.4) if kind != "heart" else Vector3(1.2, 1.0, 0.7)
-		_model.add_child(body)
-		if kind == "heart":
-			var glow := OmniLight3D.new()
-			glow.light_color = Color(0.8, 0.0, 0.2)
-			glow.light_energy = 2.5
-			glow.omni_range = 6.0
-			add_child(glow)
-		if kind == "bee":
-			for sx: float in [-1.0, 1.0]:
-				var w := MeshInstance3D.new()
-				var bm := BoxMesh.new()
-				bm.size = Vector3(1.4, 0.05, 0.6)
-				w.mesh = bm
-				w.material_override = Weapons.lit(Color(0.9, 0.95, 1.0, 0.6), 0.2)
-				w.position = Vector3(sx * 0.9, 0.5, 0)
-				_model.add_child(w)
-			var stripe := MeshInstance3D.new()
-			var st := CylinderMesh.new()
-			st.top_radius = 0.92
-			st.bottom_radius = 0.92
-			st.height = 0.3
-			stripe.mesh = st
-			stripe.material_override = Weapons.lit(Color(0.05, 0.05, 0.05), 0.5)
-			stripe.rotation.x = PI * 0.5
-			_model.add_child(stripe)
-		if kind == "hopper":
-			for sx: float in [-1.0, 1.0]:
-				var leg := MeshInstance3D.new()
-				var lm := BoxMesh.new()
-				lm.size = Vector3(0.12, 0.12, 1.4)
-				leg.mesh = lm
-				leg.material_override = Weapons.lit(Color(0.2, 0.5, 0.2), 0.5)
-				leg.position = Vector3(sx * 0.5, 0.2, 0.5)
-				leg.rotation.x = 0.6
-				_model.add_child(leg)
+		else:
+			var body := MeshInstance3D.new()
+			var s := SphereMesh.new()
+			s.radius = 0.7
+			s.height = 1.4
+			body.mesh = s
+			body.material_override = Weapons.lit(Color(0.1, 0.0, 0.05), 0.3, 1.5)
+			_model.add_child(body)
+		_glow = OmniLight3D.new()
+		_glow.light_color = Color(0.8, 0.0, 0.2)
+		_glow.light_energy = 2.5
+		_glow.omni_range = 6.0
+		add_child(_glow)
 		Weapons.play_at(get_parent(), global_position, "drone_launch", -4.0)
 
-	func battle_hit(dmg: float, _by: Node) -> void:
-		if kind == "heart":
-			return
-		_hp -= dmg
-		if _hp <= 0.0:
-			BattleFX.boom(get_parent(), global_position, 2.0)
-			queue_free()
+	func warning() -> bool:
+		return _age >= TABITHA_FOLLOW
 
-	func second_press() -> void:
-		if kind == "bee":
-			_swarm()
+	func danger_at() -> Vector3:
+		return _at
+
+	func danger_radius() -> float:
+		return TABITHA_RADIUS if warning() else 0.0
 
 	func _physics_process(delta: float) -> void:
 		_age += delta
-		if _age > (8.0 if kind != "heart" else 7.0) and _latched <= 0.0:
-			if kind == "bee":
-				_swarm()
-			else:
-				BattleFX.boom(get_parent(), global_position, 2.0)
-				queue_free()
-			return
-		if target == null or not is_instance_valid(target) or not BattleFX.is_alive(target):
-			target = BattleFX.nearest_enemy(owner_car, 160.0) if is_instance_valid(owner_car) else null
-		# (Guns can hit the bee and the hopper.)
-		if kind != "heart":
-			for c in get_tree().get_nodes_in_group("battle_cars"):
-				pass
-		if kind == "heart" and _latched > 0.0:
-			_latched -= delta
-			if is_instance_valid(target):
-				global_position = target.global_position + Vector3.UP * 1.6
-				var drained := 4.5 * delta
-				BattleFX.hurt(target, drained, owner_car, Vector3.ZERO, "heart")
-				if is_instance_valid(owner_car) and owner_car.battle:
-					owner_car.battle.call("heal", drained)
-			_model.scale = Vector3.ONE * (1.0 + 0.15 * sin(_age * 12.0))
-			if _latched <= 0.0:
-				BattleFX.blast(get_tree(), global_position, 4.0, 10.0, 6.0, owner_car, "heart", true)
-				queue_free()
-			return
-		if target == null:
+		if _age < TABITHA_FOLLOW:
+			if target == null or not is_instance_valid(target) or not BattleFX.is_alive(target):
+				target = BattleFX.nearest_enemy(owner_car, 140.0) if is_instance_valid(owner_car) else null
+			var want := (target.global_position + Vector3.UP * 2.5) if target else global_position + _vel * 0.2
+			var to := want - global_position
+			_vel = _vel.lerp(to.normalized() * TABITHA_SPEED * clampf(to.length() / 3.0, 0.0, 1.0), 1.0 - exp(-4.0 * delta))
 			global_position += _vel * delta
+			_model.rotation.y += 2.0 * delta
+			_model.position.y = sin(_age * 5.0) * 0.15
 			return
-		var to := target.global_position + Vector3.UP * 0.8 - global_position
-		if kind != "hopper" and Vector2(_vel.x, _vel.z).length() > 1.0:
-			_model.rotation.y = atan2(-_vel.x, -_vel.z)
-		match kind:
-			"heart":
-				_vel = _vel.lerp(to.normalized() * 34.0, 1.0 - exp(-3.0 * delta))
-				global_position += _vel * delta
-				if to.length() < 1.8:
-					_latched = 4.0
-					Weapons.play_at(get_parent(), global_position, "chomp", 0.0)
-			"bee":
-				_vel = _vel.lerp(to.normalized() * 22.0, 1.0 - exp(-2.0 * delta))
-				global_position += _vel * delta
-				_model.position.y = sin(_age * 9.0) * 0.2
-				_honey_t -= delta
-				if _honey_t <= 0.0:
-					_honey_t = 0.35
-					var hp := Honey.new()
-					hp.owner_car = owner_car
-					get_parent().add_child(hp)
-					hp.global_position = global_position + Vector3.DOWN * 2.0
-				if to.length() < 2.2:
-					_swarm()
-			"hopper":
-				_hop_t -= delta
-				_vel.y -= 30.0 * delta
-				global_position += _vel * delta
-				var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.DOWN * 0.6)
-				var ex: Array[RID] = []
-				for c in get_tree().get_nodes_in_group("battle_cars"):
-					ex.append((c as CollisionObject3D).get_rid())
-				q.exclude = ex
-				var hit := get_world_3d().direct_space_state.intersect_ray(q)
-				if not hit.is_empty() and _vel.y < 0.0:
-					global_position.y = (hit.position as Vector3).y
-					_vel = Vector3.ZERO
-					if _hop_t <= 0.0:
-						# Another erratic hop toward them.
-						var flat := Vector3(to.x, 0, to.z)
-						var dir := flat.normalized().rotated(Vector3.UP, randf_range(-0.5, 0.5))
-						_vel = dir * minf(flat.length() * 1.6, 18.0) + Vector3.UP * 9.0
-						_hop_t = 0.45
-						look_at(global_position + dir, Vector3.UP)
-				if to.length() < 2.2:
-					BattleFX.blast(get_tree(), global_position, 5.0, 26.0, 14.0, owner_car, "hopper", true)
-					queue_free()
+		if _ring == null:
+			# Stop and warn.
+			_at = BattleSpecials._ground(get_parent() as Node3D, global_position)
+			_ring = BattleSpecials._ground_ring(TABITHA_RADIUS, Color(1.0, 0.1, 0.15, 0.75), 3.0)
+			get_parent().add_child(_ring)
+			_ring.global_position = _at + Vector3.UP * 0.12
+			Weapons.play_at(get_parent(), global_position, "chomp", 2.0)
+		var w := (_age - TABITHA_FOLLOW) / TABITHA_WARN
+		var beat := absf(sin(_age * lerpf(6.0, 22.0, w)))
+		_model.scale = Vector3.ONE * (1.0 + w * 0.8 + beat * 0.25)
+		_glow.light_energy = 2.5 + beat * 8.0 * (0.4 + w)
+		_glow.omni_range = 6.0 + w * 10.0
+		(_ring.material_override as StandardMaterial3D).albedo_color.a = 0.35 + beat * 0.6
+		if w >= 1.0:
+			_go_off()
 
-	func _swarm() -> void:
-		BattleFX.blast(get_tree(), global_position, 8.0, 26.0, 12.0, owner_car, "bee", true)
-		for i in 10:
-			var p := Weapons.puffs(Color(1.0, 0.8, 0.1), 4, 0.6, 0.2)
-			p.one_shot = true
-			p.explosiveness = 1.0
-			p.spread = 180.0
-			p.initial_velocity_min = 6.0
-			p.initial_velocity_max = 12.0
-			get_parent().add_child(p)
-			p.global_position = global_position
-			p.emitting = true
-			get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+	func _go_off() -> void:
+		var world := get_parent()
+		for c in get_tree().get_nodes_in_group("battle_cars"):
+			var o := c as RCCar
+			if o == owner_car or not BattleFX.is_alive(o) or (is_instance_valid(owner_car) and not BattleFX.is_enemy(owner_car, o)):
+				continue
+			var rel := o.global_position - _at
+			if Vector2(rel.x, rel.z).length() <= TABITHA_RADIUS and absf(rel.y) < 8.0:
+				o.battle.call("instant_wreck", owner_car if is_instance_valid(owner_car) else null, "heart")
+		BattleFX.boom(world, global_position, TABITHA_RADIUS, Color(0.7, 0.0, 0.15))
+		VFX.ring(world, _at, "heavy", TABITHA_RADIUS * 2.3, 0.8)
+		Weapons.play_at(world, global_position, "sonic_boom", 4.0)
+		if _ring:
+			_ring.queue_free()
 		queue_free()
 
 
-## A blob of honey on the ground: slows anyone (else) who drives through.
-class Honey:
+## Samantha's HOPPER DRONE: a ghostly grasshopper spreads over the ground
+## round where she was; anyone in it loses half their health (once each),
+## and anyone on 1 health (or less) in it loses a life.
+class GhostHopper:
 	extends Node3D
-	var owner_car: Node3D
+	var owner_car: RCCar
 	var _age := 0.0
+	var _t := 0.0
+	var _done := {}
+	var _hopper: Node3D
+	var _disc: MeshInstance3D
+	var _disc_mat: StandardMaterial3D
+	var _ring: MeshInstance3D
 
 	func _ready() -> void:
-		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 2.5, global_position + Vector3.DOWN * 6.0)
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
-		if not hit.is_empty():
-			global_position = hit.position
-		var m := MeshInstance3D.new()
-		var c := CylinderMesh.new()
-		c.top_radius = 1.6
-		c.bottom_radius = 1.8
-		c.height = 0.06
-		m.mesh = c
-		var mat := Weapons.lit(Color(0.95, 0.65, 0.1, 0.8), 0.1, 0.4)
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.material_override = mat
-		m.position.y = 0.04
-		add_child(m)
+		add_to_group("battle_danger")
+		var ghost := Weapons.lit(Color(0.65, 1.0, 0.7, 0.4), 0.2, 3.0)
+		ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		ghost.cull_mode = BaseMaterial3D.CULL_DISABLED
+		ghost.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_hopper = SpecialModels.make("hopper", 6.5)
+		if _hopper == null:
+			var s := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 2.5
+			sm.height = 3.0
+			s.mesh = sm
+			_hopper = s
+		SpecialModels.tint(_hopper, ghost)
+		add_child(_hopper)
+		_hopper.position.y = 3.0
+		_hopper.scale *= 0.01
+		_disc = MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 1.0
+		cm.bottom_radius = 1.0
+		cm.height = 0.04
+		cm.radial_segments = 48
+		cm.rings = 1
+		_disc.mesh = cm
+		_disc_mat = Weapons.lit(Color(0.5, 1.0, 0.6, 0.22), 0.3, 1.5)
+		_disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_disc.material_override = _disc_mat
+		_disc.position.y = 0.1
+		_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_disc)
+		_ring = BattleSpecials._ground_ring(1.0, Color(0.6, 1.0, 0.65, 0.8), 3.0)
+		_ring.position.y = 0.14
+		add_child(_ring)
+		Weapons.play_at(get_parent(), global_position, "dudleytown_whistle", 2.0)
+
+	func radius() -> float:
+		return SAMANTHA_RADIUS * clampf(_age / SAMANTHA_SPREAD, 0.05, 1.0)
+
+	func danger_at() -> Vector3:
+		return global_position
+
+	func danger_radius() -> float:
+		return SAMANTHA_RADIUS
 
 	func _physics_process(delta: float) -> void:
 		_age += delta
-		if _age > 9.0:
+		var r := radius()
+		_disc.scale = Vector3(r, 1.0, r)
+		_ring.scale = Vector3(r, 0.15, r)
+		var k := clampf(_age / SAMANTHA_SPREAD, 0.01, 1.0)
+		var fade := clampf((SAMANTHA_TIME - _age) / 0.6, 0.0, 1.0)
+		_hopper.scale = Vector3.ONE * 6.5 * k
+		_hopper.rotation.y += 0.6 * delta
+		_hopper.position.y = 3.0 + sin(_age * 2.0) * 0.4
+		_disc_mat.albedo_color.a = 0.22 * fade
+		if _age > SAMANTHA_TIME:
 			queue_free()
 			return
+		_t -= delta
+		if _t > 0.0:
+			return
+		_t = 0.1
 		for c in get_tree().get_nodes_in_group("battle_cars"):
-			var car := c as RCCar
-			if car == owner_car:
+			var o := c as RCCar
+			if o == owner_car or not BattleFX.is_alive(o) or (is_instance_valid(owner_car) and not BattleFX.is_enemy(owner_car, o)):
 				continue
-			if car.global_position.distance_to(global_position) < 2.0:
-				car.speed *= exp(-2.5 * delta)
-				car.velocity *= exp(-2.5 * delta)
+			var rel := o.global_position - global_position
+			if Vector2(rel.x, rel.z).length() > r or absf(rel.y) > 6.0:
+				continue
+			var rig: BattleRig = o.battle
+			if rig.health <= 1.0:
+				rig.instant_wreck(owner_car, "hopper")
+			elif not _done.has(o):
+				# Half of what they have, exactly (armor or not).
+				if rig.take_damage(rig.health * 0.5 / maxf(rig.armor, 0.01), owner_car, Vector3.ZERO, "hopper"):
+					_done[o] = true
+					Weapons.play_at(get_parent(), o.global_position, "drone_hit", 0.0)
 
 
-## Vincenzo's turret: shoots rounds at whoever's nearest and in sight for
-## a while. Shoot it (30 health) to get rid of it early.
+## Wilson's OLD MAN SPEECH: a cane circles over him and whips up a
+## whirlwind that pulls nearby enemies in and wears them down.
+class OldManSpeech:
+	extends Node3D
+	var owner_car: RCCar
+	var _age := 0.0
+	var _t := 0.0
+	var _cane: Node3D
+	var _spin: Node3D
+	var _ring: MeshInstance3D
+
+	func _ready() -> void:
+		add_to_group("battle_danger")
+		_cane = Node3D.new()
+		add_child(_cane)
+		var wood := Weapons.lit(Color(0.42, 0.26, 0.13), 0.6)
+		var shaft := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.09
+		cm.bottom_radius = 0.09
+		cm.height = 2.2
+		shaft.mesh = cm
+		shaft.material_override = wood
+		_cane.add_child(shaft)
+		var hook := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.26
+		tm.outer_radius = 0.44
+		hook.mesh = tm
+		hook.material_override = wood
+		hook.rotation.x = PI * 0.5
+		hook.position = Vector3(0.0, 1.1, -0.35)
+		_cane.add_child(hook)
+		var tip := MeshInstance3D.new()
+		var tc := CylinderMesh.new()
+		tc.top_radius = 0.11
+		tc.bottom_radius = 0.11
+		tc.height = 0.12
+		tip.mesh = tc
+		tip.material_override = Weapons.lit(Color(0.15, 0.15, 0.15), 0.5)
+		tip.position.y = -1.1
+		_cane.add_child(tip)
+		_spin = Node3D.new()
+		add_child(_spin)
+		var wind := Weapons.lit(Color(0.85, 0.85, 0.8, 0.35), 0.8, 0.4)
+		wind.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		wind.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for i in 3:
+			var w := SpecialModels.make("whirl", 3.5 + i * 2.5)
+			if w == null:
+				break
+			SpecialModels.tint(w, wind)
+			w.position.y = 0.3 + i * 0.9
+			w.rotation = Vector3(PI, i * 2.0, 0.0)
+			w.set_meta("spin", 5.0 + i * 2.0)
+			_spin.add_child(w)
+		_ring = BattleSpecials._ground_ring(WILSON_RADIUS, Color(0.85, 0.85, 0.75, 0.45), 1.0)
+		_ring.position.y = 0.12
+		add_child(_ring)
+		var dust := Weapons.puffs(Color(0.6, 0.58, 0.55), 40, 1.4, 0.8)
+		dust.direction = Vector3.UP
+		dust.spread = 70.0
+		dust.initial_velocity_min = 3.0
+		dust.initial_velocity_max = 7.0
+		dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		dust.emission_sphere_radius = 6.0
+		add_child(dust)
+		dust.emitting = true
+		Weapons.play_at(get_parent(), global_position, "hiss", 4.0)
+
+	func danger_at() -> Vector3:
+		return global_position
+
+	func danger_radius() -> float:
+		return WILSON_RADIUS
+
+	func _physics_process(delta: float) -> void:
+		_age += delta
+		if _age > WILSON_TIME or not is_instance_valid(owner_car) or not BattleFX.is_alive(owner_car):
+			queue_free()
+			return
+		global_position = owner_car.global_position
+		var a := _age * 5.0
+		_cane.position = Vector3(cos(a) * 1.6, 3.2, sin(a) * 1.6)
+		_cane.rotation = Vector3(0.5, -a, 0.0)
+		for w in _spin.get_children():
+			(w as Node3D).rotation.y += float(w.get_meta("spin")) * delta
+		_ring.rotation.y -= 2.0 * delta
+		_t -= delta
+		var hit := _t <= 0.0
+		if hit:
+			_t = 0.25
+		for c in get_tree().get_nodes_in_group("battle_cars"):
+			var o := c as RCCar
+			if o == owner_car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(owner_car, o):
+				continue
+			var rel := owner_car.global_position - o.global_position
+			var flat := Vector3(rel.x, 0.0, rel.z)
+			var d := flat.length()
+			if d > WILSON_RADIUS or absf(rel.y) > 6.0:
+				continue
+			var rig: BattleRig = o.battle
+			if rig.invincible_left <= 0.0 and d > 0.5:
+				# In towards him (eased off right next to him).
+				o.external_velocity = flat / d * WILSON_PULL * clampf(d / 6.0, 0.0, 1.0)
+			if hit:
+				BattleFX.hurt(o, WILSON_DPS * 0.25, owner_car, Vector3.ZERO, "cane")
+
+
+## Vincenzo's turret (FUNDED CHAOS: it glows gold): shoots rounds at
+## whoever's nearest and in sight for a while. Shoot it (30 health) to get
+## rid of it early.
 class Turret:
 	extends StaticBody3D
 	var owner_car: RCCar
@@ -640,7 +917,22 @@ class Turret:
 	var _hp := 30.0
 	var _head: Node3D
 
+	## Gold over the model (its own detail still shows) and a warm light.
+	func _gold() -> void:
+		var g := Weapons.lit(Color(1.0, 0.75, 0.15, 0.22), 0.25, 0.8)
+		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g.metallic = 1.0
+		for m in find_children("*", "MeshInstance3D", true, false):
+			(m as MeshInstance3D).material_overlay = g
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.8, 0.35)
+		l.light_energy = 2.0
+		l.omni_range = 5.0
+		l.position.y = 1.5
+		add_child(l)
+
 	func _ready() -> void:
+		_gold.call_deferred()
 		var cs := CollisionShape3D.new()
 		var sh := CylinderShape3D.new()
 		sh.radius = 0.9
@@ -736,13 +1028,16 @@ class Turret:
 				shot.damage *= 0.25
 
 
-## Olivia's tornado: drifts after the nearest enemy, lifts and flings cars
-## it catches, a little damage while they're in it. A car is thrown at
-## most once a second and a half, so it can't juggle you forever.
+## The tornado (Snakes's FRIDGE IS OPEN, green; it was Olivia's): drifts
+## after the nearest enemy, lifts and flings cars it catches, a little
+## damage while they're in it. A car is thrown at most once a second and a
+## half, so it can't juggle you forever.
 class Tornado:
 	extends Node3D
 	var owner_car: RCCar
 	var target: Node3D
+	var color := Color(0.78, 0.8, 0.84, 0.55)
+	var source := "tornado"
 	var _age := 0.0
 	var _thrown := {}
 	var _spin: Node3D
@@ -750,7 +1045,7 @@ class Tornado:
 	func _ready() -> void:
 		_spin = Node3D.new()
 		add_child(_spin)
-		var wind := Weapons.lit(Color(0.78, 0.8, 0.84, 0.55), 0.8, 0.3)
+		var wind := Weapons.lit(color, 0.8, 0.6)
 		wind.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		wind.cull_mode = BaseMaterial3D.CULL_DISABLED
 		for i in 5:
@@ -773,7 +1068,7 @@ class Tornado:
 			tm.inner_radius = 0.6 + i * 0.55
 			tm.outer_radius = 0.9 + i * 0.6
 			r.mesh = tm
-			var m := Weapons.lit(Color(0.75, 0.78, 0.8, 0.4), 0.8, 0.3)
+			var m := Weapons.lit(Color(color.r, color.g, color.b, 0.4), 0.8, 0.3)
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			r.material_override = m
 			r.position.y = 0.6 + i * 1.6
@@ -781,7 +1076,7 @@ class Tornado:
 		_dust()
 
 	func _dust() -> void:
-		var dust := Weapons.puffs(Color(0.6, 0.58, 0.55), 30, 1.2, 0.6)
+		var dust := Weapons.puffs(Color(0.6, 0.58, 0.55).lerp(Color(color.r, color.g, color.b), 0.35), 30, 1.2, 0.6)
 		dust.direction = Vector3.UP
 		dust.spread = 30.0
 		dust.initial_velocity_min = 4.0
@@ -821,8 +1116,8 @@ class Tornado:
 			var rel := car.global_position - global_position
 			if Vector2(rel.x, rel.z).length() > 4.5:
 				continue
-			BattleFX.hurt(car, 6.0 * delta, owner_car, Vector3.ZERO, "tornado")
+			BattleFX.hurt(car, 6.0 * delta, owner_car, Vector3.ZERO, source)
 			if int(_thrown.get(car, 0)) < now:
 				_thrown[car] = now + 1500
 				var out := Vector3(rel.x, 0, rel.z).normalized().rotated(Vector3.UP, 1.2)
-				BattleFX.hurt(car, 8.0, owner_car, out * 14.0 + Vector3.UP * 16.0, "tornado")
+				BattleFX.hurt(car, 8.0, owner_car, out * 14.0 + Vector3.UP * 16.0, source)

@@ -29,14 +29,29 @@ func _player() -> RCCar:
 
 
 ## Seconds after the first photo for the second one.
-const AFTER := {"noah": 0.6, "tyrone": 0.4, "chase": 0.2, "olivia": 0.8, "casandra": 0.6, "anthony": 2.2}
+const AFTER := {"noah": 0.6, "tyrone": 0.4, "chase": 0.2, "olivia": 0.8, "casandra": 0.6, "anthony": 2.2,
+	"amelia": 0.5, "tabitha": 5.0, "wilson": 0.8, "samantha": 0.4}
 
 
-## Everyone back to normal, and the nearest enemy parked 7 m in front of
-## `car` with its bot off (none with KEEP=1).
+## What the last special left in the world (cleared before the next one,
+## so a bee or a tornado doesn't turn up in the next photo).
+var _left: Array[Node] = []
+
+
+## Everyone back to normal with their bots off, the last special's things
+## gone, and the nearest enemy parked 7 m in front of `car` (none with
+## KEEP=1).
 func _park_victim(car: RCCar) -> RCCar:
+	for n in _left:
+		if is_instance_valid(n):
+			n.queue_free()
+	_left.clear()
 	var victim: RCCar = null
 	for c in get_nodes_in_group("battle_cars"):
+		var bai := (c as Node).get_node_or_null("BattleAI")
+		if bai:
+			bai.set_physics_process(false)
+			(c as RCCar).bot_input = {}
 		var r: Node = (c as RCCar).battle
 		if r == null:
 			continue
@@ -82,8 +97,12 @@ func _run() -> void:
 		for c in world.get_children():
 			before[c] = true
 		var fired := BattleSpecials.fire(car.battle)
+		await process_frame
+		for c in world.get_children():
+			if not before.has(c) and not (c is RCCar):
+				_left.append(c)
 		# Projectiles are quick; the hand waits half a second before it falls.
-		await create_timer({"chase": 0.3, "noah": 0.5, "wilson": 0.25, "casandra": 0.85}.get(id, wait)).timeout
+		await create_timer({"chase": 0.3, "noah": 0.5, "wilson": 0.6, "casandra": 0.85, "amelia": 0.9, "samantha": 0.7, "snakes": 0.6}.get(id, wait)).timeout
 		if OS.has_environment("DEBUG"):
 			for c in world.get_children():
 				if not before.has(c): print("  new: ", c.get_class(), " ", c.name, " meshes=", c.find_children("*", "MeshInstance3D", true, false).size())
@@ -97,7 +116,7 @@ func _run() -> void:
 		var at: Vector3 = focus.global_position if focus else car.global_position
 		var fwd := -car.global_basis.z
 		var side := fwd.cross(Vector3.UP).normalized()
-		var dist := 9.0 if id in ["tyrone", "casandra", "olivia"] else 5.0
+		var dist: float = {"tyrone": 9.0, "casandra": 9.0, "olivia": 9.0, "snakes": 9.0, "wilson": 12.0, "samantha": 14.0, "amelia": 6.0}.get(id, 5.0)
 		cam.current = true
 		cam.look_at_from_position(at + side * dist + Vector3.UP * dist * 0.45 - fwd * dist * 0.4, at + Vector3.UP * 0.5, Vector3.UP)
 		await process_frame
@@ -107,10 +126,10 @@ func _run() -> void:
 		if AFTER.has(id):
 			# The effect a moment later, on whoever it's on.
 			await create_timer(float(AFTER[id])).timeout
-			var on: RCCar = car if id in ["noah", "tyrone", "chase"] or victim == null else victim
+			var on: RCCar = car if id in ["noah", "tyrone", "chase", "amelia", "wilson"] or victim == null else victim
 			var vfwd := -on.global_basis.z
 			var vside := vfwd.cross(Vector3.UP).normalized()
-			var vd := 7.5 if id == "noah" else 4.5
+			var vd: float = {"noah": 7.5, "tabitha": 14.0, "wilson": 10.0, "amelia": 7.0, "samantha": 9.0}.get(id, 4.5)
 			cam.look_at_from_position(on.global_position + vside * vd + Vector3.UP * vd * 0.5 + vfwd * vd * 0.6, on.global_position + Vector3.UP * 0.5, Vector3.UP)
 			await process_frame
 			await process_frame

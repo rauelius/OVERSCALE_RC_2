@@ -8,8 +8,8 @@ extends Node
 ##   turbo: drains 30 a second, refills 15 a second after 2 s off it
 ##   the machine gun (RB, unlimited), the selected weapon (B; d-pad
 ##   cycles): straight missile, homing rocket, mine, rear-fired missile
-##   the driver's special (Y) when its meter's full (fills 3 a second:
-##   about 33 s, specials v2, Oct 13)
+##   the driver's special (Y) when its meter's full (in 20 to 42 s by
+##   driver: BattleSpecials.CHARGE_TIME)
 ##   ramming damage (heavier cars take less, hit harder)
 ## Wrecked at 0 health (or a lethal drop).
 ## What the specials can do to a car (specials v2, Oct 13):
@@ -48,6 +48,9 @@ var ammo := {"missile": 0, "homing": 0, "mine": 0, "rear": 0}
 var selected := 0
 var kills := 0
 var damage_dealt := 0.0
+## damage_dealt split by what did it ("gun", "hammer", "bee"...), for
+## balance runs (tools/tests/battle_balance.gd).
+var damage_by_source := {}
 var specials_used := 0
 var last_hit_by: Node = null
 ## Below this you're wrecked (the arena's drop; INF = the car's kill height).
@@ -66,7 +69,6 @@ var _safe: Array = []
 var _safe_t := 0.0
 signal fell_off
 var invulnerable := true        # (the countdown: no damage)
-var special_hold: Node = null   # Amelia's bee, waiting for the second Y
 var _gun_t := 0.0
 var _boost_idle := 0.0
 var _flash := 0.0
@@ -86,8 +88,11 @@ var _layer := 1
 var _mask := 1
 var _smoke: Node3D
 
-## The special meter's fill rate a second (Oct 13, Rauel: full in about 33 s).
-const SPECIAL_RATE := 3.0
+## The special meter fills in the driver's own charge time
+## (BattleSpecials.CHARGE_TIME: longer the bigger the special's reach).
+func special_rate() -> float:
+	return 100.0 / BattleSpecials.charge_time(car.driver_id)
+
 ## Stuns (Olivia's EMP, Casandra's freeze, Anthony's spikes).
 const STUN_IMMUNITY := 3.0
 const EMP_CRAWL := 7.0           # top speed while EMP'd (m/s)
@@ -177,7 +182,7 @@ func _physics_process(delta: float) -> void:
 		_boost_idle += delta
 		if _boost_idle > 2.0 and car.boost < 100.0:
 			car._set_boost(minf(car.boost + 15.0 * delta, 100.0))
-	special = minf(special + SPECIAL_RATE * delta, 100.0)
+	special = minf(special + special_rate() * delta, 100.0)
 	_gun_t = maxf(_gun_t - delta, 0.0)
 	var jammed := Time.get_ticks_msec() < _jam_until
 	var firing := car._pressed("battle_gun") and not overheated
@@ -256,10 +261,6 @@ func fire_weapon() -> void:
 func use_special() -> void:
 	if not can_shoot():
 		return   # (EMP'd or frozen: no specials)
-	if special_hold != null and is_instance_valid(special_hold):
-		special_hold.call("second_press")   # (Amelia's bee: burst into the swarm)
-		special_hold = null
-		return
 	if special < 100.0:
 		return
 	special = 0.0
@@ -306,6 +307,8 @@ func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") ->
 		var br: Node = by.get("battle")
 		if br:
 			br.set("damage_dealt", float(br.get("damage_dealt")) + real)
+			var dbs: Dictionary = br.get("damage_by_source")
+			dbs[source] = float(dbs.get(source, 0.0)) + real
 	if push != Vector3.ZERO:
 		# Knockback, by mass, and only so much at once (a full rocket
 		# spread or a blast plus a ram don't stack into a launch off the map).

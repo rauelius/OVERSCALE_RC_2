@@ -30,7 +30,6 @@ var _reverse_t := 0.0
 var _reverse_steer := 0.0
 var _stuck_from := Vector3.ZERO
 var _fire_t := 0.0
-var _hold_bee := 0.0
 var _strafe := 1.0
 var _strafe_t := 0.0
 var _jump_t := 0.0
@@ -77,6 +76,10 @@ func _physics_process(delta: float) -> void:
 	_fire_t -= delta
 	_jump_t -= delta
 	_strafe_t -= delta
+	# (A danger zone that's just gone live: think again now, not in half a
+	# second; there's only a second and a half to get clear of the heart.)
+	if mode != "flee" and Engine.get_physics_frames() % 6 == 0 and _escape(car.global_position) != Vector3.INF:
+		_think_t = 0.0
 	if _think_t <= 0.0:
 		_think_t = 0.35 + _rng.randf() * 0.2
 		_think()
@@ -167,6 +170,8 @@ func _physics_process(delta: float) -> void:
 	# Turbo: a long clear run (or running away).
 	if car.boost > 35.0 and absf(ang) < 0.25 and to.length() > 45.0 and avoid == 0.0 and not edgy:
 		input["boost"] = 1.0
+	elif mode == "flee" and car.boost > 5.0 and absf(ang) < 0.5 and not edgy:
+		input["boost"] = 1.0
 	_combat(input, pos, fwd)
 	# Hop incoming missiles now and then.
 	if _jump_t <= 0.0 and _incoming(pos):
@@ -210,7 +215,41 @@ func _think() -> void:
 		if pk:
 			mode = want
 			goal = pk.global_position
+	# Get away from a special about to get us (Tabitha's heart warning,
+	# Samantha's ghost zone, Wilson's pull): that comes first.
+	var esc := _escape(pos)
+	if esc != Vector3.INF:
+		mode = "flee"
+		goal = esc
 	_route(pos)
+
+
+## Where to run to if we're in (or at the edge of) an enemy's danger zone,
+## else INF. Straight away from its middle to a bit past its edge, turning
+## off that line if that spot is a drop.
+func _escape(pos: Vector3) -> Vector3:
+	var fwd := -car.global_basis.z
+	fwd.y = 0.0
+	for n in get_tree().get_nodes_in_group("battle_danger"):
+		var owner_car: Node = n.get("owner_car")
+		if owner_car == null or not is_instance_valid(owner_car) or owner_car == car or not BattleFX.is_enemy(owner_car, car):
+			continue
+		var r := float(n.call("danger_radius"))
+		if r <= 0.0:
+			continue
+		var c: Vector3 = n.call("danger_at")
+		var rel := pos - c
+		var flat := Vector3(rel.x, 0.0, rel.z)
+		if flat.length() > r + 5.0 or absf(rel.y) > 8.0:
+			continue
+		var away := flat.normalized() if flat.length() > 1.0 else (fwd.normalized() if fwd.length() > 0.1 else Vector3.FORWARD)
+		for a: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+			var p := c + away.rotated(Vector3.UP, a) * (r + 10.0)
+			p.y = pos.y
+			if not _is_drop(p, pos.y):
+				return p
+		return c + away * (r + 10.0)
+	return Vector3.INF
 
 
 func _enemy_count() -> int:
@@ -219,6 +258,14 @@ func _enemy_count() -> int:
 		if other != car and BattleFX.is_alive(other) and BattleFX.is_enemy(car, other):
 			count += 1
 	return count
+
+
+func _enemies_near(p: Vector3, r: float) -> int:
+	var n := 0
+	for other in get_tree().get_nodes_in_group("battle_cars"):
+		if other != car and BattleFX.is_alive(other) and BattleFX.is_enemy(car, other) and (other as Node3D).global_position.distance_to(p) < r:
+			n += 1
+	return n
 
 
 func health_picked_up() -> void:
@@ -432,10 +479,6 @@ func _incoming(pos: Vector3) -> bool:
 var _cooling := false
 
 func _combat(input: Dictionary, pos: Vector3, fwd: Vector3) -> void:
-	if _hold_bee > 0.0:
-		_hold_bee -= get_physics_process_delta_time()
-		if _hold_bee <= 0.0 and rig.special_hold != null:
-			input["battle_special"] = 1.0
 	if target == null or not BattleFX.is_alive(target):
 		return
 	var tp := target.global_position
@@ -468,10 +511,8 @@ func _combat(input: Dictionary, pos: Vector3, fwd: Vector3) -> void:
 			rig.selected = BattleRig.WEAPONS.find(pick)
 			input["battle_fire"] = 1.0
 			_fire_t = lerpf(2.4, 1.0, skill)
-	if rig.special >= 100.0 and rig.special_hold == null and _special_ready(d, dot, sees):
+	if rig.special >= 100.0 and _special_ready(d, dot, sees):
 		input["battle_special"] = 1.0
-		if car.driver_id == "amelia":
-			_hold_bee = 1.6 + _rng.randf()
 	# Noah's giant: hop near enemies (each landing is a shockwave).
 	if rig.giant_left > 0.0 and d < 9.0 and car.is_on_floor() and _jump_t <= 0.0:
 		_jump_t = 0.9
@@ -481,13 +522,14 @@ func _combat(input: Dictionary, pos: Vector3, fwd: Vector3) -> void:
 
 
 func _special_ready(d: float, dot: float, sees: bool) -> bool:
-	# (Specials v2, Job 1: when to fire the new six. The fuller bot rules,
-	# and running from the Job 2 specials, are Job 2.)
+	# (Specials v2: Amelia, Casandra and the area ones when enemies are
+	# close; Noah and Tyrone when hurt; Tabitha at a group; Chase before a
+	# fight. Running from the dangerous ones is _escape.)
 	match car.driver_id:
 		"anthony":
 			return d < 15.0   # (spike rain, 20 m round him)
 		"snakes":
-			return d < 14.0
+			return d < 40.0 and dot > 0.7   # (the tornado goes after them)
 		"tyrone":
 			return (rig.health < 50.0 and d < 40.0) or (d < 22.0 and dot > 0.9)
 		"noah":
@@ -501,6 +543,13 @@ func _special_ready(d: float, dot: float, sees: bool) -> bool:
 		"casandra":
 			return d < 12.0   # (freeze, 16 m round her)
 		"wilson":
-			return d < 120.0
+			return d < 14.0   # (the pull, 18 m round him)
+		"amelia":
+			return d < 12.0   # (the bee's lasers reach 14 m)
+		"samantha":
+			return d < 11.0   # (the ghost zone, 15 m round where she is)
+		"tabitha":
+			# A group (two or more round her target), or the last one left.
+			return d < 80.0 and (_enemies_near(target.global_position, 15.0) >= 2 or _enemy_count() == 1)
 		_:
 			return d < 90.0 and (sees or car.driver_id == "tabitha")
