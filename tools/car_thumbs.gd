@@ -64,6 +64,8 @@ func _process(_d: float) -> bool:
 		# Fit: longest horizontal side to 1 (the classics aren't all length 1).
 		var box := RCRig.bounds(holder)
 		var k := 1.0 / maxf(maxf(box.size.x, box.size.z), 0.001)
+		# Tall ones (Olivia's coil truck, Oct 13) are shrunk to stay in frame.
+		k = minf(k, 0.5 / maxf(box.size.y, 0.001))
 		holder.scale = Vector3.ONE * k
 		holder.position = Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k)
 		vp.add_child(holder)
