@@ -420,7 +420,8 @@ func _update_left() -> void:
 func _finisher_name(source: String) -> String:
 	return {"gun": "machine gun", "missile": "missile", "homing": "homing rocket", "rear": "rear missile",
 		"mine": "mine", "rocket": "rocket spread", "shell": "cannon shell", "ghost": "ghost missile",
-		"seismic": "Seismic Slam", "sonic": "Sonic Pulse", "hammer": "Hammer Drop", "heart": "Black Heart",
+		"seismic": "Seismic Slam", "sonic": "Sonic Pulse", "hammer": "Hammer Thyme",
+		"not_today": "Not Today", "spikes": "Downtime", "heart": "Black Heart",
 		"psychic": "Psychic Slam", "turret": "Auto-Turret", "bee": "Honey Bee", "hopper": "Hopper Drone",
 		"tornado": "Tornado", "ram": "a ram", "fall": "a fall", "drop": "the drop", "landing": "a hard landing",
 		"hazard": "the arena"}.get(source, source)

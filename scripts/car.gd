@@ -412,6 +412,10 @@ var offtrack_excused_until := 0
 var mud_until := 0
 ## Seconds something else is holding (and moving) the car; see hold().
 var held_left := 0.0
+## Actions switched off for now (Battlesville stuns: an EMP'd car can't
+## boost or shoot, a frozen one can't drive). Keys are action names as the
+## car asks for them ("boost", "accelerate"...); empty everywhere else.
+var blocked_actions := {}
 ## In a beam (the Drone Attack's red laser, Captain Kidd's UFO): lifted off
 ## the road and held there for `beam_left` seconds. Shaking the stick left
 ## and right (and, for the drone, jumping) fills `beam_struggle`; at 1 you
@@ -901,6 +905,8 @@ var action_map := {}
 var body_pitch_extra := 0.0
 
 func _pressed(action: String) -> bool:
+	if blocked_actions.has(action):
+		return false
 	if bot:
 		return controls_enabled and float(_bot_now.get(action, 0.0)) > 0.5
 	if action_map.has(action):
@@ -911,6 +917,8 @@ func _pressed(action: String) -> bool:
 
 
 func _just_pressed(action: String) -> bool:
+	if blocked_actions.has(action):
+		return false
 	if bot:
 		return _pressed(action) and float(_bot_last.get(action, 0.0)) <= 0.5
 	if action_map.has(action):
@@ -919,6 +927,8 @@ func _just_pressed(action: String) -> bool:
 
 
 func _strength(action: String) -> float:
+	if blocked_actions.has(action):
+		return 0.0
 	if bot:
 		return clampf(float(_bot_now.get(action, 0.0)), 0.0, 1.0) if controls_enabled else 0.0
 	if action_map.has(action):
@@ -927,6 +937,8 @@ func _strength(action: String) -> float:
 
 
 func _axis(negative: String, positive: String) -> float:
+	if blocked_actions.has(negative) or blocked_actions.has(positive):
+		return _strength(positive) - _strength(negative)
 	if bot:
 		return _strength(positive) - _strength(negative)
 	return Input.get_axis(input_prefix + negative, input_prefix + positive) if controls_enabled else 0.0

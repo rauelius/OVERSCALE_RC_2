@@ -472,26 +472,34 @@ func _combat(input: Dictionary, pos: Vector3, fwd: Vector3) -> void:
 		input["battle_special"] = 1.0
 		if car.driver_id == "amelia":
 			_hold_bee = 1.6 + _rng.randf()
+	# Noah's giant: hop near enemies (each landing is a shockwave).
+	if rig.giant_left > 0.0 and d < 9.0 and car.is_on_floor() and _jump_t <= 0.0:
+		_jump_t = 0.9
+		input["jump"] = 1.0
 	# Lethal edges: a little push towards trouble for the target is a bonus,
 	# but our own bot never jumps on purpose except to dodge.
 
 
 func _special_ready(d: float, dot: float, sees: bool) -> bool:
+	# (Specials v2, Job 1: when to fire the new six. The fuller bot rules,
+	# and running from the Job 2 specials, are Job 2.)
 	match car.driver_id:
 		"anthony":
-			return d < 11.0
+			return d < 15.0   # (spike rain, 20 m round him)
 		"snakes":
 			return d < 14.0
 		"tyrone":
-			return d < 22.0 and dot > 0.9
+			return (rig.health < 50.0 and d < 40.0) or (d < 22.0 and dot > 0.9)
 		"noah":
-			return sees and d < 60.0 and dot > 0.97
+			return rig.health < 50.0 and d < 40.0
 		"chase":
-			return sees and d < 45.0 and dot > 0.9
+			return sees and d < 60.0   # (before a fight)
 		"vincenzo":
 			return d < 30.0
 		"olivia":
-			return d < 40.0 and dot > 0.7
+			return d < 17.0   # (EMP, 22 m round her)
+		"casandra":
+			return d < 12.0   # (freeze, 16 m round her)
 		"wilson":
 			return d < 120.0
 		_:

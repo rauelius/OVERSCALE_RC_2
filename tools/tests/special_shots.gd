@@ -4,6 +4,10 @@ extends SceneTree
 ## models). Env: SCENE (default rooftop), IDS (comma list, default all 12),
 ## OUT (file prefix, PNGs <OUT>_<id>.png), WAIT (seconds after firing, 0.45).
 ## Run with a renderer (xvfb-run, not --headless).
+## Specials v2: an enemy is parked 7 m ahead first (bots off; KEEP=1 to
+## leave everyone where they are), so a stun shows on someone, and the
+## specials that last get a second photo a moment later, <OUT>_<id>_after.png
+## (the giant, the gold glow, the EMP sparks, the ice, the spikes).
 
 var main: Node
 var cam: Camera3D
@@ -24,6 +28,38 @@ func _player() -> RCCar:
 	return null
 
 
+## Seconds after the first photo for the second one.
+const AFTER := {"noah": 0.6, "tyrone": 0.4, "chase": 0.2, "olivia": 0.8, "casandra": 0.6, "anthony": 2.2}
+
+
+## Everyone back to normal, and the nearest enemy parked 7 m in front of
+## `car` with its bot off (none with KEEP=1).
+func _park_victim(car: RCCar) -> RCCar:
+	var victim: RCCar = null
+	for c in get_nodes_in_group("battle_cars"):
+		var r: Node = (c as RCCar).battle
+		if r == null:
+			continue
+		r.call("_clear_effects")
+		r.set("guard_t", 0.0)
+		r.set("health", 100.0)
+		r.set("invulnerable", false)   # (the photos are taken in the countdown)
+		if c != car and victim == null and not bool(r.get("wrecked")):
+			victim = c
+	if OS.has_environment("KEEP") or victim == null:
+		return victim
+	var ai := victim.get_node_or_null("BattleAI")
+	if ai:
+		ai.set_physics_process(false)
+	victim.bot_input = {}
+	var fwd := -car.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	victim.warp_to(Transform3D(Basis.looking_at(-fwd, Vector3.UP), car.global_position + fwd * 7.0 + Vector3.UP * 0.3))
+	victim.velocity = Vector3.ZERO
+	return victim
+
+
 func _run() -> void:
 	for k in 90:
 		await process_frame
@@ -40,13 +76,14 @@ func _run() -> void:
 			quit(1)
 			return
 		car.driver_id = id
+		var victim := _park_victim(car)
 		var world := car.get_parent()
 		var before := {}
 		for c in world.get_children():
 			before[c] = true
 		var fired := BattleSpecials.fire(car.battle)
 		# Projectiles are quick; the hand waits half a second before it falls.
-		await create_timer({"chase": 0.08, "noah": 0.08, "wilson": 0.25, "casandra": 0.85}.get(id, wait)).timeout
+		await create_timer({"chase": 0.3, "noah": 0.5, "wilson": 0.25, "casandra": 0.85}.get(id, wait)).timeout
 		if OS.has_environment("DEBUG"):
 			for c in world.get_children():
 				if not before.has(c): print("  new: ", c.get_class(), " ", c.name, " meshes=", c.find_children("*", "MeshInstance3D", true, false).size())
@@ -67,5 +104,18 @@ func _run() -> void:
 		await process_frame
 		root.get_texture().get_image().save_png("%s_%s.png" % [OS.get_environment("OUT"), id])
 		print("shot ", id, " (", fired, ") focus=", focus.get_class() if focus else "none", " ", focus.name if focus else "")
+		if AFTER.has(id):
+			# The effect a moment later, on whoever it's on.
+			await create_timer(float(AFTER[id])).timeout
+			var on: RCCar = car if id in ["noah", "tyrone", "chase"] or victim == null else victim
+			var vfwd := -on.global_basis.z
+			var vside := vfwd.cross(Vector3.UP).normalized()
+			var vd := 7.5 if id == "noah" else 4.5
+			cam.look_at_from_position(on.global_position + vside * vd + Vector3.UP * vd * 0.5 + vfwd * vd * 0.6, on.global_position + Vector3.UP * 0.5, Vector3.UP)
+			await process_frame
+			await process_frame
+			root.get_texture().get_image().save_png("%s_%s_after.png" % [OS.get_environment("OUT"), id])
+			var vr: Node = on.battle
+			print("  after ", id, ": on ", on.driver_id, " status=", vr.call("status_kind"), " size=", vr.get("size_scale"), " health=", int(vr.get("health")))
 		await create_timer(1.0).timeout
 	quit()

@@ -8,9 +8,18 @@ extends Node
 ##   turbo: drains 30 a second, refills 15 a second after 2 s off it
 ##   the machine gun (RB, unlimited), the selected weapon (B; d-pad
 ##   cycles): straight missile, homing rocket, mine, rear-fired missile
-##   the driver's special (Y) when its meter's full (fills 8 a second)
+##   the driver's special (Y) when its meter's full (fills 3 a second:
+##   about 33 s, specials v2, Oct 13)
 ##   ramming damage (heavier cars take less, hit harder)
 ## Wrecked at 0 health (or a lethal drop).
+## What the specials can do to a car (specials v2, Oct 13):
+##   stun(): "emp" crawl with no shooting, boost or special; "freeze" no
+##     driving, shooting or special; "pin" no driving (the gun still works).
+##     When one ends the car can't be stunned again for 3 s.
+##   make_invincible(): no damage, knockback or stuns for a while.
+##   instant_wreck(): loses a life now, invincible or giant or not.
+##   start_homing(): every shot it fires homes in (and hits harder).
+##   set_size(): a bigger (or smaller) car, body and collision both.
 
 signal damaged(amount: float, by: Node)
 signal wrecked_by(by: Node, source: String)
@@ -77,6 +86,37 @@ var _layer := 1
 var _mask := 1
 var _smoke: Node3D
 
+## The special meter's fill rate a second (Oct 13, Rauel: full in about 33 s).
+const SPECIAL_RATE := 3.0
+## Stuns (Olivia's EMP, Casandra's freeze, Anthony's spikes).
+const STUN_IMMUNITY := 3.0
+const EMP_CRAWL := 7.0           # top speed while EMP'd (m/s)
+const STUN_BLOCKS := {
+	"emp": ["boost", "battle_gun", "battle_fire", "battle_special"],
+	"freeze": ["accelerate", "brake", "pitch_up", "pitch_down", "steer_left", "steer_right", "jump", "boost", "drift", "battle_drift", "reset", "battle_gun", "battle_fire", "battle_special"],
+	"pin": ["accelerate", "brake", "pitch_up", "pitch_down", "steer_left", "steer_right", "jump", "boost", "drift", "battle_drift", "reset"],
+}
+var stun_kind := ""              # "", "emp", "freeze" or "pin"
+var stun_left := 0.0
+var stun_immune_left := 0.0
+var invincible_left := 0.0
+## Shots this car fires home in while this runs, and hit this much harder.
+var homing_left := 0.0
+var shot_damage_mul := 1.0
+## Bigger car (Noah's NOT TODAY): its scale and how long it has left.
+var size_scale := 1.0
+var giant_left := 0.0
+var _base_jump := 0.0
+var _base_mass := 1.0
+var _col: CollisionShape3D
+var _col_radius := 0.4
+var _col_height := 2.0
+var _col_y := 0.4
+var _status_fx: Node3D
+var _status_fx_kind := ""
+var _land_wave_cool := 0.0
+signal stunned(kind: String, seconds: float)
+
 
 func _ready() -> void:
 	car = get_parent() as RCCar
@@ -100,6 +140,15 @@ func _ready() -> void:
 	car.wall_slam = false
 	car.rammed.connect(_on_rammed)
 	car.landed.connect(_on_landed)
+	_base_jump = car.jump_velocity
+	_base_mass = car.mass
+	_col = car.get_node_or_null("Collision") as CollisionShape3D
+	if _col and _col.shape is CapsuleShape3D:
+		# (Its own copy: the scene's capsule is shared by every car.)
+		_col.shape = _col.shape.duplicate()
+		_col_radius = (_col.shape as CapsuleShape3D).radius
+		_col_height = (_col.shape as CapsuleShape3D).height
+		_col_y = _col.position.y
 
 
 func _physics_process(delta: float) -> void:
@@ -109,6 +158,7 @@ func _physics_process(delta: float) -> void:
 	if wrecked:
 		return
 	_flash = maxf(_flash - delta, 0.0)
+	_update_status(delta)
 	if car.global_position.y < (kill_height_override if kill_height_override != INF else car.kill_height + 2.0):
 		fell()
 		return
@@ -127,7 +177,7 @@ func _physics_process(delta: float) -> void:
 		_boost_idle += delta
 		if _boost_idle > 2.0 and car.boost < 100.0:
 			car._set_boost(minf(car.boost + 15.0 * delta, 100.0))
-	special = minf(special + 8.0 * delta, 100.0)
+	special = minf(special + SPECIAL_RATE * delta, 100.0)
 	_gun_t = maxf(_gun_t - delta, 0.0)
 	var jammed := Time.get_ticks_msec() < _jam_until
 	var firing := car._pressed("battle_gun") and not overheated
@@ -178,6 +228,8 @@ func give_ammo(w: String, n: int) -> void:
 
 
 func fire_weapon() -> void:
+	if not can_shoot():
+		return
 	var w := current_weapon()
 	if w == "":
 		return
@@ -202,6 +254,8 @@ func fire_weapon() -> void:
 
 
 func use_special() -> void:
+	if not can_shoot():
+		return   # (EMP'd or frozen: no specials)
 	if special_hold != null and is_instance_valid(special_hold):
 		special_hold.call("second_press")   # (Amelia's bee: burst into the swarm)
 		special_hold = null
@@ -237,7 +291,7 @@ func is_jammed() -> bool:
 
 ## Take a hit. `push` is a shove (knockback). True if it landed.
 func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") -> bool:
-	if wrecked or invulnerable or guard_t > 0.0 or amount <= 0.0:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0 or amount <= 0.0:
 		return false
 	if by != null and by != car and team >= 0 and is_instance_valid(by):
 		var obr: Node = by.get("battle")
@@ -287,6 +341,7 @@ func wreck(by: Node, source := "") -> void:
 	if guard_t > 0.0 and source != "drop" and source != "fall":
 		return
 	wrecked = true
+	_clear_effects()
 	lives = maxi(lives - 1, 0)
 	out = lives <= 0
 	health = 0.0
@@ -317,6 +372,8 @@ func wreck(by: Node, source := "") -> void:
 ## (the car blinks).
 func revive(xf: Transform3D) -> void:
 	wrecked = false
+	_clear_effects()
+	stun_immune_left = 0.0
 	health = 100.0
 	special = 0.0
 	for k in ammo:
@@ -340,11 +397,14 @@ func revive(xf: Transform3D) -> void:
 func fell() -> void:
 	if wrecked or invulnerable:
 		return
-	if health <= 10.0:
-		wreck(last_hit_by, "fall")
-		return
-	health -= 10.0
-	damaged.emit(10.0, null)
+	if invincible_left <= 0.0:
+		if health <= 10.0:
+			wreck(last_hit_by, "fall")
+			return
+		health -= 10.0
+		damaged.emit(10.0, null)
+	if stun_kind != "":
+		_end_stun()   # (back on solid ground, free)
 	var now := Time.get_ticks_msec() / 1000.0
 	var xf := Transform3D()
 	var found := false
@@ -385,7 +445,7 @@ func _near_lethal(p: Vector3, margin: float) -> bool:
 ## The reset button in this mode: no respawn, just back on its wheels
 ## where it is (a moment of no control).
 func right_car() -> void:
-	if wrecked:
+	if wrecked or stun_kind == "freeze" or stun_kind == "pin":
 		return
 	var fwd := -car.global_basis.z
 	fwd.y = 0.0
@@ -402,6 +462,10 @@ func right_car() -> void:
 func _on_landed(fall: float) -> void:
 	if fall > 17.0:
 		VFX.ring(car.get_parent(), car.global_position, "dust", 7.0, 0.6)
+	# Noah's NOT TODAY: every real landing as a giant is a shockwave.
+	if giant_left > 0.0 and not wrecked and fall > 5.0 and _land_wave_cool <= 0.0:
+		_land_wave_cool = 0.5
+		BattleSpecials.landing_wave(car)
 
 
 static var _ram_cool := {}
@@ -426,3 +490,326 @@ func _on_rammed(other: Node, impact: float) -> void:
 	var base := (impact - 5.0) * 0.55
 	take_damage(base * (m2 / (m1 + m2)) * 1.4, other, Vector3.ZERO, "ram")
 	orig.call("take_damage", base * (m1 / (m1 + m2)) * 1.4, car, Vector3.ZERO, "ram")
+
+
+# ------------------------------------------------------------ status effects
+## Specials v2 (Rauel, Oct 13). Starting numbers, for playtests:
+const GIANT_SCALE := 2.0         # Noah: "doubles in size"
+const GIANT_JUMP := 1.6
+const GROW_RATE := 3.0           # scale a second (about a third of a second to double)
+
+## The gun, weapons and special work (not while EMP'd or frozen).
+func can_shoot() -> bool:
+	return stun_kind != "emp" and stun_kind != "freeze"
+
+
+func is_stunned() -> bool:
+	return stun_kind != ""
+
+
+## Stun this car: "emp" (crawl, no shooting, boost or special), "freeze"
+## (nothing) or "pin" (can't drive; the gun still works). Not while it's
+## already stunned, in its 3 s after one, invincible, or just back in.
+## True if it took.
+func stun(kind: String, seconds: float, by: Node = null) -> bool:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+		return false
+	if stun_kind != "" or stun_immune_left > 0.0 or not STUN_BLOCKS.has(kind):
+		return false
+	if by != null and by != car and is_instance_valid(by) and not BattleFX.is_enemy(by, car):
+		return false
+	stun_kind = kind
+	stun_left = seconds
+	car.blocked_actions.clear()
+	for a in STUN_BLOCKS[kind]:
+		car.blocked_actions[a] = true
+	car.hold(0.0)   # (off any rail, out of a hover; a "negative effect" cue)
+	if by != null and by != car:
+		last_hit_by = by
+		last_hit_time = Time.get_ticks_msec() / 1000.0
+	Weapons.play_at(car.get_parent(), car.global_position, {"emp": "zap", "freeze": "glass_crack", "pin": "wall_hit"}[kind], 0.0)
+	stunned.emit(kind, seconds)
+	return true
+
+
+func _end_stun() -> void:
+	if stun_kind == "":
+		return
+	stun_kind = ""
+	stun_left = 0.0
+	stun_immune_left = STUN_IMMUNITY
+	car.blocked_actions.clear()
+
+
+## No damage, knockback or stuns for `seconds` (Tyrone's HAMMER THYME).
+## Shakes off a stun it's in.
+func make_invincible(seconds: float) -> void:
+	invincible_left = maxf(invincible_left, seconds)
+	_end_stun()
+	stun_immune_left = 0.0
+
+
+## Wrecked now, a life gone: ignores invincibility and giant form (Tabitha's
+## blast, Samantha's 1-health kill). Not during the countdown or the few
+## seconds after coming back in. True if it took.
+func instant_wreck(by: Node, source := "instant") -> bool:
+	if wrecked or invulnerable or guard_t > 0.0:
+		return false
+	if by != null and by != car and is_instance_valid(by) and not BattleFX.is_enemy(by, car):
+		return false
+	invincible_left = 0.0
+	if by != null and by != car:
+		last_hit_by = by
+	var lost := health
+	health = 0.0
+	damaged.emit(lost, by)
+	wreck(by, source)
+	return true
+
+
+## Every shot this car fires homes in, and does `damage_mul` x damage,
+## for `seconds` (Chase's AIM-BOT).
+func start_homing(seconds: float, damage_mul := 1.0) -> void:
+	homing_left = seconds
+	shot_damage_mul = damage_mul
+
+
+## Noah's NOT TODAY: grows to GIANT_SCALE, full health, jumps higher; the
+## landings are shockwaves (_on_landed).
+func start_giant(seconds: float) -> void:
+	giant_left = seconds
+	health = 100.0
+	car.jump_velocity = _base_jump * GIANT_JUMP
+
+
+## The car's size: the body (model and wheels), the collision capsule (its
+## bottom stays on the ground) and the mass, all by `k`.
+func set_size(k: float) -> void:
+	size_scale = k
+	var body := car.get_node_or_null("Body") as Node3D
+	if body:
+		body.scale = Vector3.ONE * k
+	if _col and _col.shape is CapsuleShape3D:
+		var cap := _col.shape as CapsuleShape3D
+		cap.radius = _col_radius * k
+		cap.height = _col_height * k
+		_col.position.y = _col_y * k
+	car.mass = _base_mass * k
+	if _status_fx and is_instance_valid(_status_fx):
+		_status_fx.scale = Vector3.ONE * k
+
+
+func _update_status(delta: float) -> void:
+	if stun_kind != "":
+		stun_left -= delta
+		if stun_left <= 0.0:
+			_end_stun()
+		else:
+			_slow_down(delta)
+	else:
+		stun_immune_left = maxf(stun_immune_left - delta, 0.0)
+	invincible_left = maxf(invincible_left - delta, 0.0)
+	if homing_left > 0.0:
+		homing_left -= delta
+		if homing_left <= 0.0:
+			homing_left = 0.0
+			shot_damage_mul = 1.0
+	_land_wave_cool -= delta
+	if giant_left > 0.0:
+		giant_left -= delta
+		if giant_left <= 0.0:
+			giant_left = 0.0
+			car.jump_velocity = _base_jump
+	var want := GIANT_SCALE if giant_left > 0.0 else 1.0
+	if size_scale != want:
+		var nxt := move_toward(size_scale, want, GROW_RATE * delta)
+		# (Only grow where there's room overhead: never into a ceiling.)
+		if nxt < size_scale or _headroom(nxt):
+			set_size(nxt)
+	_refresh_fx()
+
+
+## A stunned car slows to a crawl (EMP) or a stop (freeze, pin).
+func _slow_down(delta: float) -> void:
+	# (A firm brake rather than an easing: this runs after the car's own
+	# tick, so an easing settles where the car's acceleration balances it,
+	# well over the crawl.)
+	var cap := EMP_CRAWL if stun_kind == "emp" else 0.0
+	var step := (60.0 if stun_kind == "emp" else 120.0) * delta
+	if absf(car.speed) > cap:
+		car.speed = move_toward(car.speed, signf(car.speed) * cap, step)
+	if car.is_on_floor():
+		var h := Vector3(car.velocity.x, 0.0, car.velocity.z)
+		if h.length() > cap:
+			h = h.normalized() * move_toward(h.length(), cap, step)
+			car.velocity.x = h.x
+			car.velocity.z = h.z
+
+
+func _headroom(k: float) -> bool:
+	var top := car.global_position + car.global_basis.y * (1.1 * k + 0.2)
+	var q := PhysicsRayQueryParameters3D.create(car.global_position + car.global_basis.y * 0.3, top)
+	var ex: Array[RID] = [car.get_rid()]
+	q.exclude = ex
+	return car.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Back to normal at once (wrecked, or back in for a new life).
+func _clear_effects() -> void:
+	_end_stun()
+	stun_immune_left = 0.0
+	invincible_left = 0.0
+	homing_left = 0.0
+	shot_damage_mul = 1.0
+	giant_left = 0.0
+	if _base_jump > 0.0:
+		car.jump_velocity = _base_jump
+	if size_scale != 1.0:
+		set_size(1.0)
+	_refresh_fx()
+
+
+## What the car's under, for the look on the car and the HUD.
+func status_kind() -> String:
+	if stun_kind != "":
+		return stun_kind
+	if invincible_left > 0.0:
+		return "invincible"
+	if homing_left > 0.0:
+		return "homing"
+	return ""
+
+
+func status_left() -> float:
+	match status_kind():
+		"emp", "freeze", "pin":
+			return stun_left
+		"invincible":
+			return invincible_left
+		"homing":
+			return homing_left
+	return giant_left
+
+
+## The look of a status on the car: sparks and a flicker (EMP), an ice
+## shell (freeze), spikes stuck in round it (pin), a gold glow
+## (invincible), a red targeting ring (homing).
+func _refresh_fx() -> void:
+	var k := status_kind()
+	if k == _status_fx_kind:
+		if _status_fx and is_instance_valid(_status_fx):
+			_animate_fx(k)
+		return
+	_status_fx_kind = k
+	if _status_fx and is_instance_valid(_status_fx):
+		_status_fx.queue_free()
+	_status_fx = null
+	if k == "":
+		return
+	var L := car.model_length
+	var fx := Node3D.new()
+	fx.name = "StatusFX"
+	car.add_child(fx)
+	_status_fx = fx
+	fx.scale = Vector3.ONE * size_scale
+	match k:
+		"emp":
+			var l := OmniLight3D.new()
+			l.name = "Light"
+			l.light_color = Color(0.45, 0.8, 1.0)
+			l.omni_range = L * 3.0
+			l.position.y = L * 0.4
+			fx.add_child(l)
+			var ring := MeshInstance3D.new()
+			ring.name = "Ring"
+			var tm := TorusMesh.new()
+			tm.inner_radius = L * 0.62
+			tm.outer_radius = L * 0.7
+			ring.mesh = tm
+			var m := Weapons.lit(Color(0.5, 0.85, 1.0, 0.7), 0.2, 5.0)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			ring.material_override = m
+			ring.position.y = L * 0.3
+			fx.add_child(ring)
+			var sp := Weapons.puffs(Color(0.55, 0.9, 1.0), 14, 0.25, 0.12)
+			sp.spread = 180.0
+			sp.initial_velocity_min = 2.0
+			sp.initial_velocity_max = 5.0
+			sp.position.y = L * 0.35
+			fx.add_child(sp)
+			sp.emitting = true
+		"freeze":
+			var ice := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(L * 0.75, L * 0.5, L * 1.12)
+			ice.mesh = bm
+			var m := Weapons.lit(Color(0.65, 0.9, 1.0, 0.45), 0.05, 0.6)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.metallic_specular = 1.0
+			ice.material_override = m
+			ice.position.y = L * 0.25
+			ice.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fx.add_child(ice)
+		"pin":
+			for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(0, 0)]:
+				fx.add_child(BattleSpecials.spike_mesh(L * 0.75, Vector3(c.x * L * 0.42, L * 0.2, c.y * L * 0.6)))
+		"invincible":
+			var glow := MeshInstance3D.new()
+			glow.name = "Ring"
+			var sm := SphereMesh.new()
+			sm.radius = L * 0.62
+			sm.height = L * 0.8
+			glow.mesh = sm
+			var m := Weapons.lit(Color(1.0, 0.8, 0.2, 0.25), 0.3, 2.5)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			glow.material_override = m
+			glow.position.y = L * 0.25
+			glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fx.add_child(glow)
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.8, 0.3)
+			l.light_energy = 2.0
+			l.omni_range = L * 3.0
+			l.position.y = L * 0.5
+			fx.add_child(l)
+		"homing":
+			var ring := MeshInstance3D.new()
+			ring.name = "Ring"
+			var tm := TorusMesh.new()
+			tm.inner_radius = L * 0.28
+			tm.outer_radius = L * 0.33
+			ring.mesh = tm
+			ring.material_override = Weapons.lit(Color(1.0, 0.15, 0.1), 0.3, 4.0)
+			ring.position.y = L * 0.75
+			fx.add_child(ring)
+			for s in 4:
+				var tick := MeshInstance3D.new()
+				var b := BoxMesh.new()
+				b.size = Vector3(L * 0.05, L * 0.03, L * 0.16)
+				tick.mesh = b
+				tick.material_override = ring.material_override
+				var a := s * PI * 0.5
+				tick.position = Vector3(sin(a), 0.0, cos(a)) * L * 0.32
+				tick.rotation.y = a
+				ring.add_child(tick)
+
+
+func _animate_fx(k: String) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	match k:
+		"emp":
+			var l := _status_fx.get_node_or_null("Light") as OmniLight3D
+			if l:
+				l.light_energy = 0.5 + 3.5 * float(randf() < 0.45)
+			var r := _status_fx.get_node_or_null("Ring") as Node3D
+			if r:
+				r.rotation = Vector3(sin(t * 7.0) * 0.4, t * 9.0, cos(t * 5.0) * 0.4)
+		"invincible":
+			var r := _status_fx.get_node_or_null("Ring") as Node3D
+			if r:
+				r.scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 10.0))
+		"homing":
+			var r := _status_fx.get_node_or_null("Ring") as Node3D
+			if r:
+				r.rotation.y = t * 3.0

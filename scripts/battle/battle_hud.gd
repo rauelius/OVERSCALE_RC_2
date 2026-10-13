@@ -20,6 +20,10 @@ var _lives: Label
 var _weapon: Label
 var _ammo: Label
 var _jam: Label
+const STATUS_TEXT := {"emp": "SYSTEMS DOWN", "freeze": "FROZEN", "pin": "PINNED",
+	"invincible": "INVINCIBLE", "homing": "AIM-BOT", "giant": "GIANT"}
+const STATUS_COLOR := {"emp": Color(0.5, 0.85, 1.0), "freeze": Color(0.7, 0.92, 1.0), "pin": Color(1, 0.4, 0.3),
+	"invincible": Color(1.0, 0.82, 0.3), "homing": Color(1.0, 0.35, 0.3), "giant": Color(1.0, 0.65, 0.3)}
 var _heat: ProgressBar
 var _heat_txt: Label
 var _left: Label
@@ -285,6 +289,15 @@ func _process(delta: float) -> void:
 			parts.append("%s %d" % [str(BattleRig.NAMES[k]).split(" ")[0], n])
 	_ammo.text = "   ".join(parts) if not parts.is_empty() else "pick up weapon crates"
 	_jam.text = "JAMMED" if rig.is_jammed() else ""
+	# What a special's doing to (or for) this car, and for how long.
+	var st := rig.status_kind()
+	if st == "" and rig.giant_left > 0.0:
+		st = "giant"
+	if st != "" and not rig.is_jammed():
+		_jam.text = "%s %d" % [STATUS_TEXT[st], ceili(rig.status_left())]
+		_jam.add_theme_color_override("font_color", STATUS_COLOR[st])
+	else:
+		_jam.add_theme_color_override("font_color", Color(1, 0.4, 0.3))
 	_heat.value = rig.heat * 100.0
 	var hot := Color(1.0, 0.25, 0.1) if rig.overheated else Color(1.0, 0.6, 0.15).lerp(Color(1.0, 0.25, 0.1), rig.heat)
 	(_heat.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = hot

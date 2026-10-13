@@ -1,8 +1,9 @@
 class_name BattleShot
 extends Node3D
 ## Anything Battlesville fires that flies: machine-gun rounds, straight
-## missiles, homing rockets, rear-fired missiles, Noah's cannon shell,
-## Chase's rocket spread, Wilson's ghost missile. Travels through the arena
+## missiles, homing rockets, rear-fired missiles, Wilson's ghost missile
+## (and the cannon shell and rocket spread, Noah's and Chase's specials
+## before specials v2; nothing fires them now). Travels through the arena
 ## (never instant), hits what it touches, blows up with splash if it has
 ## any. Cover blocks it (except the ghost missile).
 
@@ -63,10 +64,39 @@ static func fire(owner: Node3D, kind_: String, from: Vector3, dir: Vector3, spee
 			s.life = 7.0
 			s.turn_rate = 1.9
 			s.ghost = true
+	# A car with homing on (Chase's AIM-BOT): whatever it fires homes in on
+	# the enemy it's fired at, and hits harder.
+	var orig: Node = owner.get("battle")
+	if orig != null and float(orig.get("homing_left")) > 0.0:
+		s.damage *= float(orig.get("shot_damage_mul"))
+		s.turn_rate = maxf(s.turn_rate, HOMING_TURN)
+		s.target = aim_target(owner, dir)
 	s.position = from   # (the arena root sits at the origin)
 	owner.get_parent().add_child(s)
 	s.global_position = from
 	return s
+
+
+## The homing rocket's turn rate: what any shot gets when its car has homing on.
+const HOMING_TURN := 2.6
+
+
+## The enemy a shot fired from `owner` along `dir` should go for: the
+## nearest one within 60 degrees of that way, 140 m out.
+static func aim_target(owner: Node3D, dir: Vector3) -> Node3D:
+	var best: Node3D = null
+	var bd := 140.0
+	var d := dir.normalized()
+	for c in owner.get_tree().get_nodes_in_group("battle_cars"):
+		var o := c as Node3D
+		if o == owner or not BattleFX.is_alive(o) or not BattleFX.is_enemy(owner, o):
+			continue
+		var to := o.global_position - owner.global_position
+		var dist := to.length()
+		if dist < bd and to.normalized().dot(d) > 0.5:
+			bd = dist
+			best = o
+	return best
 
 
 func _ready() -> void:
@@ -200,9 +230,12 @@ func _physics_process(delta: float) -> void:
 		var car := c as Node3D
 		if car == owner_car or not BattleFX.is_alive(car):
 			continue
-		var p := car.global_position + Vector3.UP * 0.5
+		# (A bigger car, Noah's giant, is a bigger target.)
+		var cr: Node = car.get("battle")
+		var sz := float(cr.get("size_scale")) if cr != null else 1.0
+		var p := car.global_position + Vector3.UP * 0.5 * sz
 		var t := clampf((p - from).dot(seg) / maxf(seg.length_squared(), 0.0001), 0.0, 1.0)
-		if t < first_t and (from + seg * t).distance_to(p) < (1.4 if kind != "gun" else 1.1):
+		if t < first_t and (from + seg * t).distance_to(p) < (1.4 if kind != "gun" else 1.1) * sz:
 			first_car = car
 			first_t = t
 	if first_car != null:

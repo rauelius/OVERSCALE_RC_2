@@ -1,7 +1,8 @@
 class_name BattlePickup
 extends Area3D
 ## A Battlesville pickup: health (+25), turbo (+40), a weapon crate (an ammo
-## bundle of one weapon), special charge (+25). The first car through takes
+## bundle of one weapon), special charge (+12.5: halved with the slower
+## meter, Oct 13). The first car through takes
 ## it; it comes back after a while (a ring shows where).
 
 @export_enum("health", "turbo", "weapon", "special") var kind := "weapon"
@@ -126,7 +127,7 @@ func _on_body(b: Node) -> void:
 		"special":
 			if float(rig.get("special")) >= 100.0:
 				return
-			rig.call("add_special", 25.0)
+			rig.call("add_special", 12.5)
 	_wait = float(RESPAWN[kind])
 	_model.visible = false
 	Weapons.play_at(get_parent(), global_position, "item_pickup", -2.0)

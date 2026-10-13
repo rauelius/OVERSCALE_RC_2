@@ -1,31 +1,53 @@
 class_name BattleSpecials
 extends RefCounted
-## The twelve drivers' specials (Rauel's Battlesville doc), Y at a full
-## meter. Each has a tell you can see coming and a way out:
-##   Anthony   SEISMIC SLAM   radial shockwave round the car
+## The twelve drivers' specials, Y at a full meter. Specials v2 (Rauel,
+## Oct 13; project doc claude/battlesville-specials-v2.md) is going in in
+## two jobs. Job 1, built:
+##   Noah      NOT TODAY      7 s giant: double size, full health, higher
+##                            jumps, every landing a shockwave
+##   Tyrone    HAMMER THYME   the hammer drop, plus full health and 5 s
+##                            invincible
+##   Chase     AIM-BOT        10 s: every shot he fires homes in, +20% damage
+##   Olivia    SYSTEMS DOWN   an EMP round her (22 m): 9 s crawling with no
+##                            shooting, boost or specials
+##   Casandra  SLAP DOWN      the hand slams down; its shockwave freezes
+##                            everyone round her (16 m) for 8 s
+##   Anthony   DOWNTIME       spikes up into the air rain down round him
+##                            (20 m): 20 damage and 7 s pinned
+## Still the old ones until Job 2:
 ##   Samantha  HOPPER DRONE   a grasshopper hops to the nearest enemy, boom
-##   Tyrone    HAMMER DROP    a giant hammer in front: a line shockwave
 ##   Tabitha   BLACK HEART    homing heart latches on, drains, heals her
-##   Casandra  PSYCHIC SLAM   a marker on the nearest enemy, then a hand
 ##   Vincenzo  AUTO-TURRET    a turret that shoots at whoever's near
-##   Chase     ROCKET SPREAD  a wide volley of unguided rockets
 ##   Amelia    HONEY BEE      a bee trails honey and homes; Y again: swarm
 ##   Wilson    GHOST MISSILE  homes through walls
-##   Noah      CANNON SHELL   a huge straight shell, big knockback
 ##   Snakes    SONIC PULSE    a wider radial wave
-##   Olivia    TORNADO        a moving tornado that lifts and throws
-## Numbers are first-playtest guesses (the doc leaves them for testing).
+## (The Tornado class below is Snakes's FRIDGE IS OPEN in Job 2.)
+## Plain numbers are starting values for playtests.
 
 const NAMES := {
-	"anthony": "SEISMIC SLAM", "samantha": "HOPPER DRONE", "tyrone": "HAMMER DROP",
-	"tabitha": "BLACK HEART", "casandra": "PSYCHIC SLAM", "vincenzo": "AUTO-TURRET",
-	"chase": "ROCKET SPREAD", "amelia": "HONEY BEE", "wilson": "GHOST MISSILE",
-	"noah": "CANNON SHELL", "snakes": "SONIC PULSE", "olivia": "TORNADO",
+	"anthony": "DOWNTIME", "samantha": "HOPPER DRONE", "tyrone": "HAMMER THYME",
+	"tabitha": "BLACK HEART", "casandra": "SLAP DOWN", "vincenzo": "AUTO-TURRET",
+	"chase": "AIM-BOT", "amelia": "HONEY BEE", "wilson": "GHOST MISSILE",
+	"noah": "NOT TODAY", "snakes": "SONIC PULSE", "olivia": "SYSTEMS DOWN",
 }
+
+const NOAH_TIME := 7.0
+const NOAH_WAVE_RADIUS := 10.0
+const NOAH_WAVE_DAMAGE := 14.0
+const TYRONE_TIME := 5.0
+const CHASE_TIME := 10.0
+const CHASE_DAMAGE := 1.2
+const OLIVIA_TIME := 9.0
+const OLIVIA_RADIUS := 22.0
+const CASANDRA_TIME := 8.0
+const CASANDRA_RADIUS := 16.0
+const ANTHONY_TIME := 7.0
+const ANTHONY_RADIUS := 20.0
+const ANTHONY_DAMAGE := 20.0
 
 
 static func name_of(driver_id: String) -> String:
-	return NAMES.get(driver_id, "CANNON SHELL")
+	return NAMES.get(driver_id, NAMES["noah"])
 
 
 ## Fire `rig`'s car's special. Returns its name.
@@ -39,28 +61,29 @@ static func fire(rig: Node) -> String:
 	Weapons.play_at(world, p, "surge_start", 0.0)
 	match id:
 		"anthony":
-			car.velocity.y = maxf(car.velocity.y, 6.0)
-			_after(car, 0.35, func(): _ring_wave(car, 14.0, 28.0, 18.0, Color(0.95, 0.6, 0.25), "seismic"))
+			_downtime(car)
 		"snakes":
 			_ring_wave(car, 18.0, 20.0, 22.0, Color(0.7, 0.35, 1.0), "sonic")
 		"tyrone":
 			_hammer(car)
+			rig.set("health", 100.0)
+			rig.call("make_invincible", TYRONE_TIME)
+			Weapons.play_at(world, p, "shield_up", 2.0)
 		"tabitha":
 			var h := Seeker.new()
 			h.setup(car, "heart", BattleFX.nearest_enemy(car, 140.0))
 			world.add_child(h)
 			h.global_position = p + up * 1.5 + fwd * 1.5
 		"casandra":
-			_psychic(car)
+			_slap_down(car)
 		"vincenzo":
 			var t := Turret.new()
 			t.owner_car = car
 			world.add_child(t)
 			t.global_position = p - fwd * 3.0
 		"chase":
-			for k in 7:
-				var a := deg_to_rad(-21.0 + k * 7.0)
-				BattleShot.fire(car, "rocket", p + up * 0.9 + fwd * 1.8, fwd.rotated(up, a) + Vector3.UP * 0.03, 64.0 + car.velocity.length())
+			rig.call("start_homing", CHASE_TIME, CHASE_DAMAGE)
+			Weapons.play_at(world, p, "magnet_lock", 2.0)
 		"amelia":
 			var b := Seeker.new()
 			b.setup(car, "bee", BattleFX.nearest_enemy(car, 160.0))
@@ -71,19 +94,16 @@ static func fire(rig: Node) -> String:
 			var s := BattleShot.fire(car, "ghost", p + up * 1.2 + fwd * 1.8, fwd + Vector3.UP * 0.1, 40.0)
 			s.target = BattleFX.nearest_enemy(car, 200.0)
 		"noah":
-			BattleShot.fire(car, "shell", p + up * 1.0 + fwd * 2.0, fwd, 82.0 + car.velocity.length())
-			car.velocity -= fwd * 8.0   # (the recoil)
+			rig.call("start_giant", NOAH_TIME)
+			VFX.ring(world, p, "heavy", 9.0, 0.6)
+			Weapons.play_at(world, p, "sus_start", 2.0)
 		"samantha":
 			var d := Seeker.new()
 			d.setup(car, "hopper", BattleFX.nearest_enemy(car, 150.0))
 			world.add_child(d)
 			d.global_position = p + fwd * 2.0 + up * 0.5
 		"olivia":
-			var tw := Tornado.new()
-			tw.owner_car = car
-			tw.target = BattleFX.nearest_enemy(car, 150.0)
-			world.add_child(tw)
-			tw.global_position = p + fwd * 6.0
+			_emp(car)
 	return name_of(id)
 
 
@@ -181,28 +201,88 @@ static func _hammer(car: RCCar) -> void:
 	tw.tween_callback(h.queue_free)
 
 
-## Casandra: a marker locks onto the nearest enemy, then a hand slams down.
-static func _psychic(car: RCCar) -> void:
-	var target := BattleFX.nearest_enemy(car, 100.0)
-	var at := target.global_position if target else car.global_position - car.global_basis.z * 20.0
+## Noah's giant landing: a ring of force round him (rig._on_landed).
+static func landing_wave(car: RCCar) -> void:
+	_ring_wave(car, NOAH_WAVE_RADIUS, NOAH_WAVE_DAMAGE, 16.0, Color(1.0, 0.55, 0.2), "not_today")
+
+
+## Stun every enemy car within `radius` of `at` (flat distance, and not a
+## whole floor away). Returns how many took it.
+static func _stun_round(car: RCCar, at: Vector3, radius: float, kind: String, seconds: float) -> int:
+	var n := 0
+	for c in car.get_tree().get_nodes_in_group("battle_cars"):
+		var o := c as RCCar
+		if o == car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):
+			continue
+		var rel := o.global_position - at
+		if Vector2(rel.x, rel.z).length() > radius or absf(rel.y) > 6.0:
+			continue
+		if o.battle and bool(o.battle.call("stun", kind, seconds, car)):
+			n += 1
+	return n
+
+
+## Olivia: an EMP ring out from her car; everyone it reaches crawls.
+static func _emp(car: RCCar) -> void:
+	var world := car.get_parent()
+	var p := car.global_position
+	VFX.ring(world, p, "electric", OLIVIA_RADIUS * 2.3, 0.7)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.92
+	tm.outer_radius = 1.0
+	tm.rings = 64
+	ring.mesh = tm
+	var m := Weapons.lit(Color(0.45, 0.85, 1.0), 0.2, 5.0)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = m
+	world.add_child(ring)
+	ring.global_position = p + Vector3.UP * 0.6
+	var l := OmniLight3D.new()
+	l.light_color = Color(0.45, 0.8, 1.0)
+	l.light_energy = 8.0
+	l.omni_range = OLIVIA_RADIUS
+	world.add_child(l)
+	l.global_position = p + Vector3.UP * 2.0
+	var tw := ring.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(OLIVIA_RADIUS, 2.0, OLIVIA_RADIUS), 0.4)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.55)
+	tw.tween_property(l, "light_energy", 0.0, 0.5)
+	tw.chain().tween_callback(func():
+		ring.queue_free()
+		l.queue_free())
+	Weapons.play_at(world, p, "zap", 4.0)
+	Weapons.play_at(world, p, "sonic_boom", 0.0)
+	_stun_round(car, p, OLIVIA_RADIUS, "emp", OLIVIA_TIME)
+
+
+## Casandra: the hand comes down just ahead of her, and its shockwave
+## freezes everyone round her. The ring on the ground shows the reach for
+## the half second before it lands.
+static func _slap_down(car: RCCar) -> void:
+	var world := car.get_parent()
+	var flat := -car.global_basis.z
+	flat.y = 0.0
+	flat = flat.normalized() if flat.length() > 0.1 else Vector3.FORWARD
+	var at := car.global_position + flat * 4.0
 	var mark := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 6.0
-	cm.bottom_radius = 6.0
-	cm.height = 0.1
+	var cm := TorusMesh.new()
+	cm.inner_radius = CASANDRA_RADIUS - 0.5
+	cm.outer_radius = CASANDRA_RADIUS
+	cm.rings = 64
 	mark.mesh = cm
 	var m := Weapons.lit(Color(0.85, 0.3, 1.0), 0.3, 2.5)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color.a = 0.45
+	m.albedo_color.a = 0.6
 	mark.material_override = m
-	car.get_parent().add_child(mark)
-	mark.global_position = at + Vector3.UP * 0.1
+	world.add_child(mark)
+	mark.global_position = car.global_position + Vector3.UP * 0.15
 	var hand_mat := Weapons.lit(Color(0.75, 0.45, 1.0, 0.8), 0.3, 1.5)
 	var hand: Node3D = SpecialModels.make("hand", 10.0)
 	if hand:
 		hand_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		SpecialModels.tint(hand, hand_mat)
-		var flat := -car.global_basis.z
 		hand.rotation.y = atan2(-flat.x, -flat.z)   # fingers pointing the way she's driving
 	else:
 		var box := MeshInstance3D.new()
@@ -211,24 +291,117 @@ static func _psychic(car: RCCar) -> void:
 		box.mesh = hm
 		box.material_override = hand_mat
 		hand = box
-	car.get_parent().add_child(hand)
+	world.add_child(hand)
 	hand.global_position = at + Vector3.UP * 30.0
 	var tw := hand.create_tween()
 	tw.tween_interval(0.5)
 	tw.tween_property(hand, "global_position", at + Vector3.UP * 0.8, 0.45).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		Weapons.play_at(hand.get_parent(), at, "hand_slam", 4.0)
-		for c in hand.get_tree().get_nodes_in_group("battle_cars"):
-			var o := c as RCCar
-			if o == car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):
-				continue
-			if Vector2(o.global_position.x - at.x, o.global_position.z - at.z).length() < 6.0:
-				if BattleFX.hurt(o, 32.0, car, Vector3.ZERO, "psychic"):
-					o.hold(1.0))
+		VFX.ring(hand.get_parent(), at, "neutral", CASANDRA_RADIUS * 2.3, 0.7)
+		if is_instance_valid(car):
+			# (Round her where she is now, so she can't drive out of her own reach.)
+			_stun_round(car, car.global_position, CASANDRA_RADIUS, "freeze", CASANDRA_TIME))
 	tw.tween_interval(0.5)
 	tw.tween_callback(func():
 		hand.queue_free()
 		mark.queue_free())
+
+
+## A stand-in spike (no model yet): a dark metal cone, point down.
+static func spike_mesh(length: float, pos := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = length * 0.12
+	cm.bottom_radius = 0.0
+	cm.height = length
+	cm.radial_segments = 8
+	cm.rings = 1
+	mi.mesh = cm
+	mi.material_override = Weapons.lit(Color(0.28, 0.29, 0.32), 0.35)
+	(mi.material_override as StandardMaterial3D).metallic = 0.8
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Anthony: a volley of spikes shoots up, then rains down round him: one
+## at each enemy within 20 m (where they are when it's fired; a red mark
+## shows where it'll land, so they can get out of the way) and a scatter
+## more. A spike that lands on a car does 20 damage and pins it.
+static func _downtime(car: RCCar) -> void:
+	var world := car.get_parent()
+	var p := car.global_position
+	var spots: Array[Vector3] = []
+	for c in car.get_tree().get_nodes_in_group("battle_cars"):
+		var o := c as Node3D
+		if o == car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):
+			continue
+		var rel := o.global_position - p
+		if Vector2(rel.x, rel.z).length() <= ANTHONY_RADIUS and absf(rel.y) < 6.0:
+			spots.append(o.global_position)
+	for i in 10:
+		var a := randf() * TAU
+		var r := sqrt(randf()) * ANTHONY_RADIUS
+		spots.append(p + Vector3(cos(a) * r, 0.0, sin(a) * r))
+	Weapons.play_at(world, p, "drone_launch", 2.0)
+	var hit := {}
+	for i in spots.size():
+		var up := spike_mesh(1.8)
+		up.rotation.x = PI   # (point up on the way out)
+		world.add_child(up)
+		up.global_position = p + Vector3.UP * 1.2
+		var t := up.create_tween()
+		t.tween_property(up, "global_position", p + Vector3(randf_range(-3, 3), 26.0 + i * 0.4, randf_range(-3, 3)), 0.45).set_ease(Tween.EASE_OUT)
+		t.tween_callback(up.queue_free)
+		_after(car, 0.25, func(): _spike_fall(car, spots[i], 0.9 + i * 0.04, hit))
+
+
+static func _spike_fall(car: RCCar, spot: Vector3, delay: float, hit: Dictionary) -> void:
+	var world := car.get_parent()
+	var ground := spot
+	var q := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 4.0, spot + Vector3.DOWN * 8.0)
+	var ex: Array[RID] = []
+	for c in car.get_tree().get_nodes_in_group("battle_cars"):
+		ex.append((c as CollisionObject3D).get_rid())
+	q.exclude = ex
+	var g := car.get_world_3d().direct_space_state.intersect_ray(q)
+	if not g.is_empty():
+		ground = g.position
+	var mark := MeshInstance3D.new()
+	var dm := CylinderMesh.new()
+	dm.top_radius = 1.8
+	dm.bottom_radius = 1.8
+	dm.height = 0.05
+	mark.mesh = dm
+	var mm := Weapons.lit(Color(1.0, 0.2, 0.1, 0.55), 0.3, 2.0)
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mark.material_override = mm
+	world.add_child(mark)
+	mark.global_position = ground + Vector3.UP * 0.06
+	var s := spike_mesh(2.2)
+	world.add_child(s)
+	s.global_position = ground + Vector3.UP * 30.0
+	var tw := s.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(s, "global_position", ground + Vector3.UP * 0.8, 0.35).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		mark.queue_free()
+		Weapons.play_at(world, ground, "wall_hit", -2.0)
+		if not is_instance_valid(car):
+			return
+		for c in car.get_tree().get_nodes_in_group("battle_cars"):
+			var o := c as RCCar
+			if o == car or hit.has(o) or not BattleFX.is_alive(o) or not BattleFX.is_enemy(car, o):
+				continue
+			var rel := o.global_position - ground
+			if Vector2(rel.x, rel.z).length() < 2.4 and absf(rel.y) < 3.0:
+				hit[o] = true
+				BattleFX.hurt(o, ANTHONY_DAMAGE, car, Vector3.ZERO, "spikes")
+				if o.battle:
+					o.battle.call("stun", "pin", ANTHONY_TIME, car))
+	tw.tween_interval(1.2)
+	tw.tween_callback(s.queue_free)
 
 
 # ---------------------------------------------------------------- seekers
