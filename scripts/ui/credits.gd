@@ -46,6 +46,8 @@ func _ready() -> void:
 		"Skies, garage backdrop and surface textures: Poly Haven (CC0)",
 		"Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg (CC0)",
 		"Pines: Kenney Nature Kit (CC0)",
+		"Driver animations: Universal Animation Library by Quaternius (CC0)",
+		"Driver bodies, clothes and hair: MakeHuman Community (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
 	_section("3D models", [
 		"From Thingiverse, adapted for the game (reduced, recoloured, reassembled):",
@@ -63,6 +65,7 @@ func _ready() -> void:
 		"Music performance: Suno",
 		"Logos, driver portraits, track thumbnails and menu art: ChatGPT image generation, directed by Rauel Crespo",
 		"Falcon Field's flying fortress model: ChatGPT",
+		"Driver 3D models (in the garage): ChatGPT, built from MakeHuman (CC0), directed by Rauel Crespo",
 		"Driver car models (Bee Mobile, Fix-n-Go, Shot Caller, Silver Striker, Bungler, Faxduntkare, Velvet Assassin, Sneak Trick): ChatGPT, directed by Rauel Crespo",
 		"Programming, level building and tools: Claude (Anthropic), directed by Rauel Crespo"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])

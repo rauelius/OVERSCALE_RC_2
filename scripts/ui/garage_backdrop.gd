@@ -3,7 +3,8 @@ extends SubViewportContainer
 ## The 3D scene behind the menus: a car on a turntable in a garage (the
 ## abandoned-garage HDRI from Poly Haven, CC0), lit by it. show_car() swaps
 ## the car; `framing` moves the camera (the main menu wants the car big and
-## right of centre, the garage wants it centred).
+## right of centre, the garage wants it centred). In the garage the car's
+## driver stands beside it (show_driver(), GarageDriver; Oct 13).
 
 var spin_speed := 0.12
 var _hold := 0.0
@@ -14,6 +15,14 @@ var _cam: Camera3D
 var _paint_mat: Material
 var _rig: RCRig
 var _shown := ""
+var _driver: GarageDriver
+var _driver_id := ""
+var _loading := ""                ## a driver model loading in the background
+## How tall a driver stands next to the 1.25 m car. The cars are built at
+## about 4.6 m, so true to life would be 0.48 m; but the RC tyres lift every
+## car well above the real thing, and at 0.48 the driver only reached its
+## beltline, so they stand a little taller (Oct 13).
+const DRIVER_HEIGHT := 0.6
 
 
 func _ready() -> void:
@@ -86,6 +95,16 @@ func _ready() -> void:
 	_vp.add_child(ring)
 	_spin = Node3D.new()
 	_vp.add_child(_spin)
+	# A soft light from the front left for the garage's driver (their faces
+	# read too dark in the garage light alone).
+	var fill := OmniLight3D.new()
+	fill.name = "DriverFill"
+	fill.position = Vector3(1.9, 1.1, -1.4)
+	fill.light_color = Color(1.0, 0.95, 0.88)
+	fill.light_energy = 0.9
+	fill.omni_range = 3.2
+	fill.shadow_enabled = false
+	_vp.add_child(fill)
 	_cam = Camera3D.new()
 	_cam.fov = 30
 	_vp.add_child(_cam)
@@ -98,8 +117,12 @@ func _ready() -> void:
 func frame(kind: String) -> void:
 	match kind:
 		"garage":
-			_cam.fov = 30
-			_cam.look_at_from_position(Vector3(0.3, 0.62, -3.35), Vector3(0.22, 0.26, 0))
+			# (Further back since Oct 13: the turning car and its driver, who
+			# stands at the turntable's edge to its left on screen, both fit
+			# between the title, the cards along the bottom and the panels on
+			# the right.)
+			_cam.fov = 26
+			_cam.look_at_from_position(Vector3(0.9, 0.9, -5.4), Vector3(0.2, 0.1, 0))
 		"side":
 			_cam.fov = 32
 			_cam.look_at_from_position(Vector3(-0.9, 0.7, -2.6), Vector3(-0.55, 0.2, 0))
@@ -133,7 +156,51 @@ func set_paint(c: Color) -> void:
 		_rig.set_paint(c)
 
 
+## The driver of the car on show, beside it ("" = nobody). Loads in the
+## background; the old driver stays until the new one's ready.
+func show_driver(id: String) -> void:
+	if id == _driver_id and (_driver != null or _loading == id):
+		return
+	_driver_id = id
+	if id == "":
+		_clear_driver()
+		return
+	var path := "res://assets/models/characters/%s.glb" % id
+	if not ResourceLoader.exists(path):
+		_clear_driver()
+		return
+	_loading = id
+	ResourceLoader.load_threaded_request(path)
+
+
+func _clear_driver() -> void:
+	if _driver:
+		_driver.queue_free()
+	_driver = null
+
+
+func _poll_driver() -> void:
+	if _loading == "":
+		return
+	var path := "res://assets/models/characters/%s.glb" % _loading
+	var st := ResourceLoader.load_threaded_get_status(path)
+	if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	var id := _loading
+	_loading = ""
+	if st != ResourceLoader.THREAD_LOAD_LOADED:
+		return
+	var ps := ResourceLoader.load_threaded_get(path) as PackedScene
+	if id != _driver_id or ps == null:
+		return   # (moved on to another car meanwhile)
+	_clear_driver()
+	_driver = GarageDriver.new()
+	_vp.add_child(_driver)
+	_driver.setup(id, ps, DRIVER_HEIGHT)
+
+
 func _process(delta: float) -> void:
+	_poll_driver()
 	if _hold > 0.0:
 		_hold -= delta   # (turned by hand: the slow spin waits)
 		return

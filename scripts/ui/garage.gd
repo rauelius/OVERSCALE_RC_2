@@ -175,6 +175,8 @@ func _show(idx: int) -> void:
 				owner_d = dd
 				break
 	_show_driver(owner_d)
+	# Their 3D model stands by the car (Oct 13, Rauel).
+	_backdrop.show_driver(str(owner_d.get("id", "")))
 	_taken.text = "YOUR CAR" if mine else ("" if idx in _mine else "NOT %s'S" % str(Roster.current().get("first", "YOUR DRIVER")).to_upper())
 	_update_paint()
 

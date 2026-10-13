@@ -100,6 +100,8 @@ GODOT LOGO (the "Powered by Godot" screen)
 
 PUBLIC DOMAIN (CC0) ASSETS, credited as a courtesy
   Skies, garage backdrop and surface textures: Poly Haven (polyhaven.com)
+  Driver animations: Universal Animation Library [Standard] by Quaternius
+  Driver bodies, clothes, hair and eyes: MakeHuman Community system assets
   Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg
   Pines: Nature Kit by Kenney (kenney.nl)
   Sounds: Kenney's Sci-Fi Sounds, Impact Sounds, Interface Sounds,
