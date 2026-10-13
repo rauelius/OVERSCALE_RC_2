@@ -35,7 +35,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 - **Garage paints:** yellow, blue and off-white, as now.
 - **Size:** 1.0 long × 0.57 wide × 0.59 tall, front −Z, tyres on y = 0. 23,404 triangles in the scene once the model's wheels and suspension are removed.
 - **Prepared with** `--drop "Shock_*,Suspension_Arm_*"`. Those were ChatGPT's own little arms and shocks, hidden behind the RC rig's.
-- **Wheels:** the hub scale is 0.119, so RCRig gives it light-class knobby tyres. ChatGPT also modelled toy wheels with cream rims and yellow hubcaps, as in the concept. They're in Rauel's package, not used here. Using them instead of RCRig's tyres would be a rig change and a look decision for Rauel.
+- **Wheels:** the hub scale is 0.119, so RCRig gives it light-class knobby tyres. **Rauel (Oct 13): the tyres are the same for every car, the RC rig's, so model wheels are never used.** ChatGPT's cream-rim toy wheels stay only in Rauel's package.
 - **Parts and nodes:**
   - Pivots, all direct children of the root, each with its `<Part>_Open` clip (0.6 s) and `extras` holding `hinge_axis` and `open_angle_deg`: `Door_L`, `Door_R` (Y, 65°), `Hood` (X, 70°), `Trunk` (the striped bed lid, X, 80°).
   - Breakable nodes: `Bumper_F`, `Bumper_R`, `Mirror_L/R`, `Antenna_L/R`, `Wings`, `Hitch`.
