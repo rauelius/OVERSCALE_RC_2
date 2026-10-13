@@ -26,6 +26,7 @@ func _init() -> void:
 	_test_judge()
 	_test_input()
 	await _test_clock()
+	await _test_performer()
 	await _test_scenes()
 	print("rhythm_test: ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails else 0)
@@ -168,6 +169,31 @@ func _test_clock() -> void:
 	await create_timer(0.2).timeout
 	_check(is_equal_approx(clock.time(), held), "clock: holds still while paused")
 	clock.queue_free()
+
+
+func _test_performer() -> void:
+	var driver := (load("res://assets/models/characters/anthony.glb") as PackedScene).instantiate() as Node3D
+	root.add_child(driver)
+	var p := RhythmPerformer.new()
+	root.add_child(p)
+	p.setup(driver, 136.38, 0.356)
+	_check(p.state == "idle" and p.ap.current_animation == "Idle", "performer: starts on the driver's own Idle")
+	p.update(10.0, 3, 0.016)
+	_check(p.state == "idle", "performer: stays idle under a 10 combo")
+	p.update(10.0, 12, 0.016)
+	var fit := p._groove_fit()
+	_check(p.state == "groove" and p.ap.current_animation == "ual/Dance", "performer: dances from a 10 combo")
+	_check(is_equal_approx(fit.x, 2.0 * 60.0 / 136.38) and absf(fit.y - 1.0 / fit.x) < 0.001, "performer: Dance loop fitted to 2 beats at 136 BPM (speed %.3f)" % fit.y)
+	p.miss(12)
+	_check(p.state == "flinch" and p.ap.current_animation == "ual/Hit_Chest", "performer: flinches when a groove breaks")
+	for i in 30:
+		p.update(10.5, 0, 0.016)
+	_check(p.state == "idle", "performer: back to Idle after the flinch")
+	p.results("S", 20.0)
+	_check(p.ap.current_animation == "ual/Jump", "performer: jumps for an S")
+	p.queue_free()
+	driver.queue_free()
+	await process_frame
 
 
 func _test_scenes() -> void:

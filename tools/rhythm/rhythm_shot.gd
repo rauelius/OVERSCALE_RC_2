@@ -3,6 +3,7 @@ extends SceneTree
 ## env: SCENE=game|dev|calibration|chart_editor (default game)
 ##      WAIT=seconds before the shot (default 6)   OUT=/path/file.png
 ##      AUTOPLAY=1  (game only: presses every note on time, to show hits)
+##      GROOVE=1    (game only: holds the combo at 20 so the driver dances)
 ## Needs a rendering driver (not --headless), e.g.
 ##   xvfb-run -s "-screen 0 1600x900x24" godot --path . --rendering-driver opengl3 --script res://tools/rhythm/rhythm_shot.gd
 
@@ -21,6 +22,8 @@ func _init() -> void:
 	var next := 0
 	while Time.get_ticks_msec() - start < int(wait * 1000.0):
 		await process_frame
+		if which == "game" and OS.get_environment("GROOVE") == "1" and node.get("judge") != null:
+			node.judge.combo = 20
 		if auto and node.get("clock") != null:
 			var t: float = node.clock.time()
 			var notes: Array = node.chart.notes

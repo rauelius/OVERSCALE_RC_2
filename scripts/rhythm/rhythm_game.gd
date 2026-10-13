@@ -32,6 +32,7 @@ var _results := false
 
 var _driver: Node3D
 var _face: Node
+var _performer: RhythmPerformer
 var _smile_step := -1
 var _frown_left := 0.0
 var _rim: OmniLight3D
@@ -60,6 +61,10 @@ func _ready() -> void:
 	clock.offset = RhythmSave.offset_ms() / 1000.0
 	clock.song_finished.connect(_finish)
 	clock.start(from, LEAD_IN)
+	if _driver:
+		_performer = RhythmPerformer.new()
+		add_child(_performer)
+		_performer.setup(_driver, chart.bpm, chart.first_beat)
 
 
 func _process(delta: float) -> void:
@@ -67,8 +72,10 @@ func _process(delta: float) -> void:
 		return
 	var t := clock.time()
 	if not _results and not clock.is_paused():
+		var streak := judge.combo
 		for _i in judge.update(t):
-			_on_miss()
+			_on_miss(streak)
+			streak = 0
 	_highway.now = t
 	_highway.queue_redraw()
 	_ready_label.visible = clock.state == RhythmClock.LEAD_IN
@@ -86,6 +93,8 @@ func _process(delta: float) -> void:
 		_rim.light_energy = 1.2 + 2.2 * pulse
 		for i in _strips.size():
 			_strips[i].emission_energy_multiplier = 0.6 + 2.0 * pulse * (1.0 if posmod(int((t - chart.first_beat) / period), _strips.size()) == i else 0.25)
+	if _performer and not clock.is_paused():
+		_performer.update(t, judge.combo, delta)
 	if _frown_left > 0.0:
 		_frown_left -= delta
 		if _frown_left <= 0.0:
@@ -114,7 +123,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	_update_score()
 
 
-func _on_miss() -> void:
+func _on_miss(streak := 0) -> void:
+	if _performer:
+		_performer.miss(streak)
 	_show_judgement("MISS", Color(1, 0.35, 0.35), 0.0)
 	_update_score()
 	_set_face("Smile", 0.0)
@@ -153,6 +164,8 @@ func _set_face(control: String, amount: float) -> void:
 
 func _set_paused(on: bool) -> void:
 	clock.set_paused(on)
+	if _performer:
+		_performer.set_paused(on)
 	lanes.release_all()
 	_pause_panel.visible = on
 	if on:
@@ -165,6 +178,8 @@ func _finish() -> void:
 	judge.update(INF)
 	_results = true
 	_pause_panel.visible = false
+	if _performer:
+		_performer.results(judge.rank(), clock.time())
 	_build_results()
 
 
