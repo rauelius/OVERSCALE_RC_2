@@ -102,7 +102,7 @@ func _show(k: int) -> void:
 	for s in [["Control", d.control], ["Drift", d.drift], ["Boost", d.boost], ["Speed", d.speed]]:
 		PRUI.stat_row(_stats, s[0], s[1], 360)
 	var bio := str(BIOS.get(d.id, ""))
-	_bio.text = bio if bio != "" else str(d.blurb) + "\n\n(Full bio and story coming soon.)"
+	_bio.text = bio if bio != "" else str(d.blurb)
 	_special.text = "BATTLESVILLE SPECIAL: " + str(BattleSpecials.NAMES.get(d.id, "—"))
 	var names: Array[String] = []
 	for id in d.cars:

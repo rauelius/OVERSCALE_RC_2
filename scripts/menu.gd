@@ -141,10 +141,9 @@ func _main() -> void:
 	_sub_art = ""
 	_in_sub = ""
 	_sub_title.text = ""
-	# Story Mode is its own open world (Rauel, Oct 10): Connecticut from
-	# Meriden out, each town's "doors" leading into a race, a park, an arena
-	# or a match. The modes themselves keep all their levels open.
-	_add("Story Mode (soon)", func(): pass, _col, false)
+	# (Story Mode, Rauel's open-world Connecticut hub, goes first in this
+	# list once it's built; hidden until then, Oct 13 early-access cleanup.
+	# See claude/story-mode-ideas.md.)
 	_add("Racing", func(): _sub("racing", 0), _col, true, "racing")
 	_add("Basher Park", func(): _sub("basher", 1), _col, true, "basher")
 	_add("Battlesville", func(): _sub("battle", 2), _col, true, "battle")

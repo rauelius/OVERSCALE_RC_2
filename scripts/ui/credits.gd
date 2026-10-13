@@ -26,10 +26,10 @@ func _ready() -> void:
 	_space(60)
 	_section("Created, designed and directed by", ["Rauel Crespo"])
 	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and Soc-Car design docs"])
-	_section("Car shells", ["Rauel's 24 painted RC shells (Palette and models by Rauel Crespo)"])
+	_section("Cars and trucks", ["Every driver's car and truck: Rauel Crespo's own RC cars", "RC chassis, suspension and wheels: built for the game"])
 	_section("Concept art direction", ["Rauel Crespo"])
 	_section("Engine sounds", ["Recorded by Rauel from local cars"])
-	_section("Voices", ["Announcer and drivers: Rauel Crespo and family (coming soon)", "Placeholder announcer: Kenney Voiceover Pack (CC0)"])
+	_section("Voices", ["Race announcer: Kenney Voiceover Pack (CC0)"])
 	var music: Array[String] = ["All songs written by Rauel Crespo, from chapters of his books.", "Vocals and instruments performed with Suno, to Rauel's direction.", ""]
 	for key in Music.CREDITS:
 		music.append(str(Music.CREDITS[key]).trim_prefix("Music: "))
@@ -48,16 +48,16 @@ func _ready() -> void:
 		"Pines: Kenney Nature Kit (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
 	_section("3D models", [
-		"Battlesville specials, from Thingiverse:",
+		"From Thingiverse, adapted for the game (reduced, recoloured, reassembled):",
 		"Bee by Infalivia (CC BY)",
 		"Valentines Day Heart by kiteskitesyay (CC BY)",
 		"THWACK by Mr_MegaTronic (CC BY)",
 		"Hand by Teak (CC BY)",
+		"Whirlwind Effect by kamionero (CC BY)",
 		"Ghost Family by mikekavouras (CC BY)",
 		"Singing Grasshopper by ESarrey (CC0)",
 		"Mosquito Like Model Rocket by albertk836 (CC BY-SA)",
-		"1\" potato gun ammo by AikoTheFox (CC BY-SA)",
-		"Whirlwind Effect by kamionero (CC BY)"])
+		"1\" potato gun ammo by AikoTheFox (CC BY-SA)"])
 	_section("Made with AI tools", [
 		"Music performance: Suno",
 		"Logos, driver portraits, track thumbnails and menu art: ChatGPT image generation, directed by Rauel Crespo",
@@ -65,6 +65,7 @@ func _ready() -> void:
 		"Programming, level building and tools: Claude (Anthropic), directed by Rauel Crespo"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
 	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])
+	_section("Licences", ["Full licence texts and attributions, including Godot's third-party components,", "are in THIRD-PARTY NOTICES.txt in the game folder."])
 	_section("Thanks for playing", ["Early access build. Tell us what you think!"])
 	_space(500)
 	PRUI.hint_bar(self, [PRUI.A + ["Faster (hold)"], PRUI.B + ["Back"]])
