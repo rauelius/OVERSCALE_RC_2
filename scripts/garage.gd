@@ -3,9 +3,13 @@ extends RefCounted
 ## The cars you can drive, and which one you picked. The pick is saved in
 ## user://settings.cfg so it's remembered next time.
 ##
-## Since Oct 10 (Rauel) every driver has two vehicles of their own, a Car
+## Since Oct 10 (Rauel) every driver had two vehicles of their own, a Car
 ## ("kind": "car", class light) and a Truck ("kind": "truck", class heavy),
-## from his models of his own RC cars. Which driver has which is in Roster.
+## from his models of his own RC cars. Since Oct 13 (Rauel) each driver has
+## ONE: their "<id>_car" slot (Roster lists only that), which takes their new
+## driver car (assets/models/vehicles/) as each one arrives, with its own
+## class. The trucks stay here, unused, so indexes and old saves still work.
+## Which driver has which is in Roster.
 ## The old roster (Rauel's 24 painted shells) and the four classics are
 ## retired: "bonus": true. They stay here and on disk as future DLC / bonus
 ## cars, but only cars some driver lists are ever offered or raced (a
@@ -140,7 +144,13 @@ static func load_choice() -> int:
 	cfg.load(FILE)
 	var i := index_of(cfg.get_value("garage", "car", CARS[0].id))
 	paint = cfg.get_value("garage", "paint", Color(0, 0, 0, 0))
-	return i if i >= 0 else 0
+	# A saved car nobody drives any more (a driver's old truck, since Oct 13's
+	# one car per driver): start on your driver's car instead. The save itself
+	# is only rewritten when you next pick a car.
+	if i < 0 or not i in in_game():
+		var pool := pool_for(Roster.current())
+		return pool[0] if not pool.is_empty() else 0
+	return i
 
 
 static func choose(index: int) -> void:

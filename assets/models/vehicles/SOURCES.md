@@ -19,6 +19,9 @@ The source GLB, the .blend and ChatGPT's renders stay in Rauel's package. The GL
 
    **Copy these settings to every new car's `.import`.**
 3. **A render on the real RC car** with `tools/tests/vehicle_shot.gd`: the RC chassis and tyres, each garage paint, everything opened, all dents at full.
+4. **When it goes in the garage:** point the driver's `<id>_car` line in `scripts/garage.gd` at it, with its name and class, then redo its menu picture with `xvfb-run godot --path . --script res://tools/car_thumbs.gd -- <id>_car`, and add it to the credits.
+
+**One car per driver (Rauel, Oct 13):** `Roster` lists only each driver's `<id>_car`. The `<id>_truck` entries stay in `Garage.CARS`, unused, so saved indexes still work, and a saved truck now starts on the driver's car. Until a driver's new car arrives, their slot keeps its old RC car model and light class.
 
 The shared damage shaders in `damage/` come from ChatGPT's Amelia package and are CC0. They're for reference when the Battlesville damage job is done:
 - `paint_damage.gdshader` blends the car's `*_Paint_Damage.png` mask into primer and bare metal

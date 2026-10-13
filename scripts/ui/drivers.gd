@@ -107,7 +107,7 @@ func _show(k: int) -> void:
 	var names: Array[String] = []
 	for id in d.cars:
 		names.append(str(Garage.car(id).name))
-	_cars.text = "CARS: " + ", ".join(names)
+	_cars.text = ("CAR: " if names.size() == 1 else "CARS: ") + ", ".join(names)
 	_yours.text = "YOUR DRIVER" if k == Roster.selected else ""
 
 
