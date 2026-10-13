@@ -2,9 +2,9 @@ class_name BattleSpecials
 extends RefCounted
 ## The twelve drivers' specials, Y at a full meter: specials v2 (Rauel,
 ## Oct 13; project doc claude/battlesville-specials-v2.md).
-##   Noah      NOT TODAY      7 s giant: double size, full health, higher
+##   Noah      NOT TODAY      7 s giant: double size, +40 health, higher
 ##                            jumps, every landing a shockwave
-##   Tyrone    HAMMER THYME   the hammer drop, plus full health and 5 s
+##   Tyrone    HAMMER THYME   the hammer drop, plus +40 health and 5 s
 ##                            invincible
 ##   Chase     AIM-BOT        10 s: every shot he fires homes in, +20% damage
 ##   Olivia    SYSTEMS DOWN   an EMP round her (22 m): 9 s crawling with no
@@ -113,7 +113,7 @@ static func fire(rig: Node) -> String:
 			tw.global_position = p + fwd * 6.0
 		"tyrone":
 			_hammer(car)
-			rig.set("health", 100.0)
+			rig.call("heal_special")
 			rig.call("make_invincible", TYRONE_TIME)
 			Weapons.play_at(world, p, "shield_up", 2.0)
 		"tabitha":
