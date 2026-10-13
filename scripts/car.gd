@@ -619,7 +619,7 @@ func _setup_paint(inst: Node3D) -> void:
 static func make_paintable(inst: Node3D, color: Color) -> Material:
 	var body := inst.find_child("Body", true, false) as MeshInstance3D
 	if body == null or body.mesh == null:
-		return null
+		return _make_parts_paintable(inst, color)
 	for i in body.mesh.get_surface_count():
 		var m := body.mesh.surface_get_material(i)
 		if m and m.resource_name == "Paint" and m is BaseMaterial3D:
@@ -638,6 +638,26 @@ static func make_paintable(inst: Node3D, color: Color) -> Material:
 	mat.set_shader_parameter("paint_color", color)
 	body.set_surface_override_material(0, mat)
 	return mat
+
+
+## A driver car (assets/models/vehicles/, Oct 13) has no single "Body" mesh:
+## its "Paint" material is on many parts (body, doors, hood, lid...). They all
+## share one copy in `color`, so tint() recolours them together. Null if no
+## part uses Paint.
+static func _make_parts_paintable(inst: Node3D, color: Color) -> Material:
+	var own: BaseMaterial3D = null
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var src := m.mesh.surface_get_material(i)
+			if src and src.resource_name == "Paint" and src is BaseMaterial3D:
+				if own == null:
+					own = (src as BaseMaterial3D).duplicate() as BaseMaterial3D
+					own.albedo_color = color
+				m.set_surface_override_material(i, own)
+	return own
 
 
 ## Sets the colour on a material from make_paintable().

@@ -26,7 +26,7 @@ func _ready() -> void:
 	_space(60)
 	_section("Created, designed and directed by", ["Rauel Crespo"])
 	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and Soc-Car design docs"])
-	_section("Cars and trucks", ["Every driver's car and truck: Rauel Crespo's own RC cars", "RC chassis, suspension and wheels: built for the game"])
+	_section("Cars and trucks", ["Drivers' cars and trucks: Rauel Crespo's own RC cars", "Amelia's Bee Mobile, Anthony's Fix-n-Go, Casandra's Shot Caller, Chase's Silver Striker, Noah's Bungler and Olivia's Faxduntkare: original models made with ChatGPT, directed by Rauel Crespo", "RC chassis, suspension and wheels: built for the game"])
 	_section("Concept art direction", ["Rauel Crespo"])
 	_section("Engine sounds", ["Recorded by Rauel from local cars"])
 	_section("Voices", ["Race announcer: Kenney Voiceover Pack (CC0)"])
@@ -63,6 +63,7 @@ func _ready() -> void:
 		"Music performance: Suno",
 		"Logos, driver portraits, track thumbnails and menu art: ChatGPT image generation, directed by Rauel Crespo",
 		"Falcon Field's flying fortress model: ChatGPT",
+		"Driver car models (Bee Mobile, Fix-n-Go, Shot Caller, Silver Striker, Bungler, Faxduntkare): ChatGPT, directed by Rauel Crespo",
 		"Programming, level building and tools: Claude (Anthropic), directed by Rauel Crespo"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
 	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])

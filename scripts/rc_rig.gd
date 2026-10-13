@@ -188,10 +188,25 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 	_sprung.name = "Sprung"
 	add_child(_sprung)
 	var shell_box := bounds(model)
+	# Rauel's painted shells have one "Body" mesh; the driver cars (Oct 13,
+	# assets/models/vehicles/) are built of many parts and have their own
+	# closed underbody, so their RC chassis plate is hidden (looks only: the
+	# car's collision never came from it).
+	var show_chassis := model.get_node_or_null("Body") != null
 	for child in model.get_children():
-		if child is MeshInstance3D:
+		# The shell's meshes, and (driver cars, Oct 13) the pivots that hold
+		# its doors, hood, trunk, mirrors and other parts, so they lean and
+		# bounce with the body. Not the Hub markers, and not this rig.
+		if child == self or child is AnimationPlayer:
+			continue
+		if child is MeshInstance3D or (child is Node3D and not str(child.name).begins_with("Hub_")):
 			child.owner = null
 			child.reparent(_sprung, false)
+	# The car's own clips (Door_L_Open...) name those parts from the model;
+	# they now live on the sprung node.
+	for ap in model.get_children():
+		if ap is AnimationPlayer:
+			(ap as AnimationPlayer).root_node = (ap as AnimationPlayer).get_path_to(_sprung)
 	if shell_box.size == Vector3.ZERO:
 		shell_box = AABB(Vector3(-0.2, 0, -0.5), Vector3(0.4, 0.3, 1))
 	var half_w := maxf(absf(shell_box.position.x), absf(shell_box.end.x))
@@ -270,6 +285,7 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 	var cmi := MeshInstance3D.new()
 	cmi.name = "Chassis"
 	cmi.mesh = chassis
+	cmi.visible = show_chassis
 	_sprung.add_child(cmi)
 
 	# The corners: wheel, arms, driveshaft, shock.

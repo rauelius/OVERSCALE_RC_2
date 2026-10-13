@@ -3,9 +3,13 @@ extends RefCounted
 ## The cars you can drive, and which one you picked. The pick is saved in
 ## user://settings.cfg so it's remembered next time.
 ##
-## Since Oct 10 (Rauel) every driver has two vehicles of their own, a Car
+## Since Oct 10 (Rauel) every driver had two vehicles of their own, a Car
 ## ("kind": "car", class light) and a Truck ("kind": "truck", class heavy),
-## from his models of his own RC cars. Which driver has which is in Roster.
+## from his models of his own RC cars. Since Oct 13 (Rauel) each driver has
+## ONE: their "<id>_car" slot (Roster lists only that), which takes their new
+## driver car (assets/models/vehicles/) as each one arrives, with its own
+## class. The trucks stay here, unused, so indexes and old saves still work.
+## Which driver has which is in Roster.
 ## The old roster (Rauel's 24 painted shells) and the four classics are
 ## retired: "bonus": true. They stay here and on disk as future DLC / bonus
 ## cars, but only cars some driver lists are ever offered or raced (a
@@ -43,17 +47,23 @@ const CARS := [
 	{"id": "ultruis_extremis", "name": "Ultruis Extremis", "model": "res://assets/cars/roster/ultruis_extremis.glb", "paint": Color(0.965, 0.780, 0.075), "paints": [Color(0.965, 0.780, 0.075), Color(0.765, 0.325, 0.137), Color(0.835, 0.851, 0.859)], "class": "light", "bonus": true},
 	{"id": "venoms_strike", "name": "Venoms Strike", "model": "res://assets/cars/roster/venoms_strike.glb", "paint": Color(0.329, 0.188, 0.471), "paints": [Color(0.329, 0.188, 0.471), Color(0.745, 0.188, 0.141), Color(0.137, 0.467, 0.490)], "class": "light", "bonus": true},
 	# Rauel's new models from his own RC cars (Oct 10): one car and one truck per driver.
-	{"id": "amelia_car", "name": "Amelia's Car", "model": "res://assets/cars/roster/amelia_car.glb", "paint": Color(1.0, 0.812, 0.0), "paints": [Color(1.0, 0.812, 0.0), Color(0.278, 0.553, 0.851), Color(0.906, 0.902, 0.886)], "class": "light", "kind": "car"},
+	# Amelia's car is the Bee Mobile, ChatGPT's driver car (Oct 13; assets/models/vehicles/SOURCES.md).
+	{"id": "amelia_car", "name": "Bee Mobile", "model": "res://assets/models/vehicles/amelia.glb", "paint": Color(1.0, 0.812, 0.0), "paints": [Color(1.0, 0.812, 0.0), Color(0.278, 0.553, 0.851), Color(0.906, 0.902, 0.886)], "class": "light", "kind": "car"},
 	{"id": "amelia_truck", "name": "Amelia's Truck", "model": "res://assets/cars/roster/amelia_truck.glb", "paint": Color(1.0, 0.812, 0.0), "paints": [Color(1.0, 0.812, 0.0), Color(0.278, 0.553, 0.851), Color(0.906, 0.902, 0.886)], "class": "heavy", "kind": "truck"},
-	{"id": "anthony_car", "name": "Anthony's Car", "model": "res://assets/cars/roster/anthony_car.glb", "paint": Color(0.715, 0.272, 0.000), "paints": [Color(0.715, 0.272, 0.000), Color(0.118, 0.184, 0.278), Color(0.851, 0.847, 0.820)], "class": "light", "kind": "car"},
+	# Anthony's car is the Fix-n-Go, ChatGPT's driver car (Oct 13; medium, Rauel's call; assets/models/vehicles/SOURCES.md).
+	{"id": "anthony_car", "name": "Fix-n-Go", "model": "res://assets/models/vehicles/anthony.glb", "paint": Color(0.715, 0.272, 0.000), "paints": [Color(0.715, 0.272, 0.000), Color(0.118, 0.184, 0.278), Color(0.851, 0.847, 0.820)], "class": "medium", "kind": "car"},
 	{"id": "anthony_truck", "name": "Anthony's Truck", "model": "res://assets/cars/roster/anthony_truck.glb", "paint": Color(0.715, 0.272, 0.000), "paints": [Color(0.715, 0.272, 0.000), Color(0.118, 0.184, 0.278), Color(0.851, 0.847, 0.820)], "class": "heavy", "kind": "truck"},
-	{"id": "casandra_car", "name": "Casandra's Car", "model": "res://assets/cars/roster/casandra_car.glb", "paint": Color(0.485, 0.000, 0.190), "paints": [Color(0.485, 0.000, 0.190), Color(0.078, 0.078, 0.090), Color(0.420, 0.180, 0.522)], "class": "light", "kind": "car"},
+	# Casandra's car is the Shot Caller, ChatGPT's driver car (Oct 13; medium, Rauel's call; assets/models/vehicles/SOURCES.md).
+	{"id": "casandra_car", "name": "Shot Caller", "model": "res://assets/models/vehicles/casandra.glb", "paint": Color(0.485, 0.000, 0.190), "paints": [Color(0.485, 0.000, 0.190), Color(0.078, 0.078, 0.090), Color(0.420, 0.180, 0.522)], "class": "medium", "kind": "car"},
 	{"id": "casandra_truck", "name": "Casandra's Truck", "model": "res://assets/cars/roster/casandra_truck.glb", "paint": Color(0.485, 0.000, 0.190), "paints": [Color(0.485, 0.000, 0.190), Color(0.078, 0.078, 0.090), Color(0.420, 0.180, 0.522)], "class": "heavy", "kind": "truck"},
-	{"id": "chase_car", "name": "Chase's Car", "model": "res://assets/cars/roster/chase_car.glb", "paint": Color(0.086, 0.260, 0.634), "paints": [Color(0.086, 0.260, 0.634), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	# Chase's car is the Silver Striker, ChatGPT's driver car (Oct 13; medium; assets/models/vehicles/SOURCES.md).
+	{"id": "chase_car", "name": "Silver Striker", "model": "res://assets/models/vehicles/chase.glb", "paint": Color(0.040, 0.110, 0.330), "paints": [Color(0.040, 0.110, 0.330), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car"},
 	{"id": "chase_truck", "name": "Chase's Truck", "model": "res://assets/cars/roster/chase_truck.glb", "paint": Color(0.680, 0.694, 0.722), "paints": [Color(0.680, 0.694, 0.722), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
-	{"id": "noah_car", "name": "Noah's Car", "model": "res://assets/cars/roster/noah_car.glb", "paint": Color(0.000, 0.506, 0.978), "paints": [Color(0.000, 0.506, 0.978), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	# Noah's car is the Bungler, ChatGPT's driver car (Oct 13; heavy, Rauel's call; assets/models/vehicles/SOURCES.md).
+	{"id": "noah_car", "name": "Bungler", "model": "res://assets/models/vehicles/noah.glb", "paint": Color(0.000, 0.506, 0.978), "paints": [Color(0.000, 0.506, 0.978), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
 	{"id": "noah_truck", "name": "Noah's Truck", "model": "res://assets/cars/roster/noah_truck.glb", "paint": Color(0.000, 0.506, 0.978), "paints": [Color(0.000, 0.506, 0.978), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
-	{"id": "olivia_car", "name": "Olivia's Car", "model": "res://assets/cars/roster/olivia_car.glb", "paint": Color(0.051, 0.527, 0.931), "paints": [Color(0.051, 0.527, 0.931), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	# Olivia's car is the Faxduntkare, ChatGPT's driver truck (Oct 13; heavy, Rauel's call; default paint dark metallic silver, his spec; assets/models/vehicles/SOURCES.md).
+	{"id": "olivia_car", "name": "Faxduntkare", "model": "res://assets/models/vehicles/olivia.glb", "paint": Color(0.560, 0.580, 0.610), "paints": [Color(0.560, 0.580, 0.610), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
 	{"id": "olivia_truck", "name": "Olivia's Truck", "model": "res://assets/cars/roster/olivia_truck.glb", "paint": Color(0.051, 0.527, 0.931), "paints": [Color(0.051, 0.527, 0.931), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
 	{"id": "samantha_car", "name": "Samantha's Car", "model": "res://assets/cars/roster/samantha_car.glb", "paint": Color(0.610, 0.112, 0.931), "paints": [Color(0.610, 0.112, 0.931), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
 	{"id": "samantha_truck", "name": "Samantha's Truck", "model": "res://assets/cars/roster/samantha_truck.glb", "paint": Color(0.610, 0.112, 0.931), "paints": [Color(0.610, 0.112, 0.931), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "truck"},
@@ -137,7 +147,13 @@ static func load_choice() -> int:
 	cfg.load(FILE)
 	var i := index_of(cfg.get_value("garage", "car", CARS[0].id))
 	paint = cfg.get_value("garage", "paint", Color(0, 0, 0, 0))
-	return i if i >= 0 else 0
+	# A saved car nobody drives any more (a driver's old truck, since Oct 13's
+	# one car per driver): start on your driver's car instead. The save itself
+	# is only rewritten when you next pick a car.
+	if i < 0 or not i in in_game():
+		var pool := pool_for(Roster.current())
+		return pool[0] if not pool.is_empty() else 0
+	return i
 
 
 static func choose(index: int) -> void:
