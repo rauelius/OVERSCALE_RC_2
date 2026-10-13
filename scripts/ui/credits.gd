@@ -47,6 +47,17 @@ func _ready() -> void:
 		"Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg (CC0)",
 		"Pines: Kenney Nature Kit (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
+	_section("3D models", [
+		"Battlesville specials, from Thingiverse:",
+		"Bee by Infalivia (CC BY)",
+		"Valentines Day Heart by kiteskitesyay (CC BY)",
+		"THWACK by Mr_MegaTronic (CC BY)",
+		"Hand by Teak (CC BY)",
+		"Ghost Family by mikekavouras (CC BY)",
+		"Singing Grasshopper by ESarrey (CC0)",
+		"Mosquito Like Model Rocket by albertk836 (CC BY-SA)",
+		"1\" potato gun ammo by AikoTheFox (CC BY-SA)",
+		"Auto Turret by sonicspeed17 (CC BY-SA)"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
 	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])
 	_section("Thanks for playing", ["Early access build. Tell us what you think!"])

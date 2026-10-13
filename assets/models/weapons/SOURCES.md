@@ -1,0 +1,25 @@
+# Battlesville special-weapon models: sources and licences
+
+All are 3D-print models from Thingiverse, collected by Rauel (Oct 12, 2026),
+turned into toy-coloured game models by `tools/weapons/build_weapon_models.py`
+(made Y-up and front -Z, reduced to 1.4k–7k triangles, recoloured, and for
+the grasshopper and turret, assembled from their print parts). Every credit
+line below is shown in the game's credits (`scripts/ui/credits.gd`).
+
+| File | Special | Source | Licence | Credit line |
+|---|---|---|---|---|
+| `bee.glb` | Amelia, Honey Bee | "Bee" by Infalivia, thingiverse.com/thing:6073920 | CC BY | Bee by Infalivia (CC BY) |
+| `heart.glb` | Tabitha, Black Heart | "Valentines Day Heart" by kiteskitesyay, thingiverse.com/thing:2789165 | CC BY | Valentines Day Heart by kiteskitesyay (CC BY) |
+| `hammer.glb` | Tyrone, Hammer Drop | "THWACK" by Mr_MegaTronic, thingiverse.com/thing:34404 | CC BY | THWACK by Mr_MegaTronic (CC BY) |
+| `hand.glb` | Casandra, Psychic Slam | "Hand" by Teak, thingiverse.com/thing:1680395 | CC BY | Hand by Teak (CC BY) |
+| `ghost.glb` | Wilson, Ghost Missile | "Ghost Family" by mikekavouras, thingiverse.com/thing:4635017 (the large ghost) | CC BY | Ghost Family by mikekavouras (CC BY) |
+| `hopper.glb` | Samantha, Hopper Drone | "Singing Grasshopper" by ESarrey, thingiverse.com/thing:1147055 (body halves and hind legs) | CC0 (public domain) | Singing Grasshopper by ESarrey (CC0), courtesy credit |
+| `rocket.glb` | Chase, Rocket Spread | "Mosquito Like Model Rocket" by albertk836, thingiverse.com/thing:724376 | CC BY-SA | Mosquito Like Model Rocket by albertk836 (CC BY-SA) |
+| `shell.glb` | Noah, Cannon Shell | "1\" potato gun ammo" by AikoTheFox, thingiverse.com/thing:3589837 (the 1.5 shell) | CC BY-SA | 1" potato gun ammo by AikoTheFox (CC BY-SA) |
+| `turret_base.glb`, `turret_head.glb` | Vincenzo, Auto-Turret | "Auto Turret" by sonicspeed17, thingiverse.com/thing:17073 | CC BY-SA | Auto Turret by sonicspeed17 (CC BY-SA) |
+
+**Share-alike:** the rocket, shell and turret files here are adaptations of CC BY-SA models, so these GLBs themselves are released under CC BY-SA 4.0 too. That covers only these model files, not the rest of the game.
+
+**Not used, and why** (checked Oct 12): MakerBot's Jewelry Hand, budrokas's Springy Grasshopper, nejcsever's Happy Ghosty, ThePrintingGoesEverOn's Tornado and DeltaX_F's MD-11 are all Non-Commercial; JonBoy470's tea-light ghost is a remix of an unnamed original. Olivia's tornado still needs a CC0/CC BY model; it keeps its procedural look until then.
+
+The source downloads aren't in the repo (the bee alone is a 100 MB print file). To rebuild, unpack them into one folder with these names: `Amelia bee`, `Tabithas heart`, `Tyrones Hammer`, `Chase Rockets`, `Noah Cannon Shell`, `Vincenzo Turret`, `Ghost Family`, `Hand by Teak`, `Singing Grasshopper` (each with its `files/` folder), then run `python3 -I tools/weapons/build_weapon_models.py <that folder> assets/models/weapons`.

@@ -135,12 +135,16 @@ static func _hammer(car: RCCar) -> void:
 	fwd = fwd.normalized()
 	var at := car.global_position + fwd * 5.0
 	var h := Node3D.new()
+	var toy := SpecialModels.make("hammer", 10.5)
+	if toy:
+		# Head at the far (-Z) end of the model: put it where the box head was.
+		toy.position = Vector3(0, 0, 10.5 * 0.5 - 1.3)
+		h.add_child(toy)
 	var head := MeshInstance3D.new()
 	var hb := BoxMesh.new()
 	hb.size = Vector3(4.0, 2.4, 2.4)
 	head.mesh = hb
 	head.material_override = Weapons.lit(Color(0.35, 0.36, 0.4), 0.3)
-	h.add_child(head)
 	var handle := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.35
@@ -150,7 +154,12 @@ static func _hammer(car: RCCar) -> void:
 	handle.material_override = Weapons.lit(Color(0.5, 0.32, 0.18), 0.8)
 	handle.position = Vector3(0, 0, 4.5)
 	handle.rotation.x = PI * 0.5
-	h.add_child(handle)
+	if toy == null:
+		h.add_child(head)
+		h.add_child(handle)
+	else:
+		head.free()
+		handle.free()
 	car.get_parent().add_child(h)
 	h.global_transform = Transform3D(Basis.looking_at(fwd, Vector3.UP) * Basis(Vector3.RIGHT, -PI * 0.5), at + Vector3.UP * 9.0)
 	var tw := h.create_tween()
@@ -188,11 +197,20 @@ static func _psychic(car: RCCar) -> void:
 	mark.material_override = m
 	car.get_parent().add_child(mark)
 	mark.global_position = at + Vector3.UP * 0.1
-	var hand := MeshInstance3D.new()
-	var hm := BoxMesh.new()
-	hm.size = Vector3(7, 1.4, 9)
-	hand.mesh = hm
-	hand.material_override = Weapons.lit(Color(0.75, 0.45, 1.0, 0.8), 0.3, 1.5)
+	var hand_mat := Weapons.lit(Color(0.75, 0.45, 1.0, 0.8), 0.3, 1.5)
+	var hand: Node3D = SpecialModels.make("hand", 10.0)
+	if hand:
+		hand_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		SpecialModels.tint(hand, hand_mat)
+		var flat := -car.global_basis.z
+		hand.rotation.y = atan2(-flat.x, -flat.z)   # fingers pointing the way she's driving
+	else:
+		var box := MeshInstance3D.new()
+		var hm := BoxMesh.new()
+		hm.size = Vector3(7, 1.4, 9)
+		box.mesh = hm
+		box.material_override = hand_mat
+		hand = box
 	car.get_parent().add_child(hand)
 	hand.global_position = at + Vector3.UP * 30.0
 	var tw := hand.create_tween()
@@ -240,6 +258,17 @@ class Seeker:
 		add_to_group("battle_targets")
 		_model = Node3D.new()
 		add_child(_model)
+		var toy := SpecialModels.make(kind, {"heart": 1.7, "bee": 2.2, "hopper": 2.6}[kind])
+		if toy:
+			_model.add_child(toy)
+			if kind == "heart":
+				var glow := OmniLight3D.new()
+				glow.light_color = Color(0.8, 0.0, 0.2)
+				glow.light_energy = 2.5
+				glow.omni_range = 6.0
+				add_child(glow)
+			Weapons.play_at(get_parent(), global_position, "drone_launch", -4.0)
+			return
 		var col: Color = {"heart": Color(0.1, 0.0, 0.05), "bee": Color(1.0, 0.8, 0.1), "hopper": Color(0.3, 0.75, 0.25)}[kind]
 		var body := MeshInstance3D.new()
 		var s := SphereMesh.new()
@@ -329,6 +358,8 @@ class Seeker:
 			global_position += _vel * delta
 			return
 		var to := target.global_position + Vector3.UP * 0.8 - global_position
+		if kind != "hopper" and Vector2(_vel.x, _vel.z).length() > 1.0:
+			_model.rotation.y = atan2(-_vel.x, -_vel.z)
 		match kind:
 			"heart":
 				_vel = _vel.lerp(to.normalized() * 34.0, 1.0 - exp(-3.0 * delta))
@@ -444,6 +475,16 @@ class Turret:
 		cs.shape = sh
 		cs.position.y = 0.8
 		add_child(cs)
+		var toy_base := SpecialModels.make("turret_base", 2.6)
+		var toy_head := SpecialModels.make("turret_head", 2.6)
+		if toy_base and toy_head:
+			add_child(toy_base)
+			_head = Node3D.new()
+			_head.position.y = SpecialModels.height(toy_base) * 0.8
+			add_child(_head)
+			_head.add_child(toy_head)
+			_settle()
+			return
 		var base := MeshInstance3D.new()
 		var bm := CylinderMesh.new()
 		bm.top_radius = 0.6
@@ -469,6 +510,9 @@ class Turret:
 		barrel.material_override = Weapons.lit(Color(0.15, 0.15, 0.15), 0.4)
 		barrel.position = Vector3(0, 0, -1.0)
 		_head.add_child(barrel)
+		_settle()
+
+	func _settle() -> void:
 		# Settle on the ground.
 		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 2.0, global_position + Vector3.DOWN * 5.0)
 		var ex: Array[RID] = [get_rid()]

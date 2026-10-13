@@ -75,6 +75,11 @@ func _ready() -> void:
 	match kind:
 		"gun":
 			_part(_box(Vector3(0.08, 0.08, 0.9)), Weapons.lit(Color(1.0, 0.85, 0.3), 0.3, 6.0))
+		"rocket" when _toy("rocket", 1.4):
+			var trail := Weapons.puffs(Color(0.8, 0.8, 0.8), 18, 0.5, 0.15)
+			trail.gravity = Vector3.UP
+			add_child(trail)
+			trail.emitting = true
 		"missile", "rear", "rocket", "homing":
 			var col := Color(0.9, 0.9, 0.92) if kind != "homing" else Color(0.9, 0.2, 0.15)
 			var s := 0.6 if kind == "rocket" else 1.0
@@ -84,6 +89,8 @@ func _ready() -> void:
 			trail.gravity = Vector3.UP
 			add_child(trail)
 			trail.emitting = true
+		"shell" when _toy("shell", 1.7):
+			_part(_sphere(0.75), Weapons.lit(Color(1.0, 0.4, 0.1, 0.25), 0.3, 2.0))
 		"shell":
 			_part(_sphere(0.55), Weapons.lit(Color(0.12, 0.12, 0.13), 0.3))
 			_part(_sphere(0.62), Weapons.lit(Color(1.0, 0.4, 0.1, 0.4), 0.3, 2.0))
@@ -91,7 +98,14 @@ func _ready() -> void:
 			var m := Weapons.lit(Color(0.5, 0.95, 1.0), 0.2, 4.0)
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.albedo_color.a = 0.6
-			_part(_sphere(0.6), m)
+			var g := SpecialModels.make("ghost", 1.6)
+			if g:
+				SpecialModels.tint(g, m)
+				_model.add_child(g)
+				for sx: float in [-0.25, 0.25]:   # two little eyes, looking the way it flies
+					_part(_sphere(0.12), Weapons.lit(Color(0.02, 0.05, 0.08), 0.4), Vector3(sx, 0.25, -0.62))
+			else:
+				_part(_sphere(0.6), m)
 			var l := OmniLight3D.new()
 			l.light_color = Color(0.5, 0.95, 1.0)
 			l.light_energy = 2.0
@@ -99,6 +113,14 @@ func _ready() -> void:
 			add_child(l)
 	if kind != "gun":
 		Weapons.play_at(get_parent(), global_position, "drone_launch" if kind != "shell" else "hammer_swing", -6.0)
+
+
+## Adds a special's toy model (SpecialModels) if it exists; true if it did.
+func _toy(k: String, size: float) -> bool:
+	var t := SpecialModels.make(k, size)
+	if t:
+		_model.add_child(t)
+	return t != null
 
 
 func _part(mesh: Mesh, mat: Material, pos := Vector3.ZERO) -> void:
