@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pien3y3253c1"
-path="res://.godot/imported/olivia_Dark_Pixie_Hair.png-6cc373482ba047c7ab3f181ee9826254.ctex"
+uid="uid://b2sldrbkgjtkn"
+path="res://.godot/imported/olivia_Rich_Brown_Pixie.png-2428c5faaf195768d80df157c0ec3228.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2cfe1e49554b14e1097268877313bd7d"
+"md5": "a5769152939d1822c7267b1e19c294c6"
 }
 
 [deps]
 
-source_file="res://assets/models/characters/olivia_Dark_Pixie_Hair.png"
-dest_files=["res://.godot/imported/olivia_Dark_Pixie_Hair.png-6cc373482ba047c7ab3f181ee9826254.ctex"]
+source_file="res://assets/models/characters/olivia_Rich_Brown_Pixie.png"
+dest_files=["res://.godot/imported/olivia_Rich_Brown_Pixie.png-2428c5faaf195768d80df157c0ec3228.ctex"]
 
 [params]
 
