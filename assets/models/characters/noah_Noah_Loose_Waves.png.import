@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwec4c2kfq1cq"
-path="res://.godot/imported/noah_Noah_Brown_Curls.png-02876dc9ac070b0fad8ba505ebf98bf3.ctex"
+uid="uid://bmylx5i5y4w8l"
+path="res://.godot/imported/noah_Noah_Loose_Waves.png-d50b77c21ec54230110161c7c972ea43.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c192aecea93f8edb02f4ff6e5523de5d"
+"md5": "dd2e8a74d70fc221b3b25a18e31f870a"
 }
 
 [deps]
 
-source_file="res://assets/models/characters/noah_Noah_Brown_Curls.png"
-dest_files=["res://.godot/imported/noah_Noah_Brown_Curls.png-02876dc9ac070b0fad8ba505ebf98bf3.ctex"]
+source_file="res://assets/models/characters/noah_Noah_Loose_Waves.png"
+dest_files=["res://.godot/imported/noah_Noah_Loose_Waves.png-d50b77c21ec54230110161c7c972ea43.ctex"]
 
 [params]
 
