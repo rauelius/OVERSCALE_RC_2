@@ -32,7 +32,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 | File | Car | Source | Licence |
 |---|---|---|---|
 | `amelia.glb`, `amelia_Paint_Damage.png`, `amelia_Glass_Cracked.png` | **Bee Mobile**, Amelia's car (name from Rauel's package, "Amelia_Bee_Mobile"; concept `design/concepts/cars/amelia_bee_mobile.png`) | Second version, delivered by Rauel Oct 13, 2026 (replaces the first, which is in the git history): an original bee-themed micro pickup with big fender arches, modelled from scratch in Blender 4.5 from `claude/car-sheet-amelia.md` and the concept. Made with ChatGPT like the other driver cars (assumed from the package; **confirm with Rauel**). No wheels, driver or lettering in the model. The editable .blend, renders and build scripts are in Rauel's "Amelia_Bee_Mobile_Package.zip". | CC0 1.0 (the package README dedicates the model, textures and build code to CC0; the concept art it copies is Rauel's and isn't covered) |
-| `anthony.glb`, `anthony_Paint_Damage.png`, `anthony_Glass_Cracked.png` | **Fix-n-Go**, Anthony's muscle workshop van (name from Rauel's package, "anthony-fix-n-go") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-anthony.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "anthony-fix-n-go.zip". | CC0 1.0 |
+| `anthony.glb`, `anthony_Paint_Damage.png`, `anthony_Glass_Cracked.png` | **Fix-n-Go**, Anthony's muscle workshop van (name from Rauel's package, "Anthony_Fix_n_Go"; concept `design/concepts/cars/anthony_fix_n_go.png`) | Second version, delivered by Rauel Oct 13, 2026 (replaces the first, which is in the git history): modelled from scratch in Blender 4.5 from `claude/car-sheet-anthony.md` and the concept, by the same maker as the new Bee Mobile (ChatGPT, assumed; **confirm with Rauel**). No wheels, driver, badges or lettering. The .blend, renders and build scripts are in Rauel's "Anthony_Fix_n_Go_Package.zip". | CC0 1.0 (the package README dedicates the model, textures and build code to CC0; the concept art it copies is Rauel's and isn't covered) |
 | `casandra.glb`, `casandra_Paint_Damage.png`, `casandra_Glass_Cracked.png` | **Shot Caller**, Casandra's celestial open-wheel coupé (name from Rauel's package, "Casandra_Shot_Caller") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-casandra.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Casandra_Shot_Caller_Package.zip". | CC0 1.0 |
 | `chase.glb`, `chase_Paint_Damage.png`, `chase_Glass_Cracked.png` | **Silver Striker**, Chase's rally coupé-crossover (name from Rauel's package, "Chase_Silver_Striker") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-chase.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Chase_Silver_Striker_Package.zip". | CC0 1.0 |
 | `noah.glb`, `noah_Paint_Damage.png`, `noah_Glass_Cracked.png` | **Bungler**, Noah's puffy monster step van (name from Rauel's package, "Noah_Bungler") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-noah.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Noah_Bungler_Package.zip". | CC0 1.0 |
@@ -56,17 +56,17 @@ Second version (Oct 13, 2026). Rauel: the drivers don't go in the cars, so the s
 
 ### Fix-n-Go (Anthony), notes for the code session
 
-- **Class:** medium (Rauel's decision; the `anthony_car` slot was changed from light to medium on Oct 13). Garage paints: burnt orange, navy and off-white.
-- **Size:** built in metres (4.38 m long), scaled by 0.2284 to 1.0 long × 0.49 wide × 0.44 tall (0.52 with the roof rack and spare). Front −Z. 34,352 triangles; no wheels or suspension in the model.
-- **Pivots** (direct children; clips 0.6 s, the side door 0.8 s; extras give `hinge_axis` and `open_angle_deg`, or `slide_axis` and `slide_distance`):
-  - `Door_L` and `Door_R` (Y, ∓72°)
-  - `Side_Door` (slides along Z; its translation keys were rescaled with the car)
-  - `Hood` (X, 72°; the supercharger stays on the engine)
-  - `Trunk_L` and `Trunk_R` (Y, ∓100°)
-- **Breakable nodes:** `Bumper_F`, `Bumper_R`, `Mirror_L/R` (children of the doors, so they open with them), `Blower_Scoop`, `Roof_Rack`, `Side_Pipe_L/R`.
-- **Materials:** Paint (orange upper body), Accent (navy lower), Pinstripe, Steel, Chrome, Trim, Glass, Lights, Rear_Lights, Interior, Bench, Workshop, Toolbox, Engine.
-- **Checked** in the RC rig with `tools/tests/vehicle_shot.gd` (CONFIRMED by render): paint recolours, the navy and pinstripe stay, every part opens, and the dents work.
-- **Legal look:** no all-black paint, no black/grey two-tone with a stripe, no roof spoiler, and no four-lamp nose; it reads as its own design.
+Second version (Oct 13, 2026); no driver goes in it.
+
+- **Class:** medium. **Garage paints:** burnt orange, navy and off-white, as before (the slot is unchanged).
+- **Size:** built in metres (4.31 m long), scaled by 0.2322 to 1.0 long × 0.52 wide × 0.53 tall. Front −Z; the van sits 0.53 forward and 0.47 back of the origin. 38,834 triangles; no wheels or suspension in the model.
+- **Prepared with** `tools/vehicles/prepare_vehicle.py`, no `--drop`; its `Body` node became `Main_Body` (see the Bee Mobile). The sliding door's translation keys were rescaled with the van.
+- **Wheels:** the hubs mark the arches (0.57 m, scale 0.132 after scaling), so RCRig gives it big tyres, about Faxduntkare size.
+- **Pivots** (direct children; clips 0.6 s; extras give `hinge_axis` and `open_angle_deg`, or `slide_axis` and `slide_distance`): `Door_L`, `Door_R` (Y, ∓65°), `Hood` (X, 66°; the supercharger stays on the engine), `Rear_Door_L`, `Rear_Door_R` (Y, ∓135°), `Sliding_Door_L` (slides back along Z).
+- **Breakable parts:** `Supercharger`, the bumpers, mirrors, fenders, lights, side pipes and roof-rack pieces, and `Roof_Spare`.
+- **Dents:** `Main_Body` has `Dent_Front/Rear/Left/Right/Top`; each of the six opening panels has `Dent`.
+- **Materials:** Paint (the orange upper body only), Navy, Pinstripe, Chrome, Steel, Trim, Glass, Lights, Amber, Red, Interior, Spare_Rubber, Straps, Pegboard, Workbench, Toolbox_Red, Vice_Blue.
+- **Checked** in the RC rig through the garage with `tools/tests/vehicle_shot.gd`.
 
 ### Shot Caller (Casandra), notes for the code session
 
