@@ -6,7 +6,7 @@ extends Control
 ## Demo builds are exported with the "demo" feature tag (or run the game
 ## with `-- --demo` to preview it).
 static func is_demo() -> bool:
-	return OS.has_feature("demo") or "--demo" in OS.get_cmdline_user_args()
+	return Edition.is_demo()
 
 
 var _backdrop: GarageBackdrop
@@ -25,8 +25,7 @@ static var _last_main := 0
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Players.lock_menus_to(null)
-	if is_demo():
-		DisplayServer.window_set_title("Pocket Racing - Demo")
+	DisplayServer.window_set_title("Pocket Racing - Demo" if is_demo() else "Pocket Racing (Early Access)")
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
 	var d := Roster.current()
@@ -72,9 +71,8 @@ func _ready() -> void:
 	credit.offset_top = -40
 	credit.offset_right = -24
 	credit.offset_bottom = -14
-	if is_demo():
-		var note := PRUI.label(self, "Demo build. \"Pocket Racing\" is a working title.", 16, "medium", Color(1, 1, 1, 0.55))
-		note.position = Vector2(44, 836)
+	var note := PRUI.label(self, ("Free demo: the first cup and two levels of each mode.  v%s" if is_demo() else "Early Access: still growing, and your feedback shapes it.  v%s") % Edition.version(), 16, "medium", Color(1, 1, 1, 0.55))
+	note.position = Vector2(44, 836)
 
 	var music := get_node_or_null("/root/Music")
 	if music:
@@ -84,7 +82,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--race="):
 			var t := TrackCatalog.find(arg.trim_prefix("--race="))
-			if not t.is_empty() and TrackCatalog.is_built(t):
+			if not t.is_empty() and TrackCatalog.is_built(t) and Edition.track_allowed(t.id):
 				RaceSetup.mode = "race"
 				get_tree().change_scene_to_file.call_deferred(TrackCatalog.scene_path(t))
 

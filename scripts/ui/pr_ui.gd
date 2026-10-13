@@ -100,9 +100,8 @@ static func logo(parent: Node, pos: Vector2, scale := 1.0) -> Control:
 	b.position = Vector2(96, 56) * scale
 	var t := label(c, "1/18 SCALE  //  FULL-SIZE ATTITUDE", int(19 * scale), "heavy", Color(1, 1, 1, 0.75))
 	t.position = Vector2(30, 140) * scale
-	if Engine.has_singleton("_") or OS.has_feature("demo") or "--demo" in OS.get_cmdline_user_args():
-		var d := label(c, "DEMO", int(22 * scale), "heavy", AMBER)
-		d.position = Vector2(318, 8) * scale
+	var d := label(c, Edition.tag(), int(22 * scale), "heavy", AMBER)
+	d.position = Vector2(318, 8) * scale
 	return c
 
 

@@ -64,7 +64,12 @@ func start(index: int) -> void:
 
 func is_built(index: int) -> bool:
 	var sc := str(entries[index].get("scene", ""))
-	return sc != "" and ResourceLoader.exists(sc)
+	return sc != "" and ResourceLoader.exists(sc) and not is_locked(index)
+
+
+## In the Demo, levels from the full game are shown but locked.
+func is_locked(index: int) -> bool:
+	return not Edition.level_allowed(art, str(entries[index].id))
 
 
 func logo_of(id: String) -> Texture2D:
@@ -196,7 +201,7 @@ func _make_card(parent: Node, index: int) -> Button:
 	var num := PRUI.label(b, str(index + 1), 16, "display", PRUI.AMBER)
 	num.position = Vector2(10, 4)
 	if not built:
-		PRUI.tab(b, "COMING SOON", Vector2(CARD.x - 124, CARD.y - 30), 13)
+		PRUI.tab(b, "FULL GAME" if is_locked(index) else "COMING SOON", Vector2(CARD.x - 124, CARD.y - 30), 13)
 	b.pressed.connect(func(): _try_start(index))
 	b.focus_entered.connect(func(): _show(index))
 	return b
@@ -252,9 +257,9 @@ func _show(index: int) -> void:
 	_logo.modulate = Color.WHITE if built else Color(0.6, 0.6, 0.65)
 	_name.text = str(e.name).to_upper()
 	_sub.text = str(e.get("sub", ""))
-	_info.text = str(e.get("info", "")) if built else "In the works."
+	_info.text = str(e.get("info", "")) if built else ("In the full game." if is_locked(index) else "In the works.")
 	_count.text = "%d OF %d" % [index + 1, entries.size()]
-	_go.text = "PRESS A TO START  »" if built else "COMING SOON"
+	_go.text = "PRESS A TO START  »" if built else ("IN THE FULL GAME" if is_locked(index) else "COMING SOON")
 
 
 func _try_start(index: int) -> void:

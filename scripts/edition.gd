@@ -1,0 +1,44 @@
+class_name Edition
+extends RefCounted
+## Which build this is: the Early Access game (everything) or the free Demo.
+## The Demo is exported with the "demo" feature tag (export preset
+## "Windows Demo"); `-- --demo` previews it from the editor.
+##
+## Demo content (Rauel, Oct 12): the first Grand Prix (Initiate Cup) and its
+## five tracks, the first two Battlesville arenas, the first two Basher
+## Parks, and Soc-Car's one arena. Everything else shows on the select
+## screens, darkened, with a FULL GAME tag.
+
+const DEMO_CUPS := ["initiate"]
+const DEMO_TRACKS := ["berlin_turnpike", "backyard_canyon", "clintons_crossing", "hammonasset_beach", "meriden_square"]
+const DEMO_LEVELS := {
+	"battle": ["rooftop", "missile_site"],
+	"basher": ["airport", "high_school"],
+	"soccar": ["trinity_stadium"],
+}
+
+## The version (project.godot application/config/version), shown on the menu.
+static func version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", "0.1.0"))
+
+
+static func is_demo() -> bool:
+	return OS.has_feature("demo") or "--demo" in OS.get_cmdline_user_args()
+
+
+## "DEMO" or "EARLY ACCESS": the tag on the logo.
+static func tag() -> String:
+	return "DEMO" if is_demo() else "EARLY ACCESS"
+
+
+static func track_allowed(id: String) -> bool:
+	return not is_demo() or id in DEMO_TRACKS
+
+
+static func cup_allowed(id: String) -> bool:
+	return not is_demo() or id in DEMO_CUPS
+
+
+## art: "battle", "basher" or "soccar" (ModeSelect.art).
+static func level_allowed(art: String, id: String) -> bool:
+	return not is_demo() or id in DEMO_LEVELS.get(art, [])

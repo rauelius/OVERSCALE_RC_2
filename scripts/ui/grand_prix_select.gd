@@ -11,6 +11,7 @@ var _bg: TextureRect
 var _name: Label
 var _blurb: Label
 var _best: Label
+var _go_l: Label
 var _tracks: Control
 var _selected := 0
 static var last_selected := 0
@@ -62,6 +63,10 @@ func _ready() -> void:
 		var best := GrandPrix.best_rank(i)
 		var tag := PRUI.label(b, ("%s TROPHY" % GrandPrix.trophy_name(best)) if best >= 1 and best <= 3 else ("BEST: %s" % RaceHUD.ordinal(best).to_upper() if best > 0 else "NOT RACED YET"), 17, "heavy", _trophy_color(best) if best >= 1 and best <= 3 else PRUI.DIM)
 		tag.position = Vector2(20, 56)
+		if not Edition.cup_allowed(str(c.id)):
+			nm.modulate = Color(0.55, 0.55, 0.6)
+			tag.text = "IN THE FULL GAME"
+			tag.modulate = PRUI.AMBER
 		var idx := i
 		b.pressed.connect(func(): _start(idx))
 		b.focus_entered.connect(func(): _show(idx))
@@ -86,9 +91,9 @@ func _ready() -> void:
 	go.add_theme_stylebox_override("panel", PRUI.box(PRUI.ORANGE, Color(1, 0.8, 0.5, 0.6), 1, PRUI.SKEW, 3))
 	go.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(go)
-	var go_l := PRUI.label(go, "PRESS A TO START  »", 28, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	go_l.size = Vector2(430, 52)
-	go_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_go_l = PRUI.label(go, "PRESS A TO START  »", 28, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_go_l.size = Vector2(430, 52)
+	_go_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	PRUI.hint_bar(self, [PRUI.A + ["Start cup"], PRUI.B + ["Back"]])
 
 	_selected = clampi(last_selected, 0, _cups.size() - 1)
@@ -105,6 +110,8 @@ func _show(i: int) -> void:
 	var c: Dictionary = GrandPrix.CUPS[i]
 	_name.text = str(c.name).to_upper()
 	_blurb.text = str(c.blurb)
+	if _go_l:
+		_go_l.text = "PRESS A TO START  »" if Edition.cup_allowed(str(c.id)) else "IN THE FULL GAME"
 	var best := GrandPrix.best_rank(i)
 	_best.text = ("BEST: %s" % RaceHUD.ordinal(best).to_upper()) if best > 0 else ""
 	_best.modulate = _trophy_color(best) if best >= 1 and best <= 3 else Color.WHITE
@@ -132,6 +139,9 @@ func _show(i: int) -> void:
 
 
 func _start(i: int) -> void:
+	if not Edition.cup_allowed(str(GrandPrix.CUPS[i].id)):
+		Music.play_sfx("deny")
+		return
 	last_selected = i
 	GrandPrix.start(i)
 	var t := TrackCatalog.find(GrandPrix.track_id())

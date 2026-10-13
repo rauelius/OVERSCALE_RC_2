@@ -112,12 +112,12 @@ func _ready() -> void:
 
 
 func _make_card(t: Dictionary, index: int) -> Button:
-	var built := TrackCatalog.is_built(t)
+	var built := TrackCatalog.is_built(t) and Edition.track_allowed(t.id)
 	var b := PRUI.card(_grid, CARD_SIZE)
 	var pic := PRUI.picture(b, TrackCatalog.thumbnail(t), Rect2(5, 5, CARD_SIZE.x - 10, 84))
 	if not built:
 		pic.modulate = Color(0.35, 0.35, 0.4)
-		PRUI.tab(b, "COMING SOON", Vector2(CARD_SIZE.x - 124, 6), 13)
+		PRUI.tab(b, "FULL GAME" if not Edition.track_allowed(t.id) else "COMING SOON", Vector2(CARD_SIZE.x - 124, 6), 13)
 	var nm := TrackCatalog.card_name(t).to_upper()
 	var name_l := PRUI.label(b, nm, 20 if nm.length() <= 15 else (18 if nm.length() <= 19 else 16), "display")
 	name_l.position = Vector2(10, 90)
@@ -179,7 +179,7 @@ func _build_detail() -> void:
 func _show(index: int) -> void:
 	_selected = index
 	var t: Dictionary = TrackCatalog.TRACKS[index]
-	var built := TrackCatalog.is_built(t)
+	var built := TrackCatalog.is_built(t) and Edition.track_allowed(t.id)
 	_bg.texture = TrackCatalog.thumbnail(t)
 	_bg.modulate = Color.WHITE if built else Color(0.4, 0.4, 0.45)
 	_detail_name.text = str(t.name).to_upper()
@@ -200,12 +200,12 @@ func _show(index: int) -> void:
 		_detail_go.text = "PRESS A TO %s  »" % ("RACE" if RaceSetup.mode == "race" else "START")
 	else:
 		_detail_times.text = ""
-		_detail_go.text = "COMING SOON"
+		_detail_go.text = "IN THE FULL GAME" if not Edition.track_allowed(t.id) else "COMING SOON"
 
 
 func _start(index: int) -> void:
 	var t: Dictionary = TrackCatalog.TRACKS[index]
-	if not TrackCatalog.is_built(t):
+	if not TrackCatalog.is_built(t) or not Edition.track_allowed(t.id):
 		Music.play_sfx("deny")
 		return
 	last_selected = index

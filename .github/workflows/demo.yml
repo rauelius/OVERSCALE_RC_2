@@ -1,7 +1,9 @@
-# Builds the Windows demo and attaches it to a GitHub release as one ZIP.
+# Builds the two Windows builds and attaches both to one GitHub release:
+#   PocketRacing_EarlyAccess_Windows.zip  (the whole game; preset "Windows Early Access")
+#   PocketRacing_Demo_Windows.zip         (free demo; preset "Windows Demo", see scripts/edition.gd)
 # Runs when a tag starting with "demo-" is pushed (or by hand from the
-# Actions tab: "Windows demo" -> "Run workflow").
-name: Windows demo
+# Actions tab: "Windows builds" -> "Run workflow").
+name: Windows builds
 
 on:
   push:
@@ -38,18 +40,22 @@ jobs:
           ./godot --headless --path . --import || true
           ./godot --headless --path . --import || true
 
-      - name: Export Windows
+      - name: Export Windows (Early Access and Demo)
         run: |
-          mkdir -p build/windows
-          ./godot --headless --path . --export-release "Windows Desktop" build/windows/PocketRacing.exe
-          ls -la build/windows
+          mkdir -p build/windows build/windows_demo
+          ./godot --headless --path . --export-release "Windows Early Access" build/windows/PocketRacing.exe
+          ./godot --headless --path . --export-release "Windows Demo" build/windows_demo/PocketRacing.exe
+          ls -la build/windows build/windows_demo
 
       - name: Package
         run: |
-          mkdir -p pkg/PocketRacing_Demo
-          cp build/windows/PocketRacing.exe pkg/PocketRacing_Demo/
+          mkdir -p pkg/PocketRacing pkg/PocketRacing_Demo
+          cp build/windows/PocketRacing.exe pkg/PocketRacing/
+          cp demo/* pkg/PocketRacing/
+          cp build/windows_demo/PocketRacing.exe pkg/PocketRacing_Demo/
           cp demo/* pkg/PocketRacing_Demo/
           cd pkg
+          zip -9 -r ../PocketRacing_EarlyAccess_Windows.zip PocketRacing
           zip -9 -r ../PocketRacing_Demo_Windows.zip PocketRacing_Demo
           ls -la ..
 
@@ -64,11 +70,14 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "Pocket Racing - Demo (${{ env.DEMO_TAG }})"
+          name: "Pocket Racing builds (${{ env.DEMO_TAG }})"
           tag_name: ${{ env.DEMO_TAG }}
           target_commitish: ${{ github.sha }}
           prerelease: true
           body: |
-            Windows demo. Download **PocketRacing_Demo_Windows.zip** below, unzip it, and run PocketRacing.exe.
-            "Pocket Racing" is a working title, not the final name of the game.
-          files: PocketRacing_Demo_Windows.zip
+            Two Windows builds:
+            - **PocketRacing_EarlyAccess_Windows.zip**: the whole game (Early Access). Unzip and run PocketRacing.exe.
+            - **PocketRacing_Demo_Windows.zip**: the free demo (the Initiate Cup and its five tracks, two Battlesville arenas, two Basher Parks, Soc-Car). Unzip and run PocketRacing.exe.
+          files: |
+            PocketRacing_EarlyAccess_Windows.zip
+            PocketRacing_Demo_Windows.zip

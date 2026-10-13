@@ -207,7 +207,8 @@ func _ready() -> void:
 	_button(buttons, "Reset controls", func():
 		_S.reset_controls()
 		_refresh())
-	if _from_main:
+	# The Test Arena is a dev tool: only from the editor, or a build run with `-- --dev`.
+	if _from_main and (not OS.has_feature("template") or "--dev" in OS.get_cmdline_user_args()):
 		_button(buttons, "Test Arena", func():
 			_S.save_settings()
 			get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))
