@@ -134,12 +134,12 @@ func _test_input() -> void:
 	lanes.pressed_lane(_key(KEY_D, false))
 	_check(lanes.pressed_lane(_key(KEY_SPACE, true)) == 2 and lanes.pressed_lane(_key(KEY_K, true)) == 4, "input: Space = lane 3, K = lane 5")
 	lanes.release_all()   # Space and K above are still held
-	var pad_names := ["LB", "D-pad right", "A", "RB", "B"]
+	var pad_names := ["LB", "D-pad right", "X", "RB", "B"]
 	for i in RhythmInput.PAD_BUTTONS.size():
 		_check(lanes.pressed_lane(_pad(RhythmInput.PAD_BUTTONS[i], true)) == i, "input: %s = lane %d" % [pad_names[i], i + 1])
 		lanes.pressed_lane(_pad(RhythmInput.PAD_BUTTONS[i], false))
 	_check(lanes.pressed_lane(_pad(JOY_BUTTON_LEFT_SHOULDER, true)) == 0 and lanes.pressed_lane(_pad(JOY_BUTTON_LEFT_SHOULDER, true)) == -1, "input: holding LB doesn't repeat")
-	_check(lanes.pressed_lane(_pad(JOY_BUTTON_X, true)) == -1 and lanes.pressed_lane(_trigger(JOY_AXIS_TRIGGER_LEFT, 1.0)) == -1, "input: X and the triggers aren't lanes")
+	_check(lanes.pressed_lane(_pad(JOY_BUTTON_A, true)) == -1 and lanes.pressed_lane(_trigger(JOY_AXIS_TRIGGER_LEFT, 1.0)) == -1, "input: A and the triggers aren't lanes")
 	_check(lanes.pressed_lane(_key(KEY_W, true)) == -1, "input: other keys ignored")
 
 

@@ -40,7 +40,7 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	PRUI.label(self, "TIMING CALIBRATION", 56, "display", Color.WHITE).position = Vector2(80, 50)
-	var intro := PRUI.label(self, "Tap any lane button (D F Space J K, or LB, D-pad right, A, RB, B) right on each click. Listen, don't watch: the circle is only a guide. Use the speakers or headphones you'll play with.", 24, "body", PRUI.DIM)
+	var intro := PRUI.label(self, "Tap any lane button (D F Space J K, or LB, D-pad right, X, RB, B) right on each click. Listen, don't watch: the circle is only a guide. Use the speakers or headphones you'll play with.", 24, "body", PRUI.DIM)
 	intro.position = Vector2(84, 128)
 	intro.size = Vector2(1430, 70)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

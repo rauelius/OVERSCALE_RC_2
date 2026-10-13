@@ -3,7 +3,7 @@ extends RefCounted
 ## The five lane buttons (Rauel, Oct 13, 2026; pad layout changed after
 ## his first try):
 ##   keyboard  D   F             Space  J   K
-##   pad       LB  D-pad right   A      RB  B
+##   pad       LB  D-pad right   X      RB  B
 ##
 ## The actions are added at run time, only if project.godot doesn't already
 ## have them, so the branch leaves project.godot alone. At merge they move
@@ -17,8 +17,8 @@ extends RefCounted
 
 const ACTIONS: Array[String] = ["rhythm_lane_1", "rhythm_lane_2", "rhythm_lane_3", "rhythm_lane_4", "rhythm_lane_5"]
 const KEY_NAMES: Array[String] = ["D", "F", "SPACE", "J", "K"]
-const PAD_NAMES: Array[String] = ["LB", "D-RIGHT", "A", "RB", "B"]
-const PAD_BUTTONS: Array[JoyButton] = [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_B]
+const PAD_NAMES: Array[String] = ["LB", "D-RIGHT", "X", "RB", "B"]
+const PAD_BUTTONS: Array[JoyButton] = [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_B]
 const DEADZONE := 0.5
 
 var _held := PackedByteArray([0, 0, 0, 0, 0])
