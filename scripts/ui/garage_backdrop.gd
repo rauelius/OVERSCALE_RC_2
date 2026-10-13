@@ -18,11 +18,13 @@ var _shown := ""
 var _driver: GarageDriver
 var _driver_id := ""
 var _loading := ""                ## a driver model loading in the background
+var _platform: Array[Node3D] = []  ## the floor disc and its ring
 ## How tall a driver stands next to the 1.25 m car. The cars are built at
 ## about 4.6 m, so true to life would be 0.48 m; but the RC tyres lift every
 ## car well above the real thing, and at 0.48 the driver only reached its
-## beltline, so they stand a little taller (Oct 13).
-const DRIVER_HEIGHT := 0.6
+## beltline, so they stand taller: 0.6, then 0.8 (Oct 13, Rauel: Amelia
+## "looks too small"; every driver shares this height).
+const DRIVER_HEIGHT := 0.8
 
 
 func _ready() -> void:
@@ -80,6 +82,7 @@ func _ready() -> void:
 	floor.material_override = fm
 	floor.position.y = -0.011
 	_vp.add_child(floor)
+	_platform.append(floor)
 	var ring := MeshInstance3D.new()
 	var tor := TorusMesh.new()
 	tor.inner_radius = 1.03
@@ -93,6 +96,7 @@ func _ready() -> void:
 	ring.material_override = rm
 	ring.scale = Vector3(1, 0.3, 1)
 	_vp.add_child(ring)
+	_platform.append(ring)
 	_spin = Node3D.new()
 	_vp.add_child(_spin)
 	# A soft light from the front left for the garage's driver (their faces
@@ -115,6 +119,12 @@ func _ready() -> void:
 ## Camera placement: "menu" (big, right of centre), "garage" (centred),
 ## "side" (smaller, for screens with lots of UI).
 func frame(kind: String) -> void:
+	# The garage's platform is bigger, so the driver beside the car stands on
+	# it (Oct 13, Rauel).
+	var k := 1.25 if kind == "garage" else 1.0
+	for n in _platform:
+		n.scale.x = k   # (y stays: the ring is flattened)
+		n.scale.z = k
 	match kind:
 		"garage":
 			# (Further back since Oct 13: the turning car and its driver, who

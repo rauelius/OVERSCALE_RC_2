@@ -31,7 +31,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 
 | File | Car | Source | Licence |
 |---|---|---|---|
-| `amelia.glb`, `amelia_Paint_Damage.png`, `amelia_Glass_Cracked.png` | **Bee Mobile**, Amelia's car (name from Rauel's package, "Amelia_Bee_Mobile"; concept `design/concepts/cars/amelia_bee_mobile.png`) | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-amelia.md`: an original bee-themed micro pickup, modelled from scratch in Blender. The editable .blend, ChatGPT's own renders and a seated-Amelia fit check are in Rauel's "Amelia_Bee_Mobile_Package.zip". | CC0 1.0 (ChatGPT's original work, released CC0) |
+| `amelia.glb`, `amelia_Paint_Damage.png`, `amelia_Glass_Cracked.png` | **Bee Mobile**, Amelia's car (name from Rauel's package, "Amelia_Bee_Mobile"; concept `design/concepts/cars/amelia_bee_mobile.png`) | Second version, delivered by Rauel Oct 13, 2026 (replaces the first, which is in the git history): an original bee-themed micro pickup with big fender arches, modelled from scratch in Blender 4.5 from `claude/car-sheet-amelia.md` and the concept. Made with ChatGPT like the other driver cars (assumed from the package; **confirm with Rauel**). No wheels, driver or lettering in the model. The editable .blend, renders and build scripts are in Rauel's "Amelia_Bee_Mobile_Package.zip". | CC0 1.0 (the package README dedicates the model, textures and build code to CC0; the concept art it copies is Rauel's and isn't covered) |
 | `anthony.glb`, `anthony_Paint_Damage.png`, `anthony_Glass_Cracked.png` | **Fix-n-Go**, Anthony's muscle workshop van (name from Rauel's package, "anthony-fix-n-go") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-anthony.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "anthony-fix-n-go.zip". | CC0 1.0 |
 | `casandra.glb`, `casandra_Paint_Damage.png`, `casandra_Glass_Cracked.png` | **Shot Caller**, Casandra's celestial open-wheel coupé (name from Rauel's package, "Casandra_Shot_Caller") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-casandra.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Casandra_Shot_Caller_Package.zip". | CC0 1.0 |
 | `chase.glb`, `chase_Paint_Damage.png`, `chase_Glass_Cracked.png` | **Silver Striker**, Chase's rally coupé-crossover (name from Rauel's package, "Chase_Silver_Striker") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-chase.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Chase_Silver_Striker_Package.zip". | CC0 1.0 |
@@ -42,25 +42,17 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 
 ### Bee Mobile (Amelia), notes for the code session
 
-- **Class:** light.
-- **Garage paints:** yellow, blue and off-white, as now.
-- **Size:** 1.0 long × 0.57 wide × 0.59 tall, front −Z, tyres on y = 0. 23,404 triangles in the scene once the model's wheels and suspension are removed.
-- **Prepared with** `--drop "Shock_*,Suspension_Arm_*"`. Those were ChatGPT's own little arms and shocks, hidden behind the RC rig's.
-- **Wheels:** the hub scale is 0.119, so RCRig gives it light-class knobby tyres. **Rauel (Oct 13): the tyres are the same for every car, the RC rig's, so model wheels are never used.** ChatGPT's cream-rim toy wheels stay only in Rauel's package.
-- **Parts and nodes:**
-  - Pivots, all direct children of the root, each with its `<Part>_Open` clip (0.6 s) and `extras` holding `hinge_axis` and `open_angle_deg`: `Door_L`, `Door_R` (Y, 65°), `Hood` (X, 70°), `Trunk` (the striped bed lid, X, 80°).
-  - Breakable nodes: `Bumper_F`, `Bumper_R`, `Mirror_L/R`, `Antenna_L/R`, `Wings`, `Hitch`.
-  - Lights: `Headlight_L/R`, with `*_Housing` and `*_Chrome_Rim` behind them.
-  - Seats and steering: `Seat_Driver` and `Seat_Passenger` (hip points, facing −Z), `Steering_Wheel` with `Hand_L/R_Target`.
-- **Dents:**
-  - `Main_Body` has `Dent_Front/Rear/Left/Right/Top`.
-  - `Door_L_Panel`, `Door_R_Panel`, `Hood_Shell`, `Bee_Striped_Trunk_Lid`, `Bumper_F` and `Bumper_R` each have `Dent`.
-- **Materials:** Paint, Stripe, Trim, Chrome, Interior, Wood, Glass, Engine, Lights, Tail_Lights and Wing. The honeycomb stitches on the seats also use **Paint**, so they follow the body colour.
-- **Checked in the game rig (CONFIRMED by render, `tools/tests/vehicle_shot.gd`):** it sits correctly on the RC chassis with light tyres, and the opening clips and dents work.
-- **Game support (Oct 13, CONFIRMED by render; drive it with a controller to check the feel):**
-  - `RCCar.make_paintable` now recolours every surface named Paint when a model has no `Body` mesh. The roster shells are unchanged.
-  - `RCRig` now carries the pivots (doors, hood, trunk, mirrors, antennae, wings, hitch, steering wheel) on its springs, along with the meshes, and points the car's AnimationPlayer at the sprung node so the `*_Open` clips still play.
-  - `RCRig` hides its chassis plate (and the bumpers and towers in that mesh) on cars without a `Body` mesh. Rauel chose to hide only the plate and keep the arms, shocks and springs. Looks only: collision is the car's own shape.
+Second version (Oct 13, 2026). Rauel: the drivers don't go in the cars, so the seats are only for looks.
+
+- **Class:** light. **Garage paints:** yellow, blue and off-white, as before (the slot is unchanged).
+- **Size:** built in metres (3.69 m long), scaled by 0.2708 to 1.0 long × 0.56 wide × 0.69 to the antenna tips. Front −Z; the body sits 0.45 forward and 0.55 back of the origin. 39,164 triangles; no wheels or suspension in the model.
+- **Prepared with** `tools/vehicles/prepare_vehicle.py` and no `--drop`. The model's `Body` node is renamed `Main_Body` by the tool (new step): the game reads a node called `Body` as one of the old one-piece shells, which would repaint only that mesh and show the old chassis plate.
+- **Wheels:** the hubs mark the fender arches (radius 0.51 m, so scale 0.138 after scaling), so RCRig fills the big arches with tyres larger than the light-class default, about Faxduntkare size. Same RC tyres as every car.
+- **Pivots** (direct children; clips 0.6 s; `hinge_axis` extras): `Door_L`, `Door_R`, `Hood`, `Trunk`.
+- **Breakable nodes:** `Bumper_F`, `Bumper_R`, `Mirror_±1`, `Antenna_±1`, `Wing_L`, `Wing_R`, `Stinger`, the headlights.
+- **Dents:** `Main_Body` has `Dent_Front/Rear/Left/Right/Top`; `Door_L_Panel`, `Door_R_Panel`, `Hood_Panel` and `Trunk_Panel` each have `Dent`.
+- **Materials:** Paint, Stripe (the black abdomen bands), Accent, Amber, Chrome, Glass, Interior, Lights, Red, Trim, Wing_Glass.
+- **Checked** in the RC rig through the garage with `tools/tests/vehicle_shot.gd`.
 
 ### Fix-n-Go (Anthony), notes for the code session
 

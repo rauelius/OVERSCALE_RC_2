@@ -10,10 +10,18 @@ extends Node3D
 ## GarageBackdrop makes one per driver shown (show_driver()).
 
 const LIB := "res://assets/animations/ual_library.res"
-## Where they can stand: points on an arc round the turntable on the
-## camera's side (the camera looks along +Z from -Z). x > 0 is screen left.
-const SPOTS := [Vector3(1.05, 0, -0.15), Vector3(0.9, 0, -0.55), Vector3(1.12, 0, 0.25), Vector3(0.7, 0, -0.8)]
-const WALK_SPEED := 0.17          # m/s at garage scale (the model is ~0.5 m tall)
+## Where they can stand: points on an arc on the turntable, on the camera's
+## side (the camera looks along +Z from -Z; x > 0 is screen left). About
+## 0.95 from the centre: on the platform (GarageBackdrop makes it bigger in
+## the garage) and just clear of the turning cars (they reach about 0.74).
+## (Oct 13, Rauel: she was "far away from the car, and off the platform".)
+const SPOTS := [Vector3(0.94, 0, -0.13), Vector3(0.81, 0, -0.5), Vector3(0.93, 0, 0.21), Vector3(0.6, 0, -0.74)]
+## Closest they come to the centre when walking between spots. The cars
+## reach about 0.74 from it as they turn (measured Oct 13, all twelve).
+const MIN_R := 0.9
+## Walking pace in heights per second (0.28 x 0.6 m = 0.17 m/s), so a
+## taller driver strides further and the feet don't slide.
+const WALK_SPEED := 0.28
 ## Gestures every driver may do ([clip, seconds or 0 = once]) and each
 ## driver's own extras (picked more often).
 const COMMON := [["ual/Idle_Talking", 4.0], ["ual/Interact", 0.0], ["ual/PickUp_Table", 0.0]]
@@ -37,6 +45,7 @@ const LOOPS := ["Idle", "Walk_InPlace", "ual/Idle", "ual/Walk", "ual/Walk_Formal
 const WALK := {"vincenzo": "ual/Walk_Formal", "wilson": "ual/Walk_Formal"}
 
 var driver_id := ""
+var _height := 0.6
 var _model: Node3D
 var _ap: AnimationPlayer
 var _rng := RandomNumberGenerator.new()
@@ -55,6 +64,7 @@ var _blinks: Array = []      # [[MeshInstance3D, blink L index, blink R index, s
 ## `model`: the driver's loaded scene; `height`: how tall to stand (m).
 func setup(id: String, model: PackedScene, height: float) -> void:
 	driver_id = id
+	_height = height
 	_rng.seed = hash(id) + Time.get_ticks_msec()
 	_model = model.instantiate() as Node3D
 	add_child(_model)
@@ -147,8 +157,14 @@ func _process(delta: float) -> void:
 				_face_yaw = _yaw_to_camera(position)
 				_t = _rng.randf_range(2.5, 5.0)
 			else:
-				position += to.normalized() * minf(WALK_SPEED * delta, to.length())
-				_face_yaw = _yaw_toward(position, _target)
+				var was := position
+				position += to.normalized() * minf(WALK_SPEED * _height * delta, to.length())
+				# Round the car, not through it: stay outside its sweep.
+				var r := Vector2(position.x, position.z).length()
+				if r < MIN_R and r > 0.01:
+					position *= MIN_R / r
+				if (position - was).length() > 0.0001:
+					_face_yaw = _yaw_toward(was, position)
 	rotation.y = lerp_angle(rotation.y, _face_yaw, 1.0 - exp(-5.0 * delta))
 	_face(delta)
 

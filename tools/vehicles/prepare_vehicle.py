@@ -11,7 +11,9 @@ tyres from those. The car-sheet models can arrive differently, so this:
   2. for each Hub_*: measures the wheel mesh(es) under it, removes them, and
      sets the hub's scale to the wheel radius (keeps the wheels, as separate
      "Model_Wheel_*" nodes, only with --keep-wheels, hidden from RCRig);
-  3. drops any nodes named on --drop (fnmatch patterns, e.g. "Shock_*");
+  3. drops any nodes named on --drop (fnmatch patterns, e.g. "Shock_*"),
+     and renames a "Body" node to "Main_Body" (the game reads "Body" as an
+     old one-piece shell);
   4. scales the car so it is --length long (default 1.0, the game's car
      length; RCRig works in those units), including translation keys of
      animated top-level parts (a sliding door);
@@ -249,6 +251,14 @@ def main():
         remove_nodes(j, doomed)
         nodes = j["nodes"]
 
+    # 3b. A node named "Body" marks one of the old one-piece roster shells to
+    # RCCar.make_paintable (only that mesh is repainted) and RCRig (shows the
+    # chassis plate), so a driver car's "Body" becomes "Main_Body" (the new
+    # Bee Mobile, Oct 13, has one).
+    for nd in nodes:
+        if nd.get("name") == "Body":
+            nd["name"] = "Main_Body"
+            print("renamed Body -> Main_Body")
     # 4. Scale to the game's length (RCRig works in car lengths).
     def measure():
         lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
