@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rhythm/rhythm_calibration.gd" id="1_rhythm"]
+
+[node name="RhythmCalibration" type="Control"]
+script = ExtResource("1_rhythm")
