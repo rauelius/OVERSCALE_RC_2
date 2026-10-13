@@ -28,9 +28,9 @@ func _ready() -> void:
 	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and Soc-Car design docs"])
 	_section("Car shells", ["Rauel's 24 painted RC shells (Palette and models by Rauel Crespo)"])
 	_section("Concept art direction", ["Rauel Crespo"])
-	_section("Engine sounds", ["Recorded by Rauel from his friends' cars:", "Jeff's Civic, Bert's RX-7, Carl's Impala"])
+	_section("Engine sounds", ["Recorded by Rauel from local cars"])
 	_section("Voices", ["Announcer and drivers: Rauel Crespo and family (coming soon)", "Placeholder announcer: Kenney Voiceover Pack (CC0)"])
-	var music: Array[String] = []
+	var music: Array[String] = ["All songs written by Rauel Crespo, from chapters of his books.", "Vocals and instruments performed with Suno, to Rauel's direction.", ""]
 	for key in Music.CREDITS:
 		music.append(str(Music.CREDITS[key]).trim_prefix("Music: "))
 	_section("Music", music)
@@ -58,6 +58,11 @@ func _ready() -> void:
 		"Mosquito Like Model Rocket by albertk836 (CC BY-SA)",
 		"1\" potato gun ammo by AikoTheFox (CC BY-SA)",
 		"Whirlwind Effect by kamionero (CC BY)"])
+	_section("Made with AI tools", [
+		"Music performance: Suno",
+		"Logos, driver portraits, track thumbnails and menu art: ChatGPT image generation, directed by Rauel Crespo",
+		"Falcon Field's flying fortress model: ChatGPT",
+		"Programming, level building and tools: Claude (Anthropic), directed by Rauel Crespo"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
 	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])
 	_section("Thanks for playing", ["Early access build. Tell us what you think!"])
