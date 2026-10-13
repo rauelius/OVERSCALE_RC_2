@@ -1,6 +1,6 @@
 # Driver cars: sources, licences and handoff notes
 
-Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game (Oct 13, for Rauel to test):** each car replaces that driver's "Car" slot in `Garage.CARS`, keeping the same id and paints: `amelia_car` is the Bee Mobile (light), `anthony_car` is the Fix-n-Go and `casandra_car` is the Shot Caller, `chase_car` is the Silver Striker (all three changed from light to medium, Rauel's call), `noah_car` is the Bungler and `olivia_car` is the Faxduntkare (both changed from light to heavy). The folder is in the builds. Concept art is in `design/concepts/cars/`.
+Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game (Oct 13, for Rauel to test):** each car replaces that driver's "Car" slot in `Garage.CARS`, keeping the same id and paints: `amelia_car` is the Bee Mobile (light), `anthony_car` is the Fix-n-Go and `casandra_car` is the Shot Caller, `chase_car` is the Silver Striker, and `samantha_car` is the Velvet Assassin (all four changed from light to medium, Rauel's call), `noah_car` is the Bungler and `olivia_car` is the Faxduntkare (both changed from light to heavy). The folder is in the builds. Concept art is in `design/concepts/cars/`.
 
 ## How each car is prepared
 
@@ -37,6 +37,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 | `chase.glb`, `chase_Paint_Damage.png`, `chase_Glass_Cracked.png` | **Silver Striker**, Chase's rally coupé-crossover (name from Rauel's package, "Chase_Silver_Striker") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-chase.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Chase_Silver_Striker_Package.zip". | CC0 1.0 |
 | `noah.glb`, `noah_Paint_Damage.png`, `noah_Glass_Cracked.png` | **Bungler**, Noah's puffy monster step van (name from Rauel's package, "Noah_Bungler") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-noah.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Noah_Bungler_Package.zip". | CC0 1.0 |
 | `olivia.glb`, `olivia_Paint_Damage.png`, `olivia_Glass_Cracked.png` | **Faxduntkare**, Olivia's electric cab-over monster truck with a Tesla coil (name from Rauel's package, "Olivia_Faxduntkare") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-olivia.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Olivia_Faxduntkare_Package.zip". | CC0 1.0 |
+| `samantha.glb`, `samantha_Paint_Damage.png`, `samantha_Glass_Cracked.png` | **Velvet Assassin**, Samantha's lifted rear-engine beach coupé (name from Rauel's package, "Samantha_Velvet_Assassin") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-samantha.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Samantha_Velvet_Assassin_Package.zip". | CC0 1.0 |
 
 ### Bee Mobile (Amelia), notes for the code session
 
@@ -117,3 +118,14 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 - **Materials:** Paint, Glow (one emissive blue for every seam, streak and arc, so it can be pulsed), Accent, Chrome, Copper, Ceramic, Trim, Glass, Lights, Dash, Interior, Engine.
 - **Checked** in the RC rig through the garage (CONFIRMED by render): paint recolours and the glow and black frame stay; the doors, service panel and tailgate open; the dents work; it leans in turns.
 - **Menu picture:** `tools/car_thumbs.gd` now shrinks tall vehicles to fit (`0.5 / height`), so the coil stays in frame.
+
+### Velvet Assassin (Samantha), notes for the code session
+
+- **Class:** medium (the `samantha_car` slot changed from light to medium on Oct 13).
+- **Garage paints:** vivid purple, near-black and off-white, as before.
+- **Size:** built in metres (4.08 m long, including the tube bumpers), scaled by 0.2449 to 1.0 long × 0.51 wide (with mirrors) × 0.36 to the roof, 0.48 to the top of the beach gear. Front −Z. 31,094 triangles; no wheels or suspension in the model. The `Tyre` material is only the spare.
+- **Pivots** (clips 0.6 s): `Door_L`, `Door_R` (Y, ∓73°), `Hood` (the front lid with the spare, X, 63°), `Trunk` (the engine cover, X, −70°).
+- **Breakable nodes:** `Bumper_F`, `Bumper_R`, `Roof_Rack` (with the board, ball and light bar), `Light_Pod`, `Cage`, plus mirrors and the spare.
+- **Materials:** Paint, Accent, Decal (the door flowers), Trim, Glass, Lights, Interior, Purple_Seat, Gear, Engine, Tyre.
+- **Checked** in the RC rig through the garage (CONFIRMED by render): paint recolours and the black tubes and flowers stay; the doors, front lid and engine cover open; the dents work; it leans in turns.
+- **Legal look:** no frog-eye lamps on the fenders, no single fastback curve, no whale tail, no split rear window, no livery.
