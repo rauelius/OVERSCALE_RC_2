@@ -253,12 +253,12 @@ func _approach() -> void:
 	_trees(560, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, _gy): return _rect_dist(x, z, RESORT) > 12.0, g, Color(0.16, 0.34, 0.13), Color(0.3, 0.46, 0.17), 7.0, Vector2(10.0, 18.0))
 	var sf := _frame(_nd("start"))
 	_own(_mi("StartBanner", _box(Vector3(18, 1.4, 0.3)), _mat(Color(0.1, 0.25, 0.3)), Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 7, 0))), g)
-	_label("FOXWOOD", (sf[0] as Vector3) + Vector3(0, 7, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 110, Color(0.95, 0.85, 0.5), g)
+	_label("WOLF FOREST", (sf[0] as Vector3) + Vector3(0, 7, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 110, Color(0.95, 0.85, 0.5), g)
 	for s: float in [-1.0, 1.0]:
 		_own(_mi("BannerPost", _cyl(0.3, 7.5), _mat(Color(0.3, 0.3, 0.32)), Transform3D(Basis.IDENTITY, (sf[0] as Vector3) + (sf[2] as Vector3) * s * 9.0 + Vector3(0, 3.7, 0))), g)
 	var sign := _beside("towers_view", 10.0, 10.0)
 	_solid_box("ResortSign", Vector3(0.6, 3.0, 8.0), Transform3D(Basis(Vector3.UP, 0.5), sign + Vector3(0, 1.5, 0)), _mat(Color(0.15, 0.3, 0.32)), g)
-	_label("FOXWOOD RESORT CASINO →", sign + Vector3(0.4, 2.2, 0), Vector3(1, 0, 0.3).normalized(), 50, Color(1, 0.9, 0.6), g)
+	_label("WOLF FOREST CASINO →", sign + Vector3(0.4, 2.2, 0), Vector3(1, 0, 0.3).normalized(), 50, Color(1, 0.9, 0.6), g)
 	_sfx_loop("WoodsBirds", "res://assets/sfx/swamp_loop.wav", Vector3(-200, 6, 100), -16.0, 30.0, g)
 
 
@@ -281,11 +281,11 @@ func _resort_outside() -> void:
 			holder.position = p + Vector3(0, TOP_Y + 6.0 + k * 4.5, sz.z * 0.5 + 0.1)
 			holder.add_child(_mi("Band", _box(Vector3(sz.x - 2.0, 0.6, 0.1)), _mat(Color(1.0, 0.85, 0.55), 0.3, 0.0, 1.2)))
 			_own(holder, g)
-	_label("FOXWOOD", Vector3(-12, TOP_Y + 80, -388.8), Vector3(0, 0, 1), 900, Color(0.95, 0.85, 0.5), g)
+	_label("WOLF FOREST", Vector3(-12, TOP_Y + 80, -388.8), Vector3(0, 0, 1), 900, Color(0.95, 0.85, 0.5), g)
 	# The atrium's glass dome above everything.
 	_own(_mi("Dome", _sphere(ATRIUM_R + 1.0, 24), _mat(Color(0.6, 0.8, 0.85, 0.35), 0.1, 0.3), Transform3D(Basis.from_scale(Vector3(1, 0.35, 1)), ATRIUM + Vector3(0, 40, 0))), g)
 	# Casino frontage: marquee screens and the big sign.
-	_label("FOXWOOD RESORT CASINO", Vector3(-19, 13, 30.8), Vector3(0, 0, 1), 260, Color(1.0, 0.8, 0.3), g)
+	_label("WOLF FOREST CASINO", Vector3(-19, 13, 30.8), Vector3(0, 0, 1), 260, Color(1.0, 0.8, 0.3), g)
 	var screen := _mat(Color(0.4, 0.1, 0.6), 0.4, 0.0, 2.0)
 	_own(_mi("Marquee", _box(Vector3(26, 10, 0.4)), screen, Transform3D(Basis.IDENTITY, Vector3(30, 22, 31))), g)
 	_own(_mi("MarqueePost", _box(Vector3(2, 18, 2)), _mat(Color(0.3, 0.3, 0.32)), Transform3D(Basis.IDENTITY, Vector3(30, 9, 32))), g)

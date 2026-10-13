@@ -319,7 +319,7 @@ func _store() -> void:
 		q.size = Vector2(10.0, 6.0)
 		_own(_mi("Window", q, glass, Transform3D(Basis.IDENTITY, Vector3(x, GY + 4.0, front + 0.55))), g)
 	_own(_mi("Band", _box(Vector3(130.0, 1.4, 0.3)), _mat(Color(0.25, 0.6, 0.35), 0.5, 0.0, 0.3), Transform3D(Basis.IDENTITY, Vector3(100, GY + 9.0, front + 0.6))), g)
-	_label("ZEN LEAF", Vector3(100, GY + 13.0, front + 0.7), Vector3(0, 0, 1), 360, Color(0.9, 1.0, 0.9), g)
+	_label("INDA-ZONE", Vector3(100, GY + 13.0, front + 0.7), Vector3(0, 0, 1), 360, Color(0.9, 1.0, 0.9), g)
 	_label("MERIDEN", Vector3(100, GY + 10.6, front + 0.7), Vector3(0, 0, 1), 90, Color(0.75, 0.9, 0.78), g)
 	_label("STAFF ONLY", Vector3(148, GY + 8.6, front + 0.7), Vector3(0, 0, 1), 60, Color(0.9, 0.9, 0.9), g)
 	# Inside: the partitions between the rooms.
@@ -384,7 +384,7 @@ func _lot() -> void:
 		_solid_cyl("SignPost", 0.3, 6.0, sign + Vector3(s * 2.5, 3.0, 0), pole, g)
 	_own(_mi("SignBoard", _box(Vector3(7.0, 2.2, 0.4)), _mat(Color(0.18, 0.4, 0.25), 0.5), Transform3D(Basis.IDENTITY, sign + Vector3(0, 6.0, 0))), g)
 	for f: float in [-1.0, 1.0]:
-		_label("ZEN LEAF", sign + Vector3(0, 6.0, f * 0.22), Vector3(0, 0, f), 90, Color(0.92, 1.0, 0.92), g)
+		_label("INDA-ZONE", sign + Vector3(0, 6.0, f * 0.22), Vector3(0, 0, f), 90, Color(0.92, 1.0, 0.92), g)
 
 
 # ---- Sector 2: the waiting room

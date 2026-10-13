@@ -22713,7 +22713,7 @@ mesh = SubResource("BoxMesh_l7qjn")
 transform = Transform3D(-0.04596779, 9.7665965e-05, 0.9989429, 0, 1, -9.776931e-05, -0.9989429, -4.4942394e-06, -0.04596779, -19.781454, 10.000042, 109.991264)
 pixel_size = 0.02
 modulate = Color(0.95, 0.85, 0.5, 1)
-text = "FOXWOOD"
+text = "WOLF FOREST"
 font_size = 110
 outline_size = 18
 
@@ -22741,7 +22741,7 @@ mesh = SubResource("BoxMesh_36bk4")
 transform = Transform3D(0.2873479, 0, 0.9578263, 0, 1, 0, -0.9578263, 0, 0.2873479, -105.054474, 4.765291, 99.523186)
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.6, 1)
-text = "FOXWOOD RESORT CASINO →"
+text = "WOLF FOREST CASINO →"
 font_size = 50
 outline_size = 18
 
@@ -23147,7 +23147,7 @@ mesh = SubResource("BoxMesh_63vpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 98, -388.8)
 pixel_size = 0.02
 modulate = Color(0.95, 0.85, 0.5, 1)
-text = "FOXWOOD"
+text = "WOLF FOREST"
 font_size = 900
 outline_size = 18
 
@@ -23160,7 +23160,7 @@ mesh = SubResource("SphereMesh_dypa4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 13, 30.8)
 pixel_size = 0.02
 modulate = Color(1, 0.8, 0.3, 1)
-text = "FOXWOOD RESORT CASINO"
+text = "WOLF FOREST CASINO"
 font_size = 260
 outline_size = 18
 
