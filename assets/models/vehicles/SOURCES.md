@@ -1,6 +1,6 @@
 # Driver cars: sources, licences and handoff notes
 
-Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game (Oct 13, for Rauel to test):** each car replaces that driver's "Car" slot in `Garage.CARS`, keeping the same id and paints: `amelia_car` is the Bee Mobile (light), `anthony_car` is the Fix-n-Go and `casandra_car` is the Shot Caller, `chase_car` is the Silver Striker, and `samantha_car` is the Velvet Assassin (all four changed from light to medium, Rauel's call), `noah_car` is the Bungler and `olivia_car` is the Faxduntkare (both changed from light to heavy). The folder is in the builds. Concept art is in `design/concepts/cars/`.
+Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game (Oct 13, for Rauel to test):** each car replaces that driver's "Car" slot in `Garage.CARS`, keeping the same id and paints: `amelia_car` is the Bee Mobile (light), `anthony_car` is the Fix-n-Go and `casandra_car` is the Shot Caller, `chase_car` is the Silver Striker, and `samantha_car` is the Velvet Assassin (all four changed from light to medium, Rauel's call), `noah_car` is the Bungler, `olivia_car` is the Faxduntkare and `snakes_car` is the Sneak Trick (all three changed from light to heavy). The folder is in the builds. Concept art is in `design/concepts/cars/`.
 
 ## How each car is prepared
 
@@ -38,6 +38,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 | `noah.glb`, `noah_Paint_Damage.png`, `noah_Glass_Cracked.png` | **Bungler**, Noah's puffy monster step van (name from Rauel's package, "Noah_Bungler") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-noah.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Noah_Bungler_Package.zip". | CC0 1.0 |
 | `olivia.glb`, `olivia_Paint_Damage.png`, `olivia_Glass_Cracked.png` | **Faxduntkare**, Olivia's electric cab-over monster truck with a Tesla coil (name from Rauel's package, "Olivia_Faxduntkare") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-olivia.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Olivia_Faxduntkare_Package.zip". | CC0 1.0 |
 | `samantha.glb`, `samantha_Paint_Damage.png`, `samantha_Glass_Cracked.png` | **Velvet Assassin**, Samantha's lifted rear-engine beach coupé (name from Rauel's package, "Samantha_Velvet_Assassin") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-samantha.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Samantha_Velvet_Assassin_Package.zip". | CC0 1.0 |
+| `snakes.glb`, `snakes_Paint_Damage.png`, `snakes_Glass_Cracked.png` | **Sneak Trick**, Snakes' weathered 1970s monster van with a cargo-bay V8 (name from Rauel's package, "Snakes_Sneak_Trick") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-snakes.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Snakes_Sneak_Trick_Package.zip". | CC0 1.0 |
 
 ### Bee Mobile (Amelia), notes for the code session
 
@@ -129,3 +130,19 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 - **Materials:** Paint, Accent, Decal (the door flowers), Trim, Glass, Lights, Interior, Purple_Seat, Gear, Engine, Tyre.
 - **Checked** in the RC rig through the garage (CONFIRMED by render): paint recolours and the black tubes and flowers stay; the doors, front lid and engine cover open; the dents work; it leans in turns.
 - **Legal look:** no frog-eye lamps on the fenders, no single fastback curve, no whale tail, no split rear window, no livery.
+
+### Sneak Trick (Snakes), notes for the code session
+
+- **Class:** heavy (Rauel's decision; the `snakes_car` slot changed from light to heavy on Oct 13).
+- **Garage paints:** weathered grey, near-black and off-white, as before. The **Rust** and **Mud** decals are separate materials, so they stay when the paint changes.
+- **Size:** built in metres (4.69 m long), scaled by 0.2135 to 1.0 long × 0.49 wide (with mirrors) × 0.64 to the roof, 0.75 to the top of the intake stacks. Front −Z. 39,732 triangles; no wheels or suspension in the model.
+- **Monster tyres:** the hubs have scale 0.62, like Olivia's truck, so RCRig gives it monster-size tyres at the heavy-class width.
+- **Pivots** (clips 0.6 s): `Door_L`, `Door_R` (Y, ∓76°), `Hood` (X, 62°), `Trunk_L`, `Trunk_R` (the loose rear doors, Y, ∓160°).
+- **Swinging rear doors** (not wired up yet; needs Rauel's OK):
+  - Extras: `free_swing` true, `swing_min_deg` 0, `swing_max_deg` 160.
+  - Clip: `Trunk_Swing` loops both doors. The import keeps its Trunk_L and Trunk_R tracks.
+  - Two options: the simple one plays that loop while moving. The better one is a small spring on each door in RCRig, driven by acceleration and bumps.
+- **Breakable nodes:** `Bumper_F`, `Bumper_R`, `Stacks`, `Side_Pipe_L/R`, `Spoiler`, the mirrors and the snake ornament.
+- **Materials:** Paint, Rust, Mud, Trim, Chrome, Glass, Lights, Interior, Dash, Engine.
+- **Checked** in the RC rig through the garage (CONFIRMED by render): paint recolours and the rust and mud stay; the doors, hood and both rear doors open; the dents work; it leans in turns.
+- **Legal look:** no mystery-van or flower-power paint, no flames or skulls, no maker's grille or badge.
