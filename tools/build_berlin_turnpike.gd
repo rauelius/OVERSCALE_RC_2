@@ -661,10 +661,13 @@ func _vehicle(kind: String, speed: float, lane: float, at: float, parent: Node, 
 	v.set("lane", lane)
 	v.set("start_at", at)
 	var body_col: Color = FUN[(i * 2 + 1) % FUN.size()].darkened(0.15)
+	# The look (Oct 13): TrafficLook dresses it when it loads (the Nolen_
+	# cars, our box truck and city bus) and fits the collider.
+	v.set("kind", {"bus": "bus_city"}.get(kind, kind))
+	v.set("look_index", i)
+	v.set("paint", Color(0, 0, 0, 0) if kind == "bus" else body_col)
 	match kind:
 		"truck":
-			v.add_child(_mi("Cab", _box(Vector3(size.x, 3.0, 3.0)), _mat(body_col, 0.4, 0.3), Transform3D(Basis.IDENTITY, Vector3(0, 1.8, -size.z * 0.5 + 1.5))))
-			v.add_child(_mi("Box", _box(Vector3(size.x, size.y, size.z - 3.4)), _mat(Color(0.92, 0.92, 0.9), 0.6), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5 + 0.2, 1.7))))
 			var tag := Label3D.new()
 			tag.text = "FURNITURE BARN"
 			tag.font_size = 60
@@ -672,14 +675,6 @@ func _vehicle(kind: String, speed: float, lane: float, at: float, parent: Node, 
 			tag.modulate = Color(0.55, 0.3, 0.15)
 			tag.transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(size.x * 0.5 + 0.05, size.y * 0.6, 1.7))
 			v.add_child(tag)
-		"bus":
-			v.add_child(_mi("Body", _box(size), _mat(Color(0.2, 0.45, 0.85), 0.5), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5 + 0.2, 0))))
-			v.add_child(_mi("Windows", _box(Vector3(size.x + 0.05, 1.0, size.z - 2.0)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, size.y - 0.6, 0))))
-		_:
-			v.add_child(_mi("Body", _box(Vector3(size.x, 1.0, size.z)), _mat(body_col, 0.35, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, 0.7, 0))))
-			v.add_child(_mi("Cabin", _box(Vector3(size.x - 0.2, 0.8, size.z * 0.5)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 0.2))))
-	for s: float in [-1.0, 1.0]:
-		v.add_child(_mi("Tail", _box(Vector3(0.5, 0.3, 0.1)), _mat(Color(1.0, 0.1, 0.05), 0.3, 0.0, 3.0), Transform3D(Basis.IDENTITY, Vector3(s * (size.x * 0.5 - 0.4), 0.9, size.z * 0.5 + 0.05))))
 	_own(v, parent)
 	v.set("path", v.get_path_to(main_path))
 	v.set("route", v.get_path_to(main_path))
@@ -1073,34 +1068,12 @@ func _toy_car(pos: Vector3, b: Basis, col: Color, s := 1.0) -> void:
 
 
 func _toy_cars(g0: Node) -> void:
+	# The Nolen_ traffic cars (Oct 13; were boxes), 4 m long at scale 1.
 	var g := _group("ParkedCars", g0)
-	var body: Array = []
-	var cabin: Array = []
-	var glass: Array = []
-	var wheel: Array = []
-	var lights: Array = []
-	var cols: Array = []
-	var ccols: Array = []
+	var cars: Array = []
 	for i in _car_xf.size():
-		var t: Transform3D = _car_xf[i]
-		body.append(t * Transform3D(Basis.IDENTITY, Vector3(0, 0.62, 0)))
-		cabin.append(t * Transform3D(Basis.IDENTITY, Vector3(0, 1.28, 0.25)))
-		glass.append(t * Transform3D(Basis.IDENTITY, Vector3(0, 1.3, 0.25)))
-		for wx: float in [-1.0, 1.0]:
-			for wz: float in [-1.45, 1.45]:
-				wheel.append(t * Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(wx * 1.02, 0.38, wz)))
-		lights.append(t * Transform3D(Basis.IDENTITY, Vector3(0, 0.75, -2.32)))
-		cols.append(_car_col[i])
-		ccols.append(_car_col[i])
-	var paint := _vertex_color_mat(0.3)
-	paint.metallic = 0.3
-	paint.clearcoat_enabled = true
-	paint.clearcoat = 0.8
-	_scatter("CarBodies", _box(Vector3(2.1, 0.75, 4.5)), paint, body, cols, g)
-	_scatter("CarCabins", _box(Vector3(1.86, 0.62, 2.3)), paint, cabin, ccols, g)
-	_scatter("CarGlass", _box(Vector3(1.9, 0.42, 2.18)), _mat(Color(0.1, 0.13, 0.17), 0.08, 0.5), glass, [], g, false)
-	_scatter("CarWheels", _cyl(0.4, 0.34, -1.0, 10), _mat(Color(0.06, 0.06, 0.06), 0.85), wheel, [], g, false)
-	_scatter("CarLights", _box(Vector3(1.7, 0.18, 0.06)), _mat(Color(1.0, 0.95, 0.8), 0.3, 0.0, 1.2), lights, [], g, false)
+		cars.append([_car_xf[i], _car_col[i], TrafficLook.CARS[i % TrafficLook.CARS.size()], 4.0])
+	_parked_cars("Car", cars, g)
 
 
 # ---- stone retaining walls with lawns and bushes on top (the concept's terraces)

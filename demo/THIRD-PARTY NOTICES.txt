@@ -10,7 +10,7 @@ the full licence texts and the details some licences ask for.
 1. GAME ASSETS
 ======================================================================
 
-3D MODELS (Battlesville specials), from Thingiverse
+3D MODELS, from Thingiverse
 All were adapted for the game: converted from 3D-print files, reduced to
 a few thousand triangles, turned to face forward, recoloured as toys,
 and some reassembled from their print parts. None of the makers endorse
@@ -52,6 +52,13 @@ the game.
   "1\" potato gun ammo" by AikoTheFox (the 1.5 shell)
     https://www.thingiverse.com/thing:3589837
     Creative Commons Attribution-ShareAlike (CC BY-SA)
+
+  "Car pack for your traffic" by Nolen_ (11 low-poly cars)
+    https://www.thingiverse.com/thing:4848083
+    Creative Commons Attribution (CC BY)
+    Used for: the traffic and parked cars on I-84 Waterbury and
+    67 Berlin Turnpike (split into single cars, given wheel markers and
+    named materials, repainted).
 
   "Singing Grasshopper" by ESarrey
     https://www.thingiverse.com/thing:1147055

@@ -1,14 +1,16 @@
 class_name TrafficCar
 extends AnimatableBody3D
-## A civilian vehicle on I-84: a moving obstacle, not a simulation. It
+## A civilian vehicle (I-84, Berlin Turnpike): a moving obstacle, not a simulation. It
 ## drives along `path` (a Path3D) at a steady speed in a fixed lane
 ## (`lane` = -1..1 across the road's usable width, which follows the
 ## track's road width at that point via `route`), and at the end of the
 ## path it starts over from the beginning. Patterned, so you learn it.
 ## Running into one costs you speed and shoves you aside; the AI steers
 ## round it like a post.
-## The mesh children are built by the track generator; a box collider of
-## `size` is added here.
+## Its look: with `kind` set, TrafficLook dresses it (the Nolen_ cars, our
+## trucks and buses; Oct 13) and the collider is fitted to that; with no
+## `kind`, the track generator's mesh children are its look and the box
+## collider is `size`.
 
 @export var path: NodePath
 @export var route: NodePath          ## the main road (for its width)
@@ -19,12 +21,19 @@ extends AnimatableBody3D
 @export var size := Vector3(2.4, 1.8, 5.0)
 @export var merge_from := 0.0        ## lane at the path's start (merging cars)
 @export var merge_len := 0.0         ## over this distance it eases into `lane`
+## "car", "police", "limo", "wagon", "truck", "bus_school", "bus_city"
+## (TrafficLook.dress), or "" for the generator's own meshes.
+@export var kind := ""
+@export var look_index := 0          ## which car model (kind "car")
+@export var paint := Color(0, 0, 0, 0)   ## alpha 0 = the kind's own colour
+@export var sticker := ""            ## a bumper sticker (the wagon)
 
 var _p: Path3D
 var _r: RoadPath
 var _d := 0.0
 var _len := 1.0
 var _hit := {}
+var _wheels: Array = []              ## [[Node3D, radius], ...] (they turn)
 
 
 func _ready() -> void:
@@ -32,6 +41,10 @@ func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 0
 	sync_to_physics = false
+	if kind != "":
+		var look := TrafficLook.dress(self, kind, look_index, size, paint, sticker)
+		size = look.size
+		_wheels = look.wheels
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = size
@@ -80,6 +93,8 @@ func _place() -> void:
 
 func _physics_process(delta: float) -> void:
 	_d += speed * delta
+	for w: Array in _wheels:
+		(w[0] as Node3D).rotation.x -= speed / float(w[1]) * delta
 	if _d >= _len:
 		_d -= _len
 		_hit.clear()

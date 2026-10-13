@@ -317,6 +317,53 @@ func _scatter(node_name: String, mesh: Mesh, mat: Material, xforms: Array, color
 		mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_own(mm, parent)
 
+## Parked cars (Oct 13): the Nolen_ traffic cars (TrafficLook), drawn as a
+## few MultiMeshes per model (paint with per-car colours, details, tyres).
+## `cars`: [[Transform3D on the ground (yaw, any extra scale), Color, model
+## name, length in metres], ...]. Each car is kept off the roads as one box
+## (nudged or dropped whole, never part by part). Returns, per car, its
+## final transform (null if dropped) and its box size: [[Transform3D, Vector3]].
+func _parked_cars(node_name: String, cars: Array, parent: Node) -> Array:
+	var by_model := {}
+	var out: Array = []
+	var wheels: Array = []
+	for c: Array in cars:
+		var md: Dictionary = TrafficLook.parked_meshes(str(c[2]))
+		var L := float(c[3])
+		var t: Transform3D = (c[0] as Transform3D) * Transform3D(Basis.from_scale(Vector3.ONE * L), Vector3.ZERO)
+		var size: Vector3 = (md.size as Vector3) * L
+		if road_clutter_filter:
+			var bm := BoxMesh.new()
+			bm.size = md.size
+			var lift := Transform3D(Basis.IDENTITY, Vector3(0, (md.size as Vector3).y * 0.5, 0))
+			var kept: Array = _clear_of_roads(bm, [t * lift])[0]
+			if kept.is_empty():
+				out.append([null, size])
+				continue
+			t = (kept[0] as Transform3D) * lift.affine_inverse()
+		if not by_model.has(c[2]):
+			by_model[c[2]] = [[], []]
+		by_model[c[2]][0].append(t)
+		by_model[c[2]][1].append(c[1])
+		for h: Array in md.hubs:
+			var r: float = h[1]
+			wheels.append(t * Transform3D(Basis.from_scale(Vector3(r, r, r)), h[0]))
+		out.append([t * Transform3D(Basis.from_scale(Vector3.ONE / L), Vector3.ZERO), size])
+	var paint := _vertex_color_mat(0.35)
+	paint.metallic = 0.3
+	var detail := _vertex_color_mat(0.4)
+	var was := road_clutter_filter
+	road_clutter_filter = false   # (placed above, as whole cars)
+	for m in by_model:
+		var md: Dictionary = TrafficLook.parked_meshes(str(m))
+		_scatter("%sPaint_%s" % [node_name, m], md.paint, paint, by_model[m][0], by_model[m][1], parent)
+		_scatter("%sDetail_%s" % [node_name, m], md.detail, detail, by_model[m][0], [], parent, false)
+	if not wheels.is_empty():
+		_scatter("%sWheels" % node_name, TrafficLook.parked_wheel_mesh(), _mat(Color(0.05, 0.05, 0.055), 0.9), wheels, [], parent, false)
+	road_clutter_filter = was
+	return out
+
+
 ## Fewer draws: the small plain meshes directly under `group` (parking bays,
 ## lane dashes, doors, poles...) that share a shape and a look become one
 ## ScatterMesh each. Only primitive meshes no longer than `max_size`, with

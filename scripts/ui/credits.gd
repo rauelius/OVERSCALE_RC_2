@@ -57,7 +57,8 @@ func _ready() -> void:
 		"Ghost Family by mikekavouras (CC BY)",
 		"Singing Grasshopper by ESarrey (CC0)",
 		"Mosquito Like Model Rocket by albertk836 (CC BY-SA)",
-		"1\" potato gun ammo by AikoTheFox (CC BY-SA)"])
+		"1\" potato gun ammo by AikoTheFox (CC BY-SA)",
+		"Traffic cars: Car pack for your traffic by Nolen_ (CC BY)"])
 	_section("Made with AI tools", [
 		"Music performance: Suno",
 		"Logos, driver portraits, track thumbnails and menu art: ChatGPT image generation, directed by Rauel Crespo",

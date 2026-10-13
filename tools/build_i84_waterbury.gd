@@ -360,41 +360,23 @@ func _vehicle(kind: String, path: Path3D, speed: float, lane: float, at: float, 
 	v.set("lane", lane)
 	v.set("start_at", at)
 	var body_col: Color = FUN[i % FUN.size()].darkened(0.2)
+	# The look (Oct 13): TrafficLook dresses it when it loads (the Nolen_
+	# cars, our box truck and school bus) and fits the collider. One of the
+	# cars is a police cruiser; the old wagon has its mattress, hazards and
+	# sticker.
+	var look := {"bus": "bus_school"}.get(kind, kind) as String
+	if kind == "car" and i == 7:
+		look = "police"
+	v.set("kind", look)
+	v.set("look_index", i)
 	match kind:
-		"truck":
-			v.add_child(_mi("Cab", _box(Vector3(size.x, 3.0, 3.0)), _mat(body_col, 0.4, 0.3), Transform3D(Basis.IDENTITY, Vector3(0, 1.8, -size.z * 0.5 + 1.5))))
-			v.add_child(_mi("Box", _box(Vector3(size.x, size.y, size.z - 3.4)), _mat(Color(0.9, 0.9, 0.88), 0.6), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5 + 0.2, 1.7))))
 		"bus":
-			v.add_child(_mi("Body", _box(size), _mat(Color(0.95, 0.75, 0.15), 0.5), Transform3D(Basis.IDENTITY, Vector3(0, size.y * 0.5 + 0.2, 0))))
-			v.add_child(_mi("Windows", _box(Vector3(size.x + 0.05, 1.0, size.z - 2.0)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, size.y - 0.6, 0))))
-			v.add_child(_mi("Route", _box(Vector3(2.0, 0.5, 0.1)), _mat(Color(1.0, 0.6, 0.1), 0.4, 0.0, 2.0), Transform3D(Basis.IDENTITY, Vector3(0, size.y - 0.3, -size.z * 0.5 - 0.06))))
+			v.set("paint", Color(0, 0, 0, 0))
 		"wagon":
-			# The old wood-panelled wagon with a mattress tied on, hazards on,
-			# always in the left lane.
-			v.add_child(_mi("Body", _box(Vector3(size.x, 1.2, size.z)), _mat(Color(0.55, 0.42, 0.28), 0.6), Transform3D(Basis.IDENTITY, Vector3(0, 0.8, 0))))
-			v.add_child(_mi("Cabin", _box(Vector3(size.x - 0.2, 0.9, size.z - 1.6)), _mat(Color(0.75, 0.72, 0.6), 0.5), Transform3D(Basis.IDENTITY, Vector3(0, 1.85, 0.3))))
-			v.add_child(_mi("Mattress", _box(Vector3(size.x + 0.4, 0.5, size.z - 0.6)), _mat(Color(0.85, 0.85, 0.95), 0.9), Transform3D(Basis(Vector3.FORWARD, 0.05), Vector3(0, 2.6, 0.3))))
-			for s: float in [-1.0, 1.0]:
-				var holder := Node3D.new()
-				holder.name = "Hazard"
-				holder.set_script(load("res://scripts/lap_glow.gd"))
-				holder.set("flicker", 0.7)
-				holder.position = Vector3(s * 1.0, 1.0, size.z * 0.5 + 0.05)
-				holder.add_child(_mi("Lamp", _box(Vector3(0.4, 0.3, 0.1)), _mat(Color(1.0, 0.6, 0.1), 0.3, 0.0, 5.0)))
-				v.add_child(holder)
-			var tag := Label3D.new()
-			tag.text = "45 MPH IS PLENTY"
-			tag.font_size = 40
-			tag.pixel_size = 0.02
-			tag.position = Vector3(0, 1.0, size.z * 0.5 + 0.12)
-			tag.modulate = Color(0.1, 0.1, 0.1)
-			tag.outline_modulate = Color(1, 1, 1)
-			v.add_child(tag)
+			v.set("paint", Color(0.55, 0.42, 0.28))
+			v.set("sticker", "45 MPH IS PLENTY")
 		_:
-			v.add_child(_mi("Body", _box(Vector3(size.x, 1.0, size.z)), _mat(body_col, 0.35, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, 0.7, 0))))
-			v.add_child(_mi("Cabin", _box(Vector3(size.x - 0.2, 0.8, size.z * 0.5)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.4), Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 0.2))))
-	for s: float in [-1.0, 1.0]:
-		v.add_child(_mi("Tail", _box(Vector3(0.5, 0.3, 0.1)), _mat(Color(1.0, 0.1, 0.05), 0.3, 0.0, 3.0), Transform3D(Basis.IDENTITY, Vector3(s * (size.x * 0.5 - 0.4), 0.9, size.z * 0.5 + 0.05))))
+			v.set("paint", body_col)
 	_own(v, parent)
 	v.set("path", v.get_path_to(path))
 	v.set("route", v.get_path_to(main_path))
@@ -766,8 +748,10 @@ func _garage() -> void:
 				sz.y = LEVELS[0]
 				c.y = LEVELS[0] * 0.5
 			_solid_box("Parapet" + spec[0], sz, Transform3D(Basis.IDENTITY, c), conc, g)
-	# Parked and abandoned cars along the aisles.
+	# Parked and abandoned cars along the aisles: the Nolen_ traffic cars
+	# (Oct 13; were boxes), solid.
 	var n := 0
+	var parked: Array = []
 	for y: float in [0.0] + LEVELS:
 		for i in 14:
 			var p := Vector3(rng.randf_range(r.position.x + 4.0, r.end.x - 16.0), y, rng.randf_range(r.position.y + 18.0, r.end.y - 20.0))
@@ -776,10 +760,24 @@ func _garage() -> void:
 			if _clear3(p + Vector3(0, 0.5, 0)) < 2.6:
 				continue
 			var col: Color = FUN[n % FUN.size()].darkened(0.3)
-			var b := _solid_box("Parked%d" % n, Vector3(2.2, 1.3, 4.6), Transform3D(Basis(Vector3.UP, PI * 0.5 * float(n % 2)), p + Vector3(0, 0.65, 0)), _mat(col, 0.4, 0.4), g)
-			b.add_child(_mi("Cabin", _box(Vector3(2.0, 0.9, 2.6)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.3), Transform3D(Basis.IDENTITY, Vector3(0, 1.0, 0.2))))
-			_own_rec(b)
+			parked.append([Transform3D(Basis(Vector3.UP, PI * 0.5 * float(n % 2)), p), col, TrafficLook.CARS[n % TrafficLook.CARS.size()], 4.4])
 			n += 1
+	var placed := _parked_cars("Parked", parked, g)
+	for pk in placed.size():
+		if placed[pk][0] == null:
+			continue
+		var sb := StaticBody3D.new()
+		sb.name = "Parked%d" % pk
+		var t: Transform3D = placed[pk][0]
+		var sz: Vector3 = placed[pk][1]
+		sb.transform = t
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = sz
+		cs.shape = bs
+		cs.position.y = sz.y * 0.5
+		sb.add_child(cs)
+		_own(sb, g)
 	# Sodium lights under each deck, level signs, drips and echo.
 	for i in 3:
 		var y: float = [0.0, LEVELS[0], LEVELS[1]][i]
