@@ -1,6 +1,6 @@
 # Driver cars: sources, licences and handoff notes
 
-Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game:** Amelia's Bee Mobile replaced "Amelia's Car" (garage id `amelia_car`, now named "Bee Mobile") on Oct 13 so Rauel can test it; the folder is in the builds. Concept art is in `design/concepts/cars/`.
+Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game (Oct 13, for Rauel to test):** each car replaces that driver's "Car" slot in `Garage.CARS`, keeping the same id and paints: `amelia_car` is the Bee Mobile (light), `anthony_car` is the Fix-n-Go and `casandra_car` is the Shot Caller (both changed from light to medium, Rauel's call). The folder is in the builds. Concept art is in `design/concepts/cars/`.
 
 ## How each car is prepared
 
@@ -56,7 +56,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 
 ### Fix-n-Go (Anthony), notes for the code session
 
-- **Class:** medium (Rauel's decision for his one vehicle). The `anthony_car` slot in the garage is light today. Garage paints: burnt orange, navy and off-white.
+- **Class:** medium (Rauel's decision; the `anthony_car` slot was changed from light to medium on Oct 13). Garage paints: burnt orange, navy and off-white.
 - **Size:** built in metres (4.38 m long), scaled by 0.2284 to 1.0 long × 0.49 wide × 0.44 tall (0.52 with the roof rack and spare). Front −Z. 34,352 triangles; no wheels or suspension in the model.
 - **Pivots** (direct children; clips 0.6 s, the side door 0.8 s; extras give `hinge_axis` and `open_angle_deg`, or `slide_axis` and `slide_distance`):
   - `Door_L` and `Door_R` (Y, ∓72°)
@@ -70,7 +70,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 
 ### Shot Caller (Casandra), notes for the code session
 
-- **Class:** medium (suggested; Rauel hasn't changed it). Garage paints: wine, near-black and plum.
+- **Class:** medium (Rauel confirmed Oct 13; the `casandra_car` slot was changed from light to medium). Garage paints: wine, near-black and plum.
 - **Size:** built in metres (4.70 m long), scaled by 0.2128 to 1.0 long × 0.45 wide (with mirrors) × 0.34 to the roof, 0.44 to the top of the crystal ball. Front −Z. 24,622 triangles; no wheels or suspension in the model.
 - **Pivots:** `Door_L` and `Door_R` (rear-hinged, Y, ±75°), `Hood` (X, 60°), `Trunk` (the engine cover, X, −70°).
 - **Breakable nodes:** `Front_Wing`, `Rear_Wing`, `Bumper_R`, `Orb_Scoop`, `Fin`, `Mirror_L/R` (children of the doors).
