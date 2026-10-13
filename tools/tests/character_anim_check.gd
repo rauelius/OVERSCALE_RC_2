@@ -11,7 +11,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tools/tests/character_anim_check.gd
 ## Exit code 1 on failure.
 
-const CHARS := ["res://assets/models/characters/mara.glb", "res://assets/models/characters/rowan.glb", "res://assets/models/characters/amelia.glb", "res://assets/models/characters/noah.glb", "res://assets/models/characters/chase.glb", "res://assets/models/characters/olivia.glb", "res://assets/models/characters/tyrone.glb", "res://assets/models/characters/snakes.glb", "res://assets/models/characters/vincenzo.glb", "res://assets/models/characters/tabitha.glb", "res://assets/models/characters/wilson.glb", "res://assets/models/characters/casandra.glb"]
+const CHARS := ["res://assets/models/characters/mara.glb", "res://assets/models/characters/rowan.glb", "res://assets/models/characters/amelia.glb", "res://assets/models/characters/noah.glb", "res://assets/models/characters/chase.glb", "res://assets/models/characters/olivia.glb", "res://assets/models/characters/tyrone.glb", "res://assets/models/characters/snakes.glb", "res://assets/models/characters/vincenzo.glb", "res://assets/models/characters/tabitha.glb", "res://assets/models/characters/wilson.glb", "res://assets/models/characters/casandra.glb", "res://assets/models/characters/anthony.glb"]
 const MANNEQUIN := "res://assets/animations/ual/UAL1_Standard.glb"
 const LIB := "res://assets/animations/ual_library.res"
 const CLIPS := {"Idle": 0.5, "Jog_Fwd": 0.25, "Sprint": 0.2, "Dance": 0.5}
