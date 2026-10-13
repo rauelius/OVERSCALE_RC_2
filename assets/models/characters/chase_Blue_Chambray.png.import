@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxbot6r1gdlqh"
-path="res://.godot/imported/chase_Brown_Swept_Hair.png-2b60f9b19068344624e71ccc9a05ef1d.ctex"
+uid="uid://0bj0b8yswxfj"
+path="res://.godot/imported/chase_Blue_Chambray.png-0902fa3aac9a8d098425693f3c79b995.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "a8df09f10b2c0c03de19ea9c0e920e5e"
+"md5": "b0acbdfbb06681dee9ca56ade57e2e62"
 }
 
 [deps]
 
-source_file="res://assets/models/characters/chase_Brown_Swept_Hair.png"
-dest_files=["res://.godot/imported/chase_Brown_Swept_Hair.png-2b60f9b19068344624e71ccc9a05ef1d.ctex"]
+source_file="res://assets/models/characters/chase_Blue_Chambray.png"
+dest_files=["res://.godot/imported/chase_Blue_Chambray.png-0902fa3aac9a8d098425693f3c79b995.ctex"]
 
 [params]
 

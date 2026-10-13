@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfq2uusjuguak"
-path="res://.godot/imported/chase_Chambray_Fabric.png-1d53a4cee4ea70717419e649cddbc5de.ctex"
+uid="uid://c8lladtj4icw6"
+path="res://.godot/imported/chase_Tousled_Brown_Hair.png-9854d95ef788000924733f150cb19f55.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "70e31b56cfff3b85dcee5846c2a8aabb"
+"md5": "1f6c5e8bd9908cfb1d5d180cbff793ea"
 }
 
 [deps]
 
-source_file="res://assets/models/characters/chase_Chambray_Fabric.png"
-dest_files=["res://.godot/imported/chase_Chambray_Fabric.png-1d53a4cee4ea70717419e649cddbc5de.ctex"]
+source_file="res://assets/models/characters/chase_Tousled_Brown_Hair.png"
+dest_files=["res://.godot/imported/chase_Tousled_Brown_Hair.png-9854d95ef788000924733f150cb19f55.ctex"]
 
 [params]
 
