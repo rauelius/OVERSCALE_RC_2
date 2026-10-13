@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/car.gd" id="1_50v30"]
-[ext_resource type="PackedScene" path="res://assets/cars/slice_runner.glb" id="2_jtldb"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/amelia.glb" id="2_jtldb"]
 [ext_resource type="Script" path="res://scripts/car_audio.gd" id="3_3mrxu"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cp117"]

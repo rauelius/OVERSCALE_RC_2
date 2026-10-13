@@ -552,8 +552,8 @@ func _build_car() -> CharacterBody3D:
 		pivot.add_child(tire)
 		body.add_child(pivot)
 	# Rauel's car model (converted from STL by tools/convert_car.py).
-	if ResourceLoader.exists("res://assets/cars/slice_runner.glb"):
-		car.set("model", load("res://assets/cars/slice_runner.glb"))
+	if ResourceLoader.exists("res://assets/models/vehicles/amelia.glb"):
+		car.set("model", load("res://assets/models/vehicles/amelia.glb"))
 		car.set("model_length", 2.1)
 	var audio := Node3D.new()
 	audio.name = "CarAudio"

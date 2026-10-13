@@ -15,7 +15,7 @@ var out := ""
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	var id := args[0] if args.size() > 0 else "aes_suvern"
+	var id := args[0] if args.size() > 0 else "amelia_car"
 	out = args[1] if args.size() > 1 else "/tmp/rig_shot.png"
 	var c: Dictionary = {}
 	for car in Garage.CARS:

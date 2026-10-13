@@ -1,26 +1,9 @@
 # Car models: sources
 
-## In play: each driver's Car and Truck (`roster/<driver>_car.glb`, `roster/<driver>_truck.glb`)
-Models of **Rauel Crespo's own RC cars**, made to the game's shell spec
-(one `Body` mesh, `Hub_FL/FR/RL/RR` markers, a `Paint` material, length 1
-along −Z) and delivered Oct 10–11, 2026 (commits 5cd4d9e, a38c97d,
-b7c6983, 3f070e7). `roster/snakes_*_paint_wear.png` are their rust textures.
-The RC chassis, suspension and wheels are built in code by
-`scripts/rc_rig.gd`.
+## Still in play until their new driver cars arrive (`roster/`)
+`tabitha_car.glb`, `tyrone_car.glb`, `vincenzo_car.glb`, `wilson_car.glb`: models of **Rauel Crespo's own RC cars**, made to the game's shell spec (one `Body` mesh, `Hub_FL/FR/RL/RR` markers, a `Paint` material, length 1 along −Z) and delivered Oct 10–11, 2026 (commits b7c6983, 3f070e7). The RC chassis, suspension and wheels are built in code by `scripts/rc_rig.gd`. Each is replaced by its driver's new car from `assets/models/vehicles/` (see SOURCES.md there) when it arrives; remove it from here then.
 
-**To confirm with Rauel:** who made the models (his modeler by name, or an
-AI tool such as Tripo/Meshy/ChatGPT), for the credits and the AI
-disclosure.
+**To confirm with Rauel:** who made these models (his modeler by name, or an AI tool), for the credits and the AI disclosure.
 
-## Not in play (bonus, still in the build)
-- `roster/` the 24 older roster shells (aes_suvern … venoms_strike): Rauel's
-  painted RC shells (Oct 6–7), cleaned by him in Blender. Flagged
-  `"bonus": true` in `Garage.CARS`.
-- The four classics (`slice_runner`, `coda_highspirit`, `bolla_coveil`,
-  `sirius_venom`): converted Oct 3 by `tools/convert_car.py` from Rauel's
-  models (the Slice Runner from his Tripo image-to-3D export). The plan
-  notes three of them closely resemble real production cars.
-
-Because the export takes all resources, these unused models ship in both
-builds. Leaving them out (an `exclude_filter` entry) would trim the build
-and drop the look-alike question; ask Rauel first.
+## Removed (Oct 13, 2026, Rauel: one car per driver)
+The 24 old roster shells, the four classics (Slice Runner, Coda Highspirit, Bolla Coveil, Sirius Venom), every driver's truck, the old cars of the eight drivers whose new car is in, and their garage card pictures. Rauel has them as `Pocket_Racing_Old_Cars.zip`; they're also in the git history before the commit "Remove the old cars". The scenes' placeholder car model (`scenes/car.tscn` and the track scenes, always replaced by the player's car when a race loads) is now the Bee Mobile.
