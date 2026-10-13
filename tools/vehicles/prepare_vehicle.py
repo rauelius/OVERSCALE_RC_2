@@ -12,12 +12,15 @@ tyres from those. The car-sheet models can arrive differently, so this:
      sets the hub's scale to the wheel radius (keeps the wheels, as separate
      "Model_Wheel_*" nodes, only with --keep-wheels, hidden from RCRig);
   3. drops any nodes named on --drop (fnmatch patterns, e.g. "Shock_*");
-  4. reports the size, so the front (-Z) and the length can be checked.
+  4. scales the car so it is --length long (default 1.0, the game's car
+     length; RCRig works in those units), including translation keys of
+     animated top-level parts (a sliding door);
+  5. reports the size, so the front (-Z) and the length can be checked.
 
 Nothing else changes: meshes, materials, shape keys, extras and animations
 are kept byte for byte. Usage:
 
-  python3 -I tools/vehicles/prepare_vehicle.py IN.glb OUT.glb [--drop "A*,B"]
+  python3 -I tools/vehicles/prepare_vehicle.py IN.glb OUT.glb [--drop "A*,B"] [--length 1.0]
 """
 import fnmatch
 import json
@@ -98,6 +101,47 @@ def subtree_bounds(j, i, parent_xf):
     return lo, hi
 
 
+def read_vec3(j, binchunk, ai):
+    a = j["accessors"][ai]
+    assert a["componentType"] == 5126 and a["type"] == "VEC3", "expected float VEC3"
+    bv = j["bufferViews"][a["bufferView"]]
+    start = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+    stride = bv.get("byteStride", 12)
+    out = np.zeros((a["count"], 3))
+    for i in range(a["count"]):
+        out[i] = struct.unpack_from("<3f", binchunk, start + i * stride)
+    return out
+
+
+def append_vec3(j, binchunk, values):
+    """Adds a new float VEC3 accessor (own buffer view) and returns its index."""
+    pad = (4 - len(binchunk) % 4) % 4
+    binchunk += b"\0" * pad
+    off = len(binchunk)
+    data = b"".join(struct.pack("<3f", *map(float, v)) for v in values)
+    binchunk += data
+    j["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": len(data)})
+    j["accessors"].append({"bufferView": len(j["bufferViews"]) - 1, "componentType": 5126,
+                           "count": len(values), "type": "VEC3",
+                           "min": list(map(float, values.min(axis=0))), "max": list(map(float, values.max(axis=0)))})
+    j["buffers"][0]["byteLength"] = len(binchunk)
+    return len(j["accessors"]) - 1, binchunk
+
+
+def remap_translation_keys(j, binchunk, node_ids, k, t):
+    """Translation keys of these nodes become key * k + t (their parent space changed)."""
+    for a in j.get("animations", []):
+        for ch in a["channels"]:
+            if ch["target"].get("node") in node_ids and ch["target"]["path"] == "translation":
+                s = a["samplers"][ch["sampler"]]
+                vals = read_vec3(j, binchunk, s["output"]) * k + np.asarray(t, dtype=float)
+                s["output"], binchunk = append_vec3(j, binchunk, vals)
+                print("  rescaled translation keys of", j["nodes"][ch["target"]["node"]].get("name"))
+            elif ch["target"].get("node") in node_ids and ch["target"]["path"] == "scale":
+                raise SystemExit("refusing: a scale animation on a top-level part")
+    return binchunk
+
+
 def remove_nodes(j, doomed):
     """Deletes node indices (and their subtrees) and renumbers references."""
     nodes = j["nodes"]
@@ -146,6 +190,7 @@ def main():
     drop = []
     if "--drop" in args:
         drop = [p.strip() for p in args[args.index("--drop") + 1].split(",") if p.strip()]
+    length = float(args[args.index("--length") + 1]) if "--length" in args else 1.0
     j, binchunk = read_glb(src)
     nodes = j["nodes"]
     scene = j["scenes"][j.get("scene", 0)]
@@ -166,6 +211,7 @@ def main():
             nd = nodes[c]
             nd["translation"] = list(map(float, np.array(nd.get("translation", [0, 0, 0])) * k + t))
             nd["scale"] = [float(v * k) for v in nd.get("scale", [1, 1, 1])]
+        binchunk = remap_translation_keys(j, binchunk, set(kids), k, t)
         print("folded wrapper root %r (scale %.4f, move %s) into %d nodes" % (w.get("name"), k, list(np.round(t, 4)), len(kids)))
         scene["nodes"] = kids
         w["children"] = []
@@ -203,11 +249,25 @@ def main():
         remove_nodes(j, doomed)
         nodes = j["nodes"]
 
-    # 4. Report the size.
-    lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
-    for r in j["scenes"][j.get("scene", 0)]["nodes"]:
-        a, b = subtree_bounds(j, r, np.eye(4))
-        lo, hi = np.minimum(lo, a), np.maximum(hi, b)
+    # 4. Scale to the game's length (RCRig works in car lengths).
+    def measure():
+        lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
+        for r in j["scenes"][j.get("scene", 0)]["nodes"]:
+            a, b = subtree_bounds(j, r, np.eye(4))
+            lo, hi = np.minimum(lo, a), np.maximum(hi, b)
+        return lo, hi
+    lo, hi = measure()
+    k = length / float(hi[2] - lo[2])
+    if abs(k - 1.0) > 1e-4:
+        roots = j["scenes"][j.get("scene", 0)]["nodes"]
+        for r in roots:
+            nd = nodes[r]
+            nd["translation"] = [float(v * k) for v in nd.get("translation", [0, 0, 0])]
+            nd["scale"] = [float(v * k) for v in nd.get("scale", [1, 1, 1])]
+        binchunk = remap_translation_keys(j, binchunk, set(roots), k, [0, 0, 0])
+        print("scaled by %.5f to length %.3f" % (k, length))
+    # 5. Report the size.
+    lo, hi = measure()
     size = hi - lo
     print("size x %.3f  y %.3f  z %.3f  (z is the length; front is -Z: min z %.3f, max z %.3f)" % (size[0], size[1], size[2], lo[2], hi[2]))
     write_glb(dst, j, binchunk)

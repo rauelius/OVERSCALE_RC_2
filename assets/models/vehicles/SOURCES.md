@@ -10,6 +10,7 @@ The source GLB, the .blend and ChatGPT's renders stay in Rauel's package. The GL
    - it removes a single wrapper root, so the parts sit at the top of the scene
    - it takes the model's own wheels out of `Hub_FL/FR/RL/RR` and sets each hub's scale to that wheel's radius
    - it drops parts the RC rig already builds (`--drop`)
+   - it scales the car to the game's length of 1, rescaling the translation keys of any animated top-level part, such as a sliding door. RCRig works in car lengths, so a car built in metres must be scaled.
 
    Meshes, materials, shape keys, extras and animations are otherwise unchanged. Wheel meshes that are no longer used stay in the file's data but aren't in the scene.
 2. **The `.import` file**, which sets:
@@ -28,6 +29,8 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 | File | Car | Source | Licence |
 |---|---|---|---|
 | `amelia.glb`, `amelia_Paint_Damage.png`, `amelia_Glass_Cracked.png` | **Bee Mobile**, Amelia's car (name from Rauel's package, "Amelia_Bee_Mobile"; concept `design/concepts/cars/amelia_bee_mobile.png`) | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-amelia.md`: an original bee-themed micro pickup, modelled from scratch in Blender. The editable .blend, ChatGPT's own renders and a seated-Amelia fit check are in Rauel's "Amelia_Bee_Mobile_Package.zip". | CC0 1.0 (ChatGPT's original work, released CC0) |
+| `anthony.glb`, `anthony_Paint_Damage.png`, `anthony_Glass_Cracked.png` | **Fix-n-Go**, Anthony's muscle workshop van (name from Rauel's package, "anthony-fix-n-go") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-anthony.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "anthony-fix-n-go.zip". | CC0 1.0 |
+| `casandra.glb`, `casandra_Paint_Damage.png`, `casandra_Glass_Cracked.png` | **Shot Caller**, Casandra's celestial open-wheel coupé (name from Rauel's package, "Casandra_Shot_Caller") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-casandra.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Casandra_Shot_Caller_Package.zip". | CC0 1.0 |
 
 ### Bee Mobile (Amelia), notes for the code session
 
@@ -50,3 +53,27 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
   - `RCCar.make_paintable` now recolours every surface named Paint when a model has no `Body` mesh. The roster shells are unchanged.
   - `RCRig` now carries the pivots (doors, hood, trunk, mirrors, antennae, wings, hitch, steering wheel) on its springs, along with the meshes, and points the car's AnimationPlayer at the sprung node so the `*_Open` clips still play.
   - `RCRig` hides its chassis plate (and the bumpers and towers in that mesh) on cars without a `Body` mesh. Rauel chose to hide only the plate and keep the arms, shocks and springs. Looks only: collision is the car's own shape.
+
+### Fix-n-Go (Anthony), notes for the code session
+
+- **Class:** medium (Rauel's decision for his one vehicle). The `anthony_car` slot in the garage is light today. Garage paints: burnt orange, navy and off-white.
+- **Size:** built in metres (4.38 m long), scaled by 0.2284 to 1.0 long × 0.49 wide × 0.44 tall (0.52 with the roof rack and spare). Front −Z. 34,352 triangles; no wheels or suspension in the model.
+- **Pivots** (direct children; clips 0.6 s, the side door 0.8 s; extras give `hinge_axis` and `open_angle_deg`, or `slide_axis` and `slide_distance`):
+  - `Door_L` and `Door_R` (Y, ∓72°)
+  - `Side_Door` (slides along Z; its translation keys were rescaled with the car)
+  - `Hood` (X, 72°; the supercharger stays on the engine)
+  - `Trunk_L` and `Trunk_R` (Y, ∓100°)
+- **Breakable nodes:** `Bumper_F`, `Bumper_R`, `Mirror_L/R` (children of the doors, so they open with them), `Blower_Scoop`, `Roof_Rack`, `Side_Pipe_L/R`.
+- **Materials:** Paint (orange upper body), Accent (navy lower), Pinstripe, Steel, Chrome, Trim, Glass, Lights, Rear_Lights, Interior, Bench, Workshop, Toolbox, Engine.
+- **Checked** in the RC rig with `tools/tests/vehicle_shot.gd` (CONFIRMED by render): paint recolours, the navy and pinstripe stay, every part opens, and the dents work.
+- **Legal look:** no all-black paint, no black/grey two-tone with a stripe, no roof spoiler, and no four-lamp nose; it reads as its own design.
+
+### Shot Caller (Casandra), notes for the code session
+
+- **Class:** medium (suggested; Rauel hasn't changed it). Garage paints: wine, near-black and plum.
+- **Size:** built in metres (4.70 m long), scaled by 0.2128 to 1.0 long × 0.45 wide (with mirrors) × 0.34 to the roof, 0.44 to the top of the crystal ball. Front −Z. 24,622 triangles; no wheels or suspension in the model.
+- **Pivots:** `Door_L` and `Door_R` (rear-hinged, Y, ±75°), `Hood` (X, 60°), `Trunk` (the engine cover, X, −70°).
+- **Breakable nodes:** `Front_Wing`, `Rear_Wing`, `Bumper_R`, `Orb_Scoop`, `Fin`, `Mirror_L/R` (children of the doors).
+- **Materials:** Paint, Accent, Gold, Pinstripe, Trim, Glass, Orb, Orb_Glow, Lights, Interior, Dash, Wood, Engine.
+- **Checked** in the RC rig (CONFIRMED by render): paint recolours, the gold and black stay, every part opens, and the dents work. The game's tyres sit outside the sidepods, as the open-wheel design intends.
+- **Legal look:** no hexagons, no Y-shaped lights, no scissor doors, no liveries.
