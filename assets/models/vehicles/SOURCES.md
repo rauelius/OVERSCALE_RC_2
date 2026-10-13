@@ -1,6 +1,6 @@
 # Driver cars: sources, licences and handoff notes
 
-Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game (Oct 13, for Rauel to test):** each car replaces that driver's "Car" slot in `Garage.CARS`, keeping the same id and paints: `amelia_car` is the Bee Mobile (light), `anthony_car` is the Fix-n-Go and `casandra_car` is the Shot Caller (both changed from light to medium, Rauel's call). The folder is in the builds. Concept art is in `design/concepts/cars/`.
+Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game (Oct 13, for Rauel to test):** each car replaces that driver's "Car" slot in `Garage.CARS`, keeping the same id and paints: `amelia_car` is the Bee Mobile (light), `anthony_car` is the Fix-n-Go and `casandra_car` is the Shot Caller, and `chase_car` is the Silver Striker (all three changed from light to medium, Rauel's call). The folder is in the builds. Concept art is in `design/concepts/cars/`.
 
 ## How each car is prepared
 
@@ -34,6 +34,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 | `amelia.glb`, `amelia_Paint_Damage.png`, `amelia_Glass_Cracked.png` | **Bee Mobile**, Amelia's car (name from Rauel's package, "Amelia_Bee_Mobile"; concept `design/concepts/cars/amelia_bee_mobile.png`) | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-amelia.md`: an original bee-themed micro pickup, modelled from scratch in Blender. The editable .blend, ChatGPT's own renders and a seated-Amelia fit check are in Rauel's "Amelia_Bee_Mobile_Package.zip". | CC0 1.0 (ChatGPT's original work, released CC0) |
 | `anthony.glb`, `anthony_Paint_Damage.png`, `anthony_Glass_Cracked.png` | **Fix-n-Go**, Anthony's muscle workshop van (name from Rauel's package, "anthony-fix-n-go") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-anthony.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "anthony-fix-n-go.zip". | CC0 1.0 |
 | `casandra.glb`, `casandra_Paint_Damage.png`, `casandra_Glass_Cracked.png` | **Shot Caller**, Casandra's celestial open-wheel coupé (name from Rauel's package, "Casandra_Shot_Caller") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-casandra.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Casandra_Shot_Caller_Package.zip". | CC0 1.0 |
+| `chase.glb`, `chase_Paint_Damage.png`, `chase_Glass_Cracked.png` | **Silver Striker**, Chase's rally coupé-crossover (name from Rauel's package, "Chase_Silver_Striker") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-chase.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Chase_Silver_Striker_Package.zip". | CC0 1.0 |
 
 ### Bee Mobile (Amelia), notes for the code session
 
@@ -80,3 +81,14 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 - **Materials:** Paint, Accent, Gold, Pinstripe, Trim, Glass, Orb, Orb_Glow, Lights, Interior, Dash, Wood, Engine.
 - **Checked** in the RC rig (CONFIRMED by render): paint recolours, the gold and black stay, every part opens, and the dents work. The game's tyres sit outside the sidepods, as the open-wheel design intends.
 - **Legal look:** no hexagons, no Y-shaped lights, no scissor doors, no liveries.
+
+### Silver Striker (Chase), notes for the code session
+
+- **Class:** medium (in the game since Oct 13).
+- **Garage paints:** dark blue (default changed from royal blue to `Color(0.040, 0.110, 0.330)` on Oct 13, matching Rauel's "dark blue with silver linings"), near-black and off-white.
+- **Size:** built in metres (4.62 m long), scaled to 1.0 long × 0.48 wide (with mirrors) × 0.35 to the roof, 0.40 to the top of the goalpost. Front −Z. 27,362 triangles; no wheels or suspension in the model.
+- **Pivots** (clips 0.6 s): `Door_L`, `Door_R`, `Door_RL`, `Door_RR` (Y, ±75°), `Hood` (X, 65°; the `Scoop` rides on it), `Trunk` (the hatch, X, −70°).
+- **Breakable nodes:** `Bumper_F`, `Bumper_R`, `Mirror_L/R` (children of the front doors), `Scoop`, `Light_Pod`, `Rear_Wing` (the goalpost), `Mudflap_L/R`.
+- **Materials:** Paint, Silver, Accent, Trim, Glass, Lights, Interior, Blue_Stitch, Football, Engine.
+- **Checked** in the RC rig through the garage (CONFIRMED by render): paint recolours and the silver stays; all four doors, the hood and the hatch open; the dents work; it leans in turns.
+- **Legal look:** no star-cluster badge, gold wheels, yellow graphics or shield grille; the headlights are its own shape.
