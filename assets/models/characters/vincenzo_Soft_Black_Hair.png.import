@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4byruhrs5a38"
-path="res://.godot/imported/vincenzo_short04_diffuse.png-afa4c4a7eb17afcb0d80abaf043e1619.ctex"
+uid="uid://422uikhepw3k"
+path="res://.godot/imported/vincenzo_Soft_Black_Hair.png-85328060232f83836f1a2bb2d527022f.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "6af398029006676655e45e3c925b82e4"
+"md5": "15d2b5982a261ad4a614b9eea1f128db"
 }
 
 [deps]
 
-source_file="res://assets/models/characters/vincenzo_short04_diffuse.png"
-dest_files=["res://.godot/imported/vincenzo_short04_diffuse.png-afa4c4a7eb17afcb0d80abaf043e1619.ctex"]
+source_file="res://assets/models/characters/vincenzo_Soft_Black_Hair.png"
+dest_files=["res://.godot/imported/vincenzo_Soft_Black_Hair.png-85328060232f83836f1a2bb2d527022f.ctex"]
 
 [params]
 
