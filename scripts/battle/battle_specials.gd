@@ -577,6 +577,23 @@ class Tornado:
 	func _ready() -> void:
 		_spin = Node3D.new()
 		add_child(_spin)
+		var wind := Weapons.lit(Color(0.78, 0.8, 0.84, 0.55), 0.8, 0.3)
+		wind.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		wind.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for i in 5:
+			# kamionero's whirlwind rings, wider and faster toward the top.
+			var w := SpecialModels.make("whirl", 2.6 + i * 1.5)
+			if w == null:
+				break
+			SpecialModels.tint(w, wind)
+			w.position.y = 0.2 + i * 1.7
+			w.rotation = Vector3(PI, i * 1.3, 0.0)   # each ring flipped to widen upward, like the funnel
+			w.position.y += 0.44 * (2.6 + i * 1.5) * 0.5
+			w.set_meta("spin", 6.0 + i * 2.5)
+			_spin.add_child(w)
+		if _spin.get_child_count() > 0:
+			_dust()
+			return
 		for i in 6:
 			var r := MeshInstance3D.new()
 			var tm := TorusMesh.new()
@@ -588,6 +605,9 @@ class Tornado:
 			r.material_override = m
 			r.position.y = 0.6 + i * 1.6
 			_spin.add_child(r)
+		_dust()
+
+	func _dust() -> void:
 		var dust := Weapons.puffs(Color(0.6, 0.58, 0.55), 30, 1.2, 0.6)
 		dust.direction = Vector3.UP
 		dust.spread = 30.0
@@ -600,6 +620,9 @@ class Tornado:
 	func _physics_process(delta: float) -> void:
 		_age += delta
 		_spin.rotation.y += 8.0 * delta
+		for w in _spin.get_children():
+			if w.has_meta("spin"):
+				(w as Node3D).rotation.y += float(w.get_meta("spin")) * delta
 		if _age > 6.5:
 			queue_free()
 			return

@@ -57,7 +57,7 @@ func _ready() -> void:
 		"Singing Grasshopper by ESarrey (CC0)",
 		"Mosquito Like Model Rocket by albertk836 (CC BY-SA)",
 		"1\" potato gun ammo by AikoTheFox (CC BY-SA)",
-		"Auto Turret by sonicspeed17 (CC BY-SA)"])
+		"Whirlwind Effect by kamionero (CC BY)"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
 	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])
 	_section("Thanks for playing", ["Early access build. Tell us what you think!"])

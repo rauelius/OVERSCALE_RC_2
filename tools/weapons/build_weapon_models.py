@@ -24,7 +24,7 @@ MATS = {
     "BeeYellow": ([1.0, 0.78, 0.08, 1], 0.0, 0.45, None),
     "BeeBlack": ([0.05, 0.04, 0.03, 1], 0.0, 0.4, None),
     "Wing": ([0.85, 0.95, 1.0, 1], 0.0, 0.2, None),
-    "HeartBlack": ([0.05, 0.005, 0.02, 1], 0.2, 0.2, [0.1, 0.0, 0.025]),
+    "HeartBlack": ([0.015, 0.015, 0.018, 1], 0.1, 0.35, None),
     "MalletRed": ([0.86, 0.12, 0.1, 1], 0.0, 0.45, None),
     "MalletYellow": ([1.0, 0.78, 0.12, 1], 0.0, 0.5, None),
     "RocketWhite": ([0.93, 0.93, 0.9, 1], 0.0, 0.4, None),
@@ -38,6 +38,8 @@ MATS = {
     "TurretGrey": ([0.32, 0.34, 0.38, 1], 0.4, 0.45, None),
     "TurretRed": ([0.85, 0.2, 0.15, 1], 0.0, 0.4, None),
     "TurretDark": ([0.12, 0.12, 0.13, 1], 0.4, 0.4, None),
+    "TurretYellow": ([1.0, 0.78, 0.12, 1], 0.0, 0.45, None),
+    "Wind": ([0.85, 0.88, 0.92, 1], 0.0, 0.6, None),
 }
 
 ZUP_TO_YUP = trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0])  # print +Y becomes game -Z
@@ -192,36 +194,52 @@ def build_hopper():
 
 
 def build_turret():
-    """Vincenzo's Auto-Turret: base (baseplate + three legs) and a turning
-    head (gun body laid barrel-forward, armour plate as a shield, top cap).
-    Two files sharing one scale; both pivot on their base."""
-    d = "Vincenzo Turret/files/Auto_Turret-"
-    base = load(d + "baseplate.STL")
-    legs = []
+    """Vincenzo's Auto-Turret: an original toy turret made from simple shapes
+    (no downloaded parts). Base: a squat grey drum on three feet. Head: a red
+    dome with a yellow band and twin dark barrels. Built in the print files'
+    axes (Z up, front +Y) so write() turns it like the others. Two files that
+    share one scale and pivot on their base."""
+    C = trimesh.creation
+    R = trimesh.transformations.rotation_matrix
+    def at(m, x=0.0, y=0.0, z=0.0, rx=0.0, rz=0.0):
+        if rx:
+            m.apply_transform(R(np.radians(rx), [1, 0, 0]))
+        if rz:
+            m.apply_transform(R(np.radians(rz), [0, 0, 1]))
+        m.apply_translation([x, y, z])
+        return m
+    base = [at(C.cylinder(radius=0.46, height=0.22, sections=40), z=0.11),
+            at(C.cylinder(radius=0.36, height=0.16, sections=40), z=0.30)]
     for k in range(3):
-        leg = load(d + "leg.STL")
-        leg.apply_translation([-leg.bounds[0][0] + base.extents[0] * 0.35, -leg.bounds.mean(0)[1], 0])
-        leg.apply_transform(trimesh.transformations.rotation_matrix(np.radians(90 + k * 120), [0, 0, 1]))
-        legs.append(leg)
-    gun = load(d + "gun_body.STL")
-    gun.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))  # barrel (print +Z) to print +Y = game -Z
-    gun.apply_translation([-gun.bounds.mean(0)[0], -gun.bounds.mean(0)[1], -gun.bounds[0][2]])
-    plate = load(d + "armor_plate.STL")
-    plate.apply_scale(0.6)   # full size it swamps the gun
-    plate.apply_translation([-plate.bounds.mean(0)[0], gun.bounds[0][1] + plate.extents[1] * 0.5 - plate.bounds.mean(0)[1] + gun.extents[1] * 0.25, -plate.bounds[0][2]])
-    top = load(d + "gun_top_part.STL")
-    top.apply_translation([-top.bounds.mean(0)[0], -top.bounds.mean(0)[1], gun.bounds[1][2] - top.bounds[0][2]])
-    whole = trimesh.util.concatenate([base] + legs)
-    head = [("TurretRed", plate), ("TurretDark", gun), ("TurretGrey", top)]
-    allv = np.vstack([base.vertices] + [m.vertices for _, m in head])
-    scale = 1.0 / (allv.max(0) - allv.min(0)).max()
-    write("turret_base", [("TurretGrey", whole)], pivot="base", scale_ref=scale)
-    write("turret_head", by_material(head), pivot="base", scale_ref=scale)
+        a_ = 90 + k * 120
+        foot = at(C.box([0.14, 0.34, 0.1]), y=0.5, z=0.05)
+        foot.apply_transform(R(np.radians(a_ - 90), [0, 0, 1]))
+        base.append(foot)
+    dome = C.icosphere(subdivisions=3, radius=0.34)
+    dome = dome.submesh([np.nonzero(dome.triangles_center[:, 2] > -0.02)[0]], append=True)   # top half; its open base sits on the head drum
+    head_red = [at(C.cylinder(radius=0.34, height=0.12, sections=40), z=0.06), at(dome, z=0.12)]
+    band = at(C.cylinder(radius=0.35, height=0.05, sections=40), z=0.13)
+    barrels = [at(C.box([0.36, 0.16, 0.14]), y=0.24, z=0.24)]
+    for sx in (-0.11, 0.11):
+        barrels.append(at(C.cylinder(radius=0.055, height=0.62, sections=20), x=sx, y=0.40, z=0.24, rx=-90))
+        barrels.append(at(C.cylinder(radius=0.075, height=0.07, sections=20), x=sx, y=0.70, z=0.24, rx=-90))
+    base_m = trimesh.util.concatenate(base)
+    head = [("TurretRed", trimesh.util.concatenate(head_red)), ("TurretYellow", band),
+            ("TurretDark", trimesh.util.concatenate(barrels))]
+    write("turret_base", [("TurretGrey", base_m)], pivot="base", scale_ref=1.0)
+    write("turret_head", head, pivot="base", scale_ref=1.0)
+
+
+def build_whirl():
+    """One ring of Olivia's tornado: "Whirlwind Effect" by kamionero. The game
+    stacks several, growing upward, each spinning at its own speed."""
+    m = simplify(load("Whirlwind Effect/files/Whirlwind.stl"), 3500)
+    write("whirl", [("Wind", m)])
 
 
 BUILDERS = {"bee": build_bee, "heart": build_heart, "hammer": build_hammer, "rocket": build_rocket,
             "shell": build_shell, "ghost": build_ghost, "hand": build_hand,
-            "hopper": build_hopper, "turret": build_turret}
+            "hopper": build_hopper, "turret": build_turret, "whirl": build_whirl}
 
 if __name__ == "__main__":
     for n, f in BUILDERS.items():
