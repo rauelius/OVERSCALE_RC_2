@@ -15,6 +15,7 @@ var f := 0
 var out := ""
 var paints: Array[Color] = []
 var steps: Array = []
+var following := false
 
 
 func _initialize() -> void:
@@ -33,8 +34,19 @@ func _initialize() -> void:
 		old.process_mode = Node.PROCESS_MODE_DISABLED
 	car = (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
 	car.use_garage = false
-	car.model = load(OS.get_environment("VEHICLE"))
-	car.car_class = OS.get_environment("CLASS") if OS.get_environment("CLASS") != "" else "medium"
+	var gid := OS.get_environment("GARAGE_ID")
+	if gid != "":
+		# Through the garage, as the game does (model, class, paint).
+		for i in Garage.CARS.size():
+			if str(Garage.CARS[i].id) == gid:
+				Garage.apply(car, i)
+				if OS.get_environment("PAINTS") == "":
+					paints.clear()
+					for c in Garage.CARS[i].paints:
+						paints.append(c)
+	else:
+		car.model = load(OS.get_environment("VEHICLE"))
+		car.car_class = OS.get_environment("CLASS") if OS.get_environment("CLASS") != "" else "medium"
 	car.paint_color = paints[0]
 	main.add_child(car)
 	# The shot list: [frame action, name].
@@ -49,6 +61,14 @@ func _initialize() -> void:
 		steps.append(["orbit", -145.0, 4.6, 1.5])
 		steps.append(["save", "05_paint_%d" % i])
 	steps.append(["paint", 0])
+	if OS.get_environment("DRIVE") != "":
+		# Mid-turn: the body leans on RCRig's springs; its parts should too.
+		steps.append(["drive"])
+		for w in 10:
+			steps.append(["wait"])
+		steps.append(["follow"])
+		steps.append(["save", "08_turning"])
+		steps.append(["stop"])
 	steps.append(["open"])
 	steps.append(["orbit", -130.0, 4.2, 1.8])
 	steps.append(["save", "06_all_open"])
@@ -81,6 +101,11 @@ func _process(_d: float) -> bool:
 		cam.make_current()
 	if f == 20:
 		car.freeze()
+	if following:
+		# (Every frame: headless frames are slow, so the car covers ground.)
+		var b := car.global_basis
+		cam.global_position = car.global_position + b.z * 3.2 + b.x * -1.8 + Vector3.UP * 1.0
+		cam.look_at(car.global_position + Vector3.UP * 0.4)
 	if f < 24 or f % 4 != 0:
 		return false
 	if steps.is_empty():
@@ -104,6 +129,17 @@ func _process(_d: float) -> bool:
 							var node := p.get_node(p.root_node).get_node_or_null(NodePath(str(anim.track_get_path(t)).get_slice(":", 0))) as Node3D
 							if node and anim.track_get_type(t) == Animation.TYPE_ROTATION_3D:
 								node.quaternion = anim.rotation_track_interpolate(t, anim.length)
+		"drive":
+			Input.action_press("accelerate")
+			Input.action_press("steer_left")
+		"stop":
+			following = false
+			Input.action_release("accelerate")
+			Input.action_release("steer_left")
+			car.freeze()
+			car.warp_to(Transform3D(Basis.IDENTITY, Vector3(-100, 0.5, 70)))
+		"follow":
+			following = true
 		"dent":
 			for mi in car.find_children("*", "MeshInstance3D", true, false):
 				var m := mi as MeshInstance3D

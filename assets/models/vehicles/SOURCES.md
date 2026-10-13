@@ -1,6 +1,6 @@
 # Driver cars: sources, licences and handoff notes
 
-Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. Nothing in the game loads these yet, and the folder is left out of every export preset until it does. Concept art is in `design/concepts/cars/`.
+Rauel's plan (Oct 13, 2026) is one vehicle per driver. ChatGPT builds each car from its car sheet, `claude/car-sheet-<driver>.md` in the Claude project. The asset session checks each one, prepares it and stores it here. The code session puts it into the game, with Rauel's OK. **In the game:** Amelia's Bee Mobile replaced "Amelia's Car" (garage id `amelia_car`, now named "Bee Mobile") on Oct 13 so Rauel can test it; the folder is in the builds. Concept art is in `design/concepts/cars/`.
 
 ## How each car is prepared
 
@@ -46,6 +46,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
   - `Door_L_Panel`, `Door_R_Panel`, `Hood_Shell`, `Bee_Striped_Trunk_Lid`, `Bumper_F` and `Bumper_R` each have `Dent`.
 - **Materials:** Paint, Stripe, Trim, Chrome, Interior, Wood, Glass, Engine, Lights, Tail_Lights and Wing. The honeycomb stitches on the seats also use **Paint**, so they follow the body colour.
 - **Checked in the game rig (CONFIRMED by render, `tools/tests/vehicle_shot.gd`):** it sits correctly on the RC chassis with light tyres, and the opening clips and dents work.
-- **Paint doesn't change yet (CONFIRMED by render):** recolouring changes only the rig's rims. `RCCar.make_paintable` looks for one mesh named `Body`, but this car's Paint is on `Main_Body`, the doors, hood, lid and seat stitches. To fix it, recolour every surface whose material is named `Paint`, on every mesh. This applies to every new car.
-- **Bodies don't ride the springs yet:** RCRig moves only top-level MeshInstance3Ds onto its sprung node. The `Door_*`, `Hood`, `Trunk`, `Mirror_*`, `Antenna_*`, `Wings`, `Hitch` and `Steering_Wheel` nodes stay on the unsprung model, so they wouldn't lean or bounce with the body.
-- **Chassis plate:** the RC rig's own chassis plate shows a little under the front and rear bumpers in low views. This is the same as the existing roster cars; it isn't from the model.
+- **Game support (Oct 13, CONFIRMED by render; drive it with a controller to check the feel):**
+  - `RCCar.make_paintable` now recolours every surface named Paint when a model has no `Body` mesh. The roster shells are unchanged.
+  - `RCRig` now carries the pivots (doors, hood, trunk, mirrors, antennae, wings, hitch, steering wheel) on its springs, along with the meshes, and points the car's AnimationPlayer at the sprung node so the `*_Open` clips still play.
+  - `RCRig` hides its chassis plate (and the bumpers and towers in that mesh) on cars without a `Body` mesh. Rauel chose to hide only the plate and keep the arms, shocks and springs. Looks only: collision is the car's own shape.
