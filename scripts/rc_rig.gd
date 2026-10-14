@@ -83,6 +83,31 @@ static func bounds(root: Node3D) -> AABB:
 	return box
 
 
+## Half the width of `root`'s visible meshes, counting only the vertices at
+## or below `y_max` (model space). 0 if there are none. Built once per car.
+static func band_half_width(root: Node3D, y_max: float) -> float:
+	var half := 0.0
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null or not m.visible:
+			continue
+		var xf := Transform3D.IDENTITY
+		var n: Node = m
+		while n and n != root:
+			xf = (n as Node3D).transform * xf
+			n = n.get_parent()
+		# Skip meshes that sit wholly above the band.
+		if (xf * m.mesh.get_aabb()).position.y > y_max:
+			continue
+		for s in m.mesh.get_surface_count():
+			var verts := m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+			for v in verts:
+				var p := xf * v
+				if p.y <= y_max:
+					half = maxf(half, absf(p.x))
+	return half
+
+
 func set_paint(c: Color) -> void:
 	_paint = c
 	if _mats.has("paint"):
@@ -188,6 +213,14 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 	_sprung.name = "Sprung"
 	add_child(_sprung)
 	var shell_box := bounds(model)
+	# How far the wheels stand out is measured from the body at wheel height
+	# (up to the arch tops), so mirrors and roof parts that stick out wider
+	# don't push the wheels out past the flares (Oct 14).
+	var arch_top := -INF
+	for k in hubs:
+		var hub := hubs[k] as Node3D
+		arch_top = maxf(arch_top, hub.position.y + hub.scale.x)
+	var low_half_w := band_half_width(model, arch_top)
 	# Rauel's painted shells have one "Body" mesh; the driver cars (Oct 13,
 	# assets/models/vehicles/) are built of many parts and have their own
 	# closed underbody, so their RC chassis plate is hidden (looks only: the
@@ -210,6 +243,8 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 	if shell_box.size == Vector3.ZERO:
 		shell_box = AABB(Vector3(-0.2, 0, -0.5), Vector3(0.4, 0.3, 1))
 	var half_w := maxf(absf(shell_box.position.x), absf(shell_box.end.x))
+	if low_half_w > 0.0:
+		half_w = minf(half_w, low_half_w)
 	var shell_bottom := shell_box.position.y
 
 	# Axles: old wheel centre and radius from the Hub markers.
