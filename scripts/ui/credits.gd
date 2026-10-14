@@ -26,7 +26,7 @@ func _ready() -> void:
 	_space(60)
 	_section("Created, designed and directed by", ["Rauel Crespo"])
 	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and Soc-Car design docs"])
-	_section("Cars", ["Tabitha's, Tyrone's, Vincenzo's and Wilson's cars: Rauel Crespo's own RC cars", "Amelia's Bee Mobile, Anthony's Fix-n-Go, Noah's Bungler, Olivia's Faxduntkare, Samantha's Velvet Assassin and Snakes' Sneak Trick: original models made with ChatGPT, directed by Rauel Crespo", "Casandra's Shot Caller and Chase's Silver Striker: original models made by Claude (Anthropic), directed by Rauel Crespo","RC chassis, suspension and wheels: built for the game"])
+	_section("Cars", ["Tabitha's, Tyrone's, Vincenzo's and Wilson's cars: Rauel Crespo's own RC cars", "Amelia's Bee Mobile, Anthony's Fix-n-Go, Olivia's Faxduntkare, Samantha's Velvet Assassin and Snakes' Sneak Trick: original models made with ChatGPT, directed by Rauel Crespo", "Casandra's Shot Caller, Chase's Silver Striker and Noah's Bungler: original models made by Claude (Anthropic), directed by Rauel Crespo","RC chassis, suspension and wheels: built for the game"])
 	_section("Concept art direction", ["Rauel Crespo"])
 	_section("Engine sounds", ["Recorded by Rauel from local cars"])
 	_section("Voices", ["Race announcer: Kenney Voiceover Pack (CC0)"])

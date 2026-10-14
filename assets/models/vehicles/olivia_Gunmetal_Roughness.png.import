@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ty3j2q8gt0cf"
-path="res://.godot/imported/olivia_Lamp_Colours.png-0f079b2949f79c69bdc96db0b3d981ad.ctex"
+uid="uid://dkwo0b1ojb1ep"
+path="res://.godot/imported/olivia_Gunmetal_Roughness.png-cbd2444b53a5aa94a3e2fe3652df3a1c.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "0e19ac4e73e8e06b15a48b8aa3b609dd"
+"md5": "f3aa0e4b6af1c6d52cae9e5baf96db34"
 }
 
 [deps]
 
-source_file="res://assets/models/vehicles/olivia_Lamp_Colours.png"
-dest_files=["res://.godot/imported/olivia_Lamp_Colours.png-0f079b2949f79c69bdc96db0b3d981ad.ctex"]
+source_file="res://assets/models/vehicles/olivia_Gunmetal_Roughness.png"
+dest_files=["res://.godot/imported/olivia_Gunmetal_Roughness.png-cbd2444b53a5aa94a3e2fe3652df3a1c.ctex"]
 
 [params]
 

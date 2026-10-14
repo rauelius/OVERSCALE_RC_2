@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bun43yn7x4uev"
-path="res://.godot/imported/noah_Triple_Stripe.png-92b3343f4cd33b86fe6b32b6854109d0.ctex"
+uid="uid://h63vey8kpti1"
+path="res://.godot/imported/noah_Grille_Mesh.png-e6d015ef16cc0ca3bf113eea18ad3d79.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c44621c801922c1d2fe3a4f97222f132"
+"md5": "e5c9835637b0aa2db1b12ed0ed0b4e88"
 }
 
 [deps]
 
-source_file="res://assets/models/vehicles/noah_Triple_Stripe.png"
-dest_files=["res://.godot/imported/noah_Triple_Stripe.png-92b3343f4cd33b86fe6b32b6854109d0.ctex"]
+source_file="res://assets/models/vehicles/noah_Grille_Mesh.png"
+dest_files=["res://.godot/imported/noah_Grille_Mesh.png-e6d015ef16cc0ca3bf113eea18ad3d79.ctex"]
 
 [params]
 
