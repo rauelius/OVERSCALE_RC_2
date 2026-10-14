@@ -1,0 +1,98 @@
+class_name RhythmSession
+extends RefCounted
+## Shared state and helpers for the rhythm mode (dev test, Oct 13, 2026;
+## working title, Rauel names it). The mode only *reads* the rest of the
+## game: the song list in scripts/music.gd, the roster and the driver models.
+## Until it's merged it's reached only from the dev launcher,
+## scenes/rhythm/rhythm_dev.tscn (run it from the editor with F6).
+
+const MUSIC := preload("res://scripts/music.gd")
+
+const DEV_SCENE := "res://scenes/rhythm/rhythm_dev.tscn"
+const GAME_SCENE := "res://scenes/rhythm/rhythm_game.tscn"
+const CALIBRATION_SCENE := "res://scenes/rhythm/rhythm_calibration.tscn"
+const EDITOR_SCENE := "res://scenes/rhythm/rhythm_chart_editor.tscn"
+const MAIN_MENU := "res://scenes/menu.tscn"
+
+## Lane colours, left to right (our own palette, not another game's).
+const LANE_COLORS: Array[Color] = [
+	Color(0.25, 0.82, 1.0),    # cyan
+	Color(0.62, 0.45, 1.0),    # violet
+	Color(1.0, 0.46, 0.07),    # Pocket Racing orange
+	Color(1.0, 0.33, 0.62),    # pink
+	Color(0.5, 0.9, 0.36),     # lime
+]
+
+## The song to play (a key of Music.TRACKS).
+static var song_id := "race"
+## Where play starts, in seconds (the charting tool's play-test from the playhead).
+static var start_time := 0.0
+## An unsaved chart from the charting tool to play-test instead of the file.
+static var test_chart: RhythmChart = null
+## Where the game's Back / Quit go.
+static var return_scene := DEV_SCENE
+
+
+## Dev builds only: the editor, or an exported build run with `-- --dev`
+## (the same rule as the Test Arena in scripts/settings_menu.gd).
+static func is_dev() -> bool:
+	return not OS.has_feature("template") or "--dev" in OS.get_cmdline_user_args()
+
+
+static func song_ids() -> Array:
+	return MUSIC.TRACKS.keys()
+
+
+static func audio_path(id: String) -> String:
+	return str(MUSIC.TRACKS.get(id, ""))
+
+
+## "Good Disasters", from the credit line in scripts/music.gd.
+static func title(id: String) -> String:
+	var credit := str(MUSIC.CREDITS.get(id, ""))
+	var a := credit.find("\"")
+	var b := credit.rfind("\"")
+	if a >= 0 and b > a:
+		return credit.substr(a + 1, b - a - 1)
+	return id
+
+
+static func credit(id: String) -> String:
+	return str(MUSIC.CREDITS.get(id, ""))
+
+
+## Stop the menu / race music while the rhythm mode plays its own copy of a
+## song. The menu starts its own track again when we go back to it.
+static func silence_game_music(tree: SceneTree) -> void:
+	var music := tree.root.get_node_or_null("Music")
+	if music == null:
+		return
+	for c in music.get_children():
+		if c is AudioStreamPlayer and (c as AudioStreamPlayer).bus == "Music":
+			(c as AudioStreamPlayer).stop()
+	music.set("current", "")
+
+
+## Load a song for the rhythm mode: our own copy, set not to loop (the
+## Music autoload shares the cached stream and loops it).
+static func load_song(id: String) -> AudioStream:
+	var path := audio_path(id)
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var stream := (load(path) as AudioStream).duplicate() as AudioStream
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = false
+	elif stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = false
+	elif stream is AudioStreamWAV:
+		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+	return stream
+
+
+## "1:05.250"
+static func clock_text(t: float, millis := true) -> String:
+	var sign := "-" if t < 0.0 else ""
+	t = absf(t)
+	var m := int(t / 60.0)
+	var s := fmod(t, 60.0)
+	return sign + ("%d:%06.3f" % [m, s] if millis else "%d:%02d" % [m, int(s)])

@@ -148,7 +148,15 @@ func _main() -> void:
 	_add("Basher Park", func(): _sub("basher", 1), _col, true, "basher")
 	_add("Battlesville", func(): _sub("battle", 2), _col, true, "battle")
 	_add("Soc-Car", func(): _sub("soccar", 3), _col, true, "soccar")
-	_add("Garage", func(): _sub("garage", 4), _col)
+	# Music Mode (Oct 14, Rauel: on the main menu in Early Access; the Demo
+	# reaches it from Settings, as decided Oct 13). Scenes in scenes/rhythm/.
+	if not is_demo() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):
+		var mi := _buttons.size()
+		_add("Music Mode", func():
+			_last_main = mi
+			get_tree().change_scene_to_file("res://scenes/rhythm/rhythm_dev.tscn"), _col)
+	var gi := _buttons.size()   # (where Garage is: after Music Mode when it's there)
+	_add("Garage", func(): _sub("garage", gi), _col)
 	_add("Records", func(): get_tree().change_scene_to_file("res://scenes/records.tscn"), _col)
 	var settings_button := _add("Settings", func(): pass, _col)
 	settings_button.pressed.connect(func():
