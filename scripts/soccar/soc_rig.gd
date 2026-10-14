@@ -8,14 +8,16 @@ extends Node
 ##   A jump (hold for a little more height). Once you leave the ground (a
 ##     jump, or just driving off something) you have DODGE_WINDOW to press A
 ##     again: a second jump, or with the stick pushed a DODGE that way
-##   B boost along the nose, on the ground and in the air (100 lasts ~3 s)
-##   X powerslide on the ground; held in the air, the stick rolls the car
-##   LB / RB roll the car in the air too
+##   X boost along the nose, on the ground and in the air (100 lasts ~3 s)
+##   LB / RB powerslide on the ground; held in the air, the stick rolls the car
 ##   Y ball camera on / off; right stick looks round
+## (Oct 14, Rauel: the buttons as in Racing, boost on X and the powerslide on
+## the drift button, LB / RB; they were B boost, X powerslide and LB / RB
+## air roll, which he found too close to another game and no use here.)
 ## Boost comes from the 33 you start each kickoff with and from
 ## powersliding (Rauel, Oct 11: no pads): SLIDE_CHARGE a second at speed in
 ## a full-lock slide, less when slow or sliding straight, and a little from
-## each forward flip (FLIP_BOOST; none from other flips, none from drafting). The arena's walls hold the car (you
+## each flip (FLIP_BOOST; none from drafting). The arena's walls hold the car (you
 ## can drive up them) until you slow right down or jump off.
 ##
 ## Boost and dodges (Rauel's Oct 11 write-ups), in this game's units:
@@ -36,7 +38,7 @@ extends Node
 ##   control comes back. A FORWARD flip (Oct 13, Rauel: "the car's weight
 ##   should help propel it forward"): over the second half of the turn, as
 ##   the car comes down over its nose, its weight adds FLIP_WEIGHT_PUSH along
-##   the flip, and a finished one adds FLIP_BOOST to the meter (both scaled
+##   the flip (scaled
 ##   down for a diagonal flip). One per time in the air, unless the car's wheels
 ##   land on the ball (a flip reset).
 
@@ -53,9 +55,11 @@ const DODGE_WINDOW := 1.25
 ## speed: the write-up's +500 on a 2300 top is 22%; the old forward flip
 ## gave 6 at takeoff + 5 on landing).
 const DODGE_IMPULSE := 8.0
-## One full turn over this (12.6 rad/s). The write-up's 0.65 s scaled to
+## One full turn over this (10.5 rad/s). The write-up's 0.65 s scaled to
 ## this game's quicker, heavier arcs (its gravity relative to speed is ~2.5x).
-const DODGE_TIME := 0.5
+## (0.5 until Oct 14, Rauel: "sometimes the car flips a little too fast";
+## a touch more weight.)
+const DODGE_TIME := 0.6
 ## Stick pulled the opposite way within this: the dodge is cancelled.
 const DODGE_CANCEL_TIME := 0.2
 const DODGE_DEADZONE := 0.45
@@ -66,7 +70,32 @@ const DODGE_FALL_KEEP := 0.5
 ## turn (a mild burst on top of DODGE_IMPULSE; it may run past the boost cap
 ## for a moment, like the dodge), and boost added when it's done.
 const FLIP_WEIGHT_PUSH := 3.0
-const FLIP_BOOST := 8.0
+## Boost from any finished flip (Oct 14, Rauel: "when you flip you get a
+## little extra boost meter, about the same as from a drift"; was 8, forward
+## flips only).
+const FLIP_BOOST := 12.0
+## Flips in a row (Oct 14, Rauel): a flip started within CHAIN_WINDOW of the
+## last one ending (landed or not) adds CHAIN_BURST along it on top of the
+## dodge, a mild burst ("not a big boost"). The third in a row does again.
+const CHAIN_WINDOW := 1.5
+const CHAIN_BURST := 5.0
+## The sonic boom's gust on other cars (Oct 14, Rauel: "the gust of wind
+## should also affect the other driver"): its reach (m, car to car) and the
+## shove at point blank (m/s, eased off by the car like any outside push),
+## fading with distance squared.
+## STATIC CHARGE (Oct 14, Rauel's idea; loose American-football rules):
+## powersliding round in circles once the boost is full builds a static
+## charge (an orange glow round the car that grows thicker; the HUD's outer
+## ring). Full, it lasts STATIC_TIME: a charged car pulls the ball in when
+## it's near and it sticks on the nose (SocBall). Carrying it, the charge
+## holds until another car knocks the ball away or rams the carrier hard
+## enough, or you pass it on with the powerslide button.
+const STATIC_FILL := 2.5          ## seconds of circling to fill it
+const STATIC_TIME := 5.0          ## seconds a full charge lasts (not carrying)
+const STATIC_MIN_STEER := 0.5     ## "in circles": at least this much lock
+const STATIC_FADE := 0.3          ## a part charge drains this fast a second off the slide
+const GUST_RANGE := 10.0
+const GUST_KICK := 16.0         # (a shove of about 2 m at point blank: the car eases it off)
 ## The car turns about its middle (the collision capsule's centre).
 const COM := Vector3(0, 0.4, 0)
 ## Supersonic starts at this x BOOST_BASE (reached while boosting) and
@@ -118,6 +147,13 @@ var _dodge_turned := 0.0
 var _dodge_stick := Vector2.ZERO
 var _dodge_dir := Vector3.ZERO      ## the flip's direction, flat
 var _dodge_start := Basis.IDENTITY
+var _since_flip := 9.0               ## since the last flip ended
+var static_charge := 0.0             ## 0..1 building; 1 while charged
+var static_left := 0.0               ## seconds of full charge left (0: none)
+var carrying := false                ## the ball's stuck on this car (SocBall)
+var carry_t := 0.0                   ## seconds carrying it
+var _glow: MeshInstance3D
+var chained_flips := 0               ## (for the tests) bursts from flips in a row
 var _air_steer := 0.0
 var _upside_t := 0.0
 var _off_t := 0.0
@@ -139,7 +175,7 @@ const TRAIL_SIDES := [Vector3(-0.42, 0.32, 0.9), Vector3(0.42, 0.32, 0.9)]
 func _ready() -> void:
 	car = get_parent() as RCCar
 	car.stunt = self
-	car.action_map = {"boost": "use_item", "drift": "boost"}
+	car.action_map = {}              # (Racing's own buttons, Oct 14)
 	car.gravity = 32.0
 	car.max_speed = DRIVE_SPEED
 	car.boost_speed = BOOST_BASE
@@ -172,6 +208,7 @@ func _ready() -> void:
 	_air_steer = car.air_steer_speed
 	car.jumped.connect(_on_jumped)
 	car.respawned.connect(reset_motion)
+	_make_glow()
 
 
 func reset_motion() -> void:
@@ -185,6 +222,8 @@ func reset_motion() -> void:
 	_was_on = true
 	_since_jump = 9.0
 	_end_dodge()
+	_since_flip = 9.0
+	lose_charge(false)
 	_post_dodge_hold = 0.0
 	_off_t = 0.0
 	_upside_t = 0.0
@@ -205,6 +244,12 @@ func update_powerslide(steer: float, on: bool, delta: float) -> void:
 	if car.is_drifting:
 		car._drift_direction = signf(steer)
 		car._drift_time += delta
+		# Circling with the boost full: static charge.
+		if on and car.boost >= 99.5 and absf(steer) >= STATIC_MIN_STEER and static_left <= 0.0 and not carrying:
+			static_charge = minf(static_charge + delta / STATIC_FILL, 1.0)
+			if static_charge >= 1.0:
+				static_left = STATIC_TIME
+				Weapons.play_at(car.get_parent(), car.global_position, "zap", -4.0)
 		if on and car.boost < 100.0:
 			var fast := clampf(absf(car.speed) / maxf(car.max_speed, 1.0), 0.0, 1.0)
 			car._set_boost(minf(100.0, car.boost + SLIDE_CHARGE * delta * lerpf(0.45, 1.0, fast) * lerpf(0.5, 1.0, absf(steer))))
@@ -339,6 +384,12 @@ func _dodge(stick: Vector2) -> void:
 	if car.velocity.y < 0.0:
 		car.velocity.y *= DODGE_FALL_KEEP
 	car.velocity += dir * DODGE_IMPULSE
+	# The second flip in a row: a mild extra burst.
+	if _since_flip < CHAIN_WINDOW:
+		car.velocity += dir * CHAIN_BURST
+		chained_flips += 1
+		Weapons.play_at(car.get_parent(), car.global_position, "boost_start", -8.0)
+		VFX.flash(car.get_parent(), car.global_position + car.global_basis.y * 0.4 - dir * 1.0, 1.6, Color(1.0, 0.72, 0.3), 0.15)
 	car.speed = car.velocity.dot(fwd)
 	_dodge_axis = -dir.cross(car.global_basis.y).normalized()
 	_dodge_start = car.global_basis.orthonormalized()
@@ -361,9 +412,12 @@ func _dodge(stick: Vector2) -> void:
 func _end_dodge(cancelled := false) -> void:
 	if _dodging and not cancelled and absf(_dodge_stick.y) > 0.3:
 		_post_dodge_hold = 0.4
-	# A forward flip done (turned, or landed on the way round): boost.
-	if _dodging and not cancelled and _dodge_stick.y > 0.3 and _dodge_turned > PI:
-		car._set_boost(minf(car.boost + FLIP_BOOST * _dodge_stick.y, 100.0))
+	# A flip done (turned, or landed on the way round): a little boost, and
+	# the next one soon after is a flip in a row.
+	if _dodging and not cancelled and _dodge_turned > PI:
+		car._set_boost(minf(car.boost + FLIP_BOOST, 100.0))
+	if _dodging:
+		_since_flip = 0.0
 	_dodging = false
 	car.wall_scrape = true
 	_dodge_left = 0.0
@@ -427,6 +481,8 @@ func _physics_process(delta: float) -> void:
 	if car == null or not enabled:
 		return
 	_since_jump += delta
+	_since_flip += delta
+	_tick_static(delta)
 	_boom_t += delta
 	_post_dodge_hold = maxf(_post_dodge_hold - delta, 0.0)
 	var on := car.is_on_floor()
@@ -465,13 +521,13 @@ func _physics_process(delta: float) -> void:
 	# The dodge's turn.
 	if _dodging and not grounded:
 		_dodge_step(delta)
-	# Air roll: X held turns the stick's left/right into roll; LB/RB roll too.
+	# Air roll: the powerslide button held turns the stick's left/right into
+	# roll (Oct 14: no separate roll buttons any more).
 	var airborne := not on and not car.on_magnetic
 	var roll := 0.0
 	if airborne and not _dodging:
-		roll = car._strength("stunt_spin_right") - car._strength("stunt_spin_left")
 		if car._pressed("drift"):
-			roll += car._axis("steer_left", "steer_right")
+			roll = car._axis("steer_left", "steer_right")
 			car.air_steer_speed = 0.0
 		else:
 			car.air_steer_speed = _air_steer
@@ -546,6 +602,84 @@ func _physics_process(delta: float) -> void:
 		_sample_trail()
 
 
+# ------------------------------------------------------------ static charge
+
+func is_charged() -> bool:
+	return static_left > 0.0
+
+
+func _tick_static(delta: float) -> void:
+	if carrying:
+		carry_t += delta
+		static_charge = 1.0
+		# Pass it on: the powerslide button again (a moment after the catch).
+		if carry_t > 0.35 and car._just_pressed("drift") and car.controls_enabled:
+			var ball := car.get_tree().get_first_node_in_group("soc_ball")
+			if ball and ball.has_method("fling"):
+				ball.call("fling", car)
+		return
+	carry_t = 0.0
+	if static_left > 0.0:
+		static_left -= delta
+		if static_left <= 0.0:
+			lose_charge()
+	elif static_charge > 0.0 and not car.is_drifting:
+		static_charge = maxf(static_charge - STATIC_FADE * delta, 0.0)
+
+
+## The charge's gone (knocked loose, passed on, run out, a kickoff).
+func lose_charge(sound := true) -> void:
+	if sound and (static_left > 0.0 or carrying) and car and car.is_inside_tree():
+		Weapons.play_at(car.get_parent(), car.global_position, "magnet_release", -8.0)
+	static_left = 0.0
+	static_charge = 0.0
+	carrying = false
+	carry_t = 0.0
+
+
+## The orange glow round the car: a rim that grows thicker as the charge
+## builds, pulsing once it's full.
+func _make_glow() -> void:
+	_glow = MeshInstance3D.new()
+	_glow.name = "StaticGlow"
+	var sp := SphereMesh.new()
+	sp.radius = 1.0
+	sp.height = 2.0
+	sp.radial_segments = 24
+	sp.rings = 12
+	_glow.mesh = sp
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_back;
+uniform float amount = 0.0;
+uniform vec4 tint : source_color = vec4(1.0, 0.5, 0.12, 1.0);
+void fragment() {
+	float rim = 1.0 - abs(dot(NORMAL, VIEW));
+	float f = pow(rim, mix(5.0, 1.4, amount));
+	ALBEDO = tint.rgb * f * (0.4 + 1.8 * amount);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	_glow.material_override = m
+	_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_glow.scale = Vector3(1.25, 0.8, 1.7)
+	_glow.position = COM
+	_glow.visible = false
+	car.add_child.call_deferred(_glow)
+
+
+func _update_glow() -> void:
+	if _glow == null:
+		return
+	var a := static_charge
+	if static_left > 0.0 or carrying:
+		a = 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.012)
+	_glow.visible = a > 0.02 and car.visible
+	if _glow.visible:
+		(_glow.material_override as ShaderMaterial).set_shader_parameter("amount", a)
+
+
 func _near_floor(reach: float) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(car.global_position + Vector3.UP * 0.3, car.global_position + Vector3.DOWN * reach, 1)
 	q.exclude = [car.get_rid()]
@@ -587,6 +721,19 @@ func _boom() -> void:
 	var ball := car.get_tree().get_first_node_in_group("soc_ball") if car.is_inside_tree() else null
 	if ball and ball.has_method("shockwave"):
 		ball.call("shockwave", car)
+	# ...and the other cars nearby, like a gust of wind (Oct 14, Rauel).
+	if car.is_inside_tree():
+		for o in Weapons.cars(car.get_tree()):
+			var other := o as RCCar
+			if other == null or other == car or not other.visible:
+				continue
+			var to := other.global_position - car.global_position
+			var fade := 1.0 - to.length() / GUST_RANGE
+			if fade <= 0.0 or to.length() < 0.01:
+				continue
+			other.external_velocity += (to.normalized() + Vector3.UP * 0.2).normalized() * GUST_KICK * fade * fade
+			if other.rc_rig:
+				other.rc_rig.kick(-0.5 * fade, randf_range(-1.0, 1.0) * fade)
 	var world := car.get_parent()
 	if world == null:
 		return
@@ -594,18 +741,58 @@ func _boom() -> void:
 	var dir := car.velocity.normalized() if car.velocity.length() > 1.0 else -car.global_basis.z
 	var at := car.global_position + up * 0.45
 	Weapons.play_at(world, at, "sonic_boom", 0.0)
-	var s := VFX.flipbook(world, at - dir * 0.6, "ring_sonic_4x4", 6.5, 0.5, true, Color(0.85, 0.95, 1.0))
-	if s:
-		(s.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-		s.axis = Vector3.AXIS_Z
-		var ref_up := up if absf(dir.dot(up)) < 0.9 else -car.global_basis.z
-		s.global_basis = Basis.looking_at(dir, ref_up)
-		s.scale = Vector3(1.0, 1.75, 1.0)
-		var tw := s.create_tween()
-		tw.tween_property(s, "scale", Vector3(1.6, 2.8, 1.0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	VFX.flash(world, at - car.global_basis.z * 1.3, 3.2, Color(0.8, 0.92, 1.0), 0.22)
-	if car.is_on_floor() and up.y > 0.8:
-		VFX.ring(world, car.global_position, "sonic", 7.0, 0.55)
+	# (Bigger since Oct 14, Rauel: "it needs a bigger effect".)
+	for k in 2:
+		var s := VFX.flipbook(world, at - dir * (0.6 + 1.4 * k), "ring_sonic_4x4", 9.0 + 3.0 * k, 0.55 + 0.15 * k, true, Color(0.85, 0.95, 1.0))
+		if s:
+			(s.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+			s.axis = Vector3.AXIS_Z
+			var ref_up := up if absf(dir.dot(up)) < 0.9 else -car.global_basis.z
+			s.global_basis = Basis.looking_at(dir, ref_up)
+			s.scale = Vector3(1.0, 1.75, 1.0)
+			var tw := s.create_tween()
+			tw.tween_property(s, "scale", Vector3(2.4, 4.2, 1.0), 0.55 + 0.15 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	VFX.flash(world, at - car.global_basis.z * 1.3, 4.5, Color(0.8, 0.92, 1.0), 0.28)
+	_gust_shell(world, car.global_position + up * 0.6)
+	if up.y > 0.8 and _near_floor(3.0):
+		VFX.ring(world, car.global_position, "sonic", GUST_RANGE * 2.0, 0.7)
+
+
+## The shockwave's reach, seen: a pale shell blowing out to GUST_RANGE and
+## fading (what's inside it gets the gust).
+static var _shell_shader: Shader
+
+
+func _gust_shell(world: Node, at: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	var sp := SphereMesh.new()
+	sp.radius = 1.0
+	sp.height = 2.0
+	sp.radial_segments = 24
+	sp.rings = 12
+	mi.mesh = sp
+	if _shell_shader == null:
+		_shell_shader = Shader.new()
+		_shell_shader.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled;
+uniform float fade = 1.0;
+void fragment() {
+	float rim = 1.0 - abs(dot(NORMAL, VIEW));
+	ALBEDO = vec3(0.65, 0.85, 1.0) * (0.12 + 1.6 * pow(rim, 3.0)) * fade;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = _shell_shader
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(mi)
+	mi.global_position = at
+	mi.scale = Vector3.ONE * 1.5
+	var tw := mi.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mi, "scale", Vector3.ONE * GUST_RANGE, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float): m.set_shader_parameter("fade", v), 1.0, 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(mi.queue_free)
 
 
 ## Two streaks from the back corners while supersonic (and a moment after,
@@ -644,6 +831,7 @@ func _sample_trail() -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_glow()
 	if _trail == null:
 		return
 	_trail_mesh.clear_surfaces()

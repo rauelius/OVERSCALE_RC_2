@@ -19,6 +19,9 @@ var _boost_n: Label
 var _cam: Label
 var _hint: Label
 var _names: Label
+var _static: Control             # the static-charge ring outside the boost dial (Oct 14)
+var _static_l: Label
+var _team_l: Array = []
 
 
 func _ready() -> void:
@@ -62,6 +65,15 @@ func _ready() -> void:
 			crest.size = Vector2(78, 78)
 			crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			sb.add_child(crest)
+	# Each team's drivers under its crest (Oct 14, Rauel: "we need a way to
+	# know who's on which team").
+	_team_l = []
+	for side: Array in [[-240.0, Color(0.6, 0.8, 1.0), HORIZONTAL_ALIGNMENT_RIGHT], [350.0, Color(1.0, 0.72, 0.42), HORIZONTAL_ALIGNMENT_LEFT]]:
+		var tl := PRUI.label(sb, "", 18, "heavy", side[1], side[2])
+		tl.position = Vector2(float(side[0]), 80)
+		tl.size = Vector2(350, 70)
+		tl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_team_l.append(tl)
 	_names = PRUI.label(sb, "", 17, "heavy", Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
 	_names.position = Vector2(-120, 100)
 	_names.size = Vector2(700, 24)
@@ -107,6 +119,15 @@ func _ready() -> void:
 		_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bp.add_child(_meter)
 		_dial.visible = false
+	_static = Control.new()
+	_static.position = Vector2(0, -10)
+	_static.size = Vector2(210, 210)
+	_static.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_static.draw.connect(_draw_static)
+	bp.add_child(_static)
+	_static_l = PRUI.label(bp, "", 17, "heavy", Color(1.0, 0.62, 0.2), HORIZONTAL_ALIGNMENT_CENTER)
+	_static_l.position = Vector2(-40, -44)
+	_static_l.size = Vector2(290, 24)
 	_boost_n = PRUI.label(bp, "33", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	_boost_n.position = Vector2(10, 52)
 	_boost_n.size = Vector2(190, 70)
@@ -144,6 +165,29 @@ func _draw_dial() -> void:
 		_dial.draw_arc(c, r, PI * 0.75, PI * 0.75 + PI * 1.5 * f, 48, col, 14.0, true)
 
 
+## The static charge: an orange ring round the boost dial, filling as it
+## builds, running down while it lasts, full and pulsing while carrying.
+func _draw_static() -> void:
+	if rig == null:
+		return
+	var f := rig.static_charge
+	var full := rig.static_left > 0.0 or rig.carrying
+	if rig.carrying:
+		f = 1.0
+	elif rig.static_left > 0.0:
+		f = rig.static_left / SocRig.STATIC_TIME
+	if f <= 0.005 and not full:
+		return
+	var c := _static.size * 0.5
+	var r := 112.0
+	var a0 := PI * 0.75
+	_static.draw_arc(c, r, a0, a0 + PI * 1.5, 48, Color(1, 0.55, 0.15, 0.18), 9.0, true)
+	var col := Color(1.0, 0.55, 0.12)
+	if full:
+		col = col.lerp(Color(1.0, 0.85, 0.5), 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012))
+	_static.draw_arc(c, r, a0, a0 + PI * 1.5 * clampf(f, 0.0, 1.0), 48, col, 9.0, true)
+
+
 func set_score(blue: int, orange: int) -> void:
 	_blue.text = str(blue)
 	_orange.text = str(orange)
@@ -158,6 +202,11 @@ func set_clock(seconds: float, overtime := false, zero_ball := false) -> void:
 
 func set_names(text: String) -> void:
 	_names.text = text
+
+
+func set_teams(blue: Array, orange: Array) -> void:
+	(_team_l[0] as Label).text = "\n".join(PackedStringArray(blue))
+	(_team_l[1] as Label).text = "\n".join(PackedStringArray(orange))
 
 
 func set_hint(text: String) -> void:
@@ -177,6 +226,9 @@ func _process(delta: float) -> void:
 		if _meter:
 			_meter.value = car.boost
 		_dial.queue_redraw()
+		_static.queue_redraw()
+		if rig:
+			_static_l.text = "CARRYING  ·  LB: PASS" if rig.carrying else ("STATIC CHARGE" if rig.static_left > 0.0 else ("CHARGING" if rig.static_charge > 0.05 else ""))
 	if rig:
 		_cam.text = "BALL CAM  (Y)" if rig.ball_cam else "CAR CAM  (Y)"
 	if _msg_t > 0.0:

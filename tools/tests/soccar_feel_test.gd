@@ -78,12 +78,13 @@ func _physics_process(_delta: float) -> bool:
 		_ok(car.velocity.length() > SocRig.BOOST_BASE + SocRig.DODGE_IMPULSE - 0.01, "a dodge at top speed bursts past the boost cap (%.1f)" % car.velocity.length())
 		var ticks := 0
 		var mid_up := 1.0
+		var want_ticks := roundi(SocRig.DODGE_TIME * 60.0)
 		while rig.in_dodge() and ticks < 60:
 			rig._dodge_step(1.0 / 60.0)
 			ticks += 1
-			if ticks == 15:
+			if ticks == want_ticks / 2:
 				mid_up = car.global_basis.y.y
-		_ok(ticks >= 29 and ticks <= 31 and mid_up < -0.9 and car.global_basis.y.y > 0.999 and (-car.global_basis.z).z < -0.999, "forward dodge: one full forward turn in %.2f s (upside down halfway, %d ticks)" % [SocRig.DODGE_TIME, ticks])
+		_ok(ticks >= want_ticks - 1 and ticks <= want_ticks + 1 and mid_up < -0.9 and car.global_basis.y.y > 0.999 and (-car.global_basis.z).z < -0.999, "forward dodge: one full forward turn in %.2f s (upside down halfway, %d ticks)" % [SocRig.DODGE_TIME, ticks])
 		_ok(absf(car.global_position.y + 0.4 * car.global_basis.y.y - 12.4) < 0.01, "the dodge turns the car about its middle")
 		rig.reset_motion()
 		car.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, 12, 0))
@@ -124,9 +125,9 @@ func _physics_process(_delta: float) -> bool:
 		mgr.ball._cool.clear()
 		var shot := mgr.ball._contact(car, Vector3(2, 10.45, 0), Vector3.ZERO)
 		_ok((shot.velocity as Vector3).x > 40, "direct closing contact still produces a strong shot")
-		# Oct 13 (Rauel): a forward flip's weight pushes the car on and adds a
-		# little boost; other flips don't.
-		for want in [[Vector2(0, 1), SocRig.FLIP_WEIGHT_PUSH, SocRig.FLIP_BOOST, "forward"], [Vector2(1, 0), 0.0, 0.0, "side"], [Vector2(0, -1), 0.0, 0.0, "back"]]:
+		# Oct 13 (Rauel): a forward flip's weight pushes the car on. Oct 14:
+		# every finished flip adds a little boost.
+		for want in [[Vector2(0, 1), SocRig.FLIP_WEIGHT_PUSH, SocRig.FLIP_BOOST, "forward"], [Vector2(1, 0), 0.0, SocRig.FLIP_BOOST, "side"], [Vector2(0, -1), 0.0, SocRig.FLIP_BOOST, "back"]]:
 			rig.reset_motion()
 			car.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, 12, 0))
 			car.velocity = Vector3.ZERO

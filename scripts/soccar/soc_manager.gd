@@ -119,12 +119,21 @@ func _setup() -> void:
 	if practice:
 		hud.set_clock(0.0)
 		hud.set_names("PRACTICE  ·  %s" % arena_name.to_upper())
-		hud.set_hint("BACK reset   D-pad up: set up a shot   B boost (unlimited)   A jump, again + stick: dodge   X powerslide / air roll   Y ball cam")
+		hud.set_hint("BACK reset   D-pad up: set up a shot   X boost (unlimited)   A jump, again + stick: dodge   LB powerslide, in the air + stick: roll   Y ball cam")
 		(rigs[human] as SocRig).infinite_boost = true
 	else:
 		hud.set_clock(time_left)
 		hud.set_names("%dv%d  ·  %s" % [n, n, arena_name.to_upper()])
-		hud.set_hint("RT gas   LT brake   B boost   A jump, again + stick: dodge   X powerslide, in the air: roll   Y ball cam")
+		hud.set_hint("RT gas   LT brake   X boost   A jump, again + stick: dodge   LB powerslide (circle at full boost: static charge)   Y ball cam")
+	# Who's on which team, by the crests (Oct 14, Rauel): yours first.
+	var rosters := [[], []]
+	for c in cars:
+		var nm := str(c.get_meta("driver_name", "")).to_upper()
+		if c == human:
+			rosters[int(teams[c])].push_front(nm + " (YOU)")
+		else:
+			rosters[int(teams[c])].append(nm)
+	hud.set_teams(rosters[0], rosters[1])
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The arena's own song (Rauel's Soc-Car list), by its name in snake case.
@@ -156,9 +165,9 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 		Garage.apply(c, ci)
 		c.bot = true
 		c.player_index = -1
-	# Team colours: blue and orange paint (your own shade if it's blue-ish).
-	if not is_human or team == 1:
-		c.paint_color = Color(0.2, 0.45, 1.0).lerp(Color.WHITE, 0.1 * idx) if team == 0 else Color(1.0, 0.45, 0.1).lerp(Color(1, 0.8, 0.3), 0.15 * (idx % 3))
+	# Team colours (Oct 14, Rauel): every car, yours too, in its own shade of
+	# its team's colour (was: bots flat blue / orange, yours unchanged).
+	c.paint_color = team_paint(c.paint_color, team)
 	c.driver_id = str(d.get("id", ""))
 	c.set_meta("driver_name", str(d.first) if str(d.get("first", "")) != "" else str(d.get("last", "")))
 	DriverTune.apply(c, d)
@@ -173,6 +182,7 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 	c.rammed.connect(func(other: Node, closing: float):
 		if other is RCCar and c.speed >= SocRig.BOOST_BASE * 0.97:
 			_demo_contacts.append([c, other, closing]))
+	c.rammed.connect(func(other: Node, closing: float): _on_rammed(c, other, closing))
 	if c.bot:
 		var ai := SocAI.new()
 		ai.name = "SocAI"
@@ -201,6 +211,31 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 		c.add_child(tag)
 		_tags[c] = tag
 	return c
+
+
+## A car's paint turned into its team's colour, keeping as much of its own
+## as it can (Oct 14, Rauel: Chase's dark blue stays on blue, and turns
+## burgundy on orange). The hue moves to the nearest in the team's range
+## (blue: sky to deep blue; orange: red to orange), the shade and most of
+## the strength stay; greys and whites take the middle of the range.
+static func team_paint(base: Color, team: int) -> Color:
+	var lo := 0.55 if team == 0 else -0.03     # (hues, 0..1 round the wheel)
+	var hi := 0.69 if team == 0 else 0.085
+	var h := base.h
+	var s := base.s
+	var v := base.v
+	if s < 0.18:
+		h = (lo + hi) * 0.5
+	else:
+		var hh := h if team == 0 or h < 0.5 else h - 1.0   # (reds either side of 0)
+		if hh < lo or hh > hi:
+			var to_lo := absf(fposmod(hh - lo + 0.5, 1.0) - 0.5)
+			var to_hi := absf(fposmod(hh - hi + 0.5, 1.0) - 0.5)
+			hh = lo if to_lo < to_hi else hi
+		h = fposmod(hh, 1.0)
+	s = clampf(maxf(s, 0.6), 0.6, 1.0)
+	v = clampf(v, 0.32, 0.95)
+	return Color.from_hsv(h, s, v)
 
 
 ## Everyone to their kickoff lanes facing the ball, the ball in the middle,
@@ -383,6 +418,20 @@ func _tick_roles(delta: float) -> void:
 				if ai.kickoff and i > 0:
 					ai.kickoff = false
 					ai.role = "support" if i == 1 else "cover"
+
+
+## A hard hit between opponents knocks the ball off its carrier (static
+## charge; Oct 14, Rauel: "if they get hit hard enough by an enemy it
+## loosens").
+func _on_rammed(a: RCCar, b: Node, closing: float) -> void:
+	if ball == null or ball.carrier == null or closing < SocBall.KNOCK_CLOSING:
+		return
+	if not (b is RCCar) or not teams.has(b) or not teams.has(a) or int(teams[a]) == int(teams[b]):
+		return
+	if ball.carrier == b:
+		ball.knock_loose(a)
+	elif ball.carrier == a:
+		ball.knock_loose(b as RCCar)
 
 
 func _on_touched(c: RCCar) -> void:

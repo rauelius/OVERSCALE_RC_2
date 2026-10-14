@@ -28,9 +28,29 @@ const BLAST_RANGE := 4.5
 const BLAST_ACCEL := 26.0
 const EXHAUST := Vector3(0, 0.45, 1.25)   # the back of the car, car space
 ## A sonic boom's shockwave: its reach (m from the car to the ball's surface)
-## and the kick at point blank (m/s), fading with distance squared.
-const BOOM_RANGE := 7.0
-const BOOM_KICK := 9.0
+## and the kick at point blank (m/s), fading with distance squared, so the
+## closer the car passes the harder it goes, like a strong gust (Oct 14,
+## Rauel: it should knock the ball around, "but not extremely"; was 7 m and
+## 9 m/s, hardly seen). SocRig blows the other cars about with it too.
+const BOOM_RANGE := 9.0
+const BOOM_KICK := 15.0
+## Static charge (Oct 14, Rauel; SocRig): a charged car within PULL_RANGE
+## (m, car to ball) pulls the ball toward its nose at PULL_ACCEL (m/s each
+## second, more the closer it is), and once it's within CATCH_DIST of the
+## carry point it sticks there, held by a spring. It comes loose when another
+## car touches the ball, when an opponent rams the carrier at KNOCK_CLOSING
+## or more (SocManager), when the carrier passes it on (the powerslide
+## button: FLING_SPEED along the nose, a little up), or if it gets torn
+## away (CARRY_BREAK). A car that's just lost it can't take it straight back.
+const PULL_RANGE := 9.0
+const PULL_ACCEL := 40.0
+const CATCH_DIST := 1.4
+const CARRY := Vector3(0, 0.7, -2.9)     ## the carry point, car space (on the nose)
+const CARRY_SPRING := 20.0
+const CARRY_BREAK := 4.5
+const KNOCK_CLOSING := 9.0
+const FLING_SPEED := 22.0
+const FLING_UP := 7.0
 ## Car hitbox (half sizes, about the car's middle): a little bigger than
 ## the car's own collision, so a touch looks like a touch.
 const HALF := Vector3(0.72, 0.48, 1.18)
@@ -38,6 +58,8 @@ const HIT_CENTER := Vector3(0, 0.45, 0)
 
 var cars: Array[RCCar] = []
 var last_touch: RCCar = null
+var carrier: RCCar = null      ## the car carrying the ball (static charge)
+var _no_catch := {}            ## car -> seconds before it can catch again
 var _cool := {}
 var _was_on_floor := false
 var _shadow: MeshInstance3D
@@ -139,6 +161,8 @@ func reset_to(p: Vector3, v := Vector3.ZERO) -> void:
 	angular_velocity = Vector3.ZERO
 	last_touch = null
 	_cool.clear()
+	release()
+	_no_catch.clear()
 	_was_on_floor = false
 
 
@@ -183,8 +207,16 @@ func on_main_floor() -> bool:
 func _physics_process(delta: float) -> void:
 	for k in _cool.keys():
 		_cool[k] = float(_cool[k]) - delta
+	for k in _no_catch.keys():
+		_no_catch[k] = float(_no_catch[k]) - delta
+		if float(_no_catch[k]) <= 0.0:
+			_no_catch.erase(k)
+	if not freeze:
+		_static_pull(delta)
 	_boost_blast(delta)
 	_resolve_car_contacts()
+	if carrier:
+		_hold(delta)
 	# The shadow straight below (where it'll land), fading with height.
 	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 60.0, 1)
 	q.exclude = [get_rid()]
@@ -211,15 +243,22 @@ func _resolve_car_contacts() -> void:
 		if is_instance_valid(c) and c.visible and c.is_inside_tree():
 			active.append(c)
 	active.sort_custom(func(a, b): return a.get_instance_id() < b.get_instance_id())
+	var knocked: RCCar = null
 	for c in active:
+		if c == carrier:
+			continue
 		var contact := _contact(c, at, incoming)
 		if contact.is_empty():
 			continue
+		if carrier:
+			knocked = c
 		correction += (contact.out as Vector3) - at
 		impulse += (contact.velocity as Vector3) - incoming
 		count += 1
 	if count == 0:
 		return
+	if knocked:
+		release()        # another car got to it: it's loose
 	var out := at + correction / count
 	# Pushed out of a car only as far as the arena allows: a car upside down
 	# on top of the ball (a mirrored dodge at kickoff) would otherwise put it
@@ -316,9 +355,104 @@ func blast_from(c: RCCar, at: Vector3) -> Vector3:
 	return dir * BLAST_ACCEL * spread * fade * fade
 
 
+# ------------------------------------------------------------ static charge
+
+func _rig(c: RCCar) -> SocRig:
+	return c.stunt as SocRig if c and c.stunt is SocRig else null
+
+
+## Charged cars pull the ball in, and catch it once it's at the nose.
+func _static_pull(delta: float) -> void:
+	if carrier:
+		return
+	var best: RCCar = null
+	var bd := PULL_RANGE
+	for c in cars:
+		if not is_instance_valid(c) or not c.visible or _no_catch.has(c):
+			continue
+		var r := _rig(c)
+		if r == null or not r.is_charged():
+			continue
+		var d := global_position.distance_to(c.global_transform * CARRY)
+		if d < bd:
+			bd = d
+			best = c
+	if best == null:
+		return
+	if bd < CATCH_DIST:
+		carrier = best
+		_rig(best).carrying = true
+		last_touch = best
+		touched.emit(best)
+		Weapons.play_at(get_parent(), global_position, "magnet_lock", -6.0)
+		return
+	var to := best.global_transform * CARRY - global_position
+	var pull := PULL_ACCEL * (1.0 + 1.5 * (1.0 - bd / PULL_RANGE))
+	# (Toward the nose, and the car's own motion, so it doesn't trail behind.)
+	var want := best.velocity + to.normalized() * minf(to.length() * 4.0, 18.0)
+	linear_velocity = linear_velocity.move_toward(want, pull * delta).limit_length(MAX_SPEED)
+
+
+## Carried: held on the nose by a spring, moving with the car.
+func _hold(delta: float) -> void:
+	var r := _rig(carrier)
+	if not is_instance_valid(carrier) or not carrier.visible or r == null or not r.carrying:
+		release(false)
+		return
+	var target := carrier.global_transform * CARRY
+	var off := target - global_position
+	if off.length() > CARRY_BREAK:
+		release()      # torn away (a wall, a bad landing)
+		return
+	linear_velocity = (carrier.velocity + off * CARRY_SPRING).limit_length(MAX_SPEED)
+	angular_velocity = angular_velocity.lerp(Vector3.ZERO, 1.0 - exp(-4.0 * delta))
+
+
+## The ball's loose: the carrier loses the charge and can't catch it again
+## for a moment.
+func release(lose := true) -> void:
+	if carrier == null:
+		return
+	var c := carrier
+	carrier = null
+	if is_instance_valid(c):
+		_no_catch[c] = 1.2
+		var r := _rig(c)
+		if r and lose:
+			r.lose_charge()
+		elif r:
+			r.carrying = false
+
+
+## An opponent rammed the carrier: knocked loose, off the way it was hit.
+func knock_loose(by: RCCar) -> void:
+	if carrier == null:
+		return
+	var away := (global_position - by.global_position)
+	away.y = 0.0
+	release()
+	linear_velocity = (linear_velocity + away.normalized() * 8.0 + Vector3.UP * 5.0).limit_length(MAX_SPEED)
+	last_touch = by
+
+
+## The carrier passes it on (SocRig: the powerslide button).
+func fling(c: RCCar) -> void:
+	if carrier != c:
+		return
+	release()
+	var nose := -c.global_basis.z
+	linear_velocity = (c.velocity + nose * FLING_SPEED + Vector3.UP * FLING_UP).limit_length(MAX_SPEED)
+	last_touch = c
+	touched.emit(c)
+
+
 ## A sonic boom (SocRig) went off at `car`: the shockwave knocks the ball.
 func shockwave(car: RCCar) -> void:
+	if car == carrier:
+		return
 	var kick := shockwave_kick(car, global_position)
+	if kick != Vector3.ZERO and carrier:
+		release()
 	if kick != Vector3.ZERO:
 		linear_velocity = (linear_velocity + kick).limit_length(MAX_SPEED)
 
