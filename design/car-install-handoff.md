@@ -59,7 +59,10 @@ Below, `<driver>` is the driver's id, lower case: `tabitha`, `tyrone`, `vincenzo
    - **Notes section:** class, size and scale, wheels, pivots and clips, materials, and what you checked.
 
    Follow the Bee Mobile and Fix-n-Go entries.
-10. **Credits and AI disclosure.** `scripts/ui/credits.gd` names who made each driver car in two places: the "Cars" section, and a line near the end listing the "Driver car models". Today all eight driver cars there are credited to ChatGPT. **A car made by a Claude session must be credited to Claude (Anthropic), directed by Rauel Crespo, not ChatGPT.** Steam's AI disclosure must say so too (`claude/steam-ai-disclosure.md` in the Claude project). Also note it in the `SOURCES.md` row.
+10. **Credits and AI disclosure.** Both ChatGPT and Claude build the new cars (Rauel, Oct 13), so credit each car to **whichever tool actually made it**, or both if one built it and the other fixed it:
+    - Record the maker in that car's `SOURCES.md` row.
+    - `scripts/ui/credits.gd` names who made each driver car in two places: the "Cars" section, and a line near the end listing the "Driver car models". Keep both accurate. The simplest form is one line, "Driver car models: ChatGPT and Claude (Anthropic), from Rauel Crespo's concepts", plus the car names.
+    - Steam's AI disclosure (`claude/steam-ai-disclosure.md` in the Claude project) already says the cars were made with ChatGPT and Claude.
 11. **Test, then commit and push.**
     - Run `~/bin/godot --headless --path . --quit` and make sure nothing fails to parse or load.
     - One commit per car, message like "New <Car Name> for <Driver>", ending with your session's attribution lines.
