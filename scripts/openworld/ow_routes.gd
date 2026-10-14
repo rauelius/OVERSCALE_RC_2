@@ -59,16 +59,22 @@ func _nearest_node(p: Vector2) -> int:
 ## The shortest route from near `from` to near `to` (game units, x/z): the
 ## points along it (PackedVector3Array, with the roads' heights) and its
 ## length. Empty if they aren't connected.
+## (Oct 14: on the real Census data the highways cross and meet part way
+## along each other, not only at their ends, so routes use a second graph,
+## built the first time one's asked for, with a junction wherever two roads
+## come within JOIN of each other. follow() still uses the ends.)
 func route(from: Vector2, to: Vector2) -> Dictionary:
-	var s := _nearest_node(from)
-	var t := _nearest_node(to)
+	if _g_pos.is_empty():
+		_build_crossings()
+	var s := _g_nearest(from)
+	var t := _g_nearest(to)
 	if s < 0 or t < 0:
 		return {}
 	var dist := PackedFloat64Array()
-	dist.resize(_pos.size())
+	dist.resize(_g_pos.size())
 	dist.fill(INF)
 	var prev: Array = []
-	prev.resize(_pos.size())
+	prev.resize(_g_pos.size())
 	dist[s] = 0.0
 	var heap: Array = [[0.0, s]]   # binary heap of [distance, node]
 	while not heap.is_empty():
@@ -78,7 +84,7 @@ func route(from: Vector2, to: Vector2) -> Dictionary:
 			continue
 		if u == t:
 			break
-		for e in _edges[u]:
+		for e in _g_edges[u]:
 			var nd: float = dist[u] + float(e[1])
 			if nd < dist[e[0]]:
 				dist[e[0]] = nd
@@ -86,7 +92,7 @@ func route(from: Vector2, to: Vector2) -> Dictionary:
 				_push(heap, [nd, e[0]])
 	if dist[t] == INF:
 		return {}
-	# Walk back and string the roads' points together.
+	# Walk back and string the pieces of road together.
 	var legs: Array = []
 	var v := t
 	while v != s:
@@ -95,13 +101,110 @@ func route(from: Vector2, to: Vector2) -> Dictionary:
 	var pts := PackedVector3Array()
 	for e in legs:
 		var rp: PackedVector3Array = roads.roads[e[2]].pts
-		if not bool(e[3]):
-			rp = rp.duplicate()
-			rp.reverse()
+		var i0: int = e[3]
+		var i1: int = e[4]
+		var piece := rp.slice(mini(i0, i1), maxi(i0, i1) + 1)
+		if i0 > i1:
+			piece.reverse()
 		if not pts.is_empty():
-			rp = rp.slice(1)
-		pts.append_array(rp)
-	return {"points": pts, "length": dist[t], "from_gap": _pos[s].distance_to(from), "to_gap": _pos[t].distance_to(to)}
+			piece = piece.slice(1)
+		pts.append_array(piece)
+	return {"points": pts, "length": dist[t], "from_gap": _g_pos[s].distance_to(from), "to_gap": _g_pos[t].distance_to(to)}
+
+
+## Roads within this of each other are joined (game units).
+const JOIN := 6.0
+var _g_pos: Array[Vector2] = []
+var _g_edges: Array = []      ## node -> Array of [other node, length, road, from point, to point]
+var _g_kinds := ["I", "S", "R"]
+
+
+func _build_crossings() -> void:
+	var cell := JOIN * 2.0
+	var grid := {}                # Vector2i -> Array of [road, point]
+	var use: Array[int] = []
+	for ri in roads.roads.size():
+		var road: Dictionary = roads.roads[ri]
+		if (road.pts as PackedVector3Array).size() < 2 or not (road.k in _g_kinds) or str(road.group) != "map":
+			continue
+		use.append(ri)
+		var pts: PackedVector3Array = road.pts
+		for pi in pts.size():
+			var key := Vector2i(floori(pts[pi].x / cell), floori(pts[pi].z / cell))
+			if not grid.has(key):
+				grid[key] = []
+			(grid[key] as Array).append([ri, pi])
+	# Where each road meets another: its split points.
+	var splits := {}              # road -> {point: true}
+	for ri in use:
+		var pts: PackedVector3Array = roads.roads[ri].pts
+		var sp := {0: true, pts.size() - 1: true}
+		splits[ri] = sp
+	for ri in use:
+		var pts: PackedVector3Array = roads.roads[ri].pts
+		for pi in pts.size():
+			var p := Vector2(pts[pi].x, pts[pi].z)
+			var key := Vector2i(floori(p.x / cell), floori(p.y / cell))
+			for dx in range(-1, 2):
+				for dz in range(-1, 2):
+					for o in grid.get(Vector2i(key.x + dx, key.y + dz), []):
+						if int(o[0]) == ri:
+							continue
+						var q: Vector3 = roads.roads[o[0]].pts[o[1]]
+						if Vector2(q.x, q.z).distance_to(p) < JOIN:
+							splits[ri][pi] = true
+	# Nodes: split points within JOIN of each other are one junction.
+	var ngrid := {}
+	var node_at := {}             # Vector2i(road, point) -> node
+	for ri in use:
+		var pts: PackedVector3Array = roads.roads[ri].pts
+		for pi in (splits[ri] as Dictionary).keys():
+			var p := Vector2(pts[pi].x, pts[pi].z)
+			var key := Vector2i(floori(p.x / JOIN), floori(p.y / JOIN))
+			var found := -1
+			for dx in range(-1, 2):
+				for dz in range(-1, 2):
+					for n: int in ngrid.get(Vector2i(key.x + dx, key.y + dz), []):
+						if _g_pos[n].distance_to(p) < JOIN:
+							found = n
+			if found < 0:
+				found = _g_pos.size()
+				_g_pos.append(p)
+				_g_edges.append([])
+				if not ngrid.has(key):
+					ngrid[key] = []
+				(ngrid[key] as Array).append(found)
+			node_at[Vector2i(ri, pi)] = found
+	# Edges along each road between its split points.
+	for ri in use:
+		var pts: PackedVector3Array = roads.roads[ri].pts
+		var idx: Array = (splits[ri] as Dictionary).keys()
+		idx.sort()
+		for k in idx.size() - 1:
+			var i0: int = idx[k]
+			var i1: int = idx[k + 1]
+			var length := 0.0
+			for i in range(i0, i1):
+				length += pts[i].distance_to(pts[i + 1])
+			var a: int = node_at[Vector2i(ri, i0)]
+			var b: int = node_at[Vector2i(ri, i1)]
+			if a == b:
+				continue
+			_g_edges[a].append([b, length, ri, i0, i1])
+			_g_edges[b].append([a, length, ri, i1, i0])
+
+
+func _g_nearest(p: Vector2) -> int:
+	var best := -1
+	var bd := INF
+	for i in _g_pos.size():
+		if _g_edges[i].is_empty():
+			continue
+		var d := _g_pos[i].distance_squared_to(p)
+		if d < bd:
+			bd = d
+			best = i
+	return best
 
 
 func _push(h: Array, item: Array) -> void:

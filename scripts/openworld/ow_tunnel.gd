@@ -35,6 +35,7 @@ var load_started := 0
 var load_ms := -1
 var town: Node3D = null
 var _gate: StaticBody3D
+var _spacing := 8.0             # the ground's grid square (units)
 var _car_i := -1                   ## where on the path the car is (-1 outside)
 var _came_from_start := true
 var _apron := 10.0
@@ -70,6 +71,7 @@ func setup(w: Node) -> void:
 	var e: Vector3 = pos.call(walk[ke])
 	var x: Vector3 = pos.call(walk[kx])
 	var terrain: OWTerrain = w.get("terrain")
+	_spacing = terrain.spacing
 	# Take the highway out between the mouths (each road piece it covers).
 	var spans := {}
 	for k in range(ke, kx + 1):
@@ -110,7 +112,7 @@ func _make_path(e: Vector3, x: Vector3, f: Vector3, r: Vector3) -> void:
 	# Ramp down.
 	for k in int(RAMP / STEP):
 		var t := k * STEP / RAMP
-		pts.append(e.lerp(p1, t) + Vector3.DOWN * 0.0)
+		pts.append(e + f * RAMP * t + Vector3.DOWN * _drop(RAMP * t))
 	entry_i = 4
 	# Spiral down round a centre on the right: starts and ends at p1, heading f.
 	var ca := p1 + r * RADIUS
@@ -133,8 +135,17 @@ func _make_path(e: Vector3, x: Vector3, f: Vector3, r: Vector3) -> void:
 	# Ramp up.
 	for k in int(RAMP / STEP) + 1:
 		var t := k * STEP / RAMP
-		pts.append(q1.lerp(x, t))
+		pts.append(x - f * RAMP * (1.0 - t) + Vector3.DOWN * _drop(RAMP * (1.0 - t)))
 	path = pts
+
+
+## How far down a ramp is `d` in from its mouth. Level for the first half
+## grid square or so: the ground's cut in whole squares, so a square can
+## overhang the start of the hole there (Oct 14: on Story Mode's map one
+## made a low ceiling right at the exit's mouth that stopped the car).
+func _drop(d: float) -> float:
+	var flat := _spacing * 0.5 + 1.5
+	return RAMP_DROP * clampf((d - flat) / (RAMP - flat), 0.0, 1.0)
 
 
 ## The tube: a road floor, walls and a ceiling swept along the path (open on

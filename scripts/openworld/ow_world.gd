@@ -20,8 +20,9 @@ extends Node3D
 const SHIFT_AT := 1536.0
 const SHIFT_STEP := 2048.0      ## a whole number of the ground shader's noise repeats
 const CFG := {
-	"full": {"chunk": 512.0, "spacing": 16.0, "view": 4200.0, "road_step": 12.0, "smooth": 160.0},
-	"short": {"chunk": 192.0, "spacing": 3.0, "view": 1500.0, "road_step": 4.0, "smooth": 40.0},
+	"story": {"chunk": 384.0, "spacing": 8.0, "view": 3000.0, "road_step": 8.0, "smooth": 90.0, "trees": 12.0, "forest": 600.0},
+	"full": {"chunk": 512.0, "spacing": 16.0, "view": 4200.0, "road_step": 12.0, "smooth": 160.0, "trees": 16.0, "forest": 1500.0},
+	"short": {"chunk": 192.0, "spacing": 3.0, "view": 1500.0, "road_step": 4.0, "smooth": 40.0, "trees": 8.0, "forest": 250.0},
 }
 ## The drive starts here (a town) heading for `START_TOWARD`, on the nearest
 ## stretch of this highway.
@@ -30,7 +31,7 @@ const START_TOWARD := "Meriden"
 const START_ROAD := "I- 91"
 
 ## Which scale the next load uses (set by the menu before opening the scene).
-static var next_scale := "short"
+static var next_scale := "story"
 
 var map: OWMap
 var roads: OWRoads
@@ -192,12 +193,12 @@ func _town_names() -> void:
 		l.name = "Name_" + str(t.n).replace(" ", "_")
 		l.text = str(t.n).to_upper()
 		l.font_size = 256
-		l.pixel_size = 0.12 if map.scale_name == "full" else 0.05
+		l.pixel_size = {"full": 0.12, "story": 0.08}.get(map.scale_name, 0.05)
 		l.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		l.outline_size = 48
 		l.modulate = Color(1, 0.85, 0.3)
 		l.no_depth_test = false
-		l.position = Vector3(c.x, map.height_at(c.x, c.y) + (80.0 if map.scale_name == "full" else 30.0), c.y)
+		l.position = Vector3(c.x, map.height_at(c.x, c.y) + ({"full": 80.0, "story": 60.0}.get(map.scale_name, 30.0) as float), c.y)
 		l.visibility_range_end = cfg.view * 1.1
 		places.add_child(l)
 

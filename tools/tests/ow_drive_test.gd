@@ -24,6 +24,8 @@ var drive := true
 var f := 0
 var est := 0.0
 var length := 0.0
+var stuck_t := 0.0
+var stuck_i := -1
 
 
 func _initialize() -> void:
@@ -90,9 +92,32 @@ func _physics_process(delta: float) -> bool:
 		k2 += 1
 	var thr := 1.0 if bend < 0.5 else (0.6 if bend < 1.0 else 0.35)
 	car.bot_input = {"accelerate": thr, "steer_left": maxf(-steer, 0.0), "steer_right": maxf(steer, 0.0)}
-	# Lost the road: back onto it.
+	# Stuck (no further along the route for a few seconds): say on what.
+	stuck_t = stuck_t + delta if idx == stuck_i else 0.0
+	stuck_i = idx
+	if stuck_t > 6.0 and stuck_t - delta <= 6.0:
+		print("  STUCK at %s (route point %d): physics %s ready %s speed %.2f input %s floor %s wall %s up %s" % [p.snappedf(0.1), idx, car.is_physics_processing(), world.get("ready_to_drive"), car.speed, car.bot_input, car.is_on_floor(), car.is_on_wall(), car.global_basis.y.snappedf(0.01)])
+		for ci in car.get_slide_collision_count():
+			var sc := car.get_slide_collision(ci)
+			print("    ", (sc.get_collider() as Node).get_path() if sc.get_collider() is Node else sc.get_collider(), " n ", sc.get_normal().snappedf(0.01), " at ", sc.get_position().snappedf(0.01))
+		var seg := ""
+		for k in range(maxi(idx - 3, 0), mini(idx + 5, pts.size())):
+			seg += " %d:%s" % [k, pts[k].snappedf(0.1)]
+		print("    route:", seg)
+		print("    car local %s, ground %.2f, fwd %s" % [car.global_position.snappedf(0.01), (world.get("map") as OWMap).height_at(p.x, p.z), (-car.global_basis.z).snappedf(0.01)])
+		var q := PhysicsRayQueryParameters3D.create(car.global_position + Vector3.UP * 3.0, car.global_position + Vector3.DOWN * 3.0)
+		q.exclude = [car.get_rid()]
+		print("    ray down: ", car.get_world_3d().direct_space_state.intersect_ray(q))
+		var q2 := PhysicsRayQueryParameters3D.create(car.global_position + Vector3.UP * 0.3, car.global_position + Vector3.UP * 0.3 - car.global_basis.z * 3.0)
+		q2.exclude = [car.get_rid()]
+		print("    ray ahead: ", car.get_world_3d().direct_space_state.intersect_ray(q2))
+	# Lost the road (or no further along it for 8 s: going round in
+	# circles at a junction the autopilot can't make): back onto it.
 	off_t = off_t + delta if bd > 25.0 else 0.0
-	if off_t > 3.0:
+	if off_t > 3.0 or stuck_t > 8.0:
+		if stuck_t > 8.0:
+			idx = mini(idx + 3, pts.size() - 3)
+		stuck_t = 0.0
 		respawns += 1
 		off_t = 0.0
 		var q := pts[mini(idx + 2, pts.size() - 1)]

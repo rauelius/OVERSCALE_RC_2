@@ -2,14 +2,14 @@
 
 The Story Mode test map's Connecticut (branch `open-world`, job 1, Oct 14, 2026). Made by `tools/openworld/build_ct_data.py` from public-domain US government data. Credited in the game credits ("Map data").
 
-**Status:** while `meta.json` says `"synthetic": true`, these files are a made-up stand-in with the same layout: hills, a coast, real town centres and straight-ish "highways" between them. They let the game side be built before the real downloads arrived. Rebuild from the real data with:
+**Status:** real data since Oct 14, 2026 (`meta.json` says `"synthetic": false`), built from the files Rauel downloaded (his All_of_it.zip). One file wasn't in it: `tl_2024_09150_areawater` (the Northeastern planning region's lakes and rivers), so that corner has no lakes yet. To rebuild (after new downloads):
 
 ```
 python3 -I tools/openworld/build_ct_data.py FOLDER_WITH_THE_DOWNLOADS
 godot --headless --path . -s res://tools/openworld/build_town.gd
 ```
 
-The second step rebuilds Meriden's scenes (`scenes/openworld/meriden_full.scn` and `meriden_short.scn`) from the new streets.
+The second step rebuilds Meriden's scenes (`scenes/openworld/meriden_story.scn`, `meriden_full.scn` and `meriden_short.scn`) from the new streets. `--synthetic` makes the old made-up stand-in instead (hills, a coast, real town centres, straight-ish "highways"), for working without the downloads.
 
 ## Sources (all public domain)
 

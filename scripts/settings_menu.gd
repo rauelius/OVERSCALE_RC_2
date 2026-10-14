@@ -218,14 +218,6 @@ func _ready() -> void:
 		_button(buttons, "Music Mode", func():
 			_S.save_settings()
 			get_tree().change_scene_to_file("res://scenes/rhythm/rhythm_dev.tscn"))
-	# The Story Mode open-world test map (Oct 14, Rauel: in the Early Access
-	# build to try; not in the Demo).
-	if _from_main and not Edition.is_demo():
-		for sc: String in ["short", "full"]:
-			_button(buttons, "Open World (%s)" % ("gaps ÷10" if sc == "short" else "full size"), func():
-				_S.save_settings()
-				OWWorld.next_scale = sc
-				get_tree().change_scene_to_file("res://scenes/openworld/ct_world.tscn"))
 	var back := _button(buttons, "Back", close)
 
 	_prompt = Label.new()

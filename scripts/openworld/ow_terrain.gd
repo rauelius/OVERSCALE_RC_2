@@ -32,6 +32,15 @@ var _dirty := {}            ## chunks to rebuild (roads changed)
 var _ground_mat: Material
 var _road_mat: Material
 var built_count := 0
+## Trees (Oct 14; Rauel: "topography needs trees"): scattered on the near
+## chunks (OWTrees: forests where the forest map says, clear of roads, pads
+## and water), and the forests tinted darker on the ground at every distance.
+var trees_step := 0.0       ## grid step of the tree scatter (0: no trees)
+var forest_scale := 600.0   ## size of the forest patches (game units)
+var trees_count := 0        ## trees on the ground now (for the tests)
+var _tree_meshes: Array = []
+var _trunk_shape: CylinderShape3D
+var _lakes: Array = []      ## [Rect2 (game units), ring (game units)] of the bigger water areas
 
 
 func setup(m: OWMap, r: OWRoads, cfg: Dictionary) -> void:
@@ -46,6 +55,23 @@ func setup(m: OWMap, r: OWRoads, cfg: Dictionary) -> void:
 	var rm := ShaderMaterial.new()
 	rm.shader = load("res://shaders/openworld/ow_road.gdshader")
 	_road_mat = rm
+	trees_step = float(cfg.get("trees", 0.0))
+	forest_scale = float(cfg.get("forest", 600.0))
+	if trees_step > 0.0:
+		for kind in OWTrees.KINDS:
+			_tree_meshes.append(load(OWTrees.DIR + kind + ".res"))
+		_trunk_shape = CylinderShape3D.new()
+		_trunk_shape.radius = 0.4
+		_trunk_shape.height = 5.0
+		for wa in map.water:
+			var ring := PackedVector2Array()
+			for q in (wa.ring as PackedVector2Array):
+				ring.append(q * map.h)
+			if ring.size() >= 3:
+				var box := Rect2(ring[0], Vector2.ZERO)
+				for q in ring:
+					box = box.expand(q)
+				_lakes.append([box, ring])
 
 
 ## The car's position on the map (absolute game units, x/z).
@@ -138,6 +164,9 @@ func _process(delta: float) -> void:
 			e.node.queue_free()
 			if e.body:
 				e.body.queue_free()
+			if e.get("trunks"):
+				e.trunks.queue_free()
+			trees_count -= int(e.get("trees", 0))
 			_chunks.erase(key)
 
 
@@ -175,12 +204,46 @@ func _apply_done() -> void:
 			body.add_child(cs)
 			body.position = mi.position
 			add_child(body)
+		var trunks: StaticBody3D = null
+		var tree_n := 0
+		if not (res.trees as Array).is_empty():
+			var bufs: Array = res.trees[0]
+			for k in bufs.size():
+				var buf: PackedFloat32Array = bufs[k]
+				if buf.is_empty():
+					continue
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.use_colors = true
+				mm.mesh = _tree_meshes[k]
+				mm.instance_count = buf.size() / 16
+				mm.buffer = buf
+				tree_n += mm.instance_count
+				var tmi := MultiMeshInstance3D.new()
+				tmi.name = "Trees%d" % k
+				tmi.multimesh = mm
+				tmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if res.lod == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.add_child(tmi)
+			var trunk_at: PackedVector3Array = res.trees[1]
+			if res.lod == 0 and not trunk_at.is_empty():
+				# The trunks are solid (one body, its shapes added straight
+				# to the physics server: hundreds of nodes a chunk otherwise).
+				trunks = StaticBody3D.new()
+				trunks.name = "Trunks%d_%d" % [key.x, key.y]
+				trunks.position = mi.position
+				for p in trunk_at:
+					PhysicsServer3D.body_add_shape(trunks.get_rid(), _trunk_shape.get_rid(), Transform3D(Basis.IDENTITY, p + Vector3.UP * 2.5))
+				add_child(trunks)
 		if _chunks.has(key):
 			var old: Dictionary = _chunks[key]
 			old.node.queue_free()
 			if old.body:
 				old.body.queue_free()
-		_chunks[key] = {"lod": res.lod, "node": mi, "body": body}
+			if old.get("trunks"):
+				old.trunks.queue_free()
+			trees_count -= int(old.get("trees", 0))
+		trees_count += tree_n
+		_chunks[key] = {"lod": res.lod, "node": mi, "body": body, "trunks": trunks, "trees": tree_n}
 		built_count += 1
 		chunk_ready.emit(key, res.lod)
 
@@ -216,9 +279,11 @@ func _build(key: Vector2i, lod: int) -> void:
 			verts.append(Vector3(i * s, y, j * s))
 			norms.append(nrm)
 			var c := Color(0.36, 0.55, 0.25)
+			if trees_step > 0.0:
+				c = c.lerp(OWTrees.FOREST_FLOOR, OWTrees.forest(ox + i * s, oz + j * s, y / map.v, forest_scale))
 			if y < sea:
 				c = Color(0.78, 0.72, 0.52) if y > -0.5 * map.v else Color(0.3, 0.32, 0.3)
-			elif nrm.y < 0.82:
+			elif nrm.y < 0.7:      # bare rock (was 0.82: on Story Mode's steeper hills that greyed whole hillsides)
 				c = Color(0.48, 0.46, 0.42)
 			cols.append(c)
 	var solid := lod == 0
@@ -294,13 +359,17 @@ func _build(key: Vector2i, lod: int) -> void:
 			rn.resize((rb[0] as PackedVector3Array).size())
 			rn.fill(Vector3.UP)
 			road[Mesh.ARRAY_NORMAL] = rn
-			if solid:
-				var rv: PackedVector3Array = rb[0]
-				var ri: PackedInt32Array = rb[2]
-				for q in ri:
-					faces.append(rv[q])
+			# (The road surfaces aren't solid since Oct 14: the car drives on
+			# the ground, which is flattened to the roads' heights, a single
+			# surface. Where two roads met or crossed at different heights
+			# their solid surfaces overlapped, and a car on the lower one got
+			# wedged under the edge of the higher: the timed drives stuck at
+			# junctions all over the real map.)
 	_done_mutex.lock()
-	_done.append({"key": key, "lod": lod, "ground": ground, "road": road, "faces": faces if solid else null})
+	var trees: Array = []
+	if trees_step > 0.0 and lod <= 1:
+		trees = OWTrees.scatter(self, key, lod, hs, w, s, hole_list)
+	_done.append({"key": key, "lod": lod, "ground": ground, "road": road, "faces": faces if solid else null, "trees": trees})
 	_done_mutex.unlock()
 
 

@@ -16,6 +16,8 @@ extends Node3D
 ## empty on the full map (its streets follow the ground).
 @export var pad: Array = []
 @export var building_count := 0
+## The breakable buildings (OWWrecks), made when the town joins the world.
+var wrecks: Node3D
 
 var _world: Node
 var _group := ""
@@ -31,6 +33,10 @@ func attach(world: Node) -> void:
 		touched.merge(roads.add_pad(pad[0], pad[1], pad[2], pad[3]))
 	touched.merge(roads.add(streets, _group, float(pad[2]) if not pad.is_empty() else NAN))
 	(world.get("terrain") as OWTerrain).mark_dirty(touched)
+	wrecks = (load("res://scripts/openworld/ow_wrecks.gd") as Script).new() as Node3D
+	wrecks.name = "Wrecks"
+	add_child(wrecks)
+	wrecks.call("setup", world, self)
 
 
 func _exit_tree() -> void:

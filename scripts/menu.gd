@@ -141,13 +141,19 @@ func _main() -> void:
 	_sub_art = ""
 	_in_sub = ""
 	_sub_title.text = ""
-	# (Story Mode, Rauel's open-world Connecticut hub, goes first in this
-	# list once it's built; hidden until then, Oct 13 early-access cleanup.
-	# See claude/story-mode-ideas.md.)
-	_add("Racing", func(): _sub("racing", 0), _col, true, "racing")
-	_add("Basher Park", func(): _sub("basher", 1), _col, true, "basher")
-	_add("Battlesville", func(): _sub("battle", 2), _col, true, "battle")
-	_add("Soc-Car", func(): _sub("soccar", 3), _col, true, "soccar")
+	# Story Mode (Oct 14, Rauel): the open-world Connecticut test map, first
+	# in the list, Early Access only (scenes/openworld/; design/open-world-*).
+	if not is_demo() and ResourceLoader.exists("res://scenes/openworld/ct_world.tscn"):
+		var si := _buttons.size()
+		_add("Story Mode", func():
+			_last_main = si
+			OWWorld.next_scale = "story"
+			get_tree().change_scene_to_file("res://scenes/openworld/ct_world.tscn"), _col)
+	var ri := _buttons.size()
+	_add("Racing", func(): _sub("racing", ri), _col, true, "racing")
+	_add("Basher Park", func(): _sub("basher", ri + 1), _col, true, "basher")
+	_add("Battlesville", func(): _sub("battle", ri + 2), _col, true, "battle")
+	_add("Soc-Car", func(): _sub("soccar", ri + 3), _col, true, "soccar")
 	# Music Mode (Oct 14, Rauel: on the main menu in Early Access; the Demo
 	# reaches it from Settings, as decided Oct 13). Scenes in scenes/rhythm/.
 	if not is_demo() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):

@@ -15,15 +15,20 @@ extends RefCounted
 const DIR := "res://assets/openworld/ct/"
 const UNITS_PER_METRE := 1.9 / 4.5
 const SCALES := {
+	# Story Mode's map (Oct 14, Rauel: "cut the distance between cities by
+	# 70%" from full size; mountains wanted): distances 30% of true 1/18,
+	# hills at their true 1/18 height (so about 3.3x steeper).
+	"story": {"h": UNITS_PER_METRE * 0.3, "v": UNITS_PER_METRE, "label": "Story Mode map (distances 30% of full)"},
+	# The two first test scales (kept for the tests and for comparing).
 	"full": {"h": UNITS_PER_METRE, "v": UNITS_PER_METRE, "label": "Full 1/18 distances"},
 	"short": {"h": UNITS_PER_METRE * 0.1, "v": UNITS_PER_METRE * 0.2, "label": "Gaps between towns ÷10"},
 }
 ## Road widths (game units) by class: I limited-access highway, S other
-## highway or state route, R ramp, L local street. About 1.5x to 2x a true
-## 1/18 width, so they drive like the Racing tracks (Rauel to judge).
-const ROAD_WIDTH := {"I": 9.0, "S": 7.0, "R": 5.0, "L": 6.0}
+## highway or state route, R ramp, L local street. Doubled and more on Oct 14
+## (Rauel: "widen the roads by at least 2x"; were 9, 7, 5, 6).
+const ROAD_WIDTH := {"I": 20.0, "S": 15.0, "R": 10.0, "L": 13.0}
 
-var scale_name := "short"
+var scale_name := "story"
 var h := 0.1      ## game units per metre, across
 var v := 0.1      ## game units per metre, up
 var synthetic := false
@@ -43,7 +48,7 @@ var meriden: Dictionary = {}
 
 static func open(scale: String) -> OWMap:
 	var m := OWMap.new()
-	m.scale_name = scale if SCALES.has(scale) else "short"
+	m.scale_name = scale if SCALES.has(scale) else "story"
 	m.h = float(SCALES[m.scale_name].h)
 	m.v = float(SCALES[m.scale_name].v)
 	var meta: Dictionary = _json("meta.json")

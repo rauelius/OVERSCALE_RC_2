@@ -1,6 +1,6 @@
 extends SceneTree
 ## Open-world test map (branch open-world, job 1), headless:
-##   1. the map loads at the scale in OW_SCALE (full or short; default short)
+##   1. the map loads at the scale in OW_SCALE (story, full or short; default story)
 ##   2. the ground round the start is built and solid; the car is placed on it
 ##   3. the car drives (throttle and boost held, steering along the road it
 ##      starts on, turned round so it heads away from the loading tunnel,
@@ -93,6 +93,8 @@ func _physics_process(_d: float) -> bool:
 		var dist := Vector2(p.x - start_map.x, p.z - start_map.z).length()
 		_ok(dist > secs * 15.0, "drove %.0f units in %.0f s" % [dist, secs])
 		_ok(falls == 0 and floor_ticks > ticks * 0.8, "stayed on the ground (on a surface %d%% of the time, never over nothing)" % (100 * floor_ticks / maxi(ticks, 1)))
+		var terr: OWTerrain = world.get("terrain")
+		_ok(int(terr.get("trees_count")) > 1000, "trees on the near ground (%d)" % int(terr.get("trees_count")))
 		_ok(absf(car.global_position.x) < world.SHIFT_AT + 200 and absf(car.global_position.z) < world.SHIFT_AT + 200, "the car stays near the origin (%s), %d world shifts" % [car.global_position.round(), world.get("shifts")])
 		print("OW WORLD: %d failed" % fails)
 		quit(1 if fails else 0)

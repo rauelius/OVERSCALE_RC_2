@@ -4,6 +4,8 @@ extends SceneTree
 ##   2_high     a high view along the highway
 ##   3_tunnel   the chase view down in the loading tunnel's spiral
 ##   4_meriden  Meriden (loaded through the tunnel) from above
+##   5_street   down among Meriden's buildings
+##   6_hills    from over Meriden toward the Hanging Hills (north-west), woods
 ## Each shot waits until the ground round it is built and a few frames have
 ## been drawn (software rendering is slow). Run (with a display):
 ##   OW_SCALE=full OUT=/tmp/ow/full xvfb-run -a godot --path . --resolution 1280x720 -s res://tools/tests/ow_shots.gd
@@ -93,7 +95,7 @@ func _process(_d: float) -> bool:
 				var fwd := -car.global_basis.z
 				fwd.y = 0
 				fwd = fwd.normalized()
-				var hgt := 160.0 if map.scale_name == "full" else 70.0
+				var hgt: float = {"full": 160.0, "story": 120.0}.get(map.scale_name, 70.0)
 				cam2.look_at_from_position(car.global_position - fwd * hgt * 0.8 + Vector3.UP * hgt, car.global_position + fwd * hgt * 2.0, Vector3.UP)
 				cam2.make_current()
 				frames = 0
@@ -112,7 +114,7 @@ func _process(_d: float) -> bool:
 		3:
 			if tunnel.get("town") != null and frames > 5:
 				var c := map.town_at("Meriden")
-				if map.scale_name == "short":
+				if map.scale_name != "full":
 					c = tunnel.get("town").get("pad")[0] as Vector2
 				world.call("teleport", Transform3D(Basis.IDENTITY, Vector3(c.x, map.height_at(c.x, c.y) + 3.0, c.y)))
 				step = 4
@@ -120,9 +122,9 @@ func _process(_d: float) -> bool:
 		4:
 			if _settled() and frames > 30:
 				var c2 := map.town_at("Meriden")
-				if map.scale_name == "short":
+				if map.scale_name != "full":
 					c2 = tunnel.get("town").get("pad")[0] as Vector2
-				var hgt := 330.0 if map.scale_name == "full" else 110.0
+				var hgt: float = {"full": 330.0, "story": 220.0}.get(map.scale_name, 110.0)
 				var at := Vector3(c2.x - o.x, map.height_at(c2.x, c2.y), c2.y - o.y)
 				cam2.look_at_from_position(at + Vector3(0, hgt, hgt * 0.9), at, Vector3.UP)
 				cam2.make_current()
@@ -132,5 +134,24 @@ func _process(_d: float) -> bool:
 			if frames > 12:
 				_shoot("4_meriden")
 		6:
+			var c3 := map.town_at("Meriden")
+			if map.scale_name != "full":
+				c3 = tunnel.get("town").get("pad")[0] as Vector2
+			var at3 := Vector3(c3.x - o.x, map.height_at(c3.x, c3.y), c3.y - o.y)
+			if frames == 1:
+				cam2.look_at_from_position(at3 + Vector3(34, 7, 30), at3 + Vector3(0, 5, 0), Vector3.UP)
+			elif frames > 12:
+				_shoot("5_street")
+		7:
+			var c4 := map.town_at("Meriden")
+			if map.scale_name != "full":
+				c4 = tunnel.get("town").get("pad")[0] as Vector2
+			var at4 := Vector3(c4.x - o.x, map.height_at(c4.x, c4.y), c4.y - o.y)
+			if frames == 1:
+				var nw := Vector3(-0.8, 0, -1).normalized()
+				cam2.look_at_from_position(at4 + Vector3.UP * 45.0 - nw * 40.0, at4 + nw * 600.0 + Vector3.UP * 40.0, Vector3.UP)
+			elif frames > 12 and _settled():
+				_shoot("6_hills")
+		8:
 			quit()
 	return false

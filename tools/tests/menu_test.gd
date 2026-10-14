@@ -32,6 +32,11 @@ func _process(_d: float) -> bool:
 		var music := root.get_node_or_null("Music")
 		print("music: ", music.player.stream.resource_path if music and music.player.stream else "none")
 		print("main menu focus: ", _focus())
+		# (Story Mode is first on the Early Access main menu since Oct 14.)
+		if _focus().strip_edges().to_upper() == "STORY MODE":
+			_press("ui_down")
+	if f == 14:
+		print("pressing A on: ", _focus())
 		_press("ui_accept")
 	if f == 30:
 		print("scene: ", current_scene.name, "  mode: ", RaceSetup.mode)

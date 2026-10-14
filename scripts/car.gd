@@ -579,6 +579,9 @@ func _apply_model() -> void:
 	_body.add_child(holder)
 	holder.add_child(inst)
 	rc_rig = RCRig.attach(inst, car_class, paint_color)
+	# The driver in the seat (Oct 14 test: Amelia in the Bee Mobile).
+	if not OS.has_environment("NO_DRIVERS"):
+		CarDriver.seat(inst, model.resource_path)
 	# Fit: measure the model, scale its longest side to model_length, sit it
 	# on the ground (y = 0) and center it.
 	var box := RCRig.bounds(inst) if rc_rig else _measure(inst)

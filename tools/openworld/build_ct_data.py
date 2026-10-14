@@ -138,6 +138,9 @@ def read_dem(raw, x0, z0, nx, nz):
     # known ground (the strip north of 42 N, Long Island, Rhode Island).
     sea = covered & np.isnan(h)
     h[sea] = -4.0
+    # The tiles give the Sound (and the coastal water) as exactly 0 m: the
+    # same height as the game's sea surface. Below it, so it doesn't flicker.
+    h[h <= 0.0] = -4.0
     unknown = np.isnan(h)
     if unknown.any():
         idx = ndimage.distance_transform_edt(unknown, return_distances=False, return_indices=True)
