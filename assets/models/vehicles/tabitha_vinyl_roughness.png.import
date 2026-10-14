@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dip8biq1wtrym"
-path="res://.godot/imported/samantha_Gear_Colours.png-2e251e05b8bc02f258984a0f4edb3cf6.ctex"
+uid="uid://d05qjtvcistc7"
+path="res://.godot/imported/tabitha_vinyl_roughness.png-a3e2a1f56f07b9ac3a5899cf7bfdc164.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "3b646a324e82692d35d5593102d6c2ea"
+"md5": "b91adc1c1b5e1c6ef92b5249fec8c0b6"
 }
 
 [deps]
 
-source_file="res://assets/models/vehicles/samantha_Gear_Colours.png"
-dest_files=["res://.godot/imported/samantha_Gear_Colours.png-2e251e05b8bc02f258984a0f4edb3cf6.ctex"]
+source_file="res://assets/models/vehicles/tabitha_vinyl_roughness.png"
+dest_files=["res://.godot/imported/tabitha_vinyl_roughness.png-a3e2a1f56f07b9ac3a5899cf7bfdc164.ctex"]
 
 [params]
 

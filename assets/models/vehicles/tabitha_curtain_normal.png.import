@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3rgn8aw8islg"
-path="res://.godot/imported/samantha_Glass_Cracked.png-6fe6e3c47816b93d6a995452e1e0c598.ctex"
+uid="uid://dt6ax26q8kyqp"
+path="res://.godot/imported/tabitha_curtain_normal.png-1624bf3363236c389443d9c11607ebee.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "89a4009ebf6e37aa2f63d0197999ae7c"
 }
 
 [deps]
 
-source_file="res://assets/models/vehicles/samantha_Glass_Cracked.png"
-dest_files=["res://.godot/imported/samantha_Glass_Cracked.png-6fe6e3c47816b93d6a995452e1e0c598.ctex"]
+source_file="res://assets/models/vehicles/tabitha_curtain_normal.png"
+dest_files=["res://.godot/imported/tabitha_curtain_normal.png-1624bf3363236c389443d9c11607ebee.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

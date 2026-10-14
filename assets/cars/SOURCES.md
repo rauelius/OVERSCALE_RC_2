@@ -1,7 +1,7 @@
 # Car models: sources
 
 ## Still in play until their new driver cars arrive (`roster/`)
-`tabitha_car.glb`, `tyrone_car.glb`, `vincenzo_car.glb`, `wilson_car.glb`: models of **Rauel Crespo's own RC cars**, made to the game's shell spec (one `Body` mesh, `Hub_FL/FR/RL/RR` markers, a `Paint` material, length 1 along −Z) and delivered Oct 10–11, 2026 (commits b7c6983, 3f070e7). The RC chassis, suspension and wheels are built in code by `scripts/rc_rig.gd`. Each is replaced by its driver's new car from `assets/models/vehicles/` (see SOURCES.md there) when it arrives; remove it from here then.
+`tyrone_car.glb`, `vincenzo_car.glb`, `wilson_car.glb`: models of **Rauel Crespo's own RC cars**, made to the game's shell spec (one `Body` mesh, `Hub_FL/FR/RL/RR` markers, a `Paint` material, length 1 along −Z) and delivered Oct 10–11, 2026 (commits b7c6983, 3f070e7). The RC chassis, suspension and wheels are built in code by `scripts/rc_rig.gd`. Each is replaced by its driver's new car from `assets/models/vehicles/` (see SOURCES.md there) when it arrives; remove it from here then. (Tabitha's went on Oct 14, replaced by the Silent Knight; it's in the git history.)
 
 **To confirm with Rauel:** who made these models (his modeler by name, or an AI tool), for the credits and the AI disclosure.
 

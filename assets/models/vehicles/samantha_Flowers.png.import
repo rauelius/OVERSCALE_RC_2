@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5ka0qciet6tw"
-path="res://.godot/imported/samantha_Lamp_Colours.png-e90bfdace253749c1682053e7108e26a.ctex"
+uid="uid://c2k6cwt1j6r72"
+path="res://.godot/imported/samantha_Flowers.png-a540dd94b0ee2166d921c8ac32fdf7bb.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "0e19ac4e73e8e06b15a48b8aa3b609dd"
+"md5": "0e64697bc87d1d9fd9f0e2c93f36f6f9"
 }
 
 [deps]
 
-source_file="res://assets/models/vehicles/samantha_Lamp_Colours.png"
-dest_files=["res://.godot/imported/samantha_Lamp_Colours.png-e90bfdace253749c1682053e7108e26a.ctex"]
+source_file="res://assets/models/vehicles/samantha_Flowers.png"
+dest_files=["res://.godot/imported/samantha_Flowers.png-a540dd94b0ee2166d921c8ac32fdf7bb.ctex"]
 
 [params]
 
