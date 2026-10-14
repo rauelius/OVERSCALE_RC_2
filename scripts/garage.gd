@@ -36,7 +36,8 @@ const CARS := [
 	{"id": "snakes_car", "name": "Sneak Trick", "model": "res://assets/models/vehicles/snakes.glb", "paint": Color(0.584, 0.556, 0.537), "paints": [Color(0.584, 0.556, 0.537), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
 	# Tabitha's car is the Silent Knight, Claude's turbo hearse (Oct 14; medium, Rauel's call on the car sheet; assets/models/vehicles/SOURCES.md).
 	{"id": "tabitha_car", "name": "Silent Knight", "model": "res://assets/models/vehicles/tabitha.glb", "paint": Color(0.485, 0.496, 0.506), "paints": [Color(0.485, 0.496, 0.506), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car"},
-	{"id": "tyrone_car", "name": "Tyrone's Car", "model": "res://assets/cars/roster/tyrone_car.glb", "paint": Color(1.000, 0.556, 0.000), "paints": [Color(1.000, 0.556, 0.000), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	# Tyrone's car is the Childish Typhoon, ChatGPT's luxury hyper-SUV (Oct 14; heavy, Rauel's call; assets/models/vehicles/SOURCES.md).
+	{"id": "tyrone_car", "name": "Childish Typhoon", "model": "res://assets/models/vehicles/tyrone.glb", "paint": Color(1.000, 0.556, 0.000), "paints": [Color(1.000, 0.556, 0.000), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
 	{"id": "vincenzo_car", "name": "Vincenzo's Car", "model": "res://assets/cars/roster/vincenzo_car.glb", "paint": Color(0.767, 0.128, 0.152), "paints": [Color(0.767, 0.128, 0.152), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
 	{"id": "wilson_car", "name": "Wilson's Car", "model": "res://assets/cars/roster/wilson_car.glb", "paint": Color(0.152, 0.584, 0.293), "paints": [Color(0.152, 0.584, 0.293), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
 	# The classics (retired Oct 10 with the old roster: kept as bonus / DLC).
