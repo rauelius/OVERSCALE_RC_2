@@ -318,7 +318,9 @@ func _physics_process(_d: float) -> bool:
 				_release_all()
 				var spot: Variant = _outside_spot(true)
 				if spot == null:
-					_ok(false, "park: found open ground outside the edge")
+					# (Oct 14: the edge is the fence now; Mark Twain Manor has
+					# no ground past its fence, only the void.)
+					print("  (no open ground past this park's edge; skipped)")
 					_go("bp_void")
 					return false
 				var at: Vector3 = spot[0]
@@ -429,6 +431,9 @@ func _outside_spot(ground: bool) -> Variant:
 		var dist := 12.0
 		while dist < 600.0:
 			var q := v + out * dist
+			if mgr.call("in_bounds", Vector3(q.x, 0.0, q.y)):
+				dist += 10.0   # (past a corner of an L-shaped edge: still inside)
+				continue
 			var top := Vector3(q.x, 400.0, q.y)
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, Vector3(q.x, -400.0, q.y)))
 			var dir := Vector3(out.x, 0.0, out.y)

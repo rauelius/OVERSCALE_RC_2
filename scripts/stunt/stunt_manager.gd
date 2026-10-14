@@ -25,11 +25,15 @@ extends Node3D
 ## last was in the park. Points (x, z) round the edge, in order. Left empty,
 ## it's worked out from the level: round the start, the pickups, the rails,
 ## lips and edges and the recovery pads, BOUNDS_MARGIN metres further out.
+## (Oct 14, Rauel: "out of bounds is anything past the fence" - every level
+## now gives its fence line here, and it's used EDGE_GRACE metres further
+## out, so grass and verges inside the fence are in.)
 @export var bounds_polygon := PackedVector2Array()
 
 const SAVE := "user://basher_park.json"
 const RescueDrone := preload("res://scripts/rescue_drone.gd")
 const BOUNDS_MARGIN := 20.0
+const EDGE_GRACE := 3.0
 ## Outside the edge: on the ground this long (so a water drop or a hazard
 ## that deals with the car gets it first), falling this long (off into the
 ## void: caught before it drops to the kill height), or in the air this long.
@@ -102,7 +106,7 @@ func _spawn_car() -> void:
 	car.add_to_group("human_cars")
 	get_parent().add_child(car)
 	car.set_respawn_point(xf)
-	bounds = bounds_polygon if bounds_polygon.size() >= 3 else auto_bounds()
+	bounds = fence_bounds() if bounds_polygon.size() >= 3 else auto_bounds()
 	_drops = RescueDrone.drop_resets(get_parent())
 	rig = StuntRig.new()
 	rig.name = "StuntRig"
@@ -130,7 +134,7 @@ func _spawn_car() -> void:
 	hud.set_letters(letters)
 	hud.set_laptops(laptops.size())
 	hud.set_clock(time_left)
-	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind   X or B: boost (fly)   stick back on the ground: manual   BACK: reset the car")
+	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, held: hover (the stick flies it), at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind, again on a rail: transfer   X or B: boost (fly)   stick back on the ground: manual   BACK: reset the car")
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The level's own song (Rauel's Basher Park list) when there is one.
@@ -191,6 +195,17 @@ func _reset_car() -> void:
 
 
 # ------------------------------------------------------------ the park's edge
+## The level's fence line, EDGE_GRACE metres further out (a car up against
+## the fence, or on top of it, is still in).
+func fence_bounds() -> PackedVector2Array:
+	var best := bounds_polygon
+	for poly in Geometry2D.offset_polygon(bounds_polygon, EDGE_GRACE, Geometry2D.JOIN_MITER):
+		if (poly as PackedVector2Array).size() >= 3 and Geometry2D.is_point_in_polygon(bounds_polygon[0], poly):
+			best = poly
+			break
+	return best
+
+
 ## The edge worked out from the level: the start, pickups, rails / lips /
 ## edges and recovery pads, wrapped round (convex) and grown BOUNDS_MARGIN.
 func auto_bounds() -> PackedVector2Array:
@@ -266,10 +281,13 @@ func _watch_bounds(delta: float) -> void:
 		return
 	if car.is_grinding:
 		return   # (a rail out over the edge: wait till it's off it)
-	if grounded:
+	if RescueDrone.over_drop(_drops, p):
+		# (In the water, or falling into it, or on the bottom of a trench
+		# with a reset: the splash and its reset deal with it, not the drone.)
+		_out_floor = 0.0
+		_out_air = 0.0
+	elif grounded:
 		_out_floor += delta
-	elif RescueDrone.over_drop(_drops, p):
-		_out_air = 0.0   # (falling into the water: the splash and its reset)
 	else:
 		_out_air += delta
 	var falling := _out_air >= OUT_FALL and car.velocity.y < -4.0

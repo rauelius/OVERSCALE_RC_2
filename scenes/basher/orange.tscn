@@ -23644,4 +23644,3 @@ has_signature = true
 signature_name = "STATION CANOPY"
 kill_height = -25.0
 start_path = NodePath("../Start")
-bounds_polygon = PackedVector2Array()

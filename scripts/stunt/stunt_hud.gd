@@ -132,8 +132,10 @@ func _ready() -> void:
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.offset_left = -760
 	_hint.offset_right = 760
-	_hint.offset_top = -44
+	_hint.offset_top = -70   # (two lines: the Oct 14 controls)
 	_hint.offset_bottom = -14
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
 
 func set_clock(seconds: float) -> void:

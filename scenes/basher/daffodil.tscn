@@ -25996,4 +25996,4 @@ has_signature = true
 signature_name = "CONNECTED AWNINGS"
 kill_height = -12.0
 start_path = NodePath("../Start")
-bounds_polygon = PackedVector2Array()
+bounds_polygon = PackedVector2Array(-86, -298, 86, -298, 86, 276, -86, 276)

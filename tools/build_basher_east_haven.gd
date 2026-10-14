@@ -129,7 +129,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-117, 5.2 + 0.6, -20))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "east_haven", "bounds_polygon": PackedVector2Array([Vector2(-150, -117), Vector2(130, -117), Vector2(130, -86), Vector2(190, -86), Vector2(190, -42), Vector2(130, -42), Vector2(130, 22), Vector2(196, 22), Vector2(196, 58), Vector2(130, 58), Vector2(130, 117), Vector2(-150, 117)]), "level_name": "East Haven", "target_score": 30000,
+		"level_id": "east_haven", "bounds_polygon": PackedVector2Array([Vector2(-150, -117), Vector2(130, -117), Vector2(130, -86), Vector2(190, -86), Vector2(190, -42), Vector2(130, -42), Vector2(130, 22), Vector2(196, 22), Vector2(196, 117), Vector2(-150, 117)]), "level_name": "East Haven", "target_score": 30000,
 		"music_track": "beach", "start_path": NodePath("../Start"), "kill_height": -20.0,
 		"has_signature": true, "signature_name": "BOARDWALK RAILING"})
 

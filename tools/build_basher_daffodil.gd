@@ -200,7 +200,7 @@ func _features() -> void:
 	_own(start, _root)
 	_shuttle_stop(g)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "daffodil", "level_name": "Daffodil Festival", "target_score": 35000,
+		"level_id": "daffodil", "bounds_polygon": PackedVector2Array([Vector2(-BX, NZ), Vector2(BX, NZ), Vector2(BX, SZ), Vector2(-BX, SZ)]), "level_name": "Daffodil Festival", "target_score": 35000,
 		"music_track": "park", "start_path": NodePath("../Start"), "kill_height": -12.0,
 		"has_signature": true, "signature_name": "CONNECTED AWNINGS"})
 

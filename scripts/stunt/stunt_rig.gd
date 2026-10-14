@@ -30,6 +30,17 @@ extends Node
 ##     less drops it); tip too far either way and you bail; let the stick
 ##     go to put the wheels down (banks the combo); jump out of it into the
 ##     next trick. Straight out of a landing it's a REVERT.
+##   - (Oct 14, Rauel's video notes) Y while grinding hops across to a rail
+##     nearby (TRANSFER), and a rail that ends at a corner carries you on
+##     round it onto the next; quarter pipes at (near) full speed arc you
+##     back toward the ramp so you don't hit the wall above, and the stick
+##     spins you about the vertical on the way up; jump onto a wall and you
+##     plant on it for a moment, climbing a little (A jumps off it), and wall
+##     jumps chain from wall to wall to climb; skim a wall at speed and you
+##     ride it for a moment; hovering (A held), the stick and the gas fly the
+##     car about like a drone; boost and hover use the meter faster the
+##     higher you are above where you took off; no speed kick out of a
+##     powerslide in this mode.
 ## Tricks: each full flip (front / back), each half turn of spin, BIG AIR,
 ## each rail (per second), each wall ride, each lip (per second), and a
 ## POWERSLIDE (a drift straight out of a landing keeps the combo going).
@@ -56,6 +67,22 @@ const LOCK_REACH := 4.5
 const JET := 1.08                 # boost thrust, x gravity, along the nose
 const JET_GROUND := 0.7           # extra when the tail is near the ground
 const BOOST_REFILL := 9.0         # meter a second back while not boosting
+const TRANSFER_REACH := 10.0      # Y on a rail: hop to another this close
+const CORNER_REACH := 2.5         # off a rail's end: the next one this close carries you on
+const VERT_ARC_BACK := 5.0        # vert air at full speed lands this far back toward the ramp
+const WALL_STICK_TIME := 0.75     # planted on a wall this long at most
+const WALL_CLIMB := 5.0           # ...climbing this fast at first
+const WALL_HOLD := 0.75           # ...with this much of gravity held off
+const WALL_JUMPS_MAX := 12        # wall jumps in one go (each off a different wall)
+const WALL_RIDE_TIME := 1.6
+const WALL_RIDE_SPEED := 10.0     # skimming a wall at least this fast rides it
+const WALL_RIDE_SINK := 1.5       # ...sliding down it no faster than this
+const HOVER_SPEED := 14.0         # hover flying speed (stick / gas)
+const HOVER_ACCEL := 2.5
+const HOVER_DRIFT := 0.6          # with no input the hover slowly comes to rest
+const HOVER_TURN := 2.6           # turning while hovering (spins are 7)
+const ALT_FREE := 3.0             # metres above take-off before the meter drains faster
+const ALT_SCALE := 2.5           # ...then +1x drain for each this many metres more
 
 var car: RCCar
 var enabled := true
@@ -112,6 +139,15 @@ var _man_emit := 0.0
 var _man_t := 0.0
 var _landing_left := 0.0
 var _landing_target := Basis.IDENTITY
+var _stick_left := 0.0
+var _stick_n := Vector3.ZERO
+var _last_stick_n := Vector3.ZERO
+var _last_jump_n := Vector3.ZERO
+var _base_y := 0.0
+var _hover_drain0 := 30.0
+var _steer0 := 7.0
+var _hovering := false
+var _ref_nose_up := false
 const WALL_PUSH := 13.0
 const DODGE_PUSH := 13.0
 const DODGE_TIME := 0.55
@@ -144,6 +180,14 @@ func _ready() -> void:
 	car.wall_slam = false
 	car.grind_catch_width = 2.0
 	car.grind_catch_height = 2.6
+	# (Oct 14, Rauel: "in this mode there is no boosting after power
+	# slides" - the powerslide still charges the meter and scores.)
+	car.drift_kick_min_time = INF
+	car.wall_ride_min_speed = WALL_RIDE_SPEED * 0.8
+	_hover_drain0 = car.hover_drain
+	_steer0 = car.air_steer_speed
+	_base_y = car.global_position.y
+	car.jumped.connect(_on_jumped)
 	car.action_alias = {"boost": "use_item"}
 	car.respawning.connect(_on_respawning)
 	car.bailed.connect(func(): _lose("BAIL"))
@@ -178,7 +222,7 @@ func take_over(delta: float) -> bool:
 	if not enabled or car.is_grinding:
 		return false
 	if car._just_pressed("jump") and not car.is_on_floor():
-		if _wall_t < 0.25 and _wall_jumps < 3:
+		if _wall_t < 0.25 and _wall_jumps < WALL_JUMPS_MAX and _new_wall(_wall_n):
 			_wall_jump()
 		elif car._jumps_left > 0 and _air_t > 0.1:
 			var stick := Vector2(car._axis("steer_left", "steer_right"), car._strength("pitch_down") - car._strength("pitch_up"))
@@ -187,16 +231,30 @@ func take_over(delta: float) -> bool:
 	return false
 
 
+## A wall jump off a different wall from the last one (wall to wall, Mario
+## style: you can't climb one wall on its own).
+func _new_wall(n: Vector3) -> bool:
+	var f := Vector3(n.x, 0, n.z)
+	return f.length() > 0.5 and (_last_jump_n == Vector3.ZERO or f.normalized().dot(_last_jump_n) < 0.7)
+
+
 ## Off a wall: away from it and up, turned to face out.
 func _wall_jump() -> void:
 	var n := Vector3(_wall_n.x, 0, _wall_n.z).normalized()
 	if n.length() < 0.5:
 		return
+	_stick_left = 0.0
+	_last_jump_n = n
 	var v := car.velocity
 	var along := v - n * v.dot(n)
 	along.y = 0.0
 	car.velocity = n * WALL_PUSH + along * 0.7 + Vector3.UP * car.jump_velocity * 1.1
 	var face := (n * WALL_PUSH + along * 0.7).normalized()
+	# Turning to face out swings the nose (or tail) through the wall: step
+	# out from it first, or the wall shoves the car back along itself and
+	# eats half the push (Oct 14: why wall jumps never reached the next wall).
+	var was := _flat(-car.global_basis.z)
+	car.global_position += n * car.model_length * 0.4 * (1.0 - absf(was.dot(n)))
 	car.global_basis = Basis.looking_at(face, Vector3.UP).orthonormalized()
 	car.speed = car.velocity.length()
 	car._jumps_left = 0       # (this press is the wall jump, not a double jump)
@@ -230,15 +288,29 @@ func _physics_process(delta: float) -> void:
 	if car == null or not enabled:
 		return
 	_settle_landing(delta)
-	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0 and not car.is_grinding:
-		_grab_nearest()
+	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0:
+		if car.is_grinding:
+			_transfer()
+		else:
+			_grab_nearest()
+	# On the ground (riding a wall doesn't count): where you took off from.
+	var grounded := car.is_on_floor() and not _riding_wall()
+	if grounded or car.is_grinding:
+		_base_y = car.global_position.y
 	# Walls touched lately (for wall jumps); the jump left after one.
 	_wall_t += delta
 	if car.is_on_wall() and not car.is_grinding:
 		_wall_n = car.get_wall_normal()
 		_wall_t = 0.0
-	if car.is_on_floor():
+		if not car.is_on_floor():
+			_touch_wall(_wall_n)
+	_tick_wall_plant(delta)
+	if car.wall_ride_left > 0.0 and not car.is_grinding and car.global_basis.y.y < 0.9:
+		car.velocity.y = maxf(car.velocity.y, -WALL_RIDE_SINK)   # (the wall holds you up)
+	if grounded:
 		_wall_jumps = 0
+		_last_jump_n = Vector3.ZERO
+		_last_stick_n = Vector3.ZERO
 	if _jumps_after >= 0:
 		car._jumps_left = _jumps_after
 		_jumps_after = -1
@@ -258,12 +330,15 @@ func _physics_process(delta: float) -> void:
 			while absf(_roll_acc) >= TAU:
 				_roll_acc -= signf(_roll_acc) * TAU
 				_add_trick("roll", "BARREL ROLL", 150)
+	_hover(delta)
 	_jet(delta)
 	_limit_ceiling_motion(delta)
 	_vert_cool = maxf(_vert_cool - delta, 0.0)
 	if not car.is_grinding:
 		_check_lip_launch()
-	if car.is_on_floor():
+	# Vert air: the stick spins you round the vertical (your nose's axis).
+	car.air_yaw_axis = Vector3.UP if _vert and not car.is_on_floor() and not car.is_grinding else Vector3.ZERO
+	if grounded:
 		_floor_n = car.get_floor_normal()
 		_floor_age = 0.0
 	else:
@@ -272,20 +347,25 @@ func _physics_process(delta: float) -> void:
 	var magnet := car._pressed("stunt_lock")
 	car.grind_catch_width = 3.4 if magnet else 2.0
 	car.grind_catch_height = 3.8 if magnet else 2.6
-	var on := car.is_on_floor()
+	var on := grounded
 	# --- rails (the racing car's own grinding) ---
 	if car.is_grinding:
 		if not _grinding:
 			_start_rail()
 		_rail_t += delta
 		_last_rail = car._grind_rail as StuntRail
+		_last_path = car._grind_rail
 		_last_rail_off = car._grind_offset
 		combo_base += RAIL_PAY * delta
 		_emit_throttled()
 		_air = false
 		return
 	elif _grinding:
+		var was := _last_path
+		var was_off := _last_rail_off
 		_end_rail()
+		if _corner_carry(was, was_off):
+			return
 		# Off the rail: back into the air (or straight onto the ground).
 		_start_air()
 		return
@@ -396,7 +476,8 @@ func _start_air() -> void:
 	_spin_slot = -1
 	_big_air = false
 	_sliding = false
-	_last_fwd = _flat(-car.global_basis.z)
+	_ref_nose_up = absf(car.global_basis.z.y) > 0.7
+	_last_fwd = _flat(car.global_basis.y) if _ref_nose_up else _flat(-car.global_basis.z)
 	_roll_acc = 0.0
 
 
@@ -415,8 +496,12 @@ func _track_air() -> void:
 		_flips_counted += 1
 		_count_flip("frontflip" if p < 0.0 else "backflip")
 	# Spins: how far the nose has turned round (flattened), in half turns.
-	var f := _flat(-car.global_basis.z)
-	if f != Vector3.ZERO and _last_fwd != Vector3.ZERO and car.global_basis.y.y > 0.3:
+	# Nose up (vert air) it's the roof that goes round.
+	var nose_up := absf(car.global_basis.z.y) > 0.7
+	var f := _flat(car.global_basis.y) if nose_up else _flat(-car.global_basis.z)
+	if nose_up != _ref_nose_up:
+		_ref_nose_up = nose_up
+	elif f != Vector3.ZERO and _last_fwd != Vector3.ZERO and (nose_up or car.global_basis.y.y > 0.3):
 		_yaw_acc += _last_fwd.signed_angle_to(f, Vector3.UP)
 	if f != Vector3.ZERO:
 		_last_fwd = f
@@ -485,8 +570,8 @@ func _settle_landing(delta: float) -> void:
 ## A scripted dodge or jet flight already owns pitch. Applying the shared
 ## stick flip simultaneously doubled rotation and distorted the trick.
 func air_pitch_step(delta: float) -> bool:
-	if _dodge_left > 0.0 or _flying:
-		return true
+	if _dodge_left > 0.0 or _flying or car.is_hovering:
+		return true   # (hovering: the stick flies the car, see _hover)
 	var pitch := car._strength("pitch_up") - car._strength("pitch_down")
 	if absf(pitch) < 0.15:
 		return false
@@ -558,6 +643,7 @@ func _end_rail() -> void:
 
 
 var _last_rail: StuntRail = null
+var _last_path: Path3D = null
 var _last_rail_off := 0.0
 
 
@@ -616,6 +702,10 @@ func crashed() -> bool:
 
 
 func _on_respawning() -> void:
+	_stick_left = 0.0
+	car.wall_ride_left = 0.0
+	car.air_yaw_axis = Vector3.ZERO
+	_vert = false
 	_landing_left = 0.0
 	_dodge_left = 0.0
 	_flying = false
@@ -703,7 +793,9 @@ func _check_lip_launch() -> void:
 			shift = obstruction.get_travel()
 		car.global_position = p + shift
 		car.speed = spd
-		car.velocity = Vector3.UP * spd
+		# (Oct 14) At full speed, arc back a little toward the ramp so you
+		# don't meet the wall above it.
+		car.velocity = Vector3.UP * spd - o * _arc_back(v.length(), spd)
 		_vert = true
 		_vert_cool = 1.2
 		if not _air:
@@ -719,7 +811,7 @@ func _try_vert() -> void:
 	var inward := Vector3(_floor_n.x, 0, _floor_n.z).normalized()
 	if inward.length() < 0.5:
 		return
-	car.velocity = Vector3.UP * car.velocity.y
+	car.velocity = Vector3.UP * car.velocity.y + inward * _arc_back(car.velocity.length(), car.velocity.y)
 	_vert = true
 
 
@@ -748,7 +840,7 @@ func _jet(delta: float) -> void:
 		if not car.is_boosting and car.boost < 100.0:
 			car._set_boost(minf(car.boost + BOOST_REFILL * delta, 100.0))
 		return
-	car._set_boost(maxf(car.boost - car.boost_drain_rate * delta, 0.0))
+	car._set_boost(maxf(car.boost - car.boost_drain_rate * _alt_factor() * delta, 0.0))
 	if not _flying:
 		_flying = true
 		_fly_basis = car.global_basis.orthonormalized()
@@ -786,3 +878,208 @@ var _fly_basis := Basis.IDENTITY
 var _fly_pitch_hold := 0.0
 const FLY_PITCH := 1.7
 const FLY_TURN := 1.5
+
+
+# ------------------------------------------------------------ Oct 14 notes
+## How much faster the meter goes (boost and hover) for how high you are
+## above where you took off (not above sea level): normal for the first
+## ALT_FREE metres, then +1x every ALT_SCALE metres, so a full meter can't
+## carry you up into the sky.
+func _alt_factor() -> float:
+	return 1.0 + maxf(car.global_position.y - _base_y - ALT_FREE, 0.0) / ALT_SCALE
+
+
+## Off a quarter pipe at (near) full speed: the sideways speed back toward
+## the ramp that lands you VERT_ARC_BACK metres back from where you left.
+func _arc_back(speed_now: float, up_speed: float) -> float:
+	var frac := clampf((speed_now - car.max_speed * 0.8) / (car.max_speed * 0.2), 0.0, 1.0)
+	var air := 2.0 * maxf(up_speed, 0.0) / maxf(car.gravity * 0.65, 1.0)
+	return frac * VERT_ARC_BACK / maxf(air, 0.6)
+
+
+func _on_jumped() -> void:
+	if car.wall_ride_left > 0.0:
+		car.wall_ride_left = 0.0   # (jumped off the wall you were riding)
+
+
+func _riding_wall() -> bool:
+	return car.wall_ride_left > 0.0 and car.global_basis.y.y < 0.75
+
+
+## Hit a wall in the air: skimming it fast, ride it; else plant on it.
+func _touch_wall(n: Vector3) -> void:
+	if not _air or _vert or _stick_left > 0.0 or car.wall_ride_left > 0.0 or _flying or car.is_hovering or _dodge_left > 0.0:
+		return
+	var nf := Vector3(n.x, 0, n.z)
+	if absf(n.y) > 0.5 or nf.length() < 0.5:
+		return
+	nf = nf.normalized()
+	if _last_stick_n != Vector3.ZERO and nf.dot(_last_stick_n) > 0.7:
+		return   # (the wall you just left)
+	_last_stick_n = nf
+	var v := car.velocity
+	var along := v - nf * v.dot(nf)
+	along.y = 0.0
+	var fwd := _flat(-car.global_basis.z)
+	if along.length() >= WALL_RIDE_SPEED and absf(fwd.dot(nf)) < 0.6:
+		_start_wall_ride(nf, along)
+	else:
+		_start_wall_plant(nf)
+
+
+## Jumped onto a wall: stick to it a moment, climbing a little, then slide;
+## A jumps off it (a wall jump: on to the next wall).
+func _start_wall_plant(nf: Vector3) -> void:
+	_stick_left = WALL_STICK_TIME
+	_stick_n = nf
+	car.velocity = Vector3(0, maxf(car.velocity.y * 0.4, WALL_CLIMB), 0) - nf * 1.0
+	car.speed = 0.0
+	car._yaw_rate = 0.0
+	_add_trick("wall_plant", "WALL PLANT", 100)
+
+
+func _tick_wall_plant(delta: float) -> void:
+	if _stick_left <= 0.0:
+		return
+	_stick_left -= delta
+	if car.is_on_floor() or car.is_grinding:
+		_stick_left = 0.0
+		return
+	car.velocity.x = -_stick_n.x
+	car.velocity.z = -_stick_n.z
+	car.velocity.y = maxf(car.velocity.y + car.gravity * WALL_HOLD * delta, -3.0)
+	_wall_t = 0.0
+	_wall_n = _stick_n
+
+
+## Skimming a wall at speed: wheels onto it (whichever side faces it) and
+## ride along it for WALL_RIDE_TIME (the racing car's wall ride), then drop
+## off; A jumps off it.
+func _start_wall_ride(nf: Vector3, along: Vector3) -> void:
+	car.global_basis = Basis.looking_at(along.normalized(), Vector3.UP).orthonormalized()
+	car.wall_ride_left = WALL_RIDE_TIME
+	car._slam_normal = nf
+	car._slam_left = 0.35
+	car._magnet_release_left = 0.0
+	car._yaw_rate = 0.0
+	car.velocity = along + Vector3.UP * clampf(car.velocity.y, 0.0, 4.0) - nf * 6.0
+	car.speed = maxf(along.length(), WALL_RIDE_SPEED)
+
+
+## Hovering (A held in the air): fly it like a drone - the stick forward /
+## back and the gas / brake move it along, left / right turns it, and it
+## comes slowly to rest with nothing pressed. The meter drains as before.
+func _hover(delta: float) -> void:
+	var on := car.is_hovering and not car.is_on_floor() and not car.is_grinding
+	if on != _hovering:
+		_hovering = on
+		car.air_steer_speed = HOVER_TURN if on else _steer0
+		if not on:
+			car.body_pitch_extra = 0.0
+	car.hover_drain = _hover_drain0 * _alt_factor()
+	if not on:
+		return
+	var go := clampf(car._strength("pitch_down") - car._strength("pitch_up") + car._strength("accelerate") - car._strength("brake"), -1.0, 1.0)
+	var fwd := _flat(-car.global_basis.z)
+	if fwd == Vector3.ZERO:
+		return
+	var h := Vector3(car.velocity.x, 0, car.velocity.z)
+	var rate := HOVER_ACCEL if absf(go) > 0.1 else HOVER_DRIFT
+	h = h.lerp(fwd * go * HOVER_SPEED, 1.0 - exp(-rate * delta))
+	car.velocity.x = h.x
+	car.velocity.z = h.z
+	car.speed = h.dot(fwd)
+	car.body_pitch_extra = lerpf(car.body_pitch_extra, -0.18 * go, 1.0 - exp(-8.0 * delta))
+
+
+## Y while grinding: hop across to the best rail within TRANSFER_REACH (the
+## nearest, a little keener on ones ahead, much keener on the side the stick
+## points), carrying on the way you're going.
+func _transfer() -> void:
+	var cur := car._grind_rail as Path3D
+	var p := car.global_position
+	var v := car.velocity
+	var stick := car._axis("steer_right", "steer_left")   # + = left
+	var best: Path3D = null
+	var best_s := INF
+	var off := 0.0
+	var dist := 0.0
+	for n in get_tree().get_nodes_in_group("grind_rails"):
+		var r := n as Path3D
+		if r == null or r == cur or r.curve == null or r.curve.point_count < 2:
+			continue
+		var ln := r.curve.get_baked_length()
+		if ln < 1.2:
+			continue
+		var o := clampf(r.curve.get_closest_offset(r.to_local(p)), 0.5, ln - 0.5)
+		var q := r.to_global(r.curve.sample_baked(o, true))
+		var d := q.distance_to(p)
+		if d > TRANSFER_REACH:
+			continue
+		var to := q - p
+		var sc := d - clampf(to.dot(v.normalized()), 0.0, 4.0) * 0.4
+		if absf(stick) > 0.3:
+			sc += -3.0 if signf(to.dot(-car.global_basis.x)) == signf(stick) else 3.0
+		if sc < best_s:
+			best_s = sc
+			best = r
+			off = o
+			dist = d
+	if best == null:
+		return
+	var spd := maxf(absf(car.speed), 12.0)
+	_end_rail()
+	_lock_cool = 0.3
+	car.start_grind_on(best, off, _ride_dir(best, off, v), spd, clampf(dist / 22.0, 0.15, 0.45), clampf(dist * 0.3, 0.4, 2.5))
+	_start_rail()
+	_add_trick("transfer", "TRANSFER", 150)
+	Weapons.play_at(car.get_parent(), car.global_position, "magnet_lock", -8.0)
+
+
+## Ran off a rail's end where another starts (a corner): carry on round onto
+## it. (Ledges, lips and edges only while Y is held, as when catching them.)
+func _corner_carry(was: Path3D, off: float) -> bool:
+	if was == null or not is_instance_valid(was) or was.curve == null:
+		return false
+	var ln := was.curve.get_baked_length()
+	if (off > 1.0 and off < ln - 1.0) or car.velocity.y > car.jump_velocity * 0.6:
+		return false   # (jumped or fell off mid-rail)
+	var p := car.global_position
+	var best: Path3D = null
+	var bd := CORNER_REACH
+	var bo := 0.0
+	for n in get_tree().get_nodes_in_group("grind_rails"):
+		var r := n as Path3D
+		if r == null or r == was or r.curve == null or r.curve.point_count < 2:
+			continue
+		if r.has_meta("needs_lock") and not car._pressed("stunt_lock"):
+			continue
+		var rl := r.curve.get_baked_length()
+		if rl < 1.2:
+			continue
+		var o := clampf(r.curve.get_closest_offset(r.to_local(p)), 0.5, rl - 0.5)
+		var d := r.to_global(r.curve.sample_baked(o, true)).distance_to(p)
+		if d < bd:
+			bd = d
+			best = r
+			bo = o
+	if best == null:
+		return false
+	car.start_grind_on(best, bo, _ride_dir(best, bo, car.velocity), maxf(absf(car.speed), 12.0), 0.12)
+	_start_rail()
+	return true
+
+
+## Which way to ride a rail caught at `off`: the way you're moving along it,
+## or, caught near one end and moving across it (a corner), away from that end.
+func _ride_dir(r: Path3D, off: float, v: Vector3) -> float:
+	var ln := r.curve.get_baked_length()
+	var a := r.to_global(r.curve.sample_baked(clampf(off - 0.3, 0.0, ln), true))
+	var b := r.to_global(r.curve.sample_baked(clampf(off + 0.3, 0.0, ln), true))
+	var along := v.dot((b - a).normalized())
+	if absf(along) < v.length() * 0.7:
+		if off < 2.0:
+			return 1.0
+		if off > ln - 2.0:
+			return -1.0
+	return 1.0 if along >= 0.0 else -1.0

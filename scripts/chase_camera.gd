@@ -109,7 +109,12 @@ func _physics_process(delta: float) -> void:
 	# Stunt mode in the air: the car flips, rolls and spins, the camera
 	# doesn't. It stays upright and follows the flight path.
 	var tumbling: bool = target.stunt != null and bool(target.stunt.call("camera_steady"))
-	_cam_up = _cam_up.slerp(Vector3.UP if tumbling else target.global_basis.y, 1.0 - exp(-roll_speed * delta)).normalized()
+	# (Blended and renormalised rather than slerped: a slerp between ups a
+	# quarter turn apart - riding a wall in Basher Park - tripped Godot's
+	# "axis must be normalized" check every frame.)
+	var want_up := Vector3.UP if tumbling else target.global_basis.y.normalized()
+	var blend := _cam_up.lerp(want_up, 1.0 - exp(-roll_speed * delta))
+	_cam_up = blend.normalized() if blend.length() > 0.01 else want_up
 
 	# "Behind the car", flattened so it's perpendicular to our up.
 	var back := target.global_basis.z

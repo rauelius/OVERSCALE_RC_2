@@ -95,7 +95,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, 0.0), Vector3(-92 * K, 4.6 * K + 0.6, 52 * K))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "airport", "level_name": "Meriden Markham Airport", "target_score": 10000,
+		"level_id": "airport", "bounds_polygon": PackedVector2Array([Vector2(-135, -150) * K, Vector2(130, -150) * K, Vector2(130, 150) * K, Vector2(-135, 150) * K]), "level_name": "Meriden Markham Airport", "target_score": 10000,
 		"music_track": "i84", "start_path": NodePath("../Start"), "kill_height": -30.0 * K})
 	_bp_sky("bp_sky_sunset", 0.25, 1.25)
 	_bp_env({"glow": 0.55, "glow_bloom": 0.03, "glow_threshold": 1.2, "fog_color": Color(0.85, 0.5, 0.35), "fog_density": 0.00035, "fog_sun_scatter": 0.2,

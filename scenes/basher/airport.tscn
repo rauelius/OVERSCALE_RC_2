@@ -9306,4 +9306,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -165.6, 8.88, 93.6)
 script = ExtResource("35_gtje2")
 kill_height = -54.0
 start_path = NodePath("../Start")
-bounds_polygon = PackedVector2Array()
+bounds_polygon = PackedVector2Array(-243, -270, 234, -270, 234, 270, -243, 270)

@@ -165,7 +165,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-62, 6.0 + 0.6, 50))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "meriden_skatepark", "level_name": "Meriden Skatepark", "target_score": 25000,
+		"level_id": "meriden_skatepark", "bounds_polygon": PackedVector2Array([Vector2(PX0, PZ0), Vector2(PX1, PZ0), Vector2(PX1, PZ1), Vector2(PX0, PZ1)]), "level_name": "Meriden Skatepark", "target_score": 25000,
 		"music_track": "park", "start_path": NodePath("../Start"), "kill_height": -25.0,
 		"has_signature": true, "signature_name": "FUNBOX RAIL"})
 

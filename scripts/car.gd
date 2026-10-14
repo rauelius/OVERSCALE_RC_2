@@ -1397,6 +1397,8 @@ func _update_steering(steer: float, on_floor: bool, delta: float) -> void:
 		var target := _turn_rate(steer, air_steer_speed)
 		_yaw_rate = lerpf(_yaw_rate, target, 1.0 - exp(-air_turn_response * delta))
 		_air_yaw_step = _yaw_rate * delta
+		if air_yaw_axis != Vector3.ZERO:
+			up = air_yaw_axis
 	rotate(up, _yaw_rate * delta)
 
 
@@ -1838,19 +1840,26 @@ func _update_grind(delta: float) -> void:
 	var xf := Transform3D(Basis.looking_at(tangent, up), point + up * grind_height)
 	if _grind_blend < 1.0:
 		# Eased onto the rail (a grab from the ground, not a hard snap).
-		_grind_blend = minf(_grind_blend + delta / 0.2, 1.0)
+		_grind_blend = minf(_grind_blend + delta / _grind_ease, 1.0)
 		var e := 1.0 - pow(1.0 - _grind_blend, 3.0)
 		xf = _grind_from.interpolate_with(xf, e)
+		xf.origin += Vector3.UP * _grind_hop * sin(PI * _grind_blend)
 	global_transform = xf
 	velocity = tangent * speed
 
 
 var _grind_blend := 1.0
 var _grind_from := Transform3D()
+var _grind_ease := 0.2
+var _grind_hop := 0.0
+## Basher Park: turn in the air about this (world) axis instead of the car's
+## own up, when set (vert air: nose up, the stick spins you round it).
+var air_yaw_axis := Vector3.ZERO
 
 ## Grab a rail from where the car is (Basher Park's Y): ride it in direction
-## `dir` (+1 / -1 along the curve) at `at_speed`, eased on.
-func start_grind_on(rail: Path3D, offset: float, dir: float, at_speed: float) -> void:
+## `dir` (+1 / -1 along the curve) at `at_speed`, eased on over `ease_time`
+## seconds (a hop `hop` metres high on the way, for a transfer).
+func start_grind_on(rail: Path3D, offset: float, dir: float, at_speed: float, ease_time := 0.2, hop := 0.0) -> void:
 	var tangent := _rail_tangent(rail, offset)
 	velocity = tangent * dir * at_speed
 	_start_grind(rail, offset, 0.0)
@@ -1858,6 +1867,8 @@ func start_grind_on(rail: Path3D, offset: float, dir: float, at_speed: float) ->
 	grind_balance = randf_range(-0.08, 0.08)
 	_grind_from = global_transform
 	_grind_blend = 0.0
+	_grind_ease = maxf(ease_time, 0.02)
+	_grind_hop = hop
 
 
 func _bail(tangent: Vector3, left: Vector3) -> void:

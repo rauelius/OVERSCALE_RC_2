@@ -118,7 +118,9 @@ func _physics_process(_d: float) -> bool:
 			if t == 56: _press("jump")
 			if t == 59: _press("jump", false)
 			if t == 60: _press("pitch_up")
-			if t > 60 and "BACKFLIP" in rig.get("combo_names"): _press("pitch_up", false)
+			# (Let go once it's nearly round: held into the landing it's a
+			# manual, which takes the place of the powerslide.)
+			if t > 60 and ("BACKFLIP" in rig.get("combo_names") or absf(car._trick_pitch) > 5.6): _press("pitch_up", false)
 			# Drift as soon as the wheels are down.
 			if t > 125 and t < 200 and car.is_on_floor():
 				_press("drift")

@@ -14824,4 +14824,3 @@ target_score = 15000
 music_track = "stadium"
 kill_height = -20.0
 start_path = NodePath("../Start")
-bounds_polygon = PackedVector2Array()

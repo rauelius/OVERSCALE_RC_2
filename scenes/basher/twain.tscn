@@ -27708,4 +27708,3 @@ has_signature = true
 signature_name = "FRONT PORCH RAILING"
 kill_height = -15.0
 start_path = NodePath("../Start")
-bounds_polygon = PackedVector2Array()
