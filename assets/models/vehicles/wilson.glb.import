@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dohtdwp36j2hh"
-path="res://.godot/imported/wilson_car.glb-be480dc2b6693b23cfc1c1df0cebad39.scn"
+uid="uid://dqxsmlk60wvbk"
+path="res://.godot/imported/wilson.glb-a7010206b447dff41a68ca77fdde73d5.scn"
 
 [deps]
 
-source_file="res://assets/cars/roster/wilson_car.glb"
-dest_files=["res://.godot/imported/wilson_car.glb-be480dc2b6693b23cfc1c1df0cebad39.scn"]
+source_file="res://assets/models/vehicles/wilson.glb"
+dest_files=["res://.godot/imported/wilson.glb-a7010206b447dff41a68ca77fdde73d5.scn"]
 
 [params]
 
@@ -21,8 +21,8 @@ array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
-nodes/use_name_suffixes=true
-nodes/use_node_type_suffixes=true
+nodes/use_name_suffixes=false
+nodes/use_node_type_suffixes=false
 meshes/ensure_tangents=true
 meshes/generate_lods=true
 meshes/create_shadow_meshes=true
@@ -35,7 +35,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="res://tools/vehicles/vehicle_post_import.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""

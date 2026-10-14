@@ -57,6 +57,18 @@ const SWING_WIND := 0.012     ## air at speed pushes them open (x speed squared)
 const SWING_RETURN := 1.4     ## the weak pull back to shut (Hz)
 const SWING_DAMP := 0.18      ## (damping ratio)
 const SWING_BOUNCE := 0.35    ## speed kept off a stop
+## Loose cargo that slides about (Rauel, Oct 14: Wilson's steamer trunk in
+## his pickup bed): every part the model gives `slide_x_min/max` and
+## `slide_z_min/max` limits (car lengths, from its rest place) and
+## `max_tilt_deg`. It slides when the car's acceleration beats its grip,
+## thumps off the limits and rocks a little as it goes. Looks only.
+## {node, base (Transform3D), lo, hi (Vector2 x/z limits), tilt (radians),
+## p, v (Vector2 offset and speed), lean (Vector2)}.
+var _cargo: Array = []
+const SLIDE_GAIN := 0.55      ## how much of the car's acceleration reaches it
+const SLIDE_GRIP := 2.2       ## acceleration it holds against (car lengths/s²)
+const SLIDE_FRICTION := 1.6   ## slowing while it slides (car lengths/s²)
+const SLIDE_BOUNCE := 0.3     ## speed kept off a limit
 
 static var _mesh_cache := {}
 
@@ -154,6 +166,8 @@ func drive(car: CharacterBody3D, delta: float) -> void:
 	_heave = _spring(_heave, 0.0, 2.6, 0.28, delta)
 	if not _swings.is_empty():
 		_swing_doors(vel, delta)
+	if not _cargo.is_empty():
+		_slide_cargo(delta)
 	_heave.x = clampf(_heave.x, -BUMP * radius, BUMP * radius)
 	_roll.x = clampf(_roll.x, -MAX_ROLL * 1.3, MAX_ROLL * 1.3)
 	_pitch.x = clampf(_pitch.x, -MAX_PITCH * 1.5, MAX_PITCH * 1.5)
@@ -208,6 +222,49 @@ func _swing_doors(vel: Vector3, delta: float) -> void:
 		node.basis = Basis(axis, float(d.a)) * (d.base as Basis)
 
 
+func _slide_cargo(delta: float) -> void:
+	if _model_ap and _model_ap.is_playing():
+		return
+	# The car's acceleration in car lengths (the model's units: the rig sits
+	# in the model, which the car scales to its length).
+	var k := maxf(absf((get_parent() as Node3D).scale.x), 0.001)
+	var a3 := -_acc / k * SLIDE_GAIN
+	var push := Vector2(a3.x, a3.z)
+	for c in _cargo:
+		var node: Node3D = c.node
+		if not is_instance_valid(node):
+			continue
+		var v: Vector2 = c.v
+		var p: Vector2 = c.p
+		if v.length() < 0.02 and push.length() < SLIDE_GRIP:
+			v = Vector2.ZERO          # holding
+		else:
+			var acc := push
+			if v.length() > 0.0001:
+				acc -= v.normalized() * SLIDE_FRICTION
+			v += acc * delta
+		p += v * delta
+		var lo: Vector2 = c.lo
+		var hi: Vector2 = c.hi
+		if p.x < lo.x or p.x > hi.x:
+			p.x = clampf(p.x, lo.x, hi.x)
+			v.x = -v.x * SLIDE_BOUNCE
+		if p.y < lo.y or p.y > hi.y:
+			p.y = clampf(p.y, lo.y, hi.y)
+			v.y = -v.y * SLIDE_BOUNCE
+		# It rocks toward where it's being thrown, settling as it stops.
+		var lean: Vector2 = c.lean
+		var t: float = c.tilt
+		var target := Vector2(clampf(push.x / 12.0, -1.0, 1.0), clampf(push.y / 12.0, -1.0, 1.0)) * t if v.length() > 0.0 else Vector2.ZERO
+		lean = lean.lerp(target, 1.0 - exp(-10.0 * delta))
+		c.p = p
+		c.v = v
+		c.lean = lean
+		var base: Transform3D = c.base
+		var rock := Basis(Vector3.FORWARD, lean.x) * Basis(Vector3.RIGHT, -lean.y)
+		node.transform = Transform3D(rock * base.basis, base.origin + Vector3(p.x, 0.0, p.y))
+
+
 ## The cameras that matter (split screen registers one per player).
 static var cameras: Array[Camera3D] = []
 
@@ -242,6 +299,12 @@ func reset_motion() -> void:
 		d.w = 0.0
 		if is_instance_valid(d.node):
 			(d.node as Node3D).basis = d.base
+	for c in _cargo:
+		c.p = Vector2.ZERO
+		c.v = Vector2.ZERO
+		c.lean = Vector2.ZERO
+		if is_instance_valid(c.node):
+			(c.node as Node3D).transform = c.base
 
 
 static func _spring(s: Vector2, target: float, hz: float, zeta: float, dt: float) -> Vector2:
@@ -296,6 +359,17 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		_swings.append({"node": door, "axis": Vector3(ax[0], ax[1], ax[2]).normalized(), "base": door.basis,
 			"lever": box.get_center(), "lo": deg_to_rad(float(ex.get("swing_min_deg", 0.0))),
 			"hi": deg_to_rad(float(ex.get("swing_max_deg", ex.get("open_angle_deg", 90.0)))), "a": 0.0, "w": 0.0})
+	# Loose cargo (`slide_x_min` ... in the model's extras).
+	for child in _sprung.get_children():
+		if not (child is Node3D) or not child.has_meta("extras"):
+			continue
+		var ex = child.get_meta("extras")
+		if not (ex is Dictionary) or not ex.has("slide_x_min"):
+			continue
+		_cargo.append({"node": child, "base": (child as Node3D).transform,
+			"lo": Vector2(float(ex.slide_x_min), float(ex.get("slide_z_min", 0.0))),
+			"hi": Vector2(float(ex.get("slide_x_max", 0.0)), float(ex.get("slide_z_max", 0.0))),
+			"tilt": deg_to_rad(float(ex.get("max_tilt_deg", 4.0))), "p": Vector2.ZERO, "v": Vector2.ZERO, "lean": Vector2.ZERO})
 	# The car's own clips (Door_L_Open...) name those parts from the model;
 	# they now live on the sprung node.
 	for ap in model.get_children():

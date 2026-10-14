@@ -320,6 +320,15 @@ def main():
             nd["translation"] = [float(v * k) for v in nd.get("translation", [0, 0, 0])]
             nd["scale"] = [float(v * k) for v in nd.get("scale", [1, 1, 1])]
         binchunk = remap_translation_keys(j, binchunk, set(roots), k, [0, 0, 0])
+        # Distances in a part's extras scale too (Oct 14: the slide limits
+        # of Wilson's sliding cargo, slide_x_min ... slide_z_max, in metres).
+        for r in roots:
+            ex = nodes[r].get("extras")
+            if isinstance(ex, dict):
+                for key in list(ex):
+                    if key.startswith("slide_") and isinstance(ex[key], (int, float)):
+                        ex[key] = float(ex[key] * k)
+                        print("  scaled extra %s.%s" % (nodes[r].get("name"), key))
         print("scaled by %.5f to length %.3f" % (k, length))
     # 5. Report the size.
     lo, hi = measure()

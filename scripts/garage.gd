@@ -3,10 +3,10 @@ extends RefCounted
 ## The cars you can drive, and which one you picked. The pick is saved in
 ## user://settings.cfg (by the car's id) so it's remembered next time.
 ##
-## One car per driver (Rauel, Oct 13): each driver's "<id>_car", ChatGPT's
-## new driver cars (assets/models/vehicles/, SOURCES.md there) as each one
-## arrives; until then the driver keeps their old model from
-## assets/cars/roster/. Which driver has which is in Roster.
+## One car per driver (Rauel, Oct 13): each driver's "<id>_car", the new
+## driver cars by ChatGPT and Claude (assets/models/vehicles/, SOURCES.md
+## there). Since Oct 14 every driver has theirs; the last of the old RC
+## cars (assets/cars/roster/) went then. Which driver has which is in Roster.
 ## Removed Oct 13 (Rauel): the 24 old roster shells, the four classics,
 ## every driver's truck and the old models the new cars replaced. Zipped
 ## for Rauel; also still in the git history. A saved car that's gone
@@ -38,8 +38,10 @@ const CARS := [
 	{"id": "tabitha_car", "name": "Silent Knight", "model": "res://assets/models/vehicles/tabitha.glb", "paint": Color(0.485, 0.496, 0.506), "paints": [Color(0.485, 0.496, 0.506), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car"},
 	# Tyrone's car is the Childish Typhoon, ChatGPT's luxury hyper-SUV (Oct 14; heavy, Rauel's call; assets/models/vehicles/SOURCES.md).
 	{"id": "tyrone_car", "name": "Childish Typhoon", "model": "res://assets/models/vehicles/tyrone.glb", "paint": Color(1.000, 0.556, 0.000), "paints": [Color(1.000, 0.556, 0.000), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
-	{"id": "vincenzo_car", "name": "Vincenzo's Car", "model": "res://assets/cars/roster/vincenzo_car.glb", "paint": Color(0.767, 0.128, 0.152), "paints": [Color(0.767, 0.128, 0.152), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
-	{"id": "wilson_car", "name": "Wilson's Car", "model": "res://assets/cars/roster/wilson_car.glb", "paint": Color(0.152, 0.584, 0.293), "paints": [Color(0.152, 0.584, 0.293), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	# Vincenzo's car is the Top Dollar, Claude's electric roadster (Oct 14; light, Rauel's call; assets/models/vehicles/SOURCES.md).
+	{"id": "vincenzo_car", "name": "Top Dollar", "model": "res://assets/models/vehicles/vincenzo.glb", "paint": Color(0.767, 0.128, 0.152), "paints": [Color(0.767, 0.128, 0.152), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
+	# Wilson's car is the Olfuddud, ChatGPT's brass-era pickup with a sliding steamer trunk (Oct 14; medium, Rauel's call; assets/models/vehicles/SOURCES.md).
+	{"id": "wilson_car", "name": "Olfuddud", "model": "res://assets/models/vehicles/wilson.glb", "paint": Color(0.152, 0.584, 0.293), "paints": [Color(0.152, 0.584, 0.293), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car"},
 	# The classics (retired Oct 10 with the old roster: kept as bonus / DLC).
 ]
 const FILE := "user://settings.cfg"
