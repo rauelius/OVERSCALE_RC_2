@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cuiqy8xynr2g6"
-path="res://.godot/imported/chase_Glass_Cracked.png-1694cc5e71fd61384a3892818fe6b03d.ctex"
+uid="uid://dev5gkeasrsfn"
+path="res://.godot/imported/chase_Grille_Mesh.png-fea87c2766ba82b11b428f68e8e59d5e.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "9b5d7af07658606c2ecefac59c6fbff5"
 }
 
 [deps]
 
-source_file="res://assets/models/vehicles/chase_Glass_Cracked.png"
-dest_files=["res://.godot/imported/chase_Glass_Cracked.png-1694cc5e71fd61384a3892818fe6b03d.ctex"]
+source_file="res://assets/models/vehicles/chase_Grille_Mesh.png"
+dest_files=["res://.godot/imported/chase_Grille_Mesh.png-fea87c2766ba82b11b428f68e8e59d5e.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
