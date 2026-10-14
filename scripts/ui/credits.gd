@@ -61,6 +61,8 @@ func _ready() -> void:
 		"Mosquito Like Model Rocket by albertk836 (CC BY-SA)",
 		"1\" potato gun ammo by AikoTheFox (CC BY-SA)",
 		"Traffic cars: Car pack for your traffic by Nolen_ (CC BY)"])
+	# (Branch open-world, Oct 14: the Story Mode test map's Connecticut.)
+	_section("Map data", ["Elevation: U.S. Geological Survey, 3D Elevation Program (public domain)", "Roads, towns and water: U.S. Census Bureau, TIGER/Line Shapefiles 2024 (public domain)"])
 	_section("Made with AI tools", [
 		"Music performance: Suno",
 		"Logos, driver portraits, track thumbnails and menu art: ChatGPT image generation, directed by Rauel Crespo",
