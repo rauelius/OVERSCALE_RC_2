@@ -14,8 +14,8 @@ extends Node
 ##   Y ball camera on / off; right stick looks round
 ## Boost comes from the 33 you start each kickoff with and from
 ## powersliding (Rauel, Oct 11: no pads): SLIDE_CHARGE a second at speed in
-## a full-lock slide, less when slow or sliding straight. None from flips
-## or drafting. The arena's walls hold the car (you
+## a full-lock slide, less when slow or sliding straight, and a little from
+## each forward flip (FLIP_BOOST; none from other flips, none from drafting). The arena's walls hold the car (you
 ## can drive up them) until you slow right down or jump off.
 ##
 ## Boost and dodges (Rauel's Oct 11 write-ups), in this game's units:
@@ -33,7 +33,11 @@ extends Node
 ##   circle about the matching axis at a fixed rate over DODGE_TIME, with
 ##   normal air control off. Pull the stick the other way in the first
 ##   DODGE_CANCEL_TIME to cancel it: the turn stops, the speed stays, air
-##   control comes back. One per time in the air, unless the car's wheels
+##   control comes back. A FORWARD flip (Oct 13, Rauel: "the car's weight
+##   should help propel it forward"): over the second half of the turn, as
+##   the car comes down over its nose, its weight adds FLIP_WEIGHT_PUSH along
+##   the flip, and a finished one adds FLIP_BOOST to the meter (both scaled
+##   down for a diagonal flip). One per time in the air, unless the car's wheels
 ##   land on the ball (a flip reset).
 
 signal ball_cam_toggled(on: bool)
@@ -58,6 +62,11 @@ const DODGE_DEADZONE := 0.45
 ## Falling when you dodge: only this much of the fall is kept (the flip
 ## "catches" the car a little, so a late flip still has room to turn).
 const DODGE_FALL_KEEP := 0.5
+## A forward flip's weight: speed added along it over the second half of the
+## turn (a mild burst on top of DODGE_IMPULSE; it may run past the boost cap
+## for a moment, like the dodge), and boost added when it's done.
+const FLIP_WEIGHT_PUSH := 3.0
+const FLIP_BOOST := 8.0
 ## The car turns about its middle (the collision capsule's centre).
 const COM := Vector3(0, 0.4, 0)
 ## Supersonic starts at this x BOOST_BASE (reached while boosting) and
@@ -107,6 +116,7 @@ var _dodge_left := 0.0
 var _dodge_t := 0.0
 var _dodge_turned := 0.0
 var _dodge_stick := Vector2.ZERO
+var _dodge_dir := Vector3.ZERO      ## the flip's direction, flat
 var _dodge_start := Basis.IDENTITY
 var _air_steer := 0.0
 var _upside_t := 0.0
@@ -333,6 +343,7 @@ func _dodge(stick: Vector2) -> void:
 	_dodge_axis = -dir.cross(car.global_basis.y).normalized()
 	_dodge_start = car.global_basis.orthonormalized()
 	_dodge_stick = s
+	_dodge_dir = Vector3(dir.x, 0.0, dir.z).normalized() if Vector3(dir.x, 0.0, dir.z).length() > 0.1 else Vector3.ZERO
 	_dodging = true
 	_dodge_t = 0.0
 	_dodge_turned = 0.0
@@ -350,6 +361,9 @@ func _dodge(stick: Vector2) -> void:
 func _end_dodge(cancelled := false) -> void:
 	if _dodging and not cancelled and absf(_dodge_stick.y) > 0.3:
 		_post_dodge_hold = 0.4
+	# A forward flip done (turned, or landed on the way round): boost.
+	if _dodging and not cancelled and _dodge_stick.y > 0.3 and _dodge_turned > PI:
+		car._set_boost(minf(car.boost + FLIP_BOOST * _dodge_stick.y, 100.0))
 	_dodging = false
 	car.wall_scrape = true
 	_dodge_left = 0.0
@@ -393,6 +407,12 @@ func _dodge_step(delta: float) -> void:
 	var step := minf(rate * delta, remaining)
 	var center := car.global_position + car.global_basis * COM
 	var nb := (Basis(_dodge_axis, step) * car.global_basis).orthonormalized()
+	# A forward flip: the car's weight coming down over the nose pushes it
+	# on, spread over the second half of the turn.
+	if _dodge_stick.y > 0.3 and _dodge_dir != Vector3.ZERO:
+		var half := clampf(_dodge_turned + step, PI, TAU) - clampf(_dodge_turned, PI, TAU)
+		if half > 0.0:
+			car.velocity += _dodge_dir * FLIP_WEIGHT_PUSH * _dodge_stick.y * half / PI
 	_dodge_turned += step
 	if _dodge_turned >= TAU - 0.0001:
 		nb = _dodge_start
@@ -563,6 +583,10 @@ func _set_supersonic(on: bool) -> void:
 ## ring on the ground if it's there, the boom, and (SocCamera) a kick.
 func _boom() -> void:
 	sonic_boom.emit()
+	# Its shockwave knocks the ball (Oct 13, Rauel).
+	var ball := car.get_tree().get_first_node_in_group("soc_ball") if car.is_inside_tree() else null
+	if ball and ball.has_method("shockwave"):
+		ball.call("shockwave", car)
 	var world := car.get_parent()
 	if world == null:
 		return

@@ -7,14 +7,30 @@ extends RigidBody3D
 ## hit itself: the car's motion goes into the ball (center hits push it
 ## along, low hits lift it, side hits redirect it), plus a little extra
 ## "shot" along the line from the car to the ball, more for a dodge.
+## A car boosting next to it blows it away (its exhaust, strongest straight
+## behind the car), and a sonic boom's shockwave knocks it away from the car
+## (Oct 13, Rauel). It's a little heavier since Oct 13 too (Rauel: "bouncing
+## around too much"): it falls faster and bounces lower.
 
 signal touched(car: RCCar)
 signal floor_hit
 
 const RADIUS := 1.6
-const GRAVITY := 16.0
+const GRAVITY := 19.0     # (was 16 before Oct 13)
 const MAX_SPEED := 64.0   # (75 with the faster cars)
-const RESTITUTION := 0.55
+const RESTITUTION := 0.5  # off a car (was 0.55)
+const BOUNCE := 0.5       # off the arena (was 0.6)
+## Boost exhaust: how far behind the car it reaches (m from the exhaust to
+## the ball's surface) and how hard it pushes the ball at the exhaust, straight
+## behind the car (m/s each second; beside the car about a third, ahead of
+## it nothing). It fades with distance squared, like a real blast.
+const BLAST_RANGE := 4.5
+const BLAST_ACCEL := 26.0
+const EXHAUST := Vector3(0, 0.45, 1.25)   # the back of the car, car space
+## A sonic boom's shockwave: its reach (m from the car to the ball's surface)
+## and the kick at point blank (m/s), fading with distance squared.
+const BOOM_RANGE := 7.0
+const BOOM_KICK := 9.0
 ## Car hitbox (half sizes, about the car's middle): a little bigger than
 ## the car's own collision, so a touch looks like a touch.
 const HALF := Vector3(0.72, 0.48, 1.18)
@@ -43,7 +59,7 @@ func _ready() -> void:
 	collision_layer = 1 << 9          # (layer 10: the cars don't collide with it)
 	collision_mask = 1
 	var pm := PhysicsMaterial.new()
-	pm.bounce = 0.6
+	pm.bounce = BOUNCE
 	pm.friction = 0.35
 	physics_material_override = pm
 	process_physics_priority = 10     # after the cars have moved
@@ -167,6 +183,7 @@ func on_main_floor() -> bool:
 func _physics_process(delta: float) -> void:
 	for k in _cool.keys():
 		_cool[k] = float(_cool[k]) - delta
+	_boost_blast(delta)
 	_resolve_car_contacts()
 	# The shadow straight below (where it'll land), fading with height.
 	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 60.0, 1)
@@ -204,6 +221,21 @@ func _resolve_car_contacts() -> void:
 	if count == 0:
 		return
 	var out := at + correction / count
+	# Pushed out of a car only as far as the arena allows: a car upside down
+	# on top of the ball (a mirrored dodge at kickoff) would otherwise put it
+	# through the floor (found Oct 13).
+	if out.distance_to(at) > 0.001:
+		var q := PhysicsShapeQueryParameters3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = RADIUS * 0.95
+		q.shape = sphere
+		q.transform = Transform3D(Basis.IDENTITY, at)
+		q.motion = out - at
+		q.collision_mask = 1
+		q.exclude = [get_rid()]
+		var safe := get_world_3d().direct_space_state.cast_motion(q)
+		if safe.size() == 2 and safe[0] < 1.0:
+			out = at + (out - at) * safe[0]
 	PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, Transform3D(global_basis, out))
 	global_position = out
 	linear_velocity = (incoming + impulse).limit_length(MAX_SPEED)
@@ -255,3 +287,48 @@ func _contact(c: RCCar, at: Vector3, incoming: Vector3) -> Dictionary:
 	if vn < -4.0:
 		c.speed *= 0.97
 	return {"out": out, "velocity": v}
+
+
+## Boost exhaust from any car boosting near the ball: a push away from the
+## car's tail, full straight behind it, about a third beside it, none
+## ahead of it, fading to nothing at BLAST_RANGE.
+func _boost_blast(delta: float) -> void:
+	var push := Vector3.ZERO
+	for c in cars:
+		if is_instance_valid(c) and c.visible and c.is_boosting:
+			push += blast_from(c, global_position) * delta
+	if push != Vector3.ZERO:
+		linear_velocity = (linear_velocity + push).limit_length(MAX_SPEED)
+
+
+## The exhaust's push on a ball centred at `at` from boosting car `c`, in m/s
+## each second (zero out of range or ahead of the car).
+func blast_from(c: RCCar, at: Vector3) -> Vector3:
+	var xf := c.global_transform
+	var to := at - xf * EXHAUST
+	var d := maxf(to.length() - RADIUS, 0.0)
+	if d >= BLAST_RANGE or to.length() < 0.01:
+		return Vector3.ZERO
+	var dir := to.normalized()
+	var back := dir.dot(xf.basis.z.normalized())   # 1 straight behind, -1 ahead
+	var spread := (0.3 + 0.7 * smoothstep(-0.2, 1.0, back)) * smoothstep(-0.8, -0.3, back)
+	var fade := 1.0 - d / BLAST_RANGE
+	return dir * BLAST_ACCEL * spread * fade * fade
+
+
+## A sonic boom (SocRig) went off at `car`: the shockwave knocks the ball.
+func shockwave(car: RCCar) -> void:
+	var kick := shockwave_kick(car, global_position)
+	if kick != Vector3.ZERO:
+		linear_velocity = (linear_velocity + kick).limit_length(MAX_SPEED)
+
+
+## A sonic boom's kick on a ball centred at `at` (m/s): away from the car, a
+## little upward, fading to nothing at BOOM_RANGE.
+func shockwave_kick(car: RCCar, at: Vector3) -> Vector3:
+	var to := at - car.global_transform * HIT_CENTER
+	var d := maxf(to.length() - RADIUS, 0.0)
+	if d >= BOOM_RANGE or to.length() < 0.01:
+		return Vector3.ZERO
+	var fade := 1.0 - d / BOOM_RANGE
+	return (to.normalized() + Vector3.UP * 0.15).normalized() * BOOM_KICK * fade * fade

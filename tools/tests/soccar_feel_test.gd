@@ -124,6 +124,33 @@ func _physics_process(_delta: float) -> bool:
 		mgr.ball._cool.clear()
 		var shot := mgr.ball._contact(car, Vector3(2, 10.45, 0), Vector3.ZERO)
 		_ok((shot.velocity as Vector3).x > 40, "direct closing contact still produces a strong shot")
+		# Oct 13 (Rauel): a forward flip's weight pushes the car on and adds a
+		# little boost; other flips don't.
+		for want in [[Vector2(0, 1), SocRig.FLIP_WEIGHT_PUSH, SocRig.FLIP_BOOST, "forward"], [Vector2(1, 0), 0.0, 0.0, "side"], [Vector2(0, -1), 0.0, 0.0, "back"]]:
+			rig.reset_motion()
+			car.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, 12, 0))
+			car.velocity = Vector3.ZERO
+			car._set_boost(20.0)
+			rig._dodge(want[0])
+			var burst := Vector2(car.velocity.x, car.velocity.z).length()
+			var n := 0
+			while rig.in_dodge() and n < 60:
+				rig._dodge_step(1.0 / 60.0)
+				n += 1
+			var gain := Vector2(car.velocity.x, car.velocity.z).length() - burst
+			_ok(absf(gain - float(want[1])) < 0.01 and absf(car.boost - 20.0 - float(want[2])) < 0.01, "%s flip: weight push +%.1f m/s, boost +%.0f" % [want[3], gain, car.boost - 20.0])
+		rig.reset_motion()
+		# Oct 13 (Rauel): boosting next to the ball blows it away (behind the
+		# car most), and a sonic boom's shockwave knocks it.
+		car.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, 10, 0))
+		var tail := mgr.ball.blast_from(car, Vector3(0, 10.45, 3.6))
+		var side := mgr.ball.blast_from(car, Vector3(3.6, 10.45, 0))
+		var front := mgr.ball.blast_from(car, Vector3(0, 10.45, -3.6))
+		var far := mgr.ball.blast_from(car, Vector3(0, 10.45, 9.0))
+		_ok(tail.z > 10.0 and side.x > 0.5 and side.length() < tail.length() * 0.5 and front == Vector3.ZERO and far == Vector3.ZERO, "boost exhaust pushes the ball: behind %.1f, beside %.1f, ahead 0, far 0 (m/s each second)" % [tail.length(), side.length()])
+		var near_kick := mgr.ball.shockwave_kick(car, Vector3(3.0, 10.45, 0))
+		var far_kick := mgr.ball.shockwave_kick(car, Vector3(12.0, 10.45, 0))
+		_ok(near_kick.x > 3.0 and near_kick.y > 0.0 and far_kick == Vector3.ZERO, "sonic boom shockwave knocks a nearby ball away (%.1f m/s), not a far one" % near_kick.length())
 		var cam := mgr.camera
 		cam.set_physics_process(false)
 		car.global_transform = Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(0, 8, 0))

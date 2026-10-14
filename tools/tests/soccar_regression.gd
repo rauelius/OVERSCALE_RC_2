@@ -123,6 +123,18 @@ func _test_pinches() -> void:
 	mgr.ball._resolve_car_contacts()
 	_ok(v.distance_to(mgr.ball.linear_velocity) < 0.001 and p.distance_to(mgr.ball.global_position) < 0.001, "pinch independent of car list order")
 	_ok(mgr.ball.linear_velocity.length() <= SocBall.MAX_SPEED, "contact speed is capped immediately")
+	# A car upside down on top of the ball (a mirrored kickoff dodge) must not
+	# push it through the floor (Oct 13: it did).
+	mgr.ball.cars = [a]
+	var lowest := 99.0
+	for dy in [2.2, 2.6, 3.0, 3.4]:
+		for dx in [-1.4, -0.6, 0.0, 0.6, 1.4]:
+			mgr.ball.reset_to(Vector3(0, SocBall.RADIUS, 0))
+			a.global_transform = Transform3D(Basis(Vector3.FORWARD, PI) * Basis(Vector3.UP, PI * 0.5), Vector3(dx, dy, 0))
+			a.velocity = Vector3(0, -20, 0)
+			mgr.ball._resolve_car_contacts()
+			lowest = minf(lowest, mgr.ball.global_position.y)
+	_ok(lowest > SocBall.RADIUS * 0.5, "a car on top of the ball can't push it through the floor (lowest %.2f)" % lowest)
 	mgr.ball.cars = []
 	a.visible = false
 	b.visible = false

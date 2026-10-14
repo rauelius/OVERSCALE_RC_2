@@ -13,9 +13,13 @@ const H := 24.0           # floor to ceiling
 const CORNER := 12.0      # rounded corners (plan radius)
 const FILLET := 5.0       # the smooth floor-to-wall curve
 const TOP_FILLET := 4.0   # wall to ceiling
-const GOAL_W := 24.0      # goal mouth
-const GOAL_H := 9.0
-const GOAL_D := 10.0      # how deep the goal goes past the end wall
+## The goals: a little bigger since Oct 13 (Rauel: "so cars don't get
+## stuck"; were 24 x 9, 10 deep), with rounder insides (GOAL_ROUND, GOAL_FILLET).
+const GOAL_W := 26.0      # goal mouth
+const GOAL_H := 10.0
+const GOAL_D := 12.0      # how deep the goal goes past the end wall
+const GOAL_ROUND := 6.0   # back corners, in plan (was 3)
+const GOAL_FILLET := 3.0  # floor-to-wall and wall-to-roof curves inside (was 2)
 
 ## Pads: [x, z, full?]. Four full in the corners, ten small along the
 ## lanes, mirrored.
@@ -127,8 +131,8 @@ static func round_goal_interiors(world: Node) -> void:
 					wall.hide()
 		wall.add_to_group("magnetic")
 	var faces := PackedVector3Array()
-	var r := 3.0
-	var fillet := 2.0
+	var r := GOAL_ROUND
+	var fillet := GOAL_FILLET
 	for sx: float in [-1.0, 1.0]:
 		var path: Array[Vector3] = [Vector3(sx * L * 0.5, 0, -GOAL_W * 0.5)]
 		var normals: Array[Vector3] = [Vector3(0, 0, 1)]
@@ -156,6 +160,23 @@ static func round_goal_interiors(world: Node) -> void:
 				var c := path[i + 1] + normals[i + 1] * profile[j + 1].x + Vector3.UP * profile[j + 1].y
 				var d := path[i] + normals[i] * profile[j + 1].x + Vector3.UP * profile[j + 1].y
 				faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
+		# The hollows behind the floor and roof curves are sealed: a skirt
+		# along their outer edge and a cap at each end, in the goal mouth.
+		# Open, a car could drive in under the curve at the post and out
+		# behind the goal (found Oct 13 with the 3 m curves).
+		for i in range(path.size() - 1):
+			for band: Vector2 in [Vector2(0.0, fillet), Vector2(GOAL_H - fillet, GOAL_H)]:
+				var a := path[i] + Vector3.UP * band.x
+				var b := path[i + 1] + Vector3.UP * band.x
+				var c := path[i + 1] + Vector3.UP * band.y
+				var d := path[i] + Vector3.UP * band.y
+				faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
+		for i: int in [0, path.size() - 1]:
+			var low := path[i]
+			var high := path[i] + Vector3.UP * GOAL_H
+			for j in 12:
+				faces.append_array(PackedVector3Array([low, path[i] + normals[i] * profile[j].x + Vector3.UP * profile[j].y, path[i] + normals[i] * profile[j + 1].x + Vector3.UP * profile[j + 1].y]))
+				faces.append_array(PackedVector3Array([high, path[i] + normals[i] * profile[13 + j].x + Vector3.UP * profile[13 + j].y, path[i] + normals[i] * profile[14 + j].x + Vector3.UP * profile[14 + j].y]))
 	var body := StaticBody3D.new()
 	body.name = "RoundedInteriors"
 	body.add_to_group("magnetic")
