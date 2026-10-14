@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csvvf8m8e2dnf"
-path="res://.godot/imported/snakes_Paint_Damage.png-bfacfb6422929e481e8e6e443f41325f.ctex"
+uid="uid://2mp0mrowvhwr"
+path="res://.godot/imported/snakes_Rust.png-ed50cb1fe211b483e518de7dce7b79cf.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "ba617aad1738f1e78136a1441744f897"
 }
 
 [deps]
 
-source_file="res://assets/models/vehicles/snakes_Paint_Damage.png"
-dest_files=["res://.godot/imported/snakes_Paint_Damage.png-bfacfb6422929e481e8e6e443f41325f.ctex"]
+source_file="res://assets/models/vehicles/snakes_Rust.png"
+dest_files=["res://.godot/imported/snakes_Rust.png-ed50cb1fe211b483e518de7dce7b79cf.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

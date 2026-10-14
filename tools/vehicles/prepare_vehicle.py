@@ -17,7 +17,9 @@ tyres from those. The car-sheet models can arrive differently, so this:
   4. scales the car so it is --length long (default 1.0, the game's car
      length; RCRig works in those units), including translation keys of
      animated top-level parts (a sliding door);
-  5. reports the size, so the front (-Z) and the length can be checked.
+  5. reports the size, so the front (-Z) and the length can be checked;
+  and puts every opening part at the first key of its <Part>_Open clip
+  (closed), in case the model was exported mid-animation.
 
 Nothing else changes: meshes, materials, shape keys, extras and animations
 are kept byte for byte. Usage:
@@ -113,6 +115,46 @@ def read_vec3(j, binchunk, ai):
     for i in range(a["count"]):
         out[i] = struct.unpack_from("<3f", binchunk, start + i * stride)
     return out
+
+
+def first_key(j, binchunk, ai, n):
+    """The first value of a float accessor with n components."""
+    a = j["accessors"][ai]
+    assert a["componentType"] == 5126, "expected floats"
+    bv = j["bufferViews"][a["bufferView"]]
+    start = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+    return list(struct.unpack_from("<%df" % n, binchunk, start))
+
+
+def rest_at_open_clips(j, binchunk):
+    """Every part with a <Part>_Open clip rests at that clip's first key
+    (closed). A model can be exported mid-animation (Snakes' van, Oct 14:
+    its rear doors were saved part-way open), and the game shows the rest
+    pose until a clip plays."""
+    nodes = j["nodes"]
+    for a in j.get("animations", []):
+        name = a.get("name", "")
+        if not name.endswith("_Open"):
+            continue
+        part = name[:-len("_Open")]
+        for ch in a["channels"]:
+            ni = ch["target"].get("node")
+            if ni is None or nodes[ni].get("name") != part:
+                continue
+            path = ch["target"]["path"]
+            s = a["samplers"][ch["sampler"]]
+            if path == "rotation":
+                v = first_key(j, binchunk, s["output"], 4)
+                old = nodes[ni].get("rotation", [0, 0, 0, 1])
+                if max(abs(x - y) for x, y in zip(v, old)) > 1e-4:
+                    nodes[ni]["rotation"] = [float(x) for x in v]
+                    print("  %s rests closed now (was saved part-open)" % part)
+            elif path == "translation":
+                v = first_key(j, binchunk, s["output"], 3)
+                old = nodes[ni].get("translation", [0, 0, 0])
+                if max(abs(x - y) for x, y in zip(v, old)) > 1e-4:
+                    nodes[ni]["translation"] = [float(x) for x in v]
+                    print("  %s rests closed now (was saved part-open)" % part)
 
 
 def append_vec3(j, binchunk, values):
@@ -219,6 +261,9 @@ def main():
         w["children"] = []
         remove_nodes(j, [nodes.index(w)])
         nodes = j["nodes"]
+
+    # 1b. Opening parts rest closed (the first key of their _Open clip).
+    rest_at_open_clips(j, binchunk)
 
     # 2. Hubs: measure and remove the wheels, scale = wheel radius.
     byname = {nd.get("name"): i for i, nd in enumerate(nodes)}

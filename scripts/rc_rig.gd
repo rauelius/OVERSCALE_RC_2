@@ -43,6 +43,20 @@ var _acc := Vector3.ZERO
 var _last_vel := Vector3.ZERO
 var _has_last := false
 var _mats := {}
+## Loose doors that swing (Rauel, Oct 14: Snakes' rear doors): every pivot
+## the model marks `free_swing` in its extras. Each is a hinged flap driven by
+## the car's acceleration (speed up and they fly open, brake and they slam
+## shut, turns swing them), bumps and a little air at speed, with a weak pull
+## back to shut and bounces off its stops. Looks only.
+## Per door: {node, axis (parent space), base (closed Basis), lever (door's
+## middle, its own space), lo, hi (radians), a (angle), w (speed)}.
+var _swings: Array = []
+var _model_ap: AnimationPlayer
+const SWING_GAIN := 0.9       ## how hard the car's acceleration throws the doors
+const SWING_WIND := 0.012     ## air at speed pushes them open (x speed squared)
+const SWING_RETURN := 1.4     ## the weak pull back to shut (Hz)
+const SWING_DAMP := 0.18      ## (damping ratio)
+const SWING_BOUNCE := 0.35    ## speed kept off a stop
 
 static var _mesh_cache := {}
 
@@ -138,6 +152,8 @@ func drive(car: CharacterBody3D, delta: float) -> void:
 		_heave.y += randf_range(-1.0, 1.0) * rough * spd * radius * 60.0 * delta
 		_roll.y += randf_range(-1.0, 1.0) * rough * spd * 0.35 * 60.0 * delta * 0.1
 	_heave = _spring(_heave, 0.0, 2.6, 0.28, delta)
+	if not _swings.is_empty():
+		_swing_doors(vel, delta)
 	_heave.x = clampf(_heave.x, -BUMP * radius, BUMP * radius)
 	_roll.x = clampf(_roll.x, -MAX_ROLL * 1.3, MAX_ROLL * 1.3)
 	_pitch.x = clampf(_pitch.x, -MAX_PITCH * 1.5, MAX_PITCH * 1.5)
@@ -163,6 +179,33 @@ func drive(car: CharacterBody3D, delta: float) -> void:
 		var rate := 30.0 if target > float(c.travel) else 9.0
 		c.travel = lerpf(float(c.travel), target, 1.0 - exp(-rate * delta))
 	_pose()
+
+
+func _swing_doors(vel: Vector3, delta: float) -> void:
+	# (A clip playing on the car, opening everything, wins.)
+	if _model_ap and _model_ap.is_playing():
+		return
+	var inertial := -_acc + Vector3.UP * _heave.y * 40.0
+	var wind := Vector3(0, 0, -vel.z) * absf(vel.z) * SWING_WIND   # (forward is -z: the air comes from the front)
+	var k := TAU * SWING_RETURN
+	for d in _swings:
+		var node: Node3D = d.node
+		if not is_instance_valid(node):
+			continue
+		var axis: Vector3 = d.axis
+		var rot := Basis(axis, float(d.a)) * (d.base as Basis)
+		var r: Vector3 = rot * (d.lever as Vector3)
+		var push := (r.cross((inertial + wind) * SWING_GAIN)).dot(axis) / maxf(r.length_squared(), 0.0001)
+		var acc := push - k * k * float(d.a) * 0.15 - 2.0 * SWING_DAMP * k * float(d.w)
+		d.w = float(d.w) + acc * delta
+		d.a = float(d.a) + float(d.w) * delta
+		if float(d.a) < float(d.lo):
+			d.a = d.lo
+			d.w = -float(d.w) * SWING_BOUNCE
+		elif float(d.a) > float(d.hi):
+			d.a = d.hi
+			d.w = -float(d.w) * SWING_BOUNCE
+		node.basis = Basis(axis, float(d.a)) * (d.base as Basis)
 
 
 ## The cameras that matter (split screen registers one per player).
@@ -194,6 +237,11 @@ func reset_motion() -> void:
 	_roll = Vector2.ZERO
 	_pitch = Vector2.ZERO
 	_heave = Vector2.ZERO
+	for d in _swings:
+		d.a = 0.0
+		d.w = 0.0
+		if is_instance_valid(d.node):
+			(d.node as Node3D).basis = d.base
 
 
 static func _spring(s: Vector2, target: float, hz: float, zeta: float, dt: float) -> Vector2:
@@ -235,11 +283,25 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		if child is MeshInstance3D or (child is Node3D and not str(child.name).begins_with("Hub_")):
 			child.owner = null
 			child.reparent(_sprung, false)
+	# Loose doors (`free_swing` in the model's extras).
+	for child in _sprung.get_children():
+		if not (child is Node3D) or not child.has_meta("extras"):
+			continue
+		var ex = child.get_meta("extras")
+		if not (ex is Dictionary) or not bool(ex.get("free_swing", false)):
+			continue
+		var ax: Array = ex.get("hinge_axis", [0, 1, 0])
+		var door := child as Node3D
+		var box := bounds(door)
+		_swings.append({"node": door, "axis": Vector3(ax[0], ax[1], ax[2]).normalized(), "base": door.basis,
+			"lever": box.get_center(), "lo": deg_to_rad(float(ex.get("swing_min_deg", 0.0))),
+			"hi": deg_to_rad(float(ex.get("swing_max_deg", ex.get("open_angle_deg", 90.0)))), "a": 0.0, "w": 0.0})
 	# The car's own clips (Door_L_Open...) name those parts from the model;
 	# they now live on the sprung node.
 	for ap in model.get_children():
 		if ap is AnimationPlayer:
 			(ap as AnimationPlayer).root_node = (ap as AnimationPlayer).get_path_to(_sprung)
+			_model_ap = ap
 	if shell_box.size == Vector3.ZERO:
 		shell_box = AABB(Vector3(-0.2, 0, -0.5), Vector3(0.4, 0.3, 1))
 	var half_w := maxf(absf(shell_box.position.x), absf(shell_box.end.x))

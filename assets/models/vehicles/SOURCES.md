@@ -40,7 +40,7 @@ The shared damage shaders in `damage/` come from ChatGPT's Amelia package and ar
 | `noah.glb`, `noah_Stripe.png`, `noah_Grille_Mesh.png` | **Bungler**, Noah's puffy sports step van (concept `design/concepts/cars/noah_bungler.png`) | Second version, Oct 14, 2026 (replaces ChatGPT's first, which is in the git history). Maker: **Claude (Anthropic), from Rauel Crespo's concept**. Modelled from scratch in Blender 5.2 by Python build scripts; `noah_Stripe.png` (the tricolour side stripe) and `noah_Grille_Mesh.png` (the grille's mesh tile) are made by the same scripts and extracted from the GLB on import. No third-party assets. No wheels, driver, damage, badges or lettering. The roof balloon dog and the wheelie bar are left out at Rauel's request. The .blend, the concept side-by-side sheets, a README and the build scripts are in "Noah_Van_package.zip". | CC0 1.0 (the model, textures and build scripts; the concept art it copies is Rauel's and isn't covered) |
 | `olivia.glb`, `olivia_Gunmetal_Roughness.png` | **Faxduntkare**, Olivia's electric cab-over monster truck with a Tesla coil (concept `design/concepts/cars/olivia_faxduntkare.png`) | Second version, Oct 14, 2026 (replaces the first, which is in the git history). Maker: **ChatGPT, from Rauel Crespo's concept** (confirmed by Rauel, Oct 14). Modelled from scratch in Blender; `olivia_Gunmetal_Roughness.png` is the paint's original roughness texture, extracted from the GLB on import. No third-party assets. No wheels, driver, damage, badges or lettering. The .blend, the concept comparison sheet, a README and the build scripts are in "Olivia_Faxduntkare_Package.zip". | CC0 1.0 (the model, texture and build scripts; the concept art it copies is Rauel's and isn't covered) |
 | `samantha.glb`, `samantha_Paint_Damage.png`, `samantha_Glass_Cracked.png` | **Velvet Assassin**, Samantha's lifted rear-engine beach coupé (name from Rauel's package, "Samantha_Velvet_Assassin") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-samantha.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Samantha_Velvet_Assassin_Package.zip". | CC0 1.0 |
-| `snakes.glb`, `snakes_Paint_Damage.png`, `snakes_Glass_Cracked.png` | **Sneak Trick**, Snakes' weathered 1970s monster van with a cargo-bay V8 (name from Rauel's package, "Snakes_Sneak_Trick") | Made for Rauel by ChatGPT (Oct 13, 2026) from `claude/car-sheet-snakes.md`, modelled from scratch in Blender. The .blend and renders are in Rauel's "Snakes_Sneak_Trick_Package.zip". | CC0 1.0 |
+| `snakes.glb`, `snakes_Rust.png` | **Sneak Trick**, Snakes' weathered 1970s monster van with a cargo-bay V8 (concept `design/concepts/cars/`) | Second version, Oct 14, 2026 (replaces ChatGPT's first, which is in the git history). Maker: **Claude (Anthropic), from Rauel Crespo's concept**. Modelled from scratch in Blender 5.2 by Python build scripts; the rust texture is procedural. No third-party assets, wheels, driver, badges or lettering. The .blend, comparison sheets, README and scripts are in "Snakes_SneakTrick_package.zip". | CC0 1.0 (the model, texture and build scripts; the concept art is Rauel's and isn't covered) |
 
 ### Bee Mobile (Amelia), notes for the code session
 
@@ -141,16 +141,16 @@ Second version (Oct 14, 2026); no driver goes in it.
 
 ### Sneak Trick (Snakes), notes for the code session
 
-- **Class:** heavy (Rauel's decision; the `snakes_car` slot changed from light to heavy on Oct 13).
-- **Garage paints:** weathered grey, near-black and off-white, as before. The **Rust** and **Mud** decals are separate materials, so they stay when the paint changes.
-- **Size:** built in metres (4.69 m long), scaled by 0.2135 to 1.0 long × 0.49 wide (with mirrors) × 0.64 to the roof, 0.75 to the top of the intake stacks. Front −Z. 39,732 triangles; no wheels or suspension in the model.
-- **Monster tyres:** the hubs have scale 0.62, like Olivia's truck, so RCRig gives it monster-size tyres at the heavy-class width.
-- **Pivots** (clips 0.6 s): `Door_L`, `Door_R` (Y, ∓76°), `Hood` (X, 62°), `Trunk_L`, `Trunk_R` (the loose rear doors, Y, ∓160°).
-- **Swinging rear doors** (not wired up yet; needs Rauel's OK):
-  - Extras: `free_swing` true, `swing_min_deg` 0, `swing_max_deg` 160.
-  - Clip: `Trunk_Swing` loops both doors. The import keeps its Trunk_L and Trunk_R tracks.
-  - Two options: the simple one plays that loop while moving. The better one is a small spring on each door in RCRig, driven by acceleration and bumps.
-- **Breakable nodes:** `Bumper_F`, `Bumper_R`, `Stacks`, `Side_Pipe_L/R`, `Spoiler`, the mirrors and the snake ornament.
-- **Materials:** Paint, Rust, Mud, Trim, Chrome, Glass, Lights, Interior, Dash, Engine.
-- **Checked** in the RC rig through the garage (CONFIRMED by render): paint recolours and the rust and mud stay; the doors, hood and both rear doors open; the dents work; it leans in turns.
-- **Legal look:** no mystery-van or flower-power paint, no flames or skulls, no maker's grille or badge.
+Second version (Oct 14, 2026), made by Claude; no driver goes in it.
+
+- **Class:** heavy. **Garage paints:** weathered grey, near-black and off-white, as before (the slot is unchanged).
+- **Weathering:** the rust and swamp mud are permanent, on their own **Rust** material: an alpha-clipped shell 8 mm over the paint (`snakes_Rust.png`, extracted from the GLB on import). They stay on every garage paint. No dent shape keys, breakable nodes or damage textures: the weathered look is its normal look.
+- **Size:** built in metres (4.76 m long; 2.44 m wide, 2.92 m across the mirrors; 3.15 m to the stack tops), scaled by 0.2101 to length 1. Front −Z. 37,648 triangles.
+- **Prepared with** `tools/vehicles/prepare_vehicle.py`, no `--drop`. Its `Body` became `Main_Body`. **The rear doors were exported part-way open** (a frame of their swing loop); the tool now puts every opening part at the first key of its `_Open` clip, i.e. closed (new step, Oct 14). That also fixed the scale: the open doors had made it measure 5.4 m long.
+- **Wheels:** the hubs have scale 0.62 (arch radius in metres), so RCRig gives it monster-size tyres, as on the first version.
+- **Pivots** (direct children; clips 0.6 s): `Door_L`, `Door_R` (front-hinged, 76°; the mirrors ride on them), `Hood` (62°), `Trunk_L`, `Trunk_R` (the loose rear doors, 160°).
+- **Swinging rear doors** (wired up Oct 14, Rauel's request): RCRig treats every pivot marked `free_swing` as a loose door, swung by the car's acceleration, bumps and the air, between `swing_min_deg` 0 and `swing_max_deg` 160, back to shut when stopped (`tools/tests/swing_doors_test.gd`). The `Trunk_Swing` clip isn't used.
+- **Other parts:** `Bumper_F`, `Bumper_R`, `Headlight_L/R` (two snake-eye lamps each), `TailLight`, `Side_Pipe_L/R` (the coiled headers), `Stacks`, `Spoiler`, `Ornament` (the cobra), `Cabin`.
+- **Materials:** Paint (the grey body only), Rust, Trim, Chrome, Glass, Lights, Pupil, Grille, TailLight, Amber, Porthole, Ornament, Olive, Interior, Engine, Intake, Underbody.
+- **Checked** in the RC rig through the garage (`tools/tests/vehicle_shot.gd`): all three paints with the weathering on top, every part opens, rear doors shut at rest and swinging open on the move, leaning in a turn. A full race as Snakes in it: all six finish.
+
