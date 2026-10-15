@@ -1,7 +1,8 @@
 class_name TrackAmbience
 extends Node3D
 ## Background sound for a track: wind everywhere, plus crowd murmur coming
-## from wherever spectators are (any Marker3D children of this node).
+## from wherever spectators are (any Marker3D children of this node), plus
+## the place's own loops from PlaceAmbience (a park, the mall, a garage).
 ## The RaceManager calls cheer() for the lap roar.
 
 ## Wind loudness (dB).
@@ -18,7 +19,7 @@ var _cheer_big: AudioStream
 
 func _ready() -> void:
 	var wind := AudioStreamPlayer.new()
-	wind.stream = load("res://assets/sfx/wind_loop.wav")
+	wind.stream = load("res://assets/sfx/%s.wav" % PlaceAmbience.wind_for(self))
 	wind.bus = "Ambience"
 	wind.volume_db = wind_db
 	wind.autoplay = true
@@ -41,6 +42,8 @@ func _ready() -> void:
 	add_child(_cheer)
 	_cheer_small = load("res://assets/sfx/crowd_cheer.wav")
 	_cheer_big = load("res://assets/sfx/crowd_cheer_big.wav")
+	# The place's own loops (park birds, the mall, the garage...).
+	PlaceAmbience.add_loops(self)
 
 
 ## The crowd roars. big = the finish (longer, louder).

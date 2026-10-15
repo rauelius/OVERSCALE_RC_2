@@ -5,6 +5,7 @@ extends Node3D
 
 var owner_car: Node3D
 var _age := 0.0
+var _armed := false
 var _light: OmniLight3D
 var _cap: MeshInstance3D
 const ARM := 0.7
@@ -47,12 +48,18 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# (Sounds on the mine's parent: they finish if it goes off.)
+	if _age == 0.0:   # (first frame: it's where it was dropped by now)
+		Weapons.play_at(get_parent(), global_position, "bv_mine_drop", 0.0)
 	_age += delta
 	if _age > LIFE:
 		queue_free()
 		return
 	if _age < ARM:
 		return
+	if not _armed:
+		_armed = true
+		Weapons.play_at(get_parent(), global_position, "bv_mine_arm", 0.0)
 	var red := fmod(_age, 0.5) < 0.25
 	(_cap.material_override as StandardMaterial3D).emission = Color(1.0, 0.15, 0.1) if red else Color(0.4, 0.05, 0.05)
 	_light.light_color = Color(1.0, 0.15, 0.1)

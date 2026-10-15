@@ -75,7 +75,10 @@ def reverb(x, sec=1.2, wet=0.25):
 # generator leaves these alone.
 RECORDED = {"boost_loop.wav", "boost_start.wav",
             # cut from library recordings by tools/cut_library_sounds.py
-            "skid_loop.wav", "dirt_skid_loop.wav", "ui_confirm.wav", "countdown.wav", "go.wav", "item_pickup.wav"}
+            "skid_loop.wav", "dirt_skid_loop.wav", "ui_confirm.wav", "countdown.wav", "go.wav", "item_pickup.wav",
+            # Rauel's field recordings (Oct 15), tools/make_driving_field_sfx.py
+            "road_loop.wav", "grind_loop.wav", "wood_roll_loop.wav", "sand_roll_loop.wav",
+            "balloon_throw.wav", "splash.wav", "shield_pop.wav"}
 
 
 def save(name, x, stereo=False):

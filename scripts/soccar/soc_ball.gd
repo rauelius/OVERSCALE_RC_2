@@ -64,6 +64,8 @@ var _cool := {}
 var _was_on_floor := false
 var _shadow: MeshInstance3D
 var _impact: AudioStreamPlayer3D
+## Rauel's recorded ball hits (Oct 15): three takes, one picked per hit.
+var _impact_takes: Array[AudioStream] = []
 var _sound_cool := 0.0
 
 
@@ -86,7 +88,10 @@ func _ready() -> void:
 	physics_material_override = pm
 	process_physics_priority = 10     # after the cars have moved
 	_impact = AudioStreamPlayer3D.new()
-	_impact.stream = load("res://assets/sfx/dodgeball_impact.wav")
+	for f in ["dodgeball_impact", "dodgeball_impact_2", "dodgeball_impact_3"]:
+		if ResourceLoader.exists("res://assets/sfx/%s.wav" % f):
+			_impact_takes.append(load("res://assets/sfx/%s.wav" % f))
+	_impact.stream = _impact_takes[0] if not _impact_takes.is_empty() else null
 	_impact.bus = "SFX"
 	_impact.max_distance = 90.0
 	add_child(_impact)
@@ -195,7 +200,11 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 func _play_impact(strength: float) -> void:
 	if _impact == null:
 		return
-	_impact.volume_db = clampf(-22.0 + strength * 0.45, -22.0, -2.0)
+	if _impact_takes.size() > 1:
+		_impact.stream = _impact_takes.pick_random()
+	# (The recorded takes keep their sharp crack, so the files sit 4 dB
+	# under the old synthesized hit; the +4 here puts them back level.)
+	_impact.volume_db = clampf(-18.0 + strength * 0.45, -18.0, 2.0)
 	_impact.pitch_scale = lerpf(1.12, 0.85, clampf(strength / 60.0, 0.0, 1.0))
 	_impact.play()
 

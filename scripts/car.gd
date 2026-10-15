@@ -2222,7 +2222,7 @@ func get_gummed(color: Color) -> bool:
 	velocity *= 0.5
 	_show_goo(color)
 	hit_taken.emit()
-	Weapons.play_at(get_parent(), global_position, "mud_squelch", 2.0)
+	Weapons.play_at(get_parent(), global_position, "gum_stick", 2.0)
 	return true
 
 

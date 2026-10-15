@@ -197,12 +197,11 @@ func _physics_process(delta: float) -> void:
 		heat = minf(heat + HEAT_PER_SHOT, 1.0)
 		if heat >= 1.0:
 			overheated = true
-			Weapons.play_at(car.get_parent(), car.global_position, "shield_pop", -8.0)
+			Weapons.play_at(car.get_parent(), car.global_position, "bv_overheat", -9.0)
 		var fwd := -car.global_basis.z
 		var side := car.global_basis.x * (0.35 if randf() < 0.5 else -0.35)
+		# (Each round plays its own shot sound: BattleShot.)
 		BattleShot.fire(car, "gun", car.global_position + car.global_basis.y * 0.7 + fwd * 1.4 + side, fwd + Vector3(randf_range(-0.02, 0.02), randf_range(-0.01, 0.03), 0), 140.0 + car.velocity.length())
-		if Engine.get_physics_frames() % 3 == 0:
-			Weapons.play_at(car.get_parent(), car.global_position, "dart_fire", -16.0)
 	if car._just_pressed("battle_next"):
 		_cycle(1)
 	if car._just_pressed("battle_prev"):
@@ -363,6 +362,7 @@ func wreck(by: Node, source := "") -> void:
 	car.controls_enabled = false
 	car.bot_input = {}
 	BattleFX.boom(car.get_parent(), car.global_position + Vector3.UP * 0.5, 6.0)
+	Weapons.play_at(car.get_parent(), car.global_position, BattleFX.take("bv_wreck", 2), -3.0)
 	# A smoking husk, out of everyone's way.
 	car.collision_layer = 0
 	car.collision_mask = 1

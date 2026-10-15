@@ -105,6 +105,7 @@ var end_lines: Array[String] = []
 
 func _ready() -> void:
 	add_to_group("stunt_manager")
+	PlaceAmbience.add_loops(self)   # the park's background loops (skatepark, mall, school)
 	mode = BasherCareer.mode_for(level_id)
 	career = BasherCareer.park(level_id)
 	if career.is_empty():

@@ -49,7 +49,10 @@ const VOICES := {
 
 const SFX := "res://assets/sfx/"
 ## Loudness of each surface's rolling sound at low speed (dB).
-const ROLL_DB := {"asphalt": -20.0, "wood": -16.0, "sand": -17.0, "magnetic": -19.0}
+const ROLL_DB := {"asphalt": -20.0, "wood": -16.0, "sand": -17.0, "magnetic": -19.0, "grass": -18.0}
+## Extra takes of a one-shot (<name>_2.wav, ...): one is picked at random.
+## land/bail: Rauel's toy-car landings next to the bought pack sounds.
+const TAKES := {"land": ["land", "land_2", "land_3"], "bail": ["bail", "bail_2"]}
 
 var _car: RCCar
 var _layers: Array[AudioStreamPlayer3D] = []   # the recordings found, low to high
@@ -71,6 +74,7 @@ var _scrape: AudioStreamPlayer3D
 var _scrape_amount := 0.0
 var _oneshots: Array[AudioStreamPlayer3D] = []
 var _streams := {}
+var _takes := {}           # sound -> [AudioStream, ...] (see TAKES)
 var _was_turbo := false
 
 
@@ -79,6 +83,13 @@ func _ready() -> void:
 	for n in ["jump", "land", "bail", "pad", "ring", "boost_start", "gear_shift", "backfire", "wall_hit", "car_bump"]:
 		if ResourceLoader.exists(SFX + n + ".wav"):
 			_streams[n] = load(SFX + n + ".wav")
+	for n in TAKES:
+		var list: Array[AudioStream] = []
+		for f in TAKES[n]:
+			if ResourceLoader.exists(SFX + f + ".wav"):
+				list.append(load(SFX + f + ".wav"))
+		if list.size() > 1:
+			_takes[n] = list
 	# The engine waits a frame: the car picks its voice in its own _ready
 	# (after this one runs).
 	_build_engine.call_deferred()
@@ -89,6 +100,7 @@ func _ready() -> void:
 		"wood": _loop("wood_roll_loop", -80.0),
 		"sand": _loop("sand_roll_loop", -80.0),
 		"magnetic": _loop("magnet_roll_loop", -80.0),
+		"grass": _loop("grass_roll_loop", -80.0),
 	}
 	_skid = _loop("skid_loop", -80.0)
 	_dirt_skid = _loop("dirt_skid_loop", -80.0)
@@ -135,6 +147,8 @@ func _process(delta: float) -> void:
 		surf = "sand"
 	elif surf == "carpet":
 		surf = "wood"
+	elif surf == "leaf":
+		surf = "grass"
 	if not _roll.has(surf):
 		surf = "asphalt"
 	for name in _roll:
@@ -322,6 +336,8 @@ func _player() -> AudioStreamPlayer3D:
 
 func _play(sound: String, db: float, pitch := 1.0) -> void:
 	var stream: AudioStream = _streams.get(sound)
+	if _takes.has(sound):
+		stream = _takes[sound].pick_random()
 	if stream == null and ResourceLoader.exists(SFX + sound + ".wav"):
 		stream = load(SFX + sound + ".wav")
 	if stream == null:

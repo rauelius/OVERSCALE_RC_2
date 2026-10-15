@@ -150,8 +150,18 @@ func _ready() -> void:
 			l.light_energy = 2.0
 			l.omni_range = 6.0
 			add_child(l)
-	if kind != "gun":
-		Weapons.play_at(get_parent(), global_position, "drone_launch" if kind != "shell" else "hammer_swing", -6.0)
+	# Rauel's recordings (Oct 15): a toy crack for each gun round, the can's
+	# hiss for a missile launch, a quicker whoosh for the small rockets.
+	if kind == "gun":
+		Weapons.play_at(get_parent(), global_position, BattleFX.take("bv_mg_shot", 3), -15.0)
+	elif kind == "shell":
+		Weapons.play_at(get_parent(), global_position, "hammer_swing", -6.0)
+	elif Time.get_ticks_msec() - _launch_ms > 40:   # (a volley: one launch sound)
+		_launch_ms = Time.get_ticks_msec()
+		Weapons.play_at(get_parent(), global_position, "bv_rocket_whoosh" if kind == "rocket" else "bv_missile_launch", -6.0)
+
+
+static var _launch_ms := -100000
 
 
 ## Adds a special's toy model (SpecialModels) if it exists; true if it did.

@@ -85,7 +85,28 @@ static func boom(parent: Node, pos: Vector3, size: float, color := Color(1.0, 0.
 	parent.get_tree().create_timer(2.0).timeout.connect(func():
 		if is_instance_valid(p): p.queue_free()
 		if is_instance_valid(smoke): smoke.queue_free())
-	Weapons.play_at(parent, pos, "fire_burst", 2.0 if size > 5.0 else -2.0)
+	# Rauel's explosions (Oct 15), sized by the blast: a pop (rockets,
+	# props), a bang (missiles, mines, wrecks) or a boom with a rolling tail
+	# (set pieces); a random take of each.
+	if size < 4.0:
+		Weapons.play_at(parent, pos, take("bv_explosion_small", 3), -4.0)
+	elif size < 7.0:
+		Weapons.play_at(parent, pos, take("bv_explosion_medium", 3), -1.0)
+	else:
+		Weapons.play_at(parent, pos, take("bv_explosion_big", 3), 2.0)
+		var now := Time.get_ticks_msec()
+		if now - _tail_ms > 600:   # (a chain of big booms shares one tail)
+			_tail_ms = now
+			Weapons.play_at(parent, pos, take("bv_explosion_tail", 2), -2.0)
+
+
+static var _tail_ms := -100000
+
+
+## One of a sound's `takes` at random: `sound`, `sound_2`, `sound_3`...
+static func take(sound: String, takes: int) -> String:
+	var k := randi() % takes
+	return sound if k == 0 else "%s_%d" % [sound, k + 1]
 
 
 ## The nearest living enemy of `car` within `reach` (optionally in front).

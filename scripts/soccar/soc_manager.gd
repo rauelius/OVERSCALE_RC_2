@@ -484,6 +484,7 @@ func _goal(team: int) -> void:
 	hud.message("GOAL!", ("%s scores" % who) if who != "" else "", col, 2.6)
 	BattleFX.boom(get_parent(), ball.global_position, 9.0, col)
 	_play("crowd_cheer_big", -2.0)
+	_play("goal_net", 2.0)   # the ball into the net (Rauel's recording)
 	ball.freeze = true
 	ball.visible = false
 	for c in cars:
