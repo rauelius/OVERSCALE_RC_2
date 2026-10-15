@@ -2,7 +2,10 @@ class_name StuntHUD
 extends CanvasLayer
 ## Basher Park's HUD: the run clock, banked score and target, the combo in
 ## progress (its tricks, base x multiplier), the P O C K E T letters and
-## laptops found, and big messages (LANDED +4,500 / CRASH).
+## laptops found, and big messages (LANDED +4,500 / CRASH). In a career run
+## (Oct 15) a goals checklist under the letters (set_goals); in a
+## competition no letters or laptops (set_collectibles(false)) and the
+## medal lines in place of the target (set_target_text).
 
 var _clock: Label
 var _score: Label
@@ -19,6 +22,8 @@ var _boost: ProgressBar
 var _boost_txt: Label
 var _man: Control
 var _man_dot: ColorRect
+var _lrow: HBoxContainer
+var _goals: VBoxContainer
 ## The car (for the boost meter).
 var car: RCCar
 const WORD := "POCKET"
@@ -37,15 +42,22 @@ func _ready() -> void:
 	_score.position = Vector2(190, 26)
 	_target = PRUI.label(root, "", 20, "medium", PRUI.DIM)
 	_target.position = Vector2(190, 76)
-	var lrow := HBoxContainer.new()
-	lrow.position = Vector2(1180, 24)
-	lrow.add_theme_constant_override("separation", 8)
-	root.add_child(lrow)
+	_lrow = HBoxContainer.new()
+	_lrow.position = Vector2(1180, 24)
+	_lrow.add_theme_constant_override("separation", 8)
+	root.add_child(_lrow)
 	for ch in WORD:
-		var l := PRUI.label(lrow, ch, 46, "display", Color(1, 1, 1, 0.22))
+		var l := PRUI.label(_lrow, ch, 46, "display", Color(1, 1, 1, 0.22))
 		_letters.append(l)
-	_laptops = PRUI.label(root, "LAPTOPS 0 / 3", 22, "heavy", Color(0.5, 0.85, 1.0, 0.9))
+	_laptops = PRUI.label(root, "LAPTOPS 0", 22, "heavy", Color(0.5, 0.85, 1.0, 0.9))
 	_laptops.position = Vector2(1186, 86)
+	# The career goals checklist (empty and hidden outside a career run).
+	_goals = VBoxContainer.new()
+	_goals.position = Vector2(1186, 122)
+	_goals.add_theme_constant_override("separation", 2)
+	_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goals.visible = false
+	root.add_child(_goals)
 	_combo = PRUI.label(root, "", 30, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	_combo.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_combo.offset_left = -700
@@ -164,8 +176,44 @@ func set_letters(found: Array) -> void:
 		_letters[i].add_theme_color_override("font_color", PRUI.ORANGE if on else Color(1, 1, 1, 0.22))
 
 
-func set_laptops(n: int) -> void:
-	_laptops.text = "LAPTOPS %d / 3" % n
+## Laptops found, of the park's `total` (counted from the park).
+func set_laptops(n: int, total := -1) -> void:
+	_laptops.text = "LAPTOPS %d / %d" % [n, total] if total > 0 else "LAPTOPS %d" % n
+
+
+## The target line under the score, as given (a competition's medal lines).
+func set_target_text(text: String) -> void:
+	_target.text = text
+
+
+## Letters and laptops shown (off in a competition: no collectibles).
+func set_collectibles(on: bool) -> void:
+	_lrow.visible = on
+	_laptops.visible = on
+
+
+## The career checklist, or a competition's medal lines: [[text, done],
+## ...] (empty: hidden).
+func set_goals(lines: Array) -> void:
+	for c in _goals.get_children():
+		c.queue_free()
+	_goals.visible = not lines.is_empty()
+	# (The checklist has the laptops line: the separate one makes way.)
+	_laptops.visible = lines.is_empty() and _lrow.visible
+	_goals.position.y = (86.0 if _lrow.visible else 24.0) if _goals.visible else 122.0
+	for ln in lines:
+		var done := bool(ln[1])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_goals.add_child(row)
+		var box := Panel.new()
+		box.custom_minimum_size = Vector2(16, 16)
+		box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_stylebox_override("panel", PRUI.box(PRUI.ORANGE if done else Color(0, 0, 0, 0.45), Color(1, 1, 1, 0.55), 2, 0.0, 2))
+		row.add_child(box)
+		PRUI.label(row, str(ln[0]), 19, "heavy", PRUI.ORANGE if done else Color(1, 1, 1, 0.82))
 
 
 func set_manual(active: bool, balance: float) -> void:

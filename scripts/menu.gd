@@ -186,10 +186,19 @@ func _sub(which: String, main_index: int) -> void:
 			_add("Arcade Mode", func(): _go_drivers("race"), _col, true, "arcade")
 		"basher":
 			_sub_title.text = "BASHER PARK"
-			_add("Parks", func():
+			# (Oct 15, Rauel) Free Play: the parks as they've always been;
+			# Career: the driver you pick through the nine parks
+			# (scripts/stunt/basher_career.gd). Career is Early Access only,
+			# like the Connecticut Tour.
+			_add("Free Play", func():
 				RaceSetup.mode = "basher"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			if not is_demo():
+				_add("Career", func():
+					RaceSetup.mode = "basher_career"
+					Players.solo()
+					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"battle":
 			_sub_title.text = "BATTLESVILLE"
 			_add("Arenas", func(): _go_drivers("battle"), _col)

@@ -21,7 +21,7 @@ extends Node
 ##   - the camera stays upright while you flip (Settings: or flips with you)
 ##   - (Oct 9, from Rauel's Soc-Car controls) the second jump with the stick
 ##     pushed is a DODGE: a flip that way with a burst of speed; LB/RB in
-##     the air roll the car; B boosts too
+##     the air roll the car
 ##   - jump at a wall (touching it, or just off it): WALL JUMP away from it
 ##   - landing sideways or backwards is fine: the car swings round
 ##   - (Oct 9, Rauel's physics notes) MANUAL: pull the stick back on the
@@ -41,6 +41,10 @@ extends Node
 ##     car about like a drone; boost and hover use the meter faster the
 ##     higher you are above where you took off; no speed kick out of a
 ##     powerslide in this mode.
+##   - (Oct 15, Rauel's career doc) DRIVER SPECIALS: two quick direction
+##     taps (D-pad or left-stick flicks) then B in the air or Y on a rail:
+##     the driver's own scripted trick (StuntSpecials has the list). B no
+##     longer boosts in this mode (X does), so B is free for them.
 ## Tricks: each full flip (front / back), each half turn of spin, BIG AIR,
 ## each rail (per second), each wall ride, each lip (per second), and a
 ## POWERSLIDE (a drift straight out of a landing keeps the combo going).
@@ -54,6 +58,9 @@ signal combo_banked(points: int, base: int, mult: int, names: Array)
 signal combo_lost(reason: String)
 signal signature_done(rail_id: String)
 signal manual_changed(active: bool, balance: float)
+## A driver special has started (it scores through trick_done when it's
+## done: in the air when the move's finished, on a rail when the slide is).
+signal special_started(label: String, points: int, kind: String)
 
 const FLIP_POINTS := 200
 const SPIN_POINTS := 100          # per half turn
@@ -148,6 +155,15 @@ var _hover_drain0 := 30.0
 var _steer0 := 7.0
 var _hovering := false
 var _ref_nose_up := false
+# Driver specials (see StuntSpecials).
+var _specials := StuntSpecials.Detector.new()
+var _sp := {}                     # the special being done ({} = none)
+var _sp_t := 0.0
+var _sp_basis0 := Basis.IDENTITY  # air: the pose it started from
+var _sp_rail_basis := Basis.IDENTITY   # slide: the grinding pose under it (last tick)
+var _sp_lift := 0.0               # slide: how far it's raised to sit on the rail
+var _sp_void := false             # bailed / hit during it: it won't count
+var _clock := 0.0
 const WALL_PUSH := 13.0
 const DODGE_PUSH := 13.0
 const DODGE_TIME := 0.55
@@ -188,10 +204,16 @@ func _ready() -> void:
 	_steer0 = car.air_steer_speed
 	_base_y = car.global_position.y
 	car.jumped.connect(_on_jumped)
-	car.action_alias = {"boost": "use_item"}
+	# (Oct 15: B no longer boosts here (it did, as in Soc-Car): it's the air
+	# specials' button now. X still boosts.)
 	car.respawning.connect(_on_respawning)
-	car.bailed.connect(func(): _lose("BAIL"))
-	car.hit_taken.connect(func(): _lose("SPUN OUT"))
+	car.bailed.connect(func():
+		_sp_void = true
+		_lose("BAIL"))
+	car.hit_taken.connect(func():
+		_sp_void = true
+		_lose("SPUN OUT"))
+	get_tree().node_added.connect(_on_node_added)
 
 
 func camera_steady() -> bool:
@@ -221,7 +243,7 @@ func take_over(delta: float) -> bool:
 	_lock_cool = maxf(_lock_cool - delta, 0.0)
 	if not enabled or car.is_grinding:
 		return false
-	if car._just_pressed("jump") and not car.is_on_floor():
+	if car._just_pressed("jump") and not car.is_on_floor() and _sp.is_empty():
 		if _wall_t < 0.25 and _wall_jumps < WALL_JUMPS_MAX and _new_wall(_wall_n):
 			_wall_jump()
 		elif car._jumps_left > 0 and _air_t > 0.1:
@@ -288,8 +310,20 @@ func _physics_process(delta: float) -> void:
 	if car == null or not enabled:
 		return
 	_settle_landing(delta)
-	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0:
+	# Driver specials: two taps, then B in the air or Y on a rail.
+	_clock += delta
+	_specials.poll(car, _clock)
+	var special_now := false
+	if _sp.is_empty():
+		if car._just_pressed("use_item") and _air and not car.is_grinding and not car.is_on_floor():
+			special_now = _try_special("B")
+		elif car._just_pressed("stunt_lock") and car.is_grinding and _grinding:
+			special_now = _try_special("Y")
+	_tick_special(delta)
+	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0 and not special_now:
 		if car.is_grinding:
+			if _special_slide():
+				_end_special(true)   # (Y again mid-slide: off it, and across)
 			_transfer()
 		else:
 			_grab_nearest()
@@ -321,7 +355,7 @@ func _physics_process(delta: float) -> void:
 		_dodge_left -= delta
 	elif car.is_on_floor():
 		_dodge_left = 0.0
-	if not car.is_on_floor() and not car.is_grinding and _dodge_left <= 0.0:
+	if not car.is_on_floor() and not car.is_grinding and _dodge_left <= 0.0 and _sp.is_empty():
 		var roll := car._strength("stunt_spin_right") - car._strength("stunt_spin_left")
 		if absf(roll) > 0.2:
 			var axis := -car.global_basis.z
@@ -501,7 +535,8 @@ func _track_air() -> void:
 	var f := _flat(car.global_basis.y) if nose_up else _flat(-car.global_basis.z)
 	if nose_up != _ref_nose_up:
 		_ref_nose_up = nose_up
-	elif f != Vector3.ZERO and _last_fwd != Vector3.ZERO and (nose_up or car.global_basis.y.y > 0.3):
+	elif f != Vector3.ZERO and _last_fwd != Vector3.ZERO and (nose_up or car.global_basis.y.y > 0.3) and not _special_air():
+		# (A special's own turning isn't counted again as spins.)
 		_yaw_acc += _last_fwd.signed_angle_to(f, Vector3.UP)
 	if f != Vector3.ZERO:
 		_last_fwd = f
@@ -516,6 +551,16 @@ func _track_air() -> void:
 
 func _land() -> void:
 	_air = false
+	# Down in the middle of a special: judged like a flip. Too far round
+	# (more than 110 degrees off your wheels) is sloppy; nearly done counts.
+	if _special_air():
+		var n := car.get_floor_normal() if car.is_on_floor() else Vector3.UP
+		if rad_to_deg(car.global_basis.y.angle_to(n)) > 110.0:
+			_sp_void = true
+			_end_special(false)
+			_lose("SLOPPY LANDING")
+			return
+		_end_special(true)
 	# A flip that's only half round when you hit the ground: sloppy.
 	var rem := rad_to_deg(fposmod(absf(_last_pitch), TAU))
 	if rem > 110.0 and rem < 250.0:
@@ -570,7 +615,7 @@ func _settle_landing(delta: float) -> void:
 ## A scripted dodge or jet flight already owns pitch. Applying the shared
 ## stick flip simultaneously doubled rotation and distorted the trick.
 func air_pitch_step(delta: float) -> bool:
-	if _dodge_left > 0.0 or _flying or car.is_hovering:
+	if _dodge_left > 0.0 or _flying or car.is_hovering or _special_air():
 		return true   # (hovering: the stick flies the car, see _hover)
 	var pitch := car._strength("pitch_up") - car._strength("pitch_down")
 	if absf(pitch) < 0.15:
@@ -709,6 +754,8 @@ func _on_respawning() -> void:
 	_landing_left = 0.0
 	_dodge_left = 0.0
 	_flying = false
+	_sp = {}
+	_specials.clear()
 	if _manual:
 		_manual = false
 		car.body_pitch_extra = 0.0
@@ -834,7 +881,7 @@ func _jet(delta: float) -> void:
 	# Vert air hangs a little at the top (more time for tricks).
 	if _vert and not car.is_on_floor() and car.velocity.y > -4.0:
 		car.velocity.y += car.gravity * 0.35 * delta
-	var flying := car._pressed("boost") and car.boost > 0.0 and not car.is_on_floor() and not car.is_grinding
+	var flying := car._pressed("boost") and car.boost > 0.0 and not car.is_on_floor() and not car.is_grinding and not _special_air()
 	if not flying:
 		_flying = false
 		if not car.is_boosting and car.boost < 100.0:
@@ -908,7 +955,7 @@ func _riding_wall() -> bool:
 
 ## Hit a wall in the air: skimming it fast, ride it; else plant on it.
 func _touch_wall(n: Vector3) -> void:
-	if not _air or _vert or _stick_left > 0.0 or car.wall_ride_left > 0.0 or _flying or car.is_hovering or _dodge_left > 0.0:
+	if not _air or _vert or _stick_left > 0.0 or car.wall_ride_left > 0.0 or _flying or car.is_hovering or _dodge_left > 0.0 or _special_air():
 		return
 	var nf := Vector3(n.x, 0, n.z)
 	if absf(n.y) > 0.5 or nf.length() < 0.5:
@@ -1083,3 +1130,141 @@ func _ride_dir(r: Path3D, off: float, v: Vector3) -> float:
 		if off > ln - 2.0:
 			return -1.0
 	return 1.0 if along >= 0.0 else -1.0
+
+
+# ------------------------------------------------------------ driver specials
+## (Oct 15) Two quick taps then B in the air / Y on a rail: the driver's own
+## special (StuntSpecials). It takes the car's turning over while it plays
+## (a scripted flip / spin / roll, or a slide pose on the rail) and hands it
+## back after. It counts once it's done (or nearly done, COUNT_AT, when the
+## ground or the rail's end cuts it short) and goes into the combo like any
+## trick: banked on a clean landing, lost on a bail or a sloppy landing.
+func _try_special(button: String) -> bool:
+	if button == "B" and (_flying or car.is_hovering or _dodge_left > 0.0 or _stick_left > 0.0 or car.wall_ride_left > 0.0):
+		return false
+	var sp := _specials.take(car.driver_id, button, _clock)
+	if sp.is_empty():
+		return false
+	_sp = sp
+	_sp_t = 0.0
+	_sp_void = false
+	_sp_lift = 0.0
+	_sp_basis0 = car.global_basis.orthonormalized()
+	_sp_rail_basis = _sp_basis0
+	_sp_posed = Basis()
+	car._yaw_rate = 0.0
+	special_started.emit(StuntSpecials.label(sp), int(sp.points), str(sp.kind))
+	return true
+
+
+var _sp_posed := Basis()          # the pose the rig last put the car in (slides)
+
+
+func _special_air() -> bool:
+	return not _sp.is_empty() and StuntSpecials.is_air(_sp)
+
+
+func _special_slide() -> bool:
+	return not _sp.is_empty() and not StuntSpecials.is_air(_sp)
+
+
+func _tick_special(delta: float) -> void:
+	if _sp.is_empty():
+		return
+	if _special_air():
+		if car.is_on_floor():
+			return   # (_land judges it, this tick)
+		if car.is_grinding or _stick_left > 0.0 or car.wall_ride_left > 0.0:
+			_end_special(true)   # (caught a rail or a wall: cut short)
+			return
+		_sp_t += delta
+		var u := minf(_sp_t / float(_sp.time), 1.0)
+		car.global_basis = (_sp_basis0 * StuntSpecials.air_turn(_sp, u)).orthonormalized()
+		car._yaw_rate = 0.0
+		if u >= 1.0:
+			_end_special(true)
+		return
+	# A slide: off the rail (jumped, ran out, bailed) ends it.
+	if not car.is_grinding:
+		_end_special(true)
+		return
+	# The car put itself back in its grinding pose this tick (unless it
+	# didn't move at all): the slide pose goes on top of that.
+	if not car.global_basis.is_equal_approx(_sp_posed):
+		_sp_rail_basis = car.global_basis.orthonormalized()
+	else:
+		car.global_position -= _sp_rail_basis.y * _sp_lift
+	_sp_t += delta
+	var u2 := minf(_sp_t / float(_sp.time), 1.0)
+	var pose := StuntSpecials.slide_pose(_sp, u2)
+	_sp_lift = _lift_for(pose)
+	_sp_posed = (_sp_rail_basis * pose).orthonormalized()
+	car.global_basis = _sp_posed
+	car.global_position += _sp_rail_basis.y * _sp_lift
+	if u2 >= 1.0:
+		_end_special(true)
+
+
+## Over (`count`: and it may score, if it got far enough and nothing voided it).
+func _end_special(count: bool) -> void:
+	if _sp.is_empty():
+		return
+	var sp := _sp
+	var u := _sp_t / maxf(float(sp.time), 0.01)
+	_sp = {}
+	if StuntSpecials.is_air(sp):
+		car._yaw_rate = 0.0
+		_ref_nose_up = absf(car.global_basis.z.y) > 0.7
+		_last_fwd = _flat(car.global_basis.y) if _ref_nose_up else _flat(-car.global_basis.z)
+	else:
+		# Back to the car's own grinding pose (it carries on from there).
+		car.global_basis = _sp_rail_basis
+		car.global_position -= _sp_rail_basis.y * _sp_lift
+		_sp_lift = 0.0
+	if count and not _sp_void and u >= StuntSpecials.COUNT_AT:
+		_add_trick("special:" + str(sp.name), StuntSpecials.label(sp), float(sp.points))
+	_sp_void = false
+
+
+## How far to raise the car so the slide pose sits on the rail (on its roof,
+## its side, a bumper) instead of through it.
+func _lift_for(pose: Basis) -> float:
+	var box: AABB = car._visual_box()
+	if box.size == Vector3.ZERO:
+		box = AABB(Vector3(-0.4, 0.0, -car.model_length * 0.5), Vector3(0.8, 0.6, car.model_length))
+	var low := INF
+	for i in 8:
+		low = minf(low, (pose * box.get_endpoint(i)).y)
+	return maxf(box.position.y - low, 0.0)
+
+
+## The driver's specials, one per line ("540 Chassis Spin   LEFT, LEFT + B
+## (in the air, 3,000)"), for a HUD or menu to show.
+func specials_text() -> String:
+	return "\n".join(StuntSpecials.describe(car.driver_id if car else ""))
+
+
+## The pause menu (ModePause) shows this driver's specials beside it, so
+## they can be learnt in the run.
+func _on_node_added(n: Node) -> void:
+	if n is ModePause and car != null and not StuntSpecials.for_driver(car.driver_id).is_empty():
+		_add_specials_panel.call_deferred(n)
+
+
+func _add_specials_panel(m: Node) -> void:
+	if not is_instance_valid(m) or car == null:
+		return
+	var list := StuntSpecials.for_driver(car.driver_id)
+	var idx := clampi(car.player_index, 0, 3)
+	var p := PRUI.panel(m, Rect2(1050, 210 + idx * 30, 500, 300))
+	p.name = "SpecialsPanel"
+	var col := VBoxContainer.new()
+	col.position = Vector2(20, 12)
+	col.add_theme_constant_override("separation", 2)
+	p.add_child(col)
+	var who := Roster.full_name(Roster.driver(car.driver_id)).to_upper()
+	PRUI.label(col, who + ("' SPECIALS" if who.ends_with("S") else "'S SPECIALS"), 28, "heavy", PRUI.AMBER)
+	for sp: Dictionary in list:
+		PRUI.label(col, str(sp.name), 24, "body")
+		PRUI.label(col, "%s   %s   %s pts" % [StuntSpecials.input_text(sp), "in the air" if StuntSpecials.is_air(sp) else "on a rail", StuntSpecials._thousands(int(sp.points))], 19, "medium", PRUI.DIM)
+	PRUI.label(col, "Two quick taps on the D-pad or flicks of the left stick,\nthen B in the air or Y while grinding.", 17, "medium", PRUI.DIM)

@@ -2,7 +2,10 @@ extends ModeSelect
 ## Basher Park's level select: the nine parks in order with Rauel's level
 ## logos (and thumbnails as they come; ModeSelect), what you've done in each
 ## (best run, letters, laptops, goals). You drive the driver and car chosen
-## before this.
+## before this. This is FREE PLAY (Oct 15); the career map is
+## career_select.gd.
+
+const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
 
 const LEVELS := [
 	{"id": "airport", "name": "Meriden Markham Municipal Airport", "target": 10000, "scene": "res://scenes/basher/airport.tscn"},
@@ -18,6 +21,8 @@ const LEVELS := [
 
 
 func setup() -> void:
+	# Free Play (Oct 15: Basher Park -> Free Play / Career): not a career run.
+	BasherCareer.stop()
 	title = "BASHER PARK"
 	tagline = "FIVE MINUTES. FLIPS, SPINS, RAILS AND LIPS. LAND IT TO BANK IT."
 	art = "basher"
@@ -27,7 +32,10 @@ func setup() -> void:
 		var rec := StuntManager.progress(lv.id)
 		var goals: Dictionary = rec.get("goals", {})
 		var song := String(Music.CREDITS.get("bp_" + str(lv.id), "")).trim_prefix("Music: ")
+		# (Oct 15: a park's laptops are counted from the park; seen when it's played.)
+		var lt := BasherCareer.laptops_seen(str(lv.id))
+		var laps := (rec.get("laptops", []) as Array).size()
 		entries.append({"id": lv.id, "name": lv.name, "sub": "TARGET %s" % StuntHUD._commas(int(lv.target)), "scene": lv.scene,
-			"info": "Best run %s\nLetters %d / 6   ·   laptops %d / 3   ·   goals %d / %d\n%s" % [
+			"info": "Best run %s\nLetters %d / 6   ·   laptops %s   ·   goals %d / %d\n%s" % [
 				StuntHUD._commas(int(rec.get("best", 0))), (rec.get("letters", []) as Array).size(),
-				(rec.get("laptops", []) as Array).size(), goals.size(), 3 if i < 2 else 4, song]})
+				("%d / %d" % [laps, lt]) if lt > 0 else str(laps), goals.size(), 3 if i < 2 else 4, song]})

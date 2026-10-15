@@ -7,8 +7,19 @@ extends Node3D
 ## into each Basher Park level scene by its builder.
 ##
 ## Objectives (kept between runs, in user://basher_park.json): bank the
-## target score in one run, find P O C K E T, find all three laptops, and
-## (levels 3 on) the full-length signature rail.
+## target score in one run, find P O C K E T, find all the park's laptops
+## (counted from the park, Oct 15: no longer always three), and (levels 3
+## on) the full-length signature rail.
+##
+## The same park runs three ways (Oct 15; basher_career.gd decides which,
+## from the Career map): FREE PLAY (the above, unchanged), a CAREER run (the
+## driver's career goals, saved in user://basher_career.json: letters, the
+## Hidden Hard Drive, the laptops, the park's five objects, score tiers 1
+## and 2, the signature rail) and a COMPETITION (two minutes, no
+## collectibles, the repetition and bail penalties, judges, medals and a
+## leaderboard). Career-only things (the hard drive, the five objects) are
+## hidden and switched off outside a career run. Named gaps (stunt_gap.gd)
+## score in every run: gap_made().
 
 @export var level_id := "airport"
 @export var level_name := "Meriden Markham Airport"
@@ -43,6 +54,9 @@ const OUT_AIR := 5.0
 ## Put back at the latest spot you drove over at least this far inside.
 const SAFE_INSET := 8.0
 const WORD := "POCKET"
+const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
+const CAREER_SCENE := "res://scenes/basher_career.tscn"
+const FREE_SCENE := "res://scenes/basher_select.tscn"
 
 var car: RCCar
 var rig: StuntRig
@@ -66,28 +80,86 @@ var _crumb_t := 0.0
 var _out_floor := 0.0
 var _out_air := 0.0
 var _drops: Array = []   # DropReset areas (East Haven's water): falls there are theirs
+## The run kind: "" Free Play, "career", "competition" (BasherCareer).
+var mode := ""
+## The park's laptops (counted from the park when the car goes in).
+var laptop_total := 0
+## Career: the hard drive and the five objects found (ids), kept per driver.
+var hard_drive := false
+var objects: Array[String] = []
+## Career: the park's config (BasherCareer.PARKS) and its score tiers.
+var career := {}
+var tiers: Array = []
+## Competition: trick name -> times scored this run; each name's points in
+## the combo in progress (the repetition penalty's weights); penalties.
+var repeats := {}
+var _combo_pts := {}
+var penalties := 0
+var bails := 0
+var gaps: Array[String] = []
+var _penalty_frame := -1
+var _career_before := {}
+## The end screen's extra lines (unlocks, new best).
+var end_lines: Array[String] = []
 
 
 func _ready() -> void:
 	add_to_group("stunt_manager")
+	mode = BasherCareer.mode_for(level_id)
+	career = BasherCareer.park(level_id)
+	if career.is_empty():
+		mode = BasherCareer.FREE
+	if mode == BasherCareer.COMPETITION and not BasherCareer.is_competition(level_id):
+		mode = BasherCareer.CAREER
+	if mode == BasherCareer.COMPETITION:
+		run_seconds = BasherCareer.COMP_SECONDS
 	time_left = run_seconds
-	_record = _load_level()
-	for l in _record.get("letters", []):
-		letters.append(str(l))
-	for l in _record.get("laptops", []):
-		laptops.append(str(l))
+	if mode == BasherCareer.FREE:
+		_record = _load_level()
+	elif mode == BasherCareer.CAREER:
+		_record = BasherCareer.record(level_id)
+		_career_before = _record.duplicate(true)
+		tiers = career.tiers
+		target_score = int(tiers[0])
+		hard_drive = bool(_record.get("hard_drive", false))
+		for o in _record.get("objects", []):
+			objects.append(str(o))
+	else:
+		_record = BasherCareer.record(level_id)
+		target_score = int(career.medals[career.medals.size() - 1])
+	if mode != BasherCareer.COMPETITION:
+		for l in _record.get("letters", []):
+			letters.append(str(l))
+		for l in _record.get("laptops", []):
+			laptops.append(str(l))
 	_spawn_car.call_deferred()
 
 
 func _spawn_car() -> void:
 	# Already found in an earlier run: they stay found (and stay away).
+	# Outside a career run the hard drive isn't there; in a competition
+	# nothing is.
+	laptop_total = 0
 	for n in get_parent().find_children("*", "StuntPickup", true, false):
 		var pk := n as StuntPickup
+		if pk.kind == "laptop":
+			laptop_total += 1
 		var have: bool = (pk.kind == "letter" and pk.value in letters) or (pk.kind == "laptop" and pk.value in laptops)
+		if pk.kind == "hard_drive":
+			have = mode != BasherCareer.CAREER or hard_drive
+		if mode == BasherCareer.COMPETITION:
+			have = true
 		if have:
 			pk.taken = true
 			pk.visible = false
 			pk.set_deferred("monitoring", false)
+	BasherCareer.note_laptops(level_id, laptop_total)
+	for n in get_tree().get_nodes_in_group("career_object"):
+		if not get_parent().is_ancestor_of(n):
+			continue
+		n.call("set_active", mode == BasherCareer.CAREER)
+		if mode == BasherCareer.CAREER and str(n.get("object_id")) in objects:
+			n.call("set_done")
 	var start := get_node_or_null(start_path) as Node3D
 	var xf := start.global_transform if start else Transform3D.IDENTITY
 	car = (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
@@ -112,7 +184,7 @@ func _spawn_car() -> void:
 	rig.name = "StuntRig"
 	car.add_child(rig)
 	rig.trick_done.connect(_on_trick)
-	rig.combo_changed.connect(func(b, m, n): hud.set_combo(b, m, n))
+	rig.combo_changed.connect(_on_combo)
 	rig.combo_banked.connect(_on_banked)
 	rig.combo_lost.connect(_on_lost)
 	rig.signature_done.connect(_on_signature)
@@ -132,9 +204,16 @@ func _spawn_car() -> void:
 	get_parent().add_child(hud)
 	hud.set_score(0, target_score)
 	hud.set_letters(letters)
-	hud.set_laptops(laptops.size())
+	hud.set_laptops(laptops.size(), laptop_total)
 	hud.set_clock(time_left)
-	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, held: hover (the stick flies it), at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind, again on a rail: transfer   X or B: boost (fly)   stick back on the ground: manual   BACK: reset the car")
+	if mode == BasherCareer.CAREER:
+		hud.set_goals(_goal_lines())
+	elif mode == BasherCareer.COMPETITION:
+		hud.set_collectibles(false)
+		hud.set_target_text(_medal_line())
+		hud.set_goals(_medal_lines())
+		car.bailed.connect(_on_car_bailed)
+	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, held: hover (the stick flies it), at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind, again on a rail: transfer   X: boost (fly)   2 taps + B (air) / + Y (rail): specials   stick back on the ground: manual   BACK: reset the car")
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The level's own song (Rauel's Basher Park list) when there is one.
@@ -142,7 +221,21 @@ func _spawn_car() -> void:
 	car.controls_enabled = false
 	_countdown = 3.0
 	_count_shown = 4
-	hud.message(level_name.to_upper(), "Bank %s in five minutes" % StuntHUD._commas(target_score), PRUI.AMBER, 2.4)
+	if mode == BasherCareer.COMPETITION:
+		hud.message(level_name.to_upper(), "COMPETITION  ·  %s  ·  gold %s" % [_duration(run_seconds), StuntHUD._commas(target_score)], PRUI.AMBER, 2.4)
+	elif mode == BasherCareer.CAREER:
+		hud.message(level_name.to_upper(), "CAREER  ·  %s  ·  score %s, then %s" % [_duration(run_seconds), StuntHUD._commas(int(tiers[0])), StuntHUD._commas(int(tiers[1]))], PRUI.AMBER, 2.4)
+	else:
+		hud.message(level_name.to_upper(), "Bank %s in %s" % [StuntHUD._commas(target_score), _duration(run_seconds)], PRUI.AMBER, 2.4)
+
+
+## "five minutes", "two minutes", "90 seconds".
+static func _duration(seconds: float) -> String:
+	var s := int(round(seconds))
+	if s % 60 == 0 and s >= 60:
+		var words := ["", "one minute", "two minutes", "three minutes", "four minutes", "five minutes", "six minutes", "seven minutes", "eight minutes", "nine minutes", "ten minutes"]
+		return words[s / 60] if s / 60 < words.size() else "%d minutes" % (s / 60)
+	return "%d seconds" % s
 
 
 func _physics_process(delta: float) -> void:
@@ -340,12 +433,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------ scoring
 func _on_trick(label: String, points: int) -> void:
+	_combo_pts[label] = int(_combo_pts.get(label, 0)) + points
 	if points >= 200:
 		_play("ring", -10.0)
 
 
+func _on_combo(base: int, mult: int, names: Array) -> void:
+	hud.set_combo(base, mult, names)
+	if names.is_empty():
+		_combo_pts.clear()
+
+
 func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 	if not running:
+		return
+	if mode == BasherCareer.COMPETITION:
+		_comp_banked(points, base, mult, _names)
+		return
+	if mode == BasherCareer.CAREER:
+		_career_banked(points, base, mult)
 		return
 	score += points
 	hud.set_score(score, target_score)
@@ -359,7 +465,11 @@ func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 
 
 func _on_lost(reason: String) -> void:
+	_combo_pts.clear()
 	if not running:
+		return
+	if mode == BasherCareer.COMPETITION and reason in BasherCareer.BAIL_REASONS:
+		_bail_penalty(reason)
 		return
 	hud.message(reason if reason != "RESET" else "RESET", "combo lost", Color(1, 0.35, 0.25), 1.2)
 
@@ -370,9 +480,20 @@ func _on_signature(_id: String) -> void:
 	signature_done = true
 	hud.message("SIGNATURE RAIL!", signature_name, PRUI.ORANGE, 2.2)
 	_play("finish_win", -4.0)
+	_on_signature_career()
 
 
 func collect(kind: String, value: String, pos: Vector3) -> void:
+	if kind == "hard_drive":
+		if mode != BasherCareer.CAREER:
+			return
+		hard_drive = true
+		hud.message("HARD DRIVE!", "the Hidden Hard Drive", Color(1.0, 0.35, 0.25), 1.8)
+		Weapons.play_at(get_parent(), pos, "item_pickup", 0.0)
+		_play("finish_win", -6.0)
+		_save_career(false)
+		hud.set_goals(_goal_lines())
+		return
 	if kind == "letter":
 		if not value in letters:
 			letters.append(value)
@@ -385,9 +506,13 @@ func collect(kind: String, value: String, pos: Vector3) -> void:
 	else:
 		if not value in laptops:
 			laptops.append(value)
-		hud.set_laptops(laptops.size())
-		hud.message("LAPTOP!", "%d of 3" % laptops.size(), Color(0.5, 0.85, 1.0), 1.4)
+		hud.set_laptops(laptops.size(), laptop_total)
+		hud.message("LAPTOP!", "%d of %d" % [laptops.size(), laptop_total], Color(0.5, 0.85, 1.0), 1.4)
 	Weapons.play_at(get_parent(), pos, "item_pickup", 0.0)
+	if mode == BasherCareer.CAREER:
+		_save_career(false)
+		hud.set_goals(_goal_lines())
+		return
 	_save_progress(false)
 
 
@@ -411,6 +536,12 @@ func _end_run() -> void:
 	rig.enabled = false
 	hud.set_combo(0, 1, [])
 	hud.set_clock(0.0)
+	if mode == BasherCareer.CAREER:
+		_end_career()
+		return
+	if mode == BasherCareer.COMPETITION:
+		_end_competition()
+		return
 	_play("finish_win" if score >= target_score else "finish", -2.0)
 	var best_before := int(_record.get("best", 0))
 	_save_progress(true)
@@ -427,7 +558,7 @@ func _goals_done() -> Dictionary:
 			all = false
 	if all:
 		g["letters"] = true
-	if laptops.size() >= 3:
+	if laptop_total > 0 and laptops.size() >= laptop_total:
 		g["laptops"] = true
 	if signature_done:
 		g["signature"] = true
@@ -489,7 +620,7 @@ func _summary(best_before: int) -> void:
 		["BEST COMBO", StuntHUD._commas(rig.best_combo)],
 		["TARGET %s" % StuntHUD._commas(target_score), "DONE" if score >= target_score else "not yet"],
 		["LETTERS", " ".join(letters) if not letters.is_empty() else "none"],
-		["LAPTOPS", "%d / 3" % laptops.size()],
+		["LAPTOPS", "%d / %d" % [laptops.size(), laptop_total]],
 	]
 	if has_signature:
 		lines.append(["SIGNATURE RAIL", "DONE" if bool(_goals_done().get("signature", false)) else "not yet"])
@@ -513,6 +644,321 @@ func _summary(best_before: int) -> void:
 
 
 func _pause_menu() -> void:
-	var m := ModePause.open(self, "Restart the run", "Basher Park", "res://scenes/basher_select.tscn", [["Reset the car", _reset_car]])
+	var back := FREE_SCENE if mode == BasherCareer.FREE else CAREER_SCENE
+	var m := ModePause.open(self, "Restart the run", "Basher Park" if mode == BasherCareer.FREE else "Career", back, [["Reset the car", _reset_car]])
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
+
+
+# ------------------------------------------------------------ gaps (every run)
+## A StuntGap made (stunt_gap.gd): its name scores as a trick in the combo
+## in progress (banked with it, lost with it).
+func gap_made(gap: Node, by: Node) -> void:
+	if not running or rig == null or by != car:
+		return
+	var nm := str(gap.get("gap_name")).to_upper()
+	var pts := int(gap.get("points"))
+	var id := "gap:" + str(gap.get("gap_id"))
+	if rig.has_method("_add_trick"):
+		rig.call("_add_trick", id, nm, float(pts))
+	else:
+		# (The rig's own trick path: the same steps.)
+		rig.combo_base += pts
+		rig.combo_ids[id] = true
+		rig.combo_names.append(nm)
+		rig.trick_done.emit(nm, pts)
+		rig.combo_changed.emit(int(rig.combo_base), rig.multiplier(), rig.combo_names)
+	gaps.append(nm)
+	hud.message(nm, "GAP  +%s" % StuntHUD._commas(pts), PRUI.ORANGE, 1.6)
+	_play("crowd_cheer", -6.0)
+
+
+# ------------------------------------------------------------ career
+## A career object (career_prop.gd / career_trigger.gd) done.
+func object_done(id: String, _node: Node = null) -> void:
+	if mode != BasherCareer.CAREER or id == "" or id in objects:
+		return
+	objects.append(id)
+	var need := int(career.get("object_count", 5))
+	var label := str(career.get("objects", ""))
+	hud.message(label if label != "" else "SMASHED!", "%d of %d" % [mini(objects.size(), need), need] if label != "" else "", PRUI.ORANGE, 1.6)
+	_play("crowd_cheer", -6.0)
+	_save_career(false)
+	hud.set_goals(_goal_lines())
+
+
+func _career_banked(points: int, base: int, mult: int) -> void:
+	score += points
+	var big := points >= 2000
+	hud.message("+%s" % StuntHUD._commas(points), "%s x%d" % [StuntHUD._commas(base), mult], PRUI.AMBER if big else Color.WHITE, 1.4)
+	_play("pad" if not big else "crowd_cheer", -4.0)
+	for k in 2:
+		var gid := "score%d" % (k + 1)
+		if score >= int(tiers[k]) and not gid in _new_this_run:
+			_new_this_run.append(gid)
+			if not bool(_career_before.get("goals", {}).get(gid, false)):
+				hud.message("SCORE %s!" % StuntHUD._commas(int(tiers[k])), "goal done" if k == 0 or BasherCareer.is_competition(level_id) else "goal done - the next park opens", PRUI.ORANGE, 2.2)
+				_play("finish_win", -4.0)
+	target_score = int(tiers[1]) if score >= int(tiers[0]) else int(tiers[0])
+	hud.set_score(score, target_score)
+	hud.set_goals(_goal_lines())
+
+
+func _career_goals() -> Dictionary:
+	var g: Dictionary = (_record.get("goals", {}) as Dictionary).duplicate()
+	var all := true
+	for ch in WORD:
+		if not ch in letters:
+			all = false
+	if all:
+		g["letters"] = true
+	if hard_drive:
+		g["hard_drive"] = true
+	if laptop_total > 0 and laptops.size() >= laptop_total:
+		g["laptops"] = true
+	if str(career.get("objects", "")) != "" and objects.size() >= int(career.get("object_count", 5)):
+		g["objects"] = true
+	if score >= int(tiers[0]):
+		g["score1"] = true
+	if score >= int(tiers[1]):
+		g["score2"] = true
+	if signature_done and bool(career.get("signature", false)):
+		g["signature"] = true
+	return g
+
+
+## The checklist: [[text, done], ...] for the HUD and the end screen.
+func _goal_lines() -> Array:
+	var g := _career_goals()
+	var out: Array = []
+	for goal in BasherCareer.goals_for(level_id, laptop_total):
+		var t := str(goal.label)
+		match str(goal.id):
+			"letters":
+				t = "P-O-C-K-E-T  %d/6" % letters.size()
+			"laptops":
+				t = "LAPTOPS  %d/%d" % [laptops.size(), laptop_total]
+			"objects":
+				t = "%s  %d/%d" % [str(career.objects), mini(objects.size(), int(career.object_count)), int(career.object_count)]
+		out.append([t, bool(g.get(str(goal.id), false))])
+	return out
+
+
+func _save_career(end_of_run: bool) -> void:
+	var rec := BasherCareer.record(level_id)
+	rec["letters"] = letters.duplicate()
+	rec["laptops"] = laptops.duplicate()
+	rec["hard_drive"] = hard_drive
+	rec["objects"] = objects.duplicate()
+	rec["laptop_total"] = laptop_total
+	rec["goals"] = _career_goals()
+	if end_of_run:
+		rec["best"] = maxi(int(rec.get("best", 0)), score)
+		rec["best_combo"] = maxi(int(rec.get("best_combo", 0)), rig.best_combo)
+		rec["runs"] = int(rec.get("runs", 0)) + 1
+	BasherCareer.save()
+	_record = rec
+
+
+func _on_signature_career() -> void:
+	if mode == BasherCareer.CAREER:
+		_save_career(false)
+		hud.set_goals(_goal_lines())
+
+
+func _end_career() -> void:
+	var i := BasherCareer.index_of(level_id)
+	var gate_before := BasherCareer.gate_done(i)
+	var best_before := int(_record.get("best", 0))
+	_play("finish_win" if score >= int(tiers[0]) else "finish", -2.0)
+	_save_career(true)
+	var extra: Array[String] = []
+	if not gate_before and BasherCareer.gate_done(i):
+		extra = BasherCareer.unlock_lines(i)
+	end_lines = extra
+	_career_summary(best_before, extra)
+
+
+func _career_summary(best_before: int, extra: Array[String]) -> void:
+	var p := _end_panel("TIME'S UP", Rect2(400, 70, 800, 760))
+	var lines := [
+		["SCORE", StuntHUD._commas(score) + ("   NEW BEST!" if score > best_before else "")],
+		["PERSONAL BEST", StuntHUD._commas(maxi(best_before, score))],
+		["BEST COMBO", StuntHUD._commas(rig.best_combo)],
+	]
+	var y := 108.0
+	for ln in lines:
+		_row(p, str(ln[0]), str(ln[1]), y, 28)
+		y += 42.0
+	var head := PRUI.label(p, "GOALS", 24, "heavy", PRUI.AMBER)
+	head.position = Vector2(60, y + 6)
+	y += 42.0
+	var g := _goal_lines()
+	var before: Dictionary = _career_before.get("goals", {})
+	var ids := BasherCareer.goals_for(level_id, laptop_total)
+	for k in g.size():
+		var done := bool(g[k][1])
+		var fresh := done and not bool(before.get(str(ids[k].id), false))
+		_row(p, str(g[k][0]), ("NEW!" if fresh else "DONE") if done else "not yet", y, 24, PRUI.ORANGE if done else Color.WHITE)
+		y += 34.0
+	for ln in extra:
+		var l := PRUI.label(p, ln, 28, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+		l.size = Vector2(800, 36)
+		l.position = Vector2(0, y + 6)
+		y += 38.0
+	_end_buttons(p, Vector2(160, 680))
+
+
+# ------------------------------------------------------------ competition
+## The medal ladder for the HUD: [[text, reached], ...].
+func _medal_lines() -> Array:
+	var out: Array = []
+	var m: Array = career.get("medals", [])
+	for k in m.size():
+		out.append(["%s  %s" % [str(BasherCareer.MEDALS[k]).to_upper(), StuntHUD._commas(int(m[k]))], score >= int(m[k])])
+	return out
+
+
+func _medal_line() -> String:
+	var m: Array = career.get("medals", [])
+	for k in m.size():
+		if score < int(m[k]):
+			return "%s %s" % [str(BasherCareer.MEDALS[k]).to_upper(), StuntHUD._commas(int(m[k]))]
+	return "GOLD!"
+
+
+func _comp_banked(points: int, base: int, mult: int, names: Array) -> void:
+	var after := BasherCareer.apply_repetition(points, base, names, _combo_pts, repeats)
+	score += after
+	var big := after >= 2000
+	var sub := "%s x%d" % [StuntHUD._commas(base), mult]
+	if after < points:
+		sub += "   repeats -%s" % StuntHUD._commas(points - after)
+	hud.message("+%s" % StuntHUD._commas(after), sub, PRUI.AMBER if big else Color.WHITE, 1.4)
+	_play("pad" if not big else "crowd_cheer", -4.0)
+	var medal_before := BasherCareer.medal_for(level_id, score - after)
+	var medal := BasherCareer.medal_for(level_id, score)
+	if medal != medal_before:
+		hud.message("%s!" % medal.to_upper(), "%s banked" % StuntHUD._commas(score), BasherCareer.MEDAL_COLORS[medal], 2.2)
+		_play("finish_win", -4.0)
+	hud.set_score(score, target_score)
+	hud.set_target_text(_medal_line())
+	if medal != medal_before:
+		hud.set_goals(_medal_lines())
+
+
+func _bail_penalty(reason: String) -> void:
+	if _penalty_frame == Engine.get_physics_frames():
+		return
+	_penalty_frame = Engine.get_physics_frames()
+	bails += 1
+	var lose := mini(BasherCareer.BAIL_PENALTY, score)
+	score -= lose
+	penalties += lose
+	hud.set_score(score, target_score)
+	hud.set_target_text(_medal_line())
+	hud.set_goals(_medal_lines())
+	hud.message(reason, "combo lost   -%s" % StuntHUD._commas(BasherCareer.BAIL_PENALTY), Color(1, 0.35, 0.25), 1.4)
+
+
+## A bail with no combo going still costs the points.
+func _on_car_bailed() -> void:
+	if running and mode == BasherCareer.COMPETITION:
+		_bail_penalty("BAIL")
+
+
+func _end_competition() -> void:
+	var judges := BasherCareer.judges(level_id, score)
+	var board := BasherCareer.leaderboard(level_id, score)
+	var medal := BasherCareer.medal_for(level_id, score)
+	var lines := BasherCareer.record_competition(level_id, score, int(board.place))
+	end_lines = lines
+	_record = BasherCareer.record(level_id)
+	_play("finish_win" if medal != "" else "finish", -2.0)
+	_medal_screen(judges, board, medal, lines)
+
+
+func _medal_screen(judges: Array[float], board: Dictionary, medal: String, extra: Array[String]) -> void:
+	var p := _end_panel("RESULTS", Rect2(300, 50, 1000, 800))
+	_row(p, "SCORE", StuntHUD._commas(score), 104, 30)
+	if penalties > 0:
+		_row(p, "BAILS", "%d   (-%s)" % [bails, StuntHUD._commas(penalties)], 144, 22, Color(1, 0.6, 0.5))
+	# The three judges.
+	for k in 3:
+		var jp := PRUI.panel(p, Rect2(70 + k * 150, 190, 130, 110), PRUI.PANEL_HI, Color(1, 1, 1, 0.2))
+		var jl := PRUI.label(jp, "JUDGE %d" % (k + 1), 18, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		jl.size = Vector2(130, 24)
+		jl.position = Vector2(0, 8)
+		var js := PRUI.label(jp, "%.1f" % judges[k], 52, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		js.size = Vector2(130, 64)
+		js.position = Vector2(0, 34)
+	# The medal.
+	var mc: Color = BasherCareer.MEDAL_COLORS.get(medal, Color.WHITE)
+	var mp := PRUI.panel(p, Rect2(560, 190, 370, 110), Color(mc.r * 0.25, mc.g * 0.25, mc.b * 0.25, 0.9), mc)
+	var ml := PRUI.label(mp, ("%s MEDAL" % medal.to_upper()) if medal != "" else "NO MEDAL", 44, "display", mc, HORIZONTAL_ALIGNMENT_CENTER)
+	ml.size = Vector2(370, 60)
+	ml.position = Vector2(0, 10)
+	var m: Array = career.medals
+	var need := PRUI.label(mp, "B %s   S %s   G %s" % [StuntHUD._commas(int(m[0])), StuntHUD._commas(int(m[1])), StuntHUD._commas(int(m[2]))], 18, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	need.size = Vector2(370, 26)
+	need.position = Vector2(0, 72)
+	# The leaderboard.
+	var head := PRUI.label(p, "LEADERBOARD  ·  YOU PLACED %s" % BasherCareer.ordinal(int(board.place)), 24, "heavy", PRUI.AMBER)
+	head.position = Vector2(70, 320)
+	var y := 360.0
+	var rows: Array = board.rows
+	for k in rows.size():
+		var r: Dictionary = rows[k]
+		var you := bool(r.get("you", false))
+		var c := PRUI.ORANGE if you else Color.WHITE
+		var a := PRUI.label(p, "%d.  %s%s" % [k + 1, str(r.name).to_upper(), "  (YOU)" if you else ""], 24, "heavy", c)
+		a.position = Vector2(90, y)
+		var b := PRUI.label(p, StuntHUD._commas(int(r.score)), 24, "heavy", c, HORIZONTAL_ALIGNMENT_RIGHT)
+		b.size = Vector2(240, 30)
+		b.position = Vector2(660, y)
+		y += 34.0
+	for ln in extra:
+		var l := PRUI.label(p, ln, 28, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+		l.size = Vector2(1000, 36)
+		l.position = Vector2(0, y + 8)
+		y += 38.0
+	_end_buttons(p, Vector2(260, 720))
+
+
+# ------------------------------------------------------------ end screens (career / competition)
+func _end_panel(title: String, rect: Rect2) -> Panel:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_overlay = Control.new()
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_overlay)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.55)
+	_overlay.add_child(dim)
+	var p := PRUI.panel(_overlay, rect, PRUI.PANEL, PRUI.ORANGE, 0.0)
+	var t := PRUI.label(p, title, 60, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+	t.size = Vector2(rect.size.x, 76)
+	t.position = Vector2(0, 16)
+	return p
+
+
+func _row(p: Control, a_text: String, b_text: String, y: float, size: int, color := Color.WHITE) -> void:
+	var a := PRUI.label(p, a_text, size, "heavy", PRUI.DIM if color == Color.WHITE else color)
+	a.position = Vector2(60, y)
+	var b := PRUI.label(p, b_text, size, "heavy", color, HORIZONTAL_ALIGNMENT_RIGHT)
+	b.size = Vector2(360, size + 10)
+	b.position = Vector2(p.size.x - 420, y)
+
+
+func _end_buttons(p: Control, at: Vector2) -> void:
+	var row := HBoxContainer.new()
+	row.position = at
+	row.add_theme_constant_override("separation", 30)
+	p.add_child(row)
+	var again := PRUI.menu_button(row, "Run it again", 220.0)
+	again.pressed.connect(func(): get_tree().reload_current_scene())
+	var out := PRUI.menu_button(row, "Career", 220.0)
+	out.pressed.connect(func(): get_tree().change_scene_to_file(CAREER_SCENE))
+	again.grab_focus()

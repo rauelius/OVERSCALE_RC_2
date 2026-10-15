@@ -3,7 +3,9 @@ extends SceneTree
 ## Loads it, lets the car settle, and reports:
 ##   the StuntManager settings, where the car came to rest (on a floor?)
 ##   counts: rails / lips / edges (and the signature rail), letters
-##     (all six P O C K E T, once each), laptops (1, 2, 3), recovery pads
+##     (all six P O C K E T, once each), laptops (Oct 15: as many as the park
+##     has, at least 3, numbered 1..N once each), the Hidden Hard Drive (at
+##     most one), career objects (unique ids) and gaps, recovery pads
 ##   for every letter, laptop and recovery pad: what's under it (a floor
 ##     within 3 m, or nothing: a pickup over a void can't be reached by
 ##     driving) and that it isn't buried inside something solid
@@ -63,6 +65,7 @@ func _physics_process(_d: float) -> bool:
 		_bad("has_signature but %d signature rails" % sig)
 	var letters := {}
 	var laptops := {}
+	var drives := 0
 	for a in main.find_children("*", "Area3D", true, false):
 		if a.get_script() == null or not str(a.get_script().resource_path).ends_with("stunt_pickup.gd"):
 			continue
@@ -70,6 +73,8 @@ func _physics_process(_d: float) -> bool:
 		var what := "%s %s" % [a.get("kind"), a.get("value")]
 		if str(a.get("kind")) == "letter":
 			letters[str(a.get("value"))] = int(letters.get(str(a.get("value")), 0)) + 1
+		elif str(a.get("kind")) == "hard_drive":
+			drives += 1
 		else:
 			laptops[str(a.get("value"))] = int(laptops.get(str(a.get("value")), 0)) + 1
 		var fl := _floor_under(space, p, 3.5, [])
@@ -83,9 +88,27 @@ func _physics_process(_d: float) -> bool:
 	for l in ["P", "O", "C", "K", "E", "T"]:
 		if int(letters.get(l, 0)) != 1:
 			_bad("letter %s placed %d times" % [l, int(letters.get(l, 0))])
-	for n in ["1", "2", "3"]:
-		if int(laptops.get(n, 0)) != 1:
-			_bad("laptop %s placed %d times" % [n, int(laptops.get(n, 0))])
+	# (Oct 15) The laptops are counted, not fixed at three: 1..N once each.
+	var n_laptops := 0
+	for v in laptops:
+		n_laptops += int(laptops[v])
+	print("laptops %d, hard drives %d" % [n_laptops, drives])
+	if n_laptops < 3:
+		_bad("only %d laptops" % n_laptops)
+	for k in n_laptops:
+		if int(laptops.get(str(k + 1), 0)) != 1:
+			_bad("laptop %d placed %d times" % [k + 1, int(laptops.get(str(k + 1), 0))])
+	if drives > 1:
+		_bad("%d hard drives (one per park)" % drives)
+	var ids := {}
+	for o in main.get_tree().get_nodes_in_group("career_object"):
+		var oid := str(o.get("object_id"))
+		print("  career object %-16s %s at %s" % [oid, o.get_script().resource_path.get_file(), (o as Node3D).global_position.round()])
+		if ids.has(oid):
+			_bad("career object id %s used twice" % oid)
+		ids[oid] = true
+	for g in main.get_tree().get_nodes_in_group("stunt_gaps"):
+		print("  gap %-24s %d points" % [str(g.get("gap_name")), int(g.get("points"))])
 	var pads := main.get_tree().get_nodes_in_group("stunt_recovery")
 	print("recovery pads: %d" % pads.size())
 	if pads.size() < 2:
