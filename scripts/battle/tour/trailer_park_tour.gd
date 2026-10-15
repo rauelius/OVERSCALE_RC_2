@@ -449,7 +449,11 @@ func _great_barbecue(by: Node) -> void:
 	var by_car: RCCar = null
 	if is_instance_valid(by) and by is RCCar:
 		by_car = by as RCCar
-	director.transmit("SHEN VIENTO", SHEN_BARBECUE, 7.0)
+	# Eliza first, if she's out there ("My smoker!"), then Shen on the radio.
+	var eliza := director.boss if director.boss and is_instance_valid(director.boss) else null
+	if eliza and director.boss_state == "fighting" and BattleFX.is_alive(eliza):
+		director.boss_speech([["eliza_smoker_01", "My smoker! Do you know how long it took to season that?!"]])
+	director.transmit("SHEN VIENTO", SHEN_BARBECUE, 7.0, "shen_trailer_park_barbecue_01")
 	director.mgr.hud.message("THE GREAT BARBECUE!", "", Color(1, 0.45, 0.15), 2.6)
 	BattleFX.boom(get_parent(), at + Vector3.UP * 3.0, 14.0, Color(1.0, 0.5, 0.15))
 	for k in 5:

@@ -65,6 +65,14 @@ const CLOCK_PERIOD := 24.0
 const CHIME_LEN := 8.0
 const ELEV_SPEED := 3.5
 const PURPLE := Color(0.85, 0.6, 1.0)
+## Shen's lines for surveillance countermeasures the level hasn't got yet
+## (ramming barriers, turrets that wake when you hide, electrified landing
+## pads): recorded (Oct 15), not played anywhere yet.
+const SURV_LATER := {
+	"ram": ["shen_heitmann_watch_03", "Ramming again? I had the walls reinforced just for you."],
+	"hide": ["shen_heitmann_watch_04", "Hiding won't help. The turrets don't get bored."],
+	"jump": ["shen_heitmann_watch_05", "All that jumping. I took the liberty of electrifying the landing."],
+}
 
 var director: TourDirector
 var player: RCCar
@@ -127,6 +135,7 @@ var _spec_prev := 0
 var _spec_log: Array[float] = []
 var _surv_cool := 0.0
 var _jam_left := 0.0
+var _said := {}                     # Shen's surveillance lines: when he last said each (voiced)
 var _boards_told := false
 var _pad_on: StandardMaterial3D
 var _pad_off: StandardMaterial3D
@@ -355,7 +364,7 @@ func _fall_of_power() -> void:
 		return
 	var during := _boss_fighting()
 	fall_done = "during" if during else "before"
-	director.transmit(SHEN, "Oh, you've got to be joking. Do you have any idea how much this facility cost me? That's a custom-built power system! You can't just shoot everything until it explodes! That's MY job!", 8.0)
+	director.transmit(SHEN, "Oh, you've got to be joking. Do you have any idea how much this facility cost me? That's a custom-built power system! You can't just shoot everything until it explodes! That's MY job!", 8.0, "shen_heitmann_power_01")
 	director.mgr.hud.message("THE FALL OF POWER", "", Color(0.85, 0.5, 1.0), 2.4)
 	CTTour.find_secret(ID, "fall_of_power")
 	# The core blows, the barrier stops, the walkways come down.
@@ -447,7 +456,7 @@ func _attic_collapse() -> void:
 		tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(body, "transform", body.get_meta("down_xf") as Transform3D, 0.9)
 	get_tree().create_timer(0.8, false).timeout.connect(_attic_impact)
-	director.transmit(SHEN, "Hundreds of years that house stood there. Wars, storms, generations of families. Then you show up with a remote-controlled car. Remarkable, really.", 7.0)
+	director.transmit(SHEN, "Hundreds of years that house stood there. Wars, storms, generations of families. Then you show up with a remote-controlled car. Remarkable, really.", 7.0, "shen_heitmann_house_01")
 	CTTour.find_secret(ID, "house_comes_down")
 	_objectives()
 
@@ -757,6 +766,8 @@ func _on_surveillance(_p: TourProp, _by: Node) -> void:
 	if surv_broken >= 3 and surveillance_on:
 		surveillance_on = false
 		director.toast("SHEN'S SURVEILLANCE: OFFLINE", "no more countermeasures")
+		var t := "You've blinded me. How terribly rude."
+		director.speech(SHEN, [["shen_fx_sigh_01", t], ["shen_heitmann_watch_off_01", t]], 4.0, {"expire": TourDirector.EVENT_WAIT})
 	_objectives()
 
 
@@ -978,8 +989,7 @@ func _boss_arrived(b: RCCar) -> void:
 	director.toast("CONTESTANTS REMAINING: ONE", "final authorization required: Shen's on his platform in the final arena, under the house")
 
 
-func on_boss_down() -> void:
-	director.transmit(SHEN, "No. No, no, no! That is absolutely NOT how this ends!", 4.0)
+## (His defeat line: the TourDirector, CTTour.BOSSES.shen.defeat.)
 
 
 # ------------------------------------------------------------ Shen's surveillance (simplified)
@@ -1011,12 +1021,26 @@ func _tick_surveillance(delta: float) -> void:
 		_surv_cool = 25.0
 		_jam_left = 6.0
 		director.toast("SHEN'S SURVEILLANCE: MISSILE JAMMERS", "your homing rockets won't lock for 6 seconds", 2.5)
-		director.transmit(SHEN, "Homing rockets again? I've watched you do that across the whole state.", 4.0)
+		var t := "Homing rockets again? I've watched you do that across the whole state."
+		if _say_again("jam"):
+			director.speech(SHEN, [["shen_fx_hm_01", t], ["shen_heitmann_watch_01", t]], 4.0, {"expire": TourDirector.EVENT_WAIT})
+		else:
+			director.transmit(SHEN, t, 4.0)
 	elif _spec_log.size() >= 2:
 		_spec_log.clear()
 		_surv_cool = 25.0
 		r.special = r.special * 0.5
 		director.toast("SHEN'S SURVEILLANCE: ENERGY DRAIN", "half your special meter's gone", 2.5)
+		director.transmit(SHEN, "Saving up for something special? Allow me to take that off your hands.", 4.0, "shen_heitmann_watch_02" if _say_again("drain") else "")
+
+
+## His surveillance lines out loud once a minute and a half at most (the
+## text every time).
+func _say_again(what: String) -> bool:
+	if _time - float(_said.get(what, -INF)) < 90.0:
+		return false
+	_said[what] = _time
+	return true
 
 
 # ------------------------------------------------------------ the end

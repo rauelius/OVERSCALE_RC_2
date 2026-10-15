@@ -416,7 +416,7 @@ func _on_bracket(_p: TourProp, by: Node) -> void:
 		director.mgr.hud.feed("A SUPPORT BRACKET'S DOWN: %d LEFT" % brackets_left, PRUI.AMBER)
 		return
 	collapsing = true
-	director.transmit("SHEN VIENTO", "Oh dear. It appears Hartford's records department is experiencing some unexpected downsizing. Thousands of important documents, years of meticulous filing, all gone in seconds. On the bright side, I think you've just eliminated a considerable amount of government spending.", 9.0)
+	director.transmit("SHEN VIENTO", "Oh dear. It appears Hartford's records department is experiencing some unexpected downsizing. Thousands of important documents, years of meticulous filing, all gone in seconds. On the bright side, I think you've just eliminated a considerable amount of government spending.", 9.0, "shen_hartford_annex_01")
 	director.mgr.hud.message("CORPORATE DOWNSIZING", "the annex is coming down: get clear", Color(1, 0.4, 0.2), 2.6)
 	_siren(Vector3(ANNEX.get_center().x, ANNEX_Y, ANNEX.get_center().y), 3.2)
 	_shake()
@@ -589,7 +589,7 @@ func _on_control_tower(by: Node) -> void:
 	if drone_incident:
 		return
 	drone_incident = true
-	director.transmit("SHEN VIENTO", "And that's why we don't outsource air traffic control to the lowest bidder.", 6.0)
+	director.transmit("SHEN VIENTO", "And that's why we don't outsource air traffic control to the lowest bidder.", 6.0, "shen_hartford_drone_01")
 	director.mgr.hud.message("THE DRONE INCIDENT", "it's lost control: look out on the helipad", Color(1, 0.5, 0.2), 2.4)
 	_last_breaker = by
 	if _drone:

@@ -102,7 +102,7 @@ func _on_support(_p: TourProp, by: Node) -> void:
 	if supports_left > 0:
 		director.mgr.hud.feed("A SUPPORT'S DOWN: %d LEFT" % supports_left, PRUI.AMBER)
 		return
-	director.transmit("SHEN VIENTO", "Attention shoppers. The roof is now closing. Forever.", 5.0)
+	director.transmit("SHEN VIENTO", "Attention shoppers. The roof is now closing. Forever.", 5.0, "shen_rooftop_roof_01")
 	director.mgr.hud.message("THE ROOF'S COMING DOWN!", "get clear of the middle", Color(1, 0.4, 0.2), 2.6)
 	_rumble()
 	get_tree().create_timer(3.0, false).timeout.connect(_collapse)

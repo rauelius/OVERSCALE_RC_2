@@ -31,6 +31,7 @@ its license or terms.
 | shield_pop.wav, glass_crack.wav, glass_shatter.wav | Kenney *Impact Sounds*: *impactGlass_light_000*, *impactGlass_medium_000*, *impactGlass_heavy_000* | CC0. |
 | ui_move.wav | Kenney *Interface Sounds*: *tick_002* | CC0. |
 | voice/male/\*, voice/female/\* | Kenney *Voiceover Pack*: 1, 2, 3, go, you_win, new_highscore | CC0. The race announcer. |
+| voice/shen/\*, voice/eliza/\* | Recorded for the game (Oct 15, 2026): Rauel (Shen Viento) and his wife (Eliza Viento) | Connecticut Tour lines (script: `tools/tests/tour_voice_lines.tsv`). Mono OGG, trimmed and loudness-normalised; the radio and computer filters are added in the game (`scripts/battle/tour/tour_voice.gd`). |
 
 **IndieSFX licence (Standard Licence):** use in games, including commercial ones,
 without royalties; not allowed: sharing or selling the sound files on their own,

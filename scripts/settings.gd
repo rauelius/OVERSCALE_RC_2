@@ -6,8 +6,10 @@ extends Node
 const FILE := "user://settings.cfg"
 
 ## Volume sliders: setting name -> audio bus.
-const VOLUMES := {"master": "Master", "music": "Music", "sfx": "SFX", "ambience": "Ambience"}
-const VOLUME_LABELS := {"master": "Master", "music": "Music", "sfx": "Sound effects", "ambience": "Ambience (crowd, wind)"}
+## ("Voice": the Connecticut Tour's Shen and Eliza; TourVoice makes the bus
+## when a tour level starts and applies this then.)
+const VOLUMES := {"master": "Master", "music": "Music", "sfx": "SFX", "ambience": "Ambience", "voice": "Voice"}
+const VOLUME_LABELS := {"master": "Master", "music": "Music", "sfx": "Sound effects", "ambience": "Ambience (crowd, wind)", "voice": "Voices (Connecticut Tour)"}
 
 ## Actions you can remap, in menu order, with their labels.
 const ACTIONS := [
@@ -41,7 +43,7 @@ const PAD_BUTTONS := {
 }
 
 ## 0..100 for each slider.
-var volume := {"master": 100.0, "music": 100.0, "sfx": 100.0, "ambience": 100.0}
+var volume := {"master": 100.0, "music": 100.0, "sfx": 100.0, "ambience": 100.0, "voice": 100.0}
 ## The race announcer ("3, 2, 1, go!", "you win"). "off", "male" or "female".
 var announcer := "male"
 ## Basher Park's camera when you flip: "watch" (it stays upright and you see

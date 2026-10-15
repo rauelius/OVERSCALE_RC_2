@@ -253,7 +253,7 @@ func _begin_fall(warn: float) -> void:
 		return
 	collapsing = true
 	_objectives()
-	director.transmit("SHEN VIENTO", "Oh, that's unfortunate. All those years of architectural achievement, and it turns out the whole thing was held together by four screws. I suggest you move. Quickly.", 7.0)
+	director.transmit("SHEN VIENTO", "Oh, that's unfortunate. All those years of architectural achievement, and it turns out the whole thing was held together by four screws. I suggest you move. Quickly.", 7.0, "shen_washington_park_tower_01")
 	director.mgr.hud.message("THE TOWER'S COMING DOWN!", "get clear of the north-west", Color(1, 0.35, 0.2), 2.6)
 	_siren_on(warn + 2.4)
 	_rumble(warn + 2.4)

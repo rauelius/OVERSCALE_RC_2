@@ -20,6 +20,46 @@ extends Node
 ##     20%  Checkmate: shielded for 4 s while a barrage comes down
 ## Its own special meter stays empty (the stand-ins' specials aren't its).
 
+
+## Their lines (Rauel's recordings, Oct 15; TourVoice), [voice id, text]:
+## the phase changes (and Eliza's last stand) show in the panel; the barks
+## (hurt, taunt, attacks, grunts) are voice only, now and then.
+const LINES := {
+	"eliza": {
+		"phases": [["eliza_phase_01", "Oh, you like it hot? Let's turn up the heat!"],
+			["eliza_phase_02", "That's it. It's coffee time. Hope you take it black!"]],
+		"low": ["eliza_low_01", "Shen! You said this would be easy!"],
+		"hurt": [["eliza_hurt_01", "Hey! That's my good bumper!"],
+			["eliza_hurt_02", "You scratched Mr. Lumpy? Oh, you're gonna pay for that."],
+			["eliza_hurt_03", "You fight like my ex-husband!"]],
+		"taunt": [["eliza_taunt_01", "Order up!"], ["eliza_taunt_02", "Too hot to handle, hon?"], ["eliza_taunt_03", "Extra cream!"]],
+		"grunt": [["eliza_fx_hit_01", ""], ["eliza_fx_hit_02", ""]],
+		"seeker": [["eliza_attack_seeker_01", "Here, have a taste!"]],
+		"coals": [["eliza_attack_coals_01", "Watch your step, sweetie. The coals are hot."]],
+		"flame": [["eliza_attack_flame_01", "Come and get it!"]],
+		"recipe": [["eliza_attack_recipe_01", "Family recipe! Grandma Viento's finest!"]]},
+	"shen": {
+		"phases": [["shen_boss_phase_01", "You've scratched the paint. Very well. Let's take the gloves off."],
+			["shen_boss_phase_02", "Do you know how long it took me to build this? Stop. Breaking. It."],
+			["shen_boss_phase_03", "Checkmate. Well... nearly. Do hold still."]],
+		"hurt": [["shen_boss_hurt_01", "That's coming out of your prize money."],
+			["shen_boss_hurt_02", "Do you have any idea what this paint cost?"],
+			["shen_boss_hurt_03", "Oh, you're enjoying this. How sweet."]],
+		"taunt": [["shen_boss_taunt_01", "Too slow."], ["shen_boss_taunt_02", "Did that sting? It was meant to."], ["shen_boss_taunt_03", "Tsk. Sloppy."]],
+		"grunt": [["shen_fx_hit_01", ""], ["shen_fx_hit_02", ""], ["shen_fx_hit_03", ""]],
+		"big": [["shen_fx_hit_big_01", ""]],
+		"order": [["shen_boss_order_01", "By executive order: sit down."]],
+		"grab": [["shen_boss_grab_01", "Host's privilege. I'll be taking that special."]]},
+}
+## A hurt line for this much damage in a moment (out of 100), a grunt for a
+## hit of GRUNT_HIT; a taunt when they hit you for TAUNT_HIT. Hurt and taunt
+## lines at least TALK_GAP apart.
+const HURT_DAMAGE := 6.0
+const GRUNT_HIT := 2.5
+const BIG_HIT := 12.0
+const TAUNT_HIT := 5.0
+const TALK_GAP := 6.0
+const LOW := 0.15
 const SIZE := 1.35
 const BLACK := Color(0.03, 0.03, 0.035)
 
@@ -32,6 +72,11 @@ var _base_armor := 1.0
 var _t := {}
 var _open_left := 0.0
 var _info: Dictionary
+var _lines: Dictionary
+var _now := 0.0
+var _hurt_acc := 0.0
+var _last_talk := -INF
+var _low_said := false
 
 
 func _ready() -> void:
@@ -46,6 +91,10 @@ func _ready() -> void:
 	car.paint_color = BLACK
 	_blacken(car)
 	car.max_speed *= 1.05
+	_lines = LINES.get(kind, {})
+	rig.damaged.connect(_on_hurt)
+	if director and director.mgr.player:
+		(director.mgr.player.battle as BattleRig).damaged.connect(_on_player_hit)
 	_t = {"seeker": 6.0, "coals": 4.0, "feast": 8.0, "recipe": 5.0, "order": 5.0, "decree": 7.0, "grab": 12.0, "env": 6.0, "mate": 1.0, "ammo": 0.0}
 	if director:
 		director.boss_phase(str(_info.first_phase))
@@ -67,6 +116,8 @@ func _physics_process(delta: float) -> void:
 	if rig == null or rig.wrecked or not car.controls_enabled:
 		return
 	rig.special = 0.0
+	_now += delta
+	_hurt_acc = maxf(_hurt_acc - delta * 2.0, 0.0)
 	# Plenty of rockets for the AI's own weapon use.
 	_t.ammo -= delta
 	if _t.ammo <= 0.0:
@@ -97,9 +148,50 @@ func _check_phase() -> void:
 	while phase < phases.size() and frac <= float(phases[phase][0]):
 		director.boss_phase(str(phases[phase][1]))
 		phase += 1
+		var pl: Array = _lines.get("phases", [])
+		if phase - 1 < pl.size():
+			director.boss_speech([pl[phase - 1]])
 		if kind == "eliza" and phase == 2:
 			car.max_speed *= 1.15
 			car.boost_speed *= 1.15
+	if _lines.has("low") and not _low_said and frac <= LOW and frac > 0.0:
+		_low_said = true
+		director.boss_speech([_lines.low])
+
+
+# ------------------------------------------------------------ their voices
+## A bark from LINES[kind][what] (voice only).
+func _bark(what: String, cooldown: float, prio := 1) -> bool:
+	if director == null or not _lines.has(what):
+		return false
+	var ids: Array = []
+	for l in _lines[what]:
+		ids.append(str(l[0]))
+	return director.boss_bark(what, ids, cooldown, prio)
+
+
+## A hit on the boss: a grunt, or now and then a line.
+func _on_hurt(amount: float, _by: Node) -> void:
+	if rig.wrecked or director == null:
+		return
+	_hurt_acc += amount
+	if amount >= BIG_HIT and _bark("big", 8.0, 2):
+		return
+	if _hurt_acc >= HURT_DAMAGE and _now - _last_talk >= TALK_GAP:
+		_hurt_acc = 0.0
+		if _bark("hurt", TALK_GAP):
+			_last_talk = _now
+			return
+	if amount >= GRUNT_HIT:
+		_bark("grunt", 4.0, 0)
+
+
+## The boss hitting you: now and then a taunt.
+func _on_player_hit(amount: float, by: Node) -> void:
+	if by != car or rig.wrecked or amount < TAUNT_HIT or _now - _last_talk < TALK_GAP:
+		return
+	if _bark("taunt", TALK_GAP):
+		_last_talk = _now
 
 
 func _target() -> RCCar:
@@ -115,18 +207,22 @@ func _eliza(foe: RCCar) -> void:
 	if _t.seeker <= 0.0 and d < 110.0:
 		_t.seeker = 9.0 if phase == 0 else 7.0
 		_rockets(foe, 2, "homing")
+		_bark("seeker", 35.0)
 	if _t.coals <= 0.0:
 		_t.coals = 7.0 if phase == 0 else 4.0
 		_hot_coals()
+		_bark("coals", 40.0)
 	if phase >= 1 and _t.feast <= 0.0 and d < 16.0:
 		_t.feast = 8.0
 		_flame_feast()
+		_bark("flame", 30.0)
 	if phase >= 2 and _t.recipe <= 0.0 and d < 40.0:
 		_t.recipe = 10.0
 		var r := CoffeeRing.new()
 		r.owner_car = car
 		car.get_parent().add_child(r)
 		r.global_position = car.global_position
+		_bark("recipe", 30.0)
 		get_tree().create_timer(1.8, false).timeout.connect(func():
 			if is_instance_valid(car) and not rig.wrecked:
 				_open_left = 3.0
@@ -188,6 +284,7 @@ func _shen(foe: RCCar) -> void:
 		_t.order = 10.0 if phase < 2 else 8.0
 		director.mgr.hud.feed("SHEN: EXECUTIVE ORDER", Color(0.85, 0.6, 1.0))
 		_rockets(foe, 6, "homing")
+		_bark("order", 45.0)
 	if phase >= 1 and _t.decree <= 0.0 and d < 90.0:
 		_t.decree = 8.0
 		var fwd := (foe.global_position - car.global_position).normalized()
@@ -199,6 +296,7 @@ func _shen(foe: RCCar) -> void:
 		var fr := foe.battle as BattleRig
 		fr.special = maxf(fr.special - 35.0, 0.0)
 		director.toast("POWER GRAB", "Shen drained your special", 2.0)
+		_bark("grab", 50.0)
 	if phase >= 2 and _t.env <= 0.0:
 		_t.env = 14.0
 		for k in 3:

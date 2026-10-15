@@ -644,7 +644,7 @@ func _on_panel(_p: TourProp, by: Node) -> void:
 	malfunction = true
 	_breaker = by
 	_objectives()
-	director.transmit("SHEN VIENTO", SHEN_BUTTON, 7.0)
+	director.transmit("SHEN VIENTO", SHEN_BUTTON, 7.0, "shen_missile_site_button_01")
 	director.mgr.hud.message("MISSILE MALFUNCTION!", "get off the cordon on the pad", Color(1, 0.35, 0.2), 2.8)
 	get_tree().create_timer(1.0, false).timeout.connect(_launch)
 

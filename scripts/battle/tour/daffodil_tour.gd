@@ -218,7 +218,7 @@ func on_start() -> void:
 			var m := cloth.material_override as StandardMaterial3D
 			var tw := create_tween()
 			tw.tween_property(m, "albedo_color", Color(0.25, 0.2, 0.12), 40.0)
-	director.transmit("SHEN VIENTO", "Oh, this should be good.", 3.5)
+	director.transmit("SHEN VIENTO", "Oh, this should be good.", 3.5, "shen_daffodil_banner_01")
 
 
 # ------------------------------------------------------------ every frame
@@ -428,7 +428,7 @@ func _ferris_fall(by: Node) -> void:
 	wheel_state = "tilting"
 	if by is RCCar:
 		_wheel_by = by
-	director.transmit("SHEN VIENTO", "Oh, that's a shame. I always thought that ride went around in circles. Apparently, it also goes sideways.", 6.0)
+	director.transmit("SHEN VIENTO", "Oh, that's a shame. I always thought that ride went around in circles. Apparently, it also goes sideways.", 6.0, "shen_daffodil_wheel_01")
 	mgr.hud.message("THE WHEEL'S COMING DOWN!", "get out from under it", Color(1, 0.4, 0.2), 2.6)
 	Weapons.play_at(world, rig.global_position + Vector3.UP * 20.0, "creak_loop", 6.0)
 	Weapons.play_at(world, rig.global_position, "rumble", 4.0)
@@ -600,7 +600,7 @@ func _finale_start(_by: Node) -> void:
 	finale_kills = 0
 	_stray_done = false
 	_fall_t = 1.5
-	director.transmit("SHEN VIENTO", "Ah! The fireworks! Wonderful! I was saving those for the closing ceremony, but I suppose there's no harm in starting the celebration early. Well, unless you're standing underneath them. In that case, there's quite a lot of harm.", 9.0)
+	director.transmit("SHEN VIENTO", "Ah! The fireworks! Wonderful! I was saving those for the closing ceremony, but I suppose there's no harm in starting the celebration early. Well, unless you're standing underneath them. In that case, there's quite a lot of harm.", 9.0, "shen_daffodil_fireworks_01")
 	mgr.hud.message("THE GRAND FINALE!", "stay out of the red circles", Color(1, 0.45, 0.2), 2.6)
 	if CTTour.achieve("festival_disaster"):
 		director.toast("ACHIEVEMENT: FESTIVAL DISASTER", "the fireworks are going off")

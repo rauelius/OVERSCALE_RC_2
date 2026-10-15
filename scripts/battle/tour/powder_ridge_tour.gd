@@ -611,8 +611,9 @@ func _enter_stage(s: int) -> void:
 	var lines := {2: "Do you hear that? That's the sound of my ice deposit getting smaller. I'd keep moving if I were you.",
 		3: "Breaking point, everyone. The bridges are next. Do try not to be standing on one.",
 		4: "Now this is what I call The Drop Zone. Find something solid. If there's anything left."}
+	var voices := {2: "shen_powder_ridge_ice_01", 3: "shen_powder_ridge_ice_02", 4: "shen_powder_ridge_ice_03"}
 	var subs := {2: "the outer ice is going: get to the big platforms", 3: "the tiles and the outer bridges are going", 4: "the big platforms are going: the centre holds"}
-	director.transmit("SHEN VIENTO", str(lines[s]), 5.5)
+	director.transmit("SHEN VIENTO", str(lines[s]), 5.5, str(voices[s]))
 	director.mgr.hud.message(STAGE_NAMES[s], str(subs[s]), Color(0.6, 0.85, 1.0), 2.4)
 	Weapons.play_at(get_parent(), Vector3(POND_C.x, 2.0, POND_C.y), "rumble", 6.0)
 	_objectives()
@@ -674,7 +675,7 @@ func thaw(by: Node = null) -> void:
 			var q := c.global_position
 			if _ell(Vector2(q.x, q.z)) < 1.05 and q.y > -1.0:
 				_thaw_cars[c] = true
-	director.transmit("SHEN VIENTO", "Oh, fantastic. Someone turned on the heating. Do you have any idea what my electric bill is going to look like? No matter. I suppose you'll all be taking a little swim. Hope your batteries are waterproof!", 9.0)
+	director.transmit("SHEN VIENTO", "Oh, fantastic. Someone turned on the heating. Do you have any idea what my electric bill is going to look like? No matter. I suppose you'll all be taking a little swim. Hope your batteries are waterproof!", 9.0, "shen_powder_ridge_thaw_01")
 	director.mgr.hud.message("THE BIG THAW", "the ice is going: get to solid ground", Color(1, 0.45, 0.2), 2.8)
 	var cam := get_viewport().get_camera_3d()
 	if cam and cam.has_method("shake"):
@@ -753,7 +754,7 @@ func storm(_by: Node = null) -> void:
 		return
 	storm_done = true
 	storm_t = STORM_TIME
-	director.transmit("SHEN VIENTO", "Wonderful. You broke the snow machine. Now we're having a blizzard. In Connecticut. How completely unexpected.", 7.0)
+	director.transmit("SHEN VIENTO", "Wonderful. You broke the snow machine. Now we're having a blizzard. In Connecticut. How completely unexpected.", 7.0, "shen_powder_ridge_blizzard_01")
 	director.mgr.hud.message("BLIZZARD WARNING", "30 seconds of whiteout", Color(0.75, 0.9, 1.0), 2.4)
 	Weapons.play_at(get_parent(), Vector3(60, 2, 44), "rumble", 4.0)
 	for d in get_tree().get_nodes_in_group("pr_storm_drift"):

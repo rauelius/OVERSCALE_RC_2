@@ -645,6 +645,8 @@ func _results() -> void:
 
 
 func _pause_menu() -> void:
+	if tour:
+		tour.on_pause()
 	var m := ModePause.open(self, "Restart the level" if tour else "Restart the round", "Connecticut Tour" if tour else "Battlesville", "res://scenes/battle_tour.tscn" if tour else "res://scenes/battle_select.tscn", [["Back on your wheels", func():
 		for c in get_tree().get_nodes_in_group("human_cars"):
 			var rig: Node = (c as RCCar).battle

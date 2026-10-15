@@ -8,7 +8,8 @@ extends Node
 ##     furthest from you
 ##   you have CTTour.LIVES lives, they have one each; every one of them out
 ##     (and the boss, on levels 4 and 8) wins the level, you out loses it
-##   Shen Viento's transmissions (text until there's a voice), the boss
+##   Shen Viento's transmissions and the bosses' lines (TourVoice: the
+##     recordings, their text in the panel as they play), the boss
 ##     arriving, its health bar
 ##   the level's own script, if the scene has one (group "tour_level":
 ##     secrets, events, its checklist)
@@ -17,6 +18,13 @@ extends Node
 const REINFORCE_DELAY := 2.5      # after a wreck, seconds till the next car comes in
 const REINFORCE_EVERY := 28.0     # and every this many seconds while there's room
 const INTRO_TIME := 9.0
+## true: the countdown waits for Shen's opening transmission to finish (it
+## can still be skipped). false: the fight starts after INTRO_TIME and he
+## talks on over it.
+const INTRO_WAITS_FOR_VOICE := false
+## How long an event's line (transmit) may wait behind another before it's
+## dropped.
+const EVENT_WAIT := 10.0
 
 var mgr: BattleManager
 var lvl: Dictionary
@@ -47,6 +55,12 @@ var _toast: Label
 var _toast_sub: Label
 var _toast_t := 0.0
 var _intro_skippable := false
+## The voices (Shen, Eliza): every line goes through it.
+var voice: TourVoice
+var _intro_len := 0.0
+var _line_title := ""
+var _line_text := ""
+var _results_line: Label
 
 
 func setup(m: BattleManager) -> void:
@@ -63,18 +77,31 @@ func setup(m: BattleManager) -> void:
 			_drivers.append(d)
 	_drivers.shuffle()
 	_build_ui()
+	voice = TourVoice.new()
+	voice.name = "TourVoice"
+	voice.show = _show_line
+	add_child(voice)
 	var lv := get_tree().get_nodes_in_group("tour_level")
 	if not lv.is_empty():
 		level_script = lv[0]
 		if level_script.has_method("setup"):
 			level_script.call("setup", self)
 	mgr.hud.message(str(lvl.title).to_upper(), "LEVEL %d OF %d  ·  %s  ·  destroy all %d%s  ·  %d lives" % [CTTour.level + 1, CTTour.LEVELS.size(), str(lvl.name).to_upper(), int(lvl.total), " and the boss" if str(lvl.boss) != "" else "", CTTour.LIVES], PRUI.AMBER, INTRO_TIME - 1.0)
-	transmit("SHEN VIENTO  ·  OPENING TRANSMISSION", str(lvl.intro), INTRO_TIME + 1.5)
+	_intro_len = speech("SHEN VIENTO  ·  OPENING TRANSMISSION", lvl.intro, INTRO_TIME + 1.5)
 	_intro_skippable = true
 
 
 func intro_time() -> float:
+	if INTRO_WAITS_FOR_VOICE:
+		return maxf(INTRO_TIME, _intro_len - 2.0)
 	return INTRO_TIME
+
+
+## The pause menu's opening: Shen stops talking (he doesn't pick up again).
+func on_pause() -> void:
+	if voice:
+		voice.stop()
+	_tx_left = minf(_tx_left, 0.5)
 
 
 func on_start() -> void:
@@ -129,6 +156,7 @@ func _physics_process(delta: float) -> void:
 		if _intro_skippable and mgr._countdown > 3.0 and Input.is_action_just_pressed("ui_accept"):
 			mgr._countdown = 3.0
 			_tx_left = minf(_tx_left, 0.5)
+			voice.stop()
 		return
 	time += delta
 	if to_spawn > 0:
@@ -202,13 +230,19 @@ func on_wrecked(c: RCCar, by: Node, source: String) -> void:
 	if c == mgr.player:
 		lives_lost += 1
 		if rig.out:
+			_voice_out_of_lives()
 			mgr.end_tour(false, "OUT OF LIVES", "%s wins this one" % str(lvl.name))
+		elif boss_state == "fighting" and not voice.speaking():
+			_voice_wrecked_you()
 		return
 	if not rig.out:
 		return
 	if c == boss:
 		boss_state = "down"
 		_boss_bar.visible = false
+		# His (or her) defeat: carries on into the results.
+		voice.stop()
+		speech(str(CTTour.BOSSES[lvl.boss].name).to_upper(), CTTour.BOSSES[lvl.boss].defeat, 4.0, {"keep": true})
 		if level_script and level_script.has_method("on_boss_down"):
 			level_script.call("on_boss_down")
 		mgr.end_tour(true, "%s DEFEATED!" % str(CTTour.BOSSES[lvl.boss].name).to_upper(), "")
@@ -225,6 +259,8 @@ func on_wrecked(c: RCCar, by: Node, source: String) -> void:
 	# Every regular car's out.
 	if str(lvl.get("boss", "")) != "" and boss_state == "":
 		boss_state = "coming"
+		if str(lvl.boss) == "shen":
+			speech("FACILITY COMPUTER", [CTTour.SYSTEM_LINE], 4.0)
 		get_tree().create_timer(3.0, false).timeout.connect(_boss_arrives)
 		mgr.hud.message("...", "", Color.WHITE, 2.0)
 		return
@@ -252,9 +288,45 @@ func _boss_arrives() -> void:
 	(c.battle as BattleRig).guard_t = 2.5
 	_boss_bar.visible = true
 	_boss_name.text = "%s  ·  %s" % [str(b.name).to_upper(), str(b.vehicle).to_upper()]
-	transmit(str(b.name).to_upper(), str(b.intro), 9.0)
+	speech(str(b.name).to_upper(), b.intro, 9.0)
 	mgr.hud.message(str(b.name).to_upper(), str(b.vehicle), Color(1, 0.35, 0.25), 2.6)
 	mgr._update_left()
+
+
+# ------------------------------------------------------------ the voices
+## Out of lives: Shen over the radio (Levels 1-7), or in person in Level 8.
+func _voice_out_of_lives() -> void:
+	voice.stop()
+	if str(lvl.id) == "heitmann":
+		speech("SHEN VIENTO", [["shen_boss_game_over_01", "And that, I'm afraid, is that. Do come again."], ["shen_fx_laugh_big_01", "And that, I'm afraid, is that. Do come again."]], 4.0, {"keep": true})
+	else:
+		speech("SHEN VIENTO", CTTour.RETRY[randi() % CTTour.RETRY.size()], 4.0, {"keep": true})
+
+
+## You lost a life (not the last) while the boss is out there.
+func _voice_wrecked_you() -> void:
+	voice.stop()
+	if str(lvl.boss) == "eliza":
+		var t := "One down. Somebody start counting my donuts."
+		speech("ELIZA VIENTO", [["eliza_wreck_you_01", t], ["eliza_fx_laugh_01", t]], 3.0)
+	else:
+		var lines := [["shen_boss_wreck_you_01", "Oh dear. Shall we try that again?"], ["shen_boss_wreck_you_02", "One down. How many do you have left?"]]
+		var l: Array = lines[randi() % lines.size()]
+		speech("SHEN VIENTO", [l, ["shen_fx_laugh_small_01", l[1]]], 3.0)
+
+
+## A line from the boss in person (a phase change, ...): the panel titled
+## with their name (left out if it's waited 20 s behind other lines).
+func boss_speech(parts: Array, seconds := 3.0) -> void:
+	if boss_state == "fighting":
+		speech(str(CTTour.BOSSES[lvl.boss].name).to_upper(), parts, seconds, {"expire": EVENT_WAIT * 2.0})
+
+
+## A short reaction from the boss (TourVoice.bark): no text.
+func boss_bark(key: String, ids: Array, cooldown := 6.0, prio := 1) -> bool:
+	if boss_state != "fighting" or mgr.over:
+		return false
+	return voice.bark(key, ids, cooldown, prio)
 
 
 func boss_phase(text: String) -> void:
@@ -322,8 +394,44 @@ func _build_ui() -> void:
 	_toast_sub.offset_top = 160
 
 
-## Shen (or a boss) talking: the panel for `seconds`.
-func transmit(title: String, text: String, seconds := 7.0) -> void:
+## Shen (or a boss) talking: the panel for `seconds`, or while `voice_id`'s
+## recording plays (and half a second after) if that's longer. With a voice
+## it waits its turn behind a line that's playing (TourVoice.speak), for
+## up to EVENT_WAIT seconds (an event's line, past that, is left out).
+func transmit(title: String, text: String, seconds := 7.0, voice_id := "") -> void:
+	if voice_id != "" and voice:
+		voice.speak([[voice_id, text, seconds]], {"title": title, "expire": EVENT_WAIT})
+		return
+	_show_tx(title, text, seconds)
+
+
+## A speech in parts ([[voice id, text], ...]; each part's text shows as it
+## plays): `seconds` is the least the last part stays up. Returns how long
+## it all takes.
+func speech(title: String, parts: Array, seconds := 0.0, opts := {}) -> float:
+	var ps: Array = []
+	for k in parts.size():
+		var p: Array = (parts[k] as Array).duplicate()
+		if k == parts.size() - 1 and p.size() < 3:
+			p.append(seconds)
+		ps.append(p)
+	var o := opts.duplicate()
+	o["title"] = title
+	return voice.speak(ps, o)
+
+
+## Where TourVoice shows a line: the panel, or the results screen's line
+## once that's up.
+func _show_line(title: String, text: String, seconds: float) -> void:
+	_line_title = title.get_slice("  ·", 0)
+	_line_text = text
+	if _results_line and is_instance_valid(_results_line):
+		_results_line.text = "%s: \"%s\"" % [_line_title, text]
+		return
+	_show_tx(title, text, seconds)
+
+
+func _show_tx(title: String, text: String, seconds: float) -> void:
 	_tx_title.text = title
 	_tx_text.text = "\"%s\"" % text
 	_tx.visible = true
@@ -374,7 +482,10 @@ func show_results() -> Control:
 			for line in level_script.call("on_won"):
 				unlocked.append(str(line))
 	_tx.visible = false
+	_tx_left = 0.0
 	_boss_bar.visible = false
+	# A boss's defeat (or the out-of-lives line) carries on; anything else stops.
+	voice.stop(true)
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
@@ -415,11 +526,24 @@ func show_results() -> Control:
 		var l := PRUI.label(p, u, 26, "display", PRUI.AMBER)
 		l.position = Vector2(70, y)
 		y += 36.0
-	if won and str(lvl.get("outro", "")) != "":
-		var o := PRUI.label(p, "SHEN VIENTO: \"%s\"" % str(lvl.outro), 18, "medium", Color(0.88, 0.75, 1.0))
-		o.position = Vector2(70, maxf(y + 6.0, 520.0))
-		o.size = Vector2(860, 100)
-		o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Shen's words: the outro after a win (Level 8: the ending, the stinger
+	# and, with all eight plates, the true ending), part by part as they
+	# play; or what's being said as you lose.
+	var o := PRUI.label(p, "", 18, "medium", Color(0.88, 0.75, 1.0))
+	o.position = Vector2(70, maxf(y + 6.0, 520.0))
+	o.size = Vector2(860, 100)
+	o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_results_line = o
+	if voice.busy() and _line_text != "":
+		o.text = "%s: \"%s\"" % [_line_title, _line_text]
+	if won:
+		var parts: Array = (lvl.get("outro", []) as Array).duplicate()
+		if str(lvl.id) == "heitmann":
+			parts.append_array(CTTour.ENDING_STINGER)
+			if CTTour.plates() >= 8:
+				parts.append_array(CTTour.TRUE_ENDING)
+		if not parts.is_empty():
+			speech("SHEN VIENTO", parts, 4.0)
 	var row := HBoxContainer.new()
 	row.position = Vector2(80, 650)
 	row.add_theme_constant_override("separation", 24)
