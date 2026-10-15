@@ -173,8 +173,8 @@ func _physics_process(_d: float) -> bool:
 			if t < 5:
 				return false
 			_ok(mgr.mode == "", "Free Play: the airport runs as Free Play")
-			_ok(mgr.laptop_total == 3, "Free Play: the laptops are counted from the park (%d)" % mgr.laptop_total)
-			_ok(mgr.hud._laptops.text == "LAPTOPS %d / 3" % mgr.laptops.size(), "Free Play: the HUD shows n / 3 (%s)" % mgr.hud._laptops.text)
+			_ok(mgr.laptop_total == 5, "Free Play: the laptops are counted from the park (%d)" % mgr.laptop_total)
+			_ok(mgr.hud._laptops.text == "LAPTOPS %d / 5" % mgr.laptops.size(), "Free Play: the HUD shows n / 5 (%s)" % mgr.hud._laptops.text)
 			var hd := _deck("HardDrive") as StuntPickup
 			_ok(not hd.visible and not hd.monitoring, "Free Play: the hard drive isn't there")
 			var cop := _deck("TestCop") as StaticBody3D
@@ -216,7 +216,7 @@ func _physics_process(_d: float) -> bool:
 				pk._on_body(car)
 			BasherCareer.reload_save()
 			var r := BasherCareer.record("airport")
-			_ok((r.letters as Array).size() == 5 and (r.laptops as Array).size() == 3 and bool(r.hard_drive), "career: pickups saved as they're found (letters %d, laptops %d, drive %s)" % [(r.letters as Array).size(), (r.laptops as Array).size(), r.hard_drive])
+			_ok((r.letters as Array).size() == 5 and (r.laptops as Array).size() == 5 and bool(r.hard_drive), "career: pickups saved as they're found (letters %d, laptops %d, drive %s)" % [(r.letters as Array).size(), (r.laptops as Array).size(), r.hard_drive])
 			_ok(bool(r.goals.get("laptops", false)) and bool(r.goals.get("hard_drive", false)) and not bool(r.goals.get("letters", false)), "career: goals laptops + hard drive done, letters not yet")
 			_ok(not FileAccess.file_exists(FREE_SAVE) or FileAccess.get_file_as_string(FREE_SAVE) == free_before, "career: Free Play's save untouched")
 			for pk in _pickups():
@@ -269,11 +269,11 @@ func _physics_process(_d: float) -> bool:
 				var g: Dictionary = r.goals
 				_ok(bool(g.get("letters")) and bool(g.get("hard_drive")) and bool(g.get("laptops")) and bool(g.get("score1")) and bool(g.get("score2")), "career: goals letters, hard drive, laptops, score 1, score 2 (%s)" % [g])
 				_ok(int(r.runs) == 1 and int(r.best) >= 15000 + 1500, "career: runs 1, best %d" % int(r.best))
-				_ok(int(r.laptop_total) == 3, "career: the laptop count recorded")
+				_ok(int(r.laptop_total) == 5, "career: the laptop count recorded")
 				_ok(BasherCareer.goals_count("airport") == Vector2i(5, 5), "career: airport goals 5 / 5 (%s)" % BasherCareer.goals_count("airport"))
 				_ok(BasherCareer.is_unlocked(1) and not BasherCareer.is_unlocked(2) and BasherCareer.unlocked_count() == 2, "career: tier 2 at the airport opens the high school, nothing more (%d open)" % BasherCareer.unlocked_count())
 				_ok(not BasherCareer.is_unlocked(1, "noah"), "career: another driver's career is its own (noah: high school locked)")
-				_ok(BasherCareer.laptops_seen("airport") == 3, "career: the park's laptop count noted for the menus")
+				_ok(BasherCareer.laptops_seen("airport") == 5, "career: the park's laptop count noted for the menus")
 				_ok(not FileAccess.file_exists(FREE_SAVE) or FileAccess.get_file_as_string(FREE_SAVE) == free_before, "career: Free Play's save untouched")
 				_load("res://scenes/basher/airport.tscn", true)
 				_go("career2")
@@ -282,7 +282,7 @@ func _physics_process(_d: float) -> bool:
 				return false
 			if t < 5:
 				return false
-			_ok(mgr.letters.size() == 6 and mgr.laptops.size() == 3 and mgr.hard_drive, "career run 2: found things kept")
+			_ok(mgr.letters.size() == 6 and mgr.laptops.size() == 5 and mgr.hard_drive, "career run 2: found things kept")
 			var hidden := true
 			for pk in _pickups():
 				if pk.visible:

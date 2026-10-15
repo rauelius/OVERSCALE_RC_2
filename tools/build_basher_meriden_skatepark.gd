@@ -159,6 +159,7 @@ func _features() -> void:
 	_props(g)
 	_outside(g)
 	_collectibles(g)
+	_career(g)
 	_flush(g)
 	var start := Marker3D.new()
 	start.name = "Start"
@@ -1961,3 +1962,54 @@ func _collectibles(g0: Node) -> void:
 	_pickup("laptop", "1", Vector3(FP_X + 5.5, 0.3, CH_M - 0.5), g)              # in the full pipe's drainage groove
 	_pickup("laptop", "2", Vector3(84, 0.4, 22), g)                         # under the funbox
 	_pickup("laptop", "3", Vector3(-55.5, OY + 0.4, -65.5), g)              # on the office roof, by the AC unit
+
+
+# ================================================================ career (Oct 15)
+## The career pieces (Rauel's Oct 15 decisions): laptops 4 and 5, the
+## Hidden Hard Drive (career runs only) and the named gaps (every run: the
+## El Viento Gap is the competition's big one). Nothing else in the park moves.
+func _career(g0: Node) -> void:
+	var g := _group("Career", g0)
+	# Laptop 4: on top of the island in the kidney bowl's deep end (drop in,
+	# ride up the island's slope); laptop 5: on the middle roller of the
+	# snake run (the speed loop down the west side).
+	_pickup("laptop", "4", Vector3(-9.0, -4.6 + 0.4, -21.0), g)
+	_pickup("laptop", "5", Vector3(_sn_x(46.0), _sn_bottom(46.0) + 0.4, 46.0), g)
+	# The Hidden Hard Drive: on the half pipe's far (north) deck, midway
+	# along, between the coping and the fence: ride the 3 m ledge in from
+	# either end, or grind the north coping past it (it's in reach of the lip).
+	_pickup("hard_drive", "HD", Vector3(11.0, HDECK + 0.6, -92.4), g)
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+	# The gaps. Zones are world boxes (the gap nodes sit at the origin).
+	# El Viento: the spine transfer, up the medium bowl's north wall, over
+	# the spine's coping, down into the kidney.
+	_gap("GapElViento", "El Viento Gap", 5000, 4.0,
+		AABB(Vector3(-18, 3.0, 0), Vector3(18, 8, 10)),
+		AABB(Vector3(-38, -8.5, -47), Vector3(58, 11, 47)), true, g)
+	# Out of the small bowl's north wall, over the deck, into the medium bowl.
+	_gap("GapLoveSeat", "Love Seat Leap", 1500, 3.5,
+		AABB(Vector3(-30, 2.0, 33), Vector3(32, 8, 6)),
+		AABB(Vector3(-28, -5, 4), Vector3(48, 7.5, 23)), true, g)
+	# Off the roof kicker on the half pipe's deck, onto the park office roof.
+	_gap("GapOfficeHours", "Office Hours", 2000, 3.0,
+		AABB(Vector3(-33, 3.3, -60), Vector3(5, 6, 7)),
+		AABB(Vector3(-72, 4.8, -72), Vector3(24, 5, 18)), true, g)
+	# Off the terrace, over the five-stair set, down onto the plaza.
+	_gap("GapFiveStair", "Meriden Five-Stair", 750, 2.5,
+		AABB(Vector3(63, 2.6, 62.5), Vector3(22, 6, 4)),
+		AABB(Vector3(62, -0.5, 40), Vector3(24, 3.5, 18.5)), false, g)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd): take-off and landing boxes in
+## world space (the node at the origin).
+func _gap(nm: String, label: String, points: int, secs: float, take: AABB, land: AABB, grind_lands: bool, g: Node) -> void:
+	var n := Node3D.new()
+	n.name = nm
+	n.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	n.set("gap_name", label)
+	n.set("points", points)
+	n.set("max_seconds", secs)
+	n.set("takeoff", take)
+	n.set("landing", land)
+	n.set("grind_lands", grind_lands)
+	_own(n, g)

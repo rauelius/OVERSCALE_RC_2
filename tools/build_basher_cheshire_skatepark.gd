@@ -188,6 +188,7 @@ func _features() -> void:
 	_boundary(g)
 	_outside(g)
 	_collectibles(g)
+	_career(g)
 	_flush(g)
 	var start := Marker3D.new()
 	start.name = "Start"
@@ -2292,3 +2293,62 @@ func _collectibles(g0: Node) -> void:
 	_pickup("laptop", "1", Vector3(115.5, -DDEP + 0.05, (76.8 + 81.8) * 0.5), g)    # in the culvert's alcove
 	_pickup("laptop", "2", Vector3(4.0, HP_TOP + 0.05, HP_C.z), g)        # on the high pillar's platform
 	# (laptop 3: in the open car window, placed with the car)
+
+
+# ================================================================ career (Oct 15)
+## Rauel's Basher Park career: laptops 4 and 5, the Hidden Hard Drive and
+## the named GAPS (the park itself doesn't change). Competition 2: the doc's
+## Bridge Skid Slide (the steel I-beam under the highway bridge, from the
+## vert deck's kicker to the high pillar's platform) and Corner Bowl Launch
+## Wall (the mega ramp's kicker over the 24 m gap to its landing), plus the
+## park's natural gaps. Zones are world AABBs (the gap nodes sit at 0).
+## Tests: tools/tests/cheshire_skatepark_career_test.gd.
+func _career(g0: Node) -> void:
+	var g := _group("Career", g0)
+	_pickup("laptop", "4", Vector3(-106.0, 22.05, MZ), g)                  # on top of the mega ramp's tower, at the roll-in
+	_pickup("laptop", "5", Vector3(86.0, 3.05, 28.0), g)                   # on the far gap deck (east lane): Mind the Gap
+	_pickup("hard_drive", "HD", Vector3(40.0, BEAM_Y + 0.9, BEAM_Z), g)     # halfway along the bridge I-beam
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+	var top := HR * (1.0 - cos(deg_to_rad(HDEG)))
+	# The Bridge Skid Slide: off the vert deck's kicker onto the I-beam, ride
+	# it west and drop onto the high pillar's platform.
+	_gap("GapBridgeSkidSlide", "Bridge Skid Slide", 3000, 5.0,
+		AABB(Vector3(48.0, top + 1.5, BEAM_Z - 3.0), Vector3(18.0, 9.0, 6.0)),
+		AABB(Vector3(-12.0, HP_TOP - 0.4, HP_C.z - 7.5), Vector3(36.0, 2.8, 15.0)), g)
+	# The Corner Bowl Launch Wall: the mega ramp's kicker (the launch wall in
+	# the park's north-west corner) over the gap onto the landing.
+	_gap("GapCornerBowlLaunchWall", "Corner Bowl Launch Wall", 3000, 4.0,
+		AABB(Vector3(-45.0, 3.5, MZ - MW * 0.5), Vector3(9.0, 10.0, MW)),
+		AABB(Vector3(-16.5, -0.5, MZ - MW * 0.5), Vector3(28.5, 9.5, MW)), g)
+	# Over the spine between the bowls, either way: off the wall by the
+	# spine, down anywhere in the other bowl (its landing box stops under
+	# the decks' level, so the decks round it don't count).
+	_gap("GapSpineTransfer", "Spine Transfer", 1500, 3.0,
+		AABB(Vector3(-60.0, -3.0, SPINE_Z - 5.5), Vector3(32.0, 10.0, 5.5)),
+		AABB(Vector3(-62.0, -4.2, SPINE_Z), Vector3(36.0, 3.8, 34.0)), g, false)
+	_gap("GapSpineTransferBack", "Spine Transfer", 1500, 3.0,
+		AABB(Vector3(-60.0, -3.0, SPINE_Z), Vector3(32.0, 10.0, 4.5)),
+		AABB(Vector3(-64.0, -7.6, SPINE_Z - 39.0), Vector3(40.0, 7.2, 39.0)), g, false)
+	# The east lane's gap decks: the 10 m gap.
+	_gap("GapMindTheGap", "Mind the Gap", 1000, 3.0,
+		AABB(Vector3(63.0, 2.6, 22.0), Vector3(8.0, 6.0, 12.0)),
+		AABB(Vector3(79.5, 2.6, 22.0), Vector3(13.0, 4.0, 12.0)), g)
+	# Off the upper plaza clear over the five-step set.
+	_gap("GapFiveStair", "The Five-Stair", 750, 2.5,
+		AABB(Vector3(14.5, 1.8, 35.8), Vector3(15.0, 6.0, 4.0)),
+		AABB(Vector3(14.5, -0.5, 20.0), Vector3(15.0, 3.0, 11.4)), g, false)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd): take-off and landing boxes in
+## world space.
+func _gap(nm: String, title: String, pts: int, secs: float, take: AABB, land: AABB, parent: Node, grind_lands := true) -> void:
+	var gp := Node3D.new()
+	gp.name = nm
+	gp.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	gp.set("gap_name", title)
+	gp.set("points", pts)
+	gp.set("max_seconds", secs)
+	gp.set("takeoff", take)
+	gp.set("landing", land)
+	gp.set("grind_lands", grind_lands)
+	_own(gp, parent)

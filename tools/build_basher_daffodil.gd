@@ -191,6 +191,7 @@ func _features() -> void:
 	_far(g)
 	_flowers_outside()
 	_collectibles(g)
+	_career(g)
 	_sounds(g)
 	_flush(g)
 	var start := Marker3D.new()
@@ -2995,3 +2996,76 @@ func _sounds(g0: Node) -> void:
 	_sfx_loop("MidwayCrowd", "res://assets/sfx/crowd_murmur_loop.wav", _on(0, -20, 3.0), -18.0, 30.0, g)
 	_sfx_loop("CarnivalCrowd", "res://assets/sfx/crowd_murmur_loop.wav", Vector3(0, CARN_Y + 3.0, 90), -18.0, 30.0, g)
 	_sfx_loop("LakeWater", "res://assets/sfx/river_loop.wav", Vector3(-40, 0.0, 200), -22.0, 24.0, g)
+
+
+# ================================================================ career (Oct 15)
+## The career pieces (Rauel's Oct 15 decisions): laptops 4 and 5, the
+## Hidden Hard Drive and the five valves (career runs only), and the named
+## gaps (every run). Nothing else in the park moves. (Off the whole metre:
+## a ray straight down an exact grid line can slip between the hill's
+## triangles.)
+func _career(g0: Node) -> void:
+	var g := _group("Career", g0)
+	# Laptop 4: on the fallen-log rail down the east dirt trail; laptop 5:
+	# on the duck island in Mirror Lake (over the stone arch bridge).
+	_pickup("laptop", "4", Vector3(69.3, 24.7 + 0.5, -152.6), g)
+	_pickup("laptop", "5", Vector3(-53.7, ISLAND.y + 0.5, 206.3), g)
+	# The Hidden Hard Drive: at the top of the Ferris wheel's rim rail, just
+	# short of its end (up the ramp onto the loading platform, Y onto the
+	# rim at the bottom, grind it all the way up).
+	_pickup("hard_drive", "HD", Vector3(-38.65, 21.8, 92.5), g)
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+	# The five valves (drive into one, or land on it: the wheel spins and it
+	# vents steam).
+	# 1: Mirror Lake: on the boardwalk by the lake (south of the bridge).
+	_valve("Valve1", "valve_1", Vector3(-12.7, 0.67, 229.3), g)
+	# 2: at the foot of the festival stage's quarter pipe (west side).
+	_valve("Valve2", "valve_2", Vector3(28.7, LOW_Y, 204.3), g)
+	# 3: the way down into the lower park, at the head of the boardwalk.
+	_valve("Valve3", "valve_3", Vector3(-4.7, 4.57, 143.3), g)
+	# 4: the top of the midway's descent, on the convergence plaza.
+	_valve("Valve4", "valve_4", Vector3(-16.7, 11.18, -66.3), g)
+	# 5: by the shuttle stop (the park's way out), beside its north wall.
+	_valve("Valve5", "valve_5", Vector3(-73.7, LOW_Y, 244.3), g)
+	# The gaps. Zones are world boxes (the gap nodes sit at the origin).
+	# Off the top of the Ferris wheel's rim rail, east over the grounds.
+	_gap("GapFerrisFling", "Ferris Fling", 2000, 4.5,
+		AABB(Vector3(-42, 18, 89.5), Vector3(8, 9, 6)),
+		AABB(Vector3(-26, 3.5, 60), Vector3(66, 10.5, 70)), true, g)
+	# Off a game booth's counter, down off the carnival into the lower park.
+	_gap("GapRingToss", "Ring Toss Drop", 1000, 3.0,
+		AABB(Vector3(-21, 6.6, 135), Vector3(48, 6, 5)),
+		AABB(Vector3(-18, -0.5, 146), Vector3(58, 4.6, 54)), true, g)
+	# Over the dock's 7 m gap, out toward the T-head (or grind across).
+	_gap("GapDock", "Mirror Lake Dock Gap", 750, 2.0,
+		AABB(Vector3(-37, 0.9, 176), Vector3(4, 3.5, 18)),
+		AABB(Vector3(-66, 0.4, 170), Vector3(26, 3.6, 30)), true, g)
+
+
+## A valve (scripts/stunt/career_prop.gd, career runs only): a pipe stand
+## with a red wheel.
+func _valve(nm: String, id: String, at: Vector3, g: Node) -> void:
+	var p := StaticBody3D.new()
+	p.name = nm
+	p.set_script(load("res://scripts/stunt/career_prop.gd"))
+	p.set("object_id", id)
+	p.set("look", "valve")
+	p.set("size", Vector3(0.9, 1.3, 0.9))
+	p.set("color", Color(0.85, 0.1, 0.08))
+	p.position = at
+	_own(p, g)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd): take-off and landing boxes in
+## world space (the node at the origin).
+func _gap(nm: String, label: String, points: int, secs: float, take: AABB, land: AABB, grind_lands: bool, g: Node) -> void:
+	var n := Node3D.new()
+	n.name = nm
+	n.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	n.set("gap_name", label)
+	n.set("points", points)
+	n.set("max_seconds", secs)
+	n.set("takeoff", take)
+	n.set("landing", land)
+	n.set("grind_lands", grind_lands)
+	_own(n, g)

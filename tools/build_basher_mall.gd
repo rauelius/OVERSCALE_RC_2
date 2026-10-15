@@ -160,6 +160,8 @@ func _features() -> void:
 	_garage(g)
 	_outside(g)
 	_collectibles(g)
+	_directories(g)
+	_gaps(g)
 	_flush_windows(g)
 	_flush_parts(g)
 	_bp_flush()
@@ -1964,3 +1966,70 @@ func _collectibles(g0: Node) -> void:
 	_pickup("laptop", "1", Vector3(110, 1.25, 74.0), g)                     # the security office desk
 	_pickup("laptop", "2", Vector3(-30, 6.05, -74), g)                      # on the north store's display shelf
 	_pickup("laptop", "3", Vector3(37.3, UP + 1.75, 104.5), g)              # in the open car window (on its sill)
+	# (Oct 15, the career: laptops 4 and 5.)
+	_pickup("laptop", "4", Vector3(4, 2.8, 60), g)                          # on the bed in the furniture department
+	_pickup("laptop", "5", Vector3(-86, BAL + 2.0, -75.5), g)               # on the cinema lobby's concession counter
+	# The Hidden Hard Drive (career runs only): on the glass elevator's
+	# ledge, round the back of the shaft (the planter launch up onto the
+	# ledge, or a drop off the west balcony).
+	_pickup("hard_drive", "HD", Vector3(-87.6, 9.0, -12), g)
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+
+
+# ================================================================ the career (Oct 15)
+## The five mall directories (the career's five objects: career_prop.gd,
+## career runs only): drive into one fast, or land on it, and it smashes.
+## A big lit map or a smaller freestanding one (the stand-in look: a dark
+## plinth, a glowing map, DIRECTORY on top).
+func _directories(g0: Node) -> void:
+	var g := _group("Directories", g0)
+	_directory(1, Vector3(-92.5, BAL, -44.4), 0.0, true, g)        # the cinema balcony, by the start (between the first two doors)
+	_directory(2, Vector3(79, UP, 0), PI * 0.5, false, g)          # the food court's atrium side
+	_directory(3, Vector3(37, 0, 7), 0.0, true, g)                  # center court, just south of the fountain
+	_directory(4, Vector3(-27, UP, -44.6), 0.0, false, g)          # the north ring, over the store's electronics
+	_directory(5, Vector3(-36.5, 0, -43.4), 0.0, true, g)           # outside the store's middle doorway (its ELECTRONICS side), beside the pallet launch
+
+
+func _directory(n: int, at: Vector3, yaw: float, big: bool, parent: Node) -> void:
+	var p := StaticBody3D.new()
+	p.name = "Directory%d" % n
+	p.set_script(load("res://scripts/stunt/career_prop.gd"))
+	p.set("object_id", "directory_%d" % n)
+	p.set("look", "directory")
+	p.set("size", Vector3(3.2, 4.6, 0.8) if big else Vector3(2.2, 3.4, 0.6))
+	p.set("color", Color(0.55, 0.8, 1.0))
+	p.position = at
+	p.rotation.y = yaw
+	_own(p, parent)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd, scores in every run): leave
+## `take` in the air (or grinding) and land, or grind, in `land` within
+## `max_s` seconds.
+func _gap(node_name: String, gap_name: String, points: int, take: AABB, land: AABB, parent: Node, max_s := 3.0) -> void:
+	var gp := Node3D.new()
+	gp.name = node_name
+	gp.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	gp.set("gap_name", gap_name)
+	gp.set("points", points)
+	gp.set("max_seconds", max_s)
+	gp.set("takeoff", take)
+	gp.set("landing", land)
+	_own(gp, parent)
+
+
+## An AABB from its bounds.
+func _ab(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> AABB:
+	return AABB(Vector3(x0, y0, z0), Vector3(x1 - x0, y1 - y0, z1 - z0))
+
+
+func _gaps(g0: Node) -> void:
+	var g := _group("Gaps", g0)
+	# The south ring's balcony gap (x 0..12) off its kicker.
+	_gap("GapBalcony", "South Balcony Gap", 1000, _ab(-5.5, 1.0, UP, UP + 5.5, VZ + 0.5, VZ + 9.5), _ab(12.2, 28.0, UP - 0.5, UP + 4.0, VZ + 0.5, SF), g)
+	# The planter launch onto the glass elevator's ledge (or its rail).
+	_gap("GapElevator", "Glass Elevator Leap", 2000, _ab(-61.0, -55.0, 1.5, 8.0, -15.5, -8.5), _ab(-89.5, -74.5, 7.4, 11.5, -19.5, -4.5), g)
+	# Off the pretzel kiosk's roof onto the down escalator (its handrail).
+	_gap("GapPretzel", "Pretzel Stand Drop", 750, _ab(-17.5, -11.0, UP + 3.0, UP + 9.0, EZ - 1.0, EZ + 3.7), _ab(-9.5, EF + 1.5, -0.5, UP + 3.5, EZ - 4.5, EZ + 4.5), g)
+	# The garage line: off the SUV's roof rails onto the cart corral.
+	_gap("GapCorral", "SUV To Cart Corral", 1000, _ab(23.0, 39.0, 2.4, 7.0, 108.5, 115.5), _ab(-1.0, 17.5, -0.5, 4.0, 108.5, 115.5), g)

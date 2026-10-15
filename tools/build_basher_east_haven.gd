@@ -123,6 +123,7 @@ func _features() -> void:
 	_far(g)
 	_water(g)
 	_collectibles(g)
+	_career(g)
 	_flush(g)
 	var start := Marker3D.new()
 	start.name = "Start"
@@ -2036,3 +2037,73 @@ func _collectibles(g0: Node) -> void:
 	_pickup("laptop", "1", Vector3(-69, 4.9, 50), g)                 # inside the cement mixer
 	_pickup("laptop", "2", Vector3(57, 0.6, -104.5), g)              # under the terminal bench (alcove)
 	_pickup("laptop", "3", Vector3(-27, L1 + 0.6, 26.5), g)          # the garage stairwell landing
+
+
+# ================================================================ career (Oct 15)
+## The career pieces (Rauel's Oct 15 decisions): laptops 4 and 5, the
+## Hidden Hard Drive and the five NO RC DRIVING signs (career runs only),
+## and the rooftop gaps (every run). Nothing else in the town moves.
+func _career(g0: Node) -> void:
+	var g := _group("Career", g0)
+	# Laptop 4: on alley block A2's roof, under the water tower (between its
+	# legs); laptop 5: in the giant sand bucket on the beach (up the spade).
+	_pickup("laptop", "4", Vector3(97.0, ROOF + 0.6, 44.0), g)
+	_pickup("laptop", "5", Vector3(137.0, 4.77 + 0.5, 84.0), g)
+	# The Hidden Hard Drive: out at the end of the crane jib (scaffold tiers
+	# -> tier 3 -> Y onto the jib rail -> grind it out east).
+	_pickup("hard_drive", "HD", Vector3(-57.0, 19.0 + 0.6, 62.0), g)
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+	# The five NO RC DRIVING signs (drive into one fast, or land on it).
+	# 1: at the foot of the bus shelter ramp, by the newspaper boxes.
+	_sign("Sign1", "sign_1", Vector3(-73.0, 0, -26.0), 0.0, g)
+	# 2: Main Street's second corner, by the bus terminal.
+	_sign("Sign2", "sign_2", Vector3(14.0, 0, -19.0), 0.0, g)
+	# 3: on the Town Green beside the memorial path, by the fountain.
+	_sign("Sign3", "sign_3", Vector3(-37.0, 0, -63.0), PI * 0.5, g)
+	# 4: in the alley behind the bakery, against the green dumpster.
+	_sign("Sign4", "sign_4", Vector3(95.6, 0, 52.4), PI * 0.5, g)
+	# 5: at the construction site, by the stacked concrete pipes.
+	_sign("Sign5", "sign_5", Vector3(-81.4, 0, 78.6), 0.0, g)
+	# The rooftop gaps (the alley blocks' roof kickers). Zones are world
+	# boxes (the gap nodes sit at the origin).
+	# A1 (the diner) east over the north-south alley onto A2.
+	_gap("GapDinerHop", "Diner Hop", 1000, 3.0,
+		AABB(Vector3(61, 15.6, 39.5), Vector3(5, 6, 8)),
+		AABB(Vector3(76, 13.8, 28), Vector3(28, 5, 22)), true, g)
+	# A2 south over the east-west alley onto A4.
+	_gap("GapSeafoodAlley", "Seafood Alley Gap", 1500, 3.0,
+		AABB(Vector3(86, 15.6, 47), Vector3(8, 6, 4)),
+		AABB(Vector3(76, 13.8, 60), Vector3(28, 5, 26)), true, g)
+	# A4 west over the north-south alley onto A3: the doc's East Haven Gap.
+	_gap("GapEastHaven", "East Haven Gap", 2500, 3.0,
+		AABB(Vector3(75, 15.6, 70), Vector3(6, 6, 8)),
+		AABB(Vector3(44, 13.8, 66), Vector3(20, 5, 38)), true, g)
+
+
+## A NO RC DRIVING sign (scripts/stunt/career_prop.gd, career runs only).
+func _sign(nm: String, id: String, at: Vector3, yaw: float, g: Node) -> void:
+	var p := StaticBody3D.new()
+	p.name = nm
+	p.set_script(load("res://scripts/stunt/career_prop.gd"))
+	p.set("object_id", id)
+	p.set("look", "sign")
+	p.set("size", Vector3(1.2, 2.2, 0.3))
+	p.set("color", Color(0.85, 0.12, 0.1))
+	p.position = at
+	p.rotation.y = yaw
+	_own(p, g)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd): take-off and landing boxes in
+## world space (the node at the origin).
+func _gap(nm: String, label: String, points: int, secs: float, take: AABB, land: AABB, grind_lands: bool, g: Node) -> void:
+	var n := Node3D.new()
+	n.name = nm
+	n.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	n.set("gap_name", label)
+	n.set("points", points)
+	n.set("max_seconds", secs)
+	n.set("takeoff", take)
+	n.set("landing", land)
+	n.set("grind_lands", grind_lands)
+	_own(n, g)

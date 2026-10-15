@@ -1055,6 +1055,7 @@ func _features() -> void:
 	_boundary(g)
 	_far(g)
 	_collectibles(g)
+	_career(g)
 	_sounds(g)
 	_flush(g)
 	var start := Marker3D.new()
@@ -2801,3 +2802,65 @@ func _sounds(g0: Node) -> void:
 	var g := _group("Sounds", g0)
 	_sfx_loop("GreenWind", "res://assets/sfx/wind_loop.wav", Vector3(-9, 8, -10), -28.0, 40.0, g)
 	_sfx_loop("TownHum", "res://assets/sfx/road_loop.wav", Vector3(54, 4, 0), -26.0, 50.0, g)
+
+
+# ================================================================ career (Oct 15)
+## Rauel's Basher Park career: laptops 4 and 5, the Hidden Hard Drive, the
+## five cop cars (wreck them: drive into one fast or land on it) and the
+## park's named GAPS. The park itself doesn't change. The doc's cop cars,
+## mapped onto Orange: Cool Street -> Route 1 by the storefronts; the Oval's
+## fountain -> the green's dry fountain; the fountain plaza -> the civic
+## plaza in front of Town Hall; the third roof -> the second brick block's
+## roof (E2); the third alley -> the alley between the brick blocks.
+## Tests: tools/tests/orange_career_test.gd.
+func _career(g0: Node) -> void:
+	var g := _group("Career", g0)
+	_pickup("laptop", "4", Vector3(-26.0, ROW_Y + 0.05, 88.0), g)            # on the parking deck's south half
+	_pickup("laptop", "5", _on(-155.3, -44.0, 0.05), g)                      # in the old burying ground behind the church
+	_pickup("hard_drive", "HD", Vector3(54.0, GANT_Y + 0.9, GANT_Z), g)      # on the sign gantry, over the middle of Route 1
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+	# The five cop cars (police-style stand-ins, no department names).
+	var cops := [Vector3(45.5, 0.0, 52.0), Vector3(31.0, 0.0, -28.0), Vector3(-40.5, 0.0, -71.0), Vector3(192.0, E2_Y, 66.0), Vector3(162.0, 0.0, 78.0)]
+	for i in cops.size():
+		var p := StaticBody3D.new()
+		p.name = "CopCar%d" % (i + 1)
+		p.set_script(load("res://scripts/stunt/career_prop.gd"))
+		p.set("object_id", "cop_car_%d" % (i + 1))
+		p.set("look", "cop_car")
+		p.set("size", Vector3(2.4, 1.5, 4.6))
+		p.set("effect", "keep")
+		p.set("color", Color(0.12, 0.12, 0.14))
+		p.position = cops[i]
+		_own(p, g)
+	# Gaps. Off the church porch clear over the steps to the forecourt.
+	_gap("GapChurchSteps", "Church Steps", 750, 2.5,
+		AABB(Vector3(-154.0, PORCH_Y - 0.4, AXIS_Z - 10.0), Vector3(10.5, 6.0, 20.0)),
+		AABB(Vector3(-131.5, PLAT_Y - 0.5, AXIS_Z - 14.0), Vector3(14.0, 4.0, 28.0)), g, false)
+	# The planter launch onto the gazebo's roof (its eave rail counts).
+	var d := (GAZ - Vector3(WX1 + 1.0, 0, GZ1 - 1.0)).normalized()
+	var lip := GAZ - d * 32.0
+	var tc := lip - d * 1.5 + Vector3(0, 7.0, 0)
+	_gap("GapPlanterToGazebo", "Planter to Gazebo", 1250, 3.0,
+		AABB(tc - Vector3(4.0, 4.0, 3.5), Vector3(8.0, 8.0, 7.0)),
+		AABB(Vector3(GAZ.x - 12.0, EAVE_Y - 1.5, GAZ.z - 12.0), Vector3(24.0, 8.0, 24.0)), g, true, _yaw_of(d))
+	# Roof to roof: off the brick blocks' north ends (the kickers) over the
+	# alley and the yard onto the service bays' roof.
+	_gap("GapRoofToRoof", "Roof to Roof", 2000, 3.5,
+		AABB(Vector3(120.0, E2_Y - 0.4, 36.5), Vector3(79.0, 14.0, 19.5)),
+		AABB(Vector3(151.5, GAS_Y - 0.4, -30.5), Vector3(41.0, 5.0, 49.0)), g)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd): take-off and landing boxes in
+## world space (the take-off turned `take_yaw` about its centre).
+func _gap(nm: String, title: String, pts: int, secs: float, take: AABB, land: AABB, parent: Node, grind_lands := true, take_yaw := 0.0) -> void:
+	var gp := Node3D.new()
+	gp.name = nm
+	gp.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	gp.set("gap_name", title)
+	gp.set("points", pts)
+	gp.set("max_seconds", secs)
+	gp.set("takeoff", take)
+	gp.set("takeoff_yaw", take_yaw)
+	gp.set("landing", land)
+	gp.set("grind_lands", grind_lands)
+	_own(gp, parent)

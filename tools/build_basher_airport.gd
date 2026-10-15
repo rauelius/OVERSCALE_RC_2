@@ -83,6 +83,7 @@ func _features() -> void:
 	_edges(g)
 	_landmarks(g)
 	_collectibles(g)
+	_gaps(g)
 	_bp_flush()
 	g.scale = Vector3.ONE * K
 	for l in g.find_children("*", "Light3D", true, false):
@@ -548,8 +549,9 @@ func _plane(g0: Node) -> void:
 	_own(_mi("NoseTyre", _cyl(0.6, 0.5, -1.0, 12), _mat(Color(0.08, 0.08, 0.08)), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), c + Vector3(-17, 0.6, 0))), g)
 	# The rear ramp down, and the stair truck at the side door.
 	_bp_box(dark_grey, g, c + Vector3(30.0, 1.6, 0), Vector3(7.0, 0.3, 5.0), Basis(Vector3.FORWARD, 0.4))
-	_label("US AIR CARGO", c + Vector3(-6, fy + 1.0, fr + 0.05), Vector3(0, 0, 1), 140, Color(0.25, 0.28, 0.32), g)
-	_label("US AIR CARGO", c + Vector3(-6, fy + 1.0, -fr - 0.05), Vector3(0, 0, -1), 140, Color(0.25, 0.28, 0.32), g)
+	# (Oct 15: a made-up carrier, nothing like a real airline's name.)
+	_label("MARKHAM AIR FREIGHT", c + Vector3(-6, fy + 1.0, fr + 0.05), Vector3(0, 0, 1), 115, Color(0.25, 0.28, 0.32), g)
+	_label("MARKHAM AIR FREIGHT", c + Vector3(-6, fy + 1.0, -fr - 0.05), Vector3(0, 0, -1), 115, Color(0.25, 0.28, 0.32), g)
 	var nav: Array = [c + Vector3(-1, 7.2, 25.8), c + Vector3(-1, 7.2, -25.8), c + Vector3(28.5, fy + 13.0, 0)]
 	_bp_lamps(nav, Color(1.0, 0.95, 0.85), 0.25, g, 8.0)
 
@@ -771,3 +773,45 @@ func _collectibles(g0: Node) -> void:
 	_pickup("laptop", "1", Vector3(-73, 1.1, -61), g)           # secret office desk
 	_pickup("laptop", "2", Vector3(68, 3.5, -36), g)            # in the cargo plane's cowling
 	_pickup("laptop", "3", Vector3(-92, 0.2, 54), g)            # under the cargo loader
+	# (Oct 15, the career: the doc's five objects here ARE the five laptops.)
+	_pickup("laptop", "4", Vector3(-86.5, 5.3, -46.6), g)       # on the dock conveyor, over the dock gap
+	_pickup("laptop", "5", Vector3(-118.7, 6.1, -32.0), g)      # on the hangar-door wall ramp's top deck, north end
+	# The Hidden Hard Drive (career runs only): on the cargo plane's back,
+	# aft of the wing - up the truck launch, onto the wing, then along the
+	# fuselage's spine toward the tail.
+	_pickup("hard_drive", "HD", Vector3(86.0, 9.0, -46.0), g)
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+
+
+## (Oct 15, the career) A named gap (scripts/stunt/stunt_gap.gd, scores in
+## every run): leave `take` in the air (or grinding) and land, or grind, in
+## `land` within `max_s` seconds. The boxes are in the parent's space (the
+## park's group: they scale with it).
+func _gap(node_name: String, gap_name: String, points: int, take: AABB, land: AABB, parent: Node, max_s := 3.0) -> void:
+	var gp := Node3D.new()
+	gp.name = node_name
+	gp.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	gp.set("gap_name", gap_name)
+	gp.set("points", points)
+	gp.set("max_seconds", max_s)
+	gp.set("takeoff", take)
+	gp.set("landing", land)
+	_own(gp, parent)
+
+
+## An AABB from its bounds.
+func _ab(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> AABB:
+	return AABB(Vector3(x0, y0, z0), Vector3(x1 - x0, y1 - y0, z1 - z0))
+
+
+func _gaps(g0: Node) -> void:
+	var g := _group("Gaps", g0)
+	# Over the 7 m gap in the rear dock (between the west slab and the
+	# office roof), either way. (Jumping it, not rolling the conveyor.)
+	_gap("GapDockWest", "Loading Dock Gap", 1000, _ab(-86.5, -74.0, 3.6, 6.4, -64.0, -47.5), _ab(-118.0, -90.2, 3.6, 6.6, -64.0, -45.5), g)
+	_gap("GapDockEast", "Loading Dock Gap", 1000, _ab(-99.0, -86.5, 3.6, 6.4, -64.0, -47.5), _ab(-82.8, -47.0, 3.6, 6.6, -64.0, -45.5), g)
+	# Off the fuel truck's roof up onto the cargo plane's wing (or its rail).
+	_gap("GapJetFuel", "Jet Fuel Jump", 1500, _ab(62.6, 68.4, 3.9, 6.85, -36.0, -14.0), _ab(64.6, 73.2, 6.95, 10.5, -72.0, -20.0), g)
+	# Off the top of the container pyramid, east, clearing the lower
+	# container: down onto the east ramp or the floor past it.
+	_gap("GapContainerDrop", "Container Drop", 750, _ab(-60.0, -52.5, 9.6, 13.5, -14.0, -2.0), _ab(-51.8, -20.0, -0.5, 6.0, -16.0, 0.0), g)

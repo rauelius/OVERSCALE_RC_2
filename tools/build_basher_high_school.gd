@@ -25,6 +25,9 @@ extends "res://tools/basher_kit.gd"
 const FC := Vector3(0, 0, -2)          # the dry fountain's centre
 const RIM_R := 9.6                      # the fountain lip's radius
 const RIM_Y := 2.05
+## The cafeteria's five lunch tables (12 x 5, tops at 3): the career's five
+## objects (Oct 15: "skid-slide across 5 lunch tables").
+const LUNCH_TABLES := [Vector3(72, 0, -46), Vector3(72, 0, -36), Vector3(80, 0, -77), Vector3(96, 0, -77), Vector3(108, 0, -44)]
 
 var m_brick: ShaderMaterial
 var m_brick_dark: ShaderMaterial
@@ -93,6 +96,8 @@ func _features() -> void:
 	_fence(g)
 	_outside(g)
 	_collectibles(g)
+	_lunch_tables(g)
+	_gaps(g)
 	_flush(g)
 	_bp_flush()
 	_bp_sky("bp_sky_sunset", 0.25, 1.2)
@@ -1143,8 +1148,10 @@ func _cafeteria(g0: Node) -> void:
 	_table("PyramidTable", Vector3(92, 0, -37), Vector3(12, 3.0, 10), g)
 	_kicker("TableLaunch", Vector3(92, 3.0, -40), PI, 6.0, 10.0, 2.2, _mat(Color(0.75, 0.66, 0.52), 0.5), g, 0.0, "wood")
 	_chevrons(Vector3(92, 0, -57), Vector3(0, 0, 1), 2)
-	# Ordinary tables you can drive under (or land on).
-	for p: Vector3 in [Vector3(72, 0, -46), Vector3(72, 0, -36), Vector3(80, 0, -77), Vector3(96, 0, -77), Vector3(108, 0, -44)]:
+	# Ordinary tables you can drive under (or land on). (Oct 15, the career:
+	# these are the five lunch tables of the "5 LUNCH TABLE SLIDES" goal;
+	# their long top edges grind, _lunch_tables.)
+	for p: Vector3 in LUNCH_TABLES:
 		_table("Table", p, Vector3(12, 3.0, 5), g)
 	# Vending machines on the east wall north of the back door, crates
 	# (little takeoffs) round them.
@@ -1598,3 +1605,83 @@ func _collectibles(g0: Node) -> void:
 	_pickup("laptop", "1", Vector3(33, 1.0, -68.6), g)         # in the open locker
 	_pickup("laptop", "2", Vector3(-32, 1.0, -35), g)          # under the bleachers
 	_pickup("laptop", "3", Vector3(163.9, 4.2, -16), g)        # in bus B's open window
+	# (Oct 15, the career: laptops 4 and 5 out on the athletic field.)
+	_pickup("laptop", "4", Vector3(30, 8.6, 152), g)           # over the east goalpost's crossbar
+	_pickup("laptop", "5", Vector3(-10, 11.6, 212), g)         # top of the home stands, by the press box
+	# The Hidden Hard Drive (career runs only): off the far end of bus B's
+	# roof - the dumpster launch, bus A's roof, across to bus B, all the
+	# way down it.
+	_pickup("hard_drive", "HD", Vector3(160, 10.0, 1.0), g)
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+
+
+# ---------------------------------------------------------------- the career (Oct 15)
+## The five lunch tables: their long top edges grind (Y), and each has the
+## career's invisible slide zone over its top (career_trigger.gd, "slide":
+## grinding an edge or powersliding across the top counts). The zones only
+## work in career runs; the edges are there in every run.
+func _lunch_tables(g0: Node) -> void:
+	var g := _group("LunchTables", g0)
+	var k := 0
+	for p: Vector3 in LUNCH_TABLES:
+		k += 1
+		for s: float in [-1.0, 1.0]:
+			_edge(Vector3(-6.0, 3.0, s * 2.5), Vector3(6.0, 3.0, s * 2.5), Transform3D(Basis.IDENTITY, p), "LUNCH TABLE", g)
+		var t := Area3D.new()
+		t.name = "TableSlide%d" % k
+		t.set_script(load("res://scripts/stunt/career_trigger.gd"))
+		t.set("object_id", "table_%d" % k)
+		t.set("mode", "slide")
+		t.set("size", Vector3(12.6, 2.4, 5.6))
+		t.set("marker_text", "LUNCH TABLE %d" % k)
+		t.position = p + Vector3(0, 3.0, 0)
+		_own(t, g)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd, scores in every run): leave
+## `take` in the air (or grinding) and land, or grind, in `land` within
+## `max_s` seconds. The boxes are in the gap node's space (at `at`, turned
+## `yaw`).
+func _gap(node_name: String, gap_name: String, points: int, take: AABB, land: AABB, parent: Node, at := Vector3.ZERO, yaw := 0.0, max_s := 3.0) -> void:
+	var gp := Node3D.new()
+	gp.name = node_name
+	gp.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	gp.set("gap_name", gap_name)
+	gp.set("points", points)
+	gp.set("max_seconds", max_s)
+	gp.set("takeoff", take)
+	gp.set("landing", land)
+	gp.position = at
+	gp.rotation.y = yaw
+	_own(gp, parent)
+
+
+## An AABB from its bounds.
+func _ab(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> AABB:
+	return AABB(Vector3(x0, y0, z0), Vector3(x1 - x0, y1 - y0, z1 - z0))
+
+
+func _gaps(g0: Node) -> void:
+	var g := _group("Gaps", g0)
+	# The dumpster launch onto bus A's roof.
+	_gap("GapDumpster", "Dumpster Dive", 1000, _ab(155.5, 164.5, 6.5, 11.5, -84.0, -77.0), _ab(155.5, 164.5, 8.3, 12.5, -72.0, -40.0), g)
+	# Bus A's roof across to bus B's.
+	_gap("GapBusRoofs", "Bus Roof Transfer", 1500, _ab(155.5, 164.5, 8.3, 12.5, -50.0, -36.5), _ab(155.5, 164.5, 8.3, 12.5, -32.0, 0.0), g)
+	# Over the dry fountain: up the rim's outer slope and jump it, over the
+	# basin, down past the rim on the far side. Four ways across (the line
+	# from the start ramp is the south one; the west and east planters line
+	# up with the west and east ones). Zones in the gap's space: at the
+	# fountain's centre, -z across it; the four don't overlap where it
+	# counts, so one jump scores it once. (Not landing in the basin;
+	# grinding round the lip doesn't count.)
+	for th: float in [90.0, 270.0, 0.0, 180.0]:
+		var a := deg_to_rad(th)
+		var d := -Vector3(cos(a), 0, sin(a))
+		_gap("GapFountain%d" % int(th), "Fountain Gap", 1000, _ab(-6.5, 6.5, 1.0, 8.0, 8.6, 16.0), _ab(-8.5, 8.5, -0.5, 4.5, -23.5, -10.5), g, FC, _yaw_to(d))
+	for gp in g.get_children():
+		if str(gp.name).begins_with("GapFountain"):
+			gp.set("grind_lands", false)
+	# Through the uprights: over a crossbar from the field, landing in the
+	# end zone behind it (or grind the bar and drop off the back).
+	_gap("GapFieldGoalE", "Field Goal", 1500, _ab(28.8, 31.2, 7.9, 17.0, 145.4, 158.6), _ab(32.0, 66.0, -0.5, 4.0, 136.0, 168.0), g)
+	_gap("GapFieldGoalW", "Field Goal", 1500, _ab(-51.2, -48.8, 7.9, 17.0, 145.4, 158.6), _ab(-86.0, -52.0, -0.5, 4.0, 136.0, 168.0), g)

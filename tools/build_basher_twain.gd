@@ -191,6 +191,7 @@ func _features() -> void:
 	_maze(g)
 	_greenhouse(g)
 	_collectibles(g)
+	_career(g)
 	_flush(g)
 	var start := Marker3D.new()
 	start.name = "Start"
@@ -2219,3 +2220,60 @@ func _collectibles(g0: Node) -> void:
 	_pickup("laptop", "1", Vector3(87.0, 2.5, -37.4), g)                               # in the antique carriage
 	_pickup("laptop", "2", Vector3(-23.0, GF + 0.2, 23.5), g)                          # under the kitchen island
 	_pickup("laptop", "3", Vector3(68.0, 8.6, -107.0), g)                              # on a tour bus roof
+
+
+# ================================================================ career (Oct 15)
+## Rauel's Basher Park career: laptops 4 and 5, the Hidden Hard Drive and
+## the named GAPS (the park itself doesn't change). The final competition.
+## The doc's two signature lines, mapped onto the real house: the Cresponia
+## Skid Slide is the elevated line's big transfer (grind the coach shed's
+## roof parapet west, fly the yard onto the conservatory's ridge rail); the
+## MTMouse Rail is the hay loft railing in the carriage house, out through
+## the hay door onto the coach shed's roof. Zones are world AABBs.
+## Tests: tools/tests/twain_career_test.gd.
+func _career(g0: Node) -> void:
+	var g := _group("Career", g0)
+	_pickup("laptop", "4", Vector3(6.0, 0.05, 86.0), g)                      # in the middle of the hedge maze, by the sundial
+	_pickup("laptop", "5", Vector3(-35.0, UF + 2.65, 25.0), g)               # on the billiard table (upstairs, south)
+	_pickup("hard_drive", "HD", Vector3(-2.0, RIDGE + 1.2, 20.0), g)         # on the south roof ridge, up from the turret launch
+	g.get_child(g.get_child_count() - 1).name = "HardDrive"
+	# The Cresponia Skid Slide: off the end of the roof parapet rail, over
+	# the yard, onto the conservatory's ridge or anywhere on its glass roof.
+	# (Oct 15: it's a long way: grinding at ~22 m/s with a jump off the end
+	# you pass about 4.5 m from the ridge's start, right at the edge of Y's
+	# reach, and the rail's random balance swings you a metre or two either
+	# side. Boost (X) in the air carries you level to the ridge. So the
+	# landing is the whole glass roof, both slopes down to the eaves, and
+	# there's time to fly it.)
+	_gap("GapCresponia", "Cresponia Skid Slide", 2500, 5.0,
+		AABB(Vector3(KX0, LOFT + 0.8, KZ1 - 1.5), Vector3(KX1 - KX0, 4.5, 3.0)),
+		AABB(Vector3(CX0, CWALL - 0.3, CZ0 - 0.5), Vector3(CX1 - CX0 + 2.5, CTOP - CWALL + 4.3, CZ1 - CZ0 + 1.0)), g)
+	# The MTMouse Rail: the hay loft railing south, out of the hay door,
+	# down onto the coach shed's roof (its parapet rail counts).
+	_gap("GapMTMouse", "MTMouse Rail", 2000, 3.0,
+		AABB(Vector3(99.2, LOFT + 0.5, -72.0), Vector3(2.4, 4.5, 23.0)),
+		AABB(Vector3(KX0 + 1.0, LOFT - 0.4, KZM + 0.5), Vector3(KX1 - KX0 - 2.0, 4.0, KZ1 - KZM - 0.5)), g)
+	# Off the turret's launch up onto the slate roof.
+	_gap("GapTurretToRoof", "Turret to Rooftop", 1500, 2.5,
+		AABB(Vector3(TC.x - 14.4, T_TOP + 0.5, TC.z - 9.0), Vector3(9.5, 8.0, 10.0)),
+		AABB(Vector3(HX0 - 2.0, RF - 1.0, 0.5), Vector3(HX1 - HX0 + 4.0, RIDGE - RF + 3.0, HZ)), g)
+	# Off the garden cart launch onto the greenhouse's glass roof (its ridge
+	# rail counts).
+	_gap("GapGreenhouse", "Greenhouse Grab", 1000, 2.5,
+		AABB(Vector3(73.0, 1.5, 43.0), Vector3(7.0, 6.5, 6.0)),
+		AABB(Vector3(83.5, 3.6, 34.0), Vector3(41.0, 5.0, 24.0)), g)
+
+
+## A named gap (scripts/stunt/stunt_gap.gd): take-off and landing boxes in
+## world space.
+func _gap(nm: String, title: String, pts: int, secs: float, take: AABB, land: AABB, parent: Node, grind_lands := true) -> void:
+	var gp := Node3D.new()
+	gp.name = nm
+	gp.set_script(load("res://scripts/stunt/stunt_gap.gd"))
+	gp.set("gap_name", title)
+	gp.set("points", pts)
+	gp.set("max_seconds", secs)
+	gp.set("takeoff", take)
+	gp.set("landing", land)
+	gp.set("grind_lands", grind_lands)
+	_own(gp, parent)
