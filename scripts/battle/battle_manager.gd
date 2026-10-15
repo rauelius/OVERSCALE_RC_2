@@ -54,12 +54,13 @@ func _spawn() -> void:
 	_spawns = spawns
 	var P := get_node_or_null("/root/Players")
 	var people := 1
-	if P and bool(P.call("multi")):
+	if P and bool(P.call("multi")) and not CTTour.active:
 		people = mini(int(P.call("count")), 4)
 	humans = people
 	# Lives (Oct 8, Rauel): one player against the AI: you have 5, they
 	# have 1. Two or three players: everyone 5. Four players: all players.
-	var human_lives := 5
+	# (The Connecticut Tour: CTTour.LIVES for you, 1 for each of them.)
+	var human_lives := CTTour.LIVES if CTTour.active else 5
 	var ai_lives := 1 if people == 1 else 5
 	var taken: Array = []
 	for k in people:
@@ -70,66 +71,20 @@ func _spawn() -> void:
 			others.append(d)
 	others.shuffle()
 	var count := mini(4, maxi(spawns.size(), 1))
+	if CTTour.active:
+		tour = TourDirector.new()
+		tour.name = "TourDirector"
+		tour.mgr = self
+		add_child(tour)
+		count = 1 + int(CTTour.info().start)
 	for i in count:
-		var xf: Transform3D = spawns[i].global_transform if i < spawns.size() else Transform3D.IDENTITY
-		var c := (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
-		c.use_garage = false
-		var d: Dictionary
+		var xf: Transform3D = spawns[i].global_transform if i < spawns.size() else (tour.spawn_spot(i) if tour else Transform3D.IDENTITY)
 		var is_human := i < people
-		if is_human:
-			c.name = "Car%d" % (i + 1)
-			d = _driver_of(i)
-			var ci := _car_of(i)
-			Garage.apply(c, ci)
-			var paint := _paint_of(i, ci)
-			if paint.a > 0.0:
-				c.paint_color = paint
-			c.add_to_group("human_cars")
-			if people > 1:
-				c.input_prefix = str(P.call("prefix", i))
-			c.player_index = i
-			if autopilot:
-				c.bot = true
-		else:
-			d = others[(i - people) % others.size()]
-			c.name = "Bot_" + (str(d.first) if str(d.first) != "" else str(d.last))
-			var pool := Garage.pool_for(d)
-			var ci: int = pool[randi() % pool.size()] if not pool.is_empty() else 0
-			Garage.apply(c, ci)
-			var paints := Garage.paints_of(Garage.CARS[ci])
-			if not paints.is_empty():
-				c.paint_color = paints[randi() % paints.size()]
-			c.bot = true
-			c.player_index = -1
-		c.driver_id = str(d.get("id", ""))
-		var nm := str(d.first) if str(d.get("first", "")) != "" else str(d.get("last", ""))
-		if people > 1 and is_human:
-			nm = "P%d %s" % [i + 1, nm]
-		c.set_meta("driver_name", nm)
-		DriverTune.apply(c, d)
-		c.kill_height = kill_height - 20.0
-		c.transform = xf
-		get_parent().add_child(c)
-		c.set_respawn_point(xf)
-		var rig := BattleRig.new()
-		rig.name = "BattleRig"
-		c.add_child(rig)
-		rig.kill_height_override = kill_height
-		rig.lives = human_lives if is_human else ai_lives
-		rig.max_lives = rig.lives
-		if match_mode == "teams":
-			# (Two players: the two of you against the AI.)
-			rig.team = (0 if is_human else 1) if people == 2 else (0 if i % 2 == 0 else 1)
-		rig.wrecked_by.connect(_on_wrecked.bind(c))
-		rig.special_fired.connect(func(n): _on_special(c, n))
-		if c.bot:
-			var ai := BattleAI.new()
-			ai.name = "BattleAI"
-			ai.skill = 0.6 + 0.1 * i if i > 0 else 0.9
-			c.add_child(ai)
-		if not (is_human and people == 1):
-			_tag(c)
-		cars.append(c)
+		var d: Dictionary = _driver_of(i) if is_human else others[(i - people) % others.size()]
+		var skill := 0.9 if i == 0 else 0.6 + 0.1 * i
+		if tour and not is_human:
+			skill = tour.enemy_skill()
+		_build_car(i, is_human, d, xf, human_lives if is_human else ai_lives, skill, people)
 	player = cars[0]
 	hud = BattleHUD.new()
 	hud.name = "BattleHUD"
@@ -180,10 +135,80 @@ func _spawn() -> void:
 		sub += "   ·   you have 5 lives, they have 1"
 	else:
 		sub += "   ·   5 lives each"
+	if tour:
+		# (Shen's opening transmission first; A skips it.)
+		tour.setup(self)
+		_countdown = 3.0 + tour.intro_time()
+		_update_left()
+		return
 	hud.message(arena_title.to_upper(), sub, PRUI.AMBER, 2.4)
 
 
+## One car into the round: yours (or a split-screen player's) or an AI
+## driver's, with its BattleRig (and BattleAI), at `xf`.
+func _build_car(i: int, is_human: bool, d: Dictionary, xf: Transform3D, lives: int, skill: float, people := 1) -> RCCar:
+	var P := get_node_or_null("/root/Players")
+	var c := (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
+	c.use_garage = false
+	if is_human:
+		c.name = "Car%d" % (i + 1)
+		var ci := _car_of(i)
+		Garage.apply(c, ci)
+		var paint := _paint_of(i, ci)
+		if paint.a > 0.0:
+			c.paint_color = paint
+		c.add_to_group("human_cars")
+		if people > 1:
+			c.input_prefix = str(P.call("prefix", i))
+		c.player_index = i
+		if autopilot:
+			c.bot = true
+	else:
+		c.name = "Bot_" + (str(d.first) if str(d.first) != "" else str(d.last))
+		var pool := Garage.pool_for(d)
+		var ci: int = pool[randi() % pool.size()] if not pool.is_empty() else 0
+		Garage.apply(c, ci)
+		var paints := Garage.paints_of(Garage.CARS[ci])
+		if not paints.is_empty():
+			c.paint_color = paints[randi() % paints.size()]
+		c.bot = true
+		c.player_index = -1
+	c.driver_id = str(d.get("id", ""))
+	var nm := str(d.first) if str(d.get("first", "")) != "" else str(d.get("last", ""))
+	if people > 1 and is_human:
+		nm = "P%d %s" % [i + 1, nm]
+	c.set_meta("driver_name", nm)
+	DriverTune.apply(c, d)
+	c.kill_height = kill_height - 20.0
+	c.transform = xf
+	get_parent().add_child(c)
+	c.set_respawn_point(xf)
+	var rig := BattleRig.new()
+	rig.name = "BattleRig"
+	c.add_child(rig)
+	rig.kill_height_override = kill_height
+	rig.lives = lives
+	rig.max_lives = rig.lives
+	if match_mode == "teams" and not CTTour.active:
+		# (Two players: the two of you against the AI.)
+		rig.team = (0 if is_human else 1) if people == 2 else (0 if i % 2 == 0 else 1)
+	rig.wrecked_by.connect(_on_wrecked.bind(c))
+	rig.special_fired.connect(func(n): _on_special(c, n))
+	if c.bot:
+		var ai := BattleAI.new()
+		ai.name = "BattleAI"
+		ai.skill = skill
+		c.add_child(ai)
+	if not (is_human and people == 1):
+		_tag(c)
+	cars.append(c)
+	return c
+
+
 var humans := 1
+## The Connecticut Tour's director (waves, Shen, the bosses, its results)
+## when this round is a tour level (CTTour.active), else null.
+var tour: TourDirector
 var _split: BattleSplit
 var _watching: Array[int] = []    # split screen: which car each player's view follows
 var _spawns: Array[Node3D] = []
@@ -278,6 +303,8 @@ func _physics_process(delta: float) -> void:
 			for c in cars:
 				c.controls_enabled = true
 				(c.battle as BattleRig).invulnerable = false
+			if tour:
+				tour.on_start()
 		return
 	for c in _tags:
 		var t: Array = _tags[c]
@@ -371,6 +398,10 @@ func _on_wrecked(by: Node, source: String, c: RCCar) -> void:
 			bh.message("WRECKED %s!" % who.to_upper(), "", PRUI.AMBER, 1.2)
 	if not rig.out:
 		get_tree().create_timer(2.6, false).timeout.connect(_revive.bind(c))
+	if tour:
+		tour.on_wrecked(c, by, source)
+		_update_left()
+		return
 	_update_left()
 	# Is it over?
 	var left := _in_round()
@@ -406,6 +437,9 @@ func _revive(c: RCCar) -> void:
 
 
 func _update_left() -> void:
+	if tour:
+		hud.set_left(tour.enemies_left())
+		return
 	var left := _in_round()
 	if humans == 1:
 		var enemies := 0
@@ -424,7 +458,8 @@ func _finisher_name(source: String) -> String:
 		"not_today": "Not Today", "spikes": "Downtime", "fridge": "Fridge Is Open", "cane": "Old Man Speech", "heart": "Black Heart",
 		"psychic": "Psychic Slam", "turret": "Funded Chaos", "bee": "Honey Bee", "hopper": "Hopper Drone",
 		"tornado": "Tornado", "ram": "a ram", "fall": "a fall", "drop": "the drop", "landing": "a hard landing",
-		"hazard": "the arena"}.get(source, source)
+		"hazard": "the arena", "ricochet": "ricochet missile", "boss": "a boss attack", "collapse": "the roof coming down",
+		"prop": "flying debris"}.get(source, source)
 
 
 func _finish(alive: Array[RCCar]) -> void:
@@ -459,6 +494,22 @@ func _finish(alive: Array[RCCar]) -> void:
 		_play("finish_win" if won else "finish", -2.0)
 		if won and not autopilot:
 			_record_win()
+
+
+## The Connecticut Tour: the level's won (every enemy out) or lost (you're
+## out of lives). The director records it and shows the results.
+func end_tour(won: bool, text: String, sub_text := "") -> void:
+	if over:
+		return
+	running = false
+	over = true
+	_end_t = 3.2
+	for c in cars:
+		(c.battle as BattleRig).invulnerable = true
+	result = "win" if won else "lose"
+	winner = player if won else null
+	hud.message(text, sub_text, PRUI.ORANGE if won else Color(1, 0.35, 0.25), 3.0)
+	_play("finish_win" if won else "finish", -2.0)
 
 
 func _spectate(dir: int) -> void:
@@ -544,6 +595,9 @@ func placings() -> Array[RCCar]:
 
 
 func _results() -> void:
+	if tour:
+		_overlay = tour.show_results()
+		return
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
@@ -591,7 +645,7 @@ func _results() -> void:
 
 
 func _pause_menu() -> void:
-	var m := ModePause.open(self, "Restart the round", "Battlesville", "res://scenes/battle_select.tscn", [["Back on your wheels", func():
+	var m := ModePause.open(self, "Restart the level" if tour else "Restart the round", "Connecticut Tour" if tour else "Battlesville", "res://scenes/battle_tour.tscn" if tour else "res://scenes/battle_select.tscn", [["Back on your wheels", func():
 		for c in get_tree().get_nodes_in_group("human_cars"):
 			var rig: Node = (c as RCCar).battle
 			if rig and not bool(rig.get("wrecked")):

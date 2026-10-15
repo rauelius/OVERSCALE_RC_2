@@ -337,7 +337,9 @@ func _update_fade(focus: Vector3, cam: Vector3) -> void:
 	for x in range(c0.x, c1.x + 1):
 		for z in range(c0.y, c1.y + 1):
 			for g in _grid.get(Vector2i(x, z), []):
-				if seen.has(g):
+				# (Something broken and freed since the grid was made: the
+				# Connecticut Tour's props.)
+				if not is_instance_valid(g) or seen.has(g):
 					continue
 				seen[g] = true
 				_test(g, a, b, seg)
@@ -349,7 +351,8 @@ func _update_fade(focus: Vector3, cam: Vector3) -> void:
 		if not _seg_hits_box(inv * a, inv * b, box):
 			continue
 		for g in _mover_groups[mover][1]:
-			_test(g, a, b, seg)
+			if is_instance_valid(g):
+				_test(g, a, b, seg)
 
 
 func _test(g: GeometryInstance3D, a: Vector3, b: Vector3, seg: AABB) -> void:

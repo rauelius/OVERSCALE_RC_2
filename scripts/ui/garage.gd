@@ -139,8 +139,10 @@ func _ready() -> void:
 		music.add_menu_sounds(self)
 
 
-## The paints to cycle through for a car: its factory colours, then the
-## custom swatches. Index 0 is the car's own colour (saved as "no paint").
+## The paints to cycle through for a car: its factory colours, the custom
+## swatches, then the Connecticut Tour paints it's earned (CTTour: a level
+## won without losing a life in this car). Index 0 is the car's own colour
+## (saved as "no paint").
 func _paints_for(c: Dictionary) -> Array:
 	var out: Array = [Color(0, 0, 0, 0)]
 	var factory := Garage.paints_of(c)
@@ -148,6 +150,7 @@ func _paints_for(c: Dictionary) -> Array:
 		out.append(factory[k])
 	for k in range(1, PAINTS.size()):
 		out.append(PAINTS[k])
+	out.append_array(CTTour.paint_colors(str(c.id)))
 	return out
 
 
@@ -192,6 +195,9 @@ func _update_paint() -> void:
 	var what := "CUSTOM"
 	if i < factory:
 		what = "FACTORY" if factory == 1 else "FACTORY %d OF %d" % [i + 1, factory]
+	var tour := CTTour.paint_named(col) if i > 0 else ""
+	if tour != "":
+		what = "CONNECTICUT TOUR: " + tour.to_upper()
 	_paint_label.text = "PAINT: " + what + ("   (X TO CHANGE)" if _shown in _mine else "")
 
 

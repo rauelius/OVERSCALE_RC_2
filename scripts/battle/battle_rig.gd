@@ -25,8 +25,8 @@ signal damaged(amount: float, by: Node)
 signal wrecked_by(by: Node, source: String)
 signal special_fired(name: String)
 
-const WEAPONS := ["missile", "homing", "mine", "rear"]
-const NAMES := {"missile": "MISSILE", "homing": "HOMING ROCKET", "mine": "MINE", "rear": "REAR MISSILE"}
+const WEAPONS := ["missile", "homing", "mine", "rear", "ricochet"]
+const NAMES := {"missile": "MISSILE", "homing": "HOMING ROCKET", "mine": "MINE", "rear": "REAR MISSILE", "ricochet": "RICOCHET MISSILE"}
 ## Battle-only handling per driver (the doc's car descriptions): armor
 ## (damage taken x), speed x, mass x.
 const BUILD := {
@@ -44,7 +44,9 @@ var team := -1
 ## When last_hit_by last hit (the HUD shows who you are fighting).
 var last_hit_time := -100.0
 var wrecked := false
-var ammo := {"missile": 0, "homing": 0, "mine": 0, "rear": 0}
+## (The ricochet missile, Oct 14: the Connecticut Tour's; weapon crates
+## never hold it, so elsewhere it's never in the list.)
+var ammo := {"missile": 0, "homing": 0, "mine": 0, "rear": 0, "ricochet": 0}
 var selected := 0
 var kills := 0
 var damage_dealt := 0.0
@@ -249,6 +251,8 @@ func fire_weapon() -> void:
 			s.target = BattleFX.nearest_enemy(car, 160.0, 0.2)
 		"rear":
 			BattleShot.fire(car, "rear", car.global_position + up * 0.8 - fwd * 2.0, -fwd, 60.0)
+		"ricochet":
+			BattleShot.fire(car, "ricochet", car.global_position + up * 0.8 + fwd * 1.8, fwd, 64.0 + car.velocity.length())
 		"mine":
 			var m := BattleMine.new()
 			m.owner_car = car
@@ -274,6 +278,8 @@ func add_special(v: float) -> void:
 
 
 func heal(v: float) -> void:
+	if car.has_meta("boss"):
+		v *= armor   # (a Connecticut Tour boss: its health is in bigger points)
 	var previous := health
 	health = minf(health + v, 100.0)
 	if health > previous:
@@ -558,6 +564,10 @@ func make_invincible(seconds: float) -> void:
 func instant_wreck(by: Node, source := "instant") -> bool:
 	if wrecked or invulnerable or guard_t > 0.0:
 		return false
+	if car.has_meta("boss"):
+		# (A Connecticut Tour boss isn't wrecked outright: a big hit, a
+		# twelfth of its health.)
+		return take_damage(12.0 / maxf(armor, 0.001), by, Vector3.ZERO, source)
 	if by != null and by != car and is_instance_valid(by) and not BattleFX.is_enemy(by, car):
 		return false
 	invincible_left = 0.0

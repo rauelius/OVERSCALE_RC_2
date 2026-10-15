@@ -1,0 +1,441 @@
+class_name TourDirector
+extends Node
+## Runs a Connecticut Tour level (CTTour) inside a Battlesville arena; the
+## BattleManager adds it when the tour is on and hands it the round:
+##   the waves: the level's enemy cars come in a few at a time (CTTour
+##     LEVELS total / start / max_active), a reinforcement after each one's
+##     wrecked and every so often while there's room, from the spawn
+##     furthest from you
+##   you have CTTour.LIVES lives, they have one each; every one of them out
+##     (and the boss, on levels 4 and 8) wins the level, you out loses it
+##   Shen Viento's transmissions (text until there's a voice), the boss
+##     arriving, its health bar
+##   the level's own script, if the scene has one (group "tour_level":
+##     secrets, events, its checklist)
+##   the results: the checklist, what it unlocked, next / retry / the map
+
+const REINFORCE_DELAY := 2.5      # after a wreck, seconds till the next car comes in
+const REINFORCE_EVERY := 28.0     # and every this many seconds while there's room
+const INTRO_TIME := 9.0
+
+var mgr: BattleManager
+var lvl: Dictionary
+var level_script: Node
+var to_spawn := 0                 # enemy cars still to come
+var enemies: Array[RCCar] = []
+var killed := 0
+var lives_lost := 0
+var boss: RCCar
+var boss_state := ""              # "" / "coming" / "fighting" / "down"
+var time := 0.0
+var unlocked: Array[String] = []
+var _reinforce_t := INF
+var _tick_t := REINFORCE_EVERY
+var _drivers: Array = []
+var _layer: CanvasLayer
+var _ui: Control
+var _tx: Panel
+var _tx_title: Label
+var _tx_text: Label
+var _tx_left := 0.0
+var _boss_bar: Control
+var _boss_fill: ColorRect
+var _boss_name: Label
+var _boss_phase: Label
+var _objectives: Label
+var _toast: Label
+var _toast_sub: Label
+var _toast_t := 0.0
+var _intro_skippable := false
+
+
+func setup(m: BattleManager) -> void:
+	mgr = m
+	lvl = CTTour.info()
+	to_spawn = int(lvl.total) - (mgr.cars.size() - 1)
+	for c in mgr.cars:
+		if c != mgr.player:
+			_enemy_in(c)
+	# The drivers for the cars still to come: everyone but you, round again
+	# if there are more cars than drivers.
+	for d in Roster.DRIVERS:
+		if str(d.id) != mgr.player.driver_id:
+			_drivers.append(d)
+	_drivers.shuffle()
+	_build_ui()
+	var lv := get_tree().get_nodes_in_group("tour_level")
+	if not lv.is_empty():
+		level_script = lv[0]
+		if level_script.has_method("setup"):
+			level_script.call("setup", self)
+	mgr.hud.message(str(lvl.title).to_upper(), "LEVEL %d OF %d  ·  %s  ·  destroy all %d%s  ·  %d lives" % [CTTour.level + 1, CTTour.LEVELS.size(), str(lvl.name).to_upper(), int(lvl.total), " and the boss" if str(lvl.boss) != "" else "", CTTour.LIVES], PRUI.AMBER, INTRO_TIME - 1.0)
+	transmit("SHEN VIENTO  ·  OPENING TRANSMISSION", str(lvl.intro), INTRO_TIME + 1.5)
+	_intro_skippable = true
+
+
+func intro_time() -> float:
+	return INTRO_TIME
+
+
+func on_start() -> void:
+	_intro_skippable = false
+	_reinforce_t = INF
+	_tick_t = REINFORCE_EVERY
+	if level_script and level_script.has_method("on_start"):
+		level_script.call("on_start")
+
+
+## Where an extra car starts (more cars than the arena's corner spawns):
+## the open nav point furthest from everyone, facing the middle.
+func spawn_spot(_i: int) -> Transform3D:
+	return _far_spot()
+
+
+func enemy_skill() -> float:
+	var d: Array = CTTour.DIFF[CTTour.difficulty()]
+	return clampf(float(lvl.get("skill", 0.6)) + float(d[0]) + randf_range(-0.04, 0.06), 0.3, 1.0)
+
+
+func enemies_left() -> int:
+	var n := to_spawn
+	for c in enemies:
+		if is_instance_valid(c) and not (c.battle as BattleRig).out:
+			n += 1
+	if str(lvl.get("boss", "")) != "" and boss_state != "down":
+		n += 1 if boss == null else 0
+	return n
+
+
+func _enemy_in(c: RCCar) -> void:
+	enemies.append(c)
+	var rig := c.battle as BattleRig
+	rig.armor *= float((CTTour.DIFF[CTTour.difficulty()] as Array)[1])
+
+
+func _active() -> int:
+	var n := 0
+	for c in enemies:
+		if is_instance_valid(c) and not (c.battle as BattleRig).out:
+			n += 1
+	return n
+
+
+# ------------------------------------------------------------ the round
+func _physics_process(delta: float) -> void:
+	if mgr == null:
+		return
+	_tick_ui(delta)
+	if not mgr.running:
+		if _intro_skippable and mgr._countdown > 3.0 and Input.is_action_just_pressed("ui_accept"):
+			mgr._countdown = 3.0
+			_tx_left = minf(_tx_left, 0.5)
+		return
+	time += delta
+	if to_spawn > 0:
+		_tick_t -= delta
+		_reinforce_t -= delta
+		if (_reinforce_t <= 0.0 or _tick_t <= 0.0) and _active() < int(lvl.max_active):
+			_reinforce_t = INF
+			_tick_t = REINFORCE_EVERY
+			_reinforce()
+
+
+func _reinforce() -> void:
+	if to_spawn <= 0:
+		return
+	to_spawn -= 1
+	# A driver who isn't out there now (any, if they all are).
+	var busy := {}
+	for e in enemies:
+		if is_instance_valid(e) and not (e.battle as BattleRig).out:
+			busy[e.driver_id] = true
+	var d: Dictionary = _drivers[(killed + to_spawn) % _drivers.size()]
+	for k in _drivers.size():
+		var cand: Dictionary = _drivers[(killed + to_spawn + k) % _drivers.size()]
+		if not busy.has(str(cand.id)):
+			d = cand
+			break
+	var c := mgr._build_car(mgr.cars.size(), false, d, _far_spot(), 1, enemy_skill())
+	_enemy_in(c)
+	var rig := c.battle as BattleRig
+	rig.invulnerable = false
+	rig.guard_t = 2.0
+	mgr.hud.feed("%s JOINS THE FIGHT" % str(c.get_meta("driver_name")).to_upper(), PRUI.AMBER)
+	BattleFX.boom(c.get_parent(), c.global_position + Vector3.UP, 3.0, Color(0.6, 0.8, 1.0))
+	mgr._update_left()
+
+
+## A spot away from everyone: a corner spawn or a nav point, on open floor
+## (not in a tour level's hidden rooms: nav points with meta "no_spawn").
+func _far_spot() -> Transform3D:
+	var spots: Array[Vector3] = []
+	for m in get_tree().get_nodes_in_group("battle_spawn"):
+		spots.append((m as Node3D).global_position)
+	for m in get_tree().get_nodes_in_group("battle_nav"):
+		if not (m as Node).get_meta("no_spawn", false):
+			spots.append((m as Node3D).global_position + Vector3.UP * 0.6)
+	var mid := Vector3.ZERO
+	for p in spots:
+		mid += p
+	mid /= maxf(spots.size(), 1)
+	var best := Vector3.ZERO
+	var bs := -INF
+	for p in spots:
+		var near := INF
+		for c in mgr.cars:
+			if (c.battle as BattleRig).out:
+				continue
+			near = minf(near, c.global_position.distance_to(p) * (1.6 if c == mgr.player else 1.0))
+		var score := near + randf() * 6.0
+		if score > bs:
+			bs = score
+			best = p
+	var f := mid - best
+	f.y = 0.0
+	if f.length() < 0.5:
+		f = Vector3.FORWARD
+	return Transform3D(Basis.looking_at(f.normalized(), Vector3.UP), best)
+
+
+func on_wrecked(c: RCCar, by: Node, source: String) -> void:
+	var rig := c.battle as BattleRig
+	if c == mgr.player:
+		lives_lost += 1
+		if rig.out:
+			mgr.end_tour(false, "OUT OF LIVES", "%s wins this one" % str(lvl.name))
+		return
+	if not rig.out:
+		return
+	if c == boss:
+		boss_state = "down"
+		_boss_bar.visible = false
+		if level_script and level_script.has_method("on_boss_down"):
+			level_script.call("on_boss_down")
+		mgr.end_tour(true, "%s DEFEATED!" % str(CTTour.BOSSES[lvl.boss].name).to_upper(), "")
+		return
+	killed += 1
+	if level_script and level_script.has_method("on_enemy_out"):
+		level_script.call("on_enemy_out", c, by, source)
+	if to_spawn > 0:
+		_reinforce_t = minf(_reinforce_t, REINFORCE_DELAY)
+		_tick_t = maxf(_tick_t, REINFORCE_DELAY)
+		return
+	if _active() > 0:
+		return
+	# Every regular car's out.
+	if str(lvl.get("boss", "")) != "" and boss_state == "":
+		boss_state = "coming"
+		get_tree().create_timer(3.0, false).timeout.connect(_boss_arrives)
+		mgr.hud.message("...", "", Color.WHITE, 2.0)
+		return
+	mgr.end_tour(true, "LEVEL CLEAR!", "every opponent's out")
+
+
+# ------------------------------------------------------------ the bosses
+func _boss_arrives() -> void:
+	if mgr.over:
+		return
+	var b: Dictionary = CTTour.BOSSES[lvl.boss]
+	var d: Dictionary = Roster.DRIVERS[Roster.index_of(str(b.driver))].duplicate()
+	d["first"] = str(b.name)
+	d["last"] = ""
+	var c := mgr._build_car(mgr.cars.size(), false, d, _far_spot(), 1, clampf(enemy_skill() + 0.15, 0.6, 1.0))
+	c.name = "Boss"
+	boss = c
+	boss_state = "fighting"
+	var tb := TourBoss.new()
+	tb.name = "TourBoss"
+	tb.kind = str(lvl.boss)
+	tb.director = self
+	c.add_child(tb)
+	(c.battle as BattleRig).invulnerable = false
+	(c.battle as BattleRig).guard_t = 2.5
+	_boss_bar.visible = true
+	_boss_name.text = "%s  ·  %s" % [str(b.name).to_upper(), str(b.vehicle).to_upper()]
+	transmit(str(b.name).to_upper(), str(b.intro), 9.0)
+	mgr.hud.message(str(b.name).to_upper(), str(b.vehicle), Color(1, 0.35, 0.25), 2.6)
+	mgr._update_left()
+
+
+func boss_phase(text: String) -> void:
+	_boss_phase.text = text
+	mgr.hud.message(text, "", Color(1, 0.5, 0.2), 1.8)
+
+
+# ------------------------------------------------------------ the HUD
+func _build_ui() -> void:
+	_layer = CanvasLayer.new()
+	_layer.layer = 5
+	add_child(_layer)
+	_ui = Control.new()
+	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer.add_child(_ui)
+	# Shen's transmissions: a panel low in the middle.
+	_tx = PRUI.panel(_ui, Rect2(470, 560, 660, 196), Color(0.05, 0.03, 0.06, 0.9), Color(0.75, 0.35, 1.0, 0.7), PRUI.SKEW)
+	_tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tx_title = PRUI.label(_tx, "", 18, "heavy", Color(0.85, 0.6, 1.0))
+	_tx_title.position = Vector2(26, 10)
+	_tx_text = PRUI.label(_tx, "", 19, "medium", Color.WHITE)
+	_tx_text.position = Vector2(26, 38)
+	_tx_text.size = Vector2(610, 150)
+	_tx_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tx.visible = false
+	# The boss's health, under the opponents-left count.
+	_boss_bar = Control.new()
+	_boss_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_bar.offset_left = -340
+	_boss_bar.offset_right = 340
+	_boss_bar.offset_top = 64
+	_boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_boss_bar)
+	_boss_name = PRUI.label(_boss_bar, "", 20, "display", Color(1, 0.4, 0.3))
+	_boss_name.position = Vector2(4, 0)
+	_boss_phase = PRUI.label(_boss_bar, "", 16, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	_boss_phase.position = Vector2(300, 4)
+	_boss_phase.size = Vector2(376, 22)
+	var back := ColorRect.new()
+	back.color = Color(0.05, 0.05, 0.06, 0.85)
+	back.position = Vector2(0, 28)
+	back.size = Vector2(680, 18)
+	_boss_bar.add_child(back)
+	_boss_fill = ColorRect.new()
+	_boss_fill.color = Color(0.9, 0.18, 0.12)
+	_boss_fill.position = Vector2(2, 30)
+	_boss_fill.size = Vector2(676, 14)
+	_boss_bar.add_child(_boss_fill)
+	_boss_bar.visible = false
+	# The level's objectives (supports 1/3, batteries 2/3...), left.
+	_objectives = PRUI.label(_ui, "", 18, "heavy", Color(1, 1, 1, 0.85))
+	_objectives.position = Vector2(26, 300)
+	_objectives.size = Vector2(420, 200)
+	# Secrets and unlocks: a line under the boss bar.
+	_toast = PRUI.label(_ui, "", 34, "display", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
+	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_toast.offset_left = -600
+	_toast.offset_right = 600
+	_toast.offset_top = 118
+	_toast_sub = PRUI.label(_ui, "", 20, "heavy", Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+	_toast_sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_toast_sub.offset_left = -600
+	_toast_sub.offset_right = 600
+	_toast_sub.offset_top = 160
+
+
+## Shen (or a boss) talking: the panel for `seconds`.
+func transmit(title: String, text: String, seconds := 7.0) -> void:
+	_tx_title.text = title
+	_tx_text.text = "\"%s\"" % text
+	_tx.visible = true
+	_tx.modulate.a = 1.0
+	_tx_left = seconds
+
+
+## A secret found, an event, an unlock: a line at the top for a few seconds.
+func toast(text: String, sub := "", seconds := 3.5) -> void:
+	_toast.text = text
+	_toast_sub.text = sub
+	_toast_t = seconds
+	_toast.modulate.a = 1.0
+	_toast_sub.modulate.a = 1.0
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.call("play_sfx", "item_pickup", 0.0)
+
+
+func set_objectives(lines: Array) -> void:
+	_objectives.text = "\n".join(lines)
+
+
+func _tick_ui(delta: float) -> void:
+	if _tx_left > 0.0:
+		_tx_left -= delta
+		_tx.modulate.a = clampf(_tx_left / 0.5, 0.0, 1.0)
+		if _tx_left <= 0.0:
+			_tx.visible = false
+	if _toast_t > 0.0:
+		_toast_t -= delta
+		var a := clampf(_toast_t / 0.5, 0.0, 1.0)
+		_toast.modulate.a = a
+		_toast_sub.modulate.a = a
+	if boss and is_instance_valid(boss) and _boss_bar.visible:
+		var r := boss.battle as BattleRig
+		_boss_fill.size.x = 676.0 * clampf(r.health / 100.0, 0.0, 1.0)
+
+
+# ------------------------------------------------------------ the results
+## The results panel (after the win or the loss). Returns its root.
+func show_results() -> Control:
+	var won := mgr.result == "win"
+	if won:
+		var car_id := str(Garage.CARS[maxi(Garage.selected, 0)].id)
+		unlocked = CTTour.won(CTTour.level, car_id, lives_lost, time)
+		if level_script and level_script.has_method("on_won"):
+			for line in level_script.call("on_won"):
+				unlocked.append(str(line))
+	_tx.visible = false
+	_boss_bar.visible = false
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(root)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.6)
+	root.add_child(dim)
+	var p := PRUI.panel(root, Rect2(300, 70, 1000, 740), PRUI.PANEL, PRUI.ORANGE, 0.0)
+	var head := PRUI.label(p, "LEVEL CLEAR" if won else "DEFEATED", 64, "display", PRUI.ORANGE if won else Color(1, 0.35, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
+	head.size = Vector2(1000, 80)
+	head.position = Vector2(0, 14)
+	var mins := int(time) / 60
+	var line := "CONNECTICUT TOUR  ·  LEVEL %d  ·  %s  \"%s\"  ·  %d:%02d  ·  %s" % [CTTour.level + 1, str(lvl.name).to_upper(), str(lvl.title), mins, int(time) % 60, CTTour.difficulty().to_upper()]
+	var s := PRUI.label(p, line, 19, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	s.size = Vector2(1000, 28)
+	s.position = Vector2(0, 92)
+	# The checklist.
+	var y := 140.0
+	var rows: Array = [["Destroy all %d opponents%s" % [int(lvl.total), " and %s" % str(CTTour.BOSSES[lvl.boss].name) if str(lvl.boss) != "" else ""], won]]
+	if level_script and level_script.has_method("checklist"):
+		rows.append_array(level_script.call("checklist"))
+	rows.append(["Win without losing a life: %s paint" % str(CTTour.PAINTS[lvl.paint].name), won and lives_lost == 0])
+	for r in rows:
+		var ok: bool = r[1]
+		var mark := PRUI.label(p, "✓" if ok else "·", 30, "display", Color(0.4, 1.0, 0.45) if ok else PRUI.DIM)
+		mark.position = Vector2(70, y - 4)
+		var t := PRUI.label(p, str(r[0]), 24, "heavy", Color.WHITE if ok else Color(1, 1, 1, 0.6))
+		t.position = Vector2(118, y)
+		y += 40.0
+	y += 10.0
+	var stats := PRUI.label(p, "Wrecked %d   ·   lives lost %d   ·   damage dealt %d" % [(mgr.player.battle as BattleRig).kills, lives_lost, int((mgr.player.battle as BattleRig).damage_dealt)], 20, "heavy", PRUI.DIM)
+	stats.position = Vector2(70, y)
+	y += 44.0
+	for u in unlocked:
+		var l := PRUI.label(p, u, 26, "display", PRUI.AMBER)
+		l.position = Vector2(70, y)
+		y += 36.0
+	if won and str(lvl.get("outro", "")) != "":
+		var o := PRUI.label(p, "SHEN VIENTO: \"%s\"" % str(lvl.outro), 18, "medium", Color(0.88, 0.75, 1.0))
+		o.position = Vector2(70, maxf(y + 6.0, 520.0))
+		o.size = Vector2(860, 100)
+		o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := HBoxContainer.new()
+	row.position = Vector2(80, 650)
+	row.add_theme_constant_override("separation", 24)
+	p.add_child(row)
+	var first: Button = null
+	if won and CTTour.level + 1 < CTTour.LEVELS.size():
+		var nxt := PRUI.menu_button(row, "Next: " + str(CTTour.LEVELS[CTTour.level + 1].name), 400.0)
+		nxt.pressed.connect(func():
+			CTTour.begin(CTTour.level + 1)
+			get_tree().change_scene_to_file(CTTour.scene_of(CTTour.level)))
+		first = nxt
+	var again := PRUI.menu_button(row, "Retry", 200.0)
+	again.pressed.connect(func(): get_tree().reload_current_scene())
+	if first == null:
+		first = again
+	var out := PRUI.menu_button(row, "Tour map", 240.0)
+	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/battle_tour.tscn"))
+	first.grab_focus()
+	return root

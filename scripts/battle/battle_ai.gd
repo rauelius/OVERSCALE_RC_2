@@ -44,8 +44,16 @@ func _ready() -> void:
 	car = get_parent() as RCCar
 	_rng.randomize()
 	_strafe = 1.0 if _rng.randf() < 0.5 else -1.0
+	rebuild_nav()
+
+
+## The arena's route graph (nav points and the links between them), and
+## the lethal zones. Again when the arena changes (a Connecticut Tour
+## level opening a new way through).
+func rebuild_nav() -> void:
+	_nav.clear()
+	_links.clear()
 	_lethal.assign(get_tree().get_nodes_in_group("battle_lethal"))
-	# The arena's route graph (nav points and the links between them).
 	var ids := {}
 	var nodes := get_tree().get_nodes_in_group("battle_nav")
 	for m in nodes:

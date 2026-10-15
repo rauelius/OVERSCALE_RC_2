@@ -18,6 +18,7 @@ var turn_rate := 0.0       # radians a second toward the target
 var ghost := false         # through walls
 var life := 3.0
 var drop := 0.0            # gravity on it
+var bounces := 0           # ricochets left off walls (the ricochet missile)
 var _age := 0.0
 var _model: Node3D
 
@@ -64,6 +65,14 @@ static func fire(owner: Node3D, kind_: String, from: Vector3, dir: Vector3, spee
 			s.life = 7.0
 			s.turn_rate = 1.9
 			s.ghost = true
+		"ricochet":
+			# The Connecticut Tour's ricochet missile: bounces off walls and
+			# cover (three times), then blows up on the next thing it hits.
+			s.damage = 20.0
+			s.splash = 4.5
+			s.knock = 11.0
+			s.life = 5.0
+			s.bounces = 3
 	# A car with homing on (Chase's AIM-BOT): whatever it fires homes in on
 	# the enemy it's fired at, and hits harder.
 	var orig: Node = owner.get("battle")
@@ -241,6 +250,14 @@ func _physics_process(delta: float) -> void:
 	if first_car != null:
 		_hit_car(first_car, from + seg * first_t)
 		return
+	if not hit.is_empty() and bounces > 0 and not (hit.collider as Object).has_method("battle_hit"):
+		# Off the wall: mirrored about its face, on from where it hit.
+		bounces -= 1
+		var n: Vector3 = hit.normal
+		vel = vel.bounce(n)
+		global_position = (hit.position as Vector3) + n * 0.3
+		_spark(hit.position)
+		return
 	if not hit.is_empty():
 		var at: Vector3 = hit.position
 		if splash > 0.0:
@@ -280,6 +297,7 @@ func _explode(at: Vector3, direct: Node3D = null) -> void:
 		away.y = 0.0
 		away = away.normalized() if away.length() > 0.1 else Vector3.ZERO
 		BattleFX.hurt(car, damage * 0.6 * k * (0.5 if car == owner_car else 1.0), owner_car, (away + Vector3.UP * 0.5) * knock * k, kind)
+	BattleFX.blast_props(get_tree(), at, splash, damage, owner_car)
 	BattleFX.boom(get_parent(), at, splash, Color(1.0, 0.55, 0.15) if kind != "ghost" else Color(0.5, 0.95, 1.0))
 
 

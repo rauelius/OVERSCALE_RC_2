@@ -72,6 +72,16 @@ func is_locked(index: int) -> bool:
 	return not Edition.level_allowed(art, str(entries[index].id))
 
 
+## The tag on a locked card (a mode can lock levels its own way).
+func lock_text(_index: int) -> String:
+	return "FULL GAME"
+
+
+## The detail line for a locked level.
+func lock_info(_index: int) -> String:
+	return "In the full game."
+
+
 func logo_of(id: String) -> Texture2D:
 	var p := "res://assets/ui/%s/logos/%s.png" % [art, id]
 	return load(p) if ResourceLoader.exists(p) else null
@@ -201,7 +211,7 @@ func _make_card(parent: Node, index: int) -> Button:
 	var num := PRUI.label(b, str(index + 1), 16, "display", PRUI.AMBER)
 	num.position = Vector2(10, 4)
 	if not built:
-		PRUI.tab(b, "FULL GAME" if is_locked(index) else "COMING SOON", Vector2(CARD.x - 124, CARD.y - 30), 13)
+		PRUI.tab(b, lock_text(index) if is_locked(index) else "COMING SOON", Vector2(CARD.x - 124, CARD.y - 30), 13)
 	b.pressed.connect(func(): _try_start(index))
 	b.focus_entered.connect(func(): _show(index))
 	return b
@@ -257,9 +267,9 @@ func _show(index: int) -> void:
 	_logo.modulate = Color.WHITE if built else Color(0.6, 0.6, 0.65)
 	_name.text = str(e.name).to_upper()
 	_sub.text = str(e.get("sub", ""))
-	_info.text = str(e.get("info", "")) if built else ("In the full game." if is_locked(index) else "In the works.")
+	_info.text = str(e.get("info", "")) if built else (lock_info(index) if is_locked(index) else "In the works.")
 	_count.text = "%d OF %d" % [index + 1, entries.size()]
-	_go.text = "PRESS A TO START  »" if built else ("IN THE FULL GAME" if is_locked(index) else "COMING SOON")
+	_go.text = "PRESS A TO START  »" if built else (("IN THE FULL GAME" if lock_text(index) == "FULL GAME" else lock_text(index)) if is_locked(index) else "COMING SOON")
 
 
 func _try_start(index: int) -> void:

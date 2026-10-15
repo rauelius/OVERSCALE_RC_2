@@ -17,6 +17,7 @@ const ARENAS := [
 
 
 func setup() -> void:
+	CTTour.stop()   # (Arenas: never a tour level)
 	title = "BATTLESVILLE"
 	tagline = "FOUR CARS. NO RESPAWNS. LAST ONE RUNNING WINS."
 	art = "battle"

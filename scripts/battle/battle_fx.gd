@@ -31,7 +31,22 @@ static func blast(tree: SceneTree, pos: Vector3, radius: float, amount: float, k
 		away = away.normalized() if away.length() > 0.1 else Vector3.ZERO
 		var push := (away + Vector3.UP * 0.6) * knock * k
 		hurt(car, amount * k * (0.5 if car == owner_car else 1.0), owner_car, push, source)
+	blast_props(tree, pos, radius, amount, owner_car)
 	boom(tree.current_scene if tree.current_scene else tree.root, pos, radius)
+
+
+## Breakable things in the blast (group battle_props, the Connecticut
+## Tour's: carts, boxes, skylights, supports...): each takes the blast's
+## damage, less further out (battle_blast(amount, by)).
+static func blast_props(tree: SceneTree, pos: Vector3, radius: float, amount: float, owner_car: Node) -> void:
+	for p in tree.get_nodes_in_group("battle_props"):
+		var n := p as Node3D
+		if n == null or not n.has_method("battle_blast"):
+			continue
+		var d := n.global_position.distance_to(pos) - float(n.get_meta("radius", 1.0))
+		if d > radius:
+			continue
+		n.call("battle_blast", amount * (1.0 - clampf(d / radius, 0.0, 1.0) * 0.6), owner_car)
 
 
 ## The look and sound of an explosion.

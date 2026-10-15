@@ -131,3 +131,6 @@ func _on_body(b: Node) -> void:
 	_wait = float(RESPAWN[kind])
 	_model.visible = false
 	Weapons.play_at(get_parent(), global_position, "item_pickup", -2.0)
+	if get_meta("once", false):
+		# (Dropped by something broken, Connecticut Tour: one-time.)
+		queue_free()

@@ -25,6 +25,7 @@ static var _last_main := 0
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Players.lock_menus_to(null)
+	CTTour.stop()
 	DisplayServer.window_set_title("Pocket Racing - Demo" if is_demo() else "Pocket Racing (Early Access)")
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
@@ -192,6 +193,13 @@ func _sub(which: String, main_index: int) -> void:
 		"battle":
 			_sub_title.text = "BATTLESVILLE"
 			_add("Arenas", func(): _go_drivers("battle"), _col)
+			# The Connecticut Tour (Oct 14, Rauel): one player through the
+			# eight arenas (scripts/battle/tour/). Early Access only.
+			if not is_demo():
+				_add("Connecticut Tour", func():
+					RaceSetup.mode = "battle_tour"
+					Players.solo()
+					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"soccar":
 			_sub_title.text = "SOC-CAR"
 			_add("Matches", func():

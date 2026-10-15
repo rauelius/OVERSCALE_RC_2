@@ -279,7 +279,7 @@ func _process(delta: float) -> void:
 	_lives.text = ("LIVES %d" % rig.lives) if rig.max_lives > 1 else ""
 	var w := rig.current_weapon()
 	_weapon.text = (str(BattleRig.NAMES[w]) + "  x%d" % int(rig.ammo[w])) if w != "" else "GUN ONLY"
-	_weapon_icon.texture = _icons.get(w if w != "" else "gun", null)
+	_weapon_icon.texture = _icons.get(w if w != "" else "gun", _icons.get("missile", null))
 	var parts: Array[String] = []
 	for k in BattleRig.WEAPONS:
 		var n := int(rig.ammo[k])
