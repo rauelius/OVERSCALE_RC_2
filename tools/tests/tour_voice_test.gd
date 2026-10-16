@@ -81,7 +81,7 @@ func _files() -> void:
 		var l := f.get_line()
 		if l.contains("\t"):
 			lines[l.get_slice("\t", 0)] = l.get_slice("\t", 1)
-	check(lines.size() == 106, "the script: %d lines (106)" % lines.size())
+	check(lines.size() == 107, "the script: %d lines (107)" % lines.size())
 	var ids: Array = lines.keys() + FX
 	var bad: Array = []
 	var total := 0.0

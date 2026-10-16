@@ -91,13 +91,12 @@ const LEVELS := [
 		"tour_scene": "res://scenes/battle/tour/heitmann.tscn", "scene": "res://scenes/battle/heitmann.tscn",
 		"intro": [["shen_heitmann_intro_01", "Welcome, my dear contestant, to the Ward-Heitmann House. Quite the historic little place, isn't it? Hundreds of years of Connecticut history, and now the site of something truly extraordinary."],
 			["shen_heitmann_intro_02", "You've survived my sister, destroyed dozens of vehicles, and made an absolute mess of my beautiful state."],
-			["shen_heitmann_intro_03", "I promised the winner one wish. Anything your heart desires. Power, fortune, revenge, fame. The possibilities are endless."],
+			["shen_heitmann_intro_03", "I promised the winner my chair. One year at the head of El Viento Technics. Every server, every satellite, every studio. The keys to the whole kingdom."],
 			["shen_heitmann_intro_04", "There is, however, one final requirement."],
 			["shen_heitmann_intro_05", "You'll have to take it from me."]],
 		"outro": [["shen_ending_01", "Well played."],
 			["shen_ending_02", "You destroyed my finest machine. You beat my sister. You survived every ridiculous deathtrap I could dream up. And against all reasonable expectations, you actually won."],
-			["shen_ending_03", "A promise is a promise."],
-			["shen_ending_04", "You've earned your wish."]]},
+			["shen_ending_03", "A promise is a promise. One year at the head of El Viento Technics. Here. The keys are yours."]]},
 ]
 
 ## The bosses (stand-ins until their own models exist, Rauel Oct 14: a
@@ -113,19 +112,28 @@ const BOSSES := {
 		"defeat": [["eliza_fx_wreck_01", "No, no, not Mr. Lumpy! This is your fault, Shen!"],
 			["eliza_defeat_01", "No, no, not Mr. Lumpy! This is your fault, Shen!"]],
 		"phases": [[0.65, "TURN UP THE HEAT"], [0.30, "IT'S COFFEE TIME"]], "first_phase": "THE COOKOUT"},
-	"shen": {"name": "Shen Viento", "vehicle": "Overlord", "stand_in": "snakes_car", "driver": "snakes", "hp": 540.0,
-		"intro": [["shen_boss_intro_01", "There you are. The last survivor. I must admit, you've been entertaining. My sister couldn't stop you. My competitors couldn't stop you. Even my beautiful machines have failed."],
+	# (Oct 16, Rauel: the final boss is LORD SHEN, Shen's dark side, who takes
+	# over as the host steps in to play. host_intro is Shen as himself, then
+	# intro is Lord Shen, under the boss's name.)
+	"shen": {"name": "Lord Shen", "vehicle": "Overlord", "stand_in": "snakes_car", "driver": "snakes", "hp": 540.0,
+		"host_intro": [["shen_boss_intro_01", "There you are. The last survivor. I must admit, you've been entertaining. My sister couldn't stop you. My competitors couldn't stop you. Even my beautiful machines have failed."],
 			["shen_boss_intro_02", "But you see, there's one thing you've misunderstood about this tournament."],
-			["shen_boss_intro_03", "I never said the host couldn't play."],
-			["shen_boss_intro_04", "Now then. Let's find out whether you deserve your wish."]],
+			["shen_boss_intro_03", "I never said the host couldn't play."]],
+		"intro": [["shen_boss_intro_04", "No more host. Lord Shen plays now. And Lord Shen does not hand over his kingdom."]],
 		# (The Overlord blowing up: his long falling yell under it, then the line.)
 		"defeat": [["shen_fx_wreck_01", "No. No, no, no! That is absolutely NOT how this ends!"],
 			["shen_boss_defeat_01", "No. No, no, no! That is absolutely NOT how this ends!"]],
 		"phases": [[0.70, "PHASE 2"], [0.45, "PHASE 3"], [0.20, "CHECKMATE"]], "first_phase": "THE WELCOME COMMITTEE"},
 }
 
-## After the Level 8 ending (its "outro": shen_ending_01..04): the stinger,
-## then, with all eight license plates, the secret true ending.
+## The Level 8 ending (Oct 16, Rauel): Shen goes to hand over the keys
+## ("outro": shen_ending_01..03), Lord Shen takes over (ENDING_LORD), the
+## screen fades and Lord Shen drives off with the winner's car
+## (ENDING_CARD), then the stinger, then, with all eight license plates,
+## the secret true ending.
+const ENDING_LORD := [["shen_ending_04", "...No. Lord Shen has changed his mind."],
+	["shen_ending_05", "Lord Shen keeps what he likes. And Lord Shen likes your car."]]
+const ENDING_CARD := ["LORD SHEN DROVE OFF WITH YOUR CAR", "You won the tournament. He won the car."]
 const ENDING_STINGER := [["shen_ending_stinger_01", "You didn't really think I'd stop at one tournament, did you?"]]
 const TRUE_ENDING := [["shen_true_ending_01", "Well, Connecticut. It's been a pleasure."],
 	["shen_true_ending_02", "We've destroyed malls, missiles, monuments, mobile homes, skyscrapers, ski resorts, and one perfectly good flower festival."],

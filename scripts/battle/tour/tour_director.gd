@@ -288,6 +288,8 @@ func _boss_arrives() -> void:
 	(c.battle as BattleRig).guard_t = 2.5
 	_boss_bar.visible = true
 	_boss_name.text = "%s  ·  %s" % [str(b.name).to_upper(), str(b.vehicle).to_upper()]
+	if b.has("host_intro"):
+		speech("SHEN VIENTO", b.host_intro, 3.0)
 	speech(str(b.name).to_upper(), b.intro, 9.0)
 	mgr.hud.message(str(b.name).to_upper(), str(b.vehicle), Color(1, 0.35, 0.25), 2.6)
 	mgr._update_left()
@@ -539,7 +541,16 @@ func show_results() -> Control:
 	if won:
 		var parts: Array = (lvl.get("outro", []) as Array).duplicate()
 		if str(lvl.id) == "heitmann":
-			parts.append_array(CTTour.ENDING_STINGER)
+			# The ending (Oct 16, Rauel): Shen goes to hand over the keys,
+			# Lord Shen takes over, the screen fades and he drives off with
+			# your car; then the stinger (and the true ending).
+			speech("SHEN VIENTO", parts, 2.0)
+			speech("LORD SHEN", CTTour.ENDING_LORD, 2.5)
+			voice.line_started.connect(func(id: String):
+				if id == "ending_card":
+					_ending_card())
+			speech("", [["ending_card", "", ENDING_CARD_TIME]], 0.0)
+			parts = (CTTour.ENDING_STINGER as Array).duplicate()
 			if CTTour.plates() >= 8:
 				parts.append_array(CTTour.TRUE_ENDING)
 		if not parts.is_empty():
@@ -563,3 +574,34 @@ func show_results() -> Control:
 	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/battle_tour.tscn"))
 	first.grab_focus()
 	return root
+
+
+## The Level 8 ending's last beat (Oct 16, Rauel: "fade out and we see Lord
+## Shen running off with the winner's RC car"): the screen fades to black
+## over the results, the card says what happened, then it fades back.
+## Text only until Shen has a model of his own to do it on screen.
+const ENDING_CARD_TIME := 6.0
+
+func _ending_card() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 1)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.modulate.a = 0.0
+	layer.add_child(dim)
+	var title := PRUI.label(dim, str(CTTour.ENDING_CARD[0]), 54, "display", Color(0.78, 0.55, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+	title.set_anchors_preset(Control.PRESET_CENTER)
+	title.position = Vector2(-700, -70)
+	title.size = Vector2(1400, 80)
+	var sub := PRUI.label(dim, str(CTTour.ENDING_CARD[1]), 28, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.set_anchors_preset(Control.PRESET_CENTER)
+	sub.position = Vector2(-700, 20)
+	sub.size = Vector2(1400, 50)
+	var tw := create_tween()
+	tw.tween_property(dim, "modulate:a", 0.94, 0.9)
+	tw.tween_interval(ENDING_CARD_TIME - 1.8)
+	tw.tween_property(dim, "modulate:a", 0.0, 0.9)
+	tw.tween_callback(layer.queue_free)

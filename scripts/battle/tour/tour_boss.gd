@@ -39,17 +39,17 @@ const LINES := {
 		"flame": [["eliza_attack_flame_01", "Come and get it!"]],
 		"recipe": [["eliza_attack_recipe_01", "Family recipe! Grandma Viento's finest!"]]},
 	"shen": {
-		"phases": [["shen_boss_phase_01", "You've scratched the paint. Very well. Let's take the gloves off."],
+		"phases": [["shen_boss_phase_01", "You've scratched the paint. Lord Shen is done playing nice."],
 			["shen_boss_phase_02", "Do you know how long it took me to build this? Stop. Breaking. It."],
 			["shen_boss_phase_03", "Checkmate. Well... nearly. Do hold still."]],
-		"hurt": [["shen_boss_hurt_01", "That's coming out of your prize money."],
+		"hurt": [["shen_boss_hurt_01", "That's coming out of your first paycheck."],
 			["shen_boss_hurt_02", "Do you have any idea what this paint cost?"],
 			["shen_boss_hurt_03", "Oh, you're enjoying this. How sweet."]],
 		"taunt": [["shen_boss_taunt_01", "Too slow."], ["shen_boss_taunt_02", "Did that sting? It was meant to."], ["shen_boss_taunt_03", "Tsk. Sloppy."]],
 		"grunt": [["shen_fx_hit_01", ""], ["shen_fx_hit_02", ""], ["shen_fx_hit_03", ""]],
 		"big": [["shen_fx_hit_big_01", ""]],
 		"order": [["shen_boss_order_01", "By executive order: sit down."]],
-		"grab": [["shen_boss_grab_01", "Host's privilege. I'll be taking that special."]]},
+		"grab": [["shen_boss_grab_01", "Lord's privilege. Lord Shen will be taking that special."]]},
 }
 ## A hurt line for this much damage in a moment (out of 100), a grunt for a
 ## hit of GRUNT_HIT; a taunt when they hit you for TAUNT_HIT. Hurt and taunt

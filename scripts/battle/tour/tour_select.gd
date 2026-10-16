@@ -9,7 +9,7 @@ extends ModeSelect
 
 func setup() -> void:
 	title = "CONNECTICUT TOUR"
-	tagline = "CONNECTICUT TOUR  ·  EIGHT BATTLEGROUNDS. ONE CHAMPION. ONE WISH."
+	tagline = "CONNECTICUT TOUR  ·  EIGHT BATTLEGROUNDS. ONE CHAMPION. THE KEYS TO THE KINGDOM."
 	art = "battle"
 	music_key = "bv_menu"
 	hints = [PRUI.A + ["Fight"], PRUI.X + ["Difficulty"], PRUI.B + ["Back"]]
