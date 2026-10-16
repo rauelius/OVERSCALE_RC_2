@@ -36,9 +36,82 @@ func setup() -> void:
 			"info": "Five minutes, overtime on a tie.\n%s" % song})
 
 
+## (Oct 16, Rauel: the match type was too small to notice in the corner;
+## it's now a big selector under the arena cards. Its icons go in
+## assets/ui/soccar/match/<1v1|2v2|3v3|practice>.png and
+## assets/ui/soccar/ai/<rookie|pro|all_star>.png: each chip shows its icon
+## when the file exists, the text otherwise.)
+const MATCH_ICONS := ["1v1", "2v2", "3v3", "practice"]
+const SKILL_ICONS := ["rookie", "pro", "all_star"]
+const CHIP := Vector2(170, 74)
+var _chips: Array[Panel] = []
+var _skill_chips: Array[Panel] = []
+
+
 func extra_text() -> String:
-	var m: Array = MATCHES[_match_i]
-	return "MATCH: %s  (LB / RB)    AI: %s  (X)" % [m[0], SKILLS[_skill_i][0]]
+	return ""
+
+
+func refresh_extra() -> void:
+	super.refresh_extra()
+	if _chips.is_empty():
+		_build_selector()
+	for i in _chips.size():
+		_style_chip(_chips[i], i == _match_i)
+	for i in _skill_chips.size():
+		_style_chip(_skill_chips[i], i == _skill_i)
+
+
+func _build_selector() -> void:
+	var p := PRUI.panel(self, Rect2(20, 712, 772, 136), Color(0.04, 0.04, 0.05, 0.84), Color(1, 1, 1, 0.1))
+	var h := PRUI.label(p, "MATCH", 22, "display", PRUI.AMBER)
+	h.position = Vector2(16, 6)
+	var lb := PRUI.label(p, "◀ LB", 20, "heavy", PRUI.DIM)
+	lb.position = Vector2(110, 9)
+	var rb := PRUI.label(p, "RB ▶", 20, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	rb.position = Vector2(560, 9)
+	rb.size = Vector2(200, 26)
+	for i in MATCHES.size():
+		_chips.append(_chip(p, Rect2(16 + i * (CHIP.x + 14), 40, CHIP.x, CHIP.y), str(MATCHES[i][0]), "res://assets/ui/soccar/match/%s.png" % MATCH_ICONS[i], 34,
+			func(): _match_i = i))
+	# The AI level: a row in the arena panel, above PRESS A TO START.
+	var ai_p := Control.new()
+	ai_p.position = Vector2(844, 674)
+	ai_p.size = Vector2(700, 48)
+	ai_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ai_p)
+	var ah := PRUI.label(ai_p, "AI  (X)", 22, "display", PRUI.AMBER)
+	ah.position = Vector2(0, 10)
+	for i in SKILLS.size():
+		_skill_chips.append(_chip(ai_p, Rect2(96 + i * 150, 2, 138, 44), str(SKILLS[i][0]), "res://assets/ui/soccar/ai/%s.png" % SKILL_ICONS[i], 22,
+			func():
+				_skill_i = i
+				SocManager.skill = float(SKILLS[_skill_i][1])))
+
+
+func _chip(parent: Node, r: Rect2, text: String, icon: String, fs: int, pick: Callable) -> Panel:
+	var c := Panel.new()
+	c.position = r.position
+	c.size = r.size
+	c.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(c)
+	if ResourceLoader.exists(icon):
+		PRUI.picture(c, load(icon), Rect2(6, 4, r.size.x - 12, r.size.y - 8), false)
+	else:
+		var l := PRUI.label(c, text, fs, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		l.size = r.size
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	c.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			pick.call()
+			Music.play_sfx("ui_move")
+			refresh_extra())
+	return c
+
+
+func _style_chip(c: Panel, on: bool) -> void:
+	c.add_theme_stylebox_override("panel", PRUI.box(PRUI.ORANGE if on else Color(1, 1, 1, 0.06), Color(1, 0.85, 0.55, 0.9) if on else Color(1, 1, 1, 0.18), 3 if on else 1, PRUI.SKEW, 4))
+	c.modulate = Color.WHITE if on else Color(1, 1, 1, 0.7)
 
 
 func extra_input(event: InputEvent) -> bool:
