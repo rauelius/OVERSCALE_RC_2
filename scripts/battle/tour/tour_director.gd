@@ -45,6 +45,9 @@ var _ui: Control
 var _tx: Panel
 var _tx_title: Label
 var _tx_text: Label
+var _tx_face: TextureRect      # Shen's face beside his line (ShenFaces)
+var _tx_face_frame: Panel
+const ShenFaces := preload("res://scripts/battle/tour/shen_faces.gd")
 var _tx_left := 0.0
 var _boss_bar: Control
 var _boss_fill: ColorRect
@@ -346,13 +349,27 @@ func _build_ui() -> void:
 	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_ui)
 	# Shen's transmissions: a panel low in the middle.
-	_tx = PRUI.panel(_ui, Rect2(470, 560, 660, 196), Color(0.05, 0.03, 0.06, 0.9), Color(0.75, 0.35, 1.0, 0.7), PRUI.SKEW)
+	_tx = PRUI.panel(_ui, Rect2(372, 560, 790, 196), Color(0.05, 0.03, 0.06, 0.9), Color(0.75, 0.35, 1.0, 0.7), PRUI.SKEW)
 	_tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# (Shen's face, left, when it's him talking: ShenFaces picks it per line.)
+	_tx_face_frame = Panel.new()
+	_tx_face_frame.position = Vector2(30, 10)
+	_tx_face_frame.size = Vector2(134, 176)
+	_tx_face_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tx.add_child(_tx_face_frame)
+	_tx_face = TextureRect.new()
+	_tx_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tx_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_tx_face.position = Vector2(3, 3)
+	_tx_face.size = Vector2(128, 170)
+	_tx_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tx_face_frame.add_child(_tx_face)
+	_tx_face_frame.visible = false
 	_tx_title = PRUI.label(_tx, "", 18, "heavy", Color(0.85, 0.6, 1.0))
 	_tx_title.position = Vector2(26, 10)
 	_tx_text = PRUI.label(_tx, "", 19, "medium", Color.WHITE)
 	_tx_text.position = Vector2(26, 38)
-	_tx_text.size = Vector2(610, 150)
+	_tx_text.size = Vector2(740, 150)
 	_tx_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tx.visible = false
 	# The boss's health, under the opponents-left count.
@@ -430,10 +447,23 @@ func _show_line(title: String, text: String, seconds: float) -> void:
 	if _results_line and is_instance_valid(_results_line):
 		_results_line.text = "%s: \"%s\"" % [_line_title, text]
 		return
-	_show_tx(title, text, seconds)
+	_show_tx(title, text, seconds, str(voice._cur.get("id", "")) if voice else "")
 
 
-func _show_tx(title: String, text: String, seconds: float) -> void:
+func _show_tx(title: String, text: String, seconds: float, id := "") -> void:
+	var f: Array = ShenFaces.for_line(id, title)
+	var tex: Texture2D = f[0]
+	_tx_face_frame.visible = tex != null
+	var x := 184.0 if tex != null else 26.0
+	_tx_title.position.x = x
+	_tx_text.position.x = x
+	_tx_text.size.x = 766.0 - x
+	if tex != null:
+		_tx_face.texture = tex
+		var lord := bool(f[1])
+		# Lord Shen: the same face, colder and violet, a violet frame.
+		_tx_face.modulate = Color(0.8, 0.62, 1.0) if lord else Color.WHITE
+		_tx_face_frame.add_theme_stylebox_override("panel", PRUI.box(Color(0.02, 0.01, 0.03), Color(0.7, 0.3, 1.0, 0.95) if lord else Color(1.0, 0.72, 0.35, 0.85), 3, 0.0, 4))
 	_tx_title.text = title
 	_tx_text.text = "\"%s\"" % text
 	_tx.visible = true
