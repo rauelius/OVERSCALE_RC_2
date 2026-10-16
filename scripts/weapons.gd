@@ -65,14 +65,24 @@ static func roll(place: int, total: int) -> String:
 	return "dart"
 
 
-## Use the car's item.
-static func use(car: RCCar) -> void:
+## Online: the car a drone or top goes after when another computer's car
+## used it (so it chases the same car everywhere). Set only during use().
+static var forced_target: RCCar = null
+
+
+## Use the car's item. `aim` (online, a car another computer drives): 1 =
+## backward, 0 = forward, -1 = read this car's stick.
+static func use(car: RCCar, aim := -1) -> void:
 	var item := car.item
 	if item == "":
 		return
 	var back := car.aiming_back()
 	if item == "balloon" or item == "gum":
 		back = not car.aiming_ahead()   # (these drop behind you unless you hold up)
+	if aim >= 0:
+		back = aim == 1
+	elif not car.net_puppet:
+		NetRace.item_used(car, item, back)   # (online: the other computers do the same)
 	if item == "gum":
 		# First use: they pop out behind. Then one per use, until none are left.
 		if car.gum_drops.is_empty():

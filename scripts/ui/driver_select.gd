@@ -47,7 +47,7 @@ func _ready() -> void:
 		var who := PRUI.label(self, "P%d" % (Players.picking + 1), 70, "display", Players.COLORS[Players.picking], HORIZONTAL_ALIGNMENT_RIGHT)
 		who.position = Vector2(1180, 52)
 		who.size = Vector2(380, 80)
-	var mode := PRUI.label(self, {"grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "soccar": "WHEELBALL"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	var mode := PRUI.label(self, {"grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "soccar": "WHEELBALL", "online": "ONLINE RACE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
 	mode.position = Vector2(1280, 30)
 	mode.size = Vector2(280, 30)
 
@@ -276,6 +276,8 @@ func _pick_car(index: int) -> void:
 		get_tree().change_scene_to_file("res://scenes/battle_tour.tscn")
 	elif RaceSetup.mode == "soccar":
 		get_tree().change_scene_to_file("res://scenes/soccar_select.tscn")
+	elif RaceSetup.mode == "online":
+		get_tree().change_scene_to_file("res://scenes/net_lobby.tscn")
 	else:
 		get_tree().change_scene_to_file("res://scenes/level_select.tscn")
 
@@ -288,6 +290,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif Players.multi() and Players.picking > 0:
 			Players.picking -= 1   # back to the previous player's pick
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
+		elif RaceSetup.mode == "online":
+			get_tree().change_scene_to_file("res://scenes/net_lobby.tscn")
 		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "soccar" and RaceSetup.mode != "battle_tour" and (Players.multi() or Input.get_connected_joypads().size() > 0):
 			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 		else:

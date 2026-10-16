@@ -25,6 +25,7 @@ config/windows_native_icon="res://assets/icon/pocket_racing_icon.ico"
 Music="*res://scripts/music.gd"
 Settings="*res://scripts/settings.gd"
 Players="*res://scripts/players.gd"
+Net="*res://scripts/net/net.gd"
 
 [display]
 

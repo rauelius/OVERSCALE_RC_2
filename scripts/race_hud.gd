@@ -492,7 +492,7 @@ func show_race_finish(lines: Array[String], place: int, first_time: bool, title 
 		_center.text = ""
 		reaction.visible = false
 		_finish.visible = true
-		(_finish.get_child(0).get_child(1) as Button).grab_focus()
+		_first_button(_finish).grab_focus()
 
 
 ## Back from the replay: the results' buttons take the focus again.
@@ -502,7 +502,7 @@ func refocus_results() -> void:
 			(b as Button).grab_focus()
 			return
 	if _finish.visible:
-		(_finish.get_child(0).get_child(1) as Button).grab_focus()
+		_first_button(_finish).grab_focus()
 
 
 func set_wrong_way(on: bool) -> void:
@@ -533,19 +533,20 @@ func show_finish(total: float, lap_times: Array[float], best_lap: float, best_to
 	_finish_text.text = "\n".join(lines)
 	_center.text = ""
 	_finish.visible = true
-	(_finish.get_child(0).get_child(1) as Button).grab_focus()
+	_first_button(_finish).grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _finish.visible or is_instance_valid(_settings_menu) or not visible:
 		return
-	if event.is_action_pressed("pause") or (get_tree().paused and event.is_action_pressed("ui_cancel")):
-		_set_paused(not get_tree().paused)
+	var paused_now := _pause.visible if online else get_tree().paused
+	if event.is_action_pressed("pause") or (paused_now and event.is_action_pressed("ui_cancel")):
+		_set_paused(not paused_now)
 		get_viewport().set_input_as_handled()
 
 
 func _set_paused(on: bool) -> void:
-	get_tree().paused = on
+	get_tree().paused = on and not online   # (online the race goes on: the others are still driving)
 	_pause.visible = on
 	if on:
 		(_pause.get_child(0).get_child(1) as Button).grab_focus()
@@ -602,6 +603,39 @@ func _panel() -> PanelContainer:
 	panel.add_child(vbox)
 	add_child(panel)
 	return panel
+
+
+## The first button showing in a panel (the results, the pause menu).
+func _first_button(panel: Control) -> Button:
+	for n in panel.get_child(0).get_children():
+		if n is Button and (n as Button).visible:
+			return n
+	return panel.get_child(0).get_child(1) as Button
+
+
+## Online (Oct 16): pausing doesn't stop the race (the others are still
+## driving: it's just the menu); no Restart. The results: the host has
+## "Race again" (everyone, same track) and "Back to lobby"; a player has
+## "Leave game" while the host decides.
+var online := false
+
+func set_online(host: bool) -> void:
+	online = true
+	var fb: Array = _finish.get_child(0).get_children().filter(func(n): return n is Button)
+	(fb[0] as Button).visible = host
+	(fb[1] as Button).text = "Back to lobby" if host else "Leave game"
+	(fb[2] as Button).visible = false
+	if not host:
+		var wait := _label(_finish.get_child(0), "The host picks what's next.", 20)
+		wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		wait.modulate = Color(1, 1, 1, 0.7)
+	for b in _pause.get_child(0).get_children():
+		if not b is Button:
+			continue
+		if (b as Button).text == "Restart":
+			(b as Button).visible = false
+		elif (b as Button).text == "Track select":
+			(b as Button).text = "Leave game"
 
 
 func _button(parent: Node, text: String, action: Callable) -> Button:

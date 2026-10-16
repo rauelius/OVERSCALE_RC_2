@@ -1,0 +1,622 @@
+extends Node
+## Online play (Oct 16, Rauel): racing against other people, each on their
+## own computer with their own screen. For now over a home network (LAN):
+## one computer HOSTS, the others JOIN it. Steam can replace the connection
+## later (same lobby, same race code; only host()/join() change).
+##
+## How a race works online (scripts/net/net_race.gd has the details):
+## - The host builds the field (the players plus AI racers) and sends it to
+##   everyone ("the roster"); each computer loads the track and builds the
+##   same grid.
+## - Every computer drives its OWN car (instant controls) and sends where it
+##   is ~30 times a second; the host also drives the AI racers. The other
+##   cars on your screen follow those messages, a moment behind, smoothly.
+## - Each computer decides what hits its own car (a dart, a slam, a bump).
+## - The host runs the start (everyone ready -> countdown) and calls the end.
+## All messages go through the host (clients only talk to the host).
+##
+## Autoload "Net". Its RPCs live here because every computer has /root/Net.
+
+signal lobby_changed
+## Searching for games: the list of games found on the network changed.
+signal games_changed
+## The session is over (the host left, we were refused, we left).
+signal session_ended(reason: String)
+
+const PORT := 24680
+const DISCOVERY_PORT := 24681
+## Bump when the messages change: different builds can't play together.
+const PROTOCOL := 1
+const MAX_PLAYERS := 4
+## Cars on the grid, players and AI racers together.
+const MAX_CARS := 8
+const LOBBY_SCENE := "res://scenes/net_lobby.tscn"
+
+enum Role { NONE, HOST, CLIENT }
+
+var role := Role.NONE
+## peer id -> {name, driver (id), car (Garage index), paint (Color), order}
+var players := {}
+## What the host picked: track id, AI racers.
+var settings := {"track": "backyard_canyon", "ai": 3}
+## The field for the race the host started (see _make_roster).
+var roster: Array = []
+## True from the start of a race until back in the lobby.
+var in_race := false
+## The race running now (NetRace), if any.
+var race: Node = null
+## A message for the lobby/menu to show once (why the last session ended).
+var last_message := ""
+
+var _peer: ENetMultiplayerPeer
+var _beacon: PacketPeerUDP
+var _beacon_t := 0.0
+var _listen: PacketPeerUDP
+## Games found on the network: ip -> {name, track, players, max, port, seen}
+var games := {}
+var _order := 0
+var _connecting_to := ""
+
+# Clock: the host's clock, as seen from here (seconds).
+var _offset := 0.0
+var _pings: Array = []   # [[rtt, offset], ...]
+var _ping_t := 0.0
+var _pings_sent := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_gone)
+
+
+func active() -> bool:
+	return role != Role.NONE
+
+
+func is_host() -> bool:
+	return role == Role.HOST
+
+
+## True in an online race (the race scripts check this).
+func racing() -> bool:
+	return active() and in_race
+
+
+func my_id() -> int:
+	return multiplayer.get_unique_id() if active() else 0
+
+
+## Seconds on the host's clock (the same moment reads the same on every computer).
+func host_time() -> float:
+	return _now() + (0.0 if is_host() else _offset)
+
+
+func _now() -> float:
+	return Time.get_ticks_usec() / 1000000.0
+
+
+## Round trip to the host in ms (0 on the host).
+func ping_ms() -> int:
+	if is_host() or _pings.is_empty():
+		return 0
+	var best := INF
+	for p in _pings:
+		best = minf(best, float(p[0]))
+	return int(best * 1000.0)
+
+
+# ------------------------------------------------------------ hosting / joining
+
+## The build, as far as playing together goes: the version, and Demo or not
+## (the Demo has fewer tracks).
+func version() -> String:
+	return "%s%s" % [Edition.version(), " Demo" if Edition.is_demo() else ""]
+
+
+## This computer as a player: the driver and car picked on this computer.
+func my_info() -> Dictionary:
+	var d := Roster.current()
+	var ci := maxi(Garage.selected, 0)
+	return {"name": str(d.first) if str(d.first) != "" else str(d.last), "driver": str(d.id), "car": ci,
+		"paint": Garage.paint, "version": version(), "protocol": PROTOCOL}
+
+
+## A name for this computer's game in the list ("RAUEL'S RACE").
+func _host_name() -> String:
+	var n := OS.get_environment("USERNAME")
+	if n == "":
+		n = OS.get_environment("USER")
+	if n == "":
+		n = str(my_info().name)
+	return n
+
+
+func host() -> Error:
+	leave(false)
+	_peer = ENetMultiplayerPeer.new()
+	var err := _peer.create_server(PORT, MAX_PLAYERS - 1)
+	if err != OK:
+		_peer = null
+		return err
+	multiplayer.multiplayer_peer = _peer
+	role = Role.HOST
+	players.clear()
+	_order = 0
+	_add_player(1, my_info())
+	in_race = false
+	_beacon = PacketPeerUDP.new()
+	_beacon.set_broadcast_enabled(true)
+	_beacon.set_dest_address("255.255.255.255", DISCOVERY_PORT)
+	_beacon_t = 0.0
+	lobby_changed.emit()
+	return OK
+
+
+## Join the game at `address` (an IP on the home network).
+func join(address: String) -> Error:
+	leave(false)
+	_peer = ENetMultiplayerPeer.new()
+	var err := _peer.create_client(address.strip_edges(), PORT)
+	if err != OK:
+		_peer = null
+		return err
+	multiplayer.multiplayer_peer = _peer
+	role = Role.CLIENT
+	_connecting_to = address
+	players.clear()
+	_pings.clear()
+	_pings_sent = 0
+	_offset = 0.0
+	in_race = false
+	return OK
+
+
+## Leave the session (back to the menu unless `to_menu` is false).
+func leave(to_menu := true, reason := "") -> void:
+	var was := active()
+	in_race = false
+	race = null
+	if _peer:
+		_peer.close()
+	_peer = null
+	multiplayer.multiplayer_peer = null
+	role = Role.NONE
+	players.clear()
+	roster.clear()
+	_beacon = null
+	_late.clear()
+	if was and reason != "":
+		last_message = reason
+	if was:
+		session_ended.emit(reason)
+	if to_menu and was:
+		# (Leaving on purpose: the menu. Dropped out: the lobby, which says why.)
+		get_tree().paused = false
+		get_tree().change_scene_to_file.call_deferred(LOBBY_SCENE if reason != "" else "res://scenes/menu.tscn")
+
+
+func _add_player(id: int, info: Dictionary) -> void:
+	_order += 1
+	var p := info.duplicate()
+	p["order"] = _order
+	p.erase("version")
+	p.erase("protocol")
+	players[id] = p
+
+
+## Players in the order they joined (host first).
+func player_ids() -> Array:
+	var ids := players.keys()
+	ids.sort_custom(func(a, b): return int(players[a].order) < int(players[b].order))
+	return ids
+
+
+## How long a silent computer is kept (ms): loading a track (and the first
+## time its shaders compile) can freeze a slow computer for a while, and it
+## mustn't be dropped from the race for that.
+const TIMEOUT_MIN := 20000
+const TIMEOUT_MAX := 60000
+
+
+func _patient(id: int) -> void:
+	if _peer:
+		var p := _peer.get_peer(id)
+		if p:
+			p.set_timeout(64, TIMEOUT_MIN, TIMEOUT_MAX)
+
+
+func _on_peer_connected(id: int) -> void:
+	if is_host():
+		_patient(id)   # (then the host waits for their hello)
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not is_host():
+		return
+	if players.has(id):
+		players.erase(id)
+		_broadcast_lobby()
+		_rpc_event("left", [id])
+		_on_event("left", [id], 1)
+
+
+func _on_connected() -> void:
+	_patient(1)
+	rpc_id(1, "_hello", my_info())
+
+
+func _on_connection_failed() -> void:
+	leave(false, "Couldn't reach a game at %s." % _connecting_to)
+
+
+func _on_server_gone() -> void:
+	leave(true, "The host left the game.")
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _hello(info: Dictionary) -> void:
+	if not is_host():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	var why := ""
+	if int(info.get("protocol", 0)) != PROTOCOL or str(info.get("version", "")) != version():
+		why = "That game is on a different version (%s). Everyone needs the same build." % version()
+	elif in_race:
+		why = "That race has already started. Try again when it's back in the lobby."
+	elif players.size() >= MAX_PLAYERS:
+		why = "That game is full."
+	if why != "":
+		rpc_id(id, "_refused", why)
+		get_tree().create_timer(0.5).timeout.connect(func():
+			if _peer:
+				_peer.disconnect_peer(id))
+		return
+	_add_player(id, info)
+	_broadcast_lobby()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _refused(why: String) -> void:
+	leave(false, why)
+
+
+func _broadcast_lobby() -> void:
+	if is_host():
+		_to_players("_lobby", [players, settings])
+	lobby_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _lobby(p: Dictionary, s: Dictionary) -> void:
+	players = p
+	settings = s
+	lobby_changed.emit()
+
+
+## Host: change the track / AI racers.
+func set_settings(track: String, ai: int) -> void:
+	if not is_host():
+		return
+	settings = {"track": track, "ai": clampi(ai, 0, MAX_CARS - 1)}
+	_broadcast_lobby()
+
+
+# ------------------------------------------------------------ finding games
+
+## Start / stop listening for games on the network (the Join screen).
+func browse(on: bool) -> void:
+	if not on:
+		if _listen:
+			_listen.close()
+		_listen = null
+		return
+	if _listen:
+		return
+	games.clear()
+	_listen = PacketPeerUDP.new()
+	if _listen.bind(DISCOVERY_PORT) != OK:
+		_listen = null   # (another copy on this computer is listening: type the address)
+
+
+func _process(delta: float) -> void:
+	if not _late.is_empty():
+		_deliver_late()
+	if _beacon and is_host():
+		_beacon_t -= delta
+		if _beacon_t <= 0.0:
+			_beacon_t = 1.0
+			var info := {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
+				"name": _host_name(), "track": str(settings.track), "players": players.size(),
+				"max": MAX_PLAYERS, "port": PORT, "racing": in_race}
+			_beacon.put_packet(JSON.stringify(info).to_utf8_buffer())
+	if _listen:
+		var changed := false
+		while _listen.get_available_packet_count() > 0:
+			var pkt := _listen.get_packet()
+			var ip := _listen.get_packet_ip()
+			var info = JSON.parse_string(pkt.get_string_from_utf8())
+			if typeof(info) != TYPE_DICTIONARY or str(info.get("game", "")) != "pocket-racing":
+				continue
+			info["seen"] = _now()
+			if not games.has(ip):
+				changed = true
+			games[ip] = info
+		for ip in games.keys():
+			if _now() - float(games[ip].seen) > 4.0:
+				games.erase(ip)
+				changed = true
+		if changed:
+			games_changed.emit()
+	if role == Role.CLIENT and _peer and multiplayer.multiplayer_peer and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_ping_t -= delta
+		if _ping_t <= 0.0:
+			_pings_sent += 1
+			_ping_t = 0.1 if _pings_sent < 10 else 1.0
+			rpc_id(1, "_ping", _now())
+
+
+## This computer's address(es) on the home network, to tell the others.
+func my_addresses() -> Array:
+	var out: Array = []
+	for a in IP.get_local_addresses():
+		var s := str(a)
+		if s.contains(":") or s.begins_with("127.") or s.begins_with("169.254."):
+			continue
+		out.append(s)
+	return out
+
+
+# ------------------------------------------------------------ clock
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _ping(t: float) -> void:
+	if is_host():
+		rpc_id(multiplayer.get_remote_sender_id(), "_pong", t, _now())
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _pong(t: float, host_t: float) -> void:
+	var now := _now()
+	var rtt := now - t
+	_pings.append([rtt, host_t + rtt * 0.5 - now])
+	if _pings.size() > 16:
+		_pings.pop_front()
+	# The sample with the shortest round trip is the most accurate.
+	var best: Array = _pings[0]
+	for p in _pings:
+		if float(p[0]) < float(best[0]):
+			best = p
+	_offset = float(best[1])
+
+
+# ------------------------------------------------------------ starting a race
+
+## Host: start the race on every computer.
+func start_race() -> void:
+	if not is_host():
+		return
+	roster = _make_roster()
+	in_race = true
+	_to_players("_start", [roster, settings])
+	_load_track()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _start(r: Array, s: Dictionary) -> void:
+	roster = r
+	settings = s
+	in_race = true
+	_load_track()
+
+
+func _load_track() -> void:
+	RaceSetup.mode = "race"
+	Players.solo()
+	get_tree().paused = false
+	var t := TrackCatalog.find(str(settings.track))
+	get_tree().change_scene_to_file.call_deferred(TrackCatalog.scene_path(t))
+
+
+## Host: everyone back to the lobby (after a race).
+func back_to_lobby() -> void:
+	if not is_host():
+		return
+	in_race = false
+	_to_players("_to_lobby", [])
+	_go_lobby()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _to_lobby() -> void:
+	in_race = false
+	_go_lobby()
+
+
+func _go_lobby() -> void:
+	race = null
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred(LOBBY_SCENE)
+
+
+## The field: AI racers at the front, the players side by side at the back.
+## Each entry: {id (grid slot), peer (0 = AI), name, driver, car, paint,
+## and for AI racers plan/skill/lane}.
+func _make_roster() -> Array:
+	var people: Array = []
+	var taken: Array = []
+	var names := {}
+	for id in player_ids():
+		var p: Dictionary = players[id]
+		var n := str(p.name)
+		names[n] = int(names.get(n, 0)) + 1
+		if int(names[n]) > 1:
+			n = "%s %d" % [n, int(names[n])]
+		people.append({"peer": int(id), "name": n, "driver": str(p.driver), "car": int(p.car), "paint": p.paint})
+		taken.append(str(p.driver))
+	var bots_n := mini(int(settings.ai), mini(RaceManager.BOTS.size(), MAX_CARS - people.size()))
+	var pool: Array = []
+	for d in Roster.DRIVERS:
+		if not str(d.id) in taken:
+			pool.append(d)
+	pool.shuffle()
+	var out: Array = []
+	var car_uses := {}
+	for e in people:
+		car_uses[int(e.car)] = int(car_uses.get(int(e.car), 0)) + 1
+	for b in bots_n:
+		var info: Dictionary = RaceManager.BOTS[b]
+		var e := {"peer": 0, "plan": str(info.plan), "skill": float(info.skill), "lane": float(info.lane)}
+		if b < pool.size():
+			var who: Dictionary = pool[b]
+			e["name"] = str(who.first) if str(who.first) != "" else str(who.last)
+			e["driver"] = str(who.id)
+			var cars: Array = who.cars
+			var ci := Garage.index_of(str(cars[randi() % cars.size()]))
+			e["car"] = ci
+			var used := int(car_uses.get(ci, 0))
+			var paints := Garage.paints_of(Garage.CARS[ci])
+			e["paint"] = paints[used % paints.size()]
+			car_uses[ci] = used + 1
+		else:
+			e["name"] = str(info.name)
+			e["driver"] = ""
+			e["car"] = int(info.car)
+			e["paint"] = info.paint
+		out.append(e)
+	# Players' paints: their own pick, or the next factory colour of a car
+	# someone else already has.
+	var seen := {}
+	for e in people:
+		var ci := int(e.car)
+		var paint: Color = e.paint
+		if paint.a <= 0.0:
+			var used := int(seen.get(ci, 0))
+			var paints := Garage.paints_of(Garage.CARS[ci])
+			paint = paints[used % paints.size()]
+		seen[ci] = int(seen.get(ci, 0)) + 1
+		e["paint"] = paint
+		out.append(e)
+	for i in out.size():
+		out[i]["id"] = i
+	return out
+
+
+# ------------------------------------------------------------ race messages
+
+## Where the cars are: `data` holds NetRace.STRIDE floats per car.
+func send_snap(t: float, data: PackedFloat32Array) -> void:
+	if not active() or _peer == null:
+		return
+	if is_host():
+		_to_players("_snap", [t, data])
+	else:
+		rpc_id(1, "_snap", t, data)
+
+
+## Testing a bad connection on one computer: NET_LAG_MS (each way),
+## NET_JITTER_MS (more, at random, for position messages) and NET_LOSS
+## (0..1, position messages dropped) delay what arrives here.
+var _lag := float(OS.get_environment("NET_LAG_MS")) / 1000.0 if OS.has_environment("NET_LAG_MS") else 0.0
+var _jitter := float(OS.get_environment("NET_JITTER_MS")) / 1000.0 if OS.has_environment("NET_JITTER_MS") else 0.0
+var _loss := float(OS.get_environment("NET_LOSS")) if OS.has_environment("NET_LOSS") else 0.0
+var _late: Array = []   # [[when, callable], ...]
+
+
+func _later(extra: float, c: Callable) -> void:
+	var when := _now() + _lag + extra
+	if not _late.is_empty() and extra == 0.0:
+		when = maxf(when, float(_late[-1][0]))   # (events keep their order)
+	_late.append([when, c])
+
+
+func _deliver_late() -> void:
+	var now := _now()
+	var keep: Array = []
+	for e in _late:
+		if float(e[0]) <= now:
+			(e[1] as Callable).call()
+		else:
+			keep.append(e)
+	_late = keep
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered", 1)
+func _snap(t: float, data: PackedFloat32Array) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if _lag > 0.0 or _jitter > 0.0 or _loss > 0.0:
+		if randf() < _loss:
+			return
+		_later(randf() * _jitter, _snap_in.bind(from, t, data))
+		return
+	_snap_in(from, t, data)
+
+
+func _snap_in(from: int, t: float, data: PackedFloat32Array) -> void:
+	if not active() or _peer == null:
+		return
+	if is_host():
+		if race == null or not race.owns_all(from, data):
+			return
+		race.on_snap(t, data)
+		for id in players.keys():
+			if int(id) != 1 and int(id) != from:
+				rpc_id(int(id), "_snap", t, data)
+	elif from == 1 and race:
+		race.on_snap(t, data)
+
+
+## A race event (an item used, a bump, ready, the countdown, the end...).
+func send_event(kind: String, args: Array) -> void:
+	if not active() or _peer == null:
+		return
+	if is_host():
+		_rpc_event(kind, args)
+	else:
+		rpc_id(1, "_event", kind, args)
+
+
+func _rpc_event(kind: String, args: Array) -> void:
+	_to_players("_event", [kind, args])
+
+
+## Host: a message to every player in the game (not to anyone still being
+## let in or just gone).
+func _to_players(method: String, args: Array) -> void:
+	for id in players.keys():
+		var pp: ENetPacketPeer = _peer.get_peer(int(id)) if _peer and int(id) != 1 else null
+		if pp != null and pp.is_active():
+			rpc_id.callv([int(id), method] + args)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _event(kind: String, args: Array) -> void:
+	var from := multiplayer.get_remote_sender_id()
+	if _lag > 0.0:
+		_later(0.0, _event_in.bind(from, kind, args))
+		return
+	_event_in(from, kind, args)
+
+
+func _event_in(from: int, kind: String, args: Array) -> void:
+	if not active() or _peer == null:
+		return
+	if is_host():
+		# Pass it on to the other players.
+		for id in players.keys():
+			if int(id) != 1 and int(id) != from:
+				rpc_id(int(id), "_event", kind, args)
+	elif from != 1:
+		return
+	_on_event(kind, args, from)
+
+
+func _on_event(kind: String, args: Array, from: int) -> void:
+	if race and is_instance_valid(race):
+		race.on_event(kind, args, from)
+	if kind == "left" and not is_host():
+		players.erase(int(args[0]))
+		lobby_changed.emit()

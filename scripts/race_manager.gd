@@ -129,7 +129,7 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)   # each track has its own song
-	_is_race = RaceSetup.mode == "race" or _gp() or _multi()
+	_is_race = RaceSetup.mode == "race" or _gp() or _multi() or _online()
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D
 	for child in checkpoints_root.get_children():
@@ -158,6 +158,8 @@ func _ready() -> void:
 	_P().build_actions()   # (the controls may have been rebound since)
 	_P().lock_menus_to(null)
 	racers.append(_new_racer(car, "You" if not _multi() else _P().label(0), true))
+	if _online():
+		racers[0]["net_human"] = true
 	humans.append(_new_human(0, racers[0], hud))
 	if _multi():
 		car.input_prefix = _P().prefix(0)
@@ -168,7 +170,10 @@ func _ready() -> void:
 			DriverTune.apply(car, d0)   # (no saved driver: player 1's pick)
 		car.driver_id = d0.id
 	if _is_race:
-		_build_grid()
+		if _online():
+			_build_grid_online()
+		else:
+			_build_grid()
 		_place_item_boxes()
 	for h in humans:
 		if _is_race:
@@ -203,6 +208,8 @@ func _ready() -> void:
 	hud.menu_pressed.connect(go_to_menu)
 	hud.set_track(track_name, laps, _best_lap)
 	hud.set_place_visible(_is_race)
+	if _online():
+		hud.set_online(_N().is_host())
 	if _multi():
 		# Split screen: each player's own view and HUD; the full-screen
 		# RaceHUD keeps the countdown, the results and the pause menu.
@@ -229,6 +236,13 @@ func _p2p() -> bool:
 ## Split screen (more than one player on this computer).
 func _multi() -> bool:
 	return _P().multi()
+
+
+## Online (scripts/net/): this computer's player against the others, each on
+## their own computer (Net.roster is the field).
+func _online() -> bool:
+	var n := _N()
+	return n != null and n.racing()
 
 
 ## Split screen with no AI racers ("Versus": the time trial slot).
@@ -415,6 +429,148 @@ func _build_grid() -> void:
 const MULTI_FIELD := 6
 
 
+## The NetRace (online only).
+var net: NetRace
+
+
+## Online: the field the host sent (Net.roster), on the same grid on every
+## computer. Our player's car is the track's Car; the AI racers drive here
+## on the host and are puppets (shown where the host says) everywhere else,
+## like the other players' cars.
+func _build_grid_online() -> void:
+	var roster: Array = _N().roster
+	var count := roster.size()
+	var start := car.global_transform
+	var cols := 3 if count > 6 else 2
+	var col_gap := grid_column_gap
+	if cols == 3:
+		var width := 16.0
+		if main_route and main_route.has_method("width_at"):
+			var d0 := main_route.curve.get_closest_offset(main_route.to_local(start.origin))
+			width = float(main_route.call("width_at", d0))
+		col_gap = clampf(width * 0.27, 3.0, grid_column_gap * 0.72)
+	var row_gap := grid_row_gap * (0.8 if cols == 3 else 1.0)
+	var slot_xf := []
+	for k in count:
+		var row := k / cols
+		var col := float(k % cols) - (cols - 1) * 0.5
+		var xf := start
+		xf.origin = start.origin + start.basis.x * col * col_gap + start.basis.z * (row * row_gap + (k % cols) * row_gap * 0.33 * float(cols == 3))
+		slot_xf.append(xf)
+	var scene: PackedScene = load("res://scenes/car.tscn")
+	var kicks := _kicker_spots()
+	var by_id: Array = []
+	var racer_by_id: Array = []
+	var me: int = _N().my_id()
+	var hosting: bool = _N().is_host()
+	for k in count:
+		var e: Dictionary = roster[k]
+		if int(e.peer) == me:
+			car.warp_to(slot_xf[k])
+			car.freeze()
+			car.set_deferred("paint_color", e.paint)   # (same colour as on everyone else's screen; after the car's own _ready)
+			by_id.append(car)
+			racer_by_id.append(racers[0])
+			continue
+		var c := scene.instantiate() as RCCar
+		var is_bot := int(e.peer) == 0
+		c.name = ("Bot_" if is_bot else "Net_") + str(e.name).replace(" ", "") + str(k)
+		Garage.apply(c, int(e.car))
+		c.paint_color = e.paint
+		c.use_garage = false
+		if str(e.driver) != "":
+			c.driver_id = str(e.driver)
+			DriverTune.apply(c, Roster.driver(str(e.driver)))
+		c.kill_height = car.kill_height
+		c.respawn_speed = respawn_speed
+		c.transform = slot_xf[k]
+		if is_bot and hosting:
+			c.bot = true
+			var ai := AIDriver.new()
+			ai.name = "AIDriver"
+			ai.car = c
+			ai.plan = str(e.plan)
+			ai.skill = float(e.skill)
+			ai.lane = float(e.lane)
+			ai.main_route = main_route
+			ai.high_route = high_route
+			ai.high_kick_d = kicks.high_d
+			ai.high_kick_lateral = kicks.high_lat
+			ai.rail_kick_d = kicks.rail_d
+			ai.rail_kick_lateral = kicks.rail_lat
+			c.add_child(ai)
+		else:
+			c.net_puppet = true
+			c.controls_enabled = false
+		get_parent().add_child.call_deferred(c)
+		var r := _new_racer(c, str(e.name), not is_bot)
+		if not is_bot:
+			r["net_human"] = true
+		racers.append(r)
+		by_id.append(c)
+		racer_by_id.append(r)
+	var all_cars := racers.map(func(r): return r.car)
+	for r in racers:
+		var ai := (r.car as Node).get_node_or_null("AIDriver")
+		if ai:
+			ai.others = all_cars
+	_quiet_bots.call_deferred()
+	net = NetRace.new()
+	net.name = "NetRace"
+	add_child(net)
+	net.setup(self, by_id, racer_by_id)
+
+
+## Online: a car another computer drives crossed the line.
+func net_racer_finished(r: Dictionary) -> void:
+	if not r in _finish_order:
+		_finish_order.append(r)
+	if state == State.FINISHED:
+		return
+	if _N().is_host():
+		net_check_over()
+
+
+## Online: a player left; their car is out of the race.
+func net_racer_left(r: Dictionary) -> void:
+	r["left"] = true
+	racers.erase(r)
+	var all_cars := racers.map(func(x): return x.car)
+	for x in racers:
+		var ai := (x.car as Node).get_node_or_null("AIDriver")
+		if ai:
+			ai.others = all_cars
+
+
+## Online (host): is the race over? Everyone still here is over the line.
+func net_check_over() -> void:
+	if not _N().is_host() or state != State.RACING:
+		return
+	var people := racers.filter(func(r): return bool(r.get("net_human", false)))
+	if people.is_empty() or people.all(func(r): return float(r.finish_time) >= 0.0):
+		_N().send_event("race_over", [])
+		_finish()
+
+
+## Online: the host called the race over.
+func net_race_over() -> void:
+	if state == State.RACING:
+		for h in humans:
+			h.done = true
+			(h.car as RCCar).controls_enabled = false
+		_finish()
+
+
+## Online: the host's GO is at `go` (host clock): the 3 s countdown starts 3 s before.
+func net_countdown(go: float) -> void:
+	var wait: float = go - 3.0 - float(_N().host_time())
+	if wait > 0.01:
+		get_tree().create_timer(wait).timeout.connect(_start_countdown)
+	else:
+		_start_countdown()
+		_countdown = maxf(go - float(_N().host_time()), 0.05)
+
+
 ## Player i (split screen) on the grid: their driver, car and paint, their
 ## controller's actions.
 func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
@@ -483,8 +639,8 @@ func _bot_drivers(n: int) -> Array:
 func _quiet_bots() -> void:
 	await get_tree().process_frame
 	for r in racers:
-		if r.player:
-			continue
+		if int(r.get("human", -1)) >= 0:
+			continue   # (this computer's players; online, the others' cars are quieter too)
 		for p in (r.car as Node).find_children("*", "AudioStreamPlayer3D", true, false):
 			(p as AudioStreamPlayer3D).max_db = -4.0
 
@@ -747,6 +903,8 @@ func _start_intro() -> void:
 		subtitle = "%s  ·  RACE %d OF 5" % [str(GrandPrix.current_cup().name).to_upper(), GrandPrix.race + 1]
 	elif _versus():
 		subtitle = "VERSUS"
+	elif _online():
+		subtitle = "ONLINE RACE"
 	elif not _is_race:
 		subtitle = "TIME TRIAL"
 	_intro = RaceIntro.new()
@@ -766,6 +924,12 @@ func _after_intro() -> void:
 		_split.set_rendering(true)
 	if _gp():
 		hud.show_gp_intro(str(GrandPrix.current_cup().name), GrandPrix.race, GrandPrix.display_name(GrandPrix.nemesis))
+	if net:
+		# Online: the host starts the countdown once everyone's intro is done.
+		state = State.COUNTDOWN
+		_countdown = 999.0
+		net.local_ready()
+		return
 	_start_countdown()
 
 
@@ -799,6 +963,8 @@ func _physics_process(delta: float) -> void:
 			for h in humans:
 				if Input.is_action_just_pressed((h.car as RCCar).input_prefix + "accelerate"):
 					h["gas_t"] = _countdown
+			if _countdown > 900.0:
+				return   # (online: waiting for the host's countdown)
 			var before := ceili(_countdown)
 			_countdown -= delta
 			var after := ceili(_countdown)
@@ -920,7 +1086,7 @@ func _go() -> void:
 			h["start_done"] = true   # (held down too early: no boost)
 		h["gas_t"] = INF
 	for r in racers:
-		if int(r.get("human", -1)) < 0 and randf() < 0.3:
+		if int(r.get("human", -1)) < 0 and not (r.car as RCCar).net_puppet and randf() < 0.3:
 			(r.car as RCCar).start_boost()
 
 
@@ -1085,6 +1251,8 @@ func _racer_of(body: Node3D) -> Dictionary:
 func _on_checkpoint(body: Node3D, index: int) -> void:
 	if state == State.COUNTDOWN or state == State.INTRO:
 		return
+	if body is RCCar and (body as RCCar).net_puppet:
+		return   # (online: that car's own computer counts its laps)
 	var r := _racer_of(body)
 	if r.is_empty() or index != r.next or r.finish_time >= 0.0:
 		return
@@ -1180,6 +1348,11 @@ func _human_finished(h: Dictionary) -> void:
 		_fireworks.play()   # fireworks over the crowd for your finish
 	if ambience:
 		ambience.cheer(true)
+	if _online():
+		_update_positions(0.0)
+		(h.hud as RaceHUD).show_player_done(int(h.place))
+		net_check_over()
+		return
 	if not _multi():
 		_finish()
 		return
@@ -1192,6 +1365,9 @@ func _human_finished(h: Dictionary) -> void:
 ## Split screen: once every AI racer is in, the players still out there get
 ## STRAGGLER_WAIT seconds (only if someone has finished already).
 func _check_stragglers(delta: float) -> void:
+	if _online():
+		_net_stragglers(delta)
+		return
 	if not _multi() or not humans.any(func(x): return x.done):
 		return
 	var bots_in := racers.all(func(r): return int(r.get("human", -1)) >= 0 or float(r.finish_time) >= 0.0)
@@ -1209,9 +1385,35 @@ func _check_stragglers(delta: float) -> void:
 		_finish()
 
 
+## Online (the host decides): once a player is over the line and every AI
+## racer is in, the rest get STRAGGLER_WAIT seconds; everyone gets the
+## message as it starts.
+func _net_stragglers(delta: float) -> void:
+	if not _N().is_host():
+		return
+	var people := racers.filter(func(r): return bool(r.get("net_human", false)))
+	if not people.any(func(r): return float(r.finish_time) >= 0.0):
+		return
+	if not racers.all(func(r): return bool(r.get("net_human", false)) or float(r.finish_time) >= 0.0):
+		return
+	if _straggler_t < 0.0:
+		_straggler_t = STRAGGLER_WAIT
+		_N().send_event("stragglers", [])
+		hud.show_countdown_text("%d SECONDS LEFT!" % int(STRAGGLER_WAIT))
+	_straggler_t -= delta
+	if _straggler_t <= 0.0:
+		_N().send_event("race_over", [])
+		net_race_over()
+
+
+## Online: the host started the stragglers' clock.
+func net_stragglers() -> void:
+	hud.show_countdown_text("%d SECONDS LEFT!" % int(STRAGGLER_WAIT))
+
+
 func _finish() -> void:
 	state = State.FINISHED
-	if not _multi() and _replay and not OS.has_environment("NO_REPLAY"):
+	if not _multi() and not _online() and _replay and not OS.has_environment("NO_REPLAY"):
 		_wait_for_field()
 	for h in humans:
 		(h.car as RCCar).controls_enabled = false
@@ -1225,6 +1427,8 @@ func _finish() -> void:
 		for h in humans:
 			best_place = mini(best_place, int(h.place))
 		var title := "" if not _multi() else "RACE OVER!"
+		if _online() and not bool(humans[0].done):
+			title = "RACE OVER!"
 		hud.show_race_finish(_standings_lines(), place, true, title)
 		if best_place == 1:
 			_say("you_win")
@@ -1235,14 +1439,16 @@ func _finish() -> void:
 		winner = order[0]
 		var wcar := winner.car as RCCar
 		var caption := "%s WINS" % str(winner.name).to_upper()
-		if winner.player:
+		if _online():
+			caption = "YOU WIN!" if winner.car == car else "%s WINS!" % str(winner.name).to_upper()
+		elif winner.player:
 			caption = "YOU WIN!" if not _multi() else "%s WINS!" % ("P%d" % (int(winner.human) + 1))
 		hud.show_victory(wcar.driver_id, caption)
 		if not _multi() and place > 3:
 			hud.show_defeat(car.driver_id)
 		if _gp():
 			_gp_record()
-		if _multi():
+		if _multi() or _online():
 			return
 	elif car.driver_id != "":
 		hud.show_victory(car.driver_id, "FINISH!")
@@ -1261,8 +1467,8 @@ func _finish() -> void:
 func _update_positions(delta: float) -> void:
 	for r in racers:
 		var c: RCCar = r.car
-		if not c.is_inside_tree():
-			continue
+		if not c.is_inside_tree() or c.net_puppet:
+			continue   # (online: a remote car's progress comes from its computer)
 		var rel := fposmod(_offset_of(c.global_position) - _start_offset, _route_len)
 		if _p2p():
 			rel = _offset_of(c.global_position) - _start_offset
@@ -1309,6 +1515,9 @@ func _update_positions(delta: float) -> void:
 		for h in humans:
 			me = maxf(me, float(h.racer.progress))
 		for r in racers:
+			if bool(r.get("net_human", false)):
+				me = maxf(me, float(r.progress))   # (online: whoever's out in front)
+		for r in racers:
 			var ai := (r.car as Node).get_node_or_null("AIDriver")
 			if ai:
 				var gap := float(r.progress) - me
@@ -1327,7 +1536,7 @@ func _update_positions(delta: float) -> void:
 		_finish_refresh -= delta
 		if _finish_refresh <= 0.0:
 			_finish_refresh = 0.5
-			hud.show_race_finish(_standings_lines(), place, false, "" if not _multi() else "RACE OVER!")
+			hud.show_race_finish(_standings_lines(), place, false, "RACE OVER!" if _multi() or (_online() and not bool(humans[0].done)) else "")
 
 
 func _ahead_of(a: Dictionary, b: Dictionary) -> bool:
@@ -1622,6 +1831,10 @@ func _gp_next() -> void:
 
 func restart() -> void:
 	get_tree().paused = false
+	if _online():
+		if _N().is_host():
+			_N().start_race()   # (everyone races this track again)
+		return
 	skip_intro_once = true
 	get_tree().reload_current_scene()
 
@@ -1630,6 +1843,13 @@ func restart() -> void:
 ## Grand Prix, back to the cup select (the cup is abandoned).
 func go_to_menu() -> void:
 	get_tree().paused = false
+	if _online():
+		# The host takes everyone back to the lobby; a player leaves the game.
+		if _N().is_host() and state == State.FINISHED:
+			_N().back_to_lobby()
+		else:
+			_N().leave()
+		return
 	if _gp():
 		GrandPrix.active = false
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
@@ -1641,3 +1861,8 @@ func go_to_menu() -> void:
 ## which run before autoloads exist, can still load this script).
 func _P() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Players")
+
+
+## The Net autoload (online play), looked up for the same reason.
+func _N() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Net")

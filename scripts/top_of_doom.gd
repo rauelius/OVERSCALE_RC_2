@@ -52,6 +52,8 @@ func launch(car: RCCar, backward: bool) -> void:
 
 ## The car one place ahead of `car` in the race (or one behind).
 static func pick_target(car: RCCar, behind: bool) -> RCCar:
+	if Weapons.forced_target != null and is_instance_valid(Weapons.forced_target) and Weapons.forced_target != car:
+		return Weapons.forced_target   # (online: the car the other computer picked)
 	var rm := car.get_tree().get_first_node_in_group("race_manager")
 	if rm == null or not rm.has_method("place_of"):
 		# (No race: the nearest car in front, or behind.)

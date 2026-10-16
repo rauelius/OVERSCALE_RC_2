@@ -64,6 +64,13 @@ func _on_body_entered(body: Node) -> void:
 	if not (body is RCCar):
 		return
 	var car := body as RCCar
+	if car.net_puppet:
+		# Online: another computer's car. The box pops here too, but the item
+		# is rolled on that computer.
+		if not _taken.has(car):
+			_taken[car] = reuse_time
+			_grow = 0.0
+		return
 	if _taken.has(car) or car.item != "":
 		return
 	_taken[car] = reuse_time

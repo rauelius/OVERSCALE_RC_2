@@ -1,0 +1,55 @@
+extends SceneTree
+## Screenshots of the online lobby: the start screen, the games list (two
+## pretend games), and the host's lobby with three players (two pretend).
+## xvfb-run -a ~/bin/godot --path . --resolution 1600x900 -s res://tools/tests/net_lobby_shots.gd
+## OUT (env): folder for lobby_N.png.
+
+var f := 0
+var lobby: Node
+var net: Node
+var out := ""
+var shots := 0
+
+
+func _initialize() -> void:
+	out = OS.get_environment("OUT") if OS.get_environment("OUT") != "" else "/tmp"
+	Roster.selected = Roster.index_of("samantha")
+	Garage.selected = Garage.pool_for(Roster.current())[0]
+	change_scene_to_file("res://scenes/net_lobby.tscn")
+
+
+func _process(_d: float) -> bool:
+	f += 1
+	net = root.get_node("Net")
+	lobby = current_scene
+	match f:
+		30:
+			_shot()
+		35:
+			lobby.set("_state", "browse")
+			lobby.call("_refresh")
+		40:
+			net.games = {"192.168.1.23": {"name": "rauel", "track": "dirt_stadium", "players": 2, "max": 4, "version": net.version(), "seen": Time.get_ticks_usec() / 1e6 + 9999.0},
+				"192.168.1.31": {"name": "olivia", "track": "backyard_canyon", "players": 1, "max": 4, "version": net.version(), "seen": Time.get_ticks_usec() / 1e6 + 9999.0, "racing": true}}
+			net.games_changed.emit()
+		60:
+			_shot()
+		65:
+			lobby.call("_host")
+		70:
+			net.players[1001] = {"name": "Amelia", "driver": "amelia", "car": Garage.pool_for(Roster.driver("amelia"))[0], "paint": Color(0, 0, 0, 0), "order": 2}
+			net.players[1002] = {"name": "Chase", "driver": "chase", "car": Garage.pool_for(Roster.driver("chase"))[0], "paint": Color(0, 0, 0, 0), "order": 3}
+			net.set_settings("hubbard_park", 3)
+		95:
+			_shot()
+		100:
+			net.leave(false)
+			quit()
+	return false
+
+
+func _shot() -> void:
+	shots += 1
+	var img := root.get_texture().get_image()
+	img.save_png("%s/lobby_%d.png" % [out, shots])
+	print("shot ", shots)

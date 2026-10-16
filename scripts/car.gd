@@ -369,6 +369,10 @@ var stunt: Node = null
 var battle: Node = null
 ## True for AI racers: the car reads bot_input instead of the controller.
 var bot := false
+## Online (Oct 16): another computer drives this car; it only shows where
+## that computer says it is (NetRace moves it; its own physics is off). Hits
+## on it are that computer's to decide, so they do nothing here.
+var net_puppet := false
 ## AI controls, by action name: 0..1 (e.g. {"accelerate": 1.0, "steer_left": 0.4}).
 var bot_input := {}
 var _bot_now := {}
@@ -797,6 +801,8 @@ func _physics_process(delta: float) -> void:
 
 ## Puts the car back at its spawn point (the last test station you warped to).
 func respawn() -> void:
+	if net_puppet:
+		return
 	var now := Time.get_ticks_msec()
 	if OS.has_environment("RESPAWN_TRACE") and now - _last_respawn_ms < 300:
 		print("RAPID RESPAWN of %s at %s:" % [name, global_position.round()])
@@ -891,6 +897,8 @@ func is_turbo() -> bool:
 
 ## Called by boost pads: full boost speed for a moment, no meter needed.
 func apply_boost_pad() -> void:
+	if net_puppet:
+		return
 	if _pad_boost_left < pad_boost_time - 0.3:
 		pad_boosted.emit()
 		_set_boost(boost + pad_boost_meter)
@@ -902,6 +910,8 @@ func apply_boost_pad() -> void:
 
 ## Called by boost rings: a push in the ring's direction plus some meter.
 func apply_boost_ring(direction: Vector3) -> void:
+	if net_puppet:
+		return
 	ring_boosted.emit()
 	_pad_boost_left = pad_boost_time
 	speed = maxf(speed, boost_speed)
@@ -1601,7 +1611,10 @@ func _shove_cars(before: Vector3) -> void:
 		var total := maxf(mass + other.mass, 0.01)
 		var push := minf(closing, 30.0) * 0.55
 		velocity += n * push * (other.mass / total)
-		other.velocity -= n * push * (mass / total)
+		if other.net_puppet:
+			NetRace.send_bump(self, other, -n * push * (mass / total), closing)   # (their computer moves them)
+		else:
+			other.velocity -= n * push * (mass / total)
 
 
 ## A hard knock into anything solid that isn't a car or the floor.
@@ -2004,6 +2017,8 @@ func in_cannon_flight() -> bool:
 ## A hit spins you out for `seconds` (default spin_time). Returns false if
 ## something stopped it (a shield, a surge, already spinning).
 func take_hit(seconds := -1.0) -> bool:
+	if net_puppet:
+		return false   # (online: the computer driving it decides)
 	if in_cannon_flight() or beam_left > 0.0:
 		return false
 	if shield_left > 0.0:
@@ -2035,6 +2050,8 @@ func take_hit(seconds := -1.0) -> bool:
 
 ## Driving through a puddle: lose grip and wobble for a moment.
 func slip() -> void:
+	if net_puppet:
+		return
 	if shield_left > 0.0 or _spin_left > 0.0 or in_cannon_flight() or sus_left > 0.0:
 		return
 	negative_effect.emit()
@@ -2123,6 +2140,8 @@ func in_beam() -> bool:
 ## Caught in a beam: held (rising toward `point`) for `seconds`. `kind`:
 ## "drone" (jumping helps you out too) or "ufo".
 func beam_hold(seconds: float, point: Vector3, kind: String) -> void:
+	if net_puppet:
+		return
 	if is_grinding:
 		_end_grind(Vector3.ZERO)
 	is_hovering = false
@@ -2174,6 +2193,8 @@ func start_boost() -> void:
 ## Shoved away from `from` (a castle hammer): loses most of its speed and
 ## skids sideways. A shield blocks it.
 func get_repelled(from: Vector3) -> void:
+	if net_puppet:
+		return
 	if in_cannon_flight():
 		return
 	if shield_left > 0.0:
@@ -2203,6 +2224,8 @@ func is_gummed() -> bool:
 ## Ran into a gum drop: stuck for gum_time, crawling. Returns false if
 ## something stopped it (a shield, a surge, Track-Sus, a cannon flight).
 func get_gummed(color: Color) -> bool:
+	if net_puppet:
+		return false
 	if in_cannon_flight() or _surge_left > 0.0 or sus_left > 0.0:
 		return false
 	if shield_left > 0.0:
@@ -2405,3 +2428,74 @@ func _set_boost(value: float) -> void:
 	if not is_equal_approx(clamped, boost):
 		boost = clamped
 		boost_changed.emit(boost)
+
+
+# ------------------------------------------------------------ online
+
+## Online: what the computer driving this car says it's doing (NetRace's
+## flags: boost, drift, shield, surge, Track-Sus, gum, grinding, hovering).
+func net_apply_flags(f: int) -> void:
+	is_boosting = f & 1 != 0
+	is_drifting = f & 2 != 0
+	is_grinding = f & 64 != 0
+	is_hovering = f & 128 != 0
+	if f & 4 != 0 and shield_left <= 0.0:
+		raise_shield()
+	elif f & 4 == 0 and shield_left > 0.0:
+		_drop_shield()
+	if f & 4 != 0:
+		shield_left = maxf(shield_left, 3.0)   # (the bubble pulses near the end: not here)
+	if f & 8 != 0:
+		if _surge_left <= 0.0:
+			start_surge()
+		_surge_left = 1.0
+	else:
+		_surge_left = 0.0
+	if f & 16 != 0:
+		if sus_left <= 0.0:
+			start_track_sus()
+		sus_left = maxf(sus_left, 1.5)
+	elif sus_left > 0.0:
+		sus_left = 0.0001   # (ends on the next tick: fedora off, glow off)
+	if f & 32 != 0 and _gum_left <= 0.0:
+		_gum_left = 0.4
+		_show_goo(GumDrop.COLORS[0])
+	elif f & 32 != 0:
+		_gum_left = 0.4
+	elif _gum_left > 0.0:
+		_gum_left = 0.0
+
+
+## Online: one tick of a car another computer drives: the wheels and the
+## lean, and its Track-Sus or Battery Surge touching cars here (they land on
+## this computer's own car only: hits on other remote cars do nothing).
+func net_puppet_tick(steer: float, delta: float) -> void:
+	if sus_left > 0.0:
+		_update_sus(delta)
+	if _surge_left > 0.0:
+		_zap_nearby()
+	if _goo:
+		_goo.visible = _gum_left > 0.0
+	_update_visuals(steer, delta)
+
+
+## Online: this car's flags for NetRace (see net_apply_flags).
+func net_flags() -> int:
+	var f := 0
+	if is_boosting: f |= 1
+	if is_drifting: f |= 2
+	if shield_left > 0.0: f |= 4
+	if _surge_left > 0.0: f |= 8
+	if sus_left > 0.0: f |= 16
+	if _gum_left > 0.0: f |= 32
+	if is_grinding: f |= 64
+	if is_hovering: f |= 128
+	if _spin_left > 0.0: f |= 1024
+	return f
+
+
+## Online: the steering this tick (for the other computers' wheels).
+func net_steer() -> float:
+	if not controls_enabled or _spin_left > 0.0:
+		return 0.0
+	return _axis("steer_right", "steer_left")

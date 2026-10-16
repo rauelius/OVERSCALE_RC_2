@@ -27,6 +27,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Combat: `scripts/battle/battle_rig.gd`, `scripts/battle/battle_ai.gd`, `scripts/battle/battle_manager.gd`, `scripts/battle/battle_specials.gd`
 - Soccer: `scripts/soccar/soc_rig.gd`, `scripts/soccar/soc_ball.gd`, `scripts/soccar/soc_ai.gd`, `scripts/soccar/soc_manager.gd`, `scripts/soccar/soc_camera.gd`
 - Players and config: `scripts/players.gd`, `scripts/settings.gd`, `scripts/split_screen.gd`, `scripts/records.gd`
+- Online racing (LAN, Oct 16): `scripts/net/` (autoload `Net`, `NetRace`, the lobby); notes and tests in `design/online-play.md`. Not to be advertised until Rauel says so.
 - Existing diagnostics: `tools/tests/` (inspect scripts to establish how each is run)
 
 ## Public-facing boundaries

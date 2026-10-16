@@ -187,6 +187,13 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "RACING"
 			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col, true, "grand_prix")
 			_add("Arcade Mode", func(): _go_drivers("race"), _col, true, "arcade")
+			# Online (Oct 16, Rauel): each player on their own computer, over
+			# the home network for now (scripts/net/). Driver and car first,
+			# then the lobby.
+			_add("Online Race", func():
+				RaceSetup.mode = "online"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "arcade")
 		"basher":
 			_sub_title.text = "BASHER PARK"
 			# (Oct 15, Rauel) Free Play: the parks as they've always been;

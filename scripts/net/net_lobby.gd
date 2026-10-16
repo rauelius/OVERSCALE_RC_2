@@ -1,0 +1,388 @@
+extends Control
+## The online race lobby (Racing > Online Race, after picking a driver and
+## car). Host a race on this computer, or join one on the home network;
+## the host picks the track and the AI racers and starts it. After a race
+## everyone comes back here (scripts/net/net.gd).
+
+const ROW := Vector2(560, 60)
+
+var _col: VBoxContainer
+var _panel: Panel
+var _body: VBoxContainer
+var _msg: Label
+var _bg: TextureRect
+var _state := "start"     # start | browse | connecting | lobby
+var _connect_t := 0.0
+var _connect_to := ""
+var _address: LineEdit
+var _tracks: Array = []
+var _focus_key := ""
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	RaceSetup.mode = "online"   # (Change driver comes back here)
+	Players.solo()
+	Players.lock_menus_to(null)
+	for t in TrackCatalog.TRACKS:
+		if TrackCatalog.is_built(t) and Edition.track_allowed(str(t.id)):
+			_tracks.append(t)
+	_bg = TextureRect.new()
+	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg.modulate = Color(0.55, 0.55, 0.6)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
+	var shade := ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.02, 0.02, 0.03, 0.55)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	PRUI.logo(self, Vector2(40, 30), 1.0)
+	var sub := PRUI.label(self, "ONLINE RACE", 26, "heavy", PRUI.AMBER)
+	sub.position = Vector2(44, 186)
+	_col = VBoxContainer.new()
+	_col.position = Vector2(30, 232)
+	_col.add_theme_constant_override("separation", 4)
+	add_child(_col)
+	_panel = PRUI.panel(self, Rect2(660, 60, 900, 720), Color(0.04, 0.04, 0.05, 0.9), Color(1, 1, 1, 0.1))
+	_body = VBoxContainer.new()
+	_body.position = Vector2(36, 28)
+	_body.size = Vector2(828, 664)
+	_body.add_theme_constant_override("separation", 10)
+	_panel.add_child(_body)
+	_msg = PRUI.label(self, "", 22, "heavy", PRUI.AMBER)
+	_msg.position = Vector2(44, 790)
+	_msg.size = Vector2(1500, 40)
+	PRUI.hint_bar(self, [PRUI.A + ["Select"], ["◂▸", Color(0.5, 0.5, 0.55), "Change"], PRUI.B + ["Back"]])
+	Net.lobby_changed.connect(_refresh)
+	Net.games_changed.connect(_refresh)
+	Net.session_ended.connect(_on_ended)
+	if Net.last_message != "":
+		_msg.text = Net.last_message
+		Net.last_message = ""
+	_state = "lobby" if Net.active() else "start"
+	Music.play_track("menu")
+	Music.add_menu_sounds(self)
+	_refresh()
+
+
+func _exit_tree() -> void:
+	Net.browse(false)
+
+
+func _process(delta: float) -> void:
+	if _state == "connecting":
+		_connect_t += delta
+		if Net.active() and not Net.players.is_empty():
+			_state = "lobby"
+			_refresh()
+		elif _connect_t > 10.0:
+			Net.leave(false)
+			_msg.text = "Couldn't reach a game at %s. Is it still open, and on the same network?" % _connect_to
+			_state = "browse"
+			_refresh()
+
+
+func _on_ended(reason: String) -> void:
+	if reason != "":
+		_msg.text = reason
+		Net.last_message = ""
+	_state = "browse" if _state == "connecting" else "start"
+	_refresh.call_deferred()
+
+
+# ------------------------------------------------------------ building
+
+func _clear() -> void:
+	for n in _col.get_children():
+		n.queue_free()
+	for n in _body.get_children():
+		n.queue_free()
+
+
+func _button(text: String, action: Callable, key := "", width := ROW.x) -> Button:
+	var b := PRUI.menu_button(_col, text, width)
+	b.add_theme_font_size_override("font_size", 32)
+	b.custom_minimum_size.y = ROW.y
+	b.pressed.connect(action)
+	b.set_meta("key", key if key != "" else text)
+	b.focus_entered.connect(func(): _focus_key = str(b.get_meta("key")))
+	return b
+
+
+## A button whose value changes with left/right (and A steps it on).
+func _selector(label: String, value: String, step: Callable, key: String) -> Button:
+	var b := _button("%s   ◂ %s ▸" % [label, value], func(): step.call(1), key)
+	b.gui_input.connect(func(e: InputEvent):
+		if e.is_action_pressed("ui_left"):
+			step.call(-1)
+			b.accept_event()
+		elif e.is_action_pressed("ui_right"):
+			step.call(1)
+			b.accept_event())
+	return b
+
+
+func _text(text: String, size := 24, color := Color.WHITE, kind := "body") -> Label:
+	var l := PRUI.label(_body, text, size, kind, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 820
+	return l
+
+
+func _refresh() -> void:
+	if not is_inside_tree():
+		return
+	_clear()
+	var t := TrackCatalog.find(str(Net.settings.track))
+	var tex := TrackCatalog.thumbnail(t) if not t.is_empty() else null
+	_bg.texture = tex
+	match _state:
+		"start":
+			Net.browse(false)
+			_build_start()
+		"browse":
+			Net.browse(true)
+			_build_browse()
+		"connecting":
+			_build_connecting()
+		"lobby":
+			Net.browse(false)
+			if not Net.active():
+				_state = "start"
+				_build_start()
+			else:
+				_build_lobby()
+	_link_focus.call_deferred()
+
+
+func _link_focus() -> void:
+	var buttons: Array = _col.get_children().filter(func(n): return n is Button and not n.is_queued_for_deletion())
+	if buttons.is_empty():
+		return
+	for i in buttons.size():
+		var b: Button = buttons[i]
+		b.focus_neighbor_top = b.get_path_to(buttons[posmod(i - 1, buttons.size())])
+		b.focus_neighbor_bottom = b.get_path_to(buttons[posmod(i + 1, buttons.size())])
+	var target: Button = buttons[0]
+	for b in buttons:
+		if str(b.get_meta("key", "")) == _focus_key:
+			target = b
+	target.grab_focus()
+
+
+func _you_card() -> void:
+	var d := Roster.current()
+	var car: Dictionary = Garage.CARS[maxi(Garage.selected, 0)]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	_body.add_child(row)
+	var pic := TextureRect.new()
+	pic.texture = Roster.art(d, "portrait")
+	pic.custom_minimum_size = Vector2(150, 150)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	row.add_child(pic)
+	var v := VBoxContainer.new()
+	row.add_child(v)
+	PRUI.label(v, "YOU'RE RACING AS", 20, "heavy", PRUI.AMBER)
+	PRUI.label(v, Roster.full_name(d).to_upper(), 48, "display")
+	PRUI.label(v, str(car.name).to_upper(), 24, "heavy", PRUI.DIM)
+
+
+func _build_start() -> void:
+	_button("Host a race", _host)
+	_button("Join a race", func():
+		_state = "browse"
+		_msg.text = ""
+		_refresh())
+	_button("Change driver", func(): get_tree().change_scene_to_file("res://scenes/driver_select.tscn"))
+	_button("Back", _back_to_menu)
+	_you_card()
+	_text("")
+	_text("Race the others in your house, each on your own computer and screen.", 26, Color.WHITE, "heavy")
+	_text("One computer HOSTS the race and picks the track. The others JOIN it from their computers. Everyone needs the same version of the game (v%s) and to be on the same home network (Wi-Fi or cable)." % Net.version(), 22, PRUI.DIM)
+	_text("The first time you host or join, Windows may ask whether Pocket Racing can use the network: allow it (private networks).", 22, PRUI.DIM)
+
+
+func _build_browse() -> void:
+	var ips := Net.games.keys()
+	ips.sort()
+	for ip in ips:
+		var g: Dictionary = Net.games[ip]
+		var t := TrackCatalog.find(str(g.get("track", "")))
+		var label := "%s'S RACE  ·  %s  ·  %d/%d" % [str(g.get("name", "?")).to_upper(), str(t.get("name", "?")).to_upper(), int(g.get("players", 1)), int(g.get("max", 4))]
+		var b := _button(label, _join.bind(str(ip)), "game:" + str(ip), 600.0)
+		b.add_theme_font_size_override("font_size", 26)
+		if bool(g.get("racing", false)) or str(g.get("version", "")) != Net.version():
+			b.disabled = true
+	_button("Type an address", func():
+		if _address:
+			_address.grab_focus(), "address")
+	_button("Back", func():
+		_state = "start"
+		_refresh())
+	PRUI.label(_body, "GAMES ON YOUR NETWORK", 34, "display", PRUI.ORANGE)
+	if ips.is_empty():
+		_text("Looking for games... When someone hosts a race on another computer here, it shows up on the left.", 24, Color.WHITE)
+	else:
+		_text("Pick a game on the left to join it. (A greyed-out game is mid-race or on a different version.)", 24, Color.WHITE)
+	_text("")
+	_text("Not showing up? Type the host's address. The host's lobby shows it (it looks like 192.168.1.23).", 22, PRUI.DIM)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_body.add_child(row)
+	_address = LineEdit.new()
+	_address.placeholder_text = "192.168.1.23"
+	_address.custom_minimum_size = Vector2(420, 56)
+	_address.add_theme_font_override("font", PRUI.font("heavy"))
+	_address.add_theme_font_size_override("font_size", 30)
+	_address.text_submitted.connect(func(s: String): _join(s))
+	row.add_child(_address)
+	var go := Button.new()
+	go.text = "JOIN"
+	go.custom_minimum_size = Vector2(140, 56)
+	go.add_theme_font_override("font", PRUI.font("display"))
+	go.add_theme_font_size_override("font_size", 30)
+	go.pressed.connect(func(): _join(_address.text))
+	row.add_child(go)
+
+
+func _build_connecting() -> void:
+	_button("Cancel", func():
+		Net.leave(false)
+		_state = "browse"
+		_refresh())
+	PRUI.label(_body, "CONNECTING...", 40, "display", PRUI.ORANGE)
+	_text("Joining the game at %s." % _connect_to, 24)
+
+
+func _build_lobby() -> void:
+	var host := Net.is_host()
+	var t := TrackCatalog.find(str(Net.settings.track))
+	if host:
+		_button("Start race", func(): Net.start_race(), "start")
+		_selector("TRACK", str(t.get("name", "?")).to_upper(), _step_track, "track")
+		_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
+	_button("Leave" if not host else "Close the race", func():
+		Net.leave(false)
+		_state = "start"
+		_refresh(), "leave")
+	var head := HBoxContainer.new()
+	_body.add_child(head)
+	PRUI.label(head, "PLAYERS  %d/%d" % [Net.players.size(), Net.MAX_PLAYERS], 34, "display", PRUI.ORANGE)
+	var ids := Net.player_ids()
+	for i in ids.size():
+		var id := int(ids[i])
+		var p: Dictionary = Net.players[ids[i]]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		_body.add_child(row)
+		var chip := ColorRect.new()
+		chip.color = Players.COLORS[i % Players.COLORS.size()]
+		chip.custom_minimum_size = Vector2(10, 64)
+		row.add_child(chip)
+		var d := Roster.driver(str(p.driver))
+		var pic := TextureRect.new()
+		pic.texture = Roster.art(d, "portrait")
+		pic.custom_minimum_size = Vector2(64, 64)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		row.add_child(pic)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -4)
+		row.add_child(v)
+		var tags := []
+		if id == 1:
+			tags.append("HOST")
+		if id == Net.my_id():
+			tags.append("YOU")
+		PRUI.label(v, Roster.full_name(d).to_upper() + ("    " + "  ·  ".join(tags) if not tags.is_empty() else ""), 32, "display")
+		var car: Dictionary = Garage.CARS[posmod(int(p.car), Garage.CARS.size())]
+		PRUI.label(v, str(car.name).to_upper(), 20, "heavy", PRUI.DIM)
+	_text("")
+	PRUI.label(_body, "THE RACE", 34, "display", PRUI.ORANGE)
+	_text("%s  ·  %s  ·  %d AI racer%s" % [str(t.get("name", "?")), TrackCatalog.laps_text(t) if not t.is_empty() else "", int(Net.settings.ai), "" if int(Net.settings.ai) == 1 else "s"], 28, Color.WHITE, "heavy")
+	if host:
+		var addrs := Net.my_addresses()
+		_text("")
+		_text("The others join from Racing > Online Race > Join a race. If this race doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
+		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
+		_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
+	else:
+		_text("")
+		_text("Waiting for the host to start the race...  (ping %d ms)" % Net.ping_ms(), 24, PRUI.AMBER, "heavy")
+
+
+# ------------------------------------------------------------ actions
+
+func _host() -> void:
+	var err := Net.host()
+	if err != OK:
+		_msg.text = "Couldn't host a race on this computer (%s). Is another copy of the game hosting?" % error_string(err)
+		return
+	if not _tracks.is_empty() and TrackCatalog.find(str(Net.settings.track)).is_empty():
+		Net.set_settings(str(_tracks[0].id), int(Net.settings.ai))
+	_msg.text = ""
+	_state = "lobby"
+	_focus_key = "start"
+	_refresh()
+
+
+func _join(address: String) -> void:
+	address = address.strip_edges()
+	if address == "":
+		return
+	var err := Net.join(address)
+	if err != OK:
+		_msg.text = "Couldn't join %s (%s)." % [address, error_string(err)]
+		return
+	_msg.text = ""
+	_connect_to = address
+	_connect_t = 0.0
+	_state = "connecting"
+	_refresh()
+
+
+func _step_track(dir: int) -> void:
+	if _tracks.is_empty():
+		return
+	var i := 0
+	for k in _tracks.size():
+		if str(_tracks[k].id) == str(Net.settings.track):
+			i = k
+	i = posmod(i + dir, _tracks.size())
+	_focus_key = "track"
+	Net.set_settings(str(_tracks[i].id), int(Net.settings.ai))
+
+
+func _step_ai(dir: int) -> void:
+	var most := Net.MAX_CARS - Net.players.size()
+	_focus_key = "ai"
+	Net.set_settings(str(Net.settings.track), posmod(int(Net.settings.ai) + dir, most + 1))
+
+
+func _back_to_menu() -> void:
+	Net.leave(false)
+	get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _address and _address.has_focus():
+		_link_focus()
+		return
+	match _state:
+		"start":
+			_back_to_menu()
+		"browse":
+			_state = "start"
+			_refresh()
+		"connecting", "lobby":
+			Net.leave(false)
+			_state = "start"
+			_refresh()

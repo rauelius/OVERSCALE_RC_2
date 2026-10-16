@@ -52,6 +52,8 @@ static func spin_for(meter: float) -> float:
 
 ## Whoever is leading the race, other than the launcher (then 2nd place).
 static func pick_target(car: RCCar) -> RCCar:
+	if Weapons.forced_target != null and is_instance_valid(Weapons.forced_target) and Weapons.forced_target != car:
+		return Weapons.forced_target   # (online: the car the other computer picked)
 	var rm := car.get_tree().get_first_node_in_group("race_manager")
 	var best: RCCar = null
 	var best_place := 999
