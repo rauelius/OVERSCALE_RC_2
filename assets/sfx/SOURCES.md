@@ -29,7 +29,6 @@ its license or terms.
 | glass_shatter.wav | Kenney *Impact Sounds*: *impactGlass_heavy_000* | CC0. |
 | ui_move.wav | Kenney *Interface Sounds*: *tick_002* | CC0. |
 | voice/male/\*, voice/female/\* | Kenney *Voiceover Pack*: 1, 2, 3, go, you_win, new_highscore | CC0. The race announcer. |
-| voice/shen/\*, voice/eliza/\* | Recorded for the game (Oct 15, 2026): Rauel (Shen Viento) and his wife (Eliza Viento) | Connecticut Tour lines (script: `tools/tests/tour_voice_lines.tsv`). Mono OGG, trimmed and loudness-normalised; the radio and computer filters are added in the game (`scripts/battle/tour/tour_voice.gd`). |
 | dodgeball_impact.wav, dodgeball_impact_2.wav, dodgeball_impact_3.wav | Rauel's field recording (Oct 15, 2026): *Soc-Car ball hits* (three takes, from 0.756 s, 2.761 s, 4.767 s) | Soc-Car ball; `soc_ball.gd` picks a take per hit. Replaces the synthesized hit (`tools/make_dodgeball_sfx.py` no longer makes the game file). Cut by `tools/make_driving_field_sfx.py`. |
 | goal_net.wav | Rauel's field recording (Oct 15): *Ball in the net* 1.47–2.42 s (high-passed 320 Hz, light afftdn) | New: the ball into the net, layered on the goal cheer (`soc_manager.gd`). |
 | grind_loop.wav | Rauel's field recording (Oct 15): *Rail grind* 0.8–4.4 s, looped | Replaces the synthesized loop. |

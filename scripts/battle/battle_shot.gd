@@ -152,8 +152,10 @@ func _ready() -> void:
 			add_child(l)
 	# Rauel's recordings (Oct 15): a toy crack for each gun round, the can's
 	# hiss for a missile launch, a quicker whoosh for the small rockets.
+	# Gun raised from -15 to -8 dB (Rauel, Oct 15: "a bit too low"); still
+	# under the launches at -6, since it fires many times a second.
 	if kind == "gun":
-		Weapons.play_at(get_parent(), global_position, BattleFX.take("bv_mg_shot", 3), -15.0)
+		Weapons.play_at(get_parent(), global_position, BattleFX.take("bv_mg_shot", 3), -8.0)
 	elif kind == "shell":
 		Weapons.play_at(get_parent(), global_position, "hammer_swing", -6.0)
 	elif Time.get_ticks_msec() - _launch_ms > 40:   # (a volley: one launch sound)

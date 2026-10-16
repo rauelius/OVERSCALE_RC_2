@@ -6,10 +6,12 @@ extends Node
 const FILE := "user://settings.cfg"
 
 ## Volume sliders: setting name -> audio bus.
-## ("Voice": the Connecticut Tour's Shen and Eliza; TourVoice makes the bus
-## when a tour level starts and applies this then.)
-const VOLUMES := {"master": "Master", "music": "Music", "sfx": "SFX", "ambience": "Ambience", "voice": "Voice"}
-const VOLUME_LABELS := {"master": "Master", "music": "Music", "sfx": "Sound effects", "ambience": "Ambience (crowd, wind)", "voice": "Voices (Connecticut Tour)"}
+## (The "Voices (Connecticut Tour)" slider came out with Shen's and Eliza's
+## recordings, Oct 15, Rauel's call. `volume` keeps its "voice" entry, so old
+## settings files and TourVoice still find it; bring the slider back here if
+## new recordings go in.)
+const VOLUMES := {"master": "Master", "music": "Music", "sfx": "SFX", "ambience": "Ambience"}
+const VOLUME_LABELS := {"master": "Master", "music": "Music", "sfx": "Sound effects", "ambience": "Ambience (crowd, wind)"}
 
 ## Actions you can remap, in menu order, with their labels.
 const ACTIONS := [

@@ -1,5 +1,8 @@
 extends SceneTree
-## Connecticut Tour voices (TourVoice; Rauel's recordings, Oct 15):
+## Connecticut Tour voices (TourVoice). Rauel's recordings were taken out on
+## Oct 15 (his call), so the tour is text only; the queue and timing checks
+## below still run, on the text-only fallback.
+## What it checks:
 ##   the files: every line of the recorded script (tour_voice_lines.tsv, next
 ##     to this test) and every sound (laughs, grunts...) is an imported
 ##     res://assets/sfx/voice/<who>/<id>.ogg with a length
@@ -29,6 +32,9 @@ var passes := 0
 var lines := {}          # id -> text
 var started: Array = []  # [id, frame]
 var frame := 0
+## Any recordings in the game? (None since Oct 15: then the checks that
+## need real files are skipped and only the text-only fallback is tested.)
+var recorded := false
 
 
 func check(ok: bool, what: String) -> void:
@@ -57,8 +63,11 @@ func _run() -> void:
 	await process_frame
 	_files()
 	_hooks()
-	await _queue()
-	await _barks()
+	if recorded:
+		await _queue()
+		await _barks()
+	else:
+		print("SKIP  the queue and bark checks (they need recordings; the game is text only)")
 	await _transmit()
 	await _skip()
 	print("TOUR VOICE TEST: %s (%d passed)" % ["ok" if fails == 0 else "%d failed" % fails, passes])
@@ -83,7 +92,11 @@ func _files() -> void:
 			bad.append(id)
 		else:
 			total += s.get_length()
-	check(bad.is_empty(), "%d of %d voice files imported (%.0f s in all)%s" % [ids.size() - bad.size(), ids.size(), total, "" if bad.is_empty() else ": missing " + ", ".join(bad.slice(0, 12))])
+	# Rauel took the recordings out on Oct 15 (he'll redo them), so the tour
+	# is text only: every line must now have NO file. If new recordings go
+	# in, put the old check back: every id has an imported file.
+	recorded = bad.size() < ids.size()
+	check(bad.size() == ids.size(), "no voice recordings in the game (text only, Oct 15): %d of %d ids have a file%s" % [ids.size() - bad.size(), ids.size(), "" if bad.size() == ids.size() else " (expected none)"])
 
 
 # ------------------------------------------------------------ the hooks
@@ -219,6 +232,11 @@ func _transmit() -> void:
 	d.add_child(d.voice)
 	var id := "shen_hartford_annex_01"
 	var len := TourVoice.length_of(id)
+	if not recorded:
+		await _transmit_text_only(d)
+		d.voice.stop()
+		d.queue_free()
+		return
 	d.transmit("SHEN VIENTO", lines[id], 3.0, id)
 	await process_frame
 	check(absf(d._tx_left - (len + 0.5)) < 0.1 and d._tx.visible, "transmit with a voice: the panel's up for %.1f s (the line's %.1f s; 3 given)" % [d._tx_left, len])
@@ -243,6 +261,20 @@ func _transmit() -> void:
 	check(d.voice.current() == "shen_hartford_drone_01" and d._tx_text.text.contains("air traffic"), "a second transmission waits for the first")
 	d.voice.stop()
 	d.queue_free()
+
+
+## No recordings (Oct 15 on): each transmission shows its text for the
+## seconds given, and a second one waits for the first.
+func _transmit_text_only(d: TourDirector) -> void:
+	d.transmit("SHEN VIENTO", lines["shen_hartford_annex_01"], 3.0, "shen_hartford_annex_01")
+	check(d._tx_text.text.contains("Hartford's records department"), "text only: its text in the panel")
+	check(d._tx.visible and absf(d._tx_left - 3.0) < 0.1, "text only: up for the 3.0 s given (%.1f)" % d._tx_left)
+	d.transmit("SHEN VIENTO", lines["shen_rooftop_roof_01"], 3.0, "shen_rooftop_roof_01")
+	check(d.voice.current() == "shen_hartford_annex_01", "text only: a second transmission waits for the first")
+	for i in 200:
+		d._tick_ui(1.0 / 60.0)
+		await process_frame
+	check(d.voice.current() == "shen_rooftop_roof_01" and d._tx_text.text.contains("roof is now closing"), "text only: then the second one shows")
 
 
 # ------------------------------------------------------------ stop(): the skip, the pause
