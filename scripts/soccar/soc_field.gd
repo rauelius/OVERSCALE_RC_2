@@ -1,6 +1,6 @@
 class_name SocField
 extends RefCounted
-## The one shared Soc-Car field (Rauel's Soc-Car design doc, "Standard arena
+## The one shared WheelBall (was Soc-Car) field (Rauel's Soc-Car design doc, "Standard arena
 ## layout"): every arena uses this geometry and pickup plan, only the
 ## surroundings change. The doc's 5.00 x 4.20 x 1.10 m tabletop (from the
 ## source's 50 x 42 x 11) is scaled here to our car's speed: about three
@@ -20,6 +20,21 @@ const GOAL_H := 10.0
 const GOAL_D := 12.0      # how deep the goal goes past the end wall
 const GOAL_ROUND := 6.0   # back corners, in plan (was 3)
 const GOAL_FILLET := 3.0  # floor-to-wall and wall-to-roof curves inside (was 2)
+## The 3-point goals (Oct 15, Rauel: "a goal above the goal ... gives 3
+## points"): a smaller mouth set into each end wall straight above the main
+## goal, with a pocket behind it (UP_D deep). It scores by itself (its own
+## check, goal_points()) the moment the whole ball is through the wall
+## plane inside the mouth. A see-through screen across the mouth (a
+## "magnetic" surface, flush with the wall) stops the cars, so they drive
+## over it like the rest of the wall; the ball has a collision exception
+## with it and passes. The arena builder leaves the hole in its shell
+## (wall_hole()); add_upper_goals() builds the rest at load.
+const UP_W := 12.0        # mouth width (main goal: 26)
+const UP_Y0 := 12.0       # bottom of the mouth (crossbar at GOAL_H = 10)
+const UP_Y1 := 18.0       # top of the mouth (the wall curves into the ceiling at 20)
+const UP_D := 6.0         # pocket depth behind the wall
+const UP_POINTS := 3
+const BALL_R := 1.6       # (SocBall.RADIUS; here so the builders needn't load the ball)
 
 ## Pads: [x, z, full?]. Four full in the corners, ten small along the
 ## lanes, mirrored.
@@ -53,6 +68,149 @@ static func lane_order(n: int) -> Array[int]:
 ## The centre of the goal a team defends (on the goal line).
 static func own_goal(team: int) -> Vector3:
 	return Vector3(-L * 0.5 if team == 0 else L * 0.5, 0, 0)
+
+
+## Points for a ball centred at `bp`: 1 in a main goal (the whole ball over
+## the line), UP_POINTS in a 3-point pocket (the whole ball through the
+## wall), 0 otherwise. Which goal: the sign of bp.x (+X is orange's).
+static func goal_points(bp: Vector3) -> int:
+	if absf(bp.x) <= L * 0.5 + BALL_R:
+		return 0
+	if absf(bp.z) < GOAL_W * 0.5 and bp.y < GOAL_H:
+		return 1
+	if absf(bp.z) < UP_W * 0.5 and bp.y > UP_Y0 and bp.y < UP_Y1 and absf(bp.x) < L * 0.5 + UP_D + 1.0:
+		return UP_POINTS
+	return 0
+
+
+## For the arena builders: true where the end wall (a face centred at `c`)
+## is left open for a 3-point mouth.
+static func wall_hole(c: Vector3) -> bool:
+	return absf(c.x) > L * 0.5 - 0.1 and absf(c.z) < UP_W * 0.5 and c.y > UP_Y0 and c.y < UP_Y1
+
+
+## The 3-point pockets, their screens and their look (both ends), built at
+## load under world/Arena/UpperGoals. The screens are in the group
+## "soc_ball_pass": SocManager gives the ball a collision exception with
+## each. Team colours: blue defends -X, orange +X.
+static func add_upper_goals(world: Node) -> void:
+	var arena := world.get_node_or_null("Arena")
+	if arena == null:
+		arena = world
+	if arena.has_node("UpperGoals"):
+		return
+	var g := Node3D.new()
+	g.name = "UpperGoals"
+	arena.add_child(g)
+	var hx := L * 0.5
+	var hw := UP_W * 0.5
+	var mid_y := (UP_Y0 + UP_Y1) * 0.5
+	var hgt := UP_Y1 - UP_Y0
+	var amber := _glow_mat(Color(1.0, 0.7, 0.2), 1.6)
+	for sx: float in [-1.0, 1.0]:
+		var team_col := Color(0.2, 0.5, 1.0) if sx < 0.0 else Color(1.0, 0.5, 0.12)
+		var inner := StandardMaterial3D.new()
+		inner.albedo_color = team_col.darkened(0.55)
+		inner.roughness = 0.7
+		inner.emission_enabled = true
+		inner.emission = team_col.darkened(0.3)
+		inner.emission_energy_multiplier = 0.25
+		var side := Node3D.new()
+		side.name = "Blue" if sx < 0.0 else "Orange"
+		g.add_child(side)
+		# The pocket: back, sides, floor and roof (the ball's; the cars never
+		# get in). Boxes just outside the wall plane.
+		var pocket := StaticBody3D.new()
+		pocket.name = "Pocket"
+		pocket.set_meta("surface", "concrete")
+		side.add_child(pocket)
+		var cx := sx * (hx + UP_D * 0.5)
+		_box_part(pocket, Vector3(1.0, hgt + 2.0, UP_W + 2.0), Vector3(sx * (hx + UP_D + 0.5), mid_y, 0), inner, true)
+		for sz: float in [-1.0, 1.0]:
+			_box_part(pocket, Vector3(UP_D + 1.0, hgt + 2.0, 1.0), Vector3(sx * (hx + UP_D * 0.5 + 0.5), mid_y, sz * (hw + 0.5)), inner, true)
+		_box_part(pocket, Vector3(UP_D + 1.0, 1.0, UP_W + 2.0), Vector3(sx * (hx + UP_D * 0.5 + 0.5), UP_Y0 - 0.5, 0), inner, true)
+		_box_part(pocket, Vector3(UP_D + 1.0, 1.0, UP_W + 2.0), Vector3(sx * (hx + UP_D * 0.5 + 0.5), UP_Y1 + 0.5, 0), inner, true)
+		# The screen across the mouth: flush with the wall's inside face,
+		# magnetic like the wall (cars drive over it), the ball passes.
+		var screen := StaticBody3D.new()
+		screen.name = "CarScreen"
+		screen.add_to_group("magnetic")
+		screen.add_to_group("soc_ball_pass")
+		screen.set_meta("surface", "concrete")
+		side.add_child(screen)
+		var film := StandardMaterial3D.new()
+		film.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		film.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		film.albedo_color = Color(team_col.r, team_col.g, team_col.b, 0.1)
+		film.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_box_part(screen, Vector3(0.3, hgt + 0.2, UP_W + 0.2), Vector3(sx * (hx + 0.15), mid_y, 0), film, true)
+		# Its thin wires (looks only): a few across, so it reads as a screen.
+		var wire := _glow_mat(team_col.lightened(0.3), 0.8)
+		for k in 5:
+			_box_part(side, Vector3(0.04, 0.05, UP_W), Vector3(sx * (hx + 0.02), UP_Y0 + hgt * (k + 1) / 6.0, 0), wire, false)
+		# The net: a glowing grid on the back.
+		var net := _glow_mat(team_col, 1.6)
+		for k in 7:
+			_box_part(side, Vector3(0.1, hgt, 0.1), Vector3(sx * (hx + UP_D - 0.05), mid_y, -hw + k * UP_W / 6.0), net, false)
+		for k in 4:
+			_box_part(side, Vector3(0.1, 0.1, UP_W), Vector3(sx * (hx + UP_D - 0.05), UP_Y0 + 0.5 + k * (hgt - 1.0) / 3.0, 0), net, false)
+		# The amber frame round the mouth (like the main goal's), sitting
+		# almost flush so it's no bump for a car on the wall (looks only).
+		for sz: float in [-1.0, 1.0]:
+			_box_part(side, Vector3(0.4, hgt + 0.8, 0.4), Vector3(sx * (hx + 0.1), mid_y, sz * (hw + 0.2)), amber, false)
+		for y: float in [UP_Y0 - 0.2, UP_Y1 + 0.2]:
+			_box_part(side, Vector3(0.4, 0.4, UP_W + 0.8), Vector3(sx * (hx + 0.1), y, 0), amber, false)
+		# A big "3" either side, facing the field.
+		for sz: float in [-1.0, 1.0]:
+			var l := Label3D.new()
+			l.name = "Three"
+			l.text = "3"
+			l.font_size = 260
+			l.outline_size = 36
+			l.pixel_size = 0.02
+			l.modulate = Color(1.0, 0.78, 0.3)
+			l.outline_modulate = team_col.darkened(0.5)
+			l.shaded = false
+			l.transform = Transform3D(Basis.looking_at(Vector3(sx, 0, 0), Vector3.UP), Vector3(sx * (hx - 0.12), mid_y, sz * (hw + 3.0)))
+			side.add_child(l)
+		var light := OmniLight3D.new()
+		light.name = "PocketLight"
+		light.light_color = team_col
+		light.light_energy = 1.4
+		light.omni_range = 9.0
+		light.shadow_enabled = false
+		light.position = Vector3(cx, mid_y, 0)
+		side.add_child(light)
+
+
+static func _glow_mat(c: Color, energy: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.4
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = energy
+	return m
+
+
+## A box mesh (and, `solid`, its collision) under `parent` (positions in
+## the parent's space; the parents here sit at the origin).
+static func _box_part(parent: Node, size: Vector3, at: Vector3, mat: Material, solid: bool) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = at
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	if solid and parent is CollisionObject3D:
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = size
+		cs.shape = sh
+		cs.position = at
+		parent.add_child(cs)
 
 
 ## Targets for ground AI stay inside the flat floor, including rounded corners.

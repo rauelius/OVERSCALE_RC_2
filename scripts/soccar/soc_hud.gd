@@ -1,6 +1,6 @@
 class_name SocHUD
 extends CanvasLayer
-## Soc-Car's HUD: the scoreboard top centre (blue score, the clock, orange
+## WheelBall's HUD: the scoreboard top centre (blue score, the clock, orange
 ## score; OVERTIME counts up), the boost dial bottom right with the ball
 ## camera state under it, and big centre messages (3, 2, 1, GO! / GOAL!).
 

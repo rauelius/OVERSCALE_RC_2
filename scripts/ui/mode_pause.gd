@@ -1,6 +1,6 @@
 class_name ModePause
 extends CanvasLayer
-## The pause menu shared by Basher Park, Battlesville and Soc-Car (Oct 11,
+## The pause menu shared by Basher Park, Battlesville and WheelBall (Oct 11,
 ## Rauel: "the full menu available in the pause screen for the other
 ## modes", like racing's): Resume, the mode's own extras (reset the car...),
 ## Restart, Settings, back to the mode's level select, Main menu. Pause or

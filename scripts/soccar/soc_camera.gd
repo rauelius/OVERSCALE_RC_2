@@ -1,9 +1,11 @@
 class_name SocCamera
 extends Camera3D
-## Soc-Car's camera (the doc: "a chase camera and a ball-tracking camera"):
+## WheelBall's camera (the doc: "a chase camera and a ball-tracking camera"):
 ## behind the car, low; with the ball camera on (Y) it swings round so the
 ## ball is ahead, the car low in the frame. The right stick looks round
 ## (springs back). Kept inside the arena so it never ends up in a wall.
+## During a victory roll (SocManager, celebrate) it's the car camera behind
+## the scorer whatever the ball camera says (the ball's dead in the net).
 
 const F := preload("res://scripts/soccar/soc_field.gd")
 
@@ -22,6 +24,8 @@ var _last_car_pos := Vector3.ZERO
 ## The sonic boom's kick (1 at the boom, easing to 0): the view punches
 ## wider and the camera's knocked back a little.
 var _kick := 0.0
+## The victory roll: follow the car, not the (dead) ball.
+var celebrate := false
 
 
 func _ready() -> void:
@@ -55,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	if rig and rig.in_dodge() and rig.dodge_back() != Vector3.ZERO:
 		back = rig.dodge_back()
 	var look := cp + _up * 1.0 - back * 4.0
-	if rig and rig.ball_cam and ball and is_instance_valid(ball):
+	if rig and rig.ball_cam and not celebrate and ball and is_instance_valid(ball):
 		var to_ball := ball.global_position - cp
 		var flat := to_ball - _up * to_ball.dot(_up)
 		if flat.length() > 1.0:

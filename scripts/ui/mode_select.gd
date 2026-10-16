@@ -1,6 +1,6 @@
 class_name ModeSelect
 extends Control
-## The level select shared by Basher Park, Battlesville and Soc-Car (Oct 11,
+## The level select shared by Basher Park, Battlesville and WheelBall (Oct 11,
 ## with Rauel's level logos and thumbnails), in the style of the racing
 ## track select: the highlighted level's thumbnail fills the screen behind,
 ## a grid of logo cards on the left, its logo big on the right with its
@@ -10,7 +10,7 @@ extends Control
 ##
 ## Art: assets/ui/<art>/logos/<id>.png and assets/ui/<art>/thumbs/<id>.jpg;
 ## a level without a thumbnail shows its logo on a dark backdrop. The mode's
-## title art is assets/ui/menu/<art>.png.
+## title art is assets/ui/menu/<title_art or art>.png.
 
 const CARD := Vector2(232, 131)
 const COLUMNS := 3
@@ -20,6 +20,7 @@ const VISIBLE_ROWS := 4
 var title := ""
 var tagline := ""
 var art := ""                  # folder under assets/ui/ (battle, basher, soccar)
+var title_art := ""            # the header picture's name, if not `art` (WheelBall: "wheelball")
 var music_key := "menu"
 var hints: Array = []          # PRUI.hint_bar items
 var back_scene := "res://scenes/driver_select.tscn"
@@ -121,7 +122,7 @@ func _ready() -> void:
 	add_child(shade)
 
 	# Header: the mode's title art (or its name), tagline, driver and car.
-	var head_p := "res://assets/ui/menu/%s.png" % art
+	var head_p := "res://assets/ui/menu/%s.png" % (title_art if title_art != "" else art)
 	if ResourceLoader.exists(head_p):
 		var head := TextureRect.new()
 		head.texture = load(head_p)
@@ -132,7 +133,12 @@ func _ready() -> void:
 		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(head)
 	else:
-		PRUI.label(self, title, 62, "display", PRUI.ORANGE).position = Vector2(40, 14)
+		# (The name in the title art's place, as big as fits before the
+		# tagline: WheelBall until it has a logo.)
+		var fs := 62
+		while fs > 30 and PRUI.font("display").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 240.0:
+			fs -= 2
+		PRUI.label(self, title, fs, "display", PRUI.ORANGE).position = Vector2(40, 14 + (62 - fs) * 0.5)
 	var tag := PRUI.label(self, tagline, 18, "heavy", Color(1, 1, 1, 0.75))
 	tag.position = Vector2(290, 52)
 	tag.size = Vector2(700, 26)

@@ -1,6 +1,6 @@
 class_name SocPad
 extends Node3D
-## A Soc-Car boost pad: full (refills to 100, back in 10 s; a glowing orb on
+## A WheelBall boost pad: full (refills to 100, back in 10 s; a glowing orb on
 ## a ring) or small (+12, back in 4 s; a glowing disc). Dims while it's
 ## coming back, with a ring that fills up as the timer runs down.
 

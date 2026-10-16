@@ -25,7 +25,7 @@ func _ready() -> void:
 	_line("a game by Rauel Crespo", 30, PRUI.AMBER)
 	_space(60)
 	_section("Created, designed and directed by", ["Rauel Crespo"])
-	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and Soc-Car design docs"])
+	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and WheelBall design docs"])
 	_section("Cars", ["Amelia's Bee Mobile, Anthony's Fix-n-Go, Olivia's Faxduntkare, Tyrone's Childish Typhoon and Wilson's Olfuddud: original models made with ChatGPT, directed by Rauel Crespo", "Casandra's Shot Caller, Chase's Silver Striker, Noah's Bungler, Samantha's Velvet Assassin, Snakes' Sneak Trick, Tabitha's Silent Knight and Vincenzo's Top Dollar: original models made by Claude (Anthropic), directed by Rauel Crespo","RC chassis, suspension and wheels: built for the game"])
 	_section("Concept art direction", ["Rauel Crespo"])
 	_section("Engine sounds", ["Recorded by Rauel from local cars"])

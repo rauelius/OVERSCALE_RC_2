@@ -167,7 +167,7 @@ func _soccar() -> void:
 	circle.position.y = 0.03
 	add_child(circle)
 	var l := Label3D.new()
-	l.text = "SOC-CAR  ·  MALL LEAGUE"
+	l.text = "WHEELBALL  ·  MALL LEAGUE"
 	l.font_size = 120
 	l.pixel_size = 0.01
 	# (On the side towards the concourse: the west, facing it.)

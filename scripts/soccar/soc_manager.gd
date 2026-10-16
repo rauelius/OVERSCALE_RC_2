@@ -1,11 +1,20 @@
 class_name SocManager
 extends Node3D
-## Soc-Car: runs one match in an arena (Rauel's Soc-Car design doc, Oct 9).
+## WheelBall (called Soc-Car until Oct 15; the ids, files and scenes keep
+## "soccar"): runs one match in an arena (Rauel's Soc-Car design doc, Oct 9).
 ## Blue (you and any team-mates) defends the -X goal, orange the +X goal.
 ##   kickoffs from the mirrored lanes, facing the ball, 33 boost each, a
 ##     3-2-1 with the controls held
-##   five minutes; a goal when the whole ball is over the line; then both
-##     teams and the ball reset for the next kickoff
+##   five minutes; a goal (1) when the whole ball is over the line; a
+##     3-POINTER (Oct 15) when it's all the way into the small mouth in the
+##     wall above the goal (SocField.goal_points); then both teams and the
+##     ball reset for the next kickoff
+##   VICTORY ROLL (Oct 15): from a goal to the next kickoff the scorer (you;
+##     not an own goal, not an AI) keeps driving: boost, jumps, flips. The
+##     ball's dead in the net meanwhile and everyone else coasts
+##   TACKLE (Oct 15): an opponent who's boosting (or was within
+##     FUMBLE_BOOST_WINDOW) and rams the ball carrier may knock it loose,
+##     more likely the harder the hit (fumble_chance); without boost, never
 ##   at 0:00 play goes on until a goal or the ball next touches the floor;
 ##     tied then: sudden-death overtime (the clock counts up)
 ##   boost: the 33 at each kickoff, then powersliding (SocRig.SLIDE_CHARGE;
@@ -15,14 +24,14 @@ extends Node3D
 ##     demolished, back in 3 s in their own half with 33 boost
 ##   PRACTICE: just you and the ball, unlimited boost, no clock; BACK resets
 ##     to a kickoff, D-pad up sets up a shot to hit
-## Built into each Soc-Car arena scene by its builder (all arenas share the
+## Built into each WheelBall arena scene by its builder (all arenas share the
 ## same field: SocField).
 
 const F := preload("res://scripts/soccar/soc_field.gd")
 ## Boost pads on the field (off since Oct 11: powerslides charge the boost).
 const USE_PADS := false
 
-## Set by the Soc-Car menu before the arena loads.
+## Set by the WheelBall menu before the arena loads.
 static var team_size := 1
 static var practice := false
 static var skill := 0.6
@@ -57,10 +66,25 @@ var _attackers := {}     # retain the attacker until another car is clearly clos
 var _drill := 0
 var _autoplay := OS.has_environment("SOC_AUTOPLAY")
 var _tags := {}         # car -> its team marker
+## The scorer driving on between a goal and the kickoff (null: nobody).
+var victory_car: RCCar = null
+var last_goal_points := 0
+## Seconds since each car last boosted (for tackles).
+var _boost_ago := {}
+## Each car's velocity at the start of this tick, before the cars move (the
+## manager runs first): a tackle's "driving into the carrier" is judged on
+## it, since by the time a car reports a ram its own move has already slid
+## the speed into the other car away.
+var _pre_vel := {}
+var fumble_rng := RandomNumberGenerator.new()
+## Tests: >= 0 replaces the random roll (a fumble when roll < chance).
+var fumble_roll := -1.0
+var fumbles := 0
 
 
 func _ready() -> void:
 	add_to_group("soc_manager")
+	fumble_rng.randomize()
 	time_left = match_seconds
 	_setup.call_deferred()
 
@@ -69,6 +93,7 @@ func _setup() -> void:
 	var world := get_parent()
 	F.add_goal_transitions(world)
 	F.round_goal_interiors(world)
+	F.add_upper_goals(world)
 	# The pads.
 	for p: Array in (F.pads() if USE_PADS else []):
 		var pad := SocPad.new()
@@ -82,6 +107,11 @@ func _setup() -> void:
 	ball.name = "Ball"
 	world.add_child(ball)
 	ball.reset_to(Vector3(0, SocBall.RADIUS + 0.05, 0))
+	# The 3-point goals' screens stop cars, not the ball.
+	for n in get_tree().get_nodes_in_group("soc_ball_pass"):
+		if n is PhysicsBody3D and world.is_ancestor_of(n):
+			ball.add_collision_exception_with(n)
+			ball.pass_through.append((n as PhysicsBody3D).get_rid())
 	ball.touched.connect(_on_touched)
 	ball.floor_hit.connect(_on_ball_floor)
 	# The cars: you (blue), team-mates, the other team.
@@ -139,7 +169,7 @@ func _setup() -> void:
 		# The arena's own song (Rauel's Soc-Car list), by its name in snake case.
 		var own := "sc_" + arena_name.to_lower().replace("'", "").replace(" ", "_")
 		music.play_track(own if music.TRACKS.has(own) else music_track)
-	hud.message("SOC-CAR", arena_name, PRUI.AMBER, 2.0)
+	hud.message("WHEELBALL", arena_name, PRUI.AMBER, 2.0)
 	_kickoff(true)
 
 
@@ -247,6 +277,8 @@ func _kickoff(first := false) -> void:
 	_kickoff_touched = false
 	_attackers.clear()
 	_role_t = 0.0
+	_end_victory_roll()
+	_demo_contacts.clear()
 	ball.reset_to(Vector3(0, SocBall.RADIUS + 0.05, 0))
 	ball.freeze = true
 	for p in pads:
@@ -309,6 +341,10 @@ func _physics_process(delta: float) -> void:
 		"goal":
 			_t -= delta
 			_tick_pads()
+			# (Only the scorer drives; everyone else stays hands-off.)
+			for c in cars:
+				if c != victory_car:
+					c.controls_enabled = false
 			if _t <= 0.0:
 				if overtime or (zero_ball and score[0] != score[1]):
 					_end_match()
@@ -317,6 +353,13 @@ func _physics_process(delta: float) -> void:
 				else:
 					_kickoff()
 	_tick_demos(delta)
+	for c in cars:
+		_pre_vel[c] = c.velocity
+		var r := rigs.get(c) as SocRig
+		if c.is_boosting or (r and r.is_supersonic()):
+			_boost_ago[c] = 0.0
+		else:
+			_boost_ago[c] = float(_boost_ago.get(c, 9.0)) + delta
 	for c in _tags:
 		var tg := _tags[c] as Node3D
 		tg.global_transform = Transform3D(Basis(Vector3.RIGHT, PI), (c as Node3D).global_position + Vector3.UP * 2.7)
@@ -342,10 +385,12 @@ func _tick_play(delta: float) -> void:
 	_tick_pads()
 	_tick_roles(delta)
 	_check_demos()
-	# A goal: the whole ball over the line, inside the goal.
+	# A goal: the whole ball over the line, inside the goal (1), or all the
+	# way into a 3-point mouth above it (3).
 	var bp := ball.global_position
-	if absf(bp.x) > F.L * 0.5 + SocBall.RADIUS and absf(bp.z) < F.GOAL_W * 0.5 and bp.y < F.GOAL_H:
-		_goal(0 if bp.x > 0.0 else 1)
+	var pts := F.goal_points(bp)
+	if pts > 0:
+		_goal(0 if bp.x > 0.0 else 1, pts)
 		return
 	# Out of the arena somehow: back to the middle.
 	if bp.y < -10.0 or absf(bp.x) > F.L * 0.5 + F.GOAL_D + 4.0 or absf(bp.z) > F.W * 0.5 + 4.0:
@@ -420,18 +465,84 @@ func _tick_roles(delta: float) -> void:
 					ai.role = "support" if i == 1 else "cover"
 
 
-## A hard hit between opponents knocks the ball off its carrier (static
-## charge; Oct 14, Rauel: "if they get hit hard enough by an enemy it
-## loosens").
+## TACKLES (Oct 15, Rauel: "the car carrying the ball can be rammed and the
+## ball knocked out of it ... the car hitting it to have boosted ... the
+## more momentum they hit the ball holder with, the higher the chance the
+## ball is dropped"; on Oct 14 any hard hit knocked it loose). The hitter
+## must be boosting, or have been within FUMBLE_BOOST_WINDOW (supersonic
+## counts), and driving into the carrier. Its momentum into the carrier is
+## the closing speed along the contact x the hitter's mass over the
+## carrier's: nothing under FUMBLE_MIN, rising straight to FUMBLE_MAX at
+## FUMBLE_FULL (a solid boosted hit, ~18.5 m/s closing, is about even; a
+## supersonic hit head-on, 28+ m/s, is FUMBLE_MAX).
+const FUMBLE_BOOST_WINDOW := 0.3
+const FUMBLE_MIN := 9.0          # (SocBall.KNOCK_CLOSING)
+const FUMBLE_FULL := 28.0        # (top boost speed into a car standing still)
+const FUMBLE_MAX := 0.95
+
+
+## The chance a hit knocks the ball loose: `boosted` (the hitter), the
+## closing speed (m/s) and the hitter's mass over the carrier's.
+static func fumble_chance(boosted: bool, closing: float, mass_ratio := 1.0) -> float:
+	if not boosted:
+		return 0.0
+	var momentum := closing * clampf(mass_ratio, 0.5, 2.0)
+	return FUMBLE_MAX * clampf((momentum - FUMBLE_MIN) / (FUMBLE_FULL - FUMBLE_MIN), 0.0, 1.0)
+
+
+## Whether `c` counts as boosting for a tackle right now.
+func boosted_recently(c: RCCar) -> bool:
+	var r := rigs.get(c) as SocRig
+	return c.is_boosting or (r != null and r.is_supersonic()) or float(_boost_ago.get(c, 9.0)) <= FUMBLE_BOOST_WINDOW
+
+
 func _on_rammed(a: RCCar, b: Node, closing: float) -> void:
-	if ball == null or ball.carrier == null or closing < SocBall.KNOCK_CLOSING:
+	if ball == null or ball.carrier == null or state != "play":
 		return
 	if not (b is RCCar) or not teams.has(b) or not teams.has(a) or int(teams[a]) == int(teams[b]):
 		return
-	if ball.carrier == b:
-		ball.knock_loose(a)
-	elif ball.carrier == a:
-		ball.knock_loose(b as RCCar)
+	var carrier: RCCar = ball.carrier
+	var hitter: RCCar
+	if carrier == b:
+		hitter = a
+	elif carrier == a:
+		hitter = b as RCCar
+	else:
+		return
+	try_tackle(hitter, carrier, closing)
+
+
+## A hit on the carrier: roll for a fumble. Returns true if it came loose.
+func try_tackle(hitter: RCCar, carrier: RCCar, closing: float) -> bool:
+	if ball == null or ball.carrier != carrier or hitter == carrier:
+		return false
+	var dir := carrier.global_position - hitter.global_position
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		dir = -hitter.global_basis.z
+		dir.y = 0.0
+	dir = dir.normalized()
+	# The hitter has to be driving into the carrier (not just be run into).
+	var hv: Vector3 = _pre_vel.get(hitter, hitter.velocity)
+	var into := maxf(maxf(hv.dot(dir), hitter.velocity.dot(dir)), hitter.speed * (-hitter.global_basis.z).dot(dir))
+	if into < 3.0:
+		return false
+	var chance := fumble_chance(boosted_recently(hitter), closing, hitter.mass / maxf(carrier.mass, 0.01))
+	if chance <= 0.0:
+		return false
+	var roll := fumble_roll if fumble_roll >= 0.0 else fumble_rng.randf()
+	if roll >= chance:
+		return false
+	fumbles += 1
+	ball.fumble(hitter, dir, closing)
+	var by := str(hitter.get_meta("driver_name", ""))
+	var off := str(carrier.get_meta("driver_name", ""))
+	var col := Color(0.45, 0.7, 1.0) if int(teams.get(hitter, 0)) == 0 else Color(1.0, 0.6, 0.25)
+	if hud:
+		hud.message("FUMBLE!" if carrier == human else "TACKLE!", "%s knocks it off %s" % [by, off] if by != "" and off != "" else "", col, 1.3)
+	Weapons.play_at(get_parent(), carrier.global_position, "car_bump", 2.0)
+	_play("crowd_cheer", -6.0)
+	return true
 
 
 func _on_touched(c: RCCar) -> void:
@@ -468,32 +579,64 @@ func _start_overtime() -> void:
 	_kickoff()
 
 
-func _goal(team: int) -> void:
+## A goal for `team` worth `points` (1, or 3 in the mouth above).
+func _goal(team: int, points := 1) -> void:
 	state = "goal"
+	last_goal_points = points
 	_t = 3.2 if not practice else 2.0
 	if not practice:
-		score[team] += 1
+		score[team] += points
 	hud.set_score(score[0], score[1])
 	var who := ""
+	var scorer: RCCar = null
 	if ball.last_touch and is_instance_valid(ball.last_touch):
 		var t2 := int(teams.get(ball.last_touch, team))
 		who = str(ball.last_touch.get_meta("driver_name", ""))
 		if t2 != team:
 			who += " (own goal)"
+		else:
+			scorer = ball.last_touch
 	var col := Color(0.45, 0.7, 1.0) if team == 0 else Color(1.0, 0.6, 0.25)
-	hud.message("GOAL!", ("%s scores" % who) if who != "" else "", col, 2.6)
-	BattleFX.boom(get_parent(), ball.global_position, 9.0, col)
-	_play("crowd_cheer_big", -2.0)
+	var sub := ("%s scores" % who) if who != "" else ""
+	if points > 1:
+		sub = ("%s  ·  +%d" % [sub, points]) if sub != "" else "+%d" % points
+	hud.message("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
+	BattleFX.boom(get_parent(), ball.global_position, 9.0 if points == 1 else 12.0, col)
+	_play("crowd_cheer_big", -2.0 if points == 1 else 1.0)
 	_play("goal_net", 2.0)   # the ball into the net (Rauel's recording)
+	# The ball's dead: in the net, hidden, nobody's carrying it.
+	ball.release(false)
 	ball.freeze = true
 	ball.visible = false
 	for c in cars:
 		c.controls_enabled = false
+	# The victory roll: you scored, you keep driving till the kickoff.
+	if scorer and scorer == human and scorer.visible and not _autoplay:
+		_start_victory_roll(scorer)
 	if not practice and (overtime or zero_ball):
 		_t = 3.0
 	await get_tree().create_timer(_t - 0.2).timeout
 	if is_instance_valid(ball):
 		ball.visible = true
+
+
+# ------------------------------------------------------------ victory roll
+func _start_victory_roll(c: RCCar) -> void:
+	victory_car = c
+	c.controls_enabled = true
+	var r := rigs.get(c) as SocRig
+	if r:
+		r.lose_charge(false)
+	if camera and camera.car == c:
+		camera.celebrate = true
+
+
+func _end_victory_roll() -> void:
+	if victory_car and is_instance_valid(victory_car):
+		victory_car.controls_enabled = false
+	victory_car = null
+	if camera:
+		camera.celebrate = false
 
 
 # ------------------------------------------------------------ demolitions
@@ -579,6 +722,7 @@ func _shot_drill() -> void:
 # ------------------------------------------------------------ the end
 func _end_match() -> void:
 	state = "over"
+	_end_victory_roll()
 	for c in cars:
 		c.controls_enabled = false
 	var won := score[0] > score[1]
@@ -609,7 +753,7 @@ func _end_match() -> void:
 	p.add_child(row)
 	var again := PRUI.menu_button(row, "Rematch", 210.0)
 	again.pressed.connect(func(): get_tree().reload_current_scene())
-	var out := PRUI.menu_button(row, "Soc-Car", 210.0)
+	var out := PRUI.menu_button(row, "WheelBall", 210.0)
 	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/soccar_select.tscn"))
 	again.grab_focus()
 
@@ -621,7 +765,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pause_menu() -> void:
-	var m := ModePause.open(self, "Restart the match", "Soc-Car", "res://scenes/soccar_select.tscn")
+	var m := ModePause.open(self, "Restart the match", "WheelBall", "res://scenes/soccar_select.tscn")
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
 

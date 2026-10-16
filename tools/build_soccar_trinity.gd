@@ -1,7 +1,8 @@
 extends "res://tools/concept_kit.gd"
-## Soc-Car arena 01: Trinity Stadium (Rauel's Soc-Car design doc, Oct 9).
+## WheelBall (was Soc-Car) arena 01: Trinity Stadium (Rauel's Soc-Car design doc, Oct 9).
 ## The shared field (SocField: the floor, the curved floor-to-wall fillet,
-## rounded corners, the walls and ceiling, two identical goals) on a raised
+## rounded corners, the walls and ceiling, two identical goals, each with a
+## 3-point mouth in the wall above it: SocField) on a raised
 ## demonstration platform in the middle of a full-size stadium at midday:
 ## bleachers, handrails, light towers and a big scoreboard dwarf it; a
 ## clear safety enclosure; a blue mat with amber goal trim. Round the
@@ -64,12 +65,14 @@ func _perimeter() -> Array:
 			var n := Vector3(cos(a), 0, sin(a))
 			pts.append([c + n * rc, n])
 	var gb := (F.GOAL_W * 0.5) / (hz - rc)       # where the posts fall along an end
+	var ub := (F.UP_W * 0.5) / (hz - rc)         # ...and the 3-point mouth's sides
+	var end_breaks := [0.5 - gb * 0.5, 0.5 + gb * 0.5, 0.5 - ub * 0.5, 0.5 + ub * 0.5]
 	# +X end, z from -(hz - rc) to +(hz - rc).
-	seg.call(Vector3(hx, 0, -(hz - rc)), Vector3(hx, 0, hz - rc), Vector3.RIGHT, [0.5 - gb * 0.5, 0.5 + gb * 0.5])
+	seg.call(Vector3(hx, 0, -(hz - rc)), Vector3(hx, 0, hz - rc), Vector3.RIGHT, end_breaks)
 	arc.call(Vector3(hx - rc, 0, hz - rc), 0.0, PI * 0.5)
 	seg.call(Vector3(hx - rc, 0, hz), Vector3(-(hx - rc), 0, hz), Vector3.BACK, [])
 	arc.call(Vector3(-(hx - rc), 0, hz - rc), PI * 0.5, PI)
-	seg.call(Vector3(-hx, 0, hz - rc), Vector3(-hx, 0, -(hz - rc)), Vector3.LEFT, [0.5 - gb * 0.5, 0.5 + gb * 0.5])
+	seg.call(Vector3(-hx, 0, hz - rc), Vector3(-hx, 0, -(hz - rc)), Vector3.LEFT, end_breaks)
 	arc.call(Vector3(-(hx - rc), 0, -(hz - rc)), PI, PI * 1.5)
 	seg.call(Vector3(-(hx - rc), 0, -hz), Vector3(hx - rc, 0, -hz), Vector3.FORWARD, [])
 	arc.call(Vector3(hx - rc, 0, -(hz - rc)), PI * 1.5, TAU)
@@ -89,8 +92,15 @@ func _profile() -> Array:
 	for k in 7:
 		var a := PI * 0.5 * k / 6.0
 		pr.append([F.FILLET - F.FILLET * sin(a), F.FILLET - F.FILLET * cos(a)])
-	pr.append([0.0, F.GOAL_H])
-	pr.append([0.0, F.H * 0.5])
+	# The straight part of the wall, broken at the crossbar and at the
+	# 3-point mouth's bottom and top (the builder leaves that hole open).
+	var hs: Array = []
+	for h: float in [F.GOAL_H, F.H * 0.5, F.UP_Y0, F.UP_Y1]:
+		if not hs.has(h):
+			hs.append(h)
+	hs.sort()
+	for h: float in hs:
+		pr.append([0.0, h])
 	for k in 7:
 		var a := PI * 0.5 * k / 6.0
 		pr.append([F.TOP_FILLET * (1.0 - cos(a)), F.H - F.TOP_FILLET + F.TOP_FILLET * sin(a)])
@@ -120,6 +130,10 @@ func _shell(g0: Node) -> void:
 			var c: Vector3 = ((q[0] as Vector3) + (q[1] as Vector3) + (q[2] as Vector3) + (q[3] as Vector3)) * 0.25
 			# The goal mouths: no fillet or wall there below the crossbar.
 			if absf(c.x) > hx - F.FILLET - 0.1 and absf(c.z) < F.GOAL_W * 0.5 and c.y < F.GOAL_H:
+				continue
+			# The 3-point mouths above them (SocField.add_upper_goals builds
+			# the pocket, its car screen and its frame at load).
+			if F.wall_hole(c):
 				continue
 			var tris := [q[0], q[1], q[2], q[0], q[2], q[3]]
 			var st := walls if c.y < F.FILLET else glass
@@ -333,7 +347,7 @@ func _stadium(g0: Node) -> void:
 	var sb := Vector3(0, PLATFORM_Y + 100.0, -300.0)
 	_part(_box(Vector3(90.0, 36.0, 4.0)), _mat(Color(0.08, 0.08, 0.1), 0.5), Transform3D(Basis.IDENTITY, sb))
 	_part(_box(Vector3(84.0, 30.0, 0.4)), _mat(Color(0.1, 0.25, 0.55), 0.3, 0.0, 1.4), Transform3D(Basis.IDENTITY, sb + Vector3(0, 0, 2.2)))
-	_label("SOC-CAR", sb + Vector3(0, 6.0, 2.6), Vector3(0, 0, 1), 1400, Color(1.0, 0.75, 0.3), g)
+	_label("WHEELBALL", sb + Vector3(0, 6.0, 2.6), Vector3(0, 0, 1), 1400, Color(1.0, 0.75, 0.3), g)
 	_label("TRINITY STADIUM", sb + Vector3(0, -8.0, 2.6), Vector3(0, 0, 1), 520, Color(0.9, 0.95, 1.0), g)
 	for s: float in [-1.0, 1.0]:
 		_part(_box(Vector3(3.0, 70.0, 3.0)), _mat(Color(0.3, 0.3, 0.32), 0.4, 0.6), Transform3D(Basis.IDENTITY, sb + Vector3(s * 35.0, -45.0, -1.0)))

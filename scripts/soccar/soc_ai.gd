@@ -1,6 +1,6 @@
 class_name SocAI
 extends Node
-## A Soc-Car opponent (or team-mate). Like every AI here it only presses
+## A WheelBall opponent (or team-mate). Like every AI here it only presses
 ## the car's buttons (bot_input), so it plays with exactly the car you have.
 ##   the one nearest the ball (on its team) goes for it: lines up behind
 ##     the ball toward the other goal and drives through it, boosting on
@@ -14,6 +14,12 @@ extends Node
 ##   powerslides through turns to charge boost when it's low (no pads since
 ##     Oct 11; it still takes a full pad if USE_PADS brings them back)
 ##   backs out when it's stuck against a wall
+##   (Oct 15) now and then, with the ball up in the air near their end, it
+##     goes for the 3-point mouth: jumps higher and flies at the ball from
+##     below so the hit sends it up (_go_high); the cover car clears a high
+##     ball dropping toward its own upper mouth the same way
+##   (Oct 15) an opponent carrying the ball: sometimes the attacker tackles
+##     instead of going for the ball, boosting into the carrier's body
 ## A child of the car (SocManager adds it).
 
 const F := preload("res://scripts/soccar/soc_field.gd")
@@ -35,6 +41,12 @@ var _dodge_wait := -1.0
 var _think := 0.0
 var _rng := RandomNumberGenerator.new()
 var _aim := Vector3.ZERO
+var _go_high := false        ## this attack is for the 3-point mouth
+var _high_t := 0.0           ## until it thinks about that again
+var _tackle := false         ## going for the carrier (not the ball)
+var _tackle_on: RCCar = null ## ...this carrier (decided once per carry)
+var high_tries := 0          ## (for the tests) jumps made for an upper shot / clearance
+var tackles_tried := 0
 
 
 func _ready() -> void:
@@ -56,9 +68,54 @@ func _physics_process(delta: float) -> void:
 	var own := F.own_goal(team)
 	var target := bp
 	_think -= delta
+	# Now and then: this attack is for the 3-point mouth (a clean chance:
+	# the ball up in the air near their end, roughly central).
+	_high_t -= delta
+	if _high_t <= 0.0:
+		_high_t = 1.0
+		var near_end := absf(bp.x - opp.x) < 34.0 and absf(bp.z) < 18.0
+		var up_ball := bp.y > 3.0 or ball.linear_velocity.y > 5.0
+		_go_high = role == "attack" and not kickoff and near_end and up_ball and _rng.randf() < 0.25 + 0.4 * skill
+	# An opponent carrying the ball: tackle sometimes (decided once a carry).
+	var carrier: RCCar = ball.carrier
+	var enemy_carry := carrier != null and is_instance_valid(carrier) and carrier != car and manager != null and int((manager.get("teams") as Dictionary).get(carrier, team)) != team
+	if not enemy_carry:
+		_tackle_on = null
+		_tackle = false
+	elif _tackle_on != carrier:
+		_tackle_on = carrier
+		_tackle = _rng.randf() < 0.25 + 0.5 * skill
+		if _tackle:
+			tackles_tried += 1
+	# A high ball dropping toward our own end: the cover car clears it.
+	var defend_high := role == "cover" and bp.y > 6.0 and absf(bp.x - own.x) < 30.0 and absf(bp.z) < 16.0 and ball.linear_velocity.x * signf(own.x) > -2.0
 	# Where to go.
 	if kickoff:
 		target = bp
+	elif _tackle and role == "attack":
+		# Into the carrier's body from the side or behind (the ball's on its
+		# nose: meeting that first would only knock the ball, no tackle).
+		# In front of it: step aside first, then cut in.
+		var cp := carrier.global_position
+		var cf := -carrier.global_basis.z
+		cf.y = 0.0
+		cf = cf.normalized() if cf.length() > 0.1 else Vector3.RIGHT
+		var cside := Vector3(-cf.z, 0, cf.x)
+		var from := pos - cp
+		from.y = 0.0
+		var lateral := from.dot(cside)
+		var s_side := signf(lateral) if lateral != 0.0 else 1.0
+		if from.dot(cf) > -1.0 and absf(lateral) < 7.0 and from.length() < 24.0:
+			# Ahead of it or level, close: get out wide on our side first.
+			target = cp + cside * s_side * 8.0 - cf * 2.0
+		else:
+			# Its back half, where it'll be when we get there.
+			var cv := carrier.velocity
+			var tgo := clampf(from.length() / maxf(car.velocity.length(), 18.0), 0.0, 1.5)
+			target = cp - cf * 1.6 + Vector3(cv.x, 0, cv.z) * tgo * 0.6
+	elif defend_high:
+		# Under it, goal side.
+		target = Vector3(lerpf(bp.x, own.x * 0.9, 0.35), 0, clampf(bp.z, -8.0, 8.0))
 	elif role == "attack":
 		# Lead the ball a little, then line up behind it toward their goal.
 		var t := clampf(pos.distance_to(bp) / maxf(car.velocity.length(), 12.0), 0.0, 1.2) * (0.4 + skill * 0.6)
@@ -151,6 +208,9 @@ func _physics_process(delta: float) -> void:
 	var boost_ok := car.boost > (5.0 if kickoff else 20.0 - skill * 12.0)
 	if boost_ok and absf(ang) < 0.3 and throttle > 0.0 and (kickoff or dist > 20.0 or (role == "attack" and dist < 14.0 and _rng.randf() < skill * 0.2)):
 		input["boost"] = 1.0
+	# A tackle: boost right into it (a hit needs boost to knock it loose).
+	if _tackle and role == "attack" and car.boost > 3.0 and absf(ang) < 0.35 and dist < 30.0 and throttle > 0.0:
+		input["boost"] = 1.0
 	# Jumps and the dodge into the ball.
 	var rel := bp - pos
 	var flat := Vector3(rel.x, 0, rel.z)
@@ -163,7 +223,7 @@ func _physics_process(delta: float) -> void:
 		if _dodge_wait < 0.0 and not on:
 			input["jump"] = 1.0
 			input["pitch_down"] = 1.0
-	elif on and ahead and _think <= 0.0:
+	elif on and ahead and _think <= 0.0 and not (_tackle and role == "attack"):
 		var close := flat.length()
 		var high := rel.y
 		var stalled := role == "attack" and close < 5.0 and high < 3.2 and car.velocity.length() < 6.0 and _stuck_t > 0.35
@@ -177,10 +237,19 @@ func _physics_process(delta: float) -> void:
 			_think = 1.4
 			if high > 6.0 and car.boost > 20.0:
 				_dodge_wait = -1.0
+		elif (_go_high or defend_high) and close < 12.0 and high > 3.5 and high < 15.0 and car.boost > 15.0:
+			# Up after it (the upper mouth, or clearing ours): a full jump,
+			# then the air boost below does the rest.
+			_jump_hold = 0.22
+			_think = 1.6
+			high_tries += 1
 	# In the air going for a high ball: nose up a touch and boost at it.
-	if not on and not rig.in_dodge() and role == "attack" and rel.y > 2.0 and flat.length() < 10.0 and car.boost > 10.0 and skill > 0.5:
+	var flying_high := (_go_high or defend_high) and rel.y > 1.0 and flat.length() < 14.0 and car.boost > 5.0
+	if not on and not rig.in_dodge() and (flying_high or (role == "attack" and rel.y > 2.0 and flat.length() < 10.0 and car.boost > 10.0 and skill > 0.5)):
 		var nose := -car.global_basis.z
-		var want := rel.normalized()
+		# Going for the upper mouth: at a point a little under the ball, so
+		# the touch sends it up.
+		var want := (rel - Vector3.UP * (0.9 if _go_high else 0.0)).normalized()
 		if nose.dot(want) > 0.75:
 			input["boost"] = 1.0
 		if want.y > nose.y + 0.1:

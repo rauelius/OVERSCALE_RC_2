@@ -154,7 +154,10 @@ func _main() -> void:
 	_add("Racing", func(): _sub("racing", ri), _col, true, "racing")
 	_add("Basher Park", func(): _sub("basher", ri + 1), _col, true, "basher")
 	_add("Battlesville", func(): _sub("battle", ri + 2), _col, true, "battle")
-	_add("Soc-Car", func(): _sub("soccar", ri + 3), _col, true, "soccar")
+	# WheelBall (Oct 15, Rauel: the new name for Soc-Car; the id stays
+	# "soccar"). Its picture is assets/ui/menu/wheelball.png when there is
+	# one (the old soccar.png logo says SOC-CAR, so it's not shown).
+	_add("WheelBall", func(): _sub("soccar", ri + 3), _col, true, "wheelball")
 	# Music Mode (Oct 14, Rauel: on the main menu in Early Access; the Demo
 	# reaches it from Settings, as decided Oct 13). Scenes in scenes/rhythm/.
 	if not is_demo() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):
@@ -178,7 +181,7 @@ func _sub(which: String, main_index: int) -> void:
 	_last_main = main_index
 	_clear()
 	_in_sub = which
-	_sub_art = which if which != "garage" else ""
+	_sub_art = {"garage": "", "soccar": "wheelball"}.get(which, which)
 	match which:
 		"racing":
 			_sub_title.text = "RACING"
@@ -210,7 +213,7 @@ func _sub(which: String, main_index: int) -> void:
 					Players.solo()
 					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"soccar":
-			_sub_title.text = "SOC-CAR"
+			_sub_title.text = "WHEELBALL"
 			_add("Matches", func():
 				RaceSetup.mode = "soccar"
 				Players.solo()

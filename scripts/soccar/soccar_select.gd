@@ -1,5 +1,5 @@
 extends ModeSelect
-## The Soc-Car menu: the arena (the twelve from Rauel's doc with his arena
+## The WheelBall menu (Soc-Car until Oct 15): the arena (the twelve from Rauel's doc with his arena
 ## logos and thumbnails; ModeSelect; Trinity Stadium built so far), the
 ## match (LB/RB: 1v1, 2v2, 3v3 against the AI, or Practice) and how good
 ## the AI is (X: rookie, pro, all-star). You drive the driver and car
@@ -20,9 +20,10 @@ var _skill_i := 1
 
 
 func setup() -> void:
-	title = "SOC-CAR"
-	tagline = "RC CAR SOCCER. FIVE MINUTES. HIT THE BALL INTO THEIR GOAL."
-	art = "soccar"
+	title = "WHEELBALL"
+	tagline = "RC CAR SOCCER. FIVE MINUTES. HIT THE BALL INTO THEIR GOAL; THE ONE ABOVE IT IS WORTH 3."
+	art = "soccar"                 # (the arena logos and thumbnails' folder)
+	title_art = "wheelball"        # (no picture yet: the name in text; soccar.png says SOC-CAR)
 	hints = [PRUI.A + ["Start"], ["LB", Color(0.85, 0.85, 0.9), "Match"], PRUI.X + ["AI level"], PRUI.B + ["Back"]]
 	for i in SKILLS.size():
 		if is_equal_approx(float(SKILLS[i][1]), SocManager.skill):

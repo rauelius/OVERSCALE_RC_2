@@ -44,7 +44,7 @@ func _physics_process(_delta: float) -> bool:
 		car._update_speed(0.0, false, 1.0 / 60.0)
 		rig._physics_process(1.0 / 60.0)
 		_ok(absf(car.boost - 99.445) < 0.001, "air boost drains once per tick")
-		_ok(car.velocity.z < -0.5, "air boost supplies nose-directed thrust")
+		_ok(car.velocity.z < -rig.air_boost_accel() / 60.0 * 0.99, "air boost supplies nose-directed thrust")
 		for tick in 179:
 			car._update_speed(0.0, false, 1.0 / 60.0)
 			rig._physics_process(1.0 / 60.0)
@@ -52,7 +52,7 @@ func _physics_process(_delta: float) -> bool:
 		car.velocity = Vector3.ZERO
 		car._update_speed(0.0, false, 1.0 / 60.0)
 		rig._physics_process(1.0 / 60.0)
-		_ok(car.boost == 0.0 and absf(car.velocity.z + 0.1 / car.boost_drain_rate * car.gravity * SocRig.AIR_BOOST) < 0.001, "last boost fraction cannot provide a full tick of thrust")
+		_ok(car.boost == 0.0 and absf(car.velocity.z + 0.1 / car.boost_drain_rate * rig.air_boost_accel()) < 0.001, "last boost fraction cannot provide a full tick of thrust")
 		car._bot_now = {}
 		car.freeze()
 		mgr.score = [1, 0]

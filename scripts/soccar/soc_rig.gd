@@ -41,6 +41,34 @@ extends Node
 ##   the flip (scaled
 ##   down for a diagonal flip). One per time in the air, unless the car's wheels
 ##   land on the ball (a flip reset).
+##
+## Oct 15 (Rauel: the cars sometimes slide around; and the feel of the
+## speedflip video he sent). Measured by tools/tests/soccar_slide_test.gd and
+## soccar_handling_test.gd (numbers before -> after in each constant's note):
+##   LATERAL_GRIP      new, 16  (sideways grip 9 -> 25 a second: turn slip at
+##                              20 m/s full lock 11.6 -> 3.7 deg; a 7 m/s
+##                              sideways landing grips in 0.32 -> 0.13 s)
+##   KNOCK_LAT / KNOCK_TIME new, 3 m/s / 0.3 s (a shove still slides you)
+##   BODY_FRICTION     new, 22 m/s each second (on its side / roof: was 0)
+##   BODY_RIGHT_DELAY  new, 0.15 s; BODY_HOP new, 5 m/s; RIGHT_RATE new,
+##                     11 rad/s (on the roof at 9 m/s, stick held: back on
+##                     its wheels in 0.55 s after 3.6 m; was never, 22.6 m
+##                     slid in 2.5 s; the old 1.2 s / under 3 m/s reset is
+##                     still there for a car wedged somewhere)
+##   DODGE_CANCEL_TIME 0.2 -> 0.32 s (the half flip)
+##   SPEEDFLIP_TIME    new, 0.1 s (kickoff 36 m to the ball: boost run 1.80
+##                     -> 1.73 s, best front flip 1.70 -> 1.65, diagonal
+##                     speedflip 1.55 -> 1.45, staying within 16 deg of flat)
+##   AIR_BOOST_TILT    new, 0.5 (flat air boost 48 -> 27 m/s each second, as
+##                     on the ground; 30 deg or more nose up/down still 48: a
+##                     hop + boost kickoff 1.50 -> 1.72 s, no longer a shortcut)
+##   ROLL_RESPONSE     new, 18 (air roll eased: 90% rate in 0.15 s, was instant)
+## Left as they were: the buttons, no pads, DODGE_TIME 0.6 (Rauel slowed it on
+## Oct 14; the speedflip doesn't need it quicker, the cancel stops the turn
+## in a tick or two), DODGE_IMPULSE, FLIP_WEIGHT_PUSH, the jump, the speeds,
+## pitch / yaw response (0.25 s to full rate, stopped 0.27 s after letting
+## go: a bit snappier than the reference's ~0.45 s, which suits these
+## quicker arcs).
 
 signal ball_cam_toggled(on: bool)
 ## Boosted up to top speed: the boom (the camera and effects listen).
@@ -61,7 +89,17 @@ const DODGE_IMPULSE := 8.0
 ## a touch more weight.)
 const DODGE_TIME := 0.6
 ## Stick pulled the opposite way within this: the dodge is cancelled.
-const DODGE_CANCEL_TIME := 0.2
+## (0.2 until Oct 15: 0.32 reaches just past the half turn, so a back flip
+## cancelled upside down and rolled over, the half flip, can turn you round.)
+const DODGE_CANCEL_TIME := 0.32
+## SPEEDFLIP (Oct 15, Rauel's speedflip video): a forward-diagonal dodge
+## cancelled within SPEEDFLIP_TIME (the stick pulled straight back at once)
+## while boosting. The cancel stops the turn after a tick or two (the car
+## stays within ~10 deg of flat, so the boost keeps pushing it on) and the
+## dodge's burst is turned along the nose: the angled start and air roll the
+## move needs elsewhere, folded in. Without it a cancelled diagonal kept only
+## its forward 70% (5.7 of 8 m/s); the sideways part was lost on landing.
+const SPEEDFLIP_TIME := 0.1
 const DODGE_DEADZONE := 0.45
 ## Falling when you dodge: only this much of the fall is kept (the flip
 ## "catches" the car a little, so a late flip still has room to turn).
@@ -96,6 +134,36 @@ const STATIC_MIN_STEER := 0.5     ## "in circles": at least this much lock
 const STATIC_FADE := 0.3          ## a part charge drains this fast a second off the slide
 const GUST_RANGE := 10.0
 const GUST_KICK := 16.0         # (a shove of about 2 m at point blank: the car eases it off)
+## SLIDING (Oct 15, Rauel: "a few times the cars would slide around the
+## ground"; tools/tests/soccar_slide_test.gd finds both causes):
+## 1. ON ITS SIDE / ROOF: the car's collision is a round capsule, so a car
+##    that lands rolled past 50 deg (or on its roof or nose) isn't "on the
+##    floor" to the shared controller: it's flying, with no grip and nothing
+##    slowing it, so it skated along on its body (seen in AI matches at up to
+##    10 m/s), and it only righted itself once below 3 m/s for 1.2 s. Now,
+##    touching the floor with its body it scrubs off BODY_FRICTION m/s each
+##    second, air control is off, and after BODY_RIGHT_DELAY (or at once on
+##    A) it hops BODY_HOP and rolls back onto its wheels at RIGHT_RATE.
+## 2. TURNING: the shared grip blends the motion toward the nose at `grip`
+##    (9 a second here), so in any real turn the car crabbed outward
+##    (atan(turn rate / grip): 10-19 deg, 3-4 m/s sideways at full lock, as
+##    long as you held it) and after a powerslide or a sideways landing the
+##    leftover sideways speed took ~0.5 s to go. LATERAL_GRIP adds sideways
+##    grip: 9 + 16 = 25 a second, ~4 deg of slip at 20 m/s full lock, the
+##    car goes where it points. Not while powersliding, for KNOCK_TIME after something shoves
+##    it sideways (a bump or tackle still slides it), and it eases in with
+##    the landing like the shared grip does. The same extra grip pulls the
+##    motion up to the engine's speed when it's behind it (traction: the
+##    car's motion trailed the engine by ~3 m/s while boosting, 0.07 s lost
+##    over a kickoff); motion ahead of the engine (a shove from behind) is
+##    left to the shared grip.
+const LATERAL_GRIP := 16.0
+const KNOCK_LAT := 3.0           # sideways speed gained in one tick that counts as a shove
+const KNOCK_TIME := 0.3
+const BODY_FRICTION := 22.0
+const BODY_RIGHT_DELAY := 0.15
+const BODY_HOP := 5.0
+const RIGHT_RATE := 11.0
 ## The car turns about its middle (the collision capsule's centre).
 const COM := Vector3(0, 0.4, 0)
 ## Supersonic starts at this x BOOST_BASE (reached while boosting) and
@@ -106,7 +174,17 @@ const SUPERSONIC_OFF := 0.95
 const AIR_OVERSPEED_DRAG := 8.0
 const HOLD_JUMP_TIME := 0.2
 const AIR_BOOST := 1.5           # x gravity, along the nose
+## ...but flying flat it pushes like the ground boost (BOOST_ACCEL), rising
+## to the full AIR_BOOST with the nose AIR_BOOST_TILT (30 deg) or more up or
+## down (Oct 15). At 1.5 g everywhere, a hop at the kickoff accelerated 78%
+## harder than driving (1.50 s to the ball against 1.80 s), so just jumping
+## beat every real kickoff; flying up (aerials) is unchanged.
+const AIR_BOOST_TILT := 0.5
 const ROLL_SPEED := 5.5
+## Air roll's ease in / out (Oct 15; it was instant both ways): quicker than
+## pitch and yaw (ROTATION_RESPONSE), roll being the quick axis: 90% of
+## ROLL_SPEED in 0.15 s, stopped 0.15 s after letting go.
+const ROLL_RESPONSE := 18.0
 const WALL_MIN_SPEED := 8.5       # slower than this on a wall: you drop off
 const CEILING_MIN_SPEED := 17.5   # ...on the ceiling (near top speed only)
 const WALL_GRAVITY := 1.35        # gravity along the surface, x car gravity
@@ -154,10 +232,13 @@ var carrying := false                ## the ball's stuck on this car (SocBall)
 var carry_t := 0.0                   ## seconds carrying it
 var _glow: MeshInstance3D
 var chained_flips := 0               ## (for the tests) bursts from flips in a row
+var speedflips := 0                  ## (for the tests) cancelled diagonals turned into a run
 var _air_steer := 0.0
 var _upside_t := 0.0
 var _off_t := 0.0
 var _pitch_rate := 0.0
+var _roll_rate := 0.0
+var _dodge_burst := Vector3.ZERO     ## what the dodge added (for a speedflip)
 var _boost_hold := 0.0
 var _pre_speed := 0.0
 ## Just after a dodge: the stick still held the dodge's way doesn't pitch
@@ -165,6 +246,11 @@ var _pre_speed := 0.0
 var _post_dodge_hold := 0.0
 var _supersonic := false
 var _boom_t := 9.0
+var _on_body := false        ## lying on its side / roof on the floor (last tick)
+var _body_t := 0.0
+var _righting := 0.0         ## seconds left turning back onto the wheels
+var _knock_t := 0.0
+var _lat_prev := 0.0
 var _trail: MeshInstance3D
 var _trail_mesh: ImmediateMesh
 var _trail_pts: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
@@ -215,6 +301,7 @@ func reset_motion() -> void:
 	_boost_hold = 0.0
 	car.boost_speed = BOOST_BASE
 	_pitch_rate = 0.0
+	_roll_rate = 0.0
 	car._yaw_rate = 0.0
 	_first_jump = false
 	_second_used = false
@@ -227,6 +314,11 @@ func reset_motion() -> void:
 	_post_dodge_hold = 0.0
 	_off_t = 0.0
 	_upside_t = 0.0
+	_on_body = false
+	_body_t = 0.0
+	_righting = 0.0
+	_knock_t = 0.0
+	_lat_prev = 0.0
 	car._trick_pitch = 0.0
 	_set_supersonic(false)
 	for p in _trail_pts:
@@ -278,7 +370,7 @@ func steering_step(steer: float, on: bool, delta: float) -> void:
 			if car.is_drifting:
 				rate = POWERSLIDE_TURN
 			target = steer * rate * clampf(absf(car.speed) / 6.0, 0.0, 1.0) * signf(car.speed)
-		elif not _dodging and not car._pressed("drift"):
+		elif not _dodging and not car._pressed("drift") and not _on_body and _righting <= 0.0:
 			target = steer * AIR_YAW_RATE
 	car._yaw_rate = lerpf(car._yaw_rate, target, 1.0 - exp(-ROTATION_RESPONSE * delta))
 	car.rotate(car.global_basis.y, car._yaw_rate * delta)
@@ -291,6 +383,8 @@ func air_pitch_step(delta: float) -> bool:
 		_pitch_rate = 0.0
 		return true
 	var pitch := car._strength("pitch_up") - car._strength("pitch_down")
+	if _on_body or _righting > 0.0:
+		pitch = 0.0
 	if _post_dodge_hold > 0.0:
 		if absf(pitch) < 0.2 or signf(-pitch) != signf(_dodge_stick.y):
 			_post_dodge_hold = 0.0
@@ -301,6 +395,12 @@ func air_pitch_step(delta: float) -> bool:
 	car.rotate(car.global_basis.x, _pitch_rate * delta)
 	car._trick_pitch = 0.0
 	return true
+
+
+## The air boost's push right now (m/s each second; see AIR_BOOST_TILT).
+func air_boost_accel() -> float:
+	var nose := -car.global_basis.z
+	return lerpf(BOOST_ACCEL, car.gravity * AIR_BOOST, clampf(absf(nose.y) / AIR_BOOST_TILT, 0.0, 1.0))
 
 
 func camera_steady() -> bool:
@@ -340,7 +440,10 @@ func take_over(_delta: float) -> bool:
 	if not enabled:
 		return false
 	if car._just_pressed("jump") and not car.is_on_floor() and not car.on_magnetic:
-		if not _second_used and _air_window > 0.0 and not _dodging:
+		if _on_body:
+			# On its side or roof: A hops it back onto its wheels.
+			_start_righting()
+		elif not _second_used and _air_window > 0.0 and not _dodging:
 			var stick := _stick()
 			if stick.length() > DODGE_DEADZONE:
 				_dodge(stick)
@@ -384,9 +487,11 @@ func _dodge(stick: Vector2) -> void:
 	if car.velocity.y < 0.0:
 		car.velocity.y *= DODGE_FALL_KEEP
 	car.velocity += dir * DODGE_IMPULSE
+	_dodge_burst = dir * DODGE_IMPULSE
 	# The second flip in a row: a mild extra burst.
 	if _since_flip < CHAIN_WINDOW:
 		car.velocity += dir * CHAIN_BURST
+		_dodge_burst += dir * CHAIN_BURST
 		chained_flips += 1
 		Weapons.play_at(car.get_parent(), car.global_position, "boost_start", -8.0)
 		VFX.flash(car.get_parent(), car.global_position + car.global_basis.y * 0.4 - dir * 1.0, 1.6, Color(1.0, 0.72, 0.3), 0.15)
@@ -409,6 +514,17 @@ func _dodge(stick: Vector2) -> void:
 		print("DODGE %s stick %s dir %s v %s" % [car.name, s, dir.snappedf(0.01), car.velocity.snappedf(0.1)])
 
 
+## A diagonal dodge cancelled at once: its burst goes along the nose (flat).
+func _speedflip() -> void:
+	var nose := -_dodge_start.z
+	nose.y = 0.0
+	if nose.length() < 0.2:
+		return
+	car.velocity += nose.normalized() * _dodge_burst.length() - _dodge_burst
+	_dodge_burst = Vector3.ZERO
+	speedflips += 1
+
+
 func _end_dodge(cancelled := false) -> void:
 	if _dodging and not cancelled and absf(_dodge_stick.y) > 0.3:
 		_post_dodge_hold = 0.4
@@ -423,6 +539,89 @@ func _end_dodge(cancelled := false) -> void:
 	_dodge_left = 0.0
 	_dodge_t = 0.0
 	_pitch_rate = 0.0
+
+
+## Sideways grip on the wheels (see LATERAL_GRIP): only the motion across the
+## car is pulled in, eased in over the landing like the shared grip.
+func _grip_step(on: bool, delta: float) -> void:
+	_knock_t = maxf(_knock_t - delta, 0.0)
+	if not on or _dodging:
+		_lat_prev = 0.0
+		return
+	var side := car.global_basis.x
+	var lat := car.velocity.dot(side)
+	# Shoved sideways (a bump, a tackle): let it slide for a moment.
+	if absf(lat) > absf(_lat_prev) + KNOCK_LAT and car._since_land > 0.05:
+		_knock_t = KNOCK_TIME
+	_lat_prev = lat
+	if car.is_drifting or _knock_t > 0.0:
+		return
+	var soft := clampf(car._since_land / maxf(car.landing_soften_time, 0.001), 0.0, 1.0)
+	var k := 1.0 - exp(-LATERAL_GRIP * lerpf(car.landing_grip, 1.0, soft) * delta)
+	car.velocity -= side * lat * k
+	# Traction: the motion catching up with the engine (accelerating,
+	# boosting, back up to speed after a knock) gets the same extra grip;
+	# motion ahead of the engine (a shove from behind) is left to the shared grip.
+	var fwd := -car.global_basis.z
+	var along := car.velocity.dot(fwd)
+	if along * car.speed >= 0.0 and absf(along) < absf(car.speed):
+		car.velocity += fwd * (car.speed - along) * k
+	_lat_prev = car.velocity.dot(side)
+
+
+## Lying on its side / roof / nose on the floor (see BODY_FRICTION): it
+## scrubs speed, and soon hops back onto its wheels.
+func _body_step(on: bool, delta: float) -> void:
+	_on_body = not on and not car.on_magnetic and not _dodging and _body_touching()
+	if _on_body:
+		_body_t += delta
+		var flat := Vector3(car.velocity.x, 0.0, car.velocity.z).move_toward(Vector3.ZERO, BODY_FRICTION * delta)
+		car.velocity = Vector3(flat.x, car.velocity.y, flat.z)
+		if _body_t > BODY_RIGHT_DELAY and _righting <= 0.0:
+			_start_righting()
+	else:
+		_body_t = 0.0
+	if _righting > 0.0:
+		_righting -= delta
+		if on or car.global_basis.y.y > 0.985:
+			_righting = 0.0
+		else:
+			_right_step(delta)
+
+
+## The car's body (not its wheels) is against floor-like ground this tick.
+func _body_touching() -> bool:
+	if car.global_basis.y.y > 0.8:
+		return false
+	for i in car.get_slide_collision_count():
+		var k := car.get_slide_collision(i)
+		if k.get_normal().y > 0.5 and not (k.get_collider() is RCCar):
+			return true
+	return false
+
+
+func _start_righting() -> void:
+	_righting = 0.7
+	_body_t = 0.0
+	car.velocity.y = maxf(car.velocity.y, BODY_HOP)
+	car._jumps_left = 0
+
+
+## Turn the car's up toward the sky about its middle, the shortest way (a
+## car on its side rolls over; on its roof it rolls about its nose).
+func _right_step(delta: float) -> void:
+	var up := car.global_basis.y
+	var ang := up.angle_to(Vector3.UP)
+	if ang < 0.01:
+		return
+	var axis := up.cross(Vector3.UP)
+	if axis.length() < 0.05:
+		axis = -car.global_basis.z
+	axis = axis.normalized()
+	var center := car.global_position + car.global_basis * COM
+	var nb := (Basis(axis, minf(ang, RIGHT_RATE * delta)) * car.global_basis).orthonormalized()
+	car.global_basis = nb
+	car.global_position = center - nb * COM
 
 
 ## Seconds until the car's wheels would reach the floor below, falling as
@@ -448,6 +647,8 @@ func _dodge_step(delta: float) -> void:
 	if _dodge_t <= DODGE_CANCEL_TIME:
 		var s := _stick()
 		if s.length() > DODGE_DEADZONE and s.normalized().dot(_dodge_stick) < -0.5:
+			if _dodge_t <= SPEEDFLIP_TIME and _dodge_stick.y > 0.3 and absf(_dodge_stick.x) > 0.3:
+				_speedflip()
 			_end_dodge(true)
 			return
 	var rate := TAU / DODGE_TIME
@@ -521,11 +722,18 @@ func _physics_process(delta: float) -> void:
 	# The dodge's turn.
 	if _dodging and not grounded:
 		_dodge_step(delta)
+	_grip_step(on, delta)
+	_body_step(on, delta)
 	# Air roll: the powerslide button held turns the stick's left/right into
 	# roll (Oct 14: no separate roll buttons any more).
 	var airborne := not on and not car.on_magnetic
 	var roll := 0.0
-	if airborne and not _dodging:
+	if not airborne or _dodging or _on_body or _righting > 0.0:
+		_roll_rate = 0.0
+	if airborne and (_on_body or _righting > 0.0):
+		car.air_steer_speed = _air_steer
+		car._trick_pitch = 0.0
+	elif airborne and not _dodging:
 		if car._pressed("drift"):
 			roll = car._axis("steer_left", "steer_right")
 			car.air_steer_speed = 0.0
@@ -540,8 +748,11 @@ func _physics_process(delta: float) -> void:
 			var want := Basis.looking_at(Vector3(-car.global_basis.z.x, 0, -car.global_basis.z.z).normalized() if Vector3(car.global_basis.z.x, 0, car.global_basis.z.z).length() > 0.2 else Vector3.FORWARD, Vector3.UP)
 			car.global_basis = car.global_basis.orthonormalized().slerp(want, 1.0 - exp(-5.0 * delta)).orthonormalized()
 		roll = clampf(roll, -1.0, 1.0)
-		if absf(roll) > 0.15:
-			car.global_basis = (Basis(-car.global_basis.z, -roll * ROLL_SPEED * delta) * car.global_basis).orthonormalized()
+		# (Eased in and out like pitch and yaw since Oct 15; it was full
+		# speed the instant the stick moved and dead still the instant it let go.)
+		_roll_rate = lerpf(_roll_rate, roll * ROLL_SPEED if absf(roll) > 0.15 else 0.0, 1.0 - exp(-ROLL_RESPONSE * delta))
+		if absf(_roll_rate) > 0.01:
+			car.global_basis = (Basis(-car.global_basis.z, -_roll_rate * delta) * car.global_basis).orthonormalized()
 	else:
 		car.air_steer_speed = _air_steer
 	# Boost: the racing boost on the ground (a push to the cap along the
@@ -552,7 +763,7 @@ func _physics_process(delta: float) -> void:
 		var nose := -car.global_basis.z
 		var boost_time := minf(delta, car.boost / car.boost_drain_rate)
 		var along := car.velocity.dot(nose)
-		var add := clampf(car.boost_speed - along, 0.0, car.gravity * AIR_BOOST * boost_time)
+		var add := clampf(car.boost_speed - along, 0.0, air_boost_accel() * boost_time)
 		car.velocity += nose * add
 		car._set_boost(maxf(car.boost - car.boost_drain_rate * delta, 0.0))
 		car.is_boosting = true

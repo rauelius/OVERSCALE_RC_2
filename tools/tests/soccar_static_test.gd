@@ -99,8 +99,19 @@ func _physics_process(delta: float) -> bool:
 					worst = maxf(worst, d)
 				_ok(ball.carrier == car and worst < 2.0, "it stays on the nose while driving (2 s at speed, worst %.2f m off)" % worst)
 				_ok(not rig._glow.visible or rig.static_left > 0.0, "the charge holds while carrying (%.1f s left)" % rig.static_left)
+				# (Oct 15, WheelBall tackles: only a boosted hit can knock it
+				# loose, and then by chance; wheelball_rules_test has the odds.)
+				var to_car := car.global_position - enemy.global_position
+				to_car.y = 0.0
+				enemy.velocity = to_car.normalized() * SocRig.BOOST_BASE
+				mgr._boost_ago[enemy] = 9.0
 				mgr._on_rammed(enemy, car, SocBall.KNOCK_CLOSING + 4.0)
-				_ok(ball.carrier == null and not rig.is_charged() and not rig.carrying, "an opponent ramming the carrier knocks it loose and ends the charge")
+				_ok(ball.carrier == car and rig.carrying, "an opponent ramming the carrier without boost doesn't knock it loose")
+				mgr._boost_ago[enemy] = 0.0
+				mgr.fumble_roll = 0.0
+				mgr._on_rammed(enemy, car, SocRig.BOOST_BASE)
+				mgr.fumble_roll = -1.0
+				_ok(ball.carrier == null and not rig.is_charged() and not rig.carrying, "an opponent ramming the carrier boosting (a tackle) knocks it loose and ends the charge")
 				_go("recharge_pass")
 		"recharge_pass":
 			car.bot_input = {}

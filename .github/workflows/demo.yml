@@ -77,7 +77,7 @@ jobs:
           body: |
             Two Windows builds:
             - **PocketRacing_EarlyAccess_Windows.zip**: the whole game (Early Access). Unzip and run PocketRacing.exe.
-            - **PocketRacing_Demo_Windows.zip**: the free demo (the Initiate Cup and its five tracks, two Battlesville arenas, two Basher Parks, Soc-Car). Unzip and run PocketRacing.exe.
+            - **PocketRacing_Demo_Windows.zip**: the free demo (the Initiate Cup and its five tracks, two Battlesville arenas, two Basher Parks, WheelBall). Unzip and run PocketRacing.exe.
           files: |
             PocketRacing_EarlyAccess_Windows.zip
             PocketRacing_Demo_Windows.zip

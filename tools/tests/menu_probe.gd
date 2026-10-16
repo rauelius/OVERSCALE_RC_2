@@ -38,7 +38,7 @@ func _process(_d: float) -> bool:
 		3: log_lines.append("basher: %s" % [_buttons()]); _press("Back")
 		4: _press("Battlesville")
 		5: log_lines.append("battle: %s" % [_buttons()]); _press("Back")
-		6: _press("Soc-Car")
+		6: _press("WheelBall")
 		7: log_lines.append("soccar: %s" % [_buttons()]); _press("Back")
 		8: _press("Garage")
 		9: log_lines.append("garage: %s" % [_buttons()]); _press("All Cars")

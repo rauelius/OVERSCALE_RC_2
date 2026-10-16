@@ -4,16 +4,16 @@ by Rauel Crespo
 Arcade racing with 1/18-scale RC cars and trucks: drift to fill boost,
 jump, hover, grind rails, ride walls, and race the other drivers with toy
 weapons. Plus three more ways to play: Basher Park (stunts), Battlesville
-(car combat) and Soc-Car (RC car soccer). Up to four players split screen.
+(car combat) and WheelBall (RC car soccer). Up to four players split screen.
 
 WHAT'S IN THIS BUILD
   Early Access (PocketRacing folder): the whole game so far.
     25 tracks and 5 Grand Prix cups, 9 Basher Parks, 8 Battlesville
-    arenas, 1 Soc-Car stadium. The game is still growing; your saves may
+    arenas, 1 WheelBall stadium. The game is still growing; your saves may
     need resetting after a big update.
   Free Demo (PocketRacing_Demo folder): the Initiate Cup and its five
     tracks, the first two Basher Parks, the first two Battlesville arenas
-    and the Soc-Car stadium. Everything else shows as FULL GAME.
+    and the WheelBall stadium. Everything else shows as FULL GAME.
 
 STARTING THE GAME
   Unzip the folder first (right-click the zip, "Extract All").
