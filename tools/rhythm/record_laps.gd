@@ -6,10 +6,12 @@ extends SceneTree
 ## never ends) and records each car's motion, not video, for the racing
 ## footage behind the Music Mode highway. RhythmFootage plays it back.
 ##
-## Per car, RATE times a second: position, rotation, the body's lean,
-## speed, and flags (boost, drift, grinding, in the air). Respawns are noted
+## Per car, RATE times a second, in the race replay's own layout
+## (RaceReplay.STRIDE): position, rotation, the body's lean, speed, flags
+## (RaceReplay.F_TURBO, F_DRIFT, F_AIR, F_RAIL, F_SPIN) and steering, so
+## Music Mode can hand it straight to the replay's cameras. Respawns are noted
 ## so the camera director can stay off a car around them. Saved compressed
-## (zstd) to assets/rhythm/footage/<track id>.footage, about 0.5 MB a track.
+## (zstd) to assets/rhythm/footage/<track id>.footage, about 0.3 MB a track.
 ##
 ##   TRACK=backyard_canyon godot --headless --path . --fixed-fps 60 \
 ##       --script res://tools/rhythm/record_laps.gd
@@ -17,9 +19,10 @@ extends SceneTree
 ## env: SECONDS (default 150), CARS (all cars incl. the "player", default 8),
 ##      SEED (bot shuffle, default from the track name).
 
-const RATE := 20.0
+const RATE := 15.0   # stored; RhythmFootage resamples to RaceReplay.RATE
 const OUT_DIR := "res://assets/rhythm/footage/"
-const FORMAT := 1
+const FORMAT := 2
+const STRIDE := 14
 
 var main: Node
 var rm: Node
@@ -127,8 +130,13 @@ func _sample() -> void:
 		var q := c.global_basis.get_rotation_quaternion()
 		var body := c.get_node_or_null("Body") as Node3D
 		var bq := body.quaternion if body else Quaternion.IDENTITY
-		var flags := (1 if c.is_turbo() else 0) | (2 if c.is_drifting else 0) | (4 if c.is_grinding else 0) | (8 if not c.is_on_floor() else 0)
-		samples[i].append_array([p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w, c.speed, flags])
+		var flags := 0
+		if c.is_turbo(): flags |= RaceReplay.F_TURBO
+		if c.is_drifting: flags |= RaceReplay.F_DRIFT
+		if not c.is_on_floor() and not c.is_grinding: flags |= RaceReplay.F_AIR
+		if c.is_grinding: flags |= RaceReplay.F_RAIL
+		if c.is_spinning(): flags |= RaceReplay.F_SPIN
+		samples[i].append_array([p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w, c.speed, flags, c.net_steer()])
 		lows[i] = (lows[i] as Vector3).min(p)
 		highs[i] = (highs[i] as Vector3).max(p)
 
@@ -153,13 +161,14 @@ func _save() -> void:
 			"driver": c.driver_id, "respawns": respawns[i]})
 		var s: PackedFloat32Array = samples[i]
 		for f in rec_frames:
-			var o := f * 13
+			var o := f * STRIDE
 			for a in 3:
 				body.put_u16(int(roundf(clampf((s[o + a] - lo[a]) / span[a], 0.0, 1.0) * 65535.0)))
 			for a in 8:
 				body.put_16(int(roundf(clampf(s[o + 3 + a], -1.0, 1.0) * 32767.0)))
 			body.put_16(int(roundf(clampf(s[o + 11] * 100.0, -32767.0, 32767.0))))
 			body.put_u8(int(s[o + 12]))
+			body.put_8(int(roundf(clampf(s[o + 13], -1.0, 1.0) * 127.0)))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var path := OUT_DIR + track + ".footage"
 	var f := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)

@@ -114,7 +114,9 @@ func raw_time() -> float:
 	var latency := AudioServer.get_output_latency()
 	match state:
 		LEAD_IN:
-			return _from - float(_audio_at_usec - Time.get_ticks_usec()) / 1000000.0 - latency
+			# (Never past the start: a long frame, such as a big scene's first
+			# render, mustn't run the song's notes by before the audio starts.)
+			return minf(_from - float(_audio_at_usec - Time.get_ticks_usec()) / 1000000.0, _from) - latency
 		PLAYING:
 			return player.get_playback_position() + AudioServer.get_time_since_last_mix() - latency
 		DONE:

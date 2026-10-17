@@ -28,6 +28,7 @@ func _init() -> void:
 	await _test_clock()
 	_test_boost()
 	_test_surfaces()
+	await _test_footage()
 	await _test_scenes()
 	print("rhythm_test: ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails else 0)
@@ -222,6 +223,62 @@ func _test_surfaces() -> void:
 	_check(missing.is_empty(), "surface: every song has a highway surface " + str(missing))
 
 
+func _test_footage() -> void:
+	var tracks := RhythmStage.tracks_with_footage()
+	_check(not tracks.is_empty(), "footage: recorded races in assets/rhythm/footage (%d tracks)" % tracks.size())
+	if tracks.is_empty():
+		return
+	var all_ok := true
+	for tr in tracks:
+		var f := RhythmFootage.load_track(tr)
+		if f == null or f.cars.size() < 4 or f.length() < 60.0 or f.data[0].size() != f.frames * RaceReplay.STRIDE:
+			all_ok = false
+			print("  bad footage: ", tr)
+	_check(all_ok, "footage: every file loads in the replay's layout, 4+ cars, 60+ s")
+	_check(RhythmStage.track_for("race") == "backyard_canyon" or not "backyard_canyon" in tracks, "footage: Good Disasters films Backyard Canyon")
+	_check(RhythmStage.track_for("bp_airport") in tracks and RhythmStage.track_for("bp_airport") == RhythmStage.track_for("bp_airport"), "footage: other songs get a fixed racing track")
+	var world := RhythmStage.load_world(str(tracks[0]))
+	_check(world != null and world.get_node_or_null("RaceManager") == null and world.get_node_or_null("Car") == null, "footage: the track loads without its race")
+	if world == null:
+		return
+	root.add_child(world)
+	var cov := RhythmCoverage.new()
+	root.add_child(cov)
+	var chart := RhythmChart.load_song("race")
+	var foot := RhythmFootage.load_track(str(tracks[0]))
+	cov.setup(world, foot, chart)
+	_check(cov.cars.size() == foot.cars.size() and not cov.cars[0].is_physics_processing(), "footage: display cars spawned, physics off")
+	var flen := foot.length()
+	_check(is_equal_approx(cov.footage_time(-2.0), 0.0) and is_equal_approx(cov.footage_time(10.0), 10.0), "footage: the race starts with the song")
+	var wrapped := cov.footage_time(flen + 5.0)
+	_check(wrapped >= RhythmCoverage.LOOP_FROM and wrapped < flen, "footage: loops from %.0f s after its end (%.1f)" % [RhythmCoverage.LOOP_FROM, wrapped])
+	var t := -2.5
+	var cuts := []
+	var off_beat := 0
+	var period := 60.0 / chart.bpm
+	while t < 60.0:
+		var before := cov.shots_used.size()
+		cov.update(t, 1.0 / 30.0)
+		if cov.shots_used.size() > before and t > 2.0:
+			cuts.append(t)
+			var beats := (t - chart.first_beat) / period
+			var k: String = cov.shots_used.back()
+			if absf(beats - roundf(beats)) * period > 0.06 and not k.begins_with("jump"):
+				off_beat += 1
+		t += 1.0 / 30.0
+		await process_frame
+	var kinds := {}
+	for sh in cov.shots_used:
+		kinds[str(sh).split("@")[0]] = true
+	_check(cuts.size() >= 8, "footage: the camera cuts %d times in a minute" % cuts.size())
+	_check(kinds.size() >= 3, "footage: at least 3 kinds of shot %s" % str(kinds.keys()))
+	print("INFO cuts off the beat (jumps, lost sight, respawns): %d of %d" % [off_beat, cuts.size()])
+	_check(cov._rig._shot != null and (absf(cov._rig._shot.screen_position.x - 0.5) > 0.2), "footage: the car is framed beside the highway")
+	cov.queue_free()
+	world.queue_free()
+	await process_frame
+
+
 func _test_scenes() -> void:
 	RhythmSession.song_id = "race"
 	RhythmSession.start_time = 0.0
@@ -241,6 +298,7 @@ func _test_scenes() -> void:
 				var hw := node.get("_highway") as RhythmHighway
 				_check(hw != null and hw.viewport != null and hw.viewport.size.x > 0, "game: 3D highway in its own viewport")
 				_check(hw != null and hw._gems.multimesh.visible_instance_count >= 0 and node.find_children("*", "Skeleton3D", true, false).is_empty(), "game: no driver on stage (Oct 16)")
+				_check(node.get("coverage") != null and node.get("stage_track") != "", "game: racing footage behind the highway (%s)" % node.get("stage_track"))
 				var pos := hw.fret_screen_pos(0) if hw else Vector2.ZERO
 				var low := pos.y / maxf(hw.size.y, 1.0) if hw else 0.0
 				_check(low > 0.75 and low < 0.97, "game: hit line low on screen (%.0f%% down)" % (low * 100.0))

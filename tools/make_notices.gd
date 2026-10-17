@@ -92,6 +92,10 @@ the game.
 
   Creative Commons licences: https://creativecommons.org/licenses/
 
+CINEMATIC CAMERA KIT (the replay and Music Mode cameras)
+  "Cinematic Camera Kit" by Cresponia Story Works, MIT License.
+  The full licence text is in section 2b below.
+
 GODOT LOGO (the "Powered by Godot" screen)
   Godot Engine logo, Copyright (c) 2017 Andrea Calabró.
   Creative Commons Attribution 4.0 International (CC BY 4.0),
@@ -122,6 +126,9 @@ func _initialize() -> void:
 	var t := HEADER + ASSETS
 	t += "\n" + _rule("2. FONT: BARLOW CONDENSED (SIL OPEN FONT LICENSE 1.1)")
 	t += FileAccess.get_file_as_string("res://assets/fonts/OFL.txt").strip_edges() + "\n"
+	t += "\n" + _rule("2b. CINEMATIC CAMERA KIT (MIT LICENSE)")
+	t += "Cinematic Camera Kit by Cresponia Story Works (addons/cinematic_camera):\n\n"
+	t += FileAccess.get_file_as_string("res://addons/cinematic_camera/LICENSE").strip_edges() + "\n"
 	t += "\n" + _rule("3. GODOT ENGINE (MIT LICENSE)")
 	t += "This game uses Godot Engine, available under the following license:\n\n"
 	t += Engine.get_license_text().strip_edges() + "\n"

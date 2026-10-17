@@ -2,8 +2,10 @@ extends Node3D
 ## Music Mode play screen (Oct 13, 2026; redesigned Oct 16): the note
 ## highway (RhythmHighway, a 3D road in the song's own track surface), the
 ## HUD (RhythmHud: score, multiplier dial, boost gauge) over a backdrop, plus
-## pause and results. The drivers and stage are gone for now (Rauel, Oct 16);
-## racing footage goes behind the highway in the next job.
+## pause and results. The drivers and stage are gone (Rauel, Oct 16).
+## Behind the highway: a recorded AI race on the song's track, filmed by
+## the race replay's TV cameras (RhythmStage, RhythmFootage, RhythmCoverage);
+## a plain backdrop if there's no footage.
 ##
 ## Reads RhythmSession for the song (and an optional start time or unsaved
 ## chart from the charting tool). Notes follow the audio clock
@@ -27,6 +29,10 @@ var _results_panel: Control
 var _results := false
 var _last_streak_callout := 0
 var _boost_was_ready := false
+var _backdrop: CanvasLayer
+var coverage: RhythmCoverage
+## The track filmed behind the highway ("" for none).
+var stage_track := ""
 
 
 func _ready() -> void:
@@ -44,15 +50,25 @@ func _ready() -> void:
 	var from := maxf(RhythmSession.start_time, 0.0)
 	judge = RhythmJudge.new(chart.notes, from - 0.05 if from > 0.0 else -INF, chart.boost, chart.bpm)
 	_highway.setup(chart, judge, RhythmSurface.for_song(chart.song))
+	_build_footage()
 	clock = RhythmClock.new()
 	add_child(clock)
 	clock.set_stream(stream)
 	clock.offset = RhythmSave.offset_ms() / 1000.0
 	clock.song_finished.connect(_finish)
-	clock.start(from, LEAD_IN)
+	# The count-in starts after a couple of frames, so the track's first
+	# render (shaders compiling, a long frame) happens before it, not in it.
+	_start_after_warmup.call_deferred(from)
 
 
-func _process(_delta: float) -> void:
+func _start_after_warmup(from: float) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	if is_inside_tree():
+		clock.start(from, LEAD_IN)
+
+
+func _process(delta: float) -> void:
 	if clock == null:
 		return
 	var t := clock.time()
@@ -61,13 +77,15 @@ func _process(_delta: float) -> void:
 			_on_miss()
 		if judge.update_boost(t):
 			_highway.set_meter(judge.base_multiplier(), false)
+	if coverage:
+		coverage.update(t, 0.0 if clock.is_paused() else delta)
 	_highway.now = t
 	for lane in RhythmChart.LANES:
 		_highway.held[lane] = 1 if lanes.is_held(lane) else 0
-	_ready_label.visible = clock.state == RhythmClock.LEAD_IN
+	_ready_label.visible = clock.state == RhythmClock.LEAD_IN or clock.state == RhythmClock.IDLE
 	if _ready_label.visible:
 		var left := RhythmSession.start_time - t
-		_ready_label.text = "GET READY" if left > 1.5 else str(ceili(left))
+		_ready_label.text = "GET READY" if left > 1.5 else str(maxi(ceili(left), 1))
 	_update_hud(t)
 
 
@@ -135,6 +153,8 @@ func _update_hud(t: float) -> void:
 
 func _set_paused(on: bool) -> void:
 	clock.set_paused(on)
+	if coverage:
+		coverage.set_paused(on)
 	lanes.release_all()
 	_pause_panel.visible = on
 	if on:
@@ -166,9 +186,28 @@ func clock_stop() -> void:
 
 # --- Backdrop and UI -------------------------------------------------------------
 
-## A placeholder behind the highway until the racing footage (next job).
+## The song's track with its recorded race, behind the highway.
+func _build_footage() -> void:
+	stage_track = RhythmStage.track_for(chart.song)
+	if stage_track == "":
+		return
+	var footage := RhythmFootage.load_track(stage_track)
+	var world := RhythmStage.load_world(stage_track) if footage else null
+	if world == null:
+		stage_track = ""
+		return
+	add_child(world)
+	coverage = RhythmCoverage.new()
+	coverage.name = "Coverage"
+	add_child(coverage)
+	coverage.setup(world, footage, chart)
+	_backdrop.visible = false
+
+
+## A plain backdrop, for songs without footage.
 func _build_backdrop() -> void:
 	var layer := CanvasLayer.new()
+	_backdrop = layer
 	layer.layer = -10
 	add_child(layer)
 	var g := Gradient.new()

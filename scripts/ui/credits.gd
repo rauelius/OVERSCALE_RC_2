@@ -71,7 +71,7 @@ func _ready() -> void:
 		"Driver car models: ChatGPT and Claude (Anthropic), from Rauel Crespo's concepts (Bee Mobile, Fix-n-Go, Shot Caller, Silver Striker, Bungler, Faxduntkare, Velvet Assassin, Sneak Trick, Silent Knight, Childish Typhoon, Top Dollar, Olfuddud)",
 		"Programming, level building and tools: Claude (Anthropic), directed by Rauel Crespo"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
-	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])
+	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "Cinematic Camera Kit by Cresponia Story Works, MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])
 	_section("Licences", ["Full licence texts and attributions, including Godot's third-party components,", "are in THIRD-PARTY NOTICES.txt in the game folder."])
 	_section("Thanks for playing", ["Early access build. Tell us what you think!"])
 	_space(500)
