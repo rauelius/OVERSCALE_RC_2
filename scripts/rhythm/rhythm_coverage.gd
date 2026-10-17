@@ -32,6 +32,9 @@ var _last_ft := -1.0
 var _on_car := 0
 var _focus_order: Array[int] = []
 var _frame_side := 0
+## Mute the game's sounds (SFX, Ambience) while the footage runs: on in the
+## play screen; the song menu turns it off (its buttons use SFX).
+var mute_game := true
 
 
 ## Spawns the recorded cars into `world` (the track) and sets up the camera.
@@ -82,7 +85,8 @@ func setup(world: Node3D, f: RhythmFootage, c: RhythmChart) -> void:
 	_rig.camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for car in cars:
 		_rig.collision_exclusions.append(car.get_rid())
-	_mute_game(true)
+	if mute_game:
+		_mute_game(true)
 
 
 ## Call every frame with the song time (seconds; negative in the count-in).
@@ -129,7 +133,8 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	_mute_game(false)
+	if mute_game:
+		_mute_game(false)
 
 
 func _next_shot(opening := false) -> void:

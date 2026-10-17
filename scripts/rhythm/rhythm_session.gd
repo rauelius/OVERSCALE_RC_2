@@ -31,6 +31,11 @@ static var start_time := 0.0
 static var test_chart: RhythmChart = null
 ## Where the game's Back / Quit go.
 static var return_scene := DEV_SCENE
+## Easy, normal or hard (RhythmDifficulty).
+static var difficulty := "normal"
+## Scenes the menu loaded in the background, kept so the play screen finds
+## them already loaded (path -> PackedScene; only the latest is kept).
+static var preloaded := {}
 
 
 ## Dev builds only: the editor, or an exported build run with `-- --dev`

@@ -22,6 +22,8 @@ var _next_boom := 0
 var _fx_last_t := -1.0
 var _smoke := {}                # car index -> its smoke
 var _world: Node3D
+## Explosions without their sound (the song menu: game sounds are on there).
+var quiet := false
 
 
 func setup(world: Node3D, f: RhythmFootage, c: RhythmChart) -> void:
@@ -87,7 +89,10 @@ func _apply(t: float, dt: float) -> void:
 	while _next_boom < _booms.size() and float(_booms[_next_boom][0]) <= t:
 		var bm: Array = _booms[_next_boom]
 		if not jumped and t - float(bm[0]) < 0.5:
-			BattleFX.boom(_world, bm[1], bm[2], bm[3])
+			if quiet:
+				VFX.explosion(_world, bm[1], bm[2])
+			else:
+				BattleFX.boom(_world, bm[1], bm[2], bm[3])
 		_next_boom += 1
 	_fx_last_t = t
 
@@ -106,7 +111,15 @@ func _spawn_shot(e: Dictionary) -> Node3D:
 	var s := BattleShot.new()
 	s.kind = str(e.k)
 	s.life = 999.0
+	var before := _world.get_child_count()
 	_world.add_child(s)
+	if quiet:
+		# (Its launch sound: played next to it as it's added.)
+		for k in range(before, _world.get_child_count()):
+			var n := _world.get_child(k)
+			if n is AudioStreamPlayer3D:
+				(n as AudioStreamPlayer3D).stop()
+				n.queue_free()
 	s.set_physics_process(false)
 	s.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	s.global_position = _shot_at(e, float(e.t0))

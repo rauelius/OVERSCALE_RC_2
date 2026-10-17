@@ -28,6 +28,7 @@ func _init() -> void:
 	await _test_clock()
 	_test_boost()
 	_test_surfaces()
+	_test_difficulty()
 	await _test_footage()
 	await _test_wheelball()
 	await _test_battles()
@@ -382,6 +383,42 @@ func _test_battles() -> void:
 	await process_frame
 
 
+## Difficulties, stars and best scores (Oct 17).
+func _test_difficulty() -> void:
+	var c := RhythmChart.load_song("race")
+	var easy := RhythmDifficulty.make(c, "easy")
+	var hard := RhythmDifficulty.make(c, "hard")
+	_check(RhythmDifficulty.make(c, "normal") == c, "difficulty: Normal is the chart as it is")
+	var lanes := {}
+	var min_gap := INF
+	for i in easy.notes.size():
+		lanes[int(easy.notes[i].lane)] = true
+		if i > 0:
+			min_gap = minf(min_gap, float(easy.notes[i].t) - float(easy.notes[i - 1].t))
+	_check(lanes.keys().all(func(l): return l <= 2) and min_gap >= RhythmDifficulty.EASY_GAP - 0.001, "difficulty: Easy uses 3 lanes, notes %.2f s apart or more" % min_gap)
+	_check(easy.notes.size() < c.notes.size() and hard.notes.size() > c.notes.size(), "difficulty: Easy %d < Normal %d < Hard %d notes" % [easy.notes.size(), c.notes.size(), hard.notes.size()])
+	var same_lane_pairs := 0
+	for i in range(1, hard.notes.size()):
+		if absf(float(hard.notes[i].t) - float(hard.notes[i - 1].t)) < 0.01:
+			same_lane_pairs += 1
+	_check(same_lane_pairs <= c.notes.size() / 50, "difficulty: Hard adds no stacked notes")
+	_check(RhythmDifficulty.make(c, "hard").notes.size() == hard.notes.size(), "difficulty: the same every time")
+	_check(not easy.boost.is_empty() and not hard.boost.is_empty(), "difficulty: Easy and Hard have boost phrases")
+	_check(RhythmDifficulty.stars(30.0) == 1 and RhythmDifficulty.stars(50.0) == 2 and RhythmDifficulty.stars(84.9) == 3 and RhythmDifficulty.stars(85.0) == 4 and RhythmDifficulty.stars(95.0) == 5, "stars: 1 / 2 / 3 / 4 / 5 at finish / 50 / 70 / 85 / 95%")
+	# Best scores (a made-up song id, taken out again).
+	var id := "zz_test_song"
+	_check(RhythmSave.best(id, "easy").is_empty(), "best: none yet")
+	_check(RhythmSave.record(id, "easy", 1000, 72.0, false), "best: the first run is a best")
+	_check(not RhythmSave.record(id, "easy", 900, 96.0, true), "best: a lower score isn't")
+	var b := RhythmSave.best(id, "easy")
+	_check(int(b.score) == 1000 and int(b.stars) == 5 and bool(b.gold) and is_equal_approx(float(b.accuracy), 72.0), "best: keeps the top score and its accuracy, and the most stars ever")
+	_check(RhythmSave.best_stars(id) == 5 and RhythmSave.best(id, "hard").is_empty(), "best: by difficulty")
+	var cfg := ConfigFile.new()
+	cfg.load(RhythmSave.FILE)
+	cfg.erase_section_key("best", id + ".easy")
+	cfg.save(RhythmSave.FILE)
+
+
 func _test_scenes() -> void:
 	RhythmSession.song_id = "race"
 	RhythmSession.start_time = 0.0
@@ -409,6 +446,20 @@ func _test_scenes() -> void:
 			RhythmSession.EDITOR_SCENE:
 				_check(node.get("chart") != null and node.get("chart").notes.size() > 0, "chart editor: opened the race chart")
 			RhythmSession.DEV_SCENE:
-				_check((node.get("_ids") as Array).has("race"), "dev launcher: lists the race chart")
+				_check((node.get("_ids") as Array).has("race"), "song menu: lists the race chart")
+				var groups := 0
+				for ch in (node.get("_list") as Node).get_children():
+					if ch is Label:
+						groups += 1
+				_check(groups >= 4, "song menu: songs grouped by where they're from (%d groups)" % groups)
+				_check(node.get("_selected") != "" and (node.get("_title_label") as Label).text != "", "song menu: a song is chosen and shown")
+				var shown := false
+				for k in 240:
+					await process_frame
+					if node.get("_world") != null:
+						shown = true
+						break
+				_check(shown, "song menu: the song's footage loads behind it (in the background)")
+				_check(not RhythmSession.preloaded.is_empty(), "song menu: the scene stays loaded for the play screen")
 		node.queue_free()
 		await process_frame

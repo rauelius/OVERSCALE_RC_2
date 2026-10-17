@@ -42,6 +42,10 @@ func _ready() -> void:
 	_build_ui()
 	var stream := RhythmSession.load_song(RhythmSession.song_id)
 	chart = RhythmSession.test_chart if RhythmSession.test_chart else RhythmChart.load_song(RhythmSession.song_id)
+	# (The chosen difficulty, made from the chart; the charting tool's
+	# play-tests use the chart as it is.)
+	if RhythmSession.test_chart == null:
+		chart = RhythmDifficulty.make(chart, RhythmSession.difficulty)
 	if stream == null or chart == null or chart.notes.is_empty():
 		_ready_label.text = "No chart for \"%s\" yet.\nMake one in the charting tool." % RhythmSession.title(RhythmSession.song_id)
 		_ready_label.add_theme_font_size_override("font_size", 34)
@@ -188,44 +192,19 @@ func clock_stop() -> void:
 
 ## The song's track with its recorded race, behind the highway.
 func _build_footage() -> void:
-	# WheelBall songs: a recorded match in the arena (Oct 17).
-	var match_path := RhythmStage.wheelball_match_for(chart.song)
-	if match_path != "":
-		var mf := RhythmFootage.load_file(match_path)
-		var arena := RhythmStage.load_wheelball_arena() if mf else null
-		if arena:
-			stage_track = match_path.get_file().get_basename()
-			add_child(arena)
-			coverage = RhythmBallCoverage.new()
-			coverage.name = "Coverage"
-			add_child(coverage)
-			coverage.setup(arena, mf, chart)
-			_backdrop.visible = false
-			return
-	# Battlesville songs: a recorded battle in the song's arena (Oct 17).
-	var arena_id := RhythmStage.battle_arena_for(chart.song)
-	if arena_id != "":
-		var bf := RhythmFootage.load_file(RhythmFootage.DIR + "battle_" + arena_id + ".footage")
-		var arena := RhythmStage.load_battle_arena(arena_id) if bf else null
-		if arena:
-			stage_track = "battle_" + arena_id
-			add_child(arena)
-			coverage = RhythmBattleCoverage.new()
-			coverage.name = "Coverage"
-			add_child(coverage)
-			coverage.setup(arena, bf, chart)
-			_backdrop.visible = false
-			return
-	stage_track = RhythmStage.track_for(chart.song)
-	if stage_track == "":
+	# (The racing track, WheelBall match or Battlesville battle for this
+	# song: RhythmStage.place_for. The menu has usually loaded its scene
+	# already: RhythmSession.preloaded.)
+	var place := RhythmStage.place_for(chart.song)
+	if place.is_empty():
 		return
-	var footage := RhythmFootage.load_track(stage_track)
-	var world := RhythmStage.load_world(stage_track) if footage else null
+	var footage := RhythmFootage.load_file(str(place.footage))
+	var world := RhythmStage.build_world(place, RhythmSession.preloaded.get(str(place.scene))) if footage else null
 	if world == null:
-		stage_track = ""
 		return
+	stage_track = str(place.id) if place.kind == "track" else "%s_%s" % [place.kind, str(place.footage).get_file().get_basename().trim_prefix(str(place.kind) + "_")]
 	add_child(world)
-	coverage = RhythmCoverage.new()
+	coverage = RhythmStage.make_coverage(place)
 	coverage.name = "Coverage"
 	add_child(coverage)
 	coverage.setup(world, footage, chart)
@@ -314,29 +293,61 @@ func _column(holder: Control, heading: String) -> VBoxContainer:
 	return col
 
 
+## Results (Oct 17): stars, score (and NEW BEST), accuracy, the hits by
+## grade, the best combo; saved as the song's best for this difficulty
+## (not for the charting tool's play-tests or a run started mid-song).
 func _build_results() -> void:
 	var root := _ui.get_child(0) as Control
-	_results_panel = _centered_panel(root, Vector2(620, 640))
+	_results_panel = _centered_panel(root, Vector2(700, 700))
 	var p := _results_panel.get_node("Panel") as Panel
-	PRUI.label(p, "RESULTS", 48, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER).size = Vector2(620, 70)
-	var sub := PRUI.label(p, chart.title.to_upper(), 24, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
-	sub.position = Vector2(0, 62)
-	sub.size = Vector2(620, 30)
-	var rank := PRUI.label(p, judge.rank(), 120, "display", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
-	rank.position = Vector2(40, 96)
-	rank.size = Vector2(180, 150)
-	PRUI.label(p, _thousands(judge.score), 60, "display", Color.WHITE).position = Vector2(250, 104)
-	PRUI.label(p, "%.1f%%  ·  best combo %d / %d" % [judge.accuracy(), judge.max_combo, judge.total], 24, "heavy", PRUI.DIM).position = Vector2(254, 180)
+	var w := p.size.x
+	var acc := judge.accuracy()
+	var gold: bool = judge.total > 0 and int(judge.counts.miss) == 0
+	var level := chart.difficulty if chart.difficulty in RhythmDifficulty.LEVELS else "normal"
+	var counted := RhythmSession.test_chart == null and RhythmSession.start_time <= 0.0
+	var old_best := int(RhythmSave.best(chart.song, level).get("score", 0)) if counted else 0
+	var new_best := RhythmSave.record(chart.song, level, judge.score, acc, gold) if counted else false
+	var head := PRUI.label(p, "SONG COMPLETE", 26, "heavy", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+	head.position = Vector2(0, 18)
+	head.size = Vector2(w, 34)
+	var title := PRUI.label(p, chart.title.to_upper(), 46, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	title.position = Vector2(0, 50)
+	title.size = Vector2(w, 60)
+	var sub := PRUI.label(p, RhythmDifficulty.NAMES.get(level, "Normal").to_upper() + ("  ·  PRACTICE" if not counted else ""), 22, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.position = Vector2(0, 112)
+	sub.size = Vector2(w, 30)
+	var stars := RhythmStars.new()
+	stars.star_size = 54.0
+	stars.gap = 10.0
+	stars.count = RhythmDifficulty.stars(acc)
+	stars.gold = gold
+	stars.position = Vector2((w - stars.custom_minimum_size.x) * 0.5, 156)
+	stars.size = stars.custom_minimum_size
+	p.add_child(stars)
+	var score := PRUI.label(p, _thousands(judge.score), 64, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	score.position = Vector2(0, 222)
+	score.size = Vector2(w, 80)
+	var note := "NEW BEST!" if new_best and old_best > 0 else ("FIRST CLEAR!" if new_best else ("BEST  " + _thousands(old_best) if counted else ""))
+	if gold:
+		note = ("EVERY NOTE!  ·  " + note) if note != "" else "EVERY NOTE!"
+	var badge := PRUI.label(p, note, 24, "heavy", PRUI.AMBER if (new_best or gold) else PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	badge.position = Vector2(0, 300)
+	badge.size = Vector2(w, 32)
+	var line := PRUI.label(p, "%.1f%% accuracy  ·  best combo %d / %d" % [acc, judge.max_combo, judge.total], 22, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	line.position = Vector2(0, 336)
+	line.size = Vector2(w, 30)
 	var rows := [["PERFECT", judge.counts.perfect, RhythmHighway.GRADE_COLORS.perfect], ["GREAT", judge.counts.great, RhythmHighway.GRADE_COLORS.great],
 		["GOOD", judge.counts.good, RhythmHighway.GRADE_COLORS.good], ["MISS", judge.counts.miss, Color(1, 0.4, 0.4)]]
 	for i in rows.size():
-		var y := 262 + i * 44
-		PRUI.label(p, rows[i][0], 30, "heavy", rows[i][2]).position = Vector2(150, y)
-		var n := PRUI.label(p, str(rows[i][1]), 30, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
-		n.position = Vector2(330, y)
-		n.size = Vector2(140, 40)
+		var x := 40 + i * 155
+		var n := PRUI.label(p, str(rows[i][1]), 40, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		n.position = Vector2(x, 384)
+		n.size = Vector2(155, 50)
+		var g := PRUI.label(p, rows[i][0], 20, "heavy", rows[i][2], HORIZONTAL_ALIGNMENT_CENTER)
+		g.position = Vector2(x, 434)
+		g.size = Vector2(155, 28)
 	var buttons := VBoxContainer.new()
-	buttons.position = Vector2(90, 448)
+	buttons.position = Vector2((w - 440) * 0.5, 500)
 	buttons.size = Vector2(440, 150)
 	buttons.add_theme_constant_override("separation", 8)
 	p.add_child(buttons)

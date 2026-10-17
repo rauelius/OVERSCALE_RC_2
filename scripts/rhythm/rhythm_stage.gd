@@ -49,16 +49,7 @@ static func track_for(song_id: String) -> String:
 
 ## The track scene with its race taken out (null if it won't load).
 static func load_world(track_id: String) -> Node3D:
-	var path := "res://scenes/tracks/%s.tscn" % track_id
-	if not ResourceLoader.exists(path):
-		return null
-	var world := (load(path) as PackedScene).instantiate() as Node3D
-	for n in STRIP:
-		var node := world.get_node_or_null(n)
-		if node:
-			world.remove_child(node)
-			node.free()
-	return world
+	return build_world({"kind": "track", "id": track_id, "scene": "res://scenes/tracks/%s.tscn" % track_id})
 
 
 ## Recorded WheelBall matches in this build, sorted (paths). Matches
@@ -91,17 +82,7 @@ static func wheelball_match_for(song_id: String) -> String:
 ## rounded insides and the upper goals are built here, as the match manager
 ## builds them when a real match starts.
 static func load_wheelball_arena() -> Node3D:
-	if not ResourceLoader.exists(WHEELBALL_ARENA):
-		return null
-	var world := (load(WHEELBALL_ARENA) as PackedScene).instantiate() as Node3D
-	var m := world.get_node_or_null("SocManager")
-	if m:
-		world.remove_child(m)
-		m.free()
-	SocField.add_goal_transitions(world)
-	SocField.round_goal_interiors(world)
-	SocField.add_upper_goals(world)
-	return world
+	return build_world({"kind": "wheelball", "id": "trinity", "scene": WHEELBALL_ARENA})
 
 
 ## Battlesville: recorded battles (assets/rhythm/footage/battle_<arena
@@ -135,12 +116,63 @@ static func battle_arena_for(song_id: String) -> String:
 
 ## A Battlesville arena without its battle (no cars, HUD, camera or music).
 static func load_battle_arena(arena_id: String) -> Node3D:
-	var path := "res://scenes/battle/%s.tscn" % arena_id
-	if not ResourceLoader.exists(path):
+	return build_world({"kind": "battle", "id": arena_id, "scene": "res://scenes/battle/%s.tscn" % arena_id})
+
+
+# --- One place per song (Oct 17: the menu loads it in the background) -------
+
+## Where a song's footage is filmed: {"kind": "wheelball" / "battle" /
+## "track", "id", "scene": the scene's path, "footage": the recording's
+## path}, or {} for none (a plain backdrop).
+static func place_for(song_id: String) -> Dictionary:
+	var m := wheelball_match_for(song_id)
+	if m != "":
+		return {"kind": "wheelball", "id": "trinity", "scene": WHEELBALL_ARENA, "footage": m}
+	var a := battle_arena_for(song_id)
+	if a != "":
+		return {"kind": "battle", "id": a, "scene": "res://scenes/battle/%s.tscn" % a, "footage": RhythmFootage.DIR + "battle_" + a + ".footage"}
+	var t := track_for(song_id)
+	if t != "":
+		return {"kind": "track", "id": t, "scene": "res://scenes/tracks/%s.tscn" % t, "footage": RhythmFootage.path_for(t)}
+	return {}
+
+
+## The place's scene, without its race / match / battle. `packed`: the
+## scene if it's already loaded (else it's loaded now).
+static func build_world(place: Dictionary, packed: PackedScene = null) -> Node3D:
+	if place.is_empty():
 		return null
-	var world := (load(path) as PackedScene).instantiate() as Node3D
-	var m := world.get_node_or_null("BattleManager")
-	if m:
-		world.remove_child(m)
-		m.free()
+	if packed == null:
+		if not ResourceLoader.exists(str(place.scene)):
+			return null
+		packed = load(str(place.scene)) as PackedScene
+	var world := packed.instantiate() as Node3D
+	match str(place.kind):
+		"wheelball":
+			_strip(world, ["SocManager"])
+			SocField.add_goal_transitions(world)
+			SocField.round_goal_interiors(world)
+			SocField.add_upper_goals(world)
+		"battle":
+			_strip(world, ["BattleManager"])
+		_:
+			_strip(world, STRIP)
 	return world
+
+
+## The camera director for a place's footage.
+static func make_coverage(place: Dictionary) -> RhythmCoverage:
+	match str(place.get("kind", "")):
+		"wheelball":
+			return RhythmBallCoverage.new()
+		"battle":
+			return RhythmBattleCoverage.new()
+	return RhythmCoverage.new()
+
+
+static func _strip(world: Node, names: Array) -> void:
+	for n in names:
+		var node := world.get_node_or_null(str(n))
+		if node:
+			world.remove_child(node)
+			node.free()
