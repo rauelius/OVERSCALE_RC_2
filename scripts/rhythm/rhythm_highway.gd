@@ -93,6 +93,11 @@ func _ready() -> void:
 	_picture = TextureRect.new()
 	_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_picture.stretch_mode = TextureRect.STRETCH_SCALE
+	# (Oct 17, Rauel: on a screen bigger than 1600 x 900 the highway sat far
+	# right. The texture is rendered at the screen's real pixel size, and a
+	# TextureRect keeps at least its texture's size by default, so it grew
+	# past the screen from the top-left corner. It must fit the rect.)
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_picture.texture = viewport.get_texture()
 	var fade := ShaderMaterial.new()
