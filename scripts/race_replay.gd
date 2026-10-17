@@ -1,44 +1,69 @@
 class_name RaceReplay
 extends Node
-## The race replay (Rauel, Oct 8): every car's path is recorded from GO;
-## after the finishing order has been up for a few seconds the screen fades
-## into a replay of the race that follows your car, like TV: a smooth chase
-## camera, now and then a trackside camera the field drives past. A skips
-## it, RT/accelerate held plays it at 3x, the right stick swings the camera
-## round the car. At the end it fades back to the
-## results.
+## The race replay (Rauel, Oct 8; cameras redone Oct 16 with his Cinematic
+## Camera Kit, addons/cinematic_camera): every car's path is recorded from
+## GO until a few seconds after you cross the line. After the results it
+## plays like TV coverage of your race: a crane shot over the grid, the
+## chase camera, trackside cameras the field drives past, low shots beside
+## you, a camera waiting where you land a jump, two-shots when someone's
+## alongside, and the finish line. The replay knows what happens next, so
+## it sets cameras up before the moment. A skips it, RT/accelerate held
+## plays it at 3x, the right stick swings the chase camera round the car.
+## At the end it fades back to the results.
 ##
-## Only the cars are replayed (their positions, body lean, speed, boost and
-## drift); thrown items aren't. The cars' own physics are switched off
-## while it plays.
+## Only the cars are replayed (their positions, body lean, steering, speed,
+## boost, drift, air, rails); thrown items aren't. The cars' own physics are
+## switched off while it plays; the wheels turn with the recorded speed, and
+## you hear the cars' engines, tyres and boosts (nothing else from the race).
 
 signal done
 
 const RATE := 30.0
-const STRIDE := 13      # pos 3, rotation 4, body rotation 4, speed 1, flags 1
+## pos 3, rotation 4, body rotation 4, speed 1, flags 1, steering 1
+const STRIDE := 14
+## Flags: 1 turbo, 2 drifting, 4 in the air, 8 on a rail, 16 spinning out.
+const F_TURBO := 1
+const F_DRIFT := 2
+const F_AIR := 4
+const F_RAIL := 8
+const F_SPIN := 16
+## Recording carries on this long after you cross the line (the finish shot).
+const AFTER_FINISH := 3.0
+## Letterbox while it plays (0 = full screen).
+const ASPECT := 2.2
 
 var cars: Array[RCCar] = []
 var _data: Array[PackedFloat32Array] = []
 var recording := false
 var playing := false
 var _tick := 0
+var _stop_tick := -1
 var _t := 0.0
 var _len := 0.0
 var _focus := 0
-var _cam: Camera3D
+var _rig: CinematicRig
+var _mark: Marker3D       # where a trackside camera stands
 var _old_cam: Camera3D
 var _overlay: CanvasLayer
 var _black: ColorRect
 var _label: Label
 var _hidden: Array[CanvasLayer] = []
-var _shot := "chase"
+var _shown_cars: Array[RCCar] = []
+var _shot := ""
 var _shot_t := 0.0
-var _cam_pos := Vector3.ZERO
-var _look := Vector3.ZERO
+var _shot_len := 0.0
 var _side := 1.0
 var _ending := false
 var _prefix := ""
 var _orbit := 0.0
+var _chase_base := Vector3.ZERO
+var _cycle := 0
+var _finish_t := -1.0
+var _jump_done := -99.0
+var _rate := 1.0
+var _lost_t := 0.0
+## (Tests) each camera used: "kind@replay seconds".
+var shots_used: Array[String] = []
 
 
 func start_recording(race_cars: Array) -> void:
@@ -49,12 +74,24 @@ func start_recording(race_cars: Array) -> void:
 		_data.append(PackedFloat32Array())
 	recording = true
 	_tick = 0
+	_stop_tick = -1
+
+
+## You crossed the line: keep recording a few seconds more (the finish shot),
+## then stop (so the replay doesn't end on cars coasting into walls).
+func stop_recording_soon() -> void:
+	if recording and _stop_tick < 0:
+		_stop_tick = _tick + int(AFTER_FINISH * 60.0)
+		_finish_t = _tick / 60.0
 
 
 func _physics_process(_delta: float) -> void:
 	if not recording or playing:
 		return
 	_tick += 1
+	if _stop_tick >= 0 and _tick >= _stop_tick:
+		recording = false
+		return
 	if _tick % int(60.0 / RATE) != 0:
 		return
 	for i in cars.size():
@@ -65,8 +102,13 @@ func _physics_process(_delta: float) -> void:
 		var q := c.global_basis.get_rotation_quaternion()
 		var body := c.get_node_or_null("Body") as Node3D
 		var bq := body.quaternion if body else Quaternion.IDENTITY
-		var flags := (1.0 if c.is_turbo() else 0.0) + (2.0 if c.is_drifting else 0.0)
-		_data[i].append_array([p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w, c.speed, flags])
+		var flags := 0
+		if c.is_turbo(): flags |= F_TURBO
+		if c.is_drifting: flags |= F_DRIFT
+		if not c.is_on_floor() and not c.is_grinding: flags |= F_AIR
+		if c.is_grinding: flags |= F_RAIL
+		if c.is_spinning(): flags |= F_SPIN
+		_data[i].append_array([p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w, c.speed, flags, c.net_steer()])
 
 
 func frames() -> int:
@@ -80,16 +122,20 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 		return
 	recording = false
 	playing = true
-	# (Watched again from the results: start clean. _ending stayed true from
-	# the last time, so the replay never finished and the menu never came
-	# back — Rauel, Oct 9, Dirt Stadium.)
 	_ending = false
 	_orbit = 0.0
+	_cycle = 0
+	_jump_done = -99.0
+	shots_used.clear()
 	_hidden.clear()
 	_focus = maxi(cars.find(focus_car), 0)
 	_prefix = focus_car.input_prefix
 	_len = (frames() - 1) / RATE
 	_t = 0.0
+	# Where you crossed the line, in replay time (the finish shot).
+	var fin := _finish_t if _finish_t >= 0.0 else _len - AFTER_FINISH
+	_finish_t = clampf(fin, 0.0, _len)
+	_shown_cars.clear()
 	for c in cars:
 		if is_instance_valid(c):
 			c.set_physics_process(false)
@@ -97,6 +143,13 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 			for ch in c.get_children():
 				if ch.has_method("_physics_process") and not (ch is Camera3D):
 					ch.set_physics_process(false)
+			set_car_bus(c, BUS_REPLAY)
+			if not c.visible:
+				c.visible = true   # (the results hide the field; the replay brings it back)
+				_shown_cars.append(c)
+				for ch in c.get_children():
+					if ch is CarEffects:
+						ch.set_process(true)   # (boost flames and drift sparks)
 	# Everything on screen goes; the replay's own label comes up.
 	for n in world.find_children("*", "CanvasLayer", true, false):
 		var cl := n as CanvasLayer
@@ -104,13 +157,25 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 			_hidden.append(cl)
 			cl.visible = false
 	_old_cam = world.get_viewport().get_camera_3d()
-	_cam = Camera3D.new()
-	_cam.name = "ReplayCamera"
-	_cam.fov = 62.0
-	_cam.far = 3000.0
-	world.add_child(_cam)
+	_mark = Marker3D.new()
+	_mark.name = "ReplayCameraMark"
+	world.add_child(_mark)
+	_rig = CinematicRig.new()
+	_rig.name = "ReplayCamera"
+	_rig.process_priority = 10   # (after this node has moved the cars)
+	_rig.frame_aspect = ASPECT
+	_rig.follow_response = 7.0
+	_rig.collision_enabled = true
+	_rig.collision_mask = 1
+	_rig.collision_radius = 0.35
+	world.add_child(_rig)
+	_rig.camera.far = 3000.0
+	_rig.camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # (it moves every frame)
+	for c in cars:
+		if is_instance_valid(c):
+			_rig.collision_exclusions.append(c.get_rid())
 	_overlay = CanvasLayer.new()
-	_overlay.layer = 30
+	_overlay.layer = 95   # (over the letterbox)
 	add_child(_overlay)
 	_label = PRUI.label(_overlay, "REPLAY", 40, "display", Color(1, 0.3, 0.25))
 	_label.position = Vector2(40, 30)
@@ -138,9 +203,8 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 	_overlay.add_child(_black)
 	var tw := _black.create_tween()
 	tw.tween_property(_black, "color:a", 0.0, 0.6)
-	_apply(0.0)
-	_start_shot("chase", true)
-	_cam.make_current()
+	_apply(0.0, 0.0)
+	_next_shot(true)
 	# The race behind the replay is only frozen: its engines, hazards and
 	# anything still in flight would keep sounding (Rauel, Oct 11: sounds
 	# that don't match the replay). Game sounds off, the music stays.
@@ -149,8 +213,47 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 
 var _was_muted := {}
 
+## Car sounds (Rauel, Oct 16: hear the cars in the replay). The race's SFX
+## bus is muted while it plays (the frozen race behind it would keep
+## sounding), so the replayed cars' engines, tyres and boosts play on their
+## own bus at the SFX volume; after the race, hidden cars sit on a muted one.
+const BUS_REPLAY := "ReplayCars"
+const BUS_HIDDEN := "CarsHidden"
+
+
+static func _ensure_bus(bus_name: String, muted: bool) -> int:
+	var i := AudioServer.get_bus_index(bus_name)
+	if i < 0:
+		AudioServer.add_bus()
+		i = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, bus_name)
+		AudioServer.set_bus_send(i, "Master")
+	if muted:
+		AudioServer.set_bus_mute(i, true)
+	return i
+
+
+## Puts a car's sounds on `bus` ("SFX", BUS_REPLAY or BUS_HIDDEN).
+static func set_car_bus(c: RCCar, bus: String) -> void:
+	if bus == BUS_HIDDEN:
+		_ensure_bus(BUS_HIDDEN, true)
+	elif bus == BUS_REPLAY:
+		_ensure_bus(BUS_REPLAY, false)
+	var au := c.get_node_or_null("CarAudio")
+	if au == null:
+		return
+	for p in au.find_children("*", "AudioStreamPlayer3D", true, false):
+		(p as AudioStreamPlayer3D).bus = bus
+
 
 func _mute_game(on: bool) -> void:
+	if on:
+		# The replayed cars: as loud as game sounds are set (and off if those are).
+		var sfx := AudioServer.get_bus_index("SFX")
+		var r := _ensure_bus(BUS_REPLAY, false)
+		if sfx >= 0:
+			AudioServer.set_bus_volume_db(r, AudioServer.get_bus_volume_db(sfx))
+			AudioServer.set_bus_mute(r, AudioServer.is_bus_mute(sfx))
 	for bus_name in ["SFX", "Ambience"]:
 		var i := AudioServer.get_bus_index(bus_name)
 		if i < 0:
@@ -174,13 +277,13 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if not playing:
 		return
-	var rate := 3.0 if (Input.is_action_pressed(_prefix + "accelerate") or Input.is_action_pressed("accelerate")) else 1.0
+	_rate = 3.0 if (Input.is_action_pressed(_prefix + "accelerate") or Input.is_action_pressed("accelerate")) else 1.0
 	if not _ending and _t > 0.5 and (Input.is_action_just_pressed(_prefix + "jump") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("ui_cancel")):
 		_finish()
 		return
-	_t = minf(_t + delta * rate, _len)
-	_apply(_t)
-	_direct(delta * rate, delta)
+	_t = minf(_t + delta * _rate, _len)
+	_apply(_t, delta * _rate)
+	_direct(delta * _rate, delta)
 	_label.modulate.a = 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.003))
 	if _t >= _len and not _ending:
 		_finish()
@@ -197,118 +300,308 @@ func _sample(i: int, t: float) -> Array:
 	var p := Vector3(d[o0], d[o0 + 1], d[o0 + 2]).lerp(Vector3(d[o1], d[o1 + 1], d[o1 + 2]), k)
 	var q := Quaternion(d[o0 + 3], d[o0 + 4], d[o0 + 5], d[o0 + 6]).slerp(Quaternion(d[o1 + 3], d[o1 + 4], d[o1 + 5], d[o1 + 6]), k)
 	var bq := Quaternion(d[o0 + 7], d[o0 + 8], d[o0 + 9], d[o0 + 10]).slerp(Quaternion(d[o1 + 7], d[o1 + 8], d[o1 + 9], d[o1 + 10]), k)
-	return [p, q, bq, lerpf(d[o0 + 11], d[o1 + 11], k), int(d[o0 + 12])]
+	return [p, q, bq, lerpf(d[o0 + 11], d[o1 + 11], k), int(d[o0 + 12]), lerpf(d[o0 + 13], d[o1 + 13], k)]
 
 
-func _apply(t: float) -> void:
+func _apply(t: float, dt: float) -> void:
 	for i in cars.size():
 		var c := cars[i]
 		if not is_instance_valid(c) or _data[i].size() < STRIDE:
 			continue
 		var s := _sample(i, t)
+		var was := c.global_position
 		c.global_transform = Transform3D(Basis(s[1] as Quaternion), s[0] as Vector3)
+		c.speed = s[3]
+		# (The real motion, sideways slides and jumps included: the RC
+		# suspension leans and squats with it.)
+		var ahead: Vector3 = _sample(i, t + 1.0 / RATE)[0]
+		c.velocity = (ahead - (s[0] as Vector3)) * RATE if dt > 0.0 else -c.global_basis.z * float(s[3])
+		c.is_boosting = (int(s[4]) & F_TURBO) != 0
+		c.is_drifting = (int(s[4]) & F_DRIFT) != 0
+		c.is_grinding = (int(s[4]) & F_RAIL) != 0
+		if dt > 0.0 and was.distance_to(c.global_position) < 30.0:
+			c.animate_wheels(float(s[5]), dt)
 		var body := c.get_node_or_null("Body") as Node3D
 		if body:
 			body.quaternion = s[2]
-		c.speed = s[3]
-		c.velocity = -c.global_basis.z * float(s[3])
-		c.is_boosting = (int(s[4]) & 1) != 0
-		c.is_drifting = (int(s[4]) & 2) != 0
 
 
-# ------------------------------------------------------------ the camera
-func _car_at(t: float) -> Vector3:
-	return _sample(_focus, t)[0]
+func _flags_at(t: float) -> int:
+	return int(_sample(_focus, t)[4])
 
 
-func _start_shot(kind: String, snap := false) -> void:
-	_shot = kind
-	_shot_t = 0.0
-	var p := _car_at(_t)
-	var fwd := _flat_fwd()
-	if kind == "trackside":
-		# Ahead of where the car will be in a couple of seconds, off to the
-		# side, a little up; the car drives past it.
-		var ahead := _car_at(minf(_t + 2.6, _len))
-		var fa := (_car_at(minf(_t + 2.8, _len)) - ahead)
-		fa = Vector3(fa.x, 0, fa.z).normalized() if fa.length() > 0.1 else fwd
-		var right := fa.cross(Vector3.UP).normalized()
-		_side = -_side
-		_cam_pos = ahead + right * _side * 9.0 + Vector3.UP * 2.6
-		if not _clear(_cam_pos, ahead + Vector3.UP):
-			_cam_pos = ahead - right * _side * 9.0 + Vector3.UP * 2.6
-			if not _clear(_cam_pos, ahead + Vector3.UP):
-				_start_shot("chase", snap)
-				return
-		_look = p + Vector3.UP * 0.8
-	elif snap:
-		_cam_pos = p - fwd * 8.5 + Vector3.UP * 3.2
-		_look = p + Vector3.UP * 0.8 + fwd * 3.0
+# ------------------------------------------------------------ the director
+
+func _car_at(i: int, t: float) -> Vector3:
+	return _sample(i, t)[0]
 
 
-func _flat_fwd() -> Vector3:
-	var a := _car_at(maxf(_t - 0.2, 0.0))
-	var b := _car_at(minf(_t + 0.2, _len))
+func _flat_fwd(t: float) -> Vector3:
+	var a := _car_at(_focus, maxf(t - 0.2, 0.0))
+	var b := _car_at(_focus, minf(t + 0.2, _len))
 	var f := Vector3(b.x - a.x, 0, b.z - a.z)
 	if f.length() < 0.05:
-		var q: Quaternion = _sample(_focus, _t)[1]
+		var q: Quaternion = _sample(_focus, t)[1]
 		f = -(Basis(q).z)
 		f.y = 0.0
 	return f.normalized() if f.length() > 0.01 else Vector3.FORWARD
 
 
-func _direct(dt: float, real_dt: float) -> void:
-	_shot_t += dt
-	var p := _car_at(_t)
-	var fwd := _flat_fwd()
-	match _shot:
-		"chase":
-			# The right stick swings the camera round the car (springs back).
-			var sx := Input.get_action_strength(_prefix + "cam_right") - Input.get_action_strength(_prefix + "cam_left")
-			if absf(sx) > 0.1:
-				_orbit = clampf(_orbit + sx * 2.2 * real_dt, -PI, PI)
-				_shot_t = 0.0
-			else:
-				_orbit = move_toward(_orbit, 0.0, 1.5 * real_dt)
-			var back := (-fwd).rotated(Vector3.UP, _orbit)
-			var want := p + back * 7.5 + Vector3.UP * 3.0
-			# Keep a wall from coming between: pull in along the line.
-			var hit := _ray(p + Vector3.UP * 1.0, want)
-			if not hit.is_empty():
-				want = (hit.position as Vector3) + (p - want).normalized() * 0.6
-			_cam_pos = _cam_pos.lerp(want, 1.0 - exp(-7.0 * real_dt))
-			_look = _look.lerp(p + Vector3.UP * 0.8 + fwd * 3.0, 1.0 - exp(-6.0 * real_dt))
-			if _shot_t > 7.0:
-				_start_shot("trackside")
-		"trackside":
-			_look = _look.lerp(p + Vector3.UP * 0.8, 1.0 - exp(-7.0 * real_dt))
-			var far := _cam_pos.distance_to(p) > 45.0 and _shot_t > 2.0
-			if far or _shot_t > 6.5 or not _clear(_cam_pos, p + Vector3.UP):
-				_start_shot("chase", true)
-	if _cam_pos.distance_to(_look) > 0.1:
-		_cam.look_at_from_position(_cam_pos, _look, Vector3.UP)
+## A jump coming up: [take-off time, landing time] within `look` seconds,
+## at least `min_air` long (or [] if none).
+func _jump_ahead(look: float, min_air := 0.55) -> Array:
+	var step := 1.0 / RATE
+	var t := _t
+	var start := -1.0
+	while t < minf(_t + look, _len):
+		var air := _flags_at(t) & F_AIR != 0
+		if air and start < 0.0:
+			start = t
+		elif not air and start >= 0.0:
+			if t - start >= min_air:
+				return [start, t]
+			start = -1.0
+		t += step
+	return []
 
 
-func _ray(a: Vector3, b: Vector3) -> Dictionary:
+## Another car close by for the next couple of seconds (its index, or -1).
+func _rival_near(within := 8.0, hold := 2.0) -> int:
+	var best := -1
+	var best_d := within
+	for i in cars.size():
+		if i == _focus or _data[i].size() < STRIDE:
+			continue
+		var close := true
+		var d_now := 0.0
+		for k in 4:
+			var tt := minf(_t + hold * k / 3.0, _len)
+			var d := _car_at(i, tt).distance_to(_car_at(_focus, tt))
+			if k == 0:
+				d_now = d
+			if d > within:
+				close = false
+				break
+		if close and d_now < best_d:
+			best_d = d_now
+			best = i
+	return best
+
+
+func _clear(a: Vector3, b: Vector3) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
 	var ex: Array[RID] = []
 	for c in cars:
 		if is_instance_valid(c):
 			ex.append(c.get_rid())
 	q.exclude = ex
-	return _cam.get_world_3d().direct_space_state.intersect_ray(q)
+	return _rig.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
-func _clear(a: Vector3, b: Vector3) -> bool:
-	return _ray(a, b).is_empty()
+## A spot beside the track `ahead_s` seconds on, `side_m` to the side,
+## `up_m` up, with a clear view of the car there (null if none).
+func _trackside_spot(at_t: float, side_m: float, up_m: float) -> Variant:
+	var p := _car_at(_focus, at_t)
+	var a := _car_at(_focus, maxf(at_t - 0.15, 0.0))
+	var b := _car_at(_focus, minf(at_t + 0.15, _len))
+	var fwd := Vector3(b.x - a.x, 0, b.z - a.z)
+	fwd = fwd.normalized() if fwd.length() > 0.05 else _flat_fwd(at_t)
+	var right := fwd.cross(Vector3.UP).normalized()
+	for sgn in [_side, -_side]:
+		var spot: Vector3 = p + right * side_m * sgn + Vector3.UP * up_m + fwd * 2.0
+		if _clear(spot, p + Vector3.UP * 0.8) and _clear(p + Vector3.UP * 0.8, spot):
+			_side = -sgn
+			return spot
+	return null
+
+
+## Which side the low shot can go (1 right, -1 left, 0 neither): a clear
+## view of the car from 3 m off its side all through the next 3.5 s.
+func _low_side() -> float:
+	for sgn in [-_side, _side]:
+		var ok := true
+		for k in 5:
+			var tt := minf(_t + 3.5 * k / 4.0, _len)
+			var p := _car_at(_focus, tt) + Vector3.UP * 0.45
+			var q: Quaternion = _sample(_focus, tt)[1]
+			var b := Basis(q)
+			var right := b.x
+			right.y = 0.0
+			right = right.normalized() if right.length() > 0.1 else Vector3.RIGHT
+			if not _clear(p + right * 3.0 * sgn, p):
+				ok = false
+				break
+		if ok:
+			return sgn
+	return 0.0
+
+
+func _shot_base(label: String, seconds: float) -> CinematicShot:
+	var s := CinematicShot.new()
+	s.label = label
+	s.duration = seconds
+	s.easing = CinematicShot.Easing.SINE
+	s.aim_offset = Vector3(0, 0.6, 0)
+	s.far_clip = 3000.0
+	s.near_clip = 0.05
+	return s
+
+
+## Picks the next camera. `opening`: the first shot of the replay.
+func _next_shot(opening := false) -> void:
+	var car := cars[_focus]
+	_rig.aim_target = null
+	_rig.framing_targets.clear()
+	_rig.target = car
+	var s: CinematicShot
+	var blend := 0.0
+	var kind := ""
+	var jump := _jump_ahead(2.2)
+	var to_finish := _finish_t - _t
+	if opening:
+		# Over the grid: start low behind you, rise and pull back as the
+		# field launches.
+		kind = "crane"
+		s = _shot_base("Grid crane", 4.0)
+		s.motion = CinematicShot.Motion.TRANSLATE
+		s.start_offset = Vector3(1.5, 1.0, 4.5)
+		s.end_offset = Vector3(7.0, 9.0, 16.0)
+		s.start_fov = 50.0
+		s.end_fov = 58.0
+		s.follow_target = true
+	elif to_finish > 0.6 and to_finish < 3.4 and _shot != "finish":
+		# The line: a camera waiting beside it.
+		var spot = _trackside_spot(_finish_t, 7.0, 1.4)
+		if spot != null:
+			kind = "finish"
+			s = _trackside(spot, to_finish + AFTER_FINISH, 46.0, 30.0)
+	elif not jump.is_empty() and _t - _jump_done > 4.0:
+		# A jump coming: wait where you'll land, looking up as you fly over.
+		var mid := (float(jump[0]) + float(jump[1])) * 0.5
+		var spot = _trackside_spot(mid, 8.0, 0.6)
+		if spot != null:
+			kind = "jump"
+			_jump_done = float(jump[1])
+			s = _trackside(spot, float(jump[1]) - _t + 1.2, 58.0, 44.0)
+	if s == null:
+		var rival := _rival_near()
+		var order := ["chase", "trackside", "chase", "low", "chase", "leading", "chase", "rival"]
+		kind = order[_cycle % order.size()]
+		_cycle += 1
+		if kind == "rival" and rival < 0:
+			kind = "low"
+		if _flags_at(_t) & F_RAIL != 0:
+			kind = "low"   # (on a rail: down beside the wheels)
+		if kind == "low":
+			var side := _low_side()
+			if side == 0.0:
+				kind = "leading"   # (a barrier or a wall right beside: no room down there)
+			else:
+				_side = side
+		match kind:
+			"chase":
+				s = _shot_base("Chase", 6.0)
+				s.follow_target = true
+				_chase_base = Vector3(0, 2.4, 6.5)
+				s.start_offset = _chase_base
+				s.aim_offset = Vector3(0, 0.7, -3.0)
+				s.start_fov = 62.0
+				blend = 0.0 if _shot == "" else 0.35
+			"low":
+				s = _shot_base("Low beside", 3.5)
+				s.follow_target = true
+				s.start_offset = Vector3(3.0 * _side, 0.35, 2.0)
+				s.end_offset = Vector3(2.4 * _side, 0.45, -1.0)
+				s.motion = CinematicShot.Motion.TRANSLATE
+				s.aim_offset = Vector3(0, 0.45, -1.0)
+				s.start_fov = 60.0
+			"leading":
+				s = _shot_base("Leading", 3.5)
+				s.follow_target = true
+				s.start_offset = Vector3(0.8, 1.2, -7.5)
+				s.aim_offset = Vector3(0, 0.6, 0)
+				s.start_fov = 50.0
+			"rival":
+				s = _shot_base("Two shot", 4.0)
+				s.follow_target = true
+				s.frame_group = true
+				s.group_subject_radius = 1.6
+				s.frame_fill = 0.75
+				s.start_offset = Vector3(2.5 * _side, 3.0, 8.0)
+				_rig.framing_targets = [cars[rival]]
+				s.start_fov = 55.0
+			"trackside":
+				var spot = _trackside_spot(minf(_t + 2.4, _len), 9.0, 2.4)
+				if spot == null:
+					kind = "chase"
+					s = _shot_base("Chase", 5.0)
+					s.follow_target = true
+					s.start_offset = Vector3(0, 2.4, 6.5)
+					s.aim_offset = Vector3(0, 0.7, -3.0)
+					s.start_fov = 62.0
+				else:
+					s = _trackside(spot, 4.5, 50.0, 38.0)
+	_shot = kind
+	_shot_t = 0.0
+	_lost_t = 0.0
+	_shot_len = s.duration
+	shots_used.append("%s@%.1f" % [kind, _t])
+	_rig.playback_speed = _rate
+	_rig.play(s, blend)
+
+
+## A fixed camera at `spot` that turns to follow the car (and zooms in a
+## little, `fov_from` -> `fov_to`).
+func _trackside(spot: Vector3, seconds: float, fov_from: float, fov_to: float) -> CinematicShot:
+	_mark.global_position = spot
+	_rig.target = _mark
+	_rig.aim_target = cars[_focus]
+	var s := _shot_base("Trackside", maxf(seconds, 1.0))
+	s.relative_to_target = false
+	s.start_offset = Vector3.ZERO
+	s.aim_offset = Vector3.ZERO
+	s.start_fov = fov_from
+	s.end_fov = fov_to
+	s.easing = CinematicShot.Easing.LINEAR
+	return s
+
+
+func _direct(dt: float, real_dt: float) -> void:
+	_shot_t += dt
+	_rig.playback_speed = _rate
+	if _shot == "chase":
+		# The right stick swings the camera round the car (springs back).
+		var sx := Input.get_action_strength(_prefix + "cam_right") - Input.get_action_strength(_prefix + "cam_left")
+		if absf(sx) > 0.1:
+			_orbit = clampf(_orbit + sx * 2.2 * real_dt, -PI, PI)
+			_shot_t = minf(_shot_t, 1.0)   # (stay on the chase while steering it)
+		else:
+			_orbit = move_toward(_orbit, 0.0, 1.5 * real_dt)
+		if _rig._shot:
+			_rig._shot.start_offset = _chase_base.rotated(Vector3.UP, _orbit)
+	if _shot == "trackside" or _shot == "jump" or _shot == "finish":
+		# Lost sight of the car (a wall, a hill): cut back to the chase.
+		var p := cars[_focus].global_position + Vector3.UP * 0.8
+		var lost := not _clear(_mark.global_position, p) or _mark.global_position.distance_to(p) > 70.0
+		_lost_t = _lost_t + real_dt if lost else 0.0
+		if _shot_t > 0.8 and _lost_t > 0.5 and _shot != "finish":
+			_shot_t = _shot_len
+	# A jump coming up interrupts a running chase; the finish coming up
+	# interrupts anything.
+	var to_finish := _finish_t - _t
+	if _shot != "finish" and _shot_t > 0.8 and to_finish < 3.2 and to_finish > 0.8:
+		_shot_t = _shot_len
+	elif _shot == "chase" and _shot_t > 1.5 and not _jump_ahead(1.6).is_empty() and _t - _jump_done > 4.0:
+		_shot_t = _shot_len
+	if _shot_t >= _shot_len and _t < _len - 0.3:
+		_next_shot()
 
 
 func _finish() -> void:
 	_ending = true
-	# (The pieces of this showing, so a replay started again straight away
-	# doesn't get its new camera and overlay freed by this one's fade.)
 	var ov := _overlay
-	var cam := _cam
+	var rig := _rig
+	var mark := _mark
 	var black := _black
 	var label := _label
 	var tw := _black.create_tween()
@@ -320,14 +613,28 @@ func _finish() -> void:
 			if is_instance_valid(cl):
 				cl.visible = true
 		_hidden.clear()
+		if is_instance_valid(rig):
+			rig.stop(false)
 		if is_instance_valid(_old_cam):
 			_old_cam.make_current()
+		for c in cars:
+			if is_instance_valid(c):
+				set_car_bus(c, "SFX" if not c in _shown_cars else BUS_HIDDEN)
+		for c in _shown_cars:
+			if is_instance_valid(c):
+				c.visible = false   # (gone again: the results show the empty track)
+				for ch in c.get_children():
+					if ch is CarEffects:
+						ch.set_process(false)
+		_shown_cars.clear()
 		label.visible = false
+		done.emit()
 		var tw2 := black.create_tween()
 		tw2.tween_property(black, "color:a", 0.0, 0.5)
 		tw2.tween_callback(func():
 			if is_instance_valid(ov):
 				ov.queue_free()
-			if is_instance_valid(cam):
-				cam.queue_free()
-			done.emit()))
+			if is_instance_valid(rig):
+				rig.queue_free()
+			if is_instance_valid(mark):
+				mark.queue_free()))

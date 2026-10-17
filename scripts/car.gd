@@ -1944,6 +1944,14 @@ func _update_visuals(steer: float, delta: float) -> void:
 			pulse = 0.35 + 0.65 * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03))   # about to run out
 		(_bubble.material_override as ShaderMaterial).set_shader_parameter("strength", pulse)
 
+	animate_wheels(steer, delta)
+
+
+## The wheels: front ones steer, all of them roll with the speed, and the RC
+## suspension rig moves. (Split out of _update_visuals so the race replay can
+## turn a replayed car's wheels: its physics is off then.)
+func animate_wheels(steer: float, delta: float) -> void:
+	var t := 1.0 - exp(-10.0 * delta)
 	for wheel in _front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, steer * 0.45, t)
 	for wheel in _all_wheels:
