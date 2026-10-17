@@ -60,15 +60,19 @@ static func load_world(track_id: String) -> Node3D:
 	return world
 
 
-## Recorded WheelBall matches in this build, sorted (paths).
+## Recorded WheelBall matches in this build, sorted (paths). Matches
+## played by a person come first: the AI-only ones (wheelball_ai_*) are
+## used only when there are none.
 static func wheelball_matches() -> Array:
 	var out := []
+	var ai := []
 	if DirAccess.dir_exists_absolute(RhythmFootage.DIR) and ResourceLoader.exists(WHEELBALL_ARENA):
 		for f in DirAccess.get_files_at(RhythmFootage.DIR):
 			if f.begins_with(WHEELBALL_PREFIX) and f.ends_with(".footage"):
-				out.append(RhythmFootage.DIR + f)
+				(ai if f.begins_with(WHEELBALL_PREFIX + "ai_") else out).append(RhythmFootage.DIR + f)
 	out.sort()
-	return out
+	ai.sort()
+	return out if not out.is_empty() else ai
 
 
 ## The recorded match for a WheelBall song ("" if it isn't one, or there's
