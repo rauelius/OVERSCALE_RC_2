@@ -29,6 +29,7 @@ func _init() -> void:
 	_test_boost()
 	_test_surfaces()
 	_test_difficulty()
+	_test_unlocks()
 	await _test_footage()
 	await _test_wheelball()
 	await _test_battles()
@@ -417,6 +418,45 @@ func _test_difficulty() -> void:
 	cfg.load(RhythmSave.FILE)
 	cfg.erase_section_key("best", id + ".easy")
 	cfg.save(RhythmSave.FILE)
+
+
+## Unlocks (Oct 17): each song by its level, read from the other modes'
+## saves. The real save files are set aside and put back afterwards.
+func _test_unlocks() -> void:
+	var files := [GrandPrix.FILE, BattleManager.SAVE, StuntManager.SAVE, SocManager.SAVE, CTTour.SAVE, "user://basher_career.json"]
+	var kept := {}
+	for f in files:
+		if FileAccess.file_exists(f):
+			kept[f] = FileAccess.get_file_as_bytes(f)
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	_check(not RhythmUnlocks.mode_open_without_menu(), "unlocks: nothing before playing anything")
+	_check(RhythmUnlocks.how("race") == "Finish the %s in Grand Prix" % str(GrandPrix.CUPS[RhythmUnlocks.cup_of("race")].name), "unlocks: says how (%s)" % RhythmUnlocks.how("race"))
+	var cfg := ConfigFile.new()
+	cfg.set_value("best", "initiate", 3)
+	cfg.save(GrandPrix.FILE)
+	_check(RhythmUnlocks.unlocked("race") and not RhythmUnlocks.unlocked("stadium"), "unlocks: a finished cup unlocks its tracks' songs, not the others")
+	_check(RhythmUnlocks.mode_open_without_menu() and RhythmUnlocks.unlocked("menu"), "unlocks: the mode (and the menu song) open with the first one")
+	_write(BattleManager.SAVE, {"rooftop": {"wins": 1}})
+	_check(RhythmUnlocks.unlocked("bv_rooftop") and RhythmUnlocks.unlocked("bv_menu") and not RhythmUnlocks.unlocked("bv_hartford"), "unlocks: a Battlesville win unlocks that arena's song (and the menu song)")
+	_write(StuntManager.SAVE, {"airport": {"goals": {"letters": true}}, "mall": {"letters": ["P", "O"]}})
+	_check(RhythmUnlocks.unlocked("bp_airport") and not RhythmUnlocks.unlocked("bp_mall"), "unlocks: P-O-C-K-E-T found unlocks that park's song")
+	_check(not RhythmUnlocks.unlocked("sc_trinity_stadium") and not RhythmUnlocks.unlocked("sc_neo_canada"), "unlocks: WheelBall songs locked before a win")
+	_write(SocManager.SAVE, {"trinity_stadium": {"wins": 1}})
+	_check(RhythmUnlocks.unlocked("sc_trinity_stadium") and RhythmUnlocks.unlocked("sc_neo_canada"), "unlocks: a WheelBall win unlocks Trinity Stadium's song (and the unbuilt arenas')")
+	_check(RhythmUnlocks.in_build("race") and RhythmUnlocks.in_build("bv_rooftop") and RhythmUnlocks.in_build("bp_twain"), "unlocks: every level is in this (full) build")
+	for f in files:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+		if kept.has(f):
+			var w := FileAccess.open(f, FileAccess.WRITE)
+			w.store_buffer(kept[f])
+			w.close()
+
+
+func _write(path: String, data: Dictionary) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
 
 
 func _test_scenes() -> void:

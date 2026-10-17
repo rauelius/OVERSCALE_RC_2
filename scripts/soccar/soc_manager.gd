@@ -726,6 +726,8 @@ func _end_match() -> void:
 	for c in cars:
 		c.controls_enabled = false
 	var won := score[0] > score[1]
+	if won and not practice and not _autoplay:
+		_record_win()
 	_play("finish_win" if won else "finish", -2.0)
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -756,6 +758,39 @@ func _end_match() -> void:
 	var out := PRUI.menu_button(row, "WheelBall", 210.0)
 	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/soccar_select.tscn"))
 	again.grab_focus()
+
+
+## Wins per arena (Oct 17, Rauel: a win unlocks the arena's song in Music
+## Mode): user://wheelball.json, {"<arena id>": {"wins": n}}, the arena id
+## being its name in snake case ("trinity_stadium", as in Edition). A new
+## file; only matches you win (not practice, not SOC_AUTOPLAY tests).
+const SAVE := "user://wheelball.json"
+
+
+static func arena_id_of(arena: String) -> String:
+	return arena.to_lower().replace("'", "").replace(" ", "_")
+
+
+func _record_win() -> void:
+	var data := _load_all()
+	var id := arena_id_of(arena_name)
+	var rec: Dictionary = data.get(id, {})
+	rec["wins"] = int(rec.get("wins", 0)) + 1
+	data[id] = rec
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data, "  "))
+
+
+static func _load_all() -> Dictionary:
+	if not FileAccess.file_exists(SAVE):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	return d if d is Dictionary else {}
+
+
+static func progress(id: String) -> Dictionary:
+	return _load_all().get(id, {})
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -3,9 +3,10 @@ extends Control
 ## drop-down, Oct 13). Reached from the main menu (Early Access) or
 ## Settings > Music Mode, in every build.
 ##
-## Left: every song with a chart, grouped by where it's from (Racing,
-## Battlesville, WheelBall, Basher Park, More), with the best stars earned on
-## it. Right: the chosen song (place, length, tempo), the three difficulties
+## Left: every song with a chart whose level is in this build, grouped by
+## where it's from (Racing, Battlesville, WheelBall, Basher Park, More), with
+## the best stars earned on it; locked ones (RhythmUnlocks, Oct 17) say how
+## to unlock them and can't be played (except in dev runs). Right: the chosen song (place, length, tempo), the three difficulties
 ## with their note counts (RhythmDifficulty), the best score and stars for
 ## the chosen difficulty (RhythmSave), and Play. Behind it all, the song's
 ## own footage (the racing track, WheelBall match or battle it's filmed in;
@@ -109,7 +110,14 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(self)
-	var first := RhythmSession.song_id if _rows.has(RhythmSession.song_id) else (str(_ids[0]) if not _ids.is_empty() else "")
+	var first := RhythmSession.song_id if _rows.has(RhythmSession.song_id) else ""
+	if first == "":
+		for id in _ids:
+			if RhythmUnlocks.unlocked(str(id)):
+				first = str(id)
+				break
+	if first == "" and not _ids.is_empty():
+		first = str(_ids[0])
 	if first != "":
 		_select(first)
 		(_rows[first] as Button).grab_focus()
@@ -152,7 +160,7 @@ func _build_list() -> void:
 	for g in GROUPS:
 		by_group[g] = []
 	for id in RhythmSession.song_ids():
-		if RhythmChart.has_chart(id):
+		if RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)):
 			by_group[_group_of(id)].append(id)
 	for g in GROUPS:
 		var ids: Array = by_group[g]
@@ -181,7 +189,10 @@ func _make_row(id: String) -> Button:
 	t.position = Vector2(18, 6)
 	t.size = Vector2(LIST_W - 190, 32)
 	t.clip_text = true
-	var place := PRUI.label(b, _place_name(id), 16, "medium", Color(1, 1, 1, 0.6))
+	var locked := not RhythmUnlocks.unlocked(id)
+	if locked:
+		t.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+	var place := PRUI.label(b, ("LOCKED  ·  " + RhythmUnlocks.how(id)) if locked else _place_name(id), 16, "medium", Color(1, 0.75, 0.4, 0.75) if locked else Color(1, 1, 1, 0.6))
 	place.position = Vector2(19, 36)
 	place.size = Vector2(LIST_W - 190, 22)
 	place.clip_text = true
@@ -298,6 +309,10 @@ func _select(id: String) -> void:
 	for level in RhythmDifficulty.LEVELS:
 		var c := RhythmDifficulty.make(_chart, level)
 		(_level_counts[level] as Label).text = "%d notes" % (c.notes.size() if c else 0)
+	var how := RhythmUnlocks.how(id)
+	if how != "":
+		_info_label.text = "LOCKED: " + how + ("   (dev: playable)" if RhythmSession.is_dev() else "")
+	_play.disabled = not RhythmUnlocks.playable(id)
 	_refresh_level()
 	_wait = 0.0
 	_preview.stop()
@@ -340,7 +355,8 @@ func _scroll_to(id: String) -> void:
 
 func _process(delta: float) -> void:
 	_wait += delta
-	if _selected != "" and not _preview.playing and _wait >= PREVIEW_WAIT and _wait - delta < PREVIEW_WAIT:
+	var open := _selected != "" and RhythmUnlocks.playable(_selected)
+	if open and not _preview.playing and _wait >= PREVIEW_WAIT and _wait - delta < PREVIEW_WAIT:
 		_start_preview()
 	if _preview.playing:
 		_preview_t = _preview.get_playback_position()
@@ -348,7 +364,7 @@ func _process(delta: float) -> void:
 		_preview.volume_db = linear_to_db(clampf(minf(into / 0.8, (PREVIEW_LEN - into) / 1.5), 0.001, 1.0))
 		if into >= PREVIEW_LEN:
 			_preview.play(_preview_from)
-	if _selected != "" and _wait >= FOOTAGE_WAIT and _wait - delta < FOOTAGE_WAIT:
+	if open and _wait >= FOOTAGE_WAIT and _wait - delta < FOOTAGE_WAIT:
 		_want_footage()
 	_poll_loading()
 	if _cov:
@@ -467,7 +483,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _start_game() -> void:
-	if _selected == "":
+	if _selected == "" or not RhythmUnlocks.playable(_selected):
 		return
 	RhythmSession.song_id = _selected
 	RhythmSession.difficulty = _level

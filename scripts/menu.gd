@@ -158,9 +158,11 @@ func _main() -> void:
 	# "soccar"). Its picture is assets/ui/menu/wheelball.png when there is
 	# one (the old soccar.png logo says SOC-CAR, so it's not shown).
 	_add("WheelBall", func(): _sub("soccar", ri + 3), _col, true, "wheelball")
-	# Music Mode (Oct 14, Rauel: on the main menu in Early Access; the Demo
-	# reaches it from Settings, as decided Oct 13). Scenes in scenes/rhythm/.
-	if not is_demo() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):
+	# Music Mode (Oct 17, Rauel: hidden until the player finishes a Grand
+	# Prix, wins a Battlesville battle, finds P-O-C-K-E-T in Basher Park or
+	# wins a WheelBall match, in the Demo and Early Access alike; each song
+	# unlocks with its level, RhythmUnlocks). Scenes in scenes/rhythm/.
+	if RhythmUnlocks.mode_open() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):
 		var mi := _buttons.size()
 		_add("Music Mode", func():
 			_last_main = mi
