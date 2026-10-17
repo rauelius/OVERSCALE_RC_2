@@ -202,6 +202,20 @@ func _build_footage() -> void:
 			coverage.setup(arena, mf, chart)
 			_backdrop.visible = false
 			return
+	# Battlesville songs: a recorded battle in the song's arena (Oct 17).
+	var arena_id := RhythmStage.battle_arena_for(chart.song)
+	if arena_id != "":
+		var bf := RhythmFootage.load_file(RhythmFootage.DIR + "battle_" + arena_id + ".footage")
+		var arena := RhythmStage.load_battle_arena(arena_id) if bf else null
+		if arena:
+			stage_track = "battle_" + arena_id
+			add_child(arena)
+			coverage = RhythmBattleCoverage.new()
+			coverage.name = "Coverage"
+			add_child(coverage)
+			coverage.setup(arena, bf, chart)
+			_backdrop.visible = false
+			return
 	stage_track = RhythmStage.track_for(chart.song)
 	if stage_track == "":
 		return

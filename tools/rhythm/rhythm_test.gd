@@ -30,6 +30,7 @@ func _init() -> void:
 	_test_surfaces()
 	await _test_footage()
 	await _test_wheelball()
+	await _test_battles()
 	await _test_scenes()
 	print("rhythm_test: ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails else 0)
@@ -327,6 +328,55 @@ func _test_wheelball() -> void:
 	_check(kinds.has("ballcam") and kinds.has("broadcast") and kinds.has("kickoff"), "wheelball: ball cam, broadcast and kickoff shots")
 	_check(goals_in == 0 or shown_goals >= goals_in - 1, "wheelball: goals filmed from the net")
 	_check(goals_in == 0 or hidden_seen, "wheelball: the ball hides in the net after a goal")
+	cov.queue_free()
+	world.queue_free()
+	await process_frame
+
+
+## Battlesville songs (Oct 17): a recorded AI battle in the song's arena.
+func _test_battles() -> void:
+	var arenas := RhythmStage.battle_arenas()
+	_check(arenas.size() >= 1, "battles: recorded battles (%d arenas)" % arenas.size())
+	if arenas.is_empty():
+		return
+	_check(RhythmStage.battle_arena_for("bv_rooftop") == "rooftop" or not "rooftop" in arenas, "battles: an arena's song films that arena")
+	_check(RhythmStage.battle_arena_for("bv_menu") in arenas and RhythmStage.battle_arena_for("race") == "", "battles: the menu song gets one; racing songs don't")
+	_check(not "battle_rooftop" in RhythmStage.tracks_with_footage(), "battles: not taken for racing tracks")
+	var all_ok := true
+	for a in arenas:
+		var bf := RhythmFootage.load_file(RhythmFootage.DIR + "battle_" + a + ".footage")
+		if bf == null or bf.cars.size() < 3 or bf.length() < 60.0 or (bf.meta.get("shots", []) as Array).size() < 50 or (bf.meta.get("booms", []) as Array).size() < 10:
+			all_ok = false
+			print("  bad battle footage: ", a)
+	_check(all_ok, "battles: every recording loads, with shots and explosions")
+	var id := str(arenas[0])
+	var f := RhythmFootage.load_file(RhythmFootage.DIR + "battle_" + id + ".footage")
+	var world := RhythmStage.load_battle_arena(id)
+	_check(world != null and world.get_node_or_null("BattleManager") == null, "battles: the arena loads without its battle")
+	if world == null:
+		return
+	root.add_child(world)
+	var cov := RhythmBattleCoverage.new()
+	root.add_child(cov)
+	cov.setup(world, f, RhythmChart.load_song("bv_" + id) if RhythmChart.has_chart("bv_" + id) else RhythmChart.load_song("race"))
+	var most_shots := 0
+	var t := -2.0
+	while t < 90.0:
+		cov.update(t, 1.0 / 30.0)
+		most_shots = maxi(most_shots, cov._live.size())
+		t += 1.0 / 30.0
+		await process_frame
+	var kinds := {}
+	for sh in cov.shots_used:
+		kinds[str(sh).split("@")[0]] = true
+	print("INFO battle %s: %d cuts, kinds %s, up to %d shots in the air" % [id, cov.shots_used.size(), str(kinds.keys()), most_shots])
+	_check(cov.shots_used.size() >= 12 and kinds.size() >= 3, "battles: the camera cuts %d times in 90 s" % cov.shots_used.size())
+	_check(most_shots >= 2, "battles: shots fly in the footage")
+	# The loop: no shots left over after the jump back.
+	cov.update(f.length() + 3.0, 1.0 / 30.0)
+	await process_frame
+	cov.update(f.length() + 3.0 + 1.0 / 30.0, 1.0 / 30.0)
+	_check(cov._live.size() < 40, "battles: shots reset at the loop (%d)" % cov._live.size())
 	cov.queue_free()
 	world.queue_free()
 	await process_frame
