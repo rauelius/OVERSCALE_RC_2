@@ -19,6 +19,9 @@ var frames := 0
 var cars: Array[Dictionary] = []
 ## Per car, RaceReplay layout at RaceReplay.RATE.
 var data: Array[PackedFloat32Array] = []
+## The rest of the file's header (WheelBall: "mode", "goals" and "kickoffs"
+## in seconds, "score").
+var meta := {}
 
 
 static func path_for(track_id: String) -> String:
@@ -30,7 +33,11 @@ static func exists(track_id: String) -> bool:
 
 
 static func load_track(track_id: String) -> RhythmFootage:
-	var f := FileAccess.open_compressed(path_for(track_id), FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	return load_file(path_for(track_id))
+
+
+static func load_file(path: String) -> RhythmFootage:
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
 	if f == null:
 		return null
 	var meta = JSON.parse_string(f.get_pascal_string())
@@ -41,10 +48,11 @@ static func load_track(track_id: String) -> RhythmFootage:
 	body.data_array = f.get_buffer(size)
 	f.close()
 	if int(meta.get("format", 0)) != FORMAT:
-		push_warning("Old footage format in %s; record it again" % path_for(track_id))
+		push_warning("Old footage format in %s; record it again" % path)
 		return null
 	var r := RhythmFootage.new()
 	r.track = str(meta.track)
+	r.meta = meta
 	var src_rate := float(meta.rate)
 	var n := int(meta.frames)
 	var lo := Vector3(meta.lo[0], meta.lo[1], meta.lo[2])
@@ -54,7 +62,8 @@ static func load_track(track_id: String) -> RhythmFootage:
 		var times := []
 		for fr in c.respawns:
 			times.append(float(fr) / src_rate)
-		r.cars.append({"garage": str(c.garage), "paint": Color.html(str(c.paint)), "driver": str(c.driver), "respawns": times})
+		r.cars.append({"garage": str(c.garage), "paint": Color.html(str(c.paint)), "driver": str(c.driver), "respawns": times,
+			"team": int(c.get("team", -1)), "ball": bool(c.get("ball", false)), "human": bool(c.get("human", false))})
 		# Decode this car's samples.
 		var src := PackedFloat32Array()
 		src.resize(n * STRIDE)
