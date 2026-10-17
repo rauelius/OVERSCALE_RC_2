@@ -10,6 +10,9 @@ extends Node3D
 ## GarageBackdrop makes one per driver shown (show_driver()).
 
 const LIB := "res://assets/animations/ual_library.res"
+## Rauel's Articulated Motion Studio actions (Oct 17), baked for the two base
+## rigs by tools/bake_driver_motions.gd: "motion/<action>".
+const MOTION_LIB := "res://assets/animations/motion_%s.res"
 ## Where they can stand: points on an arc on the turntable, on the camera's
 ## side (the camera looks along +Z from -Z; x > 0 is screen left). About
 ## 0.95 from the centre: on the platform (GarageBackdrop makes it bigger in
@@ -27,7 +30,8 @@ const WALK_SPEED := 0.28
 const COMMON := [["ual/Idle_Talking", 4.0], ["ual/Interact", 0.0], ["ual/PickUp_Table", 0.0]]
 const OWN := {
 	"amelia": [["ual/Dance", 4.0], ["ual/Jump", 0.0]],
-	"anthony": [["ual/Fixing_Kneeling", 5.0], ["ual/Interact", 0.0]],
+	# (Oct 17, Rauel: Anthony's wrench flourish and salute, from the studio.)
+	"anthony": [["ual/Fixing_Kneeling", 5.0], ["ual/Interact", 0.0], ["motion/blade_flourish", 0.0], ["motion/weapon_salute", 0.0]],
 	"casandra": [["ual/Spell_Simple_Idle", 3.5], ["ual/Idle_Talking", 4.0]],
 	"chase": [["ual/Jump", 0.0], ["ual/Idle_Talking", 4.0]],
 	"noah": [["ual/Push", 0.0], ["ual/Fixing_Kneeling", 4.0]],
@@ -77,6 +81,9 @@ func setup(id: String, model: PackedScene, height: float) -> void:
 		_ap = aps[0]
 		if not _ap.has_animation_library("ual") and ResourceLoader.exists(LIB):
 			_ap.add_animation_library("ual", load(LIB))
+		var base := "rowan" if _model.has_node("Rowan_Humanoid") else "mara"
+		if not _ap.has_animation_library("motion") and ResourceLoader.exists(MOTION_LIB % base):
+			_ap.add_animation_library("motion", load(MOTION_LIB % base))
 		# Idles and walks loop (the models' own clips come in as one-shots).
 		for clip in LOOPS:
 			if _ap.has_animation(clip):

@@ -24,6 +24,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Car movement: `scripts/car.gd`, `scripts/rc_rig.gd`, `scripts/chase_camera.gd`
 - Racing: `scripts/ai_driver.gd`, `scripts/race_manager.gd`, `scripts/grand_prix.gd`, `scripts/race_replay.gd`
 - Replays and the after-race overview (Oct 16): `scripts/race_replay.gd` (TV-style cameras), `scripts/race_overview.gd`, both on Rauel's Cinematic Camera Kit in `addons/cinematic_camera/` (MIT, his package; keep the folder name). Tests: `tools/tests/replay_clean_test.gd`, `tools/tests/overview_shots.gd`.
+- Character animation: Quaternius UAL (`assets/animations/ual_library.res`) plus Rauel's Articulated Motion Studio (`addons/articulated_motion/`, MIT), baked for the two base rigs by `tools/bake_driver_motions.gd` into `assets/animations/motion_mara.res` / `motion_rowan.res` (library "motion"; drivers face +Z, so the bake turns the studio's actions 180 degrees). The full studio, the Fighting Movelist Kit and the camera kit source are in the Assets4 repo under `animation/`.
 - Stunts: `scripts/stunt/stunt_rig.gd`, `scripts/stunt/stunt_manager.gd`, `scripts/stunt/stunt_rail.gd`
 - Combat: `scripts/battle/battle_rig.gd`, `scripts/battle/battle_ai.gd`, `scripts/battle/battle_manager.gd`, `scripts/battle/battle_specials.gd`
 - Soccer: `scripts/soccar/soc_rig.gd`, `scripts/soccar/soc_ball.gd`, `scripts/soccar/soc_ai.gd`, `scripts/soccar/soc_manager.gd`, `scripts/soccar/soc_camera.gd`
