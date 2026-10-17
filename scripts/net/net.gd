@@ -25,6 +25,11 @@ signal session_ended(reason: String)
 
 const PORT := 24680
 const DISCOVERY_PORT := 24681
+## Finding games, the other way round (Oct 17): a joiner asks "any games?"
+## on this port and the host answers it directly. Windows lets the answer
+## in even when it blocks the host's beacons (a reply to something this
+## computer sent), so a game shows up on more home networks.
+const QUERY_PORT := 24682
 ## Bump when the messages change: different builds can't play together.
 const PROTOCOL := 1
 const MAX_PLAYERS := 4
@@ -52,6 +57,9 @@ var _peer: ENetMultiplayerPeer
 var _beacon: PacketPeerUDP
 var _beacon_t := 0.0
 var _listen: PacketPeerUDP
+var _answer: PacketPeerUDP   # host: hears the joiners' questions
+var _ask: PacketPeerUDP      # joiner: asks, and hears the answers
+var _ask_t := 0.0
 ## Games found on the network: ip -> {name, track, players, max, port, seen}
 var games := {}
 var _order := 0
@@ -150,8 +158,10 @@ func host() -> Error:
 	in_race = false
 	_beacon = PacketPeerUDP.new()
 	_beacon.set_broadcast_enabled(true)
-	_beacon.set_dest_address("255.255.255.255", DISCOVERY_PORT)
 	_beacon_t = 0.0
+	_answer = PacketPeerUDP.new()
+	if _answer.bind(QUERY_PORT) != OK:
+		_answer = null   # (another copy here is hosting: the beacons still go out)
 	lobby_changed.emit()
 	return OK
 
@@ -188,6 +198,9 @@ func leave(to_menu := true, reason := "") -> void:
 	players.clear()
 	roster.clear()
 	_beacon = null
+	if _answer:
+		_answer.close()
+	_answer = null
 	_late.clear()
 	if was and reason != "":
 		last_message = reason
@@ -313,13 +326,53 @@ func browse(on: bool) -> void:
 		if _listen:
 			_listen.close()
 		_listen = null
+		if _ask:
+			_ask.close()
+		_ask = null
 		return
-	if _listen:
+	if _listen or _ask:
 		return
 	games.clear()
 	_listen = PacketPeerUDP.new()
 	if _listen.bind(DISCOVERY_PORT) != OK:
-		_listen = null   # (another copy on this computer is listening: type the address)
+		_listen = null   # (another copy on this computer is listening: the asking still works)
+	_ask = PacketPeerUDP.new()
+	_ask.set_broadcast_enabled(true)
+	if _ask.bind(0) != OK:
+		_ask = null
+	_ask_t = 0.0
+
+
+## Where to send to every computer on the network: the general broadcast and
+## each network this computer is on (192.168.1.255 for 192.168.1.x).
+## Windows sends the general one out of one network card only (often a
+## VPN's or a virtual machine's), so the per-network ones are what reach
+## the other computers there.
+func broadcast_targets() -> Array:
+	var out: Array = ["255.255.255.255"]
+	for a in my_addresses():
+		var p := str(a).split(".")
+		if p.size() == 4:
+			var b := "%s.%s.%s.255" % [p[0], p[1], p[2]]
+			if not out.has(b):
+				out.append(b)
+	return out
+
+
+func _game_info() -> Dictionary:
+	return {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
+		"name": _host_name(), "track": str(settings.track), "players": players.size(),
+		"max": MAX_PLAYERS, "port": PORT, "racing": in_race}
+
+
+func _found(pkt: PackedByteArray, ip: String) -> bool:
+	var info = JSON.parse_string(pkt.get_string_from_utf8())
+	if typeof(info) != TYPE_DICTIONARY or str(info.get("game", "")) != "pocket-racing" or not info.has("port"):
+		return false
+	info["seen"] = _now()
+	var fresh := not games.has(ip)
+	games[ip] = info
+	return fresh
 
 
 func _process(delta: float) -> void:
@@ -329,22 +382,32 @@ func _process(delta: float) -> void:
 		_beacon_t -= delta
 		if _beacon_t <= 0.0:
 			_beacon_t = 1.0
-			var info := {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
-				"name": _host_name(), "track": str(settings.track), "players": players.size(),
-				"max": MAX_PLAYERS, "port": PORT, "racing": in_race}
-			_beacon.put_packet(JSON.stringify(info).to_utf8_buffer())
-	if _listen:
+			var data := JSON.stringify(_game_info()).to_utf8_buffer()
+			for target in broadcast_targets():
+				_beacon.set_dest_address(target, DISCOVERY_PORT)
+				_beacon.put_packet(data)
+	if _answer and is_host():
+		while _answer.get_available_packet_count() > 0:
+			var q := _answer.get_packet().get_string_from_utf8()
+			if q.begins_with("pocket-racing?"):
+				_answer.set_dest_address(_answer.get_packet_ip(), _answer.get_packet_port())
+				_answer.put_packet(JSON.stringify(_game_info()).to_utf8_buffer())
+	if _listen or _ask:
 		var changed := false
-		while _listen.get_available_packet_count() > 0:
+		if _ask:
+			_ask_t -= delta
+			if _ask_t <= 0.0:
+				_ask_t = 1.0
+				var q := ("pocket-racing?%d" % PROTOCOL).to_utf8_buffer()
+				for target in broadcast_targets():
+					_ask.set_dest_address(target, QUERY_PORT)
+					_ask.put_packet(q)
+			while _ask.get_available_packet_count() > 0:
+				var pkt := _ask.get_packet()
+				changed = _found(pkt, _ask.get_packet_ip()) or changed
+		while _listen and _listen.get_available_packet_count() > 0:
 			var pkt := _listen.get_packet()
-			var ip := _listen.get_packet_ip()
-			var info = JSON.parse_string(pkt.get_string_from_utf8())
-			if typeof(info) != TYPE_DICTIONARY or str(info.get("game", "")) != "pocket-racing":
-				continue
-			info["seen"] = _now()
-			if not games.has(ip):
-				changed = true
-			games[ip] = info
+			changed = _found(pkt, _listen.get_packet_ip()) or changed
 		for ip in games.keys():
 			if _now() - float(games[ip].seen) > 4.0:
 				games.erase(ip)

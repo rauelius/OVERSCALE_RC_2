@@ -1,7 +1,9 @@
 extends Control
-## The online race lobby (Racing > Online Race, after picking a driver and
-## car). Host a race on this computer, or join one on the home network;
-## the host picks the track and the AI racers and starts it. After a race
+## The online lobby (main menu > Online, after picking a driver and car;
+## Oct 17, Rauel: online moved out of Racing to the main menu, so everyone
+## is connected before a mode is picked). Host a game on this computer, or
+## join one on the home network; the host picks the mode (only Racing works
+## online so far), the track and the AI racers, and starts it. After a race
 ## everyone comes back here (scripts/net/net.gd).
 
 const ROW := Vector2(560, 60)
@@ -15,6 +17,10 @@ var _state := "start"     # start | browse | connecting | lobby
 var _connect_t := 0.0
 var _connect_to := ""
 var _address: LineEdit
+var _browse_t := 0.0
+## The modes the host can pick; only Racing plays online so far.
+const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", false], ["soccar", "WHEELBALL", false], ["basher", "BASHER PARK", false]]
+var _mode := 0
 var _tracks: Array = []
 var _focus_key := ""
 
@@ -40,7 +46,7 @@ func _ready() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	PRUI.logo(self, Vector2(40, 30), 1.0)
-	var sub := PRUI.label(self, "ONLINE RACE", 26, "heavy", PRUI.AMBER)
+	var sub := PRUI.label(self, "ONLINE", 26, "heavy", PRUI.AMBER)
 	sub.position = Vector2(44, 186)
 	_col = VBoxContainer.new()
 	_col.position = Vector2(30, 232)
@@ -73,6 +79,11 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _state == "browse":
+		var was := _browse_t
+		_browse_t += delta
+		if was < 6.0 and _browse_t >= 6.0 and Net.games.is_empty():
+			_refresh()   # (nothing found yet: show the firewall help)
 	if _state == "connecting":
 		_connect_t += delta
 		if Net.active() and not Net.players.is_empty():
@@ -80,7 +91,7 @@ func _process(delta: float) -> void:
 			_refresh()
 		elif _connect_t > 10.0:
 			Net.leave(false)
-			_msg.text = "Couldn't reach a game at %s. Is it still open, and on the same network?" % _connect_to
+			_msg.text = "Couldn't reach a game at %s. Is it still open? If it is, the host's Windows Firewall is probably blocking it (see the help below)." % _connect_to
 			_state = "browse"
 			_refresh()
 
@@ -193,18 +204,19 @@ func _you_card() -> void:
 
 
 func _build_start() -> void:
-	_button("Host a race", _host)
-	_button("Join a race", func():
+	_button("Host a game", _host)
+	_button("Join a game", func():
 		_state = "browse"
+		_browse_t = 0.0
 		_msg.text = ""
 		_refresh())
 	_button("Change driver", func(): get_tree().change_scene_to_file("res://scenes/driver_select.tscn"))
 	_button("Back", _back_to_menu)
 	_you_card()
 	_text("")
-	_text("Race the others in your house, each on your own computer and screen.", 26, Color.WHITE, "heavy")
-	_text("One computer HOSTS the race and picks the track. The others JOIN it from their computers. Everyone needs the same version of the game (v%s) and to be on the same home network (Wi-Fi or cable)." % Net.version(), 22, PRUI.DIM)
-	_text("The first time you host or join, Windows may ask whether Pocket Racing can use the network: allow it (private networks).", 22, PRUI.DIM)
+	_text("Play the others in your house, each on your own computer and screen.", 26, Color.WHITE, "heavy")
+	_text("One computer HOSTS: it picks the mode and the track. The others JOIN it from their computers. Everyone needs the same version of the game (v%s) and to be on the same home network (Wi-Fi or cable). Only Racing works online so far." % Net.version(), 22, PRUI.DIM)
+	_text("The first time you host or join, Windows asks whether Pocket Racing can use the network: allow it, and tick BOTH Private and Public (Windows often calls home Wi-Fi \"Public\").", 22, PRUI.DIM)
 
 
 func _build_browse() -> void:
@@ -231,6 +243,8 @@ func _build_browse() -> void:
 		_text("Pick a game on the left to join it. (A greyed-out game is mid-race or on a different version.)", 24, Color.WHITE)
 	_text("")
 	_text("Not showing up? Type the host's address. The host's lobby shows it (it looks like 192.168.1.23).", 22, PRUI.DIM)
+	if ips.is_empty() and _browse_t >= 6.0:
+		_text("Still nothing? Windows Firewall is usually the cause. On BOTH computers: Start > Windows Security > Firewall & network protection > Allow an app through firewall > Change settings, find Pocket Racing and tick Private AND Public. Also check both are on the same Wi-Fi (not a guest network).", 22, PRUI.AMBER)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_body.add_child(row)
@@ -264,9 +278,10 @@ func _build_lobby() -> void:
 	var t := TrackCatalog.find(str(Net.settings.track))
 	if host:
 		_button("Start race", func(): Net.start_race(), "start")
+		_selector("MODE", str(MODES[_mode][1]), _step_mode, "mode")
 		_selector("TRACK", str(t.get("name", "?")).to_upper(), _step_track, "track")
 		_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
-	_button("Leave" if not host else "Close the race", func():
+	_button("Leave" if not host else "Close the game", func():
 		Net.leave(false)
 		_state = "start"
 		_refresh(), "leave")
@@ -303,14 +318,14 @@ func _build_lobby() -> void:
 		var car: Dictionary = Garage.CARS[posmod(int(p.car), Garage.CARS.size())]
 		PRUI.label(v, str(car.name).to_upper(), 20, "heavy", PRUI.DIM)
 	_text("")
-	PRUI.label(_body, "THE RACE", 34, "display", PRUI.ORANGE)
+	PRUI.label(_body, "RACING", 34, "display", PRUI.ORANGE)
 	_text("%s  ·  %s  ·  %d AI racer%s" % [str(t.get("name", "?")), TrackCatalog.laps_text(t) if not t.is_empty() else "", int(Net.settings.ai), "" if int(Net.settings.ai) == 1 else "s"], 28, Color.WHITE, "heavy")
 	if host:
 		var addrs := Net.my_addresses()
 		_text("")
-		_text("The others join from Racing > Online Race > Join a race. If this race doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
+		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
-		_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
+		_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most). If they can't join even by address, allow Pocket Racing through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
 	else:
 		_text("")
 		_text("Waiting for the host to start the race...  (ping %d ms)" % Net.ping_ms(), 24, PRUI.AMBER, "heavy")
@@ -356,6 +371,18 @@ func _step_track(dir: int) -> void:
 	i = posmod(i + dir, _tracks.size())
 	_focus_key = "track"
 	Net.set_settings(str(_tracks[i].id), int(Net.settings.ai))
+
+
+## The mode: only Racing plays online so far; the others say so.
+func _step_mode(dir: int) -> void:
+	_focus_key = "mode"
+	var k := posmod(_mode + dir, MODES.size())
+	if not bool(MODES[k][2]):
+		_msg.text = "%s online is coming later. Only Racing works online for now." % str(MODES[k][1]).capitalize()
+		return
+	_mode = k
+	_msg.text = ""
+	_refresh()
 
 
 func _step_ai(dir: int) -> void:

@@ -548,7 +548,7 @@ func net_check_over() -> void:
 		return
 	var people := racers.filter(func(r): return bool(r.get("net_human", false)))
 	if people.is_empty() or people.all(func(r): return float(r.finish_time) >= 0.0):
-		_N().send_event("race_over", [])
+		_N().send_event("race_over", [_N().race.final_times() if _N().race else []])
 		_finish()
 
 
@@ -1503,7 +1503,7 @@ func _net_stragglers(delta: float) -> void:
 		hud.show_countdown_text("%d SECONDS LEFT!" % int(STRAGGLER_WAIT))
 	_straggler_t -= delta
 	if _straggler_t <= 0.0:
-		_N().send_event("race_over", [])
+		_N().send_event("race_over", [_N().race.final_times() if _N().race else []])
 		net_race_over()
 
 

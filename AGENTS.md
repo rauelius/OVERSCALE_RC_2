@@ -27,9 +27,10 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Character animation: Quaternius UAL (`assets/animations/ual_library.res`) plus Rauel's Articulated Motion Studio (`addons/articulated_motion/`, MIT), baked for the two base rigs by `tools/bake_driver_motions.gd` into `assets/animations/motion_mara.res` / `motion_rowan.res` (library "motion"; drivers face +Z, so the bake turns the studio's actions 180 degrees). The full studio, the Fighting Movelist Kit and the camera kit source are in the Assets4 repo under `animation/`.
 - Stunts: `scripts/stunt/stunt_rig.gd`, `scripts/stunt/stunt_manager.gd`, `scripts/stunt/stunt_rail.gd`
 - Combat: `scripts/battle/battle_rig.gd`, `scripts/battle/battle_ai.gd`, `scripts/battle/battle_manager.gd`, `scripts/battle/battle_specials.gd`
+- Battlesville face portraits (Oct 17): `scripts/battle/battle_face_hud.gd`, atlases in `assets/ui/battle/faces/` built by `tools/battle_faces/build_battle_faces.py` (notes: `design/battlesville-faces.md`).
 - Soccer: `scripts/soccar/soc_rig.gd`, `scripts/soccar/soc_ball.gd`, `scripts/soccar/soc_ai.gd`, `scripts/soccar/soc_manager.gd`, `scripts/soccar/soc_camera.gd`
 - Players and config: `scripts/players.gd`, `scripts/settings.gd`, `scripts/split_screen.gd`, `scripts/records.gd`
-- Online racing (LAN, Oct 16): `scripts/net/` (autoload `Net`, `NetRace`, the lobby); notes and tests in `design/online-play.md`. Not to be advertised until Rauel says so.
+- Online racing (LAN, Oct 16; main menu > Online since Oct 17): `scripts/net/` (autoload `Net`, `NetRace`, the lobby); notes and tests in `design/online-play.md`. Not to be advertised until Rauel says so.
 - Existing diagnostics: `tools/tests/` (inspect scripts to establish how each is run)
 
 ## Public-facing boundaries

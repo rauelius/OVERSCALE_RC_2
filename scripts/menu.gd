@@ -158,6 +158,17 @@ func _main() -> void:
 	# "soccar"). Its picture is assets/ui/menu/wheelball.png when there is
 	# one (the old soccar.png logo says SOC-CAR, so it's not shown).
 	_add("WheelBall", func(): _sub("soccar", ri + 3), _col, true, "wheelball")
+	# Online (Oct 16; on the main menu since Oct 17, Rauel: everyone gets
+	# connected first, then the host picks the mode and the track). Each
+	# player on their own computer, over the home network for now
+	# (scripts/net/); only Racing plays online so far. Driver and car
+	# first, then the lobby.
+	var oi := _buttons.size()
+	_add("Online", func():
+		_last_main = oi
+		RaceSetup.mode = "online"
+		Players.solo()
+		get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "arcade")
 	# Music Mode (Oct 17, Rauel: hidden until the player finishes a Grand
 	# Prix, wins a Battlesville battle, finds P-O-C-K-E-T in Basher Park or
 	# wins a WheelBall match, in the Demo and Early Access alike; each song
@@ -176,7 +187,22 @@ func _main() -> void:
 		m.closed.connect(func(): settings_button.grab_focus()))
 	_add("Credits", func(): get_tree().change_scene_to_file("res://scenes/credits.tscn"), _col)
 	_add("Quit", func(): get_tree().quit(), _col)
+	_fit_rows()
 	_link_focus(_last_main)
+
+
+## The main menu grew (Story Mode, Online, Music Mode): squeeze the rows so
+## Quit stays above the button hints (Oct 17).
+func _fit_rows() -> void:
+	var rows := _col.get_child_count()
+	if rows == 0:
+		return
+	var avail := get_viewport_rect().size.y - _col.position.y - 76.0
+	var h := clampf(floorf(avail / rows) - 2.0, 40.0, 58.0)
+	for b in _col.get_children():
+		if b is Button:
+			(b as Button).custom_minimum_size.y = h
+			(b as Button).add_theme_font_size_override("font_size", int(round(36.0 * clampf(h / 58.0, 0.8, 1.0))))
 
 
 func _sub(which: String, main_index: int) -> void:
@@ -189,13 +215,6 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "RACING"
 			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col, true, "grand_prix")
 			_add("Arcade Mode", func(): _go_drivers("race"), _col, true, "arcade")
-			# Online (Oct 16, Rauel): each player on their own computer, over
-			# the home network for now (scripts/net/). Driver and car first,
-			# then the lobby.
-			_add("Online Race", func():
-				RaceSetup.mode = "online"
-				Players.solo()
-				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "arcade")
 		"basher":
 			_sub_title.text = "BASHER PARK"
 			# (Oct 15, Rauel) Free Play: the parks as they've always been;

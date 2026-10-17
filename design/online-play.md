@@ -6,24 +6,38 @@ connection later; the race code doesn't change.
 
 ## For players
 
-Racing > **Online Race** > pick a driver and car > lobby.
+Main menu > **Online** > pick a driver and car > lobby. (Oct 17, Rauel:
+online moved out of Racing to the main menu, so everyone is connected
+before a mode is picked; the host picks the mode. Only Racing plays online
+so far; the lobby's MODE row says the others are coming.)
 
-- **Host a race**: this computer runs the race. Pick the track and how many
-  AI racers fill the grid (up to 8 cars, up to 4 players), then **Start race**.
-  The lobby shows this computer's address in case the others can't see the game.
-- **Join a race**: games on the network show up in a list. If one doesn't,
-  type the host's address.
+- **Host a game**: this computer runs it. Pick the mode (Racing), the track
+  and how many AI racers fill the grid (up to 8 cars, up to 4 players), then
+  **Start race**. The lobby shows this computer's address in case the others
+  can't see the game.
+- **Join a game**: games on the network show up in a list. If one doesn't,
+  type the host's address. After 6 s with nothing found, the screen shows
+  the Windows Firewall steps.
 - After the race the host picks **Race again** (same track, everyone) or
   **Back to lobby** (to change track). Players can **Leave game**.
 - Pause opens the menu but doesn't stop the race (the others keep driving).
 - Everyone needs the same build (and Demo only plays with Demo).
 - Windows asks the first time whether Pocket Racing may use the network:
-  allow it on private networks (UDP ports 24680 and 24681).
+  allow it, on **Private and Public** (Windows often marks home Wi-Fi as
+  Public; allowing Private only blocks it). UDP ports 24680-24682. Already
+  answered? Windows Security > Firewall & network protection > Allow an app
+  through firewall > Pocket Racing: tick both.
 
 ## How it works (scripts/net/)
 
-- `net.gd` (autoload `Net`): ENet host/join on UDP 24680; a once-a-second
-  broadcast on UDP 24681 so joiners find games; the lobby (players, track,
+- `net.gd` (autoload `Net`): ENet host/join on UDP 24680. Finding games,
+  two ways (Oct 17, after Rauel's wife's computer saw nothing): the host's
+  once-a-second beacon on UDP 24681, sent to 255.255.255.255 AND to each of
+  its networks (x.y.z.255; Windows sends the general broadcast out of one
+  network card only, often a VPN's or a virtual machine's); and the joiner
+  asking "pocket-racing?" on UDP 24682, which the host answers directly
+  (Windows lets a reply in even when it blocks the beacons). Test:
+  `tools/tests/net_discovery_test.gd` (ROLE=host / ROLE=join); the lobby (players, track,
   AI count); the host's clock (clients ping it to line up the start); the
   version check. All messages go through the host. Its RPCs live there
   because every computer has `/root/Net`.

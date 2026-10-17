@@ -108,6 +108,8 @@ func _physics_process(delta: float) -> void:
 	_move_puppets(delta)
 	if _net().is_host():
 		_host_start_check(delta)
+		if rm.state == RaceManager.State.FINISHED and _tick % 30 == 0:
+			_send_final_times()
 	elif _wait_t >= 0.0 and rm.state == RaceManager.State.COUNTDOWN and rm._countdown > 900.0:
 		_wait_t += delta
 		_waiting_text(delta)
@@ -136,6 +138,37 @@ func _send() -> void:
 			float(r.get("finish_time", -1.0)), float(r.get("rel", 0.0))])
 	if not data.is_empty():
 		_net().send_snap(_net().host_time(), data)
+
+
+## Host: every car's finish time, sent with "race over" (Oct 17: a car's
+## last snapshot, the one with its finish, can arrive after that message or
+## not at all, and that car showed no time on the others' results).
+func final_times() -> Array:
+	var out := []
+	for r in racers:
+		out.append(float((r as Dictionary).get("finish_time", -1.0)) if r is Dictionary else -1.0)
+	return out
+
+
+## Host, after the race is called: the AI racers still crossing the line
+## (their times reach the others reliably, not only in a snapshot).
+var _final_sent: Array = []
+
+func _send_final_times() -> void:
+	var t := final_times()
+	if t != _final_sent:
+		_final_sent = t
+		_net().send_event("final_times", [t])
+
+
+func _apply_final(times: Array) -> void:
+	for id in mini(times.size(), racers.size()):
+		if mine(id) or not (racers[id] is Dictionary):
+			continue
+		var r: Dictionary = racers[id]
+		if float(times[id]) >= 0.0 and float(r.get("finish_time", -1.0)) < 0.0:
+			r.finish_time = float(times[id])
+			rm.net_racer_finished(r)
 
 
 # ------------------------------------------------------------ receiving
@@ -267,7 +300,12 @@ func on_event(kind: String, args: Array, from: int) -> void:
 			_wait_t = -1.0
 			rm.net_countdown(float(args[0]))
 		"race_over":
+			if not args.is_empty() and args[0] is Array:
+				_apply_final(args[0])
 			rm.net_race_over()
+		"final_times":
+			if not args.is_empty() and args[0] is Array:
+				_apply_final(args[0])
 		"stragglers":
 			rm.net_stragglers()
 		"left":
