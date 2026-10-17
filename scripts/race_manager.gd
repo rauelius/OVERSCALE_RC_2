@@ -1000,6 +1000,106 @@ func _physics_process(delta: float) -> void:
 
 
 ## The old single-player fields (other scripts and the tests read them).
+## Seconds after you cross the line before the cars go and the track
+## overview comes up (the replay records your finish meanwhile).
+const END_VIEW_AFTER := 2.6
+var _overview: RaceOverview
+
+
+## The race is over for you: a dip to black, the cars go, and the camera
+## circles over the empty track behind the results. (The AI racers still
+## out there finish their race unseen and unheard, so the results fill in
+## as before; anyone not in when the replay starts gets the time they were
+## on course for.)
+func _end_view() -> void:
+	if not is_inside_tree() or _overview != null:
+		return
+	var fade := CanvasLayer.new()
+	fade.layer = 0   # (over the track, under the results)
+	add_child(fade)
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.add_child(black)
+	var tw := create_tween()
+	tw.tween_property(black, "color:a", 1.0, 0.45)
+	tw.tween_callback(func():
+		_clear_field()
+		_overview = RaceOverview.new()
+		_overview.name = "Overview"
+		get_parent().add_child(_overview)
+		_overview.start(main_route, _finish_line(), track_id)
+		if _replay and not OS.has_environment("NO_REPLAY"):
+			_wait_for_field())
+	tw.tween_property(black, "color:a", 0.0, 0.7)
+	tw.tween_callback(fade.queue_free)
+
+
+## The start/finish line, facing the way the cars drive.
+func _finish_line() -> Transform3D:
+	var p := _checkpoints[0].global_position if not _checkpoints.is_empty() else car.global_position
+	var fwd := -car.global_basis.z
+	if main_route:
+		var d := _offset_of(p)
+		var a := main_route.to_global(main_route.curve.sample_baked(d))
+		var b := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 3.0, _route_len)))
+		if b.distance_to(a) > 0.5:
+			fwd = (b - a).normalized()
+	fwd.y = 0.0
+	return Transform3D(Basis.looking_at(fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD, Vector3.UP), p)
+
+
+## Every car off the track: hidden and silent (no engines, no items, no
+## sparks or tyre marks). Yours stops; the AI racers drive on unseen.
+func _clear_field() -> void:
+	for r in racers:
+		var c := r.car as RCCar
+		c.visible = false
+		c.blocked_actions["use_item"] = true
+		c.blocked_actions["dump_item"] = true
+		if int(r.get("human", -1)) >= 0:
+			c.controls_enabled = false
+			c.freeze()
+			c.set_physics_process(false)
+		for ch in c.get_children():
+			if ch is CarEffects:
+				ch.set_process(false)
+		RaceReplay.set_car_bus(c, RaceReplay.BUS_HIDDEN)   # (heard again in the replay)
+		if not c.respawned.is_connected(_keep_hidden.bind(c)):
+			c.respawned.connect(_keep_hidden.bind(c))   # (a reset shows the car again)
+	if ghost:
+		ghost.stop()
+		ghost.visible = false
+	# The results over a clean picture: no lap times, item slot, place,
+	# boost meter or map behind them (Rauel, Oct 16).
+	hud.set_results_mode()
+	for n in get_parent().find_children("*", "CanvasLayer", false, false):
+		if n != hud and (n.name == "HUD" or (n.get_script() and str((n.get_script() as Script).resource_path).ends_with("scripts/hud.gd"))):
+			(n as CanvasLayer).visible = false
+
+
+func _keep_hidden(c: RCCar) -> void:
+	if is_instance_valid(c) and not (_replay and _replay.playing):
+		c.visible = false
+
+
+## The replay is starting (it freezes every car): anyone still racing gets
+## the time they were on course for (their pace so far over what's left),
+## marked "~" in the results. Their places stay where they were.
+func _estimate_unfinished() -> void:
+	var total := _route_len * _laps_needed()
+	var changed := false
+	for r in racers:
+		if float(r.finish_time) < 0.0 and race_time > 1.0:
+			var pace := maxf(float(r.progress) / race_time, 1.0)
+			r.finish_time = race_time + maxf(total - float(r.progress), 0.0) / pace
+			r["estimated"] = true
+			changed = true
+	if changed and _is_race and not _gp():
+		hud.show_race_finish(_standings_lines(), place, false, "")
+
+
 ## The finishing order fills in as the others cross the line: wait for them
 ## (at most REPLAY_WAIT seconds), then RESULTS_HOLD more, then the replay.
 const REPLAY_WAIT := 12.0
@@ -1023,6 +1123,7 @@ func _start_replay(auto := true) -> void:
 	if auto and _replay_seen:
 		return
 	_replay_seen = true
+	_estimate_unfinished()
 	if not _replay.done.is_connected(_after_replay):
 		_replay.done.connect(_after_replay)
 	_replay.play(car, get_parent() as Node3D, _standings_lines())
@@ -1413,8 +1514,13 @@ func net_stragglers() -> void:
 
 func _finish() -> void:
 	state = State.FINISHED
-	if not _multi() and not _online() and _replay and not OS.has_environment("NO_REPLAY"):
-		_wait_for_field()
+	if not _multi() and not _online():
+		# (Oct 16, Rauel) A moment on your finish, then the cars are gone:
+		# the results over a slow circle above the empty track; the replay
+		# after that, and back to the circle when it ends.
+		if _replay:
+			_replay.stop_recording_soon()
+		get_tree().create_timer(END_VIEW_AFTER).timeout.connect(_end_view)
 	for h in humans:
 		(h.car as RCCar).controls_enabled = false
 		(h.hud as RaceHUD).set_wrong_way(false)
@@ -1556,6 +1662,8 @@ func _standings_lines() -> Array[String]:
 	for i in order.size():
 		var r: Dictionary = order[i]
 		var t := Records.format_time(r.finish_time) if r.finish_time >= 0.0 else "racing..."
+		if bool(r.get("estimated", false)):
+			t = "~" + t   # (still racing when you finished: the time they were on for)
 		lines.append("%d.  %s   %s" % [i + 1, r.name, t])
 	return lines
 

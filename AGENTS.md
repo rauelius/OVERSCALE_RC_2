@@ -23,6 +23,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 ## Key implementation locations
 - Car movement: `scripts/car.gd`, `scripts/rc_rig.gd`, `scripts/chase_camera.gd`
 - Racing: `scripts/ai_driver.gd`, `scripts/race_manager.gd`, `scripts/grand_prix.gd`, `scripts/race_replay.gd`
+- Replays and the after-race overview (Oct 16): `scripts/race_replay.gd` (TV-style cameras), `scripts/race_overview.gd`, both on Rauel's Cinematic Camera Kit in `addons/cinematic_camera/` (MIT, his package; keep the folder name). Tests: `tools/tests/replay_clean_test.gd`, `tools/tests/overview_shots.gd`.
 - Stunts: `scripts/stunt/stunt_rig.gd`, `scripts/stunt/stunt_manager.gd`, `scripts/stunt/stunt_rail.gd`
 - Combat: `scripts/battle/battle_rig.gd`, `scripts/battle/battle_ai.gd`, `scripts/battle/battle_manager.gd`, `scripts/battle/battle_specials.gd`
 - Soccer: `scripts/soccar/soc_rig.gd`, `scripts/soccar/soc_ball.gd`, `scripts/soccar/soc_ai.gd`, `scripts/soccar/soc_manager.gd`, `scripts/soccar/soc_camera.gd`

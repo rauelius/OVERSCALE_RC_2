@@ -613,6 +613,15 @@ func _first_button(panel: Control) -> Button:
 	return panel.get_child(0).get_child(1) as Button
 
 
+## After the race (Oct 16): only the results, the winner's pose and your
+## defeat pose stay; the racing bits (laps and times, place, item slot,
+## your portrait, warnings) go.
+func set_results_mode() -> void:
+	for n in [_lap_box, _place, _slot, _item, _item_hint, _split, _wrong, _offtrack, _center, reaction]:
+		if n:
+			(n as CanvasItem).visible = false
+
+
 ## Online (Oct 16): pausing doesn't stop the race (the others are still
 ## driving: it's just the menu); no Restart. The results: the host has
 ## "Race again" (everyone, same track) and "Back to lobby"; a player has
