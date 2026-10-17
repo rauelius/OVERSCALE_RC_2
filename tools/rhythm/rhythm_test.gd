@@ -26,7 +26,8 @@ func _init() -> void:
 	_test_judge()
 	_test_input()
 	await _test_clock()
-	await _test_performer()
+	_test_boost()
+	_test_surfaces()
 	await _test_scenes()
 	print("rhythm_test: ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails else 0)
@@ -171,29 +172,54 @@ func _test_clock() -> void:
 	clock.queue_free()
 
 
-func _test_performer() -> void:
-	var driver := (load("res://assets/models/characters/anthony.glb") as PackedScene).instantiate() as Node3D
-	root.add_child(driver)
-	var p := RhythmPerformer.new()
-	root.add_child(p)
-	p.setup(driver, 136.38, 0.356)
-	_check(p.state == "idle" and p.ap.current_animation == "Idle", "performer: starts on the driver's own Idle")
-	p.update(10.0, 3, 0.016)
-	_check(p.state == "idle", "performer: stays idle under a 10 combo")
-	p.update(10.0, 12, 0.016)
-	var fit := p._groove_fit()
-	_check(p.state == "groove" and p.ap.current_animation == "ual/Dance", "performer: dances from a 10 combo")
-	_check(is_equal_approx(fit.x, 2.0 * 60.0 / 136.38) and absf(fit.y - 1.0 / fit.x) < 0.001, "performer: Dance loop fitted to 2 beats at 136 BPM (speed %.3f)" % fit.y)
-	p.miss(12)
-	_check(p.state == "flinch" and p.ap.current_animation == "ual/Hit_Chest", "performer: flinches when a groove breaks")
-	for i in 30:
-		p.update(10.5, 0, 0.016)
-	_check(p.state == "idle", "performer: back to Idle after the flinch")
-	p.results("S", 20.0)
-	_check(p.ap.current_animation == "ual/Jump", "performer: jumps for an S")
-	p.queue_free()
-	driver.queue_free()
-	await process_frame
+func _test_boost() -> void:
+	# Two phrases: notes 2-4 and 6-8.
+	var list: Array = []
+	for i in 10:
+		list.append([1.0 + i, i % 5])
+	var phrases := [[2.9, 5.1], [6.9, 9.1]]
+	var j := RhythmJudge.new(_notes(list), -INF, phrases, 120.0)
+	_check(not j.is_boost_note(0) and j.is_boost_note(2) and j.is_boost_note(4) and not j.is_boost_note(5), "boost: notes in phrases are marked")
+	for i in 5:
+		j.press(i % 5, 1.0 + i)
+	_check(is_equal_approx(j.boost_meter, 0.25) and j.phrases_done == 1, "boost: a completed phrase fills a quarter")
+	_check(not j.can_boost() and not j.activate_boost(6.0), "boost: can't set off under half")
+	j.update(7.5)   # misses note 6 (t=7.0), breaking phrase 2
+	_check(j.phrase_state[1] == 2 and not j.is_boost_note(7), "boost: a miss breaks its phrase")
+	j.boost_meter = 0.5
+	var before := j.multiplier()
+	_check(j.can_boost() and j.activate_boost(8.0) and j.multiplier() == before * 2, "boost: RT doubles the multiplier (x%d)" % j.multiplier())
+	j.update_boost(8.0)
+	j.update_boost(16.0)   # 16 beats at 120 BPM = 8 s drains half a meter
+	_check(not j.boost_active and j.boost_meter <= 0.0001, "boost: half a meter lasts 16 beats")
+	var c := RhythmChart.load_song("race")
+	_check(c != null and c.boost_auto and c.boost.size() >= 8, "boost: songs without phrases get automatic ones (%d in race)" % (c.boost.size() if c else 0))
+	_check(c != null and not c.to_json().contains("\"boost\""), "boost: automatic phrases aren't saved into the chart")
+	c.boost = [[10.0, 12.5]]
+	c.boost_auto = false
+	var tmp := "user://rhythm_test_boost.json"
+	c.save(tmp)
+	var back := RhythmChart.load_file(tmp)
+	_check(back != null and not back.boost_auto and back.boost.size() == 1 and is_equal_approx(float(back.boost[0][1]), 12.5), "boost: hand-placed phrases save and load")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	var lanes := RhythmInput.new()
+	var rt := _trigger(JOY_AXIS_TRIGGER_RIGHT, 0.9)
+	_check(lanes.boost_pressed(rt) and not lanes.boost_pressed(_trigger(JOY_AXIS_TRIGGER_RIGHT, 1.0)), "boost: RT sets it off once per pull")
+	lanes.boost_pressed(_trigger(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+	_check(lanes.boost_pressed(_key(KEY_L, true)), "boost: L sets it off")
+
+
+func _test_surfaces() -> void:
+	var race := RhythmSurface.for_song("race")
+	_check(int(race.style) == 0 and race.asphalt_tint is Color, "surface: Good Disasters is Backyard Canyon's asphalt")
+	_check(int(RhythmSurface.for_song("stadium").style) == 4, "surface: Dirt Stadium is packed dirt")
+	_check(str(RhythmSurface.for_song("sc_trinity_stadium").style) == "pitch", "surface: WheelBall songs are a pitch")
+	var missing := []
+	for id in RhythmSession.song_ids():
+		var s := RhythmSurface.for_song(id)
+		if not s.has("style") or not (s.kerb is Color):
+			missing.append(id)
+	_check(missing.is_empty(), "surface: every song has a highway surface " + str(missing))
 
 
 func _test_scenes() -> void:
@@ -212,8 +238,12 @@ func _test_scenes() -> void:
 		match path:
 			RhythmSession.GAME_SCENE:
 				_check(node.get("judge") != null and node.get("judge").total > 0, "game: chart loaded and judging")
-				var faces := node.find_children("Face", "", true, false)
-				_check(not faces.is_empty(), "game: driver on stage with face controls")
+				var hw := node.get("_highway") as RhythmHighway
+				_check(hw != null and hw.viewport != null and hw.viewport.size.x > 0, "game: 3D highway in its own viewport")
+				_check(hw != null and hw._gems.multimesh.visible_instance_count >= 0 and node.find_children("*", "Skeleton3D", true, false).is_empty(), "game: no driver on stage (Oct 16)")
+				var pos := hw.fret_screen_pos(0) if hw else Vector2.ZERO
+				var low := pos.y / maxf(hw.size.y, 1.0) if hw else 0.0
+				_check(low > 0.75 and low < 0.97, "game: hit line low on screen (%.0f%% down)" % (low * 100.0))
 			RhythmSession.EDITOR_SCENE:
 				_check(node.get("chart") != null and node.get("chart").notes.size() > 0, "chart editor: opened the race chart")
 			RhythmSession.DEV_SCENE:

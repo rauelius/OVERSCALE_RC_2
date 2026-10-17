@@ -8,6 +8,9 @@ extends RefCounted
 ##    "notes": [{"t": 1.234, "lane": 0}, ...]}
 ##
 ## t is seconds from the start of the audio file; lane is 0-4, left to right.
+## Optional "boost": [[start, end], ...] marks boost phrases (seconds): hit
+## every note in one to fill a quarter of the boost meter. A chart without
+## them gets automatic ones (auto_boost()), which aren't saved back.
 ## bpm and first_beat only draw the beat grid and snap notes in the charting
 ## tool. The file keeps one note per line so git diffs stay readable.
 ##
@@ -28,6 +31,10 @@ var first_beat := 0.0
 var source := ""
 ## Sorted by t. Each is {"t": float, "lane": int}.
 var notes: Array[Dictionary] = []
+## Boost phrases, [start, end] in seconds, sorted.
+var boost: Array = []
+## True when `boost` was made by auto_boost() (then save() leaves it out).
+var boost_auto := false
 ## The file it came from or was last saved to ("" for a new chart).
 var path := ""
 
@@ -88,7 +95,37 @@ static func load_file(p: String) -> RhythmChart:
 				continue
 			c.notes.append({"t": float(n.t), "lane": clampi(int(n.get("lane", 0)), 0, LANES - 1)})
 	c.sort()
+	var phrases = data.get("boost", null)
+	if typeof(phrases) == TYPE_ARRAY:
+		for ph in phrases:
+			if typeof(ph) == TYPE_ARRAY and ph.size() >= 2 and float(ph[1]) >= float(ph[0]):
+				c.boost.append([float(ph[0]), float(ph[1])])
+		c.boost.sort_custom(func(a, b): return a[0] < b[0])
+	else:
+		c.auto_boost()
 	return c
+
+
+## Automatic boost phrases: about one every 22 seconds, starting near 12 s,
+## each covering the next 6 notes (or up to 4 s of them). Deterministic, so
+## a song always has the same phrases.
+func auto_boost(every := 22.0, first := 12.0, count := 6, max_span := 4.0) -> void:
+	boost.clear()
+	boost_auto = true
+	var target := first
+	var i := 0
+	while i < notes.size():
+		if float(notes[i].t) < target:
+			i += 1
+			continue
+		var start := float(notes[i].t)
+		var j := i
+		while j + 1 < notes.size() and j + 1 - i < count and float(notes[j + 1].t) - start <= max_span:
+			j += 1
+		if j - i + 1 >= 3:
+			boost.append([start - 0.001, float(notes[j].t) + 0.001])
+		target = float(notes[j].t) + every
+		i = j + 1
 
 
 static func blank(song_id: String) -> RhythmChart:
@@ -132,6 +169,11 @@ func to_json() -> String:
 	var lines: PackedStringArray = ["{"]
 	for k in head:
 		lines.append("\t%s: %s," % [JSON.stringify(k), JSON.stringify(head[k])])
+	if not boost_auto and not boost.is_empty():
+		var ph: PackedStringArray = []
+		for b in boost:
+			ph.append("[%s, %s]" % [_num(b[0]), _num(b[1])])
+		lines.append("\t\"boost\": [%s]," % ", ".join(ph))
 	lines.append("\t\"notes\": [")
 	var body: PackedStringArray = []
 	for n in notes:

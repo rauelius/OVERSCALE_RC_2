@@ -4,6 +4,7 @@ extends RefCounted
 ## his first try):
 ##   keyboard  D   F             Space  J   K
 ##   pad       LB  D-pad right   X      RB  B
+## Boost (Rauel, Oct 16): RT on the pad, L on the keyboard (next to K).
 ##
 ## The actions are added at run time, only if project.godot doesn't already
 ## have them, so the branch leaves project.godot alone. At merge they move
@@ -19,9 +20,13 @@ const ACTIONS: Array[String] = ["rhythm_lane_1", "rhythm_lane_2", "rhythm_lane_3
 const KEY_NAMES: Array[String] = ["D", "F", "SPACE", "J", "K"]
 const PAD_NAMES: Array[String] = ["LB", "D-RIGHT", "X", "RB", "B"]
 const PAD_BUTTONS: Array[JoyButton] = [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_B]
+const BOOST_ACTION := "rhythm_boost"
+const BOOST_KEY_NAME := "L"
+const BOOST_PAD_NAME := "RT"
 const DEADZONE := 0.5
 
 var _held := PackedByteArray([0, 0, 0, 0, 0])
+var _boost_held := false
 
 
 static func ensure_actions() -> void:
@@ -35,6 +40,29 @@ static func ensure_actions() -> void:
 		k.physical_keycode = keys[i]
 		InputMap.action_add_event(action, k)
 		InputMap.action_add_event(action, _button(PAD_BUTTONS[i]))
+	if not InputMap.has_action(BOOST_ACTION):
+		InputMap.add_action(BOOST_ACTION, DEADZONE)
+		var k := InputEventKey.new()
+		k.physical_keycode = KEY_L
+		InputMap.action_add_event(BOOST_ACTION, k)
+		var rt := InputEventJoypadMotion.new()
+		rt.device = -1
+		rt.axis = JOY_AXIS_TRIGGER_RIGHT
+		rt.axis_value = 1.0
+		InputMap.action_add_event(BOOST_ACTION, rt)
+
+
+## True when this event newly presses boost (a held trigger counts once).
+func boost_pressed(event: InputEvent) -> bool:
+	if not event.is_action(BOOST_ACTION) or (event is InputEventKey and (event as InputEventKey).echo):
+		return false
+	var down := event.is_action_pressed(BOOST_ACTION, true)
+	if down and not _boost_held:
+		_boost_held = true
+		return true
+	if not down:
+		_boost_held = false
+	return false
 
 
 static func _button(button: JoyButton) -> InputEventJoypadButton:
@@ -63,5 +91,10 @@ func pressed_lane(event: InputEvent) -> int:
 	return -1
 
 
+func is_held(lane: int) -> bool:
+	return _held[lane] != 0
+
+
 func release_all() -> void:
 	_held.fill(0)
+	_boost_held = false

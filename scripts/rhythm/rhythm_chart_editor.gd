@@ -17,6 +17,11 @@ extends Control
 ##
 ## Saves to assets/rhythm/charts/<song id>.json from the editor (an exported
 ## dev build saves to user://rhythm_charts/ instead; see RhythmChart).
+##
+## Boost phrases (Oct 16) show as cyan bands. P turns the selected notes
+## into a boost phrase, or removes the phrases they're in. A chart with no
+## phrases of its own has automatic ones; the first P edit keeps those as
+## real phrases you can change.
 
 const RULER_H := 40.0
 const NOTE_W := 14.0
@@ -147,7 +152,7 @@ func _build_ui() -> void:
 
 	var help := PRUI.label(self, "Enter play/pause  ·  R record (tap D F Space J K / LB, D-pad right, X, RB, B)  ·  T play-test from the playhead  ·  Ctrl+S save  ·  Ctrl+Z undo  ·  Ctrl+Y redo\n"
 		+ "Click select (Shift adds)  ·  drag move  ·  drag on empty box-select  ·  double-click add  ·  right-click delete  ·  wheel scroll, Ctrl+wheel zoom\n"
-		+ ", .  nudge 10 ms (Shift 1 ms, Ctrl one grid step)  ·  Up/Down lane  ·  Q snap selection  ·  Del delete  ·  Left/Right a beat (Shift a bar)  ·  Ctrl+A all  ·  Esc deselect", 19, "body", PRUI.DIM)
+		+ ", .  nudge 10 ms (Shift 1 ms, Ctrl one grid step)  ·  Up/Down lane  ·  Q snap selection  ·  P boost phrase  ·  Del delete  ·  Left/Right a beat (Shift a bar)  ·  Ctrl+A all  ·  Esc deselect", 19, "body", PRUI.DIM)
 	help.position = Vector2(22, 716)
 	help.size = Vector2(1560, 100)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -400,6 +405,8 @@ func _input(event: InputEvent) -> void:
 			_seek(chart.end_time())
 		KEY_Q:
 			_snap_selection()
+		KEY_P:
+			_toggle_boost_phrase()
 		KEY_EQUAL, KEY_KP_ADD:
 			_zoom(1.25, _tl.size.x * 0.5)
 		KEY_MINUS, KEY_KP_SUBTRACT:
@@ -440,17 +447,23 @@ func _snap_division() -> int:
 
 # --- Editing ------------------------------------------------------------------------
 
+func _snapshot() -> Dictionary:
+	return {"notes": chart.duplicate_notes(), "boost": chart.boost.duplicate(true), "auto": chart.boost_auto}
+
+
 func _push_undo() -> void:
-	_undo.append(chart.duplicate_notes())
+	_undo.append(_snapshot())
 	if _undo.size() > MAX_UNDO:
 		_undo.pop_front()
 	_redo.clear()
 
 
-func _restore(list: Array) -> void:
+func _restore(snap: Dictionary) -> void:
 	chart.notes.clear()
-	for n in list:
+	for n in snap.notes:
 		chart.notes.append(n)
+	chart.boost = snap.boost
+	chart.boost_auto = snap.auto
 	selection.clear()
 	dirty = true
 
@@ -459,14 +472,14 @@ func _undo_step() -> void:
 	if _undo.is_empty():
 		_say("Nothing to undo")
 		return
-	_redo.append(chart.duplicate_notes())
+	_redo.append(_snapshot())
 	_restore(_undo.pop_back())
 
 
 func _redo_step() -> void:
 	if _redo.is_empty():
 		return
-	_undo.append(chart.duplicate_notes())
+	_undo.append(_snapshot())
 	_restore(_redo.pop_back())
 
 
@@ -496,6 +509,33 @@ func _move_lanes(d: int) -> void:
 	_push_undo()
 	for n in selection:
 		n.lane = clampi(int(n.lane) + d, 0, RhythmChart.LANES - 1)
+	dirty = true
+
+
+## P: make the selected notes a boost phrase, or remove the phrases they're in.
+func _toggle_boost_phrase() -> void:
+	if selection.is_empty():
+		_say("Select notes first, then P makes them a boost phrase")
+		return
+	var t0 := INF
+	var t1 := -INF
+	for n in selection:
+		t0 = minf(t0, float(n.t))
+		t1 = maxf(t1, float(n.t))
+	_push_undo()
+	chart.boost_auto = false
+	var kept: Array = []
+	for ph in chart.boost:
+		if float(ph[1]) < t0 or float(ph[0]) > t1:
+			kept.append(ph)
+	if kept.size() < chart.boost.size():
+		chart.boost = kept
+		_say("Boost phrase removed")
+	else:
+		kept.append([snappedf(t0 - 0.01, 0.001), snappedf(t1 + 0.01, 0.001)])
+		kept.sort_custom(func(a, b): return a[0] < b[0])
+		chart.boost = kept
+		_say("Boost phrase: %d notes" % selection.size())
 	dirty = true
 
 
@@ -720,6 +760,15 @@ func _draw_timeline() -> void:
 		_tl.draw_line(Vector2(x, RULER_H - 10), Vector2(x, RULER_H), Color(1, 1, 1, 0.5), 1.0)
 		_tl.draw_string(_font, Vector2(x + 4, RULER_H - 14), RhythmSession.clock_text(tt, tick < 1.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.6))
 		tt += tick
+	# Boost phrases (cyan bands; dimmer while they're the automatic ones).
+	for ph in chart.boost:
+		var bx0 := _x_of(float(ph[0]))
+		var bx1 := _x_of(float(ph[1]))
+		if bx1 < 0.0 or bx0 > w:
+			continue
+		var band := Rect2(bx0 - NOTE_W, RULER_H, bx1 - bx0 + NOTE_W * 2.0, h - RULER_H)
+		_tl.draw_rect(band, Color(0.35, 0.85, 1.0, 0.07 if chart.boost_auto else 0.14))
+		_tl.draw_rect(Rect2(band.position.x, RULER_H - 6, band.size.x, 6), Color(0.35, 0.85, 1.0, 0.5 if chart.boost_auto else 0.95))
 	# Notes.
 	var i := _lower_bound(t0 - 0.05)
 	while i < chart.notes.size() and float(chart.notes[i].t) <= t1 + 0.05:

@@ -1,0 +1,627 @@
+{
+ "aquarium": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "mystic_aquarium",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "beach": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.45,
+   0.56,
+   0.95
+  ],
+  "from": "hammonasset_beach",
+  "hazard": [
+   0.82,
+   0.16,
+   0.12
+  ],
+  "hazard_b": [
+   0.95,
+   0.93,
+   0.88
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "berlin": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "berlin_turnpike",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "casino": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "foxwood_casino",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "castle": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "gillette_castle",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 6
+ },
+ "cheshire": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "cheshire_cliffs",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 6
+ },
+ "city_hall": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "meriden_city_hall",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 8
+ },
+ "clinton": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.45,
+   0.56,
+   0.95
+  ],
+  "from": "clintons_crossing",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "dudleytown": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "dudleytown",
+  "hazard": [
+   0.95,
+   0.42,
+   0.12
+  ],
+  "hazard_b": [
+   0.95,
+   0.94,
+   0.9
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 5
+ },
+ "elm_city": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "elm_city_spiral",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "falcon": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "falcon_field",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 24
+ },
+ "hospital": {
+  "asphalt_gain": 1.6,
+  "asphalt_tint": [
+   0.74,
+   0.72,
+   0.7
+  ],
+  "from": "mw_hospital",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 25
+ },
+ "i84": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "i84_waterbury",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 13
+ },
+ "jester": {
+  "asphalt_gain": 90.0,
+  "asphalt_tint": [
+   1.0,
+   0.3,
+   0.24
+  ],
+  "from": "jesters_courtyard",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.85,
+   0.1,
+   0.12
+  ],
+  "style": 22
+ },
+ "kidd": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   2.4,
+   2.4,
+   2.6
+  ],
+  "from": "captain_kidd",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 14
+ },
+ "mall": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.5,
+   0.56,
+   0.75
+  ],
+  "from": "meriden_square",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 35
+ },
+ "pantheon": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "greenwich_pantheon",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "park": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   1,
+   1,
+   1
+  ],
+  "from": "hubbard_park",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "powder": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   2.5,
+   2.5,
+   2.75
+  ],
+  "from": "powder_ridge",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 36
+ },
+ "race": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.45,
+   0.56,
+   0.95
+  ],
+  "from": "backyard_canyon",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "silver": {
+  "asphalt_gain": 4.0,
+  "asphalt_tint": [
+   0.72,
+   0.72,
+   0.76
+  ],
+  "from": "intl_silver",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "stadium": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   1,
+   1,
+   1
+  ],
+  "from": "dirt_stadium",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 4
+ },
+ "swamp": {
+  "asphalt_gain": 1.45,
+  "asphalt_tint": [
+   0.78,
+   0.76,
+   0.72
+  ],
+  "from": "jeremy_swamp_road",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 6
+ },
+ "wadsworth": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "wadsworth_museum",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 28
+ },
+ "zenleaf": {
+  "asphalt_gain": 4.0,
+  "asphalt_tint": [
+   0.72,
+   0.72,
+   0.74
+  ],
+  "from": "zen_leaf",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ }
+}

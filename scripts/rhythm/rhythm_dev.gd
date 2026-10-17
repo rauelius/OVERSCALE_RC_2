@@ -42,8 +42,6 @@ func _ready() -> void:
 			_songs.add_item(RhythmSession.title(id))
 	if _ids.has(RhythmSession.song_id):
 		_songs.select(_ids.find(RhythmSession.song_id))
-	var d := Roster.current()
-	PRUI.label(col, "DRIVER: %s  (the one picked in the garage)" % Roster.full_name(d).to_upper(), 22, "heavy", PRUI.DIM)
 	col.add_child(_gap(14))
 
 	_play = PRUI.menu_button(col, "Play", 520)
@@ -58,12 +56,12 @@ func _ready() -> void:
 	PRUI.menu_button(col, "Main menu", 520).pressed.connect(
 		func(): get_tree().change_scene_to_file(RhythmSession.MAIN_MENU))
 
-	var info := "Lanes: D  F  Space  J  K   ·   LB  D-pad right  X  RB  B"
+	var info := "Lanes: D  F  Space  J  K   ·   LB  D-pad right  X  RB  B\nBoost: L  ·  RT   (fill it with boost phrases, the silver notes)"
 	if RhythmSession.is_dev():
 		info += "\nCharts: assets/rhythm/charts/<song id>.json\nOnly songs with a chart are listed. Make more in the charting tool."
 	var notes := PRUI.label(self, info, 22, "body", PRUI.DIM)
 	notes.position = Vector2(760, 250)
-	notes.size = Vector2(760, 120)
+	notes.size = Vector2(760, 160)
 
 	var music := get_node_or_null("/root/Music")
 	if music:

@@ -11,12 +11,21 @@ extends RefCounted
 ## combo. Pressing with no note near is free (no penalty) for now; that's a
 ## feel choice to try with a controller.
 ## Points are multiplied by 1 + combo / 10 (x1 to x4, before the hit counts).
+##
+## Boost (Rauel, Oct 16): the chart's boost phrases (RhythmChart.boost). Hit
+## every note in a phrase and the boost meter fills by a quarter. With the
+## meter at half or more, RT (or L) sets it off: the multiplier doubles
+## (up to x8) while the meter drains, half a meter every 16 beats. Phrases
+## completed while boosting top it up.
 
 const PERFECT_WINDOW := 0.045
 const GREAT_WINDOW := 0.09
 const GOOD_WINDOW := 0.135
 const POINTS := [0, 300, 200, 100, 0]
 const MAX_MULTIPLIER := 4
+const BOOST_PER_PHRASE := 0.25
+const BOOST_MIN := 0.5
+const BOOST_BEATS_PER_HALF := 16.0
 
 enum { PENDING, PERFECT, GREAT, GOOD, MISS, SKIPPED }
 const GRADE_NAMES: Array[String] = ["", "perfect", "great", "good", "miss", ""]
@@ -32,13 +41,31 @@ var total := 0
 var judged := 0
 var _base_points := 0
 
+## 0..1. Usable from BOOST_MIN.
+var boost_meter := 0.0
+var boost_active := false
+## Per note: its boost phrase (index into phrases) or -1.
+var note_phrase := PackedInt32Array()
+## Per phrase: 0 = in play, 1 = done (meter filled), 2 = broken by a miss.
+var phrase_state := PackedByteArray()
+var phrases_done := 0
+var _phrase_left := PackedInt32Array()
+var _boost_drain := 0.5 / 8.0   # meter per second; set from the tempo
+var _boost_last_t := NAN
+
 var _lane_notes: Array[PackedInt32Array] = []
 var _lane_next := PackedInt32Array()
 
 
-func _init(chart_notes: Array[Dictionary], from_time := -INF) -> void:
+func _init(chart_notes: Array[Dictionary], from_time := -INF, boost_phrases: Array = [], bpm := 0.0) -> void:
 	notes = chart_notes
 	states.resize(notes.size())
+	note_phrase.resize(notes.size())
+	note_phrase.fill(-1)
+	phrase_state.resize(boost_phrases.size())
+	_phrase_left.resize(boost_phrases.size())
+	if bpm > 0.0:
+		_boost_drain = 0.5 / (BOOST_BEATS_PER_HALF * 60.0 / bpm)
 	for lane in RhythmChart.LANES:
 		_lane_notes.append(PackedInt32Array())
 	_lane_next.resize(RhythmChart.LANES)
@@ -49,10 +76,67 @@ func _init(chart_notes: Array[Dictionary], from_time := -INF) -> void:
 		states[i] = PENDING
 		total += 1
 		_lane_notes[int(notes[i].lane)].append(i)
+	# Which notes belong to which boost phrase (phrases are sorted, as are notes).
+	var p := 0
+	for i in notes.size():
+		var t := float(notes[i].t)
+		while p < boost_phrases.size() and t > float(boost_phrases[p][1]):
+			p += 1
+		if p >= boost_phrases.size():
+			break
+		if t >= float(boost_phrases[p][0]):
+			note_phrase[i] = p
+			_phrase_left[p] += 1
+			if states[i] == SKIPPED:
+				phrase_state[p] = 2
+	for k in phrase_state.size():
+		if _phrase_left[k] == 0:
+			phrase_state[k] = 2
 
 
-func multiplier() -> int:
+## Is this note part of a boost phrase that can still be completed?
+func is_boost_note(i: int) -> bool:
+	var p := note_phrase[i]
+	return p >= 0 and phrase_state[p] == 0
+
+
+## The combo multiplier, x1-x4 (before boost).
+func base_multiplier() -> int:
 	return mini(1 + combo / 10, MAX_MULTIPLIER)
+
+
+## What points are multiplied by now: x1-x4, doubled while boosting.
+func multiplier() -> int:
+	return base_multiplier() * (2 if boost_active else 1)
+
+
+func can_boost() -> bool:
+	return not boost_active and boost_meter >= BOOST_MIN - 0.0001
+
+
+## Set off the boost (RT / L). Returns false if the meter's under half.
+func activate_boost(t: float) -> bool:
+	if not can_boost():
+		return false
+	boost_active = true
+	_boost_last_t = t
+	return true
+
+
+## Drains the meter while boosting; call every frame with the song time.
+## Returns true on the frame the boost runs out.
+func update_boost(t: float) -> bool:
+	if not boost_active:
+		return false
+	if is_nan(_boost_last_t):
+		_boost_last_t = t
+	var dt := maxf(t - _boost_last_t, 0.0)
+	_boost_last_t = t
+	boost_meter = maxf(boost_meter - dt * _boost_drain, 0.0)
+	if boost_meter <= 0.0:
+		boost_active = false
+		return true
+	return false
 
 
 ## Judge a press of `lane` at song time `t`. Returns {} if no note is near,
@@ -73,9 +157,9 @@ func press(lane: int, t: float) -> Dictionary:
 			continue
 		var ad := absf(dt)
 		var grade := PERFECT if ad <= PERFECT_WINDOW else (GREAT if ad <= GREAT_WINDOW else GOOD)
-		_hit(i, grade)
+		var gained := _hit(i, grade)
 		_lane_next[lane] += 1
-		return {"index": i, "lane": lane, "grade": GRADE_NAMES[grade], "dt": dt}
+		return {"index": i, "lane": lane, "grade": GRADE_NAMES[grade], "dt": dt, "boost_gained": gained}
 	return {}
 
 
@@ -119,7 +203,8 @@ func rank() -> String:
 	return "D"
 
 
-func _hit(i: int, grade: int) -> void:
+## Returns true if this hit completed a boost phrase.
+func _hit(i: int, grade: int) -> bool:
 	states[i] = grade
 	score += POINTS[grade] * multiplier()
 	_base_points += POINTS[grade]
@@ -127,10 +212,22 @@ func _hit(i: int, grade: int) -> void:
 	max_combo = maxi(max_combo, combo)
 	counts[GRADE_NAMES[grade]] += 1
 	judged += 1
+	var p := note_phrase[i]
+	if p >= 0 and phrase_state[p] == 0:
+		_phrase_left[p] -= 1
+		if _phrase_left[p] <= 0:
+			phrase_state[p] = 1
+			phrases_done += 1
+			boost_meter = minf(boost_meter + BOOST_PER_PHRASE, 1.0)
+			return true
+	return false
 
 
 func _miss(i: int) -> void:
 	states[i] = MISS
 	combo = 0
+	var p := note_phrase[i]
+	if p >= 0 and phrase_state[p] == 0:
+		phrase_state[p] = 2
 	counts.miss += 1
 	judged += 1
