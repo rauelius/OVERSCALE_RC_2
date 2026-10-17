@@ -70,9 +70,10 @@ func setup(world: Node3D, f: RhythmFootage, c: RhythmChart) -> void:
 	_rig.name = "CoverageCamera"
 	_rig.process_priority = 10
 	_rig.follow_response = 7.0
-	_rig.collision_enabled = true
-	_rig.collision_mask = 1
-	_rig.collision_radius = 0.35
+	# (No wall-avoidance pull-in: in Rauel's Oct 16 video it made the camera
+	# shake behind the highway. Shots that lose sight of the car cut away
+	# instead, as the replay's director already does.)
+	_rig.collision_enabled = false
 	world.add_child(_rig)
 	_rig.camera.far = 3000.0
 	_rig.camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

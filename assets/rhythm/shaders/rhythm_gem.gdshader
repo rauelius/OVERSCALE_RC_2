@@ -1,7 +1,9 @@
 shader_type spatial;
+render_mode unshaded;
 // Music Mode notes and fret buttons, drawn as little toy wheels: a treaded
 // tyre, a coloured hub with five spokes and a chrome centre cap. Made for a
-// CylinderMesh (top face up). Pocket Racing's own look (Oct 16, 2026).
+// CylinderMesh (top face up). Unshaded with its own simple shading, so the
+// lane colours read the same on every PC (Oct 16: lit, they washed out).
 //
 // mode 0 = notes in a MultiMesh: INSTANCE_CUSTOM.x = lane (0-4),
 //          .y = state (0 normal, 1 boost note, 2 missed).
@@ -38,49 +40,37 @@ void fragment() {
 	float r = length(lp.xz) / radius;
 	float a = atan(lp.z, lp.x);
 	float tread = step(0.5, fract(a * 16.0 / TAU));
-	vec3 rubber = mix(vec3(0.035), vec3(0.085), tread);
+	vec3 rubber = mix(vec3(0.05), vec3(0.11), tread);
 	vec3 col = rubber;
-	vec3 em = vec3(0.0);
-	float metal = 0.0;
-	float rough = 0.85;
 	bool boost = v_state > 0.5 && v_state < 1.5;
 	bool missed = v_state > 1.5;
 	if (boost) {
-		c = mix(vec3(0.92, 0.97, 1.0), boost_color, 0.35);
+		c = mix(vec3(0.85, 0.93, 1.0), boost_color, 0.35 + 0.15 * sin(time * 10.0));
 	}
 	if (ln.y > 0.5) {
 		if (mode == 0) {
-			if (r < 0.28) {
-				col = vec3(0.9); metal = 0.8; rough = 0.25;      // chrome cap
-				em = boost ? boost_color * 0.8 : vec3(0.0);
+			if (r < 0.26) {
+				col = vec3(0.92);                                 // chrome cap
 			} else if (r < 0.70) {
 				float spoke = smoothstep(0.06, 0.0, abs(fract(a * 5.0 / TAU + 0.25) - 0.5) - 0.38);
-				col = mix(c, c * 0.45, spoke);
-				rough = 0.45;
-				em = c * (boost ? 0.9 + 0.5 * sin(time * 12.0) : 0.35);
+				col = mix(c, c * 0.5, spoke);
+				col *= 0.85 + 0.25 * (1.0 - r);                   // a little rounder
 			} else if (r < 0.80) {
-				col = mix(c, vec3(1.0), 0.55);                   // bright rim edge
-				em = c * 0.5;
+				col = mix(c, vec3(1.0), 0.45);                    // bright rim edge
 			}
 		} else {
 			if (r < 0.62) {
-				col = mix(vec3(0.05), c, 0.25 + 0.75 * lit);     // the lit centre
-				em = c * (0.08 + 1.4 * lit);
-				rough = 0.3;
+				col = mix(c * 0.18, c, lit);                      // the centre lights when held
 			} else if (r < 0.84) {
-				col = c;                                         // coloured rim
-				em = c * (0.3 + 0.6 * lit);
-				rough = 0.4;
+				col = c * (0.8 + 0.2 * lit);                      // coloured rim
 			}
 		}
+	} else {
+		col *= 0.8;                                               // the tyre's side
 	}
 	if (missed) {
 		float g = dot(col, vec3(0.3, 0.59, 0.11));
 		col = vec3(g * 0.35);
-		em = vec3(0.0);
 	}
 	ALBEDO = col;
-	METALLIC = metal;
-	ROUGHNESS = rough;
-	EMISSION = em;
 }

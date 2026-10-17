@@ -4,9 +4,13 @@ extends Control
 ## player, drawn in its own transparent SubViewport so whatever is behind it
 ## (the backdrop now, racing footage later) shows round it.
 ##
-## The road is the song's own track surface (RhythmSurface), drawn with the
-## game's road shader, with red-and-white kerbs, coloured lane strings, beat
-## lines and a checkered hit line. Notes are little toy wheels in the lane
+## The neck is calm and dark (Rauel, Oct 16: the road look was too busy):
+## thin lane dividers, a soft glow of each lane's colour near the frets,
+## beat lines, slim glowing side rails that brighten with the multiplier, a
+## thin hit line, and a faint tint from the song's place (RhythmSurface).
+## A picture can replace the neck: assets/rhythm/highways/<song id>.png or
+## default.png (RhythmSurface.highway_image), tiled along the road.
+## Everything is unshaded, so it looks the same on every PC. Notes are little toy wheels in the lane
 ## colours (one MultiMesh, so a busy song costs one draw call); boost-phrase
 ## notes are silver with a cyan glow. Five fret buttons sit on the hit line
 ## and light up when held; a hit throws a ring and sparks.
@@ -27,12 +31,12 @@ const GEM_Y := 0.09
 const RING_TIME := 0.28
 const GRADE_COLORS := {"perfect": Color(1.0, 0.86, 0.3), "great": Color(0.45, 1.0, 0.6), "good": Color(0.55, 0.8, 1.0)}
 
-const ROAD_SHADER := preload("res://shaders/road.gdshader")
-const PITCH_SHADER := preload("res://assets/rhythm/shaders/rhythm_pitch.gdshader")
+const NECK_SHADER := preload("res://assets/rhythm/shaders/rhythm_neck.gdshader")
+const RAIL_SHADER := preload("res://assets/rhythm/shaders/rhythm_rail.gdshader")
 const GEM_SHADER := preload("res://assets/rhythm/shaders/rhythm_gem.gdshader")
-const KERB_SHADER := preload("res://assets/rhythm/shaders/rhythm_kerb.gdshader")
 const GLOW_SHADER := preload("res://assets/rhythm/shaders/rhythm_glow.gdshader")
-const HITLINE_SHADER := preload("res://assets/rhythm/shaders/rhythm_hitline.gdshader")
+const RAIL_COLOR := Color(1.0, 0.5, 0.15)
+const BOOST_COLOR := Color(0.35, 0.8, 1.0)
 const FADE_SHADER := preload("res://assets/rhythm/shaders/rhythm_fade.gdshader")
 
 ## World units per second the notes travel (the highway's scroll speed).
@@ -52,7 +56,7 @@ var _picture: TextureRect
 var _road: MeshInstance3D
 var _road_mesh := ImmediateMesh.new()
 var _road_mat: ShaderMaterial
-var _kerb_mats: Array[ShaderMaterial] = []
+var _rail_mats: Array[ShaderMaterial] = []
 var _gems: MultiMeshInstance3D
 var _beats: MultiMeshInstance3D
 var _fret_mats: Array[ShaderMaterial] = []
@@ -120,7 +124,7 @@ func hit(lane: int, grade: String, boost_note := false) -> void:
 
 ## The multiplier (1-4, before boost) lights the kerbs; boost floods the road.
 func set_meter(base_multiplier: int, boost_active: bool) -> void:
-	_glow = 0.0 if base_multiplier <= 1 else 0.35 * (base_multiplier - 1)
+	_glow = 0.0 if base_multiplier <= 1 else 0.3 * (base_multiplier - 1)
 	_boost_on = boost_active
 
 
@@ -177,38 +181,24 @@ func _build_world() -> void:
 	_road.mesh = _road_mesh
 	_world.add_child(_road)
 
-	var kerb_mesh := BoxMesh.new()
-	kerb_mesh.size = Vector3(0.26, 0.08, LENGTH + NEAR)
+	# Slim rails along both edges.
+	var rail_mesh := BoxMesh.new()
+	rail_mesh.size = Vector3(0.07, 0.03, LENGTH + NEAR)
 	for side in [-1.0, 1.0]:
 		var k := MeshInstance3D.new()
-		k.mesh = kerb_mesh
+		k.mesh = rail_mesh
 		var m := ShaderMaterial.new()
-		m.shader = KERB_SHADER
+		m.shader = RAIL_SHADER
+		m.set_shader_parameter("line_color", RAIL_COLOR)
 		k.material_override = m
-		k.position = Vector3(side * (2.5 * LANE_W + 0.13), 0.04, (NEAR - LENGTH) * 0.5)
-		_kerb_mats.append(m)
+		k.position = Vector3(side * (2.5 * LANE_W + 0.035), 0.015, (NEAR - LENGTH) * 0.5)
+		k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_rail_mats.append(m)
 		_world.add_child(k)
-
-	# Lane strings.
-	var string_mesh := QuadMesh.new()
-	string_mesh.size = Vector2(0.09, LENGTH + NEAR)
-	string_mesh.orientation = PlaneMesh.FACE_Y
-	for lane in RhythmChart.LANES:
-		var s := MeshInstance3D.new()
-		s.mesh = string_mesh
-		var m := ShaderMaterial.new()
-		m.shader = GLOW_SHADER
-		m.set_shader_parameter("mode", 0)
-		m.set_shader_parameter("color", RhythmSession.LANE_COLORS[lane])
-		m.set_shader_parameter("amount", 0.45)
-		s.material_override = m
-		s.position = Vector3(_lane_x(lane), 0.012, (NEAR - LENGTH) * 0.5)
-		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_world.add_child(s)
 
 	# Beat lines.
 	var beat_mesh := QuadMesh.new()
-	beat_mesh.size = Vector2(5.0 * LANE_W, 0.07)
+	beat_mesh.size = Vector2(5.0 * LANE_W, 0.05)
 	beat_mesh.orientation = PlaneMesh.FACE_Y
 	var bmm := MultiMesh.new()
 	bmm.transform_format = MultiMesh.TRANSFORM_3D
@@ -222,6 +212,7 @@ func _build_world() -> void:
 	bm.shader = GLOW_SHADER
 	bm.set_shader_parameter("mode", 1)
 	bm.set_shader_parameter("color", Color(1, 1, 1))
+	bm.set_shader_parameter("amount", 0.55)
 	_beats.material_override = bm
 	_beats.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_world.add_child(_beats)
@@ -245,11 +236,15 @@ func _build_world() -> void:
 	# Hit line.
 	var hl := MeshInstance3D.new()
 	var hq := QuadMesh.new()
-	hq.size = Vector2(5.0 * LANE_W + 0.52, 0.24)
+	hq.size = Vector2(5.0 * LANE_W + 0.24, 0.07)
 	hq.orientation = PlaneMesh.FACE_Y
 	hl.mesh = hq
 	_hitline_mat = ShaderMaterial.new()
-	_hitline_mat.shader = HITLINE_SHADER
+	_hitline_mat.shader = GLOW_SHADER
+	_hitline_mat.set_shader_parameter("mode", 4)
+	_hitline_mat.set_shader_parameter("color", Color(1, 1, 1))
+	_hitline_mat.set_shader_parameter("amount", 0.55)
+	hl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hl.material_override = _hitline_mat
 	hl.position = Vector3(0, 0.015, 0)
 	_world.add_child(hl)
@@ -383,24 +378,20 @@ static func _spark_texture() -> Texture2D:
 
 func _set_surface(s: Dictionary) -> void:
 	_road_mat = ShaderMaterial.new()
-	if str(s.get("style", 0)) == "pitch":
-		_road_mat.shader = PITCH_SHADER
-	else:
-		_road_mat.shader = ROAD_SHADER
-		_road_mat.set_shader_parameter("style", int(s.get("style", 0)))
-		_road_mat.set_shader_parameter("asphalt_tint", s.get("asphalt_tint", Color.WHITE))
-		_road_mat.set_shader_parameter("asphalt_gain", float(s.get("asphalt_gain", 1.0)))
-		_road_mat.set_shader_parameter("hazard", s.get("hazard", Color(1.0, 0.78, 0.1)))
-		_road_mat.set_shader_parameter("hazard_b", s.get("hazard_b", Color(0.05, 0.05, 0.05)))
-		_road_mat.set_shader_parameter("lane_width", 5.0 * LANE_W * ROAD_M / 5.0)
-		_road_mat.set_shader_parameter("dash_length", 2.6)
-		_road_mat.set_shader_parameter("edge_inset", 0.45)
-		_road_mat.set_shader_parameter("line_width", 0.22)
-		RoadPath.set_detail(_road_mat)
-	var kerb: Color = s.get("kerb", Color(0.92, 0.32, 0.14))
-	for m in _kerb_mats:
-		m.set_shader_parameter("color_b", kerb)
-		m.set_shader_parameter("glow_color", kerb.lerp(Color(1, 0.6, 0.2), 0.4))
+	_road_mat.shader = NECK_SHADER
+	_road_mat.render_priority = -1
+	var lane_cols := PackedColorArray()
+	for c in RhythmSession.LANE_COLORS:
+		lane_cols.append(c)
+	_road_mat.set_shader_parameter("lane_colors", lane_cols)
+	_road_mat.set_shader_parameter("tint", s.get("tint", Color(0.5, 0.5, 0.5)))
+	var img: Texture2D = s.get("image", null)
+	_road_mat.set_shader_parameter("has_image", img != null)
+	if img:
+		_road_mat.set_shader_parameter("image", img)
+		# One copy of the picture covers the road's width at its own shape.
+		var aspect := float(img.get_height()) / maxf(img.get_width(), 1.0)
+		_road_mat.set_shader_parameter("image_metres", 5.0 * LANE_W * ROAD_M * aspect)
 
 
 # --- Every frame ---------------------------------------------------------------
@@ -409,15 +400,20 @@ func _process(delta: float) -> void:
 	_fit_viewport()   # cheap; catches window resizes and the first layout
 	var scroll := now * speed
 	_update_road(scroll)
-	for m in _kerb_mats:
-		m.set_shader_parameter("scroll", scroll)
-		m.set_shader_parameter("glow", _glow + (1.4 if _boost_on else 0.0))
-		m.set_shader_parameter("glow_color", Color(0.4, 0.85, 1.0) if _boost_on else (m.get_shader_parameter("color_b") as Color).lerp(Color(1, 0.6, 0.2), 0.4))
 	_boost_amount = move_toward(_boost_amount, 1.0 if _boost_on else 0.0, delta * 3.0)
-	_boost_mat.set_shader_parameter("amount", _boost_amount)
+	var beat := 0.0
+	if chart and chart.bpm > 0.0:
+		var period := 60.0 / chart.bpm
+		beat = pow(1.0 - fposmod(now - chart.first_beat, period) / period, 4.0)
+	for m in _rail_mats:
+		m.set_shader_parameter("glow", _glow + _boost_amount * 0.6)
+		m.set_shader_parameter("beat", beat)
+		m.set_shader_parameter("line_color", RAIL_COLOR.lerp(BOOST_COLOR, _boost_amount))
+	_road_mat.set_shader_parameter("hit_m", scroll * ROAD_M)
+	_road_mat.set_shader_parameter("boost", _boost_amount * 0.6)
+	_boost_mat.set_shader_parameter("amount", _boost_amount * 0.7)
 	_boost_mat.set_shader_parameter("scroll", scroll * 4.0)
-	_hitline_mat.set_shader_parameter("flash", _boost_amount * 0.6)
-	_hitline_mat.set_shader_parameter("flash_color", Color(0.3, 0.75, 1.0))
+	_hitline_mat.set_shader_parameter("color", Color.WHITE.lerp(BOOST_COLOR, _boost_amount))
 	_gem_mat.set_shader_parameter("time", now)
 	for lane in RhythmChart.LANES:
 		var down := held[lane] != 0

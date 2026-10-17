@@ -212,15 +212,15 @@ func _test_boost() -> void:
 
 func _test_surfaces() -> void:
 	var race := RhythmSurface.for_song("race")
-	_check(int(race.style) == 0 and race.asphalt_tint is Color, "surface: Good Disasters is Backyard Canyon's asphalt")
-	_check(int(RhythmSurface.for_song("stadium").style) == 4, "surface: Dirt Stadium is packed dirt")
-	_check(str(RhythmSurface.for_song("sc_trinity_stadium").style) == "pitch", "surface: WheelBall songs are a pitch")
+	_check(str(race.family) == "asphalt" and race.tint is Color and str(race.get("from", "")) == "backyard_canyon", "surface: Good Disasters has Backyard Canyon's asphalt tint")
+	_check(str(RhythmSurface.for_song("stadium").family) == "dirt", "surface: Dirt Stadium's highway is tinted like dirt")
+	_check(str(RhythmSurface.for_song("sc_trinity_stadium").family) == "grass", "surface: WheelBall songs are tinted like the pitch")
 	var missing := []
 	for id in RhythmSession.song_ids():
 		var s := RhythmSurface.for_song(id)
-		if not s.has("style") or not (s.kerb is Color):
+		if not (s.tint is Color) or not s.has("image"):
 			missing.append(id)
-	_check(missing.is_empty(), "surface: every song has a highway surface " + str(missing))
+	_check(missing.is_empty(), "surface: every song has a highway look " + str(missing))
 
 
 func _test_footage() -> void:

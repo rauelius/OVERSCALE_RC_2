@@ -43,5 +43,8 @@ void fragment() {
 	} else {
 		a = amount;
 	}
-	ALBEDO = c * a;
+	// (Colour and alpha separately: the highway's view is transparent, and
+	// writing full alpha where nothing glows left black patches past its edges.)
+	ALBEDO = c;
+	ALPHA = clamp(a, 0.0, 1.0);
 }
