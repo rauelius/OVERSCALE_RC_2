@@ -15,9 +15,8 @@ extends Control
 ##
 ## Controls: up / down choose a song; left / right the difficulty; A or
 ## Enter plays; Y or C calibrates; Back or Esc goes to the main menu. The
-## charting tool (X) is a dev tool (editor, or a build run with `-- --dev`);
-## "Record a WheelBall match" also shows in Early Access for now (Oct 17;
-## take it out before release).
+## charting tool (X) and "Record a WheelBall match" are dev tools (editor,
+## or a build run with `-- --dev`; Rauel, Oct 17).
 
 const RECORD_WHEELBALL := "res://scenes/rhythm/record_wheelball.tscn"
 const BattleSelect := preload("res://scripts/battle/battle_select.gd")
@@ -259,7 +258,7 @@ func _build_panel() -> void:
 	_calibrate = _small_button(row, "Calibrate timing  (%+d ms)" % int(RhythmSave.offset_ms()), _calibrate_timing)
 	if RhythmSession.is_dev():
 		_small_button(row, "Charting tool", _charting_tool)
-	if (RhythmSession.is_dev() or not Edition.is_demo()) and ResourceLoader.exists(RECORD_WHEELBALL):
+	if RhythmSession.is_dev() and ResourceLoader.exists(RECORD_WHEELBALL):
 		_small_button(row, "Record a WheelBall match", func(): _leave(RECORD_WHEELBALL))
 
 

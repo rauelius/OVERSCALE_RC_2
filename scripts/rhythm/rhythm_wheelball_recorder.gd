@@ -1,10 +1,9 @@
 extends Node
 ## Music Mode: records a WheelBall match you play, for the footage behind
-## the highway on WheelBall songs (Oct 17, 2026; a dev tool: take its menu
-## button out before release).
+## the highway on WheelBall songs (Oct 17, 2026; a dev tool).
 ##
-## Music Mode menu > "Record a WheelBall match" (in the editor and, for now,
-## the Early Access build, not the Demo; scenes/rhythm/record_wheelball.tscn).
+## Music Mode menu > "Record a WheelBall match" (in the editor or a --dev
+## build only; scenes/rhythm/record_wheelball.tscn).
 ## It starts a normal WheelBall match in Trinity Stadium with your selected
 ## driver and car, and records every car and the ball as
 ## motion (not video) while you play. Nothing in WheelBall itself changes.

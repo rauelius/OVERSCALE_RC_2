@@ -140,6 +140,10 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 		if is_instance_valid(c):
 			c.set_physics_process(false)
 			c.controls_enabled = false
+			# (Moved every frame by the replay, not on physics ticks: physics
+			# interpolation off, or each frame's pose is blended with a stale
+			# one and the cars jitter; Rauel, Oct 17.)
+			c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 			for ch in c.get_children():
 				if ch.has_method("_physics_process") and not (ch is Camera3D):
 					ch.set_physics_process(false)
@@ -620,6 +624,8 @@ func _finish() -> void:
 		for c in cars:
 			if is_instance_valid(c):
 				set_car_bus(c, "SFX" if not c in _shown_cars else BUS_HIDDEN)
+				c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+				c.reset_physics_interpolation()
 		for c in _shown_cars:
 			if is_instance_valid(c):
 				c.visible = false   # (gone again: the results show the empty track)
