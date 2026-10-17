@@ -188,6 +188,20 @@ func clock_stop() -> void:
 
 ## The song's track with its recorded race, behind the highway.
 func _build_footage() -> void:
+	# WheelBall songs: a recorded match in the arena (Oct 17).
+	var match_path := RhythmStage.wheelball_match_for(chart.song)
+	if match_path != "":
+		var mf := RhythmFootage.load_file(match_path)
+		var arena := RhythmStage.load_wheelball_arena() if mf else null
+		if arena:
+			stage_track = match_path.get_file().get_basename()
+			add_child(arena)
+			coverage = RhythmBallCoverage.new()
+			coverage.name = "Coverage"
+			add_child(coverage)
+			coverage.setup(arena, mf, chart)
+			_backdrop.visible = false
+			return
 	stage_track = RhythmStage.track_for(chart.song)
 	if stage_track == "":
 		return

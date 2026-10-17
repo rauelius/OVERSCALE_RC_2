@@ -4,8 +4,10 @@ extends RefCounted
 ##
 ## Racing songs: their own track (from assets/rhythm/surfaces.json, which
 ## knows each track's song). Basher Park and menu songs: a racing track
-## picked from the song's name (the same one every time). Battlesville and
-## WheelBall songs use a racing track too until their arenas get footage
+## picked from the song's name (the same one every time). WheelBall songs:
+## a recorded match in Trinity Stadium (Oct 17: tools/rhythm/
+## record_wheelball.tscn, Rauel playing or the AI), when there is one.
+## Battlesville songs use a racing track until their arenas get footage
 ## (job 3).
 ##
 ## The track scene loads without its race: the race manager, the player's
@@ -13,6 +15,12 @@ extends RefCounted
 ## it enters the tree, so only the place itself is left.
 
 const STRIP := ["RaceManager", "Car", "Ghost", "ChaseCamera", "HUD", "RaceHUD", "Ambience"]
+## WheelBall: recorded matches (assets/rhythm/footage/wheelball_*.footage,
+## next to the tracks' so the exports already take them; no track is called
+## that) and the arena they're played back in (without its match manager,
+## which would start a real match).
+const WHEELBALL_PREFIX := "wheelball_"
+const WHEELBALL_ARENA := "res://scenes/soccar/trinity.tscn"
 
 
 ## Tracks that have recorded footage and are in this build, sorted.
@@ -49,4 +57,43 @@ static func load_world(track_id: String) -> Node3D:
 		if node:
 			world.remove_child(node)
 			node.free()
+	return world
+
+
+## Recorded WheelBall matches in this build, sorted (paths).
+static func wheelball_matches() -> Array:
+	var out := []
+	if DirAccess.dir_exists_absolute(RhythmFootage.DIR) and ResourceLoader.exists(WHEELBALL_ARENA):
+		for f in DirAccess.get_files_at(RhythmFootage.DIR):
+			if f.begins_with(WHEELBALL_PREFIX) and f.ends_with(".footage"):
+				out.append(RhythmFootage.DIR + f)
+	out.sort()
+	return out
+
+
+## The recorded match for a WheelBall song ("" if it isn't one, or there's
+## none): the same one every time for a song.
+static func wheelball_match_for(song_id: String) -> String:
+	if not song_id.begins_with("sc_"):
+		return ""
+	var have := wheelball_matches()
+	if have.is_empty():
+		return ""
+	return str(have[absi(song_id.hash()) % have.size()])
+
+
+## Trinity Stadium without its match (null if it won't load). The goals'
+## rounded insides and the upper goals are built here, as the match manager
+## builds them when a real match starts.
+static func load_wheelball_arena() -> Node3D:
+	if not ResourceLoader.exists(WHEELBALL_ARENA):
+		return null
+	var world := (load(WHEELBALL_ARENA) as PackedScene).instantiate() as Node3D
+	var m := world.get_node_or_null("SocManager")
+	if m:
+		world.remove_child(m)
+		m.free()
+	SocField.add_goal_transitions(world)
+	SocField.round_goal_interiors(world)
+	SocField.add_upper_goals(world)
 	return world

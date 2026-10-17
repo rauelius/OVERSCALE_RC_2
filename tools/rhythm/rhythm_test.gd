@@ -29,6 +29,7 @@ func _init() -> void:
 	_test_boost()
 	_test_surfaces()
 	await _test_footage()
+	await _test_wheelball()
 	await _test_scenes()
 	print("rhythm_test: ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails else 0)
@@ -275,6 +276,57 @@ func _test_footage() -> void:
 	_check(kinds.size() >= 3, "footage: at least 3 kinds of shot %s" % str(kinds.keys()))
 	print("INFO cuts off the beat (jumps, lost sight, respawns): %d of %d" % [off_beat, cuts.size()])
 	_check(cov._rig._shot != null and (absf(cov._rig._shot.screen_position.x - 0.5) > 0.2), "footage: the car is framed beside the highway")
+	cov.queue_free()
+	world.queue_free()
+	await process_frame
+
+
+## WheelBall songs (Oct 17): a recorded match in Trinity Stadium.
+func _test_wheelball() -> void:
+	var path := RhythmStage.wheelball_match_for("sc_trinity_stadium")
+	_check(path != "", "wheelball: a recorded match for WheelBall songs (%d)" % RhythmStage.wheelball_matches().size())
+	_check(RhythmStage.wheelball_match_for("race") == "", "wheelball: only WheelBall songs get one")
+	_check(not "wheelball_ai_3v3" in RhythmStage.tracks_with_footage(), "wheelball: matches aren't taken for racing tracks")
+	if path == "":
+		return
+	var f := RhythmFootage.load_file(path)
+	var balls := 0
+	for c in f.cars:
+		if c.ball:
+			balls += 1
+	_check(f != null and balls == 1 and f.cars.back().ball and f.cars.size() >= 3, "wheelball: cars, then the ball, with teams")
+	var world := RhythmStage.load_wheelball_arena()
+	_check(world != null and world.get_node_or_null("SocManager") == null, "wheelball: the arena loads without a match")
+	if world == null:
+		return
+	root.add_child(world)
+	var cov := RhythmBallCoverage.new()
+	root.add_child(cov)
+	var chart := RhythmChart.load_song("sc_trinity_stadium")
+	cov.setup(world, f, chart)
+	_check(cov.cars.size() == f.cars.size() - 1 and cov.ball != null and cov.ball.collision_layer == 0, "wheelball: display cars and a ball (no collisions)")
+	var goals: Array = f.meta.get("goals", [])
+	var t := -2.0
+	var shown_goals := 0
+	var hidden_seen := false
+	while t < minf(f.length(), 200.0):
+		cov.update(t, 1.0 / 30.0)
+		for g in goals:
+			if absf(float(g[0]) - t) < 0.5 / 30.0 + 0.001 and cov._shot == "goalcam":
+				shown_goals += 1
+		if not cov.ball.visible:
+			hidden_seen = true
+		t += 1.0 / 30.0
+		await process_frame
+	var kinds := {}
+	for sh in cov.shots_used:
+		kinds[str(sh).split("@")[0]] = true
+	var goals_in := goals.filter(func(g): return float(g[0]) < 200.0).size()
+	print("INFO wheelball shots: %d, kinds %s, goals filmed from the net %d of %d" % [cov.shots_used.size(), str(kinds.keys()), shown_goals, goals_in])
+	_check(cov.shots_used.size() >= 25, "wheelball: the camera cuts %d times in 200 s" % cov.shots_used.size())
+	_check(kinds.has("ballcam") and kinds.has("broadcast") and kinds.has("kickoff"), "wheelball: ball cam, broadcast and kickoff shots")
+	_check(goals_in == 0 or shown_goals >= goals_in - 1, "wheelball: goals filmed from the net")
+	_check(goals_in == 0 or hidden_seen, "wheelball: the ball hides in the net after a goal")
 	cov.queue_free()
 	world.queue_free()
 	await process_frame
