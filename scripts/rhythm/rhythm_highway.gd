@@ -83,6 +83,12 @@ func _ready() -> void:
 	viewport.own_world_3d = true
 	viewport.msaa_3d = Viewport.MSAA_4X
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# Everything in here moves every frame, not on physics ticks, so the
+	# project's physics interpolation must stay off: with it on, notes that
+	# changed places in the MultiMesh (after a hit) were drawn blended between
+	# their old and new spots for a frame, flashing ghost notes on the
+	# highway (Rauel's Oct 16 video).
+	viewport.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(viewport)
 	_picture = TextureRect.new()
 	_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

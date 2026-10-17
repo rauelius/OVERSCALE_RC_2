@@ -52,6 +52,9 @@ func setup(world: Node3D, f: RhythmFootage, c: RhythmChart) -> void:
 		car.bot = true
 		car.controls_enabled = false
 		car.name = "FootageCar%d" % i
+		# (Moved every frame by the song clock, like the camera, so no physics
+		# interpolation: it would blend each frame's pose with a stale one.)
+		car.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		world.add_child(car)
 		car.set_physics_process(false)
 		for ch in car.get_children():

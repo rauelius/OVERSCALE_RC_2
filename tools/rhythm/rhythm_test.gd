@@ -248,6 +248,7 @@ func _test_footage() -> void:
 	var foot := RhythmFootage.load_track(str(tracks[0]))
 	cov.setup(world, foot, chart)
 	_check(cov.cars.size() == foot.cars.size() and not cov.cars[0].is_physics_processing(), "footage: display cars spawned, physics off")
+	_check(not cov.cars[0].is_physics_interpolated(), "footage: display cars not physics-interpolated (moved every frame)")
 	var flen := foot.length()
 	_check(is_equal_approx(cov.footage_time(-2.0), 0.0) and is_equal_approx(cov.footage_time(10.0), 10.0), "footage: the race starts with the song")
 	var wrapped := cov.footage_time(flen + 5.0)
@@ -298,6 +299,7 @@ func _test_scenes() -> void:
 				var hw := node.get("_highway") as RhythmHighway
 				_check(hw != null and hw.viewport != null and hw.viewport.size.x > 0, "game: 3D highway in its own viewport")
 				_check(hw != null and hw._gems.multimesh.visible_instance_count >= 0 and node.find_children("*", "Skeleton3D", true, false).is_empty(), "game: no driver on stage (Oct 16)")
+				_check(hw != null and not hw._gems.is_physics_interpolated() and not hw._frets[0].is_physics_interpolated(), "game: highway not physics-interpolated (no ghost notes, Oct 17)")
 				_check(node.get("coverage") != null and node.get("stage_track") != "", "game: racing footage behind the highway (%s)" % node.get("stage_track"))
 				var pos := hw.fret_screen_pos(0) if hw else Vector2.ZERO
 				var low := pos.y / maxf(hw.size.y, 1.0) if hw else 0.0
