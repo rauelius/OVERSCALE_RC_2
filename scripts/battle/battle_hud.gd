@@ -43,6 +43,11 @@ var _target: Control
 var _target_name: Label
 var _target_bar: ProgressBar
 var _target_hp: Label
+## The driver's face portrait, bottom left (Oct 17; scripts/battle/battle_face_hud.gd).
+const FACE := preload("res://scripts/battle/battle_face_hud.gd")
+const FACE_WIDTH := 300.0
+var face: FACE
+var _bl: Control
 
 
 func _ready() -> void:
@@ -88,6 +93,13 @@ func _ready() -> void:
 	bl.offset_top = -150
 	bl.offset_left = 24
 	_meters.add_child(bl)
+	_bl = bl
+	# The face portrait in the corner; lives and health move right of it.
+	face = FACE.new()
+	face.name = "Face"
+	face.width = FACE_WIDTH
+	_meters.add_child(face)
+	face.visible = false
 	_lives = PRUI.label(bl, "", 24, "display", Color(1, 0.6, 0.55))
 	_lives.position = Vector2(4, 0)
 	PRUI.panel(bl, Rect2(0, 36, 460, 64), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
@@ -187,6 +199,8 @@ func _ready() -> void:
 	elif role == "player":
 		_feed.visible = false
 		_hint.visible = false
+	if rig:
+		watch(rig)   # (watched before the HUD was in the tree)
 
 
 func _bar(parent: Control, r: Rect2, col: Color) -> ProgressBar:
@@ -208,15 +222,61 @@ func _bar(parent: Control, r: Rect2, col: Color) -> ProgressBar:
 
 
 func watch(r: BattleRig) -> void:
-	if rig and is_instance_valid(rig) and rig.damaged.is_connected(_on_damaged):
-		rig.damaged.disconnect(_on_damaged)
+	if rig and is_instance_valid(rig):
+		if rig.damaged.is_connected(_on_damaged):
+			rig.damaged.disconnect(_on_damaged)
+		if rig.wrecked_by.is_connected(_on_wrecked):
+			rig.wrecked_by.disconnect(_on_wrecked)
+		if rig.picked_up.is_connected(_on_picked_up):
+			rig.picked_up.disconnect(_on_picked_up)
 	rig = r
 	if rig and not rig.damaged.is_connected(_on_damaged):
 		rig.damaged.connect(_on_damaged)
+		rig.wrecked_by.connect(_on_wrecked)
+		rig.picked_up.connect(_on_picked_up)
+	if face and rig and rig.car:
+		face.set_character(rig.car.driver_id)
+		if rig.wrecked:
+			face.lost_life()
+		_bl.offset_left = FACE_WIDTH - 6.0 if face.has_face() else 24.0
 
 
 func _on_damaged(amount: float, _by: Node) -> void:
 	_flash.color.a = clampf(0.12 + amount * 0.012, 0.12, 0.4)
+	if face and face.visible:
+		face.got_hit(amount)
+
+
+func _on_wrecked(_by: Node, _source: String) -> void:
+	if face and face.visible:
+		face.lost_life()
+
+
+func _on_picked_up(kind: String) -> void:
+	if face and face.visible:
+		face.picked_up(kind)
+
+
+## The manager's calls: this player's shot landed, the match is won or lost,
+## back in after a wreck.
+func face_hit_enemy(amount: float) -> void:
+	if face and face.visible:
+		face.hit_enemy(amount)
+
+
+func face_won() -> void:
+	if face and face.visible:
+		face.won()
+
+
+func face_lost_match() -> void:
+	if face and face.visible:
+		face.lost_match()
+
+
+func face_back_in() -> void:
+	if face and face.visible:
+		face.back_in()
 
 
 func set_left(n: int) -> void:

@@ -193,6 +193,7 @@ func _build_car(i: int, is_human: bool, d: Dictionary, xf: Transform3D, lives: i
 		# (Two players: the two of you against the AI.)
 		rig.team = (0 if is_human else 1) if people == 2 else (0 if i % 2 == 0 else 1)
 	rig.wrecked_by.connect(_on_wrecked.bind(c))
+	rig.damaged.connect(_on_damaged.bind(c))
 	rig.special_fired.connect(func(n): _on_special(c, n))
 	if c.bot:
 		var ai := BattleAI.new()
@@ -413,6 +414,29 @@ func _on_wrecked(by: Node, source: String, c: RCCar) -> void:
 		_finish(left)
 
 
+## A hit landed: the attacker's face reacts (their HUD, if they're a player).
+func _on_damaged(amount: float, by: Node, c: RCCar) -> void:
+	if over or by == null or by == c or not (by is RCCar):
+		return
+	var h := _hud_of(by as RCCar)
+	if h:
+		h.face_hit_enemy(amount)
+
+
+## The match is over: every player's face shows the win or the loss.
+func _faces_result(won_by: Callable) -> void:
+	for c in cars:
+		if not c.is_in_group("human_cars"):
+			continue
+		var h := _hud_of(c)
+		if h == null:
+			continue
+		if won_by.call(c):
+			h.face_won()
+		else:
+			h.face_lost_match()
+
+
 ## Back in for the next life at the spawn furthest from trouble.
 func _revive(c: RCCar) -> void:
 	var rig := c.battle as BattleRig
@@ -434,6 +458,7 @@ func _revive(c: RCCar) -> void:
 	var h := _hud_of(c)
 	if h:
 		h.message("BACK IN!", "", PRUI.ORANGE, 1.0)
+		h.face_back_in()
 
 
 func _update_left() -> void:
@@ -494,6 +519,17 @@ func _finish(alive: Array[RCCar]) -> void:
 		_play("finish_win" if won else "finish", -2.0)
 		if won and not autopilot:
 			_record_win()
+	_faces_result(func(c: RCCar) -> bool: return _won(c))
+
+
+## Whether `c` is on the winning side (the winner, or the winner's team).
+func _won(c: RCCar) -> bool:
+	if winner == null:
+		return false
+	if c == winner:
+		return true
+	var wt := (winner.battle as BattleRig).team
+	return match_mode == "teams" and wt >= 0 and (c.battle as BattleRig).team == wt
 
 
 ## The Connecticut Tour: the level's won (every enemy out) or lost (you're
@@ -509,6 +545,7 @@ func end_tour(won: bool, text: String, sub_text := "") -> void:
 	result = "win" if won else "lose"
 	winner = player if won else null
 	hud.message(text, sub_text, PRUI.ORANGE if won else Color(1, 0.35, 0.25), 3.0)
+	_faces_result(func(c: RCCar) -> bool: return won)
 	_play("finish_win" if won else "finish", -2.0)
 
 
@@ -642,6 +679,19 @@ func _results() -> void:
 	var out := PRUI.menu_button(row, "Battlesville", 280.0)
 	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/battle_select.tscn"))
 	again.grab_focus()
+	# The winner's face, bottom left, on its victory pose (Oct 17). A draw:
+	# yours, on the lost-a-life face.
+	var who: RCCar = winner if result != "draw" and winner != null else (player if humans == 1 else null)
+	if who and BattleHUD.FACE.has_art(who.driver_id):
+		var f := BattleHUD.FACE.new()
+		f.name = "ResultFace"
+		f.width = 320.0
+		_overlay.add_child(f)
+		f.set_character(who.driver_id)
+		if who == winner:
+			f.won()
+		else:
+			f.lost_match()
 
 
 func _pause_menu() -> void:

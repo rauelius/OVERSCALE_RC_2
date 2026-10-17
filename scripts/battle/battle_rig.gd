@@ -24,6 +24,8 @@ extends Node
 signal damaged(amount: float, by: Node)
 signal wrecked_by(by: Node, source: String)
 signal special_fired(name: String)
+## A pickup was collected (BattlePickup): "health", "turbo", "weapon" or "special".
+signal picked_up(kind: String)
 
 const WEAPONS := ["missile", "homing", "mine", "rear", "ricochet"]
 const NAMES := {"missile": "MISSILE", "homing": "HOMING ROCKET", "mine": "MINE", "rear": "REAR MISSILE", "ricochet": "RICOCHET MISSILE"}

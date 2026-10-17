@@ -128,6 +128,8 @@ func _on_body(b: Node) -> void:
 			if float(rig.get("special")) >= 100.0:
 				return
 			rig.call("add_special", 12.5)
+	if rig.has_signal("picked_up"):
+		rig.emit_signal("picked_up", kind)
 	_wait = float(RESPAWN[kind])
 	_model.visible = false
 	Weapons.play_at(get_parent(), global_position, "item_pickup", -2.0)
