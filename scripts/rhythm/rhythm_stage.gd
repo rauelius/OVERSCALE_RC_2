@@ -5,7 +5,7 @@ extends RefCounted
 ## Racing songs: their own track (from assets/rhythm/surfaces.json, which
 ## knows each track's song). Basher Park and menu songs: a racing track
 ## picked from the song's name (the same one every time). WheelBall songs:
-## a recorded match in Trinity Stadium (Oct 17: tools/rhythm/
+## a recorded match in Trinity Stadium (Oct 17: scenes/rhythm/
 ## record_wheelball.tscn, Rauel playing or the AI), when there is one.
 ## Battlesville songs use a racing track until their arenas get footage
 ## (job 3).

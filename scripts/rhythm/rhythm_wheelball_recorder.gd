@@ -1,17 +1,19 @@
 extends Node
 ## Music Mode: records a WheelBall match you play, for the footage behind
-## the highway on WheelBall songs (Oct 17, 2026; dev tool, not in the game).
+## the highway on WheelBall songs (Oct 17, 2026; a dev tool: take its menu
+## button out before release).
 ##
-## Music Mode menu > "Record a WheelBall match" (in the editor or a --dev
-## build), or open tools/rhythm/record_wheelball.tscn and press F6. It starts a normal WheelBall match in Trinity Stadium with
-## your selected driver and car, and records every car and the ball as
+## Music Mode menu > "Record a WheelBall match" (in the editor and, for now,
+## the Early Access build, not the Demo; scenes/rhythm/record_wheelball.tscn).
+## It starts a normal WheelBall match in Trinity Stadium with your selected
+## driver and car, and records every car and the ball as
 ## motion (not video) while you play. Nothing in WheelBall itself changes.
 ##
 ## Saved to user://rhythm_recordings/wheelball_<date>_<time>.footage:
 ##   every 30 s while you play, at full time, and when you leave the match
 ##   (pause > quit, Rematch, closing the window). F8 opens the folder.
-## Then attach the file in the Claude chat (or copy it to
-## assets/rhythm/footage/).
+## Then attach the file in the Claude chat (it goes in
+## assets/rhythm/footage/ as wheelball_<name>.footage).
 ##
 ## Same layout as tools/rhythm/record_laps.gd (RaceReplay.STRIDE, 15 a
 ## second, quantized, zstd), with WheelBall extras in the header: "mode":

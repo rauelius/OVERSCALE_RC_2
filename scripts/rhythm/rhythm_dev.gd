@@ -3,10 +3,11 @@ extends Control
 ## Reached from Settings > Music Mode on the main menu, in every build (Demo,
 ## Early Access and dev; Rauel, Oct 13), or from the editor: open
 ## scenes/rhythm/rhythm_dev.tscn and press F6 (Run Current Scene).
-## The charting tool and "Record a WheelBall match" are dev tools: they only
-## show in the editor or a build run with `-- --dev`, like the Test Arena.
+## The charting tool is a dev tool: it only shows in the editor or a build
+## run with `-- --dev`, like the Test Arena. "Record a WheelBall match" also
+## shows in Early Access for now (Oct 17; take it out before release).
 
-const RECORD_WHEELBALL := "res://tools/rhythm/record_wheelball.tscn"
+const RECORD_WHEELBALL := "res://scenes/rhythm/record_wheelball.tscn"
 
 var _songs: OptionButton
 var _ids: Array = []
@@ -55,11 +56,12 @@ func _ready() -> void:
 		PRUI.menu_button(col, "Charting tool", 520).pressed.connect(func():
 			RhythmSession.song_id = _selected()
 			get_tree().change_scene_to_file(RhythmSession.EDITOR_SCENE))
-		# (Oct 17: play a WheelBall match and it's recorded as footage for
-		# the WheelBall songs; tools/rhythm/record_wheelball.gd.)
-		if ResourceLoader.exists(RECORD_WHEELBALL):
-			PRUI.menu_button(col, "Record a WheelBall match", 520).pressed.connect(
-				func(): get_tree().change_scene_to_file(RECORD_WHEELBALL))
+	# (Oct 17: play a WheelBall match and it's recorded as footage for the
+	# WheelBall songs; rhythm_wheelball_recorder.gd. Also in the Early Access
+	# build so Rauel can record from a download; TAKE OUT before release.)
+	if (RhythmSession.is_dev() or not Edition.is_demo()) and ResourceLoader.exists(RECORD_WHEELBALL):
+		PRUI.menu_button(col, "Record a WheelBall match", 520).pressed.connect(
+			func(): get_tree().change_scene_to_file(RECORD_WHEELBALL))
 	PRUI.menu_button(col, "Main menu", 520).pressed.connect(
 		func(): get_tree().change_scene_to_file(RhythmSession.MAIN_MENU))
 

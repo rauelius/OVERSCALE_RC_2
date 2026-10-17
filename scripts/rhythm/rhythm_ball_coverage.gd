@@ -1,7 +1,7 @@
 class_name RhythmBallCoverage
 extends RhythmCoverage
 ## WheelBall songs' footage (Oct 17, 2026): a recorded match (Rauel playing,
-## or the AI; tools/rhythm/record_wheelball.tscn) played back in Trinity
+## or the AI; scenes/rhythm/record_wheelball.tscn) played back in Trinity
 ## Stadium behind the highway, filmed like a match on TV:
 ## - kickoff: high over the centre while the teams line up;
 ## - ball cam: behind a car, looking at the ball (the game's own view);
@@ -13,7 +13,7 @@ extends RhythmCoverage
 ## Everything else (song clock, cuts on bar lines, framing beside the
 ## highway, looping) is RhythmCoverage's.
 ##
-## The recording's last entry is the ball ("ball": true; record_wheelball
+## The recording's last entry is the ball ("ball": true; the recorder
 ## writes it last), so the cars keep their indices.
 
 const F_HIDDEN := 32
