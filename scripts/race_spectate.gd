@@ -303,6 +303,11 @@ func _next_shot() -> void:
 		kind = "low"
 	if watching.is_grinding and kind != "chase":
 		kind = "low"
+	var spot = null
+	if kind == "trackside":
+		spot = _trackside_spot(9.0, 2.4)
+		if spot == null:
+			kind = "low"   # (no clear spot down the road: something else than another chase)
 	if kind == "low":
 		var side := _low_side()
 		if side == 0.0:
@@ -335,20 +340,16 @@ func _next_shot() -> void:
 			_rig.framing_targets = [rival]
 			s.start_fov = 55.0
 		"trackside":
-			var spot = _trackside_spot(9.0, 2.4)
-			if spot != null:
-				_mark.global_position = spot
-				_rig.target = _mark
-				_rig.aim_target = watching
-				s = _shot_base("Trackside", 4.5)
-				s.relative_to_target = false
-				s.start_offset = Vector3.ZERO
-				s.aim_offset = Vector3.ZERO
-				s.start_fov = 50.0
-				s.end_fov = 38.0
-				s.easing = CinematicShot.Easing.LINEAR
-			else:
-				kind = "chase"
+			_mark.global_position = spot
+			_rig.target = _mark
+			_rig.aim_target = watching
+			s = _shot_base("Trackside", 4.5)
+			s.relative_to_target = false
+			s.start_offset = Vector3.ZERO
+			s.aim_offset = Vector3.ZERO
+			s.start_fov = 50.0
+			s.end_fov = 38.0
+			s.easing = CinematicShot.Easing.LINEAR
 	if s == null:
 		kind = "chase"
 		s = _shot_base("Chase", 6.0)
