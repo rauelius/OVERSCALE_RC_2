@@ -26,7 +26,7 @@ func _ready() -> void:
 	_space(60)
 	_section("Created, designed and directed by", ["Rauel Crespo"])
 	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and WheelBall design docs"])
-	_section("Cars", ["Amelia's Bee Mobile, Anthony's Fix-n-Go, Olivia's Faxduntkare, Tyrone's Childish Typhoon and Wilson's Olfuddud: original models made with ChatGPT, directed by Rauel Crespo", "Casandra's Shot Caller, Chase's Silver Striker, Noah's Bungler, Samantha's Velvet Assassin, Snakes' Sneak Trick, Tabitha's Silent Knight and Vincenzo's Top Dollar: original models made by Claude (Anthropic), directed by Rauel Crespo","RC chassis, suspension and wheels: built for the game"])
+	_section("Cars", ["Amelia's Bee Mobile, Anthony's Fix-N-Go, Olivia's FaxDuntKare, Tyrone's Childish Typhoon and Wilson's Olfuddud: original models made with ChatGPT, directed by Rauel Crespo", "Casandra's Shot Caller, Chase's Silver Striker, Noah's Bungler, Samantha's Velvet Assassin, Snakes' Sneak Trick, Tabitha's Silent Knight and Vincenzo's Top Dollar: original models made by Claude (Anthropic), directed by Rauel Crespo","RC chassis, suspension and wheels: built for the game"])
 	_section("Concept art direction", ["Rauel Crespo"])
 	_section("Engine sounds", ["Recorded by Rauel from local cars"])
 	_section("Voices", ["Race announcer: Kenney Voiceover Pack (CC0)"])
@@ -68,7 +68,7 @@ func _ready() -> void:
 		"Logos, driver portraits, track thumbnails and menu art: ChatGPT image generation, directed by Rauel Crespo",
 		"Falcon Field's flying fortress model: ChatGPT",
 		"Driver 3D models (in the garage): ChatGPT, built from MakeHuman (CC0), directed by Rauel Crespo",
-		"Driver car models: ChatGPT and Claude (Anthropic), from Rauel Crespo's concepts (Bee Mobile, Fix-n-Go, Shot Caller, Silver Striker, Bungler, Faxduntkare, Velvet Assassin, Sneak Trick, Silent Knight, Childish Typhoon, Top Dollar, Olfuddud)",
+		"Driver car models: ChatGPT and Claude (Anthropic), from Rauel Crespo's concepts (Bee Mobile, Fix-N-Go, Shot Caller, Silver Striker, Bungler, FaxDuntKare, Velvet Assassin, Sneak Trick, Silent Knight, Childish Typhoon, Top Dollar, Olfuddud)",
 		"Programming, level building and tools: Claude (Anthropic), directed by Rauel Crespo"])
 	_section("Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"])
 	_section("Made with", ["Godot Engine (godotengine.org), MIT licence", "Cinematic Camera Kit by Cresponia Story Works, MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"])

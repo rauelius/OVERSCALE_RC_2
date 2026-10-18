@@ -21,7 +21,7 @@ const CARS := [
 	# Amelia's car is the Bee Mobile, ChatGPT's driver car (Oct 13; assets/models/vehicles/SOURCES.md).
 	{"id": "amelia_car", "name": "Bee Mobile", "model": "res://assets/models/vehicles/amelia.glb", "paint": Color(1.0, 0.812, 0.0), "paints": [Color(1.0, 0.812, 0.0), Color(0.278, 0.553, 0.851), Color(0.906, 0.902, 0.886)], "class": "light", "kind": "car"},
 	# Anthony's car is the Fix-n-Go, ChatGPT's driver car (Oct 13; medium, Rauel's call; assets/models/vehicles/SOURCES.md).
-	{"id": "anthony_car", "name": "Fix-n-Go", "model": "res://assets/models/vehicles/anthony.glb", "paint": Color(0.715, 0.272, 0.000), "paints": [Color(0.715, 0.272, 0.000), Color(0.118, 0.184, 0.278), Color(0.851, 0.847, 0.820)], "class": "medium", "kind": "car"},
+	{"id": "anthony_car", "name": "Fix-N-Go", "model": "res://assets/models/vehicles/anthony.glb", "paint": Color(0.715, 0.272, 0.000), "paints": [Color(0.715, 0.272, 0.000), Color(0.118, 0.184, 0.278), Color(0.851, 0.847, 0.820)], "class": "medium", "kind": "car"},
 	# Casandra's car is the Shot Caller, ChatGPT's driver car (Oct 13; medium, Rauel's call; assets/models/vehicles/SOURCES.md).
 	{"id": "casandra_car", "name": "Shot Caller", "model": "res://assets/models/vehicles/casandra.glb", "paint": Color(0.485, 0.000, 0.190), "paints": [Color(0.485, 0.000, 0.190), Color(0.078, 0.078, 0.090), Color(0.420, 0.180, 0.522)], "class": "medium", "kind": "car"},
 	# Chase's car is the Silver Striker, ChatGPT's driver car (Oct 13; medium; assets/models/vehicles/SOURCES.md).
@@ -29,7 +29,7 @@ const CARS := [
 	# Noah's car is the Bungler, ChatGPT's driver car (Oct 13; heavy, Rauel's call; assets/models/vehicles/SOURCES.md).
 	{"id": "noah_car", "name": "Bungler", "model": "res://assets/models/vehicles/noah.glb", "paint": Color(0.000, 0.506, 0.978), "paints": [Color(0.000, 0.506, 0.978), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
 	# Olivia's car is the Faxduntkare, ChatGPT's driver truck (Oct 13; heavy, Rauel's call; default paint dark metallic silver, his spec; assets/models/vehicles/SOURCES.md).
-	{"id": "olivia_car", "name": "Faxduntkare", "model": "res://assets/models/vehicles/olivia.glb", "paint": Color(0.560, 0.580, 0.610), "paints": [Color(0.560, 0.580, 0.610), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
+	{"id": "olivia_car", "name": "FaxDuntKare", "model": "res://assets/models/vehicles/olivia.glb", "paint": Color(0.560, 0.580, 0.610), "paints": [Color(0.560, 0.580, 0.610), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car"},
 	# Samantha's car is the Velvet Assassin (Oct 13; medium; remade by Claude Oct 14; assets/models/vehicles/SOURCES.md).
 	{"id": "samantha_car", "name": "Velvet Assassin", "model": "res://assets/models/vehicles/samantha.glb", "paint": Color(0.610, 0.112, 0.931), "paints": [Color(0.610, 0.112, 0.931), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car"},
 	# Snakes' car is the Sneak Trick, ChatGPT's driver van (Oct 13; heavy, Rauel's call; assets/models/vehicles/SOURCES.md).
@@ -146,3 +146,21 @@ static func apply(rc: Node, index: int) -> void:
 	rc.set("car_class", c.get("class", "medium"))
 	# Engine sounds: the friends' cars by class; the classics keep the Mustang.
 	rc.set("engine_voice", "" if c.get("classic", false) else str(ENGINE_BY_CLASS.get(c.get("class", "medium"), "")))
+
+
+## Each car's story (Rauel's Oct 18 write-up, cleaned up): shown on the
+## garage's car card, scrolling when long.
+const STORIES := {
+	"amelia_car": "A little toy RC car that Chase helped Amelia modify into something she could race with.",
+	"anthony_car": "Anthony's custom-built RC truck, with dual 390 motors and a magnetic suspension.",
+	"casandra_car": "A custom-built Pinewood Derby car, made by Mr. E as a gift for Casandra. It uses ancient technology and runs on ether energy.",
+	"chase_car": "Chase upgraded this hobby-grade rally RC car to perfection. A single 540 motor in a smallish body is a winning combination.",
+	"noah_car": "Noah took one of the model vans from a display at his cable company, Dix Communications, and slapped the body on an old RC monster truck he picked up at a thrift store.",
+	"olivia_car": "Olivia custom-built this RC truck to run on Cresponium, the experimental element she's creating. This truck is the first step to proving it as a power source.",
+	"samantha_car": "The first RC car Samantha ever built, now upgraded with four 180 motors (one for each wheel) and a 240 booster motor in the middle that sends power to all four wheels when needed. Built for rally, usually on the beach.",
+	"snakes_car": "Snakes' custom-built RC truck runs on a gasoline motor that takes up most of the body. The heaviest truck in the race.",
+	"tabitha_car": "One of her father's model cars, which Tabitha turned into an RC car with Chase and Amelia's help. The cast-iron body makes it tough and the 390 + 180 motor makes it fast.",
+	"tyrone_car": "Tyrone went looking for the most expensive RC car he could find. Little did he know he had to assemble it himself. He did the best he could. It has a special 390 motor with 50% more output and an overcharge.",
+	"vincenzo_car": "Vincenzo spent an untold amount of money copying Chase's car, but goofed on the motor: a tri-180 setup, to stay light. He took the top off to make it look cooler. He thinks money buys speed.",
+	"wilson_car": "Wilson's secret RC car from his Orangeside days. It still works. It runs on D-cell batteries.",
+}

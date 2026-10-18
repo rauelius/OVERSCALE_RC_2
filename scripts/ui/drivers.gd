@@ -1,12 +1,26 @@
 extends Control
 ## Garage → Drivers: all twelve drivers. Left/right through them; each with
-## their portrait, archetype, skill level, stats, the five cars that are
-## theirs, their Battlesville special and a bio panel
-## (Rauel is writing the bios: the blurb shows until then). A makes them
-## your driver.
+## their portrait, archetype, skill level, stats, their car, their
+## Battlesville special and their bio (BIOS, scrolling). A makes them your
+## driver.
 
-## Bios, by driver id (empty: not written yet).
-const BIOS := {}
+## Bios, by driver id: Rauel's stories for each driver (Oct 18 write-up,
+## "Racing Mode - Story Idea"), cleaned up, without the story mode endings.
+## (Olivia S. and Wilson F., as in the game.) They scroll when long.
+const BIOS := {
+	"anthony": "Anthony wants to do a coast-to-coast cannonball run. His father, owner of El Viento Heavy Industries, said yes, but first Anthony has to prove he can hold a smaller competition. So he built RC car tracks all over Connecticut and invited everyone who works for El Viento, the best of the best, and let them invite their friends. Whoever wins the Elite Cup gets $1 Billion.",
+	"vincenzo": "Vincenzo heard his brother Anthony got the go-ahead from their dad to run a race, and he wanted to see what's what. He bought the best RC parts he could find and hired a local RC expert kid to build his car.",
+	"olivia": "Olivia was relaxing at Powder Ridge (Ernesto gave her the week off) when an RC car race came tearing through. Infuriated, she entered Anthony's stupid little competition with her Cresponium-powered RC truck. A heavy, precise driver, she saves her attacks for the most opportune moment.",
+	"casandra": "Casandra is a 5,000-year-old Tartarian Synthezoid who runs an underground mansion beneath the abandoned Grand Horizon amusement park. Her invite came from Jeff (Dogman), who found it while chasing a mailman. She could use $1 Billion to upgrade her mansion and the living quarters of those who serve her. She is at war with the Vientos, though she doesn't know why.",
+	"snakes": "Snakes is a janitor. He was cleaning up at the hospital when a pack of RC cars burst through and messed up his work. So he got out his custom-built RC truck to get some revenge. He just wants to do his thing.",
+	"chase": "Chase signed up with his girlfriend, Amelia. He has raced RC cars since high school, where he raced Samantha, and through his Orangeside college days against Tyrone and Wilson. He helped Amelia and Tabitha build their cars, too.",
+	"amelia": "Amelia signed up with her boyfriend, Chase. Her car started as a little toy RC car that Chase helped her turn into a racer. Her big brother Noah joined too, to keep an eye on her.",
+	"noah": "Noah joined the race after his little sister Amelia did. He's sorry for playing paintball with his friends instead of being a good big brother growing up. To make it up to her, he's here to keep an eye on Amelia and make sure she's safe.",
+	"tabitha": "Tabitha never cared about the race or RC cars, but her friends Amelia and Chase pressured her into joining. She's a barista at Summer's Brew, working for Winona White.",
+	"samantha": "Samantha is a low-key RC mastermind. She and Chase raced RC cars in high school; she mostly does RC rally, usually on the beach. She wants the $1 Billion to build a sports center with every kind of sport.",
+	"tyrone": "Tyrone is a college friend of Amelia and Chase from Orangeside Community College, and already a multi-millionaire after inheriting $300 Million from Wilson F. He came to Connecticut to see his friends, found out they were in the race, and joined.",
+	"wilson": "Wilson secretly faked his death, with Tyrone listed as an inheritor. Now he needs to become rich again. He still has his old RC car from racing Chase and Tyrone back in the Orangeside days, and he's joining to win the money and to show his friends he's still alive.",
+}
 
 var _i := 0
 var _cards: Array[Button] = []
@@ -18,7 +32,7 @@ var _skill: Label
 var _stats: VBoxContainer
 var _cars: Label
 var _special: Label
-var _bio: Label
+var _bio: ScrollText
 var _yours: Label
 
 
@@ -52,10 +66,7 @@ func _ready() -> void:
 	_stats.add_theme_constant_override("separation", 2)
 	info.add_child(_stats)
 	PRUI.label(info, "BIO", 18, "heavy", PRUI.AMBER).position = Vector2(420, 130)
-	_bio = PRUI.label(info, "", 19, "medium", Color(1, 1, 1, 0.88))
-	_bio.position = Vector2(420, 156)
-	_bio.size = Vector2(520, 120)
-	_bio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bio = ScrollText.make(info, Rect2(420, 156, 520, 118), 19, "medium", Color(1, 1, 1, 0.88))
 	_special = PRUI.label(info, "", 19, "heavy", Color(0.85, 0.6, 1.0))
 	_special.position = Vector2(420, 282)
 	_cars = PRUI.label(info, "", 18, "medium", Color(1, 1, 1, 0.75))
@@ -102,7 +113,7 @@ func _show(k: int) -> void:
 	for s in [["Control", d.control], ["Drift", d.drift], ["Boost", d.boost], ["Speed", d.speed]]:
 		PRUI.stat_row(_stats, s[0], s[1], 360)
 	var bio := str(BIOS.get(d.id, ""))
-	_bio.text = bio if bio != "" else str(d.blurb)
+	_bio.set_text(bio if bio != "" else str(d.blurb))
 	_special.text = "BATTLESVILLE SPECIAL: " + str(BattleSpecials.NAMES.get(d.id, "—"))
 	var names: Array[String] = []
 	for id in d.cars:

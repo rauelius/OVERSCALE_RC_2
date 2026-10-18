@@ -21,6 +21,7 @@ var _paint_i := 0
 var _name: Label
 var _kind: Label
 var _who: Label
+var _story: ScrollText
 var _paint_label: Label
 var _swatch: ColorRect
 var _taken: Label
@@ -66,10 +67,12 @@ func _ready() -> void:
 	_name.position = Vector2(22, 12)
 	_kind = PRUI.label(card, "", 18, "heavy", PRUI.DIM)
 	_kind.position = Vector2(24, 64)
-	_who = PRUI.label(card, "", 18, "medium", Color(1, 1, 1, 0.85))
-	_who.position = Vector2(24, 96)
-	_who.size = Vector2(390, 70)
-	_who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_who = PRUI.label(card, "", 18, "heavy", Color(1, 1, 1, 0.85))
+	_who.position = Vector2(24, 90)
+	_who.size = Vector2(390, 24)
+	_who.clip_text = true
+	# The car's story (Oct 18, Rauel's write-up; Garage.STORIES), scrolling.
+	_story = ScrollText.make(card, Rect2(24, 116, 390, 74), 17, "medium", Color(1, 1, 1, 0.8))
 	_paint_label = PRUI.label(card, "", 20, "heavy", PRUI.AMBER)
 	_paint_label.position = Vector2(64, 196)
 	_swatch = ColorRect.new()
@@ -171,6 +174,7 @@ func _show(idx: int) -> void:
 		if c.id in d.cars:
 			drivers.append(Roster.full_name(d))
 	_who.text = ("Driven by " + ", ".join(drivers) + ".") if not drivers.is_empty() else "Every driver can take this one."
+	_story.set_text(str(Garage.STORIES.get(c.id, "")))
 	var owner_d := Roster.current()
 	if view == "all":
 		for dd in Roster.DRIVERS:
