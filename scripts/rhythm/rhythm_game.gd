@@ -244,7 +244,9 @@ func _build_band() -> void:
 	band = RhythmBand.new()
 	band.name = "Band"
 	var mine := ""
-	if Roster.selected >= 0 and Roster.selected < Roster.DRIVERS.size():
+	if RhythmBand.DATA.DATA.has(RhythmSession.lead_id):
+		mine = RhythmSession.lead_id   # (picked on the band select screen, Oct 18)
+	elif Roster.selected >= 0 and Roster.selected < Roster.DRIVERS.size():
 		mine = str(Roster.DRIVERS[Roster.selected].id)
 	var picks: Array = []
 	if OS.has_environment("RHYTHM_BAND"):

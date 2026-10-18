@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rhythm/rhythm_band_select.gd" id="1_band"]
+
+[node name="RhythmBandSelect" type="Control"]
+script = ExtResource("1_band")

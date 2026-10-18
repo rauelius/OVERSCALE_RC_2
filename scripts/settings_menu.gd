@@ -229,9 +229,9 @@ func _ready() -> void:
 	# RhythmUnlocks), from the main menu only. Its scenes live in
 	# scenes/rhythm/.
 	if _from_main and RhythmUnlocks.mode_open() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):
-		_button(buttons, "Music Mode", func():
+		_button(buttons, "Music Lounge", func():
 			_S.save_settings()
-			get_tree().change_scene_to_file("res://scenes/rhythm/rhythm_dev.tscn"))
+			get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE))
 	var back := _button(buttons, "Back", close)
 
 	_prompt = Label.new()

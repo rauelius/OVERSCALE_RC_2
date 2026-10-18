@@ -13,6 +13,8 @@ const GAME_SCENE := "res://scenes/rhythm/rhythm_game.tscn"
 const CALIBRATION_SCENE := "res://scenes/rhythm/rhythm_calibration.tscn"
 const EDITOR_SCENE := "res://scenes/rhythm/rhythm_chart_editor.tscn"
 const MAIN_MENU := "res://scenes/menu.tscn"
+## Music Lounge's first screen (Oct 18): who leads the band.
+const BAND_SELECT_SCENE := "res://scenes/rhythm/rhythm_band_select.tscn"
 
 ## Lane colours, left to right (our own palette, not another game's).
 const LANE_COLORS: Array[Color] = [
@@ -31,6 +33,9 @@ static var start_time := 0.0
 static var test_chart: RhythmChart = null
 ## Where the game's Back / Quit go.
 static var return_scene := DEV_SCENE
+## Who leads the band (a driver id with performer art; "" = the player's
+## driver), picked on the band select screen (Oct 18).
+static var lead_id := ""
 ## Easy, normal or hard (RhythmDifficulty).
 static var difficulty := "normal"
 ## Scenes the menu loaded in the background, kept so the play screen finds

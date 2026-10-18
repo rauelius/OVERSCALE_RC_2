@@ -88,11 +88,11 @@ func _ready() -> void:
 	add_child(bg)
 	_add_shade()
 
-	PRUI.label(self, "MUSIC MODE", 64, "display", Color.WHITE).position = Vector2(60, 28)
+	PRUI.label(self, "MUSIC LOUNGE", 64, "display", Color.WHITE).position = Vector2(60, 28)
 	PRUI.label(self, "PICK A SONG", 22, "heavy", PRUI.ORANGE).position = Vector2(64, 104)
 	_build_list()
 	_build_panel()
-	var hints := [PRUI.A + ["Play"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Main menu"]]
+	var hints := [PRUI.A + ["Play"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]
 	if RhythmSession.is_dev():
 		hints.insert(3, PRUI.X + ["Charting tool"])
 	PRUI.hint_bar(self, hints)
@@ -160,7 +160,9 @@ func _build_list() -> void:
 	for g in GROUPS:
 		by_group[g] = []
 	for id in RhythmSession.song_ids():
-		if RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)):
+		# (Oct 18, Rauel: songs not unlocked yet don't show at all; dev runs
+		# list everything.)
+		if RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)) and (RhythmUnlocks.unlocked(str(id)) or RhythmSession.is_dev()):
 			by_group[_group_of(id)].append(id)
 	for g in GROUPS:
 		var ids: Array = by_group[g]
@@ -468,7 +470,7 @@ func _clear_stage() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		_leave(RhythmSession.MAIN_MENU)
+		_leave(RhythmSession.BAND_SELECT_SCENE)   # (back to who's playing, Oct 18)
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 		get_viewport().set_input_as_handled()
 		var i := RhythmDifficulty.LEVELS.find(_level) + (1 if event.is_action_pressed("ui_right") else -1)
