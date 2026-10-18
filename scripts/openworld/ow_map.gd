@@ -18,7 +18,7 @@ const SCALES := {
 	# Story Mode's map (Oct 14, Rauel: "cut the distance between cities by
 	# 70%" from full size; mountains wanted): distances 30% of true 1/18,
 	# hills at their true 1/18 height (so about 3.3x steeper).
-	"story": {"h": UNITS_PER_METRE * 0.3, "v": UNITS_PER_METRE, "label": "Story Mode map (distances 30% of full)"},
+	"story": {"h": UNITS_PER_METRE * 0.3, "v": UNITS_PER_METRE, "label": "Experiment Mode map (distances 30% of full)"},
 	# The two first test scales (kept for the tests and for comparing).
 	"full": {"h": UNITS_PER_METRE, "v": UNITS_PER_METRE, "label": "Full 1/18 distances"},
 	"short": {"h": UNITS_PER_METRE * 0.1, "v": UNITS_PER_METRE * 0.2, "label": "Gaps between towns ÷10"},

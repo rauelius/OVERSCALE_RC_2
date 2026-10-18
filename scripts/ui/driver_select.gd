@@ -149,6 +149,11 @@ func _ready() -> void:
 		start = mine if mine >= 0 else start
 		while Players.taken_by(start, Players.picking) >= 0 and Players.taken_by(start, Players.picking) < Players.picking:
 			start = (start + 1) % _cards.size()
+	# (The Demo: start on a driver in it.)
+	for k in _cards.size():
+		if Edition.driver_allowed(str(Roster.DRIVERS[start].id)):
+			break
+		start = (start + 1) % _cards.size()
 	_cards[start].grab_focus()
 	_show(start)
 	var music := get_node_or_null("/root/Music")
@@ -176,6 +181,10 @@ func _driver_card(parent: Node, i: int) -> Button:
 		if not _picking_car:
 			_show(i))
 	b.pressed.connect(func(): _to_cars(i))
+	# The Demo's other drivers (Oct 18): darkened, tagged, not pickable.
+	if not Edition.driver_allowed(str(d.id)):
+		pic.modulate = Color(0.32, 0.32, 0.36)
+		PRUI.tab(b, "FULL GAME", Vector2(CARD.x - 118, 6), 13)
 	return b
 
 
@@ -237,6 +246,9 @@ func _own_car(d: Dictionary) -> int:
 ## Picking a driver goes straight on with their car (Oct 18, Rauel: no car
 ## pick any more).
 func _to_cars(i: int) -> void:
+	if not Edition.driver_allowed(str(Roster.DRIVERS[i].id)):
+		Music.play_sfx("deny")   # (in the full game)
+		return
 	if Players.multi() and Players.taken_by(i, Players.picking) >= 0 and Players.taken_by(i, Players.picking) < Players.picking:
 		Music.play_sfx("deny")   # someone already has them
 		return

@@ -23,8 +23,8 @@ var _prompt: Label
 var _first_focus: Control
 
 
-## `from_main_menu`: also show the Test Arena button (Rauel, Oct 9: moved
-## here off the main menu).
+## `from_main_menu`: also show Records and Credits at the top (Oct 18) and
+## the Test Arena button (Rauel, Oct 9: moved here off the main menu).
 static func open(parent: Node, from_main_menu := false) -> SettingsMenu:
 	var m := SettingsMenu.new()
 	m._from_main = from_main_menu
@@ -59,6 +59,19 @@ func _ready() -> void:
 	scroll.add_child(col)
 
 	_heading(col, "SETTINGS", 56)
+	# Records and Credits (Oct 18, Rauel: moved off the main menu, "right
+	# under the word Settings"). From the main menu only: from a race's
+	# pause menu they'd leave the race.
+	if _from_main:
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 16)
+		col.add_child(top)
+		_first_focus = _button(top, "Records", func():
+			close()
+			get_tree().change_scene_to_file("res://scenes/records.tscn"))
+		_button(top, "Credits", func():
+			close()
+			get_tree().change_scene_to_file("res://scenes/credits.tscn"))
 	_heading(col, "Volume", 32)
 	var grid := GridContainer.new()
 	grid.columns = 3

@@ -92,7 +92,10 @@ static func full_name(d: Dictionary) -> String:
 static func load_choice() -> int:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
-	return index_of(cfg.get_value("garage", "driver", "samantha"))
+	var id := str(cfg.get_value("garage", "driver", "samantha"))
+	if not Edition.driver_allowed(id):
+		id = "amelia"   # (the Demo: a saved driver from the full game isn't in it)
+	return index_of(id)
 
 
 static func choose(index: int) -> void:

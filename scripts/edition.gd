@@ -10,6 +10,10 @@ extends RefCounted
 ## screens, darkened, with a FULL GAME tag.
 
 const DEMO_CUPS := ["initiate"]
+## The Demo's drivers (Oct 18, Rauel: "the Demo should only be Amelia,
+## Chase, Tabitha and Noah"). The others show on driver select, darkened,
+## with a FULL GAME tag (they still race as AI opponents).
+const DEMO_DRIVERS := ["amelia", "chase", "tabitha", "noah"]
 const DEMO_TRACKS := ["berlin_turnpike", "backyard_canyon", "clintons_crossing", "hammonasset_beach", "meriden_square"]
 const DEMO_LEVELS := {
 	"battle": ["rooftop", "missile_site"],
@@ -33,6 +37,10 @@ static func tag() -> String:
 
 static func track_allowed(id: String) -> bool:
 	return not is_demo() or id in DEMO_TRACKS
+
+
+static func driver_allowed(id: String) -> bool:
+	return not is_demo() or id in DEMO_DRIVERS
 
 
 static func cup_allowed(id: String) -> bool:

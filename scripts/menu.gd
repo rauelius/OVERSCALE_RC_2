@@ -39,9 +39,8 @@ func _ready() -> void:
 	add_child(_backdrop)
 	_backdrop.frame("menu")
 	_backdrop.show_car(Garage.selected, Garage.paint)
-	# Its driver stands by it (Oct 18, Rauel: drivers by the car on the main
-	# menu and in the garage, as pictures for now).
-	_backdrop.show_driver(str(d.get("id", "")))
+	# (No driver beside it: Oct 18, Rauel, "remove the character and just
+	# leave the car there".)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.material = _left_shade()
@@ -145,33 +144,17 @@ func _main() -> void:
 	_sub_art = ""
 	_in_sub = ""
 	_sub_title.text = ""
-	# Story Mode (Oct 14, Rauel): the open-world Connecticut test map, first
-	# in the list, Early Access only (scenes/openworld/; design/open-world-*).
-	if not is_demo() and ResourceLoader.exists("res://scenes/openworld/ct_world.tscn"):
-		var si := _buttons.size()
-		_add("Story Mode", func():
-			_last_main = si
-			OWWorld.next_scale = "story"
-			get_tree().change_scene_to_file("res://scenes/openworld/ct_world.tscn"), _col)
+	# (Oct 18, Rauel) Racing first, then Battlesville, Basher Park and
+	# WheelBall. Online moved into each mode (Racing's for now: online is
+	# planned for every mode). Story Mode is now Experiment Mode (below).
 	var ri := _buttons.size()
 	_add("Racing", func(): _sub("racing", ri), _col, true, "racing")
-	_add("Basher Park", func(): _sub("basher", ri + 1), _col, true, "basher")
-	_add("Battlesville", func(): _sub("battle", ri + 2), _col, true, "battle")
+	_add("Battlesville", func(): _sub("battle", ri + 1), _col, true, "battle")
+	_add("Basher Park", func(): _sub("basher", ri + 2), _col, true, "basher")
 	# WheelBall (Oct 15, Rauel: the new name for Soc-Car; the id stays
 	# "soccar"). Its picture is assets/ui/menu/wheelball.png when there is
 	# one (the old soccar.png logo says SOC-CAR, so it's not shown).
 	_add("WheelBall", func(): _sub("soccar", ri + 3), _col, true, "wheelball")
-	# Online (Oct 16; on the main menu since Oct 17, Rauel: everyone gets
-	# connected first, then the host picks the mode and the track). Each
-	# player on their own computer, over the home network for now
-	# (scripts/net/); only Racing plays online so far. Driver and car
-	# first, then the lobby.
-	var oi := _buttons.size()
-	_add("Online", func():
-		_last_main = oi
-		RaceSetup.mode = "online"
-		Players.solo()
-		get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "arcade")
 	# Music Mode (Oct 17, Rauel: hidden until the player finishes a Grand
 	# Prix, wins a Battlesville battle, finds P-O-C-K-E-T in Basher Park or
 	# wins a WheelBall match, in the Demo and Early Access alike; each song
@@ -181,14 +164,25 @@ func _main() -> void:
 		_add("Music Mode", func():
 			_last_main = mi
 			get_tree().change_scene_to_file("res://scenes/rhythm/rhythm_dev.tscn"), _col)
+	# Experiment Mode (Oct 18, Rauel; was Story Mode, Oct 14): where new
+	# modes are tried before they join the game. For now the open-world
+	# Connecticut map (scenes/openworld/; design/open-world-*). In the Demo
+	# and Early Access.
+	if ResourceLoader.exists("res://scenes/openworld/ct_world.tscn"):
+		var xi := _buttons.size()
+		_add("Experiment Mode", func():
+			_last_main = xi
+			OWWorld.next_scale = "story"
+			get_tree().change_scene_to_file("res://scenes/openworld/ct_world.tscn"), _col)
 	var gi := _buttons.size()   # (where Garage is: after Music Mode when it's there)
 	_add("Garage", func(): _sub("garage", gi), _col)
-	_add("Records", func(): get_tree().change_scene_to_file("res://scenes/records.tscn"), _col)
+	# (Records and Credits are in Settings since Oct 18.)
 	var settings_button := _add("Settings", func(): pass, _col)
 	settings_button.pressed.connect(func():
 		var m := SettingsMenu.open(self, true)
-		m.closed.connect(func(): settings_button.grab_focus()))
-	_add("Credits", func(): get_tree().change_scene_to_file("res://scenes/credits.tscn"), _col)
+		m.closed.connect(func():
+			if is_instance_valid(settings_button):
+				settings_button.grab_focus()))
 	_add("Quit", func(): get_tree().quit(), _col)
 	_fit_rows()
 	_link_focus(_last_main)
@@ -218,6 +212,14 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "RACING"
 			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col, true, "grand_prix")
 			_add("Arcade Mode", func(): _go_drivers("race"), _col, true, "arcade")
+			# Online (Oct 16; inside Racing since Oct 18, Rauel: every mode
+			# gets its own when its online is built). Each player on their
+			# own computer, over the home network for now (scripts/net/).
+			# Driver and car first, then the lobby.
+			_add("Online", func():
+				RaceSetup.mode = "online"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "arcade")
 		"basher":
 			_sub_title.text = "BASHER PARK"
 			# (Oct 15, Rauel) Free Play: the parks as they've always been;
