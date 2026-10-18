@@ -46,6 +46,7 @@ var _picked := false
 var _done_t := -1.0
 var _orbit := 0.0
 var _chase_base := Vector3.ZERO
+var _last_p := Vector3.INF
 
 
 func start(manager: Node, world: Node3D, prefix := "") -> void:
@@ -145,6 +146,7 @@ func _watch(c: RCCar) -> void:
 	_orbit = 0.0
 	_shot = ""
 	_cycle = 0
+	_last_p = Vector3.INF
 	_next_shot()
 
 
@@ -375,12 +377,18 @@ func _direct(delta: float) -> void:
 			_orbit = move_toward(_orbit, 0.0, 1.5 * delta)
 		if _rig._shot:
 			_rig._shot.start_offset = _chase_base.rotated(Vector3.UP, _orbit)
-	elif _shot == "trackside":
-		# Lost sight of the car (a wall, a hill, or it went the other way).
-		var p := watching.global_position + Vector3.UP * 0.8
-		var lost := not _clear(_mark.global_position, p) or _mark.global_position.distance_to(p) > 70.0
-		_lost_t = _lost_t + delta if lost else 0.0
-		if _shot_t > 0.8 and _lost_t > 0.5:
-			_shot_t = _shot_len
+	# Lost sight of the car (a wall, a hill, the underside of a bridge it
+	# drove up onto: Oct 18, the chase was left under a raised road), or
+	# the car jumped (a rescue): straight to a fresh chase behind it.
+	var p := watching.global_position + Vector3.UP * 0.8
+	var cam := _rig.camera.global_position
+	var lost := not _clear(cam, p) or cam.distance_to(p) > 70.0
+	_lost_t = _lost_t + delta if lost else 0.0
+	var jumped := _last_p != Vector3.INF and _last_p.distance_to(watching.global_position) > 12.0
+	_last_p = watching.global_position
+	if jumped or (_shot_t > 0.5 and _lost_t > 0.4):
+		_shot = ""   # (the next is a chase, cut not blended)
+		_next_shot()
+		return
 	if _shot_t >= _shot_len:
 		_next_shot()
