@@ -32,6 +32,8 @@ var _last_ft := -1.0
 var _on_car := 0
 var _focus_order: Array[int] = []
 var _frame_side := 0
+## Which sides the car may be framed on (the stage on the left: [0.8] only).
+var frame_sides: Array = FRAME_X
 ## Mute the game's sounds (SFX, Ambience) while the footage runs: on in the
 ## play screen; the song menu turns it off (its buttons use SFX).
 var mute_game := true
@@ -149,8 +151,8 @@ func _next_shot(opening := false) -> void:
 func _compose() -> void:
 	if _rig == null or _rig._shot == null:
 		return
-	_frame_side = 1 - _frame_side
-	_rig._shot.screen_position = Vector2(FRAME_X[_frame_side], FRAME_Y)
+	_frame_side = (_frame_side + 1) % frame_sides.size()
+	_rig._shot.screen_position = Vector2(float(frame_sides[_frame_side]), FRAME_Y)
 	# (The replay's chase looks 3 m ahead of the car; off to the side that
 	# would leave the car out of frame, so these aim at the car itself.)
 	if _shot == "chase" or _shot == "low" or _shot == "leading":

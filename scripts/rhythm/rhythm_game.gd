@@ -2,7 +2,8 @@ extends Node3D
 ## Music Mode play screen (Oct 13, 2026; redesigned Oct 16): the note
 ## highway (RhythmHighway, a 3D road in the song's own track surface), the
 ## HUD (RhythmHud: score, multiplier dial, boost gauge) over a backdrop, plus
-## pause and results. The drivers and stage are gone (Rauel, Oct 16).
+## pause and results. The 3D drivers and stage went (Rauel, Oct 16); since
+## Oct 18 a 2D band plays on a small stage left of the highway (RhythmBand).
 ## Behind the highway: a recorded AI race on the song's track, filmed by
 ## the race replay's TV cameras (RhythmStage, RhythmFootage, RhythmCoverage);
 ## a plain backdrop if there's no footage.
@@ -30,6 +31,9 @@ var _results := false
 var _last_streak_callout := 0
 var _boost_was_ready := false
 var _backdrop: CanvasLayer
+var band: RhythmBand
+var _counted := false
+var _streak_before_miss := 0
 var coverage: RhythmCoverage
 ## The track filmed behind the highway ("" for none).
 var stage_track := ""
@@ -54,6 +58,7 @@ func _ready() -> void:
 	var from := maxf(RhythmSession.start_time, 0.0)
 	judge = RhythmJudge.new(chart.notes, from - 0.05 if from > 0.0 else -INF, chart.boost, chart.bpm)
 	_highway.setup(chart, judge, RhythmSurface.for_song(chart.song))
+	_build_band()
 	_build_footage()
 	clock = RhythmClock.new()
 	add_child(clock)
@@ -77,12 +82,20 @@ func _process(delta: float) -> void:
 		return
 	var t := clock.time()
 	if not _results and not clock.is_paused():
+		var combo_was := judge.combo
 		for _i in judge.update(t):
+			_streak_before_miss = combo_was
+			combo_was = 0
 			_on_miss()
 		if judge.update_boost(t):
 			_highway.set_meter(judge.base_multiplier(), false)
 	if coverage:
 		coverage.update(t, 0.0 if clock.is_paused() else delta)
+	if band:
+		if not _counted and clock.state == RhythmClock.LEAD_IN:
+			_counted = true
+			band.count_in()
+		band.update(t, 0.0 if clock.is_paused() else delta, judge.boost_active)
 	_highway.now = t
 	for lane in RhythmChart.LANES:
 		_highway.held[lane] = 1 if lanes.is_held(lane) else 0
@@ -106,6 +119,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if judge.activate_boost(clock.time()):
 			_hud.callout("BOOST!", RhythmHud.BOOST_COLOR)
+			if band:
+				band.on_boost()
 			_highway.set_meter(judge.base_multiplier(), true)
 		return
 	var lane := lanes.pressed_lane(event)
@@ -116,6 +131,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var r := judge.press(lane, clock.time())
 	if r.is_empty():
 		return
+	if band:
+		band.on_hit(judge.combo)
 	_highway.hit(lane, r.grade, judge.note_phrase[r.index] >= 0)
 	var text := str(r.grade).to_upper()
 	if text != "PERFECT" and absf(r.dt) >= 0.0005:
@@ -131,6 +148,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_miss() -> void:
 	_hud.judgement("MISS", Color(1, 0.35, 0.35))
+	if band:
+		band.on_miss(_streak_before_miss)
 	_last_streak_callout = 0
 	_highway.set_meter(judge.base_multiplier(), judge.boost_active)
 
@@ -169,6 +188,10 @@ func _finish() -> void:
 	if _results:
 		return
 	judge.update(INF)
+	if band:
+		# (A clear: half the notes or better, 2 stars and up; below that the
+		# band shrugs. Music Mode has no failing out of a song.)
+		band.finish(judge.accuracy() >= 50.0)
 	_results = true
 	_pause_panel.visible = false
 	_build_results()
@@ -208,7 +231,29 @@ func _build_footage() -> void:
 	coverage.name = "Coverage"
 	add_child(coverage)
 	coverage.setup(world, footage, chart)
+	if band and not band.performers.is_empty():
+		coverage.frame_sides = [0.8]   # (the car beside the highway, not behind the stage)
 	_backdrop.visible = false
+
+
+## The band on its stage, left of the highway (Rauel, Oct 18): three
+## drivers with art, never the player's own (Roster.selected).
+func _build_band() -> void:
+	if RhythmBand.available().is_empty():
+		return
+	band = RhythmBand.new()
+	band.name = "Band"
+	var mine := ""
+	if Roster.selected >= 0 and Roster.selected < Roster.DRIVERS.size():
+		mine = str(Roster.DRIVERS[Roster.selected].id)
+	var picks: Array = []
+	if OS.has_environment("RHYTHM_BAND"):
+		picks = Array(OS.get_environment("RHYTHM_BAND").split(","))
+	band.setup(chart, mine, picks)
+	# Under the highway and HUD, over the footage.
+	var root: Control = _highway.get_parent()
+	root.add_child(band)
+	root.move_child(band, 0)
 
 
 ## A plain backdrop, for songs without footage.
