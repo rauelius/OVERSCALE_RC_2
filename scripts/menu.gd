@@ -39,6 +39,9 @@ func _ready() -> void:
 	add_child(_backdrop)
 	_backdrop.frame("menu")
 	_backdrop.show_car(Garage.selected, Garage.paint)
+	# Its driver stands by it (Oct 18, Rauel: drivers by the car on the main
+	# menu and in the garage, as pictures for now).
+	_backdrop.show_driver(str(d.get("id", "")))
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.material = _left_shade()
