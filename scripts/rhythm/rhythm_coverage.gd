@@ -94,7 +94,19 @@ func setup(world: Node3D, f: RhythmFootage, c: RhythmChart) -> void:
 ## Call every frame with the song time (seconds; negative in the count-in).
 ## Shots are timed by the song, not by frames, so they stay on the music
 ## even through a slow frame. (`_delta` is unused, kept for the caller.)
+## Frames left to keep the footage cars on the muted bus: CarAudio builds
+## its engine sounds a frame after the car is added (call_deferred), on the
+## SFX bus, so setup()'s muting missed them and the main menu and song menu
+## heard engines (Oct 18, Rauel).
+var _mute_frames := 30
+
+
 func update(t: float, _delta: float) -> void:
+	if _mute_frames > 0:
+		_mute_frames -= 1
+		for c in cars:
+			if is_instance_valid(c):
+				RaceReplay.set_car_bus(c, RaceReplay.BUS_HIDDEN)
 	if cars.is_empty():
 		return
 	var dt := clampf(t - song_t, 0.0, 2.0) if _shot != "" else 0.0

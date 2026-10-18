@@ -22,6 +22,10 @@ var _t := 0.0
 var _left := 0.0
 var _fade_to := 0.0
 var _first := true
+## Frames left to keep every sound in the footage's world on the muted bus
+## (Oct 18, Rauel heard engines on the menu): the cars build their engine
+## sounds a frame late, and the tracks have their own (waves, crowds).
+var _quiet_frames := 0
 
 
 func _ready() -> void:
@@ -45,6 +49,12 @@ func _queue_next() -> void:
 
 func _process(delta: float) -> void:
 	_poll()
+	if _quiet_frames > 0 and _world:
+		_quiet_frames -= 1
+		for p in _world.find_children("*", "AudioStreamPlayer3D", true, false):
+			(p as AudioStreamPlayer3D).bus = RaceReplay.BUS_HIDDEN
+		for p in _world.find_children("*", "AudioStreamPlayer", true, false):
+			(p as AudioStreamPlayer).bus = RaceReplay.BUS_HIDDEN
 	if _cov:
 		_t += delta
 		_cov.update(_t, delta)
@@ -86,6 +96,8 @@ func _show(place: Dictionary, packed: PackedScene) -> void:
 		return
 	add_child(world)
 	_world = world
+	_quiet_frames = 60
+	RaceReplay._ensure_bus(RaceReplay.BUS_HIDDEN, true)
 	_cov = RhythmStage.make_coverage(place)
 	_cov.mute_game = false   # (the menu's own sounds stay on; the footage makes none)
 	add_child(_cov)
