@@ -1453,6 +1453,8 @@ func _human_finished(h: Dictionary) -> void:
 		_update_positions(0.0)
 		(h.hud as RaceHUD).show_player_done(int(h.place))
 		net_check_over()
+		# Watch the others race while you wait (Oct 18, Rauel).
+		get_tree().create_timer(SPECTATE_AFTER).timeout.connect(_start_spectating.bind(h))
 		return
 	if not _multi():
 		_finish()
@@ -1512,8 +1514,29 @@ func net_stragglers() -> void:
 	hud.show_countdown_text("%d SECONDS LEFT!" % int(STRAGGLER_WAIT))
 
 
+## Online: seconds after you finish before the cameras go to the others.
+const SPECTATE_AFTER := 3.0
+var _spectate: RaceSpectate
+
+
+## Online, over the line: TV cameras on the ones still racing (RaceSpectate)
+## until the race is over.
+func _start_spectating(h: Dictionary) -> void:
+	if not is_inside_tree() or state != State.RACING or not _online() or OS.has_environment("NO_SPECTATE"):
+		return
+	if _spectate == null:
+		_spectate = RaceSpectate.new()
+		_spectate.name = "Spectate"
+		add_child(_spectate)
+	_spectate.start(self, get_parent() as Node3D, (h.car as RCCar).input_prefix)
+	if _spectate.active:
+		(h.hud as RaceHUD).show_countdown_text("%s!" % RaceHUD.ordinal(int(h.place)).to_upper())
+
+
 func _finish() -> void:
 	state = State.FINISHED
+	if _spectate:
+		_spectate.stop()
 	if not _multi() and not _online():
 		# (Oct 16, Rauel) A moment on your finish, then the cars are gone:
 		# the results over a slow circle above the empty track; the replay

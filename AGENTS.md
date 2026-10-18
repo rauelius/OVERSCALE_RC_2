@@ -30,7 +30,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Battlesville face portraits (Oct 17): `scripts/battle/battle_face_hud.gd`, atlases in `assets/ui/battle/faces/` built by `tools/battle_faces/build_battle_faces.py` (notes: `design/battlesville-faces.md`).
 - Soccer: `scripts/soccar/soc_rig.gd`, `scripts/soccar/soc_ball.gd`, `scripts/soccar/soc_ai.gd`, `scripts/soccar/soc_manager.gd`, `scripts/soccar/soc_camera.gd`
 - Players and config: `scripts/players.gd`, `scripts/settings.gd`, `scripts/split_screen.gd`, `scripts/records.gd`
-- Online racing (LAN, Oct 16; main menu > Online since Oct 17): `scripts/net/` (autoload `Net`, `NetRace`, the lobby); notes and tests in `design/online-play.md`. Not to be advertised until Rauel says so.
+- Online racing (LAN, Oct 16; main menu > Online since Oct 17): `scripts/net/` (autoload `Net`, `NetRace`, the lobby), watching the others after you finish in `scripts/race_spectate.gd` (Oct 18); notes and tests in `design/online-play.md`. Not to be advertised until Rauel says so.
 - Existing diagnostics: `tools/tests/` (inspect scripts to establish how each is run)
 
 ## Public-facing boundaries

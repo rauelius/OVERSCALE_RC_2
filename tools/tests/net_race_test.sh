@@ -5,6 +5,7 @@
 #   FORCE_ITEM=dart,balloon,...  every item box gives one of these
 #   LEAVER=1 (LEAVE_AT=15)  the last joiner quits mid-race
 #   AGAIN=1                 the host picks "Race again" once
+#   JOIN_PACE=0.6          the joiners drive slower (the host spectates them)
 # Exit 0 when every copy finished, they agree on every car's finish time and
 # place, the other cars moved smoothly, and no script errors were logged.
 set -u
@@ -21,7 +22,9 @@ sleep 4
 for i in $(seq 1 $JOINERS); do
   LA=""
   if [ "${LEAVER:-0}" = "1" ] && [ $i = $JOINERS ]; then LA=${LEAVE_AT:-15}; fi
-  LEAVE_AT=$LA NET=join DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_race_test.gd > $OUTDIR/join$i.log 2>&1 &
+  # JOIN_PACE (e.g. 0.6): the joiners' cars slower, so the host finishes
+  # first and watches them (spectating, Oct 18).
+  PACE=${JOIN_PACE:-} LEAVE_AT=$LA NET=join DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_race_test.gd > $OUTDIR/join$i.log 2>&1 &
   PIDS+=($!)
   sleep 1
 done

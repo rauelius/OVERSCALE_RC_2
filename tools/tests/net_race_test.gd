@@ -120,7 +120,10 @@ func _process(delta: float) -> bool:
 				restarted[races_done] = true
 				print("NET race again")
 				rm.restart()
-		elif t - finished_at > (6.0 if role == "host" else 2.0):   # (the host last: leaving ends it for everyone)
+		elif (role == "host" and t - finished_at > 14.0) or (role != "host" and (t - finished_at > 10.0 or (t - finished_at > 2.0 and rm.racers.all(func(r): return float(r.finish_time) >= 0.0)))):
+			# (The host last: leaving ends it for everyone. A joiner stays until
+			# every car's time is in, up to 10 s: Oct 18, an AI car crossing 3 s
+			# after the race was called was missed by a joiner that left at 2.)
 			_report(true)
 			return true
 	return false
@@ -154,6 +157,10 @@ func _autopilot() -> void:
 	ai.car = c
 	ai.plan = "main"
 	ai.skill = 1.0
+	# PACE (e.g. 0.6): this copy's car slower, so the others finish well
+	# before it and watch it race (Oct 18: spectating).
+	if OS.get_environment("PACE") != "":
+		ai.skill = float(OS.get_environment("PACE"))
 	ai.lane = 0.0
 	ai.main_route = rm.main_route
 	ai.high_route = rm.high_route
@@ -182,6 +189,9 @@ func _report(ok: bool) -> void:
 		res["events_in"] = nr.events_in
 		res["ping_ms"] = net.ping_ms()
 	res["hits_taken"] = hits_taken
+	# (Oct 18) The cameras on the others after this copy finished, if it did first.
+	if rm and rm._spectate:
+		res["spectate"] = rm._spectate.shots_used
 	res["items_used"] = items_used
 	res["bumps"] = bumps
 	var s := JSON.stringify(res, "  ")
@@ -196,6 +206,10 @@ func _report(ok: bool) -> void:
 var _shot_n := 0
 var _go_t := -1.0
 
+var _spec_shot_t := -99.0
+var _spec_n := 0
+
+
 func _shots() -> void:
 	if rm.state == RaceManager.State.COUNTDOWN and rm._countdown < 2.0 and _shot_n == 0:
 		_save()
@@ -207,6 +221,11 @@ func _shots() -> void:
 				_save()
 	if rm.state == RaceManager.State.FINISHED and _shot_n == 5:
 		_save()
+	# Watching the others after finishing first: one every 2.5 s.
+	if rm._spectate and rm._spectate.active and t - _spec_shot_t > 2.5:
+		_spec_shot_t = t
+		_spec_n += 1
+		root.get_texture().get_image().save_png("%s/%s_watch_%d.png" % [OS.get_environment("SHOTS"), role, _spec_n])
 
 
 func _save() -> void:

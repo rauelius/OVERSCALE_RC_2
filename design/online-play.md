@@ -20,6 +20,12 @@ so far; the lobby's MODE row says the others are coming.)
   the Windows Firewall steps.
 - After the race the host picks **Race again** (same track, everyone) or
   **Back to lobby** (to change track). Players can **Leave game**.
+- Over the line before the others (Oct 18, Rauel): after 3 s the camera
+  goes to the ones still racing, TV style (the replay's cameras: chase, low
+  beside, leading, trackside, two-shot). Other players first, then the AI.
+  Left / right changes racer; the right stick swings the chase camera. When
+  the racer you're watching finishes, it moves on. The results come up when
+  the host calls the race.
 - Pause opens the menu but doesn't stop the race (the others keep driving).
 - Everyone needs the same build (and Demo only plays with Demo).
 - Windows asks the first time whether Pocket Racing may use the network:
@@ -69,6 +75,11 @@ so far; the lobby's MODE row says the others are coming.)
     leaves drops out of the race (but stays in the results if the race is
     already over).
 - `net_lobby.gd` / `scenes/net_lobby.tscn`: the lobby screen.
+- `scripts/race_spectate.gd` (RaceSpectate, Oct 18): watching the others after
+  you finish. Live, so only shots that don't need to know what's next; the
+  trackside camera goes down the road along the track's route. RaceManager
+  starts it SPECTATE_AFTER (3 s) after your finish (`NO_SPECTATE=1` turns it
+  off) and stops it in `_finish()`.
 - Untouched offline: solo races, split screen, Grand Prix, time trials. Every
   online branch checks `Net.racing()` / `car.net_puppet`.
 
@@ -83,6 +94,11 @@ so far; the lobby's MODE row says the others are coming.)
   - `LEAVER=1`: a joiner quits at 15 s.
   - `AGAIN=1`: the host picks Race again.
   - `NET_LAG_MS=30 NET_JITTER_MS=30 NET_LOSS=0.05`: a bad Wi-Fi connection.
+  - `JOIN_PACE=0.3 LAPS=2`: the joiners drive slowly, so the host finishes
+    first and spectates (its results JSON lists the cameras used,
+    "spectate"). Run a copy with a display and `SHOTS=<folder>` for pictures.
+  A joiner now waits for every car's time (up to 10 s) before quitting, and
+  the host 14 s (Oct 18: one left at 2 s and missed an AI car's time).
   All passed on Oct 16 (Backyard Canyon and Dirt Stadium).
 - `tools/tests/net_lobby_shots.gd`: lobby screenshots.
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
