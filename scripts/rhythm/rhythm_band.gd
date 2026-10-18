@@ -5,9 +5,10 @@ extends Control
 ## reacting to the player. Self-contained: it knows the chart (tempo, notes)
 ## and is told what happens (hit, miss, boost, the end) by RhythmGame.
 ##
-## Who plays: three performers picked at random from the ones with art
-## (RhythmPerformerData, made by tools/rhythm/cut_performers.py), never the
-## player's own driver (`exclude`). Fewer if fewer have art.
+## Who plays (Rauel, Oct 18): the player's own driver (`lead`) in the
+## middle, and two others picked at random from the ones with art
+## (RhythmPerformerData, made by tools/rhythm/cut_performers.py). A lead
+## without art: three at random. Fewer if fewer have art.
 ##
 ## What they do (Rauel's OK'd plan, Oct 18):
 ##   count-in            walk on from the left (guitar_walk_on)
@@ -31,7 +32,7 @@ const STAGE_X := Vector2(20.0, 390.0)
 const SLOTS := [[205.0, 0.80], [92.0, 0.69], [320.0, 0.69]]
 const WALK_TIME := 1.6
 
-var exclude := ""
+var lead := ""
 var chart: RhythmChart
 var boosting := false
 var performers: Array = []   # [{id, tex, meta, x, scale, move, t, hold, walk}]
@@ -52,17 +53,20 @@ static func available() -> Array:
 	return out
 
 
-func setup(c: RhythmChart, exclude_id := "", picks: Array = []) -> void:
+func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 	chart = c
-	exclude = exclude_id
+	lead = lead_id
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_note_times.clear()
 	for n in chart.notes:
 		_note_times.append(float(n.t))
-	var pool := picks.duplicate() if not picks.is_empty() else available().filter(func(id): return id != exclude)
-	if picks.is_empty():
+	var pool := picks.duplicate()
+	if pool.is_empty():
+		pool = available().filter(func(id): return id != lead)
 		pool.shuffle()
+		if available().has(lead):
+			pool.push_front(lead)   # (slot 0 is the middle)
 	performers.clear()
 	for i in mini(pool.size(), SLOTS.size()):
 		var id := str(pool[i])
@@ -195,7 +199,6 @@ func frame_of(p: Dictionary) -> int:
 		return clampi(f, 0, n - 1) if not bool(m.loop) else f % n
 	var hits: Array = m.hits
 	var k := maxi(hits.size(), 1)
-	var h0 := int(hits[0]) if not hits.is_empty() else 0
 	var per_hit := float(n) / float(k)                 # frames between hits
 	var beat := 60.0 / maxf(chart.bpm, 1.0)
 	# One hit per quarter, half, whole or two beats: whichever plays the
@@ -209,7 +212,15 @@ func frame_of(p: Dictionary) -> int:
 			best_err = err
 			best = sub
 	var b := (_song_t - chart.first_beat) / (best * beat)   # hits since the first beat
-	return posmod(h0 + int(floor(b * per_hit)), n)
+	# Between two hits, step through the frames between them (hits needn't
+	# be evenly spaced: a quick downstroke, a slower lift).
+	var j := posmod(int(floor(b)), k)
+	var h := int(hits[j]) if not hits.is_empty() else 0
+	var nxt := int(hits[(j + 1) % k]) if not hits.is_empty() else n
+	var gap := posmod(nxt - h, n) if k > 1 else n
+	if gap == 0:
+		gap = n
+	return posmod(h + int(floor((b - floor(b)) * gap)), n)
 
 
 # ------------------------------------------------------------ drawing

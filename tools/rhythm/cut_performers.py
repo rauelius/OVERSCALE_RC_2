@@ -41,7 +41,7 @@ ANCHOR = (150, 290)           # where the feet sit in a cell
 ## Moves drawn smaller than the rest (measured against the strum, Oct 18).
 MOVE_SCALE = {
     "tabitha": {"guitar_accent": 1.10, "guitar_boost": 1.06, "guitar_win": 1.05},
-    "samantha": {"guitar_boost": 1.08, "guitar_win": 1.07, "guitar_accent": 1.03},
+    "samantha": {"guitar_boost": 1.10, "guitar_win": 1.11},   # (the Oct 18 crystal-guitar set)
 }
 
 
@@ -91,7 +91,8 @@ def rects(im, e):
 
 def hits_of(e):
     """0-based frames where the pick hits / the beat lands."""
-    for ev in e.get("events") or []:
+    evs = [ev for ev in (e.get("events") or []) if isinstance(ev, dict)]
+    for ev in evs:
         t = str(ev.get("type", ""))
         if "down" in t or "hard_strum" in t or "pick" in t:
             return sorted(int(f) - 1 for f in ev["frames"])
@@ -99,7 +100,7 @@ def hits_of(e):
         v = e.get(key)
         if v:
             return sorted(int(f) - 1 for f in v)
-    for ev in e.get("events") or []:
+    for ev in evs:
         if ev.get("frames"):
             return sorted(int(f) - 1 for f in ev["frames"])
     return []

@@ -36,13 +36,23 @@ func _initialize() -> void:
 	for i in 40:
 		notes.append({"t": 1.0 + i * 0.5, "lane": i % 5})
 	chart.notes = notes
-	# Nobody plays the player's driver.
+	# The player's driver plays in the middle; the other two vary.
+	var seen := {}
 	for id in ids:
-		var b := RhythmBand.new()
-		b.setup(chart, id)
-		_check(not b.ids().has(id), "%s isn't on stage when the player drives them" % id)
-		_check(b.ids().size() == mini(3, ids.size() - 1), "three on stage (%s)" % [b.ids()])
-		b.free()
+		for k in 6:
+			var b := RhythmBand.new()
+			b.setup(chart, id)
+			var mid: Dictionary = b.performers.filter(func(p): return p.x == float(RhythmBand.SLOTS[0][0]))[0]
+			_check(mid.id == id, "%s plays in the middle when the player drives them" % id)
+			_check(b.ids().size() == mini(3, ids.size()), "three on stage (%s)" % [b.ids()])
+			_check(b.ids().count(id) == 1, "%s only once" % id)
+			seen[str(b.ids())] = true
+			b.free()
+	_check(seen.size() > ids.size(), "the other two change between songs")
+	var nb := RhythmBand.new()
+	nb.setup(chart, "noah")
+	_check(nb.ids().size() == mini(3, ids.size()), "a driver without art: three others")
+	nb.free()
 
 	var band := RhythmBand.new()
 	band.setup(chart, "", ids.slice(0, 3))

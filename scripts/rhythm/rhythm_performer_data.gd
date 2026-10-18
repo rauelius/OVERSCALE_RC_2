@@ -217,6 +217,100 @@ const DATA := {
   },
   "color": "8fd3ff"
  },
+ "samantha": {
+  "driver": "samantha",
+  "cell": [
+   360,
+   300
+  ],
+  "anchor": [
+   150,
+   290
+  ],
+  "moves": {
+   "guitar_idle": {
+    "row": 0,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_strum": {
+    "row": 1,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     2,
+     4
+    ]
+   },
+   "guitar_accent": {
+    "row": 2,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     3
+    ]
+   },
+   "guitar_miss": {
+    "row": 3,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     1
+    ]
+   },
+   "guitar_boost": {
+    "row": 4,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": []
+   },
+   "guitar_solo": {
+    "row": 5,
+    "frames": 12,
+    "loop": true,
+    "fps": 12.0,
+    "hits": []
+   },
+   "guitar_hype": {
+    "row": 6,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": []
+   },
+   "guitar_walk_on": {
+    "row": 7,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": []
+   },
+   "guitar_win": {
+    "row": 8,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": []
+   },
+   "guitar_fail": {
+    "row": 9,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": []
+   }
+  },
+  "color": "ff9a3c"
+ },
  "tabitha": {
   "driver": "tabitha",
   "cell": [

@@ -236,8 +236,8 @@ func _build_footage() -> void:
 	_backdrop.visible = false
 
 
-## The band on its stage, left of the highway (Rauel, Oct 18): three
-## drivers with art, never the player's own (Roster.selected).
+## The band on its stage, left of the highway (Rauel, Oct 18): the
+## player's driver (Roster.selected) in the middle, two others at random.
 func _build_band() -> void:
 	if RhythmBand.available().is_empty():
 		return
