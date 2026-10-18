@@ -10,6 +10,7 @@ var spin_speed := 0.12
 var _hold := 0.0
 var _vp: SubViewport
 var _spin: Node3D
+var _env: Environment
 var _car: Node3D
 var _cam: Camera3D
 var _paint_mat: Material
@@ -38,6 +39,7 @@ func _ready() -> void:
 	add_child(_vp)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
+	_env = e
 	var sky := Sky.new()
 	var pano := PanoramaSkyMaterial.new()
 	pano.panorama = load("res://assets/ui/garage_hdri.exr")
@@ -149,6 +151,15 @@ func frame(kind: String) -> void:
 			_cam.fov = 30
 			_cam.look_at_from_position(Vector3(0.95, 0.5, -3.1), Vector3(0.62, 0.3, 0))
 	_place_driver()
+
+
+## The garage behind the car goes clear, so what's behind this view shows
+## through (the main menu's race footage, Oct 18): the car, its platform
+## and the garage's light stay.
+func see_through() -> void:
+	_vp.transparent_bg = true
+	_env.background_mode = Environment.BG_CLEAR_COLOR
+	_env.background_color = Color(0, 0, 0, 0)
 
 
 func show_car(index: int, paint := Color(0, 0, 0, 0)) -> void:

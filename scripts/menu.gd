@@ -35,9 +35,17 @@ func _ready() -> void:
 	if not Garage.selected in pool:
 		Garage.choose(pool[0])
 
+	# Behind everything, the race footage Music Lounge uses, cycling (Oct 18,
+	# Rauel); the garage shows until the first one is loaded, then goes
+	# clear around the car.
+	var footage := MenuFootage.new()
+	footage.name = "Footage"
+	add_child(footage)
+	add_child(footage.fade)
 	_backdrop = GarageBackdrop.new()
 	add_child(_backdrop)
 	_backdrop.frame("menu")
+	footage.shown.connect(_backdrop.see_through)
 	_backdrop.show_car(Garage.selected, Garage.paint)
 	# (No driver beside it: Oct 18, Rauel, "remove the character and just
 	# leave the car there".)

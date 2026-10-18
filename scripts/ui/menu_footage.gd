@@ -1,0 +1,109 @@
+class_name MenuFootage
+extends Node3D
+## The main menu's background (Oct 18, Rauel: "replace [the still] with one
+## or a cycling selection of the replays that we use in music mode"): the
+## recorded races Music Lounge plays behind its songs (RhythmFootage on its
+## track, RhythmCoverage's TV cameras), one track after another in a random
+## order, CYCLE seconds each, with a dip to black between. Silent. Racing
+## tracks only, and only those in this build (the Demo has five).
+## `fade`: a full-screen ColorRect the menu puts under its buttons.
+## `shown`: emitted when the first footage is on screen.
+
+signal shown
+
+const CYCLE := 40.0
+var fade: ColorRect
+var _order: Array = []
+var _next := 0
+var _loading := {}
+var _world: Node3D
+var _cov: RhythmCoverage
+var _t := 0.0
+var _left := 0.0
+var _fade_to := 0.0
+var _first := true
+
+
+func _ready() -> void:
+	fade = ColorRect.new()
+	fade.color = Color(0, 0, 0, 0)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_order = RhythmStage.tracks_with_footage()
+	_order.shuffle()
+	_queue_next()
+
+
+func _queue_next() -> void:
+	if _order.is_empty():
+		return
+	var id := str(_order[_next % _order.size()])
+	_next += 1
+	_loading = {"kind": "track", "id": id, "scene": "res://scenes/tracks/%s.tscn" % id, "footage": RhythmFootage.path_for(id)}
+	ResourceLoader.load_threaded_request(str(_loading.scene), "PackedScene", true)
+
+
+func _process(delta: float) -> void:
+	_poll()
+	if _cov:
+		_t += delta
+		_cov.update(_t, delta)
+		_left -= delta
+		if _left <= 0.0 and _loading.is_empty():
+			_queue_next()
+	if fade:
+		fade.color.a = move_toward(fade.color.a, _fade_to, delta * 3.0)
+
+
+func _poll() -> void:
+	if _loading.is_empty():
+		return
+	var path := str(_loading.scene)
+	var st := ResourceLoader.load_threaded_get_status(path)
+	if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	if st != ResourceLoader.THREAD_LOAD_LOADED:
+		_loading = {}
+		_left = CYCLE   # (try the next one later)
+		return
+	# Dip to black (not before the first one: nothing's showing yet), swap.
+	_fade_to = 1.0
+	if not _first and fade and fade.color.a < 0.95:
+		return
+	var place := _loading
+	_loading = {}
+	var packed := ResourceLoader.load_threaded_get(path) as PackedScene
+	_show(place, packed)
+	_fade_to = 0.0
+
+
+func _show(place: Dictionary, packed: PackedScene) -> void:
+	_clear()
+	var footage := RhythmFootage.load_file(str(place.footage))
+	var world := RhythmStage.build_world(place, packed) if footage else null
+	if world == null:
+		_left = 1.0
+		return
+	add_child(world)
+	_world = world
+	_cov = RhythmStage.make_coverage(place)
+	_cov.mute_game = false   # (the menu's own sounds stay on; the footage makes none)
+	add_child(_cov)
+	_cov.setup(world, footage, null)
+	# Start somewhere in the race (not on the grid), different each time.
+	var length := footage.length()
+	_t = randf_range(minf(15.0, length * 0.2), maxf(length - CYCLE - 5.0, minf(15.0, length * 0.2)))
+	_left = minf(CYCLE, maxf(length - _t - 3.0, 8.0))
+	if _first:
+		_first = false
+		fade.color.a = 1.0
+		shown.emit()
+
+
+func _clear() -> void:
+	if _cov:
+		_cov.queue_free()
+		_cov = null
+	if _world:
+		_world.queue_free()
+		_world = null
