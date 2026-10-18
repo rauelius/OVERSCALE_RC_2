@@ -9,7 +9,6 @@ static func is_demo() -> bool:
 	return Edition.is_demo()
 
 
-var _backdrop: GarageBackdrop
 var _buttons: Array[Button] = []
 var _col: VBoxContainer
 var _sub_title: Label
@@ -36,19 +35,14 @@ func _ready() -> void:
 		Garage.choose(pool[0])
 
 	# Behind everything, the race footage Music Lounge uses, cycling (Oct 18,
-	# Rauel); the garage shows until the first one is loaded, then goes
-	# clear around the car.
+	# Rauel). No car on show any more (Oct 18, Rauel: "get rid of the
+	# spinning car" now the background is live); black until the first race
+	# loads.
 	var footage := MenuFootage.new()
 	footage.name = "Footage"
 	add_child(footage)
+	footage.fade.color.a = 1.0
 	add_child(footage.fade)
-	_backdrop = GarageBackdrop.new()
-	add_child(_backdrop)
-	_backdrop.frame("menu")
-	footage.shown.connect(_backdrop.see_through)
-	_backdrop.show_car(Garage.selected, Garage.paint)
-	# (No driver beside it: Oct 18, Rauel, "remove the character and just
-	# leave the car there".)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.material = _left_shade()
