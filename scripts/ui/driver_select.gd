@@ -23,6 +23,8 @@ var _blurb: Label
 var _step_hint: Label
 var _current := 0
 var _picking_car := false
+var _car_view: GarageBackdrop
+var _car_name: Label
 
 
 func _ready() -> void:
@@ -91,9 +93,19 @@ func _ready() -> void:
 	_blurb.size = Vector2(336, 86)
 	_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	# Their cars.
+	# Their car (Oct 18, Rauel: every driver has one car now, so there's no
+	# car pick any more: the panel shows that car in 3D, turning).
 	var strip := PRUI.panel(self, Rect2(760, 610, 816, 214), PRUI.PANEL, Color(1, 0.5, 0.1, 0.35))
-	PRUI.tab(strip, "CAR ACCESS", Vector2(-8, -18), 24, true)
+	_car_view = GarageBackdrop.new()
+	strip.add_child(_car_view)
+	_car_view.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_car_view.position = Vector2(4, 4)
+	_car_view.size = Vector2(808, 206)
+	_car_view.frame("card")
+	_car_view.spin_speed = 0.45
+	PRUI.tab(strip, "THEIR CAR", Vector2(-8, -18), 24, true)
+	_car_name = PRUI.label(strip, "", 26, "display", Color.WHITE)
+	_car_name.position = Vector2(20, 168)
 	_car_count = PRUI.label(strip, "", 17, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 	_car_count.position = Vector2(420, 10)
 	_car_count.size = Vector2(380, 24)
@@ -111,6 +123,8 @@ func _ready() -> void:
 	_car_strip = HBoxContainer.new()
 	_car_strip.add_theme_constant_override("separation", 10)
 	pad.add_child(_car_strip)
+	_car_scroll.visible = false   # (the old car cards: not shown since Oct 18)
+	_car_count.visible = false
 	_step_hint = PRUI.label(self, "", 18, "heavy", PRUI.AMBER)
 	_step_hint.position = Vector2(764, 830)
 
@@ -180,6 +194,11 @@ func _show(i: int) -> void:
 	_bars[3].value = d.speed
 	_blurb.text = d.blurb
 	_fill_cars(d)
+	var own := _own_car(d)
+	if _car_view and own >= 0:
+		var car: Dictionary = Garage.CARS[own]
+		_car_view.show_car(own, Garage.paint if own == Garage.selected else Color(0, 0, 0, 0))
+		_car_name.text = str(car.name).to_upper()
 
 
 func _fill_cars(d: Dictionary) -> void:
@@ -209,11 +228,23 @@ func _fill_cars(d: Dictionary) -> void:
 	_car_count.text = "1 CAR" if d.cars.size() == 1 else "%d CARS" % d.cars.size()
 
 
+## The car a driver drives: their own (the first in their pool).
+func _own_car(d: Dictionary) -> int:
+	var pool := Garage.pool_for(d)
+	return pool[0] if not pool.is_empty() else -1
+
+
+## Picking a driver goes straight on with their car (Oct 18, Rauel: no car
+## pick any more).
 func _to_cars(i: int) -> void:
 	if Players.multi() and Players.taken_by(i, Players.picking) >= 0 and Players.taken_by(i, Players.picking) < Players.picking:
 		Music.play_sfx("deny")   # someone already has them
 		return
 	_show(i)
+	var own := _own_car(Roster.DRIVERS[i])
+	if own >= 0:
+		_pick_car(own)
+		return
 	_picking_car = true
 	for c in _car_cards:
 		c.focus_mode = Control.FOCUS_ALL

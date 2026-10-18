@@ -133,6 +133,11 @@ func frame(kind: String) -> void:
 			# the right.)
 			_cam.fov = 26
 			_cam.look_at_from_position(Vector3(0.9, 0.9, -5.4), Vector3(0.2, 0.1, 0))
+		"card":
+			# (Driver select's car panel, Oct 18: wide and short, the car
+			# in the middle, close; framed for the tall monster trucks too.)
+			_cam.fov = 24
+			_cam.look_at_from_position(Vector3(1.35, 0.8, -2.5), Vector3(0.0, 0.42, 0))
 		"side":
 			_cam.fov = 32
 			_cam.look_at_from_position(Vector3(-0.9, 0.7, -2.6), Vector3(-0.55, 0.2, 0))
