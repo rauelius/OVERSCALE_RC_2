@@ -65,6 +65,15 @@ def read_packs(zips):
     return out
 
 
+def count_of(e):
+    """Frames in a move: frames / frame_count (Tyrone's pack, Oct 18, has
+    "frames" as a list of per-frame boxes and the count in frame_count)."""
+    f = e.get("frames")
+    if isinstance(f, list):
+        return len(f) if not e.get("frame_count") else int(e["frame_count"])
+    return int(f or e.get("frame_count"))
+
+
 def grid_of(e):
     g = e.get("grid")
     if isinstance(g, dict):
@@ -75,7 +84,7 @@ def grid_of(e):
 
 
 def rects(im, e):
-    n = int(e.get("frames") or e.get("frame_count"))
+    n = count_of(e)
     for key in ("frame_rectangles", "frame_rects", "cell_rects"):
         r = e.get(key)
         if isinstance(r, list) and len(r) >= n and isinstance(r[0], list) and len(r[0]) == 4:
@@ -87,6 +96,14 @@ def rects(im, e):
         out.append((round(c * im.width / cols), round(r * im.height / rows),
                     round((c + 1) * im.width / cols), round((r + 1) * im.height / rows)))
     return out
+
+
+## Hit frames set by hand (0-based) where a pack marks more than the
+## downstrokes: Tyrone's strum marks the up-strokes too (2, 4, 6, 8); the
+## band puts the downstrokes (2 and 6) on the beat, like everyone else's.
+HITS = {
+    "tyrone": {"guitar_strum": [1, 5]},
+}
 
 
 def hits_of(e):
@@ -140,7 +157,7 @@ def build(driver, zips):
         _, m = figure(np.array(im.crop(r)))
         hs.append(feet(m)[2])
     base = STANDING / float(np.median(hs))
-    cols = max(int(packs[m][1].get("frames") or packs[m][1].get("frame_count")) for m in MOVES)
+    cols = max(count_of(packs[m][1]) for m in MOVES)
     atlas = Image.new("RGBA", (CELL[0] * cols, CELL[1] * len(MOVES)), (0, 0, 0, 0))
     meta = {"driver": driver, "cell": list(CELL), "anchor": list(ANCHOR), "moves": {}}
     clipped = []
@@ -167,7 +184,7 @@ def build(driver, zips):
             atlas.alpha_composite(cell, dest=(i * CELL[0], row * CELL[1]))
         fps = e.get("suggested_fps") or e.get("recommended_fps") or e.get("fps") or top.get("fps_suggestion") or 8
         meta["moves"][name] = {"row": row, "frames": len(frames), "loop": bool(e.get("loop", e.get("loops", False))),
-                               "fps": float(fps), "hits": hits_of(e)}
+                               "fps": float(fps), "hits": HITS.get(driver, {}).get(name, hits_of(e))}
     os.makedirs(OUT, exist_ok=True)
     atlas.save(os.path.join(OUT, driver + ".webp"), quality=90, method=6)
     with open(os.path.join(OUT, driver + ".json"), "w") as f:
@@ -184,6 +201,7 @@ COLORS = {
     "olivia": "8fd3ff",    # lab-coat white-blue
     "samantha": "ff9a3c",
     "chase": "4f8cff",     # blue (his car)
+    "tyrone": "f2c230",    # yellow (his car)
 }
 
 
