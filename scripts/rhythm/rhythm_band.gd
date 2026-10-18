@@ -26,10 +26,28 @@ extends Control
 ## whichever is nearest its drawn speed).
 
 const DATA := preload("res://scripts/rhythm/rhythm_performer_data.gd")
-const FLOOR_Y := 575.0
-const STAGE_X := Vector2(20.0, 390.0)
+## The stage art (Rauel's GPT stage, Oct 18), drawn at STAGE_SCALE with its
+## top-left at STAGE_POS; the performers stand on FLOOR_Y. LIGHTS: where the
+## truss's four clamps are in the art (pixels).
+const STAGE_TEX := "res://assets/rhythm/stage/stage.webp"
+## The curtain behind the band (Rauel's GPT backdrop), inside the truss.
+const BACKDROP_TEX := "res://assets/rhythm/stage/backdrop.webp"
+## The stage lights (Rauel's GPT lights): 4 x 2 cells of LIGHT_CELL, the
+## pivot at the top middle of each, plain grey on top, coloured below (shown
+## while boosting). LIGHT_SCALE: their size on screen; LENS: the lens's
+## distance from the pivot in a cell.
+const LIGHTS_TEX := "res://assets/rhythm/stage/lights.webp"
+const LIGHT_CELL := Vector2(140, 196)
+const LIGHT_SCALE := 0.255
+const LENS := 174.0
+const STAGE_SCALE := 0.31
+const STAGE_POS := Vector2(8.0, 306.0)
+const FLOOR_Y := 548.0
+const LIGHTS := [Vector2(370, 186), Vector2(650, 186), Vector2(905, 186), Vector2(1170, 186)]
+## (The backing behind the band, in the art's pixels: inside the truss.)
+const BACKING := Rect2(140, 140, 1256, 600)
 ## Where each performer stands (x) and how big (the middle one a bit bigger).
-const SLOTS := [[205.0, 0.80], [92.0, 0.69], [320.0, 0.69]]
+const SLOTS := [[246.0, 0.70], [148.0, 0.62], [344.0, 0.62]]
 const WALK_TIME := 1.6
 
 var lead := ""
@@ -43,6 +61,20 @@ var _counting := false
 var _ended := false
 var _note_times := PackedFloat32Array()
 var _walk_from := NAN   # song time the walk-on started
+var _stage: Texture2D
+var _backdrop: Texture2D
+var _lights: Texture2D
+## The light show (Rauel, Oct 18): the four lights sway and shake on the
+## beat in the performers' colours; on boost they spin, the beams go
+## rainbow and sparkles fall. Drawn additively over the band (_fx).
+var _fx: Control
+var _sparkles: CPUParticles2D
+var _light_angle := [0.0, 0.0, 0.0, 0.0]
+var _spin := 0.0          # 0 = swaying, 1 = spinning (eases between)
+var _kick := 0.0          # the beat's shake, decays
+var _flash := 0.0         # the boost's opening flash
+var _last_beat := -1
+var _was_boosting := false
 
 
 static func available() -> Array:
@@ -76,6 +108,21 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 			"hold": false, "walk": 0.0, "color": Color(str(meta.get("color", "ffb050")))})
 	# (Draw order: the side ones behind the middle one.)
 	performers.sort_custom(func(a, b): return a.scale < b.scale)
+	_stage = load(STAGE_TEX) if ResourceLoader.exists(STAGE_TEX) else null
+	_backdrop = load(BACKDROP_TEX) if ResourceLoader.exists(BACKDROP_TEX) else null
+	_lights = load(LIGHTS_TEX) if ResourceLoader.exists(LIGHTS_TEX) else null
+	if _fx == null:
+		_fx = Control.new()
+		_fx.name = "LightShow"
+		_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var add := CanvasItemMaterial.new()
+		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_fx.material = add
+		_fx.draw.connect(_draw_fx)
+		add_child(_fx)
+		_sparkles = _make_sparkles()
+		_fx.add_child(_sparkles)
 
 
 func ids() -> Array:
@@ -143,6 +190,7 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	# (The walk-on runs on the song's clock, so they're in place for the
 	# first note however the count-in went.)
 	var walk := clampf((song_t - _walk_from) / WALK_TIME, 0.0, 1.0) if not is_nan(_walk_from) else 1.0
+	_update_lights(song_t, delta)
 	for p in performers:
 		p.walk = walk if not started else 1.0
 		p.t += delta
@@ -229,6 +277,7 @@ func _draw() -> void:
 	if performers.is_empty():
 		return
 	_draw_stage()
+	_draw_fixtures()
 	for p in performers:
 		var m: Dictionary = p.meta.moves[p.move]
 		var cell: Array = p.meta.cell
@@ -247,27 +296,147 @@ func _draw() -> void:
 		draw_texture_rect_region(p.tex, dst, src)
 
 
+func _stage_point(art: Vector2) -> Vector2:
+	return STAGE_POS + art * STAGE_SCALE
+
+
 func _draw_stage() -> void:
-	var x0 := STAGE_X.x
-	var x1 := STAGE_X.y
-	var y := FLOOR_Y
-	# A dim backing so the band reads over the footage (not a box: it fades).
-	for i in 6:
-		var g := float(i) / 6.0
-		draw_rect(Rect2(x0 - 10 + i * 4, y - 300 + i * 10, x1 - x0 + 20 - i * 8, 330 - i * 14), Color(0, 0, 0, 0.07))
-	# The light rig.
-	draw_rect(Rect2(x0 - 6, y - 268, x1 - x0 + 12, 8), Color(0.16, 0.16, 0.19, 0.95))
-	for k in 4:
-		var lx := x0 + 20 + k * (x1 - x0 - 40) / 3.0
-		draw_rect(Rect2(lx - 2, y - 262, 4, 8), Color(0.2, 0.2, 0.22))
-		draw_circle(Vector2(lx, y - 252), 8.0, Color(1.0, 0.86, 0.62, 0.95))
-	# Amps at the back corners.
-	for ax in [x0 + 4.0, x1 - 44.0]:
-		draw_rect(Rect2(ax, y - 46, 40, 46), Color(0.09, 0.09, 0.1, 0.96))
-		draw_rect(Rect2(ax, y - 46, 40, 46), Color(0.35, 0.35, 0.38), false, 1.5)
-		draw_circle(Vector2(ax + 20, y - 22), 13.0, Color(0.05, 0.05, 0.06))
-		draw_circle(Vector2(ax + 20, y - 22), 5.0, Color(0.2, 0.2, 0.22))
-	# The platform: a front edge lit orange.
-	var top := PackedVector2Array([Vector2(x0, y), Vector2(x1, y), Vector2(x1 - 14, y + 26), Vector2(x0 + 14, y + 26)])
-	draw_colored_polygon(top, Color(0.12, 0.085, 0.075, 0.95))
-	draw_line(Vector2(x0, y), Vector2(x1, y), Color(1.0, 0.6, 0.25), 3.0)
+	# The curtain inside the truss, so the band reads over the footage
+	# (or a dark backing without it).
+	var b := Rect2(_stage_point(BACKING.position), BACKING.size * STAGE_SCALE)
+	if _backdrop:
+		draw_texture_rect(_backdrop, b, false, Color(0.85, 0.85, 0.85))
+	else:
+		for i in 5:
+			draw_rect(b.grow(-float(i) * 6.0), Color(0.02, 0.01, 0.02, 0.16))
+	if _stage:
+		draw_texture_rect(_stage, Rect2(STAGE_POS, Vector2(_stage.get_size()) * STAGE_SCALE), false)
+	else:
+		var x0 := STAGE_POS.x + 40.0
+		var x1 := STAGE_POS.x + 460.0
+		draw_colored_polygon(PackedVector2Array([Vector2(x0, FLOOR_Y), Vector2(x1, FLOOR_Y), Vector2(x1 - 14, FLOOR_Y + 26), Vector2(x0 + 14, FLOOR_Y + 26)]), Color(0.12, 0.085, 0.075, 0.95))
+		draw_line(Vector2(x0, FLOOR_Y), Vector2(x1, FLOOR_Y), Color(1.0, 0.6, 0.25), 3.0)
+
+
+# ------------------------------------------------------------ the light show
+
+func _update_lights(t: float, delta: float) -> void:
+	if chart == null:
+		return
+	var beat := 60.0 / maxf(chart.bpm, 1.0)
+	var b := (t - chart.first_beat) / beat
+	var whole := int(floor(b))
+	if whole != _last_beat:
+		_last_beat = whole
+		_kick = 1.0
+	_kick = move_toward(_kick, 0.0, delta * 5.0)
+	if boosting and not _was_boosting:
+		_flash = 1.0
+	_was_boosting = boosting
+	_flash = move_toward(_flash, 0.0, delta * 2.2)
+	_spin = move_toward(_spin, 1.0 if boosting else 0.0, delta * 2.5)
+	for i in LIGHTS.size():
+		# Swaying: out and back over two beats, the pairs mirrored, a shake
+		# on every beat. Spinning: a turn every two beats, alternate ways.
+		var sway := sin((b * 0.5 + i * 0.25) * PI) * 0.32 * (1.0 if i < 2 else -1.0)
+		var shake := sin(t * 55.0 + i) * 0.05 * _kick
+		var spin_rate := TAU / (2.0 * beat) * (1.0 if i % 2 == 0 else -1.0)
+		if _spin > 0.0:
+			_light_angle[i] = wrapf(float(_light_angle[i]) + spin_rate * delta * _spin, -PI, PI)
+		var target := sway + shake
+		_light_angle[i] = lerp_angle(float(_light_angle[i]), target, 1.0 - _spin) if _spin < 1.0 else float(_light_angle[i])
+	if _sparkles:
+		_sparkles.emitting = boosting
+	if _fx:
+		_fx.queue_redraw()
+
+
+func _light_color(i: int) -> Color:
+	if _spin > 0.0:
+		var hue := fmod(_song_t * 0.35 + i * 0.25, 1.0)
+		var rainbow := Color.from_hsv(hue, 0.85, 1.0)
+		var base := _calm_color(i)
+		return base.lerp(rainbow, _spin)
+	return _calm_color(i)
+
+
+func _calm_color(i: int) -> Color:
+	if performers.is_empty():
+		return Color(1.0, 0.75, 0.45)
+	return (performers[i % performers.size()].color as Color).lerp(Color(1.0, 0.85, 0.6), 0.35)
+
+
+func _draw_fixtures() -> void:
+	for i in LIGHTS.size():
+		var pivot := _stage_point(LIGHTS[i])
+		draw_set_transform(pivot, float(_light_angle[i]))
+		if _lights:
+			var dst := Rect2(-LIGHT_CELL.x * 0.5 * LIGHT_SCALE, -4.0, LIGHT_CELL.x * LIGHT_SCALE, LIGHT_CELL.y * LIGHT_SCALE)
+			draw_texture_rect_region(_lights, dst, Rect2(Vector2(i * LIGHT_CELL.x, 0), LIGHT_CELL))
+			if _spin > 0.0:
+				draw_texture_rect_region(_lights, dst, Rect2(Vector2(i * LIGHT_CELL.x, LIGHT_CELL.y), LIGHT_CELL), Color(1, 1, 1, _spin))
+			draw_set_transform(Vector2.ZERO)
+			continue
+		draw_rect(Rect2(-7, -2, 14, 6), Color(0.12, 0.12, 0.13))
+		draw_rect(Rect2(-9, 3, 18, 15), Color(0.16, 0.16, 0.18))
+		draw_rect(Rect2(-9, 3, 18, 15), Color(0.4, 0.38, 0.36), false, 1.0)
+		var lens := _light_color(i).lerp(Color.WHITE, 0.5)
+		draw_circle(Vector2(0, 18), 6.0, lens)
+		draw_set_transform(Vector2.ZERO)
+
+
+func _draw_fx() -> void:
+	if performers.is_empty():
+		return
+	var strength := lerpf(0.16 + 0.08 * _kick, 0.34 + 0.1 * _kick, _spin)
+	for i in LIGHTS.size():
+		var pivot := _stage_point(LIGHTS[i])
+		var dir := Vector2(0, 1).rotated(float(_light_angle[i]))
+		var apex := pivot + dir * (LENS * LIGHT_SCALE - 4.0 if _lights else 18.0)
+		var c := _light_color(i)
+		var length := 215.0
+		for layer in 3:
+			var spread := 0.16 + layer * 0.07
+			var a := strength * (0.55 if layer == 0 else 0.3)
+			var far_l := apex + dir.rotated(-spread) * length
+			var far_r := apex + dir.rotated(spread) * length
+			_fx.draw_polygon(PackedVector2Array([apex, far_l, far_r]),
+				PackedColorArray([Color(c, a), Color(c, 0.0), Color(c, 0.0)]))
+		# The pool of light where the beam meets the floor.
+		var hit := apex + dir * ((FLOOR_Y - apex.y) / maxf(dir.y, 0.2))
+		if dir.y > 0.35:
+			_fx.draw_set_transform(hit, 0.0, Vector2(1.0, 0.25))
+			_fx.draw_circle(Vector2.ZERO, 38.0, Color(c, strength * 0.45))
+			_fx.draw_set_transform(Vector2.ZERO)
+	if _flash > 0.0:
+		var b := Rect2(_stage_point(BACKING.position), BACKING.size * STAGE_SCALE)
+		_fx.draw_rect(b, Color(1, 1, 1, 0.35 * _flash))
+
+
+func _make_sparkles() -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.use_parent_material = true   # (additive, like the beams)
+	p.emitting = false
+	p.amount = 70
+	p.lifetime = 1.4
+	p.position = _stage_point(Vector2(768, 300))
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(600, 160) * STAGE_SCALE
+	p.direction = Vector2(0, 1)
+	p.spread = 25.0
+	p.gravity = Vector2(0, 40)
+	p.initial_velocity_min = 10.0
+	p.initial_velocity_max = 40.0
+	p.angular_velocity_min = -180.0
+	p.angular_velocity_max = 180.0
+	p.scale_amount_min = 1.5
+	p.scale_amount_max = 3.5
+	var hues := Gradient.new()
+	hues.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+	hues.colors = PackedColorArray([Color(1, 0.3, 0.3), Color(1, 0.8, 0.2), Color(0.4, 1, 0.4), Color(0.3, 0.8, 1), Color(0.7, 0.4, 1), Color(1, 0.4, 0.8)])
+	p.color_initial_ramp = hues
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	return p
