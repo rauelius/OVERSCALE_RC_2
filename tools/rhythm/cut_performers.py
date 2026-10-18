@@ -9,7 +9,7 @@ the generation record: keep the zips there, copy only this tool's output into
 the game). Each zip has one 1536 x 1024 transparent sheet per move and a
 moves.json. The packs spell moves.json differently (move / name, frames /
 frame_count, file / image, grid as a list or {columns, rows}, loop / loops,
-beat_frames / contact_frames / events, frame rectangles or not); all are read.
+beat_frames / contact_frames / event_frames / events, frame rectangles or not); all are read.
 
 Writes assets/rhythm/performers/<driver>.webp (one row per move, frames
 left to right, each CELL, the floor on ANCHOR.y) and <driver>.json (per
@@ -96,7 +96,7 @@ def hits_of(e):
         t = str(ev.get("type", ""))
         if "down" in t or "hard_strum" in t or "pick" in t:
             return sorted(int(f) - 1 for f in ev["frames"])
-    for key in ("beat_frames", "contact_frames"):
+    for key in ("beat_frames", "contact_frames", "event_frames"):   # (event_frames: Chase's pack, Oct 18)
         v = e.get(key)
         if v:
             return sorted(int(f) - 1 for f in v)
@@ -183,6 +183,7 @@ COLORS = {
     "tabitha": "d23c4b",   # dark red guitar
     "olivia": "8fd3ff",    # lab-coat white-blue
     "samantha": "ff9a3c",
+    "chase": "4f8cff",     # blue (his car)
 }
 
 
