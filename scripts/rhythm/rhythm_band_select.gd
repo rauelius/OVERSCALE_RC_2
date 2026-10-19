@@ -7,7 +7,7 @@ extends Control
 ## A picks them (RhythmSession.lead_id) and goes on to the songs; B goes
 ## back to the main menu.
 
-const CARD := Vector2(210, 250)
+const CARD := Vector2(172, 210)   # (4 x 3 since the whole cast plays, Oct 18)
 const PREVIEW_SCALE := 1.55
 
 var _ids: Array = []
@@ -63,10 +63,10 @@ func _ready() -> void:
 	# The cards.
 	_ids = RhythmBand.available()
 	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.position = Vector2(760, 170)
+	grid.columns = 4
+	grid.position = Vector2(740, 150)
 	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 18)
+	grid.add_theme_constant_override("v_separation", 14)
 	add_child(grid)
 	for id in _ids:
 		_cards.append(_card(grid, str(id)))
@@ -79,20 +79,26 @@ func _ready() -> void:
 		return
 	# Start on the last pick, else your driver, else the first.
 	var start := _ids.find(RhythmSession.lead_id)
-	if start < 0:
+	if start < 0 or not Edition.driver_allowed(str(_ids[start])):
 		start = _ids.find(str(Roster.current().get("id", "")))
+	while start >= 0 and start < _ids.size() - 1 and not Edition.driver_allowed(str(_ids[start])):
+		start += 1
 	_cards[maxi(start, 0)].grab_focus()
 
 
 func _card(parent: Node, id: String) -> Button:
 	var d: Dictionary = Roster.driver(id)
 	var b := PRUI.card(parent, CARD)
-	PRUI.picture(b, Roster.art(d, "portrait"), Rect2(Vector2(4, 4), Vector2(CARD.x - 8, CARD.x - 8)))
-	var n := PRUI.label(b, (str(d.first) if str(d.get("first", "")) != "" else str(d.last)).to_upper(), 26, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	var pic := PRUI.picture(b, Roster.art(d, "portrait"), Rect2(Vector2(4, 4), Vector2(CARD.x - 8, CARD.x - 8)))
+	var n := PRUI.label(b, (str(d.first) if str(d.get("first", "")) != "" else str(d.last)).to_upper(), 22, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	n.position = Vector2(0, CARD.x + 2)
 	n.size = Vector2(CARD.x, 36)
 	b.focus_entered.connect(func(): _show(id))
 	b.pressed.connect(func(): _pick(id))
+	# The Demo's four drivers only (Oct 18); the rest still play in the band.
+	if not Edition.driver_allowed(id):
+		pic.modulate = Color(0.32, 0.32, 0.36)
+		PRUI.tab(b, "FULL GAME", Vector2(CARD.x - 112, 6), 13)
 	return b
 
 
@@ -108,6 +114,9 @@ func _show(id: String) -> void:
 
 
 func _pick(id: String) -> void:
+	if not Edition.driver_allowed(id):
+		Music.play_sfx("deny")
+		return
 	RhythmSession.lead_id = id
 	Music.play_sfx("car_select")
 	get_tree().change_scene_to_file(RhythmSession.DEV_SCENE)

@@ -103,24 +103,39 @@ def rects(im, e):
 ## band puts the downstrokes (2 and 6) on the beat, like everyone else's.
 HITS = {
     "tyrone": {"guitar_strum": [1, 5]},
+    "vincenzo": {"guitar_strum": [1, 5]},   # (his pack marks 2, 4, 6, 8; downstrokes 2 and 6)
+    "casandra": {"guitar_strum": [2, 5]},   # (her pack: one downstroke, 3, and the upstroke, 6: both on beats)
 }
 
 
 def hits_of(e):
     """0-based frames where the pick hits / the beat lands."""
-    evs = [ev for ev in (e.get("events") or []) if isinstance(ev, dict)]
-    for ev in evs:
-        t = str(ev.get("type", ""))
-        if "down" in t or "hard_strum" in t or "pick" in t:
-            return sorted(int(f) - 1 for f in ev["frames"])
+    raw = e.get("events")
+    # Wilson's pack (Oct 18): {"string_contact": [2, 5, 7]}.
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            if isinstance(v, list) and v and any(w in k for w in ("down", "strum", "contact", "pick", "beat")):
+                return sorted(int(f) - 1 for f in v)
+        for v in raw.values():
+            if isinstance(v, list) and v:
+                return sorted(int(f) - 1 for f in v)
+    evs = [ev for ev in (raw or []) if isinstance(ev, dict)]
+    def frames_of(ev):
+        if ev.get("frames"):
+            return [int(f) for f in ev["frames"]]
+        if ev.get("frame") is not None:   # (Casandra's pack: one event per beat)
+            return [int(ev["frame"])]
+        return []
+    for words in (("down", "hard_strum", "pick"),):
+        got = [f for ev in evs if any(w in str(ev.get("type", "")) for w in words) for f in frames_of(ev)]
+        if got:
+            return sorted(f - 1 for f in got)
     for key in ("beat_frames", "contact_frames", "event_frames"):   # (event_frames: Chase's pack, Oct 18)
         v = e.get(key)
         if v:
             return sorted(int(f) - 1 for f in v)
-    for ev in evs:
-        if ev.get("frames"):
-            return sorted(int(f) - 1 for f in ev["frames"])
-    return []
+    got = [f for ev in evs for f in frames_of(ev)]
+    return sorted(f - 1 for f in got)
 
 
 def figure(cell):
@@ -170,6 +185,11 @@ def build(driver, zips):
             frames.append((c, m))
         grounded = [feet(m) for _, m in frames if m.any()]
         floor = float(np.median([g[0] for g in grounded]))
+        if name == "guitar_hype":
+            # (A jump: half its frames are in the air, so the median floor sat
+            # too high and the standing frames' feet fell out of the cell;
+            # Snakes, Oct 18. The lowest feet are the floor.)
+            floor = float(max(g[0] for g in grounded))
         cx = float(np.median([g[1] for g in grounded]))
         for i, (c, m) in enumerate(frames):
             img = Image.fromarray(c, "RGBA")
@@ -182,7 +202,10 @@ def build(driver, zips):
             if bb and (bb[0] + ox < 0 or bb[1] + oy < 0 or bb[2] + ox > CELL[0] or bb[3] + oy > CELL[1]):
                 clipped.append("%s %d" % (name, i + 1))
             atlas.alpha_composite(cell, dest=(i * CELL[0], row * CELL[1]))
-        fps = e.get("suggested_fps") or e.get("recommended_fps") or e.get("fps") or top.get("fps_suggestion") or 8
+        fps = e.get("suggested_fps") or e.get("recommended_fps") or e.get("fps") or top.get("fps_suggestion")
+        if not fps and e.get("frame_duration_ms"):   # (Wilson's pack: 100 ms a frame)
+            fps = 1000.0 / float(e["frame_duration_ms"])
+        fps = fps or 8
         meta["moves"][name] = {"row": row, "frames": len(frames), "loop": bool(e.get("loop", e.get("loops", False))),
                                "fps": float(fps), "hits": HITS.get(driver, {}).get(name, hits_of(e))}
     os.makedirs(OUT, exist_ok=True)
@@ -202,6 +225,12 @@ COLORS = {
     "samantha": "ff9a3c",
     "chase": "4f8cff",     # blue (his car)
     "tyrone": "f2c230",    # yellow (his car)
+    "anthony": "e0702a",   # burnt orange (his truck)
+    "casandra": "b0306a",  # deep magenta (her car)
+    "noah": "2f8cff",      # bright blue (his van)
+    "snakes": "7fbf3f",    # snake green
+    "vincenzo": "e03a3a",  # red (his car)
+    "wilson": "3fae5f",    # green (his car)
 }
 
 

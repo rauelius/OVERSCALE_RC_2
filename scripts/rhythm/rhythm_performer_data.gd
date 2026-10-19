@@ -106,6 +106,230 @@ const DATA := {
   },
   "color": "3fc7c0"
  },
+ "anthony": {
+  "driver": "anthony",
+  "cell": [
+   360,
+   300
+  ],
+  "anchor": [
+   150,
+   290
+  ],
+  "moves": {
+   "guitar_idle": {
+    "row": 0,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_strum": {
+    "row": 1,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     2,
+     6
+    ]
+   },
+   "guitar_accent": {
+    "row": 2,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2
+    ]
+   },
+   "guitar_miss": {
+    "row": 3,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     1
+    ]
+   },
+   "guitar_boost": {
+    "row": 4,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_solo": {
+    "row": 5,
+    "frames": 12,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11
+    ]
+   },
+   "guitar_hype": {
+    "row": 6,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2,
+     5
+    ]
+   },
+   "guitar_walk_on": {
+    "row": 7,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_win": {
+    "row": 8,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_fail": {
+    "row": 9,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   }
+  },
+  "color": "e0702a"
+ },
+ "casandra": {
+  "driver": "casandra",
+  "cell": [
+   360,
+   300
+  ],
+  "anchor": [
+   150,
+   290
+  ],
+  "moves": {
+   "guitar_idle": {
+    "row": 0,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     2,
+     6
+    ]
+   },
+   "guitar_strum": {
+    "row": 1,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     2,
+     5
+    ]
+   },
+   "guitar_accent": {
+    "row": 2,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     3
+    ]
+   },
+   "guitar_miss": {
+    "row": 3,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2
+    ]
+   },
+   "guitar_boost": {
+    "row": 4,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_solo": {
+    "row": 5,
+    "frames": 12,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     2,
+     5,
+     8
+    ]
+   },
+   "guitar_hype": {
+    "row": 6,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     3,
+     6
+    ]
+   },
+   "guitar_walk_on": {
+    "row": 7,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_win": {
+    "row": 8,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_fail": {
+    "row": 9,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2,
+     4
+    ]
+   }
+  },
+  "color": "b0306a"
+ },
  "chase": {
   "driver": "chase",
   "cell": [
@@ -212,6 +436,120 @@ const DATA := {
    }
   },
   "color": "4f8cff"
+ },
+ "noah": {
+  "driver": "noah",
+  "cell": [
+   360,
+   300
+  ],
+  "anchor": [
+   150,
+   290
+  ],
+  "moves": {
+   "guitar_idle": {
+    "row": 0,
+    "frames": 8,
+    "loop": true,
+    "fps": 10.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_strum": {
+    "row": 1,
+    "frames": 8,
+    "loop": true,
+    "fps": 10.0,
+    "hits": [
+     2,
+     5
+    ]
+   },
+   "guitar_accent": {
+    "row": 2,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     3
+    ]
+   },
+   "guitar_miss": {
+    "row": 3,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     1
+    ]
+   },
+   "guitar_boost": {
+    "row": 4,
+    "frames": 8,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_solo": {
+    "row": 5,
+    "frames": 12,
+    "loop": true,
+    "fps": 14.0,
+    "hits": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11
+    ]
+   },
+   "guitar_hype": {
+    "row": 6,
+    "frames": 8,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     2,
+     6
+    ]
+   },
+   "guitar_walk_on": {
+    "row": 7,
+    "frames": 8,
+    "loop": true,
+    "fps": 10.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_win": {
+    "row": 8,
+    "frames": 8,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_fail": {
+    "row": 9,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     3,
+     4
+    ]
+   }
+  },
+  "color": "2f8cff"
  },
  "olivia": {
   "driver": "olivia",
@@ -417,6 +755,111 @@ const DATA := {
    }
   },
   "color": "ff9a3c"
+ },
+ "snakes": {
+  "driver": "snakes",
+  "cell": [
+   360,
+   300
+  ],
+  "anchor": [
+   150,
+   290
+  ],
+  "moves": {
+   "guitar_idle": {
+    "row": 0,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": []
+   },
+   "guitar_strum": {
+    "row": 1,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     1,
+     5
+    ]
+   },
+   "guitar_accent": {
+    "row": 2,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2
+    ]
+   },
+   "guitar_miss": {
+    "row": 3,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     1
+    ]
+   },
+   "guitar_boost": {
+    "row": 4,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_solo": {
+    "row": 5,
+    "frames": 12,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     2,
+     5,
+     8,
+     11
+    ]
+   },
+   "guitar_hype": {
+    "row": 6,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     6
+    ]
+   },
+   "guitar_walk_on": {
+    "row": 7,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_win": {
+    "row": 8,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_fail": {
+    "row": 9,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": []
+   }
+  },
+  "color": "7fbf3f"
  },
  "tabitha": {
   "driver": "tabitha",
@@ -634,5 +1077,232 @@ const DATA := {
    }
   },
   "color": "f2c230"
+ },
+ "vincenzo": {
+  "driver": "vincenzo",
+  "cell": [
+   360,
+   300
+  ],
+  "anchor": [
+   150,
+   290
+  ],
+  "moves": {
+   "guitar_idle": {
+    "row": 0,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_strum": {
+    "row": 1,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     1,
+     5
+    ]
+   },
+   "guitar_accent": {
+    "row": 2,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2
+    ]
+   },
+   "guitar_miss": {
+    "row": 3,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     1
+    ]
+   },
+   "guitar_boost": {
+    "row": 4,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_solo": {
+    "row": 5,
+    "frames": 12,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11
+    ]
+   },
+   "guitar_hype": {
+    "row": 6,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2,
+     5
+    ]
+   },
+   "guitar_walk_on": {
+    "row": 7,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_win": {
+    "row": 8,
+    "frames": 8,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_fail": {
+    "row": 9,
+    "frames": 6,
+    "loop": false,
+    "fps": 8.0,
+    "hits": [
+     2,
+     4
+    ]
+   }
+  },
+  "color": "e03a3a"
+ },
+ "wilson": {
+  "driver": "wilson",
+  "cell": [
+   360,
+   300
+  ],
+  "anchor": [
+   150,
+   290
+  ],
+  "moves": {
+   "guitar_idle": {
+    "row": 0,
+    "frames": 8,
+    "loop": true,
+    "fps": 8.333333333333334,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_strum": {
+    "row": 1,
+    "frames": 8,
+    "loop": true,
+    "fps": 10.0,
+    "hits": [
+     1,
+     4,
+     6
+    ]
+   },
+   "guitar_accent": {
+    "row": 2,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     3
+    ]
+   },
+   "guitar_miss": {
+    "row": 3,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     1
+    ]
+   },
+   "guitar_boost": {
+    "row": 4,
+    "frames": 8,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_solo": {
+    "row": 5,
+    "frames": 12,
+    "loop": true,
+    "fps": 10.0,
+    "hits": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11
+    ]
+   },
+   "guitar_hype": {
+    "row": 6,
+    "frames": 8,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     6
+    ]
+   },
+   "guitar_walk_on": {
+    "row": 7,
+    "frames": 8,
+    "loop": true,
+    "fps": 10.0,
+    "hits": [
+     0,
+     4
+    ]
+   },
+   "guitar_win": {
+    "row": 8,
+    "frames": 8,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     4
+    ]
+   },
+   "guitar_fail": {
+    "row": 9,
+    "frames": 6,
+    "loop": false,
+    "fps": 10.0,
+    "hits": [
+     2
+    ]
+   }
+  },
+  "color": "3fae5f"
  }
 }
