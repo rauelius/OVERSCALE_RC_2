@@ -44,6 +44,12 @@ var mute_game := true
 func setup(world: Node3D, f: RhythmFootage, c: RhythmChart) -> void:
 	footage = f
 	chart = c
+	# Sounds the place makes later (hazards' swings and rattles go through
+	# Weapons.play_at, a new player each time) start on the muted bus too
+	# (Oct 18, Rauel heard a squeak now and then behind the main menu).
+	_quiet_world = world
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
 	var scene: PackedScene = load("res://scenes/car.tscn")
 	for i in f.cars.size():
 		var info: Dictionary = f.cars[i]
@@ -146,7 +152,21 @@ func _process(_delta: float) -> void:
 	pass   # (the game calls update() instead)
 
 
+var _quiet_world: Node3D
+
+
+func _on_node_added(n: Node) -> void:
+	if not is_instance_valid(_quiet_world) or not _quiet_world.is_ancestor_of(n):
+		return
+	if n is AudioStreamPlayer3D:
+		(n as AudioStreamPlayer3D).bus = RaceReplay.BUS_HIDDEN
+	elif n is AudioStreamPlayer:
+		(n as AudioStreamPlayer).bus = RaceReplay.BUS_HIDDEN
+
+
 func _exit_tree() -> void:
+	if get_tree() and get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
 	if mute_game:
 		_mute_game(false)
 
