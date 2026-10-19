@@ -68,7 +68,7 @@ func _ready() -> void:
 
 	# (Oct 11, Rauel: no NEXT UP or CURRENT DRIVER cards here - nothing's
 	# been picked yet on the main menu. The car on show is the last one used.)
-	PRUI.hint_bar(self, [PRUI.A + ["Select"], PRUI.X + ["Change car"]])
+	PRUI.hint_bar(self, [PRUI.A + ["Select"], PRUI.X + ["Garage"]])
 
 	var credit := PRUI.label(self, Music.CREDITS["menu"], 16, "medium", Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_RIGHT)
 	credit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
