@@ -1,31 +1,40 @@
 class_name RhythmBand
 extends Control
-## Music Mode's stage (Oct 18, Rauel): a small stage left of the highway,
-## over the footage, with three drivers playing guitar as 2D animations,
-## reacting to the player. Self-contained: it knows the chart (tempo, notes)
-## and is told what happens (hit, miss, boost, the end) by RhythmGame.
+## Music Lounge's stage (Oct 18, Rauel; a four-piece pixel band since Oct
+## 20): a small stage left of the highway, over the footage, with the cast's
+## small pixel sprites (PixelData, assets/pixel/) playing guitar, bass,
+## drums and the mic, reacting to the player. Self-contained: it knows the
+## chart (tempo, notes) and is told what happens (hit, miss, boost, the end)
+## by RhythmGame.
 ##
-## Who plays (Rauel, Oct 18): the player's own driver (`lead`) in the
-## middle, and two others picked at random from the ones with art
-## (RhythmPerformerData, made by tools/rhythm/cut_performers.py). A lead
-## without art: three at random. Fewer if fewer have art.
+## Who plays (Rauel, Oct 20): the player's own driver (`lead`) on guitar at
+## the front, and three others picked at random on bass, drums and the mic.
+## (The tall guitar art, DATA, stays on the "Who's playing?" screen and the
+## garage.)
 ##
-## What they do (Rauel's OK'd plan, Oct 18):
-##   count-in            walk on from the left (guitar_walk_on)
-##   notes coming        strum, the downstroke on the beat (guitar_strum)
-##   a pause in the song sway (guitar_idle), also on the beat
+## What they do:
+##   count-in            the drummer, already at the kit, taps the hi-hat on
+##                       the beat; the other three walk on from the left
+##   notes coming        playing (strum / groove / beat / singing), the
+##                       downstroke, pluck, snare or pump on the beat
+##   a pause in the song idle (sway, nod, hi-hat), also on the beat
 ##   a miss              one winces (round robin); breaking a streak of 10+:
-##                       all three
-##   every 10th note     one does a big accent strum (round robin)
-##   streak 25 / 50 / 100 / every 100: all three jump (guitar_hype)
-##   boost               guitars up (guitar_boost), then a solo while it lasts
-##   the end             fist up (guitar_win) or a shrug (guitar_fail),
-##                       held on the last frame
-## Loops are timed to the song's beat, not a fixed rate: each loop's
-## marked hit frames land on beats (or half / quarter beats for fast loops,
-## whichever is nearest its drawn speed).
+##                       all four
+##   every 10th note     one does a big accent (round robin)
+##   streak 25 / 50 / 100 / every 100: all four hype
+##   boost               instruments up (boost), then solos while it lasts
+##                       (guitar and bass solos, a drum fill, the big chorus)
+##   the end             the win pose or the fail, held on the last frame
+##                       (the drummer's win: both sticks up behind the kit)
+## Loops are timed to the song's beat, not a fixed rate: each loop's hit
+## frames (HITS, from the pose guides the sets were drawn over) land on
+## beats (or half / quarter beats for fast loops, whichever is nearest its
+## drawn speed).
 
+## The tall guitar art (tools/rhythm/cut_performers.py): the band select
+## screen and the garage use it; here only its colour for the lights.
 const DATA := preload("res://scripts/rhythm/rhythm_performer_data.gd")
+const PIX := preload("res://scripts/ui/pixel_data.gd")
 ## The stage art (Rauel's GPT stage, Oct 18), drawn at STAGE_SCALE with its
 ## top-left at STAGE_POS; the performers stand on FLOOR_Y. LIGHTS: where the
 ## truss's four clamps are in the art (pixels).
@@ -46,14 +55,32 @@ const FLOOR_Y := 548.0
 const LIGHTS := [Vector2(370, 186), Vector2(650, 186), Vector2(905, 186), Vector2(1170, 186)]
 ## (The backing behind the band, in the art's pixels: inside the truss.)
 const BACKING := Rect2(140, 140, 1256, 600)
-## Where each performer stands (x) and how big (the middle one a bit bigger).
-const SLOTS := [[246.0, 0.70], [148.0, 0.62], [344.0, 0.62]]
+## Pixels per sprite pixel (whole numbers keep the pixel art crisp).
+const PIXEL_SCALE := 2
+## The parts, in the order they're handed out (the lead plays the first).
+const ROLES := ["guitar", "bass", "drums", "mic"]
+## Where each part stands: [x, how far in front of the floor line (px)].
+## The drummer sits at the back, the lead guitar at the front.
+const SLOTS := {"guitar": [212.0, 8.0], "bass": [104.0, 0.0], "drums": [292.0, -18.0], "mic": [392.0, 2.0]}
+## Each part's playing loop, and what it plays while boosting.
+const PLAY := {"guitar": "guitar_strum", "bass": "bass_groove", "drums": "drums_beat", "mic": "mic_sing"}
+const SOLO := {"guitar": "guitar_solo", "bass": "bass_solo", "drums": "drums_fill", "mic": "mic_chorus"}
+## The beat frames of the loops (0-based), from the pose guides the sets were
+## drawn over (Pocket-_Battles tools/pose_sheet_S8_S9.py, S10, S11): the
+## guitar's downstroke and the bass's pluck on 0 and 5, the snare on 2 and 7,
+## the singer's pump on 1 and 6; the idles sway once a loop.
+const HITS := {
+	"guitar_strum": [0, 5], "guitar_solo": [0, 5], "guitar_idle": [0],
+	"bass_groove": [0, 5], "bass_solo": [0, 5], "bass_idle": [0],
+	"drums_beat": [2, 7], "drums_fill": [0, 5], "drums_idle": [0],
+	"mic_sing": [0, 5], "mic_chorus": [1, 6], "mic_idle": [0],
+}
 const WALK_TIME := 1.6
 
 var lead := ""
 var chart: RhythmChart
 var boosting := false
-var performers: Array = []   # [{id, tex, meta, x, scale, move, t, hold, walk}]
+var performers: Array = []   # [{id, role, tex, moves, x, y, move, t, hold, walk, color}]
 var _miss_turn := 0
 var _accent_turn := 0
 var _song_t := 0.0
@@ -64,6 +91,8 @@ var _walk_from := NAN   # song time the walk-on started
 var _stage: Texture2D
 var _backdrop: Texture2D
 var _lights: Texture2D
+## The band itself, drawn crisp (nearest filtering) over the stage art.
+var _people: Control
 ## The light show (Rauel, Oct 18): the four lights sway and shake on the
 ## beat in the performers' colours; on boost they spin, the beams go
 ## rainbow and sparkles fall. Drawn additively over the band (_fx).
@@ -77,6 +106,7 @@ var _last_beat := -1
 var _was_boosting := false
 
 
+## Drivers with tall guitar art (the band select screen's list).
 static func available() -> Array:
 	var out := []
 	for id in DATA.DATA:
@@ -85,6 +115,17 @@ static func available() -> Array:
 	return out
 
 
+## Drivers with a pixel set: everyone who can play in the band.
+static func players() -> Array:
+	var out := []
+	for id in PIX.DATA:
+		if ResourceLoader.exists("res://assets/pixel/%s.png" % id):
+			out.append(id)
+	return out
+
+
+## `picks`: the band in ROLES order (guitar, bass, drums, mic); without
+## them, the lead on guitar and three others at random.
 func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 	chart = c
 	lead = lead_id
@@ -93,24 +134,38 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 	_note_times.clear()
 	for n in chart.notes:
 		_note_times.append(float(n.t))
-	var pool := picks.duplicate()
+	var can := players()
+	var pool := picks.filter(func(id): return can.has(str(id)))
 	if pool.is_empty():
-		pool = available().filter(func(id): return id != lead)
+		pool = can.filter(func(id): return id != lead)
 		pool.shuffle()
-		if available().has(lead):
-			pool.push_front(lead)   # (slot 0 is the middle)
+		if can.has(lead):
+			pool.push_front(lead)
 	performers.clear()
-	for i in mini(pool.size(), SLOTS.size()):
+	for i in mini(pool.size(), ROLES.size()):
 		var id := str(pool[i])
-		var meta: Dictionary = DATA.DATA[id]
-		performers.append({"id": id, "tex": load("res://assets/rhythm/performers/%s.webp" % id), "meta": meta,
-			"x": float(SLOTS[i][0]), "scale": float(SLOTS[i][1]), "move": "guitar_idle", "t": 0.0,
-			"hold": false, "walk": 0.0, "color": Color(str(meta.get("color", "ffb050")))})
-	# (Draw order: the side ones behind the middle one.)
-	performers.sort_custom(func(a, b): return a.scale < b.scale)
+		var role: String = ROLES[i]
+		var meta: Dictionary = DATA.DATA.get(id, {})
+		performers.append({"id": id, "role": role, "tex": load("res://assets/pixel/%s.png" % id), "moves": PIX.DATA[id],
+			"x": float(SLOTS[role][0]), "y": FLOOR_Y + float(SLOTS[role][1]), "move": _idle(role), "t": 0.0,
+			"hold": false, "hold_at": -1, "walk": 1.0, "color": Color(str(meta.get("color", "ffb050")))})
+	# (Lights: the band's colours left to right, as they stand.)
+	var lit := performers.duplicate()
+	lit.sort_custom(func(a, b): return a.x < b.x)
+	_light_colors = lit.map(func(p): return p.color)
+	# (Draw order: the back of the stage first.)
+	performers.sort_custom(func(a, b): return a.y < b.y)
 	_stage = load(STAGE_TEX) if ResourceLoader.exists(STAGE_TEX) else null
 	_backdrop = load(BACKDROP_TEX) if ResourceLoader.exists(BACKDROP_TEX) else null
 	_lights = load(LIGHTS_TEX) if ResourceLoader.exists(LIGHTS_TEX) else null
+	if _people == null:
+		_people = Control.new()
+		_people.name = "Players"
+		_people.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_people.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_people.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_people.draw.connect(_draw_people)
+		add_child(_people)
 	if _fx == null:
 		_fx = Control.new()
 		_fx.name = "LightShow"
@@ -125,8 +180,23 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 		_fx.add_child(_sparkles)
 
 
+var _light_colors: Array = []
+
+
 func ids() -> Array:
 	return performers.map(func(p): return p.id)
+
+
+## Who plays what: {role: id}.
+func lineup() -> Dictionary:
+	var out := {}
+	for p in performers:
+		out[p.role] = p.id
+	return out
+
+
+func _idle(role: String) -> String:
+	return role + "_idle"
 
 
 # ------------------------------------------------------------ events
@@ -135,8 +205,12 @@ func count_in() -> void:
 	_counting = true
 	_walk_from = NAN
 	for p in performers:
-		p.walk = 0.0
-		_set_move(p, "guitar_walk_on")
+		if p.role == "drums":
+			p.walk = 1.0   # (already at the kit)
+			_set_move(p, "drums_idle")
+		else:
+			p.walk = 0.0
+			_set_move(p, p.role + "_walk_on")
 
 
 func on_hit(combo: int) -> void:
@@ -144,11 +218,11 @@ func on_hit(combo: int) -> void:
 		return
 	if combo == 25 or combo == 50 or (combo >= 100 and combo % 100 == 0):
 		for p in performers:
-			_one_shot(p, "guitar_hype")
+			_one_shot(p, p.role + "_hype")
 	elif combo > 0 and combo % 10 == 0:
 		var p: Dictionary = performers[_accent_turn % performers.size()]
 		_accent_turn += 1
-		_one_shot(p, "guitar_accent")
+		_one_shot(p, p.role + "_accent")
 
 
 func on_miss(lost_streak: int) -> void:
@@ -156,25 +230,36 @@ func on_miss(lost_streak: int) -> void:
 		return
 	if lost_streak >= 10:
 		for p in performers:
-			_one_shot(p, "guitar_miss")
+			_one_shot(p, p.role + "_miss")
 	else:
 		var p: Dictionary = performers[_miss_turn % performers.size()]
 		_miss_turn += 1
-		if p.move != "guitar_miss":
-			_one_shot(p, "guitar_miss")
+		if p.move != p.role + "_miss":
+			_one_shot(p, p.role + "_miss")
 
 
 func on_boost() -> void:
 	boosting = true
 	for p in performers:
-		_one_shot(p, "guitar_boost")
+		_one_shot(p, p.role + "_boost")
 
 
 func finish(won: bool) -> void:
 	_ended = true
 	for p in performers:
-		_set_move(p, "guitar_win" if won else "guitar_fail")
+		if won and p.role == "drums":
+			# (The drums' win was drawn standing up without the kit, so the
+			# kit would vanish: they throw both sticks up behind it instead.)
+			_set_move(p, "drums_boost")
+			p.hold_at = 1
+		else:
+			_set_move(p, p.role + ("_win" if won else "_fail"))
 		p.hold = true
+
+
+## The frame a finished performer holds.
+func end_frame(p: Dictionary) -> int:
+	return int(p.hold_at) if int(p.get("hold_at", -1)) >= 0 else int(p.moves[p.move].frames) - 1
 
 
 # ------------------------------------------------------------ playing
@@ -192,29 +277,37 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	var walk := clampf((song_t - _walk_from) / WALK_TIME, 0.0, 1.0) if not is_nan(_walk_from) else 1.0
 	_update_lights(song_t, delta)
 	for p in performers:
-		p.walk = walk if not started else 1.0
+		if p.role != "drums":
+			p.walk = walk if not started else 1.0
 		p.t += delta
-		var m: Dictionary = p.meta.moves[p.move]
 		if p.hold:
 			continue
-		if not bool(m.loop):
+		var base := _base_move(p)
+		if _one_shot_move(p.move):
 			# A one-shot plays at its own speed, then back to the base move.
+			var m: Dictionary = p.moves[p.move]
 			if p.t * float(m.fps) >= float(m.frames):
-				if p.move == "guitar_boost" and boosting:
-					_set_move(p, "guitar_solo")
-				else:
-					_set_move(p, _base_move())
-		elif p.move != _base_move() and not (p.move == "guitar_walk_on" and p.walk < 1.0):
-			_set_move(p, _base_move())
+				_set_move(p, base)
+		elif p.move != base:
+			_set_move(p, base)
 	queue_redraw()
+	if _people:
+		_people.queue_redraw()
 
 
-func _base_move() -> String:
+func _base_move(p: Dictionary) -> String:
+	var role: String = p.role
 	if _counting:
-		return "guitar_walk_on"
+		return role + "_walk_on" if p.walk < 1.0 else _idle(role)
 	if boosting:
-		return "guitar_solo"
-	return "guitar_strum" if _notes_near(_song_t) else "guitar_idle"
+		return SOLO[role]
+	return PLAY[role] if _notes_near(_song_t) else _idle(role)
+
+
+## A move that plays once at its own speed (everything but the beat loops
+## and the walk-on).
+func _one_shot_move(m: String) -> bool:
+	return not HITS.has(m) and not m.ends_with("_walk_on")
 
 
 ## Notes being played around now: one just gone or one coming within a beat.
@@ -227,9 +320,12 @@ func _notes_near(t: float) -> bool:
 
 
 func _set_move(p: Dictionary, move: String) -> void:
+	if not (p.moves as Dictionary).has(move):
+		move = _idle(p.role)
 	p.move = move
 	p.t = 0.0
 	p.hold = false
+	p.hold_at = -1
 
 
 func _one_shot(p: Dictionary, move: String) -> void:
@@ -238,14 +334,17 @@ func _one_shot(p: Dictionary, move: String) -> void:
 	_set_move(p, move)
 
 
-## The frame to show: one-shots by their own clock; loops by the beat.
+## The frame of the move to show (0 = its first): one-shots and the walk-on
+## by their own clock; the beat loops by the song's beat.
 func frame_of(p: Dictionary) -> int:
-	var m: Dictionary = p.meta.moves[p.move]
+	var m: Dictionary = p.moves[p.move]
 	var n := int(m.frames)
-	if not bool(m.loop) or p.move == "guitar_walk_on":
+	if not HITS.has(p.move):
 		var f := int(p.t * float(m.fps))
-		return clampi(f, 0, n - 1) if not bool(m.loop) else f % n
-	var hits: Array = m.hits
+		if p.move.ends_with("_walk_on"):
+			return f % n
+		return clampi(f, 0, end_frame(p) if p.hold else n - 1)
+	var hits: Array = HITS[p.move]
 	var k := maxi(hits.size(), 1)
 	var per_hit := float(n) / float(k)                 # frames between hits
 	var beat := 60.0 / maxf(chart.bpm, 1.0)
@@ -261,10 +360,10 @@ func frame_of(p: Dictionary) -> int:
 			best = sub
 	var b := (_song_t - chart.first_beat) / (best * beat)   # hits since the first beat
 	# Between two hits, step through the frames between them (hits needn't
-	# be evenly spaced: a quick downstroke, a slower lift).
+	# be evenly spaced).
 	var j := posmod(int(floor(b)), k)
-	var h := int(hits[j]) if not hits.is_empty() else 0
-	var nxt := int(hits[(j + 1) % k]) if not hits.is_empty() else n
+	var h := int(hits[j])
+	var nxt := int(hits[(j + 1) % k])
 	var gap := posmod(nxt - h, n) if k > 1 else n
 	if gap == 0:
 		gap = n
@@ -278,22 +377,25 @@ func _draw() -> void:
 		return
 	_draw_stage()
 	_draw_fixtures()
+
+
+func _draw_people() -> void:
+	var s := float(PIXEL_SCALE)
+	var cell := float(PIX.CELL)
 	for p in performers:
-		var m: Dictionary = p.meta.moves[p.move]
-		var cell: Array = p.meta.cell
-		var anchor: Array = p.meta.anchor
-		var f := frame_of(p)
-		var src := Rect2(f * float(cell[0]), int(m.row) * float(cell[1]), float(cell[0]), float(cell[1]))
-		var s: float = p.scale
+		var m: Dictionary = p.moves[p.move]
+		var c := int(m.start) + frame_of(p)
+		var src := Rect2((c % PIX.COLS) * cell, (c / PIX.COLS) * cell, cell, cell)
 		var x: float = p.x
 		if p.walk < 1.0:
-			x = lerpf(-120.0, p.x, ease(p.walk, -1.6))
-		var dst := Rect2(x - float(anchor[0]) * s, FLOOR_Y - float(anchor[1]) * s, float(cell[0]) * s, float(cell[1]) * s)
+			x = lerpf(-60.0, p.x, ease(p.walk, -1.6))
+		var y: float = p.y
 		# A soft shadow under their feet.
-		draw_set_transform(Vector2(x, FLOOR_Y + 2.0), 0.0, Vector2(1.0, 0.22))
-		draw_circle(Vector2.ZERO, 46.0 * s, Color(0, 0, 0, 0.35))
-		draw_set_transform(Vector2.ZERO)
-		draw_texture_rect_region(p.tex, dst, src)
+		_people.draw_set_transform(Vector2(x, y + 2.0), 0.0, Vector2(1.0, 0.22))
+		_people.draw_circle(Vector2.ZERO, (40.0 if p.role == "drums" else 26.0) * s, Color(0, 0, 0, 0.35))
+		_people.draw_set_transform(Vector2.ZERO)
+		var dst := Rect2(roundf(x - cell * s * 0.5), roundf(y - float(PIX.FEET_Y) * s), cell * s, cell * s)
+		_people.draw_texture_rect_region(p.tex, dst, src)
 
 
 func _stage_point(art: Vector2) -> Vector2:
@@ -361,9 +463,9 @@ func _light_color(i: int) -> Color:
 
 
 func _calm_color(i: int) -> Color:
-	if performers.is_empty():
+	if _light_colors.is_empty():
 		return Color(1.0, 0.75, 0.45)
-	return (performers[i % performers.size()].color as Color).lerp(Color(1.0, 0.85, 0.6), 0.35)
+	return (_light_colors[i % _light_colors.size()] as Color).lerp(Color(1.0, 0.85, 0.6), 0.35)
 
 
 func _draw_fixtures() -> void:

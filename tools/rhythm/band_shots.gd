@@ -6,7 +6,8 @@ extends SceneTree
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path . \
 ##     --rendering-method gl_compatibility -s res://tools/rhythm/band_shots.gd
 ## env: OUT (folder, default /tmp/band), BG (a 1600 x 900 picture behind),
-## BAND (comma ids, default the first three with art).
+## BAND (comma ids in the order guitar, bass, drums, mic; default the first
+## four with pixel sets). EVERY (save every Nth frame, default 1).
 const DT := 1.0 / 15.0
 const END := 13.0
 
@@ -32,11 +33,12 @@ func _init() -> void:
 		notes.append({"t": 0.5 + i * 0.25, "lane": i % 5})
 	chart.notes = notes
 	var band := RhythmBand.new()
-	var ids: Array = Array(OS.get_environment("BAND").split(",")) if OS.has_environment("BAND") else RhythmBand.available().slice(0, 3)
+	var ids: Array = Array(OS.get_environment("BAND").split(",")) if OS.has_environment("BAND") else RhythmBand.players().slice(0, 4)
 	band.setup(chart, "", ids)
 	ui.add_child(band)
 	band.size = Vector2(1600, 900)
 	band.count_in()
+	var EVERY := int(OS.get_environment("EVERY")) if OS.has_environment("EVERY") else 1
 	var t := -2.5
 	var k := 0
 	while t < END:
@@ -55,7 +57,8 @@ func _init() -> void:
 		band.update(t, DT, t >= 6.0 and t < 10.0)
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(out.path_join("band_%04d.png" % k))
+		if k % EVERY == 0:
+			root.get_texture().get_image().save_png(out.path_join("band_%04d.png" % k))
 		k += 1
 	print("saved %d frames to %s" % [k, out])
 	quit()
