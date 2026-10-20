@@ -28,13 +28,15 @@ const CUPS := [
 		"blurb": "The hardest five, ending in the Wadsworth Museum's void."},
 ]
 const POINTS := [15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
-const RIVALS := 6
-## Racers in a Grand Prix field, you included (10 since Oct 7: 12 was too
-## heavy round the casino and arcade machines). The drivers left over sit
+## AI racers who race flat out (the nemesis among them); the rest are
+## fillers at FILLER_PACE. (6 of 9 until Oct 20; 3 of 5 now.)
+const RIVALS := 3
+## Racers in a Grand Prix field, you included (Oct 20, Rauel: 6, for
+## performance; it was 10 since Oct 7, 12 before). The drivers left over sit
 ## the cup out.
-const FIELD_SIZE := 10
+const FIELD_SIZE := 6
 ## Split screen (2 to 4 players): the whole field, players included.
-const MULTI_FIELD_SIZE := 8
+const MULTI_FIELD_SIZE := 6
 const FILE := "user://grand_prix.cfg"
 ## The slower half of the field: how much of their normal pace they get.
 const FILLER_PACE := 0.93
@@ -50,7 +52,7 @@ static func field_size() -> int:
 
 
 static func rivals() -> int:
-	return RIVALS if not _players().multi() else 4
+	return mini(RIVALS, field_size() - _players().count())
 
 
 ## The points key for player i: "you" alone; "p1".."p4" split screen.
