@@ -457,8 +457,20 @@ func show_gp_results(cup: Dictionary, race_index: int, results: Array, standings
 	quit.focus_neighbor_top = quit.get_path_to(watch)
 	watch.focus_neighbor_bottom = watch.get_path_to(next)
 	next.grab_focus.call_deferred()
-	_victory.visible = false
-	_victory_label.visible = false
+	# The winner celebrating left of the panel, your defeat pose right of it
+	# (Oct 20: they were hidden, or half behind the panel).
+	_victory.offset_left = 10
+	_victory.offset_right = 340
+	_victory.offset_top = -200
+	_victory.offset_bottom = 230
+	_victory_label.offset_left = 0
+	_victory_label.offset_right = 350
+	_victory_label.offset_top = 240
+	_victory_label.offset_bottom = 300
+	_defeat.offset_left = -340
+	_defeat.offset_right = -10
+	_defeat_label.offset_left = -350
+	_defeat_label.offset_right = 0
 
 
 ## Shows your driver's reaction portrait and hooks it to the car's events.
@@ -528,6 +540,10 @@ func show_finish(total: float, lap_times: Array[float], best_lap: float, best_to
 	lines.append("Best total   %s" % Records.format_time(best_total))
 	_finish_text.text = "\n".join(lines)
 	_center.text = ""
+	# (A Grand Prix shows its own results: this panel stayed on behind them,
+	# a double results screen; Rauel, Oct 20.)
+	if _gp_panel and is_instance_valid(_gp_panel) and _gp_panel.visible:
+		return
 	_finish.visible = true
 	_first_button(_finish).grab_focus()
 
