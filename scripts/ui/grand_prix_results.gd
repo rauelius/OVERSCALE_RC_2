@@ -40,9 +40,8 @@ func _ready() -> void:
 	v.position = Vector2(44, 88)
 
 	# Left: the champion's victory pose (you, if you won) or your defeat pose.
-	var pic := TextureRect.new()
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# (Oct 20: their cute pixel sprite celebrating, or sad; PixelActor.)
+	var pic := PixelActor.new()
 	pic.position = Vector2(40, 150)
 	pic.size = Vector2(520, 600)
 	add_child(pic)
@@ -50,15 +49,17 @@ func _ready() -> void:
 	caption.position = Vector2(40, 752)
 	caption.size = Vector2(520, 40)
 	var winner: String = standings[0].id
-	if rank > 3 and ReactionArt.index_of(str(me.get("id", ""))) >= 0:
-		pic.texture = ReactionArt.full(str(me.id), "defeat")
+	if rank > 3 and PixelActor.has_driver(str(me.get("id", ""))):
+		if pic.set_driver(str(me.id)):
+			pic.play_then("defeat", "defeat_2")
 		caption.text = "NOT THIS TIME..."
 		caption.add_theme_color_override("font_color", Color(0.6, 0.78, 1.0))
 	else:
 		var wid: String = str(me.get("id", "")) if winner == "you" else winner
 		if GrandPrix.is_human(winner) and winner != "you":
 			wid = str(Roster.DRIVERS[int(Players.slots[int(winner.substr(1)) - 1].driver)].id)
-		pic.texture = Roster.art(Roster.driver(wid), "victory")
+		if pic.set_driver(wid):
+			pic.play_then("victory", "victory_dance")
 		caption.text = "CHAMPION: " + (GrandPrix.display_name(winner).to_upper() if winner != "you" else "YOU!")
 
 	# Right: the table.

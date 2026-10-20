@@ -27,6 +27,9 @@ var _swatch: ColorRect
 var _taken: Label
 ## "mine": your driver's cars, to pick and paint; "all": every car, to see
 ## who can drive which (Garage → All cars).
+## Opened from the main menu's Garage list (All Cars / Drivers): Back goes
+## back to that list, not the main menu (Oct 20, Rauel).
+static var back_to_list := false
 static var view := "all"   # (Oct 11, Rauel: "My Car & Paint" is gone; All Cars paints too)
 var _mine: Array[int] = []
 var _prof_pic: TextureRect

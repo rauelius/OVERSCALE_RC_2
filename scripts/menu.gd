@@ -65,6 +65,10 @@ func _ready() -> void:
 	_showcase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_showcase)
 	_main()
+	# Back from All Cars or Drivers lands on the Garage list (Oct 20, Rauel).
+	if GarageScreen.back_to_list:
+		GarageScreen.back_to_list = false
+		_sub("garage", _last_main)
 
 	# (Oct 11, Rauel: no NEXT UP or CURRENT DRIVER cards here - nothing's
 	# been picked yet on the main menu. The car on show is the last one used.)
@@ -257,8 +261,11 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "GARAGE"
 			_add("All Cars", func():
 				GarageScreen.view = "all"
+				GarageScreen.back_to_list = true
 				get_tree().change_scene_to_file("res://scenes/garage.tscn"), _col)
-			_add("Drivers", func(): get_tree().change_scene_to_file("res://scenes/drivers.tscn"), _col)
+			_add("Drivers", func():
+				GarageScreen.back_to_list = true
+				get_tree().change_scene_to_file("res://scenes/drivers.tscn"), _col)
 	_add("Back", _main, _col)
 	_link_focus(0)
 
@@ -280,6 +287,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X):
 		get_viewport().set_input_as_handled()
 		GarageScreen.view = "all"
+		GarageScreen.back_to_list = false
 		get_tree().change_scene_to_file("res://scenes/garage.tscn")
 
 

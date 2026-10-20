@@ -26,11 +26,11 @@ var _wrong: Label
 var _offtrack: Label
 var _finish: PanelContainer
 var _finish_text: Label
-var _victory: TextureRect
+var _victory: PixelActor   ## the winner celebrating, their cute pixel sprite (Oct 20)
 var _victory_label: Label
 ## The player's reaction portrait, bottom-left.
 var reaction: CharacterReactionHUD
-var _defeat: TextureRect
+var _defeat: PixelActor    ## your driver, sad (Oct 20)
 var _defeat_label: Label
 var _pause: PanelContainer
 var _settings_menu: SettingsMenu
@@ -157,16 +157,15 @@ func _ready() -> void:
 	_button(fbox, "Watch replay", func(): replay_pressed.emit())
 	_finish.visible = false
 	# The winner's victory pose, left of the results.
-	_victory = TextureRect.new()
-	_victory.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_victory.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# (Oct 20, Rauel: the big still becomes their cute pixel sprite
+	# celebrating; PixelActor.)
+	_victory = PixelActor.new()
 	_victory.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	_victory.offset_left = 90
 	_victory.offset_right = 470
 	_victory.offset_top = -330
 	_victory.offset_bottom = 300
 	_victory.visible = false
-	_victory.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_victory)
 	_victory_label = Label.new()
 	_victory_label.add_theme_font_override("font", PRUI.font("display"))
@@ -190,16 +189,14 @@ func _ready() -> void:
 	reaction.visible = false
 	add_child(reaction)
 	move_child(reaction, 0)
-	_defeat = TextureRect.new()
-	_defeat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_defeat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_defeat = PixelActor.new()
+	_defeat.pixel_scale = 4
 	_defeat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	_defeat.offset_left = -470
 	_defeat.offset_right = -90
 	_defeat.offset_top = -260
 	_defeat.offset_bottom = 120
 	_defeat.visible = false
-	_defeat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_defeat)
 	_defeat_label = Label.new()
 	_defeat_label.add_theme_font_override("font", PRUI.font("display"))
@@ -397,10 +394,9 @@ static func ordinal(n: int) -> String:
 func show_victory(driver_id: String, caption: String) -> void:
 	if driver_id == "":
 		return
-	var tex := Roster.art(Roster.driver(driver_id), "victory")
-	if tex == null:
+	if not _victory.set_driver(driver_id):
 		return
-	_victory.texture = tex
+	_victory.play_then("victory", "victory_dance")
 	_victory.visible = true
 	_victory_label.text = caption
 	_victory_label.visible = true
@@ -476,9 +472,9 @@ func watch_player(car: RCCar) -> void:
 
 ## Finished outside the top 3: your driver's defeat pose next to the results.
 func show_defeat(driver_id: String) -> void:
-	if ReactionArt.index_of(driver_id) < 0:
+	if not _defeat.set_driver(driver_id):
 		return
-	_defeat.texture = ReactionArt.full(driver_id, "defeat")
+	_defeat.play_then("defeat", "defeat_2")
 	_defeat.visible = true
 	_defeat_label.visible = true
 

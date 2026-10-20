@@ -24,7 +24,7 @@ const BIOS := {
 
 var _i := 0
 var _cards: Array[Button] = []
-var _pic: TextureRect
+var _pic: PixelActor   ## their cute pixel sprite, playing and dancing (Oct 20)
 var _face: TextureRect
 var _name: Label
 var _arch: Label
@@ -50,7 +50,14 @@ func _ready() -> void:
 	# (Oct 11, Rauel: the full-body art filling this box cropped to the
 	# middle - now the face portrait big and the full figure uncropped.)
 	_face = PRUI.picture(big, null, Rect2(10, 20, 340, 340))
-	_pic = PRUI.picture(big, null, Rect2(352, 10, 158, 360), false)
+	# (Oct 20, Rauel: the cut-up full-body still becomes their cute pixel
+	# sprite playing an instrument or dancing. No drums here: the kit is
+	# wider than this slot.)
+	_pic = PixelActor.new()
+	_pic.position = Vector2(352, 20)
+	_pic.size = Vector2(158, 340)
+	_pic.pixel_scale = 4
+	big.add_child(_pic)
 	var info := PRUI.panel(self, Rect2(590, 210, 970, 380), PRUI.PANEL, Color(1, 0.5, 0.1, 0.3))
 	_name = PRUI.label(info, "", 46, "display")
 	_name.position = Vector2(24, 12)
@@ -102,8 +109,10 @@ func _ready() -> void:
 func _show(k: int) -> void:
 	_i = k
 	var d: Dictionary = Roster.DRIVERS[k]
-	var vic := Roster.art(d, "victory")
-	_pic.texture = vic
+	if _pic.set_driver(str(d.id)):
+		var moves := ["guitar_strum", "dance_groove", "bass_groove", "dance_signature", "mic_sing", "victory_dance", "guitar_solo", "dance_spin"]
+		var j := randi() % moves.size()
+		_pic.playlist(moves.slice(j) + moves.slice(0, j), 4.0)
 	_face.texture = Roster.art(d, "portrait")
 	_name.text = Roster.full_name(d).to_upper()
 	_arch.text = str(d.archetype).to_upper()
