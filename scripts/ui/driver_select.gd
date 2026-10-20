@@ -25,6 +25,7 @@ var _current := 0
 var _picking_car := false
 var _car_view: GarageBackdrop
 var _car_name: Label
+var _roamer: PixelRoamer
 
 
 func _ready() -> void:
@@ -64,6 +65,13 @@ func _ready() -> void:
 		_cards.append(_driver_card(grid, i))
 	for i in _cards.size():
 		_cards[i].focus_neighbor_bottom = _cards[i].get_path_to(_cards[i + 4]) if i + 4 < _cards.size() else NodePath("")
+
+	# The highlighted driver's little pixel self (Oct 20, Rauel), under the
+	# grid: running, jumping, cheering and playing.
+	_roamer = PixelRoamer.new()
+	_roamer.position = Vector2(36, 646)
+	_roamer.size = Vector2(712, 196)
+	add_child(_roamer)
 
 	# The highlighted driver.
 	_hero = PRUI.picture(self, null, Rect2(770, 40, 520, 520), true)
@@ -202,6 +210,8 @@ func _show(i: int) -> void:
 	_bars[2].value = d.boost
 	_bars[3].value = d.speed
 	_blurb.text = d.blurb
+	if _roamer:
+		_roamer.set_driver(str(d.id))
 	_fill_cars(d)
 	var own := _own_car(d)
 	if _car_view and own >= 0:

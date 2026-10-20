@@ -53,6 +53,22 @@ func has_move(m: String) -> bool:
 	return _moves.has(m)
 
 
+## The move showing now.
+func current() -> String:
+	return _move
+
+
+## True once a move that doesn't loop has played through, with nothing queued
+## after it. A looping move counts as done (it can stop at any time).
+func is_done() -> bool:
+	if _then != "":
+		return false
+	if _move == "" or not _moves.has(_move):
+		return true
+	var md: Dictionary = _moves[_move]
+	return bool(md.loop) or _t * float(md.fps) >= float(md.frames)
+
+
 ## Loops `m` (or plays it once and holds the last frame, if it doesn't loop).
 func play(m: String) -> void:
 	_list = []
