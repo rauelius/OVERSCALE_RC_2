@@ -169,7 +169,7 @@ func _main() -> void:
 		var mi := _buttons.size()
 		_add("Music Lounge", func():
 			_last_main = mi
-			get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
+			get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col, true, "music_lounge")
 	# Experiment Mode (Oct 18, Rauel; was Story Mode, Oct 14): where new
 	# modes are tried before they join the game. For now the open-world
 	# Connecticut map (scenes/openworld/; design/open-world-*). In the Demo

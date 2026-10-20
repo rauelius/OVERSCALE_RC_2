@@ -106,3 +106,15 @@ static func clock_text(t: float, millis := true) -> String:
 	var m := int(t / 60.0)
 	var s := fmod(t, 60.0)
 	return sign + ("%d:%06.3f" % [m, s] if millis else "%d:%02d" % [m, int(s)])
+
+
+## Music Lounge's logo (Rauel's art, Oct 20) at the top left of its screens,
+## with the screen's subtitle beside it; the name in text without the picture.
+static func lounge_header(parent: Control, subtitle: String) -> void:
+	var p := "res://assets/ui/logos/music_lounge_logo_320.png"
+	if ResourceLoader.exists(p):
+		PRUI.picture(parent, load(p), Rect2(44, 6, 200, 133), false)
+		PRUI.label(parent, subtitle, 22, "heavy", PRUI.ORANGE).position = Vector2(256, 104)
+	else:
+		PRUI.label(parent, "MUSIC LOUNGE", 64, "display", Color.WHITE).position = Vector2(60, 28)
+		PRUI.label(parent, subtitle, 22, "heavy", PRUI.ORANGE).position = Vector2(64, 104)

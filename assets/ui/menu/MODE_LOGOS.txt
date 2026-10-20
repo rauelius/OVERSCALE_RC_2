@@ -1,0 +1,6 @@
+Mode logos added Oct 20, 2026 (Rauel's AI-made art, background removed):
+- music_lounge.png (and assets/ui/logos/music_lounge_logo_320.png): MUSIC LOUNGE
+- wheelball.png: WHEEL-BALL
+Shown on the main menu (assets/ui/menu/<art>.png) and, for WheelBall, the
+arena select's header. Keep Rauel's full-size originals and raw generations
+with the art records for Steam's AI disclosure.

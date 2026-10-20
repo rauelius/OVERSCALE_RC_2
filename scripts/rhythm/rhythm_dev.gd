@@ -88,8 +88,7 @@ func _ready() -> void:
 	add_child(bg)
 	_add_shade()
 
-	PRUI.label(self, "MUSIC LOUNGE", 64, "display", Color.WHITE).position = Vector2(60, 28)
-	PRUI.label(self, "PICK A SONG", 22, "heavy", PRUI.ORANGE).position = Vector2(64, 104)
+	RhythmSession.lounge_header(self, "PICK A SONG")
 	_build_list()
 	_build_panel()
 	var hints := [PRUI.A + ["Play"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]

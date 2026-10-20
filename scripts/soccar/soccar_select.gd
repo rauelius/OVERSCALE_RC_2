@@ -23,7 +23,7 @@ func setup() -> void:
 	title = "WHEELBALL"
 	tagline = "RC CAR SOCCER. FIVE MINUTES. HIT THE BALL INTO THEIR GOAL; THE ONE ABOVE IT IS WORTH 3."
 	art = "soccar"                 # (the arena logos and thumbnails' folder)
-	title_art = "wheelball"        # (no picture yet: the name in text; soccar.png says SOC-CAR)
+	title_art = "wheelball"        # (Rauel's WHEEL-BALL logo, Oct 20; soccar.png says SOC-CAR)
 	hints = [PRUI.A + ["Start"], ["LB", Color(0.85, 0.85, 0.9), "Match"], PRUI.X + ["AI level"], PRUI.B + ["Back"]]
 	for i in SKILLS.size():
 		if is_equal_approx(float(SKILLS[i][1]), SocManager.skill):

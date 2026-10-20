@@ -37,8 +37,7 @@ func _ready() -> void:
 	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(curtain)
 
-	PRUI.label(self, "MUSIC LOUNGE", 64, "display", Color.WHITE).position = Vector2(60, 28)
-	PRUI.label(self, "WHO'S PLAYING?", 22, "heavy", PRUI.ORANGE).position = Vector2(64, 104)
+	RhythmSession.lounge_header(self, "WHO'S PLAYING?")
 
 	# The highlighted player, big, on a spotlight.
 	var spot := ColorRect.new()
