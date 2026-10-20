@@ -83,26 +83,38 @@ static func tab(parent: Node, text: String, pos: Vector2, size := 24, chevrons :
 	return p
 
 
-## "POCKET / RACING" with the orange checkered mark.
+## The game's logo (Oct 20, Rauel's final OVERSCALE RC art, made with
+## Qwen-Image: assets/ui/logos/overscale_rc_logo_*.png) with the edition
+## (EARLY ACCESS / DEMO) beside it. `scale` 1.0 = LOGO_WIDTH px wide. Falls
+## back to the name in text if the picture is missing.
+const LOGO_WIDTH := 330.0
+const LOGO_ASPECT := 1361.0 / 2700.0
+
+
 static func logo(parent: Node, pos: Vector2, scale := 1.0) -> Control:
 	var c := Control.new()
 	c.position = pos
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(c)
-	var mark := Checker.new()
-	mark.position = Vector2(0, 14) * scale
-	mark.size = Vector2(70, 92) * scale
-	mark.cell = 18.0 * scale
-	c.add_child(mark)
-	# The game's name (Oct 20, Rauel: "Overscale RC", was Pocket Racing).
-	var a := label(c, "OVERSCALE", int(68 * scale), "display", Color.WHITE)
-	a.position = Vector2(78, -2) * scale
-	var b := label(c, "RC", int(76 * scale), "display", ORANGE)
-	b.position = Vector2(96, 56) * scale
-	var t := label(c, "1/18 SCALE  //  FULL-SIZE ATTITUDE", int(19 * scale), "heavy", Color(1, 1, 1, 0.75))
-	t.position = Vector2(30, 140) * scale
+	var w := LOGO_WIDTH * scale
+	var h := w * LOGO_ASPECT
+	# (The nearest size at or above what's shown, so it stays sharp.)
+	var src := "res://assets/ui/logos/overscale_rc_logo_%d.png" % (320 if w <= 320.0 else 640)
+	if ResourceLoader.exists(src):
+		var img := TextureRect.new()
+		img.texture = load(src)
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		img.size = Vector2(w, h)
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(img)
+	else:
+		var a := label(c, "OVERSCALE", int(68 * scale), "display", Color.WHITE)
+		a.position = Vector2(0, -2) * scale
+		var b := label(c, "RC", int(76 * scale), "display", ORANGE)
+		b.position = Vector2(18, 56) * scale
 	var d := label(c, Edition.tag(), int(22 * scale), "heavy", AMBER)
-	d.position = Vector2(176, 72) * scale
+	d.position = Vector2(w + 6.0 * scale, h * 0.66)
 	return c
 
 

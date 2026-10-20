@@ -45,7 +45,7 @@ func _ready() -> void:
 	shade.color = Color(0.02, 0.02, 0.03, 0.55)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
-	PRUI.logo(self, Vector2(40, 30), 1.0)
+	PRUI.logo(self, Vector2(40, 16), 1.0)
 	var sub := PRUI.label(self, "ONLINE", 26, "heavy", PRUI.AMBER)
 	sub.position = Vector2(44, 186)
 	_col = VBoxContainer.new()

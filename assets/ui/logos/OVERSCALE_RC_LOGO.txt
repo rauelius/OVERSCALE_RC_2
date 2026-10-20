@@ -1,0 +1,10 @@
+OVERSCALE RC title logo (Oct 20, 2026)
+overscale_rc_logo_640.png and overscale_rc_logo_320.png: the game's logo on
+the main menu, garage, drivers page and online lobby (PRUI.logo).
+
+AI-made: generated with Qwen-Image 3.0 from Rauel Crespo's chosen prompt, then
+a Qwen edit to fix the spelling (the first version said OVERSCALLE).
+Background removed and edges cleaned by Claude. Rauel's final pack,
+overscale-rc-logo-final.zip, also has the full 2700 x 1361 picture and the
+1280 x 720 Steam library logo. Keep the raw Qwen pictures with the art
+records for Steam's AI disclosure.

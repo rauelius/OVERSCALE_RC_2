@@ -49,7 +49,7 @@ func _ready() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
-	PRUI.logo(self, Vector2(40, 30), 1.0)
+	PRUI.logo(self, Vector2(40, 16), 1.0)
 	_col = VBoxContainer.new()
 	_col.position = Vector2(30, 222)
 	_col.add_theme_constant_override("separation", 2)
