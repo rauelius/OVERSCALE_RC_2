@@ -1,6 +1,6 @@
 # Builds the two Windows builds and attaches both to one GitHub release:
-#   PocketRacing_EarlyAccess_Windows.zip  (the whole game; preset "Windows Early Access")
-#   PocketRacing_Demo_Windows.zip         (free demo; preset "Windows Demo", see scripts/edition.gd)
+#   OverscaleRC_EarlyAccess_Windows.zip  (the whole game; preset "Windows Early Access")
+#   OverscaleRC_Demo_Windows.zip         (free demo; preset "Windows Demo", see scripts/edition.gd)
 # Runs when a tag starting with "demo-" is pushed (or by hand from the
 # Actions tab: "Windows builds" -> "Run workflow").
 name: Windows builds
@@ -43,20 +43,20 @@ jobs:
       - name: Export Windows (Early Access and Demo)
         run: |
           mkdir -p build/windows build/windows_demo
-          ./godot --headless --path . --export-release "Windows Early Access" build/windows/PocketRacing.exe
-          ./godot --headless --path . --export-release "Windows Demo" build/windows_demo/PocketRacing.exe
+          ./godot --headless --path . --export-release "Windows Early Access" build/windows/OverscaleRC.exe
+          ./godot --headless --path . --export-release "Windows Demo" build/windows_demo/OverscaleRC.exe
           ls -la build/windows build/windows_demo
 
       - name: Package
         run: |
-          mkdir -p pkg/PocketRacing pkg/PocketRacing_Demo
-          cp build/windows/PocketRacing.exe pkg/PocketRacing/
-          cp demo/* pkg/PocketRacing/
-          cp build/windows_demo/PocketRacing.exe pkg/PocketRacing_Demo/
-          cp demo/* pkg/PocketRacing_Demo/
+          mkdir -p pkg/OverscaleRC pkg/OverscaleRC_Demo
+          cp build/windows/OverscaleRC.exe pkg/OverscaleRC/
+          cp demo/* pkg/OverscaleRC/
+          cp build/windows_demo/OverscaleRC.exe pkg/OverscaleRC_Demo/
+          cp demo/* pkg/OverscaleRC_Demo/
           cd pkg
-          zip -9 -r ../PocketRacing_EarlyAccess_Windows.zip PocketRacing
-          zip -9 -r ../PocketRacing_Demo_Windows.zip PocketRacing_Demo
+          zip -9 -r ../OverscaleRC_EarlyAccess_Windows.zip OverscaleRC
+          zip -9 -r ../OverscaleRC_Demo_Windows.zip OverscaleRC_Demo
           ls -la ..
 
       - name: Pick the release tag
@@ -70,14 +70,14 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "Pocket Racing builds (${{ env.DEMO_TAG }})"
+          name: "Overscale RC builds (${{ env.DEMO_TAG }})"
           tag_name: ${{ env.DEMO_TAG }}
           target_commitish: ${{ github.sha }}
           prerelease: true
           body: |
             Two Windows builds:
-            - **PocketRacing_EarlyAccess_Windows.zip**: the whole game (Early Access). Unzip and run PocketRacing.exe.
-            - **PocketRacing_Demo_Windows.zip**: the free demo (the Initiate Cup and its five tracks, two Battlesville arenas, two Basher Parks, WheelBall). Unzip and run PocketRacing.exe.
+            - **OverscaleRC_EarlyAccess_Windows.zip**: the whole game (Early Access). Unzip and run OverscaleRC.exe.
+            - **OverscaleRC_Demo_Windows.zip**: the free demo (the Initiate Cup and its five tracks, two Battlesville arenas, two Basher Parks, WheelBall). Unzip and run OverscaleRC.exe.
           files: |
-            PocketRacing_EarlyAccess_Windows.zip
-            PocketRacing_Demo_Windows.zip
+            OverscaleRC_EarlyAccess_Windows.zip
+            OverscaleRC_Demo_Windows.zip

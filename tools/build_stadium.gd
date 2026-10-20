@@ -447,7 +447,7 @@ func _floor_and_walls() -> void:
 
 	# Arena walls: bright, striped, with sponsor-style boards (all made up).
 	var colors := [Color(0.95, 0.2, 0.25), Color(0.15, 0.45, 0.95), Color(1.0, 0.8, 0.1), Color(0.2, 0.75, 0.35)]
-	var words := ["POCKET RACING", "DIRT DAYS", "1/18 CHAMPIONSHIP", "RC NIGHT FINALS", "FULL SEND", "MUD & GLORY"]
+	var words := ["OVERSCALE RC", "DIRT DAYS", "1/18 CHAMPIONSHIP", "RC NIGHT FINALS", "FULL SEND", "MUD & GLORY"]
 	var n := 0
 	for side in [[Vector3(0, 0, -ARENA_Z), 0.0, ARENA_X], [Vector3(0, 0, ARENA_Z), 180.0, ARENA_X], [Vector3(ARENA_X, 0, 0), -90.0, ARENA_Z], [Vector3(-ARENA_X, 0, 0), 90.0, ARENA_Z]]:
 		var center: Vector3 = side[0]

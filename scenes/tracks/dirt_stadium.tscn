@@ -1630,7 +1630,7 @@ mesh = SubResource("BoxMesh_ifryh")
 [node name="Board0" type="Label3D" parent="Arena" unique_id=413426381]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180, 3, -158.95)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1681,7 +1681,7 @@ mesh = SubResource("BoxMesh_t6dl0")
 [node name="Board3" type="Label3D" parent="Arena" unique_id=910970970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 3, -158.95)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1732,7 +1732,7 @@ mesh = SubResource("BoxMesh_uen8s")
 [node name="Board6" type="Label3D" parent="Arena" unique_id=74908598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3, -158.95)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1783,7 +1783,7 @@ mesh = SubResource("BoxMesh_55b5h")
 [node name="Board9" type="Label3D" parent="Arena" unique_id=505106711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 3, -158.95)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1800,7 +1800,7 @@ mesh = SubResource("BoxMesh_heev5")
 [node name="Board10" type="Label3D" parent="Arena" unique_id=984864096]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 180, 3, 158.94998)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1851,7 +1851,7 @@ mesh = SubResource("BoxMesh_vcqmi")
 [node name="Board13" type="Label3D" parent="Arena" unique_id=350330895]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 60, 3, 158.95)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1902,7 +1902,7 @@ mesh = SubResource("BoxMesh_j2f2i")
 [node name="Board16" type="Label3D" parent="Arena" unique_id=2118914709]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -60, 3, 158.95)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1953,7 +1953,7 @@ mesh = SubResource("BoxMesh_jejvs")
 [node name="Board19" type="Label3D" parent="Arena" unique_id=1245288731]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -180, 3, 158.95001)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -1970,7 +1970,7 @@ mesh = SubResource("BoxMesh_a1al8")
 [node name="Board20" type="Label3D" parent="Arena" unique_id=189146868]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, -140)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -2021,7 +2021,7 @@ mesh = SubResource("BoxMesh_ncooa")
 [node name="Board23" type="Label3D" parent="Arena" unique_id=1548197152]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, -20)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -2072,7 +2072,7 @@ mesh = SubResource("BoxMesh_tprpp")
 [node name="Board26" type="Label3D" parent="Arena" unique_id=1303009958]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 198.95, 3, 100)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -2106,7 +2106,7 @@ mesh = SubResource("BoxMesh_r0ny7")
 [node name="Board28" type="Label3D" parent="Arena" unique_id=772879674]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, 140)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -2157,7 +2157,7 @@ mesh = SubResource("BoxMesh_5pwgn")
 [node name="Board31" type="Label3D" parent="Arena" unique_id=1610938450]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, 20)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 
@@ -2208,7 +2208,7 @@ mesh = SubResource("BoxMesh_7pfcb")
 [node name="Board34" type="Label3D" parent="Arena" unique_id=552333564]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -198.95, 3, -100)
 pixel_size = 0.03
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 140
 outline_size = 20
 

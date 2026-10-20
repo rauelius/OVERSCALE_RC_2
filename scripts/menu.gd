@@ -25,7 +25,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Players.lock_menus_to(null)
 	CTTour.stop()
-	DisplayServer.window_set_title("Pocket Racing - Demo" if is_demo() else "Pocket Racing (Early Access)")
+	DisplayServer.window_set_title("Overscale RC - Demo" if is_demo() else "Overscale RC (Early Access)")
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
 	var d := Roster.current()

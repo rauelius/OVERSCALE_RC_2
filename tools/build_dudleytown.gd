@@ -338,7 +338,7 @@ func _forest() -> void:
 		_solid_cyl("LanternPost", 0.12, 2.6, p + Vector3(0, 1.3, 0), _mat(Color(0.2, 0.17, 0.14)), g)
 		_own(_mi("Lantern", _box(Vector3(0.45, 0.6, 0.45)), _mat(Color(1.0, 0.7, 0.35), 0.5, 0.0, 2.5), Transform3D(Basis.IDENTITY, p + Vector3(0, 2.8, 0))), g)
 		_light("LanternLight", p + Vector3(0, 2.8, 0), Color(1.0, 0.7, 0.35), 1.2, 12.0, g)
-	_label("POCKET RACING · DUDLEYTOWN", _beside("start", 30.0, 0.0) + Vector3(0, 6.5, 0), -(_frame(_nd("start", 30.0))[1] as Vector3), 90, Color(0.75, 0.8, 0.75), g)
+	_label("OVERSCALE RC · DUDLEYTOWN", _beside("start", 30.0, 0.0) + Vector3(0, 6.5, 0), -(_frame(_nd("start", 30.0))[1] as Vector3), 90, Color(0.75, 0.8, 0.75), g)
 
 
 func _walls() -> void:

@@ -15,9 +15,9 @@ extends SceneTree
 
 const OUT := "res://demo/THIRD-PARTY NOTICES.txt"
 
-const HEADER := """POCKET RACING - THIRD-PARTY NOTICES
+const HEADER := """OVERSCALE RC - THIRD-PARTY NOTICES
 
-Pocket Racing is by Rauel Crespo. It uses the outside work listed below,
+Overscale RC is by Rauel Crespo. It uses the outside work listed below,
 under the licences given. Thank you to everyone who made it.
 
 The in-game credits (main menu > Credits) list everyone; this file holds

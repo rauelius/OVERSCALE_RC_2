@@ -216,7 +216,7 @@ func _build_start() -> void:
 	_text("")
 	_text("Play the others in your house, each on your own computer and screen.", 26, Color.WHITE, "heavy")
 	_text("One computer HOSTS: it picks the mode and the track. The others JOIN it from their computers. Everyone needs the same version of the game (v%s) and to be on the same home network (Wi-Fi or cable). Only Racing works online so far." % Net.version(), 22, PRUI.DIM)
-	_text("The first time you host or join, Windows asks whether Pocket Racing can use the network: allow it, and tick BOTH Private and Public (Windows often calls home Wi-Fi \"Public\").", 22, PRUI.DIM)
+	_text("The first time you host or join, Windows asks whether Overscale RC can use the network: allow it, and tick BOTH Private and Public (Windows often calls home Wi-Fi \"Public\").", 22, PRUI.DIM)
 
 
 func _build_browse() -> void:
@@ -244,7 +244,7 @@ func _build_browse() -> void:
 	_text("")
 	_text("Not showing up? Type the host's address. The host's lobby shows it (it looks like 192.168.1.23).", 22, PRUI.DIM)
 	if ips.is_empty() and _browse_t >= 6.0:
-		_text("Still nothing? Windows Firewall is usually the cause. On BOTH computers: Start > Windows Security > Firewall & network protection > Allow an app through firewall > Change settings, find Pocket Racing and tick Private AND Public. Also check both are on the same Wi-Fi (not a guest network).", 22, PRUI.AMBER)
+		_text("Still nothing? Windows Firewall is usually the cause. On BOTH computers: Start > Windows Security > Firewall & network protection > Allow an app through firewall > Change settings, find Overscale RC and tick Private AND Public. Also check both are on the same Wi-Fi (not a guest network).", 22, PRUI.AMBER)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_body.add_child(row)
@@ -325,7 +325,7 @@ func _build_lobby() -> void:
 		_text("")
 		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
-		_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most). If they can't join even by address, allow Pocket Racing through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
+		_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most). If they can't join even by address, allow Overscale RC through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
 	else:
 		_text("")
 		_text("Waiting for the host to start the race...  (ping %d ms)" % Net.ping_ms(), 24, PRUI.AMBER, "heavy")

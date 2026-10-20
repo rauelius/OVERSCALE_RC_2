@@ -170,7 +170,7 @@ static func place_logo(track_root: Node3D, track_id: String, start: Transform3D,
 		var flat := Vector2(lp.x - start.origin.x, lp.z - start.origin.z).length()
 		var over_line := flat < 14.0 and lp.y - ground > 3.5 and lp.y - ground < 14.0
 		var start_word := l.text.contains("START") and l.text.contains("FINISH") and flat < 30.0
-		if over_line or start_word or (l.text.begins_with("POCKET RACING ·") and lp.distance_to(base) < 80.0):
+		if over_line or start_word or (l.text.begins_with("OVERSCALE RC ·") and lp.distance_to(base) < 80.0):
 			l.visible = false   # (a start-line banner: the logo has that job now)
 	return sign
 

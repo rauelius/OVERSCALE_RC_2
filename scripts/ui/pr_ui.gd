@@ -94,14 +94,15 @@ static func logo(parent: Node, pos: Vector2, scale := 1.0) -> Control:
 	mark.size = Vector2(70, 92) * scale
 	mark.cell = 18.0 * scale
 	c.add_child(mark)
-	var a := label(c, "POCKET", int(76 * scale), "display", Color.WHITE)
-	a.position = Vector2(78, -6) * scale
-	var b := label(c, "RACING", int(76 * scale), "display", ORANGE)
+	# The game's name (Oct 20, Rauel: "Overscale RC", was Pocket Racing).
+	var a := label(c, "OVERSCALE", int(68 * scale), "display", Color.WHITE)
+	a.position = Vector2(78, -2) * scale
+	var b := label(c, "RC", int(76 * scale), "display", ORANGE)
 	b.position = Vector2(96, 56) * scale
 	var t := label(c, "1/18 SCALE  //  FULL-SIZE ATTITUDE", int(19 * scale), "heavy", Color(1, 1, 1, 0.75))
 	t.position = Vector2(30, 140) * scale
 	var d := label(c, Edition.tag(), int(22 * scale), "heavy", AMBER)
-	d.position = Vector2(318, 8) * scale
+	d.position = Vector2(176, 72) * scale
 	return c
 
 

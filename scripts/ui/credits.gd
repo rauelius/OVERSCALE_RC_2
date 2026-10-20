@@ -21,7 +21,7 @@ func _ready() -> void:
 	_roll.custom_minimum_size = Vector2(1600, 0)
 	add_child(_roll)
 	_space(420)
-	_title("POCKET RACING")
+	_title("OVERSCALE RC")
 	_line("a game by Rauel Crespo", 30, PRUI.AMBER)
 	_space(60)
 	_section("Created, designed and directed by", ["Rauel Crespo"])

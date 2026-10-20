@@ -6049,7 +6049,7 @@ mesh = SubResource("BoxMesh_yq6op")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.3)
 pixel_size = 0.04
 modulate = Color(0.95, 0.3, 0.2, 1)
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 220
 outline_size = 20
 
@@ -6057,7 +6057,7 @@ outline_size = 20
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -9.3)
 pixel_size = 0.04
 modulate = Color(0.95, 0.3, 0.2, 1)
-text = "POCKET RACING"
+text = "OVERSCALE RC"
 font_size = 220
 outline_size = 20
 

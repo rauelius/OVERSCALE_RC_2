@@ -1,4 +1,4 @@
-# Pocket Racing (working title)
+# Overscale RC (was Pocket Racing)
 
 Arcade RC-car racing in Godot 4.7. Current build: **M7: drivers and cars.**
 Pick one of **12 drivers** and one of their cars (24 roster cars plus the four

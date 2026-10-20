@@ -8072,7 +8072,7 @@ outline_size = 18
 transform = Transform3D(0.9964179, 2.5213673e-09, 0.08456645, 0, 1.0000001, -2.981522e-08, -0.08456645, 2.9708417e-08, 0.9964179, -35.40058, 7.05, 140.05728)
 pixel_size = 0.02
 modulate = Color(1, 0.85, 0.35, 1)
-text = "POCKET RACING · GILLETTE CASTLE"
+text = "OVERSCALE RC · GILLETTE CASTLE"
 font_size = 110
 outline_size = 18
 

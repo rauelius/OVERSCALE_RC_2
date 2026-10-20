@@ -329,7 +329,7 @@ func _river_road() -> void:
 	_edge_walls("StoneWall", _nd("start", -80.0), _nd("river_n", 30.0), 1.0, 1.0, _stone(), g, 0.8, 0.9, 0.6)
 	_edge_walls("StoneWallSouth", _nd("cliff_low", 40.0), road_len - 0.5, 1.0, 1.0, _stone(), g, 0.8, 0.9, 0.6)
 	_label("GILLETTE CASTLE STATE PARK ↑", _beside("river_n", 30.0, 10.0) + Vector3(0, 4, 0), -(_frame(_nd("river_n", 30.0))[1] as Vector3), 80, Color(0.95, 0.9, 0.7), g)
-	_label("POCKET RACING · GILLETTE CASTLE", _beside("start", 25.0, 0.0) + Vector3(0, 7, 0), -(_frame(_nd("start", 25.0))[1] as Vector3), 110, Color(1, 0.85, 0.35), g)
+	_label("OVERSCALE RC · GILLETTE CASTLE", _beside("start", 25.0, 0.0) + Vector3(0, 7, 0), -(_frame(_nd("start", 25.0))[1] as Vector3), 110, Color(1, 0.85, 0.35), g)
 	for i in 14:
 		var d := _nd("start", -60.0 + i * 22.0)
 		_pothole(_xform_on(d, rng.randf_range(-3.5, 3.5), 0.0).origin, rng.randf_range(0.9, 1.3), false, g)

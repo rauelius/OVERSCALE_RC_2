@@ -125,7 +125,7 @@ var _split: SplitScreen
 
 func _ready() -> void:
 	add_to_group("race_manager")
-	print("Pocket Racing: %s, %s" % [track_name, RaceSetup.mode])
+	print("Overscale RC: %s, %s" % [track_name, RaceSetup.mode])
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(music_track)   # each track has its own song

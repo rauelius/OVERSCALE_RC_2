@@ -763,7 +763,7 @@ func _landmarks(parent: Node) -> void:
 	for k in 2:
 		blimp.add_child(_mesh_node("Fin%d" % k, _box(Vector3(5, 0.5, 12)), _mat(Color(0.95, 0.3, 0.2)), Transform3D(Basis(Vector3.RIGHT, PI * 0.5 * k), Vector3(-20, 0, 0))))
 	var bl_text := Label3D.new()
-	bl_text.text = "POCKET RACING"
+	bl_text.text = "OVERSCALE RC"
 	bl_text.font_size = 220
 	bl_text.outline_size = 20
 	bl_text.pixel_size = 0.04

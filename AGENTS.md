@@ -1,4 +1,4 @@
-# Pocket Racing — Codex working instructions
+# Overscale RC (was Pocket Racing) — Codex working instructions
 
 Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` before changing gameplay. Consult `MARKETING_BRIEF.md` when changes touch public names, advertised features, or the release roadmap.
 
@@ -37,7 +37,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Do not refer to other companies' games or trademarks in store descriptions, marketing copy, trailers, tags, or press pitches.
 - Do not promise online multiplayer, Android, Steam, or additional unbuilt levels.
 - Feature and release claims must match verified build functionality; early access needs clear disclosure.
-- The game title and some real-world names have unresolved clearance questions. Do not make a mass rename without authorization.
+- The game is named **Overscale RC** (Rauel, Oct 20; it was Pocket Racing; the repo and file names keep pocket-racing). Some real-world names still have clearance questions. Do not make a mass rename without authorization.
 
 ## Typical task flow
 Read relevant code → reproduce or instrument → outline minimum fix → implement → verify test(s) → summarize changes and any manual playtest needed.

@@ -627,7 +627,7 @@ func _town() -> void:
 	# Banner over the road at the start.
 	var sf := _frame(_nd("start"))
 	_own(_mi("StartBanner", _box(Vector3(30, 2.0, 0.3)), _mat(Color(0.15, 0.15, 0.2)), Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 8, 0))), g)
-	_label("POCKET RACING · CHESHIRE CLIFFS", (sf[0] as Vector3) + Vector3(0, 8, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(1, 0.85, 0.3), g)
+	_label("OVERSCALE RC · CHESHIRE CLIFFS", (sf[0] as Vector3) + Vector3(0, 8, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(1, 0.85, 0.3), g)
 	for s: float in [-1.0, 1.0]:
 		var bp: Vector3 = (sf[0] as Vector3) + (sf[2] as Vector3) * s * 15.0
 		_own(_mi("BannerPole", _cyl(0.35, 9.0), _mat(Color(0.3, 0.3, 0.32)), Transform3D(Basis.IDENTITY, bp + Vector3(0, 4.5, 0))), g)

@@ -10,9 +10,9 @@ config_version=5
 
 [application]
 
-config/name="Pocket Racing"
+config/name="Overscale RC"
 config/version="0.1.0"
-config/description="Arcade RC car racing: drift, boost, jump, grind."
+config/description="Overscale RC: toy RC cars racing, battling and stunting at full-size attitude."
 run/main_scene="res://scenes/intro.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -22,6 +22,7 @@ config/windows_native_icon="res://assets/icon/pocket_racing_icon.ico"
 
 [autoload]
 
+SaveHome="*res://scripts/save_home.gd"
 Music="*res://scripts/music.gd"
 Settings="*res://scripts/settings.gd"
 Players="*res://scripts/players.gd"
