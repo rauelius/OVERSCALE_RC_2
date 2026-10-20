@@ -1575,6 +1575,8 @@ func _finish() -> void:
 		hud.show_victory(wcar.driver_id, caption)
 		if not _multi() and place > 3:
 			hud.show_defeat(car.driver_id)
+		elif not _multi() and place > 1:
+			hud.show_podium(car.driver_id)
 		if _gp():
 			_gp_record()
 		if _multi() or _online():

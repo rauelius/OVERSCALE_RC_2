@@ -4,7 +4,8 @@ extends SceneTree
 ## Saves a picture now and then. Needs a renderer:
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path . \
 ##     --rendering-method gl_compatibility -s res://tools/tests/pixel_pose_shots.gd
-## env: OUT (folder, default /tmp/pixel_poses), WIN / LOSE (driver ids).
+## env: OUT (folder, default /tmp/pixel_poses), WIN / LOSE (driver ids),
+## PODIUM=1 for the 2nd-or-3rd pose instead of the sad one.
 var f := 0
 var out := ""
 
@@ -28,7 +29,11 @@ func _process(_d: float) -> bool:
 	f += 1
 	if f == 3:
 		hud.show_victory(OS.get_environment("WIN") if OS.get_environment("WIN") != "" else "tabitha", "YOU WIN!")
-		hud.show_defeat(OS.get_environment("LOSE") if OS.get_environment("LOSE") != "" else "noah")
-	if f in [10, 40, 90]:
+		var lose := OS.get_environment("LOSE") if OS.get_environment("LOSE") != "" else "noah"
+		if OS.get_environment("PODIUM") != "":
+			hud.show_podium(lose)   # (2nd or 3rd)
+		else:
+			hud.show_defeat(lose)
+	if f in [10, 40, 90, 150]:
 		root.get_texture().get_image().save_png(out.path_join("poses_%03d.png" % f))
-	return f > 92
+	return f > 152

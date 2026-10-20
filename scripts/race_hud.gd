@@ -487,6 +487,20 @@ func show_defeat(driver_id: String) -> void:
 	if not _defeat.set_driver(driver_id):
 		return
 	_defeat.play_then("defeat", "defeat_2")
+	_defeat_label.text = "NOT THIS TIME..."
+	_defeat_label.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
+	_defeat.visible = true
+	_defeat_label.visible = true
+
+
+## 2nd or 3rd: your driver claps for the winner and gives a thumbs up, on the
+## right, where the sad pose goes when you finish lower (Rauel, Oct 20).
+func show_podium(driver_id: String) -> void:
+	if not _defeat.set_driver(driver_id):
+		return
+	_defeat.playlist(["good_sport_clap", "good_sport_clap", "good_sport_clap", "good_sport_thumbs"], [0.62, 0.62, 0.62, 1.8])
+	_defeat_label.text = "GOOD RACE!"
+	_defeat_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 	_defeat.visible = true
 	_defeat_label.visible = true
 

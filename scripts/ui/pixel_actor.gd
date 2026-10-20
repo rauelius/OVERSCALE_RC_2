@@ -21,6 +21,7 @@ var _then := ""
 var _list: Array = []
 var _list_i := 0
 var _each := 4.0
+var _times: Array = []
 var _left := 0.0
 
 
@@ -55,6 +56,7 @@ func has_move(m: String) -> bool:
 ## Loops `m` (or plays it once and holds the last frame, if it doesn't loop).
 func play(m: String) -> void:
 	_list = []
+	_times = []
 	_then = ""
 	_start(m)
 
@@ -62,15 +64,24 @@ func play(m: String) -> void:
 ## Plays `first` once, then loops `next`.
 func play_then(first: String, next: String) -> void:
 	_list = []
+	_times = []
 	_then = next
 	_start(first)
 
 
 ## Cycles `moves`, about `seconds` each (a one-shot plays through first).
-func playlist(moves: Array, seconds := 4.0) -> void:
+## `seconds` can also be a list, one time per move.
+func playlist(moves: Array, seconds: Variant = 4.0) -> void:
+	_times = []
+	if seconds is Array:
+		for i in moves.size():
+			if _moves.has(moves[i]):
+				_times.append(float(seconds[mini(i, seconds.size() - 1)]))
+		_each = float(seconds[0]) if not seconds.is_empty() else 4.0
+	else:
+		_each = float(seconds)
 	_list = moves.filter(func(m): return _moves.has(m))
 	_list_i = 0
-	_each = seconds
 	_then = ""
 	if not _list.is_empty():
 		_start(str(_list[0]))
@@ -81,7 +92,7 @@ func _start(m: String) -> void:
 		return
 	_move = m
 	_t = 0.0
-	_left = _each
+	_left = float(_times[_list_i]) if _list_i < _times.size() else _each
 	queue_redraw()
 
 
