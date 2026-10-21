@@ -20,7 +20,7 @@ var _world: Node3D
 var _cov: RhythmCoverage
 var _t := 0.0
 var _left := 0.0
-var _fade_to := 0.0
+var _fade_to := 1.0
 var _first := true
 ## Frames left to keep every sound in the footage's world on the muted bus
 ## (Oct 18, Rauel heard engines on the menu): the cars build their engine
@@ -58,8 +58,10 @@ func _process(delta: float) -> void:
 	if _cov:
 		_t += delta
 		_cov.update(_t, delta)
+	# Keep retrying even if the first load failed before creating coverage.
+	if _loading.is_empty() and not _order.is_empty():
 		_left -= delta
-		if _left <= 0.0 and _loading.is_empty():
+		if _left <= 0.0:
 			_queue_next()
 	if fade:
 		fade.color.a = move_toward(fade.color.a, _fade_to, delta * 3.0)
@@ -84,7 +86,7 @@ func _poll() -> void:
 	_loading = {}
 	var packed := ResourceLoader.load_threaded_get(path) as PackedScene
 	_show(place, packed)
-	_fade_to = 0.0
+	_fade_to = 1.0 if _first else 0.0
 
 
 func _show(place: Dictionary, packed: PackedScene) -> void:

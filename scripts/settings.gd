@@ -101,6 +101,7 @@ func load_settings() -> void:
 			if InputMap.has_action(action):
 				var codes: Array = cfg.get_value("controls", action, [])
 				_set_events(action, codes)
+	_refresh_player_controls()
 
 
 func save_settings() -> void:
@@ -213,10 +214,20 @@ func rebind(action: String, event: InputEvent, pad: bool) -> void:
 	for e in keep:
 		InputMap.action_add_event(action, e)
 	InputMap.action_add_event(action, _clean(event))
+	_refresh_player_controls()
 
 
 func reset_controls() -> void:
 	InputMap.load_from_project_settings()
+	_refresh_player_controls()
+
+
+## Split-screen actions are copies of the shared bindings. Refresh them
+## immediately when settings change, including while a race is paused.
+func _refresh_player_controls() -> void:
+	var players := get_node_or_null("/root/Players")
+	if players:
+		players.build_actions()
 
 
 ## What's bound to an action, as text: keyboard or controller side.

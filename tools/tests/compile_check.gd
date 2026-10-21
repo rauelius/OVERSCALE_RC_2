@@ -17,4 +17,4 @@ func _initialize() -> void:
 			print("FAILED: ", f)
 			bad += 1
 	print("checked %d, failed %d" % [files.size(), bad])
-	quit()
+	quit(1 if bad else 0)
