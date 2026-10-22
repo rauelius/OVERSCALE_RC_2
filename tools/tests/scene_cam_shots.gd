@@ -39,7 +39,7 @@ func _process(_d: float) -> bool:
 		if cams[k] is String:
 			var n := main.find_child(cams[k], true, false) as Node3D
 			if n:
-				var t := n.global_transform
+				var t := n.global_transform.orthonormalized()
 				cam.look_at_from_position(t.origin + t.basis.x * 14.0 - t.basis.z * 6.0 + Vector3.UP * 4.0, t.origin + Vector3.UP * 1.5)
 		else:
 			cam.look_at_from_position(cams[k][0], cams[k][1])

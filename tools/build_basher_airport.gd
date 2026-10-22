@@ -463,6 +463,15 @@ func _apron(g0: Node) -> void:
 	_tug(Vector3(8, 0, 66), -0.3, g)
 	for p: Vector3 in [Vector3(-12, 0, -40), Vector3(-12, 0, -44), Vector3(-15, 0, -42), Vector3(84, 0, 40), Vector3(84, 0, 44)]:
 		_bp_tyres(p, 3, g)
+	# (Oct 22) A tyre rack by the west stacks and oil drums by the east ones
+	# (Designersoup, CC0), solid.
+	var rack := Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3.ONE * 1.5), Vector3(-17.5, 0, -42))
+	_bp_put(_ds_mesh("tire_rack"), _ds_mesh("tire_rack").surface_get_material(0), g, rack)
+	_solid_box("TyreRack", Vector3(1.5, 2.5, 3.1), Transform3D(Basis.IDENTITY, Vector3(-17.5, 1.25, -42)), null, g, "metal").get_node("Mesh").free()
+	var drum := _ds_mesh("oildrum")
+	for d: Vector3 in [Vector3(86.6, 0, 41.2), Vector3(87.8, 0, 42.4), Vector3(86.4, 0, 42.8)]:
+		_bp_put(drum, drum.surface_get_material(0), g, Transform3D(Basis(Vector3.UP, d.z) * Basis.from_scale(Vector3.ONE * 1.4), d))
+		_solid_cyl("Drum", 0.45, 1.3, d + Vector3.UP * 0.65, null, g).get_node("Mesh").free()
 	_recovery("RecoverTaxiway", Vector3(-2, 0, 0), -PI * 0.5, g)
 	_recovery("RecoverApron", Vector3(40, 0, 18), PI, g)
 

@@ -729,21 +729,27 @@ func _bp_tyres(pos: Vector3, n: int, parent: Node, r := 0.6) -> void:
 	var plain := sb.get_node("Mesh")
 	sb.remove_child(plain)
 	plain.free()
+	# (Oct 22: Designersoup's spare wheel, CC0, 0.8 across and 0.4 tall)
+	var wheel := _ds_mesh("spare_wheel")
 	for k in n:
-		_bp_put(_bp_unit_mesh("torus"), _bp_mat_cache["tyre"], parent, Transform3D(Basis(Vector3.UP, k * 0.7).scaled(Vector3(r * 2.0, r * 1.4, r * 2.0)), pos + Vector3.UP * (k * r * 0.6 + r * 0.3)))
-	_bp_put(_bp_unit_mesh("cyl16"), _bp_mat_cache["tyre"], parent, Transform3D(Basis.from_scale(Vector3(r * 1.25, n * r * 0.6, r * 1.25)), pos + Vector3.UP * n * r * 0.3))
+		_bp_put(wheel, wheel.surface_get_material(0), parent, Transform3D(Basis(Vector3.UP, k * 0.7) * Basis.from_scale(Vector3(r * 2.5, r * 1.5, r * 2.5)), pos + Vector3.UP * (k * r * 0.6)))
+
+
+## A Designersoup prop's mesh (assets/models/designersoup/<kind>_0.res; CC0),
+## for _bp_put with its own material.
+func _ds_mesh(kind: String) -> Mesh:
+	return load("res://assets/models/designersoup/%s_0.res" % kind) as Mesh
 
 
 ## Traffic cones (looks only: little, you knock through them) at points.
 func _bp_cones(pts: Array, parent: Node, h := 0.9) -> void:
-	if not _bp_mat_cache.has("cone"):
-		_bp_mat_cache["cone"] = _mat(Color(1.0, 0.42, 0.08), 0.55, 0.0, 0.25)
-		_bp_mat_cache["cone_band"] = _mat(Color(0.96, 0.96, 0.94), 0.5)
-		_bp_unit["cone"] = _cyl(0.06, 1.0, 0.5, 10)
+	# (Oct 22: Designersoup's cone, CC0, 0.34 tall)
+	var cone := _ds_mesh("cone")
+	var k := h / 0.34
+	var i := 0
 	for p: Vector3 in pts:
-		_bp_put(_bp_unit["cone"], _bp_mat_cache["cone"], parent, Transform3D(Basis.from_scale(Vector3(h * 0.5, h, h * 0.5)), p + Vector3.UP * h * 0.5))
-		_bp_put(_bp_unit_mesh("box"), _bp_mat_cache["cone"], parent, Transform3D(Basis.from_scale(Vector3(h * 0.6, h * 0.06, h * 0.6)), p + Vector3.UP * h * 0.03))
-		_bp_put(_bp_unit_mesh("cyl16"), _bp_mat_cache["cone_band"], parent, Transform3D(Basis.from_scale(Vector3(h * 0.33, h * 0.12, h * 0.33)), p + Vector3.UP * h * 0.55))
+		_bp_put(cone, cone.surface_get_material(0), parent, Transform3D(Basis(Vector3.UP, i * 1.9) * Basis.from_scale(Vector3.ONE * k), p))
+		i += 1
 
 
 ## A palm (the mall's): a leaning ringed trunk `height` tall and a crown of
