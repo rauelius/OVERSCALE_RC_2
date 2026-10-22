@@ -1303,6 +1303,9 @@ const KIT_PINES := ["kenney/tree_pineTallA_detailed.glb", "kenney/tree_pineTallB
 const KIT_BUSHES := ["kaykit/Bush_1_A_Color1.gltf", "kaykit/Bush_1_C_Color1.gltf", "kaykit/Bush_3_A_Color1.gltf", "kaykit/Bush_3_B_Color1.gltf"]
 const KIT_ROCKS := ["kaykit/Rock_1_A_Color1.gltf", "kaykit/Rock_1_E_Color1.gltf", "kaykit/Rock_3_A_Color1.gltf", "kaykit/Rock_3_E_Color1.gltf"]
 const KIT_GRASS := ["kaykit/Grass_1_A_Color1.gltf", "kaykit/Grass_2_A_Color1.gltf"]
+## Leafless trees (Oct 22, the same KayKit pack): LOOK "bare" = the share of a
+## track's round trees drawn bare (Dudleytown).
+const KIT_BARE := ["kaykit/Tree_Bare_1_A_Color1.gltf", "kaykit/Tree_Bare_1_B_Color1.gltf", "kaykit/Tree_Bare_2_A_Color1.gltf", "kaykit/Tree_Bare_2_B_Color1.gltf"]
 ## Kenney's pines come teal and "metal": they get these instead.
 const PINE_LEAF := Color(0.16, 0.34, 0.15)
 const PINE_BARK := Color(0.36, 0.24, 0.16)
@@ -1420,6 +1423,22 @@ func _kit_trees(trunks: Array, tints: Array, conifer: bool, g: Node) -> void:
 		xf.append(Transform3D(Basis.from_scale(Vector3(w, 1.0, w) * h).rotated(Vector3.UP, _krng.randf() * TAU), base))
 		var v := _krng.randf_range(0.82, 1.08)
 		col.append(Color(v, v * _krng.randf_range(0.97, 1.03), v * 0.95))
+	var bare: float = float(LOOK.get("bare", 0.0)) if not conifer else 0.0
+	if bare > 0.0:
+		var bxf: Array = []
+		var bcol: Array = []
+		var rxf: Array = []
+		var rcol: Array = []
+		for i in xf.size():
+			if _krng.randf() < bare:
+				bxf.append(xf[i])
+				bcol.append(col[i])
+			else:
+				rxf.append(xf[i])
+				rcol.append(col[i])
+		_kit_scatter("BareTrees", KIT_BARE, bxf, bcol, g, 1.0, true)
+		xf = rxf
+		col = rcol
 	_kit_scatter("Pines" if conifer else "Trees", KIT_PINES if conifer else KIT_ROUND, xf, col, g, 1.0, true)
 
 ## Bushes, rocks and grass tufts along the roadsides (new look only), on

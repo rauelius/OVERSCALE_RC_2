@@ -45,7 +45,7 @@ func _configure() -> void:
 		"marsh_zone": Vector4(MARSH.position.x, MARSH.position.y, MARSH.end.x, MARSH.end.y), "marsh": Color(0.24, 0.26, 0.15)}
 	SKY = {"top": Color(0.32, 0.34, 0.38), "horizon": Color(0.5, 0.52, 0.54), "ground": Color(0.18, 0.18, 0.16), "saturation": 0.4}
 	SUN = {"color": Color(0.82, 0.86, 0.92), "energy": 0.42, "rot": Vector3(-58, 30, 0)}
-	LOOK = {"sky": "belfast_sunset_puresky", "warmth": 0.7, "sky_energy": 0.7, "ambient": 0.45, "saturation": 1.05, "min_sun": 16.0, "nature": true,
+	LOOK = {"bare": 0.65, "sky": "belfast_sunset_puresky", "warmth": 0.7, "sky_energy": 0.7, "ambient": 0.45, "saturation": 1.05, "min_sun": 16.0, "nature": true,
 		"plank_edges": [Color(0.95, 0.42, 0.12), Color(0.95, 0.94, 0.9)]}
 	AMBIENT = 0.42
 	FOG = {"color": Color(0.34, 0.32, 0.28), "density": 0.006}
