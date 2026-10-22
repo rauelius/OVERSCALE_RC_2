@@ -51,8 +51,10 @@ func _run() -> void:
 		var yaw := deg_to_rad(float(shots[i][0]))
 		var at: Vector3 = shots[i][2]
 		cam.size = float(shots[i][1])
-		cam.position = at + Vector3(sin(yaw), 0.0, cos(yaw)) * 5.0
+		# (Far enough to be outside anything: a building is many metres.)
+		cam.position = at + Vector3(sin(yaw), 0.0, cos(yaw)) * (box.size.length() + 5.0)
 		cam.look_at(at, Vector3.UP)
+		cam.far = box.size.length() * 3.0 + 50.0
 		for k in 3:
 			await process_frame
 		await RenderingServer.frame_post_draw

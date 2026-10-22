@@ -47,6 +47,7 @@ func _ready() -> void:
 		"Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg (CC0)",
 		"Pines: Kenney Nature Kit (CC0)",
 		"Driver animations: Universal Animation Library by Quaternius (CC0)",
+		"Downtown buildings: Downtown City Megakit by Quaternius (CC0)",
 		"Driver bodies, clothes and hair: MakeHuman Community (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
 	_section("3D models", [

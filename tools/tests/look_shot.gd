@@ -3,7 +3,8 @@ extends SceneTree
 ## points round the lap (HUD hidden) and optional fixed cameras.
 ## Env: TRACK, OUT (file prefix), AT (route fractions, "0.02,0.3"),
 ## CAMS ("x,y,z>tx,ty,tz;..."). Saves views/<OUT>_<n>.png.
-const DIR := "/tmp/claude-0/-home-claude-pocket-racing/768a8394-1089-594f-88a4-fff29b66b574/scratchpad/views/"
+## (OUT_DIR: where to save; the default is an old session's scratchpad.)
+var DIR := OS.get_environment("OUT_DIR") if OS.get_environment("OUT_DIR") != "" else "/tmp/claude-0/-home-claude-pocket-racing/768a8394-1089-594f-88a4-fff29b66b574/scratchpad/views/"
 var main: Node
 var car: RCCar
 var route: Path3D

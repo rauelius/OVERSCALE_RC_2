@@ -391,32 +391,38 @@ func _downtown() -> void:
 	var d := _nd("i0", 10.0)
 	var n := 0
 	var cols := [Color(0.55, 0.32, 0.25), Color(0.62, 0.58, 0.5), Color(0.45, 0.42, 0.4), Color(0.7, 0.65, 0.55), Color(0.5, 0.38, 0.3)]
+	var slot := 0
+	var skip := {-1.0: false, 1.0: false}   # (a big building takes the next slot too)
 	while d < _nd("mall_road"):
 		for side: float in [-1.0, 1.0]:
 			var f := _frame(d)
 			var w := _width_at(d)
 			var fwd := Vector3(f[1].x, 0, f[1].z).normalized()
 			var basis := Basis.looking_at(fwd, Vector3.UP)
-			var depth := rng.randf_range(14.0, 22.0)
-			var bw := rng.randf_range(11.0, 15.0)
-			var h := rng.randf_range(10.0, 34.0)
-			var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 5.0 + depth * 0.5)
-			p.y = 0.0
-			var ok := true
-			for cx: float in [-0.5, 0.5]:
-				for cz: float in [-0.5, 0.5]:
-					var cpt := p + basis * Vector3(cx * depth, 0, cz * bw)
-					if _road_clear(cpt.x, cpt.z) < 4.0:
+			# (The random draws stay, in order, so the rest of the track
+			# comes out as before.)
+			var _depth := rng.randf_range(14.0, 22.0)
+			var _bw := rng.randf_range(11.0, 15.0)
+			var _h := rng.randf_range(10.0, 34.0)
+			slot += 1
+			if skip[side]:
+				skip[side] = false
+			else:
+				# Oct 22 (Rauel): Quaternius' Downtown City buildings (CC0) along
+				# the downtown streets, their fronts to the street.
+				var kit := _city_pick(slot)
+				var kb := _city_basis(f[2] as Vector3, side)
+				var kp := _city_origin(f, w, side, kit, kb)
+				var ok := true
+				for c in _city_corners(kp, kb, kit):
+					if _road_clear(c.x, c.z) < 4.0:
 						ok = false
-			if ok and _rect_dist(p.x, p.z, Rect2(40, 340, 76, 60)) > 2.0:
-				var bb := Basis.looking_at(fwd, Vector3.UP) * Basis(Vector3.UP, PI * 0.5)
-				var bxf := Transform3D(Basis.looking_at(fwd, Vector3.UP), p + Vector3(0, h * 0.5, 0))
-				_solid_box("Bldg%d" % n, Vector3(depth, h, bw), bxf, _city_mat(n), g)
-				# (Windows, cornice, roof: the concept pass.)
-				_bldgs.append([bxf, Vector3(depth, h, bw), -(f[2] as Vector3) * side, bxf.basis.z])
-				var _c: Color = cols[n % cols.size()]
-				var _u := bb
-				n += 1
+				var mid := kp + kb * (kit.aabb as AABB).get_center()
+				if ok and _rect_dist(mid.x, mid.z, Rect2(40, 340, 76, 60)) > 2.0:
+					_city_building("Bldg%d" % n, kit, kb, kp, n, g)
+					if str(kit.name) == "Building_Large_2":
+						skip[side] = true
+					n += 1
 			# Sidewalk strip (visual).
 			var sw: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 2.5)
 			_own(_mi("Sidewalk", _box(Vector3(4.0, 0.3, 14.5)), _mat(Color(0.62, 0.6, 0.57), 0.9), Transform3D(basis, Vector3(sw.x, 0.0, sw.z))), g)
@@ -474,6 +480,80 @@ func _downtown() -> void:
 		_own(_mi("Clock", _cyl(3.0, 0.3, -1.0, 20), _mat(Color(0.95, 0.93, 0.85), 0.5, 0.0, 0.4), Transform3D(Basis.looking_at(f, Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5), tw + Vector3(0, 66, 0) + f * 4.1)), g)
 	_own(_mi("Spire", _cyl(5.0, 10.0, 0.0, 4), _mat(Color(0.36, 0.6, 0.5), 0.5, 0.3), Transform3D(Basis(Vector3.UP, PI * 0.25), tw + Vector3(0, 83, 0))), g)   # (copper green)
 	_sfx_loop("Siren", "res://assets/sfx/siren_loop.wav", Vector3(60, 10, 330), -10.0, 50.0, g)
+
+
+## The downtown buildings (Oct 22): Quaternius' Downtown City Megakit (CC0,
+## assets/models/city_kit/, made ready by tools/city_kit/make_city_kit.gd).
+## Built in metres like this track. Each one's front (+Z, with the door) faces
+## the street; up close it's the kit model, from CITY_NEAR on a plain box of
+## the same size (also its collision), so the detail only costs nearby.
+const CITY_NEAR := 170.0
+const CITY_KIT := ["Building_Small_1", "Building_Medium_2_001", "Building_Small_1", "Building_Large_2", "Building_Medium_2_001", "Building_Small_1", "Building_Medium_2_001"]
+var _city_cache := {}
+
+
+## A building for the slot: {name, mesh, aabb}. (Not from rng, so the
+## track's other random choices stay as they were.)
+func _city_pick(slot: int) -> Dictionary:
+	var nm: String = CITY_KIT[(slot * 5 + slot / 3) % CITY_KIT.size()]
+	if not _city_cache.has(nm):
+		var m := load("res://assets/models/city_kit/%s.res" % nm) as Mesh
+		_city_cache[nm] = {"name": nm, "mesh": m, "aabb": m.get_aabb()}
+	return _city_cache[nm]
+
+
+## The kit's front is its +Z side: +Z to the street, X along it.
+func _city_basis(lat: Vector3, side: float) -> Basis:
+	var z := -Vector3(lat.x, 0, lat.z).normalized() * side
+	return Basis(Vector3.UP.cross(z).normalized(), Vector3.UP, z)
+
+
+## Where the model's origin goes: its front 5 m back from the road's edge
+## (where the old boxes stood), centred on the slot.
+func _city_origin(f: Array, w: float, side: float, kit: Dictionary, kb: Basis) -> Vector3:
+	var a: AABB = kit.aabb
+	var c: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 5.0)
+	c.y = 0.0
+	return c - kb.z * a.end.z - kb.x * (a.position.x + a.size.x * 0.5)
+
+
+func _city_corners(o: Vector3, kb: Basis, kit: Dictionary) -> Array:
+	var a: AABB = kit.aabb
+	var out := []
+	for x: float in [a.position.x, a.end.x]:
+		for z: float in [a.position.z, a.end.z]:
+			out.append(o + kb * Vector3(x, 0, z))
+	return out
+
+
+func _city_building(node_name: String, kit: Dictionary, kb: Basis, o: Vector3, i: int, parent: Node) -> void:
+	var a: AABB = kit.aabb
+	var size := Vector3(a.size.x, a.end.y, a.size.z)
+	var mid := Vector3(a.get_center().x, a.end.y * 0.5, a.get_center().z)
+	# The box: collision always, and what's drawn from CITY_NEAR on.
+	var sb := _solid_box(node_name, size, Transform3D(kb, o + kb * mid), _city_mat(i), parent)
+	var far := sb.get_node("Mesh") as GeometryInstance3D
+	far.visibility_range_begin = CITY_NEAR
+	far.visibility_range_begin_margin = 10.0
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The shadow: the same box, shadow only, at every distance (one draw per
+	# shadow pass instead of the model's dozen parts).
+	var sh := MeshInstance3D.new()
+	sh.name = "Shadow"
+	# (A little inside the walls and under the roof, so the building's own
+	# faces don't fall in its shadow.)
+	sh.mesh = _box(size - Vector3(1.2, 1.2, 1.2))
+	sh.position = Vector3(0, -0.6, 0)
+	sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	_own(sh, sb)
+	var mi := MeshInstance3D.new()
+	mi.name = "Kit"
+	mi.mesh = kit.mesh
+	mi.transform = sb.transform.affine_inverse() * Transform3D(kb, o)
+	mi.visibility_range_end = CITY_NEAR
+	mi.visibility_range_end_margin = 10.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mi, sb)
 
 
 # ---- Sector 3: the mall approach
