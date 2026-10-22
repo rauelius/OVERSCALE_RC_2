@@ -121,6 +121,7 @@ func _configure() -> void:
 	TRACK_NAME = "Hartford"
 	ARENA = true
 	USE_TERRAIN = false
+	FACADE_NIGHT = true   # (the city kit's windows lit)
 	# (the "sun" is the moon)
 	SUN = {"color": Color(0.62, 0.72, 1.0), "energy": 0.3, "rot": Vector3(-32, 300, 0)}
 	SKY = {"top": Color(0.05, 0.07, 0.12), "horizon": Color(0.1, 0.12, 0.18), "ground": Color(0.04, 0.05, 0.07)}
@@ -1696,7 +1697,9 @@ func _boundary(g0: Node) -> void:
 		var r := Rect2(X0 - 22.0, z, 22.0, w)
 		_blk("WestFront", r.position.x, r.end.x, 0.0, h, r.position.y, r.end.y, _mat(fronts[i % 4], 0.85), terrain)
 		_windows(r, 6.0, h - 2.0, 4.0, 3.2, Vector2(2.2, 2.6), 0.3, [0, 1, 2])
-		_storefronts(Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y), Vector2(1, 0), 0.0, g)
+		# (Oct 22: city kit buildings in front, where they fit; else shopfronts.)
+		if _facade_row(Vector3(r.end.x, 0, r.position.y), Vector3(r.end.x, 0, r.end.y), Vector3(1, 0, 0), h, g) == 0:
+			_storefronts(Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y), Vector2(1, 0), 0.0, g)
 		_vis("Cornice", r.end.x - 0.2, r.end.x + 0.6, h - 0.6, h, r.position.y, r.end.y, _mat(Color(0.9, 0.88, 0.82), 0.8), g)
 		z += w
 		i += 1
@@ -1708,7 +1711,8 @@ func _boundary(g0: Node) -> void:
 		var r := Rect2(x, Z0 - 22.0, w, 22.0)
 		_blk("NorthFront", r.position.x, r.end.x, 0.0, h, r.position.y, r.end.y, _mat(fronts[(i + 1) % 4], 0.85), terrain)
 		_windows(r, 6.0, h - 2.0, 4.0, 3.2, Vector2(2.2, 2.6), 0.3, [0, 2, 3])
-		_storefronts(Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y), Vector2(0, 1), 0.0, g)
+		if _facade_row(Vector3(r.position.x, 0, r.end.y), Vector3(r.end.x, 0, r.end.y), Vector3(0, 0, 1), h, g) == 0:
+			_storefronts(Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y), Vector2(0, 1), 0.0, g)
 		_vis("Cornice", r.position.x, r.end.x, h - 0.6, h, r.end.y - 0.2, r.end.y + 0.6, _mat(Color(0.9, 0.88, 0.82), 0.8), g)
 		x += w
 		i += 1

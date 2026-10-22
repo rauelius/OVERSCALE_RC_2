@@ -446,3 +446,78 @@ func _nav(id: String, pos: Vector3, links: Array, parent: Node) -> void:
 	m.set_meta("links", PackedStringArray(links))
 	m.add_to_group("battle_nav", true)
 	_own(m, parent)
+
+
+# ================================================================ city kit
+## Quaternius' Downtown City Megakit buildings (CC0, Oct 22; assets/models/
+## city_kit/, made ready by tools/city_kit/make_city_kit.gd), standing in
+## front of a level's plain building boxes. The box stays (collision, cover,
+## gaps, and what's seen from afar); up close the kit building is drawn just
+## in front of the box's street face. The kit's front (+Z, doors and
+## shopfronts) faces the street; it casts no shadow of its own (the box's
+## does). Each costs about a dozen draws, and only within FACADE_NEAR.
+const FACADE_KITS := ["Building_Large_2", "Building_Medium_2_001", "Building_Small_1"]
+const FACADE_NEAR := 170.0
+var _facade_cache := {}
+var _facade_n := 0
+## Night levels: the kit with its windows glowing (<name>_night.res).
+var FACADE_NIGHT := false
+
+
+func _facade_mesh(nm: String) -> Mesh:
+	var key := nm + ("_night" if FACADE_NIGHT else "")
+	if not _facade_cache.has(key):
+		_facade_cache[key] = load("res://assets/models/city_kit/%s.res" % key)
+	return _facade_cache[key]
+
+
+## Kit buildings along a box's street face from a to b (ground level), its
+## front facing `out`, the box `height` tall: as many as fit, side by side
+## and centred, none much taller than the box (so nothing pops at the
+## switch). Returns how many went in (0: the face was too narrow or low).
+func _facade_row(a: Vector3, b: Vector3, out: Vector3, height: float, parent: Node, proud := 0.15) -> int:
+	var along := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	var length := along.length()
+	if length < 1.0:
+		return 0
+	along /= length
+	var z := Vector3(out.x, 0.0, out.z).normalized()
+	var kb := Basis(Vector3.UP.cross(z).normalized(), Vector3.UP, z)
+	var picks: Array = []
+	var used := 0.0
+	var k := _facade_n
+	while true:
+		var fit: Array = []
+		for nm: String in FACADE_KITS:
+			var ab := _facade_mesh(nm).get_aabb()
+			if ab.size.x <= length - used - 0.2 and ab.end.y <= height + 4.0:
+				fit.append(nm)
+		if fit.is_empty():
+			break
+		var nm: String = fit[k % fit.size()]
+		picks.append(nm)
+		used += _facade_mesh(nm).get_aabb().size.x + 0.3
+		k += 1
+	if picks.is_empty():
+		return 0
+	var pos := (length - used + 0.3) * 0.5
+	for nm: String in picks:
+		var m := _facade_mesh(nm)
+		var ab := m.get_aabb()
+		var c := a + along * (pos + ab.size.x * 0.5) + z * proud
+		c.y = a.y
+		# (The kit's walls sit at about z = 0 with the windows set in to
+		# -0.2; steps, door frames and lamps stick out to +2.3. So z = -0.3
+		# goes on the box's face, not the outermost bit.)
+		var o := c - kb.z * -0.3 - kb.x * (ab.position.x + ab.size.x * 0.5)
+		var mi := MeshInstance3D.new()
+		mi.name = "City%d" % _facade_n
+		mi.mesh = m
+		mi.transform = Transform3D(kb, o)
+		mi.visibility_range_end = FACADE_NEAR
+		mi.visibility_range_end_margin = 10.0
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(mi, parent)
+		_facade_n += 1
+		pos += ab.size.x + 0.3
+	return picks.size()

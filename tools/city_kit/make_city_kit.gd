@@ -21,5 +21,19 @@ func _initialize() -> void:
 				mesh.surface_set_material(i, d)
 		var err := ResourceSaver.save(mesh, "res://assets/models/city_kit/%s.res" % b)
 		print("CITY_KIT %s surfaces=%d saved=%s" % [b, mesh.get_surface_count(), err == OK])
+		var night := mesh.duplicate() as ArrayMesh
+		var lit := 0
+		for i in night.get_surface_count():
+			var m := night.surface_get_material(i) as BaseMaterial3D
+			if m and m.resource_name.contains("FakeInterior") and m.albedo_texture:
+				var d := m.duplicate() as BaseMaterial3D
+				d.emission_enabled = true
+				d.emission_texture = m.albedo_texture
+				d.emission = Color(1.0, 0.92, 0.78)
+				d.emission_energy_multiplier = 0.35 if m.albedo_texture.resource_path.contains("dark") else 1.6
+				night.surface_set_material(i, d)
+				lit += 1
+		err = ResourceSaver.save(night, "res://assets/models/city_kit/%s_night.res" % b)
+		print("CITY_KIT %s_night lit=%d saved=%s" % [b, lit, err == OK])
 		s.free()
 	quit()
