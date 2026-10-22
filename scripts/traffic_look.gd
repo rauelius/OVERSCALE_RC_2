@@ -4,8 +4,10 @@ extends RefCounted
 ##   Cars: the low-poly cars from "Car pack for your traffic" by Nolen_
 ##   (Thingiverse 4848083, CC BY; assets/models/traffic/, see SOURCES.md
 ##   there), repainted per vehicle, with wheels at their Hub_ markers.
-##   Trucks and buses: our own, built here from boxes in the same chunky
-##   low-poly style (a yellow school bus, a city bus, a box truck).
+##   Trucks and the city bus (Oct 22): Rgsdev's Low Poly Vehicles (CC0,
+##   assets/models/rgsdev/, tools/rgsdev/make_rgsdev.gd): an articulated
+##   lorry with its cab repainted per vehicle, and a coach. The yellow school
+##   bus is still our own, built here from boxes.
 ## Used by TrafficCar (moving traffic, dress()) and by the track builders
 ## for parked cars (parked_meshes(), drawn as MultiMeshes).
 
@@ -27,11 +29,11 @@ static var _cache := {}
 static func dress(v: Node3D, kind: String, i: int, size: Vector3, paint: Color, sticker := "") -> Dictionary:
 	match kind:
 		"truck":
-			return _truck(v, size, paint)
+			return _rgs(v, "semi", size, paint, "body dark blue", false)
 		"bus_school":
 			return _bus(v, size, true, paint)
 		"bus_city":
-			return _bus(v, size, false, paint)
+			return _rgs(v, "bus", size, paint, "body light blue")
 	var model := kind
 	if kind == "car":
 		model = CARS[i % CARS.size()]
@@ -39,6 +41,47 @@ static func dress(v: Node3D, kind: String, i: int, size: Vector3, paint: Color, 
 	if kind == "wagon":
 		_wagon_extras(v, out.size, sticker)
 	return out
+
+
+## One of the Rgsdev vehicles (assets/models/rgsdev/<id>.scn) as a child of
+## `v`, scaled to `size`'s length, its `paint_mat` surfaces repainted (alpha
+## 0 = keep the model's own colour). Its own wheels turn, unless `spin` is
+## false: then it's the one-mesh version (the lorry's 12 small wheels would
+## cost 24 draw calls to turn).
+static func _rgs(v: Node3D, id: String, size: Vector3, paint: Color, paint_mat: String, spin := true) -> Dictionary:
+	var n: Node3D
+	if spin:
+		n = (load("res://assets/models/rgsdev/%s.scn" % id) as PackedScene).instantiate() as Node3D
+	else:
+		var whole := MeshInstance3D.new()
+		whole.mesh = load("res://assets/models/rgsdev/%s_static.res" % id) as Mesh
+		n = whole
+	n.name = "Model"
+	var parts: Array = [n] if n is MeshInstance3D else n.find_children("*", "MeshInstance3D", true, false)
+	var box := AABB()
+	for mi: MeshInstance3D in parts:
+		var bb := Transform3D(Basis.IDENTITY, mi.position) * mi.get_aabb()
+		box = bb if box.size == Vector3.ZERO else box.merge(bb)
+	var k := size.z / box.size.z
+	n.scale = Vector3.ONE * k
+	v.add_child(n)
+	var wheels: Array = []
+	var painted: Material = null
+	for mi: MeshInstance3D in parts:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if mi.name.begins_with("Wheel"):
+			wheels.append([mi, mi.get_aabb().size.y * 0.5 * k])
+			continue
+		if paint.a <= 0.0:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			if m and m.resource_name == paint_mat:
+				if painted == null:
+					painted = (m as StandardMaterial3D).duplicate()
+					(painted as StandardMaterial3D).albedo_color = paint
+				mi.set_surface_override_material(i, painted)
+	return {"size": Vector3(minf(size.x, box.size.x * k), minf(size.y, box.size.y * k), size.z), "wheels": wheels}
 
 
 ## One of the Nolen_ cars as a child of `v`, `length` long, painted (alpha 0 =

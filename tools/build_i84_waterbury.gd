@@ -282,8 +282,8 @@ func _flicker(n: Node3D, from_lap: int, amount: float, seed_i: int) -> void:
 
 func _fire_truck(p: Vector3, yaw: float, parent: Node, i: int) -> void:
 	var b := Basis(Vector3.UP, yaw)
-	_solid_box("FireTruck%d" % i, Vector3(3.0, 3.4, 11.0), Transform3D(b, p + Vector3(0, 1.7, 0)), _mat(Color(0.8, 0.08, 0.06), 0.4, 0.3), parent)
-	_own(_mi("Ladder%d" % i, _box(Vector3(1.2, 0.4, 9.0)), _mat(Color(0.85, 0.85, 0.85), 0.3, 0.7), Transform3D(b, p + Vector3(0, 3.7, 0))), parent)
+	# (Oct 22: Rgsdev's fire engine, CC0; was a red box with a ladder bar)
+	_rgs_vehicle("FireTruck%d" % i, "firetruck", Transform3D(b, p), 11.0, parent)
 	for s: float in [-1.0, 1.0]:
 		var holder := Node3D.new()
 		holder.name = "Beacon%d" % i

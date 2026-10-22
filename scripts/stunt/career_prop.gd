@@ -193,6 +193,16 @@ func _kept_look(fresh: bool) -> void:
 				d.albedo_color = d.albedo_color.darkened(0.55)
 				d.emission_enabled = false
 				(mi as MeshInstance3D).material_override = d
+			elif (mi as MeshInstance3D).mesh:
+				# (a model with its own materials, surface by surface)
+				var mesh := (mi as MeshInstance3D).mesh
+				for si in mesh.get_surface_count():
+					var sm := mesh.surface_get_material(si) as StandardMaterial3D
+					if sm:
+						var d := sm.duplicate() as StandardMaterial3D
+						d.albedo_color = d.albedo_color.darkened(0.55)
+						d.emission_enabled = false
+						(mi as MeshInstance3D).set_surface_override_material(si, d)
 
 
 func _debris(at: Vector3) -> void:
@@ -288,23 +298,14 @@ func _build_look() -> void:
 			_box(Vector3.ZERO, Vector3(w * 0.8, 0.07, 0.07), Color(0.85, 0.1, 0.08), 0.0, wheel)
 			_box(Vector3.ZERO, Vector3(0.07, 0.07, w * 0.8), Color(0.85, 0.1, 0.08), 0.0, wheel)
 		"cop_car":
-			# A black-and-white police-style car (no department names).
-			_box(Vector3(0, h * 0.3, 0), Vector3(w, h * 0.38, d), Color(0.08, 0.08, 0.1))
-			_box(Vector3(0, h * 0.3, 0), Vector3(w * 1.01, h * 0.16, d * 0.42), Color(0.95, 0.95, 0.95))
-			_box(Vector3(0, h * 0.66, d * 0.05), Vector3(w * 0.84, h * 0.34, d * 0.5), Color(0.12, 0.14, 0.18))
-			_box(Vector3(-w * 0.18, h * 0.88, d * 0.05), Vector3(w * 0.32, h * 0.1, d * 0.1), Color(1.0, 0.1, 0.1), 3.0)
-			_box(Vector3(w * 0.18, h * 0.88, d * 0.05), Vector3(w * 0.32, h * 0.1, d * 0.1), Color(0.15, 0.3, 1.0), 3.0)
-			for x in [-1.0, 1.0]:
-				for z in [-1.0, 1.0]:
-					var wh := MeshInstance3D.new()
-					var cy := CylinderMesh.new()
-					cy.top_radius = h * 0.17
-					cy.bottom_radius = h * 0.17
-					cy.height = w * 0.16
-					wh.mesh = cy
-					wh.material_override = Weapons.lit(Color(0.05, 0.05, 0.05), 0.9)
-					wh.rotation.z = PI * 0.5
-					wh.position = Vector3(x * w * 0.46, h * 0.17, z * d * 0.32)
-					_look_root.add_child(wh)
+			# A black-and-white police-style car, no department names (Oct 22:
+			# Rgsdev's police sedan, CC0, fitted to the box; was built from boxes).
+			var car := MeshInstance3D.new()
+			car.mesh = load("res://assets/models/rgsdev/police_static.res") as Mesh
+			var bb := car.mesh.get_aabb()
+			var k := d / bb.size.z
+			car.scale = Vector3(k, minf(k, h * 1.15 / bb.size.y), k)   # (a little lower: its roof near the box's top)
+			car.position = Vector3(-bb.get_center().x * car.scale.x, -bb.position.y * car.scale.y, -bb.get_center().z * car.scale.z)
+			_look_root.add_child(car)
 		_:
 			_box(Vector3(0, h * 0.5, 0), size, color)

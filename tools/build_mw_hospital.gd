@@ -967,21 +967,13 @@ func _ambulance(cp: RefCounted) -> void:
 		if _road_clear(p.x, p.z) < 5.0:
 			continue
 		var b := Basis(Vector3.UP, 0.3)
-		var white := _mat(Color(0.9, 0.9, 0.86), 0.7)
-		var red := _mat(Color(0.8, 0.15, 0.12), 0.6)
-		var dark := _mat(Color(0.08, 0.08, 0.08), 0.6)
 		var leaf := _mat(Color(0.24, 0.4, 0.15), 0.9)
-		cp.part(CP.box(Vector3(2.6, 2.8, 4.6)), white, Transform3D(b, p + b * Vector3(0, 1.9, 1.0)))
-		cp.part(CP.box(Vector3(2.5, 1.8, 2.0)), white, Transform3D(b, p + b * Vector3(0, 1.4, -2.3)))
-		cp.part(CP.box(Vector3(2.62, 0.35, 4.62)), red, Transform3D(b, p + b * Vector3(0, 2.0, 1.0)))
-		cp.part(CP.box(Vector3(2.2, 0.8, 0.1)), dark, Transform3D(b, p + b * Vector3(0, 1.9, -3.32)))
-		cp.part(CP.box(Vector3(1.6, 0.3, 0.4)), _mat(Color(0.2, 0.4, 0.9), 0.4, 0.0, 0.6), Transform3D(b, p + b * Vector3(0, 3.45, -1.0)))
-		for wz: float in [-2.0, 2.2]:
-			for wx: float in [-1.0, 1.0]:
-				cp.part(CP.cyl(0.55, 0.4, 0.55, 10), dark, Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5), p + b * Vector3(wx * 1.25, 0.5, wz)))
+		# (Oct 22: Rgsdev's ambulance, CC0; was built from boxes. Looks only,
+		# as before.)
+		_rgs_vehicle("Ambulance", "ambulance", Transform3D(b, p), 6.6, _root, "metal", false)
 		for k in 8:
 			cp.part(CP.box(Vector3(rng.randf_range(0.5, 1.2), rng.randf_range(0.8, 2.2), 0.2)), leaf, Transform3D(b, p + b * Vector3(rng.randf_range(-1.0, 1.0), 1.0, 3.35)))
-			cp.part(CP.box(Vector3(0.2, rng.randf_range(0.8, 2.0), rng.randf_range(0.6, 1.4))), leaf, Transform3D(b, p + b * Vector3(1.35, 1.2, rng.randf_range(-1.5, 3.0))))
+			cp.part(CP.box(Vector3(0.2, rng.randf_range(0.8, 2.0), rng.randf_range(0.6, 1.4))), leaf, Transform3D(b, p + b * Vector3(1.6, 1.2, rng.randf_range(-1.5, 3.0))))
 		return
 
 

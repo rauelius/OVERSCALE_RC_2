@@ -248,6 +248,34 @@ func _solid_box(node_name: String, size: Vector3, xform: Transform3D, mat: Mater
 	_own(sb, parent)
 	return sb
 
+## One of Rgsdev's vehicles (Oct 22; assets/models/rgsdev/<id>.scn: bus,
+## semi, firetruck, ambulance, police), `length` long, standing on
+## `ground` (its yaw in the basis), solid as one box (or looks only, with
+## `solid` false). Returns its root.
+func _rgs_vehicle(node_name: String, id: String, ground: Transform3D, length: float, parent: Node, surface := "metal", solid := true) -> Node3D:
+	var model := MeshInstance3D.new()
+	model.mesh = load("res://assets/models/rgsdev/%s_static.res" % id) as Mesh
+	var box := model.mesh.get_aabb()
+	var k := length / box.size.z
+	var sb: Node3D = StaticBody3D.new() if solid else Node3D.new()
+	sb.name = node_name
+	sb.transform = ground
+	if solid:
+		sb.set_meta("surface", surface)
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = box.size * k
+		cs.shape = shape
+		cs.position = box.get_center() * k
+		sb.add_child(cs)
+	model.name = "Model"
+	model.scale = Vector3.ONE * k
+	sb.add_child(model)
+	_own(sb, parent)
+	model.owner = sb.owner
+	return sb  # (the model: one mesh, wheels included, a surface per colour)
+
+
 ## A solid cylinder (pillars, rocks, tree trunks you can hit).
 func _solid_cyl(node_name: String, radius: float, height: float, pos: Vector3, mat: Material, parent: Node, top := -1.0) -> StaticBody3D:
 	var sb := StaticBody3D.new()
