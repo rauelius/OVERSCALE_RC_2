@@ -394,6 +394,18 @@ func _orchard() -> void:
 		var cr: Vector3 = stand + (f[1] as Vector3) * (k * 1.6 - 2.4) + face * 2.6
 		_prop("box", _on_ground(cr.x, cr.z), Vector3(1.2, 0.9, 1.2), Color(0.6, 0.45, 0.25), g)
 	_label("FARM STAND · CIDER · PUMPKINS", stand + Vector3(0, 6.5, 0), face, 90, Color(1, 0.85, 0.4), g)
+	# (Oct 22) Cows and a few sheep grazing in the field behind the farm
+	# stand (Quaternius' farm animals, CC0; looks only, well off the road).
+	# (Their own random numbers, so the rest of the level stays as it was.)
+	var hr := RandomNumberGenerator.new()
+	hr.seed = 1022
+	var herd := 0
+	for k in 9:
+		var q: Vector3 = _xform_on(_nd("farm", -36.0 + k * 9.0 + hr.randf_range(-3.0, 3.0)), _width_at(_nd("farm")) * 0.5 + hr.randf_range(16.0, 34.0), 0.0).origin
+		if _road_clear(q.x, q.z) < 10.0 or q.distance_to(stand) < 12.0:
+			continue
+		_animal("Grazer%d" % herd, "cow" if k % 3 != 2 else "sheep", Transform3D(Basis(Vector3.UP, hr.randf() * TAU), _on_ground(q.x, q.z)), g)
+		herd += 1
 	# Deer at the edge of the orchard (they just watch).
 	for k in 2:
 		var dp := _xform_on(_nd("farm", 30.0 + k * 50.0), -(_width_at(_nd("farm")) * 0.5 + 9.0 + k * 4.0), 0.0).origin

@@ -50,6 +50,7 @@ func _ready() -> void:
 		"Downtown buildings: Downtown City Megakit by Quaternius (CC0)",
 		"Lorries, coach and emergency vehicles: Low Poly Vehicles by Rgsdev (CC0)",
 		"Cones, tyres, tyre rack and oil drums: Low Poly Car Pack by Designersoup (CC0)",
+		"Farm animals: Quaternius (CC0)",
 		"Driver bodies, clothes and hair: MakeHuman Community (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
 	_section("3D models", [

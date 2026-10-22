@@ -259,11 +259,8 @@ func _polo() -> void:
 	for i in 5:
 		var p := Vector3(80.0 + i * 18.0, GY, -232.0)
 		var b := Basis(Vector3.UP, rng.randf() * TAU)
-		var horse := _mat([Color(0.4, 0.25, 0.15), Color(0.2, 0.15, 0.1), Color(0.85, 0.82, 0.78)][i % 3], 0.8)
-		_own(_mi("Horse", _box(Vector3(1.0, 1.2, 2.6)), horse, Transform3D(b, p + Vector3(0, 1.8, 0))), g)
-		_own(_mi("Neck", _box(Vector3(0.6, 1.4, 0.6)), horse, Transform3D(b * Basis(Vector3.RIGHT, 0.5), p + Vector3(0, 2.6, 0) + b * Vector3(0, 0, -1.4))), g)
-		for k in 4:
-			_own(_mi("Leg", _box(Vector3(0.2, 1.2, 0.2)), horse, Transform3D(b, p + Vector3(0, 0.6, 0) + b * Vector3((k % 2 - 0.5) * 0.7, 0, (k / 2 - 0.5) * 2.0))), g)
+		# (Oct 22: Quaternius' horse, CC0, idling; was built from boxes)
+		_animal("Horse%d" % i, "horse", Transform3D(b * Basis.from_scale(Vector3.ONE * 1.1), p), g)
 
 
 # ---- Sector 4: the country club

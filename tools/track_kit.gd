@@ -276,6 +276,17 @@ func _rgs_vehicle(node_name: String, id: String, ground: Transform3D, length: fl
 	return sb  # (the model: one mesh, wheels included, a surface per colour)
 
 
+## One of Quaternius' farm animals (Oct 22; assets/models/farm_animals/<kind>.scn:
+## cow, horse, sheep, pig; CC0), idling, looks only.
+func _animal(node_name: String, kind: String, xf: Transform3D, parent: Node) -> Node3D:
+	var a := (load("res://assets/models/farm_animals/%s.scn" % kind) as PackedScene).instantiate() as Node3D
+	a.name = node_name
+	a.transform = xf
+	parent.add_child(a)
+	a.owner = _root   # (only the root: the scene stays a reference to the .scn)
+	return a
+
+
 ## A solid cylinder (pillars, rocks, tree trunks you can hit).
 func _solid_cyl(node_name: String, radius: float, height: float, pos: Vector3, mat: Material, parent: Node, top := -1.0) -> StaticBody3D:
 	var sb := StaticBody3D.new()
