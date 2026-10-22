@@ -1,7 +1,7 @@
 extends SceneTree
-## Connecticut Tour voices (TourVoice). Rauel's recordings were taken out on
-## Oct 15 (his call), so the tour is text only; the queue and timing checks
-## below still run, on the text-only fallback.
+## Connecticut Tour voices (TourVoice). Rauel's first recordings came out on
+## Oct 15; his new ones went in on Oct 22 (all but Eliza's four sounds,
+## PENDING). With no recordings at all, only the text-only fallback is tested.
 ## What it checks:
 ##   the files: every line of the recorded script (tour_voice_lines.tsv, next
 ##     to this test) and every sound (laughs, grunts...) is an imported
@@ -24,6 +24,9 @@ extends SceneTree
 const FX := ["shen_fx_laugh_small_01", "shen_fx_laugh_big_01", "shen_fx_hm_01", "shen_fx_sigh_01", "shen_fx_tsk_01",
 	"shen_fx_hit_01", "shen_fx_hit_02", "shen_fx_hit_03", "shen_fx_hit_big_01", "shen_fx_wreck_01",
 	"eliza_fx_laugh_01", "eliza_fx_hit_01", "eliza_fx_hit_02", "eliza_fx_wreck_01"]
+## Not recorded yet (Oct 22): Eliza's sounds. Their barks fall back to
+## silence until they're in.
+const PENDING := ["eliza_fx_laugh_01", "eliza_fx_hit_01", "eliza_fx_hit_02", "eliza_fx_wreck_01"]
 ## Recorded, not played yet (Ward Heitmann's countermeasures that aren't in).
 const UNHOOKED := ["shen_heitmann_watch_03", "shen_heitmann_watch_04", "shen_heitmann_watch_05"]
 
@@ -32,7 +35,7 @@ var passes := 0
 var lines := {}          # id -> text
 var started: Array = []  # [id, frame]
 var frame := 0
-## Any recordings in the game? (None since Oct 15: then the checks that
+## Any recordings in the game? (None from Oct 15 to 22: then the checks that
 ## need real files are skipped and only the text-only fallback is tested.)
 var recorded := false
 
@@ -92,11 +95,14 @@ func _files() -> void:
 			bad.append(id)
 		else:
 			total += s.get_length()
-	# Rauel took the recordings out on Oct 15 (he'll redo them), so the tour
-	# is text only: every line must now have NO file. If new recordings go
-	# in, put the old check back: every id has an imported file.
+	# Every line and sound has an imported file (Rauel's recordings, Oct 22),
+	# but the PENDING ones.
 	recorded = bad.size() < ids.size()
-	check(bad.size() == ids.size(), "no voice recordings in the game (text only, Oct 15): %d of %d ids have a file%s" % [ids.size() - bad.size(), ids.size(), "" if bad.size() == ids.size() else " (expected none)"])
+	var missing := bad.filter(func(id): return not id in PENDING)
+	check(missing.is_empty(), "%d of %d voice files imported (%.0f s in all)%s" % [ids.size() - bad.size(), ids.size(), total, "" if missing.is_empty() else ": missing " + ", ".join(missing.slice(0, 12))])
+	var waiting := bad.filter(func(id): return id in PENDING)
+	if not waiting.is_empty():
+		print("NOTE  not recorded yet: " + ", ".join(waiting))
 
 
 # ------------------------------------------------------------ the hooks
