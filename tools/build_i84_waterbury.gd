@@ -410,16 +410,23 @@ func _downtown() -> void:
 			else:
 				# Oct 22 (Rauel): Quaternius' Downtown City buildings (CC0) along
 				# the downtown streets, their fronts to the street.
-				var kit := _city_pick(slot)
 				var kb := _city_basis(f[2] as Vector3, side)
+				# (Neighbours mustn't poke into each other (Rauel, Oct 22: glitches
+				# on the bends): too wide for the gap, the narrow one; still no
+				# room, none.)
+				var kit := _city_pick(slot)
 				var kp := _city_origin(f, w, side, kit, kb)
-				var ok := true
+				if _city_overlaps(kp, kb, kit):
+					kit = _city_pick(0)
+					kp = _city_origin(f, w, side, kit, kb)
+				var ok := not _city_overlaps(kp, kb, kit)
 				for c in _city_corners(kp, kb, kit):
 					if _road_clear(c.x, c.z) < 4.0:
 						ok = false
 				var mid := kp + kb * (kit.aabb as AABB).get_center()
 				if ok and _rect_dist(mid.x, mid.z, Rect2(40, 340, 76, 60)) > 2.0:
 					_city_building("Bldg%d" % n, kit, kb, kp, n, g)
+					_city_placed.append(_city_footprint(kp, kb, kit))
 					if str(kit.name) == "Building_Large_2":
 						skip[side] = true
 					n += 1
@@ -490,6 +497,7 @@ func _downtown() -> void:
 const CITY_NEAR := 170.0
 const CITY_KIT := ["Building_Small_1", "Building_Medium_2_001", "Building_Small_1", "Building_Large_2", "Building_Medium_2_001", "Building_Small_1", "Building_Medium_2_001"]
 var _city_cache := {}
+var _city_placed: Array = []   # the footprints so far (PackedVector2Array)
 
 
 ## A building for the slot: {name, mesh, aabb}. (Not from rng, so the
@@ -515,6 +523,25 @@ func _city_origin(f: Array, w: float, side: float, kit: Dictionary, kb: Basis) -
 	var c: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (w * 0.5 + 5.0)
 	c.y = 0.0
 	return c - kb.z * a.end.z - kb.x * (a.position.x + a.size.x * 0.5)
+
+
+## The footprint seen from above, 0.3 m in from the walls (so buildings
+## that just touch still count as clear).
+func _city_footprint(o: Vector3, kb: Basis, kit: Dictionary) -> PackedVector2Array:
+	var a: AABB = kit.aabb
+	var out := PackedVector2Array()
+	for c: Vector2 in [Vector2(a.position.x + 0.3, a.position.z + 0.3), Vector2(a.end.x - 0.3, a.position.z + 0.3), Vector2(a.end.x - 0.3, a.end.z - 0.3), Vector2(a.position.x + 0.3, a.end.z - 0.3)]:
+		var w := o + kb * Vector3(c.x, 0, c.y)
+		out.append(Vector2(w.x, w.z))
+	return out
+
+
+func _city_overlaps(o: Vector3, kb: Basis, kit: Dictionary) -> bool:
+	var fp := _city_footprint(o, kb, kit)
+	for p: PackedVector2Array in _city_placed:
+		if not Geometry2D.intersect_polygons(fp, p).is_empty():
+			return true
+	return false
 
 
 func _city_corners(o: Vector3, kb: Basis, kit: Dictionary) -> Array:
