@@ -263,6 +263,11 @@ func _line_buildings(d0: float, d1: float, setback: float, h_min: float, h_max: 
 			_solid_box("Bldg%d" % i, Vector3(step - 2.0, h, depth), bx, _city_mat(i), parent)
 			# (Windows, cornice and roof clutter: the concept pass, _dress_building.)
 			_bldgs.append([bx, Vector3(step - 2.0, h, depth), gy])
+			# (Oct 22: city kit buildings in front of the box's street face.)
+			var fc := bx.origin + bx.basis.z * (depth * 0.5)
+			fc.y = gy
+			var half := bx.basis.x * ((step - 2.0) * 0.5)
+			_facade_row(fc - half, fc + half, face, h - 1.0, parent)
 			i += 1
 		d += step
 
