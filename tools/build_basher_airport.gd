@@ -768,7 +768,10 @@ func _landmarks(g0: Node) -> void:
 		sl.spot_angle = 40.0
 		sl.transform = Transform3D(Basis.looking_at((Vector3(35, 0, 0) - (p + Vector3(0, 20, 0))).normalized(), Vector3.UP), p + Vector3(0, 19.5, 0))
 		_own(sl, g)
-		_bp_box(_bp_surface("checker", 2.0), g, p + Vector3(0, 1.0, 0), Vector3(2.4, 2.0, 2.4))
+		# (Oct 23: concrete with a hazard band; the checkered base read as
+		# a missing texture.)
+		_bp_box(_bp_surface("concrete", 2.0), g, p + Vector3(0, 0.8, 0), Vector3(2.4, 1.6, 2.4))
+		_bp_box(_bp_surface("hazard", 2.0), g, p + Vector3(0, 1.8, 0), Vector3(2.44, 0.4, 2.44))
 
 
 func _collectibles(g0: Node) -> void:

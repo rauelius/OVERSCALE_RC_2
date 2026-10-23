@@ -1818,6 +1818,10 @@ func _garage(g0: Node) -> void:
 	for lvl: float in [y1 - 1.1, GROOF - 0.1]:
 		for lx: float in [-50.0, -10.0, 30.0, 70.0]:
 			for lz: float in [108.0, 136.0, 160.0]:
+				# (Oct 23: not under the ramp's opening, x 8..62 z 148..166:
+				# that one hung in mid-air, with no deck above it.)
+				if lvl < y1 and lz > 148.0 and lx + 10.0 > 8.0 and lx + 10.0 < 62.0:
+					continue
 				_part(_box(Vector3(5.0, 0.12, 0.4)), strip, Transform3D(Basis.IDENTITY, Vector3(lx + 10.0, lvl, lz)))
 		for lx: float in [-40.0, 20.0, 80.0]:
 			for lz: float in [112.0, 152.0]:
