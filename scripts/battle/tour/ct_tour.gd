@@ -25,31 +25,33 @@ const SAVE := "user://ct_tour.json"
 const LIVES := 3
 
 ## The levels, in order. total / start / max_active: enemy cars in all, at
-## the start, and at once (the doc's numbers). skill: the AI's base skill.
+## the start, and at once (Oct 23, Rauel: never more than 4 enemy cars on
+## the field in the Tour; a new one comes in only when one's wrecked. The
+## doc had 3 to 9 at the start and up to 9 at once). skill: the AI's base skill.
 ## intro: Shen's opening transmission, outro: his words after the win (on
 ## the results screen; Level 8's is the ending), in parts [[voice id, text]].
 const LEVELS := [
 	{"id": "rooftop", "name": "Meriden Square Rooftop", "title": "Condemned", "place": "Meriden",
-		"difficulty": "Beginner", "total": 6, "start": 3, "max_active": 4, "skill": 0.5,
+		"difficulty": "Beginner", "total": 6, "start": 4, "max_active": 4, "skill": 0.5,
 		"paint": "midnight_black", "boss": "",
 		"tour_scene": "res://scenes/battle/tour/rooftop.tscn", "scene": "res://scenes/battle/rooftop.tscn",
 		"intro": [["shen_rooftop_intro_01", "Welcome to Meriden, Connecticut. Where the stores are abandoned, the parking is empty, and the bargains are to die for. Multiple contestants. One rooftop. No returns, no refunds. Let the Connecticut Tour begin!"]],
 		"outro": [["shen_rooftop_outro_01", "Congratulations. You've survived a shopping trip to Meriden. Next: something with a little more explosive history."]]},
 	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Suicide Slide", "place": "Portland",
-		"difficulty": "Easy-Moderate", "total": 7, "start": 4, "max_active": 5, "skill": 0.56,
+		"difficulty": "Easy-Moderate", "total": 7, "start": 4, "max_active": 4, "skill": 0.56,
 		"paint": "missile_red", "boss": "",
 		"tour_scene": "res://scenes/battle/tour/missile_site.tscn", "scene": "res://scenes/battle/missile_site.tscn",
 		"intro": [["shen_missile_site_intro_01", "Congratulations. You've survived a shopping trip to Meriden. Now, let's see how well you handle something with a little more explosive history. Welcome to Meshomasic. The military abandoned this place years ago. Unfortunately for you, they left a few things behind. Try not to push the wrong button."]],
 		"outro": [["shen_missile_site_outro_01", "A little culture is next. A little history. And a towering monument to human ambition."]]},
 	{"id": "washington_park", "name": "Washington Park", "title": "Monumental Disaster", "place": "Meriden",
-		"difficulty": "Moderate", "total": 8, "start": 4, "max_active": 5, "skill": 0.62,
+		"difficulty": "Moderate", "total": 8, "start": 4, "max_active": 4, "skill": 0.62,
 		"paint": "cherry_blossom", "boss": "",
 		"tour_scene": "res://scenes/battle/tour/washington_park.tscn", "scene": "res://scenes/battle/washington_park.tscn",
 		"intro": [["shen_washington_park_intro_01", "Welcome to Washington Park. A little culture, a little history, and a towering monument to human ambition. Beautiful, isn't it? They say Tokyo Tower was built to withstand earthquakes. Fortunately, nobody said anything about missiles. Enjoy the scenery while it lasts."]],
 		"outro": [["shen_washington_park_outro_01", "Three locations. Three opportunities to turn back. And yet, here you are. You've destroyed a shopping center, a missile facility, and now a perfectly good gift from our sister city in Japan. You really are a piece of work."],
 			["shen_washington_park_outro_02", "But the next stop is personal. Someone has been waiting very patiently to meet you. Her name is Eliza Viento. And unlike me, she doesn't enjoy playing with her food."]]},
 	{"id": "trailer_park", "name": "Groton Trailer Park", "title": "Fire Walk", "place": "Groton",
-		"difficulty": "Hard", "total": 9, "start": 4, "max_active": 5, "skill": 0.68,
+		"difficulty": "Hard", "total": 9, "start": 4, "max_active": 4, "skill": 0.68,
 		"paint": "pitmaster_orange", "boss": "eliza",
 		"tour_scene": "res://scenes/battle/tour/trailer_park.tscn", "scene": "res://scenes/battle/trailer_park.tscn",
 		"intro": [["shen_trailer_park_intro_01", "Welcome to Groton! A charming little community where the neighbors are friendly, the grills are hot, and the property values are about to plummet. I've arranged a special family barbecue for you today. And my dear sister Eliza has been dying to meet our guests. Do try to leave something for her."]],
@@ -57,7 +59,7 @@ const LEVELS := [
 			["shen_trailer_park_outro_02", "You've proven you can survive on the ground. But how well do you handle heights? I've arranged a little trip to Hartford. Wonderful city. Tall buildings. Very little room for error."],
 			["shen_trailer_park_outro_03", "Oh, and one more thing. Try not to look down."]]},
 	{"id": "hartford", "name": "Hartford", "title": "The Big Leap", "place": "Hartford",
-		"difficulty": "Very Hard", "total": 10, "start": 5, "max_active": 6, "skill": 0.74,
+		"difficulty": "Very Hard", "total": 10, "start": 4, "max_active": 4, "skill": 0.74,
 		"paint": "hartford_gold", "boss": "",
 		"tour_scene": "res://scenes/battle/tour/hartford.tscn", "scene": "res://scenes/battle/hartford.tscn",
 		"intro": [["shen_hartford_intro_01", "Congratulations on surviving my sister. I trust she didn't leave too much coffee in your engine. Now, welcome to Hartford! Connecticut's proud capital, where paperwork never ends, politicians never stop talking, and apparently neither do you. I've arranged a spectacular view from the rooftops. Just remember: it's not the fall that kills you. It's the sudden stop at the bottom."]],
@@ -65,7 +67,7 @@ const LEVELS := [
 			["shen_hartford_outro_02", "But I think you've become a little too comfortable up there. Perhaps it's time to bring you back down to earth. Somewhere colder. Somewhere slippery. Somewhere where the ground beneath your tires might not stay there very long."],
 			["shen_hartford_outro_03", "Welcome to Powder Ridge. And do be careful. The ice is thinner than my patience."]]},
 	{"id": "powder_ridge", "name": "Powder Ridge", "title": "The Drop Zone", "place": "Middlefield",
-		"difficulty": "Extreme", "total": 11, "start": 5, "max_active": 6, "skill": 0.8,
+		"difficulty": "Extreme", "total": 11, "start": 4, "max_active": 4, "skill": 0.8,
 		"paint": "ice_blue", "boss": "",
 		"tour_scene": "res://scenes/battle/tour/powder_ridge.tscn", "scene": "res://scenes/battle/powder_ridge.tscn",
 		"intro": [["shen_powder_ridge_intro_01", "Welcome to Powder Ridge! Connecticut's winter wonderland. Skiing, tubing, hot chocolate, overpriced rentals. I thought you could use a little vacation after Hartford. Unfortunately, I seem to have misplaced the solid ground. Don't worry, I'm sure the ice will hold. Probably."]],
@@ -74,7 +76,7 @@ const LEVELS := [
 			["shen_powder_ridge_outro_03", "Our next stop is the Daffodil Festival. Thousands of flowers, smiling faces, and nine very angry contestants packed into a space barely large enough to park a shopping cart."],
 			["shen_powder_ridge_outro_04", "Do try to enjoy yourself. After all, you're almost at the end. And I'm very much looking forward to meeting you personally."]]},
 	{"id": "daffodil", "name": "Meriden Daffodil Festival", "title": "Field of Screams", "place": "Meriden",
-		"difficulty": "Nightmare", "total": 9, "start": 9, "max_active": 9, "skill": 0.84,
+		"difficulty": "Nightmare", "total": 9, "start": 4, "max_active": 4, "skill": 0.84,
 		"paint": "daffodil_yellow", "boss": "",
 		"tour_scene": "res://scenes/battle/tour/daffodil.tscn", "scene": "res://scenes/battle/daffodil.tscn",
 		"intro": [["shen_daffodil_intro_01", "Welcome back to Meriden! Beautiful, isn't it? The flowers are blooming, the birds are singing, and nine very unpleasant people are waiting to blow you into tiny pieces. I thought you'd enjoy a little fresh air after our trip to Powder Ridge. Don't bother stopping to smell the flowers. You'll probably be dead before you finish."]],
@@ -86,7 +88,7 @@ const LEVELS := [
 			["shen_daffodil_outro_06", "Come to Ward Heitmann. I've prepared something special for you. And this time, I'll be waiting personally."],
 			["shen_daffodil_outro_07", "Oh, and bring your best vehicle. You're going to need it."]]},
 	{"id": "heitmann", "name": "Ward Heitmann House Museum", "title": "Hong Kong Krunch", "place": "West Haven",
-		"difficulty": "Final", "total": 12, "start": 6, "max_active": 6, "skill": 0.9,
+		"difficulty": "Final", "total": 12, "start": 4, "max_active": 4, "skill": 0.9,
 		"paint": "royal_purple", "boss": "shen",
 		"tour_scene": "res://scenes/battle/tour/heitmann.tscn", "scene": "res://scenes/battle/heitmann.tscn",
 		"intro": [["shen_heitmann_intro_01", "Welcome, my dear contestant, to the Ward-Heitmann House. Quite the historic little place, isn't it? Hundreds of years of Connecticut history, and now the site of something truly extraordinary."],

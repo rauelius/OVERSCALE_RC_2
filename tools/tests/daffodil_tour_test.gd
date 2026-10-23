@@ -126,7 +126,7 @@ func _physics_process(delta: float) -> bool:
 					c.controls_enabled = false
 					(c.battle as BattleRig).invulnerable = true
 					_enemies.append(c)
-			check(_enemies.size() == 9, "nine enemy cars at the start (%d)" % _enemies.size())
+			check(_enemies.size() == 4, "four enemy cars at the start, of nine (%d)" % _enemies.size())
 			for e in _enemies:
 				var r := e.battle as BattleRig
 				r.wrecked_by.connect(func(by, src): print("    %6.1fs  WRECK %s by %s (%s) at %s" % [f / 60.0, e.name, by.name if by else "-", src, e.global_position.round()]))
@@ -505,7 +505,7 @@ func _physics_process(delta: float) -> bool:
 				check(bool(lv.get("finale_done")), "the Grand Finale's over")
 				var left: int = mgr.tour.enemies_left()
 				check(int(lv.get("chaos_level")) == 1, "Chaos Pressure: %d left, escalation (level %d)" % [left, int(lv.get("chaos_level"))])
-				var e := _enemies[4]
+				var e := _enemies[3]
 				var ai := e.get_node_or_null("BattleAI")
 				check(ai != null and absf(float(ai.get("skill")) - (float(lv.get("_base_skill")[e]) + 0.06)) < 0.01, "their skill's up 0.06 (%.2f)" % float(ai.get("skill")))
 				lv.set("show_open", true)

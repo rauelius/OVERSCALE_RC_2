@@ -4,8 +4,7 @@ extends Node
 ## BattleManager adds it when the tour is on and hands it the round:
 ##   the waves: the level's enemy cars come in a few at a time (CTTour
 ##     LEVELS total / start / max_active), a reinforcement after each one's
-##     wrecked and every so often while there's room, from the spawn
-##     furthest from you
+##     wrecked (only then: Oct 23, Rauel), from the spawn furthest from you
 ##   you have CTTour.LIVES lives, they have one each; every one of them out
 ##     (and the boss, on levels 4 and 8) wins the level, you out loses it
 ##   Shen Viento's transmissions and the bosses' lines (TourVoice: the
@@ -16,7 +15,6 @@ extends Node
 ##   the results: the checklist, what it unlocked, next / retry / the map
 
 const REINFORCE_DELAY := 2.5      # after a wreck, seconds till the next car comes in
-const REINFORCE_EVERY := 28.0     # and every this many seconds while there's room
 const INTRO_TIME := 9.0
 ## true: the countdown waits for Shen's opening transmission to finish (it
 ## can still be skipped). false: the fight starts after INTRO_TIME and he
@@ -38,7 +36,6 @@ var boss_state := ""              # "" / "coming" / "fighting" / "down"
 var time := 0.0
 var unlocked: Array[String] = []
 var _reinforce_t := INF
-var _tick_t := REINFORCE_EVERY
 var _drivers: Array = []
 var _layer: CanvasLayer
 var _ui: Control
@@ -110,7 +107,6 @@ func on_pause() -> void:
 func on_start() -> void:
 	_intro_skippable = false
 	_reinforce_t = INF
-	_tick_t = REINFORCE_EVERY
 	if level_script and level_script.has_method("on_start"):
 		level_script.call("on_start")
 
@@ -163,11 +159,9 @@ func _physics_process(delta: float) -> void:
 		return
 	time += delta
 	if to_spawn > 0:
-		_tick_t -= delta
 		_reinforce_t -= delta
-		if (_reinforce_t <= 0.0 or _tick_t <= 0.0) and _active() < int(lvl.max_active):
+		if _reinforce_t <= 0.0 and _active() < int(lvl.max_active):
 			_reinforce_t = INF
-			_tick_t = REINFORCE_EVERY
 			_reinforce()
 
 
@@ -255,7 +249,6 @@ func on_wrecked(c: RCCar, by: Node, source: String) -> void:
 		level_script.call("on_enemy_out", c, by, source)
 	if to_spawn > 0:
 		_reinforce_t = minf(_reinforce_t, REINFORCE_DELAY)
-		_tick_t = maxf(_tick_t, REINFORCE_DELAY)
 		return
 	if _active() > 0:
 		return

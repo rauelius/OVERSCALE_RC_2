@@ -1,8 +1,9 @@
 extends Node
 ## Connecticut Tour, Level 7: the Meriden Daffodil Festival, "Field of
 ## Screams" (scene scenes/battle/tour/daffodil.tscn, built by
-## tools/build_tour_daffodil.gd). All nine enemy cars start at once (the
-## TourDirector does that from CTTour's counts). The level's secrets and
+## tools/build_tour_daffodil.gd). Nine enemy cars, four at a time (Oct 23;
+## they used to start all at once; the TourDirector does that from CTTour's
+## counts). The level's secrets and
 ## events; the director calls setup / on_start / checklist / on_won /
 ## on_enemy_out.
 ##   The Grand Finale: open the three electrical control boxes (break the
