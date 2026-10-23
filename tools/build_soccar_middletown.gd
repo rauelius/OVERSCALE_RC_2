@@ -18,7 +18,7 @@ func _configure() -> void:
 	USE_TERRAIN = false
 	SUN = {"color": Color(1.0, 0.95, 0.88), "energy": 1.0, "rot": Vector3(-62, 150, 0)}
 	SKY = {"top": Color(0.45, 0.55, 0.68), "horizon": Color(0.75, 0.78, 0.8), "ground": Color(0.25, 0.25, 0.26)}
-	LOOK = {"sky": "factory_yard", "warmth": 0.05, "haze": 0.0006, "min_sun": 55.0}
+	LOOK = {"sky": "kloppenheim_07_puresky", "warmth": 0.05, "haze": 0.0006, "min_sun": 55.0}
 	FIELD = {"mat_a": Color(0.2, 0.21, 0.23), "mat_b": Color(0.24, 0.25, 0.27), "line": Color(1.0, 0.8, 0.15)}
 	BOARDS = Color(0.95, 0.75, 0.15)
 	GLASS = {"tint": Color(0.85, 0.9, 1.0)}
