@@ -1,7 +1,6 @@
 extends ModeSelect
 ## The WheelBall menu (Soc-Car until Oct 15): the arena (the twelve from Rauel's doc with his arena
-## logos and thumbnails; ModeSelect; the first seven built so far: Trinity
-## Stadium to Meriden Transfer Station), the
+## logos and thumbnails; ModeSelect; all twelve built, Oct 23), the
 ## match (LB/RB: 1v1, 2v2, 3v3 against the AI, or Practice) and how good
 ## the AI is (X: rookie, pro, all-star). You drive the driver and car
 ## chosen before this.
@@ -12,8 +11,9 @@ const ARENAS := [
 	["Middletown Industrial", "res://scenes/soccar/middletown_industrial.tscn"],
 	["Cresponia Coliseum", "res://scenes/soccar/cresponia_coliseum.tscn"], ["Neo Canada", "res://scenes/soccar/neo_canada.tscn"],
 	["Meriden Transfer Station", "res://scenes/soccar/meriden_transfer_station.tscn"],
-	["Mystic Aquarium", ""], ["VanDrek Observatory", ""], ["Wallingford Farm", ""],
-	["Secret Temple", ""], ["East Haven Beaches", ""],
+	["Mystic Aquarium", "res://scenes/soccar/mystic_aquarium.tscn"], ["VanDrek Observatory", "res://scenes/soccar/vandrek_observatory.tscn"],
+	["Wallingford Farm", "res://scenes/soccar/wallingford_farm.tscn"], ["Secret Temple", "res://scenes/soccar/secret_temple.tscn"],
+	["East Haven Beaches", "res://scenes/soccar/east_haven_beaches.tscn"],
 ]
 const SKILLS := [["ROOKIE", 0.35], ["PRO", 0.6], ["ALL-STAR", 0.9]]
 const MATCHES := [["1 V 1", 1, false], ["2 V 2", 2, false], ["3 V 3", 3, false], ["PRACTICE", 1, true]]

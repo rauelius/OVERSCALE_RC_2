@@ -25,12 +25,13 @@ var BOARDS := Color(0.86, 0.88, 0.92)
 var GLASS := {}
 
 
-## A low-poly ring (TorusMesh's default is 4,096 triangles).
+## A low-poly ring (TorusMesh's default is 4,096 triangles); big rings get
+## more slices round so they stay round.
 func _torus(inner: float, outer: float) -> TorusMesh:
 	var t := TorusMesh.new()
 	t.inner_radius = inner
 	t.outer_radius = outer
-	t.rings = 14
+	t.rings = clampi(int(outer * 0.6), 14, 96)
 	t.ring_segments = 6
 	return t
 
