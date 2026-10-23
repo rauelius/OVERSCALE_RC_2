@@ -16,6 +16,23 @@ const PLATFORM_Y := -6.0
 const BLUE := Color(0.2, 0.5, 1.0)
 const ORANGE := Color(1.0, 0.5, 0.12)
 const AMBER := Color(1.0, 0.7, 0.2)
+## The other arenas (Oct 23) extend this builder: the same shell, goals and
+## pads, their own surroundings (_platform, _stadium, _props) and these looks.
+## FIELD: soc_field.gdshader settings (mat_a, mat_b, line); BOARDS: the low
+## boards' colour; GLASS: soc_glass.gdshader settings (tint, base_alpha).
+var FIELD := {}
+var BOARDS := Color(0.86, 0.88, 0.92)
+var GLASS := {}
+
+
+## A low-poly ring (TorusMesh's default is 4,096 triangles).
+func _torus(inner: float, outer: float) -> TorusMesh:
+	var t := TorusMesh.new()
+	t.inner_radius = inner
+	t.outer_radius = outer
+	t.rings = 14
+	t.ring_segments = 6
+	return t
 
 
 func _configure() -> void:
@@ -182,10 +199,14 @@ func _shell(g0: Node) -> void:
 	ceil_st.generate_normals()
 	var field := ShaderMaterial.new()
 	field.shader = load("res://shaders/soc_field.gdshader")
-	var boards := _mat(Color(0.86, 0.88, 0.92), 0.55)
+	for k: String in FIELD:
+		field.set_shader_parameter(k, FIELD[k])
+	var boards := _mat(BOARDS, 0.55)
 	boards.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var gl := ShaderMaterial.new()
 	gl.shader = load("res://shaders/soc_glass.gdshader")
+	for k: String in GLASS:
+		gl.set_shader_parameter(k, GLASS[k])
 	_own(_mi("Floor", floor_st.commit(), field), g)
 	_own(_mi("Boards", walls.commit(), boards), g)
 	var gm := _mi("Enclosure", glass.commit(), gl)
@@ -348,7 +369,7 @@ func _stadium(g0: Node) -> void:
 	_part(_box(Vector3(90.0, 36.0, 4.0)), _mat(Color(0.08, 0.08, 0.1), 0.5), Transform3D(Basis.IDENTITY, sb))
 	_part(_box(Vector3(84.0, 30.0, 0.4)), _mat(Color(0.1, 0.25, 0.55), 0.3, 0.0, 1.4), Transform3D(Basis.IDENTITY, sb + Vector3(0, 0, 2.2)))
 	_label("WHEELBALL", sb + Vector3(0, 6.0, 2.6), Vector3(0, 0, 1), 1400, Color(1.0, 0.75, 0.3), g)
-	_label("TRINITY STADIUM", sb + Vector3(0, -8.0, 2.6), Vector3(0, 0, 1), 520, Color(0.9, 0.95, 1.0), g)
+	_label(TRACK_NAME.to_upper(), sb + Vector3(0, -8.0, 2.6), Vector3(0, 0, 1), 520, Color(0.9, 0.95, 1.0), g)
 	for s: float in [-1.0, 1.0]:
 		_part(_box(Vector3(3.0, 70.0, 3.0)), _mat(Color(0.3, 0.3, 0.32), 0.4, 0.6), Transform3D(Basis.IDENTITY, sb + Vector3(s * 35.0, -45.0, -1.0)))
 	# Team banners hanging from the roof edges (they don't move inside).

@@ -1,13 +1,15 @@
 extends ModeSelect
 ## The WheelBall menu (Soc-Car until Oct 15): the arena (the twelve from Rauel's doc with his arena
-## logos and thumbnails; ModeSelect; Trinity Stadium built so far), the
+## logos and thumbnails; ModeSelect; Trinity Stadium, Butternut Hollow Park,
+## Spartan's Field and Middletown Industrial built so far), the
 ## match (LB/RB: 1v1, 2v2, 3v3 against the AI, or Practice) and how good
 ## the AI is (X: rookie, pro, all-star). You drive the driver and car
 ## chosen before this.
 
 const ARENAS := [
 	["Trinity Stadium", "res://scenes/soccar/trinity.tscn"],
-	["Butternut Hollow Park", ""], ["Spartan's Field", ""], ["Middletown Industrial", ""],
+	["Butternut Hollow Park", "res://scenes/soccar/butternut_hollow_park.tscn"], ["Spartan's Field", "res://scenes/soccar/spartans_field.tscn"],
+	["Middletown Industrial", "res://scenes/soccar/middletown_industrial.tscn"],
 	["Cresponia Coliseum", ""], ["Neo Canada", ""], ["Meriden Transfer Station", ""],
 	["Mystic Aquarium", ""], ["VanDrek Observatory", ""], ["Wallingford Farm", ""],
 	["Secret Temple", ""], ["East Haven Beaches", ""],
