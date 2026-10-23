@@ -1827,18 +1827,21 @@ func _garage(g0: Node) -> void:
 	for lvl: float in [0.0, y1]:
 		var x := GX0 + 6.0
 		while x < GX1 - 4.0:
-			_part(_box(Vector3(0.25, 0.03, 12.0)), paint, Transform3D(Basis.IDENTITY, Vector3(x, lvl + 0.04, GZ1 - 6.5)))
+			# (Oct 23: none over the ramp's opening, x 8..62: they floated
+			# over the hole on the upper deck and sat inside the ramp below.)
+			if x < 8.0 or x > 62.0:
+				_part(_box(Vector3(0.25, 0.03, 12.0)), paint, Transform3D(Basis.IDENTITY, Vector3(x, lvl + 0.04, GZ1 - 6.5)))
 			if lvl > 1.0 or (x < 8.0 or x > 62.0):
 				_part(_box(Vector3(0.25, 0.03, 12.0)), paint, Transform3D(Basis.IDENTITY, Vector3(x, lvl + 0.04, GZ0 + 6.5)))
 			x += 7.5
 		_part(_box(Vector3(GX1 - GX0 - 8.0, 0.03, 0.4)), yellow, Transform3D(Basis.IDENTITY, Vector3((GX0 + GX1) * 0.5, lvl + 0.04, 120.0)))
-	var colors := [Color(0.8, 0.15, 0.15), Color(0.15, 0.35, 0.75), Color(0.9, 0.9, 0.88), Color(0.2, 0.2, 0.22), Color(0.95, 0.75, 0.2), Color(0.3, 0.6, 0.4)]
 	var ci := 0
 	for p: Vector3 in [Vector3(-62.25, 0, 160), Vector3(-47.25, 0, 160), Vector3(-17.25, 0, 160), Vector3(-2.25, 0, 160),
 			Vector3(-62.25, y1, 160), Vector3(-39.75, y1, 160), Vector3(-9.75, y1, 160), Vector3(72.75, y1, 160), Vector3(87.75, y1, 160),
 			Vector3(-9.75, y1, 104), Vector3(12.75, y1, 104), Vector3(57.75, y1, 104), Vector3(72.75, y1, 104)]:
-		_parked_car("ParkedCar", p, 0.0, colors[ci % colors.size()], g)
+		_parked_model("ParkedCar", p, 0.0, ci, g)
 		ci += 1
+	_parked_models_flush(g)
 	# The garage line, lower deck heading west along z 112.
 	_curb("SpeedBump", Vector3(76, 0, 112), 0.0, Vector3(3.4, 0.85, 14.0), yellow, g, 1.4)
 	for bx: float in [-40.0, 50.0]:
@@ -1871,6 +1874,36 @@ func _garage(g0: Node) -> void:
 	_label("LEVEL 2", Vector3(GX0 + 0.6, y1 + 8.0, 120), Vector3(1, 0, 0), 160, Color(1, 0.85, 0.3), g)
 	_recovery("RecoverGarage", Vector3(84, 0, 104), PI * 0.5, g)
 	_recovery("RecoverGarageUp", Vector3(-32, y1, 110), PI, g)
+
+
+## A parked car (Oct 23): one of Rgsdev's low cars (CC0; muscle cars, a
+## sports car, a roadster) fitted to the old box car's size (12 x 5, roof at
+## 3.8) and solid the same way (body and cabin boxes, so you can still land
+## on it). The models are drawn as one MultiMesh per kind
+## (_parked_models_flush).
+const PARKED_MODELS := ["muscle", "sports", "muscle2", "roadster"]
+var _parked_xf := {}
+func _parked_model(node_name: String, p: Vector3, yaw: float, i: int, parent: Node, ln := 12.0) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	var sb := _solid_box(node_name, Vector3(5.0, 2.0, ln), Transform3D(b, p + Vector3.UP * 1.0), null, parent, "metal")
+	sb.get_node("Mesh").free()
+	var cab := _solid_box(node_name + "Cab", Vector3(4.4, 1.8, 7.0), Transform3D(b, p + b * Vector3(0, 2.9, 0.5)), null, parent, "metal")
+	cab.get_node("Mesh").free()
+	var id: String = PARKED_MODELS[i % PARKED_MODELS.size()]
+	var m := load("res://assets/models/rgsdev/%s_static.res" % id) as Mesh
+	var ab := m.get_aabb()
+	var k := Vector3(5.0 / ab.size.x, 3.8 / ab.size.y, ln / ab.size.z)
+	# (half of them face the other way, as people park)
+	var face := Basis(Vector3.UP, PI) if i % 2 == 1 else Basis.IDENTITY
+	if not _parked_xf.has(id):
+		_parked_xf[id] = []
+	(_parked_xf[id] as Array).append(Transform3D(b * face * Basis.from_scale(k), p - b * face * Vector3(ab.get_center().x * k.x, ab.position.y * k.y, ab.get_center().z * k.z)))
+
+
+func _parked_models_flush(parent: Node) -> void:
+	for id: String in _parked_xf:
+		_scatter("ParkedCars_" + id, load("res://assets/models/rgsdev/%s_static.res" % id) as Mesh, null, _parked_xf[id], [], parent)
+	_parked_xf.clear()
 
 
 ## A parked car (12 x 5, roof at 3.8): solid. Roof rails (rail_id) on an SUV,
