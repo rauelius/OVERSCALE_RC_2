@@ -589,21 +589,11 @@ func start_homing(seconds: float, damage_mul := 1.0) -> void:
 	shot_damage_mul = damage_mul
 
 
-## Noah's NOT TODAY and Tyrone's HAMMER THYME heal this much (Oct 13,
-## Rauel: +40, not full: a full heal every special made a last AI Noah or
-## Tyrone near unbeatable and matches ran past 6 minutes).
-const SPECIAL_HEAL := 40.0
-
-
-func heal_special() -> void:
-	health = minf(health + SPECIAL_HEAL, 100.0)
-
-
-## Noah's NOT TODAY: grows to GIANT_SCALE, +40 health, jumps higher; the
-## landings are shockwaves (_on_landed).
+## Noah's NOT TODAY: grows to GIANT_SCALE, jumps higher; the landings are
+## shockwaves (_on_landed). (Oct 23, Rauel: no health any more; it was +40,
+## and before Oct 13 a full heal. Tyrone's HAMMER THYME lost its +40 too.)
 func start_giant(seconds: float) -> void:
 	giant_left = seconds
-	heal_special()
 	car.jump_velocity = _base_jump * GIANT_JUMP
 
 

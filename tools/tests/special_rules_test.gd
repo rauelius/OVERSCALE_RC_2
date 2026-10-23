@@ -184,7 +184,7 @@ func _run() -> void:
 	await _wait(2.6)
 	c.bot_input = {}
 	_ok(rb.stun_kind == "pin", "the car next to him pinned")
-	_ok(rc.stun_kind == "pin", "and the one driving off (its spike follows it down)")
+	_ok(rc.stun_kind != "pin", "the one driving off gets away (the mark stops following before it lands)")
 	_ok(absf((hb - rb.health) - 20.0 * rb.armor) < 0.5, "20 damage (x armor %.2f): took %.1f" % [rb.armor, hb - rb.health])
 	b.bot_input = {"accelerate": 1.0, "battle_gun": 1.0}
 	p0 = b.global_position
@@ -199,7 +199,7 @@ func _run() -> void:
 	rb.health = 30.0
 	BattleSpecials.fire(rb)
 	await _wait(0.1)
-	_ok(rb.health == 70.0, "+40 health (30 -> %.0f)" % rb.health)
+	_ok(rb.health == 30.0, "no health from it (30 -> %.0f)" % rb.health)
 	_ok(_fx_count(b) == 1, "one gold glow on him")
 	_ok(not rb.take_damage(50.0, a, Vector3.UP * 20.0, "missile"), "no damage")
 	_ok(not rb.stun("emp", 5.0, a), "no stun")
@@ -231,7 +231,7 @@ func _run() -> void:
 	await _wait(1.0)
 	var cap := (a.get_node("Collision") as CollisionShape3D).shape as CapsuleShape3D
 	_ok(ra.size_scale == 2.0 and absf(cap.radius - 0.8) < 0.01, "double size (scale %.2f, capsule radius %.2f)" % [ra.size_scale, cap.radius])
-	_ok(ra.health == 80.0 and absf(a.jump_velocity - 7.5 * 1.6) < 0.01, "+40 health (40 -> %.0f), jump x1.6 (%.1f)" % [ra.health, a.jump_velocity])
+	_ok(ra.health == 40.0 and absf(a.jump_velocity - 7.5 * 1.6) < 0.01, "no health from it (40 -> %.0f), jump x1.6 (%.1f)" % [ra.health, a.jump_velocity])
 	_ok(a.is_on_floor(), "standing on the ground at double size")
 	var other := (b.get_node("Collision") as CollisionShape3D).shape as CapsuleShape3D
 	_ok(absf(other.radius - 0.4) < 0.01, "the other cars' capsules unchanged")

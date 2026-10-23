@@ -2,17 +2,19 @@ class_name BattleSpecials
 extends RefCounted
 ## The twelve drivers' specials, Y at a full meter: specials v2 (Rauel,
 ## Oct 13; project doc claude/battlesville-specials-v2.md).
-##   Noah      NOT TODAY      7 s giant: double size, +40 health, higher
-##                            jumps, every landing a shockwave
-##   Tyrone    HAMMER THYME   the hammer drop, plus +40 health and 5 s
-##                            invincible
+##   Noah      NOT TODAY      7 s giant: double size, higher jumps, every
+##                            landing a shockwave (no health since Oct 23)
+##   Tyrone    HAMMER THYME   the hammer drop, plus 5 s invincible (no
+##                            health since Oct 23)
 ##   Chase     AIM-BOT        10 s: every shot he fires homes in, +20% damage
 ##   Olivia    SYSTEMS DOWN   an EMP round her (22 m): 9 s crawling with no
 ##                            shooting, boost or specials
 ##   Casandra  SLAP DOWN      the hand slams down; its shockwave freezes
 ##                            everyone round her (16 m) for 8 s
 ##   Anthony   DOWNTIME       spikes up into the air rain down round him
-##                            (20 m): 20 damage and 7 s pinned
+##                            (20 m): 20 damage and 7 s pinned; a red mark
+##                            follows you, then stops (ANTHONY_LOCK) so you
+##                            can drive out before it lands
 ##   Amelia    HONEY BEE      8 s: the bee hovers over her and lasers
 ##                            anyone within 14 m
 ##   Vincenzo  FUNDED CHAOS   the turret, glowing gold
@@ -69,6 +71,11 @@ const CASANDRA_RADIUS := 16.0
 const ANTHONY_TIME := 7.0
 const ANTHONY_RADIUS := 20.0
 const ANTHONY_DAMAGE := 20.0
+## Oct 23 (Rauel: "the minute they are on red mark they have no escape"): a
+## targeted spike's mark follows its car only until the spike's turn to
+## drop, then stays where it is this long, flashing, before the spike falls
+## (about a third of a second more): time to drive out of it.
+const ANTHONY_LOCK := 1.0
 const AMELIA_TIME := 8.0
 const AMELIA_RANGE := 14.0
 const AMELIA_RATE := 0.4
@@ -113,7 +120,6 @@ static func fire(rig: Node) -> String:
 			tw.global_position = p + fwd * 6.0
 		"tyrone":
 			_hammer(car)
-			rig.call("heal_special")
 			rig.call("make_invincible", TYRONE_TIME)
 			Weapons.play_at(world, p, "shield_up", 2.0)
 		"tabitha":
@@ -375,8 +381,8 @@ static func spike_mesh(length: float, pos := Vector3.ZERO) -> MeshInstance3D:
 
 
 ## Anthony: a volley of spikes shoots up, then rains down round him: one
-## for each enemy within 20 m (it follows them down, a red mark on the
-## ground under them, like the EMP and the freeze catch everyone in reach)
+## for each enemy within 20 m (a red mark on the ground follows them, then
+## stops and flashes for ANTHONY_LOCK before the spike drops: get out of it)
 ## and a scatter more that land where they land. A spike that lands on a
 ## car does 20 damage and pins it.
 static func _downtime(car: RCCar) -> void:
@@ -418,7 +424,8 @@ static func _spike(car: RCCar, target: RCCar, spot: Vector3, delay: float, hit: 
 
 
 ## One of Anthony's spikes coming down: waits `delay` up high, then drops.
-## With a target it stays over it (and its red mark under it) all the way.
+## With a target it stays over it (and its red mark under it) until then;
+## then the mark stops and flashes for ANTHONY_LOCK before it falls.
 class Spike:
 	extends Node3D
 	var owner_car: RCCar
@@ -431,6 +438,7 @@ class Spike:
 	var _mesh: MeshInstance3D
 	var _mark: MeshInstance3D
 	var _ground := Vector3.ZERO
+	var _locked := false
 
 	func _ready() -> void:
 		_mesh = BattleSpecials.spike_mesh(2.2)
@@ -448,7 +456,7 @@ class Spike:
 		_place()
 
 	func _place() -> void:
-		if target and is_instance_valid(target) and BattleFX.is_alive(target):
+		if target and is_instance_valid(target) and BattleFX.is_alive(target) and _age < delay:
 			spot = target.global_position
 		else:
 			target = null
@@ -459,9 +467,15 @@ class Spike:
 
 	func _physics_process(delta: float) -> void:
 		_age += delta
-		if _age > delay:
+		var lock := BattleSpecials.ANTHONY_LOCK if target != null or _locked else 0.0
+		if _age > delay and target != null:
+			_locked = true
+		if _age > delay + lock:
 			_h -= 85.0 * delta   # (about a third of a second down)
 		_place()
+		if _locked and _mark.is_inside_tree():
+			# (flashing: it won't follow any more)
+			(_mark.material_override as StandardMaterial3D).albedo_color.a = 0.35 + 0.45 * absf(sin(_age * 14.0))
 		if _h > 0.0:
 			return
 		_mark.queue_free()
