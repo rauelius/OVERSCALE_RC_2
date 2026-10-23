@@ -20,25 +20,39 @@ func _configure() -> void:
 	USE_TERRAIN = false
 	SUN = {"color": Color(0.7, 0.75, 1.0), "energy": 0.4, "rot": Vector3(-55, 210, 0)}
 	SKY = {"top": Color(0.02, 0.03, 0.08), "horizon": Color(0.12, 0.12, 0.25), "ground": Color(0.04, 0.04, 0.06)}
-	LOOK = {"sky": "qwantani_moonrise_puresky", "warmth": 0.1, "haze": 0.0003, "min_sun": 30.0, "ambient": 0.45, "sky_energy": 0.12}
-	FIELD = {"mat_a": Color(0.07, 0.11, 0.3), "mat_b": Color(0.09, 0.14, 0.36), "line": Color(1.0, 0.78, 0.35)}
+	# (Oct 23, Rauel: "a bit dark": a full moon high over the open dome, its
+	# light steep through it (the sun light comes from the moon), more fill,
+	# a lighter field.)
+	LOOK = {"sky": "qwantani_moonrise_puresky", "warmth": 0.0, "haze": 0.0003, "min_sun": 62.0, "ambient": 0.85, "sky_energy": 0.14, "sun_energy": 1.5}
+	FIELD = {"mat_a": Color(0.13, 0.2, 0.48), "mat_b": Color(0.16, 0.24, 0.55), "line": Color(1.0, 0.8, 0.38)}
 	BOARDS = Color(0.12, 0.13, 0.2)
 
 
 ## The floor: dark stone with a gold compass ring.
 func _platform(g0: Node) -> void:
 	var g := _group("Floor", g0)
-	_part(_cyl(HALL_R + 6.0, 2.0, HALL_R + 6.0, 48), _tex_mat(Color(0.14, 0.14, 0.2), "stone", 0.04, 0.4, 0.2), Transform3D(Basis.IDENTITY, Vector3(0, -1.1, 0)))
+	_part(_cyl(HALL_R + 6.0, 2.0, HALL_R + 6.0, 48), _tex_mat(Color(0.26, 0.26, 0.34), "stone", 0.04, 0.4, 0.2), Transform3D(Basis.IDENTITY, Vector3(0, -1.1, 0)))
 	var gold := _mat(Color(1.0, 0.78, 0.35), 0.3, 0.9, 0.6)
 	_part(_torus(HALL_R - 34.0, HALL_R - 31.0), gold, Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0)))
 	_part(_torus(HALL_R - 46.0, HALL_R - 44.5), gold, Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0)))
 	_light("LampWarmA", Vector3(-100, 40, 60), Color(1.0, 0.8, 0.55), 1.3, 140.0, g).shadow_enabled = false
 	_light("LampWarmB", Vector3(100, 40, -60), Color(1.0, 0.8, 0.55), 1.3, 140.0, g).shadow_enabled = false
+	# A cool moonlit fill everywhere: the night sky is too dark to give any
+	# (ambient light here is mostly a set colour, not the sky's).
+	var we := _root.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we:
+		we.environment.ambient_light_sky_contribution = 0.3
+		we.environment.ambient_light_color = Color(0.6, 0.66, 0.9)
+		we.environment.ambient_light_energy = 1.1
+	# Moonlight pooling on the field (the sky's too dark to light it alone).
+	for x: float in [-35.0, 35.0]:
+		_light("Moonglow", Vector3(x, 70, 0), Color(0.78, 0.85, 1.0), 2.2, 150.0, g).shadow_enabled = false
 
 
 ## The walls with star charts, the dome, the telescope, the planets.
 func _stadium(g0: Node) -> void:
 	var g := _group("Observatory", g0)
+	_moon(g)
 	var wall := _tex_mat(Color(0.2, 0.18, 0.24), "stone", 0.03, 0.8)
 	var brass := _mat(Color(0.85, 0.62, 0.3), 0.3, 0.9)
 	var chart := _mat(Color(0.12, 0.18, 0.45), 0.4, 0.0, 0.8)
@@ -113,3 +127,29 @@ func _props(g0: Node) -> void:
 		var p := Vector3(cos(a) * r, 0, sin(a) * r)
 		_part(_cyl(0.5, 6.0, 0.5, 6), brass, Transform3D(Basis.IDENTITY, p + Vector3(0, 3.0, 0)))
 	_part(_torus(r - 0.4, r + 0.4), brass, Transform3D(Basis.IDENTITY, Vector3(0, 6.0, 0)))
+
+
+## The full moon, big, right where the light comes from (the sun light here
+## is the moonlight: its direction from SUN.rot's yaw and LOOK.min_sun).
+func _moon(g: Node) -> void:
+	var el := deg_to_rad(float(LOOK.min_sun))
+	var yaw := deg_to_rad(float(SUN.rot.y))
+	var to_light := Basis.from_euler(Vector3(-el, yaw, 0)) * Vector3(0, 0, 1)   # (back along the light)
+	var c := to_light * 1500.0
+	var moon := _mat(Color(0.92, 0.92, 0.88), 0.9, 0.0, 1.6)
+	moon.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var m := _mi("Moon", _sphere(150.0, 32), moon, Transform3D(Basis.IDENTITY, c))
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(m, g)
+	# Its maria: darker patches on the side facing us.
+	var mare := _mat(Color(0.62, 0.62, 0.6), 0.9)
+	mare.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var face := -to_light
+	var side := face.cross(Vector3.UP).normalized()
+	var up := side.cross(face).normalized()
+	for e: Array in [[Vector2(-40, 50), 46.0], [Vector2(35, 30), 34.0], [Vector2(10, -45), 52.0], [Vector2(-55, -20), 26.0]]:
+		var o: Vector2 = e[0]
+		var p := c + side * o.x + up * o.y + face * (sqrt(150.0 * 150.0 - o.length_squared()) + 2.0)
+		var d := _mi("Mare", _sphere(float(e[1]), 16), mare, Transform3D(Basis.looking_at(-(p - c).normalized(), Vector3.UP) * Basis.from_scale(Vector3(1, 1, 0.08)), p))
+		d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_own(d, g)

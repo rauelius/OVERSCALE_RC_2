@@ -16,8 +16,10 @@ func _configure() -> void:
 	USE_TERRAIN = false
 	SUN = {"color": Color(1.0, 0.75, 0.5), "energy": 1.1, "rot": Vector3(-22, 250, 0)}
 	SKY = {"top": Color(0.35, 0.45, 0.7), "horizon": Color(1.0, 0.7, 0.45), "ground": Color(0.35, 0.28, 0.2)}
-	LOOK = {"sky": "victoria_sunset", "warmth": 0.35, "haze": 0.0004, "min_sun": 22.0}
-	FIELD = {"mat_a": Color(0.6, 0.48, 0.34), "mat_b": Color(0.65, 0.53, 0.38), "line": Color(1.0, 0.92, 0.7)}
+	# (Oct 23, Rauel: the floor "a bit dark": the sun was so low the coliseum's
+	# walls shaded the field; now it's higher (still golden), a lighter field.)
+	LOOK = {"sky": "victoria_sunset", "warmth": 0.35, "haze": 0.0004, "min_sun": 45.0, "ambient": 0.8}
+	FIELD = {"mat_a": Color(0.76, 0.62, 0.43), "mat_b": Color(0.8, 0.66, 0.46), "line": Color(1.0, 0.95, 0.78)}
 	BOARDS = Color(0.92, 0.88, 0.8)
 
 
@@ -31,7 +33,13 @@ func _platform(g0: Node) -> void:
 	for s: float in [-1.0, 1.0]:
 		_part(_box(Vector3(hx * 2.0 + 4.0, 3.0, 4.0)), stone, Transform3D(Basis.IDENTITY, Vector3(0, 0.3, s * hz)))
 		_part(_box(Vector3(4.0, 3.0, hz * 2.0)), stone, Transform3D(Basis.IDENTITY, Vector3(s * hx, 0.3, 0)))
-	_light("SandGlow", Vector3(0, 40, 0), Color(1.0, 0.8, 0.55), 0.6, 120.0, g).shadow_enabled = false
+	_light("SandGlow", Vector3(0, 40, 0), Color(1.0, 0.8, 0.55), 1.0, 140.0, g).shadow_enabled = false
+	# (Oct 23) A warm fill everywhere, half the sky's, half sunlit sand.
+	var we := _root.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we:
+		we.environment.ambient_light_sky_contribution = 0.5
+		we.environment.ambient_light_color = Color(1.0, 0.86, 0.66)
+		we.environment.ambient_light_energy = 1.0
 
 
 ## The bowl: tiers of arches round an ellipse, columns, banners, statues,
