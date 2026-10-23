@@ -416,7 +416,6 @@ func _tiki(at: Vector3, parent: Node) -> void:
 
 ## A burned-out car: a sloped hood you can drive up, a roof too high to.
 func _wreck(node_name: String, at: Vector3, yaw: float, col: Color, parent: Node) -> void:
-	var body := _mat(col, 0.9, 0.3)
 	var g := _group(node_name, parent)
 	var b := Basis(Vector3.UP, yaw)
 	var hw := 2.6
@@ -425,18 +424,17 @@ func _wreck(node_name: String, at: Vector3, yaw: float, col: Color, parent: Node
 		Vector3(-hw, 0.55, -5.8), Vector3(hw, 0.55, -5.8),
 		Vector3(-hw, 2.7, -1.6), Vector3(hw, 2.7, -1.6),
 		Vector3(-hw, 2.7, 5.8), Vector3(hw, 2.7, 5.8)])
-	_hull_body("Body", pts, Transform3D(b, at), body, g, "metal")
+	_hull_body("Body", pts, Transform3D(b, at), null, g, "metal").get_node("Mesh").free()
 	var cab := PackedVector3Array([
 		Vector3(-hw + 0.2, 2.7, -1.6), Vector3(hw - 0.2, 2.7, -1.6), Vector3(-hw + 0.2, 2.7, 4.2), Vector3(hw - 0.2, 2.7, 4.2),
 		Vector3(-hw + 0.4, 4.9, 0.0), Vector3(hw - 0.4, 4.9, 0.0), Vector3(-hw + 0.4, 4.9, 3.4), Vector3(hw - 0.4, 4.9, 3.4)])
-	_hull_body("Cabin", cab, Transform3D(b, at), charred, g, "metal")
-	for s: float in [-1.0, 1.0]:
-		for z: float in [-3.8, 3.6]:
-			parts.part(_cyl(1.1, 0.7, -1.0, 12), _mat(Color(0.06, 0.06, 0.06), 0.9), Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5), at + b * Vector3(s * (hw - 0.1), 0.85, z)))
-	for k in 6:
-		var s2 := 1.0 if rng.randf() < 0.5 else -1.0
-		_bx(Vector3(rng.randf_range(0.8, 2.2), rng.randf_range(0.4, 1.1), 0.04), rust, Transform3D(b, at + b * Vector3(s2 * (hw + 0.02), rng.randf_range(1.0, 2.2), rng.randf_range(-4.5, 4.5))))
-	_bx(Vector3(hw * 2.0 - 0.6, 0.04, 3.4), charred, Transform3D(b, at + b * Vector3(0, 2.72, 2.0)))
+	_hull_body("Cabin", cab, Transform3D(b, at), null, g, "metal").get_node("Mesh").free()
+	# (Oct 23: drawn with Rgsdev's sedan, CC0, burned; it was built from
+	# boxes. Soot on the bonnet.)
+	_sedan_model(Transform3D(b, at), col, g, true)
+	for k in 30:
+		rng.randf()   # (the old rust patches' draws: the rest of the level stays as it was)
+	_bx(Vector3(4.2, 0.03, 3.0), charred, Transform3D(b, at + b * Vector3(0, 2.62, -3.6)))
 
 
 # ---------------------------------------------------------------- the ground

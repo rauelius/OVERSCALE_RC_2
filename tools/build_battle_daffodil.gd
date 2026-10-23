@@ -1955,7 +1955,9 @@ func _bus(node_name: String, at: Vector3, yaw: float, col: Color, parent: Node, 
 	_kicker(node_name + "Ramp", foot, PI * 0.5 if ramp_side > 0.0 else -PI * 0.5, 18.0, 6.0, h, _tex_mat(Color(0.6, 0.45, 0.3), "planks", 0.3), g, 0.0, "wood")
 
 
-## A parked car: a sloped hood you can drive up, a roof too high to.
+## A parked car: a sloped hood you can drive up, a roof too high to. (Oct
+## 23: drawn with Rgsdev's sedan, CC0, over the same two solid shapes; it
+## was built from boxes.)
 func _car(node_name: String, at: Vector3, yaw: float, col: Color, parent: Node) -> void:
 	var g := _group(node_name, parent)
 	var b := Basis(Vector3.UP, yaw)
@@ -1965,19 +1967,12 @@ func _car(node_name: String, at: Vector3, yaw: float, col: Color, parent: Node) 
 		Vector3(-hw, 0.55, -5.8), Vector3(hw, 0.55, -5.8),
 		Vector3(-hw, 2.7, -1.6), Vector3(hw, 2.7, -1.6),
 		Vector3(-hw, 2.7, 5.8), Vector3(hw, 2.7, 5.8)])
-	var body := _mat(col, 0.45, 0.4)
-	_hull_body("Body", pts, Transform3D(b, at), body, g, "metal")
+	_hull_body("Body", pts, Transform3D(b, at), null, g, "metal").get_node("Mesh").free()
 	var cab := PackedVector3Array([
 		Vector3(-hw + 0.2, 2.7, -1.6), Vector3(hw - 0.2, 2.7, -1.6), Vector3(-hw + 0.2, 2.7, 4.2), Vector3(hw - 0.2, 2.7, 4.2),
 		Vector3(-hw + 0.4, 4.9, 0.0), Vector3(hw - 0.4, 4.9, 0.0), Vector3(-hw + 0.4, 4.9, 3.4), Vector3(hw - 0.4, 4.9, 3.4)])
-	_hull_body("Cabin", cab, Transform3D(b, at), body, g, "metal")
-	var glass := _mat(Color(0.1, 0.12, 0.16), 0.1, 0.4)
-	_bx(Vector3(hw * 2.0 - 1.0, 0.06, 2.3), glass, Transform3D(b * Basis(Vector3.RIGHT, -0.93), at + b * Vector3(0, 3.82, -0.82)))
-	for s: float in [-1.0, 1.0]:
-		_bx(Vector3(0.06, 1.5, 3.6), glass, Transform3D(b, at + b * Vector3(s * (hw - 0.27), 3.75, 1.6)))
-		_bx(Vector3(1.0, 0.5, 0.1), _glow(Color(1.0, 0.95, 0.75), 0.8), Transform3D(b, at + b * Vector3(s * 1.7, 0.95, -5.82)))
-		for z: float in [-3.8, 3.6]:
-			_cy(1.1, 0.7, black, Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5), at + b * Vector3(s * (hw - 0.1), 0.85, z)), -1.0, 14)
+	_hull_body("Cabin", cab, Transform3D(b, at), null, g, "metal").get_node("Mesh").free()
+	_sedan_model(Transform3D(b, at), col, g)
 
 
 # ================================================================ the stage

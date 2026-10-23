@@ -18,6 +18,7 @@ const SRC := {
 	"muscle2": "Muscle 2/Muscle 2.fbx",
 	"sports": "Sports/Sports.fbx",
 	"roadster": "Roadster/Roadster.fbx",
+	"sedan": "Sedan/Sedan.fbx",
 }
 const FLIP := Basis(Vector3.UP, PI)
 var _mats := {}

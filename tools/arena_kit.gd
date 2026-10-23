@@ -374,6 +374,37 @@ func _tex_mat(color: Color, family: String, uv_scale := 0.12, rough := 0.9, meta
 	return m
 
 
+## Rgsdev's sedan (Oct 23; CC0, assets/models/rgsdev/sedan_static.res) fitted
+## over the drivable-hood car hulls the arenas use (5.2 wide, 11.6 long, the
+## roof at 4.9, front at -Z): `at` is the car's ground transform. `paint`
+## recolours the body (alpha 0 keeps its grey); `burned` darkens it all.
+func _sedan_model(at: Transform3D, paint: Color, parent: Node, burned := false) -> MeshInstance3D:
+	var m := load("res://assets/models/rgsdev/sedan_static.res") as Mesh
+	var ab := m.get_aabb()
+	var k := Vector3(5.2 / ab.size.x, 4.9 / ab.size.y, 11.6 / ab.size.z)
+	var mi := MeshInstance3D.new()
+	mi.name = "Model"
+	mi.mesh = m
+	mi.transform = at * Transform3D(Basis.from_scale(k), -Vector3(ab.get_center().x * k.x, ab.position.y * k.y, ab.get_center().z * k.z))
+	for i in m.get_surface_count():
+		var sm := m.surface_get_material(i) as StandardMaterial3D
+		var d: StandardMaterial3D = null
+		if sm.resource_name == "body grey" and paint.a > 0.0:
+			d = sm.duplicate()
+			d.albedo_color = paint
+		if burned:
+			if d == null:
+				d = sm.duplicate()
+			d.albedo_color = d.albedo_color.darkened(0.35)
+			d.roughness = 0.95
+			d.metallic = 0.0
+			d.emission_enabled = false
+		if d:
+			mi.set_surface_override_material(i, d)
+	_own(mi, parent)
+	return mi
+
+
 ## A solid convex shape from its corner points (local), placed at `xf`.
 func _hull_body(node_name: String, pts: PackedVector3Array, xf: Transform3D, mat: Material, parent: Node, surface := "concrete") -> StaticBody3D:
 	var sb := StaticBody3D.new()
