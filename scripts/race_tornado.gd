@@ -50,7 +50,10 @@ func _frame(d: float) -> Array:
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _model:
-		_model.rotate_y(delta * 9.0)
+		_model.rotate_y(delta * 8.0)
+		for w in _model.get_children():
+			if w.has_meta("spin"):
+				(w as Node3D).rotation.y += float(w.get_meta("spin")) * delta
 		var k := clampf(minf(_age / 0.5, (life - _age) / 0.6), 0.0, 1.0)
 		_model.scale = Vector3.ONE * lerpf(0.2, 1.0, k)
 	if _age > life:
@@ -83,22 +86,41 @@ func _physics_process(delta: float) -> void:
 func _build() -> void:
 	_model = Node3D.new()
 	add_child(_model)
-	for k in 8:
-		var t := TorusMesh.new()
-		var r := 0.7 + k * 0.55
-		t.inner_radius = r
-		t.outer_radius = r + 0.5 + k * 0.08
-		t.rings = 20
-		t.ring_segments = 6
-		var mi := MeshInstance3D.new()
-		mi.mesh = t
-		var m := Weapons.lit(Color(0.72, 0.76, 0.82, 0.55), 0.8)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mi.material_override = m
-		mi.position = Vector3(sin(k * 0.9) * 0.3, 0.5 + k * 1.15, cos(k * 0.9) * 0.3)
-		mi.scale = Vector3(1, 0.6, 1)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_model.add_child(mi)
+	# (Oct 23, Rauel: the look of Battlesville's whirlwind: kamionero's
+	# whirlwind rings, wider and faster toward the top, as in the battle
+	# Tornado. The old stacked rings if the model's missing.)
+	var wind := Weapons.lit(Color(0.78, 0.8, 0.84, 0.55), 0.8, 0.6)
+	wind.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wind.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var grow := 1.15   # (a little bigger than the battle one: as wide as it catches)
+	for i in 5:
+		var w := SpecialModels.make("whirl", (2.6 + i * 1.5) * grow)
+		if w == null:
+			break
+		SpecialModels.tint(w, wind)
+		w.position.y = (0.2 + i * 1.7 + 0.44 * (2.6 + i * 1.5) * 0.5) * grow
+		w.rotation = Vector3(PI, i * 1.3, 0.0)   # each ring flipped to widen upward, like the funnel
+		w.set_meta("spin", 6.0 + i * 2.5)
+		for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_model.add_child(w)
+	if _model.get_child_count() == 0:
+		for k in 8:
+			var t := TorusMesh.new()
+			var r := 0.7 + k * 0.55
+			t.inner_radius = r
+			t.outer_radius = r + 0.5 + k * 0.08
+			t.rings = 20
+			t.ring_segments = 6
+			var mi := MeshInstance3D.new()
+			mi.mesh = t
+			var m := Weapons.lit(Color(0.72, 0.76, 0.82, 0.55), 0.8)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mi.material_override = m
+			mi.position = Vector3(sin(k * 0.9) * 0.3, 0.5 + k * 1.15, cos(k * 0.9) * 0.3)
+			mi.scale = Vector3(1, 0.6, 1)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_model.add_child(mi)
 	var dust := Weapons.puffs(Color(0.65, 0.58, 0.48, 0.7), 40, 1.2, 0.5)
 	dust.direction = Vector3.UP
 	dust.spread = 30.0
