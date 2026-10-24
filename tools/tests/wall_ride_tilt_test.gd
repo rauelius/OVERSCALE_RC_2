@@ -71,6 +71,11 @@ func _physics_process(_d: float) -> bool:
 			rode = true
 			print("riding: roll extra %.2f rad, body roll %.2f; wheel centres off the wall %s" % [car.body_roll_extra, body.rotation.z, ds.map(func(v): return snappedf(v, 0.01))])
 			if absf(car.body_roll_extra) < 0.3: fails.append("body not tipped (%.2f)" % car.body_roll_extra)
+			# (Oct 24: the camera stays upright while you ride the wall.)
+			var vc := root.get_viewport().get_camera_3d()
+			if vc and cam == null:
+				print("camera up.y %.2f" % vc.global_basis.y.y)
+				if vc.global_basis.y.y < 0.85: fails.append("camera turned on its side (up.y %.2f)" % vc.global_basis.y.y)
 			if float(ds[3]) - float(ds[0]) < 0.8: fails.append("all four wheels against the wall")
 			if float(ds[0]) > 1.2: fails.append("low wheels off the wall (%.2f m)" % ds[0])
 			if OS.get_environment("SHOT") != "":

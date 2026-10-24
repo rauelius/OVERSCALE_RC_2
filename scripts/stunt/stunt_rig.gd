@@ -223,6 +223,10 @@ func camera_steady() -> bool:
 	var st := get_node_or_null("/root/Settings")
 	if st and str(st.get("basher_cam")) == "follow":
 		return false
+	# (Oct 24, Rauel: riding a wall, the camera turning on its side with the
+	# car was disorienting: it stays upright then too.)
+	if _riding_wall():
+		return true
 	return not car.is_on_floor() and not car.is_grinding
 
 
