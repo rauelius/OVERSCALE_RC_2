@@ -642,7 +642,7 @@ func _drape(nm: String, x0: float, x1: float, z0: float, z1: float, mat: Materia
 			var x := lerpf(x0, x1, float(ix) / cx)
 			var z := lerpf(z0, z1, float(iz) / cz)
 			var edge := ix == 0 or iz == 0 or ix == cx or iz == cz
-			row.append(_on(x, z, lift * 0.4 if edge else lift))
+			row.append(_on(x, z, lift * 0.8 if edge else lift))   # (Oct 23: 0.4 flickered with the grass)
 			# (its collision meets the ground flush at the edges: the lip
 			# there tipped and launched drifting cars, Oct 11)
 			row_c.append(_on(x, z, -0.02 if edge else lift))
@@ -685,7 +685,11 @@ func _road_strip(nm: String, ri: int, i0: int, i1: int, mat: Material, parent: N
 			var lat := lerpf(-hw, hw, float(k) / 4.0)
 			var q := p + nn * lat
 			var side := k == 0 or k == 4
-			row.append(_on(q.x, q.y, lift * 0.5 if side else (lift * 0.25 if end else lift)))
+			# (Oct 23, Rauel: "graphical issues between road and grass": at
+			# the sides the grass, between its 2 m points, came within a
+			# couple of cm of the road and flickered through it. The drawn
+			# road sits higher; its collision below is as it was.)
+			row.append(_on(q.x, q.y, lift * 1.1 if side else (lift * 0.5 if end else lift * 1.5)))
 			# (Oct 11: the collision meets the grass flush along the sides
 			# (just under it) and the flat streets at the ends: the 4-8 cm
 			# lips there tipped drifting cars and launched them)
@@ -906,11 +910,14 @@ func _shops(a: Vector3, b: Vector3, out: Vector3, signs: Array, colors: Array, p
 			_put("Iron", _bxf((e0 + e1) * 0.5 - out * 0.05, Vector3(w - 1.0, 0.18, 0.18), bas))
 
 
-## A parked car (toy scale: 10 x 4.4, cabin roof 3.8), solid; its roof
-## edges grind, or a roof rail when `rail_id` is set.
+## A parked car (toy scale: 10 x 4.4, cabin roof 3.8), solid. (Oct 23,
+## Rauel: the lots "still are using old models ... could we have roof-racks
+## on them and just put rails along the car".) Rgsdev's sedan in the car's
+## colour over the same solid boxes, its roof rack's two bars the rails
+## (`rail_id` on one; the roof edges used to grind instead).
+var _car_i := 0
 func _parked_car(nm: String, c: Vector3, yaw: float, col: Color, parent: Node, rail_id := "") -> void:
 	var b := Basis(Vector3.UP, yaw)
-	var body := _mat(col, 0.35, 0.3)
 	var sb := StaticBody3D.new()
 	sb.name = nm
 	sb.transform = Transform3D(b, c)
@@ -924,24 +931,8 @@ func _parked_car(nm: String, c: Vector3, yaw: float, col: Color, parent: Node, r
 		cs.position = part[0]
 		sb.add_child(cs)
 		cs.owner = _root
-		var mi := _mi("Body", _box(part[1]), body, Transform3D(Basis.IDENTITY, part[0]))
-		sb.add_child(mi)
-		mi.owner = _root
-	for s: float in [-1.0, 1.0]:
-		_put("Glass", _bxf(c + b * Vector3(s * 1.97, 3.1, 0.6), Vector3(0.05, 1.0, 4.8), b))
-		for zz: float in [-3.2, 3.2]:
-			_put("Wheel", Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5) * Basis.from_scale(Vector3(0.95, 0.6, 0.95)), c + b * Vector3(s * 2.0, 0.95, zz)))
-	_put("Glass", _bxf(c + b * Vector3(0, 3.1, -2.21), Vector3(3.6, 1.0, 0.05), b))
-	_put("Steel", _bxf(c + b * Vector3(0, 0.9, -5.05), Vector3(4.2, 0.4, 0.2), b))
-	_put("Lamp", _bxf(c + b * Vector3(1.5, 1.6, -5.02), Vector3(0.8, 0.4, 0.06), b))
-	_put("Lamp", _bxf(c + b * Vector3(-1.5, 1.6, -5.02), Vector3(0.8, 0.4, 0.06), b))
-	_put("RedLamp", _bxf(c + b * Vector3(1.5, 1.7, 5.02), Vector3(0.8, 0.3, 0.06), b))
-	_put("RedLamp", _bxf(c + b * Vector3(-1.5, 1.7, 5.02), Vector3(0.8, 0.3, 0.06), b))
-	var xf := Transform3D(b, c)
-	if rail_id != "":
-		_stunt_rail(nm + "Rail", rail_id, "CAR ROOF", [xf * Vector3(0, 3.95, -2.0), xf * Vector3(0, 3.95, 3.2)], parent, INF, false, m_chrome, 0.09)
-	for s: float in [-1.0, 1.0]:
-		_edge(Vector3(s * 1.95, 3.8, -2.2), Vector3(s * 1.95, 3.8, 3.4), xf, "CAR ROOF", parent)
+	_rgs_car(nm, c, yaw, _car_i, Vector3(4.6, 3.8, 10.2), col, parent, true, rail_id)
+	_car_i += 1
 
 
 ## A parked bus along `along` (30 x 8, roof 6.8): its roof rack a rail.
@@ -1058,6 +1049,7 @@ func _features() -> void:
 	_career(g)
 	_sounds(g)
 	_flush(g)
+	_rgs_cars_flush(g)
 	var start := Marker3D.new()
 	start.name = "Start"
 	_start_xf = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-146.2, PORCH_Y + 0.6, AXIS_Z))

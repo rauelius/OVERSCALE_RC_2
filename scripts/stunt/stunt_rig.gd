@@ -84,6 +84,7 @@ const WALL_JUMPS_MAX := 12        # wall jumps in one go (each off a different w
 const WALL_RIDE_TIME := 1.6
 const WALL_RIDE_SPEED := 10.0     # skimming a wall at least this fast rides it
 const WALL_RIDE_SINK := 1.5       # ...sliding down it no faster than this
+const WALL_RIDE_TILT := 0.55      # how far the body tips out from the wall (of the way to upright)
 const HOVER_SPEED := 14.0         # hover flying speed (stick / gas)
 const HOVER_ACCEL := 2.5
 const HOVER_DRIFT := 0.6          # with no input the hover slowly comes to rest
@@ -341,6 +342,15 @@ func _physics_process(delta: float) -> void:
 	_tick_wall_plant(delta)
 	if car.wall_ride_left > 0.0 and not car.is_grinding and car.global_basis.y.y < 0.9:
 		car.velocity.y = maxf(car.velocity.y, -WALL_RIDE_SINK)   # (the wall holds you up)
+	# (Oct 23, Rauel: "only the wheels on one side (left or right) are
+	# supposed to be on the wall so the car looks angled".) The car still
+	# rides the wall as before; its body tips back out from it, about the
+	# lower side's wheels, which stay on the wall.
+	var tilt := 0.0
+	if _riding_wall() and not car.is_grinding:
+		var up_here := car.global_basis.inverse() * Vector3.UP
+		tilt = -atan2(up_here.x, up_here.y) * WALL_RIDE_TILT
+	car.body_roll_extra = tilt
 	if grounded:
 		_wall_jumps = 0
 		_last_jump_n = Vector3.ZERO
@@ -749,6 +759,7 @@ func crashed() -> bool:
 func _on_respawning() -> void:
 	_stick_left = 0.0
 	car.wall_ride_left = 0.0
+	car.body_roll_extra = 0.0
 	car.air_yaw_axis = Vector3.ZERO
 	_vert = false
 	_landing_left = 0.0

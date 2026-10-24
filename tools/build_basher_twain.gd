@@ -280,7 +280,45 @@ func _part(mesh: Mesh, mat: Material, xf: Transform3D) -> void:
 
 ## A box part: centre, size, turned by b.
 func _pb(c: Vector3, s: Vector3, mat: Material, b := Basis.IDENTITY) -> void:
+	if _seg_on:
+		_seg_parts.append([Transform3D(b * Basis.from_scale(s), c), mat])
+		return
 	_part(_unit_box, mat, Transform3D(b * Basis.from_scale(s), c))
+
+
+## (Oct 23, Rauel: inside the house the camera "can't see through" a wall.
+## The camera fades whatever single mesh is in its way, but the wallpaper,
+## wainscot and rails were drawn in the level-wide batches, which it can't
+## fade one wall at a time.) Each wall piece's dressing becomes one mesh of
+## its own, under the wall, so the two fade together.
+var _seg_on := false
+var _seg_parts: Array = []
+
+func _seg_mesh(wall: Node3D) -> void:
+	_seg_on = false
+	if _seg_parts.is_empty():
+		return
+	var inv := wall.global_transform.affine_inverse() if wall.is_inside_tree() else wall.transform.affine_inverse()
+	var by_mat := {}
+	for e: Array in _seg_parts:
+		var m: Material = e[1]
+		if not by_mat.has(m):
+			by_mat[m] = []
+		(by_mat[m] as Array).append(inv * (e[0] as Transform3D))
+	var mesh := ArrayMesh.new()
+	for m: Material in by_mat:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for xf: Transform3D in by_mat[m]:
+			st.append_from(_unit_box, 0, xf)
+		st.commit(mesh)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, m)
+	_seg_parts.clear()
+	var mi := MeshInstance3D.new()
+	mi.name = "Dressing"
+	mi.mesh = mesh
+	wall.add_child(mi)
+	mi.owner = _root
 
 
 func _flush(parent: Node) -> void:
@@ -355,8 +393,9 @@ func _wall(nm: String, along_x: bool, at: float, from: float, to: float, y0: flo
 		for s: Vector2 in spans:
 			var c := Vector3(mid, (s.x + s.y) * 0.5, at) if along_x else Vector3(at, (s.x + s.y) * 0.5, mid)
 			var size := Vector3(b - a, s.y - s.x, thick) if along_x else Vector3(thick, s.y - s.x, b - a)
-			_solid_box("%s%d" % [nm, k], size, Transform3D(Basis.IDENTITY, c), mat, parent, "concrete")
+			var wall := _solid_box("%s%d" % [nm, k], size, Transform3D(Basis.IDENTITY, c), mat, parent, "concrete")
 			k += 1
+			_seg_on = true
 			for side: float in [-1.0, 1.0]:
 				var pm: Material = paint_lo if side < 0.0 else paint_hi
 				if pm == null:
@@ -377,6 +416,7 @@ func _wall(nm: String, along_x: bool, at: float, from: float, to: float, y0: flo
 					if s.x <= lv + 7.8 and s.y >= lv + 8.1:
 						var ps := Vector3(b - a, 0.14, 0.1) if along_x else Vector3(0.1, 0.14, b - a)
 						_pb(Vector3(face.x, lv + 8.0, face.z) + n * 0.04, ps, m_gold)
+			_seg_mesh(wall)
 
 
 ## A lit arched window on a wall face at p (its centre), facing n.
@@ -2058,7 +2098,8 @@ func _parking(g0: Node) -> void:
 		if i == 3 or i == 8:
 			continue
 		var cx := -34.0 + float(i) * 14.0
-		_parked_car(Vector3(cx, 0, -118.5), cols[i % cols.size()], g)
+		_parked_car(Vector3(cx, 0, -118.5), cols[i % cols.size()], g, i)
+	_rgs_cars_flush(g)
 	# Two tour buses end to end, roof rails along their roofs (laptop 3 on
 	# the second), and the dumpster ascent at the first one's west end.
 	_bus("BusA", Vector3(18, 0, -107), "bus_a", g)
@@ -2075,14 +2116,14 @@ func _parking(g0: Node) -> void:
 	_recovery("RecoverParking", Vector3(40, 0, -94), PI * 0.5, g)
 
 
-func _parked_car(p: Vector3, col: Color, g: Node) -> void:
-	var m := _mat(col, 0.35, 0.3)
-	_bx("ParkedCar", p.x - 2.4, p.x + 2.4, 0.6, 2.8, p.z - 5.0, p.z + 5.0, m, g, "metal")
-	_pb(p + Vector3(0, 3.6, 0.6), Vector3(4.2, 1.6, 5.2), _mat(Color(0.2, 0.25, 0.3, 0.9), 0.1, 0.5))
-	_pb(p + Vector3(0, 4.45, 0.6), Vector3(4.3, 0.15, 5.0), m)
-	for s: float in [-1.0, 1.0]:
-		for z: float in [-3.4, 3.4]:
-			_part(_cyl(0.9, 0.7, -1.0, 12), m_black, Transform3D(Basis(Vector3.FORWARD, PI * 0.5), p + Vector3(s * 2.2, 0.9, z)))
+## (Oct 23, Rauel: "could we just put rails on the nicer model cars and use
+## them? ... most of the cars ... seem to be just decorative".) Rgsdev's
+## sedan in the car's colour, solid to its roof now, with a roof rack whose
+## bars grind (arena_kit _rgs_car).
+func _parked_car(p: Vector3, col: Color, g: Node, i := 0) -> void:
+	_bx("ParkedCar", p.x - 2.4, p.x + 2.4, 0.6, 2.8, p.z - 5.0, p.z + 5.0, null, g, "metal").get_node("Mesh").free()
+	_solid_box("ParkedCarCab", Vector3(4.2, 1.6, 4.6), Transform3D(Basis.IDENTITY, p + Vector3(0, 3.6, 0.7)), null, g, "metal").get_node("Mesh").free()
+	_rgs_car("ParkedCar%d" % i, p, 0.0, i, Vector3(4.8, 4.45, 10.0), col, g, true, "twain_car_%d" % i)
 
 
 ## A tour bus along x (solid), its roof at 8.4 with rails on both edges.

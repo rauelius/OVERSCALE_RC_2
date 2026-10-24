@@ -125,6 +125,7 @@ func _features() -> void:
 	_collectibles(g)
 	_career(g)
 	_flush(g)
+	_rgs_cars_flush(g)
 	var start := Marker3D.new()
 	start.name = "Start"
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-117, 5.2 + 0.6, -20))
@@ -540,10 +541,14 @@ func _shops(a: Vector3, b: Vector3, out: Vector3, signs: Array, colors: Array, p
 			_put("Iron", _bxf((e0 + e1) * 0.5 - out * 0.05, Vector3(w - 1.0, 0.18, 0.18), bas))
 
 
-## A parked car (toy scale: 10 x 4.4, cabin roof 3.8), solid.
+## A parked car (toy scale: 10 x 4.4, cabin roof 3.8), solid. (Oct 23,
+## Rauel: the lot's cars "still are using old models ... could we have
+## roof-racks on them and just put rails along the car".) Rgsdev's sedan
+## in the car's colour over the same solid boxes; its roof rack's two bars
+## grind (the roof edges did before).
+var _car_i := 0
 func _parked_car(nm: String, c: Vector3, yaw: float, col: Color, parent: Node) -> void:
 	var b := Basis(Vector3.UP, yaw)
-	var body := _mat(col, 0.35, 0.3)
 	var sb := StaticBody3D.new()
 	sb.name = nm
 	sb.transform = Transform3D(b, c)
@@ -559,22 +564,8 @@ func _parked_car(nm: String, c: Vector3, yaw: float, col: Color, parent: Node) -
 		cs.position = part[0]
 		sb.add_child(cs)
 		cs.owner = _root
-		if (part[0] as Vector3).y < 0.5:
-			continue
-		var mi := _mi("Body", _box(part[1]), body, Transform3D(Basis.IDENTITY, part[0]))
-		sb.add_child(mi)
-		mi.owner = _root
-	for s: float in [-1.0, 1.0]:
-		_put("Glass", _bxf(c + b * Vector3(s * 1.97, 3.1, 0.6), Vector3(0.05, 1.0, 4.8), b))
-		for zz: float in [-3.2, 3.2]:
-			_put("Wheel", Transform3D(b * Basis(Vector3.FORWARD, PI * 0.5) * Basis.from_scale(Vector3(0.95, 0.6, 0.95)), c + b * Vector3(s * 2.0, 0.95, zz)))
-	_put("Glass", _bxf(c + b * Vector3(0, 3.1, -2.21), Vector3(3.6, 1.0, 0.05), b))
-	_put("Steel", _bxf(c + b * Vector3(0, 0.9, -5.05), Vector3(4.2, 0.4, 0.2), b))
-	_put("Lamp", _bxf(c + b * Vector3(1.5, 1.6, -5.02), Vector3(0.8, 0.4, 0.06), b))
-	_put("Lamp", _bxf(c + b * Vector3(-1.5, 1.6, -5.02), Vector3(0.8, 0.4, 0.06), b))
-	var xf := Transform3D(b, c)
-	for s: float in [-1.0, 1.0]:
-		_edge(Vector3(s * 1.95, 3.8, -2.2), Vector3(s * 1.95, 3.8, 3.4), xf, "CAR ROOF", parent)
+	_rgs_car(nm, c, yaw, _car_i, Vector3(4.6, 3.8, 10.2), col, parent, true, "eh_" + nm.to_snake_case())
+	_car_i += 1
 
 
 # ================================================================ ground
@@ -1720,8 +1711,14 @@ func _garage(g0: Node) -> void:
 	_label("PARK", Vector3(30, 11.0, GZ0 - 0.15), Vector3(0, 0, -1), 300, Color(0.15, 0.45, 0.8), g)
 	_label("LEVEL 1", Vector3(15, L1 - 0.5, GZ0 - 0.16), Vector3(0, 0, -1), 70, Color(0.12, 0.3, 0.36), g)
 	_label("ROOF", Vector3(15, RF - 0.5, GZ0 - 0.16), Vector3(0, 0, -1), 70, Color(0.12, 0.3, 0.36), g)
+	# (Oct 23, Rauel: "some blue polygon between levels of the structure":
+	# the teal band was one box the size of the whole floor, showing through
+	# the ramp holes. Now a band round the outside only.)
 	for yy: float in [L1 - 0.2, RF - 0.2]:
-		_vb("Teal", GX0 - 0.12, GX1 + 0.12, yy - 0.2, yy, GZ0 - 0.12, GZ1 + 0.12)
+		_vb("Teal", GX0 - 0.12, GX1 + 0.12, yy - 0.2, yy, GZ0 - 0.12, GZ0 + 0.1)
+		_vb("Teal", GX0 - 0.12, GX1 + 0.12, yy - 0.2, yy, GZ1 - 0.1, GZ1 + 0.12)
+		_vb("Teal", GX0 - 0.12, GX0 + 0.1, yy - 0.2, yy, GZ0 - 0.12, GZ1 + 0.12)
+		_vb("Teal", GX1 - 0.1, GX1 + 0.12, yy - 0.2, yy, GZ0 - 0.12, GZ1 + 0.12)
 	for p: Vector3 in [Vector3(30, 3.6, GZ0 + 0.3), Vector3(-12, L1 + 3.6, GZ0 + 0.6)]:
 		_put("Lamp", _bxf(p, Vector3(2.6, 0.9, 0.1)))
 	# The elevator: an enclosed shaft (its top rim grinds) with doors on

@@ -936,6 +936,12 @@ var action_alias := {}
 var action_map := {}
 ## A mode can tip the visual body nose-up (Basher Park's manuals), radians.
 var body_pitch_extra := 0.0
+## A mode can roll the visual body over (Basher Park's wall ride, Oct 23:
+## only one side's wheels on the wall, the car tilted out from it), radians.
+## It turns about the line of the wheels on the side it rolls toward, so
+## those wheels stay where they were.
+var body_roll_extra := 0.0
+var _roll_pivot_on := false
 
 func _pressed(action: String) -> bool:
 	if blocked_actions.has(action):
@@ -1914,6 +1920,22 @@ func _rail_tangent(rail: Path3D, offset: float) -> Vector3:
 
 # ------------------------------------------------------------ looks
 
+## body_roll_extra's pivot: the body is moved so the wheels on the low side
+## of the roll stay put (only while a roll is on, and until it's back level).
+func _roll_about_wheels() -> void:
+	var a := _body.rotation.z
+	_roll_pivot_on = body_roll_extra != 0.0 or absf(a) > 0.03
+	if not _roll_pivot_on:
+		_body.position = Vector3.ZERO
+		return
+	var half := 0.0
+	var axle := 0.0
+	for w in _all_wheels:
+		half = maxf(half, absf(w.position.x))
+		axle += w.position.y / _all_wheels.size()
+	var pivot := Vector3(-signf(a) * half, axle, 0.0)
+	_body.position = pivot - Basis(Vector3(0, 0, 1), a) * pivot
+
 func _update_visuals(steer: float, delta: float) -> void:
 	# Lean into turns, swing the tail out while drifting, and smooth out
 	# small bumps. Only the visual Body moves here.
@@ -1927,12 +1949,15 @@ func _update_visuals(steer: float, delta: float) -> void:
 	elif not is_on_floor() and not on_magnetic:
 		# Bank into turns in the air, like a plane.
 		target_roll = clampf(_yaw_rate / maxf(air_steer_speed, 0.1), -1.0, 1.0) * air_bank
+	target_roll += body_roll_extra
 	var target_yaw := _drift_direction * 0.45 if is_drifting else 0.0
 
 	var t := 1.0 - exp(-10.0 * delta)
 	_body.rotation.x = lerp_angle(_body.rotation.x, target_pitch, t)
 	_body.rotation.z = lerp_angle(_body.rotation.z, target_roll, t)
 	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))   # snappy tail swing
+	if body_roll_extra != 0.0 or _roll_pivot_on:
+		_roll_about_wheels()
 	if _spin_left > 0.0:
 		# Spinning out: two full turns a second or so, then it eases back straight.
 		var turns := clampf(roundf(_spin_total * 1.8), 1.0, 6.0)

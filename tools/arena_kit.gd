@@ -405,6 +405,75 @@ func _sedan_model(at: Transform3D, paint: Color, parent: Node, burned := false) 
 	return mi
 
 
+## Parked cars as the Rgsdev models (Oct 23, Rauel: the Basher Park lots
+## "still are using old models ... could we have roof-racks on them and
+## just put rails along the car"). The level keeps its own solid boxes, so
+## driving over and round them is as before; the model is fitted over them
+## (`size`: width, roof height, length; sitting on `p`, length along the
+## car's local z), half of them parked facing the other way. Batched, one
+## MultiMesh per model and paint: _rgs_cars_flush() draws them. The sedan
+## takes the level's `paint`; the others keep their own colours.
+## `rack`: a roof rack on a sedan, its two side bars grind rails (`rail_id`
+## on the left one, "<id>_r" on the right; "car_rack_<n>" if empty).
+const RGS_PARKED := ["sedan", "muscle", "sedan", "sports", "sedan", "muscle2", "roadster"]
+## Each model's roof, as fractions of its length from the middle (front -).
+const RGS_ROOF := {"sedan": Vector2(-0.1, 0.24), "muscle": Vector2(-0.09, 0.07), "muscle2": Vector2(-0.09, 0.07)}
+const RGS_PAINTABLE := "res://assets/models/rgsdev/sedan_paintable.res"
+var _rgs_q := {}
+var _rgs_paint := {}
+var _rgs_bars: Array = []
+var _rgs_n := 0
+
+func _rgs_car(node_name: String, p: Vector3, yaw: float, i: int, size: Vector3, paint: Color, parent: Node, rack := false, rail_id := "", display := "CAR ROOF RACK") -> void:
+	var id: String = "sedan" if rack else RGS_PARKED[i % RGS_PARKED.size()]
+	var m := load("res://assets/models/rgsdev/%s_static.res" % id) as Mesh
+	var ab := m.get_aabb()
+	var k := Vector3(size.x / ab.size.x, size.y / ab.size.y, size.z / ab.size.z)
+	var b := Basis(Vector3.UP, yaw)
+	var flip := -1.0 if i % 2 == 1 and not rack else 1.0   # (a rack's car matches its solid roof)
+	var face := Basis(Vector3.UP, PI) if flip < 0.0 else Basis.IDENTITY
+	var key := id
+	if id == "sedan" and paint.a > 0.0:
+		key = "sedan_paint"
+		if not _rgs_paint.has(key):
+			_rgs_paint[key] = []
+		(_rgs_paint[key] as Array).append(paint)
+	if not _rgs_q.has(key):
+		_rgs_q[key] = []
+	(_rgs_q[key] as Array).append(Transform3D(b * face * Basis.from_scale(k), p - b * face * Vector3(ab.get_center().x * k.x, ab.position.y * k.y, ab.get_center().z * k.z)))
+	if not rack:
+		return
+	_rgs_n += 1
+	# The rack: two bars along the roof on short feet, two cross bars.
+	var roof: Vector2 = RGS_ROOF.get(id, Vector2(-0.1, 0.2))
+	var z0 := minf(roof.x * flip, roof.y * flip) * size.z - 0.25
+	var z1 := maxf(roof.x * flip, roof.y * flip) * size.z + 0.25
+	var top := size.y
+	var hx := size.x * 0.33
+	var bar_y := top + 0.32
+	var chrome := _mat(Color(0.82, 0.84, 0.88), 0.25, 0.85)
+	for s: float in [-1.0, 1.0]:
+		var rid := (rail_id if rail_id != "" else "car_rack_%d" % _rgs_n) + ("" if s < 0.0 else "_r")
+		_stunt_rail(node_name + ("RackL" if s < 0.0 else "RackR"), rid, display, [p + b * Vector3(s * hx, bar_y, z0), p + b * Vector3(s * hx, bar_y, z1)], parent, top - 0.1, false, chrome, 0.09)
+	for z: float in [z0 + 0.35, z1 - 0.35]:
+		_rgs_bars.append(Transform3D(b * Basis.from_scale(Vector3(hx * 2.0 + 0.3, 0.1, 0.22)), p + b * Vector3(0, bar_y - 0.04, z)))
+
+
+func _rgs_cars_flush(parent: Node) -> void:
+	for key: String in _rgs_q:
+		if key == "sedan_paint":
+			# (One sedan for every colour: its grey body takes each car's own
+			# colour from the MultiMesh; tools/rgsdev/make_paintable.gd.)
+			_scatter("ParkedCars_sedan", load(RGS_PAINTABLE) as Mesh, null, _rgs_q[key], _rgs_paint[key], parent)
+			continue
+		_scatter("ParkedCars_" + key, load("res://assets/models/rgsdev/%s_static.res" % key) as Mesh, null, _rgs_q[key], [], parent)
+	if not _rgs_bars.is_empty():
+		_scatter("RackBars", _box(Vector3.ONE), _mat(Color(0.12, 0.12, 0.13), 0.5, 0.5), _rgs_bars, [], parent)
+	_rgs_q.clear()
+	_rgs_paint.clear()
+	_rgs_bars.clear()
+
+
 ## A solid convex shape from its corner points (local), placed at `xf`.
 func _hull_body(node_name: String, pts: PackedVector3Array, xf: Transform3D, mat: Material, parent: Node, surface := "concrete") -> StaticBody3D:
 	var sb := StaticBody3D.new()

@@ -190,6 +190,7 @@ func _features() -> void:
 	_collectibles(g)
 	_career(g)
 	_flush(g)
+	_rgs_cars_flush(g)
 	var start := Marker3D.new()
 	start.name = "Start"
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-104, TY + 0.6, -31))
@@ -226,6 +227,10 @@ func _mats() -> void:
 	m_broken = _tex_mat(Color(0.4, 0.39, 0.37), "stone", 0.2, 0.9)
 	m_vert = _tex_mat(Color(0.4, 0.5, 0.6), "asphalt", 0.14, 0.4, 0.45)
 	m_wood = _tex_mat(Color(0.88, 0.68, 0.44), "planks", 0.25, 0.75)
+	# (Oct 23, Rauel: "graphical issues with the wood in some parts": on the
+	# steep faces the planks, projected from above and from the side at
+	# once, blended into a criss-cross grid. Now one or the other.)
+	m_wood.uv1_triplanar_sharpness = 14.0
 	m_asphalt = _tex_mat(Color(0.4, 0.4, 0.42), "asphalt", 0.08, 0.9)
 	m_steel = _mat(Color(0.66, 0.69, 0.72), 0.35, 0.8)
 	m_rust = _mat(Color(0.52, 0.28, 0.16), 0.6, 0.55)
@@ -1532,11 +1537,13 @@ func _terrace(g0: Node) -> void:
 	for e: Array in [[Vector3(TX, TY, TZ0 + 0.5), Vector3(TX, TY, -38.5)], [Vector3(TX, TY, -23.5), Vector3(TX, TY, TZ1 - 0.5)]]:
 		_lock_path("TerraceEdge", "terrace_edge", "TERRACE EDGE", "edge", [(e[0] as Vector3) + Vector3(-0.2, 0.05, 0), (e[1] as Vector3) + Vector3(-0.2, 0.05, 0)], g)
 	# Bay lines and the lane's arrows.
+	# (Oct 23, Rauel: "Parking Lot line issues": the last two hung in the
+	# air past the terrace's end, over the ramp down.)
 	for k in 15:
 		var z := -74.75 + k * 9.5
-		if z > -41.0 and z < -20.0:
+		if (z > -41.0 and z < -20.0) or z > TZ1 - 1.0:
 			continue
-		_put("White", _bxf(Vector3(-104.5, TY + 0.02, z), Vector3(11.0, 0.02, 0.25)))
+		_put("White", _bxf(Vector3(-104.5, TY + 0.025, z), Vector3(11.0, 0.03, 0.25)))
 	var z2 := -74.0
 	while z2 < 40.0:
 		_put("Yellow", _bxf(Vector3(-93.5, TY + 0.02, z2), Vector3(0.3, 0.02, 3.0)))
@@ -1581,6 +1588,7 @@ func _terrace(g0: Node) -> void:
 ## A toy-scale parked car (5 x 11 m), length along its local z; its roof's
 ## long edges grind. With `open_window`, a niche in its +x side (the open
 ## window) holds laptop 3.
+var _car_i := 0
 func _parked_car(nm: String, p: Vector3, yaw: float, col: Color, parent: Node, open_window := false) -> void:
 	var b := Basis(Vector3.UP, yaw)
 	var paint := _mat(col, 0.3, 0.35)
@@ -1589,10 +1597,10 @@ func _parked_car(nm: String, p: Vector3, yaw: float, col: Color, parent: Node, o
 	var body_h := 2.0
 	var cab_h := 1.8
 	var cab_l := 6.6
-	_solid_box(nm, Vector3(5.0, body_h, ln), Transform3D(b, p + Vector3.UP * (body_h * 0.5 + 0.35)), paint, parent, "metal")
 	var cy := 0.35 + body_h + cab_h * 0.5
 	var top := 0.35 + body_h + cab_h
 	if open_window:
+		_solid_box(nm, Vector3(5.0, body_h, ln), Transform3D(b, p + Vector3.UP * (body_h * 0.5 + 0.35)), paint, parent, "metal")
 		_solid_box(nm + "CabL", Vector3(3.2, cab_h, cab_l), Transform3D(b, p + b * Vector3(-0.6, cy, 0.4)), glass, parent, "metal")
 		_solid_box(nm + "CabF", Vector3(1.2, cab_h, (cab_l - 3.0) * 0.5), Transform3D(b, p + b * Vector3(1.6, cy, 0.4 - 1.5 - (cab_l - 3.0) * 0.25)), glass, parent, "metal")
 		_solid_box(nm + "CabR", Vector3(1.2, cab_h, (cab_l - 3.0) * 0.5), Transform3D(b, p + b * Vector3(1.6, cy, 0.4 + 1.5 + (cab_l - 3.0) * 0.25)), glass, parent, "metal")
@@ -1600,7 +1608,18 @@ func _parked_car(nm: String, p: Vector3, yaw: float, col: Color, parent: Node, o
 		_put("Dark", _bxf(p + b * Vector3(0.95, 0.35 + body_h + 0.25, 0.4), Vector3(0.1, 0.5, 2.8), b))
 		_pickup("laptop", "3", p + b * Vector3(1.6, 0.35 + body_h + 0.02, 0.4), parent)
 	else:
-		_solid_box(nm + "Cab", Vector3(4.4, cab_h, cab_l), Transform3D(b, p + b * Vector3(0, cy, 0.4)), glass, parent, "metal")
+		# (Oct 23, Rauel: the lot "still uses the old car models".) The same
+		# solid boxes under Rgsdev's sedan in the car's colour; its roof
+		# rack's bars grind (the roof edges did before). The car with the
+		# open window stays as it was.
+		_solid_box(nm, Vector3(5.0, body_h, ln), Transform3D(b, p + Vector3.UP * (body_h * 0.5 + 0.35)), null, parent, "metal").get_node("Mesh").free()
+		_solid_box(nm + "Cab", Vector3(4.4, cab_h, cab_l), Transform3D(b, p + b * Vector3(0, cy, 0.4)), null, parent, "metal").get_node("Mesh").free()
+		_rgs_car(nm, p, yaw, _car_i, Vector3(5.0, top, ln), col, parent, true, "lot_" + nm.to_snake_case())
+		_car_i += 1
+		var hx := Transform3D(b, p)
+		for s: float in [-1.0, 1.0]:
+			_edge(Vector3(s * 2.5, 0.35 + body_h, -ln * 0.5 + 0.3), Vector3(s * 2.5, 0.35 + body_h, -cab_l * 0.5 + 0.1), hx, "CAR HOOD", parent)
+		return
 	_put("Glass", _bxf(p + b * Vector3(0, top + 0.06, 0.4), Vector3(4.5, 0.12, cab_l + 0.1), b))
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
