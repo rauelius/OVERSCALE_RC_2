@@ -1,5 +1,5 @@
 extends "res://tools/track_kit.gd"
-## Track: Meriden-Wallingford Hospital Deserted (Meriden, CT), from the
+## Track: Merry Wall Hospital Deserted (Meriden, CT), from the
 ## Connecticut track bible part 3. Structural decay: the cracked lot → the
 ## emergency department (ceiling debris that always warns first) → the
 ## patient wing's long corridors (a sagging, half-collapsed stretch) → the
@@ -34,7 +34,7 @@ const CP := preload("res://tools/concept_parts.gd")
 func _configure() -> void:
 	OUT = "res://scenes/tracks/mw_hospital.tscn"
 	TRACK_ID = "mw_hospital"
-	TRACK_NAME = "Meriden-Wallingford Hospital"
+	TRACK_NAME = "Merry Wall Hospital"
 	MUSIC = "hospital"
 	KILL_HEIGHT = -20.0
 	GRID_X0 = -260.0
@@ -404,7 +404,7 @@ func _building() -> void:
 	# (Concept pass: the sign sits on the front of the ER canopy now.)
 	_own(_mi("SignBox", _box(Vector3(20, 2.2, 0.6)), _mat(Color(0.9, 0.9, 0.88), 0.6), Transform3D(Basis.IDENTITY, Vector3(40, 10.7, 15.4))), g)
 	_label("EMERGEN Y", Vector3(40, 10.7, 15.75), Vector3(0, 0, 1), 170, Color(0.8, 0.1, 0.1), g)
-	_label("MERIDEN-WALLINGFORD HOSPITAL", Vector3(-30, 24.4, 0.95), Vector3(0, 0, 1), 200, Color(0.85, 0.85, 0.82), g)
+	_label("MERRY WALL HOSPITAL", Vector3(-30, 24.4, 0.95), Vector3(0, 0, 1), 200, Color(0.85, 0.85, 0.82), g)
 	# The ground floor's ceiling (it's falling in), and the interior walls.
 	var tiles := _mat(Color(0.7, 0.7, 0.66), 0.95)
 	for ix in 10:

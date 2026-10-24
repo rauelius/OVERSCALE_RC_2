@@ -284,7 +284,7 @@ func _test_footage() -> void:
 	await process_frame
 
 
-## WheelBall songs (Oct 17): a recorded match in Trinity Stadium.
+## WheelBall songs (Oct 17): a recorded match in VIM Stadium.
 func _test_wheelball() -> void:
 	var path := RhythmStage.wheelball_match_for("sc_trinity_stadium")
 	_check(path != "", "wheelball: a recorded match for WheelBall songs (%d)" % RhythmStage.wheelball_matches().size())
@@ -442,7 +442,7 @@ func _test_unlocks() -> void:
 	_check(RhythmUnlocks.unlocked("bp_airport") and not RhythmUnlocks.unlocked("bp_mall"), "unlocks: P-O-C-K-E-T found unlocks that park's song")
 	_check(not RhythmUnlocks.unlocked("sc_trinity_stadium") and not RhythmUnlocks.unlocked("sc_neo_canada"), "unlocks: WheelBall songs locked before a win")
 	_write(SocManager.SAVE, {"trinity_stadium": {"wins": 1}})
-	_check(RhythmUnlocks.unlocked("sc_trinity_stadium") and RhythmUnlocks.unlocked("sc_neo_canada"), "unlocks: a WheelBall win unlocks Trinity Stadium's song (and the unbuilt arenas')")
+	_check(RhythmUnlocks.unlocked("sc_trinity_stadium") and RhythmUnlocks.unlocked("sc_neo_canada"), "unlocks: a WheelBall win unlocks VIM Stadium's song (and the unbuilt arenas')")
 	_check(RhythmUnlocks.in_build("race") and RhythmUnlocks.in_build("bv_rooftop") and RhythmUnlocks.in_build("bp_twain"), "unlocks: every level is in this (full) build")
 	for f in files:
 		if FileAccess.file_exists(f):

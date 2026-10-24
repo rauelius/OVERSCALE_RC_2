@@ -1,5 +1,5 @@
 extends "res://tools/build_battle_heitmann.gd"
-## Connecticut Tour, Level 8: Ward Heitmann House Museum, "Hong Kong Krunch"
+## Connecticut Tour, Level 8: Lord Hightmein Museum, "Hong Kong Krunch"
 ## (Rauel's CT Tour doc, Level 8 "Height of Power"). The Battlesville arena
 ## (build_battle_heitmann.gd: everything there is here too) plus:
 ##   the doc's eight zones, on the arena's house: the Colonial Parlor (the
@@ -697,11 +697,11 @@ func _workshop(g0: Node) -> void:
 		_bx(Vector3(1.4, 0.45, 1.2), _mat(Color(0.1, 0.12, 0.16), 0.2, 0.5), _at(Vector3(x - 0.2, y + 0.5, 7.0)))
 	_sign("THE COLLECTION", Vector3(41, FL + 6.0, 6.18), Vector3(0, 0, -1), 50, Color(0.85, 0.6, 1.0), g)
 	# Monitors (screens of the earlier battles), battery stations, crates.
-	_monitor(Vector3(27.5, FL, -16), 0.0, "MERIDEN SQUARE", g)
+	_monitor(Vector3(27.5, FL, -16), 0.0, "MERRY DEN MALL", g)
 	_monitor(Vector3(34.5, FL, -16), 0.0, "MESHOMASIC", g)
 	_monitor(Vector3(27.5, FL, 0), PI, "GROTON", g)
 	_monitor(Vector3(34.5, FL, 0), PI, "HARTFORD", g)
-	_monitor(Vector3(46.5, FL, -16), -0.5, "POWDER RIDGE", g)
+	_monitor(Vector3(46.5, FL, -16), -0.5, "FLURRY RIDGE", g)
 	for b: Array in [[Vector3(17.5, FL, -21), PI * 0.5], [Vector3(17.5, FL, -15.5), PI * 0.5], [Vector3(48.5, FL, -17), -PI * 0.5],
 			[Vector3(44.5, FL, 2.5), PI], [Vector3(41.5, FL, 4.0), PI], [Vector3(31.5, FL, 5.5), PI]]:
 		_battery_station(b[0], b[1], g)

@@ -5,14 +5,14 @@ extends ModeSelect
 ## driver and car chosen before this; your driver's special is shown.
 
 const ARENAS := [
-	{"id": "rooftop", "name": "Meriden Square Rooftop", "title": "Condemned", "scene": "res://scenes/battle/rooftop.tscn"},
+	{"id": "rooftop", "name": "Merry Den Mall Rooftop", "title": "Condemned", "scene": "res://scenes/battle/rooftop.tscn"},
 	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Suicide Slide", "scene": "res://scenes/battle/missile_site.tscn"},
 	{"id": "washington_park", "name": "Washington Park", "title": "Monumental Disaster", "scene": "res://scenes/battle/washington_park.tscn"},
 	{"id": "trailer_park", "name": "Groton Trailer Park", "title": "Fire Walk", "scene": "res://scenes/battle/trailer_park.tscn"},
 	{"id": "hartford", "name": "Hartford", "title": "The Big Leap", "scene": "res://scenes/battle/hartford.tscn"},
-	{"id": "powder_ridge", "name": "Powder Ridge", "title": "The Drop Zone", "scene": "res://scenes/battle/powder_ridge.tscn"},
+	{"id": "powder_ridge", "name": "Flurry Ridge", "title": "The Drop Zone", "scene": "res://scenes/battle/powder_ridge.tscn"},
 	{"id": "daffodil", "name": "Meriden Daffodil Festival", "title": "Field of Screams", "scene": "res://scenes/battle/daffodil.tscn"},
-	{"id": "heitmann", "name": "Ward Heitmann House Museum", "title": "Hong Kong Krunch", "scene": "res://scenes/battle/heitmann.tscn"},
+	{"id": "heitmann", "name": "Lord Hightmein Museum", "title": "Hong Kong Krunch", "scene": "res://scenes/battle/heitmann.tscn"},
 ]
 
 

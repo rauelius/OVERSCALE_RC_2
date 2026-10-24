@@ -1,5 +1,5 @@
 extends Node3D
-## Connecticut Tour, Level 6 (Powder Ridge): the Snowball Effect, the
+## Connecticut Tour, Level 6 (Flurry Ridge): the Snowball Effect, the
 ## level's secret one-time weapon. An enormous snowball rolls off ahead of
 ## the car that let it go and follows the ground: downhill speeds it up and
 ## turns it toward the low side, it leans toward enemy cars near its way,

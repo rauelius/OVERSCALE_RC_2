@@ -13,7 +13,7 @@ extends RefCounted
 ##   (user://basher_career.json);
 ## - a WheelBall song: win a match in its arena (SocManager.progress,
 ##   user://wheelball.json). The arenas not built yet (every WheelBall
-##   song but Trinity Stadium's): any WheelBall win (Claude's call, Oct 17,
+##   song but VIM Stadium's): any WheelBall win (Claude's call, Oct 17,
 ##   so they aren't locked for good; Rauel can change it);
 ## - the main menu song: with the mode itself.
 ## It only reads the other modes' saves; it writes nothing. In the Demo only

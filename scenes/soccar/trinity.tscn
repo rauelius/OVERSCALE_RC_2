@@ -771,7 +771,7 @@ outline_size = 18
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 86, -297.4)
 pixel_size = 0.02
 modulate = Color(0.9, 0.95, 1, 1)
-text = "TRINITY STADIUM"
+text = "VIM STADIUM"
 font_size = 520
 outline_size = 18
 

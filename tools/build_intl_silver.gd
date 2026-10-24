@@ -1,5 +1,5 @@
 extends "res://tools/concept_kit.gd"
-## Track: The International Silver Company (Meriden, CT), from the
+## Track: The Continental Silver Company (Meriden, CT), from the
 ## Connecticut track bible part 3. A factory that never stopped: the rail
 ## yard → the main bay (cranes, a cross belt) → the conveyor floor (a fast
 ## belt one side, a slow one the other) → the press room (three presses in
@@ -25,7 +25,7 @@ const FACTORY := [Vector3(70, 9.1, -100), Vector3(260, 18, 200)]   # x -60..200,
 func _configure() -> void:
 	OUT = "res://scenes/tracks/intl_silver.tscn"
 	TRACK_ID = "intl_silver"
-	TRACK_NAME = "The International Silver Company"
+	TRACK_NAME = "The Continental Silver Company"
 	MUSIC = "silver"
 	KILL_HEIGHT = -10.0
 	GRID_X0 = -240.0
@@ -175,7 +175,7 @@ func _factory() -> void:
 	var c: Vector3 = FACTORY[0]
 	var s: Vector3 = FACTORY[1]
 	# The name, the smokestacks (windows, roofs and the rest: _concept).
-	_label("THE INTERNATIONAL SILVER COMPANY", Vector3(40, 20.2, 1.3), Vector3(0, 0, 1), 300, Color(0.95, 0.9, 0.78), g)
+	_label("THE CONTINENTAL SILVER COMPANY", Vector3(40, 20.2, 1.3), Vector3(0, 0, 1), 300, Color(0.95, 0.9, 0.78), g)
 	_label("EST. 1898  -  MERIDEN, CONN.", Vector3(40, 18.9, 1.3), Vector3(0, 0, 1), 90, Color(0.9, 0.84, 0.7), g)
 	for i in 3:
 		var p := Vector3(-20.0 + i * 45.0, 18.0, -150.0)

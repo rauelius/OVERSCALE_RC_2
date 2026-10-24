@@ -6951,7 +6951,7 @@ outline_size = 18
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 24.4, 0.95)
 pixel_size = 0.02
 modulate = Color(0.85, 0.85, 0.82, 1)
-text = "MERIDEN-WALLINGFORD HOSPITAL"
+text = "MERRY WALL HOSPITAL"
 font_size = 200
 outline_size = 18
 
@@ -13569,7 +13569,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 3, 80)
 [node name="RaceManager" type="Node" parent="." unique_id=1906666327 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
 script = ExtResource("31_ovc8i")
 track_id = "mw_hospital"
-track_name = "Meriden-Wallingford Hospital"
+track_name = "Merry Wall Hospital"
 music_track = "hospital"
 car = NodePath("../Car")
 checkpoints_root = NodePath("../Race/Checkpoints")

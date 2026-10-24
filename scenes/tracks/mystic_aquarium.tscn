@@ -11384,7 +11384,7 @@ mesh = SubResource("BoxMesh_2jvhe")
 [node name="@Label3D@15" type="Label3D" parent="Coast" unique_id=486720929]
 transform = Transform3D(0.058920395, -5.3794658e-05, 0.9982627, 0, 1, 5.3888278e-05, -0.9982627, -3.1751185e-06, 0.058920395, -59.79883, 9.500045, 230.01146)
 pixel_size = 0.02
-text = "MYSTIC AQUARIUM"
+text = "MYTHIC BAY AQUARIUM"
 font_size = 100
 outline_size = 18
 
@@ -11537,7 +11537,7 @@ mesh = SubResource("BoxMesh_vkofv")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -220, 19.5, 20.6)
 pixel_size = 0.02
 modulate = Color(0.1, 0.35, 0.6, 1)
-text = "MYSTIC AQUARIUM"
+text = "MYTHIC BAY AQUARIUM"
 font_size = 260
 outline_size = 18
 
@@ -22074,7 +22074,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 5, -100)
 [node name="RaceManager" type="Node" parent="." unique_id=736761472 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
 script = ExtResource("31_libif")
 track_id = "mystic_aquarium"
-track_name = "Mystic Aquarium"
+track_name = "Mythic Bay Aquarium"
 music_track = "aquarium"
 car = NodePath("../Car")
 checkpoints_root = NodePath("../Race/Checkpoints")

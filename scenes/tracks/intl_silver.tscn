@@ -7174,7 +7174,7 @@ mesh = SubResource("BoxMesh_v34wf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 20.2, 1.3)
 pixel_size = 0.02
 modulate = Color(0.95, 0.9, 0.78, 1)
-text = "THE INTERNATIONAL SILVER COMPANY"
+text = "THE CONTINENTAL SILVER COMPANY"
 font_size = 300
 outline_size = 18
 
@@ -13958,7 +13958,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3, 80)
 [node name="RaceManager" type="Node" parent="." unique_id=1338753050 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
 script = ExtResource("35_jjiir")
 track_id = "intl_silver"
-track_name = "The International Silver Company"
+track_name = "The Continental Silver Company"
 music_track = "silver"
 car = NodePath("../Car")
 checkpoints_root = NodePath("../Race/Checkpoints")

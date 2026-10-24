@@ -1,5 +1,5 @@
 extends "res://tools/build_soccar_trinity.gd"
-## WheelBall arena 08: Mystic Aquarium (Oct 23; Rauel's thumbnail,
+## WheelBall arena 08: Mythic Bay Aquarium (Oct 23; Rauel's thumbnail,
 ## assets/ui/soccar/thumbs/mystic_aquarium.jpg). Calm deep-blue wonder:
 ## Trinity's field in a round hall walled with giant fish tanks: glowing
 ## water, coral and rock, swaying kelp, fish, rays and a whale shark gliding
@@ -14,7 +14,7 @@ const TANK_H := 150.0
 func _configure() -> void:
 	OUT = "res://scenes/soccar/mystic_aquarium.tscn"
 	TRACK_ID = "soccar_mystic_aquarium"
-	TRACK_NAME = "Mystic Aquarium"
+	TRACK_NAME = "Mythic Bay Aquarium"
 	ARENA = true
 	USE_TERRAIN = false
 	SUN = {"color": Color(0.8, 0.9, 1.0), "energy": 0.7, "rot": Vector3(-70, 160, 0)}

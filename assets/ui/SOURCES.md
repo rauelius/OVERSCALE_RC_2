@@ -23,3 +23,26 @@ banners, boost gauge and the mode HUD/item art (marked "to confirm" below).
 | `battle/`, `basher/`, `soccar/` | mode logos, thumbnails, HUD and pickup art (Oct 11–12) | Rauel (to confirm) |
 | `cars/` | garage card pictures | Rendered from the game's car models by `tools/car_thumbs.gd`; ours |
 | `garage_hdri.exr` | garage backdrop | Poly Haven (CC0) |
+
+## Art pack 1 (Oct 24, 2026)
+
+Made by Rauel with ChatGPT, Qwen-Image and Gemini from the art studio chat's
+prompts, cut by Claude; the raw pictures (the AI generation record) are in
+`rauelius/Assets3: overscale-rc/raw/pack-1/` (logged in its `SOURCES.md`).
+Placed by the game chat, Oct 24: new logos are saved under the old track,
+arena and park ids (the game finds logos by id), so they replace the old art.
+
+| File | What | Source |
+|---|---|---|
+| `logos/mystic_aquarium.png` (Mythic Bay Aquarium), `wadsworth_museum.png` (GumsWorth Museum), `mw_hospital.png` (Merry Wall Hospital), `intl_silver.png` (Continental Silver), `meriden_square.png` (The Merry Den Mall), `powder_ridge.png` (Flurry Ridge), `clintons_crossing.png` (Seagull Crossing) | Renamed track logos | Rauel (ChatGPT / Qwen-Image), art pack 1 |
+| `basher/logos/twain.png` (Sam L. Clemens Estate), `basher/logos/mall.png` (The Merry Den Mall) | Basher Park logos | same |
+| `battle/logos/rooftop.png` (Merry Den Mall Rooftop), `powder_ridge.png` (Flurry Ridge), `heitmann.png` (Lord Hightmein Museum) | Battlesville logos | same |
+| `soccar/logos/mystic_aquarium.png` (Mythic Bay Aquarium), `trinity_stadium.png` (VIM Stadium) | WheelBall logos | same |
+| `battle/specials/<special>.png` | The 12 specials' icons | same |
+| `soccar/match/`, `soccar/ai/` | WheelBall match and AI chips | same |
+| `items/slam.png` | Seismic Slam | same |
+| `menu/experiment_mode.png`, `menu/story_mode.png` | Mode logos (Story Mode kept for later) | same |
+| `reactions/talking.jpg`, `smug.jpg`, `worried.jpg`, `angry.jpg`, `laughing.jpg` | Reaction sheets | same |
+| `crowd/crowd_4x4.png`, `decals/car_decals.png`, `decals/graffiti.png`, `tour/state_map.jpg`, `tour/pins/` | Crowd cards, decals, the Tour map and its pins (stored for features to come) | same (the map: Qwen-Image) |
+| `../vfx/explosion_toy_4x4.png`, `../vfx/particles_4x4.png` | The toy explosion (now the game's explosion) and a particle sheet | same |
+| `../icon/overscale_rc_icon_*.png`, `.ico` | The game icon ("RC") | same |

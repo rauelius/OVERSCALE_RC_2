@@ -1,5 +1,5 @@
 extends "res://tools/arena_kit.gd"
-## Battlesville arena 8 (the finale): the Ward Heitmann House Museum, "Hong
+## Battlesville arena 8 (the finale): the Lord Hightmein Museum, "Hong
 ## Kong Krunch" (Rauel's Battlesville doc, arena 8; concept-art direction
 ## A8). A fictional ruined colonial house museum at dusk turning to night:
 ## smoke-darkened white clapboard and black shutters, a burned-out roof,
@@ -151,7 +151,7 @@ var rock: Material
 func _configure() -> void:
 	OUT = "res://scenes/battle/heitmann.tscn"
 	TRACK_ID = "battle_heitmann"
-	TRACK_NAME = "Ward Heitmann House Museum"
+	TRACK_NAME = "Lord Hightmein Museum"
 	ARENA = true
 	USE_TERRAIN = false
 	# Dusk turning to night: the last of the sunset low in the south-west.
@@ -194,7 +194,7 @@ func _features() -> void:
 	_navs(g)
 	parts.flush(_group("Parts", g), _root)
 	_manager("BattleManager", "res://scripts/battle/battle_manager.gd", {
-		"arena_id": "heitmann", "arena_name": "Ward Heitmann House Museum", "arena_title": "Hong Kong Krunch",
+		"arena_id": "heitmann", "arena_name": "Lord Hightmein Museum", "arena_title": "Hong Kong Krunch",
 		"music_track": "casino", "kill_height": -14.0})
 
 
@@ -2127,8 +2127,8 @@ func _driveway(g0: Node) -> void:
 	_vis(-7.6, 7.6, 6.7, 8.3, Z1 - 0.06, Z1 + 0.06, black)
 	_vis(-7.8, 7.8, 8.3, 8.45, Z1 - 0.1, Z1 + 0.1, gold)
 	_vis(-7.8, 7.8, 6.55, 6.7, Z1 - 0.1, Z1 + 0.1, gold)
-	_sign("WARD HEITMANN HOUSE MUSEUM", Vector3(0, 7.5, Z1 - 0.1), Vector3(0, 0, -1), 92, Color(0.95, 0.82, 0.5), g)
-	_sign("WARD HEITMANN HOUSE MUSEUM", Vector3(0, 7.5, Z1 + 0.1), Vector3(0, 0, 1), 92, Color(0.95, 0.82, 0.5), g)
+	_sign("LORD HIGHTMEIN MUSEUM", Vector3(0, 7.5, Z1 - 0.1), Vector3(0, 0, -1), 92, Color(0.95, 0.82, 0.5), g)
+	_sign("LORD HIGHTMEIN MUSEUM", Vector3(0, 7.5, Z1 + 0.1), Vector3(0, 0, 1), 92, Color(0.95, 0.82, 0.5), g)
 	# Foundation planting along the front (dead shrubs, pinned to the wall),
 	# mulch beds round the lawn pieces.
 	for r: Vector2 in [Vector2(-46.0, -41.5), Vector2(-26.0, -15.0), Vector2(15.0, 21.0), Vector2(35.0, 46.0)]:

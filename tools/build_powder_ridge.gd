@@ -1,5 +1,5 @@
 extends "res://tools/concept_kit.gd"
-## Track: Powder Ridge (Middlefield, CT), from the Connecticut track bible
+## Track: Flurry Ridge (Middlefield, CT), from the Connecticut track bible
 ## part 3. The snow and trick course: start by the base lodge → the giant
 ## wooden barrel fires you to the summit → the snowfield and the view →
 ## the banked snow tunnel (ice, collapsed roof) → the half-pipe (pump the
@@ -19,7 +19,7 @@ var arc_targets := {}
 func _configure() -> void:
 	OUT = "res://scenes/tracks/powder_ridge.tscn"
 	TRACK_ID = "powder_ridge"
-	TRACK_NAME = "Powder Ridge"
+	TRACK_NAME = "Flurry Ridge"
 	MUSIC = "powder"
 	KILL_HEIGHT = -15.0
 	GRID_X0 = -320.0
@@ -176,7 +176,7 @@ func _base_area() -> void:
 		_own(_mi("Roof", _box(Vector3(54, 0.8, 19)), roof, Transform3D(Basis(Vector3.RIGHT, s * 0.75), lp + Vector3(0, 13.0, s * 6.6))), g)
 	for i in 6:
 		_own(_mi("Window", _box(Vector3(5.0, 3.2, 0.2)), _mat(Color(1.0, 0.8, 0.45), 0.3, 0.0, 1.4), Transform3D(Basis.IDENTITY, lp + Vector3(-20 + i * 8, 4.0, -13.1))), g)
-	_label("POWDER RIDGE", lp + Vector3(0, 11.0, -13.2), Vector3(0, 0, -1), 260, Color(0.95, 0.3, 0.2), g)
+	_label("FLURRY RIDGE", lp + Vector3(0, 11.0, -13.2), Vector3(0, 0, -1), 260, Color(0.95, 0.3, 0.2), g)
 	# Spectators, ski racks, rentals, snowcats, patrol.
 	for i in 40:
 		var p := Vector3(rng.randf_range(-40, 120), 0.2, rng.randf_range(420, 452))
@@ -234,7 +234,7 @@ func _barrel() -> void:
 	l.set("size", Vector3(14.0, 4.0, 6.0))
 	l.set("color", Color(1.0, 0.6, 0.2))
 	_own(l, g)
-	_label("POWDER RIDGE  SUMMIT EXPRESS", p + Vector3(0, 15.5, 0) - dir * 2.0, -dir, 120, Color(1.0, 0.9, 0.5), g)
+	_label("FLURRY RIDGE  SUMMIT EXPRESS", p + Vector3(0, 15.5, 0) - dir * 2.0, -dir, 120, Color(1.0, 0.9, 0.5), g)
 	_sfx_loop("BarrelHum", "res://assets/sfx/hum_loop.wav", p, -14.0, 20.0, g)
 
 

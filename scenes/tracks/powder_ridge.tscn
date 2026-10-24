@@ -7031,7 +7031,7 @@ mesh = SubResource("BoxMesh_2vny8")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 11.2, 456.8)
 pixel_size = 0.02
 modulate = Color(0.95, 0.3, 0.2, 1)
-text = "POWDER RIDGE"
+text = "FLURRY RIDGE"
 font_size = 260
 outline_size = 18
 
@@ -7791,7 +7791,7 @@ color = Color(1, 0.6, 0.2, 1)
 transform = Transform3D(0.999635, 0, -0.027017258, 0, 1, 0, 0.027017258, 0, 0.999635, -10.0540285, 16.304037, 335.99774)
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.5, 1)
-text = "POWDER RIDGE  SUMMIT EXPRESS"
+text = "FLURRY RIDGE  SUMMIT EXPRESS"
 font_size = 120
 outline_size = 18
 
@@ -14035,7 +14035,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 63, 100)
 [node name="RaceManager" type="Node" parent="." unique_id=1649531302 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
 script = ExtResource("31_ancnr")
 track_id = "powder_ridge"
-track_name = "Powder Ridge"
+track_name = "Flurry Ridge"
 music_track = "powder"
 car = NodePath("../Car")
 checkpoints_root = NodePath("../Race/Checkpoints")

@@ -1,5 +1,5 @@
 extends "res://tools/build_battle_powder_ridge.gd"
-## Connecticut Tour, Level 6: Powder Ridge, "The Drop Zone" (Rauel's CT Tour
+## Connecticut Tour, Level 6: Flurry Ridge, "The Drop Zone" (Rauel's CT Tour
 ## doc, Oct 14; design/battlesville-ct-tour-mode.md). The Battlesville arena
 ## (build_battle_powder_ridge.gd: everything there is here too, except the
 ## pond's ice sheet and the festival bonfire on it) plus:

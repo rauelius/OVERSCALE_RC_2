@@ -1,5 +1,5 @@
 extends "res://tools/basher_kit.gd"
-## Basher Park level 3: Meriden Square Mall (Rauel's design doc, level 3;
+## Basher Park level 3: The Merry Den Mall (Rauel's design doc, level 3;
 ## concept B3). The mall at closing time under its glass roof pyramids,
 ## built as one two-level ring round a long atrium:
 ##   - the cinema balcony (the start, raised, north-west) with its marquee
@@ -88,7 +88,7 @@ func _configure() -> void:
 	EDGE_RAILS = true
 	OUT = "res://scenes/basher/mall.tscn"
 	TRACK_ID = "basher_mall"
-	TRACK_NAME = "Meriden Square Mall"
+	TRACK_NAME = "The Merry Den Mall"
 	ARENA = true
 	USE_TERRAIN = false
 	# The last sun of the day from the west-south-west, low through the
@@ -173,7 +173,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-104, BAL + 0.6, -41))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "mall", "bounds_polygon": PackedVector2Array([Vector2(-135, -115), Vector2(145, -115), Vector2(145, 185), Vector2(-135, 185)]), "level_name": "Meriden Square Mall", "target_score": 20000,
+		"level_id": "mall", "bounds_polygon": PackedVector2Array([Vector2(-135, -115), Vector2(145, -115), Vector2(145, 185), Vector2(-135, 185)]), "level_name": "The Merry Den Mall", "target_score": 20000,
 		"music_track": "mall", "start_path": NodePath("../Start"), "kill_height": -20.0,
 		"has_signature": true, "signature_name": "CENTRAL PLANTER RIM"})
 

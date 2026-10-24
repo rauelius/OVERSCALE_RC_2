@@ -1,5 +1,5 @@
 extends "res://tools/concept_kit.gd"
-## WheelBall (was Soc-Car) arena 01: Trinity Stadium (Rauel's Soc-Car design doc, Oct 9).
+## WheelBall (was Soc-Car) arena 01: VIM Stadium (Rauel's Soc-Car design doc, Oct 9).
 ## The shared field (SocField: the floor, the curved floor-to-wall fillet,
 ## rounded corners, the walls and ceiling, two identical goals, each with a
 ## 3-point mouth in the wall above it: SocField) on a raised
@@ -39,7 +39,7 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 func _configure() -> void:
 	OUT = "res://scenes/soccar/trinity.tscn"
 	TRACK_ID = "soccar_trinity"
-	TRACK_NAME = "Trinity Stadium"
+	TRACK_NAME = "VIM Stadium"
 	ARENA = true
 	USE_TERRAIN = false
 	SUN = {"color": Color(1.0, 0.97, 0.92), "energy": 1.2, "rot": Vector3(-62, 140, 0)}

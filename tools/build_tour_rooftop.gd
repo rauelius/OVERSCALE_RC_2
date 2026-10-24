@@ -1,5 +1,5 @@
 extends "res://tools/build_battle_rooftop.gd"
-## Connecticut Tour, Level 1: Meriden Square Rooftop, "Condemned" (Rauel's
+## Connecticut Tour, Level 1: Merry Den Mall Rooftop, "Condemned" (Rauel's
 ## CT Tour doc, Oct 14; design/battlesville-ct-tour-mode.md). The Battlesville
 ## arena (build_battle_rooftop.gd: everything there is here too) plus:
 ##   the mall under the roof: its upper level (the concourse), with a
@@ -620,7 +620,7 @@ func _sign(g0: Node) -> void:
 	sb.add_child(_mi("Trim", _box(Vector3(18.2, 0.25, 0.6)), _mat(Color(0.95, 0.3, 0.15), 0.4, 0.0, 1.5), Transform3D(Basis.IDENTITY, Vector3(0, 5.0, 0))))
 	var l := Label3D.new()
 	l.name = "Letters"
-	l.text = "MERIDEN SQUARE"
+	l.text = "MERRY DEN MALL"
 	l.font_size = 220
 	l.pixel_size = 0.0115
 	l.outline_size = 0

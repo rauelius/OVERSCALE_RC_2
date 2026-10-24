@@ -1,5 +1,5 @@
 extends "res://tools/arena_kit.gd"
-## Battlesville arena 1: Meriden Square Mall, "Condemned" (Rauel's
+## Battlesville arena 1: The Merry Den Mall, "Condemned" (Rauel's
 ## Battlesville doc, Oct 8). The condemned mall roof under an overcast sky:
 ##   the main deck (the open central battle lane, a weapon island)
 ##   west and east parking flanks (islands, light poles, speed bumps,
@@ -40,7 +40,7 @@ var rust: Material
 func _configure() -> void:
 	OUT = "res://scenes/battle/rooftop.tscn"
 	TRACK_ID = "battle_rooftop"
-	TRACK_NAME = "Meriden Square Rooftop"
+	TRACK_NAME = "Merry Den Mall Rooftop"
 	ARENA = true
 	USE_TERRAIN = false
 	SUN = {"color": Color(0.92, 0.94, 1.0), "energy": 0.8, "rot": Vector3(-50, 200, 0)}
@@ -84,7 +84,7 @@ func _features() -> void:
 			c.owner = _root
 			(c as Node3D).transform = Transform3D(t.basis, t.origin * K)
 	_manager("BattleManager", "res://scripts/battle/battle_manager.gd", {
-		"arena_id": "rooftop", "arena_name": "Meriden Square Rooftop", "arena_title": "Condemned",
+		"arena_id": "rooftop", "arena_name": "Merry Den Mall Rooftop", "arena_title": "Condemned",
 		"music_track": "mall", "kill_height": -9.0 * K})
 
 

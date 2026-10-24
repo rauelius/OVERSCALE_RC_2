@@ -155,7 +155,7 @@ func _configure() -> void:
 	EDGE_RAILS = true
 	OUT = "res://scenes/basher/twain.tscn"
 	TRACK_ID = "basher_twain"
-	TRACK_NAME = "Mark Twain Manor"
+	TRACK_NAME = "Sam L. Clemens Estate"
 	ARENA = true
 	USE_TERRAIN = false
 	# Magic hour: the sun low in the west-south-west, on the front of the
@@ -198,7 +198,7 @@ func _features() -> void:
 	start.transform = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-138, 0.6, 0))
 	_own(start, _root)
 	_manager("StuntManager", "res://scripts/stunt/stunt_manager.gd", {
-		"level_id": "twain", "bounds_polygon": PackedVector2Array([Vector2(-150, -125), Vector2(140, -125), Vector2(140, 112), Vector2(-150, 112)]), "level_name": "Mark Twain Manor", "target_score": 50000,
+		"level_id": "twain", "bounds_polygon": PackedVector2Array([Vector2(-150, -125), Vector2(140, -125), Vector2(140, 112), Vector2(-150, 112)]), "level_name": "Sam L. Clemens Estate", "target_score": 50000,
 		"music_track": "wadsworth", "start_path": NodePath("../Start"), "kill_height": -15.0,
 		"has_signature": true, "signature_name": "FRONT PORCH RAILING"})
 
@@ -882,7 +882,7 @@ func _lawn(g0: Node) -> void:
 		_solid_cyl("SignPost", 0.3, 5.0, sp + Vector3(k, 2.5, 0), m_wood, g)
 	_pb(sp + Vector3(0, 3.6, 0), Vector3(10.6, 2.6, 0.4), m_black)
 	_pb(sp + Vector3(0, 3.6, 0.1), Vector3(10.0, 2.2, 0.4), _mat(Color(0.12, 0.28, 0.2), 0.6))
-	_label("THE MARK TWAIN HOUSE", sp + Vector3(0, 4.1, 0.35), Vector3(0, 0, 1), 64, Color(0.98, 0.85, 0.5), g)
+	_label("THE SAM L. CLEMENS ESTATE", sp + Vector3(0, 4.1, 0.35), Vector3(0, 0, 1), 64, Color(0.98, 0.85, 0.5), g)
 	_label("AND MUSEUM", sp + Vector3(0, 3.1, 0.35), Vector3(0, 0, 1), 52, Color(0.98, 0.85, 0.5), g)
 	_recovery("RecoverLawn", Vector3(-124, 0, 0), -PI * 0.5, g)
 
@@ -930,7 +930,7 @@ func _statue(g0: Node) -> void:
 	_pb(c + Vector3(0, ph + 0.15, 0), Vector3(12.8, 0.3, 12.8), m_stone)
 	for s: float in [-1.0, 1.0]:
 		_pb(c + Vector3(s * 6.05, 3.7, 0), Vector3(0.12, 0.3, 6.4), m_bronze)
-		_label("MARK TWAIN", c + Vector3(0, 4.6, s * 6.06), Vector3(0, 0, s), 90, Color(0.86, 0.7, 0.4), g)
+		_label("SAM L. CLEMENS", c + Vector3(0, 4.6, s * 6.06), Vector3(0, 0, s), 90, Color(0.86, 0.7, 0.4), g)
 	_own(_mi("RecessLight", _box(Vector3(0.3, 0.3, 5.0)), m_lamp, Transform3D(Basis.IDENTITY, c + Vector3(0, 3.4, 0))), g)
 	# The narrow ramp up the back (east side) onto the pedestal.
 	_kicker("PedestalRamp", c + Vector3(0, 0, -20), PI, 14.0, 3.6, ph, m_stone, g, 0.0, "concrete")
@@ -1101,7 +1101,7 @@ func _porch(g0: Node) -> void:
 	for s: float in [-1.0, 1.0]:
 		_solid_cyl("ArchPost", 0.3, UF - deck, Vector3(xr, (deck + UF) * 0.5, s * 7.6), m_cream, g)
 	_pb(Vector3(xr - 0.05, 8.4, 0), Vector3(0.25, 1.5, 9.0), m_black)
-	_label("MARK TWAIN", Vector3(xr - 0.25, 8.4, 0), Vector3(-1, 0, 0), 120, Color(0.98, 0.82, 0.4), g)
+	_label("SAM L. CLEMENS", Vector3(xr - 0.25, 8.4, 0), Vector3(-1, 0, 0), 120, Color(0.98, 0.82, 0.4), g)
 	for s: float in [-1.0, 1.0]:
 		for k in 3:
 			_part(_cyl(0.03, 1.4, -1.0, 4), m_iron, Transform3D(Basis.IDENTITY, Vector3(xr - 0.05, 9.6, s * (1.5 + float(k) * 1.4))))
@@ -1645,7 +1645,7 @@ func _south_rooms(g0: Node) -> void:
 		_part(_cyl(0.32, 4.4, -1.0, 10), m_black, Transform3D(Basis.IDENTITY, rb + Vector3(1.6, 6.2, s * 0.8)))
 		_part(_cyl(0.5, 0.3, 0.3, 10), m_gold, Transform3D(Basis.IDENTITY, rb + Vector3(1.6, 8.5, s * 0.8)))
 	_part(_cyl(1.6, 2.6, -1.0, 14), m_verm, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), rb + Vector3(6.2, 2.6, 0)))
-	_label("MARK TWAIN", rb + Vector3(0, 3.2, 1.55), Vector3(0, 0, 1), 36, Color(0.15, 0.12, 0.1), g)
+	_label("SAM L. CLEMENS", rb + Vector3(0, 3.2, 1.55), Vector3(0, 0, 1), 36, Color(0.15, 0.12, 0.1), g)
 	_bookcase(Vector3(pb - 0.6, UF, 16.0), Vector3(pb - 0.6, UF, 37.6), Vector3(-1, 0, 0), CEIL - 2.0)
 	_light("BilliardLamp", Vector3(-32, UF + 7.0, 25.0), Color(1.0, 0.82, 0.55), 1.6, 26.0, g)
 	_pb(Vector3(-32, UF + 6.5, 25.0), Vector3(10.0, 0.5, 2.2), m_lamp)

@@ -1,5 +1,5 @@
 extends Area3D
-## Connecticut Tour, Level 6 (Powder Ridge): the level's own one-time finds
+## Connecticut Tour, Level 6 (Flurry Ridge): the level's own one-time finds
 ## for you (the AI drives past them), the ones TourItem doesn't have:
 ##   "absolute_zero"  the secret weapon: every enemy frozen for 12 s
 ##   "snowball"       the secret weapon: the Snowball Effect

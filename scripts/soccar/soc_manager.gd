@@ -36,7 +36,7 @@ static var team_size := 1
 static var practice := false
 static var skill := 0.6
 
-@export var arena_name := "Trinity Stadium"
+@export var arena_name := "VIM Stadium"
 @export var music_track := "stadium"
 @export var match_seconds := 300.0
 
@@ -167,7 +167,7 @@ func _setup() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The arena's own song (Rauel's Soc-Car list), by its name in snake case.
-		var own := "sc_" + arena_name.to_lower().replace("'", "").replace(" ", "_")
+		var own := "sc_" + arena_id_of(arena_name)
 		music.play_track(own if music.TRACKS.has(own) else music_track)
 	hud.message("WHEELBALL", arena_name, PRUI.AMBER, 2.0)
 	_kickoff(true)
@@ -767,7 +767,13 @@ func _end_match() -> void:
 const SAVE := "user://wheelball.json"
 
 
+## (Oct 24, Rauel's renames: the arenas keep their old ids, for saves,
+## songs and art.)
+const RENAMED := {"VIM Stadium": "trinity_stadium", "Mythic Bay Aquarium": "mystic_aquarium"}
+
 static func arena_id_of(arena: String) -> String:
+	if RENAMED.has(arena):
+		return RENAMED[arena]
 	return arena.to_lower().replace("'", "").replace(" ", "_")
 
 

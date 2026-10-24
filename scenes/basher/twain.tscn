@@ -18545,7 +18545,7 @@ mesh = SubResource("CylinderMesh_vrut3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -127, 4.1, -16.15)
 pixel_size = 0.02
 modulate = Color(0.98, 0.85, 0.5, 1)
-text = "THE MARK TWAIN HOUSE"
+text = "THE SAM L. CLEMENS ESTATE"
 font_size = 64
 outline_size = 18
 
@@ -19368,7 +19368,7 @@ mesh = SubResource("BoxMesh_rvpta")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -104, 4.6, 29.94)
 pixel_size = 0.02
 modulate = Color(0.86, 0.7, 0.4, 1)
-text = "MARK TWAIN"
+text = "SAM L. CLEMENS"
 font_size = 90
 outline_size = 18
 
@@ -19376,7 +19376,7 @@ outline_size = 18
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 4.6, 42.06)
 pixel_size = 0.02
 modulate = Color(0.86, 0.7, 0.4, 1)
-text = "MARK TWAIN"
+text = "SAM L. CLEMENS"
 font_size = 90
 outline_size = 18
 
@@ -20048,7 +20048,7 @@ mesh = SubResource("CylinderMesh_puges")
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -63.85, 8.4, 0)
 pixel_size = 0.02
 modulate = Color(0.98, 0.82, 0.4, 1)
-text = "MARK TWAIN"
+text = "SAM L. CLEMENS"
 font_size = 120
 outline_size = 18
 
@@ -22643,7 +22643,7 @@ mesh = SubResource("BoxMesh_m8517")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 17.2, 21.55)
 pixel_size = 0.02
 modulate = Color(0.15, 0.12, 0.1, 1)
-text = "MARK TWAIN"
+text = "SAM L. CLEMENS"
 font_size = 36
 outline_size = 18
 
@@ -30815,7 +30815,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -138
 [node name="StuntManager" type="Node3D" parent="." unique_id=190829372]
 script = ExtResource("22_ripn4")
 level_id = "twain"
-level_name = "Mark Twain Manor"
+level_name = "Sam L. Clemens Estate"
 target_score = 50000
 music_track = "wadsworth"
 has_signature = true

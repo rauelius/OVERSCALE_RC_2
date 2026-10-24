@@ -127,7 +127,7 @@ func _race() -> void:
 		_box(Vector3(0.3, 6.0, 0.3), Color(0.3, 0.3, 0.32), start + Vector3(s * 3.6, 3.0, 0))
 	_box(Vector3(7.6, 1.2, 0.2), Color(0.95, 0.45, 0.07), start + Vector3(0, 6.2, 0), 0.6)
 	var l := Label3D.new()
-	l.text = "MERIDEN SQUARE RC GRAND PRIX"
+	l.text = "MERRY DEN MALL RC GRAND PRIX"
 	l.font_size = 96
 	l.pixel_size = 0.009
 	l.position = start + Vector3(0, 6.2, 0.15)

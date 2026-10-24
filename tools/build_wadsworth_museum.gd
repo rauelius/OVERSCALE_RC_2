@@ -1,5 +1,5 @@
 extends "res://tools/concept_kit.gd"
-## Track: Wadsworth Museum of Art (Hartford, CT), from the Connecticut
+## Track: GumsWorth Museum of Art (Hartford, CT), from the Connecticut
 ## track bible part 2. It starts as an elegant indoor course and then
 ## leaves physical reality. The Gothic front → the slick marble Grand Hall
 ## → the European galleries (doorway chicanes, rolling display partitions)
@@ -41,7 +41,7 @@ var portal_out: Transform3D
 func _configure() -> void:
 	OUT = "res://scenes/tracks/wadsworth_museum.tscn"
 	TRACK_ID = "wadsworth_museum"
-	TRACK_NAME = "Wadsworth Museum of Art"
+	TRACK_NAME = "GumsWorth Museum of Art"
 	MUSIC = "wadsworth"
 	KILL_HEIGHT = V - 220.0
 	GRID_X0 = -320.0
@@ -235,7 +235,7 @@ func _facade() -> void:
 		pr.size = Vector3(4.0, 3.0, 0.4)
 		_own(_mi("Arch%d" % i, pr, _mat(Color(0.25, 0.3, 0.4), 0.3, 0.3), Transform3D(Basis.IDENTITY, Vector3(x, 12.5, 21.0))), g)
 		_own(_mi("Window%d" % i, _box(Vector3(4.0, 7.0, 0.3)), _mat(Color(0.25, 0.3, 0.4), 0.3, 0.3, 0.2), Transform3D(Basis.IDENTITY, Vector3(x, 7.5, 21.0))), g)
-	_label("WADSWORTH ATHENEUM", Vector3(c.x, 17.5, 21.2), Vector3(0, 0, 1), 200, Color(0.25, 0.22, 0.2), g)
+	_label("GUMSWORTH MUSEUM OF ART", Vector3(c.x, 17.5, 21.2), Vector3(0, 0, 1), 200, Color(0.25, 0.22, 0.2), g)
 	# Banners, steps, the plaza and its fountain.
 	for x in [-10.0, 18.0]:
 		_own(_mi("Banner", _box(Vector3(3, 9, 0.1)), _mat(Color(0.65, 0.12, 0.15)), Transform3D(Basis.IDENTITY, Vector3(x, 10, 21.3))), g)
@@ -243,7 +243,7 @@ func _facade() -> void:
 	_own(_mi("FountainWater", _cyl(5.4, 0.1, -1.0, 24), _mat(Color(0.4, 0.6, 0.75, 0.8), 0.05), Transform3D(Basis.IDENTITY, Vector3(-30, 1.05, 70))), g)
 	var sf := _frame(_nd("start"))
 	_own(_mi("StartBanner", _box(Vector3(20, 1.4, 0.3)), _mat(Color(0.2, 0.15, 0.12)), Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 7, 0))), g)
-	_label("WADSWORTH", (sf[0] as Vector3) + Vector3(0, 7, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(0.95, 0.85, 0.55), g)
+	_label("GUMSWORTH", (sf[0] as Vector3) + Vector3(0, 7, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(0.95, 0.85, 0.55), g)
 	for s2: float in [-1.0, 1.0]:
 		_own(_mi("BannerPost", _cyl(0.3, 7.5), _stone(), Transform3D(Basis.IDENTITY, (sf[0] as Vector3) + (sf[2] as Vector3) * s2 * 10.0 + Vector3(0, 3.7, 0))), g)
 

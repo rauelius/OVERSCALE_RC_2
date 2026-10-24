@@ -38,6 +38,9 @@ var _meters: Control
 var _weapons: Control
 var _weapon_icon: TextureRect
 var _icons := {}
+## (Oct 24, art pack 1) The special's own icon, once the driver is known:
+## assets/ui/battle/specials/<its name>.png ("HONEY BEE" -> honey_bee).
+var _special_orb: TextureRect
 var _radar: BattleRadar
 var _target: Control
 var _target_name: Label
@@ -153,6 +156,7 @@ func _ready() -> void:
 	_weapons.add_child(_weapon_icon)
 	if _icons.has("special"):
 		var orb := TextureRect.new()
+		_special_orb = orb
 		orb.texture = _icons["special"]
 		orb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		orb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -234,6 +238,13 @@ func watch(r: BattleRig) -> void:
 		rig.damaged.connect(_on_damaged)
 		rig.wrecked_by.connect(_on_wrecked)
 		rig.picked_up.connect(_on_picked_up)
+	if _special_orb and rig and rig.car:
+		var sp_name := BattleSpecials.name_of(rig.car.driver_id).to_lower().replace("-", "_").replace(" ", "_")
+		var sp_p := "res://assets/ui/battle/specials/%s.png" % sp_name
+		if sp_name != "" and ResourceLoader.exists(sp_p):
+			_special_orb.texture = load(sp_p)
+			_special_orb.position = Vector2(326, -6)
+			_special_orb.size = Vector2(44, 44)
 	if face and rig and rig.car:
 		face.set_character(rig.car.driver_id)
 		if rig.wrecked:

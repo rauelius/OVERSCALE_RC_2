@@ -1,5 +1,5 @@
 extends Node3D
-## Powder Ridge's snowfall (Oct 11, Rauel): light from the start, then
+## Flurry Ridge's snowfall (Oct 11, Rauel): light from the start, then
 ## after 1:22 it gets heavier and heavier, thicker the longer the round
 ## goes. A box of falling flakes kept over the active camera (the flakes
 ## themselves stay in the world, so driving through them reads as speed).

@@ -14996,7 +14996,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.5, 71.9)
 pixel_size = 0.02
 double_sided = false
 modulate = Color(0.95, 0.82, 0.5, 1)
-text = "WARD HEITMANN HOUSE MUSEUM"
+text = "LORD HIGHTMEIN MUSEUM"
 font_size = 92
 outline_size = 18
 
@@ -15005,7 +15005,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 72.1)
 pixel_size = 0.02
 double_sided = false
 modulate = Color(0.95, 0.82, 0.5, 1)
-text = "WARD HEITMANN HOUSE MUSEUM"
+text = "LORD HIGHTMEIN MUSEUM"
 font_size = 92
 outline_size = 18
 
@@ -20963,7 +20963,7 @@ data = PackedFloat32Array(1, 0, 0, -160, 0, 1, 0, 7.2, 0, 0, 1, 77.6, 1, 0, 0, -
 [node name="BattleManager" type="Node3D" parent="." unique_id=1319430295]
 script = ExtResource("33_8smya")
 arena_id = "heitmann"
-arena_name = "Ward Heitmann House Museum"
+arena_name = "Lord Hightmein Museum"
 arena_title = "Hong Kong Krunch"
 music_track = "casino"
 kill_height = -14.0

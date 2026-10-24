@@ -17,8 +17,8 @@ run/main_scene="res://scenes/intro.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
-config/icon="res://assets/icon/pocket_racing_icon_512.png"
-config/windows_native_icon="res://assets/icon/pocket_racing_icon.ico"
+config/icon="res://assets/icon/overscale_rc_icon_512.png"
+config/windows_native_icon="res://assets/icon/overscale_rc_icon.ico"
 
 [autoload]
 

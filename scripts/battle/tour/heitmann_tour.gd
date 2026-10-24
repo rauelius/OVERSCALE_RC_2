@@ -1,5 +1,5 @@
 extends Node
-## Connecticut Tour, Level 8: Ward Heitmann House Museum, "Hong Kong Krunch"
+## Connecticut Tour, Level 8: Lord Hightmein Museum, "Hong Kong Krunch"
 ## (scene scenes/battle/tour/heitmann.tscn, built by
 ## tools/build_tour_heitmann.gd; the doc's Level 8 "Height of Power"). The
 ## level's secrets and events; the TourDirector runs the fight (the 12 cars,

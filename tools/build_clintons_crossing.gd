@@ -1,5 +1,5 @@
 extends "res://tools/track_kit.gd"
-## Track: Clinton's Crossing (Clinton, CT), from the Connecticut track bible
+## Track: Seagull Crossing (Clinton, CT), from the Connecticut track bible
 ## part 3. The relaxed momentum course: through the town centre past the
 ## green → the shoreline road's long flowing curves along the seawall →
 ## the outlet parking loop (the nearest it gets to technical) → the narrow,
@@ -18,7 +18,7 @@ const BASIN := Rect2(-262, -40, 76, 200)     # the harbour basin (x -262..-186)
 func _configure() -> void:
 	OUT = "res://scenes/tracks/clintons_crossing.tscn"
 	TRACK_ID = "clintons_crossing"
-	TRACK_NAME = "Clinton's Crossing"
+	TRACK_NAME = "Seagull Crossing"
 	MUSIC = "clinton"
 	KILL_HEIGHT = -10.0
 	GRID_X0 = -320.0

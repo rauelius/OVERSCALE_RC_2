@@ -57,7 +57,7 @@ const PARKS := [
 		"tiers": [5000, 15000], "objects": "", "object_count": 0, "signature": false},
 	{"id": "high_school", "name": "Meriden Spartans High School", "scene": "res://scenes/basher/high_school.tscn",
 		"tiers": [7500, 15000], "objects": "LUNCH TABLE SLIDES", "object_count": 5, "signature": false},
-	{"id": "mall", "name": "Meriden Square Mall", "scene": "res://scenes/basher/mall.tscn",
+	{"id": "mall", "name": "The Merry Den Mall", "scene": "res://scenes/basher/mall.tscn",
 		"tiers": [10000, 20000], "objects": "DIRECTORIES", "object_count": 5, "signature": true},
 	{"id": "meriden_skatepark", "name": "Meriden Skatepark", "scene": "res://scenes/basher/meriden_skatepark.tscn",
 		"tiers": [15000, 30000], "objects": "", "object_count": 0, "signature": false,
@@ -71,7 +71,7 @@ const PARKS := [
 		"competition": true, "medals": [20000, 35000, 50000]},
 	{"id": "orange", "name": "Orange Oval", "scene": "res://scenes/basher/orange.tscn",
 		"tiers": [25000, 50000], "objects": "COP CARS", "object_count": 5, "signature": true},
-	{"id": "twain", "name": "Mark Twain Manor", "scene": "res://scenes/basher/twain.tscn",
+	{"id": "twain", "name": "Sam L. Clemens Estate", "scene": "res://scenes/basher/twain.tscn",
 		"tiers": [35000, 60000], "objects": "", "object_count": 0, "signature": false,
 		"competition": true, "medals": [30000, 50000, 70000]},
 ]

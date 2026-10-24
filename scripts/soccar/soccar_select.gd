@@ -6,12 +6,12 @@ extends ModeSelect
 ## chosen before this.
 
 const ARENAS := [
-	["Trinity Stadium", "res://scenes/soccar/trinity.tscn"],
+	["VIM Stadium", "res://scenes/soccar/trinity.tscn"],
 	["Butternut Hollow Park", "res://scenes/soccar/butternut_hollow_park.tscn"], ["Spartan's Field", "res://scenes/soccar/spartans_field.tscn"],
 	["Middletown Industrial", "res://scenes/soccar/middletown_industrial.tscn"],
 	["Cresponia Coliseum", "res://scenes/soccar/cresponia_coliseum.tscn"], ["Neo Canada", "res://scenes/soccar/neo_canada.tscn"],
 	["Meriden Transfer Station", "res://scenes/soccar/meriden_transfer_station.tscn"],
-	["Mystic Aquarium", "res://scenes/soccar/mystic_aquarium.tscn"], ["VanDrek Observatory", "res://scenes/soccar/vandrek_observatory.tscn"],
+	["Mythic Bay Aquarium", "res://scenes/soccar/mystic_aquarium.tscn"], ["VanDrek Observatory", "res://scenes/soccar/vandrek_observatory.tscn"],
 	["Wallingford Farm", "res://scenes/soccar/wallingford_farm.tscn"], ["Secret Temple", "res://scenes/soccar/secret_temple.tscn"],
 	["East Haven Beaches", "res://scenes/soccar/east_haven_beaches.tscn"],
 ]
@@ -33,7 +33,7 @@ func setup() -> void:
 			_skill_i = i
 	SocManager.skill = float(SKILLS[_skill_i][1])
 	for a: Array in ARENAS:
-		var id := str(a[0]).to_lower().replace("'", "").replace(" ", "_")
+		var id := SocManager.arena_id_of(str(a[0]))
 		var song := String(Music.CREDITS.get("sc_" + id, "")).trim_prefix("Music: ")
 		entries.append({"id": id, "name": a[0], "sub": "ARENA", "scene": a[1],
 			"info": "Five minutes, overtime on a tie.\n%s" % song})

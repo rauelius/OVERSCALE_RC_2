@@ -1,5 +1,5 @@
 extends "res://tools/track_kit.gd"
-## Track: Mystic Aquarium (Mystic, CT), from the Connecticut track bible
+## Track: Mythic Bay Aquarium (Mystic, CT), from the Connecticut track bible
 ## part 2. A flowing, beautiful one. Across the river mouth and along the
 ## coast road → in at the aquarium's service gate → the blue main hall
 ## (tanks either side, rippling light on the floor) → the underwater tunnel
@@ -24,7 +24,7 @@ var leaf: Node3D
 func _configure() -> void:
 	OUT = "res://scenes/tracks/mystic_aquarium.tscn"
 	TRACK_ID = "mystic_aquarium"
-	TRACK_NAME = "Mystic Aquarium"
+	TRACK_NAME = "Mythic Bay Aquarium"
 	MUSIC = "aquarium"
 	KILL_HEIGHT = -10.0
 	GRID_X0 = -360.0
@@ -324,7 +324,7 @@ func _coast() -> void:
 		_boat(bp, rng.randf() * TAU, g, i)
 	var sf := _frame(_nd("start"))
 	_own(_mi("StartBanner", _box(Vector3(24, 1.4, 0.3)), _mat(Color(0.1, 0.3, 0.5)), Transform3D(Basis.looking_at(sf[1], Vector3.UP), (sf[0] as Vector3) + Vector3(0, 7, 0))), g)
-	_label("MYSTIC AQUARIUM", (sf[0] as Vector3) + Vector3(0, 7, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(1, 1, 1), g)
+	_label("MYTHIC BAY AQUARIUM", (sf[0] as Vector3) + Vector3(0, 7, 0) - (sf[1] as Vector3) * 0.2, -(sf[1] as Vector3), 100, Color(1, 1, 1), g)
 	for s: float in [-1.0, 1.0]:
 		_own(_mi("BannerPost", _cyl(0.3, 7.5), _mat(Color(0.85, 0.85, 0.88)), Transform3D(Basis.IDENTITY, (sf[0] as Vector3) + (sf[2] as Vector3) * s * 12.0 + Vector3(0, 3.7, 0))), g)
 
@@ -349,7 +349,7 @@ func _aquarium() -> void:
 	var c: Vector3 = AQUARIUM[0]
 	var s: Vector3 = AQUARIUM[1]
 	# Outside: the murals and the sign, ticket booths, landscaping.
-	_label("MYSTIC AQUARIUM", Vector3(c.x, 19.5, c.z + s.z * 0.5 + 0.6), Vector3(0, 0, 1), 260, Color(0.1, 0.35, 0.6), g)
+	_label("MYTHIC BAY AQUARIUM", Vector3(c.x, 19.5, c.z + s.z * 0.5 + 0.6), Vector3(0, 0, 1), 260, Color(0.1, 0.35, 0.6), g)
 	for i in 4:
 		var mxf := Transform3D(Basis.IDENTITY, Vector3(c.x - 45.0 + i * 30.0, 9.5, c.z + s.z * 0.5 + 0.15))
 		if not _box_clear(mxf, Vector3(18, 8, 0.2), 1.0):

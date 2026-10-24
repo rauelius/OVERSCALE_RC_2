@@ -1,5 +1,5 @@
 extends StaticBody3D
-## Connecticut Tour, Level 6 (Powder Ridge): one breakable piece of the
+## Connecticut Tour, Level 6 (Flurry Ridge): one breakable piece of the
 ## Frozen Basin's ice: a tile, a bridge, a large platform (the centre never
 ## goes). Built by tools/build_tour_powder_ridge.gd, run by
 ## powder_ridge_tour.gd (which picks the scripted collapses and wrecks cars

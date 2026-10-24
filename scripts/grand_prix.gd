@@ -2,7 +2,7 @@ class_name GrandPrix
 extends RefCounted
 ## Grand Prix mode (Rauel's design, Oct 7): five cups of five tracks, each
 ## cup harder than the last, every track used once. Inside a cup the easier
-## tracks come first. Elite always ends at the Wadsworth Museum.
+## tracks come first. Elite always ends at the GumsWorth Museum.
 ##
 ## A Grand Prix field is 10 drivers: you plus 9 of the other 11. Six of
 ## them are real rivals (full pace); the other three are a step slower. One rival is
@@ -25,7 +25,7 @@ const CUPS := [
 	{"id": "champion", "name": "Champion Cup", "tracks": ["hubbard_park", "greenwich_pantheon", "elm_city_spiral", "cheshire_cliffs", "gillette_castle"],
 		"blurb": "No easy tracks left: long, high and dangerous."},
 	{"id": "elite", "name": "Elite Cup", "tracks": ["dudleytown", "mw_hospital", "falcon_field", "i84_waterbury", "wadsworth_museum"],
-		"blurb": "The hardest five, ending in the Wadsworth Museum's void."},
+		"blurb": "The hardest five, ending in the GumsWorth Museum's void."},
 ]
 const POINTS := [15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 ## AI racers who race flat out (the nemesis among them); the rest are

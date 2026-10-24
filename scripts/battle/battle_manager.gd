@@ -11,7 +11,7 @@ extends Node3D
 ## Built into each arena scene by its builder.
 
 @export var arena_id := "rooftop"
-@export var arena_name := "Meriden Square Rooftop"   # (arena 1 uses the default; renamed Oct 11)
+@export var arena_name := "Merry Den Mall Rooftop"   # (arena 1 uses the default; renamed Oct 11)
 @export var arena_title := "Condemned"
 @export var music_track := "mall"
 @export var kill_height := -10.0

@@ -1,7 +1,7 @@
 extends "res://tools/arena_kit.gd"
 ## Helpers for the concept-art restyles (M7c): small parts batched into
 ## MultiMeshes, ropes and beams, stone-block materials, granite rocks.
-## (Captain Kidd, Powder Ridge; City Hall and Meriden Square have their own
+## (Captain Kidd, Flurry Ridge; City Hall and Meriden Square have their own
 ## copies of the batching.)
 
 var _parts := {}

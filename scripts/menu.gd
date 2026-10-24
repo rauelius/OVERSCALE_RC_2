@@ -179,7 +179,7 @@ func _main() -> void:
 		_add("Experiment Mode", func():
 			_last_main = xi
 			OWWorld.next_scale = "story"
-			get_tree().change_scene_to_file("res://scenes/openworld/ct_world.tscn"), _col)
+			get_tree().change_scene_to_file("res://scenes/openworld/ct_world.tscn"), _col, true, "experiment_mode")
 	var gi := _buttons.size()   # (where Garage is: after Music Mode when it's there)
 	_add("Garage", func(): _sub("garage", gi), _col)
 	# (Records and Credits are in Settings since Oct 18.)

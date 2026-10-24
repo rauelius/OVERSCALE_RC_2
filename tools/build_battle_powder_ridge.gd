@@ -1,5 +1,5 @@
 extends "res://tools/concept_kit.gd"
-## Battlesville arena 6: Powder Ridge, "The Drop Zone" (Rauel's Battlesville
+## Battlesville arena 6: Flurry Ridge, "The Drop Zone" (Rauel's Battlesville
 ## doc, arena 6; concept-art direction A6). A ruined ski hill after a winter
 ## storm; the mountain falls from the summit in the west (x -190) to the
 ## base in the east (x 150), z south:
@@ -88,7 +88,7 @@ var timber: Array = []
 func _configure() -> void:
 	OUT = "res://scenes/battle/powder_ridge.tscn"
 	TRACK_ID = "battle_powder_ridge"
-	TRACK_NAME = "Powder Ridge"
+	TRACK_NAME = "Flurry Ridge"
 	ARENA = true
 	USE_TERRAIN = true
 	HORIZON = false
@@ -678,7 +678,7 @@ func _features() -> void:
 	_scatter("SnowPines", _pine_mesh(), _vertex_color_mat(0.9), _pine_xf, _pine_col, g)
 	_flush_parts(g)
 	_manager("BattleManager", "res://scripts/battle/battle_manager.gd", {
-		"arena_id": "powder_ridge", "arena_name": "Powder Ridge", "arena_title": "The Drop Zone",
+		"arena_id": "powder_ridge", "arena_name": "Flurry Ridge", "arena_title": "The Drop Zone",
 		"music_track": "powder", "kill_height": -20.0})
 
 
@@ -1434,7 +1434,7 @@ func _lodge(g0: Node) -> void:
 	for wz: float in [-70.0, -66.0]:
 		_own(_mi("WindowE", _box(Vector3(0.12, 2.0, 2.8)), amber if wz < -68 else pane, Transform3D(Basis.IDENTITY, Vector3(x1 + 0.04, 3.9, wz))), g)
 		_part(_box(Vector3(0.1, 0.35, 3.4)), _timber(0), Transform3D(Basis(Vector3.RIGHT, 0.3), Vector3(x1 + 0.14, 3.9, wz)))
-	var l := _label("POWDER RIDGE LODGE", Vector3(25, 6.4, z1 + 0.1), Vector3(0, 0, 1), 70, Color(1.0, 0.9, 0.7), g)
+	var l := _label("FLURRY RIDGE LODGE", Vector3(25, 6.4, z1 + 0.1), Vector3(0, 0, 1), 70, Color(1.0, 0.9, 0.7), g)
 	l.outline_size = 12
 	l.pixel_size = 0.016
 	# The front deck: open, its whole front a ramp down to the snow.

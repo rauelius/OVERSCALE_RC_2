@@ -1,5 +1,5 @@
 extends Node
-## Connecticut Tour, Level 6: Powder Ridge, "The Drop Zone" (scene
+## Connecticut Tour, Level 6: Flurry Ridge, "The Drop Zone" (scene
 ## scenes/battle/tour/powder_ridge.tscn, built by
 ## tools/build_tour_powder_ridge.gd). The level's events and secrets; the
 ## TourDirector runs the fight and calls setup / on_start / on_enemy_out /

@@ -5,7 +5,7 @@ extends RefCounted
 ## Racing songs: their own track (from assets/rhythm/surfaces.json, which
 ## knows each track's song). Basher Park and menu songs: a racing track
 ## picked from the song's name (the same one every time). WheelBall songs:
-## a recorded match in Trinity Stadium (Oct 17: scenes/rhythm/
+## a recorded match in VIM Stadium (Oct 17: scenes/rhythm/
 ## record_wheelball.tscn, Rauel playing or the AI), when there is one.
 ## Battlesville songs (bv_<arena id>): a recorded AI battle in that arena
 ## (tools/rhythm/record_battle.gd), when it's in this build; bv_menu gets
@@ -78,7 +78,7 @@ static func wheelball_match_for(song_id: String) -> String:
 	return str(have[absi(song_id.hash()) % have.size()])
 
 
-## Trinity Stadium without its match (null if it won't load). The goals'
+## VIM Stadium without its match (null if it won't load). The goals'
 ## rounded insides and the upper goals are built here, as the match manager
 ## builds them when a real match starts.
 static func load_wheelball_arena() -> Node3D:

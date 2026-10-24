@@ -1,5 +1,5 @@
 extends Node
-## Connecticut Tour, Level 1: Meriden Square Rooftop (scene
+## Connecticut Tour, Level 1: Merry Den Mall Rooftop (scene
 ## scenes/battle/tour/rooftop.tscn, built by tools/build_tour_rooftop.gd).
 ## The level's secrets and events; the TourDirector runs the fight and
 ## calls setup / on_start / checklist / on_won.

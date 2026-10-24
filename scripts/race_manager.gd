@@ -1345,7 +1345,7 @@ func _passed_beside(r: Dictionary, was: float, now: float) -> void:
 	var half := float(main_route.call("width_at", fposmod(at + _start_offset, _route_len))) * 0.5 if main_route.has_method("width_at") else 8.0
 	var flat := c.global_position - on
 	# (A grind rail can cut well across the inside of a bend, off the road:
-	# Powder Ridge's terrain-park rail passes 20 m from the checkpoint.)
+	# Flurry Ridge's terrain-park rail passes 20 m from the checkpoint.)
 	var beside := BESIDE + (25.0 if c.is_grinding or float(c.get("_grind_cooldown_left")) > 0.0 else 0.0)
 	if Vector2(flat.x, flat.z).length() < half + beside and absf(flat.y) < 30.0:
 		_on_checkpoint(c, n)

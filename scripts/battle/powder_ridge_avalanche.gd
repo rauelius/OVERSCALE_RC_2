@@ -1,5 +1,5 @@
 extends Node3D
-## Powder Ridge's avalanches (Battlesville arena 6, "The Drop Zone"). A
+## Flurry Ridge's avalanches (Battlesville arena 6, "The Drop Zone"). A
 ## tagged strip of slope `length` long (down local -Z, level) and `width`
 ## across. Every `period` seconds it lets go, with its tell first:
 ##   warning (`warn` s): the fracture line at the top cracks open and glows,

@@ -10,13 +10,13 @@ const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
 const LEVELS := [
 	{"id": "airport", "name": "Meriden Markham Municipal Airport", "target": 10000, "scene": "res://scenes/basher/airport.tscn"},
 	{"id": "high_school", "name": "Meriden Spartans High School", "target": 15000, "scene": "res://scenes/basher/high_school.tscn"},
-	{"id": "mall", "name": "Meriden Square Mall", "target": 20000, "scene": "res://scenes/basher/mall.tscn"},
+	{"id": "mall", "name": "The Merry Den Mall", "target": 20000, "scene": "res://scenes/basher/mall.tscn"},
 	{"id": "meriden_skatepark", "name": "Meriden Skatepark", "target": 25000, "scene": "res://scenes/basher/meriden_skatepark.tscn"},
 	{"id": "east_haven", "name": "East Haven", "target": 30000, "scene": "res://scenes/basher/east_haven.tscn"},
 	{"id": "daffodil", "name": "Daffodil Festival", "target": 35000, "scene": "res://scenes/basher/daffodil.tscn"},
 	{"id": "cheshire_skatepark", "name": "Cheshire Circuit", "target": 40000, "scene": "res://scenes/basher/cheshire_skatepark.tscn"},
 	{"id": "orange", "name": "Orange Oval", "target": 45000, "scene": "res://scenes/basher/orange.tscn"},
-	{"id": "twain", "name": "Mark Twain Manor", "target": 50000, "scene": "res://scenes/basher/twain.tscn"},
+	{"id": "twain", "name": "Sam L. Clemens Estate", "target": 50000, "scene": "res://scenes/basher/twain.tscn"},
 ]
 
 

@@ -20,6 +20,12 @@ const SHEETS := {
 	"triple": "triple.jpg",
 	"invincible": "invincible.jpg",
 	"defeat": "defeat.jpg",
+	# (Oct 24, art pack 1: the same 12 drivers in the same places.)
+	"talking": "talking.jpg",
+	"smug": "smug.jpg",
+	"worried": "worried.jpg",
+	"angry": "angry.jpg",
+	"laughing": "laughing.jpg",
 }
 ## Crop size (same shape as the frame window, 883 x 612) and where it sits
 ## in the cell for each state (characters stand at different heights).
@@ -31,6 +37,11 @@ const OFFSET := {
 	"triple": Vector2(46, 26),
 	"invincible": Vector2(46, 4),
 	"defeat": Vector2(46, 40),
+	"talking": Vector2(46, 8),
+	"smug": Vector2(46, 8),
+	"worried": Vector2(46, 8),
+	"angry": Vector2(46, 8),
+	"laughing": Vector2(46, 8),
 }
 const OVERRIDES := {}
 ## The HUD frame and the window inside it (frame pixels).

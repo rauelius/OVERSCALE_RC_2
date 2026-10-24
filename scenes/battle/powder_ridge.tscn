@@ -9041,7 +9041,7 @@ mesh = SubResource("BoxMesh_q263i")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 6.4, -59.9)
 pixel_size = 0.016
 modulate = Color(1, 0.9, 0.7, 1)
-text = "POWDER RIDGE LODGE"
+text = "FLURRY RIDGE LODGE"
 font_size = 70
 
 [node name="FrontDeck" type="StaticBody3D" parent="PowderRidge/Lodge" unique_id=1338494418]
@@ -14534,7 +14534,7 @@ data = PackedFloat32Array(-0.05, 0, 0, -188.6, 0, 1.5999736, 0.023231506, 25.032
 [node name="BattleManager" type="Node3D" parent="." unique_id=1162544590]
 script = ExtResource("27_6gptc")
 arena_id = "powder_ridge"
-arena_name = "Powder Ridge"
+arena_name = "Flurry Ridge"
 arena_title = "The Drop Zone"
 music_track = "powder"
 kill_height = -20.0

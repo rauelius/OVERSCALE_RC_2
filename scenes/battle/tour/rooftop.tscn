@@ -12453,7 +12453,7 @@ mesh = SubResource("BoxMesh_cur2b")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0.28)
 pixel_size = 0.0115
 modulate = Color(1, 0.92, 0.7, 1)
-text = "MERIDEN SQUARE"
+text = "MERRY DEN MALL"
 font_size = 220
 outline_size = 0
 

@@ -60,7 +60,9 @@ static func flipbook(parent: Node, pos: Vector3, name: String, size: float, dura
 
 ## A big explosion: the flipbook plus the star flash.
 static func explosion(parent: Node, pos: Vector3, size: float) -> void:
-	flipbook(parent, pos + Vector3.UP * size * 0.25, "explosion_4x4", size * 1.7, 0.95)
+	# (Oct 24: the toy explosion from Rauel's art pack 1; the old sheet is
+	# kept as explosion_4x4.)
+	flipbook(parent, pos + Vector3.UP * size * 0.25, "explosion_toy_4x4" if tex("explosion_toy_4x4") else "explosion_4x4", size * 1.7, 0.95)
 	flash(parent, pos + Vector3.UP * size * 0.2, size * 1.3, Color(1, 0.9, 0.7), 0.22)
 
 

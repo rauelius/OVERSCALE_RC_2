@@ -19308,7 +19308,7 @@ outline_size = 18
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 18, 45.5)
 pixel_size = 0.02
 modulate = Color(1, 0.95, 0.85, 1)
-text = "MERIDEN SQUARE"
+text = "MERRY DEN MALL"
 font_size = 320
 outline_size = 18
 
@@ -19321,7 +19321,7 @@ mesh = SubResource("BoxMesh_c3tq2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130, 24, 216.1)
 pixel_size = 0.02
 modulate = Color(1, 0.9, 0.6, 1)
-text = "MERIDEN SQUARE"
+text = "MERRY DEN MALL"
 font_size = 90
 outline_size = 18
 
@@ -33357,7 +33357,7 @@ wind_db = -26.0
 [node name="RaceManager" type="Node" parent="." unique_id=1158244259 node_paths=PackedStringArray("car", "checkpoints_root", "main_route", "hud", "ghost", "ambience")]
 script = ExtResource("31_s0hvi")
 track_id = "meriden_square"
-track_name = "Meriden Square"
+track_name = "The Merry Den Mall"
 music_track = "mall"
 car = NodePath("../Car")
 checkpoints_root = NodePath("../Race/Checkpoints")

@@ -1446,7 +1446,7 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 			return
 		else:
 			cannon_left = 0.0   # touched down
-			# Land flat: no bounce back up off the landing (Powder Ridge's
+			# Land flat: no bounce back up off the landing (Flurry Ridge's
 			# summit), and stick to the road straight away.
 			away_speed = 0.0
 			velocity = along
