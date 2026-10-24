@@ -188,7 +188,10 @@ func _swamp_mud() -> void:
 	var mf := _mud_field("MudField", "head", 4.5, g, [], 40.0)
 	mf.set("air_drag", 2.4)
 	# (Oct 9: low, warm morning mist rather than tall grey walls.)
-	_fog_curtains(g, 8.0, 4.5, 6.0, Color(0.9, 0.86, 0.72), _not_mill, 0.6)
+	# (Oct 24, Rauel: all the fog, like Dudleytown's: soft banks, not
+	# sheets. The dry pass keeps the rest of the layout as it was.)
+	_fog_curtains(g, 8.0, 4.5, 6.0, Color(0.9, 0.86, 0.72), _not_mill, 0.6, true)
+	_fog_banks(g, 8.0, 4.0, 4.5, Color(0.9, 0.86, 0.72), _not_mill, 0.7)
 
 
 func _not_mill(x: float, z: float) -> bool:

@@ -246,6 +246,7 @@ func _features() -> void:
 		_catch("SlotsBackCatch", c, sz, 0.0, _root)
 	else:
 		push_warning("SlotsBackCatch overlaps the road; skipped")
+	_rgs_cars_flush(_group("ParkedModels"))   # (Oct 24: Rgsdev parked cars)
 
 
 func _approach() -> void:
@@ -604,9 +605,9 @@ func _garage() -> void:
 			var p := Vector3(rng.randf_range(r.position.x + 4.0, r.end.x - 16.0), y, rng.randf_range(r.position.y + 18.0, r.end.y - 20.0))
 			if _clear3(p + Vector3(0, 0.5, 0)) < 2.6:
 				continue
-			var b := _solid_box("Parked%d" % n, Vector3(2.2, 1.3, 4.6), Transform3D(Basis(Vector3.UP, PI * 0.5 * float(n % 2)), p + Vector3(0, 0.65, 0)), _mat(FUN[n % FUN.size()].darkened(0.3), 0.4, 0.4), g)
-			b.add_child(_mi("Cabin", _box(Vector3(2.0, 0.9, 2.6)), _mat(Color(0.2, 0.25, 0.3), 0.1, 0.3), Transform3D(Basis.IDENTITY, Vector3(0, 1.0, 0.2))))
-			_own_rec(b)
+			# (Oct 24: Rgsdev's models over the old solid boxes.)
+			_solid_box("Parked%d" % n, Vector3(2.2, 1.3, 4.6), Transform3D(Basis(Vector3.UP, PI * 0.5 * float(n % 2)), p + Vector3(0, 0.65, 0)), null, g).get_node("Mesh").free()
+			_rgs_car("Parked%d" % n, p, PI * 0.5 * float(n % 2), n, Vector3(2.2, 1.6, 4.6), FUN[n % FUN.size()].darkened(0.3), g)
 			n += 1
 	for i in LEVELS.size():
 		var y: float = ([0.0] + LEVELS)[i]

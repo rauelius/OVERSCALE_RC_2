@@ -499,7 +499,9 @@ func _complex() -> void:
 	_edge_catch("ConnectorFall2", c0, c1, 1.0, g, 6.0, 3.0, 14.0)
 	# The street below it, with traffic.
 	for t in 5:
-		_solid_box("Traffic%d" % t, Vector3(2.4, 1.8, 5), Transform3D(Basis.IDENTITY, _on_ground(355.0 + (t % 2) * 4.0, -300.0 + t * 22.0, 0.9)), _mat(FUN[t % FUN.size()], 0.4, 0.3), g)
+		_solid_box("Traffic%d" % t, Vector3(2.4, 1.8, 5), Transform3D(Basis.IDENTITY, _on_ground(355.0 + (t % 2) * 4.0, -300.0 + t * 22.0, 0.9)), null, g).get_node("Mesh").free()
+		_rgs_car("Traffic%d" % t, _on_ground(355.0 + (t % 2) * 4.0, -300.0 + t * 22.0, 0.0), 0.0, t + 1, Vector3(2.4, 1.8, 5.0), FUN[t % FUN.size()], g)
+	_rgs_cars_flush(g)
 	# Old corridors: brick walls, low ceiling, dim bulbs.
 	var brick := _mat(Color(0.55, 0.28, 0.2), 0.95)
 	var o0 := _nd("old", -6.0)
@@ -554,9 +556,14 @@ func _garage() -> void:
 	k = 0
 	while d < h1 - 20.0:
 		if rng.randf() < 0.45:
-			_solid_box("Parked%d" % k, Vector3(2.4, 1.6, 4.6), _xform_on(d, _width_at(d) * 0.5 + 2.0, 0.8), _mat(FUN[k % FUN.size()], 0.4, 0.3), g)
+			# (Oct 24, Rauel: "old background cars are still being used here":
+			# Rgsdev's models over the same solid boxes.)
+			_solid_box("Parked%d" % k, Vector3(2.4, 1.6, 4.6), _xform_on(d, _width_at(d) * 0.5 + 2.0, 0.8), null, g).get_node("Mesh").free()
+			var gx := _xform_on(d, _width_at(d) * 0.5 + 2.0, 0.0)
+			_rgs_car("Parked%d" % k, gx.origin, 0.0, k, Vector3(2.4, 1.75, 4.6), FUN[k % FUN.size()], g, false, "", "", gx.basis.orthonormalized())
 		d += 7.0
 		k += 1
+	_rgs_cars_flush(g)
 	_label("PARK", Vector3(HELIX_C.x, 70, HELIX_C.y + HELIX_R + 8.0), Vector3(0, 0, 1), 260, Color(1, 1, 1), g)
 	var z := Area3D.new()
 	z.name = "GarageEcho"

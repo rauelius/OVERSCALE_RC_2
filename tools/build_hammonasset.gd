@@ -256,6 +256,7 @@ func _features() -> void:
 	_entrance()
 	_scenery()
 	_concept()
+	_rgs_cars_flush(_group("ParkedModels"))   # (Oct 24: Rgsdev parked cars)
 
 
 func _water_mat(shallow: Color, deep: Color) -> ShaderMaterial:
@@ -796,7 +797,9 @@ func _route1() -> void:
 	var car_cols := [Color(0.75, 0.1, 0.1), Color(0.15, 0.3, 0.6), Color(0.85, 0.85, 0.85), Color(0.1, 0.1, 0.12), Color(0.9, 0.75, 0.2)]
 	for i in 6:
 		var p := cs + face * 17.0 + basis.x * (i * 4.5 - 11.0)
-		_solid_box("ParkedCar", Vector3(2.2, 1.6, 4.4), Transform3D(basis, p + Vector3(0, 0.8, 0)), _mat(car_cols[i % 5], 0.4, 0.3), g)
+		# (Oct 24: Rgsdev's models over the old solid boxes.)
+		_solid_box("ParkedCar", Vector3(2.2, 1.6, 4.4), Transform3D(basis, p + Vector3(0, 0.8, 0)), null, g).get_node("Mesh").free()
+		_rgs_car("ParkedCar", p, 0.0, i, Vector3(2.2, 1.7, 4.4), car_cols[i % 5], g, false, "", "", basis.orthonormalized())
 	_solid_box("DeliveryVan", Vector3(2.8, 3.4, 7.0), Transform3D(b2, ic + face2 * 3.0 + b2.x * 11.0 + Vector3(0, 1.7, 0)), _mat(Color(0.95, 0.95, 0.95), 0.5), g)
 	_label("FRESH SEAFOOD", ic + face2 * 3.0 + b2.x * 11.0 + Vector3(0, 2.0, 0) + b2.x * 1.45, b2.x, 50, Color(0.1, 0.35, 0.6), g)
 	# Telephone poles down both sides of Route 1.

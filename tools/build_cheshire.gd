@@ -267,6 +267,7 @@ func _features() -> void:
 	_town()
 	_nature()
 	_concept()
+	_rgs_cars_flush(_group("ParkedModels"))   # (Oct 24: Rgsdev parked cars)
 
 
 func _stone_mat() -> Material:
@@ -306,7 +307,9 @@ func _suburbs() -> void:
 			if i % 5 == 2:
 				# A car parked in the driveway.
 				var cp: Vector3 = f[0] + (f[2] as Vector3) * side * (w * 0.5 + 10.0) - (f[1] as Vector3) * 5.0
-				_solid_box("ParkedCar%d" % i, Vector3(2.4, 1.6, 5.0), Transform3D(Basis(Vector3.UP, yaw), _on_ground(cp.x, cp.z, 0.8)), _mat(FUN[i % FUN.size()], 0.4, 0.3), g)
+				# (Oct 24: Rgsdev's models over the old solid boxes.)
+				_solid_box("ParkedCar%d" % i, Vector3(2.4, 1.6, 5.0), Transform3D(Basis(Vector3.UP, yaw), _on_ground(cp.x, cp.z, 0.8)), null, g).get_node("Mesh").free()
+				_rgs_car("ParkedCar%d" % i, _on_ground(cp.x, cp.z, 0.0), yaw, i, Vector3(2.4, 1.75, 5.0), FUN[i % FUN.size()], g)
 			i += 1
 		# Utility poles along one side.
 		var up := _xform_on(d, -(_width_at(d) * 0.5 + 4.0), 0.0).origin

@@ -191,6 +191,7 @@ func _features() -> void:
 	_stage()
 	_surroundings()
 	_concept()
+	_rgs_cars_flush(_group("ParkedModels"))   # (Oct 24: Rgsdev parked cars)
 
 
 func _paint() -> StandardMaterial3D:
@@ -261,9 +262,9 @@ func _lot() -> void:
 
 func _parked_car(p: Vector3, yaw: float, parent: Node, i: int) -> void:
 	var col: Color = [Color(0.7, 0.1, 0.1), Color(0.2, 0.3, 0.6), Color(0.85, 0.85, 0.82), Color(0.15, 0.15, 0.16), Color(0.55, 0.55, 0.58), Color(0.3, 0.45, 0.3)][i % 6]
-	var b := _solid_box("ParkedCar%d" % i, Vector3(2.2, 1.3, 4.6), Transform3D(Basis(Vector3.UP, yaw), p + Vector3(0, 0.75, 0)), _mat(col, 0.35, 0.4), parent)
-	b.add_child(_mi("Cabin", _box(Vector3(2.0, 1.0, 2.6)), _mat(Color(0.2, 0.25, 0.3), 0.15, 0.3), Transform3D(Basis.IDENTITY, Vector3(0, 1.1, -0.2))))
-	_own_rec(b)
+	# (Oct 24: Rgsdev's models over the old solid boxes.)
+	_solid_box("ParkedCar%d" % i, Vector3(2.2, 1.3, 4.6), Transform3D(Basis(Vector3.UP, yaw), p + Vector3(0, 0.75, 0)), null, parent).get_node("Mesh").free()
+	_rgs_car("ParkedCar%d" % i, p, yaw, i, Vector3(2.2, 1.65, 4.6), col, parent)
 
 
 # ---- the restaurant
