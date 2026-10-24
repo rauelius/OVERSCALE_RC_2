@@ -2303,12 +2303,12 @@ func _outside(g0: Node) -> void:
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
 	var ox := _sn_x(64.0)
-	_pickup("letter", "P", Vector3(M_C.x, 0.7, M_C.y - M_H.y), g)                  # on the main bowl's coping (north)
-	_pickup("letter", "O", Vector3(ox, _h_south(ox, 64.0) + 0.3, 64.0), g)           # in the snake run's drainage groove
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", Vector3(ox, _h_south(ox, 64.0) + 0.3, 64.0), g)           # in the snake run's drainage groove
 	_pickup("letter", "C", Vector3(-5.0, BAND_Y + 0.4, -36.0 + PIER_R + 0.5), g)   # on a pillar's band rail
-	_pickup("letter", "K", Vector3(66.0, HR * (1.0 - cos(deg_to_rad(HDEG))) + 0.9, -19.5), g)   # on the vert ramp's deck, by the kicker
+	_pickup("letter", "A", Vector3(66.0, HR * (1.0 - cos(deg_to_rad(HDEG))) + 0.9, -19.5), g)   # on the vert ramp's deck, by the kicker
 	_pickup("letter", "E", Vector3(7, 0.9, 12), g)                                  # under the funbox
-	_pickup("letter", "T", Vector3((WX0 + WX1) * 0.5, WH + 0.5, WZ), g)             # on the graffiti wall's top
+	_pickup("letter", "L", Vector3((WX0 + WX1) * 0.5, WH + 0.5, WZ), g)             # on the graffiti wall's top
 	_pickup("laptop", "1", Vector3(115.5, -DDEP + 0.05, (76.8 + 81.8) * 0.5), g)    # in the culvert's alcove
 	_pickup("laptop", "2", Vector3(4.0, HP_TOP + 0.05, HP_C.z), g)        # on the high pillar's platform
 	# (laptop 3: in the open car window, placed with the car)

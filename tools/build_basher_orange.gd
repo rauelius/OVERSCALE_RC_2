@@ -2779,12 +2779,12 @@ func _house_far(p: Vector3, g: Node) -> void:
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
 	var pa := atan2(WX1 + 1.0 - GAZ.x, GZ1 - 1.0 - GAZ.z)
-	_pickup("letter", "P", GAZ + Vector3(sin(pa) * EAVE_R, EAVE_Y + 0.5, cos(pa) * EAVE_R), g)   # on the gazebo roof (its eave rail)
-	_pickup("letter", "O", Vector3(77.0, 0.7, -89.5), g)                 # inside the ticket machine's hatch
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", Vector3(77.0, 0.7, -89.5), g)                 # inside the ticket machine's hatch
 	_pickup("letter", "C", Vector3(-138.0, PORCH_Y - 1.5 + 1.4, AXIS_Z + 6.8), g)   # on the church steps' handrail
-	_pickup("letter", "K", Vector3(96.0, DINER_Y + 1.3, 62.0), g)        # on the diner's roof rail
+	_pickup("letter", "A", Vector3(96.0, DINER_Y + 1.3, 62.0), g)        # on the diner's roof rail
 	_pickup("letter", "E", Vector3(-24.0, 0.7, -83.0), g)                # under the Town Hall portico
-	_pickup("letter", "T", Vector3(134.0, CAN_Y + 0.6, -106.0), g)       # on the station canopy
+	_pickup("letter", "L", Vector3(134.0, CAN_Y + 0.6, -106.0), g)       # on the station canopy
 	_pickup("laptop", "1", Vector3(193.8, 0.8, 1.0), g)                 # the service bay's alcove
 	_pickup("laptop", "2", Vector3(130.0, PLAT_TOP + 0.5, -103.6), g)    # under the platform bench
 	_pickup("laptop", "3", Vector3(118.9, 10.8, 74.0), g)                # the fire escape's high landing

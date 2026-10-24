@@ -14458,19 +14458,12 @@ mesh = SubResource("CylinderMesh_6728k")
 
 [node name="Collectibles" type="Node3D" parent="HighSchool" unique_id=715861194]
 
-[node name="LetterP" type="Area3D" parent="HighSchool/Collectibles" unique_id=1543241490]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 10.8, 69.6)
-script = ExtResource("30_rr2ys")
-
-[node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterP" unique_id=1816098047]
-script = ExtResource("31_sew1i")
-
-[node name="LetterO" type="Area3D" parent="HighSchool/Collectibles" unique_id=339790761]
+[node name="LetterS" type="Area3D" parent="HighSchool/Collectibles" unique_id=339790761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.8)
 script = ExtResource("30_rr2ys")
-value = "O"
+value = "S"
 
-[node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterO" unique_id=475647647]
+[node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterS" unique_id=475647647]
 script = ExtResource("31_sew1i")
 
 [node name="LetterC" type="Area3D" parent="HighSchool/Collectibles" unique_id=1866355577]
@@ -14481,12 +14474,12 @@ value = "C"
 [node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterC" unique_id=2142697433]
 script = ExtResource("31_sew1i")
 
-[node name="LetterK" type="Area3D" parent="HighSchool/Collectibles" unique_id=351055011]
+[node name="LetterA" type="Area3D" parent="HighSchool/Collectibles" unique_id=351055011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 9.6, -50)
 script = ExtResource("30_rr2ys")
-value = "K"
+value = "A"
 
-[node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterK" unique_id=1603656331]
+[node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterA" unique_id=1603656331]
 script = ExtResource("31_sew1i")
 
 [node name="LetterE" type="Area3D" parent="HighSchool/Collectibles" unique_id=315362323]
@@ -14497,12 +14490,12 @@ value = "E"
 [node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterE" unique_id=603614121]
 script = ExtResource("31_sew1i")
 
-[node name="LetterT" type="Area3D" parent="HighSchool/Collectibles" unique_id=1402339494]
+[node name="LetterL" type="Area3D" parent="HighSchool/Collectibles" unique_id=1402339494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 5.6, -114)
 script = ExtResource("30_rr2ys")
-value = "T"
+value = "L"
 
-[node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterT" unique_id=156265175]
+[node name="Look" type="Node3D" parent="HighSchool/Collectibles/LetterL" unique_id=156265175]
 script = ExtResource("31_sew1i")
 
 [node name="Laptop1" type="Area3D" parent="HighSchool/Collectibles" unique_id=37963817]

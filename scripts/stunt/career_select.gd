@@ -42,7 +42,7 @@ func _park_info(i: int) -> String:
 		var t := str(g.label)
 		match str(g.id):
 			"letters":
-				t = "P-O-C-K-E-T (%d/6)" % (r.letters as Array).size()
+				t = "S-C-A-L-E (%d/5)" % (r.letters as Array).filter(func(l) -> bool: return str(l) in "SCALE").size()
 			"laptops":
 				t += " (%d)" % (r.laptops as Array).size()
 			"objects":

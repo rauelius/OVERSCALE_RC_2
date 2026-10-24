@@ -1994,12 +1994,12 @@ func _outside(g0: Node) -> void:
 # ================================================================ collectibles
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
-	_pickup("letter", "P", FC + Vector3(cos(deg_to_rad(230.0)), 0, sin(deg_to_rad(230.0))) * (FR - 0.8) + Vector3(0, 2.6, 0), g)   # on the fountain's rim
-	_pickup("letter", "O", Vector3(90, UP + 0.85, -70), g)                  # in the ball pit
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", Vector3(90, UP + 0.85, -70), g)                  # in the ball pit
 	_pickup("letter", "C", Vector3(2, UP + 1.22 - UP / (EF - ET) * 10.0 + 0.2, EZ + 3.35), g)   # on the down escalator's handrail
-	_pickup("letter", "K", Vector3(97, UP + 9.1, -4), g)                    # on top of the carousel
+	_pickup("letter", "A", Vector3(97, UP + 9.1, -4), g)                    # on top of the carousel
 	_pickup("letter", "E", Vector3(-27.5, 1.5, 140), g)          # in the maintenance cart's hatch
-	_pickup("letter", "T", Vector3(-75, BAL + 4.6, -32), g)                 # on top of the cinema marquee
+	_pickup("letter", "L", Vector3(-75, BAL + 4.6, -32), g)                 # on top of the cinema marquee
 	_pickup("laptop", "1", Vector3(110, 1.25, 74.0), g)                     # the security office desk
 	_pickup("laptop", "2", Vector3(-30, 6.05, -74), g)                      # on the north store's display shelf
 	_pickup("laptop", "3", Vector3(37.3, UP + 1.75, 104.5), g)              # in the open car window (on its sill)

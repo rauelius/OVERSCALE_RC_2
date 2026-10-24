@@ -8713,19 +8713,12 @@ data = PackedFloat32Array(1.3901827, 0, 0.04950505, 84.72035, 0, 0.8, 0, 20.8, -
 
 [node name="Collectibles" type="Node3D" parent="Airport" unique_id=995849593]
 
-[node name="LetterP" type="Area3D" parent="Airport/Collectibles" unique_id=744545058]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 2, 6)
-script = ExtResource("40_fa6cu")
-
-[node name="Look" type="Node3D" parent="Airport/Collectibles/LetterP" unique_id=249220895]
-script = ExtResource("41_5reas")
-
-[node name="LetterO" type="Area3D" parent="Airport/Collectibles" unique_id=662473939]
+[node name="LetterS" type="Area3D" parent="Airport/Collectibles" unique_id=662473939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0.6, 30)
 script = ExtResource("40_fa6cu")
-value = "O"
+value = "S"
 
-[node name="Look" type="Node3D" parent="Airport/Collectibles/LetterO" unique_id=1199291768]
+[node name="Look" type="Node3D" parent="Airport/Collectibles/LetterS" unique_id=1199291768]
 script = ExtResource("41_5reas")
 
 [node name="LetterC" type="Area3D" parent="Airport/Collectibles" unique_id=520759177]
@@ -8736,12 +8729,12 @@ value = "C"
 [node name="Look" type="Node3D" parent="Airport/Collectibles/LetterC" unique_id=368947450]
 script = ExtResource("41_5reas")
 
-[node name="LetterK" type="Area3D" parent="Airport/Collectibles" unique_id=1238098075]
+[node name="LetterA" type="Area3D" parent="Airport/Collectibles" unique_id=1238098075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 12.6, 58)
 script = ExtResource("40_fa6cu")
-value = "K"
+value = "A"
 
-[node name="Look" type="Node3D" parent="Airport/Collectibles/LetterK" unique_id=1901608948]
+[node name="Look" type="Node3D" parent="Airport/Collectibles/LetterA" unique_id=1901608948]
 script = ExtResource("41_5reas")
 
 [node name="LetterE" type="Area3D" parent="Airport/Collectibles" unique_id=553074572]
@@ -8752,12 +8745,12 @@ value = "E"
 [node name="Look" type="Node3D" parent="Airport/Collectibles/LetterE" unique_id=1818738701]
 script = ExtResource("41_5reas")
 
-[node name="LetterT" type="Area3D" parent="Airport/Collectibles" unique_id=1164422203]
+[node name="LetterL" type="Area3D" parent="Airport/Collectibles" unique_id=1164422203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.5, 5.8, -20)
 script = ExtResource("40_fa6cu")
-value = "T"
+value = "L"
 
-[node name="Look" type="Node3D" parent="Airport/Collectibles/LetterT" unique_id=1147667621]
+[node name="Look" type="Node3D" parent="Airport/Collectibles/LetterL" unique_id=1147667621]
 script = ExtResource("41_5reas")
 
 [node name="Laptop1" type="Area3D" parent="Airport/Collectibles" unique_id=1785652071]

@@ -3,7 +3,7 @@ extends SceneTree
 ## Loads it, lets the car settle, and reports:
 ##   the StuntManager settings, where the car came to rest (on a floor?)
 ##   counts: rails / lips / edges (and the signature rail), letters
-##     (all six P O C K E T, once each), laptops (Oct 15: as many as the park
+##     (all five S C A L E, once each; P O C K E T until Oct 24), laptops (Oct 15: as many as the park
 ##     has, at least 3, numbered 1..N once each), the Hidden Hard Drive (at
 ##     most one), career objects (unique ids) and gaps, recovery pads
 ##   for every letter, laptop and recovery pad: what's under it (a floor
@@ -85,7 +85,7 @@ func _physics_process(_d: float) -> bool:
 			_bad("%s at %s has nothing under it and no rail by it" % [what, p.round()])
 		if buried:
 			_bad("%s at %s is inside something solid" % [what, p.round()])
-	for l in ["P", "O", "C", "K", "E", "T"]:
+	for l in ["S", "C", "A", "L", "E"]:
 		if int(letters.get(l, 0)) != 1:
 			_bad("letter %s placed %d times" % [l, int(letters.get(l, 0))])
 	# (Oct 15) The laptops are counted, not fixed at three: 1..N once each.

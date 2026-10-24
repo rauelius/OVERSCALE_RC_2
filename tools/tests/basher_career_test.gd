@@ -209,18 +209,18 @@ func _physics_process(_d: float) -> bool:
 			_ok(hd.visible and hd.monitoring, "career: the hard drive is there")
 			var cop := _deck("TestCop") as StaticBody3D
 			_ok(cop.visible and cop.collision_layer != 0, "career: a career prop is there and solid")
-			# Pick up everything but T, then check the save mid-run.
+			# Pick up everything but L (S-C-A-L-E since Oct 24), then check the save mid-run.
 			for pk in _pickups():
-				if pk.kind == "letter" and pk.value == "T":
+				if pk.kind == "letter" and pk.value == "L":
 					continue
 				pk._on_body(car)
 			BasherCareer.reload_save()
 			var r := BasherCareer.record("airport")
-			_ok((r.letters as Array).size() == 5 and (r.laptops as Array).size() == 5 and bool(r.hard_drive), "career: pickups saved as they're found (letters %d, laptops %d, drive %s)" % [(r.letters as Array).size(), (r.laptops as Array).size(), r.hard_drive])
+			_ok((r.letters as Array).size() == 4 and (r.laptops as Array).size() == 5 and bool(r.hard_drive), "career: pickups saved as they're found (letters %d, laptops %d, drive %s)" % [(r.letters as Array).size(), (r.laptops as Array).size(), r.hard_drive])
 			_ok(bool(r.goals.get("laptops", false)) and bool(r.goals.get("hard_drive", false)) and not bool(r.goals.get("letters", false)), "career: goals laptops + hard drive done, letters not yet")
 			_ok(not FileAccess.file_exists(FREE_SAVE) or FileAccess.get_file_as_string(FREE_SAVE) == free_before, "career: Free Play's save untouched")
 			for pk in _pickups():
-				if pk.kind == "letter" and pk.value == "T":
+				if pk.kind == "letter" and pk.value == "L":
 					pk._on_body(car)
 			# Land on the cop car.
 			_place(Vector3(-40, Y + 6.0, 40), Vector3.FORWARD, Vector3(0, -3, 0))
@@ -265,7 +265,7 @@ func _physics_process(_d: float) -> bool:
 				var all := JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE)) as Dictionary
 				_ok(all.has("samantha") and (all.samantha.parks as Dictionary).has("airport"), "career: saved per driver {samantha: {parks: {airport}}}")
 				var r := BasherCareer.record("airport")
-				_ok((r.letters as Array).size() == 6 and (r.objects as Array).size() == 4, "career: letters 6, objects 4 (%s)" % [r.objects])
+				_ok((r.letters as Array).size() == 5 and (r.objects as Array).size() == 4, "career: letters 5, objects 4 (%s)" % [r.objects])
 				var g: Dictionary = r.goals
 				_ok(bool(g.get("letters")) and bool(g.get("hard_drive")) and bool(g.get("laptops")) and bool(g.get("score1")) and bool(g.get("score2")), "career: goals letters, hard drive, laptops, score 1, score 2 (%s)" % [g])
 				_ok(int(r.runs) == 1 and int(r.best) >= 15000 + 1500, "career: runs 1, best %d" % int(r.best))
@@ -282,7 +282,7 @@ func _physics_process(_d: float) -> bool:
 				return false
 			if t < 5:
 				return false
-			_ok(mgr.letters.size() == 6 and mgr.laptops.size() == 5 and mgr.hard_drive, "career run 2: found things kept")
+			_ok(mgr.letters.size() == 5 and mgr.laptops.size() == 5 and mgr.hard_drive, "career run 2: found things kept")
 			var hidden := true
 			for pk in _pickups():
 				if pk.visible:

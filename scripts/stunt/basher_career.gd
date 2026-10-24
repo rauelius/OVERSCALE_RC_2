@@ -10,7 +10,7 @@ extends RefCounted
 ## user://basher_career.json as {driver_id: {parks: {park_id: {...}}}}.
 ##
 ## The nine parks in order (PARKS). Each non-competition park's goals:
-##   letters P-O-C-K-E-T, the Hidden Hard Drive, every laptop in the park
+##   letters S-C-A-L-E (P-O-C-K-E-T until Oct 24), the Hidden Hard Drive, every laptop in the park
 ##   (counted from the scene), the park's five objects (CareerProp /
 ##   CareerTrigger nodes, group "career_object"; not at the airport, whose
 ##   five objects ARE the laptops), score tier 1 and tier 2 (in one run),
@@ -133,7 +133,7 @@ static func goals_for(id: String, laptop_total := -1) -> Array:
 		return []
 	var n := laptop_total if laptop_total > 0 else laptops_in(id)
 	var out: Array = []
-	out.append({"id": "letters", "label": "P-O-C-K-E-T"})
+	out.append({"id": "letters", "label": "S-C-A-L-E"})
 	out.append({"id": "hard_drive", "label": "HIDDEN HARD DRIVE"})
 	out.append({"id": "laptops", "label": "%d LAPTOPS" % n})
 	if str(p.objects) != "":

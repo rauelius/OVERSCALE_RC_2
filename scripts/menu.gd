@@ -162,7 +162,7 @@ func _main() -> void:
 	# one (the old soccar.png logo says SOC-CAR, so it's not shown).
 	_add("WheelBall", func(): _sub("soccar", ri + 3), _col, true, "wheelball")
 	# Music Lounge (Oct 18 name; Music Mode, Oct 17, Rauel: hidden until the player finishes a Grand
-	# Prix, wins a Battlesville battle, finds P-O-C-K-E-T in Basher Park or
+	# Prix, wins a Battlesville battle, finds S-C-A-L-E in Basher Park or
 	# wins a WheelBall match, in the Demo and Early Access alike; each song
 	# unlocks with its level, RhythmUnlocks). Scenes in scenes/rhythm/.
 	if RhythmUnlocks.mode_open() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):

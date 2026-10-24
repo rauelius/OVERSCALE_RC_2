@@ -23828,34 +23828,30 @@ mesh = SubResource("CylinderMesh_k404s")
 
 [node name="Collectibles" type="Node3D" parent="Orange" unique_id=1127932951]
 
-[node name="LetterP" type="Area3D" parent="Orange/Collectibles" unique_id=1644610851]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.054113, 8.5, -2.3580441)
-script = ExtResource("24_ul65t")
-
-[node name="LetterO" type="Area3D" parent="Orange/Collectibles" unique_id=1409451133]
+[node name="LetterS" type="Area3D" parent="Orange/Collectibles" unique_id=1409451133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 0.7, -89.5)
 script = ExtResource("24_ul65t")
-value = "O"
+value = "S"
 
 [node name="LetterC" type="Area3D" parent="Orange/Collectibles" unique_id=316809135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138, 18.9, -5.2)
 script = ExtResource("24_ul65t")
 value = "C"
 
-[node name="LetterK" type="Area3D" parent="Orange/Collectibles" unique_id=1943400455]
+[node name="LetterA" type="Area3D" parent="Orange/Collectibles" unique_id=1943400455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 7.3, 62)
 script = ExtResource("24_ul65t")
-value = "K"
+value = "A"
 
 [node name="LetterE" type="Area3D" parent="Orange/Collectibles" unique_id=184212134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.7, -83)
 script = ExtResource("24_ul65t")
 value = "E"
 
-[node name="LetterT" type="Area3D" parent="Orange/Collectibles" unique_id=1075684516]
+[node name="LetterL" type="Area3D" parent="Orange/Collectibles" unique_id=1075684516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134, 9.6, -106)
 script = ExtResource("24_ul65t")
-value = "T"
+value = "L"
 
 [node name="Laptop1" type="Area3D" parent="Orange/Collectibles" unique_id=1186991899]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 193.8, 0.8, 1)

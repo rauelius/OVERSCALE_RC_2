@@ -2252,12 +2252,12 @@ func _greenhouse(g0: Node) -> void:
 # ================================================================ collectibles
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
-	_pickup("letter", "P", FC + Vector3(0, RIM_Y + 0.5, RIM_R), g)                    # on the fountain rim
-	_pickup("letter", "O", Vector3(-45.5, UF + 0.6, -36.0), g)                         # in the open exhibit
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", Vector3(-45.5, UF + 0.6, -36.0), g)                         # in the open exhibit
 	_pickup("letter", "C", Vector3(-30.0, GF + (16.0 / 28.0) * (UF - GF) + 1.5, 5.8), g)   # on the staircase banister
-	_pickup("letter", "K", Vector3(100.3, LOFT + 1.6, -60.0), g)                       # on the hay loft railing
+	_pickup("letter", "A", Vector3(100.3, LOFT + 1.6, -60.0), g)                       # on the hay loft railing
 	_pickup("letter", "E", SC + Vector3(0, 0.6, 0), g)                                 # under the statue's pedestal
-	_pickup("letter", "T", Vector3(30.0, CTOP + 0.6, CRZ), g)                          # on the conservatory's glass roof
+	_pickup("letter", "L", Vector3(30.0, CTOP + 0.6, CRZ), g)                          # on the conservatory's glass roof
 	_pickup("laptop", "1", Vector3(87.0, 2.5, -37.4), g)                               # in the antique carriage
 	_pickup("laptop", "2", Vector3(-23.0, GF + 0.2, 23.5), g)                          # under the kitchen island
 	_pickup("laptop", "3", Vector3(68.0, 8.6, -107.0), g)                              # on a tour bus roof

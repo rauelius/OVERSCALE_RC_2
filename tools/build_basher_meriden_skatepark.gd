@@ -1953,12 +1953,12 @@ func _outside(g0: Node) -> void:
 
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
-	_pickup("letter", "P", Vector3(S_C.x + S_H.x, 0.8, S_C.y), g)          # on the small bowl's coping (east)
-	_pickup("letter", "O", Vector3(FP_X - 8.0, 0.9, CH_M), g)              # in the full pipe's chamber, behind a column
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", Vector3(FP_X - 8.0, 0.9, CH_M), g)              # in the full pipe's chamber, behind a column
 	_pickup("letter", "C", Vector3(74, 2.75, 63.5), g)                      # on the stair handrail
-	_pickup("letter", "K", Vector3(6, HDECK + 0.9, -56.5), g)                 # on the half pipe's south deck
+	_pickup("letter", "A", Vector3(6, HDECK + 0.9, -56.5), g)                 # on the half pipe's south deck
 	_pickup("letter", "E", Vector3(86, 0.9, -17), g)                        # under the A-frame
-	_pickup("letter", "T", Vector3(-62, OY + 0.9, -62), g)                  # on the office roof
+	_pickup("letter", "L", Vector3(-62, OY + 0.9, -62), g)                  # on the office roof
 	_pickup("laptop", "1", Vector3(FP_X + 5.5, 0.3, CH_M - 0.5), g)              # in the full pipe's drainage groove
 	_pickup("laptop", "2", Vector3(84, 0.4, 22), g)                         # under the funbox
 	_pickup("laptop", "3", Vector3(-55.5, OY + 0.4, -65.5), g)              # on the office roof, by the AC unit

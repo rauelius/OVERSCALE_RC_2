@@ -9967,34 +9967,30 @@ mesh = SubResource("CylinderMesh_7175y")
 
 [node name="Collectibles" type="Node3D" parent="Skatepark" unique_id=1751585421]
 
-[node name="LetterP" type="Area3D" parent="Skatepark/Collectibles" unique_id=1771667664]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0.7, -50)
-script = ExtResource("14_hkahf")
-
-[node name="LetterO" type="Area3D" parent="Skatepark/Collectibles" unique_id=1938381673]
+[node name="LetterS" type="Area3D" parent="Skatepark/Collectibles" unique_id=1938381673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.504845, -3.7832363, 64)
 script = ExtResource("14_hkahf")
-value = "O"
+value = "S"
 
 [node name="LetterC" type="Area3D" parent="Skatepark/Collectibles" unique_id=964941000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, -32.9)
 script = ExtResource("14_hkahf")
 value = "C"
 
-[node name="LetterK" type="Area3D" parent="Skatepark/Collectibles" unique_id=358463777]
+[node name="LetterA" type="Area3D" parent="Skatepark/Collectibles" unique_id=358463777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 10.40506, -19.5)
 script = ExtResource("14_hkahf")
-value = "K"
+value = "A"
 
 [node name="LetterE" type="Area3D" parent="Skatepark/Collectibles" unique_id=973479703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.9, 12)
 script = ExtResource("14_hkahf")
 value = "E"
 
-[node name="LetterT" type="Area3D" parent="Skatepark/Collectibles" unique_id=1198467614]
+[node name="LetterL" type="Area3D" parent="Skatepark/Collectibles" unique_id=1198467614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 4.1, 64)
 script = ExtResource("14_hkahf")
-value = "T"
+value = "L"
 
 [node name="Laptop1" type="Area3D" parent="Skatepark/Collectibles" unique_id=641428703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.5, -4.15, 79.3)

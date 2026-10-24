@@ -7,7 +7,7 @@ extends Node3D
 ## into each Basher Park level scene by its builder.
 ##
 ## Objectives (kept between runs, in user://basher_park.json): bank the
-## target score in one run, find P O C K E T, find all the park's laptops
+## target score in one run, find S C A L E, find all the park's laptops
 ## (counted from the park, Oct 15: no longer always three), and (levels 3
 ## on) the full-length signature rail.
 ##
@@ -53,7 +53,7 @@ const OUT_FALL := 0.5
 const OUT_AIR := 5.0
 ## Put back at the latest spot you drove over at least this far inside.
 const SAFE_INSET := 8.0
-const WORD := "POCKET"
+const WORD := "SCALE"   # (Oct 24, Rauel: was P-O-C-K-E-T)
 const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
 const CAREER_SCENE := "res://scenes/basher_career.tscn"
 const FREE_SCENE := "res://scenes/basher_select.tscn"
@@ -130,7 +130,8 @@ func _ready() -> void:
 		target_score = int(career.medals[career.medals.size() - 1])
 	if mode != BasherCareer.COMPETITION:
 		for l in _record.get("letters", []):
-			letters.append(str(l))
+			if str(l) in WORD:   # (Oct 24: saves from P-O-C-K-E-T keep their C and E)
+				letters.append(str(l))
 		for l in _record.get("laptops", []):
 			laptops.append(str(l))
 	_spawn_car.call_deferred()
@@ -503,7 +504,7 @@ func collect(kind: String, value: String, pos: Vector3) -> void:
 		for ch in WORD:
 			if not ch in letters:
 				all = false
-		hud.message(value, "P O C K E T complete!" if all else "letter %d of 6" % letters.size(), PRUI.ORANGE, 1.4)
+		hud.message(value, "S C A L E complete!" if all else "letter %d of %d" % [letters.size(), WORD.length()], PRUI.ORANGE, 1.4)
 	else:
 		if not value in laptops:
 			laptops.append(value)
@@ -736,7 +737,7 @@ func _goal_lines() -> Array:
 		var t := str(goal.label)
 		match str(goal.id):
 			"letters":
-				t = "P-O-C-K-E-T  %d/6" % letters.size()
+				t = "S-C-A-L-E  %d/%d" % [letters.size(), WORD.length()]
 			"laptops":
 				t = "LAPTOPS  %d/%d" % [laptops.size(), laptop_total]
 			"objects":

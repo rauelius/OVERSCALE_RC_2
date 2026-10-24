@@ -2978,13 +2978,13 @@ func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
 	var b := _slope_basis(TRUCK_X, TRUCK_Z[2], 0.0)
 	var tc := _on(TRUCK_X, TRUCK_Z[2], -0.1) + b * Vector3(0, 7.0, -2.6) + Vector3.UP * 0.3
-	_pickup("letter", "P", tc, g)                                                   # food truck roof
-	_pickup("letter", "O", _tub_o, g)                                               # in a spinning tub
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", _tub_o, g)                                               # in a spinning tub
 	_pickup("letter", "C", Vector3(FOUNT.x, LOW_Y + 1.55, FOUNT.z - 10.0), g)       # fountain rim
 	var py: float = _terr[0][4]
-	_pickup("letter", "K", Vector3(-18, py + 4.8 + 0.35, -126), g)                  # top of the hay pyramid
+	_pickup("letter", "A", Vector3(-18, py + 4.8 + 0.35, -126), g)                  # top of the hay pyramid
 	_pickup("letter", "E", Vector3(40, LOW_Y + 0.35, 221), g)                       # under the stage
-	_pickup("letter", "T", Vector3(30.0, LOW_Y + 7.0 + 0.3, 253.6), g)              # shuttle bus roof
+	_pickup("letter", "L", Vector3(30.0, LOW_Y + 7.0 + 0.3, 253.6), g)              # shuttle bus roof
 	_pickup("laptop", "1", Vector3(-30.0, _H(-30.0, 12.0) + 1.0, 12.0), g)          # lost-and-found table
 	_pickup("laptop", "2", Vector3(44.5, CARN_Y + 0.1, 139.0), g)                   # funhouse alcove
 	_pickup("laptop", "3", Vector3(0, DECK_Y + 0.05, -282.0), g)                    # deck, behind the tower

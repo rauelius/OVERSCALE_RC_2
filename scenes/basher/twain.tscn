@@ -27377,34 +27377,30 @@ kind = "edge"
 
 [node name="Collectibles" type="Node3D" parent="TwainHouse" unique_id=1182874891]
 
-[node name="LetterP" type="Area3D" parent="TwainHouse/Collectibles" unique_id=1347289384]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 2.55, -24.4)
-script = ExtResource("16_bn8qs")
-
-[node name="LetterO" type="Area3D" parent="TwainHouse/Collectibles" unique_id=584244958]
+[node name="LetterS" type="Area3D" parent="TwainHouse/Collectibles" unique_id=584244958]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.5, 14.6, -36)
 script = ExtResource("16_bn8qs")
-value = "O"
+value = "S"
 
 [node name="LetterC" type="Area3D" parent="TwainHouse/Collectibles" unique_id=49618260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 10.785714, 5.8)
 script = ExtResource("16_bn8qs")
 value = "C"
 
-[node name="LetterK" type="Area3D" parent="TwainHouse/Collectibles" unique_id=1821808057]
+[node name="LetterA" type="Area3D" parent="TwainHouse/Collectibles" unique_id=1821808057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100.3, 14.1, -60)
 script = ExtResource("16_bn8qs")
-value = "K"
+value = "A"
 
 [node name="LetterE" type="Area3D" parent="TwainHouse/Collectibles" unique_id=976653721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 0.6, 36)
 script = ExtResource("16_bn8qs")
 value = "E"
 
-[node name="LetterT" type="Area3D" parent="TwainHouse/Collectibles" unique_id=1046977851]
+[node name="LetterL" type="Area3D" parent="TwainHouse/Collectibles" unique_id=1046977851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 14.1, -24.5)
 script = ExtResource("16_bn8qs")
-value = "T"
+value = "L"
 
 [node name="Laptop1" type="Area3D" parent="TwainHouse/Collectibles" unique_id=1956400900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, 2.5, -37.4)

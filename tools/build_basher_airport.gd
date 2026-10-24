@@ -872,12 +872,12 @@ func _landmarks(g0: Node) -> void:
 
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
-	_pickup("letter", "P", Vector3(-76, 2.0, 6), g)              # on the baggage cart rail
-	_pickup("letter", "O", Vector3(-44, 0.6, 30), g)            # inside the U transition
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", Vector3(-44, 0.6, 30), g)            # inside the U transition
 	_pickup("letter", "C", Vector3(-60, 11.0, -13.2), g)        # on the container handrail
-	_pickup("letter", "K", Vector3(55, 12.6, 58), g)            # on the tower ledge
+	_pickup("letter", "A", Vector3(55, 12.6, 58), g)            # on the tower ledge
 	_pickup("letter", "E", Vector3(-77, 0.6, -56), g)           # in the secret office
-	_pickup("letter", "T", Vector3(65.5, 5.8, -20), g)           # on the fuel truck
+	_pickup("letter", "L", Vector3(65.5, 5.8, -20), g)           # on the fuel truck
 	_pickup("laptop", "1", Vector3(-73, 1.1, -61), g)           # secret office desk
 	_pickup("laptop", "2", _plane_pos(Vector3(-2, 3.5, 10)), g)  # on the stand under the cargo plane's engine
 	_pickup("laptop", "3", Vector3(-92, 0.2, 54), g)            # under the cargo loader

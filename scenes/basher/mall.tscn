@@ -17858,19 +17858,12 @@ data = PackedFloat32Array(-12.598561, 0, 11.532132, 73.6525, 0, 15.308083, 0, -4
 
 [node name="Collectibles" type="Node3D" parent="Mall" unique_id=501905852]
 
-[node name="LetterP" type="Area3D" parent="Mall/Collectibles" unique_id=490112032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.515203, 2.6, -26.111786)
-script = ExtResource("24_4k14x")
-
-[node name="Look" type="Node3D" parent="Mall/Collectibles/LetterP" unique_id=171223908]
-script = ExtResource("25_25xod")
-
-[node name="LetterO" type="Area3D" parent="Mall/Collectibles" unique_id=101778668]
+[node name="LetterS" type="Area3D" parent="Mall/Collectibles" unique_id=101778668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 14.85, -70)
 script = ExtResource("24_4k14x")
-value = "O"
+value = "S"
 
-[node name="Look" type="Node3D" parent="Mall/Collectibles/LetterO" unique_id=1413262427]
+[node name="Look" type="Node3D" parent="Mall/Collectibles/LetterS" unique_id=1413262427]
 script = ExtResource("25_25xod")
 
 [node name="LetterC" type="Area3D" parent="Mall/Collectibles" unique_id=1345372380]
@@ -17881,12 +17874,12 @@ value = "C"
 [node name="Look" type="Node3D" parent="Mall/Collectibles/LetterC" unique_id=2026286620]
 script = ExtResource("25_25xod")
 
-[node name="LetterK" type="Area3D" parent="Mall/Collectibles" unique_id=1003329274]
+[node name="LetterA" type="Area3D" parent="Mall/Collectibles" unique_id=1003329274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 23.1, -4)
 script = ExtResource("24_4k14x")
-value = "K"
+value = "A"
 
-[node name="Look" type="Node3D" parent="Mall/Collectibles/LetterK" unique_id=1523109953]
+[node name="Look" type="Node3D" parent="Mall/Collectibles/LetterA" unique_id=1523109953]
 script = ExtResource("25_25xod")
 
 [node name="LetterE" type="Area3D" parent="Mall/Collectibles" unique_id=292579703]
@@ -17897,12 +17890,12 @@ value = "E"
 [node name="Look" type="Node3D" parent="Mall/Collectibles/LetterE" unique_id=1212235806]
 script = ExtResource("25_25xod")
 
-[node name="LetterT" type="Area3D" parent="Mall/Collectibles" unique_id=1624980661]
+[node name="LetterL" type="Area3D" parent="Mall/Collectibles" unique_id=1624980661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 24.6, -32)
 script = ExtResource("24_4k14x")
-value = "T"
+value = "L"
 
-[node name="Look" type="Node3D" parent="Mall/Collectibles/LetterT" unique_id=1428298261]
+[node name="Look" type="Node3D" parent="Mall/Collectibles/LetterL" unique_id=1428298261]
 script = ExtResource("25_25xod")
 
 [node name="Laptop1" type="Area3D" parent="Mall/Collectibles" unique_id=2092996682]

@@ -2025,12 +2025,12 @@ func _water(g0: Node) -> void:
 # ================================================================ collectibles
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
-	_pickup("letter", "P", FC + Vector3(12.0, 1.7, 0), g)            # on the fountain rim
-	_pickup("letter", "O", GZ + Vector3(0, 4.2, 0), g)               # up inside the gazebo roof
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", GZ + Vector3(0, 4.2, 0), g)               # up inside the gazebo roof
 	_pickup("letter", "C", Vector3(-108, 10.9, 102), g)              # on the scaffolding (tier 2)
-	_pickup("letter", "K", Vector3(85, 7.7, -71.5), g)                 # on a bus roof in the terminal
+	_pickup("letter", "A", Vector3(85, 7.7, -71.5), g)                 # on a bus roof in the terminal
 	_pickup("letter", "E", Vector3(-19, RF + 0.9, 41.5), g)          # garage roof by the elevator
-	_pickup("letter", "T", Vector3(158, RAIL_Y + 0.6, 40.4), g)      # on the south dock's railing
+	_pickup("letter", "L", Vector3(158, RAIL_Y + 0.6, 40.4), g)      # on the south dock's railing
 	_pickup("laptop", "1", Vector3(-69, 4.9, 50), g)                 # inside the cement mixer
 	_pickup("laptop", "2", Vector3(57, 0.6, -104.5), g)              # under the terminal bench (alcove)
 	_pickup("laptop", "3", Vector3(-27, L1 + 0.6, 26.5), g)          # the garage stairwell landing

@@ -1596,12 +1596,12 @@ func _outside(g0: Node) -> void:
 # ---------------------------------------------------------------- collectibles
 func _collectibles(g0: Node) -> void:
 	var g := _group("Collectibles", g0)
-	_pickup("letter", "P", Vector3(-14, 10.8, 69.6), g)          # on the flagpole base by the start
-	_pickup("letter", "O", Vector3(0, 1.0, FC.z + 3.8), g)      # inside the dry fountain
+	# (Oct 24, Rauel: S-C-A-L-E, was P-O-C-K-E-T: P's spot dropped, O -> S, K -> A, T -> L.)
+	_pickup("letter", "S", Vector3(0, 1.0, FC.z + 3.8), g)      # inside the dry fountain
 	_pickup("letter", "C", Vector3(-58.6, 11.4, -74), g)       # on the west hoop's rim
-	_pickup("letter", "K", Vector3(160, 9.6, -50), g)          # on bus A's roof
+	_pickup("letter", "A", Vector3(160, 9.6, -50), g)          # on bus A's roof
 	_pickup("letter", "E", Vector3(90, 1.0, -17.5), g)         # behind the serving counter
-	_pickup("letter", "T", Vector3(-40, 5.6, -114), g)         # on the stage
+	_pickup("letter", "L", Vector3(-40, 5.6, -114), g)         # on the stage
 	_pickup("laptop", "1", Vector3(33, 1.0, -68.6), g)         # in the open locker
 	_pickup("laptop", "2", Vector3(-32, 1.0, -35), g)          # under the bleachers
 	_pickup("laptop", "3", Vector3(163.9, 4.2, -16), g)        # in bus B's open window

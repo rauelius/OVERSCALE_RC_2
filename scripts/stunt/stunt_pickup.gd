@@ -1,6 +1,6 @@
 class_name StuntPickup
 extends Area3D
-## Basher Park collectibles: the P O C K E T letters, the hidden laptops
+## Basher Park collectibles: the S C A L E letters, the hidden laptops
 ## and (Career only, Oct 15) the Hidden Hard Drive. Picked up once; the
 ## manager remembers them (even past a crash). The manager hides the hard
 ## drive outside a career run, and everything in a competition.

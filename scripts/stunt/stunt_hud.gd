@@ -1,7 +1,7 @@
 class_name StuntHUD
 extends CanvasLayer
 ## Basher Park's HUD: the run clock, banked score and target, the combo in
-## progress (its tricks, base x multiplier), the P O C K E T letters and
+## progress (its tricks, base x multiplier), the S C A L E letters and
 ## laptops found, and big messages (LANDED +4,500 / CRASH). In a career run
 ## (Oct 15) a goals checklist under the letters (set_goals); in a
 ## competition no letters or laptops (set_collectibles(false)) and the
@@ -26,7 +26,7 @@ var _lrow: HBoxContainer
 var _goals: VBoxContainer
 ## The car (for the boost meter).
 var car: RCCar
-const WORD := "POCKET"
+const WORD := "SCALE"   # (Oct 24, Rauel: was P-O-C-K-E-T)
 
 
 func _ready() -> void:

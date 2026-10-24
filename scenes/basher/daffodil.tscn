@@ -25458,34 +25458,30 @@ mesh = SubResource("CylinderMesh_fhnii")
 
 [node name="Collectibles" type="Node3D" parent="Daffodil" unique_id=492722158]
 
-[node name="LetterP" type="Area3D" parent="Daffodil/Collectibles" unique_id=1112458499]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 15.607934, -19.194752)
-script = ExtResource("18_sihyn")
-
-[node name="LetterO" type="Area3D" parent="Daffodil/Collectibles" unique_id=1210250238]
+[node name="LetterS" type="Area3D" parent="Daffodil/Collectibles" unique_id=1210250238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.30134, 6.7, 73.02818)
 script = ExtResource("18_sihyn")
-value = "O"
+value = "S"
 
 [node name="LetterC" type="Area3D" parent="Daffodil/Collectibles" unique_id=1628708242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.15, 178)
 script = ExtResource("18_sihyn")
 value = "C"
 
-[node name="LetterK" type="Area3D" parent="Daffodil/Collectibles" unique_id=626953794]
+[node name="LetterA" type="Area3D" parent="Daffodil/Collectibles" unique_id=626953794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 22.50288, -126)
 script = ExtResource("18_sihyn")
-value = "K"
+value = "A"
 
 [node name="LetterE" type="Area3D" parent="Daffodil/Collectibles" unique_id=355158702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.95, 221)
 script = ExtResource("18_sihyn")
 value = "E"
 
-[node name="LetterT" type="Area3D" parent="Daffodil/Collectibles" unique_id=1394763973]
+[node name="LetterL" type="Area3D" parent="Daffodil/Collectibles" unique_id=1394763973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 7.9, 253.6)
 script = ExtResource("18_sihyn")
-value = "T"
+value = "L"
 
 [node name="Laptop1" type="Area3D" parent="Daffodil/Collectibles" unique_id=1068266901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 7.6065574, 12)

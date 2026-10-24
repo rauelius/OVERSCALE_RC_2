@@ -8,7 +8,7 @@ extends RefCounted
 ## - a Battlesville song: win a battle in its arena (BattleManager.progress,
 ##   user://battlesville.json) or beat its Connecticut Tour level
 ##   (CTTour.record); the Battlesville menu song: any of those;
-## - a Basher Park song: find P-O-C-K-E-T in its park, in Free Play
+## - a Basher Park song: find S-C-A-L-E in its park, in Free Play
 ##   (StuntManager.progress) or by any driver in the Career
 ##   (user://basher_career.json);
 ## - a WheelBall song: win a match in its arena (SocManager.progress,
@@ -88,7 +88,7 @@ static func how(song_id: String) -> String:
 	if song_id.begins_with("bv_"):
 		return "Win a Battlesville battle in %s" % _arena_name(song_id.trim_prefix("bv_"))
 	if song_id.begins_with("bp_"):
-		return "Find P-O-C-K-E-T in %s" % _park_name(song_id.trim_prefix("bp_"))
+		return "Find S-C-A-L-E in %s" % _park_name(song_id.trim_prefix("bp_"))
 	if song_id.begins_with("sc_"):
 		return "Win a WheelBall match"
 	var cup := cup_of(song_id)
