@@ -119,6 +119,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if judge.activate_boost(clock.time()):
 			_hud.callout("BOOST!", RhythmHud.BOOST_COLOR)
+			# (Oct 23, Rauel: the highway shakes a little, with thunder.)
+			_highway.shake(0.7)
+			_sfx("thunder", "res://assets/sfx/rhythm_thunder.wav", -4.0)
 			if band:
 				band.on_boost()
 			_highway.set_meter(judge.base_multiplier(), true)
@@ -130,6 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	_highway.press(lane)
 	var r := judge.press(lane, clock.time())
 	if r.is_empty():
+		_sfx("miss", MISS_SOUND, MISS_DB)   # (a wrong note: just the sound)
 		return
 	if band:
 		band.on_hit(judge.combo)
@@ -148,10 +152,33 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_miss() -> void:
 	_hud.judgement("MISS", Color(1, 0.35, 0.35))
+	_sfx("miss", MISS_SOUND, MISS_DB)
 	if band:
 		band.on_miss(_streak_before_miss)
 	_last_streak_callout = 0
 	_highway.set_meter(judge.base_multiplier(), judge.boost_active)
+
+
+## (Oct 23, Rauel: "Missing a note/hitting the wrong note should have an
+## error sound.") A dead, muted string (tools/make_rhythm_sfx.py).
+const MISS_SOUND := "res://assets/sfx/rhythm_miss.wav"
+const MISS_DB := -8.0
+var _players := {}
+
+## Plays one of Music Mode's own sounds on the game-sounds bus.
+func _sfx(key: String, path: String, db: float) -> void:
+	var p: AudioStreamPlayer = _players.get(key)
+	if p == null:
+		if not ResourceLoader.exists(path):
+			return
+		p = AudioStreamPlayer.new()
+		p.stream = load(path)
+		p.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
+		p.max_polyphony = 3
+		add_child(p)
+		_players[key] = p
+	p.volume_db = db
+	p.play()
 
 
 func _update_hud(t: float) -> void:

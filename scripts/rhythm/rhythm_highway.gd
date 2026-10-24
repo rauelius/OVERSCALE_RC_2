@@ -133,6 +133,13 @@ func hit(lane: int, grade: String, boost_note := false) -> void:
 	_sparks[lane].restart()
 
 
+## A little shake (Oct 23, Rauel: boost shakes the highway, with thunder).
+var _shake := 0.0
+
+func shake(strength: float) -> void:
+	_shake = clampf(_shake + strength, 0.0, 1.0)
+
+
 ## The multiplier (1-4, before boost) lights the kerbs; boost floods the road.
 func set_meter(base_multiplier: int, boost_active: bool) -> void:
 	_glow = 0.0 if base_multiplier <= 1 else 0.3 * (base_multiplier - 1)
@@ -409,6 +416,12 @@ func _set_surface(s: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_fit_viewport()   # cheap; catches window resizes and the first layout
+	if camera and (_shake > 0.0 or camera.position != CAMERA_POS):
+		_shake = maxf(_shake - delta * 1.1, 0.0)
+		var k := _shake * _shake * 0.22
+		var ms := Time.get_ticks_msec() * 0.001
+		var jolt := Vector3(sin(ms * 53.0) + sin(ms * 31.0) * 0.5, sin(ms * 47.0 + 1.3) * 0.7, 0.0) * k
+		camera.look_at_from_position(CAMERA_POS + jolt, CAMERA_LOOK + jolt * 0.4)
 	var scroll := now * speed
 	_update_road(scroll)
 	_boost_amount = move_toward(_boost_amount, 1.0 if _boost_on else 0.0, delta * 3.0)

@@ -163,16 +163,20 @@ func _burst(p: Vector3, col: Color) -> void:
 	tw.tween_property(l, "light_energy", 0.0, 0.9)
 	tw.tween_callback(l.queue_free)
 	# The bang (the race's fireworks recording, a snippet of it).
+	# (Oct 23: or a snippet of Rauel's own recording, louder, so played lower.)
 	var s := AudioStreamPlayer3D.new()
-	if ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
+	var rauel := _rng.randf() < 0.5 and ResourceLoader.exists("res://assets/sfx/fireworks_rauel.wav")
+	if rauel:
+		s.stream = load("res://assets/sfx/fireworks_rauel.wav")
+	elif ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
 		s.stream = load("res://assets/sfx/fireworks.wav")
 	s.bus = "SFX"
 	s.unit_size = 60.0
 	s.max_distance = 600.0
-	s.volume_db = -4.0
+	s.volume_db = -13.0 if rauel else -4.0
 	add_child(s)
 	s.global_position = p
-	s.play(_rng.randf_range(0.0, 6.0))
+	s.play(_rng.randf_range(0.0, 24.0 if rauel else 6.0))
 	var tw2 := s.create_tween()
 	tw2.tween_interval(1.4)
 	tw2.tween_property(s, "volume_db", -60.0, 0.6)

@@ -136,8 +136,10 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 	var fin := _finish_t if _finish_t >= 0.0 else _len - AFTER_FINISH
 	_finish_t = clampf(fin, 0.0, _len)
 	_shown_cars.clear()
+	_saved.clear()
 	for c in cars:
 		if is_instance_valid(c):
+			_saved[c] = _save_car(c)
 			c.set_physics_process(false)
 			c.controls_enabled = false
 			# (Moved every frame by the replay, not on physics ticks: physics
@@ -216,6 +218,42 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 
 
 var _was_muted := {}
+## Each car as the replay found it, put back when it ends (Oct 23, Rauel:
+## after the replay "the car is in an odd boost mode and stuck": it kept the
+## last replayed frame's boost and its driving stayed switched off).
+var _saved := {}
+
+
+func _save_car(c: RCCar) -> Dictionary:
+	var kids: Array[Node] = []
+	for ch in c.get_children():
+		if ch.has_method("_physics_process") and not (ch is Camera3D) and ch.is_physics_processing():
+			kids.append(ch)
+	var body := c.get_node_or_null("Body") as Node3D
+	return {"xf": c.global_transform, "vel": c.velocity, "speed": c.speed,
+		"boost": c.is_boosting, "drift": c.is_drifting, "grind": c.is_grinding,
+		"phys": c.is_physics_processing(), "controls": c.controls_enabled, "kids": kids,
+		"body": body.quaternion if body else Quaternion.IDENTITY}
+
+
+func _restore_car(c: RCCar) -> void:
+	var d: Dictionary = _saved.get(c, {})
+	if d.is_empty():
+		return
+	c.global_transform = d.xf
+	c.velocity = d.vel
+	c.speed = d.speed
+	c.is_boosting = d.boost
+	c.is_drifting = d.drift
+	c.is_grinding = d.grind
+	var body := c.get_node_or_null("Body") as Node3D
+	if body:
+		body.quaternion = d.body
+	c.set_physics_process(d.phys)
+	for ch in d.kids:
+		if is_instance_valid(ch):
+			(ch as Node).set_physics_process(true)
+	c.controls_enabled = d.controls
 
 ## Car sounds (Rauel, Oct 16: hear the cars in the replay). The race's SFX
 ## bus is muted while it plays (the frozen race behind it would keep
@@ -623,6 +661,7 @@ func _finish() -> void:
 			_old_cam.make_current()
 		for c in cars:
 			if is_instance_valid(c):
+				_restore_car(c)
 				set_car_bus(c, "SFX" if not c in _shown_cars else BUS_HIDDEN)
 				c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 				c.reset_physics_interpolation()
@@ -633,6 +672,7 @@ func _finish() -> void:
 					if ch is CarEffects:
 						ch.set_process(false)
 		_shown_cars.clear()
+		_saved.clear()
 		label.visible = false
 		done.emit()
 		var tw2 := black.create_tween()

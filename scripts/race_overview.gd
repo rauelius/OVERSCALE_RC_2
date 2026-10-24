@@ -122,6 +122,13 @@ func _clear_height(center: Vector3, radius: float, height: float) -> float:
 	return -1.0
 
 
+## Held still while the replay plays (Oct 23, Rauel: "the cars vanished
+## after a wide shot": its next shot took the camera off the replay).
+func hold(on: bool) -> void:
+	if _rig:
+		_rig.pause(on)
+
+
 ## Back on the overview (after the replay).
 func resume() -> void:
 	if _rig and _rig.camera:

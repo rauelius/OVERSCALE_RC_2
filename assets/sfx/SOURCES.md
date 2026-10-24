@@ -18,6 +18,8 @@ its license or terms.
 | gear_shift.wav | SoundBits, Ford Mustang Mercury library: *Car Foley Gas and Brakes Pedals 08 B* | The first pedal push. |
 | car_select.wav | SoundBits, Ford Mustang Mercury library: *Car Door Open and Close Exterior 04* | The door shutting (menu car picker). |
 | fireworks.wav | Sonic Bat (Francisco Godinho), *Fireworks Ambience* 2026: *Fireworks 001* | 2–11 s (plays when you finish). |
+| fireworks_rauel.wav | Rauel Crespo's own sound effect (*Fireworks.wav*, given Oct 23, 2026 through his art-director thread; kept in `rauelius/Assets3: hard-hittin/sounds/raw/`) | Mixed to mono. Played half the time instead of fireworks.wav (your finish, the fireworks shows). |
+| baby_crying.wav | Rauel Crespo's own sound effect (*Baby_Crying.wav*, given Oct 23, 2026, same place) | Mixed to mono. Dudleytown: a baby crying in the manor ruins as you pass. |
 | ui_confirm.wav, deny.wav | Cinematic Sound Design: *Accept Boing Crunch*, *Deny Muted* | |
 
 | land.wav, bail.wav, wall_hit.wav, car_bump.wav, spin_out.wav | IndieSFX *S017C Car Sounds* (Mark Sheeky): *CarLanding*, *CarCrashMedium1*, *CarImpactBang*, *CarBump1*, *SlideToSqueak* | Bought by Rauel (Oct 7, 2026). |

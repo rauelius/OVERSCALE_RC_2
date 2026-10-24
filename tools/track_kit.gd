@@ -1681,8 +1681,10 @@ func _pothole(pos: Vector3, radius: float, wet: bool, parent: Node) -> void:
 ## its edges (two rows, the outer one thinner), where `ok.call(x, z)` says
 ## (empty: everywhere). With a MudField's air_drag they're where flying off
 ## the road gets you dragged back (Jeremy Swamp Road, Dudleytown).
-func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, color := Color(0.62, 0.66, 0.62), ok := Callable(), thickness := 1.0) -> void:
-	var g := _group("FogCurtains", parent)
+## (dry: builds nothing, only takes the same random numbers, so a level that
+## swaps its curtains for _fog_banks keeps the rest of its layout.)
+func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, color := Color(0.62, 0.66, 0.62), ok := Callable(), thickness := 1.0, dry := false) -> void:
+	var g := _group("FogCurtains", parent) if not dry else null
 	for row in 2:
 		var xf: Array = []
 		var off := offset + row * 5.5
@@ -1704,6 +1706,8 @@ func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, c
 					var w := spacing * rng.randf_range(1.5, 2.1)
 					xf.append(Transform3D(b.scaled(Vector3(w, height * rng.randf_range(0.8, 1.2), 1.0)), p + Vector3(0, height * 0.5 - 0.3, 0)))
 			d += spacing
+		if dry:
+			continue
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/fog_curtain.gdshader")
 		mat.set_shader_parameter("color", color)
@@ -1711,6 +1715,54 @@ func _fog_curtains(parent: Node, offset := 6.5, height := 9.0, spacing := 5.0, c
 		var q := QuadMesh.new()
 		q.size = Vector2(1, 1)
 		_scatter("Fog%d" % row, q, mat, xf, [], g, false)
+
+
+## Banks of low fog along the road's edges, as soft round puffs that turn
+## to face the camera (Oct 23, Rauel: the curtains "look like translucent
+## sheets"; shaders/fog_puff.gdshader). Same places as _fog_curtains (the
+## same `ok`), several rows deep, plus a thin wisp now and then over the
+## road itself, so you drive through mist.
+func _fog_banks(parent: Node, offset := 6.0, height := 6.0, spacing := 4.0, color := Color(0.5, 0.52, 0.52), ok := Callable(), thickness := 1.0) -> void:
+	var g := _group("FogBanks", parent)
+	var frng := RandomNumberGenerator.new()   # (its own: the level's layout stays as it was)
+	frng.seed = 2310
+	var rows := [[offset - 2.0, 0.42], [offset + 2.5, 0.5], [offset + 7.5, 0.45], [offset + 13.0, 0.4]]
+	for row in rows.size() + 1:
+		var xf: Array = []
+		var over_road := row == rows.size()
+		var step := spacing * (3.5 if over_road else 1.0)
+		var d := frng.randf_range(0.0, step)
+		while d < road_len:
+			var f := _frame(d)
+			var sides: Array = [0.0] if over_road else [-1.0, 1.0]
+			for s: float in sides:
+				var off: float = 0.0 if over_road else float(rows[row][0]) + frng.randf_range(-1.5, 1.5)
+				var lat: float = frng.randf_range(-0.35, 0.35) * _width_at(d) if over_road else s * (_width_at(d) * 0.5 + off)
+				var p: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * lat
+				if not over_road and _road_clear(p.x, p.z) < off - 2.0:
+					continue   # (another road there)
+				if ok.is_valid() and not ok.call(p.x, p.z):
+					continue
+				if not over_road:
+					p.y = _ground_at(p.x, p.z) if USE_TERRAIN else (f[0] as Vector3).y
+				var h := height * frng.randf_range(0.7, 1.25) * (0.6 if over_road else 1.0)
+				var w := h * frng.randf_range(1.6, 2.4)
+				xf.append(Transform3D(Basis.from_scale(Vector3(w, h, 1.0)), p + Vector3(0, h * 0.28, 0)))
+			d += step * frng.randf_range(0.75, 1.25)
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shaders/fog_puff.gdshader")
+		mat.set_shader_parameter("color", color)
+		mat.set_shader_parameter("density", (0.16 if over_road else float(rows[row][1])) * thickness)
+		mat.set_shader_parameter("near_fade", 9.0 if over_road else 7.0)
+		var q := QuadMesh.new()
+		q.size = Vector2(1, 1)
+		var filt := road_clutter_filter
+		road_clutter_filter = false   # (fog isn't clutter: nothing to hit)
+		_scatter("Puffs%d" % row, q, mat, xf, [], g, false)
+		road_clutter_filter = filt
+	# (They turn to the camera: room for that in the culling box.)
+	for n in g.find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).extra_cull_margin = 14.0
 
 
 ## A simple house: walls, a pitched roof (prism), a chimney and a door.

@@ -17,6 +17,7 @@ var last_spin := 0.0
 var fails: Array[String] = []
 var shot_n := 0
 var FPS := 60.0
+var stolen := false
 
 ## (QUICK_FINISH=<s>: you "cross the line" this many seconds in, for a
 ## shorter run with pictures. FPS: the --fixed-fps used.)
@@ -108,6 +109,11 @@ func _process(_d: float) -> bool:
 			wheel_turns += absf(wrapf(spin - last_spin, -PI, PI))
 			last_spin = spin
 			var t := (f - rep_f) / FPS
+			# (Oct 23, Rauel: the cars vanished after a wide shot: the overview's
+			# camera took over mid-replay.) The replay's camera stays on.
+			if bool(rep.get("playing")) and not bool(rep.get("_ending")) and cam and cam.get_parent().name != "ReplayCamera" and not stolen:
+				stolen = true
+				fails.append("camera %s took over the replay at %.1f s" % [cam.get_parent().name, t])
 			for at in [1.0, 4.5, 9.0, 14.0, 20.0, 26.0, 33.0, 40.0]:
 				if absf(t - at) < 0.5 / FPS:
 					_shot("replay_%s" % str(rep.get("_shot")))

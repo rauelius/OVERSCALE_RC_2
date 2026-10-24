@@ -1014,6 +1014,11 @@ var _overview: RaceOverview
 func _end_view() -> void:
 	if not is_inside_tree() or _overview != null:
 		return
+	if _replay and _replay.playing:
+		# (Watch replay pressed straight away: the cars mustn't go mid-replay.)
+		if not _replay.done.is_connected(_end_view):
+			_replay.done.connect(_end_view, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
 	var fade := CanvasLayer.new()
 	fade.layer = 0   # (over the track, under the results)
 	add_child(fade)
@@ -1126,10 +1131,14 @@ func _start_replay(auto := true) -> void:
 	_estimate_unfinished()
 	if not _replay.done.is_connected(_after_replay):
 		_replay.done.connect(_after_replay)
+	if _overview:
+		_overview.hold(true)   # (its next shot would take the camera mid-replay)
 	_replay.play(car, get_parent() as Node3D, _standings_lines())
 
 
 func _after_replay() -> void:
+	if _overview:
+		_overview.hold(false)
 	hud.refocus_results()
 
 
@@ -1445,8 +1454,16 @@ func _human_finished(h: Dictionary) -> void:
 	if _is_race:
 		_update_positions(0.0)
 	_play("finish_win" if not _is_race or int(h.place) <= 3 else "finish")
+	# (Oct 23: Rauel's own fireworks recording too, one or the other; his is
+	# louder, so it's played lower.)
+	var rauel := randf() < 0.5 and ResourceLoader.exists("res://assets/sfx/fireworks_rauel.wav")
+	if rauel:
+		_fireworks.stream = load("res://assets/sfx/fireworks_rauel.wav")
+	elif ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
+		_fireworks.stream = load("res://assets/sfx/fireworks.wav")
+	_fireworks.volume_db = -15.0 if rauel else -6.0
 	if _fireworks.stream:
-		_fireworks.play()   # fireworks over the crowd for your finish
+		_fireworks.play(randf_range(0.0, 12.0) if rauel else 0.0)   # fireworks over the crowd for your finish
 	if ambience:
 		ambience.cheer(true)
 	if _online():
@@ -1823,6 +1840,53 @@ func before_rescue(c: RCCar) -> void:
 	var r := _racer_of(c)
 	if not r.is_empty():
 		_missed_checkpoint(r)
+		_rescue_nearer(r)
+
+
+## (Oct 23, Rauel: "Sometimes the retrieval drone brings the player way too
+## far back.") Checkpoints can be 400-550 m apart, and the drone took you all
+## the way back to the last one. Now it puts you on the main road a little
+## behind the furthest you got along it (RESCUE_BACK), when the road there
+## is solid ground all the way to past that point; otherwise (a jump's gap,
+## a broken bridge) the checkpoint, as before. Never past the next
+## checkpoint: you still drive through it.
+const RESCUE_BACK := 35.0
+
+func _rescue_nearer(r: Dictionary) -> void:
+	if main_route == null or state != State.RACING or r.finish_time >= 0.0:
+		return
+	var c := r.car as RCCar
+	var h := {}
+	for hh in humans:
+		if hh.car == c:
+			h = hh
+	if h.is_empty() or bool(h.get("prog_reset", true)) or not h.has("prog_best"):
+		return
+	var n: int = r.next
+	if n < 0 or n >= _checkpoints.size():
+		return
+	var best := float(h.prog_best)
+	var spot_d := fposmod(best - RESCUE_BACK, _route_len)
+	var from_cp := _along_gap(spot_d, _offset_of(c.respawn_point().origin))
+	var to_next := _along_gap(_offset_of(_checkpoints[n].global_position), spot_d)
+	if from_cp < 20.0 or to_next < 6.0:
+		return   # (the checkpoint's close enough, or it's the next one's turn)
+	# Solid road from the spot to a little past where you went off.
+	var space := c.get_world_3d().direct_space_state
+	var k := 0.0
+	while k <= RESCUE_BACK + 15.0:
+		var p := main_route.to_global(main_route.curve.sample_baked(fposmod(spot_d + k, _route_len)))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 3.0, 1, [c.get_rid()]))
+		if hit.is_empty() or absf((hit.position as Vector3).y - p.y) > 1.5 or (hit.normal as Vector3).y < 0.7:
+			return
+		k += 5.0
+	var a := main_route.to_global(main_route.curve.sample_baked(spot_d))
+	var b := main_route.to_global(main_route.curve.sample_baked(fposmod(spot_d + 3.0, _route_len)))
+	var fwd := b - a
+	fwd.y = 0.0
+	if fwd.length() < 0.5:
+		return
+	c.set_respawn_point(Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), a + Vector3.UP * 0.6))
 
 
 ## How far along the main road you are (every few ticks, from _check_off_track):

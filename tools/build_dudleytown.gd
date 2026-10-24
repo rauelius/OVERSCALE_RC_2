@@ -218,6 +218,14 @@ func _ground_post(x: float, z: float, h: float, dmin: float, nearest: Dictionary
 			h = minf(h, lerpf(c.y - 0.3, h, smoothstep(0.0, 12.0, e)))
 	# Open-edged roads sit flush with the ground (no kerb to catch on).
 	var open_edge := not nearest.is_empty() and int(nearest.bar) == 0 and int(nearest.fill) == 1
+	# (Oct 23, Rauel: "a dark splotch on the road" down into the cellar, and
+	# Anthony stuck there all race: under the road itself the ground was
+	# pulled up to just under it too, and on a slope, between the terrain's
+	# 5 m points, it came up through the road.) Under the road down into
+	# the cellar it stays well down. (Only there: anywhere else the ground's
+	# height decides where the dressing goes, and the level would change.)
+	if dmin < 0.0 and x > 392.0 and x < 430.0 and z > 110.0 and z < 165.0:
+		return minf(h, ry - 0.6)
 	if open_edge and dmin < 7.0 and h < ry - 0.15:
 		h = lerpf(ry - 0.15, h, smoothstep(1.5, 7.0, dmin))
 	return h
@@ -646,6 +654,17 @@ func _manor() -> void:
 	dust.gravity = Vector3(0, -0.05, 0)
 	_emitter("Dust", dust, Vector3(MANOR.get_center().x, 4.0, MANOR.get_center().y), g)
 	_audio_zone("ManorEcho", Vector3(MANOR.get_center().x, 4, MANOR.get_center().y), Vector3(MANOR.size.x, 14, MANOR.size.y), ["echo"], g)
+	# (Oct 23, Rauel's "Baby Crying") A baby crying somewhere in the ruins,
+	# behind you, as you come through: about once a lap.
+	var cry := Area3D.new()
+	cry.name = "Crying"
+	cry.set_script(load("res://scripts/cursed_voices.gd"))
+	cry.set("size", Vector3(MANOR.size.x + 10.0, 24, MANOR.size.y + 10.0))
+	cry.set("sounds", ["baby_crying"] as Array[String])
+	cry.set("every", Vector2(7.0, 12.0))
+	cry.set("db", -9.0)
+	cry.position = Vector3(MANOR.get_center().x, 0, MANOR.get_center().y)
+	_own(cry, g)
 	# The outer shell: tall broken walls, so the ruin reads from the marsh.
 	for spec in [[MANOR.position.x, MANOR.position.y, MANOR.end.x, MANOR.position.y], [MANOR.end.x, MANOR.position.y, MANOR.end.x, MANOR.end.y], [MANOR.position.x, MANOR.end.y, MANOR.end.x, MANOR.end.y]]:
 		var p0 := Vector2(spec[0], spec[1])
@@ -1086,7 +1105,11 @@ func _mud() -> void:
 	# The fog along the edges (Oct 8): fly off the road and it drags you back.
 	field.set("air_drag", 2.4)
 	var marsh := MARSH.grow(6.0)
-	_fog_curtains(g, 6.0, 8.0, 5.0, Color(0.48, 0.5, 0.5), func(x, z): return not marsh.has_point(Vector2(x, z)) and x < 900.0)
+	# (Oct 23, Rauel: the curtains looked like translucent sheets: banks of
+	# soft puffs now.)
+	var fog_ok := func(x: float, z: float) -> bool: return not marsh.has_point(Vector2(x, z)) and x < 900.0
+	_fog_curtains(g, 6.0, 8.0, 5.0, Color(0.48, 0.5, 0.5), fog_ok, 1.0, true)
+	_fog_banks(g, 6.0, 6.0, 4.0, Color(0.48, 0.5, 0.5), fog_ok)
 
 
 ## The tight turn after the DUDLEYTOWN sign: a low wall round the outside
