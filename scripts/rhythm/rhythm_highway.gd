@@ -104,6 +104,16 @@ func _ready() -> void:
 	fade.shader = FADE_SHADER
 	_picture.material = fade
 	add_child(_picture)
+	_sky = Control.new()
+	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sky.draw.connect(_draw_bolts)
+	add_child(_sky)
+	_flash = ColorRect.new()
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.color = Color(0.8, 0.9, 1.0, 0.0)
+	add_child(_flash)
 	_hints = Control.new()
 	_hints.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -138,6 +148,120 @@ var _shake := 0.0
 
 func shake(strength: float) -> void:
 	_shake = clampf(_shake + strength, 0.0, 1.0)
+
+
+## Lightning (Oct 24, Rauel: "we should have lightning strikes hit the
+## highway when boost is engaged"): strike(n) sends n bolts down onto the
+## road, one after another, each with a flash, a burst of sparks in its
+## lane and a glowing scorch that fades. While boost lasts, another now and
+## then.
+const BOLT_LIFE := 0.42
+## A bolt came down while boost lasts (not the first burst): the game rumbles.
+signal storm_bolt
+var _bolts: Array = []          # [[points, width]..., seconds left, scorch]
+var _bolt_glow: StandardMaterial3D
+var _sky: Control
+var _flash: ColorRect
+var _flash_a := 0.0
+var _strikes_left := 0
+var _strike_wait := 0.0
+var _storm_wait := 2.0
+
+func strike(n := 3) -> void:
+	_strikes_left += n
+	_strike_wait = 0.0
+
+
+func _bolt() -> void:
+	if _bolt_glow == null:
+		_bolt_glow = StandardMaterial3D.new()
+		_bolt_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_bolt_glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_bolt_glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_bolt_glow.albedo_color = Color(0.45, 0.75, 1.0, 0.8)
+	var lane := randi() % RhythmChart.LANES
+	var hit := Vector3(_lane_x(lane) + randf_range(-0.3, 0.3), 0.03, -randf_range(3.0, 12.0))
+	var top := hit + Vector3(randf_range(-5.0, 5.0), randf_range(14.0, 18.0), randf_range(-10.0, -4.0))
+	# The bolt is drawn over the picture (2D, from these points), so it can
+	# come down out of the sky above the highway; the scorch is on the road.
+	var segs: Array = []
+	var pts: Array[Vector3] = [top]
+	var n := 11
+	for i in range(1, n):
+		var t := float(i) / n
+		pts.append(top.lerp(hit, t) + Vector3(randf_range(-0.9, 0.9), 0.0, randf_range(-0.6, 0.6)) * (1.0 - t * 0.7))
+	pts.append(hit)
+	segs.append([pts, 1.0])
+	for k in 2:
+		var at := randi_range(2, n - 4)
+		var a: Vector3 = pts[at]
+		var fork: Array[Vector3] = [a]
+		var dir := Vector3(randf_range(-2.5, 2.5), -randf_range(2.0, 3.5), randf_range(-1.0, 1.0))
+		for j in 3:
+			fork.append(a + dir * (j + 1) / 3.0 + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.3, 0.3)))
+		segs.append([fork, 0.55])
+	var disc := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.6
+	cyl.bottom_radius = 0.6
+	cyl.height = 0.01
+	disc.mesh = cyl
+	disc.material_override = _bolt_glow
+	disc.position = hit
+	_world.add_child(disc)
+	_bolts.append([segs, BOLT_LIFE, disc])
+	_sparks[lane].restart()
+	_flash_a = 0.4
+
+
+## The bolts, drawn over the highway's picture.
+func _draw_bolts() -> void:
+	if camera == null or viewport == null:
+		return
+	var k := size / Vector2(viewport.size)
+	for e: Array in _bolts:
+		var left: float = e[1]
+		var age := BOLT_LIFE - left
+		if age < 0.18 and int(age * 40.0) % 3 == 1:
+			continue   # (a flicker at first)
+		var fade := clampf(left / (BOLT_LIFE * 0.6), 0.0, 1.0)
+		for sg: Array in e[0]:
+			var line := PackedVector2Array()
+			for p: Vector3 in (sg[0] as Array):
+				line.append(camera.unproject_position(p) * k)
+			var w: float = sg[1]
+			_sky.draw_polyline(line, Color(0.35, 0.65, 1.0, 0.35 * fade), 30.0 * w, true)
+			_sky.draw_polyline(line, Color(0.6, 0.85, 1.0, 0.75 * fade), 11.0 * w, true)
+			_sky.draw_polyline(line, Color(1.0, 1.0, 1.0, fade), 4.5 * w, true)
+
+
+func _update_bolts(delta: float) -> void:
+	if _strikes_left > 0:
+		_strike_wait -= delta
+		if _strike_wait <= 0.0:
+			_strikes_left -= 1
+			_strike_wait = randf_range(0.12, 0.22)
+			_bolt()
+	elif _boost_on:
+		_storm_wait -= delta
+		if _storm_wait <= 0.0:
+			_storm_wait = randf_range(1.6, 3.2)
+			_bolt()
+			storm_bolt.emit()
+	var i := _bolts.size() - 1
+	while i >= 0:
+		var e: Array = _bolts[i]
+		e[1] = float(e[1]) - delta
+		var disc: MeshInstance3D = e[2]
+		if float(e[1]) <= 0.0:
+			disc.queue_free()
+			_bolts.remove_at(i)
+		else:
+			disc.transparency = 1.0 - clampf(float(e[1]) / BOLT_LIFE, 0.0, 1.0)
+		i -= 1
+	_flash_a = move_toward(_flash_a, 0.0, delta * 2.2)
+	_flash.color.a = _flash_a
+	_sky.queue_redraw()
 
 
 ## The multiplier (1-4, before boost) lights the kerbs; boost floods the road.
@@ -416,6 +540,7 @@ func _set_surface(s: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_fit_viewport()   # cheap; catches window resizes and the first layout
+	_update_bolts(delta)
 	if camera and (_shake > 0.0 or camera.position != CAMERA_POS):
 		_shake = maxf(_shake - delta * 1.1, 0.0)
 		var k := _shake * _shake * 0.22

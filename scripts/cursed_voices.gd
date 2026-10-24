@@ -8,6 +8,10 @@ extends Area3D
 @export var sounds: Array[String] = ["child_laugh", "man_sob", "dog_bark"]
 @export var every := Vector2(2.5, 5.0)     ## seconds between voices (min, max)
 @export var db := -4.0
+## How far the voice carries (AudioStreamPlayer3D unit size), and whether it
+## comes from ahead off to the side (you drive past it) instead of behind.
+@export var unit := 12.0
+@export var ahead := false
 
 var _player: RCCar
 var _wait := 1.5
@@ -44,14 +48,14 @@ func _process(delta: float) -> void:
 		k = (k + 1) % keys.size()
 	_last = k
 	# Somewhere off to the side or behind, never in the headlights.
-	var back := _player.global_basis.z
+	var back := _player.global_basis.z * (-1.0 if ahead else 1.0)
 	var side := _player.global_basis.x * (1.0 if randf() < 0.5 else -1.0)
-	var where := _player.global_position + back * randf_range(4.0, 14.0) + side * randf_range(4.0, 10.0) + Vector3.UP * randf_range(0.5, 3.0)
+	var where := _player.global_position + back * randf_range(4.0, 14.0) * (2.0 if ahead else 1.0) + side * randf_range(4.0, 10.0) + Vector3.UP * randf_range(0.5, 3.0)
 	var p := AudioStreamPlayer3D.new()
 	p.bus = "Ambience"
 	p.stream = _streams[keys[k]]
 	p.volume_db = db
-	p.unit_size = 12.0
+	p.unit_size = unit
 	p.pitch_scale = randf_range(0.9, 1.08)
 	get_parent().add_child(p)
 	p.global_position = where

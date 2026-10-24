@@ -5,6 +5,7 @@ extends SceneTree
 ##      AUTOPLAY=1  (game only: presses every note on time, to show hits)
 ##      SONG=<song id>  (default race)
 ##      BOOST=1     (game only: fills the boost meter and sets it off)
+##      STRIKE=1    (game only: a lightning bolt just before the picture)
 ## Needs a rendering driver (not --headless), e.g.
 ##   xvfb-run -s "-screen 0 1600x900x24" godot --path . --rendering-driver opengl3 --script res://tools/rhythm/rhythm_shot.gd
 
@@ -21,8 +22,13 @@ func _init() -> void:
 	var auto := which == "game" and OS.get_environment("AUTOPLAY") == "1"
 	var start := Time.get_ticks_msec()
 	var next := 0
+	var struck := false
 	while Time.get_ticks_msec() - start < int(wait * 1000.0):
 		await process_frame
+		# STRIKE=1: a lightning bolt just before the picture (Oct 24).
+		if which == "game" and OS.get_environment("STRIKE") == "1" and not struck and Time.get_ticks_msec() - start > int(wait * 1000.0) - 120:
+			struck = true
+			node._highway._bolt()
 		if which == "game" and OS.get_environment("BOOST") == "1" and node.get("judge") != null and not node.judge.boost_active:
 			node.judge.boost_meter = 1.0
 			node.judge.combo = 35

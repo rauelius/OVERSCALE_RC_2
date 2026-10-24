@@ -47,7 +47,12 @@ func _on_enter(b: Node) -> void:
 	if running or not (b is RCCar) or (b as RCCar).bot:
 		return
 	var rm := get_tree().get_first_node_in_group("race_manager")
-	if rm and int(rm.get("lap")) >= start_lap:
+	# (Oct 24, Rauel: "No fireworks in the Elm City level": a race of fewer
+	# than three laps never got to lap 3. The last lap, whatever the count.)
+	var last := start_lap
+	if rm and rm.has_method("_laps_needed"):
+		last = mini(start_lap, int(rm.call("_laps_needed")))
+	if rm and int(rm.get("lap")) >= last:
 		running = true
 
 

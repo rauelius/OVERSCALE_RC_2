@@ -58,6 +58,7 @@ func _ready() -> void:
 	var from := maxf(RhythmSession.start_time, 0.0)
 	judge = RhythmJudge.new(chart.notes, from - 0.05 if from > 0.0 else -INF, chart.boost, chart.bpm)
 	_highway.setup(chart, judge, RhythmSurface.for_song(chart.song))
+	_highway.storm_bolt.connect(func(): _sfx("rumble", "res://assets/sfx/rhythm_thunder.wav", -14.0))
 	_build_band()
 	_build_footage()
 	clock = RhythmClock.new()
@@ -119,8 +120,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if judge.activate_boost(clock.time()):
 			_hud.callout("BOOST!", RhythmHud.BOOST_COLOR)
-			# (Oct 23, Rauel: the highway shakes a little, with thunder.)
+			# (Oct 23, Rauel: the highway shakes a little, with thunder; Oct 24:
+			# lightning strikes it.)
 			_highway.shake(0.7)
+			_highway.strike(3)
 			_sfx("thunder", "res://assets/sfx/rhythm_thunder.wav", -4.0)
 			if band:
 				band.on_boost()
@@ -165,7 +168,12 @@ const MISS_SOUND := "res://assets/sfx/rhythm_miss.wav"
 const MISS_DB := -8.0
 var _players := {}
 
-## Plays one of Music Mode's own sounds on the game-sounds bus.
+## Plays one of Music Mode's own sounds. (Oct 24, Rauel: "I heard no
+## thunder sound": the game-sounds bus is muted while the racing footage
+## runs behind the highway, so they go on a bus of their own, as loud as
+## game sounds are set in Settings, and off only if those are off.)
+const SFX_BUS := "MusicModeSfx"
+
 func _sfx(key: String, path: String, db: float) -> void:
 	var p: AudioStreamPlayer = _players.get(key)
 	if p == null:
@@ -173,10 +181,22 @@ func _sfx(key: String, path: String, db: float) -> void:
 			return
 		p = AudioStreamPlayer.new()
 		p.stream = load(path)
-		p.bus = "SFX" if AudioServer.get_bus_index("SFX") >= 0 else "Master"
 		p.max_polyphony = 3
 		add_child(p)
 		_players[key] = p
+	var bi := AudioServer.get_bus_index(SFX_BUS)
+	if bi < 0:
+		AudioServer.add_bus()
+		bi = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bi, SFX_BUS)
+		AudioServer.set_bus_send(bi, "Master")
+	var sfx := AudioServer.get_bus_index("SFX")
+	if sfx >= 0:
+		AudioServer.set_bus_volume_db(bi, AudioServer.get_bus_volume_db(sfx))
+	var st := get_node_or_null("/root/Settings")
+	var vol: Dictionary = st.get("volume") if st and st.get("volume") is Dictionary else {}
+	AudioServer.set_bus_mute(bi, float(vol.get("sfx", 100.0)) <= 0.001)
+	p.bus = SFX_BUS
 	p.volume_db = db
 	p.play()
 

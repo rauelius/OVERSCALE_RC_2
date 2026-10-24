@@ -655,14 +655,16 @@ func _manor() -> void:
 	_emitter("Dust", dust, Vector3(MANOR.get_center().x, 4.0, MANOR.get_center().y), g)
 	_audio_zone("ManorEcho", Vector3(MANOR.get_center().x, 4, MANOR.get_center().y), Vector3(MANOR.size.x, 14, MANOR.size.y), ["echo"], g)
 	# (Oct 23, Rauel's "Baby Crying") A baby crying somewhere in the ruins,
-	# behind you, as you come through: about once a lap.
+	# as you come through: about once a lap.
 	var cry := Area3D.new()
 	cry.name = "Crying"
 	cry.set_script(load("res://scripts/cursed_voices.gd"))
 	cry.set("size", Vector3(MANOR.size.x + 10.0, 24, MANOR.size.y + 10.0))
 	cry.set("sounds", ["baby_crying"] as Array[String])
 	cry.set("every", Vector2(7.0, 12.0))
-	cry.set("db", -9.0)
+	cry.set("db", 3.0)   # (Oct 24, Rauel didn't hear it at -9: louder, carries further,
+	cry.set("unit", 26.0)   # and from up ahead to the side, so you drive past it)
+	cry.set("ahead", true)
 	cry.position = Vector3(MANOR.get_center().x, 0, MANOR.get_center().y)
 	_own(cry, g)
 	# The outer shell: tall broken walls, so the ruin reads from the marsh.
