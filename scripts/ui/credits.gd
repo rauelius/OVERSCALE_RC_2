@@ -26,7 +26,7 @@ func _ready() -> void:
 	_space(60)
 	_section("Created, designed and directed by", ["Rauel Crespo"])
 	_section("Tracks, characters, cars and modes", ["Rauel Crespo", "from his Connecticut track bible, Basher Park, Battlesville and WheelBall design docs"])
-	_section("Cars", ["Amelia's Bee Mobile, Anthony's Fix-N-Go, Olivia's FaxDuntKare, Tyrone's Childish Typhoon and Wilson's Olfuddud: original models made with ChatGPT, directed by Rauel Crespo", "Casandra's Shot Caller, Chase's Silver Striker, Noah's Bungler, Samantha's Velvet Assassin, Snakes' Sneak Trick, Tabitha's Silent Knight and Vincenzo's Top Dollar: original models made by Claude (Anthropic), directed by Rauel Crespo","RC chassis, suspension and wheels: built for the game"])
+	_section("Cars", ["Amelia's Bee Mobile, Anthony's Fix-N-Go, Olivia's FaxDuntKare, Tyrone's Childish Typhoon and Wilson's Olfuddud: original models made with ChatGPT, directed by Rauel Crespo", "Casandra's Shot Caller, Chase's Silver Striker, Noah's Bungler, Samantha's Velvet Assassin, Snakes' Sneak Trick, Tabitha's Silent Knight and Vincenzo's Top Dollar: original models made by Claude (Anthropic), directed by Rauel Crespo","RC chassis and suspension: built for the game; wheels and shocks made with Tripo AI"])
 	_section("Concept art direction", ["Rauel Crespo"])
 	_section("Engine sounds", ["Recorded by Rauel from local cars"])
 	_section("Voices", ["Race announcer: Kenney Voiceover Pack (CC0)"])
@@ -64,7 +64,8 @@ func _ready() -> void:
 		"Singing Grasshopper by ESarrey (CC0)",
 		"Mosquito Like Model Rocket by albertk836 (CC BY-SA)",
 		"1\" potato gun ammo by AikoTheFox (CC BY-SA)",
-		"Traffic cars: Car pack for your traffic by Nolen_ (CC BY)"])
+		"Traffic cars: Car pack for your traffic by Nolen_ (CC BY)",
+		"Some 3D models made with Tripo AI (CC BY 4.0), directed by Rauel Crespo: wheels, shocks, missiles, the machine gun, the drivers' special weapons, the laptop, the cargo plane and the fuel truck"])
 	# (Branch open-world, Oct 14: the Story Mode test map's Connecticut.)
 	_section("Map data", ["Elevation: U.S. Geological Survey, 3D Elevation Program (public domain)", "Roads, towns and water: U.S. Census Bureau, TIGER/Line Shapefiles 2024 (public domain)"])
 	_section("Made with AI tools", [

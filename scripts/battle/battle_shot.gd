@@ -119,6 +119,13 @@ func _ready() -> void:
 			trail.gravity = Vector3.UP
 			add_child(trail)
 			trail.emitting = true
+		"missile", "rear", "homing" when SpecialModels.is_tripo(kind) and _toy("missile" if kind != "homing" else "homing", 1.5):
+			# (Oct 24: Rauel's Tripo missile, and the homing rocket; the rear
+			# missile reuses the missile.)
+			var trail := Weapons.puffs(Color(0.8, 0.8, 0.8), 18, 0.5, 0.25)
+			trail.gravity = Vector3.UP
+			add_child(trail)
+			trail.emitting = true
 		"missile", "rear", "rocket", "homing":
 			var col := Color(0.9, 0.9, 0.92) if kind != "homing" else Color(0.9, 0.2, 0.15)
 			var s := 0.6 if kind == "rocket" else 1.0
@@ -138,7 +145,9 @@ func _ready() -> void:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.albedo_color.a = 0.6
 			var g := SpecialModels.make("ghost", 1.6)
-			if g:
+			if g and SpecialModels.is_tripo("ghost"):
+				_model.add_child(g)   # (Oct 24: the Tripo ghost missile, its own face and colours)
+			elif g:
 				SpecialModels.tint(g, m)
 				_model.add_child(g)
 				for sx: float in [-0.25, 0.25]:   # two little eyes, looking the way it flies

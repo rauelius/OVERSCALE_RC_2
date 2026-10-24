@@ -71,6 +71,15 @@ const SLIDE_FRICTION := 1.6   ## slowing while it slides (car lengths/s²)
 const SLIDE_BOUNCE := 0.3     ## speed kept off a limit
 
 static var _mesh_cache := {}
+## The Tripo wheels' width at radius 1 (tools/tripo/make_tripo.gd output).
+const TRIPO_WHEEL_WIDTH := {"light": 0.89, "medium": 0.98, "heavy": 1.12}
+static var _tripo_cache := {}
+
+static func _tripo(model_name: String) -> PackedScene:
+	if not _tripo_cache.has(model_name):
+		var p := "res://assets/models/tripo/game/%s.scn" % model_name
+		_tripo_cache[model_name] = load(p) if ResourceLoader.exists(p) else null
+	return _tripo_cache[model_name]
 
 
 ## Builds the rig on a freshly loaded shell model. Returns null (and does
@@ -461,6 +470,11 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 
 	# The corners: wheel, arms, driveshaft, shock.
 	var wheel_mesh := _wheel_mesh(tw / radius, tire, rim, paint)
+	# (Oct 24) Rauel's Tripo wheels, one per class, and the Tripo shock
+	# (tools/tripo/make_tripo.gd: wheels radius 1, axle along X, rim side
+	# +X; the shock 1 long along Y). Without them, the built ones.
+	var tripo_wheel := _tripo("wheel_" + (car_class if CLASS_WHEELS.has(car_class) else "medium"))
+	var tripo_shock := _tripo("shock")
 	for c in _corners:
 		var w := Node3D.new()
 		w.name = "Wheel_" + str(c.key)
@@ -469,13 +483,19 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		if str(c.key).ends_with("L"):
 			w.basis = Basis(Vector3.UP, PI).scaled(Vector3.ONE * float(c.r))
 		add_child(w)
-		var wm := MeshInstance3D.new()
-		wm.name = "Tire"
-		wm.mesh = wheel_mesh
-		wm.set_surface_override_material(0, tire)
-		wm.set_surface_override_material(1, rim)
-		wm.set_surface_override_material(2, paint)
-		w.add_child(wm)
+		if tripo_wheel:
+			var tw3 := tripo_wheel.instantiate() as Node3D
+			tw3.name = "Tire"
+			tw3.scale = Vector3((tw / radius) / float(TRIPO_WHEEL_WIDTH.get(car_class, 0.98)), 1.0, 1.0)
+			w.add_child(tw3)
+		else:
+			var wm := MeshInstance3D.new()
+			wm.name = "Tire"
+			wm.mesh = wheel_mesh
+			wm.set_surface_override_material(0, tire)
+			wm.set_surface_override_material(1, rim)
+			wm.set_surface_override_material(2, paint)
+			w.add_child(wm)
 		c.wheel = w
 		c.arm = _part("Arm", _arm_mesh(), arm_mat, true)
 		c.link = _part("Link", _rod_mesh(), arm_mat, false)
@@ -483,6 +503,16 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		c.body = _part("Shock", _rod_mesh(), shock_mat, false)
 		c.rod = _part("ShockRod", _rod_mesh(), chrome, false)
 		c.spring = _part("Spring", _spring_mesh(), paint, false)
+		if tripo_shock:
+			var sh := tripo_shock.instantiate() as Node3D
+			sh.name = "TripoShock"
+			add_child(sh)
+			for m in sh.find_children("*", "MeshInstance3D", true, false):
+				(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				(m as MeshInstance3D).visibility_range_end = 55.0
+			c["shock"] = sh
+			for k in ["body", "rod", "spring"]:
+				(c[k] as Node3D).visible = false
 		var hub := hubs[c.key] as Node3D
 		hub.visible = false
 	_pose()
@@ -556,6 +586,14 @@ func _pose() -> void:
 		_span(c.body, top, top + dir * body_len, r * 0.24, r * 0.24)
 		_span(c.rod, top + dir * body_len * 0.8, low, r * 0.09, r * 0.09)
 		_span(c.spring, top + dir * r * 0.06, low - dir * r * 0.1, r * 0.36, r * 0.36)
+		if c.has("shock"):
+			# The Tripo shock between the tower and the arm (its eyes at the
+			# ends), squashed along its length as the wheel moves.
+			var ln := axis.length()
+			var y := -dir * ln
+			var xx := y.cross(Vector3.BACK if absf(dir.z) < 0.9 else Vector3.RIGHT).normalized() * r * 1.5
+			var zz := xx.cross(y).normalized() * r * 1.5
+			(c.shock as Node3D).transform = Transform3D(Basis(xx, y, zz), (top + low) * 0.5)
 
 
 ## Stretches a part made along +X from 0 to 1 between two points.

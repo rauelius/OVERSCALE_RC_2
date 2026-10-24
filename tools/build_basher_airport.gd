@@ -421,21 +421,15 @@ func _apron(g0: Node) -> void:
 	# The fuel truck (the props sheet: white cab, a silver tank with a red
 	# band), a side launch up onto its roof (T on top).
 	var tc := Vector3(65.5, 0, -24)
-	var red := _mat(Color(0.82, 0.14, 0.1), 0.45, 0.25)
-	var tank := _mat(Color(0.9, 0.9, 0.88), 0.28, 0.55)
-	_solid_box("TruckCab", Vector3(4.2, 4.0, 4.0), Transform3D(Basis.IDENTITY, tc + Vector3(0, 2.4, -9.0)), m_white, g, "metal")
-	_bp_box(_mat(Color(0.15, 0.2, 0.26), 0.1, 0.5), g, tc + Vector3(0, 3.3, -11.02), Vector3(3.6, 1.4, 0.06))
-	_bp_box(m_hazard, g, tc + Vector3(0, 0.75, -11.1), Vector3(4.3, 0.6, 0.2))
-	_solid_box("TruckBed", Vector3(4.2, 1.0, 14.0), Transform3D(Basis.IDENTITY, tc + Vector3(0, 1.0, 0)), m_dark, g, "metal")
-	_solid_box("TruckTank", Vector3(4.0, 3.6, 13.0), Transform3D(Basis.IDENTITY, tc + Vector3(0, 3.3, 0.3)), tank, g, "metal")
-	_bp_box(red, g, tc + Vector3(0, 3.0, 0.3), Vector3(4.06, 0.5, 13.04))
-	for s: float in [-1.0, 1.0]:
-		_bp_box(red, g, tc + Vector3(s * 2.03, 3.6, -4.5), Vector3(0.05, 1.0, 1.0), Basis(Vector3.RIGHT, PI * 0.25))
-	_label("JET A", tc + Vector3(2.05, 4.0, 2.0), Vector3(1, 0, 0), 160, Color(0.82, 0.14, 0.1), g)
-	for s: float in [-1.0, 1.0]:
-		for z: float in [-8.0, 3.0, 6.0]:
-			_own(_mi("Wheel", _cyl(0.7, 0.6, -1.0, 12), _mat(Color(0.1, 0.1, 0.1)), Transform3D(Basis(Vector3.FORWARD, PI * 0.5), tc + Vector3(s * 2.1, 0.7, z))), g)
-	_bp_lamps([tc + Vector3(-1.2, 4.55, -9.5), tc + Vector3(1.2, 4.55, -9.5)], Color(1.0, 0.6, 0.1), 0.35, g)
+	# (Oct 24, 3D models pack 1) The Tripo fuel truck, cab north: scaled
+	# evenly so its flat roof is the old tank top (5.1 m, level with the
+	# kicker's top, under the wing tip), its back where the old one's was
+	# (z -17). It's 11 m long (the boxes were 18), so the roof is shorter.
+	# Solid: one hull round the model.
+	var txf := Transform3D(Basis.from_scale(Vector3.ONE * TRUCK_SCALE), tc + Vector3(0, 0, 7.0 - TRUCK_SCALE * 0.5))
+	_tripo_put("fuel_truck", txf, g, "FuelTruck")
+	_tripo_hull("Truck", "fuel_truck", txf, func(_p: Vector3) -> bool: return true, g)
+	_bp_lamps([txf * Vector3(-0.12, 0.47, -0.42), txf * Vector3(0.12, 0.47, -0.42)], Color(1.0, 0.6, 0.1), 0.35, g)
 	# Up its back (heading north), off its nose and onto the plane's wing:
 	# the concept's dark steel kicker with yellow chevrons.
 	_bp_kicker("TruckLaunch", tc + Vector3(0, 0, 20.0), 0.0, 10.0, 6.0, 5.1, g, 0.0, "metal", "diamond", "hazard")
@@ -511,58 +505,160 @@ func _tug(p: Vector3, yaw: float, g: Node) -> void:
 ## engines, a T-tail; the near inner engine's cowling a shelter with laptop
 ## 2. (Oct 11: the fuselage is lowered so the wing passes over it - the
 ## wing rail used to run through the fuselage, so you "ground through" it.)
+## (Oct 24, 3D models pack 1) Now the Tripo cargo plane, nose west: as wide
+## and as long as before (52 m), its height squashed to 0.7 so the wing's
+## top is the old one's (7.45 m). Its wings are swept back, so it's parked
+## turned 11 degrees: the truck-side wing's leading edge (the rail) runs
+## north-south over the truck's lane as before. Solid: hulls round the
+## model's fuselage, wing (its tips droop) and tail. The rail follows the
+## leading edge and rises over the fuselage's back. Laptop 2's shelf is now
+## a service stand under the near engine.
 func _plane(g0: Node) -> void:
 	var g := _group("CargoPlane", g0)
-	var c := PLANE
-	var grey := _mat(Color(0.6, 0.62, 0.64), 0.42, 0.35)
+	var b := Basis(Vector3.UP, PLANE_YAW)
 	var dark_grey := _mat(Color(0.42, 0.44, 0.46), 0.5, 0.4)
-	var fy := 3.85        # the fuselage's axis: its top (7.45) just under the wing's top
-	var fr := 3.6
-	# Fuselage along x (solid).
-	var fus := _solid_cyl("Fuselage", fr, 40.0, c + Vector3(0, fy, 0), grey, g)
-	fus.rotation = Vector3(0, 0, PI * 0.5)
-	_own(_mi("Nose", _sphere(fr, 18), grey, Transform3D(Basis.from_scale(Vector3(1.7, 1.0, 1.0)), c + Vector3(-20, fy, 0))), g)
-	_own(_mi("Cockpit", _box(Vector3(2.2, 1.0, 4.6)), _mat(Color(0.1, 0.13, 0.16), 0.1, 0.6), Transform3D(Basis(Vector3.FORWARD, -0.45), c + Vector3(-23.2, fy + 1.8, 0))), g)
-	# The upswept tail and the T-tail.
-	_own(_mi("TailCone", _cyl(fr, 9.0, 1.6, 18), grey, Transform3D(Basis(Vector3.FORWARD, PI * 0.5 - 0.18), c + Vector3(24.4, fy + 0.8, 0))), g)
-	_solid_box("Fin", Vector3(7.0, 9.5, 0.7), Transform3D(Basis(Vector3.FORWARD, -0.25), c + Vector3(24.5, fy + 8.0, 0)), grey, g, "metal")
-	_solid_box("TailPlane", Vector3(4.5, 0.45, 17.0), Transform3D(Basis.IDENTITY, c + Vector3(27.0, fy + 12.6, 0)), grey, g, "metal")
-	# The wing: one slab right across the top of the fuselage, top at 7.45,
-	# its leading edge the rail.
-	_solid_box("Wing", Vector3(7.0, 0.5, 51.0), Transform3D(Basis.IDENTITY, c + Vector3(-1, 7.2, 0)), grey, g, "metal")
-	_bp_box(dark_grey, g, c + Vector3(2.6, 7.2, 0), Vector3(0.3, 0.52, 51.0))
-	for s: float in [-1.0, 1.0]:
-		_bp_box(_mat(Color(0.9, 0.12, 0.1), 0.4, 0.0, 2.0), g, c + Vector3(-1, 7.2, s * 25.6), Vector3(1.0, 0.3, 0.3))
-	_stunt_rail("WingRail", "wing", "CARGO PLANE WING", [c + Vector3(-4.5, 7.6, 25.0), c + Vector3(-4.5, 7.6, -25.0)], g, INF, false, _bp_surface("steel", 1.5))
-	# Four engines under the wing; the near inner one's cowling open with a
-	# shelf.
-	for ez: float in [-17.0, -10.0, 10.0, 17.0]:
-		var e := c + Vector3(-2, 4.6, ez)
-		var cow := _cyl(1.6, 5.0, -1.0, 18)
-		cow.cap_top = false
-		cow.cap_bottom = false
-		var m := _mat(Color(0.62, 0.64, 0.67), 0.4, 0.6)
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_own(_mi("Cowling", cow, m, Transform3D(Basis(Vector3.FORWARD, PI * 0.5), e)), g)
-		_own(_mi("Pylon", _box(Vector3(3.0, 1.6, 0.6)), dark_grey, Transform3D(Basis.IDENTITY, e + Vector3(0.4, 1.9, 0))), g)
-		if ez != 10.0:
-			_own(_mi("Fan", _cyl(1.45, 0.2, -1.0, 18), _mat(Color(0.1, 0.1, 0.11), 0.4, 0.7), Transform3D(Basis(Vector3.FORWARD, PI * 0.5), e + Vector3(-2.0, 0, 0))), g)
-	_solid_box("CowlingShelf", Vector3(4.8, 0.3, 2.4), Transform3D(Basis.IDENTITY, c + Vector3(-2, 3.2, 10.0)), _mat(Color(0.3, 0.3, 0.32), 0.5, 0.6), g, "metal")
-	_bp_kicker("CowlingStep", c + Vector3(-10, 0, 10.0), -PI * 0.5, 6.0, 2.6, 3.0, g, 0.0, "metal", "diamond", "hazard")
-	# Landing gear in pods low on the sides, and the nose gear.
-	for s: float in [-1.0, 1.0]:
-		_solid_box("GearPod", Vector3(12.0, 2.2, 1.6), Transform3D(Basis.IDENTITY, c + Vector3(3, 1.5, s * 3.3)), grey, g, "metal")
-		for gx: float in [-1.5, 3.0, 7.5]:
-			_own(_mi("Tyre", _cyl(0.8, 0.6, -1.0, 12), _mat(Color(0.08, 0.08, 0.08)), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), c + Vector3(gx, 0.8, s * 3.3))), g)
-	_solid_cyl("NoseGear", 0.25, 1.0, c + Vector3(-17, 0.5, 0), _mat(Color(0.3, 0.3, 0.3), 0.5, 0.6), g)
-	_own(_mi("NoseTyre", _cyl(0.6, 0.5, -1.0, 12), _mat(Color(0.08, 0.08, 0.08)), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), c + Vector3(-17, 0.6, 0))), g)
-	# The rear ramp down, and the stair truck at the side door.
-	_bp_box(dark_grey, g, c + Vector3(30.0, 1.6, 0), Vector3(7.0, 0.3, 5.0), Basis(Vector3.FORWARD, 0.4))
-	# (Oct 15: a made-up carrier, nothing like a real airline's name.)
-	_label("MARKHAM AIR FREIGHT", c + Vector3(-6, fy + 1.0, fr + 0.05), Vector3(0, 0, 1), 115, Color(0.25, 0.28, 0.32), g)
-	_label("MARKHAM AIR FREIGHT", c + Vector3(-6, fy + 1.0, -fr - 0.05), Vector3(0, 0, -1), 115, Color(0.25, 0.28, 0.32), g)
-	var nav: Array = [c + Vector3(-1, 7.2, 25.8), c + Vector3(-1, 7.2, -25.8), c + Vector3(28.5, fy + 13.0, 0)]
+	var pxf := _plane_xf()
+	_tripo_put("cargo_plane", pxf, g, "PlaneModel")
+	# The model's own space: x across (its left wing is our south), z along
+	# (nose -z), y up. The fuselage, then the tail cone, fin and tail plane.
+	_tripo_hull("Fuselage", "cargo_plane", pxf, func(p: Vector3) -> bool: return absf(p.x) < 0.1 and p.z < 0.25, g)
+	_tripo_hull("TailCone", "cargo_plane", pxf, func(p: Vector3) -> bool: return absf(p.x) < 0.1 and p.z >= 0.24 and p.y < 0.25, g)
+	_tripo_hull("Fin", "cargo_plane", pxf, func(p: Vector3) -> bool: return absf(p.x) < 0.03 and p.z >= 0.24 and p.y >= 0.22, g)
+	_tripo_hull("TailPlane", "cargo_plane", pxf, func(p: Vector3) -> bool: return absf(p.x) >= 0.03 and p.z > 0.33 and p.y > 0.3, g)
+	_tripo_hull("Wing", "cargo_plane", pxf, func(p: Vector3) -> bool: return absf(p.x) > 0.085 and p.y > 0.17 and p.z > -0.16 and p.z < 0.08, g)
+	# The rail along the wing's leading edge (it used to be straight at x
+	# -4.5 from the middle), 0.15 m over the wing's top, straight over the
+	# fuselage's back in the middle. The edge, measured on the
+	# model (its engines' intakes stick out ahead of it, so it's a table).
+	var rail: Array = []
+	var pts := _tripo_points("cargo_plane")
+	var edge := [[0.12, -0.126], [0.2, -0.114], [0.28, -0.102], [0.32, -0.093], [0.36, -0.084], [0.4, -0.078], [0.44, -0.069], [0.48, -0.057]]
+	var k := -0.48
+	while k <= 0.481:
+		var le := -0.126
+		for i in range(1, edge.size()):
+			if absf(k) <= edge[i][0] + 0.001:
+				le = lerpf(edge[i - 1][1], edge[i][1], clampf((absf(k) - edge[i - 1][0]) / (edge[i][0] - edge[i - 1][0]), 0.0, 1.0))
+				break
+		var top := -1.0
+		for p: Vector3 in pts:
+			if absf(p.x - k) < 0.02 and absf(p.z - (le + 0.008)) < 0.012:
+				top = maxf(top, p.y)
+		if top > 0.0:
+			rail.append(pxf * Vector3(k, top, le + 0.008) + Vector3.UP * 0.15)
+		k += 0.04
+	# Smooth out the mesh's little bumps in height.
+	for _pass in 2:
+		var ys: Array = rail.map(func(v: Vector3) -> float: return v.y)
+		for i in range(1, rail.size() - 1):
+			rail[i] = Vector3(rail[i].x, (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25, rail[i].z)
+	_stunt_rail("WingRail", "wing", "CARGO PLANE WING", rail, g, INF, false, _bp_surface("steel", 1.5))
+	# Laptop 2's service stand under the near inner engine (the old
+	# cowling's shelf and its step), on four legs.
+	_solid_box("CowlingShelf", Vector3(4.8, 0.3, 2.4), Transform3D(b, _plane_pos(Vector3(-2, 3.2, 10.0))), _mat(Color(0.3, 0.3, 0.32), 0.5, 0.6), g, "metal")
+	for lx: float in [-4.2, 0.2]:
+		for lz: float in [8.95, 11.05]:
+			_own(_mi("StandLeg", _box(Vector3(0.18, 3.05, 0.18)), dark_grey, Transform3D(b, _plane_pos(Vector3(lx, 1.525, lz)))), g)
+	_bp_kicker("CowlingStep", _plane_pos(Vector3(-10, 0, 10.0)), -PI * 0.5 + PLANE_YAW, 6.0, 2.6, 3.0, g, 0.0, "metal", "diamond", "hazard")
+	# (Oct 15: a made-up carrier, nothing like a real airline's name.) On
+	# the fuselage's sides, ahead of the wing.
+	var half := 0.0
+	for p: Vector3 in pts:
+		if p.z > -0.2 and p.z < -0.14 and p.y > 0.11 and p.y < 0.15 and absf(p.x) < 0.12:
+			half = maxf(half, absf(p.x))
+	var ly := 0.13 * PLANE_SIZE.y
+	_label("MARKHAM AIR FREIGHT", _plane_pos(Vector3(-9, ly, half * PLANE_SIZE.z + 0.06)), b * Vector3(0, 0, 1), 115, Color(0.25, 0.28, 0.32), g)
+	_label("MARKHAM AIR FREIGHT", _plane_pos(Vector3(-9, ly, -half * PLANE_SIZE.z - 0.06)), b * Vector3(0, 0, -1), 115, Color(0.25, 0.28, 0.32), g)
+	# Nav lamps on the wing tips and the top of the tail.
+	var tips := [Vector3(-0.49, 0.0, -0.02), Vector3(0.49, 0.0, -0.02)]
+	var nav: Array = []
+	for t: Vector3 in tips:
+		var top := 0.0
+		for p: Vector3 in pts:
+			if absf(p.x - t.x) < 0.015:
+				top = maxf(top, p.y)
+		nav.append(pxf * Vector3(t.x, top + 0.004, t.z))
+	var tail := Vector3.ZERO
+	for p: Vector3 in pts:
+		if p.y > tail.y:
+			tail = p
+	nav.append(pxf * (tail + Vector3(0, 0.006, 0)))
 	_bp_lamps(nav, Color(1.0, 0.95, 0.85), 0.25, g, 8.0)
+
+
+## The cargo plane's size (x across, y up, z along, metres) and placement:
+## its middle and its turn (PLANE was the old middle).
+const PLANE_SIZE := Vector3(52.0, 36.0, 52.0)
+const PLANE_AT := Vector3(72.7, 0, -45.03)
+const PLANE_YAW := -0.1894
+const TRUCK_SCALE := 11.0
+
+func _plane_xf() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, PLANE_YAW + PI * 0.5) * Basis.from_scale(PLANE_SIZE), PLANE_AT)
+
+
+## A point given from the plane's middle as it was laid out before it was
+## turned (+x toward the tail, +z the truck side).
+func _plane_pos(rel: Vector3) -> Vector3:
+	return PLANE_AT + Basis(Vector3.UP, PLANE_YAW) * rel
+
+
+## (Oct 24) A Tripo model (assets/models/tripo/game/, made by
+## tools/tripo/make_tripo.gd) placed by `xf`.
+const TRIPO_SCN := "res://assets/models/tripo/game/%s.scn"
+var _tripo_cache := {}
+
+func _tripo_put(model: String, xf: Transform3D, parent: Node, node_name: String) -> Node3D:
+	var inst := _instance(TRIPO_SCN % model, parent, node_name) as Node3D
+	inst.transform = xf
+	return inst
+
+
+## The model's vertices, in its own space.
+func _tripo_points(model: String) -> PackedVector3Array:
+	if not _tripo_cache.has(model):
+		var inst := (load(TRIPO_SCN % model) as PackedScene).instantiate()
+		var out := PackedVector3Array()
+		_tripo_collect(inst, Transform3D.IDENTITY, out)
+		inst.free()
+		_tripo_cache[model] = out
+	return _tripo_cache[model]
+
+
+func _tripo_collect(n: Node, xf: Transform3D, out: PackedVector3Array) -> void:
+	if n is Node3D:
+		xf = xf * (n as Node3D).transform
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+		var m := (n as MeshInstance3D).mesh
+		for s in m.get_surface_count():
+			for v: Vector3 in m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				out.append(xf * v)
+	for ch in n.get_children():
+		_tripo_collect(ch, xf, out)
+
+
+## A solid, unseen convex hull round the model's vertices that pass `keep`
+## (tested in the model's own space), placed by `xf`.
+func _tripo_hull(node_name: String, model: String, xf: Transform3D, keep: Callable, parent: Node, surface := "metal") -> StaticBody3D:
+	var sel := PackedVector3Array()
+	for p: Vector3 in _tripo_points(model):
+		if keep.call(p):
+			sel.append(xf * p)
+	while sel.size() % 3 != 0:
+		sel.append(sel[0])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = sel
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.set_meta("surface", surface)
+	var cs := CollisionShape3D.new()
+	cs.shape = am.create_convex_shape(true, false)
+	sb.add_child(cs)
+	_own(sb, parent)
+	return sb
 
 
 ## The control tower with a spiral service ramp up to its ledge (K).
@@ -783,7 +879,7 @@ func _collectibles(g0: Node) -> void:
 	_pickup("letter", "E", Vector3(-77, 0.6, -56), g)           # in the secret office
 	_pickup("letter", "T", Vector3(65.5, 5.8, -20), g)           # on the fuel truck
 	_pickup("laptop", "1", Vector3(-73, 1.1, -61), g)           # secret office desk
-	_pickup("laptop", "2", Vector3(68, 3.5, -36), g)            # in the cargo plane's cowling
+	_pickup("laptop", "2", _plane_pos(Vector3(-2, 3.5, 10)), g)  # on the stand under the cargo plane's engine
 	_pickup("laptop", "3", Vector3(-92, 0.2, 54), g)            # under the cargo loader
 	# (Oct 15, the career: the doc's five objects here ARE the five laptops.)
 	_pickup("laptop", "4", Vector3(-86.5, 5.3, -46.6), g)       # on the dock conveyor, over the dock gap
@@ -791,7 +887,10 @@ func _collectibles(g0: Node) -> void:
 	# The Hidden Hard Drive (career runs only): on the cargo plane's back,
 	# aft of the wing - up the truck launch, onto the wing, then along the
 	# fuselage's spine toward the tail.
-	_pickup("hard_drive", "HD", Vector3(86.0, 9.0, -46.0), g)
+	# (Oct 24: the Tripo plane's back is 7.9 m up and its tail starts
+	# rising 12 m aft of its middle, so the drive moved 4 m forward, 1.5 m
+	# over the back.)
+	_pickup("hard_drive", "HD", _plane_pos(Vector3(12.0, 9.4, 0.0)), g)
 	g.get_child(g.get_child_count() - 1).name = "HardDrive"
 
 

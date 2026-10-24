@@ -930,6 +930,7 @@ class Turret:
 	var _t := 0.0
 	var _hp := 30.0
 	var _head: Node3D
+	var _muzzle_y := 0.0   # (the one-piece Tripo turret: its barrel's height over _head)
 
 	## Gold over the model (its own detail still shows) and a warm light.
 	func _gold() -> void:
@@ -954,6 +955,16 @@ class Turret:
 		cs.shape = sh
 		cs.position.y = 0.8
 		add_child(cs)
+		# (Oct 24) Rauel's Tripo Auto-Turret: one piece, so the whole of it
+		# turns to aim (its base is round).
+		var tripo := SpecialModels.make("turret", 2.6) if SpecialModels.is_tripo("turret") else null
+		if tripo:
+			_head = Node3D.new()
+			add_child(_head)
+			_head.add_child(tripo)
+			_muzzle_y = 2.6 * 0.6
+			_settle()
+			return
 		var toy_base := SpecialModels.make("turret_base", 2.6)
 		var toy_head := SpecialModels.make("turret_head", 2.6)
 		if toy_base and toy_head:
@@ -1034,11 +1045,18 @@ class Turret:
 					best = o
 		if best:
 			var aim: Vector3 = best.global_position + Vector3.UP * 0.6 + (best.get("velocity") as Vector3) * 0.15
-			_head.look_at(aim, Vector3.UP)
+			if _muzzle_y > 0.0:
+				# (One piece: it turns, it doesn't tip over.)
+				var flat := Vector3(aim.x, _head.global_position.y, aim.z)
+				if flat.distance_to(_head.global_position) > 0.1:
+					_head.look_at(flat, Vector3.UP)
+			else:
+				_head.look_at(aim, Vector3.UP)
 			if _t <= 0.0:
 				_t = 0.14
-				var dir := (aim - _head.global_position).normalized()
-				var shot := BattleShot.fire(owner_car, "gun", _head.global_position + dir * 1.6, dir, 120.0)
+				var muzzle := _head.global_position + Vector3.UP * _muzzle_y
+				var dir := (aim - muzzle).normalized()
+				var shot := BattleShot.fire(owner_car, "gun", muzzle + dir * 1.6, dir, 120.0)
 				shot.damage *= 0.25
 
 

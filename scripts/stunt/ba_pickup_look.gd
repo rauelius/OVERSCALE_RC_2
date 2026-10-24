@@ -2,7 +2,7 @@ extends Node3D
 ## Basher Park (Oct 11, Rauel's kit sheet 3): a letter or laptop pickup's
 ## toy look. Put as a child of a StuntPickup (tools/basher_kit.gd does): once
 ## the pickup has made its own model (a plain label / boxes), this hides
-## those and shows the kit's chunky P-O-C-K-E-T letter, or the laptop, as a
+## those and shows the kit's chunky S-C-A-L-E letter, or the laptop, as a
 ## sprite that turns to face you, in the model (so it bobs with it and goes
 ## when it's picked up). Without the texture the plain look stays.
 
@@ -23,6 +23,17 @@ func _restyle() -> void:
 		return
 	var model := p.get("_model") as Node3D
 	var kind := str(p.get("kind"))
+	# (Oct 24) The laptop: Rauel's Tripo model, turning, in place of the
+	# picture.
+	if kind == "laptop" and model and SpecialModels.is_tripo("laptop"):
+		for c in model.get_children():
+			if c is Node3D:
+				(c as Node3D).visible = false
+		var lap := SpecialModels.make("laptop", 1.5)
+		lap.name = "KitLook"
+		lap.position.y = 0.75
+		model.add_child(lap)
+		return
 	var path := (LETTER % str(p.get("value"))) if kind == "letter" else LAPTOP
 	if model == null or not ResourceLoader.exists(path):
 		return

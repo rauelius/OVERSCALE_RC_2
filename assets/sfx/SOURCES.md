@@ -99,3 +99,11 @@ Crediting the sound designers anyway is a nice touch for the game's credits.
 | Shen's faces in the Connecticut Tour | `assets/ui/tour/shen/*.png` | Rauel's own character art: *Shen Viento Emotion Sheet.png* (Google Drive, Lies of Consent / Character ART - Extended; original in the Assets3 repo), cut into its 8 faces (Oct 16, 2026) |
 | sonic_boom.wav, intro_whiz.wav | Original synthesis, no outside samples | Soc-Car supersonic boom and the launch intro's car whiz-by (Oct 11, 2026). `tools/make_sc_sfx.py`. |
 | dudleytown_whistle.wav | Original synthesis, no outside samples | Dudleytown hidden-shortcut whistle (Oct 11, 2026). `tools/make_whistle_sfx.py`. |
+
+# 3D models made with Tripo AI (CC BY 4.0: credit required)
+
+Credited in the game credits ("3D models" section).
+
+| What | Where | Source |
+|---|---|---|
+| 3D models pack 1 (Oct 24, 2026): wheels (light, medium, heavy), shock, chassis (not used yet), transmitter (not used yet), missile (also the rear missile), homing rocket, machine gun, Auto-Turret, Hopper Drone, Hammer Thyme, Black Heart, Ghost Missile, laptop, cargo plane, fuel truck, a spare honey bee (not used: Amelia keeps her bee) | `assets/models/tripo/*.glb`, game-ready copies in `assets/models/tripo/game/` (`tools/tripo/make_tripo.gd`) | Rauel Crespo, made with Tripo (H3.1, image to 3D) from ChatGPT reference pictures. Tripo free plan: CC BY 4.0, credit Tripo AI. Originals: rauelius/Assets3 `overscale-rc/models/pack-1/`. Steam AI disclosure |

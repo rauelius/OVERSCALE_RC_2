@@ -205,7 +205,7 @@ func _scenarios() -> Array:
 		# Part 2: from the wing's middle, aft off its trailing edge onto the
 		# fuselage's spine and along it to the drive.
 		["hard drive route 2: the wing -> the fuselage's spine -> the HARD DRIVE",
-			W(68.5, 7.45, -46.0) + Vector3.UP * 0.6, Vector3(1, 0, 0), 10.0, 420, _in_gas, _done_hd],
+			W(71.23, 7.45, -45.31) + Vector3.UP * 0.6, Vector3(0.982, 0, 0.188), 10.0, 420, _in_gas, _done_hd],  # (Oct 24: the Tripo plane is parked turned 11 degrees)
 		["LOADING DOCK GAP: office roof -> jump the gap -> the west dock",
 			W(-72.0, 4.0, -56.0) + Vector3.UP * 0.6, Vector3(-1, 0, 0), 20.0, 300, _in_dock, _done_dock],
 		["CONTAINER DROP: off the top of the container pyramid, clearing the lower one",
