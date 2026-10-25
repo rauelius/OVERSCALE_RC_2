@@ -16,7 +16,7 @@ disclosure. Originals (and the check renders): rauelius/Assets3,
 | shock | The four shocks (`scripts/rc_rig.gd`) |
 | missile | Battlesville missile and rear missile |
 | homing_rocket | Battlesville homing missile |
-| machine_gun | The roof gun on Battlesville cars (`scripts/battle/battle_rig.gd`) |
+| machine_gun | Not used (a roof gun was added on Oct 24 without being asked for, and removed the same day) |
 | auto_turret, grasshopper_drone, giant_hammer, black_heart, ghost_missile | Vincenzo's, Samantha's, Tyrone's, Tabitha's and Wilson's specials |
 | laptop | Basher Park laptops (`scripts/stunt/ba_pickup_look.gd`) |
 | cargo_plane, fuel_truck | Basher Park airport (`tools/build_basher_airport.gd`) |

@@ -151,7 +151,6 @@ func _ready() -> void:
 	car.landed.connect(_on_landed)
 	_base_jump = car.jump_velocity
 	_base_mass = car.mass
-	_roof_gun.call_deferred()
 	_col = car.get_node_or_null("Collision") as CollisionShape3D
 	if _col and _col.shape is CapsuleShape3D:
 		# (Its own copy: the scene's capsule is shared by every car.)
@@ -234,38 +233,6 @@ func give_ammo(w: String, n: int) -> void:
 	ammo[w] = int(ammo[w]) + n
 	if current_weapon() == "":
 		selected = WEAPONS.find(w)
-
-
-## (Oct 24) Rauel's Tripo machine-gun mount on the roof, facing ahead (the
-## gun's rounds come from it in spirit; the shots are unchanged).
-const ROOF_GUN_SIZE := 0.8
-
-func _roof_gun() -> void:
-	var body := car.get_node_or_null("Body") as Node3D
-	if body == null or body.get_node_or_null("RoofGun") or not SpecialModels.is_tripo("machine_gun"):
-		return
-	var top := -INF
-	var zc := 0.0
-	var n := 0
-	var inv := body.global_transform.affine_inverse()
-	for m in body.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		if not mi.is_visible_in_tree() or mi.mesh == null or String(mi.name).begins_with("Tire"):
-			continue
-		var bb := inv * mi.global_transform * mi.get_aabb()
-		if bb.size.length() < 0.3:
-			continue
-		top = maxf(top, bb.end.y)
-		zc += bb.get_center().z
-		n += 1
-	if n == 0:
-		return
-	var gun := SpecialModels.make("machine_gun", ROOF_GUN_SIZE)
-	if gun == null:
-		return
-	gun.name = "RoofGun"
-	body.add_child(gun)
-	gun.position = Vector3(0, top - 0.05, zc / n + 0.15)
 
 
 func fire_weapon() -> void:
