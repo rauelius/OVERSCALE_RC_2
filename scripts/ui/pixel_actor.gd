@@ -25,6 +25,20 @@ var _times: Array = []
 var _left := 0.0
 
 
+## (Oct 26) Moves still drawn in a driver's old look (Amelia: her bee-costume
+## instruments and Music Mode dances aren't drawn yet). The drivers page and
+## driver select skip them; Music Mode still uses them.
+const OLD_LOOK := {"amelia": ["guitar_", "bass_", "drums_", "mic_", "dance_"]}
+
+
+## Whether `m` is drawn in this driver's current look.
+func current_look(m: String) -> bool:
+	for p: String in OLD_LOOK.get(driver, []):
+		if m.begins_with(p):
+			return false
+	return true
+
+
 static func has_driver(id: String) -> bool:
 	return DATA.DATA.has(id)
 

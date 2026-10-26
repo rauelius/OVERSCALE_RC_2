@@ -43,7 +43,9 @@ const OFFSET := {
 	"angry": Vector2(46, 8),
 	"laughing": Vector2(46, 8),
 }
-const OVERRIDES := {}
+## (Oct 26) Amelia's bee art: her triple-boost lunge leans right, so the
+## crop moves right to keep her face clear of the frame.
+const OVERRIDES := {"amelia": {"triple": Vector2(92, 26)}}
 ## The HUD frame and the window inside it (frame pixels).
 const FRAME := "frame.png"
 const FRAME_SIZE := Vector2(1448, 1086)

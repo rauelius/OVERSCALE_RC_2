@@ -114,6 +114,9 @@ func _next() -> void:
 		if act != _last:
 			break
 	_last = act
+	# (Oct 26) Dancing and playing still in a driver's old look: cheer instead.
+	if act in ["dance", "play"] and not actor.current_look("dance_" if act == "dance" else "guitar_"):
+		act = "cheer"
 	match act:
 		"run":
 			_go("run", RUN_SPEED, size.x * 0.35)

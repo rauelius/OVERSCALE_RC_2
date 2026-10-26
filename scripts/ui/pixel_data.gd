@@ -315,68 +315,68 @@ const DATA := {
   },
   "victory_2": {
    "start": 350,
-   "frames": 10,
+   "frames": 8,
    "fps": 10.0,
-   "loop": false
+   "loop": true
   },
   "victory_dance": {
-   "start": 360,
+   "start": 358,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "defeat": {
-   "start": 370,
-   "frames": 10,
+   "start": 368,
+   "frames": 4,
    "fps": 10.0,
    "loop": false
   },
   "defeat_2": {
-   "start": 380,
-   "frames": 10,
+   "start": 372,
+   "frames": 1,
    "fps": 10.0,
    "loop": true
   },
   "good_sport_clap": {
-   "start": 390,
-   "frames": 5,
+   "start": 373,
+   "frames": 10,
    "fps": 8.0,
-   "loop": false
+   "loop": true
   },
   "good_sport_thumbs": {
-   "start": 395,
-   "frames": 5,
+   "start": 383,
+   "frames": 10,
    "fps": 8.0,
-   "loop": false
+   "loop": true
   },
   "idle": {
-   "start": 400,
+   "start": 393,
    "frames": 10,
-   "fps": 10.0,
+   "fps": 8.0,
    "loop": true
   },
   "walk": {
-   "start": 410,
+   "start": 403,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "run": {
-   "start": 420,
-   "frames": 10,
-   "fps": 10.0,
+   "start": 413,
+   "frames": 8,
+   "fps": 12.0,
    "loop": true
   },
   "jump": {
-   "start": 430,
+   "start": 421,
    "frames": 10,
-   "fps": 10.0,
+   "fps": 12.0,
    "loop": false
   },
   "talk": {
-   "start": 440,
+   "start": 431,
    "frames": 10,
-   "fps": 10.0,
+   "fps": 8.0,
    "loop": true
   }
  },

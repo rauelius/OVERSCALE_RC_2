@@ -110,7 +110,11 @@ func _show(k: int) -> void:
 	_i = k
 	var d: Dictionary = Roster.DRIVERS[k]
 	if _pic.set_driver(str(d.id)):
-		var moves := ["guitar_strum", "dance_groove", "bass_groove", "dance_signature", "mic_sing", "victory_dance", "guitar_solo", "dance_spin"]
+		var moves: Array = ["guitar_strum", "dance_groove", "bass_groove", "dance_signature", "mic_sing", "victory_dance", "guitar_solo", "dance_spin"]
+		# (Oct 26) Only moves in their current look (Amelia: her bee victories).
+		moves = moves.filter(func(m: String) -> bool: return _pic.current_look(m))
+		if moves.size() < 2:
+			moves = ["victory_2", "victory_dance", "victory_2", "talk"]
 		var j := randi() % moves.size()
 		_pic.playlist(moves.slice(j) + moves.slice(0, j), 4.0)
 	_face.texture = Roster.art(d, "portrait")
