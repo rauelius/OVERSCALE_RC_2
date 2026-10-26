@@ -1,42 +1,37 @@
 Frostbite's driver (no name yet)
 
-Voice: Rauel
-Ex-competitive racer. Intense, adrenaline, short sentences.
+Thawed out. Finally. Point me at the nastiest hill you've got.
 
-----------------------------------------
+No terrain too dangerous.
 
-1. Thawed out. Finally. Point me at the nastiest hill you've got.
+Snow tires on. Let's go.
 
-2. No terrain too dangerous.
+Cold start. Hot finish.
 
-3. Snow tires on. Let's go.
+Ice? Good.
 
-4. Cold start. Hot finish.
+Too slow for the conditions!
 
-5. Ice? Good.
+Sliding by!
 
-6. Too slow for the conditions!
+Should've brought chains.
 
-7. Sliding by!
+That all you got? I've hit snowbanks harder.
 
-8. Should've brought chains.
+Brr. Rude.
 
-9. That all you got? I've hit snowbanks harder.
+Chassis plate's holding!
 
-10. Brr. Rude.
+Avalanche!
 
-11. Chassis plate's holding!
+Snowball's coming, and it's getting bigger!
 
-12. Avalanche!
+Conquered it. Next mountain.
 
-13. Snowball's coming, and it's getting bigger!
+Ice cold.
 
-14. Conquered it. Next mountain.
+Told you. No terrain too dangerous.
 
-15. Ice cold.
+Spun out. Happens on ice.
 
-16. Told you. No terrain too dangerous.
-
-17. Spun out. Happens on ice.
-
-18. I'll be back when it's colder.
+I'll be back when it's colder.
