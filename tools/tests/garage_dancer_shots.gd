@@ -17,7 +17,10 @@ func _process(_d: float) -> bool:
 	if f == 20:
 		bd = current_scene.find_children("*", "GarageBackdrop", true, false)[0] as GarageBackdrop
 	if f >= 20 and (f - 20) % 60 == 0 and i < ids.size():
-		bd.show_driver(ids[i])
+		# Their own car (the garage's "all cars" view shows its owner).
+		var d: Dictionary = Roster.DRIVERS[Roster.DRIVERS.find_custom(func(x): return str(x.id) == ids[i])]
+		var idx := Garage.CARS.find_custom(func(c): return str(c.id) == str(d.cars[0]))
+		current_scene.call("_show", idx)
 	if f >= 20 and (f - 20) % 60 == 50 and i < ids.size():
 		var tex := bd.get_child(0) as SubViewport
 		root.get_texture().get_image().save_png("%s_%s.png" % [OS.get_environment("OUT"), ids[i]])
