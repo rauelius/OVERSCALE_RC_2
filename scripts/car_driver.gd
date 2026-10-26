@@ -14,7 +14,9 @@ extends RefCounted
 
 const LIB := "res://assets/animations/ual_library.res"
 ## Which car models get which driver (model path -> character).
-const SEATED := {"res://assets/models/vehicles/amelia.glb": "amelia"}
+## (Oct 26, Rauel: Amelia is changing to her bee costume, so her old model
+## comes out of the Bee Mobile until the new one can sit in it.)
+const SEATED := {}
 ## Not drawn further from the camera than this (game units).
 const DRAW_RANGE := 45.0
 ## Where in the Driving clip to hold the pose (seconds).
