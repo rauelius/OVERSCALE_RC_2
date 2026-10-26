@@ -2,13 +2,14 @@
 """Amelia's pixel sprite in her bee costume (Oct 26, 2026; Rauel: use her
 Hard Hittin frames for the drivers page, driver select and the results).
 
-  python3 tools/pixel/amelia_bee_pixel.py <Assets3 hard-hittin/knights/amelia/set>
+  python3 tools/pixel/amelia_bee_pixel.py <Assets3 hard-hittin/knights/amelia/set> [<bee instruments folder>]
 
 Rebuilds assets/pixel/amelia.png and her entry in scripts/ui/pixel_data.gd:
 the moves in MAP come from her Hard Hittin bee set (112 x 112 frames, feet
-on row 109, moved up to the game's row 99); the rest (the instruments and
-the Music Mode dances) stay as they were until her bee-costume instrument
-art arrives. Run it after tools/pixel/cut_pixel_sets.py, which would put her
+on row 109, moved up to the game's row 99). (Oct 26, later) The instruments
+and the Music Mode dances come from her bee pixel set (Assets3
+animation-packs/amelia/amelia-bee-pixel-instruments.zip, unzipped; the same
+frame format), keeping the game's fps and loop for each move. Run it after tools/pixel/cut_pixel_sets.py, which would put her
 old set back.
 """
 import json
@@ -41,6 +42,10 @@ MAP = {
 
 def main():
     hh = sys.argv[1]
+    inst = sys.argv[2] if len(sys.argv) > 2 else ""
+    inst_moves = {}
+    if inst:
+        inst_moves = {m["name"]: m for m in json.load(open(os.path.join(inst, "moves.json")))["moves"]}
     hh_moves = json.load(open(os.path.join(hh, "moves.json")))["moves"]
     text = open(DATA).read()
     head, body = text.split("const DATA := ", 1)
@@ -63,6 +68,13 @@ def main():
                 cell.alpha_composite(f, (0, FEET_Y - HH_FEET))
                 frames.append(cell)
             entry[move] = {"start": start, "frames": len(names), "fps": float(info["fps"]), "loop": loop}
+        elif move in inst_moves:
+            for i in range(int(inst_moves[move]["frames"])):
+                f = Image.open(os.path.join(inst, "frames", "%s_%02d.png" % (move, i + 1))).convert("RGBA")
+                cell = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
+                cell.alpha_composite(f, (0, FEET_Y - HH_FEET))
+                frames.append(cell)
+            entry[move] = dict(m, start=start, frames=int(inst_moves[move]["frames"]))
         else:
             for k in range(m["frames"]):
                 i = m["start"] + k

@@ -25,10 +25,10 @@ var _times: Array = []
 var _left := 0.0
 
 
-## (Oct 26) Moves still drawn in a driver's old look (Amelia: her bee-costume
-## instruments and Music Mode dances aren't drawn yet). The drivers page and
-## driver select skip them; Music Mode still uses them.
-const OLD_LOOK := {"amelia": ["guitar_", "bass_", "drums_", "mic_", "dance_"]}
+## (Oct 26) Moves still drawn in a driver's old look, by name prefix
+## ({"amelia": ["guitar_"]}): the drivers page and driver select skip them.
+## Empty since Amelia's bee instruments and dances came in.
+const OLD_LOOK := {}
 
 
 ## Whether `m` is drawn in this driver's current look.

@@ -45,336 +45,336 @@ const DATA := {
   },
   "guitar_walk_on": {
    "start": 30,
-   "frames": 10,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "guitar_win": {
-   "start": 40,
-   "frames": 10,
+   "start": 35,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "guitar_strum": {
-   "start": 50,
+   "start": 40,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "guitar_solo": {
-   "start": 60,
+   "start": 50,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "bass_accent": {
-   "start": 70,
+   "start": 60,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "bass_boost": {
-   "start": 75,
+   "start": 65,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "bass_fail": {
-   "start": 80,
+   "start": 70,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "bass_hype": {
-   "start": 85,
+   "start": 75,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "bass_idle": {
-   "start": 90,
+   "start": 80,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "bass_miss": {
-   "start": 95,
+   "start": 85,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "bass_walk_on": {
-   "start": 100,
-   "frames": 10,
+   "start": 90,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "bass_win": {
-   "start": 110,
-   "frames": 10,
+   "start": 95,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "bass_groove": {
-   "start": 120,
+   "start": 100,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "bass_solo": {
-   "start": 130,
+   "start": 110,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "drums_accent": {
-   "start": 140,
+   "start": 120,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "drums_boost": {
-   "start": 145,
+   "start": 125,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "drums_fail": {
-   "start": 150,
+   "start": 130,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "drums_hype": {
-   "start": 155,
+   "start": 135,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "drums_idle": {
-   "start": 160,
+   "start": 140,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "drums_miss": {
-   "start": 165,
+   "start": 145,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "drums_walk_on": {
-   "start": 170,
-   "frames": 10,
+   "start": 150,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "drums_win": {
-   "start": 180,
-   "frames": 10,
+   "start": 155,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "drums_beat": {
-   "start": 190,
+   "start": 160,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "drums_fill": {
-   "start": 200,
+   "start": 170,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "mic_accent": {
-   "start": 210,
+   "start": 180,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "mic_boost": {
-   "start": 215,
+   "start": 185,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "mic_fail": {
-   "start": 220,
+   "start": 190,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "mic_hype": {
-   "start": 225,
+   "start": 195,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "mic_idle": {
-   "start": 230,
+   "start": 200,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "mic_miss": {
-   "start": 235,
+   "start": 205,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "mic_walk_on": {
-   "start": 240,
-   "frames": 10,
+   "start": 210,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "mic_win": {
-   "start": 250,
-   "frames": 10,
+   "start": 215,
+   "frames": 5,
    "fps": 10.0,
    "loop": false
   },
   "mic_sing": {
-   "start": 260,
+   "start": 220,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "mic_chorus": {
-   "start": 270,
+   "start": 230,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "dance_groove": {
-   "start": 280,
+   "start": 240,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "dance_signature": {
-   "start": 290,
+   "start": 250,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "dance_spin": {
-   "start": 300,
+   "start": 260,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "dance_jump": {
-   "start": 305,
+   "start": 265,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "dance_freeze": {
-   "start": 310,
+   "start": 270,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "dance_left": {
-   "start": 315,
+   "start": 275,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "dance_right": {
-   "start": 320,
+   "start": 280,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "dance_up": {
-   "start": 325,
+   "start": 285,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "dance_down": {
-   "start": 330,
+   "start": 290,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "dance_miss": {
-   "start": 335,
+   "start": 295,
    "frames": 5,
    "fps": 8.0,
    "loop": false
   },
   "victory": {
-   "start": 340,
+   "start": 300,
    "frames": 10,
    "fps": 10.0,
    "loop": false
   },
   "victory_2": {
-   "start": 350,
+   "start": 310,
    "frames": 8,
    "fps": 10.0,
    "loop": true
   },
   "victory_dance": {
-   "start": 358,
+   "start": 318,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "defeat": {
-   "start": 368,
+   "start": 328,
    "frames": 4,
    "fps": 10.0,
    "loop": false
   },
   "defeat_2": {
-   "start": 372,
+   "start": 332,
    "frames": 1,
    "fps": 10.0,
    "loop": true
   },
   "good_sport_clap": {
-   "start": 373,
+   "start": 333,
    "frames": 10,
    "fps": 8.0,
    "loop": true
   },
   "good_sport_thumbs": {
-   "start": 383,
+   "start": 343,
    "frames": 10,
    "fps": 8.0,
    "loop": true
   },
   "idle": {
-   "start": 393,
+   "start": 353,
    "frames": 10,
    "fps": 8.0,
    "loop": true
   },
   "walk": {
-   "start": 403,
+   "start": 363,
    "frames": 10,
    "fps": 10.0,
    "loop": true
   },
   "run": {
-   "start": 413,
+   "start": 373,
    "frames": 8,
    "fps": 12.0,
    "loop": true
   },
   "jump": {
-   "start": 421,
+   "start": 381,
    "frames": 10,
    "fps": 12.0,
    "loop": false
   },
   "talk": {
-   "start": 431,
+   "start": 391,
    "frames": 10,
    "fps": 8.0,
    "loop": true

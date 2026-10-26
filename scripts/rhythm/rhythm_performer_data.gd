@@ -29,8 +29,8 @@ const DATA := {
     "loop": true,
     "fps": 8.0,
     "hits": [
-     2,
-     6
+     0,
+     4
     ]
    },
    "guitar_accent": {
@@ -47,9 +47,7 @@ const DATA := {
     "frames": 6,
     "loop": false,
     "fps": 8.0,
-    "hits": [
-     1
-    ]
+    "hits": []
    },
    "guitar_boost": {
     "row": 4,
@@ -64,10 +62,8 @@ const DATA := {
     "loop": true,
     "fps": 8.0,
     "hits": [
-     2,
-     5,
-     8,
-     11
+     0,
+     6
     ]
    },
    "guitar_hype": {
@@ -84,10 +80,7 @@ const DATA := {
     "frames": 8,
     "loop": true,
     "fps": 8.0,
-    "hits": [
-     0,
-     4
-    ]
+    "hits": []
    },
    "guitar_win": {
     "row": 8,

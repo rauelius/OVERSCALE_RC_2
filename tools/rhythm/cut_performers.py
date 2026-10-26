@@ -105,6 +105,9 @@ HITS = {
     "tyrone": {"guitar_strum": [1, 5]},
     "vincenzo": {"guitar_strum": [1, 5]},   # (his pack marks 2, 4, 6, 8; downstrokes 2 and 6)
     "casandra": {"guitar_strum": [2, 5]},   # (her pack: one downstroke, 3, and the upstroke, 6: both on beats)
+    # (Oct 26) Amelia's bee-costume pack marks beat_frames, which hits_of
+    # doesn't read: the art studio's beats (claude/orc-amelia-bee-instruments-delivered.md).
+    "amelia": {"guitar_idle": [0, 4], "guitar_strum": [0, 4], "guitar_accent": [2], "guitar_solo": [0, 6], "guitar_hype": [5]},
 }
 
 
