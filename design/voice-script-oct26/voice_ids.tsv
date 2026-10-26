@@ -1,0 +1,471 @@
+file	number	game id	line
+01 Shen Viento.txt	1	shen_rooftop_intro_01	Welcome to Meriden, Connecticut. Where the stores are abandoned, the parking is empty, and the bargains are to die for. Multiple contestants. One rooftop. No returns, no refunds. Let the Connecticut Tour begin!
+01 Shen Viento.txt	2	shen_rooftop_roof_01	Attention shoppers. The roof is now closing. Forever.
+01 Shen Viento.txt	3	shen_rooftop_outro_01	Congratulations. You've survived a shopping trip to Meriden. Next: something with a little more explosive history.
+01 Shen Viento.txt	4	shen_missile_site_intro_01	Congratulations. You've survived a shopping trip to Meriden. Now, let's see how well you handle something with a little more explosive history. Welcome to Meshomasic. The military abandoned this place years ago. Unfortunately for you, they left a few things behind. Try not to push the wrong button.
+01 Shen Viento.txt	5	shen_missile_site_button_01	Well, well. Someone found the big red button. I was wondering how long that would take. Five... four... three... actually, you know what? Let's skip the countdown.
+01 Shen Viento.txt	6	shen_missile_site_outro_01	A little culture is next. A little history. And a towering monument to human ambition.
+01 Shen Viento.txt	7	shen_washington_park_intro_01	Welcome to Washington Park. A little culture, a little history, and a towering monument to human ambition. Beautiful, isn't it? They say Tokyo Tower was built to withstand earthquakes. Fortunately, nobody said anything about missiles. Enjoy the scenery while it lasts.
+01 Shen Viento.txt	8	shen_washington_park_tower_01	Oh, that's unfortunate. All those years of architectural achievement, and it turns out the whole thing was held together by four screws. I suggest you move. Quickly.
+01 Shen Viento.txt	9	shen_washington_park_outro_01	Three locations. Three opportunities to turn back. And yet, here you are. You've destroyed a shopping center, a missile facility, and now a perfectly good gift from our sister city in Japan. You really are a piece of work.
+01 Shen Viento.txt	10	shen_washington_park_outro_02	But the next stop is personal. Someone has been waiting very patiently to meet you. Her name is Eliza Viento. And unlike me, she doesn't enjoy playing with her food.
+01 Shen Viento.txt	11	shen_trailer_park_intro_01	Welcome to Groton! A charming little community where the neighbors are friendly, the grills are hot, and the property values are about to plummet. I've arranged a special family barbecue for you today. And my dear sister Eliza has been dying to meet our guests. Do try to leave something for her.
+01 Shen Viento.txt	12	shen_trailer_park_barbecue_01	I asked for a barbecue, not a volcanic eruption. Still, I suppose the guests are getting exactly what they deserve.
+01 Shen Viento.txt	13	shen_trailer_park_outro_01	Well. That was awkward. Eliza always did have a temper. I suppose I owe you congratulations... and perhaps a replacement barbecue. But don't celebrate yet. The real tournament has only just begun.
+01 Shen Viento.txt	14	shen_trailer_park_outro_02	You've proven you can survive on the ground. But how well do you handle heights? I've arranged a little trip to Hartford. Wonderful city. Tall buildings. Very little room for error.
+01 Shen Viento.txt	15	shen_trailer_park_outro_03	Oh, and one more thing. Try not to look down.
+01 Shen Viento.txt	16	shen_hartford_intro_01	Congratulations on surviving my sister. I trust she didn't leave too much coffee in your engine. Now, welcome to Hartford! Connecticut's proud capital, where paperwork never ends, politicians never stop talking, and apparently neither do you. I've arranged a spectacular view from the rooftops. Just remember: it's not the fall that kills you. It's the sudden stop at the bottom.
+01 Shen Viento.txt	17	shen_hartford_annex_01	Oh dear. It appears Hartford's records department is experiencing some unexpected downsizing. Thousands of important documents, years of meticulous filing, all gone in seconds. On the bright side, I think you've just eliminated a considerable amount of government spending.
+01 Shen Viento.txt	18	shen_hartford_drone_01	And that's why we don't outsource air traffic control to the lowest bidder.
+01 Shen Viento.txt	19	shen_hartford_outro_01	Well, look at you. You've survived my sister, terrorized the insurance industry, and managed to do more damage to Hartford's economy than an entire legislative session. Impressive.
+01 Shen Viento.txt	20	shen_hartford_outro_02	But I think you've become a little too comfortable up there. Perhaps it's time to bring you back down to earth. Somewhere colder. Somewhere slippery. Somewhere where the ground beneath your tires might not stay there very long.
+01 Shen Viento.txt	21	shen_hartford_outro_03	Welcome to Powder Ridge. And do be careful. The ice is thinner than my patience.
+01 Shen Viento.txt	22	shen_powder_ridge_intro_01	Welcome to Powder Ridge! Connecticut's winter wonderland. Skiing, tubing, hot chocolate, overpriced rentals. I thought you could use a little vacation after Hartford. Unfortunately, I seem to have misplaced the solid ground. Don't worry, I'm sure the ice will hold. Probably.
+01 Shen Viento.txt	23	shen_powder_ridge_ice_01	Do you hear that? That's the sound of my ice deposit getting smaller. I'd keep moving if I were you.
+01 Shen Viento.txt	24	shen_powder_ridge_ice_02	Breaking point, everyone. The bridges are next. Do try not to be standing on one.
+01 Shen Viento.txt	25	shen_powder_ridge_ice_03	Now this is what I call The Drop Zone. Find something solid. If there's anything left.
+01 Shen Viento.txt	26	shen_powder_ridge_thaw_01	Oh, fantastic. Someone turned on the heating. Do you have any idea what my electric bill is going to look like? No matter. I suppose you'll all be taking a little swim. Hope your batteries are waterproof!
+01 Shen Viento.txt	27	shen_powder_ridge_blizzard_01	Wonderful. You broke the snow machine. Now we're having a blizzard. In Connecticut. How completely unexpected.
+01 Shen Viento.txt	28	shen_powder_ridge_outro_01	Well, congratulations. You've survived my sister, Hartford's skyline, and now a rather unfortunate incident involving several thousand gallons of freezing water. You're remarkably difficult to get rid of.
+01 Shen Viento.txt	29	shen_powder_ridge_outro_02	I think it's time we celebrated. Flowers, music, food, perhaps a little sunshine. Doesn't that sound lovely?
+01 Shen Viento.txt	30	shen_powder_ridge_outro_03	Our next stop is the Daffodil Festival. Thousands of flowers, smiling faces, and nine very angry contestants packed into a space barely large enough to park a shopping cart.
+01 Shen Viento.txt	31	shen_powder_ridge_outro_04	Do try to enjoy yourself. After all, you're almost at the end. And I'm very much looking forward to meeting you personally.
+01 Shen Viento.txt	32	shen_daffodil_intro_01	Welcome back to Meriden! Beautiful, isn't it? The flowers are blooming, the birds are singing, and nine very unpleasant people are waiting to blow you into tiny pieces. I thought you'd enjoy a little fresh air after our trip to Powder Ridge. Don't bother stopping to smell the flowers. You'll probably be dead before you finish.
+01 Shen Viento.txt	33	shen_daffodil_banner_01	Oh, this should be good.
+01 Shen Viento.txt	34	shen_daffodil_fireworks_01	Ah! The fireworks! Wonderful! I was saving those for the closing ceremony, but I suppose there's no harm in starting the celebration early. Well, unless you're standing underneath them. In that case, there's quite a lot of harm.
+01 Shen Viento.txt	35	shen_daffodil_wheel_01	Oh, that's a shame. I always thought that ride went around in circles. Apparently, it also goes sideways.
+01 Shen Viento.txt	36	shen_daffodil_outro_01	Well, well, well. Seven battlegrounds. Dozens of destroyed vehicles. My sister defeated. And now you've ruined Meriden's favorite celebration.
+01 Shen Viento.txt	37	shen_daffodil_outro_02	I must say, you've exceeded my expectations. You have skill. You have determination. And apparently, you have absolutely no respect for public property.
+01 Shen Viento.txt	38	shen_daffodil_outro_03	But there's one little detail I haven't mentioned.
+01 Shen Viento.txt	39	shen_daffodil_outro_04	You see, I never intended to hand over the prize to just anyone. I wanted someone worthy of challenging me.
+01 Shen Viento.txt	40	shen_daffodil_outro_05	And now, at long last, I believe I've found them.
+01 Shen Viento.txt	41	shen_daffodil_outro_06	Come to Ward Heitmann. I've prepared something special for you. And this time, I'll be waiting personally.
+01 Shen Viento.txt	42	shen_daffodil_outro_07	Oh, and bring your best vehicle. You're going to need it.
+01 Shen Viento.txt	43	shen_heitmann_intro_01	Welcome, my dear contestant, to the Ward-Heitmann House. Quite the historic little place, isn't it? Hundreds of years of Connecticut history, and now the site of something truly extraordinary.
+01 Shen Viento.txt	44	shen_heitmann_intro_02	You've survived my sister, destroyed dozens of vehicles, and made an absolute mess of my beautiful state.
+01 Shen Viento.txt	45	shen_heitmann_intro_03	I promised the winner my chair. One year at the head of El Viento Technics. Every server, every satellite, every studio. The keys to the whole kingdom.
+01 Shen Viento.txt	46	shen_heitmann_intro_04	There is, however, one final requirement.
+01 Shen Viento.txt	47	shen_heitmann_intro_05	You'll have to take it from me.
+01 Shen Viento.txt	48	shen_heitmann_power_01	Oh, you've got to be joking. Do you have any idea how much this facility cost me? That's a custom-built power system! You can't just shoot everything until it explodes! That's MY job!
+01 Shen Viento.txt	49	shen_heitmann_house_01	Hundreds of years that house stood there. Wars, storms, generations of families. Then you show up with a remote-controlled car. Remarkable, really.
+01 Shen Viento.txt	50	shen_heitmann_watch_01	Homing rockets again? I've watched you do that across the whole state.
+01 Shen Viento.txt	51	shen_heitmann_watch_02	Saving up for something special? Allow me to take that off your hands.
+01 Shen Viento.txt	52	shen_heitmann_watch_03	Ramming again? I had the walls reinforced just for you.
+01 Shen Viento.txt	53	shen_heitmann_watch_04	Hiding won't help. The turrets don't get bored.
+01 Shen Viento.txt	54	shen_heitmann_watch_05	All that jumping. I took the liberty of electrifying the landing.
+01 Shen Viento.txt	55	shen_heitmann_watch_off_01	You've blinded me. How terribly rude.
+01 Shen Viento.txt	56	shen_boss_intro_01	There you are. The last survivor. I must admit, you've been entertaining. My sister couldn't stop you. My competitors couldn't stop you. Even my beautiful machines have failed.
+01 Shen Viento.txt	57	shen_boss_intro_02	But you see, there's one thing you've misunderstood about this tournament.
+01 Shen Viento.txt	58	shen_boss_intro_03	I never said the host couldn't play.
+01 Shen Viento.txt	59	shen_ending_01	Well played.
+01 Shen Viento.txt	60	shen_ending_02	You destroyed my finest machine. You beat my sister. You survived every ridiculous deathtrap I could dream up. And against all reasonable expectations, you actually won.
+01 Shen Viento.txt	61	shen_ending_03	A promise is a promise. One year at the head of El Viento Technics. Here. The keys are yours.
+01 Shen Viento.txt	62	shen_ending_stinger_01	You didn't really think I'd stop at one tournament, did you?
+01 Shen Viento.txt	63	shen_true_ending_01	Well, Connecticut. It's been a pleasure.
+01 Shen Viento.txt	64	shen_true_ending_02	We've destroyed malls, missiles, monuments, mobile homes, skyscrapers, ski resorts, and one perfectly good flower festival.
+01 Shen Viento.txt	65	shen_true_ending_03	Seventy-four competitors entered my little experiment. Only one emerged victorious.
+01 Shen Viento.txt	66	shen_true_ending_04	But as they say, every ending is just the beginning of something much, much worse.
+01 Shen Viento.txt	67	shen_true_ending_05	Until next time...
+01 Shen Viento.txt	68	shen_true_ending_06	...keep your batteries charged.
+01 Shen Viento.txt	69	shen_retry_01	Back to the start. Do try to be more entertaining this time.
+01 Shen Viento.txt	70	shen_retry_02	Out of lives already? I had such high hopes.
+01 Shen Viento.txt	71	shen_fx_hm_01	(a thoughtful "hm")
+01 Shen Viento.txt	72	shen_fx_laugh_small_01	(a small, smug laugh)
+01 Shen Viento.txt	73	shen_fx_laugh_big_01	(a big villain laugh)
+01 Shen Viento.txt	74	shen_fx_sigh_01	(a bored sigh)
+01 Shen Viento.txt	75	shen_fx_tsk_01	(a disappointed "tsk")
+02 Lord Shen.txt	1	shen_boss_intro_04	No more host. Lord Shen plays now. And Lord Shen does not hand over his kingdom.
+02 Lord Shen.txt	2	shen_boss_phase_01	You've scratched the paint. Lord Shen is done playing nice.
+02 Lord Shen.txt	3	shen_boss_phase_02	Do you know how long it took me to build this? Stop. Breaking. It.
+02 Lord Shen.txt	4	shen_boss_phase_03	Checkmate. Well... nearly. Do hold still.
+02 Lord Shen.txt	5	shen_boss_order_01	By executive order: sit down.
+02 Lord Shen.txt	6	shen_boss_grab_01	Lord's privilege. Lord Shen will be taking that special.
+02 Lord Shen.txt	7	shen_boss_hurt_01	That's coming out of your first paycheck.
+02 Lord Shen.txt	8	shen_boss_hurt_02	Do you have any idea what this paint cost?
+02 Lord Shen.txt	9	shen_boss_hurt_03	Oh, you're enjoying this. How sweet.
+02 Lord Shen.txt	10	shen_boss_taunt_01	Too slow.
+02 Lord Shen.txt	11	shen_boss_taunt_02	Did that sting? It was meant to.
+02 Lord Shen.txt	12	shen_boss_taunt_03	Tsk. Sloppy.
+02 Lord Shen.txt	13	shen_boss_wreck_you_01	Oh dear. Shall we try that again?
+02 Lord Shen.txt	14	shen_boss_wreck_you_02	One down. How many do you have left?
+02 Lord Shen.txt	15	shen_boss_game_over_01	And that, I'm afraid, is that. Do come again.
+02 Lord Shen.txt	16	shen_boss_defeat_01	No. No, no, no! That is absolutely NOT how this ends!
+02 Lord Shen.txt	17	shen_ending_04	...No. Lord Shen has changed his mind.
+02 Lord Shen.txt	18	shen_ending_05	Lord Shen keeps what he likes. And Lord Shen likes your car.
+02 Lord Shen.txt	19	shen_fx_hit_01	(a grunt when he's hit)
+02 Lord Shen.txt	20	shen_fx_hit_02	(another grunt when he's hit)
+02 Lord Shen.txt	21	shen_fx_hit_03	(a third grunt when he's hit)
+02 Lord Shen.txt	22	shen_fx_hit_big_01	(a big hit: a pained shout)
+02 Lord Shen.txt	23	shen_fx_wreck_01	(a long yell as his tank blows up)
+03 Facility Computer.txt	1	shen_boss_system_01	Tournament contestants remaining: One. Final authorization required.
+04 Eliza Viento.txt	1	eliza_intro_01	So, you're the one who's been making all this noise. Shen promised me 400 pounds of donuts if I beat you. All I see is another obstacle to my afternoon snack. Hope you like your defeat with extra cream.
+04 Eliza Viento.txt	2	eliza_sip_01	Ahh.
+04 Eliza Viento.txt	3	eliza_phase_01	Oh, you like it hot? Let's turn up the heat!
+04 Eliza Viento.txt	4	eliza_phase_02	That's it. It's coffee time. Hope you take it black!
+04 Eliza Viento.txt	5	eliza_attack_flame_01	Come and get it!
+04 Eliza Viento.txt	6	eliza_attack_coals_01	Watch your step, sweetie. The coals are hot.
+04 Eliza Viento.txt	7	eliza_attack_seeker_01	Here, have a taste!
+04 Eliza Viento.txt	8	eliza_attack_recipe_01	Family recipe! Grandma Viento's finest!
+04 Eliza Viento.txt	9	eliza_hurt_01	Hey! That's my good bumper!
+04 Eliza Viento.txt	10	eliza_hurt_02	You scratched Mr. Lumpy? Oh, you're gonna pay for that.
+04 Eliza Viento.txt	11	eliza_hurt_03	You fight like my ex-husband!
+04 Eliza Viento.txt	12	eliza_taunt_01	Order up!
+04 Eliza Viento.txt	13	eliza_taunt_02	Too hot to handle, hon?
+04 Eliza Viento.txt	14	eliza_taunt_03	Extra cream!
+04 Eliza Viento.txt	15	eliza_wreck_you_01	One down. Somebody start counting my donuts.
+04 Eliza Viento.txt	16	eliza_smoker_01	My smoker! Do you know how long it took to season that?!
+04 Eliza Viento.txt	17	eliza_low_01	Shen! You said this would be easy!
+04 Eliza Viento.txt	18	eliza_defeat_01	No, no, not Mr. Lumpy! This is your fault, Shen!
+04 Eliza Viento.txt	19	eliza_fx_sip_01	(a long slurp of coffee)
+04 Eliza Viento.txt	20	eliza_fx_laugh_01	(a big belly laugh)
+04 Eliza Viento.txt	21	eliza_fx_hit_01	(a grunt)
+04 Eliza Viento.txt	22	eliza_fx_hit_02	(an angry "hmph!")
+04 Eliza Viento.txt	23	eliza_fx_wreck_01	(a yell as Mr. Lumpy explodes)
+05 Anthony Viento.txt	1	chr_anthony_select_01	Tuned, torqued, ready.
+05 Anthony Viento.txt	2	chr_anthony_select_02	Let's see what she can do.
+05 Anthony Viento.txt	3	chr_anthony_start_01	Clean launch. Let's go.
+05 Anthony Viento.txt	4	chr_anthony_start_02	Gearbox is happy. Are you?
+05 Anthony Viento.txt	5	chr_anthony_overtake_01	Better tune, buddy.
+05 Anthony Viento.txt	6	chr_anthony_overtake_02	You left a gap. I took it.
+05 Anthony Viento.txt	7	chr_anthony_overtake_03	Torque wins.
+05 Anthony Viento.txt	8	chr_anthony_hit_01	Hey! I just aligned that!
+05 Anthony Viento.txt	9	chr_anthony_hit_02	Ugh, that's gonna need a wrench.
+05 Anthony Viento.txt	10	chr_anthony_hit_03	Not the suspension!
+05 Anthony Viento.txt	11	chr_anthony_special_01	Downtime!
+05 Anthony Viento.txt	12	chr_anthony_special_02	Shop's closed. Nobody's going anywhere.
+05 Anthony Viento.txt	13	chr_anthony_win_01	Built it. Tuned it. Won it.
+05 Anthony Viento.txt	14	chr_anthony_win_02	That's what proper prep looks like.
+05 Anthony Viento.txt	15	chr_anthony_win_03	Told you the setup was right.
+05 Anthony Viento.txt	16	chr_anthony_lose_01	Back to the garage.
+05 Anthony Viento.txt	17	chr_anthony_lose_02	Gonna fix that. Tonight.
+06 Olivia Studebaker.txt	1	chr_olivia_select_01	Calibrated.
+06 Olivia Studebaker.txt	2	chr_olivia_select_02	Precision, please.
+06 Olivia Studebaker.txt	3	chr_olivia_start_01	Optimal line, plotted.
+06 Olivia Studebaker.txt	4	chr_olivia_start_02	Variables accounted for.
+06 Olivia Studebaker.txt	5	chr_olivia_overtake_01	Inefficient. Moving on.
+06 Olivia Studebaker.txt	6	chr_olivia_overtake_02	Your braking point was early.
+06 Olivia Studebaker.txt	7	chr_olivia_overtake_03	Statistically, that was inevitable.
+06 Olivia Studebaker.txt	8	chr_olivia_hit_01	That was not in the model.
+06 Olivia Studebaker.txt	9	chr_olivia_hit_02	Recalculating.
+06 Olivia Studebaker.txt	10	chr_olivia_hit_03	Rude. And inaccurate.
+06 Olivia Studebaker.txt	11	chr_olivia_special_01	Systems down.
+06 Olivia Studebaker.txt	12	chr_olivia_special_02	Have you tried turning it off? I did.
+06 Olivia Studebaker.txt	13	chr_olivia_win_01	As predicted.
+06 Olivia Studebaker.txt	14	chr_olivia_win_02	Margin of error: zero.
+06 Olivia Studebaker.txt	15	chr_olivia_win_03	The data doesn't lie.
+06 Olivia Studebaker.txt	16	chr_olivia_lose_01	Interesting. I'll need more data.
+06 Olivia Studebaker.txt	17	chr_olivia_lose_02	Hypothesis rejected.
+07 Samantha Springer.txt	1	chr_samantha_select_01	Let's have some fun!
+07 Samantha Springer.txt	2	chr_samantha_select_02	Ready when you are!
+07 Samantha Springer.txt	3	chr_samantha_start_01	Good luck, everybody!
+07 Samantha Springer.txt	4	chr_samantha_start_02	Here we go!
+07 Samantha Springer.txt	5	chr_samantha_overtake_01	Coming through! Sorry!
+07 Samantha Springer.txt	6	chr_samantha_overtake_02	See you at the finish!
+07 Samantha Springer.txt	7	chr_samantha_overtake_03	Wheee!
+07 Samantha Springer.txt	8	chr_samantha_hit_01	Hey! No fair!
+07 Samantha Springer.txt	9	chr_samantha_hit_02	Whoa, okay, okay!
+07 Samantha Springer.txt	10	chr_samantha_hit_03	I'm fine! I'm fine!
+07 Samantha Springer.txt	11	chr_samantha_special_01	Hopper Drone, go get 'em!
+07 Samantha Springer.txt	12	chr_samantha_special_02	Hop to it!
+07 Samantha Springer.txt	13	chr_samantha_win_01	Yes! That was awesome!
+07 Samantha Springer.txt	14	chr_samantha_win_02	Great race, everyone!
+07 Samantha Springer.txt	15	chr_samantha_win_03	I did it!
+07 Samantha Springer.txt	16	chr_samantha_lose_01	Aw, so close! Next time!
+07 Samantha Springer.txt	17	chr_samantha_lose_02	That was still fun!
+08 Tyrone Barrens.txt	1	chr_tyrone_select_01	Let it flow.
+08 Tyrone Barrens.txt	2	chr_tyrone_select_02	Smooth's the move.
+08 Tyrone Barrens.txt	3	chr_tyrone_start_01	Easy. Just ride it.
+08 Tyrone Barrens.txt	4	chr_tyrone_start_02	Find the rhythm.
+08 Tyrone Barrens.txt	5	chr_tyrone_overtake_01	Slid right past you.
+08 Tyrone Barrens.txt	6	chr_tyrone_overtake_02	Too smooth.
+08 Tyrone Barrens.txt	7	chr_tyrone_overtake_03	Catch the drift?
+08 Tyrone Barrens.txt	8	chr_tyrone_hit_01	Whoa, broke my flow.
+08 Tyrone Barrens.txt	9	chr_tyrone_hit_02	Aw, man.
+08 Tyrone Barrens.txt	10	chr_tyrone_hit_03	That's cold.
+08 Tyrone Barrens.txt	11	chr_tyrone_special_01	Hammer Thyme!
+08 Tyrone Barrens.txt	12	chr_tyrone_special_02	Hammer time. Literally.
+08 Tyrone Barrens.txt	13	chr_tyrone_win_01	Smooth all the way.
+08 Tyrone Barrens.txt	14	chr_tyrone_win_02	Flow state, baby.
+08 Tyrone Barrens.txt	15	chr_tyrone_win_03	Never even broke a sweat.
+08 Tyrone Barrens.txt	16	chr_tyrone_lose_01	Lost the rhythm. Happens.
+08 Tyrone Barrens.txt	17	chr_tyrone_lose_02	I'll find it next time.
+09 Tabitha Summers.txt	1	chr_tabitha_select_01	I don't move.
+09 Tabitha Summers.txt	2	chr_tabitha_select_02	Fine. Let's go.
+09 Tabitha Summers.txt	3	chr_tabitha_start_01	Stay out of my lane.
+09 Tabitha Summers.txt	4	chr_tabitha_start_02	Hold the line.
+09 Tabitha Summers.txt	5	chr_tabitha_overtake_01	Move.
+09 Tabitha Summers.txt	6	chr_tabitha_overtake_02	Told you.
+09 Tabitha Summers.txt	7	chr_tabitha_overtake_03	Nope. Mine.
+09 Tabitha Summers.txt	8	chr_tabitha_hit_01	Really?
+09 Tabitha Summers.txt	9	chr_tabitha_hit_02	Didn't even budge.
+09 Tabitha Summers.txt	10	chr_tabitha_hit_03	Cute.
+09 Tabitha Summers.txt	11	chr_tabitha_special_01	Black Heart.
+09 Tabitha Summers.txt	12	chr_tabitha_special_02	I'll take that. Thanks.
+09 Tabitha Summers.txt	13	chr_tabitha_win_01	Obviously.
+09 Tabitha Summers.txt	14	chr_tabitha_win_02	Nobody moved me.
+09 Tabitha Summers.txt	15	chr_tabitha_win_03	Mm. Expected.
+09 Tabitha Summers.txt	16	chr_tabitha_lose_01	Whatever.
+09 Tabitha Summers.txt	17	chr_tabitha_lose_02	Next time, I'm not sharing.
+10 Casandra Estlewood.txt	1	chr_casandra_select_01	I've seen how this ends.
+10 Casandra Estlewood.txt	2	chr_casandra_select_02	The signs are good.
+10 Casandra Estlewood.txt	3	chr_casandra_start_01	I already know who wins.
+10 Casandra Estlewood.txt	4	chr_casandra_start_02	Destiny's on the grid.
+10 Casandra Estlewood.txt	5	chr_casandra_overtake_01	Saw that coming.
+10 Casandra Estlewood.txt	6	chr_casandra_overtake_02	You never had a chance, darling.
+10 Casandra Estlewood.txt	7	chr_casandra_overtake_03	Fate says: move.
+10 Casandra Estlewood.txt	8	chr_casandra_hit_01	Hm. Didn't foresee that.
+10 Casandra Estlewood.txt	9	chr_casandra_hit_02	The spirits are cranky today.
+10 Casandra Estlewood.txt	10	chr_casandra_hit_03	How dare you!
+10 Casandra Estlewood.txt	11	chr_casandra_special_01	Slap Down!
+10 Casandra Estlewood.txt	12	chr_casandra_special_02	I see... impact!
+10 Casandra Estlewood.txt	13	chr_casandra_win_01	Just as I predicted.
+10 Casandra Estlewood.txt	14	chr_casandra_win_02	The cards never lie.
+10 Casandra Estlewood.txt	15	chr_casandra_win_03	Written in the stars.
+10 Casandra Estlewood.txt	16	chr_casandra_lose_01	The vision was... blurry.
+10 Casandra Estlewood.txt	17	chr_casandra_lose_02	A minor detour of fate.
+11 Chase Wright.txt	1	chr_chase_select_01	Let's do this!
+11 Chase Wright.txt	2	chr_chase_select_02	Game time!
+11 Chase Wright.txt	3	chr_chase_start_01	Full send!
+11 Chase Wright.txt	4	chr_chase_start_02	Never give up!
+11 Chase Wright.txt	5	chr_chase_overtake_01	Comeback time!
+11 Chase Wright.txt	6	chr_chase_overtake_02	Right back in it!
+11 Chase Wright.txt	7	chr_chase_overtake_03	Not done yet!
+11 Chase Wright.txt	8	chr_chase_hit_01	I'm okay! Still going!
+11 Chase Wright.txt	9	chr_chase_hit_02	Shake it off, shake it off!
+11 Chase Wright.txt	10	chr_chase_hit_03	That's just motivation!
+11 Chase Wright.txt	11	chr_chase_special_01	Aim-Bot!
+11 Chase Wright.txt	12	chr_chase_special_02	Can't miss now!
+11 Chase Wright.txt	13	chr_chase_win_01	What a comeback!
+11 Chase Wright.txt	14	chr_chase_win_02	Never counted me out!
+11 Chase Wright.txt	15	chr_chase_win_03	Yeah! Team effort! Me and the car!
+11 Chase Wright.txt	16	chr_chase_lose_01	Good game! Rematch?
+11 Chase Wright.txt	17	chr_chase_lose_02	I'll get you next time!
+12 Amelia Winters.txt	1	chr_amelia_select_01	Light and quick!
+12 Amelia Winters.txt	2	chr_amelia_select_02	Ooh, this'll be fun!
+12 Amelia Winters.txt	3	chr_amelia_start_01	Buzz buzz, let's go!
+12 Amelia Winters.txt	4	chr_amelia_start_02	Bye-bye!
+12 Amelia Winters.txt	5	chr_amelia_overtake_01	Zip! Sorry!
+12 Amelia Winters.txt	6	chr_amelia_overtake_02	Too quick!
+12 Amelia Winters.txt	7	chr_amelia_overtake_03	Hee hee, catch me!
+12 Amelia Winters.txt	8	chr_amelia_hit_01	Eep!
+12 Amelia Winters.txt	9	chr_amelia_hit_02	Oof, okay!
+12 Amelia Winters.txt	10	chr_amelia_hit_03	Hey, that tickled!
+12 Amelia Winters.txt	11	chr_amelia_special_01	Honey Bee, go!
+12 Amelia Winters.txt	12	chr_amelia_special_02	Get 'em, girls!
+12 Amelia Winters.txt	13	chr_amelia_win_01	Yay! I won!
+12 Amelia Winters.txt	14	chr_amelia_win_02	Sweet as honey!
+12 Amelia Winters.txt	15	chr_amelia_win_03	Noah's gonna hear about this!
+12 Amelia Winters.txt	16	chr_amelia_lose_01	Aww, almost!
+12 Amelia Winters.txt	17	chr_amelia_lose_02	I'll bounce back!
+13 Vincenzo Viento.txt	1	chr_vincenzo_select_01	Front of the grid. Naturally.
+13 Vincenzo Viento.txt	2	chr_vincenzo_select_02	Excellent choice.
+13 Vincenzo Viento.txt	3	chr_vincenzo_start_01	Try to keep up.
+13 Vincenzo Viento.txt	4	chr_vincenzo_start_02	See you at the finish. Behind me.
+13 Vincenzo Viento.txt	5	chr_vincenzo_overtake_01	Excuse me. Pardon. Out of my way.
+13 Vincenzo Viento.txt	6	chr_vincenzo_overtake_02	That's my spot.
+13 Vincenzo Viento.txt	7	chr_vincenzo_overtake_03	Did you think that was yours?
+13 Vincenzo Viento.txt	8	chr_vincenzo_hit_01	This suit is Italian!
+13 Vincenzo Viento.txt	9	chr_vincenzo_hit_02	Do you know who I am?
+13 Vincenzo Viento.txt	10	chr_vincenzo_hit_03	Unacceptable!
+13 Vincenzo Viento.txt	11	chr_vincenzo_special_01	Funded Chaos!
+13 Vincenzo Viento.txt	12	chr_vincenzo_special_02	My turret will see you now.
+13 Vincenzo Viento.txt	13	chr_vincenzo_win_01	Of course.
+13 Vincenzo Viento.txt	14	chr_vincenzo_win_02	First place. Where I belong.
+13 Vincenzo Viento.txt	15	chr_vincenzo_win_03	Anthony, take notes.
+13 Vincenzo Viento.txt	16	chr_vincenzo_lose_01	The car. It was the car.
+13 Vincenzo Viento.txt	17	chr_vincenzo_lose_02	This never happened.
+14 Snakes.txt	1	chr_snakes_select_01	Sssss... let's play.
+14 Snakes.txt	2	chr_snakes_select_02	Nobody sees Snakes coming.
+14 Snakes.txt	3	chr_snakes_start_01	Slither time.
+14 Snakes.txt	4	chr_snakes_start_02	Let's get tricky.
+14 Snakes.txt	5	chr_snakes_overtake_01	Sssurprise!
+14 Snakes.txt	6	chr_snakes_overtake_02	Shortcut, sssucker.
+14 Snakes.txt	7	chr_snakes_overtake_03	Didn't see me, did ya?
+14 Snakes.txt	8	chr_snakes_hit_01	Hiss! Watch it!
+14 Snakes.txt	9	chr_snakes_hit_02	Oh, you'll pay for that.
+14 Snakes.txt	10	chr_snakes_hit_03	Ssscratched my paint!
+14 Snakes.txt	11	chr_snakes_special_01	Fridge is open!
+14 Snakes.txt	12	chr_snakes_special_02	Feel the hisss!
+14 Snakes.txt	13	chr_snakes_win_01	Sssweet victory.
+14 Snakes.txt	14	chr_snakes_win_02	Snake in the grass. Again.
+14 Snakes.txt	15	chr_snakes_win_03	Told ya. Bites.
+14 Snakes.txt	16	chr_snakes_lose_01	Shed my skin. Back next time.
+14 Snakes.txt	17	chr_snakes_lose_02	Ssssigh.
+15 Wilson Firestone.txt	1	chr_wilson_select_01	Ah. Shall we begin?
+15 Wilson Firestone.txt	2	chr_wilson_select_02	A sound plan, I think.
+15 Wilson Firestone.txt	3	chr_wilson_start_01	Patience. Then pounce.
+15 Wilson Firestone.txt	4	chr_wilson_start_02	Save the boost, young ones.
+15 Wilson Firestone.txt	5	chr_wilson_overtake_01	Planned that three laps ago.
+15 Wilson Firestone.txt	6	chr_wilson_overtake_02	Pardon me, coming through.
+15 Wilson Firestone.txt	7	chr_wilson_overtake_03	Experience, my friend.
+15 Wilson Firestone.txt	8	chr_wilson_hit_01	Oh, my word!
+15 Wilson Firestone.txt	9	chr_wilson_hit_02	Now that was uncalled for.
+15 Wilson Firestone.txt	10	chr_wilson_hit_03	Hmph. Kids these days.
+15 Wilson Firestone.txt	11	chr_wilson_special_01	Back in my day...
+15 Wilson Firestone.txt	12	chr_wilson_special_02	Gather round, young ones. This won't take long.
+15 Wilson Firestone.txt	13	chr_wilson_win_01	Strategy wins the day.
+15 Wilson Firestone.txt	14	chr_wilson_win_02	Slow and steady, my friends.
+15 Wilson Firestone.txt	15	chr_wilson_win_03	Not bad for an old-timer.
+15 Wilson Firestone.txt	16	chr_wilson_lose_01	Well played. Well played.
+15 Wilson Firestone.txt	17	chr_wilson_lose_02	Back to the drawing board.
+16 Noah Winters.txt	1	chr_noah_select_01	Big and steady.
+16 Noah Winters.txt	2	chr_noah_select_02	I'm ready, I think!
+16 Noah Winters.txt	3	chr_noah_start_01	Okay. Here we go.
+16 Noah Winters.txt	4	chr_noah_start_02	Nice and easy.
+16 Noah Winters.txt	5	chr_noah_overtake_01	Scuse me!
+16 Noah Winters.txt	6	chr_noah_overtake_02	Sorry, coming through!
+16 Noah Winters.txt	7	chr_noah_overtake_03	Big car, coming past!
+16 Noah Winters.txt	8	chr_noah_hit_01	Huh. Didn't feel that.
+16 Noah Winters.txt	9	chr_noah_hit_02	Hey, careful!
+16 Noah Winters.txt	10	chr_noah_hit_03	Ow. Okay.
+16 Noah Winters.txt	11	chr_noah_special_01	Not today!
+16 Noah Winters.txt	12	chr_noah_special_02	Stand back, buddy!
+16 Noah Winters.txt	13	chr_noah_win_01	Hey! I won! Amelia, did you see?
+16 Noah Winters.txt	14	chr_noah_win_02	Honest driving pays off.
+16 Noah Winters.txt	15	chr_noah_win_03	Huh! Neat!
+16 Noah Winters.txt	16	chr_noah_lose_01	That's okay. Good race, guys.
+16 Noah Winters.txt	17	chr_noah_lose_02	I'll get 'em next time.
+17 Gunther Northman.txt	1	chr_gunther_unlock_01	Finally! Do you know how long I've been down here? Since nineteen eighty-six!
+17 Gunther Northman.txt	2	chr_gunther_select_01	Oh-Kei Truck, reporting for duty.
+17 Gunther Northman.txt	3	chr_gunther_select_02	They don't build 'em like this anymore. Literally. They stopped.
+17 Gunther Northman.txt	4	chr_gunther_start_01	Eyes up. They're watching.
+17 Gunther Northman.txt	5	chr_gunther_start_02	Keep it analog, people!
+17 Gunther Northman.txt	6	chr_gunther_overtake_01	Old school, coming through!
+17 Gunther Northman.txt	7	chr_gunther_overtake_02	Eat my dust! Genuine 1986 dust!
+17 Gunther Northman.txt	8	chr_gunther_overtake_03	That's what a real motor sounds like!
+17 Gunther Northman.txt	9	chr_gunther_hit_01	Hey! That's vintage!
+17 Gunther Northman.txt	10	chr_gunther_hit_02	Who sent you? Was it the birds?
+17 Gunther Northman.txt	11	chr_gunther_hit_03	Watch it! That paint is original!
+17 Gunther Northman.txt	12	chr_gunther_special_01	Birds Aren't Real! Release the decoys!
+17 Gunther Northman.txt	13	chr_gunther_special_02	Go, my pretties! Act natural!
+17 Gunther Northman.txt	14	chr_gunther_win_01	Still got it. Never lost it.
+17 Gunther Northman.txt	15	chr_gunther_win_02	Totally radical!
+17 Gunther Northman.txt	16	chr_gunther_win_03	Analog wins again!
+17 Gunther Northman.txt	17	chr_gunther_lose_01	It's a cover-up, I tell ya.
+17 Gunther Northman.txt	18	chr_gunther_lose_02	Back to the bunker.
+18 Benji Owens.txt	1	chr_benji_unlock_01	B16 Diecast, back online. Requesting orders, over.
+18 Benji Owens.txt	2	chr_benji_select_01	Recon unit ready. Over.
+18 Benji Owens.txt	3	chr_benji_select_02	Diecast shell. Solid metal. Let's roll.
+18 Benji Owens.txt	4	chr_benji_start_01	Mission start. Radio silence.
+18 Benji Owens.txt	5	chr_benji_start_02	Eyes on target.
+18 Benji Owens.txt	6	chr_benji_overtake_01	Moving up. Over.
+18 Benji Owens.txt	7	chr_benji_overtake_02	Outflanked you.
+18 Benji Owens.txt	8	chr_benji_overtake_03	Heavy metal, coming through!
+18 Benji Owens.txt	9	chr_benji_hit_01	Taking fire!
+18 Benji Owens.txt	10	chr_benji_hit_02	Armor holding!
+18 Benji Owens.txt	11	chr_benji_hit_03	Ha. Barely a dent.
+18 Benji Owens.txt	12	chr_benji_special_01	Bunker Buster, away!
+18 Benji Owens.txt	13	chr_benji_special_02	Fire in the hole!
+18 Benji Owens.txt	14	chr_benji_win_01	Mission accomplished.
+18 Benji Owens.txt	15	chr_benji_win_02	Target neutralized. Heading home, over.
+18 Benji Owens.txt	16	chr_benji_win_03	Built like a tank. Because it basically is one.
+18 Benji Owens.txt	17	chr_benji_lose_01	Unit down. Requesting extraction.
+18 Benji Owens.txt	18	chr_benji_lose_02	Copy that. Regrouping.
+19 Tourist Trap's driver.txt	1	chr_tourist_trap_unlock_01	Oh my gosh, is this thing on? Hi, everyone! I'm in the tournament!
+19 Tourist Trap's driver.txt	2	chr_tourist_trap_select_01	Hey, friends! Don't forget to like and subscribe!
+19 Tourist Trap's driver.txt	3	chr_tourist_trap_select_02	Smile for the camera!
+19 Tourist Trap's driver.txt	4	chr_tourist_trap_start_01	And… we're live!
+19 Tourist Trap's driver.txt	5	chr_tourist_trap_start_02	Okay, chat, watch this!
+19 Tourist Trap's driver.txt	6	chr_tourist_trap_overtake_01	Get this on camera!
+19 Tourist Trap's driver.txt	7	chr_tourist_trap_overtake_02	Ooh, that's content!
+19 Tourist Trap's driver.txt	8	chr_tourist_trap_overtake_03	Say hi to the fans!
+19 Tourist Trap's driver.txt	9	chr_tourist_trap_hit_01	Cut! Cut! We're doing that again!
+19 Tourist Trap's driver.txt	10	chr_tourist_trap_hit_02	That is NOT going in the highlight reel.
+19 Tourist Trap's driver.txt	11	chr_tourist_trap_hit_03	Rude! I'm literally streaming!
+19 Tourist Trap's driver.txt	12	chr_tourist_trap_special_01	Sightseeing! Five stops, one destination: you!
+19 Tourist Trap's driver.txt	13	chr_tourist_trap_special_02	Tour group, this way!
+19 Tourist Trap's driver.txt	14	chr_tourist_trap_win_01	That's going viral!
+19 Tourist Trap's driver.txt	15	chr_tourist_trap_win_02	Thank you, thank you! Autographs later!
+19 Tourist Trap's driver.txt	16	chr_tourist_trap_win_03	I'm famous! I'm finally famous!
+19 Tourist Trap's driver.txt	17	chr_tourist_trap_lose_01	We'll edit that out.
+19 Tourist Trap's driver.txt	18	chr_tourist_trap_lose_02	Ugh. Nobody clip that.
+20 Mike Jenkins.txt	1	chr_mike_unlock_01	Took you long enough. That motor's been under a picnic table for three years.
+20 Mike Jenkins.txt	2	chr_mike_select_01	Built her from spare parts. And spare time.
+20 Mike Jenkins.txt	3	chr_mike_select_02	Child Support. Always shows up on time. Unlike some people.
+20 Mike Jenkins.txt	4	chr_mike_start_01	Let's get this over with.
+20 Mike Jenkins.txt	5	chr_mike_start_02	Somebody tell Eliza I said hi.
+20 Mike Jenkins.txt	6	chr_mike_overtake_01	Mind the dust, neighbor.
+20 Mike Jenkins.txt	7	chr_mike_overtake_02	Payment's due!
+20 Mike Jenkins.txt	8	chr_mike_overtake_03	That's my lane, pal.
+20 Mike Jenkins.txt	9	chr_mike_hit_01	Hey! I just fixed that!
+20 Mike Jenkins.txt	10	chr_mike_hit_02	That's coming out of your paycheck.
+20 Mike Jenkins.txt	11	chr_mike_hit_03	Ow. Reminds me of my marriage.
+20 Mike Jenkins.txt	12	chr_mike_special_01	Lawn Enforcement! Get off my grass!
+20 Mike Jenkins.txt	13	chr_mike_special_02	Mow 'em down!
+20 Mike Jenkins.txt	14	chr_mike_win_01	Not bad for a pile of spare parts.
+20 Mike Jenkins.txt	15	chr_mike_win_02	Paid in full.
+20 Mike Jenkins.txt	16	chr_mike_win_03	Eliza's gonna hate this. Good.
+20 Mike Jenkins.txt	17	chr_mike_lose_01	Story of my life.
+20 Mike Jenkins.txt	18	chr_mike_lose_02	Back to the shed.
+21 Barry Sheffield.txt	1	chr_barry_unlock_01	Is it five o'clock? Because I am OUT of here.
+21 Barry Sheffield.txt	2	chr_barry_select_01	Clocking in. For the last time.
+21 Barry Sheffield.txt	3	chr_barry_select_02	Per my last email: let's race.
+21 Barry Sheffield.txt	4	chr_barry_start_01	Let's circle back to winning.
+21 Barry Sheffield.txt	5	chr_barry_start_02	Synergy. Engage.
+21 Barry Sheffield.txt	6	chr_barry_overtake_01	Moving you to the bottom of my inbox.
+21 Barry Sheffield.txt	7	chr_barry_overtake_02	Let's take this offline.
+21 Barry Sheffield.txt	8	chr_barry_overtake_03	I've been promoted!
+21 Barry Sheffield.txt	9	chr_barry_hit_01	I'm filing a complaint!
+21 Barry Sheffield.txt	10	chr_barry_hit_02	That's going in your performance review.
+21 Barry Sheffield.txt	11	chr_barry_hit_03	Ow! My lumbar support!
+21 Barry Sheffield.txt	12	chr_barry_special_01	Hostile Takeover!
+21 Barry Sheffield.txt	13	chr_barry_special_02	Consider yourself… downsized.
+21 Barry Sheffield.txt	14	chr_barry_win_01	Best. Day. Of my career.
+21 Barry Sheffield.txt	15	chr_barry_win_02	Mandatory overtime? Not anymore!
+21 Barry Sheffield.txt	16	chr_barry_win_03	I'd like to thank absolutely no one at the office.
+21 Barry Sheffield.txt	17	chr_barry_lose_01	Back to my cubicle.
+21 Barry Sheffield.txt	18	chr_barry_lose_02	It's Monday again, isn't it.
+22 Frostbite's driver.txt	1	chr_frostbite_unlock_01	Thawed out. Finally. Point me at the nastiest hill you've got.
+22 Frostbite's driver.txt	2	chr_frostbite_select_01	No terrain too dangerous.
+22 Frostbite's driver.txt	3	chr_frostbite_select_02	Snow tires on. Let's go.
+22 Frostbite's driver.txt	4	chr_frostbite_start_01	Cold start. Hot finish.
+22 Frostbite's driver.txt	5	chr_frostbite_start_02	Ice? Good.
+22 Frostbite's driver.txt	6	chr_frostbite_overtake_01	Too slow for the conditions!
+22 Frostbite's driver.txt	7	chr_frostbite_overtake_02	Sliding by!
+22 Frostbite's driver.txt	8	chr_frostbite_overtake_03	Should've brought chains.
+22 Frostbite's driver.txt	9	chr_frostbite_hit_01	That all you got? I've hit snowbanks harder.
+22 Frostbite's driver.txt	10	chr_frostbite_hit_02	Brr. Rude.
+22 Frostbite's driver.txt	11	chr_frostbite_hit_03	Chassis plate's holding!
+22 Frostbite's driver.txt	12	chr_frostbite_special_01	Avalanche!
+22 Frostbite's driver.txt	13	chr_frostbite_special_02	Snowball's coming, and it's getting bigger!
+22 Frostbite's driver.txt	14	chr_frostbite_win_01	Conquered it. Next mountain.
+22 Frostbite's driver.txt	15	chr_frostbite_win_02	Ice cold.
+22 Frostbite's driver.txt	16	chr_frostbite_win_03	Told you. No terrain too dangerous.
+22 Frostbite's driver.txt	17	chr_frostbite_lose_01	Spun out. Happens on ice.
+22 Frostbite's driver.txt	18	chr_frostbite_lose_02	I'll be back when it's colder.
+23 Myra Rackham.txt	1	chr_myra_unlock_01	Best in Show? Try best in the whole tournament.
+23 Myra Rackham.txt	2	chr_myra_select_01	Small, fast, and on fire.
+23 Myra Rackham.txt	3	chr_myra_select_02	Ready to bloom.
+23 Myra Rackham.txt	4	chr_myra_start_01	Big cars, big targets.
+23 Myra Rackham.txt	5	chr_myra_start_02	Let's see you catch me.
+23 Myra Rackham.txt	6	chr_myra_overtake_01	Too fast to catch!
+23 Myra Rackham.txt	7	chr_myra_overtake_02	Weeding you out!
+23 Myra Rackham.txt	8	chr_myra_overtake_03	Petal to the metal!
+23 Myra Rackham.txt	9	chr_myra_hit_01	Hey! Pick on someone your own size!
+23 Myra Rackham.txt	10	chr_myra_hit_02	Okay, that one stung.
+23 Myra Rackham.txt	11	chr_myra_hit_03	You trampled my flowers!
+23 Myra Rackham.txt	12	chr_myra_special_01	Flower Bomb!
+23 Myra Rackham.txt	13	chr_myra_special_02	Spring has sprung!
+23 Myra Rackham.txt	14	chr_myra_win_01	Size doesn't matter. Speed does.
+23 Myra Rackham.txt	15	chr_myra_win_02	Full bloom!
+23 Myra Rackham.txt	16	chr_myra_win_03	Told you the little one could win.
+23 Myra Rackham.txt	17	chr_myra_lose_01	Wilted.
+23 Myra Rackham.txt	18	chr_myra_lose_02	Back to the greenhouse.
+24 Shen Viento (driver).txt	1	chr_shen_unlock_01	Very well. If you insist on having me, I suppose I'll come along.
+24 Shen Viento (driver).txt	2	chr_shen_select_01	An excellent choice. Obviously.
+24 Shen Viento (driver).txt	3	chr_shen_select_02	The host has entered the tournament.
+24 Shen Viento (driver).txt	4	chr_shen_start_01	Places, everyone. The show begins.
+24 Shen Viento (driver).txt	5	chr_shen_start_02	Let the record show who won this one.
+24 Shen Viento (driver).txt	6	chr_shen_overtake_01	Excuse me. Host's privilege.
+24 Shen Viento (driver).txt	7	chr_shen_overtake_02	I've archived better drivers than you.
+24 Shen Viento (driver).txt	8	chr_shen_overtake_03	Noted. And passed.
+24 Shen Viento (driver).txt	9	chr_shen_hit_01	How terribly rude.
+24 Shen Viento (driver).txt	10	chr_shen_hit_02	I'll be adding that to your file.
+24 Shen Viento (driver).txt	11	chr_shen_hit_03	That will be remembered.
+24 Shen Viento (driver).txt	12	chr_shen_special_01	Historical Revision.
+24 Shen Viento (driver).txt	13	chr_shen_special_02	Let's rewrite that, shall we?
+24 Shen Viento (driver).txt	14	chr_shen_win_01	As it was always written.
+24 Shen Viento (driver).txt	15	chr_shen_win_02	Well played. By me.
+24 Shen Viento (driver).txt	16	chr_shen_win_03	Another chapter for the archive.
+24 Shen Viento (driver).txt	17	chr_shen_lose_01	Hm. Strike that from the record.
+24 Shen Viento (driver).txt	18	chr_shen_lose_02	I'd like to request a recount.
