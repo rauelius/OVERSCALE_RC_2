@@ -4,7 +4,8 @@ extends SubViewportContainer
 ## abandoned-garage HDRI from Poly Haven, CC0), lit by it. show_car() swaps
 ## the car; `framing` moves the camera (the main menu wants the car big and
 ## right of centre, the garage wants it centred). In the garage the car's
-## driver stands beside it (show_driver(): playing guitar since Oct 18).
+## driver stands beside it (show_driver(): playing guitar since Oct 18;
+## since Oct 26 their 3D model dances, TripoDancer).
 
 var spin_speed := 0.12
 var _hold := 0.0
@@ -200,7 +201,20 @@ func show_driver(id: String) -> void:
 		return
 	_driver_id = id
 	_clear_driver()
-	if id == "" or not RhythmBand.DATA.DATA.has(id):
+	if id == "":
+		return
+	# (Oct 26, Rauel) Their Tripo model, dancing Rauel's dances (TripoDancer;
+	# Amelia in her bee costume). The guitar sprite is the fallback.
+	if TripoDancer.has_model(id):
+		var holder := Node3D.new()
+		holder.name = "DriverDancer"
+		holder.add_child(TripoDancer.make(id, DANCER_HEIGHT))
+		holder.add_child(_make_shadow())
+		_driver = holder
+		_vp.add_child(_driver)
+		_place_driver()
+		return
+	if not RhythmBand.DATA.DATA.has(id):
 		return
 	_driver = _make_performer(id)
 	if _driver:
@@ -215,6 +229,9 @@ func _clear_driver() -> void:
 	_perf = null
 
 
+## A dancer's height per 170 cm of their own (Amelia, 163 cm, comes out
+## 0.77; Noah, 193 cm, 0.91), about the guitar sprites' 0.78.
+const DANCER_HEIGHT := 0.8
 ## The performer's height on the platform (their standing height in the
 ## atlas, RhythmBand's STANDING px, comes out this tall).
 const PERFORMER_HEIGHT := 0.78

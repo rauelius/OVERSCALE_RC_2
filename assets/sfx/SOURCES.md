@@ -108,3 +108,10 @@ Credited in the game credits ("3D models" section).
 | What | Where | Source |
 |---|---|---|
 | 3D models pack 1 (Oct 24, 2026): wheels (light, medium, heavy), shock, chassis (not used yet), transmitter (not used yet), missile (also the rear missile), homing rocket, machine gun (not used), Auto-Turret, Hopper Drone, Hammer Thyme, Black Heart, Ghost Missile, laptop, cargo plane, fuel truck, a spare honey bee (not used: Amelia keeps her bee) | `assets/models/tripo/*.glb`, game-ready copies in `assets/models/tripo/game/` (`tools/tripo/make_tripo.gd`) | Rauel Crespo, made with Tripo (H3.1, image to 3D) from ChatGPT reference pictures. Tripo free plan: CC BY 4.0, credit Tripo AI. Originals: rauelius/Assets3 `overscale-rc/models/pack-1/`. Steam AI disclosure |
+| The 12 drivers (Oct 26, 2026): each driver's model, Amelia in her bee costume | `assets/models/tripo_cast/*.glb` (the garage, `scripts/tripo_dancer.gd`) | Rauel Crespo, made with Tripo from the approved turnarounds (Assets3 `3d-models/`), rigged (65-bone Mixamo-named skeleton). Tripo free plan: CC BY 4.0, credit Tripo AI. Steam AI disclosure |
+
+# Dances (Rauel's own)
+
+| What | Where | Source |
+|---|---|---|
+| 29 dance loops for the women and 29 for the men, plus 7 more of Amelia's | `assets/animations/dances_female.res`, `dances_male.res` (`tools/dance/extract_dances.gd`) | Rauel Crespo: Game_Helpers_GODOT `amelia-dance-studio` and `chase-dance-studio` (Oct 21, 2026), and Assets3 `animations-3d/` (made in Blender on the Amelia model). Retargeted onto each driver in the game. |
