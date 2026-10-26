@@ -184,6 +184,7 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 		if Garage.paint.a > 0.0:
 			c.paint_color = Garage.paint
 		c.add_to_group("human_cars")
+		DriverVoice.watch(c)
 		c.player_index = 0
 		human = c
 		if _autoplay:
@@ -332,6 +333,9 @@ func _physics_process(delta: float) -> void:
 			if _t <= 0.0:
 				hud.message("GO!", "", PRUI.ORANGE, 0.8)
 				_play("go")
+				if score[0] + score[1] == 0:
+					for c in get_tree().get_nodes_in_group("human_cars"):
+						DriverVoice.say((c as RCCar).driver_id, "start")
 				ball.freeze = false
 				for c in cars:
 					c.controls_enabled = true
@@ -729,6 +733,11 @@ func _end_match() -> void:
 	if won and not practice and not _autoplay:
 		_record_win()
 	_play("finish_win" if won else "finish", -2.0)
+	# (Oct 26) The first player's driver: won or lost with their team.
+	for c in get_tree().get_nodes_in_group("human_cars"):
+		var tm := int(teams.get(c, 0))
+		DriverVoice.say((c as RCCar).driver_id, "win" if score[tm] > score[1 - tm] else "lose", true)
+		break
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)

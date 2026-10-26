@@ -114,6 +114,20 @@ func _ready() -> void:
 	ann.item_selected.connect(func(i: int): _S.announcer = str(ann.get_item_metadata(i)))
 	arow.add_child(ann)
 
+	# (Oct 26) The drivers' voices: on / off.
+	var dvrow := HBoxContainer.new()
+	dvrow.add_theme_constant_override("separation", 24)
+	col.add_child(dvrow)
+	_text(dvrow, "Driver voices", 24, 360)
+	var dv := OptionButton.new()
+	dv.add_item("On")
+	dv.add_item("Off")
+	dv.select(0 if _S.driver_voices else 1)
+	dv.custom_minimum_size = Vector2(300, 40)
+	dv.focus_mode = Control.FOCUS_ALL
+	dv.item_selected.connect(func(i: int): _S.driver_voices = i == 0)
+	dvrow.add_child(dv)
+
 	# Basher Park: does the camera flip over with the car?
 	var brow := HBoxContainer.new()
 	brow.add_theme_constant_override("separation", 24)

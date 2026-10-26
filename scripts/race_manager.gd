@@ -600,6 +600,7 @@ func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
 	c.respawn_speed = respawn_speed
 	c.transform = xf
 	c.add_to_group("human_cars")
+	DriverVoice.watch(c)
 	get_parent().add_child.call_deferred(c)
 	var r := _new_racer(c, _P().label(i), true)
 	racers.append(r)
@@ -1184,6 +1185,10 @@ func _go() -> void:
 	hud.show_go()
 	_play("go")
 	_say("go")
+	# (Oct 26) The driver's own start line (one player's; they don't overlap).
+	DriverVoice.watch(car)
+	for h in humans:
+		DriverVoice.say((h.car as RCCar).driver_id, "start")
 	# The start boost: gas first pressed within START_EARLY of GO (and still
 	# held), or within START_LATE after it. Bots get one now and then.
 	for h in humans:
@@ -1578,6 +1583,13 @@ func _finish() -> void:
 		hud.show_race_finish(_standings_lines(), place, true, title)
 		if best_place == 1:
 			_say("you_win")
+		# (Oct 26) The driver's own line: the winner if it's one of you,
+		# else (alone) yours.
+		for h in humans:
+			if int(h.place) == 1:
+				DriverVoice.say((h.car as RCCar).driver_id, "win", true)
+		if best_place > 1 and not _multi():
+			DriverVoice.say(car.driver_id, "lose", true)
 		# The winner's victory pose: you, if you won, else whoever did.
 		var winner: Dictionary = racers[0]
 		var order := racers.duplicate()
@@ -1650,8 +1662,12 @@ func _update_positions(delta: float) -> void:
 	var order := racers.duplicate()
 	order.sort_custom(_ahead_of)
 	for h in humans:
+		var was := int(h.get("place", 0))
 		h.place = order.find(h.racer) + 1
 		(h.hud as RaceHUD).set_place(int(h.place), racers.size())
+		# (Oct 26) Moving up a place: the driver says so (with a cooldown).
+		if _is_race and state == State.RACING and was > 0 and int(h.place) < was and race_time > 3.0:
+			DriverVoice.say((h.car as RCCar).driver_id, "overtake")
 	place = humans[0].place
 
 	# Ease off AI racers that run away from you (a little). Split screen:

@@ -158,6 +158,7 @@ func _build_car(i: int, is_human: bool, d: Dictionary, xf: Transform3D, lives: i
 		if paint.a > 0.0:
 			c.paint_color = paint
 		c.add_to_group("human_cars")
+		DriverVoice.watch(c)
 		if people > 1:
 			c.input_prefix = str(P.call("prefix", i))
 		c.player_index = i
@@ -300,6 +301,8 @@ func _physics_process(delta: float) -> void:
 		if _countdown <= 0.0:
 			hud.message("FIGHT!", "", PRUI.ORANGE, 0.9)
 			_play("go")
+			for c in get_tree().get_nodes_in_group("human_cars"):
+				DriverVoice.say((c as RCCar).driver_id, "start")
 			running = true
 			for c in cars:
 				c.controls_enabled = true
@@ -520,6 +523,21 @@ func _finish(alive: Array[RCCar]) -> void:
 		if won and not autopilot:
 			_record_win()
 	_faces_result(func(c: RCCar) -> bool: return _won(c))
+	_driver_result(func(c: RCCar) -> bool: return _won(c))
+
+
+## (Oct 26) The players' drivers' own win or lose line (the first one wins
+## the moment; they don't talk over each other).
+func _driver_result(won: Callable) -> void:
+	if result == "draw":
+		return
+	for c in get_tree().get_nodes_in_group("human_cars"):
+		if won.call(c):
+			DriverVoice.say((c as RCCar).driver_id, "win", true)
+			return
+	for c in get_tree().get_nodes_in_group("human_cars"):
+		DriverVoice.say((c as RCCar).driver_id, "lose", true)
+		return
 
 
 ## Whether `c` is on the winning side (the winner, or the winner's team).
@@ -546,6 +564,7 @@ func end_tour(won: bool, text: String, sub_text := "") -> void:
 	winner = player if won else null
 	hud.message(text, sub_text, PRUI.ORANGE if won else Color(1, 0.35, 0.25), 3.0)
 	_faces_result(func(c: RCCar) -> bool: return won)
+	_driver_result(func(c: RCCar) -> bool: return won)
 	_play("finish_win" if won else "finish", -2.0)
 
 
