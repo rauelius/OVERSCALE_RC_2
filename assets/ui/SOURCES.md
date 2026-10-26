@@ -46,3 +46,7 @@ arena and park ids (the game finds logos by id), so they replace the old art.
 | `crowd/crowd_4x4.png`, `decals/car_decals.png`, `decals/graffiti.png`, `tour/state_map.jpg`, `tour/pins/` | Crowd cards, decals, the Tour map and its pins (stored for features to come) | same (the map: Qwen-Image) |
 | `../vfx/explosion_toy_4x4.png`, `../vfx/particles_4x4.png` | The toy explosion (now the game's explosion) and a particle sheet | same |
 | `../icon/overscale_rc_icon_*.png`, `.ico` | The game icon ("RC") | same |
+
+## Amelia's bee costume (Oct 26, 2026)
+
+Her portraits, victory picture, race reactions (her cell in `reactions/*.jpg`) and Battlesville faces, redrawn in her ABeeWin bee costume (Rauel, Oct 26). Made with ChatGPT by the art studio chat; raw pictures in Assets3 `overscale-rc/raw/amelia-bee/`, game files from `overscale-rc/game/` (handoff: project doc `claude/orc-amelia-bee-delivered.md`). Her old pictures are kept in `drivers/plain/`, `battle/faces/plain/` and `reactions/plain/amelia/`.
