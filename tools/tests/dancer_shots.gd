@@ -1,11 +1,14 @@
 extends SceneTree
 ## The Tripo drivers dancing (Oct 26): a row of them, all on the same clip,
-## shot at a few moments. env OUT (prefix), IDS (comma list), CLIP.
+## shot at a few moments. env OUT (prefix), IDS (comma list), CLIP, SHOTS
+## (comma list of frames; default 20,45,70,95).
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility -s res://tools/tests/dancer_shots.gd
 var f := 0
 var ds: Array = []
 var shots := [20, 45, 70, 95]
 func _initialize() -> void:
+	if OS.has_environment("SHOTS"):
+		shots = Array(OS.get_environment("SHOTS").split(",")).map(func(s): return int(s))
 	var w := Node3D.new()
 	root.add_child(w)
 	var env := WorldEnvironment.new()

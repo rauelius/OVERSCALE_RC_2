@@ -3,9 +3,10 @@ extends Node3D
 ## A driver's Tripo model dancing (Oct 26, 2026; Rauel: "have the 3D models
 ## dance next to the car in the garage"). The models are in
 ## assets/models/tripo_cast/ (Amelia in her bee costume). The dances are
-## Rauel's: the women use Amelia's (her dance studio's 29 loops and his 7
-## Blender clips), the men Chase's (29 loops); assets/animations/
-## dances_female.res and dances_male.res, made by tools/dance/extract_dances.gd.
+## Rauel's Mixamo set (Oct 27; the first ones, from the dance studios, looked
+## too stiff): 19 dances and an idle for everyone, in
+## assets/animations/dances_mixamo.res, made by
+## tools/dance/extract_mixamo_dances.gd.
 ##
 ## Every Tripo model has the same 65 bones but its own rest pose, so a clip
 ## is retargeted onto this model when it's first played: each bone's turn
@@ -18,12 +19,11 @@ extends Node3D
 
 const DIR := "res://assets/models/tripo_cast/%s.glb"
 const MODEL := {"amelia": "amelia_bee"}
-const FEMALE := ["amelia", "olivia", "samantha", "tabitha", "casandra"]
-const LIBS := {true: "res://assets/animations/dances_female.res", false: "res://assets/animations/dances_male.res"}
+const LIB := "res://assets/animations/dances_mixamo.res"
 ## Their height in centimetres (claude/art-bible.md).
 const HEIGHT_CM := {"noah": 193, "chase": 185, "vincenzo": 185, "snakes": 183, "tyrone": 180, "wilson": 178,
 	"anthony": 178, "casandra": 172, "olivia": 168, "samantha": 168, "tabitha": 165, "amelia": 163}
-const IDLE := "Neutral_Stance"
+const IDLE := "Idle"
 const FPS := 30.0
 ## How long between dances, standing (seconds), and how many times a
 ## looping dance goes round.
@@ -77,7 +77,7 @@ func setup(id: String, height: float) -> void:
 	_model.scale = Vector3.ONE * (height / maxf(tall, 0.05))
 	for m: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_src = load(LIBS[FEMALE.has(id)]) as AnimationLibrary
+	_src = load(LIB) as AnimationLibrary
 	for b in _skel.get_bone_count():
 		var r := _skel.get_bone_rest(b).basis.get_rotation_quaternion()
 		_rest_local.append(r)
