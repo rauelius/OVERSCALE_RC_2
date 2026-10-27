@@ -10,7 +10,7 @@ const FILE := "user://settings.cfg"
 ## when a tour level starts and applies this then. Out Oct 15 with the first
 ## recordings, back Oct 22 with Rauel's new ones.)
 const VOLUMES := {"master": "Master", "music": "Music", "sfx": "SFX", "ambience": "Ambience", "voice": "Voice"}
-const VOLUME_LABELS := {"master": "Master", "music": "Music", "sfx": "Sound effects", "ambience": "Ambience (crowd, wind)", "voice": "Voices (drivers, Connecticut Tour)"}
+const VOLUME_LABELS := {"master": "Master", "music": "Music", "sfx": "Sound effects", "ambience": "Ambience (crowd, wind)", "voice": "Voices (Connecticut Tour)"}
 
 ## Actions you can remap, in menu order, with their labels.
 const ACTIONS := [
@@ -47,8 +47,6 @@ const PAD_BUTTONS := {
 var volume := {"master": 100.0, "music": 100.0, "sfx": 100.0, "ambience": 100.0, "voice": 100.0}
 ## The race announcer ("3, 2, 1, go!", "you win"). "off", "male" or "female".
 var announcer := "male"
-## (Oct 26, Rauel) The drivers' own lines (DriverVoice): on or off.
-var driver_voices := true
 ## Basher Park's camera when you flip: "watch" (it stays upright and you see
 ## the car flip) or "follow" (it turns over with the car).
 var basher_cam := "watch"
@@ -89,7 +87,6 @@ func load_settings() -> void:
 		volume[key] = clampf(float(cfg.get_value("audio", key, volume[key])), 0.0, 100.0)
 	apply_volumes()
 	announcer = str(cfg.get_value("audio", "announcer", announcer))
-	driver_voices = bool(cfg.get_value("audio", "driver_voices", driver_voices))
 	basher_cam = str(cfg.get_value("gameplay", "basher_cam", basher_cam))
 	quality = str(cfg.get_value("graphics", "quality", quality))
 	if not QUALITY.has(quality):
@@ -112,7 +109,6 @@ func save_settings() -> void:
 	for key in volume:
 		cfg.set_value("audio", key, volume[key])
 	cfg.set_value("audio", "announcer", announcer)
-	cfg.set_value("audio", "driver_voices", driver_voices)
 	cfg.set_value("gameplay", "basher_cam", basher_cam)
 	cfg.set_value("graphics", "quality", quality)
 	cfg.set_value("graphics", "render_scale", render_scale)

@@ -178,7 +178,6 @@ func _spawn_car() -> void:
 	car.kill_height = kill_height
 	car.transform = xf
 	car.add_to_group("human_cars")
-	DriverVoice.watch(car)
 	get_parent().add_child(car)
 	car.set_respawn_point(xf)
 	bounds = fence_bounds() if bounds_polygon.size() >= 3 else auto_bounds()

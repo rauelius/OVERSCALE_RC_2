@@ -263,7 +263,6 @@ func _to_cars(i: int) -> void:
 		Music.play_sfx("deny")   # someone already has them
 		return
 	_show(i)
-	DriverVoice.say(str(Roster.DRIVERS[i].id), "select", true)   # (Oct 26)
 	var own := _own_car(Roster.DRIVERS[i])
 	if own >= 0:
 		_pick_car(own)
