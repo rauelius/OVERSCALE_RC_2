@@ -207,3 +207,18 @@ First version (Oct 14, 2026), by ChatGPT. It replaces Wilson's old RC car (`asse
 - **Sliding steamer trunk:** `Cargo` with `slide_x_min/max`, `slide_z_min/max` and `max_tilt_deg` in its extras. RCRig slides it about the bed with the car's acceleration (loose cargo, Oct 14, like Snakes' swinging doors): it holds still under gentle driving, slides back on a hard start, sideways in turns and forward under braking, thumps off its limits and rocks a little. Looks only. The package's looping `Cargo_Slide` clip and `CargoLoopImport.gd` aren't used. `tools/tests/cargo_slide_test.gd` checks it.
 - **Materials:** Paint, Trim, Brass, Pinstripe, Chrome, Wood, Leather, Glass, Lights, Tail_Lights, Radiator_Core, Interior, Clock_Face.
 - **Checked:** in the RC rig through the garage (CONFIRMED by render, Oct 14): the paint recolours the green body while the fenders, brass and wood stay; the doors and bonnet open; it leans in turns, and the trunk slides across the bed in the turn.
+
+## Rauel's new drivers' cars (Oct 29, 2026)
+
+Six cars Rauel made with Tripo AI (paid plan; AI-made, Steam AI disclosure) and sent on Oct 27 (`New_Cars_and_Characters.zip`; originals in Assets3 `overscale-rc/refs/new-cast-oct27/<id>/`). Made game-ready by `tools/cars/tripo_car.py`: the mesh and Tripo's textures unchanged (about 37,000 triangles, 2048 px base colour, metal/rough and normal maps), turned to face -Z, levelled (Tripo tipped them nose-down 1 to 4 degrees), Hub markers found in the arches, and the paint marked in the base colour's alpha (`paint_bake` in the Body's extras is the paint's own colour, so the default paint looks exactly like Tripo's).
+
+| File | Car | Driver | Class (Rauel) | Paint found |
+|---|---|---|---|---|
+| `thenny.glb` | Six-Seven Xpress | T-Henny | heavy | #23a4e5 sky blue (the rainbow-cat livery stays) |
+| `eliza.glb` | Mr. Lumpy | Eliza Viento | heavy_plus (Heavy+) | #53541b olive (the cup, orange stripes and smokestacks stay) |
+| `shen.glb` | Blood Hornet | Shen Viento | medium_light | #d50517 red (the black stays) |
+| `lucius_jozi.glb` | Silx Strider | Lucius & Jozi Viento | medium_heavy | #a59cac silver |
+| `saint_germain.glb` | The Establishment | St. Germain | perfect (wheels and sound as medium; "best at everything" will come from his driver stats) | #7c7587 steel |
+| `vice_dean.glb` | Sliver & Road | Vice Dean James Starmer | medium | #a8d801 lime |
+
+Rauel (Oct 27): the brand look-alikes (the livery, the coffee cup, three real-car shapes) stay for now and get fixed before any release.

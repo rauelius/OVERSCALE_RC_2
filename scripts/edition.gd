@@ -26,6 +26,13 @@ static func version() -> String:
 	return str(ProjectSettings.get_setting("application/config/version", "0.1.0"))
 
 
+## Rauel's developer build (Oct 29: "when I run the developer build
+## everything should be unlocked for me"): the game run from the Godot
+## editor (or `-- --dev`, for tests). Everything locked is open in it.
+static func is_dev() -> bool:
+	return OS.has_feature("editor") or "--dev" in OS.get_cmdline_user_args()
+
+
 static func is_demo() -> bool:
 	return OS.has_feature("demo") or "--demo" in OS.get_cmdline_user_args()
 

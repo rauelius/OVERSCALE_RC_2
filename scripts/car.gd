@@ -643,6 +643,15 @@ static func make_paintable(inst: Node3D, color: Color) -> Material:
 	mat.set_shader_parameter("mr_tex", src.roughness_texture if src.roughness_texture else src.metallic_texture)
 	mat.set_shader_parameter("emit_tex", src.emission_texture)
 	mat.set_shader_parameter("paint_color", color)
+	# (Oct 29) Rauel's Tripo cars (tools/cars/tripo_car.py) keep their own
+	# painted texture: the Body says which colour its paint really is
+	# (extras "paint_bake"), and has a normal map.
+	if src.normal_texture:
+		mat.set_shader_parameter("normal_tex", src.normal_texture)
+	var ex = body.get_meta("extras", {})
+	if ex is Dictionary and ex.has("paint_bake"):
+		var b: Array = ex.paint_bake
+		mat.set_shader_parameter("bake_color", Color(float(b[0]), float(b[1]), float(b[2])))
 	body.set_surface_override_material(0, mat)
 	return mat
 

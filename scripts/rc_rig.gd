@@ -18,7 +18,15 @@ const CLASS_WHEELS := {
 	"light": {"r": 0.104, "w": 0.084},
 	"medium": {"r": 0.114, "w": 0.094},
 	"heavy": {"r": 0.126, "w": 0.108},
+	# (Oct 27, Rauel's classes for the new cars) In between, and past heavy.
+	"medium_light": {"r": 0.109, "w": 0.089},
+	"medium_heavy": {"r": 0.120, "w": 0.101},
+	"heavy_plus": {"r": 0.136, "w": 0.118},
+	"perfect": {"r": 0.114, "w": 0.094},
 }
+## Which of the three Tripo wheel models each class uses.
+const BASE_CLASS := {"light": "light", "medium": "medium", "heavy": "heavy", "medium_light": "medium",
+	"medium_heavy": "medium", "heavy_plus": "heavy", "perfect": "medium"}
 const DROOP := 0.32     # how far a wheel hangs in the air (tire radii)
 const BUMP := 0.26      # how far a wheel can push up (tire radii)
 const MAX_ROLL := deg_to_rad(6.5)
@@ -120,7 +128,7 @@ static func bounds(root: Node3D) -> AABB:
 
 ## Half the width of `root`'s visible meshes, counting only the vertices at
 ## or below `y_max` (model space). 0 if there are none. Built once per car.
-static func band_half_width(root: Node3D, y_max: float) -> float:
+static func band_half_width(root: Node3D, y_max: float, z_lo := -INF, z_hi := INF) -> float:
 	var half := 0.0
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
@@ -138,7 +146,7 @@ static func band_half_width(root: Node3D, y_max: float) -> float:
 			var verts := m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array
 			for v in verts:
 				var p := xf * v
-				if p.y <= y_max:
+				if p.y <= y_max and p.z >= z_lo and p.z <= z_hi:
 					half = maxf(half, absf(p.x))
 	return half
 
@@ -341,6 +349,18 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		var hub := hubs[k] as Node3D
 		arch_top = maxf(arch_top, hub.position.y + hub.scale.x)
 	var low_half_w := band_half_width(model, arch_top)
+	# (Oct 29) Rauel's Tripo cars (tools/cars/tripo_car.py) can be much
+	# wider at one end (Blood Hornet's rear wings): their Body asks for each
+	# axle's track to be measured around that axle only.
+	var axle_half_w := {}
+	var body_node := model.get_node_or_null("Body")
+	if body_node and body_node.has_meta("extras"):
+		var ex = body_node.get_meta("extras")
+		if ex is Dictionary and bool(ex.get("per_axle_track", false)):
+			for end in ["F", "R"]:
+				var hl := hubs[end + "L"] as Node3D
+				var r_h := hl.scale.x
+				axle_half_w[end] = band_half_width(model, arch_top, hl.position.z - r_h * 1.2, hl.position.z + r_h * 1.2)
 	# Rauel's painted shells have one "Body" mesh; the driver cars (Oct 13,
 	# assets/models/vehicles/) are built of many parts and have their own
 	# closed underbody, so their RC chassis plate is hidden (looks only: the
@@ -454,7 +474,10 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		if post_top > cy + 0.04:
 			for sx in [-1.0, 1.0]:
 				_box_into(st_alu, Vector3(sx * 0.045, (cy + post_top) * 0.5, z + inward * 0.07), Vector3(0.012, post_top - cy, 0.012))
-		_corner_data(end, z, r, cy, tower_top, wheel_x, tw, inward)
+		var wx := wheel_x
+		if axle_half_w.has(end) and float(axle_half_w[end]) > 0.0:
+			wx = minf(half_w, float(axle_half_w[end])) + tw * WHEEL_OUT
+		_corner_data(end, z, r, cy, tower_top, wx, tw, inward)
 	var chassis := ArrayMesh.new()
 	st.generate_normals()
 	st.commit(chassis)
@@ -473,7 +496,8 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 	# (Oct 24) Rauel's Tripo wheels, one per class, and the Tripo shock
 	# (tools/tripo/make_tripo.gd: wheels radius 1, axle along X, rim side
 	# +X; the shock 1 long along Y). Without them, the built ones.
-	var tripo_wheel := _tripo("wheel_" + (car_class if CLASS_WHEELS.has(car_class) else "medium"))
+	var base_class: String = BASE_CLASS.get(car_class, "medium")
+	var tripo_wheel := _tripo("wheel_" + base_class)
 	var tripo_shock := _tripo("shock")
 	for c in _corners:
 		var w := Node3D.new()
@@ -486,7 +510,7 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		if tripo_wheel:
 			var tw3 := tripo_wheel.instantiate() as Node3D
 			tw3.name = "Tire"
-			tw3.scale = Vector3((tw / radius) / float(TRIPO_WHEEL_WIDTH.get(car_class, 0.98)), 1.0, 1.0)
+			tw3.scale = Vector3((tw / radius) / float(TRIPO_WHEEL_WIDTH.get(base_class, 0.98)), 1.0, 1.0)
 			w.add_child(tw3)
 		else:
 			var wm := MeshInstance3D.new()

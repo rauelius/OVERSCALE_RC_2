@@ -42,11 +42,27 @@ const CARS := [
 	{"id": "vincenzo_car", "name": "Top Dollar", "model": "res://assets/models/vehicles/vincenzo.glb", "paint": Color(0.767, 0.128, 0.152), "paints": [Color(0.767, 0.128, 0.152), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "light", "kind": "car"},
 	# Wilson's car is the Olfuddud, ChatGPT's brass-era pickup with a sliding steamer trunk (Oct 14; medium, Rauel's call; assets/models/vehicles/SOURCES.md).
 	{"id": "wilson_car", "name": "Olfuddud", "model": "res://assets/models/vehicles/wilson.glb", "paint": Color(0.152, 0.584, 0.293), "paints": [Color(0.152, 0.584, 0.293), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car"},
+	# (Oct 29) Rauel's new drivers' cars (Oct 27, Tripo; tools/cars/tripo_car.py;
+	# assets/models/vehicles/SOURCES.md). "new_cast": their drivers aren't in the
+	# game yet, so only the developer build (Edition.is_dev) shows them.
+	# T-Henny's van (heavy, Rauel)
+	{"id": "thenny_car", "name": "Six-Seven Xpress", "model": "res://assets/models/vehicles/thenny.glb", "paint": Color(0.1373, 0.6431, 0.8980), "paints": [Color(0.1373, 0.6431, 0.8980), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy", "kind": "car", "new_cast": true},
+	# Eliza Viento's coffee tank (Heavy+, Rauel: heavier than heavy)
+	{"id": "eliza_car", "name": "Mr. Lumpy", "model": "res://assets/models/vehicles/eliza.glb", "paint": Color(0.3255, 0.3294, 0.1059), "paints": [Color(0.3255, 0.3294, 0.1059), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "heavy_plus", "kind": "car", "new_cast": true},
+	# Shen Viento's car (Medium/Light, Rauel)
+	{"id": "shen_car", "name": "Blood Hornet", "model": "res://assets/models/vehicles/shen.glb", "paint": Color(0.8353, 0.0196, 0.0902), "paints": [Color(0.8353, 0.0196, 0.0902), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium_light", "kind": "car", "new_cast": true},
+	# Lucius & Jozi Viento's shared car (Medium/Heavy, Rauel)
+	{"id": "lucius_jozi_car", "name": "Silx Strider", "model": "res://assets/models/vehicles/lucius_jozi.glb", "paint": Color(0.6471, 0.6118, 0.6745), "paints": [Color(0.6471, 0.6118, 0.6745), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium_heavy", "kind": "car", "new_cast": true},
+	# St. Germain's car ("Perfect", Rauel: best at everything; the feel comes from his driver stats, still to come)
+	{"id": "saint_germain_car", "name": "The Establishment", "model": "res://assets/models/vehicles/saint_germain.glb", "paint": Color(0.4863, 0.4588, 0.5294), "paints": [Color(0.4863, 0.4588, 0.5294), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "perfect", "kind": "car", "new_cast": true},
+	# Vice Dean James Starmer's car (medium, Rauel; "Sliver" on purpose)
+	{"id": "vice_dean_car", "name": "Sliver & Road", "model": "res://assets/models/vehicles/vice_dean.glb", "paint": Color(0.6588, 0.8471, 0.0039), "paints": [Color(0.6588, 0.8471, 0.0039), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car", "new_cast": true},
 	# The classics (retired Oct 10 with the old roster: kept as bonus / DLC).
 ]
 const FILE := "user://settings.cfg"
 ## Which recorded engine each class of roster car gets (CarAudio.VOICES).
-const ENGINE_BY_CLASS := {"light": "civic", "medium": "rx7", "heavy": "impala"}
+const ENGINE_BY_CLASS := {"light": "civic", "medium": "rx7", "heavy": "impala",
+	"medium_light": "rx7", "medium_heavy": "rx7", "heavy_plus": "impala", "perfect": "rx7"}
 
 ## Index into CARS of the player's car; -1 = whatever car.tscn is set to.
 static var selected := -1
@@ -82,12 +98,26 @@ static func pool_for(driver: Dictionary) -> Array[int]:
 
 ## Every car in the game right now: the ones some driver drives (retired
 ## bonus cars stay out unless a driver still has one as a stand-in).
+## (Oct 29) The new drivers' cars, in the developer build only: any driver
+## can take them there, to test them before their drivers are in.
+static func dev_extras() -> Array[int]:
+	var out: Array[int] = []
+	if Edition.is_dev():
+		for i in CARS.size():
+			if CARS[i].get("new_cast", false):
+				out.append(i)
+	return out
+
+
 static func in_game() -> Array[int]:
 	var out: Array[int] = []
 	for d in Roster.DRIVERS:
 		for i in pool_for(d):
 			if not i in out:
 				out.append(i)
+	for i in dev_extras():
+		if not i in out:
+			out.append(i)
 	out.sort()
 	# The new Car / Truck pairs first, then the old cars still used as stand-ins.
 	var pairs := out.filter(func(i: int) -> bool: return not CARS[i].get("bonus", false))

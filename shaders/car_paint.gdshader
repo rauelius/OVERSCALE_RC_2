@@ -6,6 +6,8 @@ render_mode cull_disabled;
 uniform sampler2D base_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D mr_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D emit_tex : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_disable;
+// (Oct 29) A Tripo body's normal map (Rauel's new cars); flat when there's none.
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec4 paint_color : source_color = vec4(0.95, 0.36, 0.07, 1.0);
 uniform float paint_metallic : hint_range(0.0, 1.0) = 0.3;
 uniform float paint_roughness : hint_range(0.0, 1.0) = 0.3;
@@ -24,4 +26,5 @@ void fragment() {
 	CLEARCOAT = p * 0.7;
 	CLEARCOAT_ROUGHNESS = 0.15;
 	EMISSION = texture(emit_tex, UV).rgb * glow;
+	NORMAL_MAP = texture(normal_tex, UV).rgb;
 }

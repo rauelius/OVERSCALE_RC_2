@@ -44,6 +44,8 @@ func _ready() -> void:
 		Garage.selected = Garage.load_choice()
 	var d := Roster.current()
 	_pool = Garage.pool_for(d)
+	# (Oct 29) The developer build: the new drivers' cars too, for anyone.
+	_pool += Garage.dev_extras()
 	if not Garage.selected in _pool:
 		Garage.choose(_pool[0])
 	_mine = _pool.duplicate()
