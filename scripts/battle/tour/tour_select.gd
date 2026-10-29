@@ -34,16 +34,23 @@ func setup() -> void:
 		entries.append({"id": l.id, "name": l.name, "sub": "Level %d  ·  \"%s\"" % [i + 1, str(l.title)], "scene": CTTour.scene_of(i), "info": "\n".join(lines)})
 
 
+## Open in the menu: won your way to it, or Rauel's developer build (Oct 29:
+## "I should have EVERYTHING unlocked when I run this in GODOT"). The save
+## itself still keeps the real progress.
+func _open(index: int) -> bool:
+	return Edition.is_dev() or CTTour.is_unlocked(index)
+
+
 func is_locked(index: int) -> bool:
-	return not CTTour.is_unlocked(index) or super.is_locked(index)
+	return not _open(index) or super.is_locked(index)
 
 
 func lock_text(index: int) -> String:
-	return "LOCKED" if not CTTour.is_unlocked(index) else super.lock_text(index)
+	return "LOCKED" if not _open(index) else super.lock_text(index)
 
 
 func lock_info(index: int) -> String:
-	if not CTTour.is_unlocked(index):
+	if not _open(index):
 		return "Beat %s to open this one." % str(CTTour.LEVELS[maxi(index - 1, 0)].name)
 	return super.lock_info(index)
 

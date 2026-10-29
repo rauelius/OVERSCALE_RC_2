@@ -69,16 +69,22 @@ func _park_info(i: int) -> String:
 	return "\n".join(lines)
 
 
+## Open in the menu: earned, or Rauel's developer build (Oct 29: everything
+## open when run from Godot). The save still keeps the real progress.
+func _open(index: int) -> bool:
+	return Edition.is_dev() or BasherCareer.is_unlocked(index)
+
+
 func is_locked(index: int) -> bool:
-	return not BasherCareer.is_unlocked(index) or super.is_locked(index)
+	return not _open(index) or super.is_locked(index)
 
 
 func lock_text(index: int) -> String:
-	return "LOCKED" if not BasherCareer.is_unlocked(index) else super.lock_text(index)
+	return "LOCKED" if not _open(index) else super.lock_text(index)
 
 
 func lock_info(index: int) -> String:
-	if not BasherCareer.is_unlocked(index):
+	if not _open(index):
 		var prev: Dictionary = BasherCareer.PARKS[maxi(index - 1, 0)]
 		if BasherCareer.is_competition(str(prev.id)):
 			return "Win GOLD in the %s competition to open this one." % str(prev.name)

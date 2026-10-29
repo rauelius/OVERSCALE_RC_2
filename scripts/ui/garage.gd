@@ -158,7 +158,12 @@ func _paints_for(c: Dictionary) -> Array:
 		out.append(factory[k])
 	for k in range(1, PAINTS.size()):
 		out.append(PAINTS[k])
-	out.append_array(CTTour.paint_colors(str(c.id)))
+	if Edition.is_dev():
+		# (Oct 29) Rauel's developer build: every Connecticut Tour paint.
+		for k in CTTour.PAINT_ORDER:
+			out.append(CTTour.PAINTS[k].color)
+	else:
+		out.append_array(CTTour.paint_colors(str(c.id)))
 	return out
 
 
