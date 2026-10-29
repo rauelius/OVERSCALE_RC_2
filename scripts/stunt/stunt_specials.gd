@@ -131,7 +131,7 @@ const DRIVERS := {
 
 ## A driver's three specials (none for an unknown id).
 static func for_driver(driver_id: String) -> Array:
-	return DRIVERS.get(driver_id, [])
+	return DRIVERS.get(Roster.specials_of(driver_id), [])   # (Oct 29: a new driver's stand-in)
 
 
 static func is_air(sp: Dictionary) -> bool:

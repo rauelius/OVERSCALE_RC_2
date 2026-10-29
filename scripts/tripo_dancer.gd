@@ -19,10 +19,15 @@ extends Node3D
 
 const DIR := "res://assets/models/tripo_cast/%s.glb"
 const MODEL := {"amelia": "amelia_bee"}
+## (Oct 29) A driver who is two people: both dance, side by side (Lucius
+## and Jozi share one driver slot and one car).
+const PAIRS := {"lucius_jozi": ["lucius", "jozi"]}
 const LIB := "res://assets/animations/dances_mixamo.res"
 ## Their height in centimetres (claude/art-bible.md).
 const HEIGHT_CM := {"noah": 193, "chase": 185, "vincenzo": 185, "snakes": 183, "tyrone": 180, "wilson": 178,
-	"anthony": 178, "casandra": 172, "olivia": 168, "samantha": 168, "tabitha": 165, "amelia": 163}
+	"anthony": 178, "casandra": 172, "olivia": 168, "samantha": 168, "tabitha": 165, "amelia": 163,
+	# (Oct 29) The new drivers (Rauel's story doc where it gives a height).
+	"vice_dean": 188, "shen": 180, "saint_germain": 180, "thenny": 178, "lucius": 178, "jozi": 165, "eliza": 163}
 const IDLE := "Idle"
 const FPS := 30.0
 ## How long between dances, standing (seconds), and how many times a
@@ -53,12 +58,25 @@ static func model_path(id: String) -> String:
 
 
 static func has_model(id: String) -> bool:
+	if PAIRS.has(id):
+		return ResourceLoader.exists(model_path(str(PAIRS[id][0])))
 	return ResourceLoader.exists(model_path(id))
 
 
 ## A dancer for driver `id`, `height_m` tall per 170 cm of their own height
 ## (so taller drivers stand taller). null without a model.
-static func make(id: String, height_per_170 := 0.8) -> TripoDancer:
+static func make(id: String, height_per_170 := 0.8) -> Node3D:
+	if PAIRS.has(id):
+		# The pair: one node holding both, a little apart.
+		var pair := Node3D.new()
+		pair.name = "TripoPair"
+		var ids: Array = PAIRS[id]
+		for k in ids.size():
+			var one := make(str(ids[k]), height_per_170)
+			if one:
+				one.position.x = (k - (ids.size() - 1) * 0.5) * 0.42 * height_per_170
+				pair.add_child(one)
+		return pair
 	if not has_model(id):
 		return null
 	var d := TripoDancer.new()

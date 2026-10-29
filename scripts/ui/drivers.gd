@@ -86,13 +86,21 @@ func _ready() -> void:
 	row.position = Vector2(40, 620)
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
+	# (Oct 29) More than 12 drivers (the new ones): narrower cards in the row.
+	var n_d := Roster.DRIVERS.size()
+	var cw := 119.0 if n_d <= 12 else floorf((119.0 * 12 + 8 * 11 - 8 * (n_d - 1)) / n_d)
 	for k in Roster.DRIVERS.size():
 		var d: Dictionary = Roster.DRIVERS[k]
-		var b := PRUI.card(row, Vector2(119, 170))
-		PRUI.picture(b, Roster.art(d, "portrait"), Rect2(4, 4, 111, 128))
-		var n := PRUI.label(b, (str(d.first) if str(d.first) != "" else str(d.last)).to_upper(), 17, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		var b := PRUI.card(row, Vector2(cw, 170))
+		PRUI.picture(b, Roster.art(d, "portrait"), Rect2(4, 4, cw - 8, 128))
+		var label_text := (str(d.first) if str(d.first) != "" else str(d.last)).to_upper()
+		var fs := 17
+		var hf := PRUI.font("heavy")
+		while fs > 10 and hf and hf.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > cw - 6:
+			fs -= 1
+		var n := PRUI.label(b, label_text, fs, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 		n.position = Vector2(0, 136)
-		n.size = Vector2(119, 24)
+		n.size = Vector2(cw, 24)
 		var idx := k
 		b.focus_entered.connect(func(): _show(idx))
 		b.pressed.connect(func(): _pick(idx))
@@ -127,7 +135,7 @@ func _show(k: int) -> void:
 		PRUI.stat_row(_stats, s[0], s[1], 360)
 	var bio := str(BIOS.get(d.id, ""))
 	_bio.set_text(bio if bio != "" else str(d.blurb))
-	_special.text = "BATTLESVILLE SPECIAL: " + str(BattleSpecials.NAMES.get(d.id, "—"))
+	_special.text = "BATTLESVILLE SPECIAL: " + str(BattleSpecials.NAMES.get(Roster.specials_of(str(d.id)), "—"))
 	var names: Array[String] = []
 	for id in d.cars:
 		names.append(str(Garage.car(id).name))

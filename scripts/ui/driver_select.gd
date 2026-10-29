@@ -5,7 +5,11 @@ extends Control
 ## down to their cars; A on a car picks both and goes on to the track
 ## select. B goes back up (or to the main menu).
 
-const CARD := Vector2(172, 158)
+const CARD_12 := Vector2(172, 158)
+## (Oct 29) Up to 12 drivers fit 4 across; more (Rauel's six new ones,
+## unlocked or in the developer build) go 6 across in the same space.
+var CARD := CARD_12
+var _cols := 4
 const CAR_CARD := Vector2(170, 150)
 
 var _cards: Array[Button] = []
@@ -56,7 +60,10 @@ func _ready() -> void:
 
 	# The grid of drivers.
 	var grid := GridContainer.new()
-	grid.columns = 4
+	if Roster.DRIVERS.size() > 12:
+		_cols = 6
+		CARD = Vector2(floorf((CARD_12.x * 4 + 36 - 12 * (_cols - 1)) / _cols), CARD_12.y)
+	grid.columns = _cols
 	grid.position = Vector2(36, 136)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
@@ -64,7 +71,7 @@ func _ready() -> void:
 	for i in Roster.DRIVERS.size():
 		_cards.append(_driver_card(grid, i))
 	for i in _cards.size():
-		_cards[i].focus_neighbor_bottom = _cards[i].get_path_to(_cards[i + 4]) if i + 4 < _cards.size() else NodePath("")
+		_cards[i].focus_neighbor_bottom = _cards[i].get_path_to(_cards[i + _cols]) if i + _cols < _cards.size() else NodePath("")
 
 	# The highlighted driver's little pixel self (Oct 20, Rauel), under the
 	# grid: running, jumping, cheering and playing.
@@ -181,9 +188,12 @@ func _driver_card(parent: Node, i: int) -> Button:
 	band.material = _fade_down()
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(band)
+	var room := CARD.x - 20.0
 	if str(d.first) != "":
-		PRUI.label(b, str(d.first).to_upper(), 16, "heavy").position = Vector2(12, CARD.y - 50)
-	var last := PRUI.label(b, str(d.last).to_upper(), 24 if str(d.first) != "" else 28, "display", PRUI.ORANGE)
+		var first := str(d.first).to_upper()
+		PRUI.label(b, first, _fit(first, "heavy", 16, room), "heavy").position = Vector2(12, CARD.y - 50)
+	var last_text := str(d.last).to_upper()
+	var last := PRUI.label(b, last_text, _fit(last_text, "display", 24 if str(d.first) != "" else 28, room), "display", PRUI.ORANGE)
 	last.position = Vector2(11, CARD.y - (34 if str(d.first) != "" else 38))
 	b.focus_entered.connect(func():
 		if not _picking_car:
@@ -350,6 +360,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "soccar" and RaceSetup.mode != "battle_tour" and (Players.multi() or Input.get_connected_joypads().size() > 0):
 			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 		else:
+			MainMenu.back_to_sub = true   # (Oct 29: back to the mode's list)
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 
@@ -381,3 +392,12 @@ void fragment() { COLOR = vec4(0.03, 0.03, 0.035, smoothstep(0.0, 0.85, UV.y) * 
 """
 	m.shader = sh
 	return m
+
+
+## The biggest font size up to `size` that fits `text` in `room` pixels
+## (the narrower cards when there are more than 12 drivers).
+func _fit(text: String, font: String, size: int, room: float) -> int:
+	var f := PRUI.font(font)
+	while size > 10 and f and f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		size -= 1
+	return size

@@ -1,3 +1,4 @@
+class_name MainMenu
 extends Control
 ## Main menu (Rauel's concept): the logo and the menu on the left, your car
 ## in the garage behind, and along the bottom the next track and your
@@ -19,6 +20,13 @@ var _sub_art := ""
 var _in_sub := ""
 ## Which main-menu button to focus when coming back to the menu.
 static var _last_main := 0
+## (Oct 29, Rauel) Back from the screens a mode's list leads to (driver
+## select, the players screen) lands on that list again (Racing, Battlesville,
+## Basher Park or WheelBall), not the top of the main menu, as Back from the
+## Garage's screens already did (Oct 20). _open_sub is the list on show;
+## those screens set back_to_sub before coming back.
+static var _open_sub := ""
+static var back_to_sub := false
 
 
 func _ready() -> void:
@@ -64,7 +72,11 @@ func _ready() -> void:
 	_showcase.pivot_offset = _showcase.size * 0.5
 	_showcase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_showcase)
+	var reopen := _open_sub if back_to_sub else ""
+	back_to_sub = false
 	_main()
+	if reopen != "":
+		_sub(reopen, _last_main)
 	# Back from All Cars or Drivers lands on the Garage list (Oct 20, Rauel).
 	if GarageScreen.back_to_list:
 		GarageScreen.back_to_list = false
@@ -149,6 +161,7 @@ func _main() -> void:
 	_clear()
 	_sub_art = ""
 	_in_sub = ""
+	_open_sub = ""
 	_sub_title.text = ""
 	# (Oct 18, Rauel) Racing first, then Battlesville, Basher Park and
 	# WheelBall. Online moved into each mode (Racing's for now: online is
@@ -212,6 +225,7 @@ func _sub(which: String, main_index: int) -> void:
 	_last_main = main_index
 	_clear()
 	_in_sub = which
+	_open_sub = which
 	_sub_art = {"garage": "", "soccar": "wheelball"}.get(which, which)
 	match which:
 		"racing":

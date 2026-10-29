@@ -1,6 +1,6 @@
 class_name Roster
 extends RefCounted
-## The drivers (Rauel's launch 12) and who can drive what. From
+## The drivers (Rauel's launch 12, and since Oct 29 his six new ones) and who can drive what. From
 ## "Character and Car Assignments" and the Character Roster Matrix.
 ##
 ## A driver is the car's personality: their four stats (1-10) tune whatever
@@ -13,7 +13,15 @@ extends RefCounted
 ## Art per driver lives in assets/ui/drivers/<id>_portrait.png,
 ## _portrait_sel.png, _plate.png and _victory.png.
 
-const DRIVERS := [
+## Everyone, the launch 12 first. (Oct 29) Rauel's six new drivers come
+## after them, "locked": they show only once unlocked (Roster.unlock, saved
+## in user://unlocks.cfg; the unlock events come with their story modes) or
+## in the developer build (Edition.is_dev: the game run from Godot). Their
+## stats, archetypes, skill levels and biases are Claude's suggestions until
+## Rauel sets them; the blurbs come from his story doc (design/overall-story.md).
+## "stand_in": whose Battlesville and Basher Park specials they borrow until
+## Rauel designs their own (Oct 29; the HUD and menus show the borrowed one).
+const ALL := [
 	{"id": "anthony", "first": "Anthony", "last": "Viento", "archetype": "Technical Tuner", "skill": "Advanced",
 		"control": 10, "drift": 6, "boost": 8, "speed": 8, "bias": "Precision acceleration",
 		"blurb": "A gearhead's tune: instant response, hard drive out of corners and no slop.",
@@ -62,7 +70,72 @@ const DRIVERS := [
 		"control": 8, "drift": 4, "boost": 8, "speed": 7, "bias": "Contact stability",
 		"blurb": "Big, strong and dependable. Easy to understand, hard to push around.",
 		"cars": ["noah_car"]},
+	# (Oct 29) Rauel's new drivers. Stats: suggestions (see above).
+	{"id": "thenny", "first": "", "last": "T-Henny", "archetype": "Showboat / Chaos", "skill": "Intermediate",
+		"control": 6, "drift": 9, "boost": 8, "speed": 8, "bias": "Style over safety",
+		"blurb": "Every lap is a performance. Big slides, big poses, and somehow it works.",
+		"cars": ["thenny_car"], "locked": true, "stand_in": "tyrone"},
+	{"id": "eliza", "first": "Eliza", "last": "Viento", "archetype": "Heavy / Bulldozer", "skill": "Advanced",
+		"control": 6, "drift": 5, "boost": 8, "speed": 9, "bias": "Shoves everything aside",
+		"blurb": "Head of El Viento Financial. Slow to turn, impossible to stop, and never without her iced coffee.",
+		"cars": ["eliza_car"], "locked": true, "stand_in": "noah"},
+	{"id": "shen", "first": "Shen", "last": "Viento", "archetype": "Showman / Trickster", "skill": "Expert",
+		"control": 8, "drift": 9, "boost": 9, "speed": 8, "bias": "Quick and slippery",
+		"blurb": "Head of El Viento Technics and the host of Battlesville. Charming, quick, and never quite what he seems.",
+		"cars": ["shen_car"], "locked": true, "stand_in": "olivia"},
+	{"id": "lucius_jozi", "first": "Lucius & Jozi", "last": "Viento", "archetype": "Power Couple / Teamwork", "skill": "Advanced",
+		"control": 9, "drift": 7, "boost": 8, "speed": 8, "bias": "Steady under pressure",
+		"blurb": "Husband and wife, one car. Lucius runs the numbers; Jozi brought Wheel-Ball from PahVahl.",
+		"cars": ["lucius_jozi_car"], "locked": true, "stand_in": "casandra"},
+	{"id": "saint_germain", "first": "", "last": "St. Germain", "archetype": "Perfect", "skill": "Expert",
+		"control": 10, "drift": 10, "boost": 10, "speed": 10, "bias": "Best at everything",
+		"blurb": "A mysterious man, far older than he looks, fascinated by how far people have come. Beat him to earn him.",
+		"cars": ["saint_germain_car"], "locked": true, "stand_in": "chase"},
+	{"id": "vice_dean", "first": "Vice Dean", "last": "Starmer", "archetype": "Theatrical Tyrant", "skill": "Intermediate",
+		"control": 7, "drift": 7, "boost": 8, "speed": 8, "bias": "Loud and aggressive",
+		"blurb": "Vice Dean of Academic Operations & Chaos Management at Orangeside Community College. Equal parts intimidating and silly.",
+		"cars": ["vice_dean_car"], "locked": true, "stand_in": "wilson"},
 ]
+
+## The drivers in the game now: everyone not locked, plus the locked ones
+## unlocked or in the developer build. Menus, AI fields and saves use this;
+## the art sheets go by ALL (art_index), so the order never shifts.
+static var DRIVERS: Array = _available()
+const UNLOCKS := "user://unlocks.cfg"
+
+
+static func _available() -> Array:
+	var out: Array = []
+	var cfg := ConfigFile.new()
+	cfg.load(UNLOCKS)
+	for d in ALL:
+		if not bool(d.get("locked", false)) or Edition.is_dev() or bool(cfg.get_value("drivers", str(d.id), false)):
+			out.append(d)
+	return out
+
+
+## Unlocks a locked driver for good (saved), and adds them to DRIVERS.
+static func unlock(id: String) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(UNLOCKS)
+	cfg.set_value("drivers", id, true)
+	cfg.save(UNLOCKS)
+	DRIVERS = _available()
+
+
+static func is_available(id: String) -> bool:
+	for d in DRIVERS:
+		if d.id == id:
+			return true
+	return false
+
+
+## A driver's place in ALL (the art sheets' order).
+static func art_index(id: String) -> int:
+	for i in ALL.size():
+		if ALL[i].id == id:
+			return i
+	return -1
 
 const FILE := "user://settings.cfg"
 
@@ -71,7 +144,7 @@ static var selected := -1
 
 
 static func driver(id: String) -> Dictionary:
-	for d in DRIVERS:
+	for d in ALL:
 		if d.id == id:
 			return d
 	return DRIVERS[0]
@@ -115,3 +188,12 @@ static func current() -> Dictionary:
 static func art(d: Dictionary, kind: String) -> Texture2D:
 	var path := "res://assets/ui/drivers/%s_%s.png" % [d.id, kind]
 	return load(path) if ResourceLoader.exists(path) else null
+
+
+## The driver whose specials `id` uses: their own, or a stand-in's
+## (Oct 29: the new drivers borrow one until theirs are designed).
+static func specials_of(id: String) -> String:
+	for d in ALL:
+		if d.id == id:
+			return str(d.get("stand_in", id))
+	return id

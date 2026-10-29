@@ -1,8 +1,8 @@
 class_name ReactionArt
 extends RefCounted
 ## Where each driver's reaction portraits are (Rauel's "Drivers and
-## Reactions" sheets, Oct 7). Every sheet holds all 12 drivers in Roster
-## order, 4 across and 3 down, in 362 x 362 cells. One state = one sheet.
+## Reactions" sheets, Oct 7). Every sheet holds all the drivers in Roster.ALL
+## order (12, and since Oct 29 18: 5 rows), 4 across, in 362 x 362 cells. One state = one sheet.
 ##
 ## PORTRAIT is the part of a cell shown inside the HUD frame (it matches the
 ## frame window's shape). Fine-tune one driver with OVERRIDES:
@@ -85,7 +85,4 @@ static func full(driver_id: String, state: String) -> AtlasTexture:
 
 
 static func index_of(driver_id: String) -> int:
-	for i in Roster.DRIVERS.size():
-		if Roster.DRIVERS[i].id == driver_id:
-			return i
-	return -1
+	return Roster.art_index(driver_id)   # (Oct 29: the sheets hold Roster.ALL, 18, 4 across)

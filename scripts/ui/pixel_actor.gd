@@ -31,12 +31,20 @@ var _left := 0.0
 const OLD_LOOK := {}
 
 
-## Whether `m` is drawn in this driver's current look.
+## Whether `m` is drawn in this driver's current look. `m` can be a move or
+## the start of one ("dance_", "guitar_"). (Oct 29) A driver who doesn't
+## have the move at all (the new drivers have no instruments or dances
+## yet) counts as not having it in their look either.
 func current_look(m: String) -> bool:
 	for p: String in OLD_LOOK.get(driver, []):
 		if m.begins_with(p):
 			return false
-	return true
+	if _moves.has(m):
+		return true
+	for k: String in _moves:
+		if k.begins_with(m):
+			return true
+	return false
 
 
 static func has_driver(id: String) -> bool:

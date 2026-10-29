@@ -98,14 +98,23 @@ static func pool_for(driver: Dictionary) -> Array[int]:
 
 ## Every car in the game right now: the ones some driver drives (retired
 ## bonus cars stay out unless a driver still has one as a stand-in).
-## (Oct 29) The new drivers' cars, in the developer build only: any driver
-## can take them there, to test them before their drivers are in.
+## (Oct 29) The new drivers' cars whose driver isn't in the game, in the
+## developer build only: any driver can take them there. (Since their
+## drivers came in, the same day, this is empty: every driver drives their
+## own car again, and driver select skips the car pick as before.)
 static func dev_extras() -> Array[int]:
 	var out: Array[int] = []
-	if Edition.is_dev():
-		for i in CARS.size():
-			if CARS[i].get("new_cast", false):
-				out.append(i)
+	if not Edition.is_dev():
+		return out
+	for i in CARS.size():
+		if not CARS[i].get("new_cast", false):
+			continue
+		var owned := false
+		for d in Roster.DRIVERS:
+			if CARS[i].id in d.get("cars", []):
+				owned = true
+		if not owned:
+			out.append(i)
 	return out
 
 

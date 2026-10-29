@@ -20,6 +20,12 @@ const CLASS_FEEL := {
 	"light": {"acceleration": 1.08, "steer_speed": 1.05, "max_speed": 0.99, "mass": 0.8, "spin_time": 1.05},
 	"medium": {},
 	"heavy": {"acceleration": 0.9, "steer_speed": 0.94, "grip": 1.04, "max_speed": 1.01, "mass": 1.3, "spin_time": 0.9},
+	# (Oct 29) Rauel's classes for his new cars: in between, past heavy, and
+	# "Perfect" (best at everything). Starting values for playtests.
+	"medium_light": {"acceleration": 1.04, "steer_speed": 1.025, "max_speed": 0.995, "mass": 0.9, "spin_time": 1.025},
+	"medium_heavy": {"acceleration": 0.95, "steer_speed": 0.97, "grip": 1.02, "max_speed": 1.005, "mass": 1.15, "spin_time": 0.95},
+	"heavy_plus": {"acceleration": 0.85, "steer_speed": 0.91, "grip": 1.06, "max_speed": 1.015, "mass": 1.5, "spin_time": 0.85},
+	"perfect": {"acceleration": 1.05, "steer_speed": 1.04, "grip": 1.04, "max_speed": 1.01, "mass": 1.1, "spin_time": 0.9},
 }
 
 ## driver id -> extra multipliers for their signature bias.

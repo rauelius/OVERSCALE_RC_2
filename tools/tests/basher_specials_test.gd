@@ -270,6 +270,8 @@ func _data_checks() -> void:
 	var names := {}
 	var all_ok := StuntSpecials.DRIVERS.size() == 12
 	for d in Roster.DRIVERS:
+		if d.has("stand_in"):
+			continue   # (Oct 29: the new drivers borrow a launch driver's three)
 		var list := StuntSpecials.for_driver(d.id)
 		if list.size() != 3:
 			all_ok = false

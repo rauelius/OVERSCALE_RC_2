@@ -55,7 +55,7 @@ const CHARGE_TIME := {
 
 
 static func charge_time(driver_id: String) -> float:
-	return float(CHARGE_TIME.get(driver_id, 31.0))
+	return float(CHARGE_TIME.get(Roster.specials_of(driver_id), 31.0))
 
 
 const NOAH_TIME := 7.0
@@ -95,13 +95,14 @@ const SNAKES_GREEN := Color(0.35, 0.95, 0.4, 0.55)
 
 
 static func name_of(driver_id: String) -> String:
-	return NAMES.get(driver_id, NAMES["noah"])
+	return NAMES.get(Roster.specials_of(driver_id), NAMES["noah"])
 
 
 ## Fire `rig`'s car's special. Returns its name.
 static func fire(rig: Node) -> String:
 	var car := rig.get("car") as RCCar
-	var id := car.driver_id if NAMES.has(car.driver_id) else "noah"
+	var sid := Roster.specials_of(car.driver_id)   # (Oct 29: a new driver's stand-in)
+	var id := sid if NAMES.has(sid) else "noah"
 	var fwd := -car.global_basis.z
 	var up := car.global_basis.y
 	var world := car.get_parent()

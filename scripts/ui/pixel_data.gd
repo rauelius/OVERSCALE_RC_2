@@ -4493,5 +4493,449 @@ const DATA := {
    "fps": 10.0,
    "loop": true
   }
+ },
+ "thenny": {
+  "idle": {
+   "start": 0,
+   "frames": 12,
+   "fps": 10.9,
+   "loop": true
+  },
+  "talk": {
+   "start": 12,
+   "frames": 10,
+   "fps": 9.1,
+   "loop": true
+  },
+  "walk": {
+   "start": 22,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "run": {
+   "start": 32,
+   "frames": 11,
+   "fps": 10.0,
+   "loop": true
+  },
+  "jump": {
+   "start": 43,
+   "frames": 11,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory": {
+   "start": 54,
+   "frames": 11,
+   "fps": 11.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 65,
+   "frames": 12,
+   "fps": 12.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 77,
+   "frames": 12,
+   "fps": 12.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 89,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 99,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 109,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 114,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  }
+ },
+ "eliza": {
+  "idle": {
+   "start": 0,
+   "frames": 12,
+   "fps": 10.9,
+   "loop": true
+  },
+  "talk": {
+   "start": 12,
+   "frames": 12,
+   "fps": 10.9,
+   "loop": true
+  },
+  "walk": {
+   "start": 24,
+   "frames": 20,
+   "fps": 20.0,
+   "loop": true
+  },
+  "run": {
+   "start": 44,
+   "frames": 20,
+   "fps": 18.2,
+   "loop": true
+  },
+  "jump": {
+   "start": 64,
+   "frames": 13,
+   "fps": 11.8,
+   "loop": false
+  },
+  "victory": {
+   "start": 77,
+   "frames": 15,
+   "fps": 15.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 92,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 102,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 112,
+   "frames": 12,
+   "fps": 12.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 124,
+   "frames": 5,
+   "fps": 5.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 129,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 134,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  }
+ },
+ "shen": {
+  "idle": {
+   "start": 0,
+   "frames": 22,
+   "fps": 20.0,
+   "loop": true
+  },
+  "talk": {
+   "start": 22,
+   "frames": 10,
+   "fps": 9.1,
+   "loop": true
+  },
+  "run": {
+   "start": 32,
+   "frames": 7,
+   "fps": 6.4,
+   "loop": true
+  },
+  "jump": {
+   "start": 39,
+   "frames": 10,
+   "fps": 9.1,
+   "loop": false
+  },
+  "victory": {
+   "start": 49,
+   "frames": 11,
+   "fps": 11.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 60,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 70,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 80,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 90,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 95,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 100,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "walk": {
+   "start": 110,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  }
+ },
+ "lucius_jozi": {
+  "idle": {
+   "start": 0,
+   "frames": 18,
+   "fps": 16.4,
+   "loop": true
+  },
+  "talk": {
+   "start": 18,
+   "frames": 18,
+   "fps": 16.4,
+   "loop": true
+  },
+  "run": {
+   "start": 36,
+   "frames": 18,
+   "fps": 16.4,
+   "loop": true
+  },
+  "jump": {
+   "start": 54,
+   "frames": 11,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory": {
+   "start": 65,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 75,
+   "frames": 16,
+   "fps": 16.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 91,
+   "frames": 16,
+   "fps": 16.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 107,
+   "frames": 14,
+   "fps": 14.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 121,
+   "frames": 12,
+   "fps": 12.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 133,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 138,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "walk": {
+   "start": 143,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  }
+ },
+ "saint_germain": {
+  "idle": {
+   "start": 0,
+   "frames": 18,
+   "fps": 16.4,
+   "loop": true
+  },
+  "talk": {
+   "start": 18,
+   "frames": 18,
+   "fps": 16.4,
+   "loop": true
+  },
+  "jump": {
+   "start": 36,
+   "frames": 12,
+   "fps": 10.9,
+   "loop": false
+  },
+  "victory": {
+   "start": 48,
+   "frames": 12,
+   "fps": 12.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 60,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 70,
+   "frames": 9,
+   "fps": 9.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 79,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 84,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "walk": {
+   "start": 89,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "run": {
+   "start": 99,
+   "frames": 11,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 110,
+   "frames": 9,
+   "fps": 9.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 119,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  }
+ },
+ "vice_dean": {
+  "idle": {
+   "start": 0,
+   "frames": 12,
+   "fps": 10.9,
+   "loop": true
+  },
+  "talk": {
+   "start": 12,
+   "frames": 12,
+   "fps": 10.9,
+   "loop": true
+  },
+  "victory_2": {
+   "start": 24,
+   "frames": 11,
+   "fps": 11.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 35,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 45,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 55,
+   "frames": 9,
+   "fps": 9.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 64,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 69,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "walk": {
+   "start": 74,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "run": {
+   "start": 84,
+   "frames": 11,
+   "fps": 10.0,
+   "loop": true
+  },
+  "jump": {
+   "start": 95,
+   "frames": 13,
+   "fps": 11.8,
+   "loop": false
+  },
+  "victory": {
+   "start": 108,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  }
  }
 }

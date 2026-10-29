@@ -25,7 +25,7 @@ func _initialize() -> void:
 	var ids := (OS.get_environment("IDS") if OS.has_environment("IDS") else "amelia,chase,olivia,noah,tabitha,wilson").split(",")
 	var x := -(ids.size() - 1) * 0.5 * 0.7
 	for id in ids:
-		var d := TripoDancer.make(id, 0.85)
+		var d = TripoDancer.make(id, 0.85)
 		w.add_child(d)
 		d.position = Vector3(x, 0, 0)
 		if OS.has_environment("CLIP"):

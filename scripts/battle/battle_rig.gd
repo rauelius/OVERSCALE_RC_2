@@ -36,6 +36,9 @@ const BUILD := {
 	"tabitha": [1.0, 1.0, 1.0], "casandra": [0.85, 0.98, 1.15], "vincenzo": [0.95, 1.02, 1.0],
 	"chase": [0.95, 1.0, 1.0], "amelia": [0.95, 1.0, 0.95], "wilson": [1.22, 1.08, 0.85],
 	"noah": [0.7, 0.9, 1.4], "snakes": [0.95, 1.01, 1.0], "olivia": [1.3, 1.12, 0.8],
+	# (Oct 29) Rauel's new drivers, from their cars' classes (suggestions).
+	"thenny": [0.8, 0.96, 1.3], "eliza": [0.6, 0.88, 1.6], "shen": [1.05, 1.04, 0.9],
+	"lucius_jozi": [0.85, 0.99, 1.15], "saint_germain": [0.75, 1.08, 1.2], "vice_dean": [0.95, 1.0, 1.0],
 }
 
 var car: RCCar
