@@ -45,7 +45,23 @@ const OFFSET := {
 }
 ## (Oct 26) Amelia's bee art: her triple-boost lunge leans right, so the
 ## crop moves right to keep her face clear of the frame.
-const OVERRIDES := {"amelia": {"triple": Vector2(92, 26)}}
+## (Oct 29) The new drivers stand lower in their boost cells, so their crops
+## move down and right to keep their heads inside the frame. A Vector3 is
+## (x, y, crop width): Lucius & Jozi get a wider crop (zoomed out) so both fit.
+const OVERRIDES := {
+	"amelia": {"triple": Vector2(92, 26)},
+	"thenny": {"triple": Vector2(92, 50)},
+	"eliza": {"triple": Vector2(80, 30)},
+	"shen": {"triple": Vector2(85, 50)},
+	"saint_germain": {"triple": Vector2(92, 25)},
+	"vice_dean": {"triple": Vector2(92, 35)},
+	"lucius_jozi": {
+		"normal": Vector3(11, 10, 340), "happy": Vector3(11, 0, 340), "hit": Vector3(11, 20, 340),
+		"triple": Vector3(11, 30, 340), "invincible": Vector3(11, 0, 340),
+		"talking": Vector3(11, 10, 340), "smug": Vector3(11, 10, 340), "worried": Vector3(11, 10, 340),
+		"angry": Vector3(11, 10, 340), "laughing": Vector3(11, 10, 340),
+	},
+}
 ## The HUD frame and the window inside it (frame pixels).
 const FRAME := "frame.png"
 const FRAME_SIZE := Vector2(1448, 1086)
@@ -71,9 +87,15 @@ static func cell(driver_id: String, state: String) -> Rect2:
 static func portrait(driver_id: String, state: String) -> Rect2:
 	var c := cell(driver_id, state)
 	var off: Vector2 = OFFSET.get(state, OFFSET["normal"])
+	var size := PORTRAIT
 	var per: Dictionary = OVERRIDES.get(driver_id, {})
-	off = per.get(state, off)
-	return Rect2(c.position + off, PORTRAIT)
+	var o = per.get(state, off)
+	if o is Vector3:
+		off = Vector2(o.x, o.y)
+		size = PORTRAIT * (o.z / PORTRAIT.x)
+	else:
+		off = o
+	return Rect2(c.position + off, size)
 
 
 ## The whole cell as its own texture (results screen: the defeat pose).

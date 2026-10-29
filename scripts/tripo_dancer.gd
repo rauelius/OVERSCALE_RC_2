@@ -50,6 +50,11 @@ var _queue: Array = []
 var _rest_local: Array = []
 var _rest_global: Array = []
 var _hips_rest := Vector3.ZERO
+## (Oct 29) The skeleton's turn inside the model. The launch 12's is none;
+## the new drivers' skeletons are turned a quarter-turn, so the dance's turns
+## (made on an unturned skeleton) are turned to match, or a bend forward
+## comes out as a twist sideways.
+var _skel_q := Quaternion.IDENTITY
 var _rig_cache := {}   # rig id -> {"global": [Quaternion], "hips": Vector3}
 
 
@@ -102,6 +107,13 @@ func setup(id: String, height: float) -> void:
 		var p := _skel.get_bone_parent(b)
 		_rest_global.append(r if p < 0 else (_rest_global[p] as Quaternion) * r)
 	_hips_rest = _skel.get_bone_rest(0).origin
+	var xf := Basis.IDENTITY
+	var n: Node = _skel
+	while n != _model and n != null:
+		if n is Node3D:
+			xf = (n as Node3D).transform.basis.orthonormalized() * xf
+		n = n.get_parent()
+	_skel_q = xf.get_rotation_quaternion()
 	_ap = AnimationPlayer.new()
 	_ap.name = "DanceAnimations"
 	_model.add_child(_ap)
@@ -216,7 +228,8 @@ func retarget(clip: String) -> Animation:
 	if pos_track >= 0:
 		hips_k = out.add_track(Animation.TYPE_POSITION_3D)
 		out.track_set_path(hips_k, NodePath(skel_path + ":" + _skel.get_bone_name(0)))
-	var hips_scale := _hips_rest.y / maxf(src_hips.y, 0.001)
+	var hips_scale := (_skel_q * _hips_rest).y / maxf(src_hips.y, 0.001)
+	var to_skel := _skel_q.inverse()
 	var frames := int(ceil(src.length * FPS))
 	var g_src: Array = []
 	g_src.resize(names.size())
@@ -240,7 +253,7 @@ func retarget(clip: String) -> Animation:
 			var tb := int(tgt_of_src[b])
 			if tb < 0:
 				continue
-			var delta: Quaternion = (g_src[b] as Quaternion) * (src_global[b] as Quaternion).inverse()
+			var delta: Quaternion = to_skel * (g_src[b] as Quaternion) * (src_global[b] as Quaternion).inverse() * _skel_q
 			g_tgt[tb] = delta * (_rest_global[tb] as Quaternion)
 		for b: int in out_track:
 			var tb := int(tgt_of_src[b])
@@ -250,5 +263,5 @@ func retarget(clip: String) -> Animation:
 			out.rotation_track_insert_key(int(out_track[b]), time, local_t.normalized())
 		if hips_k >= 0:
 			var pos := src.position_track_interpolate(pos_track, time)
-			out.position_track_insert_key(hips_k, time, _hips_rest + (pos - src_hips) * hips_scale)
+			out.position_track_insert_key(hips_k, time, _hips_rest + to_skel * ((pos - src_hips) * hips_scale))
 	return out
