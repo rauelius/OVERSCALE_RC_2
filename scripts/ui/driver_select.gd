@@ -226,7 +226,7 @@ func _fill_cars(d: Dictionary) -> void:
 	_car_cards.clear()
 	for c in _car_strip.get_children():
 		c.queue_free()
-	var pool := Garage.pool_for(d)
+	var pool := Garage.pool_for(d) + Garage.dev_extras()
 	var own := 0
 	for idx in pool:
 		var car: Dictionary = Garage.CARS[idx]
@@ -264,7 +264,9 @@ func _to_cars(i: int) -> void:
 		return
 	_show(i)
 	var own := _own_car(Roster.DRIVERS[i])
-	if own >= 0:
+	# (Oct 29) In the developer build (run from Godot) every driver gets the
+	# car pick, with the new drivers' cars after their own.
+	if own >= 0 and Garage.dev_extras().is_empty():
 		_pick_car(own)
 		return
 	_picking_car = true
@@ -274,7 +276,7 @@ func _to_cars(i: int) -> void:
 		c.focus_mode = Control.FOCUS_NONE
 	_cards[i].add_theme_stylebox_override("normal", (_cards[i].get_theme_stylebox("focus") as StyleBox))
 	# Start on the car you had, if this driver can take it.
-	var pool := Garage.pool_for(Roster.DRIVERS[i])
+	var pool := Garage.pool_for(Roster.DRIVERS[i]) + Garage.dev_extras()
 	var had := Garage.selected if Players.picking == 0 or not Players.multi() else int(Players.slots[Players.picking].get("car", -1))
 	var at := maxi(pool.find(had), 0)
 	_focus_car.call_deferred(at)
