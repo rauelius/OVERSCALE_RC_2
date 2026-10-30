@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Make the free Demo smaller (Rauel, Oct 30, 2026: "1 and 2 sounds fair
+for the demo. Can we do that for future demos."). The Early Access build is
+not touched. The Windows builds workflow runs this between the Early Access
+export and the Demo export, so every future demo gets it.
+
+  python3 -I tools/release/demo_trim.py            # report only
+  python3 -I tools/release/demo_trim.py --write    # change the files (CI)
+
+1. Full-game-only content left out of the Demo (its export preset's
+   exclude list, in export_presets.cfg; written only with --write):
+   - the levels outside Edition's DEMO_TRACKS / DEMO_LEVELS (already listed
+     in the preset by hand: their scenes);
+   - the songs only those levels use (Music.TRACKS), and their Music Lounge
+     footage;
+   - the drivers marked "locked" in Roster.ALL (the six new drivers: they
+     can't be unlocked in the Demo): their cars, dancers, portraits, plates,
+     faces and pixel sprites;
+   - then any file whose every user (a scene, resource, model or data file
+     naming it) is already left out. A file named by a script, or by nothing
+     at all (the code may build its name), always stays.
+2. Smaller 3D textures (written only with --write, to the .import files; the
+   workflow re-imports before the Demo export): every picture under
+   assets/models wider or taller than 1024 px is capped at 1024 and stored
+   VRAM-compressed.
+"""
+import json
+import os
+import re
+import struct
+import sys
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+PRESETS = os.path.join(ROOT, "export_presets.cfg")
+DEMO_PRESET = "Windows Demo"
+SKIP_DIRS = {".godot", ".git", "tools", "library", "design", "build", "demo", ".github", "addons"}
+TEXT_EXT = {".tscn", ".tres", ".gdshader", ".json", ".cfg", ".gltf"}
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
+TEXTURE_LIMIT = 1024
+
+
+def read(p):
+    with open(os.path.join(ROOT, p), encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def gd_list(src, name):
+    m = re.search(r"const %s\s*:=\s*(\[[^\]]*\])" % name, src)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+
+def gd_dict_block(src, name):
+    m = re.search(r"const %s\s*:=\s*\{" % name, src)
+    if not m:
+        return ""
+    depth, i = 0, m.end() - 1
+    for j in range(i, len(src)):
+        depth += {"{": 1, "}": -1}.get(src[j], 0)
+        if depth == 0:
+            return src[i:j + 1]
+    return ""
+
+
+def all_files():
+    out = []
+    for d, dirs, files in os.walk(ROOT):
+        rel = os.path.relpath(d, ROOT)
+        if rel != "." and rel.split(os.sep)[0] in SKIP_DIRS:
+            dirs[:] = []
+            continue
+        if ".gdignore" in files:
+            dirs[:] = []
+            continue
+        for f in files:
+            if f.endswith((".import", ".uid")):
+                continue
+            out.append(os.path.normpath(os.path.join(rel, f)).replace(os.sep, "/"))
+    return out
+
+
+def preset_section(text):
+    """(start, end) of the Demo preset's [preset.N] block."""
+    for m in re.finditer(r"^\[preset\.(\d+)\]\s*$", text, re.M):
+        nxt = re.search(r"^\[preset\.\d+\]\s*$", text[m.end():], re.M)
+        end = m.end() + nxt.start() if nxt else len(text)
+        if re.search(r'^name="%s"' % re.escape(DEMO_PRESET), text[m.end():end], re.M):
+            return m.end(), end
+    raise SystemExit("no %s preset" % DEMO_PRESET)
+
+
+def glob_to_re(g):
+    return re.compile("^" + re.escape(g.strip()).replace(r"\*", ".*") + "$")
+
+
+def glb_uris(path):
+    """Relative image/buffer files a .glb or .gltf names."""
+    try:
+        if path.endswith(".glb"):
+            with open(os.path.join(ROOT, path), "rb") as f:
+                head = f.read(20)
+                if head[:4] != b"glTF":
+                    return []
+                ln = struct.unpack("<I", head[12:16])[0]
+                doc = json.loads(f.read(ln))
+        else:
+            doc = json.loads(read(path))
+    except Exception:
+        return []
+    base = os.path.dirname(path)
+    out = []
+    for k in ("images", "buffers"):
+        for e in doc.get(k, []):
+            u = e.get("uri", "")
+            if u and not u.startswith("data:"):
+                out.append(os.path.normpath(os.path.join(base, u)).replace(os.sep, "/"))
+    return out
+
+
+def main():
+    write = "--write" in sys.argv
+    files = all_files()
+    fileset = set(files)
+    text = open(PRESETS).read()
+    s0, s1 = preset_section(text)
+    block = text[s0:s1]
+    exm = re.search(r'^exclude_filter="([^"]*)"', block, re.M)
+    hand = [g for g in exm.group(1).split(",") if g.strip()]
+    hand_res = [glob_to_re(g) for g in hand]
+    out = {f for f in files if any(r.match(f) for r in hand_res)}
+
+    edition = read("scripts/edition.gd")
+    demo_tracks = set(gd_list(edition, "DEMO_TRACKS"))
+    levels = gd_dict_block(edition, "DEMO_LEVELS")
+    demo_levels = {k: set(re.findall(r'"([^"]+)"', v)) for k, v in re.findall(r'"(\w+)":\s*(\[[^\]]*\])', levels)}
+
+    # Songs: the ones the Demo's own menus and levels use stay.
+    music = read("scripts/music.gd")
+    tracks = dict(re.findall(r'"(\w+)":\s*"(res://assets/music/[^"]+)"', gd_dict_block(music, "TRACKS")))
+    catalog = read("scripts/track_catalog.gd")
+    track_music = dict(re.findall(r'"id":\s*"(\w+)".*?"music":\s*"(\w+)"', catalog, re.S))
+    keep_keys = {"menu", "race", "bv_menu"} | {track_music[t] for t in demo_tracks if t in track_music}
+    keep_keys |= {"bp_" + i for i in demo_levels.get("basher", ())}
+    keep_keys |= {"bv_" + i for i in demo_levels.get("battle", ())}
+    keep_keys |= {"sc_" + i for i in demo_levels.get("soccar", ())}
+    keep_songs = {tracks[k] for k in keep_keys if k in tracks}
+    for k, p in tracks.items():
+        if p not in keep_songs:
+            out.add(p[len("res://"):])
+    # Their Music Lounge footage (named by track id, or battle_<arena>).
+    for f in files:
+        if f.startswith("assets/rhythm/footage/") and f.endswith(".footage"):
+            n = os.path.basename(f)[:-len(".footage")]
+            if n in track_music and n not in demo_tracks:
+                out.add(f)
+            if n.startswith("battle_") and n[len("battle_"):] not in demo_levels.get("battle", ()):
+                out.add(f)
+
+    # Drivers locked in every build until unlocked (none unlock in the Demo).
+    roster = read("scripts/roster.gd")
+    locked = [m.group(1) for m in re.finditer(r'\{"id":\s*"(\w+)"[^{}]*?"locked":\s*true', roster, re.S)]
+    pairs = dict((k, re.findall(r'"(\w+)"', v)) for k, v in re.findall(r'"(\w+)":\s*(\[[^\]]*\])', gd_dict_block(read("scripts/tripo_dancer.gd"), "PAIRS")))
+    pats = []
+    for d in locked:
+        pats += [r"assets/models/vehicles/%s(\.glb|_.*)" % d, r"assets/ui/drivers/%s_.*" % d,
+                 r"assets/ui/battle/faces/%s\..*" % d, r"assets/pixel/%s\.png" % d, r"assets/ui/cars/%s_car\.png" % d]
+        for m in pairs.get(d, [d]):
+            pats.append(r"assets/models/tripo_cast/%s\.glb" % m)
+    pr = [re.compile("^" + p + "$") for p in pats]
+    out |= {f for f in files if any(r.match(f) for r in pr)}
+
+    # Who names whom.
+    users = {}
+    res_re = re.compile(r'res://([^"\'\s)\]]+)')
+    for f in files:
+        ext = os.path.splitext(f)[1]
+        named = []
+        if ext in TEXT_EXT or ext == ".gd":
+            named = [m for m in res_re.findall(read(f)) if "%" not in m and "{" not in m]
+        if ext in (".glb", ".gltf"):
+            named += glb_uris(f)
+        for n in named:
+            n = os.path.normpath(n).replace(os.sep, "/")
+            if n in fileset and n != f:
+                users.setdefault(n, set()).add(f)
+    changed = True
+    while changed:
+        changed = False
+        for f in files:
+            if f in out or f.endswith((".gd", ".gdshader")) or f not in users:
+                continue
+            if users[f] <= out:
+                out.add(f)
+                changed = True
+
+    size = sum(os.path.getsize(os.path.join(ROOT, f)) for f in out if os.path.exists(os.path.join(ROOT, f)))
+    groups = {}
+    for f in out:
+        g = "/".join(f.split("/")[:3])
+        groups[g] = groups.get(g, 0) + os.path.getsize(os.path.join(ROOT, f))
+    print("Demo leaves out %d files, %.0f MB of source files" % (len(out), size / 1e6))
+    for g, b in sorted(groups.items(), key=lambda x: -x[1])[:25]:
+        print("  %7.1f MB  %s" % (b / 1e6, g))
+
+    # Smaller 3D textures.
+    capped = 0
+    try:
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+    except ImportError:
+        Image = None
+    for f in files:
+        if not f.startswith("assets/models/") or os.path.splitext(f)[1].lower() not in IMAGE_EXT or f in out:
+            continue
+        imp = os.path.join(ROOT, f + ".import")
+        if not os.path.exists(imp) or Image is None:
+            continue
+        try:
+            w, h = Image.open(os.path.join(ROOT, f)).size
+        except Exception:
+            continue
+        if max(w, h) <= TEXTURE_LIMIT:
+            continue
+        capped += 1
+        if write:
+            t = open(imp).read()
+            t = re.sub(r"^compress/mode=\d+", "compress/mode=2", t, flags=re.M)
+            if re.search(r"^process/size_limit=", t, re.M):
+                t = re.sub(r"^process/size_limit=\d+", "process/size_limit=%d" % TEXTURE_LIMIT, t, flags=re.M)
+            else:
+                t = t.replace("[params]\n", "[params]\n\nprocess/size_limit=%d\n" % TEXTURE_LIMIT, 1)
+            open(imp, "w").write(t)
+    print("3D textures capped at %d px: %d" % (TEXTURE_LIMIT, capped))
+
+    if write:
+        new = ", ".join(hand + sorted(o for o in out if not any(r.match(o) for r in hand_res)))
+        block = block[:exm.start(1)] + new + block[exm.end(1):]
+        open(PRESETS, "w").write(text[:s0] + block + text[s1:])
+        print("export_presets.cfg: the Demo's exclude list written")
+
+
+main()

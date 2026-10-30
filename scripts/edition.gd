@@ -29,7 +29,11 @@ static func version() -> String:
 ## Rauel's developer build (Oct 29: "when I run the developer build
 ## everything should be unlocked for me"): the game run from the Godot
 ## editor (or `-- --dev`, for tests). Everything locked is open in it.
+## `-- --no-dev` plays it as a player would, even from the editor (Oct 30:
+## the demo build's smoke test).
 static func is_dev() -> bool:
+	if "--no-dev" in OS.get_cmdline_user_args():
+		return false
 	return OS.has_feature("editor") or "--dev" in OS.get_cmdline_user_args()
 
 

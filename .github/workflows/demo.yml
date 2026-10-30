@@ -40,12 +40,37 @@ jobs:
           ./godot --headless --path . --import || true
           ./godot --headless --path . --import || true
 
-      - name: Export Windows (Early Access and Demo)
+      - name: Export Windows Early Access
         run: |
           mkdir -p build/windows build/windows_demo
           ./godot --headless --path . --export-release "Windows Early Access" build/windows/OverscaleRC.exe
+          ls -la build/windows
+
+      # The free Demo is made smaller (Rauel, Oct 30): full-game-only content
+      # left out and the 3D textures capped at 1024 px, after the Early
+      # Access export so that build is untouched (tools/release/demo_trim.py).
+      - name: Make the Demo smaller
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow || sudo apt-get install -y python3-pil
+          python3 -I tools/release/demo_trim.py --write
+          ./godot --headless --path . --import || true
+
+      - name: Export Windows Demo
+        run: |
           ./godot --headless --path . --export-release "Windows Demo" build/windows_demo/OverscaleRC.exe
-          ls -la build/windows build/windows_demo
+          ls -la build/windows_demo
+
+      # Every Demo screen and level, with only the Demo's own data, as a
+      # player: stops the build if anything it needs was left out.
+      - name: Demo smoke test
+        run: |
+          ./godot --headless --path . --export-pack "Windows Demo" demo_check.pck
+          ./godot --headless --main-pack demo_check.pck -s "$PWD/tools/tests/demo_smoke_test.gd" -- --demo --no-dev > smoke.out 2> smoke.err || true
+          grep DEMO_SMOKE smoke.out
+          if ! grep -q DEMO_SMOKE_DONE smoke.out || grep -iE "Cannot open|Failed loading|not found|No loader|SCRIPT ERROR" smoke.err; then
+            echo "The Demo is missing something (above)."; exit 1
+          fi
+          rm -f demo_check.pck
 
       - name: Package
         run: |

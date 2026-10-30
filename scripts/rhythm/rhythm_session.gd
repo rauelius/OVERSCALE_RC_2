@@ -46,6 +46,8 @@ static var preloaded := {}
 ## Dev builds only: the editor, or an exported build run with `-- --dev`
 ## (the same rule as the Test Arena in scripts/settings_menu.gd).
 static func is_dev() -> bool:
+	if "--no-dev" in OS.get_cmdline_user_args():
+		return false
 	return not OS.has_feature("template") or "--dev" in OS.get_cmdline_user_args()
 
 
