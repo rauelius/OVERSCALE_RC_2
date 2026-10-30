@@ -1064,9 +1064,9 @@ func on_won() -> Array:
 			out.append("UNLOCKED: SHEN VIENTO & THE ARCHIVIST (coming in an update)")
 	if CTTour.difficulty() == "hard":
 		if CTTour.achieve("overlord_unlocked"):
-			out.append("UNLOCKED: THE OVERLORD, SHEN'S WAR MACHINE (coming in an update)")
+			out.append("UNLOCKED: THE BLOOD HORNET, SHEN'S WAR MACHINE (coming in an update)")
 		else:
-			out.append("THE OVERLORD: UNLOCKED (coming in an update)")
+			out.append("THE BLOOD HORNET: UNLOCKED (coming in an update)")
 	if CTTour.plates() >= 8:
 		out.append("CONNECTICUT TOUR - SEASON TWO: COMING SOON")
 		out.append("SHEN: \"You didn't really think I'd stop at one tournament, did you?\"")

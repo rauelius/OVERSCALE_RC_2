@@ -167,9 +167,15 @@ func _build_car(i: int, is_human: bool, d: Dictionary, xf: Transform3D, lives: i
 		c.name = "Bot_" + (str(d.first) if str(d.first) != "" else str(d.last))
 		var pool := Garage.pool_for(d)
 		var ci: int = pool[randi() % pool.size()] if not pool.is_empty() else 0
+		# (A Connecticut Tour boss: its own car in its own colour.)
+		var boss_car := Garage.index_of(str(d.get("boss_car", "")))
+		if boss_car >= 0:
+			ci = boss_car
 		Garage.apply(c, ci)
 		var paints := Garage.paints_of(Garage.CARS[ci])
-		if not paints.is_empty():
+		if boss_car >= 0:
+			c.paint_color = Garage.CARS[ci].paint
+		elif not paints.is_empty():
 			c.paint_color = paints[randi() % paints.size()]
 		c.bot = true
 		c.player_index = -1

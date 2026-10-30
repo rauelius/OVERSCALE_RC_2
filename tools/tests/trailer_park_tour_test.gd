@@ -369,6 +369,10 @@ func _physics_process(delta: float) -> bool:
 				check(_boss.global_position.distance_to(Vector3(42, 0.7, -66.0)) < 3.0, "out from under Lot 13 (%s)" % _boss.global_position.round())
 				check(bool(lv.get("transformed")), "Lot 13's yard goes up")
 				check(_boss.get_meta("fireproof", false), "her bodywork's heat-proof")
+				# (Oct 29, Rauel) Eliza herself, in her own Mr. Lumpy, twice the normal size.
+				var mdl = _boss.get("model")
+				check(_boss.driver_id == "eliza" and mdl != null and str(mdl.resource_path).ends_with("eliza.glb"), "Eliza drives Mr. Lumpy (%s, %s)" % [_boss.driver_id, str(mdl.resource_path) if mdl else "-"])
+				check(is_equal_approx((_boss.battle as BattleRig).size_scale, 2.0), "Mr. Lumpy is twice the size as a boss (%.2f)" % (_boss.battle as BattleRig).size_scale)
 				# The smoker shrugs off a hit before it's armed.
 				var sm := get_nodes_in_group("tp_smoker")[0] as TourProp
 				sm.battle_blast(60.0, car)
@@ -398,6 +402,7 @@ func _physics_process(delta: float) -> bool:
 			if t_step > 1.5:
 				var br := _boss.battle as BattleRig
 				check(bool(lv.get("barbecue_done")), "one explosive hit: the Great Barbecue")
+				check(is_equal_approx(br.size_scale, 2.0), "still twice the size a moment later (%.2f)" % br.size_scale)
 				check(CTTour.has_achievement("flame_broiled"), "achievement: Flame Broiled")
 				check(absf((_num - br.health) - 15.0) < 0.6, "it hits Eliza for 15%% of her health (%.1f -> %.1f)" % [_num, br.health])
 				var tb := _boss.get_node("TourBoss")

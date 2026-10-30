@@ -13,7 +13,7 @@ extends Node
 ##     It's Coffee Time (30%) faster; Family Recipe: a ring of boiling coffee
 ##       spreading out from her (jump it); after each one her engine's open
 ##       for 3 s (double damage)
-##   Shen Viento, Overlord (540 HP; the doc's 3,600):
+##   Shen Viento, Blood Hornet (was the Overlord; 540 HP; the doc's 3,600):
 ##     The Welcome Committee  Executive Order: six homing rockets
 ##     70%  Royal Decree: a heavy shell; Power Grab: drains your special
 ##     45%  Hostile Environment: live floor patches round you
@@ -60,7 +60,9 @@ const BIG_HIT := 12.0
 const TAUNT_HIT := 5.0
 const TALK_GAP := 6.0
 const LOW := 0.15
-const SIZE := 1.35
+## (Oct 29, Rauel) A boss's car is twice the normal size (their own car,
+## normal size, everywhere else).
+const SIZE := 2.0
 const BLACK := Color(0.03, 0.03, 0.035)
 
 var kind := "eliza"
@@ -87,9 +89,9 @@ func _ready() -> void:
 	var diff: Array = CTTour.DIFF[CTTour.difficulty()]
 	rig.armor = 100.0 / float(_info.hp) * float(diff[1])
 	_base_armor = rig.armor
+	rig.base_size = SIZE
 	rig.set_size(SIZE)
-	car.paint_color = BLACK
-	_blacken(car)
+	# (Oct 29: their own cars in their own colours; the stand-ins were black.)
 	car.max_speed *= 1.05
 	_lines = LINES.get(kind, {})
 	rig.damaged.connect(_on_hurt)
@@ -100,7 +102,8 @@ func _ready() -> void:
 		director.boss_phase(str(_info.first_phase))
 
 
-## Solid black, every part (Rauel: "colored solid black").
+## Solid black, every part (Rauel, Oct 14, for the stand-in cars; unused
+## since the bosses have their own cars).
 func _blacken(n: Node) -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = BLACK

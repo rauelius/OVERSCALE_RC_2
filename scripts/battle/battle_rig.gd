@@ -117,6 +117,9 @@ var homing_left := 0.0
 var shot_damage_mul := 1.0
 ## Bigger car (Noah's NOT TODAY): its scale and how long it has left.
 var size_scale := 1.0
+## The car's own size (1; a Connecticut Tour boss 2, Oct 29): the Giant
+## pickup grows from it, and the car settles back to it.
+var base_size := 1.0
 var giant_left := 0.0
 var _base_jump := 0.0
 var _base_mass := 1.0
@@ -638,7 +641,7 @@ func _update_status(delta: float) -> void:
 		if giant_left <= 0.0:
 			giant_left = 0.0
 			car.jump_velocity = _base_jump
-	var want := GIANT_SCALE if giant_left > 0.0 else 1.0
+	var want := (GIANT_SCALE if giant_left > 0.0 else 1.0) * base_size
 	if size_scale != want:
 		var nxt := move_toward(size_scale, want, GROW_RATE * delta)
 		# (Only grow where there's room overhead: never into a ceiling.)
@@ -682,8 +685,8 @@ func _clear_effects() -> void:
 	giant_left = 0.0
 	if _base_jump > 0.0:
 		car.jump_velocity = _base_jump
-	if size_scale != 1.0:
-		set_size(1.0)
+	if size_scale != base_size:
+		set_size(base_size)
 	_refresh_fx()
 
 

@@ -268,9 +268,11 @@ func _boss_arrives() -> void:
 	if mgr.over:
 		return
 	var b: Dictionary = CTTour.BOSSES[lvl.boss]
-	var d: Dictionary = Roster.DRIVERS[Roster.index_of(str(b.driver))].duplicate()
+	# (Roster.driver: the boss drives even where their driver is still locked.)
+	var d: Dictionary = Roster.driver(str(b.driver)).duplicate()
 	d["first"] = str(b.name)
 	d["last"] = ""
+	d["boss_car"] = str(b.car)
 	var c := mgr._build_car(mgr.cars.size(), false, d, _far_spot(), 1, clampf(enemy_skill() + 0.15, 0.6, 1.0))
 	c.name = "Boss"
 	boss = c

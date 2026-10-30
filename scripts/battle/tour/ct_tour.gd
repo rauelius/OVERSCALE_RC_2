@@ -101,13 +101,16 @@ const LEVELS := [
 			["shen_ending_03", "A promise is a promise. One year at the head of El Viento Technics. Here. The keys are yours."]]},
 ]
 
-## The bosses (stand-ins until their own models exist, Rauel Oct 14: a
-## solid-black Noah car for Eliza's Mr. Lumpy, a solid-black Snakes car for
-## Shen's Overlord). hp: their health where a car has 100. The doc gives
+## The bosses, in their own cars (Oct 29; until then solid-black Noah and
+## Snakes cars stood in). As bosses their cars are twice the normal size
+## (TourBoss.SIZE; Rauel: normal size when a player drives them or they're
+## just in the field). Shen's boss car was called the Overlord; it's his
+## Blood Hornet (Rauel, Oct 29: "Overlord = Blood Hornet. The name
+## changed"). car: the Garage id. hp: their health where a car has 100. The doc gives
 ## Eliza 2,000 HP, "about 3x a standard heavy car", and Shen 3,600: so
 ## here Eliza 300 and Shen 540 (the same ratios).
 const BOSSES := {
-	"eliza": {"name": "Eliza Viento", "vehicle": "Mr. Lumpy", "stand_in": "noah_car", "driver": "noah", "hp": 300.0,
+	"eliza": {"name": "Eliza Viento", "vehicle": "Mr. Lumpy", "car": "eliza_car", "driver": "eliza", "hp": 300.0,
 		# (A slurp of coffee and an "Ahh" first, under the same text.)
 		"intro": [["eliza_sip_01", "So, you're the one who's been making all this noise. Shen promised me 400 pounds of donuts if I beat you. All I see is another obstacle to my afternoon snack. Hope you like your defeat with extra cream."],
 			["eliza_intro_01", "So, you're the one who's been making all this noise. Shen promised me 400 pounds of donuts if I beat you. All I see is another obstacle to my afternoon snack. Hope you like your defeat with extra cream."]],
@@ -117,12 +120,12 @@ const BOSSES := {
 	# (Oct 16, Rauel: the final boss is LORD SHEN, Shen's dark side, who takes
 	# over as the host steps in to play. host_intro is Shen as himself, then
 	# intro is Lord Shen, under the boss's name.)
-	"shen": {"name": "Lord Shen", "vehicle": "Overlord", "stand_in": "snakes_car", "driver": "snakes", "hp": 540.0,
+	"shen": {"name": "Lord Shen", "vehicle": "Blood Hornet", "car": "shen_car", "driver": "shen", "hp": 540.0,
 		"host_intro": [["shen_boss_intro_01", "There you are. The last survivor. I must admit, you've been entertaining. My sister couldn't stop you. My competitors couldn't stop you. Even my beautiful machines have failed."],
 			["shen_boss_intro_02", "But you see, there's one thing you've misunderstood about this tournament."],
 			["shen_boss_intro_03", "I never said the host couldn't play."]],
 		"intro": [["shen_boss_intro_04", "No more host. Lord Shen plays now. And Lord Shen does not hand over his kingdom."]],
-		# (The Overlord blowing up: his long falling yell under it, then the line.)
+		# (The Blood Hornet blowing up: his long falling yell under it, then the line.)
 		"defeat": [["shen_fx_wreck_01", "No. No, no, no! That is absolutely NOT how this ends!"],
 			["shen_boss_defeat_01", "No. No, no, no! That is absolutely NOT how this ends!"]],
 		"phases": [[0.70, "PHASE 2"], [0.45, "PHASE 3"], [0.20, "CHECKMATE"]], "first_phase": "THE WELCOME COMMITTEE"},

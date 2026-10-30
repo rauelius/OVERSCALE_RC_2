@@ -466,6 +466,9 @@ func _physics_process(delta: float) -> bool:
 					if (l as OmniLight3D).light_color.r > 0.9 and (l as OmniLight3D).light_color.g < 0.3:
 						hot += 1
 				check(hot > 5, "the facility's lights go red (%d)" % hot)
+				# (Oct 29, Rauel) Shen's own Blood Hornet (it was called the Overlord), twice the size as a boss.
+				var mdl = b.get("model")
+				check(b.driver_id == "shen" and mdl != null and str(mdl.resource_path).ends_with("shen.glb") and is_equal_approx((b.battle as BattleRig).size_scale, 2.0), "Lord Shen in the Blood Hornet, twice the size (%s, %.2f)" % [str(mdl.resource_path) if mdl else "-", (b.battle as BattleRig).size_scale])
 				_boss_d0 = b.global_position.distance_to(car.global_position)
 				(b.battle as BattleRig).team = 1
 				_num = _boss_d0
@@ -523,7 +526,7 @@ func _physics_process(delta: float) -> bool:
 				var all := " | ".join(lines)
 				print("    on_won: " + all)
 				check(all.contains("SEASON TWO: COMING SOON") and all.contains("stop at one tournament"), "all eight plates: the true ending's lines")
-				check(all.contains("OVERLORD") and CTTour.has_achievement("overlord_unlocked"), "on Hard: the Overlord recorded")
+				check(all.contains("BLOOD HORNET") and CTTour.has_achievement("overlord_unlocked"), "on Hard: the Blood Hornet (was the Overlord) recorded")
 				check(CTTour.has_driver("shen") and all.contains("ARCHIVIST"), "the Archivist (Shen Viento) unlocked")
 				var rows: Array = lv.call("checklist")
 				var ticked := 0
