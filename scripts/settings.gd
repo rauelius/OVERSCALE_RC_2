@@ -149,6 +149,12 @@ func apply_graphics() -> void:
 	vp.mesh_lod_threshold = float(q.lod)
 	vp.positional_shadow_atlas_size = 4096 if bool(q.omni_shadows) else 2048
 	RenderingServer.directional_shadow_atlas_set_size(int(q.shadow_atlas), true)
+	# (Oct 31, Rauel's Basher Park screenshots: grainy speckle on floors and
+	# ceilings in shade.) Ambient occlusion and its bounced light at full
+	# size with more smoothing, not Godot's half-size default.
+	if bool(q.ssao):
+		RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH, false, 0.5, 3, 50.0, 300.0)
+		RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_MEDIUM, false, 0.5, 4, 50.0, 300.0)
 	if is_inside_tree():
 		for n in get_tree().root.find_children("*", "WorldEnvironment", true, false):
 			_on_node_added(n)

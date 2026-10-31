@@ -225,14 +225,25 @@ func _pull_in(focus: Vector3, cam: Vector3) -> Vector3:
 		var p: Vector3 = hit.position
 		if _is_ground(col):
 			# A road's low barrier (a wall face, near the car's height) isn't
-			# worth jumping in for: look past it.
+			# worth jumping in for: look past it. (Oct 31, Rauel: a building's
+			# wall is, or the camera ends up inside it: only when there's
+			# nothing a little higher up at the same spot.)
 			var n: Vector3 = hit.normal
-			if absf(n.dot(_cam_up)) < 0.5 and (p - target.global_position).dot(_cam_up) < 2.0:
+			if absf(n.dot(_cam_up)) < 0.5 and (p - target.global_position).dot(_cam_up) < 2.0 and _low_barrier(p, n, ex):
 				from = p + dir * 0.05
 				continue
 			return focus + dir * maxf(1.2, focus.distance_to(p) - 0.4)
 		ex.append(hit.rid)
 	return cam
+
+
+## A wall hit at `p` (facing `n`) is low if, 1.6 m higher, there's nothing
+## there: a kerb or a road's barrier, not a building.
+func _low_barrier(p: Vector3, n: Vector3, ex: Array[RID]) -> bool:
+	var up := p + _cam_up * 1.6
+	var q := PhysicsRayQueryParameters3D.create(up + n * 0.4, up - n * 0.4)
+	q.exclude = ex
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func _is_ground(n: Node) -> bool:

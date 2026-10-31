@@ -877,13 +877,22 @@ func _lawn(g0: Node) -> void:
 		for x: float in [-140.0, -112.0]:
 			_solid_cyl("Urn", 0.9, 1.6, Vector3(x, 0.8, s * 6.6), m_stone, g, 1.3)
 			_part(_sphere(1.2, 8), m_hedge, Transform3D(Basis.IDENTITY, Vector3(x, 2.1, s * 6.6)))
+	# The estate's sign (Oct 31, Rauel: the park's logo instead of plain
+	# text): a taller board on longer posts, the logo picture on its face.
 	var sp := Vector3(-127, 0, -16.5)
 	for k: float in [-4.5, 4.5]:
-		_solid_cyl("SignPost", 0.3, 5.0, sp + Vector3(k, 2.5, 0), m_wood, g)
-	_pb(sp + Vector3(0, 3.6, 0), Vector3(10.6, 2.6, 0.4), m_black)
-	_pb(sp + Vector3(0, 3.6, 0.1), Vector3(10.0, 2.2, 0.4), _mat(Color(0.12, 0.28, 0.2), 0.6))
-	_label("THE SAM L. CLEMENS ESTATE", sp + Vector3(0, 4.1, 0.35), Vector3(0, 0, 1), 64, Color(0.98, 0.85, 0.5), g)
-	_label("AND MUSEUM", sp + Vector3(0, 3.1, 0.35), Vector3(0, 0, 1), 52, Color(0.98, 0.85, 0.5), g)
+		_solid_cyl("SignPost", 0.3, 7.0, sp + Vector3(k, 3.5, 0), m_wood, g)
+	_pb(sp + Vector3(0, 4.4, 0), Vector3(10.6, 5.6, 0.4), m_black)
+	_pb(sp + Vector3(0, 4.4, 0.1), Vector3(10.0, 5.2, 0.4), _mat(Color(0.12, 0.28, 0.2), 0.6))
+	var logo := Sprite3D.new()
+	logo.name = "EstateLogo"
+	logo.texture = load("res://assets/ui/basher/logos/twain.png")
+	logo.pixel_size = 9.0 / 900.0
+	logo.shaded = false
+	logo.double_sided = false
+	logo.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	logo.position = sp + Vector3(0, 4.4, 0.33)
+	_own(logo, g)
 	_recovery("RecoverLawn", Vector3(-124, 0, 0), -PI * 0.5, g)
 
 

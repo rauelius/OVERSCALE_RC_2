@@ -1758,7 +1758,8 @@ func _civic(g0: Node) -> void:
 	for px: float in [px0 + 0.7, px1 - 0.7]:
 		for pz: float in [pz0 + 0.7, pz1 - 0.7]:
 			_bx("Pier", px - 0.7, px + 0.7, 0.0, HALL_Y - 0.6, pz - 0.7, pz + 0.7, m_granite, g)
-	_put("Dark", _bxf(Vector3((px0 + px1) * 0.5, 1.7, pz0 + 0.1), Vector3(px1 - px0 - 3.0, 3.4, 0.1)))
+	# (Oct 31, Rauel's screenshot: the black panel at the back read as a hole
+	# in the level; the hall's own brick shows there now, lit by the lamp.)
 	_light("CrawlLight", Vector3((px0 + px1) * 0.5, 2.6, (pz0 + pz1) * 0.5), Color(1.0, 0.75, 0.45), 1.2, 12.0, g)
 	for px: float in [-35.0, -29.0, -19.0, -13.0]:
 		_solid_cyl("Column", 0.8, 11.5, Vector3(px, HALL_Y + 5.75, pz1 - 1.4), m_white, g, 0.7)

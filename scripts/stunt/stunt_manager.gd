@@ -105,6 +105,10 @@ var end_lines: Array[String] = []
 
 func _ready() -> void:
 	add_to_group("stunt_manager")
+	# (Oct 31, Rauel: text seen backwards through the Clemens house's porch.)
+	# The parks' signs read from the front only; the builders do this too now.
+	for l in get_parent().find_children("*", "Label3D", true, false):
+		(l as Label3D).double_sided = false
 	PlaceAmbience.add_loops(self)   # the park's background loops (skatepark, mall, school)
 	mode = BasherCareer.mode_for(level_id)
 	career = BasherCareer.park(level_id)

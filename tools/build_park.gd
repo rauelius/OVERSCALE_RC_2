@@ -157,6 +157,8 @@ func _label(text: String, pos: Vector3, facing: Vector3, size := 120, color := C
 	l.outline_size = 18
 	l.pixel_size = 0.02
 	l.modulate = color
+	# (Oct 31: not readable backwards from behind the sign.)
+	l.double_sided = false
 	l.transform = Transform3D(Basis.looking_at(-facing, Vector3.UP), pos)
 	_own(l, parent if parent else _root)
 	return l
