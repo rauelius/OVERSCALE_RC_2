@@ -1,0 +1,1717 @@
+{
+ "source": "claude/orc-story-script.md",
+ "scenes": {
+  "r_opening_01": {
+   "title": "The big idea",
+   "status": "approved",
+   "lines": [
+    [
+     "ANTHONY",
+     "talking",
+     "Picture it, Vinny. A coast-to-coast cannonball run. Every kind of car, racing and battling!"
+    ],
+    [
+     "VINCENZO",
+     "happy",
+     "Streamed live on VIM. The views would be historic."
+    ],
+    [
+     "ANTHONY",
+     "smug",
+     "So we take it to Father. Tonight."
+    ],
+    [
+     "VINCENZO",
+     "worried",
+     "Father? No. Not yet. We prove it works first, with something smaller."
+    ],
+    [
+     "ANTHONY",
+     "talking",
+     "Smaller how? Less property damage?"
+    ],
+    [
+     "VINCENZO",
+     "talking",
+     "A lot less. Something that pulls in viewers and money. Then we knock on his door."
+    ]
+   ]
+  },
+  "r_opening_02": {
+   "title": "Jozi's idea",
+   "status": "approved",
+   "lines": [
+    [
+     "LUCIUS",
+     "talking",
+     "Brothers. I need VIM to help push our new thorium home installs. Five minutes?"
+    ],
+    [
+     "ANTHONY",
+     "worried",
+     "Not now, Lucius! We're stuck on an idea."
+    ],
+    [
+     "JOZI",
+     "normal",
+     "What's the idea?"
+    ],
+    [
+     "VINCENZO",
+     "talking",
+     "A race. Big enough to get noticed. Small enough not to wreck anything."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Then make the cars small."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "Back in PahVahl, kids threw a ball in a field and had little cars play games with it."
+    ],
+    [
+     "ANTHONY",
+     "happy",
+     "Remote control cars... racing all across Connecticut!"
+    ],
+    [
+     "VINCENZO",
+     "happy",
+     "Small enough to keep Father calm. Big enough for VIM to stream."
+    ]
+   ]
+  },
+  "r_opening_03": {
+   "title": "Two competitions",
+   "status": "approved",
+   "lines": [
+    [
+     "VINCENZO",
+     "happy",
+     "Anthony and I run the race. Five cups across the state, all on VIM."
+    ],
+    [
+     "LUCIUS",
+     "smug",
+     "Good for you. Jozi and I have a competition of our own in mind."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "The ball game from home. We'll call it Wheel-Ball."
+    ],
+    [
+     "ANTHONY",
+     "laughing",
+     "Two events! Pull this off, and Father gives us the whole country next time."
+    ]
+   ]
+  },
+  "r_opening_04": {
+   "title": "Shen overhears",
+   "status": "approved",
+   "lines": [
+    [
+     "SHEN",
+     "smug",
+     "A little toy race? Cute."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "I can build something better. More action. More intensity."
+    ],
+    [
+     "SHEN",
+     "happy",
+     "And I know exactly who to call."
+    ]
+   ]
+  },
+  "r_opening_05": {
+   "title": "Shen calls Eliza",
+   "status": "approved",
+   "lines": [
+    [
+     "SHEN",
+     "talking",
+     "Eliza! Help me beat our brothers' little event. I'll pay you 400 pounds of donuts."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "Four hundred pounds? Shen, that's an afternoon snack."
+    ],
+    [
+     "SHEN",
+     "happy",
+     "Plus eighteen barrels of iced cappuccino lattes."
+    ],
+    [
+     "ELIZA",
+     "normal",
+     "Hmm. Will Lucius, Anthony and Jozi fall flat on their faces?"
+    ],
+    [
+     "SHEN",
+     "smug",
+     "Right on their faces."
+    ],
+    [
+     "ELIZA",
+     "happy",
+     "Then I'm in."
+    ]
+   ]
+  },
+  "r_opening_06": {
+   "title": "The announcement",
+   "status": "approved",
+   "lines": [
+    [
+     "VINCENZO",
+     "happy",
+     "Connecticut! VIM presents a brand new RC car race, streamed live."
+    ],
+    [
+     "VINCENZO",
+     "talking",
+     "Five cups across the state. Win all five, and the $500,000 prize is yours."
+    ],
+    [
+     "VINCENZO",
+     "smug",
+     "Invitations are going out now. Check your inbox."
+    ]
+   ]
+  },
+  "r_chase_01": {
+   "title": "SilverTongue",
+   "status": "approved",
+   "lines": [
+    [
+     "CHASE",
+     "angry",
+     "A twenty-dollar hat. In a seventy-dollar game. That's a crime, chat."
+    ],
+    [
+     "CHASE",
+     "talking",
+     "That's the stream. SilverTongue, signing off."
+    ],
+    [
+     "AMELIA",
+     "laughing",
+     "Nooo! Don't open that door!"
+    ]
+   ]
+  },
+  "r_chase_02": {
+   "title": "The email",
+   "status": "approved",
+   "lines": [
+    [
+     "CHASE",
+     "normal",
+     "New email. From VIM? \"RC car race. Five cups across Connecticut. Streamed live.\""
+    ],
+    [
+     "CHASE",
+     "happy",
+     "\"Win all five cups and take home a $500,000 bonus.\" Okay. Now you have my attention."
+    ],
+    [
+     "VINCENZO",
+     "smug",
+     "Saw my email? I need my two favorite streamers in this."
+    ],
+    [
+     "CHASE",
+     "talking",
+     "I have to run it by Ames first. But it's a probably."
+    ],
+    [
+     "AMELIA",
+     "laughing",
+     "EEEEE! Five hundred thousand dollars!"
+    ],
+    [
+     "AMELIA",
+     "defeat",
+     "...Oh. The costume is required."
+    ]
+   ]
+  },
+  "r_amelia_01": {
+   "title": "The email",
+   "status": "approved",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "That's gotta sting! Thanks for watching, everybody. ABeeWin, buzzing off!"
+    ],
+    [
+     "AMELIA",
+     "happy",
+     "An RC race on VIM? Five hundred thousand dollars? EEEEE!"
+    ],
+    [
+     "AMELIA",
+     "worried",
+     "\"VIM racers must wear their streaming costume at every event.\" ...Every event?"
+    ],
+    [
+     "AMELIA",
+     "normal",
+     "Fine. The antennae stay on."
+    ]
+   ]
+  },
+  "r_amelia_02": {
+   "title": "The Bee Mobile",
+   "status": "approved",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "And I'm racing in that. My Bee Mobile!"
+    ],
+    [
+     "CHASE",
+     "laughing",
+     "Ames, that's a toy. From when you were a kid. It runs on hope."
+    ],
+    [
+     "AMELIA",
+     "worried",
+     "Pleeease?"
+    ],
+    [
+     "CHASE",
+     "defeat",
+     "...Fine. I'll make it race-ready."
+    ],
+    [
+     "AMELIA",
+     "talking",
+     "If we win, the money goes to Summers Brew. Tabitha could use something to smile about."
+    ]
+   ]
+  },
+  "r_shop_01": {
+   "title": "The hobby shop",
+   "status": "approved",
+   "lines": [
+    [
+     "CHASE",
+     "happy",
+     "One brushless motor. Now we're talking."
+    ],
+    [
+     "CHASE",
+     "talking",
+     "Ames, look. A new Traxx-R-Us. Or an Armadillo. At least look at the YU-Fun bashers?"
+    ],
+    [
+     "AMELIA",
+     "smug",
+     "Nope. The Bee Mobile is my car. We upgrade her."
+    ],
+    [
+     "CHASE",
+     "worried",
+     "She's older than my phone. And my last three phones."
+    ],
+    [
+     "AMELIA",
+     "happy",
+     "Which makes her vintage. Vintage is fast."
+    ],
+    [
+     "CHASE",
+     "laughing",
+     "That's not how that works. Okay. Parts for both. Let's build."
+    ]
+   ]
+  },
+  "r_end_chase_amelia_01": {
+   "title": "Half for Summers Brew",
+   "status": "approved",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "We did it! And half of this goes right here."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "You two dummies won? Huh. You actually won."
+    ],
+    [
+     "CHASE",
+     "smug",
+     "Try to sound less surprised."
+    ],
+    [
+     "WINONA",
+     "happy",
+     "For the shop? Oh, you two are sweethearts."
+    ],
+    [
+     "TABITHA",
+     "happy",
+     "Fine. I'm smiling. Don't tell anyone."
+    ]
+   ]
+  },
+  "r_end_chase_amelia_02": {
+   "title": "Celebration",
+   "status": "approved",
+   "lines": [
+    [
+     "CHASE",
+     "laughing",
+     "Five cups. Five! Ames, we actually did it."
+    ],
+    [
+     "AMELIA",
+     "laughing",
+     "That's gotta sting! ...For everybody else."
+    ]
+   ]
+  },
+  "r_end_chase_amelia_03": {
+   "title": "Karaoke night",
+   "status": "approved",
+   "lines": [
+    [
+     "SAMANTHA",
+     "happy",
+     "Hey, you two! Casandra and I are doing karaoke at the lounge tonight."
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "Attendance is not optional."
+    ],
+    [
+     "AMELIA",
+     "laughing",
+     "We're in! Chase is singing the duet."
+    ],
+    [
+     "CHASE",
+     "worried",
+     "I'm what?"
+    ]
+   ]
+  },
+  "r_vincenzo_01": {
+   "title": "Bring your A-game",
+   "status": "approved",
+   "lines": [
+    [
+     "CHASE",
+     "talking",
+     "Vinny! Ames and I are in. You'd better bring your A-game."
+    ],
+    [
+     "AMELIA",
+     "happy",
+     "And snacks! Bring snacks!"
+    ],
+    [
+     "VINCENZO",
+     "smug",
+     "I only have an A-game, Chase. See you at the starting line."
+    ],
+    [
+     "VINCENZO",
+     "happy",
+     "Grey. The wraps."
+    ],
+    [
+     "GREY",
+     "normal",
+     "Top of the line. Nobody else in Connecticut has one."
+    ],
+    [
+     "VINCENZO",
+     "talking",
+     "Then let's make it better. New motor. New tires. By morning."
+    ],
+    [
+     "GREY",
+     "worried",
+     "You're hosting the race and driving in it?"
+    ],
+    [
+     "VINCENZO",
+     "smug",
+     "Who better? The Goldenboy doesn't come in second."
+    ]
+   ]
+  },
+  "r_end_vincenzo_01": {
+   "title": "The next big hit",
+   "status": "approved",
+   "lines": [
+    [
+     "VINCENZO",
+     "happy",
+     "The race was a hit. Record numbers. So we do it again."
+    ],
+    [
+     "CHASE",
+     "angry",
+     "No. Absolutely not. I'm not doing another crazy event."
+    ],
+    [
+     "VINCENZO",
+     "laughing",
+     "It's not for you, Chase. Amelia was the biggest hit."
+    ],
+    [
+     "VINCENZO",
+     "talking",
+     "Foot races. The full ABeeWin costume. Streamed live on VIM."
+    ],
+    [
+     "AMELIA",
+     "defeat",
+     "Running? In the whole costume? In public?"
+    ],
+    [
+     "VINCENZO",
+     "smug",
+     "Thirty thousand dollar bonus."
+    ],
+    [
+     "AMELIA",
+     "defeat",
+     "...Fine. That's gotta sting."
+    ]
+   ]
+  },
+  "r_end_vincenzo_02": {
+   "title": "Karaoke night",
+   "status": "approved",
+   "lines": [
+    [
+     "CHASE",
+     "talking",
+     "Hey, Goldenboy. Karaoke at the lounge tonight. You in?"
+    ],
+    [
+     "VINCENZO",
+     "happy",
+     "Chase. When have I ever said no to a stage?"
+    ],
+    [
+     "VINCENZO",
+     "laughing",
+     "Save me the first song."
+    ]
+   ]
+  },
+  "r_noah_01": {
+   "title": "Big brother's back",
+   "status": "draft",
+   "lines": [
+    [
+     "NOAH",
+     "worried",
+     "Is that... Amelia? In the bee costume? With Chase?"
+    ],
+    [
+     "NOAH",
+     "talking",
+     "We used to watch cartoons every Saturday. Then I hit high school and left her behind."
+    ],
+    [
+     "NOAH",
+     "talking",
+     "Paintball, friends, all that. Eight years older, and I acted like it."
+    ],
+    [
+     "NOAH",
+     "happy",
+     "A race with a $500,000 prize? Okay. I win it, she gets half."
+    ],
+    [
+     "NOAH",
+     "laughing",
+     "Big brother's back, baby! ...Right after I finish this cable box."
+    ]
+   ]
+  },
+  "r_end_noah_01": {
+   "title": "Noah the actor",
+   "status": "draft",
+   "lines": [
+    [
+     "NOAH",
+     "happy",
+     "Guess who quit DIX? This guy! I'm an actor now!"
+    ],
+    [
+     "NOAH",
+     "laughing",
+     "I got a part in a remake. \"Goodbye, Mr. Giggles\"!"
+    ],
+    [
+     "AMELIA",
+     "worried",
+     "Noah... isn't that the one with the sad clown?"
+    ],
+    [
+     "CHASE",
+     "worried",
+     "We'll... definitely be there opening night."
+    ]
+   ]
+  },
+  "r_end_noah_02": {
+   "title": "The penny vault",
+   "status": "draft",
+   "lines": [
+    [
+     "NOAH",
+     "happy",
+     "One hundred and twenty thousand dollars. In pennies."
+    ],
+    [
+     "NOAH",
+     "talking",
+     "Every kid dreams of diving into a vault of coins. Today, I live the dream."
+    ],
+    [
+     "NOAH",
+     "smug",
+     "Three... two... one..."
+    ]
+   ]
+  },
+  "r_end_noah_03": {
+   "title": "Splash",
+   "status": "draft",
+   "lines": [
+    [
+     "NOAH",
+     "hit",
+     "Ow. Coins are... very hard."
+    ],
+    [
+     "NOAH",
+     "defeat",
+     "Totally worth it."
+    ]
+   ]
+  },
+  "r_tyrone_01": {
+   "title": "Some assembly required",
+   "status": "draft",
+   "lines": [
+    [
+     "TYRONE",
+     "happy",
+     "Chase and Amelia are racing? On VIM? Man, I haven't seen the crew since Orangeside!"
+    ],
+    [
+     "TYRONE",
+     "talking",
+     "If I win, every cent goes to the Wilson Fund. For kids who can't do math good. He'd love that."
+    ],
+    [
+     "TYRONE",
+     "happy",
+     "So I ordered the most expensive RC car on the internet."
+    ],
+    [
+     "TYRONE",
+     "worried",
+     "Turns out \"most expensive\" means \"build it yourself.\""
+    ],
+    [
+     "TYRONE",
+     "laughing",
+     "Six hours later... she runs! And she's FAST!"
+    ],
+    [
+     "TYRONE",
+     "worried",
+     "...So what are these parts for?"
+    ]
+   ]
+  },
+  "r_end_tyrone_01": {
+   "title": "The Wilson Fund",
+   "status": "draft",
+   "lines": [
+    [
+     "TYRONE",
+     "happy",
+     "Five hundred thousand dollars, and every cent goes right here."
+    ],
+    [
+     "TYRONE",
+     "talking",
+     "The Wilson Fund for Kids Who Can't Do Math Good. Wilson, buddy, this one's for you."
+    ],
+    [
+     "TYRONE",
+     "worried",
+     "And no, I still can't add it up either. That's why we have the fund."
+    ]
+   ]
+  },
+  "r_end_tyrone_02": {
+   "title": "Movie night",
+   "status": "draft",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "The crew's back together! Movie night, like old times."
+    ],
+    [
+     "CHASE",
+     "smug",
+     "Tyrone, you're crying and the opening credits haven't even started."
+    ],
+    [
+     "TYRONE",
+     "laughing",
+     "I just missed you guys, okay?!"
+    ]
+   ]
+  },
+  "r_anthony_01": {
+   "title": "Built for anything",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "happy",
+     "My race, my rules, and I'm not just hosting. I'm driving!"
+    ],
+    [
+     "ANTHONY",
+     "talking",
+     "Crawler? Basher? Drifter? No, no, no."
+    ],
+    [
+     "ANTHONY",
+     "smug",
+     "There she is. A mini replica of the battle wagon I won in the Concordance realm."
+    ],
+    [
+     "ANTHONY",
+     "laughing",
+     "Beat a gangster named Kernee for the real one. Built this one myself, bolt for bolt."
+    ],
+    [
+     "ANTHONY",
+     "talking",
+     "Mud, snow, mall floors, whatever. She'll eat it all."
+    ]
+   ]
+  },
+  "r_end_anthony_01": {
+   "title": "Sophia",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "happy",
+     "Best driver in all of Connecticut. Say it again. Best. Driver."
+    ],
+    [
+     "ANTHONY",
+     "normal",
+     "Seeing Lucius and Jozi out there, though... he brought her home from her realm."
+    ],
+    [
+     "ANTHONY",
+     "worried",
+     "Sophia. I never even got to say goodbye right."
+    ],
+    [
+     "ANTHONY",
+     "talking",
+     "If I can win five cups, I can knock on Father's door."
+    ]
+   ]
+  },
+  "r_end_anthony_02": {
+   "title": "Father's door",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "talking",
+     "Okay. Deep breath. Ask him to open the Concordance realm again. Just knock."
+    ],
+    [
+     "VINCENZO",
+     "happy",
+     "Anthony! Music lounge, tonight. We're jamming."
+    ],
+    [
+     "ANTHONY",
+     "laughing",
+     "Tomorrow, Father. Tonight, we jam."
+    ]
+   ]
+  },
+  "r_tabitha_01": {
+   "title": "Those two dummies",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "normal",
+     "Amelia. You're still in the bee costume."
+    ],
+    [
+     "AMELIA",
+     "happy",
+     "It's required! VIM's racing event! Five cups, five hundred thousand dollars!"
+    ],
+    [
+     "CHASE",
+     "talking",
+     "All streamed live. Vincenzo set it up."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "Vincenzo. Great."
+    ],
+    [
+     "TABITHA",
+     "worried",
+     "Those two dummies are going to get played by the Vientos."
+    ],
+    [
+     "TABITHA",
+     "smug",
+     "Half a million would help this place, though. And Winona."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "Fine. Somebody has to keep an eye on them."
+    ]
+   ]
+  },
+  "r_tabitha_02": {
+   "title": "Dad's old car",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "normal",
+     "Dad's old model car. Solid cast iron. Weighs a ton."
+    ],
+    [
+     "TABITHA",
+     "talking",
+     "Needs motors. Fast ones."
+    ],
+    [
+     "TABITHA",
+     "smug",
+     "Erica's professional hair dryer. That'll do."
+    ]
+   ]
+  },
+  "r_tabitha_03": {
+   "title": "Run",
+   "status": "draft",
+   "lines": [
+    [
+     "ERICA",
+     "angry",
+     "TABITHA! WHAT DID YOU DO TO MY HAIR DRYER?!"
+    ],
+    [
+     "TABITHA",
+     "smug",
+     "Made it useful. Bye."
+    ]
+   ]
+  },
+  "r_end_tabitha_01": {
+   "title": "For the shop",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "normal",
+     "For the shop. A hundred and eighty thousand."
+    ],
+    [
+     "WINONA",
+     "worried",
+     "Tabitha... this is too much."
+    ],
+    [
+     "TABITHA",
+     "talking",
+     "My parents' house is paid off. The rest goes to Barry. He invests. I don't."
+    ],
+    [
+     "TABITHA",
+     "happy",
+     "And Chase and Amelia came out fine. So I can finally relax."
+    ]
+   ]
+  },
+  "r_end_tabitha_02": {
+   "title": "Partners",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "happy",
+     "Partners, then?"
+    ],
+    [
+     "TABITHA",
+     "smug",
+     "Partners. My name's already on the sign."
+    ],
+    [
+     "WINONA",
+     "laughing",
+     "That's still a coincidence, dear."
+    ]
+   ]
+  },
+  "r_boss_samantha_01": {
+   "title": "Not in my mall",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "angry",
+     "Hey! Watch the bags! Who races RC cars through a mall?!"
+    ],
+    [
+     "SAMANTHA",
+     "worried",
+     "Wait. Is that Chase Wright? And Vincenzo Viento?"
+    ],
+    [
+     "SAMANTHA",
+     "laughing",
+     "Orangeside High's two biggest show-offs, still fighting over who's faster."
+    ],
+    [
+     "SAMANTHA",
+     "smug",
+     "I beat both of them back then. Let's see if anything's changed."
+    ]
+   ]
+  },
+  "r_boss_samantha_02": {
+   "title": "No upgrades",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "happy",
+     "My old high-school car. No upgrades. Never needed any."
+    ],
+    [
+     "SAMANTHA",
+     "smug",
+     "Four-sport captain at Orangeside High. RC racing makes five."
+    ],
+    [
+     "SAMANTHA",
+     "talking",
+     "You want the Initiate Cup? Race me. One on one, right here in the mall."
+    ],
+    [
+     "SAMANTHA",
+     "smug",
+     "Try to keep up!"
+    ]
+   ]
+  },
+  "r_end_samantha_01": {
+   "title": "Everybody plays",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "happy",
+     "Half a million dollars, and this place is reborn. Courts, batting cages, a soccer dome!"
+    ],
+    [
+     "SAMANTHA",
+     "laughing",
+     "That mix-up with Chase made Amelia so mad. Glad we sorted it out. Now we're friends!"
+    ],
+    [
+     "SAMANTHA",
+     "talking",
+     "Welcome back, Milford. Everybody plays here."
+    ]
+   ]
+  },
+  "r_end_samantha_02": {
+   "title": "Karaoke night",
+   "status": "draft",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "Sam! Karaoke at the lounge tonight. You in?"
+    ],
+    [
+     "SAMANTHA",
+     "laughing",
+     "Mid-match, but yes! Save me a mic!"
+    ]
+   ]
+  },
+  "r_boss_olivia_01": {
+   "title": "The vacation",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "happy",
+     "No lab. No reports. No Ernesto. Just heat, steam and silence."
+    ],
+    [
+     "OLIVIA",
+     "hit",
+     "Snow. In my hot tub. Delivered at forty miles an hour."
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "One moment. I need to clean my glasses."
+    ],
+    [
+     "OLIVIA",
+     "angry",
+     "...Children. Racing children."
+    ]
+   ]
+  },
+  "r_boss_olivia_02": {
+   "title": "Cresponium",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "angry",
+     "You interrupted the first vacation of my entire career."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "Fortunately, I packed my newest element. Cresponium."
+    ],
+    [
+     "OLIVIA",
+     "talking",
+     "My car runs on it. Yours runs on batteries. Let's measure the difference."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "You messed with the wrong scientist."
+    ]
+   ]
+  },
+  "r_end_olivia_01": {
+   "title": "Back to work",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "talking",
+     "Jozi's bands. Woven into the skin, not worn on top of it. Fascinating."
+    ],
+    [
+     "ERNESTO",
+     "normal",
+     "Olivia. The EVAPS project. Progress?"
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "Still working on it, sir."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "Half a million dollars. Paper. Humanity's most useless invention."
+    ]
+   ]
+  },
+  "r_end_olivia_02": {
+   "title": "Drinks are on me",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "happy",
+     "Olivia! Karaoke night at the lounge. Join us."
+    ],
+    [
+     "OLIVIA",
+     "worried",
+     "...Fine."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "And Vincenzo? Tonight, the drinks are on me."
+    ]
+   ]
+  },
+  "r_boss_casandra_01": {
+   "title": "Jeff's leg",
+   "status": "draft",
+   "lines": [
+    [
+     "JEFF",
+     "hit",
+     "OW! My leg! What was THAT?!"
+    ],
+    [
+     "CASANDRA",
+     "worried",
+     "Jeff. Are you hurt?"
+    ],
+    [
+     "JEFF",
+     "hit",
+     "Some toy car just took out my knee. I'll be limping all week."
+    ],
+    [
+     "CASANDRA",
+     "angry",
+     "Nobody hurts one of mine."
+    ]
+   ]
+  },
+  "r_boss_casandra_02": {
+   "title": "Send up my car",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "angry",
+     "Send up my car. Now."
+    ],
+    [
+     "CASANDRA",
+     "talking",
+     "These humans think they know RC racing. I'll show them what racing really is."
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "Contender Cup. One race. Bring your best."
+    ]
+   ]
+  },
+  "r_end_casandra_01": {
+   "title": "Who won it",
+   "status": "draft",
+   "lines": [
+    [
+     "MR. E",
+     "normal",
+     "So. Did my car win, or did you find a way to ruin it?"
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "I won. You're welcome."
+    ],
+    [
+     "MR. E",
+     "angry",
+     "I built that car. You steered it. A trained raccoon could steer it."
+    ],
+    [
+     "CASANDRA",
+     "angry",
+     "Cars don't win races, E. Drivers do."
+    ]
+   ]
+  },
+  "r_end_casandra_02": {
+   "title": "Hold the fort",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "normal",
+     "Karaoke at the lounge tonight. You coming?"
+    ],
+    [
+     "CASANDRA",
+     "happy",
+     "I'm coming."
+    ],
+    [
+     "MR. E",
+     "normal",
+     "Karaoke. Ugh. ...Fine, I'm coming."
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "Someone has to hold the fort. Stay."
+    ],
+    [
+     "MR. E",
+     "defeat",
+     "Fine. I'll vape alone. Like a genius."
+    ]
+   ]
+  },
+  "r_boss_wilson_01": {
+   "title": "Real life",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "talking",
+     "I faked my death, left my fortune to Tyrone, and went looking for real life."
+    ],
+    [
+     "WILSON",
+     "defeat",
+     "I found it. Real life is a van by the Connecticut River. I hate it."
+    ],
+    [
+     "WILSON",
+     "smug",
+     "But five hundred thousand dollars? Give me three weeks and I'll make it five billion."
+    ],
+    [
+     "WILSON",
+     "normal",
+     "And maybe it's time the crew found out I'm still alive."
+    ],
+    [
+     "WILSON",
+     "worried",
+     "First, I need D batteries. And fourteen watch batteries for the remote."
+    ]
+   ]
+  },
+  "r_boss_wilson_02": {
+   "title": "The castle",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "smug",
+     "Gillette Castle. I always did like a dramatic setting."
+    ],
+    [
+     "WILSON",
+     "talking",
+     "This car won races back in college. It hasn't lost its touch. Neither have I."
+    ],
+    [
+     "WILSON",
+     "smug",
+     "Champion Cup. Let's see what you've got."
+    ]
+   ]
+  },
+  "r_end_wilson_01": {
+   "title": "I didn't die",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "talking",
+     "Chase. Amelia. Tyrone. ...I didn't die."
+    ],
+    [
+     "TYRONE",
+     "worried",
+     "WILSON?!"
+    ],
+    [
+     "CHASE",
+     "worried",
+     "We went to your funeral!"
+    ],
+    [
+     "WILSON",
+     "normal",
+     "Lovely service, I'm told."
+    ],
+    [
+     "TYRONE",
+     "talking",
+     "The money, Wilson. Take it back. It's yours."
+    ],
+    [
+     "WILSON",
+     "happy",
+     "No. You earned it by being a good man, Tyrone. Keep it."
+    ]
+   ]
+  },
+  "r_end_wilson_02": {
+   "title": "The crew",
+   "status": "draft",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "The crew's back. Nobody breaks us up again. Promise?"
+    ],
+    [
+     "WILSON",
+     "happy",
+     "Promise."
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "Wilson. Tell Chase I'll see him at the karaoke bar. Loser buys."
+    ],
+    [
+     "CHASE",
+     "angry",
+     "Snakes?! How does he even have your number?"
+    ],
+    [
+     "WILSON",
+     "laughing",
+     "No idea. Let's go."
+    ]
+   ]
+  },
+  "r_boss_snakes_01": {
+   "title": "My floor",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "normal",
+     "Three hours on this floor. You could see your soul in it."
+    ],
+    [
+     "SNAKES",
+     "angry",
+     "And now there are tire tracks through my soul."
+    ],
+    [
+     "SNAKES",
+     "talking",
+     "There was once an ant who tracked mud through a wasp's nest. Lovely ant. Very short story."
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "I'm not a janitor. ...But I am going to clean this up."
+    ]
+   ]
+  },
+  "r_boss_snakes_02": {
+   "title": "The secret door",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "smug",
+     "Every painting in this museum has a secret. So does this wall."
+    ],
+    [
+     "SNAKES",
+     "talking",
+     "One door nobody else knows about. One on one. My truck against yours."
+    ],
+    [
+     "SNAKES",
+     "laughing",
+     "She runs on gas and spite. Mostly spite."
+    ]
+   ]
+  },
+  "r_end_snakes_01": {
+   "title": "The check",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "happy",
+     "Elite Cup champion! Five hundred thousand dollars! Congratulations!"
+    ],
+    [
+     "SNAKES",
+     "normal",
+     "Lovely. Excuse me a moment. Where's your washroom?"
+    ]
+   ]
+  },
+  "r_end_snakes_02": {
+   "title": "Back to work",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "happy",
+     "Thank you for the toilet paper. Quality stuff."
+    ],
+    [
+     "ANTHONY",
+     "worried",
+     "...Where's the check?"
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "What check? Back to work."
+    ]
+   ]
+  },
+  "r_boss_stgermain_01": {
+   "title": "The observer",
+   "status": "draft",
+   "lines": [
+    [
+     "ST. GERMAIN",
+     "normal",
+     "Racing. Bashing. Battling. Even a ball game. You've done it all."
+    ],
+    [
+     "ST. GERMAIN",
+     "talking",
+     "Humans grow fastest when they're pushed in every direction at once."
+    ],
+    [
+     "ST. GERMAIN",
+     "smug",
+     "I've watched for a long time. Now I'd like a closer look."
+    ]
+   ]
+  },
+  "r_boss_stgermain_02": {
+   "title": "The Establishment",
+   "status": "draft",
+   "lines": [
+    [
+     "ST. GERMAIN",
+     "talking",
+     "One race. Show me everything you've learned."
+    ],
+    [
+     "ST. GERMAIN",
+     "smug",
+     "Beat me, and I'll ride with you. Lose, and I simply keep watching."
+    ]
+   ]
+  },
+  "r_end_stgermain_01": {
+   "title": "Ernesto's office",
+   "status": "draft",
+   "lines": [
+    [
+     "ERNESTO",
+     "normal",
+     "I know you're there. You always pick the same shadow."
+    ],
+    [
+     "ST. GERMAIN",
+     "happy",
+     "Ernesto. You run this realm well. Too publicly, but well."
+    ],
+    [
+     "ERNESTO",
+     "smug",
+     "And my children's little competitions? What did you make of them?"
+    ],
+    [
+     "ST. GERMAIN",
+     "talking",
+     "They all have potential. Every one of them."
+    ]
+   ]
+  },
+  "r_end_shen_01": {
+   "title": "Rrrrrip",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "happy",
+     "Thank you, VIM! Five cups, half a million dollars. Let me show you what I think of that."
+    ],
+    [
+     "SHEN",
+     "laughing",
+     "Rrrrrip! Oops."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "Bored of boring races with dumb power-ups? Come to BattlesVille. Real action. Real crashes."
+    ],
+    [
+     "SHEN",
+     "smug",
+     "The address is..."
+    ]
+   ]
+  },
+  "r_end_shen_02": {
+   "title": "Family karaoke",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "Hold on, chat. ...It's Lucius?"
+    ],
+    [
+     "LUCIUS",
+     "happy",
+     "Shen. Karaoke at the lounge tonight. The whole family's coming."
+    ],
+    [
+     "SHEN",
+     "happy",
+     "Karaoke? ...Chat, BattlesVille can wait one night."
+    ]
+   ]
+  },
+  "r_end_eliza_01": {
+   "title": "A paltry sum",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "angry",
+     "Five hundred thousand dollars? Anthony, this barely covers my afternoon donuts!"
+    ],
+    [
+     "ANTHONY",
+     "worried",
+     "It's the prize, Eliza. Everybody gets the same prize."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "I need donuts. I need iced cappuccinos. I need MORE."
+    ]
+   ]
+  },
+  "r_end_eliza_02": {
+   "title": "Summers Brew",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "Every coffee and every dessert you have. Now."
+    ],
+    [
+     "TABITHA",
+     "angry",
+     "That's ridiculous. Get in line like everybody else."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "Fine. Then I'll buy the café. Name your price."
+    ],
+    [
+     "WINONA",
+     "angry",
+     "Nobody buys my café."
+    ]
+   ]
+  },
+  "r_end_eliza_03": {
+   "title": "The swamp",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "hit",
+     "A swamp?! She teleported me into a SWAMP?!"
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "Do you know what this suit cost?!"
+    ],
+    [
+     "SHEN",
+     "happy",
+     "Eliza! Karaoke at the lounge tonight. You in?"
+    ],
+    [
+     "ELIZA",
+     "defeat",
+     "...Is there food?"
+    ]
+   ]
+  },
+  "r_end_thenny_01": {
+   "title": "Gold standard",
+   "status": "draft",
+   "lines": [
+    [
+     "T-HENNY",
+     "happy",
+     "Half a mil, cashed. And now? Every tooth is gold. Certified shiny, no cap."
+    ],
+    [
+     "T-HENNY",
+     "smug",
+     "Smile check. ...Blinding. Six-seven, baby."
+    ]
+   ]
+  },
+  "r_end_thenny_02": {
+   "title": "The academy",
+   "status": "draft",
+   "lines": [
+    [
+     "T-HENNY",
+     "talking",
+     "Welcome to my academy. Lesson one: the pose. Lesson two: speaking fluent Gen Alpha."
+    ],
+    [
+     "VICE DEAN",
+     "talking",
+     "Henderson. Karaoke at the lounge tonight. Don't be late."
+    ],
+    [
+     "T-HENNY",
+     "happy",
+     "Say less, Dean. Rolling out in the Six-Seven... I mean, the family minivan."
+    ]
+   ]
+  },
+  "r_end_vice_dean_01": {
+   "title": "The new theater",
+   "status": "draft",
+   "lines": [
+    [
+     "VICE DEAN",
+     "happy",
+     "New lights. A new stage. A costume for every show this college will ever do."
+    ],
+    [
+     "VICE DEAN",
+     "smug",
+     "And if the next play wastes my time, the cast takes Icelandic Folk Music Theory."
+    ]
+   ]
+  },
+  "r_end_vice_dean_02": {
+   "title": "Band practice",
+   "status": "draft",
+   "lines": [
+    [
+     "VICE DEAN",
+     "talking",
+     "The rest of the money goes to the band. From the top, gentlemen!"
+    ],
+    [
+     "CHASE",
+     "happy",
+     "Dean Starmer? It's Chase and Amelia. Wilson's alive! Karaoke at the lounge tonight."
+    ],
+    [
+     "VICE DEAN",
+     "laughing",
+     "Wilson?! My favorite students, all back together? I'm getting my top hat!"
+    ]
+   ]
+  },
+  "r_end_lucius_jozi_01": {
+   "title": "Second place",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "happy",
+     "Lucius! Jozi! Champions! Here's your check!"
+    ],
+    [
+     "LUCIUS",
+     "normal",
+     "Keep it. Give it to whoever came in second."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "We have money. They have rent."
+    ]
+   ]
+  },
+  "r_end_lucius_jozi_02": {
+   "title": "Father",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "worried",
+     "Father. Jozi's happy here. But she wants to be human again."
+    ],
+    [
+     "ERNESTO",
+     "normal",
+     "Only the administrator of PahVahl can undo what was done to her."
+    ],
+    [
+     "LUCIUS",
+     "talking",
+     "Then open the way back. Let me speak to him myself."
+    ],
+    [
+     "ERNESTO",
+     "normal",
+     "You won the race. And your Wheel-Ball has my attention. ...I'll consider it."
+    ]
+   ]
+  },
+  "r_end_lucius_jozi_03": {
+   "title": "Not alone",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "worried",
+     "Lucius. You'd go back there? For me?"
+    ],
+    [
+     "LUCIUS",
+     "normal",
+     "In a heartbeat."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "Then you're not going alone. If you go to PahVahl, I go with you."
+    ]
+   ]
+  }
+ }
+}

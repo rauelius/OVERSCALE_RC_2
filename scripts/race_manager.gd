@@ -899,7 +899,9 @@ func _start_intro() -> void:
 		_after_intro()
 		return
 	var subtitle := ""
-	if _gp():
+	if _gp() and StoryRacing.boss_race:
+		subtitle = "BOSS RACE  ·  %s" % GrandPrix.display_name(GrandPrix.nemesis).to_upper()
+	elif _gp():
 		subtitle = "%s  ·  RACE %d OF 5" % [str(GrandPrix.current_cup().name).to_upper(), GrandPrix.race + 1]
 	elif _versus():
 		subtitle = "VERSUS"
@@ -922,7 +924,7 @@ func _start_intro() -> void:
 func _after_intro() -> void:
 	if _split:
 		_split.set_rendering(true)
-	if _gp():
+	if _gp() and not StoryRacing.boss_race:
 		hud.show_gp_intro(str(GrandPrix.current_cup().name), GrandPrix.race, GrandPrix.display_name(GrandPrix.nemesis))
 	if net:
 		# Online: the host starts the countdown once everyone's intro is done.
@@ -2007,6 +2009,14 @@ func _play(sound: String) -> void:
 func _gp_record() -> void:
 	var order := racers.duplicate()
 	order.sort_custom(_ahead_of)
+	if StoryRacing.boss_race:
+		# (Story Mode's boss race: first over the line wins; the story goes on
+		# after a moment on the finish.)
+		var won: bool = order[0].player
+		get_tree().create_timer(4.0).timeout.connect(func():
+			get_tree().paused = false
+			StoryRacing.after_boss(won))
+		return
 	var rows: Array = []
 	for r in order:
 		var c := r.car as RCCar
@@ -2046,6 +2056,9 @@ func go_to_menu() -> void:
 			_N().back_to_lobby()
 		else:
 			_N().leave()
+		return
+	if _gp() and StoryRacing.active:
+		StoryRacing.quit()   # (back to the Racing menu; the run carries on from this cup)
 		return
 	if _gp():
 		GrandPrix.active = false

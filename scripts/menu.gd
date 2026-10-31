@@ -230,6 +230,13 @@ func _sub(which: String, main_index: int) -> void:
 	match which:
 		"racing":
 			_sub_title.text = "RACING"
+			# Story Mode (Oct 31): Rauel's Racing story, five cups and their
+			# bosses (scripts/story/story_racing.gd). Not in the Demo.
+			if not Edition.is_demo():
+				_add("Story Mode", func():
+					RaceSetup.mode = "story"
+					Players.solo()
+					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "story_mode")
 			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col, true, "grand_prix")
 			_add("Arcade Mode", func(): _go_drivers("race"), _col, true, "arcade")
 			# Online (Oct 16; inside Racing since Oct 18, Rauel: every mode

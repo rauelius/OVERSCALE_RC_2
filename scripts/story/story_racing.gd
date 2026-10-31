@@ -1,0 +1,283 @@
+class_name StoryRacing
+extends RefCounted
+## Racing's Story Mode (Oct 31, 2026; Rauel's story, the story session's
+## script `claude/orc-story-script.md`, the art studio's 67 stills).
+##
+## A run, with the driver you pick:
+##   1. the opening (the first story run only; skippable),
+##   2. your driver's intro (the first time with that driver),
+##   3. five cups, the Grand Prix's five (GrandPrix.CUPS), in order. A top-3
+##      finish (Rauel, Oct 31) opens the cup's boss: their scenes, then a one
+##      on one race at the cup's last track (their venue). Win it and the boss
+##      is unlocked in every mode (Roster.unlock); lose and race them again.
+##   4. after the fifth boss, your driver's ending.
+## Progress is saved per driver (user://story_racing.json): pick the same
+## driver again to carry on from the cup you reached.
+## The secret race against St. Germain (after every mode's story) waits for
+## the other story modes; his scenes and ending are in the data already.
+##
+## The scenes play in StoryPlayer (scenes/story.tscn): StoryRacing.queue holds
+## what to show, then StoryPlayer calls StoryRacing.next() for what comes after.
+
+const DATA := "res://assets/story/racing_story.json"
+const STILLS := "res://assets/story/racing/%s.jpg"
+const SAVE := "user://story_racing.json"
+## Cup to pass: a trophy (Rauel, Oct 31: top 3) opens the boss race.
+const PASS_RANK := 3
+
+const OPENING := ["r_opening_01", "r_opening_02", "r_opening_03", "r_opening_04", "r_opening_05", "r_opening_06"]
+const INTROS := {
+	"chase": ["r_chase_01", "r_chase_02", "r_shop_01"],
+	"amelia": ["r_amelia_01", "r_amelia_02", "r_shop_01"],
+	"vincenzo": ["r_vincenzo_01"],
+	"noah": ["r_noah_01"],
+	"tyrone": ["r_tyrone_01"],
+	"anthony": ["r_anthony_01"],
+	"tabitha": ["r_tabitha_01", "r_tabitha_02", "r_tabitha_03"],
+}
+## One boss per cup (Rauel, Oct 28), raced at the cup's last track.
+const BOSSES := [
+	{"id": "samantha", "scenes": ["r_boss_samantha_01", "r_boss_samantha_02"]},
+	{"id": "olivia", "scenes": ["r_boss_olivia_01", "r_boss_olivia_02"]},
+	{"id": "casandra", "scenes": ["r_boss_casandra_01", "r_boss_casandra_02"]},
+	{"id": "wilson", "scenes": ["r_boss_wilson_01", "r_boss_wilson_02"]},
+	{"id": "snakes", "scenes": ["r_boss_snakes_01", "r_boss_snakes_02"]},
+]
+## Endings (Chase and Amelia share one).
+const ENDINGS := {
+	"chase": "chase_amelia", "amelia": "chase_amelia", "saint_germain": "stgermain",
+}
+## Who's speaking: the driver whose face goes with the text box ("" = a name only).
+const SPEAKERS := {
+	"AMELIA": "amelia", "ANTHONY": "anthony", "CASANDRA": "casandra", "CHASE": "chase",
+	"ELIZA": "eliza", "JOZI": "lucius_jozi", "LUCIUS": "lucius_jozi", "NOAH": "noah",
+	"OLIVIA": "olivia", "SAMANTHA": "samantha", "SHEN": "shen", "SNAKES": "snakes",
+	"ST. GERMAIN": "saint_germain", "T-HENNY": "thenny", "TABITHA": "tabitha", "TYRONE": "tyrone",
+	"VICE DEAN": "vice_dean", "VINCENZO": "vincenzo", "WILSON": "wilson",
+}
+## Shown under a non-driver's name.
+const ROLES := {
+	"GREY": "Grey Elwin", "WINONA": "Winona White", "ERICA": "Erica Summers", "JEFF": "Jeff",
+	"MR. E": "Mr. E", "ERNESTO": "Ernesto Viento",
+}
+
+static var active := false
+static var driver := ""
+static var boss_race := false
+## What StoryPlayer shows next: [{"scene": id} or {"card": title, "sub": text,
+## "choices": [[label, token], ...]}]. After the last one, StoryPlayer calls
+## next() with the token picked (or "" ).
+static var queue: Array = []
+static var then := ""
+static var _data := {}
+static var _save := {}
+
+
+# ------------------------------------------------------------ data
+static func scene(id: String) -> Dictionary:
+	if _data.is_empty():
+		var t := FileAccess.get_file_as_string(DATA)
+		var d = JSON.parse_string(t) if t != "" else null
+		_data = (d.get("scenes", {}) if d is Dictionary else {})
+	return _data.get(id, {})
+
+
+static func still(id: String) -> Texture2D:
+	var p := STILLS % id
+	return load(p) if ResourceLoader.exists(p) else null
+
+
+static func ending_of(id: String) -> Array:
+	var key := str(ENDINGS.get(id, id))
+	var out: Array = []
+	for k in range(1, 5):
+		var s := "r_end_%s_%02d" % [key, k]
+		if not scene(s).is_empty():
+			out.append(s)
+	return out
+
+
+static func save_data() -> Dictionary:
+	if _save.is_empty():
+		var t := FileAccess.get_file_as_string(SAVE) if FileAccess.file_exists(SAVE) else ""
+		var d = JSON.parse_string(t) if t != "" else null
+		_save = d if d is Dictionary else {}
+		if not _save.has("runs"):
+			_save["runs"] = {}
+	return _save
+
+
+static func write() -> void:
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(save_data(), "  "))
+
+
+static func run(id := "") -> Dictionary:
+	var runs: Dictionary = save_data().runs
+	var k := id if id != "" else driver
+	if not runs.has(k):
+		runs[k] = {"intro_seen": false, "cup": 0, "done": false}
+	return runs[k]
+
+
+## For tests: start from nothing.
+static func reset(path := SAVE) -> void:
+	_save = {"runs": {}}
+	if path != SAVE:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string("{}")
+
+
+# ------------------------------------------------------------ the run
+## Driver select picked `id` (and their car): start or carry on their run.
+static func begin(id: String) -> void:
+	active = true
+	boss_race = false
+	driver = id
+	var r := run()
+	if bool(r.done):
+		# (Finished before: a new run from the first cup.)
+		r.cup = 0
+		r.done = false
+	queue = []
+	if not bool(save_data().get("opening_seen", false)):
+		for s in OPENING:
+			queue.append({"scene": s})
+		save_data()["opening_seen"] = true
+	if not bool(r.intro_seen):
+		for s in INTROS.get(id, []):
+			queue.append({"scene": s})
+		r.intro_seen = true
+	write()
+	queue.append(_cup_card(int(r.cup)))
+	then = "cup"
+	_show()
+
+
+static func _cup_card(c: int) -> Dictionary:
+	var cup: Dictionary = GrandPrix.CUPS[c]
+	return {"card": str(cup.name).to_upper(), "sub": "CUP %d OF 5  ·  Finish in the top %d to face %s." % [c + 1, PASS_RANK, _name(str(BOSSES[c].id))]}
+
+
+static func _name(id: String) -> String:
+	var d := Roster.driver(id)
+	return str(d.first) if str(d.get("first", "")) != "" else str(d.last)
+
+
+static func _show() -> void:
+	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/story.tscn")
+
+
+## StoryPlayer is done with the queue. `pick`: the card choice's token, if any.
+static func next(pick := "") -> void:
+	var step := pick if pick != "" else then
+	match step:
+		"cup":
+			start_cup()
+		"boss":
+			start_boss()
+		"menu":
+			quit()
+		_:
+			quit()
+
+
+## Races the run's current cup (a Grand Prix with the story's driver).
+static func start_cup() -> void:
+	boss_race = false
+	RaceSetup.mode = "grand_prix"
+	GrandPrix.start(int(run().cup))
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id())))
+
+
+## The cup is over (the results screen): `rank` your final place.
+static func after_cup(rank: int) -> void:
+	var c := int(run().cup)
+	var boss := str(BOSSES[c].id)
+	queue = []
+	if rank > PASS_RANK:
+		queue.append({"card": "%s FINISHED %s" % [_name(driver).to_upper(), RaceHUD.ordinal(rank).to_upper()], "sub": "Finish in the top %d to face %s." % [PASS_RANK, _name(boss)],
+			"choices": [["RACE THE CUP AGAIN", "cup"], ["MAIN MENU", "menu"]]})
+		_show()
+		return
+	if boss == driver:
+		# (You're driving the boss: no race against yourself.)
+		_boss_beaten(c)
+		return
+	for s in BOSSES[c].scenes:
+		queue.append({"scene": s})
+	queue.append({"card": "BOSS RACE", "sub": "%s  ·  one on one at %s" % [_name(boss), TrackCatalog.card_name(TrackCatalog.find(str(GrandPrix.CUPS[c].tracks[4])))]})
+	then = "boss"
+	_show()
+
+
+## The boss race: one lap set at the cup's last track, you against the boss
+## (a one-race Grand Prix, so the race runs as a cup race does).
+static func start_boss() -> void:
+	var c := int(run().cup)
+	var boss := str(BOSSES[c].id)
+	var d := Roster.driver(boss)
+	boss_race = true
+	RaceSetup.mode = "grand_prix"
+	GrandPrix.active = true
+	GrandPrix.cup = c
+	GrandPrix.race = 4
+	GrandPrix.points = {"you": 0, boss: 0}
+	var ci := Garage.index_of(str(d.cars[0]))
+	GrandPrix.field = [{"id": boss, "rival": true, "nemesis": true, "car": ci, "paint": Garage.CARS[ci].paint}]
+	GrandPrix.nemesis = boss
+	GrandPrix.last_results = []
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id())))
+
+
+## The boss race is over (RaceManager): `won` if you crossed the line first.
+static func after_boss(won: bool) -> void:
+	boss_race = false
+	GrandPrix.active = false
+	var c := int(run().cup)
+	if not won:
+		queue = [{"card": "%s WINS" % _name(str(BOSSES[c].id)).to_upper(), "sub": "Race them again, or come back later: you'll start from this boss race's cup.",
+			"choices": [["RACE AGAIN", "boss"], ["MAIN MENU", "menu"]]}]
+		_show()
+		return
+	_boss_beaten(c)
+
+
+static func _boss_beaten(c: int) -> void:
+	var boss := str(BOSSES[c].id)
+	var newly := not Roster.is_available(boss) or not bool(save_data().get("beaten", {}).get(boss, false))
+	if not save_data().has("beaten"):
+		save_data()["beaten"] = {}
+	save_data().beaten[boss] = true
+	Roster.unlock(boss)
+	var r := run()
+	r.cup = c + 1
+	queue = []
+	if boss != driver:
+		queue.append({"card": "%s BEATEN" % _name(boss).to_upper(), "sub": ("%s is now playable in every mode." % _name(boss)) if newly else "%s cup complete." % str(GrandPrix.CUPS[c].name)})
+	if int(r.cup) >= BOSSES.size():
+		for s in ending_of(driver):
+			queue.append({"scene": s})
+		r.done = true
+		queue.append({"card": "STORY COMPLETE", "sub": "%s won all five cups. Thanks for playing!" % _name(driver)})
+		then = "menu"
+	else:
+		queue.append(_cup_card(int(r.cup)))
+		then = "cup"
+	write()
+	_show()
+
+
+## Leaves the story for the Racing menu.
+static func quit() -> void:
+	active = false
+	boss_race = false
+	GrandPrix.active = false
+	var mm = load("res://scripts/menu.gd")
+	mm.set("_open_sub", "racing")
+	mm.set("back_to_sub", true)
+	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/menu.tscn")

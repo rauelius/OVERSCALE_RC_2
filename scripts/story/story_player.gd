@@ -1,0 +1,226 @@
+extends Control
+## Plays StoryRacing.queue (Oct 31): painted stills with text boxes (the
+## speaker's face from their reaction art in the line's mood, their name,
+## the line typed out), and title cards between them (a cup, a boss race,
+## an unlock), some with a choice. Then StoryRacing.next().
+##   A / Enter / click: the next line (or the whole line at once)
+##   B / Esc: skip to the next card (the rest of these scenes)
+
+const TYPE_SPEED := 55.0      # characters a second
+const FADE := 0.35
+const BOX := Rect2(40, 640, 1520, 196)
+const FACE := Vector2(300, 208)
+
+var _items: Array = []
+var _i := -1
+var _lines: Array = []
+var _li := 0
+var _typing := false
+var _shown := 0.0
+var _still: TextureRect
+var _old: TextureRect
+var _box: Panel
+var _face: TextureRect
+var _face_frame: Panel
+var _name: Panel
+var _text: Label
+var _card: Control
+var _hints: HBoxContainer
+var _lock := 0.0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var black := ColorRect.new()
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.color = Color(0.02, 0.02, 0.025)
+	add_child(black)
+	_old = _picture()
+	_still = _picture()
+	_box = PRUI.panel(self, BOX, Color(0.04, 0.04, 0.05, 0.9), Color(1, 0.55, 0.15, 0.35))
+	_text = PRUI.label(_box, "", 31, "medium", Color.WHITE)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_face_frame = PRUI.panel(self, Rect2(BOX.position.x + 14, BOX.position.y - 70, FACE.x + 8, FACE.y + 8), Color(0.03, 0.03, 0.04, 1), PRUI.ORANGE)
+	_face = TextureRect.new()
+	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_face.stretch_mode = TextureRect.STRETCH_SCALE
+	_face.position = Vector2(4, 4)
+	_face.size = FACE
+	_face_frame.add_child(_face)
+	_card = Control.new()
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_card)
+	_hints = PRUI.hint_bar(self, [PRUI.A + ["Next"], PRUI.B + ["Skip"]])
+	_items = StoryRacing.queue.duplicate()
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_track("menu")
+	_next_item()
+
+
+func _picture() -> TextureRect:
+	var t := TextureRect.new()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.set_anchors_preset(Control.PRESET_FULL_RECT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(t)
+	return t
+
+
+func _next_item() -> void:
+	_i += 1
+	for c in _card.get_children():
+		c.queue_free()
+	if _i >= _items.size():
+		set_process_unhandled_input(false)
+		StoryRacing.next()
+		return
+	var it: Dictionary = _items[_i]
+	if it.has("scene"):
+		_play_scene(str(it.scene))
+	else:
+		_play_card(it)
+
+
+# ------------------------------------------------------------ scenes
+func _play_scene(id: String) -> void:
+	var s := StoryRacing.scene(id)
+	var tex := StoryRacing.still(id)
+	if tex != _still.texture:
+		_old.texture = _still.texture
+		_old.modulate.a = 1.0
+		_still.texture = tex
+		_still.modulate.a = 0.0
+		var tw := create_tween().set_parallel()
+		tw.tween_property(_still, "modulate:a", 1.0, FADE)
+		tw.tween_property(_old, "modulate:a", 0.0, FADE)
+	_still.visible = true
+	_old.visible = true
+	_lines = s.get("lines", [])
+	_li = -1
+	_lock = FADE
+	_next_line()
+
+
+func _next_line() -> void:
+	_li += 1
+	if _li >= _lines.size():
+		_next_item()
+		return
+	var l: Array = _lines[_li]
+	var who := str(l[0])
+	var mood := str(l[1])
+	var did := str(StoryRacing.SPEAKERS.get(who, ""))
+	_box.visible = true
+	_face_frame.visible = did != ""
+	if did != "":
+		var at := AtlasTexture.new()
+		at.atlas = ReactionArt.sheet(mood)
+		at.region = ReactionArt.portrait(did, mood)
+		_face.texture = at
+	var left := FACE.x + 40.0 if did != "" else 28.0
+	_text.position = Vector2(left, 14)
+	_text.size = Vector2(BOX.size.x - left - 28, BOX.size.y - 28)
+	_text.text = str(l[2])
+	_text.visible_ratio = 0.0
+	_shown = 0.0
+	_typing = true
+	if _name:
+		_name.queue_free()
+	var nm := who
+	if StoryRacing.ROLES.has(who):
+		nm = str(StoryRacing.ROLES[who]).to_upper()
+	_name = PRUI.tab(self, nm, Vector2(BOX.position.x + left - 6, BOX.position.y - 30), 24)
+
+
+func _process(delta: float) -> void:
+	_lock = maxf(_lock - delta, 0.0)
+	if _typing:
+		_shown += TYPE_SPEED * delta
+		var n := _text.text.length()
+		_text.visible_characters = int(_shown)
+		if _shown >= n:
+			_typing = false
+			_text.visible_ratio = 1.0
+
+
+# ------------------------------------------------------------ cards
+func _play_card(it: Dictionary) -> void:
+	_lines = []
+	_box.visible = false
+	_face_frame.visible = false
+	if _name:
+		_name.queue_free()
+		_name = null
+	# The last still stays behind the card, dimmed.
+	var tw := create_tween()
+	tw.tween_property(_still, "modulate", Color(0.25, 0.25, 0.28, 1.0), FADE)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.45)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(dim)
+	var t := PRUI.label(_card, str(it.card), 92, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+	t.position = Vector2(0, 300)
+	t.size = Vector2(1600, 110)
+	var sub := PRUI.label(_card, str(it.get("sub", "")), 30, "medium", Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+	sub.position = Vector2(150, 420)
+	sub.size = Vector2(1300, 90)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var choices: Array = it.get("choices", [])
+	_lock = FADE
+	if choices.is_empty():
+		var go := PRUI.label(_card, "PRESS A TO CONTINUE  »", 30, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		go.position = Vector2(0, 560)
+		go.size = Vector2(1600, 40)
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	_card.add_child(row)
+	var first: Button
+	for ch in choices:
+		var b := PRUI.menu_button(row, str(ch[0]), 340.0)
+		var token := str(ch[1])
+		b.pressed.connect(func(): _choose(token))
+		if first == null:
+			first = b
+	row.position = Vector2(800 - (choices.size() * 364 - 24) * 0.5, 560)
+	first.grab_focus.call_deferred()
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.add_menu_sounds(_card)
+
+
+func _choose(token: String) -> void:
+	set_process_unhandled_input(false)
+	StoryRacing.next(token)
+
+
+# ------------------------------------------------------------ input
+func _unhandled_input(event: InputEvent) -> void:
+	var accept: bool = event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)
+	var skip := event.is_action_pressed("ui_cancel")
+	if not accept and not skip:
+		return
+	get_viewport().set_input_as_handled()
+	var it: Dictionary = _items[_i] if _i >= 0 and _i < _items.size() else {}
+	if it.has("choices") and not (it.choices as Array).is_empty():
+		return   # (the card's buttons take it)
+	if _lock > 0.0:
+		return
+	if skip:
+		# The rest of these scenes: on to the next card (or the end).
+		while _i + 1 < _items.size() and (_items[_i + 1] as Dictionary).has("scene"):
+			_i += 1
+		_next_item()
+		return
+	if it.has("card"):
+		_next_item()
+	elif _typing:
+		_typing = false
+		_text.visible_ratio = 1.0
+	else:
+		_next_line()

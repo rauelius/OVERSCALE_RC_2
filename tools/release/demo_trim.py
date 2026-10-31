@@ -13,9 +13,10 @@ export and the Demo export, so every future demo gets it.
      in the preset by hand: their scenes);
    - the songs only those levels use (Music.TRACKS), and their Music Lounge
      footage;
-   - the drivers marked "locked" in Roster.ALL (the six new drivers: they
-     can't be unlocked in the Demo): their cars, dancers, portraits, plates,
-     faces and pixel sprites;
+   - the drivers marked "locked" in Roster.ALL (the six new drivers and the
+     five story bosses: none can be unlocked in the Demo): their cars,
+     dancers, portraits, plates, faces and pixel sprites;
+   - Racing's Story Mode (not in the Demo): assets/story/;
    - then any file whose every user (a scene, resource, model or data file
      naming it) is already left out. A file named by a script, or by nothing
      at all (the code may build its name), always stays.
@@ -165,6 +166,8 @@ def main():
                  r"assets/ui/battle/faces/%s\..*" % d, r"assets/pixel/%s\.png" % d, r"assets/ui/cars/%s_car\.png" % d]
         for m in pairs.get(d, [d]):
             pats.append(r"assets/models/tripo_cast/%s\.glb" % m)
+    # Racing's Story Mode isn't in the Demo (scripts/menu.gd): its stills and data.
+    pats.append(r"assets/story/.*")
     pr = [re.compile("^" + p + "$") for p in pats]
     out |= {f for f in files if any(r.match(f) for r in pr)}
 

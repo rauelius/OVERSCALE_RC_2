@@ -13,7 +13,10 @@ extends RefCounted
 ## Art per driver lives in assets/ui/drivers/<id>_portrait.png,
 ## _portrait_sel.png, _plate.png and _victory.png.
 
-## Everyone, the launch 12 first. (Oct 29) Rauel's six new drivers come
+## Everyone, the launch 12 first. (Oct 31, Rauel's Oct 28 plan) Samantha,
+## Olivia, Casandra, Wilson and Snakes are "locked" too: the Racing Story
+## Mode's cup bosses, unlocked by beating them ("unlock" says how; the 7
+## starters are the rest of the launch 12). (Oct 29) Rauel's six new drivers come
 ## after them, "locked": they show only once unlocked (Roster.unlock, saved
 ## in user://unlocks.cfg; the unlock events come with their story modes) or
 ## in the developer build (Edition.is_dev: the game run from Godot). Their
@@ -29,11 +32,11 @@ const ALL := [
 	{"id": "olivia", "first": "Olivia", "last": "S.", "archetype": "Precision / Engineering", "skill": "Expert",
 		"control": 10, "drift": 7, "boost": 7, "speed": 9, "bias": "Ultra-precise steering",
 		"blurb": "Surgically exact and very fast in skilled hands. Sloppy steering shows.",
-		"cars": ["olivia_car"]},
+		"cars": ["olivia_car"], "locked": true, "unlock": "Beat her in Racing Story Mode: the Aspirant Cup"},
 	{"id": "samantha", "first": "Samantha", "last": "Springer", "archetype": "Balanced Athlete", "skill": "Beginner",
 		"control": 8, "drift": 8, "boost": 8, "speed": 8, "bias": "All-round consistency",
 		"blurb": "A natural behind the wheel. Smooth, adaptable and always racing with a smile.",
-		"cars": ["samantha_car"]},
+		"cars": ["samantha_car"], "locked": true, "unlock": "Beat her in Racing Story Mode: the Initiate Cup"},
 	{"id": "tyrone", "first": "Tyrone", "last": "Barrens", "archetype": "Flow / Drift", "skill": "Beginner",
 		"control": 7, "drift": 10, "boost": 7, "speed": 8, "bias": "Natural drift recovery",
 		"blurb": "Pure flow. The car rotates on its own and drifting just feels right.",
@@ -45,7 +48,7 @@ const ALL := [
 	{"id": "casandra", "first": "Casandra", "last": "Estlewood", "archetype": "Knife-Edge Burst", "skill": "Expert",
 		"control": 7, "drift": 9, "boost": 10, "speed": 8, "bias": "Short burst power",
 		"blurb": "Explosive response and aggressive rotation. Little forgiveness once you commit.",
-		"cars": ["casandra_car"]},
+		"cars": ["casandra_car"], "locked": true, "unlock": "Beat her in Racing Story Mode: the Contender Cup"},
 	{"id": "chase", "first": "Chase", "last": "Wright", "archetype": "Adaptable / Recovery", "skill": "Beginner",
 		"control": 8, "drift": 7, "boost": 7, "speed": 7, "bias": "Comeback handling",
 		"blurb": "No crippling weakness, and unusually good at recovering from mistakes.",
@@ -61,11 +64,11 @@ const ALL := [
 	{"id": "snakes", "first": "", "last": "Snakes", "archetype": "Trickster / Unorthodox", "skill": "Advanced",
 		"control": 6, "drift": 9, "boost": 8, "speed": 7, "bias": "Item / route trickery",
 		"blurb": "Strange at first. Learn its hidden strengths and it bites.",
-		"cars": ["snakes_car"]},
+		"cars": ["snakes_car"], "locked": true, "unlock": "Beat him in Racing Story Mode: the Elite Cup"},
 	{"id": "wilson", "first": "Wilson", "last": "F.", "archetype": "Strategist / Momentum", "skill": "Intermediate",
 		"control": 8, "drift": 6, "boost": 8, "speed": 7, "bias": "Boost efficiency",
 		"blurb": "Rewards planning: reliable pace and clever use of boost over pure reflex.",
-		"cars": ["wilson_car"]},
+		"cars": ["wilson_car"], "locked": true, "unlock": "Beat him in Racing Story Mode: the Champion Cup"},
 	{"id": "noah", "first": "Noah", "last": "Winters", "archetype": "Heavy / Honest Power", "skill": "Beginner",
 		"control": 8, "drift": 4, "boost": 8, "speed": 7, "bias": "Contact stability",
 		"blurb": "Big, strong and dependable. Easy to understand, hard to push around.",
@@ -109,7 +112,10 @@ static func _available() -> Array:
 	var cfg := ConfigFile.new()
 	cfg.load(UNLOCKS)
 	for d in ALL:
-		if not bool(d.get("locked", false)) or Edition.is_dev() or bool(cfg.get_value("drivers", str(d.id), false)):
+		# (The Demo leaves locked drivers' cars and art out, so an unlock saved
+		# by the full game doesn't count there.)
+		var saved := bool(cfg.get_value("drivers", str(d.id), false)) and not Edition.is_demo()
+		if not bool(d.get("locked", false)) or Edition.is_dev() or saved:
 			out.append(d)
 	return out
 
@@ -120,7 +126,11 @@ static func unlock(id: String) -> void:
 	cfg.load(UNLOCKS)
 	cfg.set_value("drivers", id, true)
 	cfg.save(UNLOCKS)
+	# (The list can grow in the middle: keep the player on the same driver.)
+	var mine := str(DRIVERS[selected].id) if selected >= 0 and selected < DRIVERS.size() else ""
 	DRIVERS = _available()
+	if mine != "":
+		selected = index_of(mine)
 
 
 static func is_available(id: String) -> bool:
@@ -165,8 +175,8 @@ static func full_name(d: Dictionary) -> String:
 static func load_choice() -> int:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
-	var id := str(cfg.get_value("garage", "driver", "samantha"))
-	if not Edition.driver_allowed(id):
+	var id := str(cfg.get_value("garage", "driver", "amelia"))
+	if not Edition.driver_allowed(id) or not is_available(id):
 		id = "amelia"   # (the Demo: a saved driver from the full game isn't in it)
 	return index_of(id)
 

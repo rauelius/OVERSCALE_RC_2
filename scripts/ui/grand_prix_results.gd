@@ -82,11 +82,16 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 20)
 	add_child(row)
 	var idx := GrandPrix.cup
-	for spec in [["RACE THIS CUP AGAIN", func():
+	var specs: Array = [["RACE THIS CUP AGAIN", func():
 				GrandPrix.start(idx)
 				get_tree().change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id())))],
 			["CUP SELECT", func(): get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")],
-			["MAIN MENU", func(): get_tree().change_scene_to_file("res://scenes/menu.tscn")]]:
+			["MAIN MENU", func(): get_tree().change_scene_to_file("res://scenes/menu.tscn")]]
+	if StoryRacing.active:
+		# (Story Mode, Oct 31: a trophy opens the cup's boss race.)
+		specs = [["STORY: CONTINUE  »" if rank <= StoryRacing.PASS_RANK else "STORY: CONTINUE", func(): StoryRacing.after_cup(rank)],
+			["MAIN MENU", func(): StoryRacing.quit()]]
+	for spec in specs:
 		var btn := PRUI.menu_button(row, str(spec[0]), 290.0)
 		btn.add_theme_font_size_override("font_size", 26)
 		btn.pressed.connect(spec[1])
@@ -94,7 +99,7 @@ func _ready() -> void:
 	for i in _buttons.size():
 		_buttons[i].focus_neighbor_left = _buttons[i].get_path_to(_buttons[posmod(i - 1, _buttons.size())])
 		_buttons[i].focus_neighbor_right = _buttons[i].get_path_to(_buttons[(i + 1) % _buttons.size()])
-	_buttons[1].grab_focus()
+	_buttons[0 if StoryRacing.active else 1].grab_focus()
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track("menu")
