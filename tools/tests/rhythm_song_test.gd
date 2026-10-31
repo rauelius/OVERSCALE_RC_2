@@ -30,6 +30,8 @@ func _next() -> void:
 
 func _process(_d: float) -> bool:
 	f += 1
+	if f % 60 == 0:
+		print("  frame ", f, " ", Time.get_ticks_msec() / 1000)
 	if f > int(secs * 60):
 		_next()
 	return false
