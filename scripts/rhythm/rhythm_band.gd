@@ -115,11 +115,16 @@ static func available() -> Array:
 	return out
 
 
-## Drivers with a pixel set: everyone who can play in the band.
+## Drivers with a pixel set that has the instruments: everyone who can play
+## in the band. (Oct 31: the six new drivers' sets have only the 12 core
+## moves so far, and picking one broke some songs, "The Cabin Has Ears"
+## among them. Locked drivers stay out until they're unlocked.)
 static func players() -> Array:
 	var out := []
 	for id in PIX.DATA:
-		if ResourceLoader.exists("res://assets/pixel/%s.png" % id):
+		var moves: Dictionary = PIX.DATA[id]
+		var all_roles := ROLES.all(func(r): return moves.has(str(r) + "_idle"))
+		if all_roles and ResourceLoader.exists("res://assets/pixel/%s.png" % id) and Roster.is_available(str(id)):
 			out.append(id)
 	return out
 
