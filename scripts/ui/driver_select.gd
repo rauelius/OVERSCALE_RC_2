@@ -199,6 +199,11 @@ func _driver_card(parent: Node, i: int) -> Button:
 		if not _picking_car:
 			_show(i))
 	b.pressed.connect(func(): _to_cars(i))
+	# Story Mode (Oct 31): how far this driver's story has got.
+	if RaceSetup.mode == "story" and Edition.driver_allowed(str(d.id)):
+		var prog := StoryRacing.progress_text(str(d.id))
+		if prog != "":
+			PRUI.tab(b, prog, Vector2(6, 6), 13)
 	# The Demo's other drivers (Oct 18): darkened, tagged, not pickable.
 	if not Edition.driver_allowed(str(d.id)):
 		pic.modulate = Color(0.32, 0.32, 0.36)

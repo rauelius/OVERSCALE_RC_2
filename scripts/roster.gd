@@ -114,7 +114,7 @@ static func _available() -> Array:
 	for d in ALL:
 		# (The Demo leaves locked drivers' cars and art out, so an unlock saved
 		# by the full game doesn't count there.)
-		var saved := bool(cfg.get_value("drivers", str(d.id), false)) and not Edition.is_demo()
+		var saved := bool(cfg.get_value("drivers", str(d.id), false)) and (not Edition.is_demo() or str(d.id) in Edition.DEMO_UNLOCKS)
 		if not bool(d.get("locked", false)) or Edition.is_dev() or saved:
 			out.append(d)
 	return out

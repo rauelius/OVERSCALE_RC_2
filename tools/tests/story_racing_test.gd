@@ -144,7 +144,7 @@ func _process(_d: float) -> bool:
 		7:
 			if _player() and wait > 5:
 				var q: Array = StoryRacing.queue
-				_ok(Roster.is_available("samantha") and str(q[0].card) == "SAMANTHA BEATEN" and str(q[1].card) == "ASPIRANT CUP" and int(StoryRacing.run().cup) == 1, "won: Samantha unlocked in every mode, on to the Aspirant Cup")
+				_ok(Roster.is_available("samantha") and str(q[0].card) == "SAMANTHA BEATEN" and str(q[1].card) == "ASPIRANT CUP" and int(StoryRacing.run().cup) == 1 and str(StoryRacing.run().stage) == "cup", "won: Samantha unlocked in every mode, on to the Aspirant Cup")
 				_ok(str(Roster.current().id) == "chase", "still driving Chase after the roster grew")
 				# Cups 2 to 5.
 				for c in range(1, 5):
@@ -169,17 +169,36 @@ func _process(_d: float) -> bool:
 					_ok(not StoryRacing.active, "the story ends on the Racing menu (%s)" % current_scene.name)
 					step = 10
 		10:
-			# A second run with Chase: no opening, no intro again, cup 1.
+			# A finished story, picked again: a new run (his intro again, no opening).
 			StoryRacing.begin("chase")
-			step = 11
-			wait = 0
-		11:
-			if wait > 5:
-				var q: Array = StoryRacing.queue
-				_ok(q.size() == 1 and str(q[0].card) == "INITIATE CUP", "a new run: straight to the first cup (no opening or intro again)")
-				cfg_cleanup()
-				print("STORY_TEST_RESULT failed=%d" % fails)
-				quit(fails)
+			var q: Array = StoryRacing.queue
+			var ids := q.filter(func(x): return x.has("scene")).map(func(x): return str(x.scene))
+			_ok(ids == ["r_chase_01", "r_chase_02", "r_shop_01"] and str(q[-1].card) == "INITIATE CUP" and int(StoryRacing.run().cup) == 0, "a finished story starts again: his intro, then the Initiate Cup (%s)" % [ids])
+			# (Oct 31, Rauel) Coming back after closing the game: Amelia beat the
+			# Initiate Cup and Samantha, so her card says so and she can carry on.
+			StoryRacing._save = {}
+			var f2 := FileAccess.open(StoryRacing.SAVE, FileAccess.WRITE)
+			f2.store_string(JSON.stringify({"opening_seen": true, "runs": {"amelia": {"intro_seen": true, "cup": 1, "stage": "cup", "done": false}, "noah": {"intro_seen": true, "cup": 2, "stage": "boss", "done": false}}}))
+			f2.close()
+			StoryRacing._save = {}
+			_ok(StoryRacing.progress_text("amelia") == "CUPS 1/5" and StoryRacing.progress_text("noah") == "BOSS: CASANDRA" and StoryRacing.progress_text("tyrone") == "", "driver select shows each story's progress (%s / %s)" % [StoryRacing.progress_text("amelia"), StoryRacing.progress_text("noah")])
+			StoryRacing.begin("amelia")
+			q = StoryRacing.queue
+			_ok(q.size() == 1 and (q[0].choices as Array).map(func(c): return c[1]) == ["continue", "new"], "picking Amelia again asks: CONTINUE or NEW STORY")
+			StoryRacing.next("continue")
+			q = StoryRacing.queue
+			_ok(q.size() == 1 and str(q[0].card) == "ASPIRANT CUP" and StoryRacing.then == "cup", "CONTINUE: on to the Aspirant Cup")
+			StoryRacing.begin("noah")
+			StoryRacing.next("continue")
+			q = StoryRacing.queue
+			_ok(str(q[0].get("scene", "")) == "r_boss_casandra_01" and StoryRacing.then == "boss", "a cup won before closing the game: CONTINUE goes straight to its boss (Casandra)")
+			StoryRacing.begin("amelia")
+			StoryRacing.next("new")
+			q = StoryRacing.queue
+			_ok(str(q[0].get("scene", "")) == "r_amelia_01" and str(q[-1].card) == "INITIATE CUP" and int(StoryRacing.run().cup) == 0, "NEW STORY: her intro again, from the Initiate Cup")
+			cfg_cleanup()
+			print("STORY_TEST_RESULT failed=%d" % fails)
+			quit(fails)
 	if f > 60 * 120:
 		_ok(false, "timed out at step %d" % step)
 		print("STORY_TEST_RESULT failed=%d" % fails)

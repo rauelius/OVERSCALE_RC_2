@@ -16,7 +16,8 @@ export and the Demo export, so every future demo gets it.
    - the drivers marked "locked" in Roster.ALL (the six new drivers and the
      five story bosses: none can be unlocked in the Demo): their cars,
      dancers, portraits, plates, faces and pixel sprites;
-   - Racing's Story Mode (not in the Demo): assets/story/;
+   - Racing's Story Mode's stills past Samantha (the Demo's story stops
+     there; Edition.DEMO_UNLOCKS keeps her files);
    - then any file whose every user (a scene, resource, model or data file
      naming it) is already left out. A file named by a script, or by nothing
      at all (the code may build its name), always stays.
@@ -159,6 +160,8 @@ def main():
     # Drivers locked in every build until unlocked (none unlock in the Demo).
     roster = read("scripts/roster.gd")
     locked = [m.group(1) for m in re.finditer(r'\{"id":\s*"(\w+)"[^{}]*?"locked":\s*true', roster, re.S)]
+    demo_unlocks = set(gd_list(edition, "DEMO_UNLOCKS"))
+    locked = [d for d in locked if d not in demo_unlocks]
     pairs = dict((k, re.findall(r'"(\w+)"', v)) for k, v in re.findall(r'"(\w+)":\s*(\[[^\]]*\])', gd_dict_block(read("scripts/tripo_dancer.gd"), "PAIRS")))
     pats = []
     for d in locked:
@@ -166,8 +169,17 @@ def main():
                  r"assets/ui/battle/faces/%s\..*" % d, r"assets/pixel/%s\.png" % d, r"assets/ui/cars/%s_car\.png" % d]
         for m in pairs.get(d, [d]):
             pats.append(r"assets/models/tripo_cast/%s\.glb" % m)
-    # Racing's Story Mode isn't in the Demo (scripts/menu.gd): its stills and data.
-    pats.append(r"assets/story/.*")
+    # Racing's Story Mode in the Demo (Oct 31) runs to Samantha: the opening,
+    # the Demo drivers' intros and her boss scenes stay; the rest goes.
+    story = read("scripts/story/story_racing.gd")
+    keep_story = set(gd_list(story, "OPENING")) | {"r_boss_%s_01" % u for u in demo_unlocks} | {"r_boss_%s_02" % u for u in demo_unlocks}
+    intros = gd_dict_block(story, "INTROS")
+    for d, v in re.findall(r'"(\w+)":\s*(\[[^\]]*\])', intros):
+        if d in gd_list(edition, "DEMO_DRIVERS"):
+            keep_story |= set(re.findall(r'"([^"]+)"', v))
+    for f in files:
+        if f.startswith("assets/story/racing/") and os.path.splitext(os.path.basename(f))[0] not in keep_story:
+            out.add(f)
     pr = [re.compile("^" + p + "$") for p in pats]
     out |= {f for f in files if any(r.match(f) for r in pr)}
 

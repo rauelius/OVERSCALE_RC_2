@@ -67,7 +67,7 @@ jobs:
           ./godot --headless --path . --export-pack "Windows Demo" demo_check.pck
           ./godot --headless --main-pack demo_check.pck -s "$PWD/tools/tests/demo_smoke_test.gd" -- --demo --no-dev > smoke.out 2> smoke.err || true
           grep DEMO_SMOKE smoke.out
-          if ! grep -q DEMO_SMOKE_DONE smoke.out || grep -iE "Cannot open|Failed loading|not found|No loader|SCRIPT ERROR" smoke.err; then
+          if ! grep -q DEMO_SMOKE_DONE smoke.out || grep -iE "Cannot open|Failed loading|not found|No loader|SCRIPT ERROR" smoke.err || grep DEMO_SMOKE_FAIL smoke.out; then
             echo "The Demo is missing something (above)."; exit 1
           fi
           rm -f demo_check.pck

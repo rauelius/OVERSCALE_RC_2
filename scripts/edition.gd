@@ -14,6 +14,9 @@ const DEMO_CUPS := ["initiate"]
 ## Chase, Tabitha and Noah"). The others show on driver select, darkened,
 ## with a FULL GAME tag (they still race as AI opponents).
 const DEMO_DRIVERS := ["amelia", "chase", "tabitha", "noah"]
+## Drivers the Demo's Story Mode can unlock (Oct 31, Rauel: beat Samantha in
+## the Initiate Cup and she's playable in the Demo).
+const DEMO_UNLOCKS := ["samantha"]
 const DEMO_TRACKS := ["berlin_turnpike", "backyard_canyon", "clintons_crossing", "hammonasset_beach", "meriden_square"]
 const DEMO_LEVELS := {
 	"battle": ["rooftop", "missile_site"],
@@ -51,7 +54,7 @@ static func track_allowed(id: String) -> bool:
 
 
 static func driver_allowed(id: String) -> bool:
-	return not is_demo() or id in DEMO_DRIVERS
+	return not is_demo() or id in DEMO_DRIVERS or id in DEMO_UNLOCKS
 
 
 static func cup_allowed(id: String) -> bool:

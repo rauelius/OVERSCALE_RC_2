@@ -6,7 +6,7 @@ extends SceneTree
 ## errors in the log.
 ##   godot --headless --export-pack "Windows Demo" demo.pck
 ##   godot --headless --main-pack demo.pck -s <repo>/tools/tests/demo_smoke_test.gd -- --demo --no-dev 2> log.txt
-##   grep -iE "Cannot open|Failed loading|not found|No loader" log.txt   (nothing = good)
+##   grep -iE "Cannot open|Failed loading|not found|No loader|DEMO_SMOKE_FAIL" log.txt   (nothing = good)
 ## It prints DEMO_SMOKE <step> as it goes and DEMO_SMOKE_DONE at the end.
 
 const FRAMES := 150
@@ -44,6 +44,12 @@ func _initialize() -> void:
 	plan.append(["experiment mode", "res://scenes/openworld/ct_world.tscn", ""])
 	for d in Edition.DEMO_DRIVERS:
 		plan.append(["garage " + d, "res://scenes/garage.tscn", "garage:" + d])
+	# (Oct 31) The Demo's Story Mode: every picture it can show, then the
+	# boss race against Samantha, then her unlock (driver select with her in).
+	plan.append(["story pictures", "", "story_check"])
+	plan.append(["story boss race", "", "story_boss"])
+	plan.append(["story: samantha unlocked", "", "story_unlock"])
+	plan.append(["story driver select", "res://scenes/driver_select.tscn", "story"])
 
 
 func _next() -> bool:
@@ -55,6 +61,35 @@ func _next() -> bool:
 	var s: Array = plan[step]
 	print("DEMO_SMOKE ", s[0])
 	var m := str(s[2])
+	if m == "story_check":
+		var shown := []
+		for d in Edition.DEMO_DRIVERS:
+			StoryRacing._save = {"runs": {}}
+			StoryRacing.driver = d
+			StoryRacing._start_run(true)
+			for it in StoryRacing.queue:
+				if (it as Dictionary).has("scene"):
+					shown.append(str(it.scene))
+		for b in StoryRacing.BOSSES[0].scenes:
+			shown.append(str(b))
+		for id in shown:
+			if StoryRacing.still(str(id)) == null:
+				print("DEMO_SMOKE_FAIL story picture missing: ", id)
+		print("DEMO_SMOKE story pictures checked: %d" % shown.size())
+		return _next()
+	if m == "story_boss":
+		Roster.choose(Roster.index_of("amelia"))
+		StoryRacing._save = {"runs": {}}
+		StoryRacing.active = true
+		StoryRacing.driver = "amelia"
+		StoryRacing.start_boss()
+		return false
+	if m == "story_unlock":
+		StoryRacing.after_boss(true)
+		var q: Array = StoryRacing.queue
+		if not Roster.is_available("samantha") or str(q[-1].get("card", "")) != "TO BE CONTINUED":
+			print("DEMO_SMOKE_FAIL Samantha didn't unlock, or the story didn't stop at her (%s)" % [q.map(func(x): return x.get("card", x.get("scene", "")))])
+		return false
 	if m.begins_with("garage:"):
 		Roster.choose(Roster.index_of(m.trim_prefix("garage:")))
 	elif m != "":

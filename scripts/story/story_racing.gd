@@ -12,7 +12,12 @@ extends RefCounted
 ##      is unlocked in every mode (Roster.unlock); lose and race them again.
 ##   4. after the fifth boss, your driver's ending.
 ## Progress is saved per driver (user://story_racing.json): pick the same
-## driver again to carry on from the cup you reached.
+## driver again and choose CONTINUE (from the cup, or the boss race, you
+## reached) or NEW STORY (Oct 31, Rauel). Driver select shows each driver's
+## progress on their card (progress_text).
+## The Demo (Oct 31, Rauel): the opening, the intro, the Initiate Cup and
+## Samantha; beating her unlocks her in the Demo (Edition.DEMO_UNLOCKS), and
+## the rest is in the full game.
 ## The secret race against St. Germain (after every mode's story) waits for
 ## the other story modes; his scenes and ending are in the data already.
 ##
@@ -117,8 +122,25 @@ static func run(id := "") -> Dictionary:
 	var runs: Dictionary = save_data().runs
 	var k := id if id != "" else driver
 	if not runs.has(k):
-		runs[k] = {"intro_seen": false, "cup": 0, "done": false}
+		runs[k] = {"intro_seen": false, "cup": 0, "stage": "cup", "done": false}
+	if not runs[k].has("stage"):
+		runs[k]["stage"] = "cup"
 	return runs[k]
+
+
+## How far `id` got, for driver select: "" (not started), "CUPS 2/5",
+## "BOSS: OLIVIA" (the cup's won, the boss race is next) or "STORY DONE".
+static func progress_text(id: String) -> String:
+	var runs: Dictionary = save_data().runs
+	if not runs.has(id):
+		return ""
+	var r: Dictionary = runs[id]
+	if bool(r.get("done", false)):
+		return "STORY DONE"
+	var c := int(r.get("cup", 0))
+	if str(r.get("stage", "cup")) == "boss" and c < BOSSES.size():
+		return "BOSS: %s" % _name(str(BOSSES[c].id)).to_upper()
+	return "CUPS %d/5" % c if c > 0 else ""
 
 
 ## For tests: start from nothing.
@@ -131,28 +153,58 @@ static func reset(path := SAVE) -> void:
 
 
 # ------------------------------------------------------------ the run
-## Driver select picked `id` (and their car): start or carry on their run.
+## Driver select picked `id` (and their car): with a story under way, ask
+## whether to carry on or start again; else start.
 static func begin(id: String) -> void:
 	active = true
 	boss_race = false
 	driver = id
 	var r := run()
-	if bool(r.done):
-		# (Finished before: a new run from the first cup.)
+	var c := int(r.cup)
+	var started := c > 0 or str(r.stage) == "boss"
+	if started and not bool(r.done):
+		var where := "the boss race against %s" % _name(str(BOSSES[c].id)) if str(r.stage) == "boss" else "the %s" % str(GrandPrix.CUPS[c].name)
+		queue = [{"card": "%s'S STORY" % _name(id).to_upper(), "sub": "Cups beaten so far: %d of 5. Carry on from %s, or start again from the Initiate Cup?" % [c, where],
+			"choices": [["CONTINUE", "continue"], ["NEW STORY", "new"]]}]
+		_show()
+		return
+	_start_run(bool(r.done))
+
+
+## Starts (fresh: from the Initiate Cup, the intro again) or carries on.
+static func _start_run(fresh: bool) -> void:
+	var r := run()
+	if fresh:
 		r.cup = 0
+		r.stage = "cup"
 		r.done = false
+		r.intro_seen = false
 	queue = []
 	if not bool(save_data().get("opening_seen", false)):
 		for s in OPENING:
 			queue.append({"scene": s})
 		save_data()["opening_seen"] = true
 	if not bool(r.intro_seen):
-		for s in INTROS.get(id, []):
+		for s in INTROS.get(driver, []):
 			queue.append({"scene": s})
 		r.intro_seen = true
 	write()
-	queue.append(_cup_card(int(r.cup)))
-	then = "cup"
+	var c := int(r.cup)
+	if Edition.is_demo() and c >= 1:
+		_demo_end()
+		return
+	if str(r.stage) == "boss":
+		_queue_boss(c)
+	else:
+		queue.append(_cup_card(c))
+		then = "cup"
+	_show()
+
+
+## The Demo's story stops after Samantha.
+static func _demo_end() -> void:
+	queue.append({"card": "TO BE CONTINUED", "sub": "The Aspirant Cup and the rest of the story are in the full game."})
+	then = "menu"
 	_show()
 
 
@@ -174,6 +226,10 @@ static func _show() -> void:
 static func next(pick := "") -> void:
 	var step := pick if pick != "" else then
 	match step:
+		"continue":
+			_start_run(false)
+		"new":
+			_start_run(true)
 		"cup":
 			start_cup()
 		"boss":
@@ -207,11 +263,19 @@ static func after_cup(rank: int) -> void:
 		# (You're driving the boss: no race against yourself.)
 		_boss_beaten(c)
 		return
+	# (Saved: coming back later goes straight to the boss.)
+	run().stage = "boss"
+	write()
+	_queue_boss(c)
+	_show()
+
+
+static func _queue_boss(c: int) -> void:
+	var boss := str(BOSSES[c].id)
 	for s in BOSSES[c].scenes:
 		queue.append({"scene": s})
 	queue.append({"card": "BOSS RACE", "sub": "%s  ·  one on one at %s" % [_name(boss), TrackCatalog.card_name(TrackCatalog.find(str(GrandPrix.CUPS[c].tracks[4])))]})
 	then = "boss"
-	_show()
 
 
 ## The boss race: one lap set at the cup's last track, you against the boss
@@ -256,9 +320,15 @@ static func _boss_beaten(c: int) -> void:
 	Roster.unlock(boss)
 	var r := run()
 	r.cup = c + 1
+	r.stage = "cup"
 	queue = []
 	if boss != driver:
-		queue.append({"card": "%s BEATEN" % _name(boss).to_upper(), "sub": ("%s is now playable in every mode." % _name(boss)) if newly else "%s cup complete." % str(GrandPrix.CUPS[c].name)})
+		var where := "in the Demo" if Edition.is_demo() else "in every mode"
+		queue.append({"card": "%s BEATEN" % _name(boss).to_upper(), "sub": ("%s is now playable %s." % [_name(boss), where]) if newly else "%s complete." % str(GrandPrix.CUPS[c].name)})
+	if Edition.is_demo():
+		write()
+		_demo_end()
+		return
 	if int(r.cup) >= BOSSES.size():
 		for s in ending_of(driver):
 			queue.append({"scene": s})
