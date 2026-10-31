@@ -337,9 +337,11 @@ func _update_fade(focus: Vector3, cam: Vector3) -> void:
 	var ln := dir.length()
 	if ln < 0.5:
 		return
-	# Start just off the car (so walls the car brushes against don't vanish
-	# when the camera's fine) and run a touch past the lens.
-	var a := focus + dir / ln * 0.9
+	# Start just off the car and run a touch past the lens. (Oct 31, Rauel's
+	# Clemens house: 0.9 m off the car left a wall the car was right up
+	# against solid between it and the camera. Only what's crossed between
+	# the two fades, so a wall beside the car still stays.)
+	var a := focus + dir / ln * 0.25
 	var b := cam + dir / ln * 0.6
 	var seg := AABB(a, Vector3.ZERO).expand(b).grow(0.3)
 	var seen := {}
