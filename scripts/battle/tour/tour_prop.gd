@@ -134,7 +134,9 @@ func _break(by: Node) -> void:
 			h.fx = "sparks"
 			world.add_child(h)
 			h.global_position = at + Vector3.UP * 0.8
-			get_tree().create_timer(6.0, false).timeout.connect(h.queue_free)
+			# (Nov 1 crash fix: cleanups belong to the node itself, so they
+			# die with it if the level ends first; SceneTree timers outlived it.)
+			h.create_tween().tween_callback(h.queue_free).set_delay(6.0)
 		"steam":
 			var s := Weapons.puffs(Color(0.92, 0.94, 0.96, 0.8), 70, 5.0, 3.0)
 			s.direction = Vector3.UP
@@ -147,8 +149,9 @@ func _break(by: Node) -> void:
 			world.add_child(s)
 			s.global_position = at + Vector3.UP * 2.0
 			s.emitting = true
-			get_tree().create_timer(10.0, false).timeout.connect(func(): s.emitting = false)
-			get_tree().create_timer(16.0, false).timeout.connect(s.queue_free)
+			var tw := s.create_tween()
+			tw.tween_callback(func(): s.emitting = false).set_delay(10.0)
+			tw.tween_callback(s.queue_free).set_delay(6.0)
 		"cans":
 			for k in 12:
 				var can := _piece(Vector3(0.35, 0.6, 0.35), Color.from_hsv(randf(), 0.8, 0.9), at + Vector3(randf_range(-1, 1), 1.0 + randf(), randf_range(-1, 1)))

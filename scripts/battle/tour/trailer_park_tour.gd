@@ -518,8 +518,9 @@ func _great_barbecue(by: Node) -> void:
 	get_parent().add_child(col)
 	col.global_position = at + Vector3.UP * 3.0
 	col.emitting = true
-	get_tree().create_timer(18.0, false).timeout.connect(func(): col.emitting = false)
-	get_tree().create_timer(26.0, false).timeout.connect(col.queue_free)
+	var col_tw := col.create_tween()   # (Nov 1: dies with the smoke, not a SceneTree timer)
+	col_tw.tween_callback(func(): col.emitting = false).set_delay(18.0)
+	col_tw.tween_callback(col.queue_free).set_delay(8.0)
 	_open_tunnel("barbecue")
 	CTTour.find_secret(ID, "great_barbecue")
 	if CTTour.achieve("flame_broiled"):

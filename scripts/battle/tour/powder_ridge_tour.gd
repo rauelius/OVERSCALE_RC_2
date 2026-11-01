@@ -694,8 +694,9 @@ func thaw(by: Node = null) -> void:
 	get_parent().add_child(steam)
 	steam.global_position = at
 	steam.emitting = true
-	get_tree().create_timer(9.0, false).timeout.connect(func(): steam.emitting = false)
-	get_tree().create_timer(14.0, false).timeout.connect(steam.queue_free)
+	var steam_tw := steam.create_tween()   # (Nov 1: dies with the steam, not a SceneTree timer)
+	steam_tw.tween_callback(func(): steam.emitting = false).set_delay(9.0)
+	steam_tw.tween_callback(steam.queue_free).set_delay(5.0)
 	var go: Array = []
 	for p in ice:
 		if bool(p.get("thaw")) and int(p.get("state")) == 0:

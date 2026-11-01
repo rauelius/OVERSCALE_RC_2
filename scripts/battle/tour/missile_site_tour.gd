@@ -744,7 +744,8 @@ func _impact() -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
 		var at := IMPACT + Vector3(cos(a) * 8.0, 1.0 + k, sin(a) * 11.0)
-		get_tree().create_timer(0.1 + k * 0.12, false).timeout.connect(func(): BattleFX.boom(world, at, 9.0, Color(1.0, 0.55, 0.15)))
+		# (Nov 1: on the level's own clock, so it can't go off after the level's gone.)
+		world.create_tween().tween_callback(func(): BattleFX.boom(world, at, 9.0, Color(1.0, 0.55, 0.15))).set_delay(0.1 + k * 0.12)
 	VFX.flash(world, IMPACT + Vector3.UP * 6.0, 34.0, Color(1.0, 0.9, 0.7), 0.5)
 	VFX.ring(world, IMPACT, "heavy", 60.0, 1.0)
 	Weapons.play_at(world, IMPACT, "sonic_boom", 6.0)
@@ -767,8 +768,9 @@ func _impact() -> void:
 	world.add_child(flames)
 	flames.global_position = Vector3(22, -4.0, -17)
 	flames.emitting = true
-	get_tree().create_timer(8.0, false).timeout.connect(func(): flames.emitting = false)
-	get_tree().create_timer(10.0, false).timeout.connect(flames.queue_free)
+	var flames_tw := flames.create_tween()   # (Nov 1: dies with the flames, not a SceneTree timer)
+	flames_tw.tween_callback(func(): flames.emitting = false).set_delay(8.0)
+	flames_tw.tween_callback(flames.queue_free).set_delay(2.0)
 	if by == director.mgr.player and CTTour.achieve("going_ballistic"):
 		director.toast("ACHIEVEMENT: GOING BALLISTIC", "the missile's down: a new way into the tunnels")
 	else:

@@ -448,8 +448,9 @@ func _rumble(seconds: float) -> void:
 	get_parent().add_child(dust)
 	dust.global_position = Vector3(0, 0.3, 0)
 	dust.emitting = true
-	get_tree().create_timer(seconds, false).timeout.connect(func(): dust.emitting = false)
-	get_tree().create_timer(seconds + 3.0, false).timeout.connect(dust.queue_free)
+	var dust_tw := dust.create_tween()   # (Nov 1: dies with the dust, not a SceneTree timer)
+	dust_tw.tween_callback(func(): dust.emitting = false).set_delay(seconds)
+	dust_tw.tween_callback(dust.queue_free).set_delay(3.0)
 	Weapons.play_at(get_parent(), Vector3(0, 2, 0), "rumble", 4.0)
 
 
@@ -462,8 +463,9 @@ func _dust() -> void:
 	get_parent().add_child(dust)
 	dust.global_position = FALL_D * 30.0 + Vector3.UP
 	dust.emitting = true
-	get_tree().create_timer(2.5, false).timeout.connect(func(): dust.emitting = false)
-	get_tree().create_timer(6.0, false).timeout.connect(dust.queue_free)
+	var dust_tw := dust.create_tween()   # (Nov 1: dies with the dust)
+	dust_tw.tween_callback(func(): dust.emitting = false).set_delay(2.5)
+	dust_tw.tween_callback(dust.queue_free).set_delay(3.5)
 
 
 ## Opens a set of route points to the AI (the arch, the fallen shaft).
@@ -566,8 +568,9 @@ func _spray(at: Vector3, seconds: float) -> void:
 	get_parent().add_child(s)
 	s.global_position = at
 	s.emitting = true
-	get_tree().create_timer(seconds, false).timeout.connect(func(): s.emitting = false)
-	get_tree().create_timer(seconds + 1.5, false).timeout.connect(s.queue_free)
+	var s_tw := s.create_tween()   # (Nov 1: dies with the puff)
+	s_tw.tween_callback(func(): s.emitting = false).set_delay(seconds)
+	s_tw.tween_callback(s.queue_free).set_delay(1.5)
 
 
 # ------------------------------------------------------------ the rest of the park
