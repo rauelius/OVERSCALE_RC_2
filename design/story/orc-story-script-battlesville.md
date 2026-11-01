@@ -1,0 +1,741 @@
+# Overscale RC: BattlesVille Story Mode script
+
+Same rules and format as `claude/orc-story-script.md`: one still per scene, lines as
+`SPEAKER (mood): line`, 110 characters at most, drafts until Rauel approves them.
+
+**How it plays.** Story Mode is the Connecticut Tour as it is in the game, with story panels
+added before and after it. The tour's own voiced lines and boss lines stay as they are
+(Rauel, Oct 31). The prize is Shen's chair: one year at the head of El Viento Technics.
+
+1. **Shared opening:** `bv_open_01` to `03`, Shen and Eliza announce the tournament.
+2. **Driver opening:** `bv_<id>_01` (and `_02`): why they enter, and what they'd do with Technics.
+3. The eight levels, as in the game.
+4. **Shared:** `bv_shen_final`, Shen holding out the keys. One still, reused for every driver,
+   under the game's existing voiced lines (`shen_ending_01` to `03`). No new lines.
+5. The game's ending as it is: Lord Shen takes over and drives off with the winner's car.
+6. **Driver epilogue:** `bv_end_<id>_01` to `03`: how their year at Technics goes.
+
+## Status
+
+| Part | Scenes | Status |
+|---|---|---|
+| Shared opening | bv_open_01 to 03 | draft |
+| Shared keys still | bv_shen_final | draft (no new lines) |
+| Chase | bv_chase_01 · bv_end_chase_01 to 03 | format approved (Oct 31) |
+| Amelia, Tabitha, Noah, Tyrone, Anthony, Vincenzo | bv_<id>_01 · bv_end_<id>_01 to 03 | draft |
+| Samantha, Olivia, Casandra, Wilson, Snakes, St. Germain | bv_<id>_01 · bv_end_<id>_01 to 03 | draft |
+| Shen, Eliza, T-Henny, Vice Dean, Lucius & Jozi | bv_<id>_01 · bv_end_<id>_01 to 03 | draft |
+
+---
+
+## Shared opening
+
+### bv_open_01: The prize
+- **When it plays:** story opening, scene 1
+- **The still:** Shen on a giant screen above a wrecked mall-rooftop arena, arms wide, armored RC cars below.
+- **Status:** draft
+- **Lines:**
+  - SHEN (happy): Connecticut! My brothers are racing toy cars around the state. Adorable.
+  - SHEN (smug): I'm offering something better. BattlesVille. Eight arenas. Armored RC cars. Very few rules.
+  - SHEN (talking): The prize? My chair. One year at the head of El Viento Technics.
+  - SHEN (laughing): Every server. Every satellite. Every studio. The keys to the whole kingdom.
+
+### bv_open_02: The enforcer
+- **When it plays:** story opening, scene 2
+- **The still:** Eliza beside Shen with a giant iced coffee, leaning on Mr. Lumpy.
+- **Status:** draft
+- **Lines:**
+  - ELIZA (smug): And if you think you'll just stroll through, meet me. Eliza Viento.
+  - SHEN (talking): My sister handles... complaints.
+  - ELIZA (happy): Shen's paying me in donuts to help. Beating you is just a bonus.
+
+### bv_open_03: Bring your best
+- **When it plays:** story opening, scene 3 (last), then the driver opening
+- **The still:** Shen alone, smiling, with a much darker shadow of himself stretched across the wall behind him.
+- **Status:** draft
+- **Lines:**
+  - SHEN (smug): Sign-ups are open. Bring your best car.
+  - SHEN (laughing): You may not get it back.
+
+---
+
+## Shared keys still
+
+### bv_shen_final: The keys
+- **When it plays:** after the Level 8 boss, before the game's ending; reused for every driver
+- **The still:** Shen at the Lord Hightmein Museum, a little scorched, holding out a ring of golden keys to the viewer.
+- **Status:** draft (plays under the game's voiced lines; no new lines)
+
+---
+
+## Chase
+
+### bv_chase_01: Fix the industry
+- **When it plays:** driver opening (Chase), only scene
+- **The still:** Chase at his stream desk pointing at Shen's announcement on the monitor, Amelia in her bee costume looking worried behind him.
+- **Status:** draft
+- **Lines:**
+  - CHASE (talking): Shen's giving away El Viento Technics for a year. The company behind half the games I complain about.
+  - CHASE (smug): One year. No microtransactions. No twenty-dollar hats. I'd fix the whole industry.
+  - AMELIA (worried): Chase. It's a car-combat tournament. With missiles.
+  - CHASE (happy): For gamers everywhere, Ames.
+
+### bv_end_chase_01: Day one
+- **When it plays:** epilogue (Chase wins), scene 1
+- **The still:** Chase behind Shen's enormous desk in the El Viento Technics tower, feet up, triumphant.
+- **Status:** draft
+- **Lines:**
+  - CHASE (happy): Day one as boss. Every game ships finished. Every hat is free.
+  - CHASE (worried): Lord Shen still has my car, though. ...Worth it.
+
+### bv_end_chase_02: Still mad
+- **When it plays:** epilogue, scene 2
+- **The still:** Chase buried in a flood of angry fan mail on every screen in the office.
+- **Status:** draft
+- **Lines:**
+  - CHASE (worried): Why is everybody still mad?! The hats are FREE!
+  - CHASE (defeat): ...They want them in a different color.
+
+### bv_end_chase_03: Review
+- **When it plays:** epilogue, scene 3 (last)
+- **The still:** Chase back at his own stream desk a year later, ranting into the mic.
+- **Status:** draft
+- **Lines:**
+  - CHASE (angry): Chat, today we review the worst CEO in gaming history.
+  - CHASE (defeat): Me. It's me.
+
+---
+
+## Amelia
+
+### bv_amelia_01: Delete them all
+- **When it plays:** driver opening (Amelia), only scene
+- **The still:** Amelia in her bee costume, horrified at a monitor showing her teenage self with antennae and finger guns.
+- **Status:** draft
+- **Lines:**
+  - AMELIA (worried): Technics owns the servers. The servers have my old review videos. From when I was fourteen.
+  - AMELIA (defeat): Finger guns, Chase. So many finger guns.
+  - AMELIA (angry): One year with the keys, and they are GONE. That's gotta sting.
+
+### bv_end_amelia_01: One button
+- **When it plays:** epilogue (Amelia wins), scene 1
+- **The still:** Amelia at Shen's huge desk, her finger over a giant red button.
+- **Status:** draft
+- **Lines:**
+  - AMELIA (happy): Day one. One button. Goodbye forever, teenage me.
+  - AMELIA (worried): ...And goodbye, Bee Mobile. Lord Shen still has it.
+
+### bv_end_amelia_02: Trending
+- **When it plays:** epilogue (Amelia wins), scene 2
+- **The still:** Every screen in the office showing her old videos, with Chase laughing beside her.
+- **Status:** draft
+- **Lines:**
+  - CHASE (laughing): Ames. Deleting them made everybody go looking. They're trending in forty countries.
+  - AMELIA (defeat): No. No, no, no.
+
+### bv_end_amelia_03: Fine
+- **When it plays:** epilogue (Amelia wins), scene 3 (last)
+- **The still:** Amelia streaming in her costume, doing finger guns, her chat exploding with hearts.
+- **Status:** draft
+- **Lines:**
+  - AMELIA (smug): Fine. You want finger guns? You get finger guns.
+  - AMELIA (laughing): That's gotta sting!
+
+---
+
+## Tabitha
+
+### bv_tabitha_01: Inside the house
+- **When it plays:** driver opening (Tabitha), only scene
+- **The still:** Tabitha at Summers Brew with her arms crossed, Shen's announcement on her phone, Chase and Amelia excited at a table behind her.
+- **Status:** draft
+- **Lines:**
+  - TABITHA (normal): Those two signed up for a missile tournament. Of course they did.
+  - TABITHA (talking): Shen's handing out the keys to Technics. Every server. Every secret.
+  - TABITHA (smug): One year inside the Vientos' house. I'd finally find out what they're hiding.
+  - TABITHA (normal): Fine. I'm in. Somebody has to drive the cast-iron brick.
+
+### bv_end_tabitha_01: Every locked door
+- **When it plays:** epilogue (Tabitha wins), scene 1
+- **The still:** Tabitha in Technics' giant server vault with a flashlight, opening a locked cabinet.
+- **Status:** draft
+- **Lines:**
+  - TABITHA (normal): Lord Shen took my car. Fine. I've got the keys to every locked door in this building.
+  - TABITHA (smug): Let's see those secrets.
+
+### bv_end_tabitha_02: The secret
+- **When it plays:** epilogue (Tabitha wins), scene 2
+- **The still:** Tabitha buried in a mountain of paper receipts.
+- **Status:** draft
+- **Lines:**
+  - TABITHA (worried): Forty thousand pages. All donut receipts. All Eliza.
+  - TABITHA (defeat): The biggest secret at El Viento Technics is a sugar habit.
+
+### bv_end_tabitha_03: Better than I thought
+- **When it plays:** epilogue (Tabitha wins), scene 3 (last)
+- **The still:** Tabitha back behind the Summers Brew counter a year later, Winona beside her.
+- **Status:** draft
+- **Lines:**
+  - WINONA (happy): So? Are the Vientos as bad as you thought?
+  - TABITHA (normal): Didn't find a thing. So they're hiding it better than I thought.
+
+---
+
+## Noah
+
+### bv_noah_01: Every studio
+- **When it plays:** driver opening (Noah), only scene
+- **The still:** Noah in his birthday-clown outfit at a kids' party, staring at Shen's announcement on his phone.
+- **Status:** draft
+- **Lines:**
+  - NOAH (happy): Every studio? Shen's giving away EVERY studio?
+  - NOAH (talking): Twelve auditions. Twelve rejections. You know who'd cast me? Me. If I owned the studio.
+  - NOAH (laughing): Sorry, kids. The clown has a tournament to win.
+
+### bv_end_noah_01: The musical
+- **When it plays:** epilogue (Noah wins), scene 1
+- **The still:** Noah in a director's chair on a huge stage, holding a megaphone.
+- **Status:** draft
+- **Lines:**
+  - NOAH (happy): Day one as boss. First order of business: a musical. Starring me. Directed by me.
+  - NOAH (worried): Lord Shen drove off with my car. Who needs a car when you've got a stage?
+
+### bv_end_noah_02: Opening night
+- **When it plays:** epilogue (Noah wins), scene 2
+- **The still:** Opening night: the set collapsing around Noah as he sings in a spotlight.
+- **Status:** draft
+- **Lines:**
+  - NOAH (hit): The set fell over. The orchestra quit. The lights are on fire.
+  - NOAH (happy): ...But listen to that high note!
+
+### bv_end_noah_03: Big brother
+- **When it plays:** epilogue (Noah wins), scene 3 (last)
+- **The still:** Amelia in the front row, crying and clapping.
+- **Status:** draft
+- **Lines:**
+  - AMELIA (happy): Noah... you can really sing. Like, REALLY sing.
+  - NOAH (laughing): Told you, sis. Big brother's back!
+
+---
+
+## Tyrone
+
+### bv_tyrone_01: Sum Racers
+- **When it plays:** driver opening (Tyrone), only scene
+- **The still:** Tyrone with a stack of math flash cards and his RC car, watching Shen's announcement.
+- **Status:** draft
+- **Lines:**
+  - TYRONE (happy): Technics makes games. The biggest games in the world.
+  - TYRONE (talking): What if one of them taught math? Kids would learn without even knowing it!
+  - TYRONE (worried): ...Me included, honestly.
+  - TYRONE (laughing): For the Wilson Fund! Let's go!
+
+### bv_end_tyrone_01: Day one
+- **When it plays:** epilogue (Tyrone wins), scene 1
+- **The still:** Tyrone presenting a colorful math racing game on a giant screen to a room of excited kids.
+- **Status:** draft
+- **Lines:**
+  - TYRONE (happy): Day one. Our first game: Sum Racers. Solve the problem, and your car goes faster!
+  - TYRONE (worried): Lord Shen still has my car. That's okay. Now I've got a million little ones.
+
+### bv_end_tyrone_02: A hit
+- **When it plays:** epilogue (Tyrone wins), scene 2
+- **The still:** Kids everywhere playing the game; charts going up on the office screens.
+- **Status:** draft
+- **Lines:**
+  - TYRONE (laughing): Ten million kids playing! Math scores are up all over the country!
+
+### bv_end_tyrone_03: Level one
+- **When it plays:** epilogue (Tyrone wins), scene 3 (last)
+- **The still:** Tyrone alone at night, stuck on the game's first level, sweating.
+- **Status:** draft
+- **Lines:**
+  - TYRONE (worried): Level one. Seven plus eight.
+  - TYRONE (defeat): ...I'm gonna need a minute.
+
+---
+
+## Anthony
+
+### bv_anthony_01: It's on
+- **When it plays:** driver opening (Anthony), only scene
+- **The still:** Anthony in his garage, wrench in hand, glaring at Shen's broadcast on the TV.
+- **Status:** draft
+- **Lines:**
+  - ANTHONY (angry): Shen's tournament is going after our race? My little brother? Oh, it's ON.
+  - ANTHONY (talking): I win, I get his chair for a year. Every lab, every server, every engineer.
+  - ANTHONY (laughing): And I'm turning the whole place into a garage.
+
+### bv_end_anthony_01: Servers out
+- **When it plays:** epilogue (Anthony wins), scene 1
+- **The still:** The Technics tower full of car lifts and engines, servers stacked like tires.
+- **Status:** draft
+- **Lines:**
+  - ANTHONY (happy): Day one! Servers out, car lifts in! Who needs a cloud when you've got a V8?
+
+### bv_end_anthony_02: Theft-proof
+- **When it plays:** epilogue (Anthony wins), scene 2
+- **The still:** Anthony and a crowd of engineers around an RC car covered in padlocks inside a cage.
+- **Status:** draft
+- **Lines:**
+  - ANTHONY (angry): Lord Shen took my car. So every Technics engineer is on one project now.
+  - ANTHONY (smug): The most theft-proof RC car ever built. Forty locks. A cage. A guard dog.
+
+### bv_end_anthony_03: Welcome back
+- **When it plays:** epilogue (Anthony wins), scene 3 (last)
+- **The still:** A year later: Shen walking into his old office, now a greasy garage, horrified.
+- **Status:** draft
+- **Lines:**
+  - SHEN (worried): Anthony. Where are my servers?
+  - ANTHONY (laughing): Holding up a hot rod. Welcome back, little brother.
+
+---
+
+## Vincenzo
+
+### bv_vincenzo_01: The chair
+- **When it plays:** driver opening (Vincenzo), only scene
+- **The still:** Vincenzo in his VIM office staring at Shen's announcement, Grey beside him.
+- **Status:** draft
+- **Lines:**
+  - VINCENZO (smug): Shen's chair. The one Father gave him instead of me.
+  - GREY (worried): You're hosting a race this month. And now a combat tournament too?
+  - VINCENZO (talking): One year at Technics, Grey. Every platform VIM runs on would be mine.
+  - VINCENZO (happy): The Goldenboy takes what's his.
+
+### bv_end_vincenzo_01: Finally
+- **When it plays:** epilogue (Vincenzo wins), scene 1
+- **The still:** Vincenzo finally sitting in Shen's giant chair, arms wide.
+- **Status:** draft
+- **Lines:**
+  - VINCENZO (happy): Finally. The chair. The tower. The kingdom.
+  - VINCENZO (worried): ...Lord Shen still has my car. Grey, make a note.
+
+### bv_end_vincenzo_02: Three a.m.
+- **When it plays:** epilogue (Vincenzo wins), scene 2
+- **The still:** Vincenzo buried under paperwork and ringing phones at three in the morning.
+- **Status:** draft
+- **Lines:**
+  - VINCENZO (defeat): Four hundred meetings. Two thousand emails. Shen does this EVERY day?
+  - GREY (normal): Pretty good. ...You have eleven more months.
+
+### bv_end_vincenzo_03: Keep it
+- **When it plays:** epilogue (Vincenzo wins), scene 3 (last)
+- **The still:** A year later: Vincenzo relaxed back in his own VIM office, Shen on the screen.
+- **Status:** draft
+- **Lines:**
+  - SHEN (smug): So, brother? Still want my chair?
+  - VINCENZO (laughing): Keep it. Mine's more comfortable.
+
+---
+
+## Samantha
+
+### bv_samantha_01: Again
+- **When it plays:** driver opening (Samantha), only scene
+- **The still:** Samantha at a volleyball court, Shen's announcement on her phone.
+- **Status:** draft
+- **Lines:**
+  - SAMANTHA (laughing): Chase and Vincenzo signed up for BattlesVille? Of course they did.
+  - SAMANTHA (smug): I beat them at racing. Might as well beat them with missiles.
+  - SAMANTHA (happy): And a year running Technics? Every streaming platform. All sports, all day!
+
+### bv_end_samantha_01: Drills
+- **When it plays:** epilogue (Samantha wins), scene 1
+- **The still:** Samantha with a whistle, leading the whole Technics staff through morning drills in the lobby.
+- **Status:** draft
+- **Lines:**
+  - SAMANTHA (happy): Day one! Everybody up! Laps around the server room before your first meeting!
+  - SAMANTHA (worried): Lord Shen took my car. I've still got my legs. Let's MOVE, people!
+
+### bv_end_samantha_02: Fittest company
+- **When it plays:** epilogue (Samantha wins), scene 2
+- **The still:** The office with treadmill desks and a volleyball net strung between the cubicles.
+- **Status:** draft
+- **Lines:**
+  - SAMANTHA (laughing): Treadmill desks. Volleyball at lunch. Fittest tech company on Earth!
+
+### bv_end_samantha_03: Drop and give me twenty
+- **When it plays:** epilogue (Samantha wins), scene 3 (last)
+- **The still:** A year later: Shen back in his tower, out of breath, as his staff do pushups in the hallway.
+- **Status:** draft
+- **Lines:**
+  - SHEN (defeat): Why is my staff doing pushups in the hallway?
+  - SAMANTHA (smug): Drop and give me twenty, boss. You're in charge again.
+
+---
+
+## Olivia
+
+### bv_olivia_01: Computer time
+- **When it plays:** driver opening (Olivia), only scene
+- **The still:** Olivia cleaning her glasses in her lab, Shen's announcement on the big screen.
+- **Status:** draft
+- **Lines:**
+  - OLIVIA (normal): One year with every supercomputer at Technics. A decade of research in twelve months.
+  - OLIVIA (smug): The prize is wasted on the others. They'd use it to play games.
+  - OLIVIA (talking): Wake up the Cresponium car. We're going to war over computer time.
+
+### bv_end_olivia_01: Cresponium
+- **When it plays:** epilogue (Olivia wins), scene 1
+- **The still:** Olivia in Technics' server hall, plugging glowing Cresponium cells into the racks.
+- **Status:** draft
+- **Lines:**
+  - OLIVIA (happy): Day one. Every server, running on Cresponium. Efficiency up four thousand percent.
+  - OLIVIA (normal): Lord Shen took my car. I'll build another. Faster.
+
+### bv_end_olivia_02: Visible from orbit
+- **When it plays:** epilogue (Olivia wins), scene 2
+- **The still:** The Technics tower glowing so bright it lights up the night sky over Connecticut.
+- **Status:** draft
+- **Lines:**
+  - OLIVIA (worried): The building is glowing. Visible from orbit, apparently.
+  - ERNESTO (angry): Olivia. Why can I read in the dark by the light of Shen's tower?
+
+### bv_end_olivia_03: The fine print
+- **When it plays:** epilogue (Olivia wins), scene 3 (last)
+- **The still:** A year later: Olivia handing Shen the keys, the tower still faintly glowing.
+- **Status:** draft
+- **Lines:**
+  - SHEN (worried): Is my building... humming?
+  - OLIVIA (smug): It'll stop in about forty years. Read the fine print.
+
+---
+
+## Casandra
+
+### bv_casandra_01: My people
+- **When it plays:** driver opening (Casandra), only scene
+- **The still:** Casandra on her throne with Jeff and her cryptids around her, Shen's broadcast on an old TV.
+- **Status:** draft
+- **Lines:**
+  - CASANDRA (normal): Technics' servers watch everything. Including my people.
+  - CASANDRA (angry): One year with the keys, and every file on us disappears.
+  - JEFF (happy): And we get to blow stuff up?
+  - CASANDRA (smug): And we get to blow stuff up.
+
+### bv_end_casandra_01: Gone
+- **When it plays:** epilogue (Casandra wins), scene 1
+- **The still:** Casandra at Shen's desk, Jeff beside her deleting files.
+- **Status:** draft
+- **Lines:**
+  - CASANDRA (smug): Day one. Every file on my people. Gone.
+  - CASANDRA (angry): Lord Shen stole my car. Mr. E is going to be unbearable about it.
+
+### bv_end_casandra_02: New hires
+- **When it plays:** epilogue (Casandra wins), scene 2
+- **The still:** The Technics office staffed by her people: a bigfoot at the front desk, dogmen in IT.
+- **Status:** draft
+- **Lines:**
+  - JEFF (happy): Bigfoot runs the front desk now. Dogmen in IT. Best hires this company ever made.
+  - CASANDRA (happy): Nobody in this building has ever been on time before.
+
+### bv_end_casandra_03: No death ray
+- **When it plays:** epilogue (Casandra wins), scene 3 (last)
+- **The still:** A year later: Mr. E inspecting the office in a cloud of vape smoke, unimpressed.
+- **Status:** draft
+- **Lines:**
+  - MR. E (normal): You ran a tech company for a year and didn't build ONE death ray?
+  - CASANDRA (angry): It's a software company, E.
+  - MR. E (defeat): Bing Bang Wahzoom. What a waste.
+
+---
+
+## Wilson
+
+### bv_wilson_01: Five billion
+- **When it plays:** driver opening (Wilson), only scene
+- **The still:** Wilson by his van at the river, reading Shen's flyer.
+- **Status:** draft
+- **Lines:**
+  - WILSON (talking): A year running a tech company. I turned a lemonade stand into an empire at nine.
+  - WILSON (smug): Give me Technics, and I'll make it five billion in three weeks.
+  - WILSON (worried): I just need batteries. Again.
+
+### bv_end_wilson_01: As promised
+- **When it plays:** epilogue (Wilson wins), scene 1
+- **The still:** Wilson at Shen's desk, surrounded by charts going straight up.
+- **Status:** draft
+- **Lines:**
+  - WILSON (smug): Week three. Five billion dollars. As promised.
+  - WILSON (normal): Lord Shen took my car. I bought forty more. I'll sell them at a profit.
+
+### bv_end_wilson_02: The view
+- **When it plays:** epilogue (Wilson wins), scene 2
+- **The still:** Wilson at the tower window, looking at the river far below, wistful.
+- **Status:** draft
+- **Lines:**
+  - WILSON (worried): All this money, and I keep thinking about the van.
+
+### bv_end_wilson_03: A choice
+- **When it plays:** epilogue (Wilson wins), scene 3 (last)
+- **The still:** A year later: Wilson back at his van by the river, fishing, happy.
+- **Status:** draft
+- **Lines:**
+  - WILSON (happy): Turns out I don't hate real life. I hated not having a choice.
+
+---
+
+## Snakes
+
+### bv_snakes_01: The floors in that tower
+- **When it plays:** driver opening (Snakes), only scene
+- **The still:** Snakes mopping a floor beneath a TV showing Shen's announcement.
+- **Status:** draft
+- **Lines:**
+  - SNAKES (normal): A wasp once offered a spider the keys to his nest. The spider said yes.
+  - SNAKES (smug): Lovely story. Very messy ending.
+  - SNAKES (talking): I'm not a janitor. ...But I'd like to see the floors in that tower.
+
+### bv_end_snakes_01: Chief Executive
+- **When it plays:** epilogue (Snakes wins), scene 1
+- **The still:** Snakes in a suit jacket over his janitor's jumpsuit at Shen's desk, his mop leaning on it.
+- **Status:** draft
+- **Lines:**
+  - SNAKES (smug): Day one. Chief Executive Janitor. I'm not a janitor.
+  - SNAKES (normal): Lord Shen took my truck. He'll bring it back. They always come back.
+
+### bv_end_snakes_02: Three hundred floors
+- **When it plays:** epilogue (Snakes wins), scene 2
+- **The still:** Snakes mopping the tower at night, every floor gleaming.
+- **Status:** draft
+- **Lines:**
+  - SNAKES (happy): Three hundred floors. You could see your soul in every one of them.
+
+### bv_end_snakes_03: They always come back
+- **When it plays:** epilogue (Snakes wins), scene 3 (last)
+- **The still:** A year later: Shen back in a spotless tower as Snakes walks out with his mop and his truck.
+- **Status:** draft
+- **Lines:**
+  - SHEN (worried): My building is... spotless. And is that your truck?
+  - SNAKES (smug): Told you. They always come back.
+
+---
+
+## St. Germain
+
+### bv_stgermain_01: Nobody in the chair
+- **When it plays:** driver opening (St. Germain), only scene
+- **The still:** St. Germain watching Shen's announcement from the shadows.
+- **Status:** draft
+- **Lines:**
+  - ST. GERMAIN (normal): A chair, offered as a prize. How very human.
+  - ST. GERMAIN (talking): I don't want to rule anything. But I'd like to see what a company does when nobody does.
+  - ST. GERMAIN (smug): Let's find out.
+
+### bv_end_stgermain_01: No decisions
+- **When it plays:** epilogue (St. Germain wins), scene 1
+- **The still:** St. Germain in Shen's office reading a book, the keys untouched on the desk.
+- **Status:** draft
+- **Lines:**
+  - ST. GERMAIN (normal): Day one. My first decision as head of Technics: I'll make no decisions.
+  - ST. GERMAIN (smug): Lord Shen has my car. A fair trade for a lesson he'll learn later.
+
+### bv_end_stgermain_02: Left alone
+- **When it plays:** epilogue (St. Germain wins), scene 2
+- **The still:** The staff working happily on their own, charts rising.
+- **Status:** draft
+- **Lines:**
+  - ST. GERMAIN (happy): Left alone, they teach each other. They always could.
+
+### bv_end_stgermain_03: A note
+- **When it plays:** epilogue (St. Germain wins), scene 3 (last)
+- **The still:** A year later: the office empty except for the keys and a note on the desk; Shen picking them up.
+- **Status:** draft
+- **Lines:**
+  - SHEN (worried): He was here a whole year? Nobody ever saw him.
+  - SHEN (normal): Best year this company ever had. ...I hate that.
+
+---
+
+## Shen
+
+### bv_shen_01: The host can play
+- **When it plays:** driver opening (Shen), only scene
+- **The still:** Shen in the BattlesVille control room putting on a racing helmet while Eliza stares.
+- **Status:** draft
+- **Lines:**
+  - ELIZA (worried): You're entering your own tournament?
+  - SHEN (happy): I'm the host, Eliza. I never said the host couldn't play.
+  - SHEN (smug): And if I win, I keep my chair. Nobody else touches my kingdom.
+
+### bv_end_shen_01: My own chair
+- **When it plays:** epilogue (Shen wins), scene 1
+- **The still:** Shen at his own desk, holding his own keys, confused.
+- **Status:** draft
+- **Lines:**
+  - SHEN (happy): I won my own tournament. The prize is my own chair. Which I already had.
+  - SHEN (worried): And Lord Shen drove off with my car. Which is also me.
+
+### bv_end_shen_02: The reflection
+- **When it plays:** epilogue (Shen wins), scene 2
+- **The still:** Shen arguing with his darker reflection in the office window at night.
+- **Status:** draft
+- **Lines:**
+  - SHEN (angry): Give me back my car!
+  - LORD SHEN (smug): Lord Shen keeps what he likes.
+
+### bv_end_shen_03: Next year
+- **When it plays:** epilogue (Shen wins), scene 3 (last)
+- **The still:** Shen planning a bigger tournament on a whiteboard.
+- **Status:** draft
+- **Lines:**
+  - SHEN (laughing): Fine. Next year, a bigger tournament. And this time, I'm hiding my car.
+
+- **Note:** LORD SHEN uses the Lord Shen boss face, as in the tour.
+
+---
+
+## Eliza
+
+### bv_eliza_01: A promotion
+- **When it plays:** driver opening (Eliza), only scene
+- **The still:** Eliza in Shen's control room eating a donut, eyeing his empty chair.
+- **Status:** draft
+- **Lines:**
+  - ELIZA (smug): Shen pays me in donuts to help. But if I win, I get his whole chair.
+  - ELIZA (happy): Every satellite in orbit, pointed at the nearest donut shop.
+  - ELIZA (talking): Mr. Lumpy, darling. Mommy wants a promotion.
+
+### bv_end_eliza_01: Donut drones
+- **When it plays:** epilogue (Eliza wins), scene 1
+- **The still:** Eliza sprawled in Shen's chair as a fleet of drones carries donut boxes past the window.
+- **Status:** draft
+- **Lines:**
+  - ELIZA (happy): Day one. Every Technics drone now delivers donuts. To me.
+  - ELIZA (angry): Lord Shen took Mr. Lumpy! My baby! Send a drone after him. With donuts. As bait.
+
+### bv_end_eliza_02: The map
+- **When it plays:** epilogue (Eliza wins), scene 2
+- **The still:** Eliza before a giant satellite map of Connecticut covered in donut icons.
+- **Status:** draft
+- **Lines:**
+  - ELIZA (smug): Satellites tracking every bakery in the state. Iced cappuccino pipelines next.
+
+### bv_end_eliza_03: Glaze
+- **When it plays:** epilogue (Eliza wins), scene 3 (last)
+- **The still:** A year later: Shen back in an office full of donut boxes, Eliza asleep in his chair.
+- **Status:** draft
+- **Lines:**
+  - SHEN (worried): Eliza. Why does my entire building smell like glaze?
+  - ELIZA (defeat): Five more minutes...
+
+---
+
+## T-Henny
+
+### bv_thenny_01: Main character unlock
+- **When it plays:** driver opening (T-Henny), only scene
+- **The still:** T-Henny posing in front of Shen's announcement, completely hyped.
+- **Status:** draft
+- **Lines:**
+  - T-HENNY (happy): YO, CHAT! Shen's giving away the WHOLE tech kingdom?! That's a MAIN CHARACTER UNLOCK!
+  - T-HENNY (smug): I win, every app gets a pose button. Mandatory aura. No cap.
+  - T-HENNY (laughing): Six-Seven Xpress, LOCK IN! We're cooking BattlesVille, chat!
+
+### bv_end_thenny_01: Pose rule
+- **When it plays:** epilogue (T-Henny wins), scene 1
+- **The still:** T-Henny mid-pose on top of Shen's desk, his new staff staring.
+- **Status:** draft
+- **Lines:**
+  - T-HENNY (happy): Day one as CEO, chat! New company rule: every meeting starts with a pose!
+  - T-HENNY (worried): NAHHH, Lord Shen yoinked the Six-Seven Xpress?! Bro is COOKED... wait, that's me.
+
+### bv_end_thenny_02: Full aura
+- **When it plays:** epilogue (T-Henny wins), scene 2
+- **The still:** The whole office striking his pose at once.
+- **Status:** draft
+- **Lines:**
+  - T-HENNY (laughing): Look at 'em, chat! Five thousand engineers, full aura! ABSOLUTE CINEMA!
+
+### bv_end_thenny_03: Mid
+- **When it plays:** epilogue (T-Henny wins), scene 3 (last)
+- **The still:** A year later: Shen back in his tower, baffled, as his engineers talk like T-Henny.
+- **Status:** draft
+- **Lines:**
+  - SHEN (worried): Why did my lead engineer just call my server plan "mid"?
+  - T-HENNY (smug): 'Cause it was, Shen. Fr fr. Six-seven!
+
+---
+
+## Vice Dean
+
+### bv_vice_dean_01: Every screen
+- **When it plays:** driver opening (Vice Dean), only scene
+- **The still:** The Vice Dean in his top hat and too-small suit, holding Shen's flyer.
+- **Status:** draft
+- **Lines:**
+  - VICE DEAN (angry): Half my students skipped class to enter a missile tournament.
+  - VICE DEAN (smug): Fine. I'll enter too. And when I win, Technics streams one thing to the world.
+  - VICE DEAN (happy): Lincoln Perk. Live. On every screen on Earth.
+
+### bv_end_vice_dean_01: Startup sound
+- **When it plays:** epilogue (Vice Dean wins), scene 1
+- **The still:** The Vice Dean at Shen's desk in his top hat.
+- **Status:** draft
+- **Lines:**
+  - VICE DEAN (happy): Day one. Lincoln Perk is now the startup sound on every Technics device.
+  - VICE DEAN (angry): Lord Shen stole Sliver & Road. He is enrolled in Icelandic Folk Music Theory.
+
+### bv_end_vice_dean_02: Mandatory class
+- **When it plays:** epilogue (Vice Dean wins), scene 2
+- **The still:** Technics engineers packed into a lecture hall while the Vice Dean teaches.
+- **Status:** draft
+- **Lines:**
+  - VICE DEAN (smug): Anyone who wastes my time in a meeting takes Icelandic Folk Music Theory.
+  - VICE DEAN (smug): Today, that's everyone.
+
+### bv_end_vice_dean_03: World tour
+- **When it plays:** epilogue (Vice Dean wins), scene 3 (last)
+- **The still:** A year later: Lincoln Perk on a stadium stage before a huge crowd.
+- **Status:** draft
+- **Lines:**
+  - VICE DEAN (laughing): A world tour! Four score and seven encores!
+
+---
+
+## Lucius & Jozi
+
+### bv_lucius_jozi_01: A remote I can use
+- **When it plays:** driver opening (Lucius & Jozi), only scene
+- **The still:** Lucius and Jozi at home watching Shen's announcement, Jozi looking at her banded hands.
+- **Status:** draft
+- **Lines:**
+  - LUCIUS (smug): Shen's giving away his chair. Wheel-Ball would be on every screen in the world.
+  - JOZI (normal): I want something else. Every engineer at Technics, building one thing.
+  - JOZI (talking): A remote I can use. With my voice.
+  - LUCIUS (happy): Then we win it. For you.
+
+### bv_end_lucius_jozi_01: It listens
+- **When it plays:** epilogue (Lucius & Jozi wins), scene 1
+- **The still:** Lucius and Jozi in the Technics labs as engineers present a sleek voice-controlled remote.
+- **Status:** draft
+- **Lines:**
+  - LUCIUS (worried): Lord Shen took the Silx Strider. ...Fine. We build another.
+  - JOZI (happy): Day one, and they already made it. It listens to me.
+
+### bv_end_lucius_jozi_02: Jozi drives
+- **When it plays:** epilogue (Lucius & Jozi wins), scene 2
+- **The still:** Jozi driving for the first time, RC cars scattering, Lucius clinging to his seat.
+- **Status:** draft
+- **Lines:**
+  - JOZI (laughing): LEFT! No, my left! FASTER!
+  - LUCIUS (hit): Jozi, that was the wall!
+
+### bv_end_lucius_jozi_03: Navigator
+- **When it plays:** epilogue (Lucius & Jozi wins), scene 3 (last)
+- **The still:** A year later: Lucius at the remote again, Jozi navigating beside him, both smiling.
+- **Status:** draft
+- **Lines:**
+  - JOZI (smug): I'm a terrible driver.
+  - LUCIUS (happy): And the best navigator alive.
+  - JOZI (happy): Left in three, babe.
+
+---
+
+## Questions for Rauel
+1. **The format:** an opening (why they enter, what they'd do with Technics), the shared keys
+   still, the game's car-theft ending, then a 3-scene epilogue of their year. OK for all 18?
+2. **Eliza's Level 4 line** ("Shen promised me 400 pounds of donuts if I beat you") stays, as you
+   said. Your Oct 28 note wanted it changed to the donuts-for-helping deal; `bv_open_02` uses the
+   helping version. Fine to have both?

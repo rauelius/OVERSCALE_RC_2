@@ -1,8 +1,9 @@
 extends Control
-## Plays StoryRacing.queue (Oct 31): painted stills with text boxes (the
+## Plays the active story's queue (Oct 31: StoryRacing's, or StoryBattle's
+## for BattlesVille): painted stills with text boxes (the
 ## speaker's face from their reaction art in the line's mood, their name,
 ## the line typed out), and title cards between them (a cup, a boss race,
-## an unlock), some with a choice. Then StoryRacing.next().
+## an unlock), some with a choice. Then the story's next().
 ##   A / Enter / click: the next line (or the whole line at once)
 ##   B / Esc: skip to the next card (the rest of these scenes)
 
@@ -10,6 +11,8 @@ const TYPE_SPEED := 55.0      # characters a second
 const FADE := 0.35
 const BOX := Rect2(40, 640, 1520, 196)
 const FACE := Vector2(300, 208)
+## Faces tinted for a speaker (Lord Shen: Shen's face in purple, as in the tour).
+const TINTS := {"LORD SHEN": Color(0.8, 0.62, 1.0)}
 
 var _items: Array = []
 var _i := -1
@@ -53,11 +56,18 @@ func _ready() -> void:
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_card)
 	_hints = PRUI.hint_bar(self, [PRUI.A + ["Next"], PRUI.B + ["Skip"]])
-	_items = StoryRacing.queue.duplicate()
+	_items = (_story().get("queue") as Array).duplicate()
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track("menu")
 	_next_item()
+
+
+## Whose story is playing: BattlesVille's or Racing's (the same calls).
+func _story() -> Object:
+	if StoryBattle.active:
+		return StoryBattle
+	return StoryRacing
 
 
 func _picture() -> TextureRect:
@@ -76,7 +86,7 @@ func _next_item() -> void:
 		c.queue_free()
 	if _i >= _items.size():
 		set_process_unhandled_input(false)
-		StoryRacing.next()
+		_story().call("next")
 		return
 	var it: Dictionary = _items[_i]
 	if it.has("scene"):
@@ -87,8 +97,8 @@ func _next_item() -> void:
 
 # ------------------------------------------------------------ scenes
 func _play_scene(id: String) -> void:
-	var s := StoryRacing.scene(id)
-	var tex := StoryRacing.still(id)
+	var s: Dictionary = _story().call("scene", id)
+	var tex: Texture2D = _story().call("still", id)
 	if tex != _still.texture:
 		_old.texture = _still.texture
 		_old.modulate.a = 1.0
@@ -121,6 +131,7 @@ func _next_line() -> void:
 		at.atlas = ReactionArt.sheet(mood)
 		at.region = ReactionArt.portrait(did, mood)
 		_face.texture = at
+		_face.modulate = TINTS.get(who, Color.WHITE)
 	var left := FACE.x + 40.0 if did != "" else 28.0
 	_text.position = Vector2(left, 14)
 	_text.size = Vector2(BOX.size.x - left - 28, BOX.size.y - 28)
@@ -196,7 +207,7 @@ func _play_card(it: Dictionary) -> void:
 
 func _choose(token: String) -> void:
 	set_process_unhandled_input(false)
-	StoryRacing.next(token)
+	_story().call("next", token)
 
 
 # ------------------------------------------------------------ input

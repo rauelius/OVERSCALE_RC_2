@@ -1,0 +1,1300 @@
+{
+ "source": "claude/orc-story-script-battlesville.md",
+ "scenes": {
+  "bv_open_01": {
+   "title": "The prize",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "happy",
+     "Connecticut! My brothers are racing toy cars around the state. Adorable."
+    ],
+    [
+     "SHEN",
+     "smug",
+     "I'm offering something better. BattlesVille. Eight arenas. Armored RC cars. Very few rules."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "The prize? My chair. One year at the head of El Viento Technics."
+    ],
+    [
+     "SHEN",
+     "laughing",
+     "Every server. Every satellite. Every studio. The keys to the whole kingdom."
+    ]
+   ]
+  },
+  "bv_open_02": {
+   "title": "The enforcer",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "And if you think you'll just stroll through, meet me. Eliza Viento."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "My sister handles... complaints."
+    ],
+    [
+     "ELIZA",
+     "happy",
+     "Shen's paying me in donuts to help. Beating you is just a bonus."
+    ]
+   ]
+  },
+  "bv_open_03": {
+   "title": "Bring your best",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "smug",
+     "Sign-ups are open. Bring your best car."
+    ],
+    [
+     "SHEN",
+     "laughing",
+     "You may not get it back."
+    ]
+   ]
+  },
+  "bv_shen_final": {
+   "title": "The keys",
+   "status": "draft",
+   "lines": []
+  },
+  "bv_chase_01": {
+   "title": "Fix the industry",
+   "status": "draft",
+   "lines": [
+    [
+     "CHASE",
+     "talking",
+     "Shen's giving away El Viento Technics for a year. The company behind half the games I complain about."
+    ],
+    [
+     "CHASE",
+     "smug",
+     "One year. No microtransactions. No twenty-dollar hats. I'd fix the whole industry."
+    ],
+    [
+     "AMELIA",
+     "worried",
+     "Chase. It's a car-combat tournament. With missiles."
+    ],
+    [
+     "CHASE",
+     "happy",
+     "For gamers everywhere, Ames."
+    ]
+   ]
+  },
+  "bv_end_chase_01": {
+   "title": "Day one",
+   "status": "draft",
+   "lines": [
+    [
+     "CHASE",
+     "happy",
+     "Day one as boss. Every game ships finished. Every hat is free."
+    ],
+    [
+     "CHASE",
+     "worried",
+     "Lord Shen still has my car, though. ...Worth it."
+    ]
+   ]
+  },
+  "bv_end_chase_02": {
+   "title": "Still mad",
+   "status": "draft",
+   "lines": [
+    [
+     "CHASE",
+     "worried",
+     "Why is everybody still mad?! The hats are FREE!"
+    ],
+    [
+     "CHASE",
+     "defeat",
+     "...They want them in a different color."
+    ]
+   ]
+  },
+  "bv_end_chase_03": {
+   "title": "Review",
+   "status": "draft",
+   "lines": [
+    [
+     "CHASE",
+     "angry",
+     "Chat, today we review the worst CEO in gaming history."
+    ],
+    [
+     "CHASE",
+     "defeat",
+     "Me. It's me."
+    ]
+   ]
+  },
+  "bv_amelia_01": {
+   "title": "Delete them all",
+   "status": "draft",
+   "lines": [
+    [
+     "AMELIA",
+     "worried",
+     "Technics owns the servers. The servers have my old review videos. From when I was fourteen."
+    ],
+    [
+     "AMELIA",
+     "defeat",
+     "Finger guns, Chase. So many finger guns."
+    ],
+    [
+     "AMELIA",
+     "angry",
+     "One year with the keys, and they are GONE. That's gotta sting."
+    ]
+   ]
+  },
+  "bv_end_amelia_01": {
+   "title": "One button",
+   "status": "draft",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "Day one. One button. Goodbye forever, teenage me."
+    ],
+    [
+     "AMELIA",
+     "worried",
+     "...And goodbye, Bee Mobile. Lord Shen still has it."
+    ]
+   ]
+  },
+  "bv_end_amelia_02": {
+   "title": "Trending",
+   "status": "draft",
+   "lines": [
+    [
+     "CHASE",
+     "laughing",
+     "Ames. Deleting them made everybody go looking. They're trending in forty countries."
+    ],
+    [
+     "AMELIA",
+     "defeat",
+     "No. No, no, no."
+    ]
+   ]
+  },
+  "bv_end_amelia_03": {
+   "title": "Fine",
+   "status": "draft",
+   "lines": [
+    [
+     "AMELIA",
+     "smug",
+     "Fine. You want finger guns? You get finger guns."
+    ],
+    [
+     "AMELIA",
+     "laughing",
+     "That's gotta sting!"
+    ]
+   ]
+  },
+  "bv_tabitha_01": {
+   "title": "Inside the house",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "normal",
+     "Those two signed up for a missile tournament. Of course they did."
+    ],
+    [
+     "TABITHA",
+     "talking",
+     "Shen's handing out the keys to Technics. Every server. Every secret."
+    ],
+    [
+     "TABITHA",
+     "smug",
+     "One year inside the Vientos' house. I'd finally find out what they're hiding."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "Fine. I'm in. Somebody has to drive the cast-iron brick."
+    ]
+   ]
+  },
+  "bv_end_tabitha_01": {
+   "title": "Every locked door",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "normal",
+     "Lord Shen took my car. Fine. I've got the keys to every locked door in this building."
+    ],
+    [
+     "TABITHA",
+     "smug",
+     "Let's see those secrets."
+    ]
+   ]
+  },
+  "bv_end_tabitha_02": {
+   "title": "The secret",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "worried",
+     "Forty thousand pages. All donut receipts. All Eliza."
+    ],
+    [
+     "TABITHA",
+     "defeat",
+     "The biggest secret at El Viento Technics is a sugar habit."
+    ]
+   ]
+  },
+  "bv_end_tabitha_03": {
+   "title": "Better than I thought",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "happy",
+     "So? Are the Vientos as bad as you thought?"
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "Didn't find a thing. So they're hiding it better than I thought."
+    ]
+   ]
+  },
+  "bv_noah_01": {
+   "title": "Every studio",
+   "status": "draft",
+   "lines": [
+    [
+     "NOAH",
+     "happy",
+     "Every studio? Shen's giving away EVERY studio?"
+    ],
+    [
+     "NOAH",
+     "talking",
+     "Twelve auditions. Twelve rejections. You know who'd cast me? Me. If I owned the studio."
+    ],
+    [
+     "NOAH",
+     "laughing",
+     "Sorry, kids. The clown has a tournament to win."
+    ]
+   ]
+  },
+  "bv_end_noah_01": {
+   "title": "The musical",
+   "status": "draft",
+   "lines": [
+    [
+     "NOAH",
+     "happy",
+     "Day one as boss. First order of business: a musical. Starring me. Directed by me."
+    ],
+    [
+     "NOAH",
+     "worried",
+     "Lord Shen drove off with my car. Who needs a car when you've got a stage?"
+    ]
+   ]
+  },
+  "bv_end_noah_02": {
+   "title": "Opening night",
+   "status": "draft",
+   "lines": [
+    [
+     "NOAH",
+     "hit",
+     "The set fell over. The orchestra quit. The lights are on fire."
+    ],
+    [
+     "NOAH",
+     "happy",
+     "...But listen to that high note!"
+    ]
+   ]
+  },
+  "bv_end_noah_03": {
+   "title": "Big brother",
+   "status": "draft",
+   "lines": [
+    [
+     "AMELIA",
+     "happy",
+     "Noah... you can really sing. Like, REALLY sing."
+    ],
+    [
+     "NOAH",
+     "laughing",
+     "Told you, sis. Big brother's back!"
+    ]
+   ]
+  },
+  "bv_tyrone_01": {
+   "title": "Sum Racers",
+   "status": "draft",
+   "lines": [
+    [
+     "TYRONE",
+     "happy",
+     "Technics makes games. The biggest games in the world."
+    ],
+    [
+     "TYRONE",
+     "talking",
+     "What if one of them taught math? Kids would learn without even knowing it!"
+    ],
+    [
+     "TYRONE",
+     "worried",
+     "...Me included, honestly."
+    ],
+    [
+     "TYRONE",
+     "laughing",
+     "For the Wilson Fund! Let's go!"
+    ]
+   ]
+  },
+  "bv_end_tyrone_01": {
+   "title": "Day one",
+   "status": "draft",
+   "lines": [
+    [
+     "TYRONE",
+     "happy",
+     "Day one. Our first game: Sum Racers. Solve the problem, and your car goes faster!"
+    ],
+    [
+     "TYRONE",
+     "worried",
+     "Lord Shen still has my car. That's okay. Now I've got a million little ones."
+    ]
+   ]
+  },
+  "bv_end_tyrone_02": {
+   "title": "A hit",
+   "status": "draft",
+   "lines": [
+    [
+     "TYRONE",
+     "laughing",
+     "Ten million kids playing! Math scores are up all over the country!"
+    ]
+   ]
+  },
+  "bv_end_tyrone_03": {
+   "title": "Level one",
+   "status": "draft",
+   "lines": [
+    [
+     "TYRONE",
+     "worried",
+     "Level one. Seven plus eight."
+    ],
+    [
+     "TYRONE",
+     "defeat",
+     "...I'm gonna need a minute."
+    ]
+   ]
+  },
+  "bv_anthony_01": {
+   "title": "It's on",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "angry",
+     "Shen's tournament is going after our race? My little brother? Oh, it's ON."
+    ],
+    [
+     "ANTHONY",
+     "talking",
+     "I win, I get his chair for a year. Every lab, every server, every engineer."
+    ],
+    [
+     "ANTHONY",
+     "laughing",
+     "And I'm turning the whole place into a garage."
+    ]
+   ]
+  },
+  "bv_end_anthony_01": {
+   "title": "Servers out",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "happy",
+     "Day one! Servers out, car lifts in! Who needs a cloud when you've got a V8?"
+    ]
+   ]
+  },
+  "bv_end_anthony_02": {
+   "title": "Theft-proof",
+   "status": "draft",
+   "lines": [
+    [
+     "ANTHONY",
+     "angry",
+     "Lord Shen took my car. So every Technics engineer is on one project now."
+    ],
+    [
+     "ANTHONY",
+     "smug",
+     "The most theft-proof RC car ever built. Forty locks. A cage. A guard dog."
+    ]
+   ]
+  },
+  "bv_end_anthony_03": {
+   "title": "Welcome back",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "Anthony. Where are my servers?"
+    ],
+    [
+     "ANTHONY",
+     "laughing",
+     "Holding up a hot rod. Welcome back, little brother."
+    ]
+   ]
+  },
+  "bv_vincenzo_01": {
+   "title": "The chair",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "smug",
+     "Shen's chair. The one Father gave him instead of me."
+    ],
+    [
+     "GREY",
+     "worried",
+     "You're hosting a race this month. And now a combat tournament too?"
+    ],
+    [
+     "VINCENZO",
+     "talking",
+     "One year at Technics, Grey. Every platform VIM runs on would be mine."
+    ],
+    [
+     "VINCENZO",
+     "happy",
+     "The Goldenboy takes what's his."
+    ]
+   ]
+  },
+  "bv_end_vincenzo_01": {
+   "title": "Finally",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "happy",
+     "Finally. The chair. The tower. The kingdom."
+    ],
+    [
+     "VINCENZO",
+     "worried",
+     "...Lord Shen still has my car. Grey, make a note."
+    ]
+   ]
+  },
+  "bv_end_vincenzo_02": {
+   "title": "Three a.m.",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "defeat",
+     "Four hundred meetings. Two thousand emails. Shen does this EVERY day?"
+    ],
+    [
+     "GREY",
+     "normal",
+     "Pretty good. ...You have eleven more months."
+    ]
+   ]
+  },
+  "bv_end_vincenzo_03": {
+   "title": "Keep it",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "smug",
+     "So, brother? Still want my chair?"
+    ],
+    [
+     "VINCENZO",
+     "laughing",
+     "Keep it. Mine's more comfortable."
+    ]
+   ]
+  },
+  "bv_samantha_01": {
+   "title": "Again",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "laughing",
+     "Chase and Vincenzo signed up for BattlesVille? Of course they did."
+    ],
+    [
+     "SAMANTHA",
+     "smug",
+     "I beat them at racing. Might as well beat them with missiles."
+    ],
+    [
+     "SAMANTHA",
+     "happy",
+     "And a year running Technics? Every streaming platform. All sports, all day!"
+    ]
+   ]
+  },
+  "bv_end_samantha_01": {
+   "title": "Drills",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "happy",
+     "Day one! Everybody up! Laps around the server room before your first meeting!"
+    ],
+    [
+     "SAMANTHA",
+     "worried",
+     "Lord Shen took my car. I've still got my legs. Let's MOVE, people!"
+    ]
+   ]
+  },
+  "bv_end_samantha_02": {
+   "title": "Fittest company",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "laughing",
+     "Treadmill desks. Volleyball at lunch. Fittest tech company on Earth!"
+    ]
+   ]
+  },
+  "bv_end_samantha_03": {
+   "title": "Drop and give me twenty",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "defeat",
+     "Why is my staff doing pushups in the hallway?"
+    ],
+    [
+     "SAMANTHA",
+     "smug",
+     "Drop and give me twenty, boss. You're in charge again."
+    ]
+   ]
+  },
+  "bv_olivia_01": {
+   "title": "Computer time",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "normal",
+     "One year with every supercomputer at Technics. A decade of research in twelve months."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "The prize is wasted on the others. They'd use it to play games."
+    ],
+    [
+     "OLIVIA",
+     "talking",
+     "Wake up the Cresponium car. We're going to war over computer time."
+    ]
+   ]
+  },
+  "bv_end_olivia_01": {
+   "title": "Cresponium",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "happy",
+     "Day one. Every server, running on Cresponium. Efficiency up four thousand percent."
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "Lord Shen took my car. I'll build another. Faster."
+    ]
+   ]
+  },
+  "bv_end_olivia_02": {
+   "title": "Visible from orbit",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "worried",
+     "The building is glowing. Visible from orbit, apparently."
+    ],
+    [
+     "ERNESTO",
+     "angry",
+     "Olivia. Why can I read in the dark by the light of Shen's tower?"
+    ]
+   ]
+  },
+  "bv_end_olivia_03": {
+   "title": "The fine print",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "Is my building... humming?"
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "It'll stop in about forty years. Read the fine print."
+    ]
+   ]
+  },
+  "bv_casandra_01": {
+   "title": "My people",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "normal",
+     "Technics' servers watch everything. Including my people."
+    ],
+    [
+     "CASANDRA",
+     "angry",
+     "One year with the keys, and every file on us disappears."
+    ],
+    [
+     "JEFF",
+     "happy",
+     "And we get to blow stuff up?"
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "And we get to blow stuff up."
+    ]
+   ]
+  },
+  "bv_end_casandra_01": {
+   "title": "Gone",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "smug",
+     "Day one. Every file on my people. Gone."
+    ],
+    [
+     "CASANDRA",
+     "angry",
+     "Lord Shen stole my car. Mr. E is going to be unbearable about it."
+    ]
+   ]
+  },
+  "bv_end_casandra_02": {
+   "title": "New hires",
+   "status": "draft",
+   "lines": [
+    [
+     "JEFF",
+     "happy",
+     "Bigfoot runs the front desk now. Dogmen in IT. Best hires this company ever made."
+    ],
+    [
+     "CASANDRA",
+     "happy",
+     "Nobody in this building has ever been on time before."
+    ]
+   ]
+  },
+  "bv_end_casandra_03": {
+   "title": "No death ray",
+   "status": "draft",
+   "lines": [
+    [
+     "MR. E",
+     "normal",
+     "You ran a tech company for a year and didn't build ONE death ray?"
+    ],
+    [
+     "CASANDRA",
+     "angry",
+     "It's a software company, E."
+    ],
+    [
+     "MR. E",
+     "defeat",
+     "Bing Bang Wahzoom. What a waste."
+    ]
+   ]
+  },
+  "bv_wilson_01": {
+   "title": "Five billion",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "talking",
+     "A year running a tech company. I turned a lemonade stand into an empire at nine."
+    ],
+    [
+     "WILSON",
+     "smug",
+     "Give me Technics, and I'll make it five billion in three weeks."
+    ],
+    [
+     "WILSON",
+     "worried",
+     "I just need batteries. Again."
+    ]
+   ]
+  },
+  "bv_end_wilson_01": {
+   "title": "As promised",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "smug",
+     "Week three. Five billion dollars. As promised."
+    ],
+    [
+     "WILSON",
+     "normal",
+     "Lord Shen took my car. I bought forty more. I'll sell them at a profit."
+    ]
+   ]
+  },
+  "bv_end_wilson_02": {
+   "title": "The view",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "worried",
+     "All this money, and I keep thinking about the van."
+    ]
+   ]
+  },
+  "bv_end_wilson_03": {
+   "title": "A choice",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "happy",
+     "Turns out I don't hate real life. I hated not having a choice."
+    ]
+   ]
+  },
+  "bv_snakes_01": {
+   "title": "The floors in that tower",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "normal",
+     "A wasp once offered a spider the keys to his nest. The spider said yes."
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "Lovely story. Very messy ending."
+    ],
+    [
+     "SNAKES",
+     "talking",
+     "I'm not a janitor. ...But I'd like to see the floors in that tower."
+    ]
+   ]
+  },
+  "bv_end_snakes_01": {
+   "title": "Chief Executive",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "smug",
+     "Day one. Chief Executive Janitor. I'm not a janitor."
+    ],
+    [
+     "SNAKES",
+     "normal",
+     "Lord Shen took my truck. He'll bring it back. They always come back."
+    ]
+   ]
+  },
+  "bv_end_snakes_02": {
+   "title": "Three hundred floors",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "happy",
+     "Three hundred floors. You could see your soul in every one of them."
+    ]
+   ]
+  },
+  "bv_end_snakes_03": {
+   "title": "They always come back",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "My building is... spotless. And is that your truck?"
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "Told you. They always come back."
+    ]
+   ]
+  },
+  "bv_stgermain_01": {
+   "title": "Nobody in the chair",
+   "status": "draft",
+   "lines": [
+    [
+     "ST. GERMAIN",
+     "normal",
+     "A chair, offered as a prize. How very human."
+    ],
+    [
+     "ST. GERMAIN",
+     "talking",
+     "I don't want to rule anything. But I'd like to see what a company does when nobody does."
+    ],
+    [
+     "ST. GERMAIN",
+     "smug",
+     "Let's find out."
+    ]
+   ]
+  },
+  "bv_end_stgermain_01": {
+   "title": "No decisions",
+   "status": "draft",
+   "lines": [
+    [
+     "ST. GERMAIN",
+     "normal",
+     "Day one. My first decision as head of Technics: I'll make no decisions."
+    ],
+    [
+     "ST. GERMAIN",
+     "smug",
+     "Lord Shen has my car. A fair trade for a lesson he'll learn later."
+    ]
+   ]
+  },
+  "bv_end_stgermain_02": {
+   "title": "Left alone",
+   "status": "draft",
+   "lines": [
+    [
+     "ST. GERMAIN",
+     "happy",
+     "Left alone, they teach each other. They always could."
+    ]
+   ]
+  },
+  "bv_end_stgermain_03": {
+   "title": "A note",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "He was here a whole year? Nobody ever saw him."
+    ],
+    [
+     "SHEN",
+     "normal",
+     "Best year this company ever had. ...I hate that."
+    ]
+   ]
+  },
+  "bv_shen_01": {
+   "title": "The host can play",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "worried",
+     "You're entering your own tournament?"
+    ],
+    [
+     "SHEN",
+     "happy",
+     "I'm the host, Eliza. I never said the host couldn't play."
+    ],
+    [
+     "SHEN",
+     "smug",
+     "And if I win, I keep my chair. Nobody else touches my kingdom."
+    ]
+   ]
+  },
+  "bv_end_shen_01": {
+   "title": "My own chair",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "happy",
+     "I won my own tournament. The prize is my own chair. Which I already had."
+    ],
+    [
+     "SHEN",
+     "worried",
+     "And Lord Shen drove off with my car. Which is also me."
+    ]
+   ]
+  },
+  "bv_end_shen_02": {
+   "title": "The reflection",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "angry",
+     "Give me back my car!"
+    ],
+    [
+     "LORD SHEN",
+     "smug",
+     "Lord Shen keeps what he likes."
+    ]
+   ]
+  },
+  "bv_end_shen_03": {
+   "title": "Next year",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "laughing",
+     "Fine. Next year, a bigger tournament. And this time, I'm hiding my car."
+    ]
+   ]
+  },
+  "bv_eliza_01": {
+   "title": "A promotion",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "Shen pays me in donuts to help. But if I win, I get his whole chair."
+    ],
+    [
+     "ELIZA",
+     "happy",
+     "Every satellite in orbit, pointed at the nearest donut shop."
+    ],
+    [
+     "ELIZA",
+     "talking",
+     "Mr. Lumpy, darling. Mommy wants a promotion."
+    ]
+   ]
+  },
+  "bv_end_eliza_01": {
+   "title": "Donut drones",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "happy",
+     "Day one. Every Technics drone now delivers donuts. To me."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "Lord Shen took Mr. Lumpy! My baby! Send a drone after him. With donuts. As bait."
+    ]
+   ]
+  },
+  "bv_end_eliza_02": {
+   "title": "The map",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "Satellites tracking every bakery in the state. Iced cappuccino pipelines next."
+    ]
+   ]
+  },
+  "bv_end_eliza_03": {
+   "title": "Glaze",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "Eliza. Why does my entire building smell like glaze?"
+    ],
+    [
+     "ELIZA",
+     "defeat",
+     "Five more minutes..."
+    ]
+   ]
+  },
+  "bv_thenny_01": {
+   "title": "Main character unlock",
+   "status": "draft",
+   "lines": [
+    [
+     "T-HENNY",
+     "happy",
+     "YO, CHAT! Shen's giving away the WHOLE tech kingdom?! That's a MAIN CHARACTER UNLOCK!"
+    ],
+    [
+     "T-HENNY",
+     "smug",
+     "I win, every app gets a pose button. Mandatory aura. No cap."
+    ],
+    [
+     "T-HENNY",
+     "laughing",
+     "Six-Seven Xpress, LOCK IN! We're cooking BattlesVille, chat!"
+    ]
+   ]
+  },
+  "bv_end_thenny_01": {
+   "title": "Pose rule",
+   "status": "draft",
+   "lines": [
+    [
+     "T-HENNY",
+     "happy",
+     "Day one as CEO, chat! New company rule: every meeting starts with a pose!"
+    ],
+    [
+     "T-HENNY",
+     "worried",
+     "NAHHH, Lord Shen yoinked the Six-Seven Xpress?! Bro is COOKED... wait, that's me."
+    ]
+   ]
+  },
+  "bv_end_thenny_02": {
+   "title": "Full aura",
+   "status": "draft",
+   "lines": [
+    [
+     "T-HENNY",
+     "laughing",
+     "Look at 'em, chat! Five thousand engineers, full aura! ABSOLUTE CINEMA!"
+    ]
+   ]
+  },
+  "bv_end_thenny_03": {
+   "title": "Mid",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "Why did my lead engineer just call my server plan \"mid\"?"
+    ],
+    [
+     "T-HENNY",
+     "smug",
+     "'Cause it was, Shen. Fr fr. Six-seven!"
+    ]
+   ]
+  },
+  "bv_vice_dean_01": {
+   "title": "Every screen",
+   "status": "draft",
+   "lines": [
+    [
+     "VICE DEAN",
+     "angry",
+     "Half my students skipped class to enter a missile tournament."
+    ],
+    [
+     "VICE DEAN",
+     "smug",
+     "Fine. I'll enter too. And when I win, Technics streams one thing to the world."
+    ],
+    [
+     "VICE DEAN",
+     "happy",
+     "Lincoln Perk. Live. On every screen on Earth."
+    ]
+   ]
+  },
+  "bv_end_vice_dean_01": {
+   "title": "Startup sound",
+   "status": "draft",
+   "lines": [
+    [
+     "VICE DEAN",
+     "happy",
+     "Day one. Lincoln Perk is now the startup sound on every Technics device."
+    ],
+    [
+     "VICE DEAN",
+     "angry",
+     "Lord Shen stole Sliver & Road. He is enrolled in Icelandic Folk Music Theory."
+    ]
+   ]
+  },
+  "bv_end_vice_dean_02": {
+   "title": "Mandatory class",
+   "status": "draft",
+   "lines": [
+    [
+     "VICE DEAN",
+     "smug",
+     "Anyone who wastes my time in a meeting takes Icelandic Folk Music Theory."
+    ],
+    [
+     "VICE DEAN",
+     "smug",
+     "Today, that's everyone."
+    ]
+   ]
+  },
+  "bv_end_vice_dean_03": {
+   "title": "World tour",
+   "status": "draft",
+   "lines": [
+    [
+     "VICE DEAN",
+     "laughing",
+     "A world tour! Four score and seven encores!"
+    ]
+   ]
+  },
+  "bv_lucius_jozi_01": {
+   "title": "A remote I can use",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "smug",
+     "Shen's giving away his chair. Wheel-Ball would be on every screen in the world."
+    ],
+    [
+     "JOZI",
+     "normal",
+     "I want something else. Every engineer at Technics, building one thing."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "A remote I can use. With my voice."
+    ],
+    [
+     "LUCIUS",
+     "happy",
+     "Then we win it. For you."
+    ]
+   ]
+  },
+  "bv_end_lucius_jozi_01": {
+   "title": "It listens",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "worried",
+     "Lord Shen took the Silx Strider. ...Fine. We build another."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "Day one, and they already made it. It listens to me."
+    ]
+   ]
+  },
+  "bv_end_lucius_jozi_02": {
+   "title": "Jozi drives",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "laughing",
+     "LEFT! No, my left! FASTER!"
+    ],
+    [
+     "LUCIUS",
+     "hit",
+     "Jozi, that was the wall!"
+    ]
+   ]
+  },
+  "bv_end_lucius_jozi_03": {
+   "title": "Navigator",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "smug",
+     "I'm a terrible driver."
+    ],
+    [
+     "LUCIUS",
+     "happy",
+     "And the best navigator alive."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "Left in three, babe."
+    ]
+   ]
+  }
+ }
+}

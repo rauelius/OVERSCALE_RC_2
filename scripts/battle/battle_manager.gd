@@ -703,7 +703,15 @@ func _results() -> void:
 func _pause_menu() -> void:
 	if tour:
 		tour.on_pause()
-	var m := ModePause.open(self, "Restart the level" if tour else "Restart the round", "Connecticut Tour" if tour else "Battlesville", "res://scenes/battle_tour.tscn" if tour else "res://scenes/battle_select.tscn", [["Back on your wheels", func():
+	var select_text := "Connecticut Tour" if tour else "Battlesville"
+	var select_scene := "res://scenes/battle_tour.tscn" if tour else "res://scenes/battle_select.tscn"
+	if tour and StoryBattle.active:
+		# (Oct 31) Story Mode: out to the BattlesVille menu (the story keeps
+		# the levels already won).
+		select_text = "Quit the story"
+		select_scene = "res://scenes/menu.tscn"
+		MainMenu.back_to_sub = true
+	var m := ModePause.open(self, "Restart the level" if tour else "Restart the round", select_text, select_scene, [["Back on your wheels", func():
 		for c in get_tree().get_nodes_in_group("human_cars"):
 			var rig: Node = (c as RCCar).battle
 			if rig and not bool(rig.get("wrecked")):

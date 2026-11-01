@@ -520,7 +520,7 @@
   },
   "r_noah_01": {
    "title": "Big brother's back",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "NOAH",
@@ -551,7 +551,7 @@
   },
   "r_end_noah_01": {
    "title": "Noah the actor",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "NOAH",
@@ -561,7 +561,7 @@
     [
      "NOAH",
      "laughing",
-     "I got a part in a remake. \"Goodbye, Mr. Giggles\"!"
+     "I got a part in a remake. \"The Day the Clown Died\"!"
     ],
     [
      "AMELIA",
@@ -577,7 +577,7 @@
   },
   "r_end_noah_02": {
    "title": "The penny vault",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "NOAH",
@@ -598,7 +598,7 @@
   },
   "r_end_noah_03": {
    "title": "Splash",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "NOAH",
@@ -614,7 +614,7 @@
   },
   "r_tyrone_01": {
    "title": "Some assembly required",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "TYRONE",
@@ -650,7 +650,7 @@
   },
   "r_end_tyrone_01": {
    "title": "The Wilson Fund",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "TYRONE",
@@ -671,7 +671,7 @@
   },
   "r_end_tyrone_02": {
    "title": "Movie night",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "AMELIA",
@@ -692,7 +692,7 @@
   },
   "r_anthony_01": {
    "title": "Built for anything",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ANTHONY",
@@ -723,7 +723,7 @@
   },
   "r_end_anthony_01": {
    "title": "Sophia",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ANTHONY",
@@ -749,7 +749,7 @@
   },
   "r_end_anthony_02": {
    "title": "Father's door",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ANTHONY",
@@ -770,7 +770,7 @@
   },
   "r_tabitha_01": {
    "title": "Those two dummies",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "TABITHA",
@@ -811,7 +811,7 @@
   },
   "r_tabitha_02": {
    "title": "Dad's old car",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "TABITHA",
@@ -832,7 +832,7 @@
   },
   "r_tabitha_03": {
    "title": "Run",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ERICA",
@@ -848,7 +848,7 @@
   },
   "r_end_tabitha_01": {
    "title": "For the shop",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "TABITHA",
@@ -874,7 +874,7 @@
   },
   "r_end_tabitha_02": {
    "title": "Partners",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "WINONA",
@@ -895,7 +895,7 @@
   },
   "r_boss_samantha_01": {
    "title": "Not in my mall",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SAMANTHA",
@@ -921,7 +921,7 @@
   },
   "r_boss_samantha_02": {
    "title": "No upgrades",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SAMANTHA",
@@ -947,7 +947,7 @@
   },
   "r_end_samantha_01": {
    "title": "Everybody plays",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SAMANTHA",
@@ -968,7 +968,7 @@
   },
   "r_end_samantha_02": {
    "title": "Karaoke night",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "AMELIA",
@@ -984,7 +984,7 @@
   },
   "r_boss_olivia_01": {
    "title": "The vacation",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "OLIVIA",
@@ -1010,7 +1010,7 @@
   },
   "r_boss_olivia_02": {
    "title": "Cresponium",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "OLIVIA",
@@ -1036,7 +1036,7 @@
   },
   "r_end_olivia_01": {
    "title": "Back to work",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "OLIVIA",
@@ -1062,7 +1062,7 @@
   },
   "r_end_olivia_02": {
    "title": "Drinks are on me",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "VINCENZO",
@@ -1083,7 +1083,7 @@
   },
   "r_boss_casandra_01": {
    "title": "Jeff's leg",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "JEFF",
@@ -1109,7 +1109,7 @@
   },
   "r_boss_casandra_02": {
    "title": "Send up my car",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "CASANDRA",
@@ -1130,7 +1130,7 @@
   },
   "r_end_casandra_01": {
    "title": "Who won it",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "MR. E",
@@ -1156,7 +1156,7 @@
   },
   "r_end_casandra_02": {
    "title": "Hold the fort",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "TABITHA",
@@ -1181,13 +1181,13 @@
     [
      "MR. E",
      "defeat",
-     "Fine. I'll vape alone. Like a genius."
+     "Fine. I'll vape alone. Like a genius. Bing Bang Wahzoom."
     ]
    ]
   },
   "r_boss_wilson_01": {
    "title": "Real life",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "WILSON",
@@ -1218,7 +1218,7 @@
   },
   "r_boss_wilson_02": {
    "title": "The castle",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "WILSON",
@@ -1239,7 +1239,7 @@
   },
   "r_end_wilson_01": {
    "title": "I didn't die",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "WILSON",
@@ -1275,7 +1275,7 @@
   },
   "r_end_wilson_02": {
    "title": "The crew",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "AMELIA",
@@ -1306,7 +1306,7 @@
   },
   "r_boss_snakes_01": {
    "title": "My floor",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SNAKES",
@@ -1332,7 +1332,7 @@
   },
   "r_boss_snakes_02": {
    "title": "The secret door",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SNAKES",
@@ -1353,7 +1353,7 @@
   },
   "r_end_snakes_01": {
    "title": "The check",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ANTHONY",
@@ -1369,7 +1369,7 @@
   },
   "r_end_snakes_02": {
    "title": "Back to work",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SNAKES",
@@ -1390,7 +1390,7 @@
   },
   "r_boss_stgermain_01": {
    "title": "The observer",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ST. GERMAIN",
@@ -1411,7 +1411,7 @@
   },
   "r_boss_stgermain_02": {
    "title": "The Establishment",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ST. GERMAIN",
@@ -1427,7 +1427,7 @@
   },
   "r_end_stgermain_01": {
    "title": "Ernesto's office",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ERNESTO",
@@ -1453,7 +1453,7 @@
   },
   "r_end_shen_01": {
    "title": "Rrrrrip",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SHEN",
@@ -1479,7 +1479,7 @@
   },
   "r_end_shen_02": {
    "title": "Family karaoke",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "SHEN",
@@ -1500,7 +1500,7 @@
   },
   "r_end_eliza_01": {
    "title": "A paltry sum",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ELIZA",
@@ -1521,7 +1521,7 @@
   },
   "r_end_eliza_02": {
    "title": "Summers Brew",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ELIZA",
@@ -1547,7 +1547,7 @@
   },
   "r_end_eliza_03": {
    "title": "The swamp",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ELIZA",
@@ -1573,7 +1573,7 @@
   },
   "r_end_thenny_01": {
    "title": "Gold standard",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "T-HENNY",
@@ -1589,7 +1589,7 @@
   },
   "r_end_thenny_02": {
    "title": "The academy",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "T-HENNY",
@@ -1610,7 +1610,7 @@
   },
   "r_end_vice_dean_01": {
    "title": "The new theater",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "VICE DEAN",
@@ -1626,12 +1626,12 @@
   },
   "r_end_vice_dean_02": {
    "title": "Band practice",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "VICE DEAN",
      "talking",
-     "The rest of the money goes to the band. From the top, gentlemen!"
+     "The rest of the money goes to Lincoln Perk. From the top, gentlemen!"
     ],
     [
      "CHASE",
@@ -1647,7 +1647,7 @@
   },
   "r_end_lucius_jozi_01": {
    "title": "Second place",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "ANTHONY",
@@ -1668,7 +1668,7 @@
   },
   "r_end_lucius_jozi_02": {
    "title": "Father",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "LUCIUS",
@@ -1694,7 +1694,7 @@
   },
   "r_end_lucius_jozi_03": {
    "title": "Not alone",
-   "status": "draft",
+   "status": "approved",
    "lines": [
     [
      "JOZI",
@@ -1710,6 +1710,217 @@
      "JOZI",
      "talking",
      "Then you're not going alone. If you go to PahVahl, I go with you."
+    ]
+   ]
+  },
+  "r_shen_01": {
+   "title": "Know your enemy",
+   "status": "approved",
+   "lines": [
+    [
+     "SHEN",
+     "laughing",
+     "Anthony and Vincenzo's little race is trending. Trending! With no explosions!"
+    ],
+    [
+     "SHEN",
+     "smug",
+     "Fine. I'll enter. Win their cups, then tell their viewers where the real fun is."
+    ],
+    [
+     "ELIZA",
+     "normal",
+     "And BattlesVille? We open next week."
+    ],
+    [
+     "SHEN",
+     "happy",
+     "Multitasking, Eliza. The Blood Hornet races on Saturday and battles on Sunday."
+    ],
+    [
+     "SHEN",
+     "happy",
+     "Father will see we're the Vientos to back."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "Yeah, we'll show Father how Anthony and Lucius don't deserve our name."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "Especially that ugly creature, Jozi. Did you know I heard she's not even human or from here?"
+    ],
+    [
+     "SHEN",
+     "smug",
+     "Regardless, my dear sister, we have a race to ruin!"
+    ]
+   ]
+  },
+  "r_eliza_01": {
+   "title": "Ruin a party",
+   "status": "approved",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "Shen wants a ringer in Anthony's race. I want to make Anthony look stupid."
+    ],
+    [
+     "ELIZA",
+     "happy",
+     "Everybody wins. Except Anthony... And maybe Lucius and his stupid ugly wife."
+    ],
+    [
+     "ELIZA",
+     "talking",
+     "$500,000 prize? That's barely a week of donuts."
+    ],
+    [
+     "ELIZA",
+     "talking",
+     "Not to mention the tankers of iced cappuccinos that NEED to go with them."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "Mr. Lumpy, darling. Let's go ruin a party with your lumpiness."
+    ]
+   ]
+  },
+  "r_thenny_01": {
+   "title": "Main-character moment",
+   "status": "approved",
+   "lines": [
+    [
+     "T-HENNY",
+     "happy",
+     "YO, CHAT! VIM's got an RC race?! FIVE CUPS?! HALF A MILLY?! BROOOO! SIX-SEVEEEEN!"
+    ],
+    [
+     "T-HENNY",
+     "happy",
+     "That's a SKIBIDI SIGMA, Ohio-level, infinite-aura MAIN CHARACTER W! No cap, we're SO back!"
+    ],
+    [
+     "T-HENNY",
+     "worried",
+     "NAHHH, CHAT! My girl Erica's hair dryer got YOINKED?!"
+    ],
+    [
+     "T-HENNY",
+     "worried",
+     "Some negative-aura, zero-rizz, Ohio NPC straight-up FANUM TAXED her blow dryer?!"
+    ],
+    [
+     "T-HENNY",
+     "worried",
+     "BRO IS COOKED! I'm literally crashing out, fr fr!"
+    ],
+    [
+     "T-HENNY",
+     "smug",
+     "But peep the RIZZONOMICS, chat. Your boy catches this DUB, Erica gets TEN NEW DRYERS! TEN!"
+    ],
+    [
+     "T-HENNY",
+     "smug",
+     "The SIX-SEVEN XPRESS is LOCKED IN, skibidi-fueled, and running on PURE SIGMA GYATT ENERGY!"
+    ],
+    [
+     "T-HENNY",
+     "smug",
+     "Ohio skizzle rig ACTIVATED! We're MOGGING the entire lobby!"
+    ],
+    [
+     "T-HENNY",
+     "laughing",
+     "CHAT! CHAT! LET HIM COOOOOK! SIX! SEVEEEEN! SKIBIDI BOP BOP!"
+    ],
+    [
+     "T-HENNY",
+     "laughing",
+     "ABSOLUTE CINEMA! W RIZZ! NO CRUMBS! WE BOUTTA GET STURDY!"
+    ]
+   ]
+  },
+  "r_vice_dean_01": {
+   "title": "One working spotlight",
+   "status": "approved",
+   "lines": [
+    [
+     "VICE DEAN",
+     "angry",
+     "Henderson skipped my nine a.m. to sign up for a toy car race."
+    ],
+    [
+     "VICE DEAN",
+     "talking",
+     "Our theater has one working spotlight and a curtain held up with tape."
+    ],
+    [
+     "VICE DEAN",
+     "smug",
+     "Half a million dollars would fix that. ...Fine. I'm entering."
+    ],
+    [
+     "VICE DEAN",
+     "angry",
+     "Anyone who wastes my time on that track takes Icelandic Folk Music Theory."
+    ]
+   ]
+  },
+  "r_lucius_jozi_01": {
+   "title": "Driver and navigator",
+   "status": "approved",
+   "lines": [
+    [
+     "JOZI",
+     "talking",
+     "Using RC cars was my idea. It would be rude not to enter."
+    ],
+    [
+     "LUCIUS",
+     "smug",
+     "And good publicity. Everyone who watches us race hears about Wheel-Ball."
+    ],
+    [
+     "JOZI",
+     "normal",
+     "My hands don't work so good. So he drives, and I tell him where."
+    ],
+    [
+     "LUCIUS",
+     "happy",
+     "She's never wrong. It's very annoying."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Left in three. Try to keep up, babe."
+    ]
+   ]
+  },
+  "r_stgermain_01": {
+   "title": "Something new",
+   "status": "approved",
+   "lines": [
+    [
+     "ST. GERMAIN",
+     "normal",
+     "I have studied with masters, dueled with champions and raced chariots. Humanity's best, I've tried."
+    ],
+    [
+     "ST. GERMAIN",
+     "happy",
+     "And now this. A tiny car, a tiny remote, and a whole state to race across."
+    ],
+    [
+     "ST. GERMAIN",
+     "smug",
+     "Let's see if anything left in this world can still surprise me."
     ]
    ]
   }

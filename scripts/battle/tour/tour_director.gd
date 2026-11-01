@@ -508,6 +508,19 @@ func show_results() -> Control:
 		if level_script and level_script.has_method("on_won"):
 			for line in level_script.call("on_won"):
 				unlocked.append(str(line))
+		# (Oct 31, Rauel's story) Beat Eliza: Eliza; beat BattlesVille (Level
+		# 8): Shen. Playable in every mode, from the tour or Story Mode.
+		for who in (["eliza"] if str(lvl.boss) == "eliza" else []) + (["shen"] if CTTour.level + 1 >= CTTour.LEVELS.size() else []):
+			if not Roster.is_available(who) or not CTTour.data().get("beat_" + who, false):
+				CTTour.data()["beat_" + who] = true
+				CTTour.save()
+				var newly := not Roster.is_available(who)
+				Roster.unlock(who)
+				if newly:
+					var d := Roster.driver(who)
+					unlocked.append("NEW DRIVER: %s %s (playable in every mode)" % [str(d.first).to_upper(), str(d.last).to_upper()])
+		if StoryBattle.active:
+			StoryBattle.won(CTTour.level)
 	_tx.visible = false
 	_tx_left = 0.0
 	_boss_bar.visible = false
@@ -569,6 +582,8 @@ func show_results() -> Control:
 			# The ending (Oct 16, Rauel): Shen goes to hand over the keys,
 			# Lord Shen takes over, the screen fades and he drives off with
 			# your car; then the stinger (and the true ending).
+			if StoryBattle.active:
+				_keys_still(parts)
 			speech("SHEN VIENTO", parts, 2.0)
 			speech("LORD SHEN", CTTour.ENDING_LORD, 2.5)
 			voice.line_started.connect(func(id: String):
@@ -585,6 +600,21 @@ func show_results() -> Control:
 	row.add_theme_constant_override("separation", 24)
 	p.add_child(row)
 	var first: Button = null
+	if StoryBattle.active:
+		# (Oct 31) Story Mode: on to the next level (after Level 8, the
+		# driver's epilogue), the level again, or out of the story.
+		if won:
+			var go := PRUI.menu_button(row, "STORY: NEXT LEVEL  »" if CTTour.level + 1 < CTTour.LEVELS.size() else "STORY: CONTINUE  »", 400.0)
+			go.pressed.connect(func(): StoryBattle.carry_on())
+			first = go
+		var again_s := PRUI.menu_button(row, "Retry", 200.0)
+		again_s.pressed.connect(func(): get_tree().reload_current_scene())
+		if first == null:
+			first = again_s
+		var quit_s := PRUI.menu_button(row, "Quit the story", 300.0)
+		quit_s.pressed.connect(func(): StoryBattle.quit())
+		first.grab_focus()
+		return root
 	if won and CTTour.level + 1 < CTTour.LEVELS.size():
 		var nxt := PRUI.menu_button(row, "Next: " + str(CTTour.LEVELS[CTTour.level + 1].name), 400.0)
 		nxt.pressed.connect(func():
@@ -599,6 +629,47 @@ func show_results() -> Control:
 	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/battle_tour.tscn"))
 	first.grab_focus()
 	return root
+
+
+## (Oct 31) Story Mode's Level 8 win: the painted still of Shen holding out
+## the keys (StoryBattle.KEYS_STILL) fills the screen while his voiced lines
+## (`parts`, shen_ending_01..03) play, their words under it; it fades as
+## Lord Shen takes over.
+func _keys_still(parts: Array) -> void:
+	var tex := StoryBattle.still(StoryBattle.KEYS_STILL)
+	if tex == null:
+		return
+	var words := {}
+	for pt in parts:
+		words[str(pt[0])] = str(pt[1])
+	var layer := CanvasLayer.new()
+	layer.layer = 80
+	add_child(layer)
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.modulate.a = 0.0
+	layer.add_child(pic)
+	var box := PRUI.panel(pic, Rect2(40, 700, 1520, 150), Color(0.04, 0.04, 0.05, 0.9), Color(1, 0.55, 0.15, 0.35))
+	var cap := PRUI.label(box, "", 30, "medium", Color.WHITE)
+	cap.position = Vector2(28, 12)
+	cap.size = Vector2(1464, 126)
+	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	PRUI.tab(pic, "SHEN VIENTO", Vector2(60, 670), 24)
+	create_tween().tween_property(pic, "modulate:a", 1.0, 0.6)
+	voice.line_started.connect(func(id: String):
+		if not is_instance_valid(layer):
+			return
+		if words.has(id):
+			cap.text = words[id]
+		elif (id.begins_with("shen_ending_") or id == "ending_card") and not layer.is_queued_for_deletion():
+			var tw := create_tween()
+			tw.tween_property(pic, "modulate:a", 0.0, 0.8)
+			tw.tween_callback(layer.queue_free))
 
 
 ## The Level 8 ending's last beat (Oct 16, Rauel: "fade out and we see Lord

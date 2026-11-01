@@ -1,7 +1,7 @@
 class_name StoryRacing
 extends RefCounted
 ## Racing's Story Mode (Oct 31, 2026; Rauel's story, the story session's
-## script `claude/orc-story-script.md`, the art studio's 67 stills).
+## script `claude/orc-story-script.md`, the art studio's 73 stills).
 ##
 ## A run, with the driver you pick:
 ##   1. the opening (the first story run only; skippable),
@@ -39,6 +39,13 @@ const INTROS := {
 	"tyrone": ["r_tyrone_01"],
 	"anthony": ["r_anthony_01"],
 	"tabitha": ["r_tabitha_01", "r_tabitha_02", "r_tabitha_03"],
+	# (Oct 31) The six newer drivers' intros.
+	"shen": ["r_shen_01"],
+	"eliza": ["r_eliza_01"],
+	"thenny": ["r_thenny_01"],
+	"vice_dean": ["r_vice_dean_01"],
+	"lucius_jozi": ["r_lucius_jozi_01"],
+	"saint_germain": ["r_stgermain_01"],
 }
 ## One boss per cup (Rauel, Oct 28), raced at the cup's last track.
 const BOSSES := [
@@ -59,6 +66,8 @@ const SPEAKERS := {
 	"OLIVIA": "olivia", "SAMANTHA": "samantha", "SHEN": "shen", "SNAKES": "snakes",
 	"ST. GERMAIN": "saint_germain", "T-HENNY": "thenny", "TABITHA": "tabitha", "TYRONE": "tyrone",
 	"VICE DEAN": "vice_dean", "VINCENZO": "vincenzo", "WILSON": "wilson",
+	# (BattlesVille) Shen's dark side: Shen's face, tinted as in the tour.
+	"LORD SHEN": "shen",
 }
 ## Shown under a non-driver's name.
 const ROLES := {
@@ -157,6 +166,7 @@ static func reset(path := SAVE) -> void:
 ## whether to carry on or start again; else start.
 static func begin(id: String) -> void:
 	active = true
+	StoryBattle.active = false
 	boss_race = false
 	driver = id
 	var r := run()

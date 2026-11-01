@@ -180,6 +180,9 @@ def main():
     for f in files:
         if f.startswith("assets/story/racing/") and os.path.splitext(os.path.basename(f))[0] not in keep_story:
             out.add(f)
+        # BattlesVille's Story Mode (Oct 31) is Early Access only, like the tour.
+        if f.startswith("assets/story/battlesville/"):
+            out.add(f)
     pr = [re.compile("^" + p + "$") for p in pats]
     out |= {f for f in files if any(r.match(f) for r in pr)}
 

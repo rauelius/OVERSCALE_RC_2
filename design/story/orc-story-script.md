@@ -18,27 +18,39 @@ The words are never painted into the picture.
 | Opening | r_opening_01 to 06 | **approved** (Oct 30) · art delivered |
 | Chase & Amelia | r_chase_01, 02 · r_amelia_01, 02 · r_shop_01 · r_end_chase_amelia_01 to 03 | **approved** (Oct 30) · art delivered |
 | Vincenzo | r_vincenzo_01 · r_end_vincenzo_01, 02 | **approved** (Oct 30) · art delivered |
-| Noah | r_noah_01 · r_end_noah_01 to 03 | draft |
-| Tyrone | r_tyrone_01 · r_end_tyrone_01, 02 | draft |
-| Anthony | r_anthony_01 · r_end_anthony_01, 02 | draft |
-| Tabitha | r_tabitha_01 to 03 · r_end_tabitha_01, 02 | draft |
-| Cup 1 boss: Samantha, The Merry Den Mall | r_boss_samantha_01, 02 · r_end_samantha_01, 02 | draft |
-| Cup 2 boss: Olivia, Flurry Ridge | r_boss_olivia_01, 02 · r_end_olivia_01, 02 | draft |
-| Cup 3 boss: Casandra, Wolf Forest Casino | r_boss_casandra_01, 02 · r_end_casandra_01, 02 | draft |
-| Cup 4 boss: Wilson, Gillette Castle | r_boss_wilson_01, 02 · r_end_wilson_01, 02 | draft |
-| Cup 5 boss: Snakes, GumsWorth Museum of Art | r_boss_snakes_01, 02 · r_end_snakes_01, 02 | draft |
-| Secret boss: St. Germain | r_boss_stgermain_01, 02 · r_end_stgermain_01 | draft |
-| Ending: Shen | r_end_shen_01, 02 | draft |
-| Ending: Eliza | r_end_eliza_01 to 03 | draft |
-| Ending: T-Henny | r_end_thenny_01, 02 | draft |
-| Ending: Vice Dean | r_end_vice_dean_01, 02 | draft |
-| Ending: Lucius & Jozi | r_end_lucius_jozi_01 to 03 | draft |
+| Noah | r_noah_01 · r_end_noah_01 to 03 | **approved** (Oct 31) |
+| Tyrone | r_tyrone_01 · r_end_tyrone_01, 02 | **approved** (Oct 31) |
+| Anthony | r_anthony_01 · r_end_anthony_01, 02 | **approved** (Oct 31) |
+| Tabitha | r_tabitha_01 to 03 · r_end_tabitha_01, 02 | **approved** (Oct 31) |
+| Cup 1 boss: Samantha, The Merry Den Mall | r_boss_samantha_01, 02 · r_end_samantha_01, 02 | **approved** (Oct 31) |
+| Cup 2 boss: Olivia, Flurry Ridge | r_boss_olivia_01, 02 · r_end_olivia_01, 02 | **approved** (Oct 31) |
+| Cup 3 boss: Casandra, Wolf Forest Casino | r_boss_casandra_01, 02 · r_end_casandra_01, 02 | **approved** (Oct 31) |
+| Cup 4 boss: Wilson, Gillette Castle | r_boss_wilson_01, 02 · r_end_wilson_01, 02 | **approved** (Oct 31) |
+| Cup 5 boss: Snakes, GumsWorth Museum of Art | r_boss_snakes_01, 02 · r_end_snakes_01, 02 | **approved** (Oct 31) |
+| Secret boss: St. Germain | r_boss_stgermain_01, 02 · r_end_stgermain_01 | **approved** (Oct 31) |
+| Ending: Shen | r_end_shen_01, 02 | **approved** (Oct 31) |
+| Ending: Eliza | r_end_eliza_01 to 03 | **approved** (Oct 31) |
+| Ending: T-Henny | r_end_thenny_01, 02 | **approved** (Oct 31) |
+| Ending: Vice Dean | r_end_vice_dean_01, 02 | **approved** (Oct 31) |
+| Ending: Lucius & Jozi | r_end_lucius_jozi_01 to 03 | **approved** (Oct 31) |
+| Intro: Shen | r_shen_01 | **approved** (Oct 31) |
+| Intro: Eliza | r_eliza_01 | **approved** (Oct 31) |
+| Intro: T-Henny | r_thenny_01 | **approved** (Oct 31) |
+| Intro: Vice Dean | r_vice_dean_01 | **approved** (Oct 31) |
+| Intro: Lucius & Jozi | r_lucius_jozi_01 | **approved** (Oct 31) |
+| Intro: St. Germain | r_stgermain_01 | **approved** (Oct 31) |
 | Basher Park: T-Henny and Vice Dean unlock beats | (ids to add) | not started |
 | Wheel-Ball opening | wb_open | not started |
 | Wheel-Ball Sectionals | wb_vim_stadium · wb_butternut · wb_spartans · wb_middletown | not started |
 | Wheel-Ball Regionals | wb_cresponia · wb_neo_canada · wb_transfer_station (+ wb_transfer_photo) · wb_aquarium | not started |
 | Wheel-Ball Nationals | wb_observatory · wb_farm · wb_temple (+ wb_temple_after) · wb_east_haven | not started |
 | Wheel-Ball ending | wb_ending | not started |
+
+**Racing settled (Rauel, Oct 31):** all Racing scenes approved. Noah's remake is "The Day the Clown
+Died" (close on purpose; the game is rated T). Tyrone's ending ends on movie night. Anthony puts off
+his father for one night. Chase and Vincenzo are in every race, so Samantha names them. Snakes'
+toilet paper joke stays. The Vice Dean's cover band is **Lincoln Perk**. Mr. E's catchphrase is
+**"Bing Bang Wahzoom"**. T-Henny's intro stays exactly as Rauel wrote it (10 text boxes, his slang).
 
 ## How to read a scene
 
@@ -279,7 +291,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_noah_01: Big brother's back
 - **When it plays:** driver intro (Noah), only scene
 - **The still:** Noah up a ladder fixing a cable box in the hobby shop, noticing Amelia and Chase below, with a warm memory inset of young Noah and little Amelia watching cartoons.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - NOAH (worried): Is that... Amelia? In the bee costume? With Chase?
   - NOAH (talking): We used to watch cartoons every Saturday. Then I hit high school and left her behind.
@@ -290,17 +302,17 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_noah_01: Noah the actor
 - **When it plays:** ending (Noah wins all five cups), scene 1
 - **The still:** Noah excitedly telling Chase and Amelia about an acting role while they exchange worried looks.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - NOAH (happy): Guess who quit DIX? This guy! I'm an actor now!
-  - NOAH (laughing): I got a part in a remake. "Goodbye, Mr. Giggles"!
+  - NOAH (laughing): I got a part in a remake. "The Day the Clown Died"!
   - AMELIA (worried): Noah... isn't that the one with the sad clown?
   - CHASE (worried): We'll... definitely be there opening night.
 
 ### r_end_noah_02: The penny vault
 - **When it plays:** ending, scene 2
 - **The still:** Noah in swim goggles at the edge of a vault filled with pennies.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - NOAH (happy): One hundred and twenty thousand dollars. In pennies.
   - NOAH (talking): Every kid dreams of diving into a vault of coins. Today, I live the dream.
@@ -309,7 +321,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_noah_03: Splash
 - **When it plays:** ending, scene 3 (last)
 - **The still:** Noah upside down in the pennies, dizzy, with cartoon stars around his head.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - NOAH (hit): Ow. Coins are... very hard.
   - NOAH (defeat): Totally worth it.
@@ -325,7 +337,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_tyrone_01: Some assembly required
 - **When it plays:** driver intro (Tyrone), only scene
 - **The still:** Tyrone in his big house among an unboxed RC car kit and instructions everywhere, the finished fast car in one hand and a small pile of leftover parts at his feet, puzzled.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - TYRONE (happy): Chase and Amelia are racing? On VIM? Man, I haven't seen the crew since Orangeside!
   - TYRONE (talking): If I win, every cent goes to the Wilson Fund. For kids who can't do math good. He'd love that.
@@ -337,7 +349,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_tyrone_01: The Wilson Fund
 - **When it plays:** ending (Tyrone wins all five cups), scene 1
 - **The still:** Tyrone cutting a ribbon at the opening of his fund for kids who struggle with math, in a cheerful classroom.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - TYRONE (happy): Five hundred thousand dollars, and every cent goes right here.
   - TYRONE (talking): The Wilson Fund for Kids Who Can't Do Math Good. Wilson, buddy, this one's for you.
@@ -346,7 +358,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_tyrone_02: Movie night
 - **When it plays:** ending, scene 2 (last)
 - **The still:** A movie night on the couch with Chase and Amelia, popcorn everywhere.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - AMELIA (happy): The crew's back together! Movie night, like old times.
   - CHASE (smug): Tyrone, you're crying and the opening credits haven't even started.
@@ -363,7 +375,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_anthony_01: Built for anything
 - **When it plays:** driver intro (Anthony), only scene
 - **The still:** Anthony in his home garage full of hobby-grade RC vehicles, lifting down a rugged replica of a battle vehicle from another realm.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ANTHONY (happy): My race, my rules, and I'm not just hosting. I'm driving!
   - ANTHONY (talking): Crawler? Basher? Drifter? No, no, no.
@@ -374,7 +386,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_anthony_01: Sophia
 - **When it plays:** ending (Anthony wins all five cups), scene 1
 - **The still:** Anthony at his office desk holding an old photograph of Sophia, wistful.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ANTHONY (happy): Best driver in all of Connecticut. Say it again. Best. Driver.
   - ANTHONY (normal): Seeing Lucius and Jozi out there, though... he brought her home from her realm.
@@ -384,7 +396,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_anthony_02: Father's door
 - **When it plays:** ending, scene 2 (last)
 - **The still:** Anthony standing before his father's office door, determined, his phone buzzing in his hand.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ANTHONY (talking): Okay. Deep breath. Ask him to open the Concordance realm again. Just knock.
   - VINCENZO (happy): Anthony! Music lounge, tonight. We're jamming.
@@ -397,7 +409,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_tabitha_01: Those two dummies
 - **When it plays:** driver intro (Tabitha), scene 1
 - **The still:** Tabitha behind the counter at Summers Brew, deadpan, as Amelia in the bee costume and Chase excitedly explain the race.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - TABITHA (normal): Amelia. You're still in the bee costume.
   - AMELIA (happy): It's required! VIM's racing event! Five cups, five hundred thousand dollars!
@@ -410,7 +422,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_tabitha_02: Dad's old car
 - **When it plays:** driver intro (Tabitha), scene 2
 - **The still:** Tabitha at home holding her father's old cast-iron model car (a boxy 1980s station wagon), with a taken-apart hair dryer on the table.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - TABITHA (normal): Dad's old model car. Solid cast iron. Weighs a ton.
   - TABITHA (talking): Needs motors. Fast ones.
@@ -419,7 +431,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_tabitha_03: Run
 - **When it plays:** driver intro (Tabitha), scene 3 (last)
 - **The still:** Tabitha running out of the house with her finished RC car while her sister Erica screams behind her, holding the broken hair dryer.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ERICA (angry): TABITHA! WHAT DID YOU DO TO MY HAIR DRYER?!
   - TABITHA (smug): Made it useful. Bye.
@@ -427,7 +439,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_tabitha_01: For the shop
 - **When it plays:** ending (Tabitha wins all five cups), scene 1
 - **The still:** Tabitha handing Winona a check at Summers Brew; Winona is moved.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - TABITHA (normal): For the shop. A hundred and eighty thousand.
   - WINONA (worried): Tabitha... this is too much.
@@ -437,7 +449,7 @@ Playable from the start (Rauel, Oct 28). He runs the race and drives in it too. 
 ### r_end_tabitha_02: Partners
 - **When it plays:** ending, scene 2 (last)
 - **The still:** Tabitha and Winona behind the Summers Brew counter together as partners.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - WINONA (happy): Partners, then?
   - TABITHA (smug): Partners. My name's already on the sign.
@@ -454,7 +466,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_samantha_01: Not in my mall
 - **When it plays:** before the boss race, scene 1
 - **The still:** Samantha with shopping bags in a bright mall as RC cars zip past her feet; she spots two familiar racers (small, from behind) and smirks.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SAMANTHA (angry): Hey! Watch the bags! Who races RC cars through a mall?!
   - SAMANTHA (worried): Wait. Is that Chase Wright? And Vincenzo Viento?
@@ -464,7 +476,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_samantha_02: No upgrades
 - **When it plays:** before the boss race, scene 2
 - **The still:** Samantha holding her old high-school RC car, a challenger's grin, pointing at the viewer.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SAMANTHA (happy): My old high-school car. No upgrades. Never needed any.
   - SAMANTHA (smug): Four-sport captain at Orangeside High. RC racing makes five.
@@ -474,7 +486,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_samantha_01: Everybody plays
 - **When it plays:** ending (Samantha wins all five cups), scene 1
 - **The still:** Samantha at a rebuilt, sports-themed family amusement center in Milford.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SAMANTHA (happy): Half a million dollars, and this place is reborn. Courts, batting cages, a soccer dome!
   - SAMANTHA (laughing): That mix-up with Chase made Amelia so mad. Glad we sorted it out. Now we're friends!
@@ -483,7 +495,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_samantha_02: Karaoke night
 - **When it plays:** ending, scene 2 (last)
 - **The still:** Samantha mid-racquetball, answering a call.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - AMELIA (happy): Sam! Karaoke at the lounge tonight. You in?
   - SAMANTHA (laughing): Mid-match, but yes! Save me a mic!
@@ -493,7 +505,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_olivia_01: The vacation
 - **When it plays:** before the boss race, scene 1
 - **The still:** Olivia relaxing in a steaming hot tub at a snowy ski lodge as passing RC cars spray her with snow.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - OLIVIA (happy): No lab. No reports. No Ernesto. Just heat, steam and silence.
   - OLIVIA (hit): Snow. In my hot tub. Delivered at forty miles an hour.
@@ -503,7 +515,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_olivia_02: Cresponium
 - **When it plays:** before the boss race, scene 2
 - **The still:** Olivia furious with snow on her head, holding up a glowing vial of a new element, her RC car glowing with the same light behind her.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - OLIVIA (angry): You interrupted the first vacation of my entire career.
   - OLIVIA (smug): Fortunately, I packed my newest element. Cresponium.
@@ -513,7 +525,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_olivia_01: Back to work
 - **When it plays:** ending (Olivia wins all five cups), scene 1
 - **The still:** Olivia in her lab, a T-pose diagram of Jozi on the big screen.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - OLIVIA (talking): Jozi's bands. Woven into the skin, not worn on top of it. Fascinating.
   - ERNESTO (normal): Olivia. The EVAPS project. Progress?
@@ -523,7 +535,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_olivia_02: Drinks are on me
 - **When it plays:** ending, scene 2 (last)
 - **The still:** Olivia on the phone, looking at the check, with a reluctant smile.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - VINCENZO (happy): Olivia! Karaoke night at the lounge. Join us.
   - OLIVIA (worried): ...Fine.
@@ -534,7 +546,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_casandra_01: Jeff's leg
 - **When it plays:** before the boss race, scene 1
 - **The still:** Casandra at a casino table with her dogman friend Jeff as an RC car slams into his leg; Jeff hops, wincing.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - JEFF (hit): OW! My leg! What was THAT?!
   - CASANDRA (worried): Jeff. Are you hurt?
@@ -544,7 +556,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_casandra_02: Send up my car
 - **When it plays:** before the boss race, scene 2
 - **The still:** Casandra's eyes glowing red as she speaks into an ornate old telephone; far below, in a vast underground hall, servants raise her RC car on a platform.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - CASANDRA (angry): Send up my car. Now.
   - CASANDRA (talking): These humans think they know RC racing. I'll show them what racing really is.
@@ -553,7 +565,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_casandra_01: Who won it
 - **When it plays:** ending (Casandra wins all five cups), scene 1
 - **The still:** Casandra on her throne in her underground mansion, surrounded by dogmen, a bigfoot and other cryptids, as Mr. E bursts in.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - MR. E (normal): So. Did my car win, or did you find a way to ruin it?
   - CASANDRA (smug): I won. You're welcome.
@@ -563,20 +575,20 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_casandra_02: Hold the fort
 - **When it plays:** ending, scene 2 (last)
 - **The still:** Casandra leaving with her phone to her ear while Mr. E sulks.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - TABITHA (normal): Karaoke at the lounge tonight. You coming?
   - CASANDRA (happy): I'm coming.
   - MR. E (normal): Karaoke. Ugh. ...Fine, I'm coming.
   - CASANDRA (smug): Someone has to hold the fort. Stay.
-  - MR. E (defeat): Fine. I'll vape alone. Like a genius.
+  - MR. E (defeat): Fine. I'll vape alone. Like a genius. Bing Bang Wahzoom.
 
 ### Wilson: Champion Cup, Gillette Castle
 
 ### r_boss_wilson_01: Real life
 - **When it plays:** before the boss race, scene 1
 - **The still:** Wilson outside an old van by the Connecticut River, digging through a box for D batteries, his old college RC car beside him and a remote with a long row of tiny watch batteries.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - WILSON (talking): I faked my death, left my fortune to Tyrone, and went looking for real life.
   - WILSON (defeat): I found it. Real life is a van by the Connecticut River. I hate it.
@@ -587,7 +599,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_wilson_02: The castle
 - **When it plays:** before the boss race, scene 2
 - **The still:** Wilson on the castle grounds in sunglasses, confident, his car ready.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - WILSON (smug): Gillette Castle. I always did like a dramatic setting.
   - WILSON (talking): This car won races back in college. It hasn't lost its touch. Neither have I.
@@ -596,7 +608,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_wilson_01: I didn't die
 - **When it plays:** ending (Wilson wins all five cups), scene 1
 - **The still:** Wilson revealing himself to a shocked Chase, Amelia and Tyrone.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - WILSON (talking): Chase. Amelia. Tyrone. ...I didn't die.
   - TYRONE (worried): WILSON?!
@@ -608,7 +620,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_wilson_02: The crew
 - **When it plays:** ending, scene 2 (last)
 - **The still:** All four in a group hug.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - AMELIA (happy): The crew's back. Nobody breaks us up again. Promise?
   - WILSON (happy): Promise.
@@ -621,7 +633,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_snakes_01: My floor
 - **When it plays:** before the boss race, scene 1 (his side job at a New Haven hospital)
 - **The still:** Snakes the janitor with his mop, staring at muddy tire tracks across his perfectly polished hospital floor.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SNAKES (normal): Three hours on this floor. You could see your soul in it.
   - SNAKES (angry): And now there are tire tracks through my soul.
@@ -631,7 +643,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_boss_snakes_02: The secret door
 - **When it plays:** before the boss race, scene 2
 - **The still:** Snakes in a museum gallery beside a secret door in the wall, a dirty gas-powered RC truck smoking at his feet.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SNAKES (smug): Every painting in this museum has a secret. So does this wall.
   - SNAKES (talking): One door nobody else knows about. One on one. My truck against yours.
@@ -640,7 +652,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_snakes_01: The check
 - **When it plays:** ending (Snakes wins all five cups), scene 1
 - **The still:** Snakes taking a big check from Anthony.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ANTHONY (happy): Elite Cup champion! Five hundred thousand dollars! Congratulations!
   - SNAKES (normal): Lovely. Excuse me a moment. Where's your washroom?
@@ -648,7 +660,7 @@ Boss scenes never show or name the player's driver. Each boss unlocks when beate
 ### r_end_snakes_02: Back to work
 - **When it plays:** ending, scene 2 (last)
 - **The still:** Snakes walking out of a bathroom, thanking a baffled Anthony, mop already in hand.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SNAKES (happy): Thank you for the toilet paper. Quality stuff.
   - ANTHONY (worried): ...Where's the check?
@@ -661,7 +673,7 @@ Raced only after the Racing, BattlesVille, Basher Park and Wheel-Ball stories ar
 ### r_boss_stgermain_01: The observer
 - **When it plays:** before the boss race, scene 1
 - **The still:** St. Germain watching from the shadows of a balcony above a finish line, calm and curious.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ST. GERMAIN (normal): Racing. Bashing. Battling. Even a ball game. You've done it all.
   - ST. GERMAIN (talking): Humans grow fastest when they're pushed in every direction at once.
@@ -670,7 +682,7 @@ Raced only after the Racing, BattlesVille, Basher Park and Wheel-Ball stories ar
 ### r_boss_stgermain_02: The Establishment
 - **When it plays:** before the boss race, scene 2
 - **The still:** St. Germain stepping into the light beside his car, The Establishment, one eyebrow raised.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ST. GERMAIN (talking): One race. Show me everything you've learned.
   - ST. GERMAIN (smug): Beat me, and I'll ride with you. Lose, and I simply keep watching.
@@ -678,7 +690,7 @@ Raced only after the Racing, BattlesVille, Basher Park and Wheel-Ball stories ar
 ### r_end_stgermain_01: Ernesto's office
 - **When it plays:** ending (St. Germain wins all five cups), only scene
 - **The still:** St. Germain appearing from the shadows in Ernesto's office; a calm, respectful conversation.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ERNESTO (normal): I know you're there. You always pick the same shadow.
   - ST. GERMAIN (happy): Ernesto. You run this realm well. Too publicly, but well.
@@ -701,7 +713,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_shen_01: Rrrrrip
 - **When it plays:** ending (Shen wins all five cups), scene 1
 - **The still:** Shen tearing a big check in half live on stream, theatrical.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SHEN (happy): Thank you, VIM! Five cups, half a million dollars. Let me show you what I think of that.
   - SHEN (laughing): Rrrrrip! Oops.
@@ -711,7 +723,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_shen_02: Family karaoke
 - **When it plays:** ending, scene 2 (last)
 - **The still:** Shen glancing at his buzzing phone, mid-stream.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - SHEN (worried): Hold on, chat. ...It's Lucius?
   - LUCIUS (happy): Shen. Karaoke at the lounge tonight. The whole family's coming.
@@ -722,7 +734,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_eliza_01: A paltry sum
 - **When it plays:** ending (Eliza wins all five cups), scene 1
 - **The still:** Eliza furious in Anthony's office, waving the check.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ELIZA (angry): Five hundred thousand dollars? Anthony, this barely covers my afternoon donuts!
   - ANTHONY (worried): It's the prize, Eliza. Everybody gets the same prize.
@@ -731,7 +743,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_eliza_02: Summers Brew
 - **When it plays:** ending, scene 2
 - **The still:** Eliza demanding everything at the Summers Brew counter as Tabitha argues back.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ELIZA (smug): Every coffee and every dessert you have. Now.
   - TABITHA (angry): That's ridiculous. Get in line like everybody else.
@@ -741,7 +753,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_eliza_03: The swamp
 - **When it plays:** ending, scene 3 (last)
 - **The still:** Eliza dumped in a Connecticut swamp, soaked and outraged, her phone ringing.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ELIZA (hit): A swamp?! She teleported me into a SWAMP?!
   - ELIZA (angry): Do you know what this suit cost?!
@@ -753,7 +765,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_thenny_01: Gold standard
 - **When it plays:** ending (T-Henny wins all five cups), scene 1
 - **The still:** T-Henny flashing a new gold-tooth grin.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - T-HENNY (happy): Half a mil, cashed. And now? Every tooth is gold. Certified shiny, no cap.
   - T-HENNY (smug): Smile check. ...Blinding. Six-seven, baby.
@@ -761,7 +773,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_thenny_02: The academy
 - **When it plays:** ending, scene 2 (last)
 - **The still:** T-Henny on a throne in his own school, striking a dramatic, twisting pose (his own invention).
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - T-HENNY (talking): Welcome to my academy. Lesson one: the pose. Lesson two: speaking fluent Gen Alpha.
   - VICE DEAN (talking): Henderson. Karaoke at the lounge tonight. Don't be late.
@@ -772,7 +784,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_vice_dean_01: The new theater
 - **When it plays:** ending (the Vice Dean wins all five cups), scene 1
 - **The still:** The Vice Dean in a renovated college theater with new lights, a new stage and racks of costumes.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - VICE DEAN (happy): New lights. A new stage. A costume for every show this college will ever do.
   - VICE DEAN (smug): And if the next play wastes my time, the cast takes Icelandic Folk Music Theory.
@@ -780,9 +792,9 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_vice_dean_02: Band practice
 - **When it plays:** ending, scene 2 (last)
 - **The still:** The Vice Dean mid-practice with his cover band, answering a call, overjoyed.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
-  - VICE DEAN (talking): The rest of the money goes to the band. From the top, gentlemen!
+  - VICE DEAN (talking): The rest of the money goes to Lincoln Perk. From the top, gentlemen!
   - CHASE (happy): Dean Starmer? It's Chase and Amelia. Wilson's alive! Karaoke at the lounge tonight.
   - VICE DEAN (laughing): Wilson?! My favorite students, all back together? I'm getting my top hat!
 
@@ -791,7 +803,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_lucius_jozi_01: Second place
 - **When it plays:** ending (Lucius & Jozi win all five cups), scene 1
 - **The still:** Lucius and Jozi turning down a check from Anthony.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - ANTHONY (happy): Lucius! Jozi! Champions! Here's your check!
   - LUCIUS (normal): Keep it. Give it to whoever came in second.
@@ -800,7 +812,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_lucius_jozi_02: Father
 - **When it plays:** ending, scene 2
 - **The still:** Lucius pleading before his father, Ernesto, late at night after karaoke.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - LUCIUS (worried): Father. Jozi's happy here. But she wants to be human again.
   - ERNESTO (normal): Only the administrator of PahVahl can undo what was done to her.
@@ -810,7 +822,7 @@ These drivers unlock in other modes but can win Racing too.
 ### r_end_lucius_jozi_03: Not alone
 - **When it plays:** ending, scene 3 (last)
 - **The still:** Jozi in the doorway, shocked and moved.
-- **Status:** draft
+- **Status:** approved by Rauel (Oct 31)
 - **Lines:**
   - JOZI (worried): Lucius. You'd go back there? For me?
   - LUCIUS (normal): In a heartbeat.
@@ -819,6 +831,85 @@ These drivers unlock in other modes but can win Racing too.
 ### Other drivers: questions for Rauel
 1. **The Vice Dean's band:** "Lincoln Perk" plays on a real band's name, so the lines just say "the band". Want a new name? Options: "Four Score Roast", "Honest Abe & the Espressos", "The Emancipation Grind".
 2. **T-Henny's school** teaches his own invented poses and Gen Alpha talk. I used "no cap", "say less" and "six-seven" (his car is the Six-Seven Xpress). OK?
+
+---
+
+## Racing intros for the newer drivers
+
+Why each one enters Vincenzo and Anthony's race (requested Oct 31).
+
+### r_shen_01: Know your enemy
+- **When it plays:** driver intro (Shen), only scene
+- **The still:** Shen in the BattlesVille control room, a race flyer in one hand, the Blood Hornet on the desk, Eliza in the doorway.
+- **Status:** approved by Rauel (Oct 31)
+- **Lines:**
+  - SHEN (laughing): Anthony and Vincenzo's little race is trending. Trending! With no explosions!
+  - SHEN (smug): Fine. I'll enter. Win their cups, then tell their viewers where the real fun is.
+  - ELIZA (normal): And BattlesVille? We open next week.
+  - SHEN (happy): Multitasking, Eliza. The Blood Hornet races on Saturday and battles on Sunday.
+  - SHEN (happy): Father will see we're the Vientos to back.
+  - ELIZA (angry): Yeah, we'll show Father how Anthony and Lucius don't deserve our name.
+  - ELIZA (angry): Especially that ugly creature, Jozi. Did you know I heard she's not even human or from here?
+  - SHEN (smug): Regardless, my dear sister, we have a race to ruin!
+- **Note:** Rauel's mood directions: Eliza vindictive (game mood: angry), Shen superior (game mood: smug).
+
+### r_eliza_01: Ruin a party
+- **When it plays:** driver intro (Eliza), only scene
+- **The still:** Eliza at her desk with a donut in her mouth, surrounded by donut boxes, patting Mr. Lumpy.
+- **Status:** approved by Rauel (Oct 31)
+- **Lines:**
+  - ELIZA (smug): Shen wants a ringer in Anthony's race. I want to make Anthony look stupid.
+  - ELIZA (happy): Everybody wins. Except Anthony... And maybe Lucius and his stupid ugly wife.
+  - ELIZA (talking): $500,000 prize? That's barely a week of donuts.
+  - ELIZA (talking): Not to mention the tankers of iced cappuccinos that NEED to go with them.
+  - ELIZA (smug): Mr. Lumpy, darling. Let's go ruin a party with your lumpiness.
+
+### r_thenny_01: Main-character moment
+- **When it plays:** driver intro (T-Henny), only scene
+- **The still:** T-Henny striking a dramatic pose in the college parking lot beside the Six-Seven Xpress.
+- **Status:** approved by Rauel (Oct 31)
+- **Lines:**
+  - T-HENNY (happy): YO, CHAT! VIM's got an RC race?! FIVE CUPS?! HALF A MILLY?! BROOOO! SIX-SEVEEEEN!
+  - T-HENNY (happy): That's a SKIBIDI SIGMA, Ohio-level, infinite-aura MAIN CHARACTER W! No cap, we're SO back!
+  - T-HENNY (worried): NAHHH, CHAT! My girl Erica's hair dryer got YOINKED?!
+  - T-HENNY (worried): Some negative-aura, zero-rizz, Ohio NPC straight-up FANUM TAXED her blow dryer?!
+  - T-HENNY (worried): BRO IS COOKED! I'm literally crashing out, fr fr!
+  - T-HENNY (smug): But peep the RIZZONOMICS, chat. Your boy catches this DUB, Erica gets TEN NEW DRYERS! TEN!
+  - T-HENNY (smug): The SIX-SEVEN XPRESS is LOCKED IN, skibidi-fueled, and running on PURE SIGMA GYATT ENERGY!
+  - T-HENNY (smug): Ohio skizzle rig ACTIVATED! We're MOGGING the entire lobby!
+  - T-HENNY (laughing): CHAT! CHAT! LET HIM COOOOOK! SIX! SEVEEEEN! SKIBIDI BOP BOP!
+  - T-HENNY (laughing): ABSOLUTE CINEMA! W RIZZ! NO CRUMBS! WE BOUTTA GET STURDY!
+- **Note:** Rauel's mood directions: happy, absolutely LOSING IT; laughing, unhinged. Rauel's four lines are split into 10 text boxes to fit; no words changed. The hair dryer link to Erica is kept (Rauel's edit).
+
+### r_vice_dean_01: One working spotlight
+- **When it plays:** driver intro (the Vice Dean), only scene
+- **The still:** The Vice Dean in a college hallway, blazer too snug, holding T-Henny's race flyer in one hand and Sliver & Road in the other.
+- **Status:** approved by Rauel (Oct 31)
+- **Lines:**
+  - VICE DEAN (angry): Henderson skipped my nine a.m. to sign up for a toy car race.
+  - VICE DEAN (talking): Our theater has one working spotlight and a curtain held up with tape.
+  - VICE DEAN (smug): Half a million dollars would fix that. ...Fine. I'm entering.
+  - VICE DEAN (angry): Anyone who wastes my time on that track takes Icelandic Folk Music Theory.
+
+### r_lucius_jozi_01: Driver and navigator
+- **When it plays:** driver intro (Lucius & Jozi), only scene
+- **The still:** Lucius at the remote and Jozi, barefoot beside him, pointing ahead like a rally navigator, the Silx Strider ready on the track.
+- **Status:** approved by Rauel (Oct 31)
+- **Lines:**
+  - JOZI (talking): Using RC cars was my idea. It would be rude not to enter.
+  - LUCIUS (smug): And good publicity. Everyone who watches us race hears about Wheel-Ball.
+  - JOZI (normal): My hands don't work so good. So he drives, and I tell him where.
+  - LUCIUS (happy): She's never wrong. It's very annoying.
+  - JOZI (smug): Left in three. Try to keep up, babe.
+
+### r_stgermain_01: Something new
+- **When it plays:** driver intro (St. Germain), only scene
+- **The still:** St. Germain in a quiet study full of treasures from every century, holding a small RC car up to the light.
+- **Status:** approved by Rauel (Oct 31)
+- **Lines:**
+  - ST. GERMAIN (normal): I have studied with masters, dueled with champions and raced chariots. Humanity's best, I've tried.
+  - ST. GERMAIN (happy): And now this. A tiny car, a tiny remote, and a whole state to race across.
+  - ST. GERMAIN (smug): Let's see if anything left in this world can still surprise me.
 
 ---
 

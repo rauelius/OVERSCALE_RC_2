@@ -33,6 +33,9 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Players.lock_menus_to(null)
 	CTTour.stop()
+	# (Oct 31) Back on the menu, no story is running.
+	StoryRacing.active = false
+	StoryBattle.active = false
 	DisplayServer.window_set_title("Overscale RC - Demo" if is_demo() else "Overscale RC (Early Access)")
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
@@ -264,6 +267,14 @@ func _sub(which: String, main_index: int) -> void:
 					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"battle":
 			_sub_title.text = "BATTLESVILLE"
+			# Story Mode (Oct 31): the Connecticut Tour with each driver's
+			# story before and after it (scripts/story/story_battle.gd).
+			# Early Access only, like the tour.
+			if not is_demo():
+				_add("Story Mode", func():
+					RaceSetup.mode = "battle_story"
+					Players.solo()
+					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			_add("Arenas", func(): _go_drivers("battle"), _col)
 			# The Connecticut Tour (Oct 14, Rauel): one player through the
 			# eight arenas (scripts/battle/tour/). Early Access only.
