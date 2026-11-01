@@ -13,6 +13,8 @@ extends "res://tools/concept_kit.gd"
 ## wooden pedestals over pools and waterfalls, post-and-rail fences and
 ## little green lanterns, the cave a glowing tunnel under a curled leaf.
 ## Run: godot --headless --path . --script res://tools/build_zen_leaf.gd
+## Then (Nov 1, performance): godot --headless --path . -s res://tools/merge_small_scatters.gd -- res://scenes/tracks/zen_leaf.tscn
+##   (bakes the thousands of one-off dressing pieces into a few hundred meshes)
 
 const Y := 0.4
 const GY := 0.2

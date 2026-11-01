@@ -12,6 +12,8 @@ extends "res://tools/concept_kit.gd"
 ## tin roof, its waterwheel running and a wooden crane, a cracked wet
 ## asphalt road with yellow reflector posts, boardwalk fences.
 ## Run: godot --headless --path . --script res://tools/build_jeremy_swamp_road.gd
+## Then (Nov 1, performance): godot --headless --path . -s res://tools/merge_small_scatters.gd -- res://scenes/tracks/jeremy_swamp_road.tscn
+##   (bakes the thousands of one-off dressing pieces into a few hundred meshes)
 
 const WATER := 0.0
 const MILL := [Vector3(289, 4.5, 110), Vector3(54, 9, 96)]     # x 262..316, z 62..158
