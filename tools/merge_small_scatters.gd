@@ -26,6 +26,28 @@ func _initialize() -> void:
 	quit()
 
 
+## Safe to bake: nothing in the game can find it, move it, hide it or break
+## it. The piece is in no group, and every node above it up to the root is a
+## plain, visible Node3D with no script and no group (not a prop that
+## breaks, a moving platform, or a part a level's script shows or hides).
+func _only_scenery(n: Node, root: Node) -> bool:
+	if not _plain_groups(n):
+		return false
+	var up := n.get_parent()
+	while up != null and up != root:
+		if up.get_class() != "Node3D" or up.get_script() != null or not _plain_groups(up) or not (up as Node3D).visible:
+			return false
+		up = up.get_parent()
+	return true
+
+
+func _plain_groups(n: Node) -> bool:
+	for g in n.get_groups():
+		if not str(g).begins_with("_"):
+			return false
+	return true
+
+
 func _merge(path: String) -> void:
 	var packed := load(path) as PackedScene
 	var root := packed.instantiate()
@@ -41,7 +63,7 @@ func _merge(path: String) -> void:
 		if with_colors or mesh == null or count == 0 or count >= ScatterMesh.CHUNK_MIN:
 			continue
 		var mmi := n as MultiMeshInstance3D
-		if mmi.get_child_count() > 0 or mmi.visibility_range_end > 0.0:
+		if mmi.get_child_count() > 0 or mmi.visibility_range_end > 0.0 or not mmi.visible or not _only_scenery(mmi, root):
 			continue
 		var parent := mmi.get_parent()
 		# Where this sits relative to the track's root (its parents' moves too).
@@ -74,6 +96,10 @@ func _merge(path: String) -> void:
 				(groups[key].st as SurfaceTool).append_from(mesh, s, to_root * xf)
 		gone.append(mmi)
 	var before := gone.size()
+	var names := {}
+	for g in gone:
+		names[str(g.name).rstrip("0123456789_")] = true
+	print("MERGE_NAMES %s %s" % [path, ", ".join(PackedStringArray(names.keys()))])
 	if before == 0:
 		print("MERGE %s nothing to merge (already done?)" % path)
 		root.free()
