@@ -620,7 +620,12 @@ func _goal(team: int, points := 1) -> void:
 	hud.message("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
 	# (Nov 1) The scorer celebrating, and your face.
 	if scorer:
-		hud.celebrate(scorer.driver_id, 2.6)
+		# (Out of the goal: where the ball went in, on screen.)
+		var from := Vector2(-1, -1)
+		var cam := get_viewport().get_camera_3d()
+		if cam and not cam.is_position_behind(ball.global_position):
+			from = cam.unproject_position(ball.global_position) * (Vector2(1600, 900) / get_viewport().get_visible_rect().size)
+		hud.celebrate(scorer.driver_id, 2.6, from)
 	if not practice and human:
 		_face("won" if int(teams.get(human, 0)) == team else "got_hit")
 	goals_log.append([team, scorer.driver_id if scorer else ""])

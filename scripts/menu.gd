@@ -24,7 +24,8 @@ var _hangout: HangoutCorner
 var _host: Panel
 var _host_pic: TextureRect
 const HOSTS := {"racing": "racing", "battle": "battle", "basher": "basher", "soccar": "wheelball"}
-const HOST_RECT := Rect2(1084, 64, 492, 328)
+## (Nov 1, Rauel: big, in the open space under the mode's logo.)
+const HOST_RECT := Rect2(646, 372, 732, 488)
 var _sub_art := ""
 var _in_sub := ""
 ## Which main-menu button to focus when coming back to the menu.
@@ -86,7 +87,7 @@ func _ready() -> void:
 	_showcase.pivot_offset = _showcase.size * 0.5
 	_showcase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_showcase)
-	_hangout = HangoutCorner.place(self, 18.0, 46.0)
+	_hangout = HangoutCorner.place(self)
 	_host = PRUI.panel(self, HOST_RECT, Color(0, 0, 0, 0.6), PRUI.ORANGE)
 	_host_pic = PRUI.picture(_host, null, Rect2(Vector2(3, 3), HOST_RECT.size - Vector2(6, 6)))
 	_host.pivot_offset = HOST_RECT.size * 0.5

@@ -3,33 +3,48 @@ extends Control
 ## The drivers hanging out, bottom right of the main menu and the Garage
 ## (Rauel, Oct 31; art Nov 1, used as delivered): the 7 starters on and
 ## around the couch (assets/ui/menu/hangout/base.png), and each driver the
-## player has unlocked standing around it (<driver id>.png, drawn one by
-## one), so the group grows as they unlock. Every driver has a fixed spot
-## (SPOTS: Claude's arrangement), so a new one never moves the others; the
-## picture is as wide as the people in it, and keeps its right edge.
-## Looks only (no input).
+## player has unlocked around it (<driver id>.png, drawn one by one), so the
+## group grows as they unlock. Every driver has a fixed spot (SPOTS), so a
+## new one never moves the others. Looks only (no input).
+## (Nov 1, Rauel: "everyone is off proportion" and too small.) Each figure
+## is now sized by its head to match the couch group (the base's heads are
+## ~120 px; the cut-outs' ~210 px, Eliza's and T-Henny's bigger), the back
+## row stands behind the couch, and the group fills the space it's given.
 
 const DIR := "res://assets/ui/menu/hangout/%s.png"
 ## The base picture's size; SPOTS are in its pixels.
 const BASE := Vector2(1536, 1024)
-## driver: [x of their middle, y of their feet, scale, back row]. The back
-## row stands behind the couch's ends (drawn under the base).
-const SPOTS := {
-	"samantha": [1660.0, 1018.0, 0.6, false],
-	"shen": [1975.0, 1018.0, 0.6, false],
-	"thenny": [2300.0, 1018.0, 0.6, false],
-	"wilson": [-110.0, 1018.0, 0.6, false],
-	"eliza": [-430.0, 1018.0, 0.6, false],
-	"vice_dean": [-760.0, 1018.0, 0.6, false],
-	"olivia": [1500.0, 925.0, 0.5, true],
-	"snakes": [1810.0, 925.0, 0.5, true],
-	"lucius_jozi": [2130.0, 925.0, 0.5, true],
-	"casandra": [40.0, 925.0, 0.5, true],
-	"saint_germain": [-270.0, 925.0, 0.5, true],
+const BASE_BOX := Rect2(145, 30, 1241, 981)
+## Each cut-out's solid part in its own 1024 x 1536 picture (x0, y0, x1, y1;
+## measured), so feet and middles line up.
+const BOX := {
+	"samantha": [238, 12, 804, 1516], "olivia": [261, 16, 753, 1519], "casandra": [187, 11, 720, 1531],
+	"wilson": [234, 10, 719, 1526], "snakes": [171, 28, 862, 1505], "shen": [19, 22, 1007, 1520],
+	"eliza": [46, 166, 995, 1471], "thenny": [83, 112, 955, 1536], "vice_dean": [202, 7, 805, 1530],
+	"lucius_jozi": [148, 17, 928, 1532], "saint_germain": [225, 19, 788, 1518],
 }
-## How tall the base shows at most, and how wide the whole group may get.
-@export var max_height := 380.0
-@export var max_width := 1040.0
+## Sizes: a standing cut-out's head matches the couch group's at FRONT;
+## the back row is a step further away.
+const FRONT := 0.57
+const BACK := 0.52
+## driver: [x of their middle, y of their feet, scale, layer]. Layers draw
+## in order: 0 behind the couch, then the couch, 1 standing at the sides
+## (outermost first), 2 sitting or crouching in front.
+const SPOTS := {
+	"olivia": [175.0, 870.0, BACK, 0],
+	"casandra": [400.0, 860.0, BACK, 0],
+	"shen": [1195.0, 870.0, BACK, 0],
+	"snakes": [1420.0, 865.0, BACK, 0],
+	"vice_dean": [-350.0, 1012.0, FRONT, 1],
+	"saint_germain": [-95.0, 1012.0, FRONT, 1],
+	"lucius_jozi": [2150.0, 1012.0, FRONT, 1],
+	"wilson": [1880.0, 1012.0, FRONT, 1],
+	"samantha": [1635.0, 1012.0, FRONT, 1],
+	"eliza": [40.0, 1018.0, 0.49, 2],
+	"thenny": [1500.0, 1018.0, 0.47, 2],
+}
+## The space it may fill, and how wide the base may get.
+var area := Rect2(440, 372, 1150, 488)
 ## Show everyone (tests and screenshots).
 var show_all := false
 
@@ -54,31 +69,37 @@ func rebuild() -> void:
 	if not ResourceLoader.exists(DIR % "base"):
 		visible = false
 		return
-	var who := members()
-	# The group's left and right edges (base pixels).
-	var lo := 30.0
-	var hi := BASE.x - 10.0
+	# Everyone's place and size in base pixels, and the group's bounds.
+	var bounds := BASE_BOX
 	var pics: Array = []
-	for id in who:
+	for id in members():
 		if not ResourceLoader.exists(DIR % id):
 			continue
 		var tex: Texture2D = load(DIR % id)
 		var sp: Array = SPOTS[id]
-		var sz := Vector2(tex.get_width(), tex.get_height()) * float(sp[2])
-		var pos := Vector2(float(sp[0]) - sz.x * 0.5, float(sp[1]) - sz.y)
-		pics.append([tex, pos, sz, bool(sp[3])])
-		lo = minf(lo, pos.x + sz.x * 0.12)
-		hi = maxf(hi, pos.x + sz.x * 0.88)
-	var k := minf(max_height / BASE.y, max_width / (hi - lo))
-	size = Vector2((hi - lo) * k, BASE.y * k)
+		var b: Array = BOX.get(id, [0, 0, tex.get_width(), tex.get_height()])
+		var k := float(sp[2])
+		var solid := Rect2(float(b[0]), float(b[1]), float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+		# Put the solid part's bottom middle on the spot.
+		var origin := Vector2(float(sp[0]) - (solid.position.x + solid.size.x * 0.5) * k, float(sp[1]) - solid.end.y * k)
+		pics.append([tex, origin, Vector2(tex.get_width(), tex.get_height()) * k, int(sp[3]), absf(float(sp[0]) - BASE.x * 0.5)])
+		bounds = bounds.merge(Rect2(origin + solid.position * k, solid.size * k))
+	var s := minf(area.size.y / bounds.size.y, area.size.x / bounds.size.x)
+	size = bounds.size * s
 	custom_minimum_size = size
-	# Back row, the couch, then the front row.
-	for back in [true, false]:
-		if not back:
-			_pic(load(DIR % "base"), Vector2(-lo, 0) * k, BASE * k)
-		for p: Array in pics:
-			if bool(p[3]) == back:
-				_pic(p[0], ((p[1] as Vector2) - Vector2(lo, 0)) * k, (p[2] as Vector2) * k)
+	# Centred along the bottom of the area.
+	position = Vector2(area.position.x + (area.size.x - size.x) * 0.5, area.end.y - size.y)
+	var off := -bounds.position
+	pics.sort_custom(func(a: Array, b: Array) -> bool:
+		return int(a[3]) < int(b[3]) or (int(a[3]) == int(b[3]) and float(a[4]) > float(b[4])))
+	var couch_done := false
+	for p: Array in pics:
+		if int(p[3]) >= 1 and not couch_done:
+			couch_done = true
+			_pic(load(DIR % "base"), off * s, BASE * s)
+		_pic(p[0], ((p[1] as Vector2) + off) * s, (p[2] as Vector2) * s)
+	if not couch_done:
+		_pic(load(DIR % "base"), off * s, BASE * s)
 
 
 func _pic(tex: Texture2D, pos: Vector2, sz: Vector2) -> void:
@@ -92,13 +113,11 @@ func _pic(tex: Texture2D, pos: Vector2, sz: Vector2) -> void:
 	add_child(t)
 
 
-## Puts the corner in `parent`, bottom right, its right edge `right` px from
-## the screen's and its feet `bottom` px up.
-static func place(parent: Control, right := 20.0, bottom := 44.0, all := false) -> HangoutCorner:
+## Puts the corner in `parent`, filling `area` (screen pixels).
+static func place(parent: Control, area_rect := Rect2(440, 372, 1150, 488), all := false) -> HangoutCorner:
 	var h := HangoutCorner.new()
 	h.name = "Hangout"
 	h.show_all = all
+	h.area = area_rect
 	parent.add_child(h)
-	var vp := parent.get_viewport_rect().size
-	h.position = Vector2(vp.x - right - h.size.x, vp.y - bottom - h.size.y)
 	return h

@@ -101,6 +101,9 @@ func _next_item() -> void:
 func _play_scene(id: String) -> void:
 	var s: Dictionary = _story().call("scene", id)
 	var tex: Texture2D = _story().call("still", id)
+	# (Nov 1 fix: a title card dims the picture behind it; a scene after a
+	# card stayed dimmed. Every scene shows at full brightness.)
+	_still.modulate = Color(1, 1, 1, _still.modulate.a)
 	if tex != _still.texture:
 		_old.texture = _still.texture
 		_old.modulate.a = 1.0

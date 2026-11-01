@@ -14,6 +14,11 @@ const GOAL_ART := "res://assets/ui/soccar/goal/%s.png"
 var face: FACE
 var _celebrate: TextureRect
 var _celebrate_tw: Tween
+var _fireworks: Control
+## The celebration picture's box (it keeps its shape inside), and where it
+## ends up (the screen's middle, a little low).
+const CEL_SIZE := Vector2(960, 650)
+const CEL_END := Vector2(800, 470)
 
 var car: RCCar
 var rig: SocRig
@@ -162,12 +167,8 @@ func _ready() -> void:
 	_celebrate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_celebrate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_celebrate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_celebrate.set_anchors_preset(Control.PRESET_CENTER)
-	_celebrate.offset_left = -480
-	_celebrate.offset_right = 480
-	_celebrate.offset_top = -250
-	_celebrate.offset_bottom = 400
-	_celebrate.pivot_offset = Vector2(480, 325)
+	_celebrate.size = CEL_SIZE
+	_celebrate.pivot_offset = CEL_SIZE * 0.5
 	_celebrate.visible = false
 	root.add_child(_celebrate)
 	root.move_child(_celebrate, 0)
@@ -250,29 +251,113 @@ func set_face(id: String) -> void:
 		face.set_character(id)
 
 
-## The scorer's celebration picture: pops in see-through, grows a little,
-## then blows up and fades (Rauel, Nov 1). Returns false without art.
-func celebrate(id: String, seconds := 2.6) -> bool:
+## The scorer's celebration picture (Nov 1, Rauel: "coming out of the goal
+## getting bigger and bigger as fireworks are shot off the image"): it
+## starts tiny at the goal (`from`, a screen point; the middle if unknown),
+## flies out to the middle of the screen growing all the way, keeps growing
+## while fireworks burst off its edges, then blows up and fades. A little
+## see-through, so the play behind still shows. Returns false without art.
+func celebrate(id: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
 	var p := GOAL_ART % id
 	if _celebrate == null or not ResourceLoader.exists(p):
 		return false
+	var vp := Vector2(1600, 900)
+	if from.x < 0.0:
+		from = CEL_END
+	from = from.clamp(Vector2(60, 60), vp - Vector2(60, 60))
 	_celebrate.texture = load(p)
 	_celebrate.visible = true
 	_celebrate.modulate = Color(1, 1, 1, 0.0)
-	_celebrate.scale = Vector2(0.55, 0.55)
+	_celebrate.scale = Vector2.ONE * 0.08
+	_celebrate.position = from - CEL_SIZE * 0.5
 	if _celebrate_tw and _celebrate_tw.is_valid():
 		_celebrate_tw.kill()
 	var tw := _celebrate.create_tween()
 	_celebrate_tw = tw
-	tw.set_parallel()
-	tw.tween_property(_celebrate, "modulate:a", 0.82, 0.3)
-	tw.tween_property(_celebrate, "scale", Vector2(1.0, 1.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_property(_celebrate, "scale", Vector2(1.08, 1.08), maxf(seconds - 0.85, 0.2))
-	tw.chain().set_parallel()
-	tw.tween_property(_celebrate, "scale", Vector2(1.7, 1.7), 0.5).set_ease(Tween.EASE_IN)
-	tw.tween_property(_celebrate, "modulate:a", 0.0, 0.5)
-	tw.chain().tween_callback(func(): _celebrate.visible = false)
+	var out_t := 1.0
+	# Out of the goal to the middle, growing (one step, three properties)...
+	tw.tween_property(_celebrate, "modulate:a", 0.88, 0.25)
+	tw.parallel().tween_property(_celebrate, "position", CEL_END - CEL_SIZE * 0.5, out_t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_celebrate, "scale", Vector2.ONE * 0.8, out_t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# ...still growing while the fireworks go off...
+	tw.tween_property(_celebrate, "scale", Vector2.ONE * 1.12, maxf(seconds - out_t - 0.2, 0.3))
+	# ...then it blows up and fades.
+	tw.tween_property(_celebrate, "scale", Vector2.ONE * 1.8, 0.5).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_celebrate, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(func(): _celebrate.visible = false)
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_sfx("fireworks_rauel", -6.0)
+	# The fireworks: bursts off the picture's edges, more as it grows.
+	var bursts := 12
+	for i in bursts:
+		var at := 0.35 + float(i) * (seconds - 0.2) / float(bursts)
+		get_tree().create_timer(at).timeout.connect(_firework)
 	return true
+
+
+static var _spark: Texture2D
+
+
+static func _spark_tex() -> Texture2D:
+	if _spark == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.35, Color(1, 1, 1, 0.85))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 32
+		t.height = 32
+		_spark = t
+	return _spark
+
+
+## One firework burst off a random spot on the celebration picture's edge.
+func _firework() -> void:
+	if _celebrate == null or not _celebrate.visible:
+		return
+	if _fireworks == null:
+		_fireworks = Control.new()
+		_fireworks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fireworks.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_celebrate.get_parent().add_child(_fireworks)
+		_celebrate.get_parent().move_child(_fireworks, _celebrate.get_index() + 1)
+	var half := CEL_SIZE * 0.5 * _celebrate.scale.x
+	var c := _celebrate.position + CEL_SIZE * 0.5
+	var ang := randf() * TAU
+	var at := c + Vector2(cos(ang) * half.x * 0.6, sin(ang) * half.y * 0.75)
+	var fw := CPUParticles2D.new()
+	fw.position = at
+	fw.one_shot = true
+	fw.explosiveness = 0.95
+	fw.amount = 70
+	fw.lifetime = 1.1
+	fw.spread = 180.0
+	fw.direction = Vector2(cos(ang), sin(ang))
+	fw.initial_velocity_min = 240.0
+	fw.initial_velocity_max = 560.0
+	fw.gravity = Vector2(0, 260)
+	fw.damping_min = 60.0
+	fw.damping_max = 120.0
+	# Round, glowing sparks (a soft dot, added light), not squares.
+	fw.texture = _spark_tex()
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	fw.material = add
+	fw.scale_amount_min = 0.35
+	fw.scale_amount_max = 0.8
+	var hue := randf()
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color.from_hsv(hue, 0.25, 1.0, 1.0))
+	ramp.set_color(1, Color.from_hsv(fmod(hue + 0.08, 1.0), 0.9, 1.0, 0.0))
+	fw.color_ramp = ramp
+	_fireworks.add_child(fw)
+	fw.emitting = true
+	fw.finished.connect(fw.queue_free)
 
 
 func message(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> void:
