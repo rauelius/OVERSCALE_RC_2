@@ -56,6 +56,11 @@ var _hips_rest := Vector3.ZERO
 ## comes out as a twist sideways.
 var _skel_q := Quaternion.IDENTITY
 var _rig_cache := {}   # rig id -> {"global": [Quaternion], "hips": Vector3}
+## (Nov 1, the 3D Music Lounge) Off: no dancing on its own; the stage tells
+## it what to play (play_clip).
+var auto := true
+## The instrument clips (tools/dance/extract_mixamo_instruments.gd).
+const INSTRUMENTS := "res://assets/animations/instruments_mixamo.res"
 
 
 static func model_path(id: String) -> String:
@@ -140,6 +145,8 @@ func dances() -> Array:
 
 
 func _process(delta: float) -> void:
+	if not auto:
+		return
 	_t -= delta
 	if _t > 0.0:
 		return
@@ -165,6 +172,31 @@ func _dance_next() -> void:
 		_t = 1.0
 		return
 	_t = a.length * (LOOPS if a.loop_mode == Animation.LOOP_LINEAR else 1) - 0.3
+
+
+## (Nov 1) Plays `clip` (from the library at `lib`, the dances if "").
+func play_clip(clip: String, lib := "", blend := 0.3) -> Animation:
+	if lib == "":
+		return _play(clip, blend)
+	var keep := _src
+	_src = load(lib) as AnimationLibrary
+	var a := _play(clip, blend)
+	_src = keep
+	return a
+
+
+## How fast the clip plays (1 = as recorded).
+func set_speed(s: float) -> void:
+	if _ap:
+		_ap.speed_scale = s
+
+
+## Where a bone is in the world ("mixamorig_RightHand"); ZERO if not found.
+func bone_at(bone: String) -> Vector3:
+	var b := _skel.find_bone(bone) if _skel else -1
+	if b < 0:
+		return Vector3.ZERO
+	return (_skel.global_transform * _skel.get_bone_global_pose(b)).origin
 
 
 func _play(clip: String, blend := 0.4) -> Animation:

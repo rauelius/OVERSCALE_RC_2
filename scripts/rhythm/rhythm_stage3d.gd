@@ -1,0 +1,486 @@
+class_name RhythmStage3D
+extends Node3D
+## Music Lounge's 3D stage, a test (Nov 1, 2026; Rauel: "a little stage over
+## at Winona's cafe, Summers Brew ... the characters playing instruments
+## (Lucius & Jozi: Lucius plays, Jozi dances)"). Picked before a song
+## (RhythmSession.stage_3d); the 2D band and the race footage stay the
+## default. Built in code: the cafe (stage, counter, tables, warm lights),
+## the band (TripoDancer models with Rauel's Mixamo instrument clips and
+## the free instrument models, assets/models/instruments/), a slow camera.
+## Same calls as RhythmBand, so RhythmGame drives either one:
+##   setup(chart, lead, picks)   who plays: the lead on guitar, three others
+##   count_in() / update(t, delta, boost) / on_hit(combo) / on_miss(streak)
+##   on_boost() / finish(won)
+## What's there and what isn't (the 3D cast has one playing loop per
+## instrument, Oct 27): they play from the count-in; boosting turns the
+## lights to colour and pulls the camera in; every 25 in a streak the
+## lights flash; the end: a clear has everyone dance (instruments down), a
+## fail stands them still. No solos, misses or walk-ons yet.
+
+const INSTR := "res://assets/models/instruments/%s.glb"
+## The parts, in the order they're handed out (the lead plays the first).
+const ROLES := ["guitar", "bass", "drums", "mic"]
+## Each part's clip (instruments_mixamo.res) and where they stand (on the
+## stage: x across, z towards the audience; the stage floor is FLOOR_Y).
+const CLIP := {"guitar": "Guitar_Playing", "bass": "BASS_PLAYING", "drums": "Playing_Drums", "mic": "Microphone1"}
+## (Out to the sides: the note highway covers the middle of the screen.)
+const SLOT := {"guitar": Vector3(-1.95, 0, -3.3), "bass": Vector3(-3.45, 0, -4.0), "drums": Vector3(2.2, 0, -5.0), "mic": Vector3(3.65, 0, -3.4)}
+## The clips' own tempo (a guess: one strum per beat at this tempo), so the
+## band plays at the song's speed (TEST NEEDED by ear).
+const CLIP_BPM := 110.0
+const FLOOR_Y := 0.4
+## The drummer and the kit stand on a riser, so they show over the drums.
+const RISER := 0.45
+const DRUM_YAW := -0.6
+## Stage and room (metres).
+const ROOM := Rect2(-7.5, -6.5, 15.0, 13.0)   # x, z
+const ROOM_H := 3.8
+const STAGE := Rect2(-4.6, -6.5, 9.2, 3.9)    # x, z
+## The camera: from the audience, drifting a little.
+const CAM_FROM := Vector3(0.0, 1.6, 1.3)
+const CAM_AT := Vector3(0.0, 1.25, -4.0)
+
+var performers: Array = []     # [{"id", "role", "node", "dancer", "props": {}}]
+var lead := ""
+var chart: RhythmChart
+var _cam: Camera3D
+var _spots: Array[SpotLight3D] = []
+var _bulbs: Array[MeshInstance3D] = []
+var _t := 0.0
+var _boost := false
+var _flash := 0.0
+var _done := false
+var _counted := false
+var _stool: MeshInstance3D
+var _mats := {}
+## Screenshots: the camera stays where it's put.
+var hold_camera := false
+
+
+static func is_available() -> bool:
+	return ResourceLoader.exists(TripoDancer.INSTRUMENTS) and ResourceLoader.exists(INSTR % "guitar")
+
+
+## Who can be in the band: drivers the player has, with a 3D model.
+static func players() -> Array:
+	var out: Array = []
+	for d in Roster.DRIVERS:
+		var id := str(d.id)
+		if TripoDancer.has_model(id):
+			out.append(id)
+	return out
+
+
+func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
+	chart = c
+	var pool := players()
+	lead = lead_id if pool.has(lead_id) else (str(pool[0]) if not pool.is_empty() else "")
+	var band: Array = [lead]
+	for p in picks:
+		if pool.has(str(p)) and not band.has(str(p)) and band.size() < ROLES.size():
+			band.append(str(p))
+	var rest := pool.filter(func(x): return not band.has(x))
+	rest.shuffle()
+	while band.size() < ROLES.size() and not rest.is_empty():
+		band.append(rest.pop_front())
+	_build_room()
+	_build_lights()
+	for i in band.size():
+		_add_player(str(band[i]), ROLES[i])
+	_cam = Camera3D.new()
+	_cam.fov = 58.0
+	add_child(_cam)
+	_cam.look_at_from_position(CAM_FROM, CAM_AT)
+	_cam.make_current()
+
+
+func ids() -> Array:
+	return performers.map(func(p): return p.id)
+
+
+func lineup() -> Dictionary:
+	var out := {}
+	for p in performers:
+		out[p.role] = p.id
+	return out
+
+
+# ------------------------------------------------------------ the band
+func _add_player(id: String, role: String) -> void:
+	var at: Vector3 = SLOT[role] + Vector3(0, FLOOR_Y + (RISER if role == "drums" else 0.0), 0)
+	var node := TripoDancer.make(id, 1.0)
+	if node == null:
+		return
+	add_child(node)
+	node.position = at
+	# (The drummer turned three-quarters to the middle, so they show past the kit.)
+	if role == "drums":
+		node.rotation.y = DRUM_YAW
+	# The player (the one with the instrument) and, for Lucius & Jozi, Jozi
+	# dancing beside him (Rauel: "Lucius can play the instrument, Jozi dances").
+	var dancer: TripoDancer = node as TripoDancer
+	if dancer == null:
+		var kids := node.get_children().filter(func(k): return k is TripoDancer)
+		if kids.size() >= 2:
+			dancer = kids[0]
+			(kids[0] as Node3D).position = Vector3.ZERO
+			var side := -1.0 if at.x < 0.0 else 1.0
+			(kids[1] as Node3D).position = Vector3(side * 0.95, 0, 0.35)
+			(kids[1] as TripoDancer).auto = true
+	if dancer == null:
+		return
+	dancer.auto = false
+	dancer.play_clip(CLIP[role], TripoDancer.INSTRUMENTS, 0.0)
+	dancer.set_speed(_tempo_scale())
+	var props := {}
+	match role:
+		"guitar":
+			props["guitar"] = _prop("guitar")
+		"bass":
+			props["bass"] = _prop("bass_guitar")
+		"mic":
+			props["mic"] = _prop("microphone")
+		"drums":
+			var kit := _prop("drum_kit")
+			kit.position = at + Basis(Vector3.UP, DRUM_YAW) * Vector3(0.05, 0, 0.85)
+			_box(Vector3(2.4, RISER, 2.3), Vector3(at.x, FLOOR_Y + RISER * 0.5, at.z + 0.35), _mat("riser", Color(0.16, 0.1, 0.07), 0.6))
+			_box(Vector3(2.4, 0.05, 0.06), Vector3(at.x, FLOOR_Y + RISER - 0.02, at.z + 1.5), _mats["stage_edge"])
+			kit.rotation.y = PI + DRUM_YAW
+			props["kit"] = kit
+			props["stick_l"] = _stick()
+			props["stick_r"] = _stick()
+	performers.append({"id": id, "role": role, "node": node, "dancer": dancer, "props": props})
+
+
+func _prop(model: String) -> Node3D:
+	var n := (load(INSTR % model) as PackedScene).instantiate() as Node3D
+	add_child(n)
+	return n
+
+
+func _stick() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.009
+	c.bottom_radius = 0.012
+	c.height = 0.4
+	m.mesh = c
+	m.material_override = _mat("stick", Color(0.85, 0.72, 0.5), 0.6)
+	add_child(m)
+	return m
+
+
+func _tempo_scale() -> float:
+	var bpm := chart.bpm if chart and chart.bpm > 0.0 else CLIP_BPM
+	# (Fast songs at half time.)
+	while bpm > CLIP_BPM * 1.45:
+		bpm *= 0.5
+	return clampf(bpm / CLIP_BPM, 0.7, 1.35)
+
+
+## Keeps the instruments in the players' hands each frame: a guitar's body
+## at the strumming (right) hand with the neck towards the other hand, the
+## mic in the hand nearer the face, the sticks along the forearms.
+func _place_props() -> void:
+	for p in performers:
+		var d: TripoDancer = p.dancer
+		var props: Dictionary = p.props
+		if not is_instance_valid(d):
+			continue
+		var rh := d.bone_at("mixamorig_RightHand")
+		var lh := d.bone_at("mixamorig_LeftHand")
+		var face := (d.global_basis * Vector3.BACK).normalized()   # (the models face +z)
+		face = Vector3(face.x, 0, face.z).normalized()
+		for key in ["guitar", "bass"]:
+			if not props.has(key):
+				continue
+			var g: Node3D = props[key]
+			var neck := (lh - rh)
+			if neck.length() < 0.05:
+				continue
+			neck = neck.normalized()
+			var f := (face - neck * face.dot(neck)).normalized()
+			var b: Basis
+			var body_local: Vector3
+			if key == "guitar":
+				# (Its neck runs along -z, the body at z 0 to -0.37; thin in y.)
+				b = Basis(f.cross(-neck), f, -neck)
+				body_local = Vector3(0, 0, -0.2)
+			else:
+				# (The bass: the neck runs up +y, the body at the bottom; thin in z.)
+				b = Basis(neck.cross(f), neck, f)
+				body_local = Vector3(0, -0.32, 0)
+			b = b.orthonormalized()
+			g.global_transform = Transform3D(b, rh - b * body_local - f * 0.07 + Vector3.DOWN * 0.04)
+		if props.has("mic"):
+			var head := d.bone_at("mixamorig_Head")
+			var hand := rh if rh.distance_to(head) < lh.distance_to(head) else lh
+			var up := (head - hand).normalized()
+			if up.length() > 0.1:
+				var side := up.cross(face).normalized()
+				var mb := Basis(side, up, side.cross(up)).orthonormalized()
+				(props.mic as Node3D).global_transform = Transform3D(mb, hand - up * 0.04)
+		for k in [["stick_l", "mixamorig_LeftHand", "mixamorig_LeftForeArm"], ["stick_r", "mixamorig_RightHand", "mixamorig_RightForeArm"]]:
+			if not props.has(k[0]):
+				continue
+			var hand := d.bone_at(k[1])
+			var arm := d.bone_at(k[2])
+			var dir := (hand - arm).normalized()
+			if dir.length() < 0.1:
+				continue
+			var side := dir.cross(Vector3.UP).normalized()
+			if side.length() < 0.1:
+				side = Vector3.RIGHT
+			var sb := Basis(side, dir, side.cross(dir)).orthonormalized()
+			(props[k[0]] as Node3D).global_transform = Transform3D(sb, hand + dir * 0.14)
+		# The drummer sits: a stool under them, at the height their hips settle.
+		if p.role == "drums" and _stool == null and _t > 0.5:
+			var hips := d.bone_at("mixamorig_Hips")
+			if hips != Vector3.ZERO:
+				_stool = MeshInstance3D.new()
+				var c := CylinderMesh.new()
+				c.top_radius = 0.2
+				c.bottom_radius = 0.16
+				var base := FLOOR_Y + RISER
+				c.height = maxf(hips.y - base - 0.12, 0.25)
+				_stool.mesh = c
+				_stool.material_override = _mat("stool", Color(0.12, 0.1, 0.1), 0.5, 0.4)
+				add_child(_stool)
+				_stool.global_position = Vector3(hips.x, base + c.height * 0.5, hips.z - 0.05)
+
+
+# ------------------------------------------------------------ RhythmGame calls
+func count_in() -> void:
+	_counted = true
+
+
+func on_hit(combo: int) -> void:
+	if combo > 0 and combo % 25 == 0:
+		_flash = 1.0
+
+
+func on_miss(_lost_streak: int) -> void:
+	pass
+
+
+func on_boost() -> void:
+	_flash = 1.0
+
+
+func finish(won: bool) -> void:
+	_done = true
+	for p in performers:
+		var d: TripoDancer = p.dancer
+		if not is_instance_valid(d):
+			continue
+		d.set_speed(1.0)
+		if won:
+			# Instruments down, everyone dances.
+			for k in p.props:
+				if k != "kit":
+					(p.props[k] as Node3D).visible = false
+			d.auto = true
+			d._dance_next()
+		else:
+			d.play_clip(TripoDancer.IDLE, "", 0.5)
+
+
+func update(_song_t: float, delta: float, boost_on: bool) -> void:
+	_t += delta
+	if boost_on and not _boost:
+		_flash = 1.0
+	_boost = boost_on
+	_flash = maxf(_flash - delta * 1.6, 0.0)
+	if not _done:
+		_place_props()
+	_update_lights(_song_t)
+	if hold_camera:
+		return
+	# The camera: a slow drift along the front, in closer while boosting.
+	var sway := sin(_t * 0.23) * 0.9
+	var want := CAM_FROM + Vector3(sway * 0.5, sin(_t * 0.31) * 0.1, -0.9 if _boost else 0.0)
+	_cam.position = _cam.position.lerp(want, 1.0 - exp(-1.5 * delta))
+	_cam.look_at(CAM_AT + Vector3(sway * 0.35, 0, 0))
+	_cam.fov = lerpf(_cam.fov, 50.0 if _boost else 58.0, 1.0 - exp(-2.0 * delta))
+
+
+func _update_lights(song_t: float) -> void:
+	var beat := 0.0
+	if chart and chart.bpm > 0.0:
+		var b := fposmod(song_t * chart.bpm / 60.0, 1.0)
+		beat = exp(-b * 6.0)
+	for i in _spots.size():
+		var s := _spots[i]
+		var warm := Color(1.0, 0.82, 0.6)
+		var col := Color.from_hsv(fmod(_t * 0.15 + i * 0.25, 1.0), 0.75, 1.0) if _boost else warm
+		s.light_color = s.light_color.lerp(col, 0.1)
+		s.light_energy = (6.0 if _boost else 4.2) + beat * (2.0 if _boost else 0.6) + _flash * 4.0
+	for b in _bulbs:
+		(b.material_override as StandardMaterial3D).emission_energy_multiplier = 2.5 + beat * 1.2 + _flash * 2.0
+
+
+# ------------------------------------------------------------ the cafe
+func _mat(key: String, c: Color, rough := 0.8, metal := 0.0, glow := 0.0) -> StandardMaterial3D:
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	m.metallic = metal
+	if glow > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = glow
+	_mats[key] = m
+	return m
+
+
+func _box(size: Vector3, at: Vector3, mat: Material, rot_y := 0.0) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = size
+	m.mesh = b
+	m.material_override = mat
+	m.position = at
+	m.rotation.y = rot_y
+	add_child(m)
+	return m
+
+
+func _cyl(r: float, h: float, at: Vector3, mat: Material, r_top := -1.0) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.bottom_radius = r
+	c.top_radius = r if r_top < 0.0 else r_top
+	c.height = h
+	c.radial_segments = 20
+	m.mesh = c
+	m.material_override = mat
+	m.position = at
+	add_child(m)
+	return m
+
+
+func _build_room() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.05, 0.035, 0.03)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.55, 0.42, 0.33)
+	e.ambient_light_energy = 0.85
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = true
+	e.glow_intensity = 0.6
+	e.glow_bloom = 0.08
+	env.environment = e
+	add_child(env)
+	var wood := _mat("floor", Color(0.42, 0.26, 0.15), 0.7)
+	var wall := _mat("wall", Color(0.72, 0.6, 0.47), 0.9)
+	var brick := _mat("brick", Color(0.55, 0.27, 0.19), 0.95)
+	var dark := _mat("dark_wood", Color(0.2, 0.12, 0.07), 0.6)
+	var cx := ROOM.position.x + ROOM.size.x * 0.5
+	var cz := ROOM.position.y + ROOM.size.y * 0.5
+	# Floor, ceiling, walls.
+	_box(Vector3(ROOM.size.x, 0.1, ROOM.size.y), Vector3(cx, -0.05, cz), wood)
+	_box(Vector3(ROOM.size.x, 0.1, ROOM.size.y), Vector3(cx, ROOM_H + 0.05, cz), _mat("ceiling", Color(0.32, 0.22, 0.15), 0.9))
+	_box(Vector3(ROOM.size.x, ROOM_H, 0.2), Vector3(cx, ROOM_H * 0.5, ROOM.position.y - 0.1), brick)
+	_box(Vector3(0.2, ROOM_H, ROOM.size.y), Vector3(ROOM.position.x - 0.1, ROOM_H * 0.5, cz), wall)
+	_box(Vector3(0.2, ROOM_H, ROOM.size.y), Vector3(ROOM.end.x + 0.1, ROOM_H * 0.5, cz), wall)
+	_box(Vector3(ROOM.size.x, ROOM_H, 0.2), Vector3(cx, ROOM_H * 0.5, ROOM.end.y + 0.1), wall)
+	# Ceiling beams.
+	for k in 5:
+		_box(Vector3(ROOM.size.x, 0.22, 0.2), Vector3(cx, ROOM_H - 0.11, ROOM.position.y + 1.5 + k * 2.6), dark)
+	# Windows on the left wall: evening blue.
+	for k in 3:
+		_box(Vector3(0.05, 1.5, 1.6), Vector3(ROOM.position.x + 0.01, 1.7, -1.5 + k * 2.6), _mat("window", Color(0.12, 0.2, 0.42), 0.1, 0.0, 0.6))
+		_box(Vector3(0.08, 1.65, 0.08), Vector3(ROOM.position.x + 0.03, 1.7, -1.5 + k * 2.6), dark)
+	# The stage: a low wooden platform, a curtain behind, string lights.
+	var sc := Vector3(STAGE.position.x + STAGE.size.x * 0.5, FLOOR_Y * 0.5, STAGE.position.y + STAGE.size.y * 0.5)
+	_box(Vector3(STAGE.size.x, FLOOR_Y, STAGE.size.y), sc, _mat("stage", Color(0.3, 0.18, 0.1), 0.55))
+	_box(Vector3(STAGE.size.x, 0.06, 0.08), Vector3(sc.x, FLOOR_Y - 0.03, STAGE.end.y), _mat("stage_edge", Color(0.95, 0.75, 0.45), 0.4, 0.0, 1.2))
+	var curtain := _mat("curtain", Color(0.42, 0.06, 0.08), 0.95)
+	for k in 12:
+		_box(Vector3(0.78, ROOM_H - 0.3, 0.12), Vector3(STAGE.position.x + 0.38 + k * 0.77, (ROOM_H - 0.3) * 0.5, ROOM.position.y + 0.12 + (k % 2) * 0.08), curtain)
+	var bulb := _mat("bulb", Color(1.0, 0.8, 0.45), 0.3, 0.0, 2.5)
+	for k in 18:
+		var x := STAGE.position.x + 0.3 + k * (STAGE.size.x - 0.6) / 17.0
+		var sag := sin(float(k) / 17.0 * PI) * 0.35
+		var bl := MeshInstance3D.new()
+		var s := SphereMesh.new()
+		s.radius = 0.05
+		s.height = 0.1
+		bl.mesh = s
+		bl.material_override = bulb
+		bl.position = Vector3(x, ROOM_H - 0.45 - sag, STAGE.end.y - 0.15)
+		add_child(bl)
+		_bulbs.append(bl)
+	# The counter on the right: wood front, a top, an espresso machine,
+	# a pastry case, mugs; a blank board above (no words).
+	var cz2 := -0.4
+	_box(Vector3(1.0, 1.05, 5.5), Vector3(ROOM.end.x - 1.2, 0.52, cz2), dark)
+	_box(Vector3(1.2, 0.06, 5.7), Vector3(ROOM.end.x - 1.2, 1.08, cz2), _mat("counter_top", Color(0.85, 0.8, 0.72), 0.3))
+	var chrome := _mat("chrome", Color(0.8, 0.8, 0.82), 0.2, 0.9)
+	_box(Vector3(0.6, 0.5, 0.75), Vector3(ROOM.end.x - 1.3, 1.36, cz2 - 1.6), chrome)
+	_box(Vector3(0.55, 0.42, 1.1), Vector3(ROOM.end.x - 1.25, 1.32, cz2 + 0.8), _mat("glass", Color(0.8, 0.9, 0.95, 0.35), 0.05))
+	(_mats["glass"] as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for k in 4:
+		_box(Vector3(0.14, 0.1, 0.14), Vector3(ROOM.end.x - 1.25, 1.15, cz2 + 0.45 + k * 0.22), _mat("pastry", Color(0.85, 0.55, 0.25), 0.8))
+	_box(Vector3(0.06, 1.0, 2.2), Vector3(ROOM.end.x + 0.02, 2.4, cz2), _mat("board", Color(0.08, 0.1, 0.09), 0.9))
+	var mug := _mat("mug", Color(0.95, 0.93, 0.88), 0.4)
+	for k in 5:
+		_cyl(0.045, 0.1, Vector3(ROOM.end.x - 1.0, 1.16, cz2 - 0.6 + k * 0.18), mug)
+	# Tables and chairs for the audience.
+	var table := _mat("table", Color(0.35, 0.22, 0.13), 0.5)
+	var chair := _mat("chair", Color(0.25, 0.32, 0.22), 0.7)
+	for spot in [Vector3(-5.9, 0, -1.3), Vector3(5.6, 0, -1.6), Vector3(-4.6, 0, 0.8), Vector3(-2.2, 0, 2.2), Vector3(-5.6, 0, 3.6), Vector3(3.0, 0, 3.4), Vector3(4.4, 0, 1.6), Vector3(-3.6, 0, 5.2)]:
+		_cyl(0.42, 0.04, spot + Vector3(0, 0.76, 0), table)
+		_cyl(0.05, 0.74, spot + Vector3(0, 0.37, 0), dark)
+		_cyl(0.06, 0.1, spot + Vector3(0, 0.83, 0), mug)
+		for a in [0.6, 2.6, 4.4]:
+			var o := Vector3(cos(a), 0, sin(a)) * 0.7
+			_box(Vector3(0.4, 0.05, 0.4), spot + o + Vector3(0, 0.46, 0), chair)
+			_box(Vector3(0.05, 0.45, 0.05), spot + o + Vector3(0, 0.22, 0), dark)
+	# Plants in the corners.
+	var leaf := _mat("plant", Color(0.2, 0.42, 0.18), 0.8)
+	for p in [Vector3(ROOM.position.x + 0.6, 0, ROOM.position.y + 4.6), Vector3(ROOM.end.x - 0.6, 0, ROOM.position.y + 0.8), Vector3(ROOM.position.x + 0.7, 0, ROOM.end.y - 0.7)]:
+		_cyl(0.28, 0.5, p + Vector3(0, 0.25, 0), _mat("pot", Color(0.6, 0.32, 0.2), 0.8), 0.32)
+		var ball := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.55
+		sm.height = 1.0
+		ball.mesh = sm
+		ball.material_override = leaf
+		ball.position = p + Vector3(0, 1.05, 0)
+		add_child(ball)
+
+
+func _build_lights() -> void:
+	# Warm pendant lamps over the room.
+	var shade := _mat("lamp", Color(1.0, 0.75, 0.4), 0.5, 0.0, 3.0)
+	for p in [Vector3(-4.0, 0, 1.5), Vector3(0.0, 0, 2.5), Vector3(4.0, 0, 1.5), Vector3(-2.0, 0, 5.0), Vector3(2.5, 0, 5.0)]:
+		_cyl(0.18, 0.18, p + Vector3(0, ROOM_H - 0.9, 0), shade, 0.06)
+		var o := OmniLight3D.new()
+		o.light_color = Color(1.0, 0.78, 0.5)
+		o.light_energy = 1.4
+		o.omni_range = 5.5
+		o.position = p + Vector3(0, ROOM_H - 1.05, 0)
+		add_child(o)
+	# Stage spots from the front, on the band.
+	for i in 4:
+		var s := SpotLight3D.new()
+		var x := -3.0 + i * 2.0
+		s.position = Vector3(x, ROOM_H - 0.3, -1.6)
+		add_child(s)
+		s.look_at(Vector3(x * 0.8, FLOOR_Y + 1.0, -4.2))
+		s.spot_range = 7.0
+		s.spot_angle = 26.0
+		s.light_energy = 3.2
+		s.light_color = Color(1.0, 0.82, 0.6)
+		s.shadow_enabled = i == 1
+		_spots.append(s)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-35, 20, 0)
+	fill.light_energy = 0.25
+	fill.light_color = Color(1.0, 0.85, 0.7)
+	add_child(fill)

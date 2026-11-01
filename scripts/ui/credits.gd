@@ -51,6 +51,7 @@ func _ready() -> void:
 		"Lorries, coach and emergency vehicles: Low Poly Vehicles by Rgsdev (CC0)",
 		"Cones, tyres, tyre rack and oil drums: Low Poly Car Pack by Designersoup (CC0)",
 		"Farm animals: Quaternius (CC0)",
+		"Music Lounge 3D stage instruments (Nov 1): \"Guitar\" by burunduk, \"Bass Guitar\" by Zsky, \"Full Drum Kit\" by Batoski, \"Microphone\" by Poly by Google (poly.pizza, CC BY 3.0)",
 		"Driver bodies, clothes and hair: MakeHuman Community (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"])
 	_section("3D models", [
