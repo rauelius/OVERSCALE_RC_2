@@ -455,14 +455,15 @@ func _build_crowd() -> void:
 		z += 0.62
 		row += 1
 	mm.instance_count = spots.size()
-	var shirts := [Color(0.85, 0.2, 0.25), Color(0.2, 0.45, 0.85), Color(0.95, 0.75, 0.2), Color(0.25, 0.65, 0.35), Color(0.6, 0.3, 0.75), Color(0.92, 0.92, 0.9), Color(0.15, 0.15, 0.17), Color(0.95, 0.5, 0.2), Color(0.3, 0.75, 0.8)]
+	# (Wheel-Ball's stadium crowd colours.)
+	var shirts := [Color(0.9, 0.3, 0.25), Color(0.95, 0.85, 0.3), Color(0.2, 0.4, 0.8), Color(0.95, 0.95, 0.95), Color(0.3, 0.7, 0.4), Color(0.95, 0.55, 0.2), Color(0.15, 0.15, 0.18)]
 	for i in spots.size():
-		var h := _rng.randf_range(0.86, 1.0)
-		var b := Basis(Vector3.UP, PI + _rng.randf_range(-0.35, 0.35)).scaled(Vector3(h, h, h))
-		mm.set_instance_transform(i, Transform3D(b, spots[i]))
+		var h := _rng.randf_range(0.85, 1.0)
+		var b := Basis(Vector3.UP, _rng.randf_range(-0.2, 0.2)).scaled(Vector3(1.0, h, 1.0))
+		mm.set_instance_transform(i, Transform3D(b, spots[i] + Vector3(0, 0.45 * h, 0)))
 		# (Dimmed: a crowd in the dark, lit by the stage.)
-		mm.set_instance_color(i, (shirts[_rng.randi() % shirts.size()] as Color).darkened(0.45))
-		mm.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf(), _rng.randf(), _rng.randf()))
+		mm.set_instance_color(i, (shirts[_rng.randi() % shirts.size()] as Color).darkened(0.3))
+		mm.set_instance_custom_data(i, Color(_rng.randf(), 0.0, _rng.randf(), 0.0))
 	_crowd = MultiMeshInstance3D.new()
 	_crowd.multimesh = mm
 	_crowd_mat = ShaderMaterial.new()
@@ -479,42 +480,12 @@ func _update_crowd(beat: float) -> void:
 	_crowd_mat.set_shader_parameter("hype", _hype)
 
 
-## One simple person, 1.7 m, facing +z: legs, body, head, two arms hanging.
-## UV2.x marks the arms (UV2.y the right one); UV.x the head.
-static func _person_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_part(st, BoxMesh.new(), Vector3(0.32, 0.8, 0.2), Vector3(0, 0.4, 0), 0.0, 0.0, 0.0)        # legs
-	_part(st, CapsuleMesh.new(), Vector3(0.38, 0.62, 0.24), Vector3(0, 1.1, 0), 0.0, 0.0, 0.0)  # body
-	_part(st, SphereMesh.new(), Vector3(0.22, 0.25, 0.22), Vector3(0, 1.58, 0), 1.0, 0.0, 0.0)  # head
-	_part(st, CapsuleMesh.new(), Vector3(0.09, 0.62, 0.09), Vector3(-0.21, 1.08, 0), 0.0, 1.0, 0.0)   # left arm
-	_part(st, CapsuleMesh.new(), Vector3(0.09, 0.62, 0.09), Vector3(0.21, 1.08, 0), 0.0, 1.0, 1.0)    # right arm
-	st.generate_normals()
-	return st.commit()
-
-
-static func _part(st: SurfaceTool, m: PrimitiveMesh, size: Vector3, at: Vector3, head: float, arm: float, right: float) -> void:
-	if m is BoxMesh:
-		(m as BoxMesh).size = Vector3.ONE
-	elif m is CapsuleMesh:
-		(m as CapsuleMesh).radius = 0.5
-		(m as CapsuleMesh).height = 2.0
-		(m as CapsuleMesh).radial_segments = 8
-		(m as CapsuleMesh).rings = 2
-		size.y *= 0.5
-	elif m is SphereMesh:
-		(m as SphereMesh).radius = 0.5
-		(m as SphereMesh).height = 1.0
-		(m as SphereMesh).radial_segments = 10
-		(m as SphereMesh).rings = 6
-	var arrs := m.get_mesh_arrays()
-	var verts: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
-	var idx: PackedInt32Array = arrs[Mesh.ARRAY_INDEX]
-	for i in idx:
-		var v: Vector3 = verts[i]
-		st.set_uv(Vector2(head, 0))
-		st.set_uv2(Vector2(arm, right))
-		st.add_vertex(at + v * size)
+## One crowd member: Wheel-Ball's block person (the stadium's 3 x 4.2 x 2.4
+## box, here 0.9 m tall), standing on the floor.
+static func _person_mesh() -> BoxMesh:
+	var m := BoxMesh.new()
+	m.size = Vector3(0.64, 0.9, 0.51)
+	return m
 
 
 # ------------------------------------------------------------ effects and sound
