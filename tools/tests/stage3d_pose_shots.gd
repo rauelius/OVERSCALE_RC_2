@@ -1,16 +1,18 @@
 extends SceneTree
-## The 3D Summers Brew stage on its own (no song, no clock: the band plays at
-## 110 bpm), photographed from fixed spots: the game's view, close-ups of the
-## left and right of the stage, a boost, then the win (everyone dances).
+## The 3D Summers Brew stage and its show on their own (no song, no clock:
+## 110 bpm, a made-up chart that gets busier), photographed in each of the
+## camera director's shots: the opening, a sweep, the four close-ups, the
+## tracking, high, behind and push-in shots, a boost, and the ending.
 ##   RHYTHM_BAND=chase,lucius_jozi,tyrone,amelia xvfb-run -a godot --path . --rendering-driver opengl3 --fixed-fps 30 -s res://tools/tests/stage3d_pose_shots.gd -- <out dir>
+## Prints STAGE3D lineup and SHOT <name> lines.
 var out := "/tmp"
 var st: RhythmStage3D
 var f := 0
 var t := 0.0
-const VIEWS := {
-	"left": [Vector3(-2.7, 1.5, -0.6), Vector3(-2.7, 1.0, -3.7)],
-	"right": [Vector3(2.9, 1.5, -0.6), Vector3(2.9, 1.0, -4.3)],
-}
+var plan: Array = [["opening", ""], ["sweep", "sweep"], ["solo_1", "solo"], ["solo_2", "solo"], ["solo_3", "solo"], ["solo_4", "solo"],
+	["track", "track"], ["high", "high"], ["behind", "behind"], ["group_in", "group_in"], ["boost", "boost"], ["ending", "end"]]
+var step := 0
+const EACH := 26
 
 
 func _initialize() -> void:
@@ -22,6 +24,10 @@ func _initialize() -> void:
 		band = ["chase", "lucius_jozi", "tyrone", "amelia"]
 	var c := RhythmChart.new()
 	c.bpm = 110.0
+	# (Quiet at first, busier later: the mood follows.)
+	for i in 400:
+		c.notes.append({"t": 2.0 + i * (0.6 if i < 40 else 0.15), "lane": i % 5})
+	RhythmSession.start_time = 1.0
 	st = RhythmStage3D.new()
 	root.add_child(st)
 	st.setup(c, str(band[0]), band.slice(1))
@@ -36,23 +42,21 @@ func _shot(n: String) -> void:
 func _process(_d: float) -> bool:
 	f += 1
 	t += 1.0 / 30.0
-	st.update(t, 1.0 / 30.0, f > 200 and f < 240)
-	if f == 60:
-		_shot("game_view")
-		st.hold_camera = true
-	for k in VIEWS:
-		var at: int = {"left": 70, "right": 100}[k]
-		if f == at - 4:
-			st._cam.look_at_from_position(VIEWS[k][0], VIEWS[k][1])
-		if f == at:
-			_shot(k)
-	if f == 130:
-		st.hold_camera = false
-	if f == 230:
-		_shot("boost")
-	if f == 250:
-		st.finish(true)
-	if f == 330:
-		_shot("win")
-		quit()
+	# (After the opening, jump ahead to the busy part.)
+	var song_t := t if step == 0 else t + 20.0
+	st.update(song_t, 1.0 / 30.0, plan[step][1] == "boost")
+	if f % EACH == 0:
+		_shot(str(plan[step][0]))
+		step += 1
+		if step >= plan.size():
+			quit()
+			return false
+		var k := str(plan[step][1])
+		if k == "boost":
+			st.on_boost()
+			st.on_hit(100)
+		elif k == "end":
+			st.finish(true)
+		elif k != "":
+			st.show._cut(k)
 	return false

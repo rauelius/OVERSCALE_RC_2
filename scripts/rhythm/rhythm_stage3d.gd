@@ -11,11 +11,13 @@ extends Node3D
 ##   setup(chart, lead, picks)   who plays: the lead on guitar, three others
 ##   count_in() / update(t, delta, boost) / on_hit(combo) / on_miss(streak)
 ##   on_boost() / finish(won)
-## What's there and what isn't (the 3D cast has one playing loop per
-## instrument, Oct 27): they play from the count-in; boosting turns the
-## lights to colour and pulls the camera in; every 25 in a streak the
-## lights flash; the end: a clear has everyone dance (instruments down), a
-## fail stands them still. No solos, misses or walk-ons yet.
+## The show around it (Nov 1, Rauel's "The Stage Comes Alive"): RhythmShow3D
+## (camera director, mood lighting, beams, video wall, crowd, effects,
+## crowd sounds, the opening and the ending).
+## The band (the 3D cast has one playing loop per instrument, Oct 27): they
+## play from the count-in; a cleared song ends with everyone dancing
+## (instruments down), a failed one with them standing. No solos, misses or
+## walk-ons yet.
 
 const INSTR := "res://assets/models/instruments/%s.glb"
 ## The parts, in the order they're handed out (the lead plays the first).
@@ -54,7 +56,12 @@ var _counted := false
 var _stool: MeshInstance3D
 var _mats := {}
 ## Screenshots: the camera stays where it's put.
-var hold_camera := false
+var hold_camera := false:
+	set(v):
+		hold_camera = v
+		if show:
+			show.hold_camera = v
+var show: RhythmShow3D
 
 
 static func is_available() -> bool:
@@ -92,6 +99,10 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 	add_child(_cam)
 	_cam.look_at_from_position(CAM_FROM, CAM_AT)
 	_cam.make_current()
+	show = RhythmShow3D.new()
+	show.name = "Show"
+	add_child(show)
+	show.setup(self, chart, _cam)
 
 
 func ids() -> Array:
@@ -113,6 +124,10 @@ func _add_player(id: String, role: String) -> void:
 		return
 	add_child(node)
 	node.position = at
+	# (The models' boxes don't follow the playing moves, so close shots
+	# could cull a player who's plainly in view: a wide margin.)
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).extra_cull_margin = 2.0
 	# (The drummer turned three-quarters to the middle, so they show past the kit.)
 	if role == "drums":
 		node.rotation.y = DRUM_YAW
@@ -255,8 +270,8 @@ func count_in() -> void:
 
 
 func on_hit(combo: int) -> void:
-	if combo > 0 and combo % 25 == 0:
-		_flash = 1.0
+	if combo > 0 and combo % 25 == 0 and show:
+		show.milestone(combo % 100 == 0)
 
 
 func on_miss(_lost_streak: int) -> void:
@@ -264,11 +279,14 @@ func on_miss(_lost_streak: int) -> void:
 
 
 func on_boost() -> void:
-	_flash = 1.0
+	if show:
+		show.boost()
 
 
 func finish(won: bool) -> void:
 	_done = true
+	if show:
+		show.finish(won)
 	for p in performers:
 		var d: TripoDancer = p.dancer
 		if not is_instance_valid(d):
@@ -285,38 +303,19 @@ func finish(won: bool) -> void:
 			d.play_clip(TripoDancer.IDLE, "", 0.5)
 
 
-func update(_song_t: float, delta: float, boost_on: bool) -> void:
+func update(song_t: float, delta: float, boost_on: bool) -> void:
 	_t += delta
-	if boost_on and not _boost:
-		_flash = 1.0
 	_boost = boost_on
-	_flash = maxf(_flash - delta * 1.6, 0.0)
 	if not _done:
 		_place_props()
-	_update_lights(_song_t)
-	if hold_camera:
-		return
-	# The camera: a slow drift along the front, in closer while boosting.
-	var sway := sin(_t * 0.23) * 0.9
-	var want := CAM_FROM + Vector3(sway * 0.5, sin(_t * 0.31) * 0.1, -0.9 if _boost else 0.0)
-	_cam.position = _cam.position.lerp(want, 1.0 - exp(-1.5 * delta))
-	_cam.look_at(CAM_AT + Vector3(sway * 0.35, 0, 0))
-	_cam.fov = lerpf(_cam.fov, 50.0 if _boost else 58.0, 1.0 - exp(-2.0 * delta))
-
-
-func _update_lights(song_t: float) -> void:
+	if show:
+		show.update(song_t, delta, boost_on)
+	# The string lights over the stage twinkle on the beat.
 	var beat := 0.0
 	if chart and chart.bpm > 0.0:
-		var b := fposmod(song_t * chart.bpm / 60.0, 1.0)
-		beat = exp(-b * 6.0)
-	for i in _spots.size():
-		var s := _spots[i]
-		var warm := Color(1.0, 0.82, 0.6)
-		var col := Color.from_hsv(fmod(_t * 0.15 + i * 0.25, 1.0), 0.75, 1.0) if _boost else warm
-		s.light_color = s.light_color.lerp(col, 0.1)
-		s.light_energy = (6.0 if _boost else 4.2) + beat * (2.0 if _boost else 0.6) + _flash * 4.0
-	for b in _bulbs:
-		(b.material_override as StandardMaterial3D).emission_energy_multiplier = 2.5 + beat * 1.2 + _flash * 2.0
+		beat = exp(-fposmod(song_t * chart.bpm / 60.0, 1.0) * 6.0)
+	for bl in _bulbs:
+		(bl.material_override as StandardMaterial3D).emission_energy_multiplier = 2.2 + beat * 1.2
 
 
 # ------------------------------------------------------------ the cafe
@@ -433,7 +432,8 @@ func _build_room() -> void:
 	# Tables and chairs for the audience.
 	var table := _mat("table", Color(0.35, 0.22, 0.13), 0.5)
 	var chair := _mat("chair", Color(0.25, 0.32, 0.22), 0.7)
-	for spot in [Vector3(-5.9, 0, -1.3), Vector3(5.6, 0, -1.6), Vector3(-4.6, 0, 0.8), Vector3(-2.2, 0, 2.2), Vector3(-5.6, 0, 3.6), Vector3(3.0, 0, 3.4), Vector3(4.4, 0, 1.6), Vector3(-3.6, 0, 5.2)]:
+	# (Behind the crowd standing at the stage.)
+	for spot in [Vector3(-4.8, 0, 3.4), Vector3(-1.9, 0, 3.9), Vector3(1.6, 0, 3.7), Vector3(4.7, 0, 3.2), Vector3(-3.4, 0, 5.4), Vector3(3.1, 0, 5.5)]:
 		_cyl(0.42, 0.04, spot + Vector3(0, 0.76, 0), table)
 		_cyl(0.05, 0.74, spot + Vector3(0, 0.37, 0), dark)
 		_cyl(0.06, 0.1, spot + Vector3(0, 0.83, 0), mug)
@@ -457,14 +457,14 @@ func _build_room() -> void:
 
 func _build_lights() -> void:
 	# Warm pendant lamps over the room.
-	var shade := _mat("lamp", Color(1.0, 0.75, 0.4), 0.5, 0.0, 3.0)
+	var shade := _mat("lamp", Color(1.0, 0.75, 0.4), 0.5, 0.0, 1.4)
 	for p in [Vector3(-4.0, 0, 1.5), Vector3(0.0, 0, 2.5), Vector3(4.0, 0, 1.5), Vector3(-2.0, 0, 5.0), Vector3(2.5, 0, 5.0)]:
-		_cyl(0.18, 0.18, p + Vector3(0, ROOM_H - 0.9, 0), shade, 0.06)
+		_cyl(0.13, 0.14, p + Vector3(0, ROOM_H - 0.35, 0), shade, 0.05)
 		var o := OmniLight3D.new()
 		o.light_color = Color(1.0, 0.78, 0.5)
 		o.light_energy = 1.4
 		o.omni_range = 5.5
-		o.position = p + Vector3(0, ROOM_H - 1.05, 0)
+		o.position = p + Vector3(0, ROOM_H - 0.55, 0)
 		add_child(o)
 	# Stage spots from the front, on the band.
 	for i in 4:
@@ -472,7 +472,7 @@ func _build_lights() -> void:
 		var x := -3.0 + i * 2.0
 		s.position = Vector3(x, ROOM_H - 0.3, -1.6)
 		add_child(s)
-		s.look_at(Vector3(x * 0.8, FLOOR_Y + 1.0, -4.2))
+		s.basis = Basis.looking_at(Vector3(x * 0.8, FLOOR_Y + 1.0, -4.2) - s.position)
 		s.spot_range = 7.0
 		s.spot_angle = 26.0
 		s.light_energy = 3.2
