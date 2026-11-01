@@ -67,6 +67,8 @@ func _ready() -> void:
 func _story() -> Object:
 	if StoryBattle.active:
 		return StoryBattle
+	if SocStory.active:
+		return SocStory
 	return StoryRacing
 
 

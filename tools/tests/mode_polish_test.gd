@@ -141,7 +141,8 @@ func _physics_process(_delta: float) -> bool:
 		ram_car._shove_cars(before)
 		soc_mgr._check_demos()
 	if frame == 44:
-		_ok(not ram_victim.visible and soc_mgr._demo.has(ram_victim), "actual high-speed car collision enters demolition and respawn flow")
+		# (Nov 1, Rauel: a hard hit tackles now, it doesn't demolish.)
+		_ok(ram_victim.visible and (soc_mgr.rigs[ram_victim] as SocRig).is_tackled() and not soc_mgr._demo.has(ram_victim), "actual high-speed car collision tackles the car (it stays on the field)")
 	if frame == 45:
 		var ghost := BattleShot.fire(shooter, "ghost", Vector3(0, 100.5, 0), Vector3.FORWARD, 600)
 		ghost.set_physics_process(false)

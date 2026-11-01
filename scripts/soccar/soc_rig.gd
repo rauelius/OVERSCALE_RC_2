@@ -70,6 +70,17 @@ extends Node
 ## go: a bit snappier than the reference's ~0.45 s, which suits these
 ## quicker arcs).
 
+## TACKLED (Nov 1, Rauel: a hard hit "tackles" instead of destroying): the
+## car stays on the field, doors and hood fly open (the model's own clips;
+## the six newer single-piece cars just smoke), it smokes, drives at
+## TACKLE_SPEED of its top speed and can't powerslide or boost for
+## TACKLE_TIME. Its boost meter is kept for after. Then it shuts up and
+## carries on. SocManager decides who's tackled (the old demolition hit).
+const TACKLE_TIME := 5.0
+const TACKLE_SPEED := 0.6
+var tackled_left := 0.0
+var _tackle_smoke: CPUParticles3D
+
 signal ball_cam_toggled(on: bool)
 ## Boosted up to top speed: the boom (the camera and effects listen).
 signal sonic_boom
@@ -297,7 +308,46 @@ func _ready() -> void:
 	_make_glow()
 
 
+## Tackled: see TACKLE_TIME.
+func tackle() -> void:
+	tackled_left = TACKLE_TIME
+	car.blocked_actions["boost"] = true
+	car.blocked_actions["drift"] = true
+	car.max_speed = DRIVE_SPEED * TACKLE_SPEED
+	car.speed *= 0.35
+	car.is_boosting = false
+	car.is_drifting = false
+	_set_supersonic(false)
+	if car.rc_rig:
+		car.rc_rig.open_parts(true)
+	if _tackle_smoke == null or not is_instance_valid(_tackle_smoke):
+		_tackle_smoke = Weapons.puffs(Color(0.2, 0.2, 0.22), 24, 1.6, 0.6)
+		_tackle_smoke.direction = Vector3.UP
+		_tackle_smoke.gravity = Vector3(0, 2.5, 0)
+		_tackle_smoke.position = Vector3(0, 0.35, -0.3)
+		car.add_child(_tackle_smoke)
+	_tackle_smoke.emitting = true
+
+
+func is_tackled() -> bool:
+	return tackled_left > 0.0
+
+
+func _end_tackle(now := false) -> void:
+	if tackled_left <= 0.0 and not now:
+		return
+	tackled_left = 0.0
+	car.blocked_actions.erase("boost")
+	car.blocked_actions.erase("drift")
+	car.max_speed = DRIVE_SPEED
+	if car.rc_rig:
+		car.rc_rig.open_parts(false, now)
+	if _tackle_smoke and is_instance_valid(_tackle_smoke):
+		_tackle_smoke.emitting = false
+
+
 func reset_motion() -> void:
+	_end_tackle(true)
 	_boost_hold = 0.0
 	car.boost_speed = BOOST_BASE
 	_pitch_rate = 0.0
@@ -683,6 +733,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_since_jump += delta
 	_since_flip += delta
+	if tackled_left > 0.0:
+		tackled_left -= delta
+		if tackled_left <= 0.0:
+			tackled_left = 0.001
+			_end_tackle()
 	_tick_static(delta)
 	_boom_t += delta
 	_post_dodge_hold = maxf(_post_dodge_hold - delta, 0.0)

@@ -167,6 +167,7 @@ static func reset(path := SAVE) -> void:
 static func begin(id: String) -> void:
 	active = true
 	StoryBattle.active = false
+	SocStory.active = false
 	boss_race = false
 	driver = id
 	var r := run()

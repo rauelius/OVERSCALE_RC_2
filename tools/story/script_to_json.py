@@ -3,6 +3,9 @@
 
   python3 -I tools/story/script_to_json.py                   (Racing)
   python3 -I tools/story/script_to_json.py battlesville      (BattlesVille, Oct 31)
+  python3 -I tools/story/script_to_json.py wheelball         (Wheel-Ball, Nov 1)
+A scene that reuses another's still ("### wb_neo_canada (after): ...") gets
+the id "<id>_after" and "still": "<id>".
 
 Reads the project doc `claude/orc-story-script.md` (a copy is kept in
 design/story/) and writes assets/story/racing_story.json: every Racing scene
@@ -19,6 +22,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 KINDS = {
     "racing": ("r", "orc-story-script.md", "racing_story.json"),
     "battlesville": ("bv", "orc-story-script-battlesville.md", "battlesville_story.json"),
+    "wheelball": ("wb", "orc-story-script.md", "wheelball_story.json"),
 }
 KIND = sys.argv[1] if len(sys.argv) > 1 else "racing"
 PREFIX, DOC, JSON_NAME = KINDS[KIND]
@@ -31,10 +35,12 @@ cur = None
 in_lines = False
 for raw in open(SRC, encoding="utf-8"):
     line = raw.rstrip("\n")
-    m = re.match(r"^### (" + PREFIX + r"_\w+):\s*(.+)$", line)
+    m = re.match(r"^### (" + PREFIX + r"_\w+)(?: \((after)\))?:\s*(.+)$", line)
     if m:
-        cur = {"title": m.group(2).strip(), "status": "draft", "lines": []}
-        scenes[m.group(1)] = cur
+        cur = {"title": m.group(3).strip(), "status": "draft", "lines": []}
+        if m.group(2):
+            cur["still"] = m.group(1)
+        scenes[m.group(1) + ("_after" if m.group(2) else "")] = cur
         in_lines = False
         continue
     if line.startswith("## ") or (line.startswith("### ") and not m):

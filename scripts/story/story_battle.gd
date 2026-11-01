@@ -125,6 +125,7 @@ static func reset() -> void:
 static func begin(id: String) -> void:
 	active = true
 	StoryRacing.active = false
+	SocStory.active = false
 	driver = id
 	var r := run()
 	var n := int(r.level)

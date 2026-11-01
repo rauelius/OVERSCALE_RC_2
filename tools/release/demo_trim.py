@@ -166,7 +166,9 @@ def main():
     pats = []
     for d in locked:
         pats += [r"assets/models/vehicles/%s(\.glb|_.*)" % d, r"assets/ui/drivers/%s_.*" % d,
-                 r"assets/ui/battle/faces/%s\..*" % d, r"assets/pixel/%s\.png" % d, r"assets/ui/cars/%s_car\.png" % d]
+                 r"assets/ui/battle/faces/%s\..*" % d, r"assets/pixel/%s\.png" % d, r"assets/ui/cars/%s_car\.png" % d,
+                 # (Nov 1) their hangout-corner picture and goal celebration
+                 r"assets/ui/menu/hangout/%s\.png" % d, r"assets/ui/soccar/goal/%s\.png" % d]
         for m in pairs.get(d, [d]):
             pats.append(r"assets/models/tripo_cast/%s\.glb" % m)
     # Racing's Story Mode in the Demo (Oct 31) runs to Samantha: the opening,
@@ -181,7 +183,7 @@ def main():
         if f.startswith("assets/story/racing/") and os.path.splitext(os.path.basename(f))[0] not in keep_story:
             out.add(f)
         # BattlesVille's Story Mode (Oct 31) is Early Access only, like the tour.
-        if f.startswith("assets/story/battlesville/"):
+        if f.startswith("assets/story/battlesville/") or f.startswith("assets/story/wheelball/"):
             out.add(f)
     pr = [re.compile("^" + p + "$") for p in pats]
     out |= {f for f in files if any(r.match(f) for r in pr)}

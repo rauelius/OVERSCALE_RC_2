@@ -3,6 +3,17 @@ extends CanvasLayer
 ## WheelBall's HUD: the scoreboard top centre (blue score, the clock, orange
 ## score; OVERTIME counts up), the boost dial bottom right with the ball
 ## camera state under it, and big centre messages (3, 2, 1, GO! / GOAL!).
+## (Nov 1, Rauel) Your driver's face box bottom left, as in the other modes
+## (BattlesVille's animated faces), and after a goal the scorer's
+## celebration picture (assets/ui/soccar/goal/<driver>.png) pops up over
+## the field, see-through, then blows up and fades.
+
+const FACE := preload("res://scripts/battle/battle_face_hud.gd")
+const FACE_WIDTH := 300.0
+const GOAL_ART := "res://assets/ui/soccar/goal/%s.png"
+var face: FACE
+var _celebrate: TextureRect
+var _celebrate_tw: Tween
 
 var car: RCCar
 var rig: SocRig
@@ -146,6 +157,26 @@ func _ready() -> void:
 		ball.size = Vector2(28, 28)
 		ball.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bp.add_child(ball)
+	# The goal celebration (under everything else).
+	_celebrate = TextureRect.new()
+	_celebrate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_celebrate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_celebrate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_celebrate.set_anchors_preset(Control.PRESET_CENTER)
+	_celebrate.offset_left = -480
+	_celebrate.offset_right = 480
+	_celebrate.offset_top = -250
+	_celebrate.offset_bottom = 400
+	_celebrate.pivot_offset = Vector2(480, 325)
+	_celebrate.visible = false
+	root.add_child(_celebrate)
+	root.move_child(_celebrate, 0)
+	# The face box, bottom left.
+	face = FACE.new()
+	face.name = "Face"
+	face.width = FACE_WIDTH
+	face.visible = false
+	root.add_child(face)
 	_hint = PRUI.label(root, "", 19, "medium", Color(1, 1, 1, 0.68), HORIZONTAL_ALIGNMENT_CENTER)
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.offset_left = -640
@@ -213,6 +244,37 @@ func set_hint(text: String) -> void:
 	_hint.text = text
 
 
+## The face box shows `id`'s face (hidden if they have none).
+func set_face(id: String) -> void:
+	if face:
+		face.set_character(id)
+
+
+## The scorer's celebration picture: pops in see-through, grows a little,
+## then blows up and fades (Rauel, Nov 1). Returns false without art.
+func celebrate(id: String, seconds := 2.6) -> bool:
+	var p := GOAL_ART % id
+	if _celebrate == null or not ResourceLoader.exists(p):
+		return false
+	_celebrate.texture = load(p)
+	_celebrate.visible = true
+	_celebrate.modulate = Color(1, 1, 1, 0.0)
+	_celebrate.scale = Vector2(0.55, 0.55)
+	if _celebrate_tw and _celebrate_tw.is_valid():
+		_celebrate_tw.kill()
+	var tw := _celebrate.create_tween()
+	_celebrate_tw = tw
+	tw.set_parallel()
+	tw.tween_property(_celebrate, "modulate:a", 0.82, 0.3)
+	tw.tween_property(_celebrate, "scale", Vector2(1.0, 1.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_property(_celebrate, "scale", Vector2(1.08, 1.08), maxf(seconds - 0.85, 0.2))
+	tw.chain().set_parallel()
+	tw.tween_property(_celebrate, "scale", Vector2(1.7, 1.7), 0.5).set_ease(Tween.EASE_IN)
+	tw.tween_property(_celebrate, "modulate:a", 0.0, 0.5)
+	tw.chain().tween_callback(func(): _celebrate.visible = false)
+	return true
+
+
 func message(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> void:
 	_msg.text = text
 	_msg.add_theme_color_override("font_color", color)
@@ -228,7 +290,7 @@ func _process(delta: float) -> void:
 		_dial.queue_redraw()
 		_static.queue_redraw()
 		if rig:
-			_static_l.text = "CARRYING  ·  LB: PASS" if rig.carrying else ("STATIC CHARGE" if rig.static_left > 0.0 else ("CHARGING" if rig.static_charge > 0.05 else ""))
+			_static_l.text = ("TACKLED  ·  NO BOOST  %d" % int(ceil(rig.tackled_left))) if rig.is_tackled() else "CARRYING  ·  LB: PASS" if rig.carrying else ("STATIC CHARGE" if rig.static_left > 0.0 else ("CHARGING" if rig.static_charge > 0.05 else ""))
 	if rig:
 		_cam.text = "BALL CAM  (Y)" if rig.ball_cam else "CAR CAM  (Y)"
 	if _msg_t > 0.0:

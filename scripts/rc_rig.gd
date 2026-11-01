@@ -304,6 +304,40 @@ func kick(heave_speed: float, roll_speed := 0.0) -> void:
 	_roll.y += roll_speed
 
 
+## (Nov 1, Wheel-Ball's tackles) Doors and hood flung open (open) or shut
+## again (not open; `now`: at once), from the car's own clips (Door_L_Open,
+## Door_R_Open, Hood_Open) played together. Cars without them (the six newer
+## single-piece models) do nothing. Returns whether the car had any.
+func open_parts(open: bool, now := false) -> bool:
+	if _model_ap == null:
+		return false
+	if not _model_ap.has_animation("tackle/open"):
+		var anim := Animation.new()
+		for clip in ["Door_L_Open", "Door_R_Open", "Hood_Open"]:
+			if not _model_ap.has_animation(clip):
+				continue
+			var a := _model_ap.get_animation(clip)
+			for t in a.get_track_count():
+				a.copy_track(t, anim)
+			anim.length = maxf(anim.length, a.length)
+		if anim.get_track_count() == 0:
+			return false
+		var lib := AnimationLibrary.new()
+		lib.add_animation("open", anim)
+		_model_ap.add_animation_library("tackle", lib)
+	if open:
+		_model_ap.speed_scale = 2.5   # (flung open)
+		_model_ap.play("tackle/open")
+	elif now:
+		_model_ap.play("tackle/open")
+		_model_ap.seek(0.0, true)
+		_model_ap.stop()
+	elif _model_ap.current_animation == "tackle/open" or _model_ap.assigned_animation == "tackle/open":
+		_model_ap.speed_scale = 1.0
+		_model_ap.play_backwards("tackle/open")
+	return true
+
+
 ## Teleports (respawns) shouldn't read as a huge acceleration.
 func reset_motion() -> void:
 	_has_last = false

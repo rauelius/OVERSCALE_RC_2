@@ -20,8 +20,9 @@ extends Node3D
 ##   boost: the 33 at each kickoff, then powersliding (SocRig.SLIDE_CHARGE;
 ##     Rauel, Oct 11: no boost pads; USE_PADS brings the 4 full + 10 small
 ##     back)
-##   hit someone at supersonic speed (near top boost speed): they're
-##     demolished, back in 3 s in their own half with 33 boost
+##   hit someone at supersonic speed (near top boost speed): they're TACKLED
+##     (Nov 1; was demolished): doors open, smoke, slow, no boost or
+##     powerslide for 5 s (SocRig.tackle)
 ##   PRACTICE: just you and the ball, unlimited boost, no clock; BACK resets
 ##     to a kickoff, D-pad up sets up a shot to hit
 ## Built into each WheelBall arena scene by its builder (all arenas share the
@@ -35,6 +36,11 @@ const USE_PADS := false
 static var team_size := 1
 static var practice := false
 static var skill := 0.6
+## (Nov 1) Story Mode's teams: {"blue": [driver, driver] (your two team-mates),
+## "orange": [driver, ...]}. A driver here may be a made-up player for the
+## story's teams: {"id": "", "first": "PATRICIA", "car": "<garage id>"}.
+## Empty: the usual random drivers.
+static var lineup := {}
 
 @export var arena_name := "VIM Stadium"
 @export var music_track := "stadium"
@@ -80,6 +86,9 @@ var fumble_rng := RandomNumberGenerator.new()
 ## Tests: >= 0 replaces the random roll (a fumble when roll < chance).
 var fumble_roll := -1.0
 var fumbles := 0
+var tackles := 0
+## Goals this match, [team, scorer's driver id] (tests, the story).
+var goals_log: Array = []
 
 
 func _ready() -> void:
@@ -125,12 +134,16 @@ func _setup() -> void:
 	for team in 2:
 		if practice and team == 1:
 			break
-		for i in n:
+		var set_list: Array = lineup.get("blue" if team == 0 else "orange", []) if not practice else []
+		for i in (n if set_list.is_empty() else (set_list.size() + (1 if team == 0 else 0))):
 			var is_human := team == 0 and i == 0
-			var c := _make_car(is_human, others[k % others.size()] if not is_human else Roster.current(), team, k)
+			var d: Dictionary = Roster.current() if is_human else (others[k % others.size()] if set_list.is_empty() else set_list[i - (1 if team == 0 else 0)])
+			var c := _make_car(is_human, d, team, k)
 			if not is_human:
 				k += 1
 			cars.append(c)
+	if not lineup.is_empty():
+		n = maxi((lineup.get("blue", []) as Array).size() + 1, (lineup.get("orange", []) as Array).size())
 	ball.cars = cars
 	# Camera and HUD.
 	camera = SocCamera.new()
@@ -145,6 +158,7 @@ func _setup() -> void:
 	hud.car = human
 	hud.rig = rigs[human]
 	world.add_child(hud)
+	hud.set_face(human.driver_id)
 	hud.set_score(0, 0)
 	if practice:
 		hud.set_clock(0.0)
@@ -192,6 +206,8 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 		c.name = "Bot_%d" % idx
 		var pool := Garage.pool_for(d)
 		var ci: int = pool[randi() % pool.size()] if not pool.is_empty() else 0
+		if d.has("car") and Garage.index_of(str(d.car)) >= 0:
+			ci = Garage.index_of(str(d.car))
 		Garage.apply(c, ci)
 		c.bot = true
 		c.player_index = -1
@@ -279,6 +295,7 @@ func _kickoff(first := false) -> void:
 	_role_t = 0.0
 	_end_victory_roll()
 	_demo_contacts.clear()
+	_face("back_in")
 	ball.reset_to(Vector3(0, SocBall.RADIUS + 0.05, 0))
 	ball.freeze = true
 	for p in pads:
@@ -601,6 +618,12 @@ func _goal(team: int, points := 1) -> void:
 	if points > 1:
 		sub = ("%s  ·  +%d" % [sub, points]) if sub != "" else "+%d" % points
 	hud.message("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
+	# (Nov 1) The scorer celebrating, and your face.
+	if scorer:
+		hud.celebrate(scorer.driver_id, 2.6)
+	if not practice and human:
+		_face("won" if int(teams.get(human, 0)) == team else "got_hit")
+	goals_log.append([team, scorer.driver_id if scorer else ""])
 	BattleFX.boom(get_parent(), ball.global_position, 9.0 if points == 1 else 12.0, col)
 	_play("crowd_cheer_big", -2.0 if points == 1 else 1.0)
 	_play("goal_net", 2.0)   # the ball into the net (Rauel's recording)
@@ -647,8 +670,25 @@ func _check_demos() -> void:
 		if not a.visible or not b.visible or not teams.has(b) or teams[a] == teams[b]:
 			continue
 		if can_demolish(a, b, b.global_position - a.global_position, float(contact[2])):
-			_demolish(b, a)
+			_tackle(b, a)
 	_demo_contacts.clear()
+
+
+## Your face box (SocHUD.face): one of its reactions.
+func _face(what: String) -> void:
+	if hud == null or hud.face == null or not hud.face.visible:
+		return
+	match what:
+		"got_hit":
+			hud.face.got_hit(30.0)
+		"hit_enemy":
+			hud.face.hit_enemy(30.0)
+		"won":
+			hud.face.won()
+		"lost_match":
+			hud.face.lost_match()
+		"back_in":
+			hud.face.back_in()
 
 
 ## Closing speed a demolition needs (was 26 at the old 34 boost; scaled
@@ -663,6 +703,38 @@ func can_demolish(a: RCCar, b: RCCar, d: Vector3, closing := -1.0) -> bool:
 		return false
 	var toward := d.normalized()
 	return a.speed >= SocRig.BOOST_BASE * 0.97 and (-a.global_basis.z).dot(toward) > 0.85
+
+
+## (Nov 1, Rauel) The supersonic hit TACKLES instead of demolishing: the
+## car stays on the field, knocked aside with its doors and hood open,
+## smoking, slow, and with no powerslide or boost for SocRig.TACKLE_TIME
+## (see SocRig.tackle). A carrier drops the ball. _demolish is kept, unused.
+func _tackle(victim: RCCar, by: RCCar) -> void:
+	var rig := rigs.get(victim) as SocRig
+	if rig == null or rig.is_tackled():
+		return
+	if ball and ball.carrier == victim:
+		var dir := victim.global_position - by.global_position
+		dir.y = 0.0
+		ball.fumble(by, dir.normalized() if dir.length() > 0.01 else -by.global_basis.z, DEMO_CLOSING)
+	rig.tackle()
+	# Knocked aside and up a little.
+	var push := victim.global_position - by.global_position
+	push.y = 0.0
+	push = push.normalized() if push.length() > 0.01 else -by.global_basis.z
+	victim.velocity += push * 9.0 + Vector3.UP * 5.0
+	if victim.rc_rig:
+		victim.rc_rig.kick(-4.0, 3.0)
+	_demo_guard[victim] = 1.0
+	BattleFX.boom(get_parent(), victim.global_position, 2.0, Color(1.0, 0.75, 0.4))
+	Weapons.play_at(get_parent(), victim.global_position, "car_bump", 4.0)
+	tackles += 1
+	if hud and (victim == human or by == human):
+		hud.message("TACKLED!" if victim == human else "TACKLE!", str(by.get_meta("driver_name", "")) + " flattens " + str(victim.get_meta("driver_name", "")), Color(1, 0.5, 0.3), 1.4)
+	if victim == human:
+		_face("got_hit")
+	elif by == human:
+		_face("hit_enemy")
 
 
 func _demolish(victim: RCCar, by: RCCar) -> void:
@@ -728,6 +800,10 @@ func _end_match() -> void:
 	var won := score[0] > score[1]
 	if won and not practice and not _autoplay:
 		_record_win()
+	_face("won" if won else "lost_match")
+	var story := SocStory.active and not practice
+	if story:
+		SocStory.after_match(won)
 	_play("finish_win" if won else "finish", -2.0)
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -753,6 +829,20 @@ func _end_match() -> void:
 	row.position = Vector2(70, 340)
 	row.add_theme_constant_override("separation", 30)
 	p.add_child(row)
+	if story:
+		# (Nov 1) Story Mode: on with the story, the match again, or out.
+		row.position = Vector2(20, 340)
+		row.add_theme_constant_override("separation", 12)
+		var first: Button = null
+		if won:
+			first = PRUI.menu_button(row, "STORY  »", 180.0)
+			first.pressed.connect(func(): SocStory.carry_on())
+		var again_s := PRUI.menu_button(row, "Retry", 160.0)
+		again_s.pressed.connect(func(): get_tree().reload_current_scene())
+		var quit_s := PRUI.menu_button(row, "Quit story", 200.0)
+		quit_s.pressed.connect(func(): SocStory.quit())
+		(first if first else again_s).grab_focus()
+		return
 	var again := PRUI.menu_button(row, "Rematch", 210.0)
 	again.pressed.connect(func(): get_tree().reload_current_scene())
 	var out := PRUI.menu_button(row, "WheelBall", 210.0)
@@ -806,7 +896,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pause_menu() -> void:
-	var m := ModePause.open(self, "Restart the match", "WheelBall", "res://scenes/soccar_select.tscn")
+	var story := SocStory.active and not practice
+	if story:
+		MainMenu.back_to_sub = true   # (Nov 1: out of the story, to the Wheel-Ball menu)
+	var m := ModePause.open(self, "Restart the match", "Quit the story" if story else "WheelBall", "res://scenes/menu.tscn" if story else "res://scenes/soccar_select.tscn")
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
 

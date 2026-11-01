@@ -1,0 +1,635 @@
+{
+ "source": "claude/orc-story-script.md",
+ "scenes": {
+  "wb_open": {
+   "title": "Welcome to Wheel-Ball",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "happy",
+     "Welcome to VIM Plaza! Our brothers have their race. This is ours."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "Wheel-Ball. In PahVahl, children played it in the fields. Little cars, one ball, two goals."
+    ],
+    [
+     "LUCIUS",
+     "smug",
+     "Three rounds. Sectionals, Regionals, Nationals. Twelve matches between you and the title."
+    ],
+    [
+     "LUCIUS",
+     "talking",
+     "Every team fields three cars. You drive one. Pick two friends to drive the others."
+    ],
+    [
+     "JOZI",
+     "normal",
+     "I can't hold a remote. Lucius drives our car. You'll drive yours."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "And I'll tell you all where to go."
+    ],
+    [
+     "LUCIUS",
+     "laughing",
+     "She's never wrong. You'll get used to it."
+    ]
+   ]
+  },
+  "wb_vim_stadium": {
+   "title": "The HR Express",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "talking",
+     "First match. The HR Express, from El Viento Financial. They asked to go first."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "They've already filed three complaints. About the grass."
+    ],
+    [
+     "PATRICIA",
+     "angry",
+     "This field is NOT up to code. We will be speaking to your manager."
+    ],
+    [
+     "KAREN",
+     "angry",
+     "I measured the goals. They're a quarter inch off."
+    ],
+    [
+     "LUCIUS",
+     "smug",
+     "I am the manager. Kick off."
+    ]
+   ]
+  },
+  "wb_butternut": {
+   "title": "Family day",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "talking",
+     "The local softball team. All dads. Their families came to watch."
+    ],
+    [
+     "GLENNJAMIN",
+     "happy",
+     "You hear that, kids? Daddy's gonna win this one for you!"
+    ],
+    [
+     "PAUL",
+     "worried",
+     "Uh... is the lady okay? She's kinda... grey."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "I'm fine, Paul. Worry about your passing."
+    ],
+    [
+     "DENNIS",
+     "hit",
+     "I'm okay! I tripped over the ball!"
+    ],
+    [
+     "LUCIUS",
+     "smug",
+     "Let's not ruin family day. ...Too badly."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Ruin it a little."
+    ]
+   ]
+  },
+  "wb_spartans": {
+   "title": "Our field",
+   "status": "draft",
+   "lines": [
+    [
+     "ESTEBAN",
+     "angry",
+     "This is OUR field. Football season. And you put toy cars on it?"
+    ],
+    [
+     "LUCIUS",
+     "talking",
+     "We booked it fair and square. Wheel-Ball has the field today."
+    ],
+    [
+     "ZACK",
+     "angry",
+     "Then we're playing. Winner keeps the field."
+    ],
+    [
+     "SEAN",
+     "happy",
+     "Can I finish my banana first?"
+    ],
+    [
+     "ESTEBAN",
+     "smug",
+     "Sparks! Let's show 'em how Orangeside does it!"
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Bring helmets."
+    ]
+   ]
+  },
+  "wb_middletown": {
+   "title": "The mini-mes",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "angry",
+     "I moved into this factory for peace and quiet. Then a ball came through my window."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "Fine. I'll play. Me, and my mini-mes."
+    ],
+    [
+     "OLIVIA",
+     "talking",
+     "And Jozi? I'd love a closer look at those bands sometime."
+    ],
+    [
+     "JOZI",
+     "angry",
+     "Play the match, Olivia."
+    ]
+   ]
+  },
+  "wb_cresponia": {
+   "title": "GAME!",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "happy",
+     "Sectionals, done. Welcome to Regionals. First stop: the Cresponia Coliseum."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "The Crespoville Crespos. They love games more than anyone in any realm."
+    ],
+    [
+     "RAVEL",
+     "happy",
+     "Welcome, welcome! Snacks are in my fanny pack. GAME TIME!"
+    ],
+    [
+     "BLOBERT",
+     "angry",
+     "Can we just play?"
+    ],
+    [
+     "TOMEE",
+     "angry",
+     "If we lose, it's Blobert's fault! It's ALWAYS Blobert's fault!"
+    ],
+    [
+     "JOZI",
+     "happy",
+     "...They're very excited."
+    ]
+   ]
+  },
+  "wb_neo_canada": {
+   "title": "The secret tech",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "talking",
+     "Neo-Canada. They broke away from Canada and settled in Connecticut. Their tech is legendary."
+    ],
+    [
+     "LIAM",
+     "smug",
+     "Beat us, and we'll share our secrets, eh."
+    ],
+    [
+     "LEO",
+     "worried",
+     "Is she glowing grey, or is that our lights?"
+    ],
+    [
+     "JOZI",
+     "normal",
+     "That's me. Thanks for noticing."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "Their whole town glows. Imagine what they power it with."
+    ]
+   ]
+  },
+  "wb_neo_canada_after": {
+   "title": "The reveal",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "worried",
+     "RGB lights. And a sound machine that goes \"whoosh.\""
+    ],
+    [
+     "LUCIUS",
+     "defeat",
+     "They're on the regular state power grid. Like everyone else."
+    ]
+   ],
+   "still": "wb_neo_canada"
+  },
+  "wb_transfer_station": {
+   "title": "The photo",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "worried",
+     "My photo from PahVahl. The only one I have. It ended up here."
+    ],
+    [
+     "LEROY",
+     "smug",
+     "Found it in the trash, fair and square. Want it back? Beat me and my boys."
+    ],
+    [
+     "CLETUS",
+     "smug",
+     "Me and Magragoor been practicin'."
+    ],
+    [
+     "MAGRAGOOR",
+     "happy",
+     "Hello! So nice to meet you!"
+    ],
+    [
+     "JOZI",
+     "worried",
+     "Lucius... his son is a worm."
+    ],
+    [
+     "LEROY",
+     "normal",
+     "And?"
+    ],
+    [
+     "LEROY",
+     "angry",
+     "Lose, and the picture gets ripped in two."
+    ],
+    [
+     "LUCIUS",
+     "angry",
+     "You'll get your match."
+    ]
+   ]
+  },
+  "wb_transfer_photo": {
+   "title": "Before Earth",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "happy",
+     "Thank you. This is us. Before the wedding. Before Earth."
+    ],
+    [
+     "LUCIUS",
+     "normal",
+     "She gave me exactly that look when I got us lost."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "You did get us lost."
+    ]
+   ]
+  },
+  "wb_aquarium": {
+   "title": "Bare feet",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "happy",
+     "The aquarium today, and pizza after. On me."
+    ],
+    [
+     "JILL",
+     "laughing",
+     "Lose your shoes on the way in, sweetie? This is an aquarium, not a beach."
+    ],
+    [
+     "MIKE",
+     "laughing",
+     "Not a beach! ...Was that right, Jill?"
+    ],
+    [
+     "JILL",
+     "smug",
+     "Mr. Scrumbles agrees. Don't you, baby? Mommy's little striker."
+    ],
+    [
+     "MR. SCRUMBLES",
+     "happy",
+     "Woof."
+    ],
+    [
+     "LUCIUS",
+     "angry",
+     "...Win this one. It counts as the Regionals final."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Ignore her. My feet are faster than her whole team."
+    ]
+   ]
+  },
+  "wb_observatory": {
+   "title": "The stars looked back",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "worried",
+     "I came to look at the stars. This time, they looked back."
+    ],
+    [
+     "KRESHRA",
+     "normal",
+     "We recover what our realm has lost. For our lord. The DX comes home with us."
+    ],
+    [
+     "LUCIUS",
+     "angry",
+     "She's not something you lost. She's my wife."
+    ],
+    [
+     "KRESHRA",
+     "smug",
+     "Look at her skin. Grey. It isn't even human. It tricked you."
+    ],
+    [
+     "KRESHRA",
+     "angry",
+     "And it will trick YOU."
+    ],
+    [
+     "JOZI",
+     "defeat",
+     "...Is that what you all see when you look at me?"
+    ]
+   ]
+  },
+  "wb_observatory_02": {
+   "title": "One game",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "angry",
+     "Say one more word about her. I dare you."
+    ],
+    [
+     "PINQIN",
+     "worried",
+     "Wait. Those little cars. Do you play Wheel-Ball here?"
+    ],
+    [
+     "LUCIUS",
+     "normal",
+     "We do. Why?"
+    ],
+    [
+     "NUHKS",
+     "talking",
+     "The fates give us a chance. Anger this one, and our god has a war he can't handle."
+    ],
+    [
+     "NUHKS",
+     "normal",
+     "One game. The winner decides the DX's fate."
+    ],
+    [
+     "LUCIUS",
+     "angry",
+     "I won't gamble my wife's freedom on a game."
+    ],
+    [
+     "LUCIUS",
+     "worried",
+     "...You're right. We play. And if we lose, I do whatever I have to."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "Thank you. ...Both of you."
+    ]
+   ]
+  },
+  "wb_observatory_after": {
+   "title": "Can't be all bad",
+   "status": "draft",
+   "lines": [
+    [
+     "KRESHRA",
+     "normal",
+     "...Earth-realm plays well."
+    ],
+    [
+     "NUHKS",
+     "happy",
+     "Anyone who teaches Wheel-Ball this well can't be all bad. Even a DX."
+    ],
+    [
+     "KRESHRA",
+     "smug",
+     "Keep her, then. We were never here."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "Goodbye. Practice your passing."
+    ],
+    [
+     "LUCIUS",
+     "laughing",
+     "...Did my wife just trash-talk her own realm?"
+    ]
+   ]
+  },
+  "wb_farm": {
+   "title": "Winona's team",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "happy",
+     "Tabitha told me all about this Wheel-Ball. My field is yours, dears."
+    ],
+    [
+     "WINONA",
+     "smug",
+     "And I brought a team. Bunny Hunches, Watt-son, and the apple pie I baked this afternoon."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "The pie is floating."
+    ],
+    [
+     "BUNNY HUNCHES",
+     "smug",
+     "Charmed. Do try to keep up."
+    ],
+    [
+     "JOZI",
+     "laughing",
+     "A rabbit in a monocle and a flying pie. I love Connecticut."
+    ]
+   ]
+  },
+  "wb_temple": {
+   "title": "Father's friends",
+   "status": "draft",
+   "lines": [
+    [
+     "ERNESTO",
+     "happy",
+     "Lucius. At the observatory, you held back. You talked instead of fighting. I'm proud of you."
+    ],
+    [
+     "ERNESTO",
+     "smug",
+     "And this sport of yours? My old friends need to see it."
+    ],
+    [
+     "SHADOW HAND",
+     "normal",
+     "We are ready, Ernesto."
+    ],
+    [
+     "SHADOW VOICE",
+     "happy",
+     "It has been a long time since anyone showed us something new."
+    ],
+    [
+     "LUCIUS",
+     "worried",
+     "Father's friends. No pressure."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "...So much pressure."
+    ]
+   ]
+  },
+  "wb_temple_after": {
+   "title": "The blessing",
+   "status": "draft",
+   "lines": [
+    [
+     "ERNESTO",
+     "happy",
+     "Better organized than Anthony and Vincenzo's race. Less damage than Shen and Eliza's."
+    ],
+    [
+     "ERNESTO",
+     "normal",
+     "Whose idea was this?"
+    ],
+    [
+     "JOZI",
+     "worried",
+     "...Mine, sir."
+    ],
+    [
+     "ERNESTO",
+     "happy",
+     "Then Wheel-Ball has my blessing."
+    ]
+   ]
+  },
+  "wb_east_haven": {
+   "title": "The final",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "happy",
+     "The final. East Haven, sunshine, and one last match."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Against us. You didn't think we'd hand you the title without a fight?"
+    ],
+    [
+     "LUCIUS",
+     "laughing",
+     "We borrowed two friends for our team. You know them."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "A new sport. My freedom. New friends. ...Best year of my life."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "Left in three. ...That one was for him, not you."
+    ]
+   ]
+  },
+  "wb_ending": {
+   "title": "Bigger than PahVahl",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "happy",
+     "Wheel-Ball is a national sport. Every state has a team."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "And I run the league. Lucius runs El Viento Power. Everyone's where they belong."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "In PahVahl, every child in every field played Wheel-Ball."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "So. Want to help me make it bigger than it ever was there?"
+    ]
+   ]
+  }
+ }
+}

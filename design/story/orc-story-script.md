@@ -40,11 +40,11 @@ The words are never painted into the picture.
 | Intro: Lucius & Jozi | r_lucius_jozi_01 | **approved** (Oct 31) |
 | Intro: St. Germain | r_stgermain_01 | **approved** (Oct 31) |
 | Basher Park: T-Henny and Vice Dean unlock beats | (ids to add) | not started |
-| Wheel-Ball opening | wb_open | not started |
-| Wheel-Ball Sectionals | wb_vim_stadium · wb_butternut · wb_spartans · wb_middletown | not started |
-| Wheel-Ball Regionals | wb_cresponia · wb_neo_canada · wb_transfer_station (+ wb_transfer_photo) · wb_aquarium | not started |
-| Wheel-Ball Nationals | wb_observatory · wb_farm · wb_temple (+ wb_temple_after) · wb_east_haven | not started |
-| Wheel-Ball ending | wb_ending | not started |
+| Wheel-Ball opening | wb_open | draft |
+| Wheel-Ball Sectionals | wb_vim_stadium · wb_butternut · wb_spartans · wb_middletown | draft |
+| Wheel-Ball Regionals | wb_cresponia · wb_neo_canada · wb_transfer_station (+ wb_transfer_photo) · wb_aquarium | draft |
+| Wheel-Ball Nationals | wb_observatory (+ wb_observatory_02, wb_observatory_after, new) · wb_farm · wb_temple (+ wb_temple_after) · wb_east_haven | draft |
+| Wheel-Ball ending | wb_ending | draft |
 
 **Racing settled (Rauel, Oct 31):** all Racing scenes approved. Noah's remake is "The Day the Clown
 Died" (close on purpose; the game is rated T). Tyrone's ending ends on movie night. Anthony puts off
@@ -913,6 +913,251 @@ Why each one enters Vincenzo and Anthony's race (requested Oct 31).
 
 ---
 
+## Wheel-Ball
+
+Lucius & Jozi's story, with the player along for the ride (Rauel: one of the more story-heavy
+parts of the game).
+
+**Teams (Rauel, Nov 1):** every team has 3 players. The player's own driver is the one in the
+story scenes; the player picks the other two teammates (light, heavy or a blend).
+The player's driver is still never drawn or named, because any of 18 drivers could be playing:
+their part in a scene (comforting Jozi, calming Lucius) shows in how the others react to "you".
+
+### wb_open: Welcome to Wheel-Ball
+- **When it plays:** Wheel-Ball story opening
+- **The still:** Lucius and Jozi in VIM Plaza beside a brand-new mini stadium, welcoming the viewer.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (happy): Welcome to VIM Plaza! Our brothers have their race. This is ours.
+  - JOZI (talking): Wheel-Ball. In PahVahl, children played it in the fields. Little cars, one ball, two goals.
+  - LUCIUS (smug): Three rounds. Sectionals, Regionals, Nationals. Twelve matches between you and the title.
+  - LUCIUS (talking): Every team fields three cars. You drive one. Pick two friends to drive the others.
+  - JOZI (normal): I can't hold a remote. Lucius drives our car. You'll drive yours.
+  - JOZI (smug): And I'll tell you all where to go.
+  - LUCIUS (laughing): She's never wrong. You'll get used to it.
+
+### Sectionals
+
+### wb_vim_stadium: The HR Express
+- **When it plays:** before the match (Sectionals, match 1)
+- **The still:** The HR Express on the VIM Plaza field under camera rigs: Patricia (a heavyset woman with thick glasses and a beehive hairdo), Karen (a thin older lady holding a ruler) and Quabanka (very long fingernails), arms crossed.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (talking): First match. The HR Express, from El Viento Financial. They asked to go first.
+  - JOZI (worried): They've already filed three complaints. About the grass.
+  - PATRICIA (angry): This field is NOT up to code. We will be speaking to your manager.
+  - KAREN (angry): I measured the goals. They're a quarter inch off.
+  - LUCIUS (smug): I am the manager. Kick off.
+
+### wb_butternut: Family day
+- **When it plays:** before the match (Sectionals, match 2)
+- **The still:** The softball dads at a park field with their families on the bleachers: Glennjamin Feeler (a boisterous man with a thick beard, a big belly and a friendly face), Paul Volnut (friendly, staring at Jozi) and Dennis Carro (big, muscular, mid-stumble).
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - JOZI (talking): The local softball team. All dads. Their families came to watch.
+  - GLENNJAMIN (happy): You hear that, kids? Daddy's gonna win this one for you!
+  - PAUL (worried): Uh... is the lady okay? She's kinda... grey.
+  - JOZI (smug): I'm fine, Paul. Worry about your passing.
+  - DENNIS (hit): I'm okay! I tripped over the ball!
+  - LUCIUS (smug): Let's not ruin family day. ...Too badly.
+  - JOZI (smug): Ruin it a little.
+
+### wb_spartans: Our field
+- **When it plays:** before the match (Sectionals, match 3, at Sparkins Field)
+- **The still:** The Orangeside Sparks on their own football field with RC cars, helmets under their arms: Esteban McSanchez (a big, cocky, charming jock), Zack Forgington (bald, goateed, skinny and aggressive) and Sean Narome (blond, heavyset, eating a banana).
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - ESTEBAN (angry): This is OUR field. Football season. And you put toy cars on it?
+  - LUCIUS (talking): We booked it fair and square. Wheel-Ball has the field today.
+  - ZACK (angry): Then we're playing. Winner keeps the field.
+  - SEAN (happy): Can I finish my banana first?
+  - ESTEBAN (smug): Sparks! Let's show 'em how Orangeside does it!
+  - JOZI (smug): Bring helmets.
+- **Note:** Rauel, Nov 1: Spartans Field is now Sparkins Field, and the team is the Orangeside Sparks. The file id stays wb_spartans.
+
+### wb_middletown: The mini-mes
+- **When it plays:** before the match (Sectionals, match 4, the Sectionals final). Beating Olivia unlocks her in every mode.
+- **The still:** Olivia leaning out of a shattered factory window, furious, a ball on the floor; several identical copies of her RC car below.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - OLIVIA (angry): I moved into this factory for peace and quiet. Then a ball came through my window.
+  - OLIVIA (smug): Fine. I'll play. Me, and my mini-mes.
+  - OLIVIA (talking): And Jozi? I'd love a closer look at those bands sometime.
+  - JOZI (angry): Play the match, Olivia.
+
+### Regionals
+
+### wb_cresponia: GAME!
+- **When it plays:** before the match (Regionals, match 1)
+- **The still:** A colosseum full of cheering Crespos; their team in front: Ravel (a pink orb with square glasses and a fanny pack), Blobert (a red-and-blue orb with short hair and an angry face) and Tomee (a tiny green orb, mid-hop).
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (happy): Sectionals, done. Welcome to Regionals. First stop: the Cresponia Coliseum.
+  - JOZI (talking): The Crespoville Crespos. They love games more than anyone in any realm.
+  - RAVEL (happy): Welcome, welcome! Snacks are in my fanny pack. GAME TIME!
+  - BLOBERT (angry): Can we just play?
+  - TOMEE (angry): If we lose, it's Blobert's fault! It's ALWAYS Blobert's fault!
+  - JOZI (happy): ...They're very excited.
+
+### wb_neo_canada: The secret tech
+- **When it plays:** before the match (Regionals, match 2)
+- **The still:** A high-tech-looking town of RGB lights and speakers (an inset shows the truth: just lights and a sound machine); their team: Liam Standish (proud, in neon clothes), Leo Williams (cool, in sunglasses, edging away from Jozi) and Theodore Charlotte (big and strong, in a fedora).
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (talking): Neo-Canada. They broke away from Canada and settled in Connecticut. Their tech is legendary.
+  - LIAM (smug): Beat us, and we'll share our secrets, eh.
+  - LEO (worried): Is she glowing grey, or is that our lights?
+  - JOZI (normal): That's me. Thanks for noticing.
+  - JOZI (happy): Their whole town glows. Imagine what they power it with.
+
+### wb_neo_canada (after): The reveal
+- **When it plays:** after the match (the same still again, for the reveal)
+- **The still:** The same still; the inset is the punchline.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - JOZI (worried): RGB lights. And a sound machine that goes "whoosh."
+  - LUCIUS (defeat): They're on the regular state power grid. Like everyone else.
+
+### wb_transfer_station: The photo
+- **When it plays:** before the match (Regionals, match 3)
+- **The still:** The scrapyard team holding Jozi's photo hostage: Leroy Johnson (a cheerful backwoods patriot), his son Cletus (bursting chest muscles, chewing tobacco) and his son Magragoor (a worm with five eyes and tentacles), all perfectly at ease.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - JOZI (worried): My photo from PahVahl. The only one I have. It ended up here.
+  - LEROY (smug): Found it in the trash, fair and square. Want it back? Beat me and my boys.
+  - CLETUS (smug): Me and Magragoor been practicin'.
+  - MAGRAGOOR (happy): Hello! So nice to meet you!
+  - JOZI (worried): Lucius... his son is a worm.
+  - LEROY (normal): And?
+  - LEROY (angry): Lose, and the picture gets ripped in two.
+  - LUCIUS (angry): You'll get your match.
+
+### wb_transfer_photo: Before Earth
+- **When it plays:** after the match (win)
+- **The still:** The photo itself: young Lucius and Jozi before their wedding, in an old Eastern European-style town in PahVahl.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - JOZI (happy): Thank you. This is us. Before the wedding. Before Earth.
+  - LUCIUS (normal): She gave me exactly that look when I got us lost.
+  - JOZI (smug): You did get us lost.
+
+### wb_aquarium: Bare feet
+- **When it plays:** before the match (Regionals, match 4, the Regionals final)
+- **The still:** The Wolf family at a fantasy aquarium: Jill Wolf (a very heavyset woman in a luxurious outfit) pointing at Jozi's bare feet, Mike Wolf nodding beside her, and Mr. Scrumbles (a bulldog) in her arms; Lucius bristles.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (happy): The aquarium today, and pizza after. On me.
+  - JILL (laughing): Lose your shoes on the way in, sweetie? This is an aquarium, not a beach.
+  - MIKE (laughing): Not a beach! ...Was that right, Jill?
+  - JILL (smug): Mr. Scrumbles agrees. Don't you, baby? Mommy's little striker.
+  - MR. SCRUMBLES (happy): Woof.
+  - LUCIUS (angry): ...Win this one. It counts as the Regionals final.
+  - JOZI (smug): Ignore her. My feet are faster than her whole team.
+
+### Nationals
+
+### wb_observatory: The stars looked back
+- **When it plays:** before the match (Nationals, match 1), scene 1
+- **The still:** Night at an observatory: the PahVahl squad in Eastern European-style military uniforms, Kreshra (tall and muscular) in front, pointing past Lucius at the viewer; Lucius shields Jozi.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - JOZI (worried): I came to look at the stars. This time, they looked back.
+  - KRESHRA (normal): We recover what our realm has lost. For our lord. The DX comes home with us.
+  - LUCIUS (angry): She's not something you lost. She's my wife.
+  - KRESHRA (smug): Look at her skin. Grey. It isn't even human. It tricked you.
+  - KRESHRA (angry): And it will trick YOU.
+  - JOZI (defeat): ...Is that what you all see when you look at me?
+
+### wb_observatory_02: One game
+- **When it plays:** before the match, scene 2
+- **The still:** Jozi in tears with a comforting hand on her shoulder from off-frame; Lucius glowing with barely held-back power; Pinqin (an ordinary soldier) pointing at the RC cars; Nuhks (thin, calm) raising a hand.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (angry): Say one more word about her. I dare you.
+  - PINQIN (worried): Wait. Those little cars. Do you play Wheel-Ball here?
+  - LUCIUS (normal): We do. Why?
+  - NUHKS (talking): The fates give us a chance. Anger this one, and our god has a war he can't handle.
+  - NUHKS (normal): One game. The winner decides the DX's fate.
+  - LUCIUS (angry): I won't gamble my wife's freedom on a game.
+  - LUCIUS (worried): ...You're right. We play. And if we lose, I do whatever I have to.
+  - JOZI (happy): Thank you. ...Both of you.
+- **Note:** New still (not in the art list). The player comforts Jozi and calms Lucius; the hand on her shoulder and Lucius's "You're right" show it without naming the driver.
+
+### wb_observatory_after: Can't be all bad
+- **When it plays:** after the match (win)
+- **The still:** The PahVahl squad lowering their heads in respect before boarding their ship; Jozi smiling through tears beside Lucius.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - KRESHRA (normal): ...Earth-realm plays well.
+  - NUHKS (happy): Anyone who teaches Wheel-Ball this well can't be all bad. Even a DX.
+  - KRESHRA (smug): Keep her, then. We were never here.
+  - JOZI (happy): Goodbye. Practice your passing.
+  - LUCIUS (laughing): ...Did my wife just trash-talk her own realm?
+- **Note:** New still (not in the art list).
+
+### wb_farm: Winona's team
+- **When it plays:** before the match (Nationals, match 2)
+- **The still:** Winona's farm field with her team: Bunny Hunches (an adorable rabbit in a monocle, blowing bubbles from a pipe), Watt-son (a living light bulb) and an apple pie floating above the grass.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - WINONA (happy): Tabitha told me all about this Wheel-Ball. My field is yours, dears.
+  - WINONA (smug): And I brought a team. Bunny Hunches, Watt-son, and the apple pie I baked this afternoon.
+  - JOZI (worried): The pie is floating.
+  - BUNNY HUNCHES (smug): Charmed. Do try to keep up.
+  - JOZI (laughing): A rabbit in a monocle and a flying pie. I love Connecticut.
+
+### wb_temple: Father's friends
+- **When it plays:** before the match (Nationals, match 3)
+- **The still:** A grand secret temple with Ernesto beside the cloaked team: Shadow Hand (a cloaked man), Shadow Voice (a cloaked woman) and Shadow Thought (an orb of light in a cloak).
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - ERNESTO (happy): Lucius. At the observatory, you held back. You talked instead of fighting. I'm proud of you.
+  - ERNESTO (smug): And this sport of yours? My old friends need to see it.
+  - SHADOW HAND (normal): We are ready, Ernesto.
+  - SHADOW VOICE (happy): It has been a long time since anyone showed us something new.
+  - LUCIUS (worried): Father's friends. No pressure.
+  - JOZI (worried): ...So much pressure.
+- **Note:** Shadow Thought never speaks.
+
+### wb_temple_after: The blessing
+- **When it plays:** after the match (win)
+- **The still:** Ernesto hugging Lucius and Jozi; Jozi shyly smiling.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - ERNESTO (happy): Better organized than Anthony and Vincenzo's race. Less damage than Shen and Eliza's.
+  - ERNESTO (normal): Whose idea was this?
+  - JOZI (worried): ...Mine, sir.
+  - ERNESTO (happy): Then Wheel-Ball has my blessing.
+- **Note:** Jozi's shy line uses "worried", the closest game mood (the Wheel-Ball bust set has a shy face).
+
+### wb_east_haven: The final
+- **When it plays:** before the match (Nationals, match 4, the final). Winning unlocks Lucius & Jozi in every mode.
+- **The still:** A sunny beach final: Lucius and Jozi with the Silx Strider and two drivers from the cast as their teammates.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (happy): The final. East Haven, sunshine, and one last match.
+  - JOZI (smug): Against us. You didn't think we'd hand you the title without a fight?
+  - LUCIUS (laughing): We borrowed two friends for our team. You know them.
+  - JOZI (happy): A new sport. My freedom. New friends. ...Best year of my life.
+  - JOZI (talking): Left in three. ...That one was for him, not you.
+- **Note:** Rauel, Nov 1: Lucius & Jozi's two teammates are drivers from the cast that the player didn't pick (not El Viento Power employees). The still shows two placeholder teammates, or none.
+
+### wb_ending: Bigger than PahVahl
+- **When it plays:** Wheel-Ball ending
+- **The still:** A big league launch with banners (no words); Jozi turning to the viewer with her hand held out, Lucius proud behind her.
+- **Status:** draft (Rauel's notes applied, Nov 1)
+- **Lines:**
+  - LUCIUS (happy): Wheel-Ball is a national sport. Every state has a team.
+  - JOZI (happy): And I run the league. Lucius runs El Viento Power. Everyone's where they belong.
+  - JOZI (talking): In PahVahl, every child in every field played Wheel-Ball.
+  - JOZI (smug): So. Want to help me make it bigger than it ever was there?
+
+### Wheel-Ball: questions for Rauel
+1. **The aquarium team** was a cosplay team in your doc. With the Wolf family, I dropped the costumes. Want them back?
+2. **The East Haven picture:** the two teammates depend on who the player picked, so the picture can't show the right ones. Show Lucius and Jozi alone, or two shadowy teammates?
+
+---
+
 ## Real names to replace
 
 Running list of real names in the reference, with invented options for Rauel to pick from.
@@ -939,3 +1184,7 @@ cover it; anything they don't cover is listed to ask about.
 | Museum name | Gusworth | GumsWorth Museum of Art | applied (game wins on places) |
 | Shen's car | UltimaMobile | Blood Hornet | applied |
 | Vice Dean's car | Metal-Mobile | Sliver & Road | applied |
+| Wheel-Ball match 3 | Spartans Field, the high-school football team | Sparkins Field, the Orangeside Sparks (Rauel, Nov 1) | applied |
+| Wheel-Ball aquarium | Cosplay team with a small bearded captain | The Wolf family: Jill, Mike, Mr. Scrumbles (Rauel, Nov 1) | applied |
+| Winona's team | Bunny Hunches, Watson, CrespoBot | Bunny Hunches, Watt-son, a floating apple pie (Rauel, Nov 1) | applied |
+| Lucius & Jozi's final team | Two El Viento Power employees | Two drivers the player didn't pick (Rauel, Nov 1) | applied |

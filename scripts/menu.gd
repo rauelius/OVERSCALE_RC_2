@@ -16,6 +16,15 @@ var _sub_title: Label
 ## Rauel's menu art (Oct 11): the highlighted mode's picture, top middle.
 var _showcase: TextureRect
 var _showcase_tween: Tween
+## (Nov 1, Rauel) The drivers hanging out, bottom right (main menu and the
+## Garage list), and each mode's hosts welcoming you on its list
+## (assets/ui/menu/hosts/<mode>.png: Anthony & Vincenzo, Shen & Eliza, the
+## Vice Dean & T-Henny, Lucius & Jozi).
+var _hangout: HangoutCorner
+var _host: Panel
+var _host_pic: TextureRect
+const HOSTS := {"racing": "racing", "battle": "battle", "basher": "basher", "soccar": "wheelball"}
+const HOST_RECT := Rect2(1084, 64, 492, 328)
 var _sub_art := ""
 var _in_sub := ""
 ## Which main-menu button to focus when coming back to the menu.
@@ -36,6 +45,8 @@ func _ready() -> void:
 	# (Oct 31) Back on the menu, no story is running.
 	StoryRacing.active = false
 	StoryBattle.active = false
+	SocStory.active = false
+	SocManager.lineup = {}
 	DisplayServer.window_set_title("Overscale RC - Demo" if is_demo() else "Overscale RC (Early Access)")
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
@@ -75,6 +86,11 @@ func _ready() -> void:
 	_showcase.pivot_offset = _showcase.size * 0.5
 	_showcase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_showcase)
+	_hangout = HangoutCorner.place(self, 18.0, 46.0)
+	_host = PRUI.panel(self, HOST_RECT, Color(0, 0, 0, 0.6), PRUI.ORANGE)
+	_host_pic = PRUI.picture(_host, null, Rect2(Vector2(3, 3), HOST_RECT.size - Vector2(6, 6)))
+	_host.pivot_offset = HOST_RECT.size * 0.5
+	_host.visible = false
 	var reopen := _open_sub if back_to_sub else ""
 	back_to_sub = false
 	_main()
@@ -159,6 +175,27 @@ func _show_art(art: String) -> void:
 	_showcase_tween.tween_property(_showcase, "modulate:a", 1.0, 0.16)
 
 
+## A mode's hosts on its list ("" none: the main menu and the Garage, which
+## show the hangout corner instead).
+func _show_host(mode: String) -> void:
+	if _host == null:
+		return
+	var p := "res://assets/ui/menu/hosts/%s.png" % mode
+	var on := mode != "" and ResourceLoader.exists(p)
+	if _hangout:
+		_hangout.visible = not on and (_in_sub == "" or _in_sub == "garage")
+	if not on:
+		_host.visible = false
+		return
+	_host_pic.texture = load(p)
+	_host.visible = true
+	_host.scale = Vector2.ONE * 0.9
+	_host.modulate.a = 0.0
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_host, "scale", Vector2.ONE, 0.3)
+	tw.tween_property(_host, "modulate:a", 1.0, 0.18)
+
+
 ## The main menu: each mode opens its own little menu (Rauel, Oct 9).
 func _main() -> void:
 	_clear()
@@ -166,6 +203,7 @@ func _main() -> void:
 	_in_sub = ""
 	_open_sub = ""
 	_sub_title.text = ""
+	_show_host("")
 	# (Oct 18, Rauel) Racing first, then Battlesville, Basher Park and
 	# WheelBall. Online moved into each mode (Racing's for now: online is
 	# planned for every mode). Story Mode is now Experiment Mode (below).
@@ -230,6 +268,7 @@ func _sub(which: String, main_index: int) -> void:
 	_in_sub = which
 	_open_sub = which
 	_sub_art = {"garage": "", "soccar": "wheelball"}.get(which, which)
+	_show_host(str(HOSTS.get(which, "")))
 	match which:
 		"racing":
 			_sub_title.text = "RACING"
@@ -285,6 +324,13 @@ func _sub(which: String, main_index: int) -> void:
 					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"soccar":
 			_sub_title.text = "WHEELBALL"
+			# Story Mode (Nov 1): Lucius & Jozi's twelve matches
+			# (scripts/story/soc_story.gd). Early Access only.
+			if not is_demo():
+				_add("Story Mode", func():
+					RaceSetup.mode = "wb_story"
+					Players.solo()
+					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			_add("Matches", func():
 				RaceSetup.mode = "soccar"
 				Players.solo()

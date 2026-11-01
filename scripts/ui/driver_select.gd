@@ -54,7 +54,7 @@ func _ready() -> void:
 		var who := PRUI.label(self, "P%d" % (Players.picking + 1), 70, "display", Players.COLORS[Players.picking], HORIZONTAL_ALIGNMENT_RIGHT)
 		who.position = Vector2(1180, 52)
 		who.size = Vector2(380, 80)
-	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "soccar": "WHEELBALL", "online": "ONLINE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "wb_story": "WHEEL-BALL STORY", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "soccar": "WHEELBALL", "online": "ONLINE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
 	mode.position = Vector2(1280, 30)
 	mode.size = Vector2(280, 30)
 
@@ -200,8 +200,8 @@ func _driver_card(parent: Node, i: int) -> Button:
 			_show(i))
 	b.pressed.connect(func(): _to_cars(i))
 	# Story Mode (Oct 31): how far this driver's story has got.
-	if (RaceSetup.mode == "story" or RaceSetup.mode == "battle_story") and Edition.driver_allowed(str(d.id)):
-		var prog := StoryRacing.progress_text(str(d.id)) if RaceSetup.mode == "story" else StoryBattle.progress_text(str(d.id))
+	if RaceSetup.mode in ["story", "battle_story", "wb_story"] and Edition.driver_allowed(str(d.id)):
+		var prog := StoryRacing.progress_text(str(d.id)) if RaceSetup.mode == "story" else (StoryBattle.progress_text(str(d.id)) if RaceSetup.mode == "battle_story" else SocStory.progress_text(str(d.id)))
 		if prog != "":
 			PRUI.tab(b, prog, Vector2(6, 6), 13)
 	# The Demo's other drivers (Oct 18): darkened, tagged, not pickable.
@@ -338,6 +338,8 @@ func _pick_car(index: int) -> void:
 		StoryRacing.begin(str(Roster.DRIVERS[Roster.selected].id))
 	elif RaceSetup.mode == "battle_story":
 		StoryBattle.begin(str(Roster.DRIVERS[Roster.selected].id))
+	elif RaceSetup.mode == "wb_story":
+		SocStory.begin(str(Roster.DRIVERS[Roster.selected].id))
 	elif RaceSetup.mode == "grand_prix":
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
 	elif RaceSetup.mode == "basher":
@@ -366,7 +368,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 		elif RaceSetup.mode == "online":
 			get_tree().change_scene_to_file("res://scenes/net_lobby.tscn")
-		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "soccar" and RaceSetup.mode != "battle_tour" and RaceSetup.mode != "story" and RaceSetup.mode != "battle_story" and (Players.multi() or Input.get_connected_joypads().size() > 0):
+		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "soccar" and RaceSetup.mode != "battle_tour" and RaceSetup.mode != "story" and RaceSetup.mode != "battle_story" and RaceSetup.mode != "wb_story" and (Players.multi() or Input.get_connected_joypads().size() > 0):
 			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 		else:
 			MainMenu.back_to_sub = true   # (Oct 29: back to the mode's list)
