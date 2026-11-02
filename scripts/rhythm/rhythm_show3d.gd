@@ -83,7 +83,7 @@ func setup(st: Node3D, c: RhythmChart, camera: Camera3D) -> void:
 	_flash_light.light_energy = 0.0
 	add_child(_flash_light)
 	# The opening: a wide, the stage glowing, the crowd murmuring.
-	_cut("wide_open")
+	_cut("idle" if idle else "wide_open")
 
 
 # ------------------------------------------------------------ each frame
@@ -92,7 +92,7 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	var beat := _beat_phase(song_t)
 	if _murmur == null and is_inside_tree():
 		_murmur = _sound("murmur", "res://assets/sfx/crowd_murmur_loop.wav", -12.0, true)
-	if not started and song_t >= RhythmSession.start_time - 0.05 and not ending:
+	if not started and not idle and song_t >= RhythmSession.start_time - 0.05 and not ending:
 		_start()
 	mood = lerpf(mood, _busy(song_t) if started else 0.12, 1.0 - exp(-1.2 * delta))
 	if boost_on:
@@ -107,7 +107,7 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	if not hold_camera:
 		_update_camera(song_t, delta)
 	if _murmur:
-		_murmur.volume_db = lerpf(_murmur.volume_db, -22.0 if started and not ending else -10.0, 1.0 - exp(-0.8 * delta))
+		_murmur.volume_db = lerpf(_murmur.volume_db, -26.0 if idle else (-22.0 if started and not ending else -10.0), 1.0 - exp(-0.8 * delta))
 
 
 func _beat_phase(t: float) -> float:
@@ -179,6 +179,8 @@ func _update_camera(song_t: float, delta: float) -> void:
 	# Cut on the next phrase.
 	if started and not ending and float(_shot.t) >= float(_shot.len):
 		_next_shot()
+	elif idle and float(_shot.t) >= float(_shot.len):
+		_cut("idle")
 
 
 func _shot_len() -> float:
@@ -208,6 +210,10 @@ func _cut(kind: String) -> void:
 	match kind:
 		"wide_open":
 			s.merge({"from": Vector3(0, 3.2, 5.8), "to": Vector3(0, 2.9, 4.8), "at_from": Vector3(0, 1.5, -4.0), "at_to": Vector3(0, 1.45, -4.0), "fov": 52.0, "len": 30.0}, true)
+		"idle":
+			# A slow drift across the back of the room, the stage ahead.
+			var side := -1.0 if _rng.randf() < 0.5 else 1.0
+			s.merge({"from": Vector3(-2.6 * side, 2.7, 5.4), "to": Vector3(2.6 * side, 2.4, 4.6), "at_from": Vector3(-0.6 * side, 1.3, -4.0), "at_to": Vector3(0.6 * side, 1.25, -4.0), "fov": 55.0, "len": 26.0}, true)
 		"sweep":
 			# Skimming over the crowd towards the stage.
 			var side := -1.0 if _rng.randf() < 0.5 else 1.0
@@ -452,6 +458,10 @@ const CROWD_WALK := 0.55    # metres a second
 const CROWD_CLOTHES := [Color(0.18, 0.22, 0.35), Color(0.4, 0.28, 0.18), Color(0.35, 0.38, 0.2), Color(0.45, 0.15, 0.18),
 	Color(0.45, 0.45, 0.47), Color(0.8, 0.76, 0.65), Color(0.3, 0.42, 0.58), Color(0.13, 0.13, 0.14)]
 var _walkers: Array = []    # {i, at, to, wait, h, yaw}
+## The song list's backdrop (Nov 2, Rauel): the venue dark, nobody on stage,
+## a few customers wandering, a slow camera; the show never starts.
+var idle := false
+const IDLE_WALKERS := 4
 
 
 func _build_crowd() -> void:
@@ -460,12 +470,13 @@ func _build_crowd() -> void:
 	mm.use_colors = true
 	mm.use_custom_data = true
 	mm.mesh = _person_mesh()
-	mm.instance_count = CROWD_WATCH.size() + 5
+	var watch := 0 if idle else CROWD_WATCH.size()
+	mm.instance_count = watch + (IDLE_WALKERS if idle else 5)
 	for i in mm.instance_count:
 		var h := _rng.randf_range(0.88, 1.05)
 		mm.set_instance_color(i, CROWD_CLOTHES[_rng.randi() % CROWD_CLOTHES.size()])
 		mm.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf(), _rng.randf(), 0.0))
-		if i < CROWD_WATCH.size():
+		if i < watch:
 			var at: Vector3 = CROWD_WATCH[i] + Vector3(_rng.randf_range(-0.15, 0.15), 0, _rng.randf_range(-0.15, 0.15))
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.3, 0.3)).scaled(Vector3.ONE * h), at))
 		else:

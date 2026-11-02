@@ -3,35 +3,37 @@ extends Control
 ## drop-down, Oct 13). Reached from the main menu (Early Access) or
 ## Settings > Music Mode, in every build.
 ##
-## Left: every song with a chart whose level is in this build, grouped by
-## where it's from (Racing, Battlesville, WheelBall, Basher Park, More), with
-## the best stars earned on it; locked ones (RhythmUnlocks, Oct 17) say how
-## to unlock them and can't be played (except in dev runs). Right: the chosen song (place, length, tempo), the three difficulties
-## with their note counts (RhythmDifficulty), the best score and stars for
-## the chosen difficulty (RhythmSave), and Play. Behind it all, the song's
-## own footage (the racing track, WheelBall match or battle it's filmed in;
-## RhythmStage), loaded in the background (threaded) a moment after a song
-## is chosen, while a preview of the song plays; the play screen then finds
-## the scene already loaded (RhythmSession.preloaded).
+## Left: the songs with a chart whose level is in this build, one page at
+## a time (Nov 2, Rauel): the five cups in order (the menu song with the
+## Initiate Cup), then Battlesville, Basher Park and WheelBall; each with the
+## best stars earned on it; locked ones (RhythmUnlocks, Oct 17) say how to
+## unlock them and can't be played (except in dev runs). Right: the chosen
+## song (place, length, tempo), the three difficulties with their note
+## counts (RhythmDifficulty), the best score and stars for the chosen
+## difficulty (RhythmSave), and Play. Behind it all, the Summers Brew cafe,
+## dark, nobody on stage, a few customers wandering (RhythmStage3D's idle
+## mode; built once: no loading between songs), while a preview plays.
 ##
-## Controls: up / down choose a song; left / right the difficulty; A or
-## Enter plays; Y or C calibrates; Back or Esc goes to the main menu. The
+## Controls: up / down choose a song; LB / RB (or Q / E) the page; left /
+## right the difficulty; A or Enter plays; Y or C calibrates; Back or Esc
+## goes back to who's playing. The
 ## charting tool (X) and "Record a WheelBall match" are dev tools (editor,
 ## or a build run with `-- --dev`; Rauel, Oct 17).
 
 const RECORD_WHEELBALL := "res://scenes/rhythm/record_wheelball.tscn"
 const BattleSelect := preload("res://scripts/battle/battle_select.gd")
 const BasherSelect := preload("res://scripts/stunt/basher_select.gd")
-const GROUPS := ["Racing", "Battlesville", "WheelBall", "Basher Park", "More"]
 const LIST_W := 660.0
 const ROW_H := 62.0
-## Seconds a song has to stay chosen before its preview and footage load.
+## Seconds a song has to stay chosen before its preview starts.
 const PREVIEW_WAIT := 0.35
-const FOOTAGE_WAIT := 0.6
 const PREVIEW_LEN := 24.0
 
-var _ids: Array = []
-var _rows := {}               # song id -> its row Button
+var _ids: Array = []          # the songs on the page shown
+var _rows := {}               # song id -> its row Button (the page shown)
+var _pages: Array = []        # {name, ids}
+var _page := 0
+var _page_label: Label
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _selected := ""
@@ -50,20 +52,13 @@ var _best_label: Label
 var _play: Button
 var _calibrate: Button
 
-# Preview and footage.
+# Preview and the cafe behind.
 var _preview: AudioStreamPlayer
 var _preview_from := 0.0
 var _preview_t := 0.0
 var _wait := 0.0
-var _stage: Node3D
-var _world: Node3D
-var _cov: RhythmCoverage
-var _cov_chart: RhythmChart
-var _cov_t := 0.0
-var _place := {}              # what's shown behind (RhythmStage.place_for)
-var _loading := {}            # what's loading
-var _fade: ColorRect
-var _fade_to := 0.0
+var _t := 0.0
+var _lounge: RhythmStage3D
 
 
 func _ready() -> void:
@@ -75,23 +70,24 @@ func _ready() -> void:
 	_level = RhythmSession.difficulty if RhythmSession.difficulty in RhythmDifficulty.LEVELS else "normal"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	_stage = Node3D.new()
-	_stage.name = "Stage"
-	add_child(_stage)
-	var cam := Camera3D.new()   # (until the first footage: a plain view of nothing)
-	_stage.add_child(cam)
-	var bg := ColorRect.new()
-	bg.name = "Backdrop"
-	bg.color = Color(0.045, 0.035, 0.07)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	if RhythmStage3D.is_available():
+		_lounge = RhythmStage3D.new()
+		_lounge.name = "Lounge"
+		add_child(_lounge)
+		_lounge.setup_idle()
+	else:
+		var bg := ColorRect.new()
+		bg.name = "Backdrop"
+		bg.color = Color(0.045, 0.035, 0.07)
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
 	_add_shade()
 
 	RhythmSession.lounge_header(self, "PICK A SONG")
 	_build_list()
 	_build_panel()
-	var hints := [PRUI.A + ["Play"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]
+	var hints := [PRUI.A + ["Play"], ["LB", Color(0.85, 0.85, 0.9), ""], ["RB", Color(0.85, 0.85, 0.9), "Page"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]
 	if RhythmSession.is_dev():
 		hints.insert(3, PRUI.X + ["Charting tool"])
 	PRUI.hint_bar(self, hints)
@@ -99,28 +95,28 @@ func _ready() -> void:
 	_preview = AudioStreamPlayer.new()
 	_preview.bus = "Music"
 	add_child(_preview)
-	_fade = ColorRect.new()
-	_fade.color = Color(0, 0, 0, 0)
-	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_fade)
-	move_child(_fade, get_node("Shade").get_index() + 1)   # (over the footage, under the menu)
 
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(self)
-	var first := RhythmSession.song_id if _rows.has(RhythmSession.song_id) else ""
-	if first == "":
-		for id in _ids:
-			if RhythmUnlocks.unlocked(str(id)):
-				first = str(id)
-				break
-	if first == "" and not _ids.is_empty():
-		first = str(_ids[0])
-	if first != "":
-		_select(first)
-		(_rows[first] as Button).grab_focus()
-		_scroll_to.call_deferred(first)
+	# Open on the page with the last song played, else the first page with
+	# an unlocked song.
+	var first := ""
+	var page := -1
+	for i in _pages.size():
+		if (_pages[i].ids as Array).has(RhythmSession.song_id):
+			first = RhythmSession.song_id
+			page = i
+	if page < 0:
+		for i in _pages.size():
+			for id in _pages[i].ids:
+				if page < 0 and RhythmUnlocks.unlocked(str(id)):
+					first = str(id)
+					page = i
+	if page < 0 and not _pages.is_empty():
+		page = 0
+	if page >= 0:
+		_show_page(page, first)
 
 
 # --- Layout --------------------------------------------------------------------
@@ -146,8 +142,8 @@ func _add_shade() -> void:
 
 func _build_list() -> void:
 	_scroll = ScrollContainer.new()
-	_scroll.position = Vector2(56, 146)
-	_scroll.size = Vector2(LIST_W + 24, 680)
+	_scroll.position = Vector2(56, 192)
+	_scroll.size = Vector2(LIST_W + 24, 634)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	add_child(_scroll)
@@ -155,24 +151,65 @@ func _build_list() -> void:
 	_list.custom_minimum_size = Vector2(LIST_W, 0)
 	_list.add_theme_constant_override("separation", 4)
 	_scroll.add_child(_list)
-	var by_group := {}
-	for g in GROUPS:
-		by_group[g] = []
+	# The page name, with LB / RB either side.
+	_page_label = PRUI.label(self, "", 24, "heavy", PRUI.ORANGE)
+	_page_label.position = Vector2(56, 148)
+	_page_label.size = Vector2(LIST_W, 36)
+	# The pages: the cups in order, then Battlesville, Basher Park, WheelBall.
+	var by := {}
+	for c in GrandPrix.CUPS:
+		by[str(c.name)] = []
+	for g in ["Battlesville", "Basher Park", "WheelBall"]:
+		by[g] = []
 	for id in RhythmSession.song_ids():
 		# (Oct 18, Rauel: songs not unlocked yet don't show at all; dev runs
 		# list everything.)
-		if RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)) and (RhythmUnlocks.unlocked(str(id)) or RhythmSession.is_dev()):
-			by_group[_group_of(id)].append(id)
-	for g in GROUPS:
-		var ids: Array = by_group[g]
-		if ids.is_empty():
+		if not (RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)) and (RhythmUnlocks.unlocked(str(id)) or RhythmSession.is_dev())):
 			continue
-		var head := PRUI.label(_list, "%s  ·  %d" % [g.to_upper(), ids.size()], 20, "heavy", PRUI.ORANGE)
-		head.custom_minimum_size = Vector2(0, 40)
-		head.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		for id in ids:
-			_ids.append(id)
-			_rows[id] = _make_row(str(id))
+		var g := _group_of(id)
+		if g == "Racing":
+			g = _cup_of(id)
+		elif g == "More":
+			g = str(GrandPrix.CUPS[0].name)   # (the menu song: with the Initiate Cup, Rauel)
+		by[g].append(id)
+	# (The menu song last on its page.)
+	var first_page: Array = by[str(GrandPrix.CUPS[0].name)]
+	if first_page.has("menu"):
+		first_page.erase("menu")
+		first_page.append("menu")
+	for g in by:
+		if not (by[g] as Array).is_empty():
+			_pages.append({"name": g, "ids": by[g]})
+
+
+## The cup a racing song's track is in (the Initiate Cup if none).
+static func _cup_of(id: String) -> String:
+	var from := str(RhythmSurface.for_song(id).get("from", ""))
+	for c in GrandPrix.CUPS:
+		if (c.tracks as Array).has(from):
+			return str(c.name)
+	return str(GrandPrix.CUPS[0].name)
+
+
+## Shows page `i` (wrapping round), with `focus` (or its first song) chosen.
+func _show_page(i: int, focus := "") -> void:
+	if _pages.is_empty():
+		return
+	_page = posmod(i, _pages.size())
+	for ch in _list.get_children():
+		ch.queue_free()
+	_ids = []
+	_rows = {}
+	var pg: Dictionary = _pages[_page]
+	_page_label.text = "◀ LB    %s  ·  %d / %d    RB ▶" % [str(pg.name).to_upper(), _page + 1, _pages.size()]
+	for id in pg.ids:
+		_ids.append(id)
+		_rows[id] = _make_row(str(id))
+	if not _rows.has(focus):
+		focus = str(_ids[0])
+	_select(focus)
+	(_rows[focus] as Button).grab_focus.call_deferred()
+	_scroll_to.call_deferred(focus)
 
 
 func _make_row(id: String) -> Button:
@@ -356,6 +393,9 @@ func _scroll_to(id: String) -> void:
 
 func _process(delta: float) -> void:
 	_wait += delta
+	_t += delta
+	if _lounge:
+		_lounge.update(_t, delta, false)
 	var open := _selected != "" and RhythmUnlocks.playable(_selected)
 	if open and not _preview.playing and _wait >= PREVIEW_WAIT and _wait - delta < PREVIEW_WAIT:
 		_start_preview()
@@ -365,16 +405,6 @@ func _process(delta: float) -> void:
 		_preview.volume_db = linear_to_db(clampf(minf(into / 0.8, (PREVIEW_LEN - into) / 1.5), 0.001, 1.0))
 		if into >= PREVIEW_LEN:
 			_preview.play(_preview_from)
-	if open and _wait >= FOOTAGE_WAIT and _wait - delta < FOOTAGE_WAIT:
-		_want_footage()
-	_poll_loading()
-	if _cov:
-		_cov_t = _preview_t if _preview.playing else _cov_t + delta
-		_cov.update(_cov_t, delta)
-	var a := move_toward(_fade.color.a, _fade_to, delta * 4.0)
-	_fade.color.a = a
-	var bg := get_node("Backdrop") as ColorRect
-	bg.visible = _world == null
 
 
 ## The song from a bit into it (its first boost phrase, or a third of the
@@ -391,77 +421,6 @@ func _start_preview() -> void:
 	_preview.play(_preview_from)
 
 
-## Start loading the chosen song's place (its scene, in the background).
-func _want_footage() -> void:
-	var place := RhythmStage.place_for(_selected)
-	if place.is_empty():
-		return
-	if not _place.is_empty() and place.scene == _place.scene and place.footage == _place.footage:
-		_cov_chart = _chart   # (same place: keep it; just cut to the new song's bars)
-		if _cov:
-			_cov.chart = _chart
-		return
-	_loading = place
-	var path := str(place.scene)
-	if RhythmSession.preloaded.has(path):
-		return
-	ResourceLoader.load_threaded_request(path, "PackedScene", true)
-
-
-func _poll_loading() -> void:
-	if _loading.is_empty():
-		return
-	var path := str(_loading.scene)
-	var packed: PackedScene = RhythmSession.preloaded.get(path)
-	if packed == null:
-		var st := ResourceLoader.load_threaded_get_status(path)
-		if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return
-		if st != ResourceLoader.THREAD_LOAD_LOADED:
-			_loading = {}
-			return
-		packed = ResourceLoader.load_threaded_get(path) as PackedScene
-		RhythmSession.preloaded = {path: packed}   # (just the latest)
-	# Fade to black, swap, fade back.
-	_fade_to = 1.0
-	if _fade.color.a < 0.95 and _world != null:
-		return
-	var place := _loading
-	_loading = {}
-	_show_place(place, packed)
-	_fade_to = 0.0
-
-
-func _show_place(place: Dictionary, packed: PackedScene) -> void:
-	_clear_stage()
-	var footage := RhythmFootage.load_file(str(place.footage))
-	var world := RhythmStage.build_world(place, packed) if footage else null
-	if world == null:
-		return
-	_stage.add_child(world)
-	_world = world
-	_cov = RhythmStage.make_coverage(place)
-	# (In the menu the game sounds stay on for the buttons; the footage
-	# itself makes none: its cars are silent, its explosions too.)
-	_cov.mute_game = false
-	if _cov is RhythmBattleCoverage:
-		(_cov as RhythmBattleCoverage).quiet = true
-	_stage.add_child(_cov)
-	_cov.setup(world, footage, _chart)
-	_place = place
-	_cov_t = _preview_t if _preview.playing else 30.0
-
-
-func _clear_stage() -> void:
-	if _cov:
-		_cov.queue_free()
-		_cov = null
-	if _world:
-		_world.queue_free()
-		_world = null
-	_place = {}
-
-
 # --- Input and leaving -------------------------------------------------------------
 
 ## (_input, not _unhandled_input: left / right would otherwise move the
@@ -470,6 +429,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_leave(RhythmSession.BAND_SELECT_SCENE)   # (back to who's playing, Oct 18)
+	elif (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in [KEY_Q, KEY_E]) \
+			or (event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]):
+		get_viewport().set_input_as_handled()
+		var right := (event is InputEventKey and (event as InputEventKey).keycode == KEY_E) or (event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_SHOULDER)
+		_show_page(_page + (1 if right else -1))
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 		get_viewport().set_input_as_handled()
 		var i := RhythmDifficulty.LEVELS.find(_level) + (1 if event.is_action_pressed("ui_right") else -1)
@@ -505,7 +469,6 @@ func _charting_tool() -> void:
 
 func _leave(scene: String) -> void:
 	_preview.stop()
-	_clear_stage()
 	get_tree().change_scene_to_file(scene)
 
 

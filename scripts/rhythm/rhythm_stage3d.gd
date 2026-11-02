@@ -110,6 +110,24 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 	show.setup(self, chart, _cam)
 
 
+## The song list's backdrop (Nov 2): the cafe and its lights, nobody on
+## stage, a few customers wandering (RhythmShow3D.idle), a slow camera.
+## Drive it with update(t, delta, false).
+func setup_idle() -> void:
+	_build_room()
+	_build_lights()
+	_cam = Camera3D.new()
+	_cam.fov = 55.0
+	add_child(_cam)
+	_cam.look_at_from_position(CAM_FROM, CAM_AT)
+	_cam.make_current()
+	show = RhythmShow3D.new()
+	show.name = "Show"
+	show.idle = true
+	add_child(show)
+	show.setup(self, null, _cam)
+
+
 func ids() -> Array:
 	return performers.map(func(p): return p.id)
 

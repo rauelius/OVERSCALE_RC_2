@@ -487,20 +487,15 @@ func _test_scenes() -> void:
 			RhythmSession.EDITOR_SCENE:
 				_check(node.get("chart") != null and node.get("chart").notes.size() > 0, "chart editor: opened the race chart")
 			RhythmSession.DEV_SCENE:
-				_check((node.get("_ids") as Array).has("race"), "song menu: lists the race chart")
-				var groups := 0
-				for ch in (node.get("_list") as Node).get_children():
-					if ch is Label:
-						groups += 1
-				_check(groups >= 4, "song menu: songs grouped by where they're from (%d groups)" % groups)
+				var pages: Array = node.get("_pages")
+				_check(pages.any(func(pg): return (pg.ids as Array).has("race")), "song menu: lists the race chart")
+				var names: Array = pages.map(func(pg): return str(pg.name))
+				_check(names.size() == 8 and names[0] == "Initiate Cup" and names.slice(5) == ["Battlesville", "Basher Park", "WheelBall"] and (pages[0].ids as Array).has("menu"), "song menu: 8 pages, the cups then Battlesville, Basher Park, WheelBall; the menu song with the Initiate Cup (%s)" % [names])
+				var before := str(node.get("_page"))
+				node.call("_show_page", int(node.get("_page")) + 1)
+				_check(str(node.get("_page")) != before and (node.get("_ids") as Array) == (pages[int(node.get("_page"))].ids as Array), "song menu: RB turns the page")
 				_check(node.get("_selected") != "" and (node.get("_title_label") as Label).text != "", "song menu: a song is chosen and shown")
-				var shown := false
-				for k in 240:
-					await process_frame
-					if node.get("_world") != null:
-						shown = true
-						break
-				_check(shown, "song menu: the song's footage loads behind it (in the background)")
-				_check(not RhythmSession.preloaded.is_empty(), "song menu: the scene stays loaded for the play screen")
+				var lounge = node.get("_lounge")
+				_check(lounge is RhythmStage3D and (lounge.performers as Array).is_empty(), "song menu: the empty cafe behind it (nobody on stage, no footage loading)")
 		node.queue_free()
 		await process_frame
