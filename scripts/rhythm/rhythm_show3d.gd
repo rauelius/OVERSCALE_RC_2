@@ -4,7 +4,7 @@ extends Node3D
 ## Stage Comes Alive", kept at cafe size): a concert-film camera director,
 ## lights that follow the song's mood with moving beams through haze and
 ## backlights, a video wall and chasing edge lights, sparks and flashes on
-## the big moments, a packed crowd that bounces and cheers, and an opening
+## the big moments, a small cafe crowd that hops, wanders and cheers, and an opening
 ## and an ending. RhythmStage3D builds the cafe and the band and drives this
 ## from RhythmGame's calls.
 ##
@@ -101,7 +101,7 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	_hype = maxf(_hype - delta * 0.7, 0.0)
 	_shake = maxf(_shake - delta * 2.5, 0.0)
 	_update_lights(beat, delta, boost_on)
-	_update_crowd(beat)
+	_update_crowd(beat, delta)
 	if _motes:
 		_motes.emitting = boost_on
 	if not hold_camera:
@@ -437,33 +437,42 @@ func _build_strips() -> void:
 
 
 # ------------------------------------------------------------ the crowd
-## A packed standing crowd between the stage and the tables, facing the band.
+## A small cafe crowd (Rauel: 12 at most, a mom-and-pop cafe): a box body
+## and a round head each, in everyday clothes colours. Most stand at the
+## stage hopping to the beat; a few wander like customers (to a table, the
+## counter, back to the stage), stop a while, and go on.
+const CROWD_WATCH := [Vector3(-3.4, 0, -1.0), Vector3(-1.9, 0, -0.7), Vector3(-0.5, 0, -1.1), Vector3(0.9, 0, -0.6),
+	Vector3(2.4, 0, -1.0), Vector3(-2.7, 0, 0.4), Vector3(1.7, 0, 0.5)]
+## Where the wanderers go: the stage front, beside the tables (on the side
+## with no chair), and the counter.
+const CROWD_SPOTS := [Vector3(-3.0, 0, -0.2), Vector3(-0.3, 0, 0.2), Vector3(3.2, 0, 0.0), Vector3(0.4, 0, 1.6),
+	Vector3(-4.05, 0, 2.85), Vector3(-1.15, 0, 3.35), Vector3(2.35, 0, 3.15), Vector3(-2.65, 0, 4.85),
+	Vector3(3.85, 0, 4.95), Vector3(5.2, 0, -0.9), Vector3(5.2, 0, 0.5)]
+const CROWD_WALK := 0.55    # metres a second
+const CROWD_CLOTHES := [Color(0.18, 0.22, 0.35), Color(0.4, 0.28, 0.18), Color(0.35, 0.38, 0.2), Color(0.45, 0.15, 0.18),
+	Color(0.45, 0.45, 0.47), Color(0.8, 0.76, 0.65), Color(0.3, 0.42, 0.58), Color(0.13, 0.13, 0.14)]
+var _walkers: Array = []    # {i, at, to, wait, h, yaw}
+
+
 func _build_crowd() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.use_custom_data = true
 	mm.mesh = _person_mesh()
-	var spots: Array = []
-	var z := -1.3   # (a gap at the front, like a barrier)
-	var row := 0
-	while z < 2.3:
-		var x := -5.2 + (0.35 if row % 2 else 0.0)
-		while x < 5.4:
-			spots.append(Vector3(x + _rng.randf_range(-0.12, 0.12), 0.0, z + _rng.randf_range(-0.1, 0.1)))
-			x += 0.72
-		z += 0.62
-		row += 1
-	mm.instance_count = spots.size()
-	# (Wheel-Ball's stadium crowd colours.)
-	var shirts := [Color(0.9, 0.3, 0.25), Color(0.95, 0.85, 0.3), Color(0.2, 0.4, 0.8), Color(0.95, 0.95, 0.95), Color(0.3, 0.7, 0.4), Color(0.95, 0.55, 0.2), Color(0.15, 0.15, 0.18)]
-	for i in spots.size():
-		var h := _rng.randf_range(0.85, 1.0)
-		var b := Basis(Vector3.UP, _rng.randf_range(-0.2, 0.2)).scaled(Vector3(1.0, h, 1.0))
-		mm.set_instance_transform(i, Transform3D(b, spots[i] + Vector3(0, 0.45 * h, 0)))
-		# (Dimmed: a crowd in the dark, lit by the stage.)
-		mm.set_instance_color(i, (shirts[_rng.randi() % shirts.size()] as Color).darkened(0.3))
-		mm.set_instance_custom_data(i, Color(_rng.randf(), 0.0, _rng.randf(), 0.0))
+	mm.instance_count = CROWD_WATCH.size() + 5
+	for i in mm.instance_count:
+		var h := _rng.randf_range(0.88, 1.05)
+		mm.set_instance_color(i, CROWD_CLOTHES[_rng.randi() % CROWD_CLOTHES.size()])
+		mm.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf(), _rng.randf(), 0.0))
+		if i < CROWD_WATCH.size():
+			var at: Vector3 = CROWD_WATCH[i] + Vector3(_rng.randf_range(-0.15, 0.15), 0, _rng.randf_range(-0.15, 0.15))
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.3, 0.3)).scaled(Vector3.ONE * h), at))
+		else:
+			var w := {"i": i, "at": CROWD_SPOTS[_rng.randi() % CROWD_SPOTS.size()], "to": Vector3.ZERO, "wait": _rng.randf_range(0.5, 6.0), "h": h, "yaw": 0.0}
+			w.to = w.at
+			_walkers.append(w)
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * h), w.at))
 	_crowd = MultiMeshInstance3D.new()
 	_crowd.multimesh = mm
 	_crowd_mat = ShaderMaterial.new()
@@ -472,20 +481,58 @@ func _build_crowd() -> void:
 	add_child(_crowd)
 
 
-func _update_crowd(beat: float) -> void:
+func _update_crowd(beat: float, delta: float) -> void:
 	if _crowd_mat == null:
 		return
 	_crowd_mat.set_shader_parameter("beat", beat)
 	_crowd_mat.set_shader_parameter("energy", (0.15 + mood * 0.85) if started else 0.08)
 	_crowd_mat.set_shader_parameter("hype", _hype)
+	var mm := _crowd.multimesh
+	for w: Dictionary in _walkers:
+		var at: Vector3 = w.at
+		var to: Vector3 = w.to
+		var walking := at.distance_to(to) > 0.02
+		if walking:
+			var step := (to - at).normalized() * minf(CROWD_WALK * delta, at.distance_to(to))
+			w.at = at + step
+			w.yaw = lerp_angle(float(w.yaw), atan2(step.x, step.z), 1.0 - exp(-6.0 * delta))
+		else:
+			w.wait = float(w.wait) - delta
+			if float(w.wait) <= 0.0:
+				w.to = CROWD_SPOTS[_rng.randi() % CROWD_SPOTS.size()]
+				w.wait = _rng.randf_range(3.0, 9.0)
+			# (Stopped: turn to face the stage.)
+			w.yaw = lerp_angle(float(w.yaw), atan2(-at.x * 0.3, -4.0 - at.z), 1.0 - exp(-2.0 * delta))
+		# (No legs: a little side-to-side sway as they go.)
+		var sway := sin(_t * 7.0 + float(w.i)) * 0.07 if walking else 0.0
+		var b := Basis(Vector3.UP, float(w.yaw)) * Basis(Vector3.FORWARD, sway)
+		mm.set_instance_transform(int(w.i), Transform3D(b.scaled(Vector3.ONE * float(w.h)), w.at))
+		# (Walkers don't hop: custom .w = 1 turns it off in the shader.)
+		var c := mm.get_instance_custom_data(int(w.i))
+		c.a = 1.0 if walking else 0.0
+		mm.set_instance_custom_data(int(w.i), c)
 
 
-## One crowd member: Wheel-Ball's block person (the stadium's 3 x 4.2 x 2.4
-## box, here 0.9 m tall), standing on the floor.
-static func _person_mesh() -> BoxMesh:
-	var m := BoxMesh.new()
-	m.size = Vector3(0.64, 0.9, 0.51)
-	return m
+## One crowd member: a block body and a round head (Rauel: "just a head and
+## body"), about 0.9 m, a bit shorter than the band. UV.x = 1 on the head.
+static func _person_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body := BoxMesh.new()
+	body.size = Vector3(0.36, 0.6, 0.26)
+	var head := SphereMesh.new()
+	head.radius = 0.14
+	head.height = 0.28
+	head.radial_segments = 10
+	head.rings = 5
+	for part: Array in [[body, Vector3(0, 0.3, 0), 0.0], [head, Vector3(0, 0.75, 0), 1.0]]:
+		var arrs := (part[0] as PrimitiveMesh).get_mesh_arrays()
+		var verts: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
+		for i: int in arrs[Mesh.ARRAY_INDEX]:
+			st.set_uv(Vector2(float(part[2]), 0))
+			st.add_vertex((part[1] as Vector3) + verts[i])
+	st.generate_normals()
+	return st.commit()
 
 
 # ------------------------------------------------------------ effects and sound
