@@ -55,6 +55,14 @@ const OVERRIDES := {
 	"shen": {"triple": Vector2(85, 50)},
 	"saint_germain": {"triple": Vector2(92, 25)},
 	"vice_dean": {"triple": Vector2(92, 35)},
+	# (Nov 1) Wilson is drawn with his head at the very top of his cells:
+	# his crop starts at the top in every mood (his defeat box showed only
+	# his chest).
+	"wilson": {
+		"normal": Vector2(46, 0), "happy": Vector2(46, 0), "hit": Vector2(46, 0), "triple": Vector2(46, 0),
+		"invincible": Vector2(46, 0), "defeat": Vector2(46, 0), "talking": Vector2(46, 0), "smug": Vector2(46, 0),
+		"worried": Vector2(46, 0), "angry": Vector2(46, 0), "laughing": Vector2(46, 0),
+	},
 	"lucius_jozi": {
 		"normal": Vector3(11, 10, 340), "happy": Vector3(11, 0, 340), "hit": Vector3(11, 20, 340),
 		"triple": Vector3(11, 30, 340), "invincible": Vector3(11, 0, 340),
