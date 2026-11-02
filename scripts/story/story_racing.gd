@@ -46,6 +46,13 @@ const INTROS := {
 	"vice_dean": ["r_vice_dean_01"],
 	"lucius_jozi": ["r_lucius_jozi_01"],
 	"saint_germain": ["r_stgermain_01"],
+	# (Nov 2, Rauel) The five cup bosses have no intro of their own: their
+	# boss scenes play as their intro when you pick them.
+	"samantha": ["r_boss_samantha_01", "r_boss_samantha_02"],
+	"olivia": ["r_boss_olivia_01", "r_boss_olivia_02"],
+	"casandra": ["r_boss_casandra_01", "r_boss_casandra_02"],
+	"wilson": ["r_boss_wilson_01", "r_boss_wilson_02"],
+	"snakes": ["r_boss_snakes_01", "r_boss_snakes_02"],
 }
 ## One boss per cup (Rauel, Oct 28), raced at the cup's last track.
 const BOSSES := [

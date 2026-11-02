@@ -31,6 +31,7 @@ const CLIP_BPM := 110.0
 const FLOOR_Y := 0.4
 ## The drummer and the kit stand on a riser, so they show over the drums.
 const RISER := 0.45
+const FEET := ["mixamorig_LeftToeBase", "mixamorig_RightToeBase", "mixamorig_LeftFoot", "mixamorig_RightFoot"]
 ## The drum kit model (real size): its stool's middle, its bass drum's
 ## middle, and the stool's seat height (metres, the model's own space).
 const KIT_STOOL := Vector3(0.054, 0, 0.42)
@@ -321,11 +322,41 @@ func finish(won: bool) -> void:
 			d.play_clip(TripoDancer.IDLE, "", 0.5)
 
 
+## Dancers (Jozi; everyone after a win) dance moves made for flat ground,
+## and some dip their feet up to 13 cm into the stage (Rauel, Nov 2): when
+## their lowest foot is under the floor, they're lifted by the difference,
+## and settle back when it's clear. (Not the drummer, up on the riser.)
+func _keep_feet_up() -> void:
+	for p in performers:
+		if p.role == "drums" or not is_instance_valid(p.node):
+			continue
+		for d in (p.node as Node3D).find_children("*", "TripoDancer", true, false):
+			var dn := d as TripoDancer
+			if not dn.auto:
+				continue
+			var low := INF
+			for b in FEET:
+				var at := dn.bone_at(b)
+				if at != Vector3.ZERO:
+					low = minf(low, at.y)
+			if low == INF:
+				continue
+			# (Never lower than where they were put.)
+			if not dn.has_meta("rest_y"):
+				dn.set_meta("rest_y", dn.position.y)
+			var rest: float = dn.get_meta("rest_y")
+			if low < FLOOR_Y:
+				dn.position.y += FLOOR_Y - low
+			elif dn.position.y > rest:
+				dn.position.y = maxf(dn.position.y - (low - FLOOR_Y), rest)
+
+
 func update(song_t: float, delta: float, boost_on: bool) -> void:
 	_t += delta
 	_boost = boost_on
 	if not _done:
 		_place_props()
+	_keep_feet_up()
 	if show:
 		show.update(song_t, delta, boost_on)
 	# The string lights over the stage twinkle on the beat.
