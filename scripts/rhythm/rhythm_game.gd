@@ -31,8 +31,7 @@ var _results := false
 var _last_streak_callout := 0
 var _boost_was_ready := false
 var _backdrop: CanvasLayer
-## The band: RhythmBand (2D, over the footage) or RhythmStage3D (the 3D
-## cafe test, Nov 1); both take the same calls.
+## The band: RhythmStage3D (the Summers Brew cafe, Nov 1).
 var band
 var _counted := false
 var _streak_before_miss := 0
@@ -61,11 +60,10 @@ func _ready() -> void:
 	judge = RhythmJudge.new(chart.notes, from - 0.05 if from > 0.0 else -INF, chart.boost, chart.bpm)
 	_highway.setup(chart, judge, RhythmSurface.for_song(chart.song))
 	_highway.storm_bolt.connect(func(): _sfx("rumble", "res://assets/sfx/rhythm_thunder.wav", -14.0))
-	if RhythmSave.stage_3d() and RhythmStage3D.is_available():
+	# (Nov 2, Rauel: the 3D Summers Brew stage is the only stage; the plain
+	# backdrop shows if its models are missing.)
+	if RhythmStage3D.is_available():
 		_build_stage_3d()
-	else:
-		_build_band()
-		_build_footage()
 	clock = RhythmClock.new()
 	add_child(clock)
 	clock.set_stream(stream)
@@ -265,53 +263,7 @@ func clock_stop() -> void:
 
 # --- Backdrop and UI -------------------------------------------------------------
 
-## The song's track with its recorded race, behind the highway.
-func _build_footage() -> void:
-	# (The racing track, WheelBall match or Battlesville battle for this
-	# song: RhythmStage.place_for. The menu has usually loaded its scene
-	# already: RhythmSession.preloaded.)
-	var place := RhythmStage.place_for(chart.song)
-	if place.is_empty():
-		return
-	var footage := RhythmFootage.load_file(str(place.footage))
-	var world := RhythmStage.build_world(place, RhythmSession.preloaded.get(str(place.scene))) if footage else null
-	if world == null:
-		return
-	stage_track = str(place.id) if place.kind == "track" else "%s_%s" % [place.kind, str(place.footage).get_file().get_basename().trim_prefix(str(place.kind) + "_")]
-	add_child(world)
-	coverage = RhythmStage.make_coverage(place)
-	coverage.name = "Coverage"
-	add_child(coverage)
-	coverage.setup(world, footage, chart)
-	if band and not band.performers.is_empty():
-		coverage.frame_sides = [0.8]   # (the car beside the highway, not behind the stage)
-	_backdrop.visible = false
-
-
-## The band on its stage, left of the highway (Rauel, Oct 18): the
-## player's driver (Roster.selected) in the middle, two others at random.
-func _build_band() -> void:
-	if RhythmBand.available().is_empty():
-		return
-	band = RhythmBand.new()
-	band.name = "Band"
-	var mine := ""
-	if RhythmBand.DATA.DATA.has(RhythmSession.lead_id):
-		mine = RhythmSession.lead_id   # (picked on the band select screen, Oct 18)
-	elif Roster.selected >= 0 and Roster.selected < Roster.DRIVERS.size():
-		mine = str(Roster.DRIVERS[Roster.selected].id)
-	var picks: Array = []
-	if OS.has_environment("RHYTHM_BAND"):
-		picks = Array(OS.get_environment("RHYTHM_BAND").split(","))
-	band.setup(chart, mine, picks)
-	# Under the highway and HUD, over the footage.
-	var root: Control = _highway.get_parent()
-	root.add_child(band)
-	root.move_child(band, 0)
-
-
-## (Nov 1) The 3D Summers Brew stage test: the cafe and the band in 3D
-## behind the highway, instead of the race footage and the 2D band.
+## The Summers Brew stage: the cafe and the band in 3D behind the highway.
 func _build_stage_3d() -> void:
 	var s := RhythmStage3D.new()
 	s.name = "Stage3D"

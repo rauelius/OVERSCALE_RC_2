@@ -1,13 +1,11 @@
 class_name RhythmStage3D
 extends Node3D
-## Music Lounge's 3D stage, a test (Nov 1, 2026; Rauel: "a little stage over
+## Music Lounge's stage (Nov 1, 2026; the only one since Nov 2; Rauel: "a little stage over
 ## at Winona's cafe, Summers Brew ... the characters playing instruments
-## (Lucius & Jozi: Lucius plays, Jozi dances)"). Picked before a song
-## (RhythmSession.stage_3d); the 2D band and the race footage stay the
-## default. Built in code: the cafe (stage, counter, tables, warm lights),
+## (Lucius & Jozi: Lucius plays, Jozi dances)"). Built in code: the cafe (stage, counter, tables, warm lights),
 ## the band (TripoDancer models with Rauel's Mixamo instrument clips and
 ## the free instrument models, assets/models/instruments/), a slow camera.
-## Same calls as RhythmBand, so RhythmGame drives either one:
+## RhythmGame drives it with:
 ##   setup(chart, lead, picks)   who plays: the lead on guitar, three others
 ##   count_in() / update(t, delta, boost) / on_hit(combo) / on_miss(streak)
 ##   on_boost() / finish(won)

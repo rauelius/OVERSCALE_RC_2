@@ -25,22 +25,6 @@ static func offset_ms() -> float:
 	return clampf(float(cfg.get_value("timing", "offset_ms", 0.0)), -MAX_OFFSET_MS, MAX_OFFSET_MS)
 
 
-## (Nov 1) The 3D Summers Brew stage instead of the 2D band and the race
-## footage (a test; off by default).
-static func stage_3d() -> bool:
-	var cfg := ConfigFile.new()
-	if cfg.load(FILE) != OK:
-		return false
-	return bool(cfg.get_value("stage", "3d", false))
-
-
-static func set_stage_3d(on: bool) -> void:
-	var cfg := ConfigFile.new()
-	cfg.load(FILE)
-	cfg.set_value("stage", "3d", on)
-	cfg.save(FILE)
-
-
 static func set_offset_ms(ms: float) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)   # keep anything else in it

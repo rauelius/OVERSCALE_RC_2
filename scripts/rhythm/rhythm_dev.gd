@@ -15,8 +15,7 @@ extends Control
 ## the scene already loaded (RhythmSession.preloaded).
 ##
 ## Controls: up / down choose a song; left / right the difficulty; A or
-## Enter plays; Y or C calibrates; LB / RB or S switch the stage between the
-## 2D band and the 3D Summers Brew test (Nov 1, RhythmStage3D); Back or Esc goes to the main menu. The
+## Enter plays; Y or C calibrates; Back or Esc goes to the main menu. The
 ## charting tool (X) and "Record a WheelBall match" are dev tools (editor,
 ## or a build run with `-- --dev`; Rauel, Oct 17).
 
@@ -92,12 +91,10 @@ func _ready() -> void:
 	RhythmSession.lounge_header(self, "PICK A SONG")
 	_build_list()
 	_build_panel()
-	var hints := [PRUI.A + ["Play"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], ["LB", Color(0.85, 0.85, 0.9), "Stage"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]
+	var hints := [PRUI.A + ["Play"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]
 	if RhythmSession.is_dev():
 		hints.insert(3, PRUI.X + ["Charting tool"])
 	PRUI.hint_bar(self, hints)
-	_stage_tab = PRUI.tab(self, "", Vector2(1040, 18), 20)
-	_show_stage_choice()
 
 	_preview = AudioStreamPlayer.new()
 	_preview.bus = "Music"
@@ -467,17 +464,6 @@ func _clear_stage() -> void:
 
 # --- Input and leaving -------------------------------------------------------------
 
-var _stage_tab: Panel
-
-
-## The stage the songs play on: the 2D band, or the 3D cafe test.
-func _show_stage_choice() -> void:
-	if _stage_tab:
-		_stage_tab.queue_free()
-	var on := RhythmSave.stage_3d() and RhythmStage3D.is_available()
-	_stage_tab = PRUI.tab(self, ("STAGE: 3D SUMMERS BREW (TEST)" if on else "STAGE: 2D BAND") + "   LB", Vector2(1010, 18), 20)
-
-
 ## (_input, not _unhandled_input: left / right would otherwise move the
 ## focus first.)
 func _input(event: InputEvent) -> void:
@@ -492,12 +478,6 @@ func _input(event: InputEvent) -> void:
 			or (event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_Y):
 		get_viewport().set_input_as_handled()
 		_calibrate_timing()
-	elif (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_S) \
-			or (event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]):
-		get_viewport().set_input_as_handled()
-		if RhythmStage3D.is_available():
-			RhythmSave.set_stage_3d(not RhythmSave.stage_3d())
-			_show_stage_choice()
 	elif RhythmSession.is_dev() and event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_X:
 		get_viewport().set_input_as_handled()
 		_charting_tool()

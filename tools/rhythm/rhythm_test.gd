@@ -477,9 +477,10 @@ func _test_scenes() -> void:
 				_check(node.get("judge") != null and node.get("judge").total > 0, "game: chart loaded and judging")
 				var hw := node.get("_highway") as RhythmHighway
 				_check(hw != null and hw.viewport != null and hw.viewport.size.x > 0, "game: 3D highway in its own viewport")
-				_check(hw != null and hw._gems.multimesh.visible_instance_count >= 0 and node.find_children("*", "Skeleton3D", true, false).is_empty(), "game: no driver on stage (Oct 16)")
+				var b = node.get("band")
+				_check(b is RhythmStage3D and (b.performers as Array).size() == 4, "game: the band of four on the Summers Brew stage (Nov 2)")
 				_check(hw != null and not hw._gems.is_physics_interpolated() and not hw._frets[0].is_physics_interpolated(), "game: highway not physics-interpolated (no ghost notes, Oct 17)")
-				_check(node.get("coverage") != null and node.get("stage_track") != "", "game: racing footage behind the highway (%s)" % node.get("stage_track"))
+				_check(node.get("stage_track") == "summers_brew", "game: the 3D cafe stage behind the highway (%s)" % node.get("stage_track"))
 				var pos := hw.fret_screen_pos(0) if hw else Vector2.ZERO
 				var low := pos.y / maxf(hw.size.y, 1.0) if hw else 0.0
 				_check(low > 0.75 and low < 0.97, "game: hit line low on screen (%.0f%% down)" % (low * 100.0))

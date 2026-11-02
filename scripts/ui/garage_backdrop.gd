@@ -189,13 +189,8 @@ func set_paint(c: Color) -> void:
 
 
 ## The driver of the car on show, standing beside it ("" = nobody).
-## Since Oct 18 (Rauel: drivers with animations play their guitar next to
-## their car; the others aren't shown until their animation sets are in):
-## the Music Mode performer atlas (assets/rhythm/performers/<id>.webp, see
-## RhythmBand) on a flat sprite standing on the platform, facing the
-## camera, strumming, with a soft shadow at their feet. Drivers without one
-## show nobody. (GarageDriver, the 3D driver, stays in the project for when
-## the models come back.)
+## Their 3D model dancing on the platform, facing the camera, with a soft
+## shadow at their feet (Oct 26); drivers without a model show nobody.
 func show_driver(id: String) -> void:
 	if id == _driver_id and (_driver != null or id == ""):
 		return
@@ -204,7 +199,7 @@ func show_driver(id: String) -> void:
 	if id == "":
 		return
 	# (Oct 26, Rauel) Their Tripo model, dancing Rauel's dances (TripoDancer;
-	# Amelia in her bee costume). The guitar sprite is the fallback.
+	# Amelia in her bee costume). (Nov 2: the 2D guitar sprite is gone.)
 	if TripoDancer.has_model(id):
 		var holder := Node3D.new()
 		holder.name = "DriverDancer"
@@ -213,69 +208,20 @@ func show_driver(id: String) -> void:
 		_driver = holder
 		_vp.add_child(_driver)
 		_place_driver()
-		return
-	if not RhythmBand.DATA.DATA.has(id):
-		return
-	_driver = _make_performer(id)
-	if _driver:
-		_vp.add_child(_driver)
-		_place_driver()
 
 
 func _clear_driver() -> void:
 	if _driver:
 		_driver.queue_free()
 	_driver = null
-	_perf = null
 
 
 ## A dancer's height per 170 cm of their own (Amelia, 163 cm, comes out
-## 0.77; Noah, 193 cm, 0.91), about the guitar sprites' 0.78.
+## 0.77; Noah, 193 cm, 0.91).
 const DANCER_HEIGHT := 0.8
-## The performer's height on the platform (their standing height in the
-## atlas, RhythmBand's STANDING px, comes out this tall).
-const PERFORMER_HEIGHT := 0.78
-## Seconds between the occasional flourish (an accent or a hype jump).
-const FLOURISH_EVERY := 7.0
-var _perf: Sprite3D
-var _perf_meta: Dictionary
-var _perf_move := ""
-var _perf_t := 0.0
-var _perf_next := FLOURISH_EVERY
 
 
-## A guitar-playing driver standing on the floor: their feet (the atlas
-## cell's anchor) on the floor at the node's origin.
-func _make_performer(id: String) -> Node3D:
-	var tex: Texture2D = load("res://assets/rhythm/performers/%s.webp" % id)
-	if tex == null:
-		return null
-	_perf_meta = RhythmBand.DATA.DATA[id]
-	var cell := Vector2(float(_perf_meta.cell[0]), float(_perf_meta.cell[1]))
-	var anchor := Vector2(float(_perf_meta.anchor[0]), float(_perf_meta.anchor[1]))
-	var ps := PERFORMER_HEIGHT / 236.0   # (cut_performers.py's STANDING)
-	var holder := Node3D.new()
-	holder.name = "DriverPerformer"
-	_perf = Sprite3D.new()
-	_perf.texture = tex
-	_perf.hframes = int(round(tex.get_width() / cell.x))
-	_perf.vframes = int(round(tex.get_height() / cell.y))
-	_perf.pixel_size = ps
-	_perf.shaded = false
-	_perf.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
-	_perf.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	_perf.modulate = Color(0.95, 0.93, 0.9)
-	# (The cell's centre is the sprite's origin: move it so the feet sit there.)
-	_perf.position = Vector3((cell.x * 0.5 - anchor.x) * ps, (anchor.y - cell.y * 0.5) * ps - 0.004, 0)
-	holder.add_child(_perf)
-	holder.add_child(_make_shadow())
-	_perf_move = "guitar_strum"
-	_perf_t = 0.0
-	_perf_next = FLOURISH_EVERY
-	_set_perf_frame()
-	return holder
-
-
+## A soft shadow at their feet.
 func _make_shadow() -> MeshInstance3D:
 	var shadow := MeshInstance3D.new()
 	var q := PlaneMesh.new()
@@ -298,30 +244,6 @@ func _make_shadow() -> MeshInstance3D:
 	return shadow
 
 
-## Strums on a loop; every FLOURISH_EVERY seconds an accent or a hype jump,
-## then back to strumming.
-func _animate_performer(delta: float) -> void:
-	if _perf == null or not is_instance_valid(_perf):
-		return
-	_perf_t += delta
-	_perf_next -= delta
-	var m: Dictionary = _perf_meta.moves[_perf_move]
-	if not bool(m.loop) and _perf_t * float(m.fps) >= float(m.frames):
-		_perf_move = "guitar_strum"
-		_perf_t = 0.0
-	elif _perf_move == "guitar_strum" and _perf_next <= 0.0:
-		_perf_move = "guitar_accent" if randf() < 0.6 else "guitar_hype"
-		_perf_t = 0.0
-		_perf_next = FLOURISH_EVERY
-	_set_perf_frame()
-
-
-func _set_perf_frame() -> void:
-	var m: Dictionary = _perf_meta.moves[_perf_move]
-	var f := int(_perf_t * float(m.fps)) % int(m.frames)
-	_perf.frame = int(m.row) * _perf.hframes + f
-
-
 ## Stands the driver at this framing's spot, turned to face the camera.
 func _place_driver() -> void:
 	if _driver == null:
@@ -337,7 +259,6 @@ func _place_driver() -> void:
 
 
 func _process(delta: float) -> void:
-	_animate_performer(delta)
 	if _hold > 0.0:
 		_hold -= delta   # (turned by hand: the slow spin waits)
 		return

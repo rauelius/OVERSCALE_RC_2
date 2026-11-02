@@ -2,11 +2,10 @@ extends SceneTree
 ## Screenshots of the 3D Summers Brew stage test (Nov 1): a song started on
 ## it, shots at FRAMES, then a "won" finish (everyone dances).
 ##   RHYTHM_BAND=lucius_jozi,tyrone,amelia xvfb-run -a godot --path . --rendering-driver opengl3 --fixed-fps 30 -s res://tools/tests/stage3d_shots.gd -- <out dir> [song] [lead]
-## Prints STAGE3D lineup ... and SHOT lines; the 3D choice is put back after.
+## Prints STAGE3D lineup ... and SHOT lines.
 
 var out := "/tmp"
 var f := 0
-var was := false
 const FRAMES := [90, 150, 240]
 
 
@@ -14,8 +13,6 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	out = a[0] if a.size() > 0 else out
 	DirAccess.make_dir_recursive_absolute(out)
-	was = RhythmSave.stage_3d()
-	RhythmSave.set_stage_3d(true)
 	RhythmSession.song_id = a[1] if a.size() > 1 else "race"
 	RhythmSession.lead_id = a[2] if a.size() > 2 else "chase"
 	RhythmSession.start_time = 20.0
@@ -45,6 +42,5 @@ func _process(_d: float) -> bool:
 	if f == FRAMES[-1] + 90:
 		root.get_texture().get_image().save_png("%s/stage_win.png" % out)
 		print("SHOT win")
-		RhythmSave.set_stage_3d(was)
 		quit()
 	return false
