@@ -33,6 +33,11 @@ const CLIP_BPM := 110.0
 const FLOOR_Y := 0.4
 ## The drummer and the kit stand on a riser, so they show over the drums.
 const RISER := 0.45
+## The drum kit model (real size): its stool's middle, its bass drum's
+## middle, and the stool's seat height (metres, the model's own space).
+const KIT_STOOL := Vector3(0.054, 0, 0.42)
+const KIT_KICK := Vector3(0.27, 0, -0.4)
+const KIT_SEAT_H := 0.39
 ## How far in front of the spine a guitar's or bass's body sits (metres).
 const BODY_FRONT := 0.13
 const DRUM_YAW := -0.6
@@ -55,7 +60,6 @@ var _boost := false
 var _flash := 0.0
 var _done := false
 var _counted := false
-var _stool: MeshInstance3D
 var _mats := {}
 ## Screenshots: the camera stays where it's put.
 var hold_camera := false:
@@ -131,8 +135,6 @@ func _add_player(id: String, role: String) -> void:
 	for m in node.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).extra_cull_margin = 2.0
 	# (The drummer turned three-quarters to the middle, so they show past the kit.)
-	if role == "drums":
-		node.rotation.y = DRUM_YAW
 	# The player (the one with the instrument) and, for Lucius & Jozi, Jozi
 	# dancing beside him (Rauel: "Lucius can play the instrument, Jozi dances").
 	var dancer: TripoDancer = node as TripoDancer
@@ -150,37 +152,47 @@ func _add_player(id: String, role: String) -> void:
 	dancer.play_clip(CLIP[role], TripoDancer.INSTRUMENTS, 0.0)
 	dancer.set_speed(_tempo_scale())
 	var props := {}
+	# (The instrument models are real size, for someone 1.75 m tall; the
+	# players are toy size, so each instrument is scaled to its player.)
+	var size := float(TripoDancer.HEIGHT_CM.get(dancer.driver_id, 170)) / 170.0 / 1.75
 	match role:
 		"guitar":
-			props["guitar"] = _prop("guitar")
+			props["guitar"] = _prop("guitar", size)
 		"bass":
-			props["bass"] = _prop("bass_guitar")
+			props["bass"] = _prop("bass_guitar", size)
 		"mic":
-			props["mic"] = _prop("microphone")
+			props["mic"] = _prop("microphone", size)
 		"drums":
-			var kit := _prop("drum_kit")
-			kit.position = at + Basis(Vector3.UP, DRUM_YAW) * Vector3(0.05, 0, 0.85)
+			# The kit turned so the bass drum faces the crowd (Rauel: sitting
+			# straight at the bass drum), its own stool under the drummer.
+			var kit := _prop("drum_kit", size)
+			kit.rotation.y = PI + DRUM_YAW
+			kit.position = at - kit.basis * KIT_STOOL
+			var kick: Vector3 = kit.position + kit.basis * KIT_KICK
+			node.rotation.y = atan2(kick.x - at.x, kick.z - at.z)
 			_box(Vector3(2.4, RISER, 2.3), Vector3(at.x, FLOOR_Y + RISER * 0.5, at.z + 0.35), _mat("riser", Color(0.16, 0.1, 0.07), 0.6))
 			_box(Vector3(2.4, 0.05, 0.06), Vector3(at.x, FLOOR_Y + RISER - 0.02, at.z + 1.5), _mats["stage_edge"])
-			kit.rotation.y = PI + DRUM_YAW
 			props["kit"] = kit
-			props["stick_l"] = _stick()
-			props["stick_r"] = _stick()
-	performers.append({"id": id, "role": role, "node": node, "dancer": dancer, "props": props})
+			props["stick_l"] = _stick(size)
+			props["stick_r"] = _stick(size)
+	performers.append({"id": id, "role": role, "node": node, "dancer": dancer, "props": props, "size": size})
 
 
-func _prop(model: String) -> Node3D:
+func _prop(model: String, size: float) -> Node3D:
 	var n := (load(INSTR % model) as PackedScene).instantiate() as Node3D
+	n.scale = Vector3.ONE * size
 	add_child(n)
 	return n
 
 
-func _stick() -> MeshInstance3D:
+func _stick(size: float) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = 0.009
 	c.bottom_radius = 0.012
-	c.height = 0.4
+	c.height = 0.41 * size / 0.555   # (a real stick, for a player Tabitha's height)
+	c.top_radius *= size / 0.555
+	c.bottom_radius *= size / 0.555
 	m.mesh = c
 	m.material_override = _mat("stick", Color(0.85, 0.72, 0.5), 0.6)
 	add_child(m)
@@ -236,15 +248,19 @@ func _place_props() -> void:
 				b = Basis(neck.cross(f), neck, f)
 				body_local = Vector3(0, -0.32, 0)
 			b = b.orthonormalized()
-			g.global_transform = Transform3D(b, centre - b * body_local)
+			var sz := float(p.size)
+			g.global_transform = Transform3D(b.scaled(Vector3.ONE * sz), centre - b * body_local * sz)
 		if props.has("mic"):
 			var head := d.bone_at("mixamorig_Head")
 			var hand := rh if rh.distance_to(head) < lh.distance_to(head) else lh
-			var up := (head - hand).normalized()
+			# (Aimed at the mouth, just in front of the face, not the head bone
+			# inside the neck.)
+			var mouth := head + face * 0.08 + Vector3.UP * 0.03
+			var up := (mouth - hand).normalized()
 			if up.length() > 0.1:
 				var side := up.cross(face).normalized()
 				var mb := Basis(side, up, side.cross(up)).orthonormalized()
-				(props.mic as Node3D).global_transform = Transform3D(mb, hand - up * 0.04)
+				(props.mic as Node3D).global_transform = Transform3D(mb.scaled(Vector3.ONE * float(p.size)), hand - up * 0.02)
 		for k in [["stick_l", "mixamorig_LeftHand", "mixamorig_LeftForeArm"], ["stick_r", "mixamorig_RightHand", "mixamorig_RightForeArm"]]:
 			if not props.has(k[0]):
 				continue
@@ -258,20 +274,14 @@ func _place_props() -> void:
 				side = Vector3.RIGHT
 			var sb := Basis(side, dir, side.cross(dir)).orthonormalized()
 			(props[k[0]] as Node3D).global_transform = Transform3D(sb, hand + dir * 0.14)
-		# The drummer sits: a stool under them, at the height their hips settle.
-		if p.role == "drums" and _stool == null and _t > 0.5:
+		# The drummer sits on the kit's stool: once, lift or lower them so
+		# their hips settle on its top.
+		if p.role == "drums" and not p.get("seated", false) and _t > 0.5:
 			var hips := d.bone_at("mixamorig_Hips")
 			if hips != Vector3.ZERO:
-				_stool = MeshInstance3D.new()
-				var c := CylinderMesh.new()
-				c.top_radius = 0.2
-				c.bottom_radius = 0.16
-				var base := FLOOR_Y + RISER
-				c.height = maxf(hips.y - base - 0.12, 0.25)
-				_stool.mesh = c
-				_stool.material_override = _mat("stool", Color(0.12, 0.1, 0.1), 0.5, 0.4)
-				add_child(_stool)
-				_stool.global_position = Vector3(hips.x, base + c.height * 0.5, hips.z - 0.05)
+				p["seated"] = true
+				var top := FLOOR_Y + RISER + KIT_SEAT_H * float(p.size)
+				(p.node as Node3D).position.y += top + 0.03 - hips.y
 
 
 # ------------------------------------------------------------ RhythmGame calls
