@@ -146,13 +146,14 @@ static func _start_run(fresh: bool) -> void:
 		r.done = false
 		r.intro_seen = false
 	queue = []
-	if not bool(save_data().get("opening_seen", false)):
+	# (Nov 2, Rauel) The opening and the driver's intro play every time
+	# until this driver has beaten Level 1 (still skippable).
+	if int(r.level) == 0:
 		for s in OPENING:
 			queue.append({"scene": s})
-		save_data()["opening_seen"] = true
-	if not bool(r.intro_seen):
 		for s in intro_of(driver):
 			queue.append({"scene": s})
+		save_data()["opening_seen"] = true
 		r.intro_seen = true
 	write()
 	var n := int(r.level)

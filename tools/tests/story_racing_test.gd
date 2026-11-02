@@ -169,11 +169,12 @@ func _process(_d: float) -> bool:
 					_ok(not StoryRacing.active, "the story ends on the Racing menu (%s)" % current_scene.name)
 					step = 10
 		10:
-			# A finished story, picked again: a new run (his intro again, no opening).
+			# A finished story, picked again: a new run (the opening and his intro
+			# again: they play until the Initiate Cup is beaten, Nov 2).
 			StoryRacing.begin("chase")
 			var q: Array = StoryRacing.queue
 			var ids := q.filter(func(x): return x.has("scene")).map(func(x): return str(x.scene))
-			_ok(ids == ["r_chase_01", "r_chase_02", "r_shop_01"] and str(q[-1].card) == "INITIATE CUP" and int(StoryRacing.run().cup) == 0, "a finished story starts again: his intro, then the Initiate Cup (%s)" % [ids])
+			_ok(ids == StoryRacing.OPENING + ["r_chase_01", "r_chase_02", "r_shop_01"] and str(q[-1].card) == "INITIATE CUP" and int(StoryRacing.run().cup) == 0, "a finished story starts again: the opening, his intro, then the Initiate Cup (%s)" % [ids])
 			# (Oct 31, Rauel) Coming back after closing the game: Amelia beat the
 			# Initiate Cup and Samantha, so her card says so and she can carry on.
 			StoryRacing._save = {}
@@ -195,7 +196,19 @@ func _process(_d: float) -> bool:
 			StoryRacing.begin("amelia")
 			StoryRacing.next("new")
 			q = StoryRacing.queue
-			_ok(str(q[0].get("scene", "")) == "r_amelia_01" and str(q[-1].card) == "INITIATE CUP" and int(StoryRacing.run().cup) == 0, "NEW STORY: her intro again, from the Initiate Cup")
+			var has_intro := func(qq: Array) -> bool: return qq.any(func(x): return str(x.get("scene", "")) == "r_amelia_01")
+			_ok(has_intro.call(q) and str(q[-1].card) == "INITIATE CUP" and int(StoryRacing.run().cup) == 0, "NEW STORY: her intro again, from the Initiate Cup")
+			# (Nov 2, Rauel) Picked again before beating the Initiate Cup: her intro
+			# plays again; after beating it (Aspirant Cup), it doesn't.
+			StoryRacing.begin("amelia")
+			if StoryRacing.queue.size() == 1 and StoryRacing.queue[0].has("choices"):
+				StoryRacing.next("continue")
+			_ok(has_intro.call(StoryRacing.queue), "Initiate Cup not beaten: her intro plays every time she's picked")
+			StoryRacing.run().cup = 1
+			StoryRacing.begin("amelia")
+			if StoryRacing.queue.size() == 1 and StoryRacing.queue[0].has("choices"):
+				StoryRacing.next("continue")
+			_ok(not has_intro.call(StoryRacing.queue), "Initiate Cup beaten: no intro")
 			cfg_cleanup()
 			print("STORY_TEST_RESULT failed=%d" % fails)
 			quit(fails)

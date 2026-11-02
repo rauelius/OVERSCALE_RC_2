@@ -220,9 +220,15 @@ func _process(_d: float) -> bool:
 			StoryBattle.begin("amelia")
 			StoryBattle.next("new")
 			q = StoryBattle.queue
-			_ok(str(q[0].get("scene", "")) == "bv_amelia_01" and str(q[-1].card) == "LEVEL 1 OF 8" and int(StoryBattle.run().level) == 0, "NEW STORY: her opening again, from Level 1")
+			var has_intro := func(qq: Array) -> bool: return qq.any(func(x): return str(x.get("scene", "")) == "bv_amelia_01")
+			_ok(has_intro.call(q) and str(q[-1].card) == "LEVEL 1 OF 8" and int(StoryBattle.run().level) == 0, "NEW STORY: her opening again, from Level 1")
+			# (Nov 2, Rauel) Picked again before beating Level 1: her opening plays again.
+			StoryBattle.begin("amelia")
+			if StoryBattle.queue.size() == 1 and StoryBattle.queue[0].has("choices"):
+				StoryBattle.next("continue")
+			_ok(has_intro.call(StoryBattle.queue), "Level 1 not beaten: her opening plays every time she's picked")
 			StoryBattle.begin("saint_germain")
-			_ok(str(StoryBattle.queue[0].get("scene", "")) == "bv_stgermain_01", "St. Germain's scenes are found (bv_stgermain_*)")
+			_ok(StoryBattle.queue.any(func(x): return str(x.get("scene", "")) == "bv_stgermain_01"), "St. Germain's scenes are found (bv_stgermain_*)")
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(Roster.UNLOCKS))
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(StoryBattle.SAVE))
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("user://ct_tour_story_test.json"))

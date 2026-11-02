@@ -4,8 +4,8 @@ extends RefCounted
 ## script `claude/orc-story-script.md`, the art studio's 73 stills).
 ##
 ## A run, with the driver you pick:
-##   1. the opening (the first story run only; skippable),
-##   2. your driver's intro (the first time with that driver),
+##   1. the opening and 2. your driver's intro (every time you pick them
+##      until they've beaten the Initiate Cup, Nov 2; skippable),
 ##   3. five cups, the Grand Prix's five (GrandPrix.CUPS), in order. A top-3
 ##      finish (Rauel, Oct 31) opens the cup's boss: their scenes, then a one
 ##      on one race at the cup's last track (their venue). Win it and the boss
@@ -198,13 +198,14 @@ static func _start_run(fresh: bool) -> void:
 		r.done = false
 		r.intro_seen = false
 	queue = []
-	if not bool(save_data().get("opening_seen", false)):
+	# (Nov 2, Rauel) The opening and the driver's intro play every time
+	# until this driver has beaten the Initiate Cup (still skippable).
+	if int(r.cup) == 0:
 		for s in OPENING:
 			queue.append({"scene": s})
-		save_data()["opening_seen"] = true
-	if not bool(r.intro_seen):
 		for s in INTROS.get(driver, []):
 			queue.append({"scene": s})
+		save_data()["opening_seen"] = true
 		r.intro_seen = true
 	write()
 	var c := int(r.cup)

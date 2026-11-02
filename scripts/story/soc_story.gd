@@ -166,7 +166,9 @@ static func _start_run(fresh: bool) -> void:
 		r.done = false
 		r.open_seen = false
 	queue = []
-	if not bool(r.open_seen):
+	# (Nov 2, Rauel) The opening plays every time until this driver has won
+	# the first match (still skippable).
+	if int(r.get("match", 0)) == 0:
 		queue.append({"scene": "wb_open"})
 		r.open_seen = true
 	write()
