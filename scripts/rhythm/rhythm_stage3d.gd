@@ -33,6 +33,8 @@ const CLIP_BPM := 110.0
 const FLOOR_Y := 0.4
 ## The drummer and the kit stand on a riser, so they show over the drums.
 const RISER := 0.45
+## How far in front of the spine a guitar's or bass's body sits (metres).
+const BODY_FRONT := 0.13
 const DRUM_YAW := -0.6
 ## Stage and room (metres).
 const ROOM := Rect2(-7.5, -6.5, 15.0, 13.0)   # x, z
@@ -210,7 +212,15 @@ func _place_props() -> void:
 			if not props.has(key):
 				continue
 			var g: Node3D = props[key]
-			var neck := (lh - rh)
+			# The body sits on the front of the belly (Rauel: it went through
+			# them): between the belly and the strumming hand, but pushed out
+			# to BODY_FRONT in front of the spine, with the neck to the other hand.
+			var spine := d.bone_at("mixamorig_Spine")
+			if spine == Vector3.ZERO:
+				continue
+			var c0 := spine.lerp(rh, 0.4)
+			var centre := c0 - face * face.dot(c0 - spine) + face * BODY_FRONT
+			var neck := (lh - centre)
 			if neck.length() < 0.05:
 				continue
 			neck = neck.normalized()
@@ -226,7 +236,7 @@ func _place_props() -> void:
 				b = Basis(neck.cross(f), neck, f)
 				body_local = Vector3(0, -0.32, 0)
 			b = b.orthonormalized()
-			g.global_transform = Transform3D(b, rh - b * body_local - f * 0.07 + Vector3.DOWN * 0.04)
+			g.global_transform = Transform3D(b, centre - b * body_local)
 		if props.has("mic"):
 			var head := d.bone_at("mixamorig_Head")
 			var hand := rh if rh.distance_to(head) < lh.distance_to(head) else lh
