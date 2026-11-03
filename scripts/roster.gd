@@ -98,6 +98,13 @@ const ALL := [
 		"control": 7, "drift": 7, "boost": 8, "speed": 8, "bias": "Loud and aggressive",
 		"blurb": "Vice Dean of Academic Operations & Chaos Management at Orangeside Community College. Equal parts intimidating and silly.",
 		"cars": ["vice_dean_car"], "locked": true, "stand_in": "wilson"},
+	# (Nov 3, Rauel) Winona White, owner of Summers Brew. Stats, archetype and
+	# bias: Claude's suggestions, approved. Until her pixel sprites exist the
+	# race screens use Tabitha's (her stand-in, PixelActor), as do her specials.
+	{"id": "winona", "first": "Winona", "last": "White", "archetype": "Drifter / Rhythm", "skill": "Intermediate",
+		"control": 7, "drift": 8, "boost": 7, "speed": 6, "bias": "Chains drifts into boosts",
+		"blurb": "Owner of Summers Brew. Warm, bright and quietly in charge: the water's always hot before you arrive, and she drifts like she's keeping time.",
+		"cars": ["winona_car"], "locked": true, "stand_in": "tabitha", "unlock": "Win the Wheel-Ball story, then get 5 stars on any Music Lounge song"},
 ]
 
 ## The drivers in the game now: everyone not locked, plus the locked ones

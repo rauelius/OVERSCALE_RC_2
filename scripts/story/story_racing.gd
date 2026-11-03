@@ -73,6 +73,7 @@ const SPEAKERS := {
 	"OLIVIA": "olivia", "SAMANTHA": "samantha", "SHEN": "shen", "SNAKES": "snakes",
 	"ST. GERMAIN": "saint_germain", "T-HENNY": "thenny", "TABITHA": "tabitha", "TYRONE": "tyrone",
 	"VICE DEAN": "vice_dean", "VINCENZO": "vincenzo", "WILSON": "wilson",
+	"WINONA": "winona",   # (Nov 3: a driver now, with her reaction art)
 	# (BattlesVille) Shen's dark side: Shen's face, tinted as in the tour.
 	"LORD SHEN": "shen",
 }

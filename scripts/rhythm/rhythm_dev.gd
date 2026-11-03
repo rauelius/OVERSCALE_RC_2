@@ -62,6 +62,13 @@ var _lounge: RhythmStage3D
 
 
 func _ready() -> void:
+	# (Nov 3) Back from a 5-star song with the Wheel-Ball story won: Winona
+	# joins (WinonaJoin), then this list again.
+	if WinonaJoin.check(RhythmSession.DEV_SCENE):
+		set_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		return
 	RhythmInput.ensure_actions()
 	RhythmSession.silence_game_music(get_tree())
 	RhythmSession.test_chart = null

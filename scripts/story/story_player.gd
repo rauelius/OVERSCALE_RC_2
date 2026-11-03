@@ -65,6 +65,8 @@ func _ready() -> void:
 
 ## Whose story is playing: BattlesVille's or Racing's (the same calls).
 func _story() -> Object:
+	if WinonaJoin.active:
+		return WinonaJoin
 	if StoryBattle.active:
 		return StoryBattle
 	if SocStory.active:

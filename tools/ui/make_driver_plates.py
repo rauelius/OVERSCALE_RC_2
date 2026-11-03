@@ -5,8 +5,11 @@ in the plates' style, the first line white, the second in the orange
 gradient, Barlow Condensed Black Italic with a dark outline. A one-line name
 is white and bigger (like Snakes').
 
-usage: python3 -I tools/ui/make_driver_plates.py   (from the repo root)
+usage: python3 -I tools/ui/make_driver_plates.py [ids...]   (from the repo root;
+no ids: all of them)
 """
+import sys
+
 from PIL import Image, ImageDraw, ImageFont
 
 FONT = "assets/fonts/BarlowCondensed-BlackItalic.ttf"
@@ -21,6 +24,7 @@ NAMES = {
     "lucius_jozi": ["LUCIUS & JOZI", "VIENTO"],
     "saint_germain": ["ST. GERMAIN"],
     "vice_dean": ["VICE DEAN", "STARMER"],
+    "winona": ["WINONA", "WHITE"],
 }
 
 
@@ -67,6 +71,8 @@ WHITE = ((255, 255, 255), (200, 200, 205))
 ORANGE = ((255, 196, 60), (240, 110, 10))
 
 for did, lines in NAMES.items():
+    if sys.argv[1:] and did not in sys.argv[1:]:
+        continue
     im = blank()
     if len(lines) == 1:
         s = fit(lines[0], 60)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn one of Rauel's Tripo car shells into a game car (Oct 29, 2026).
 
-  python3 tools/cars/tripo_car.py <in.glb> <out.glb> paint=r,g,b [front=+z] [flip_pitch=1]
+  python3 tools/cars/tripo_car.py <in.glb> <out.glb> paint=r,g,b [front=+z] [flip_pitch=1] [hubs=zf,zr,r]
 
 Rauel's new cars (Oct 27: Six-Seven Xpress, Mr. Lumpy, Blood Hornet, Silx
 Strider, The Establishment, Sliver & Road) come from Tripo: one mesh, one
@@ -185,15 +185,24 @@ def main():
     # Hubs, measured again on the levelled car.
     hw = low_half_width(w)
     zc, prof = profile(w, hw)
-    ar = arches(zc, prof)
-    if len(ar) != 2:
-        sys.exit("found %d arches, not 2" % len(ar))
     hubs = {}
-    for end, (z0, z1, top) in zip(["F", "R"], ar):
-        r = (z1 - z0) * 0.5
-        y = top - r
-        for side, sx in (("L", -1.0), ("R", 1.0)):
-            hubs[end + side] = [sx * hw * 0.92, y, (z0 + z1) * 0.5, r]
+    if "hubs" in args:
+        # (Nov 3) Cars whose skirts hide the arches (Winona's Brew Bruiser):
+        # hubs=<front z>,<rear z>,<radius> by hand (car length 1, front at
+        # -z), the wheels standing on the ground.
+        zf, zr, r = (float(x) for x in args["hubs"].split(","))
+        for end, z in (("F", zf), ("R", zr)):
+            for side, sx in (("L", -1.0), ("R", 1.0)):
+                hubs[end + side] = [sx * hw * 0.92, r, z, r]
+    else:
+        ar = arches(zc, prof)
+        if len(ar) != 2:
+            sys.exit("found %d arches, not 2 (give hubs=<front z>,<rear z>,<radius>)" % len(ar))
+        for end, (z0, z1, top) in zip(["F", "R"], ar):
+            r = (z1 - z0) * 0.5
+            y = top - r
+            for side, sx in (("L", -1.0), ("R", 1.0)):
+                hubs[end + side] = [sx * hw * 0.92, y, (z0 + z1) * 0.5, r]
 
     # Paint: texture colours near the hint, sampled where the mesh uses it.
     base = image_of(j, bin_, j["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]).convert("RGB")

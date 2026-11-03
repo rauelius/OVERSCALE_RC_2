@@ -27,7 +27,8 @@ const LIB := "res://assets/animations/dances_mixamo.res"
 const HEIGHT_CM := {"noah": 193, "chase": 185, "vincenzo": 185, "snakes": 183, "tyrone": 180, "wilson": 178,
 	"anthony": 178, "casandra": 172, "olivia": 168, "samantha": 168, "tabitha": 165, "amelia": 163,
 	# (Oct 29) The new drivers (Rauel's story doc where it gives a height).
-	"vice_dean": 188, "shen": 180, "saint_germain": 180, "thenny": 178, "lucius": 178, "jozi": 165, "eliza": 163}
+	"vice_dean": 188, "shen": 180, "saint_germain": 180, "thenny": 178, "lucius": 178, "jozi": 165, "eliza": 163,
+	"winona": 168}   # (Nov 3)
 const IDLE := "Idle"
 const FPS := 30.0
 ## How long between dances, standing (seconds), and how many times a

@@ -222,3 +222,7 @@ Six cars Rauel made with Tripo AI (paid plan; AI-made, Steam AI disclosure) and 
 | `vice_dean.glb` | Sliver & Road | Vice Dean James Starmer | medium | #a8d801 lime |
 
 Rauel (Oct 27): the brand look-alikes (the livery, the coffee cup, three real-car shapes) stay for now and get fixed before any release.
+
+## Winona White's car, the Brew Bruiser (Nov 3, 2026)
+
+Made by Rauel with Tripo AI (AI-made, Steam AI disclosure); original in Assets3 `overscale-rc/refs/new-cast-nov3/winona/brew_bruiser.glb`. Made game-ready by `tools/cars/tripo_car.py ... paint=0.25,0.6,0.58 hubs=-0.33,0.29,0.06` (`winona.glb`, class medium, paint #407a75 teal). Its skirt hides the wheel arches, so the hubs were placed by hand (the new `hubs=` option) instead of found. Note: the "Summers Brew" sign reads backwards on the right side (Tripo's texture is shared by both sides).

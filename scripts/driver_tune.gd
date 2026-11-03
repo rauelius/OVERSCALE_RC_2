@@ -42,6 +42,7 @@ const SIGNATURE := {
 	"snakes": {"slip_time": 0.7},                # item / route trickery
 	"wilson": {"boost_drain_rate": 0.85},        # boost efficiency
 	"noah": {"mass": 1.2},                       # contact stability
+	"winona": {"drift_charge_rate": 1.12},       # chains drifts into boosts (Nov 3)
 }
 
 

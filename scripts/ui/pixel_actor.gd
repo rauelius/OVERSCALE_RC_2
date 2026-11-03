@@ -62,11 +62,14 @@ func set_driver(id: String) -> bool:
 	driver = id
 	_tex = null
 	_moves = {}
-	if not DATA.DATA.has(id):
+	# (Nov 3) A driver without pixel sprites yet (Winona) borrows their
+	# stand-in's (Roster: "stand_in").
+	var src := id if DATA.DATA.has(id) else Roster.specials_of(id)
+	if not DATA.DATA.has(src):
 		queue_redraw()
 		return false
-	_tex = load("res://assets/pixel/%s.png" % id)
-	_moves = DATA.DATA[id]
+	_tex = load("res://assets/pixel/%s.png" % src)
+	_moves = DATA.DATA[src]
 	queue_redraw()
 	return _tex != null
 

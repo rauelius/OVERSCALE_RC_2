@@ -48,6 +48,13 @@ func _ready() -> void:
 	StoryBattle.active = false
 	SocStory.active = false
 	SocManager.lineup = {}
+	# (Nov 3) Winona joins once the Wheel-Ball story is won and a song has
+	# 5 stars (WinonaJoin), then back here.
+	if WinonaJoin.check("res://scenes/menu.tscn"):
+		set_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		return
 	DisplayServer.window_set_title("Overscale RC - Demo" if is_demo() else "Overscale RC (Early Access)")
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()

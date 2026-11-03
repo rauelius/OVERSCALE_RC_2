@@ -57,6 +57,9 @@ const CARS := [
 	{"id": "saint_germain_car", "name": "The Establishment", "model": "res://assets/models/vehicles/saint_germain.glb", "paint": Color(0.4863, 0.4588, 0.5294), "paints": [Color(0.4863, 0.4588, 0.5294), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "perfect", "kind": "car", "new_cast": true},
 	# Vice Dean James Starmer's car (medium, Rauel; "Sliver" on purpose)
 	{"id": "vice_dean_car", "name": "Sliver & Road", "model": "res://assets/models/vehicles/vice_dean.glb", "paint": Color(0.6588, 0.8471, 0.0039), "paints": [Color(0.6588, 0.8471, 0.0039), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car", "new_cast": true},
+	# (Nov 3) Winona White's coffee van, the Brew Bruiser (medium, Rauel; its
+	# skirt hides the arches, so tripo_car.py took the hubs by hand).
+	{"id": "winona_car", "name": "Brew Bruiser", "model": "res://assets/models/vehicles/winona.glb", "paint": Color(0.2510, 0.4784, 0.4588), "paints": [Color(0.2510, 0.4784, 0.4588), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car", "new_cast": true},
 	# The classics (retired Oct 10 with the old roster: kept as bonus / DLC).
 ]
 const FILE := "user://settings.cfg"
