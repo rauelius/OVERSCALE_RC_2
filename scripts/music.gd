@@ -63,6 +63,16 @@ const TRACKS := {
 	"sc_wallingford_farm": "res://assets/music/concord_night.mp3",
 	"sc_secret_temple": "res://assets/music/golden_cages.mp3",
 	"sc_east_haven_beaches": "res://assets/music/basic_little_apocalypse.mp3",
+	# (Nov 3, Rauel) The bosses' own songs: boss_<driver id> (play_level).
+	"boss_samantha": "res://assets/music/no_rematch.mp3",
+	"boss_olivia": "res://assets/music/you_had_to_ask.mp3",
+	"boss_casandra": "res://assets/music/queen_below.mp3",
+	"boss_wilson": "res://assets/music/dead_man_driving.mp3",
+	"boss_snakes": "res://assets/music/tidying_the_narrative.mp3",
+	"boss_eliza": "res://assets/music/car_orphanage.mp3",
+	"boss_shen": "res://assets/music/pinky_finger_genius.mp3",
+	"boss_thenny": "res://assets/music/no_cap_2_brakes.mp3",
+	"boss_vice_dean": "res://assets/music/remote_control.mp3",
 }
 ## Shown on the main menu.
 const CREDITS := {
@@ -122,6 +132,15 @@ const CREDITS := {
 	"sc_wallingford_farm": "Music: \"Concord Night\" by Rauel Crespo",
 	"sc_secret_temple": "Music: \"Golden Cages\" by Rauel Crespo",
 	"sc_east_haven_beaches": "Music: \"Basic Little Apocalypse\" by Rauel Crespo",
+	"boss_samantha": "Music: \"No Rematch\" by Rauel Crespo",
+	"boss_olivia": "Music: \"You Had to Ask\" by Rauel Crespo",
+	"boss_casandra": "Music: \"Queen Below\" by Rauel Crespo",
+	"boss_wilson": "Music: \"Dead Man Driving\" by Rauel Crespo",
+	"boss_snakes": "Music: \"Tidying the Narrative\" by Rauel Crespo",
+	"boss_eliza": "Music: \"Car Orphanage\" by Rauel Crespo",
+	"boss_shen": "Music: \"Pinky Finger Genius\" by Rauel Crespo",
+	"boss_thenny": "Music: \"No Cap 2 Brakes\" by Rauel Crespo",
+	"boss_vice_dean": "Music: \"Remote Control\" by Rauel Crespo",
 }
 const BASE_DB := -4.0
 const FADE_TIME := 1.2
@@ -152,6 +171,60 @@ func _ready() -> void:
 	add_child(_ui)
 	_ui_move = load("res://assets/sfx/ui_move.wav")
 	_ui_confirm = load("res://assets/sfx/ui_confirm.wav")
+
+
+## (Nov 3, Rauel) A level's song, or its boss's: always in the boss fight
+## (`boss_fight`: the boss's id), and once that boss is beaten, every 3rd
+## time the level is played in any mode. `level`: the racing track's id,
+## or bv_<arena> / bp_<level>. Bosses: the cup bosses at their cup's last
+## track, Eliza and Shen at their Battlesville levels (CTTour), T-Henny and
+## Vice Dean when their Basher Park competitions exist (BOSS_LEVELS).
+const PLAYS := "user://boss_songs.cfg"
+const BOSS_LEVELS := {}   # (extra: level -> boss id, e.g. Basher Park's later)
+
+
+func play_level(own: String, level: String, boss_fight := "") -> void:
+	if boss_fight != "" and _has_song("boss_" + boss_fight):
+		play_track("boss_" + boss_fight)
+		return
+	var boss := boss_of(level)
+	if boss == "" or not _has_song("boss_" + boss) or not beaten(boss):
+		play_track(own)
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(PLAYS)
+	var n := int(cfg.get_value("plays", level, 0)) + 1
+	cfg.set_value("plays", level, n)
+	cfg.save(PLAYS)
+	play_track("boss_" + boss if n % 3 == 0 else own)
+
+
+## (The Demo leaves out the songs of bosses it doesn't have.)
+static func _has_song(key: String) -> bool:
+	return TRACKS.has(key) and ResourceLoader.exists(str(TRACKS[key]))
+
+
+## The boss faced at `level` ("" for none).
+static func boss_of(level: String) -> String:
+	if BOSS_LEVELS.has(level):
+		return str(BOSS_LEVELS[level])
+	for i in mini(GrandPrix.CUPS.size(), StoryRacing.BOSSES.size()):
+		if str((GrandPrix.CUPS[i].tracks as Array)[-1]) == level:
+			return str(StoryRacing.BOSSES[i].id)
+	for l in CTTour.LEVELS:
+		if str(l.get("boss", "")) != "" and "bv_" + str(l.id) == level:
+			return str(l.boss)
+	return ""
+
+
+## Beaten for good: their unlock is saved (beating a boss unlocks them); in
+## the developer build, everyone counts as beaten.
+static func beaten(boss: String) -> bool:
+	if Edition.is_dev():
+		return true
+	var cfg := ConfigFile.new()
+	cfg.load(Roster.UNLOCKS)
+	return bool(cfg.get_value("drivers", boss, false))
 
 
 ## Switch to a track ("menu" or "race"), crossfading from the old one.

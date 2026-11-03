@@ -128,7 +128,13 @@ func _ready() -> void:
 	print("Overscale RC: %s, %s" % [track_name, RaceSetup.mode])
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track(music_track)   # each track has its own song
+		# Each track has its own song (or, Nov 3, its boss's: Music.play_level).
+		var boss := ""
+		if StoryRacing.active and StoryRacing.boss_race:
+			var c := int(StoryRacing.run().get("cup", 0))
+			if c >= 0 and c < StoryRacing.BOSSES.size():
+				boss = str(StoryRacing.BOSSES[c].id)
+		music.play_level(music_track, track_id, boss)
 	_is_race = RaceSetup.mode == "race" or _gp() or _multi() or _online()
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D

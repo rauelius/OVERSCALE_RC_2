@@ -144,6 +144,13 @@ def main():
     keep_keys |= {"bp_" + i for i in demo_levels.get("basher", ())}
     keep_keys |= {"bv_" + i for i in demo_levels.get("battle", ())}
     keep_keys |= {"sc_" + i for i in demo_levels.get("soccar", ())}
+    # (Nov 3) A boss's own song stays when their level is in the Demo
+    # (Music.boss_of: the cup bosses at their cup's last track, Battlesville's
+    # at their tour level).
+    boss_at = {"meriden_square": "samantha", "powder_ridge": "olivia", "foxwood_casino": "casandra",
+               "gillette_castle": "wilson", "wadsworth_museum": "snakes"}
+    keep_keys |= {"boss_" + b for t, b in boss_at.items() if t in demo_tracks}
+    keep_keys |= {"boss_" + b for a, b in {"trailer_park": "eliza", "heitmann": "shen"}.items() if a in demo_levels.get("battle", ())}
     keep_songs = {tracks[k] for k in keep_keys if k in tracks}
     for k, p in tracks.items():
         if p not in keep_songs:
