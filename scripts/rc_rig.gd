@@ -399,7 +399,12 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 	# assets/models/vehicles/) are built of many parts and have their own
 	# closed underbody, so their RC chassis plate is hidden (looks only: the
 	# car's collision never came from it).
-	var show_chassis := model.get_node_or_null("Body") != null
+	# (Nov 3, Rauel: "an ugly base on the cars, very noticeable when the car
+	# is tall") Rauel's Tripo cars (Oct 29, tools/cars/tripo_car.py) are one
+	# "Body" mesh too, but closed underneath like the driver cars: their Body
+	# says so with "paint_bake" in its extras, and the plate stays hidden.
+	var body_ex = body_node.get_meta("extras", {}) if body_node else {}
+	var show_chassis := body_node != null and not (body_ex is Dictionary and (body_ex as Dictionary).has("paint_bake"))
 	for child in model.get_children():
 		# The shell's meshes, and (driver cars, Oct 13) the pivots that hold
 		# its doors, hood, trunk, mirrors and other parts, so they lean and
