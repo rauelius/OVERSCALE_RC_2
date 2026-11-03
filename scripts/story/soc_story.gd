@@ -319,12 +319,32 @@ static func carry_on() -> void:
 	var n := int(r.match) - 1
 	queue = []
 	if n >= 0 and n < MATCHES.size():
+		queue += match_after(n, "won")
 		for s in MATCHES[n].after:
 			queue.append({"scene": s})
 		var who := str(r.get("unlocked", ""))
 		if who != "":
 			queue.append({"card": "%s UNLOCKED" % _name(who).to_upper(), "sub": "%s is now playable in every mode." % _name(who)})
 	_queue_match(int(r.match))
+	_show()
+
+
+## (Nov 3, Rauel) The scene after winning or losing match `n` (`how`: "won"
+## or "lost"): "<the match's last before-scene>_<how>", written in the
+## story script as "### wb_vim_stadium (lost): ..." on that scene's picture.
+## Empty until it's written.
+static func match_after(n: int, how: String) -> Array:
+	var id := "%s_%s" % [str((MATCHES[n].before as Array)[-1]), how]
+	return [{"scene": id}] if not (scene(id).get("lines", []) as Array).is_empty() else []
+
+
+## The results' STORY button after a loss: the other team's scene (another
+## chance), then the match card again.
+static func after_loss() -> void:
+	SocManager.lineup = {}
+	var n := clampi(int(run().match), 0, MATCHES.size() - 1)
+	queue = match_after(n, "lost") + [match_card(n)]
+	then = "match"
 	_show()
 
 

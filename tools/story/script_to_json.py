@@ -5,7 +5,9 @@
   python3 -I tools/story/script_to_json.py battlesville      (BattlesVille, Oct 31)
   python3 -I tools/story/script_to_json.py wheelball         (Wheel-Ball, Nov 1)
 A scene that reuses another's still ("### wb_neo_canada (after): ...") gets
-the id "<id>_after" and "still": "<id>".
+the id "<id>_after" and "still": "<id>". The same for "(won)" and "(lost)"
+(Nov 3): the scene after winning or losing that boss race or match, on the
+same picture ("### r_boss_samantha_02 (lost): ..." -> r_boss_samantha_02_lost).
 
 Reads the project doc `claude/orc-story-script.md` (a copy is kept in
 design/story/) and writes assets/story/racing_story.json: every Racing scene
@@ -35,12 +37,12 @@ cur = None
 in_lines = False
 for raw in open(SRC, encoding="utf-8"):
     line = raw.rstrip("\n")
-    m = re.match(r"^### (" + PREFIX + r"_\w+)(?: \((after)\))?:\s*(.+)$", line)
+    m = re.match(r"^### (" + PREFIX + r"_\w+)(?: \((after|won|lost)\))?:\s*(.+)$", line)
     if m:
         cur = {"title": m.group(3).strip(), "status": "draft", "lines": []}
         if m.group(2):
             cur["still"] = m.group(1)
-        scenes[m.group(1) + ("_after" if m.group(2) else "")] = cur
+        scenes[m.group(1) + ("_" + m.group(2) if m.group(2) else "")] = cur
         in_lines = False
         continue
     if line.startswith("## ") or (line.startswith("### ") and not m):

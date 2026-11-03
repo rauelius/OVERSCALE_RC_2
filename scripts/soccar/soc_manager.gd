@@ -839,9 +839,12 @@ func _end_match() -> void:
 		row.position = Vector2(20, 340)
 		row.add_theme_constant_override("separation", 12)
 		var first: Button = null
+		first = PRUI.menu_button(row, "STORY  »", 180.0)
 		if won:
-			first = PRUI.menu_button(row, "STORY  »", 180.0)
 			first.pressed.connect(func(): SocStory.carry_on())
+		else:
+			# (Nov 3) A loss: the other team's scene, then the match card.
+			first.pressed.connect(func(): SocStory.after_loss())
 		var again_s := PRUI.menu_button(row, "Retry", 160.0)
 		again_s.pressed.connect(func(): get_tree().reload_current_scene())
 		var quit_s := PRUI.menu_button(row, "Quit story", 200.0)

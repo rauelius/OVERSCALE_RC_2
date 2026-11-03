@@ -105,8 +105,18 @@ static func scene(id: String) -> Dictionary:
 
 
 static func still(id: String) -> Texture2D:
-	var p := STILLS % id
+	# (Nov 3) A won / lost / after scene names the still it reuses.
+	var p := STILLS % str(scene(id).get("still", id))
 	return load(p) if ResourceLoader.exists(p) else null
+
+
+## (Nov 3, Rauel) The scene after winning or losing boss race `c` (`how`:
+## "won" or "lost"): "<the boss's last scene>_<how>", written in the story
+## script as "### r_boss_<id>_02 (won): ..." on that scene's picture. Empty
+## until it's written (then nothing plays there).
+static func boss_after(c: int, how: String) -> Array:
+	var id := "%s_%s" % [str((BOSSES[c].scenes as Array)[-1]), how]
+	return [{"scene": id}] if not (scene(id).get("lines", []) as Array).is_empty() else []
 
 
 static func ending_of(id: String) -> Array:
@@ -324,7 +334,8 @@ static func after_boss(won: bool) -> void:
 	GrandPrix.active = false
 	var c := int(run().cup)
 	if not won:
-		queue = [{"card": "%s WINS" % _name(str(BOSSES[c].id)).to_upper(), "sub": "Race them again, or come back later: you'll start from this boss race's cup.",
+		# (Nov 3) The boss's after-the-race scene (giving you another chance), then the card.
+		queue = boss_after(c, "lost") + [{"card": "%s WINS" % _name(str(BOSSES[c].id)).to_upper(), "sub": "Race them again, or come back later: you'll start from this boss race's cup.",
 			"choices": [["RACE AGAIN", "boss"], ["MAIN MENU", "menu"]]}]
 		_show()
 		return
@@ -341,7 +352,8 @@ static func _boss_beaten(c: int) -> void:
 	var r := run()
 	r.cup = c + 1
 	r.stage = "cup"
-	queue = []
+	# (Nov 3) The scene after beating them first.
+	queue = boss_after(c, "won")
 	if boss != driver:
 		var where := "in the Demo" if Edition.is_demo() else "in every mode"
 		queue.append({"card": "%s BEATEN" % _name(boss).to_upper(), "sub": ("%s is now playable %s." % [_name(boss), where]) if newly else "%s complete." % str(GrandPrix.CUPS[c].name)})
