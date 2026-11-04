@@ -11,6 +11,9 @@ extends RefCounted
 ## - a Basher Park song: find S-C-A-L-E in its park, in Free Play
 ##   (StuntManager.progress) or by any driver in the Career
 ##   (user://basher_career.json);
+## - a boss's song (Nov 3): beat that boss (Music.beaten: Racing's cup
+##   bosses and Battlesville's in their story or tour; T-Henny and Vice Dean
+##   by banking the target score at Meriden Skatepark / Cheshire Circuit);
 ## - a WheelBall song: win a match in its arena (SocManager.progress,
 ##   user://wheelball.json). The arenas not built yet (every WheelBall
 ##   song but VIM Stadium's): any WheelBall win (Claude's call, Oct 17,
@@ -25,6 +28,7 @@ const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
 ## (The arena and park lists are read from the select screens' scripts when
 ## needed, not preloaded: those scripts need the Music autoload.)
 const BATTLE_SELECT := "res://scripts/battle/battle_select.gd"
+const MUSIC := preload("res://scripts/music.gd")   # (Nov 3: the bosses' songs)
 const BASHER_SELECT := "res://scripts/stunt/basher_select.gd"
 
 
@@ -34,6 +38,9 @@ static func mode_open() -> bool:
 
 
 static func unlocked(song_id: String) -> bool:
+	# (Nov 3) A boss's song: once that boss is beaten (Music.beaten).
+	if song_id.begins_with("boss_"):
+		return MUSIC.beaten(song_id.trim_prefix("boss_"), false)
 	if song_id == "menu":
 		return mode_open_without_menu()
 	if song_id == "bv_menu":
@@ -62,6 +69,9 @@ static func playable(song_id: String) -> bool:
 ## Whether a song's level is in this build (the Demo has only some): songs
 ## that can't be unlocked here aren't listed at all.
 static func in_build(song_id: String) -> bool:
+	# (Nov 3) A boss's song: when the build has it (the Demo leaves some out).
+	if song_id.begins_with("boss_"):
+		return ResourceLoader.exists(RhythmSession.audio_path(song_id))
 	if song_id == "menu" or song_id == "bv_menu":
 		return true
 	if song_id.begins_with("bv_"):
@@ -81,6 +91,15 @@ static func in_build(song_id: String) -> bool:
 static func how(song_id: String) -> String:
 	if unlocked(song_id):
 		return ""
+	if song_id.begins_with("boss_"):
+		var boss := song_id.trim_prefix("boss_")
+		var lvl: String = MUSIC.level_of(boss)
+		var who := Roster.full_name(Roster.driver(boss))
+		if lvl.begins_with("bp_"):
+			return "Bank the target score in %s" % _park_name(lvl.trim_prefix("bp_"))
+		if lvl.begins_with("bv_"):
+			return "Beat %s in Battlesville" % who
+		return "Beat %s in Racing's Story Mode" % who
 	if song_id == "menu":
 		return "Unlock any other song"
 	if song_id == "bv_menu":
@@ -126,14 +145,22 @@ static func _battle_won(arena: String) -> bool:
 
 
 static func _letters_found(park: String) -> bool:
+	return basher_goal(park, "letters")
+
+
+## A Basher Park goal done in `park`, in Free Play or anyone's Career
+## ("letters": S-C-A-L-E; "score": the park's target score banked).
+static func basher_goal(park: String, goal: String) -> bool:
 	var free: Dictionary = StuntManager.progress(park).get("goals", {})
-	if bool(free.get("letters", false)):
+	if bool(free.get(goal, false)):
 		return true
 	for driver in BasherCareer.data():
 		var rec = BasherCareer.data()[driver]
 		if rec is Dictionary:
 			var p: Dictionary = (rec as Dictionary).get("parks", {}).get(park, {})
-			if bool(p.get("goals", {}).get("letters", false)):
+			var g: Dictionary = p.get("goals", {})
+			# (A Career run's score goal is its first tier, "score1".)
+			if bool(g.get(goal, false)) or (goal == "score" and bool(g.get("score1", false))):
 				return true
 	return false
 

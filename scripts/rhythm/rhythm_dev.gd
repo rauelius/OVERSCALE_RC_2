@@ -482,6 +482,11 @@ func _leave(scene: String) -> void:
 # --- Song facts --------------------------------------------------------------------
 
 static func _group_of(id: String) -> String:
+	# (Nov 3) A boss's song goes with their level: Racing (their cup's page),
+	# Battlesville or Basher Park.
+	if id.begins_with("boss_"):
+		var lvl: String = RhythmSession.MUSIC.level_of(id.trim_prefix("boss_"))
+		return "Battlesville" if lvl.begins_with("bv_") else ("Basher Park" if lvl.begins_with("bp_") else "Racing")
 	if id.begins_with("bv_"):
 		return "Battlesville"
 	if id.begins_with("sc_"):
@@ -495,6 +500,11 @@ static func _group_of(id: String) -> String:
 
 ## Where a song plays in the game: its track, arena or park.
 static func _place_name(id: String) -> String:
+	if id.begins_with("boss_"):
+		var boss := id.trim_prefix("boss_")
+		var lvl: String = RhythmSession.MUSIC.level_of(boss)
+		var place := _place_name(lvl) if lvl.begins_with("bv_") or lvl.begins_with("bp_") else str(TrackCatalog.find(lvl).get("name", lvl))
+		return "Boss: %s  ·  %s" % [Roster.full_name(Roster.driver(boss)), place]
 	if id == "bv_menu":
 		return "Battlesville menu"
 	if id.begins_with("bv_"):

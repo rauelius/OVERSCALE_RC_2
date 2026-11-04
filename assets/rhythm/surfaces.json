@@ -623,5 +623,130 @@
    0.14
   ],
   "style": 0
+ },
+ "boss_samantha": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.5,
+   0.56,
+   0.75
+  ],
+  "from": "meriden_square",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 35
+ },
+ "boss_olivia": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   2.5,
+   2.5,
+   2.75
+  ],
+  "from": "powder_ridge",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 36
+ },
+ "boss_casandra": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "foxwood_casino",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 0
+ },
+ "boss_wilson": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "gillette_castle",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 6
+ },
+ "boss_snakes": {
+  "asphalt_gain": 1.0,
+  "asphalt_tint": [
+   0.6,
+   0.69,
+   0.92
+  ],
+  "from": "wadsworth_museum",
+  "hazard": [
+   1.0,
+   0.78,
+   0.1
+  ],
+  "hazard_b": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "kerb": [
+   0.92,
+   0.32,
+   0.14
+  ],
+  "style": 28
  }
 }

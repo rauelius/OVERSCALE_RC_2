@@ -223,7 +223,8 @@ func _spawn_car() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The level's own song (Rauel's Basher Park list) when there is one.
-		music.play_track("bp_" + level_id if music.TRACKS.has("bp_" + level_id) else music_track)
+		# (Nov 3) Or its boss's (T-Henny, Vice Dean): every 3rd run once beaten.
+		music.play_level("bp_" + level_id if music.TRACKS.has("bp_" + level_id) else music_track, "bp_" + level_id)
 	car.controls_enabled = false
 	_countdown = 3.0
 	_count_shown = 4

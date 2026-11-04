@@ -178,9 +178,12 @@ func _ready() -> void:
 ## time the level is played in any mode. `level`: the racing track's id,
 ## or bv_<arena> / bp_<level>. Bosses: the cup bosses at their cup's last
 ## track, Eliza and Shen at their Battlesville levels (CTTour), T-Henny and
-## Vice Dean when their Basher Park competitions exist (BOSS_LEVELS).
+## Vice Dean at their Basher Park parks (BOSS_LEVELS).
 const PLAYS := "user://boss_songs.cfg"
-const BOSS_LEVELS := {}   # (extra: level -> boss id, e.g. Basher Park's later)
+## (Nov 3, Rauel) Until their competitions exist, T-Henny and Vice Dean are
+## "beaten" by banking the park's target score: Meriden Skatepark and
+## Cheshire Circuit.
+const BOSS_LEVELS := {"bp_meriden_skatepark": "thenny", "bp_cheshire_skatepark": "vice_dean"}
 
 
 func play_level(own: String, level: String, boss_fight := "") -> void:
@@ -197,6 +200,21 @@ func play_level(own: String, level: String, boss_fight := "") -> void:
 	cfg.set_value("plays", level, n)
 	cfg.save(PLAYS)
 	play_track("boss_" + boss if n % 3 == 0 else own)
+
+
+## Where `boss` is faced: a racing track id, bv_<arena> or bp_<park> ("" if
+## nowhere).
+static func level_of(boss: String) -> String:
+	for k in BOSS_LEVELS:
+		if str(BOSS_LEVELS[k]) == boss:
+			return str(k)
+	for i in mini(GrandPrix.CUPS.size(), StoryRacing.BOSSES.size()):
+		if str(StoryRacing.BOSSES[i].id) == boss:
+			return str((GrandPrix.CUPS[i].tracks as Array)[-1])
+	for l in CTTour.LEVELS:
+		if str(l.get("boss", "")) == boss:
+			return "bv_" + str(l.id)
+	return ""
 
 
 ## (The Demo leaves out the songs of bosses it doesn't have.)
@@ -218,10 +236,14 @@ static func boss_of(level: String) -> String:
 
 
 ## Beaten for good: their unlock is saved (beating a boss unlocks them); in
-## the developer build, everyone counts as beaten.
-static func beaten(boss: String) -> bool:
-	if Edition.is_dev():
+## the developer build, everyone counts as beaten (unless `dev_counts` is
+## false: the Music Lounge's unlocks, which open everything in dev anyway).
+static func beaten(boss: String, dev_counts := true) -> bool:
+	if dev_counts and Edition.is_dev():
 		return true
+	var lvl := level_of(boss)
+	if lvl.begins_with("bp_"):
+		return RhythmUnlocks.basher_goal(lvl.trim_prefix("bp_"), "score")
 	var cfg := ConfigFile.new()
 	cfg.load(Roster.UNLOCKS)
 	return bool(cfg.get_value("drivers", boss, false))
