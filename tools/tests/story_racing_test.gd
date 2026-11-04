@@ -46,7 +46,7 @@ func _initialize() -> void:
 				faces += 1
 			elif not StoryRacing.ROLES.has(who):
 				missing.append("%s (speaker %s)" % [id, who])
-	_ok(all.size() == 73 and missing.is_empty(), "73 scenes, each with a picture, lines and known speakers (missing: %s)" % [missing])
+	_ok(all.size() == 87 and missing.is_empty(), "87 scenes (Nov 4: + 10 won / lost, + Winona's 4), each with a picture, lines and known speakers (missing: %s)" % [missing])
 	for d in Roster.ALL:
 		if not StoryRacing.ending_of(str(d.id)).size() > 0:
 			missing.append("ending " + str(d.id))
@@ -136,15 +136,18 @@ func _process(_d: float) -> bool:
 					wait = 0
 		6:
 			if _player() and wait > 5:
+				# (Nov 4) Her lost scene first, then the card.
 				var q: Array = StoryRacing.queue
-				_ok(str(q[0].card) == "SAMANTHA WINS" and str(q[0].choices[0][1]) == "boss" and not Roster.is_available("samantha"), "lost: race her again (still locked)")
+				_ok(str(q[0].get("scene", "")) == "r_boss_samantha_02_lost" and str(q[-1].get("card", "")) == "SAMANTHA WINS" and str(q[-1].choices[0][1]) == "boss" and not Roster.is_available("samantha"), "lost: her lost scene, then race her again (still locked)")
 				StoryRacing.after_boss(true)
 				step = 7
 				wait = 0
 		7:
 			if _player() and wait > 5:
 				var q: Array = StoryRacing.queue
-				_ok(Roster.is_available("samantha") and str(q[0].card) == "SAMANTHA BEATEN" and str(q[1].card) == "ASPIRANT CUP" and int(StoryRacing.run().cup) == 1 and str(StoryRacing.run().stage) == "cup", "won: Samantha unlocked in every mode, on to the Aspirant Cup")
+				# (Nov 4) Her won scene first, then the cards.
+				var cards := q.filter(func(x): return x.has("card")).map(func(x): return str(x.card))
+				_ok(Roster.is_available("samantha") and str(q[0].get("scene", "")) == "r_boss_samantha_02_won" and cards == ["SAMANTHA BEATEN", "ASPIRANT CUP"] and int(StoryRacing.run().cup) == 1 and str(StoryRacing.run().stage) == "cup", "won: her won scene, Samantha unlocked in every mode, on to the Aspirant Cup")
 				_ok(str(Roster.current().id) == "chase", "still driving Chase after the roster grew")
 				# Cups 2 to 5.
 				for c in range(1, 5):
@@ -156,7 +159,7 @@ func _process(_d: float) -> bool:
 			if _player() and wait > 5:
 				var q: Array = StoryRacing.queue
 				var ids := q.filter(func(x): return x.has("scene")).map(func(x): return str(x.scene))
-				_ok(ids == ["r_end_chase_amelia_01", "r_end_chase_amelia_02", "r_end_chase_amelia_03"] and str(q[-1].card) == "STORY COMPLETE", "after the Elite Cup's boss: Chase & Amelia's ending, then STORY COMPLETE (%s)" % [ids])
+				_ok(ids == ["r_boss_snakes_02_won", "r_end_chase_amelia_01", "r_end_chase_amelia_02", "r_end_chase_amelia_03"] and str(q[-1].card) == "STORY COMPLETE", "after the Elite Cup's boss: Snakes' won scene, Chase & Amelia's ending, then STORY COMPLETE (%s)" % [ids])
 				var all5 := true
 				for b in ["samantha", "olivia", "casandra", "wilson", "snakes"]:
 					all5 = all5 and Roster.is_available(b)
