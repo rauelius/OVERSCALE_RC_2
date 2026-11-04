@@ -182,6 +182,8 @@ def main():
     # the Demo drivers' intros and her boss scenes stay; the rest goes.
     story = read("scripts/story/story_racing.gd")
     keep_story = set(gd_list(story, "OPENING")) | {"r_boss_%s_01" % u for u in demo_unlocks} | {"r_boss_%s_02" % u for u in demo_unlocks}
+    # (Nov 4) and their won / lost pictures
+    keep_story |= {"r_boss_%s_%s" % (u, how) for u in demo_unlocks for how in ("won", "lost")}
     intros = gd_dict_block(story, "INTROS")
     for d, v in re.findall(r'"(\w+)":\s*(\[[^\]]*\])', intros):
         if d in gd_list(edition, "DEMO_DRIVERS"):

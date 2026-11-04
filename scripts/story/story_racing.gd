@@ -46,6 +46,7 @@ const INTROS := {
 	"vice_dean": ["r_vice_dean_01"],
 	"lucius_jozi": ["r_lucius_jozi_01"],
 	"saint_germain": ["r_stgermain_01"],
+	"winona": ["r_winona_01"],   # (Nov 4)
 	# (Nov 2, Rauel) The five cup bosses have no intro of their own: their
 	# boss scenes play as their intro when you pick them.
 	"samantha": ["r_boss_samantha_01", "r_boss_samantha_02"],
@@ -105,9 +106,20 @@ static func scene(id: String) -> Dictionary:
 
 
 static func still(id: String) -> Texture2D:
-	# (Nov 3) A won / lost / after scene names the still it reuses.
-	var p := STILLS % str(scene(id).get("still", id))
-	return load(p) if ResourceLoader.exists(p) else null
+	# (Nov 4) Its own picture first: a won / lost scene's new one is painted
+	# as "r_boss_<id>_won" (without the "_02" of the scene it follows); else
+	# (Nov 3) the still a won / lost / after scene names, the one it reuses.
+	var tries := [id]
+	for how in ["_won", "_lost"]:
+		if id.ends_with(how):
+			var base := id.trim_suffix(how)
+			tries.append(base.left(base.rfind("_")) + how)
+	tries.append(str(scene(id).get("still", id)))
+	for t in tries:
+		var p := STILLS % str(t)
+		if ResourceLoader.exists(p):
+			return load(p)
+	return null
 
 
 ## (Nov 3, Rauel) The scene after winning or losing boss race `c` (`how`:

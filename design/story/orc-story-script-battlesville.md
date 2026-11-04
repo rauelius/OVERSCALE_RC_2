@@ -739,3 +739,37 @@ added before and after it. The tour's own voiced lines and boss lines stay as th
 2. **Eliza's Level 4 line** ("Shen promised me 400 pounds of donuts if I beat you") stays, as you
    said. Your Oct 28 note wanted it changed to the donuts-for-helping deal; `bv_open_02` uses the
    helping version. Fine to have both?
+
+---
+
+## Added Nov 4, 2026 from the project doc (Winona)
+
+### bv_winona_01: Everyone home in one piece
+- **When it plays:** driver opening (Winona), only scene
+- **Status:** draft
+- **Lines:**
+  - WINONA (worried): A missile tournament. And half my regulars signed up.
+  - TABITHA (normal): Including me.
+  - WINONA (smug): Then I'm signing up too. Someone has to bring everyone home in one piece.
+  - WINONA (happy): And if I win his chair? Every soul in that tower gets a decent cup of coffee. And a nap.
+
+### bv_end_winona_01: How rude
+- **When it plays:** epilogue (Winona wins), scene 1
+- **Status:** draft
+- **Lines:**
+  - WINONA (normal): Lord Shen drove off with my car. How rude.
+  - WINONA (smug): ...There. It's back. And he's in a swamp. He can share it with his sister.
+
+### bv_end_winona_02: Nobody yells
+- **When it plays:** epilogue (Winona wins), scene 2
+- **Status:** draft
+- **Lines:**
+  - WINONA (happy): A coffee bar on every floor. Naps after lunch. Nobody yells.
+  - WINONA (laughing): Work is up three hundred percent. Imagine that.
+
+### bv_end_winona_03: Manners
+- **When it plays:** epilogue (Winona wins), scene 3 (last)
+- **Status:** draft
+- **Lines:**
+  - SHEN (defeat): You put me in a swamp.
+  - WINONA (smug): And now I'm putting coffee in your hand. Drink up, dear. Then we'll talk about your manners.

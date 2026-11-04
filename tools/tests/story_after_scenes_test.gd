@@ -31,8 +31,13 @@ func _initialize() -> void:
 	SocStory._data[w_last + "_lost"] = {"title": "t", "still": w_last, "lines": [["CHASE", "worried", "Rematch?"]]}
 	_ok(StoryRacing.boss_after(0, "won") == [{"scene": r_last + "_won"}], "Samantha beaten: her won scene (%s_won)" % r_last)
 	_ok(StoryRacing.boss_after(0, "lost") == [{"scene": r_last + "_lost"}], "lost to Samantha: her lost scene")
-	_ok(StoryRacing.still(r_last + "_lost") != null and StoryRacing.still(r_last + "_lost") == StoryRacing.still(r_last), "it reuses her boss scene's picture")
-	_ok(SocStory.match_after(0, "lost") == [{"scene": w_last + "_lost"}] and SocStory.still(w_last + "_lost") == SocStory.still(w_last), "a Wheel-Ball loss: the other team's scene, on the match's picture")
+	# (Nov 4) Their own pictures (r_boss_samantha_lost, wb_vim_stadium_lost), else the scene's they follow.
+	var own_r := StoryRacing.still(r_last + "_lost")
+	_ok(own_r != null and own_r.resource_path.ends_with("r_boss_samantha_lost.jpg"), "Samantha's lost scene shows its own picture (%s)" % (own_r.resource_path if own_r else "none"))
+	var own_w := SocStory.still(w_last + "_lost")
+	_ok(SocStory.match_after(0, "lost") == [{"scene": w_last + "_lost"}] and own_w != null and own_w.resource_path.ends_with(w_last + "_lost.jpg"), "a Wheel-Ball loss: the other team's scene, on its own picture")
+	StoryRacing._data["r_none_99_lost"] = {"still": r_last, "lines": [["SAMANTHA", "smug", "x"]]}
+	_ok(StoryRacing.still("r_none_99_lost") == StoryRacing.still(r_last), "without its own picture: the picture of the scene it follows")
 	StoryRacing._data = had_r
 	SocStory._data = had_w
 	print("AFTER_SCENES_RESULT failed=%d" % fails)

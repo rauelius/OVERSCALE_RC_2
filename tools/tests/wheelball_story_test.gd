@@ -169,7 +169,8 @@ func _process(_d: float) -> bool:
 		8:
 			if _player() and wait > 5:
 				var q: Array = SocStory.queue
-				_ok(str(q[0].get("scene", "")) == "wb_butternut" and str(q[-1].card) == "VS THE SOFTBALL DADS", "STORY: the softball dads next")
+				# (Nov 4) The HR ladies' won scene first, then the softball dads.
+				_ok(str(q[0].get("scene", "")) == "wb_vim_stadium_won" and str(q[1].get("scene", "")) == "wb_butternut" and str(q[-1].card) == "VS THE SOFTBALL DADS", "STORY: the won scene, then the softball dads")
 				SocStory.run().match = 3
 				SocStory.start_match()
 				step = 9

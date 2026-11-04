@@ -1188,3 +1188,321 @@ cover it; anything they don't cover is listed to ask about.
 | Wheel-Ball aquarium | Cosplay team with a small bearded captain | The Wolf family: Jill, Mike, Mr. Scrumbles (Rauel, Nov 1) | applied |
 | Winona's team | Bunny Hunches, Watson, CrespoBot | Bunny Hunches, Watt-son, a floating apple pie (Rauel, Nov 1) | applied |
 | Lucius & Jozi's final team | Two El Viento Power employees | Two drivers the player didn't pick (Rauel, Nov 1) | applied |
+
+---
+
+## Added Nov 4, 2026 from the project doc (won / lost scenes and Winona)
+
+### r_boss_samantha_02 (won): Actually fast
+- **When it plays:** after the player beats the boss (reuses this scene's picture), before the BEATEN card
+- **Status:** draft
+- **Lines:**
+  - SAMANTHA (defeat): Okay... okay. That was fast. Like, actually fast.
+  - SAMANTHA (laughing): Fine! You earned it. Four sports, and RC racing still got me.
+  - SAMANTHA (happy): Save me a spot on the grid next time. I'm not done with you.
+
+### r_boss_samantha_02 (lost): Still undefeated
+- **When it plays:** after the player loses (reuses this scene's picture), before the RACE AGAIN card
+- **Status:** draft
+- **Lines:**
+  - SAMANTHA (laughing): And THAT's how Orangeside High does it!
+  - SAMANTHA (smug): No upgrades. Still undefeated.
+  - SAMANTHA (happy): Come on, one more. Best two out of three? I've got all day.
+
+### r_boss_olivia_02 (won): Beaten by batteries
+- **When it plays:** after the player beats the boss (reuses this scene's picture), before the BEATEN card
+- **Status:** draft
+- **Lines:**
+  - OLIVIA (defeat): Batteries. Beaten by batteries.
+  - OLIVIA (normal): One moment. I need to clean my glasses. ...And recheck my math.
+  - OLIVIA (smug): You've given me something to study. Don't get used to it.
+
+### r_boss_olivia_02 (lost): As predicted
+- **When it plays:** after the player loses (reuses this scene's picture), before the RACE AGAIN card
+- **Status:** draft
+- **Lines:**
+  - OLIVIA (smug): Cresponium: one. Batteries: zero. As predicted.
+  - OLIVIA (talking): Your line through the second turn was inefficient. Fix that.
+  - OLIVIA (normal): Go on. Try again. I'll take notes.
+
+### r_boss_casandra_02 (won): She never says that
+- **When it plays:** after the player beats the boss (reuses this scene's picture), before the BEATEN card
+- **Status:** draft
+- **Lines:**
+  - CASANDRA (angry): ...Fine. You win.
+  - JEFF (laughing): She never says that. Ever.
+  - CASANDRA (smug): Don't push it, Jeff. ...You drove well. For a human.
+
+### r_boss_casandra_02 (lost): That's racing
+- **When it plays:** after the player loses (reuses this scene's picture), before the RACE AGAIN card
+- **Status:** draft
+- **Lines:**
+  - CASANDRA (smug): That's what racing really is.
+  - JEFF (happy): That one's for my knee!
+  - CASANDRA (normal): Go again. I'll wait. I've had a lot of practice waiting.
+
+### r_boss_wilson_02 (won): Invest it
+- **When it plays:** after the player beats the boss (reuses this scene's picture), before the BEATEN card
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - WILSON (defeat): Well. You were streets ahead of me there.
+  - WILSON (talking): You only won because I fell asleep in a sunbeam.
+  - WILSON (happy): The Champion Cup is yours. It was worth racing just to see the old Orangeside Study Crew again.
+  - WILSON (happy): That thing some men call 'failure', I call 'living'. And I'm going to start living again.
+
+### r_boss_wilson_02 (lost): Patience
+- **When it plays:** after the player loses (reuses this scene's picture), before the RACE AGAIN card
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - WILSON (smug): When we seek to destroy others, we often hurt ourselves, because it's the self that wants to be destroyed.
+  - WILSON (talking): I've never been one to hold grudges. My father held grudges, and I'll always hate him for that.
+  - WILSON (normal): Thank the side effects: verbal dysphasia, and octopus loss.
+
+### r_boss_snakes_02 (won): Lovely beetle
+- **When it plays:** after the player beats the boss (reuses this scene's picture), before the BEATEN card
+- **Status:** draft
+- **Lines:**
+  - SNAKES (defeat): Well, well.
+  - SNAKES (talking): A spider once lost a race to a beetle. Nobody believed the beetle. Lovely beetle.
+  - SNAKES (smug): The Elite Cup's yours. ...Mind the floor on your way out.
+
+### r_boss_snakes_02 (lost): Mostly spite
+- **When it plays:** after the player loses (reuses this scene's picture), before the RACE AGAIN card
+- **Status:** draft
+- **Lines:**
+  - SNAKES (laughing): Gas and spite. Told you. Mostly spite.
+  - SNAKES (talking): An ant once raced a wasp twice. The second time, the ant knew the shortcut.
+  - SNAKES (smug): Go on. Try again. I'll leave the secret door open.
+
+### wb_vim_stadium (won): Filing a complaint
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - PATRICIA (defeat): This is... We'll be filing a complaint.
+  - KAREN (angry): The goals were a quarter inch off! I MEASURED!
+  - JOZI (smug): Well, I have some good news for you guys.
+  - KAREN (talking): Yeah?
+  - JOZI (happy): Vincenzo agreed to replace you all with the new El Viento HR-AI system.
+  - JOZI (happy): It's 500% more efficient and 100% of employees love it. Best part? No complaining about stupid things!
+  - HR LADIES (angry): NOOOO! COMPLAINING IS ALL WE HAD LEFT!
+
+### wb_vim_stadium (lost): Rules are rules
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - PATRICIA (smug): Rules are rules, sweetie. And we know all of them.
+  - LUCIUS (worried): They beat us with paperwork.
+  - JOZI (talking): Again. And nobody argue with the HR ladies this time.
+
+### wb_butternut (won): Daddy had fun
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - GLENNJAMIN (happy): Good game, good game! Kids, Daddy lost, but Daddy had FUN!
+  - DENNIS (hit): I'm okay! I fell on the trophy.
+  - JOZI (laughing): Is that why the trophy smells like farts?
+  - DENNIS (worried): I still can't poop right.
+
+### wb_butternut (lost): Dads win
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - GLENNJAMIN (laughing): This is what years of being a good, responsible father leads to!
+  - PAUL (worried): Good game, grey lady. ...Is that rude? I don't know.
+  - LUCIUS (talking): Shake it off. Again.
+
+### wb_spartans (won): For today
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - ESTEBAN (defeat): Okay... okay. You can have the field. For today.
+  - SEAN (happy): Good game. Want a banana?
+  - JOZI (worried): Why would I want a banana?
+  - LUCIUS (laughing): Ha!
+
+### wb_spartans (lost): Home field
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - ESTEBAN (smug): Sparks don't lose at home, baby!
+  - ZACK (angry): Field's ours! Get your toy cars off the grass!
+  - LUCIUS (worried): We booked it fair and square. ...Run it back.
+  - SEAN (angry): That grey monkey girl took my bananas! If we win, she's gotta give 'em back.
+  - JOZI (worried): I'm not a... Sure, fine. Let's do this!
+
+### wb_middletown (won): Studying the footage
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - OLIVIA (defeat): Three cars. Three of mine. And you still found the gaps.
+  - OLIVIA (normal): Fine. Sectionals are yours. I'll be studying the footage.
+  - JOZI (smug): Oh, Olena. You haven't changed at all since PahVahl.
+  - OLIVIA (angry): Quiet, J-021. Speak too much, and they will try to get us.
+  - JOZI (worried): Oh. You're right.
+
+### wb_middletown (lost): The math
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - OLIVIA (smug): It was all of you versus all of ME. The math was always on my side.
+  - OLIVIA (talking): Go again. I'm curious whether humans can be trained.
+  - JOZI (angry): They're not dogs, Olena.
+  - OLIVIA (angry): DON'T ever call me that!
+  - JOZI (worried): Yeah, I'm sorry. Let's go again?
+
+### wb_cresponia (won): Snacks for everyone
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - RAVEL (happy): Hey, guys, that was a pretty good game! Marshmallows and strawberries for everyone! Even the winners!
+  - TOMEE (angry): Blobert's fault!
+  - BLOBERT (angry): I was worried about a dentist appointment!
+
+### wb_cresponia (lost): GAME!
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - RAVEL (laughing): Now you mortals know the true power of the Crespos!
+  - TOMEE (smug): Blobert's a useless tool. He at least didn't get in the way.
+  - BLOBERT (angry): F&^k you, Tomee.
+  - JOZI (happy): They're such happy little lumps. ...Let's give them lumps. Again.
+
+### wb_neo_canada (won): A deal's a deal
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - LIAM (defeat): Well played. A deal's a deal, eh. Come see our secret tech.
+  - LEO (worried): ...Do we have to show them, Liam?
+  - JOZI (worried): What the hell? Are these just cheap RGB LEDs from ArniXpress?
+  - LUCIUS (angry): And it looks like you get your power from Eterna-Source, like everyone else.
+  - JOZI (defeat): At least we still have thorium reactors.
+
+### wb_neo_canada (lost): Winners' privilege
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - LIAM (smug): Neo-Canadian engineering, eh. Beat us, and the secret's yours.
+  - THEODORE (smug): The fedora stays on. Winners' privilege.
+  - LUCIUS (talking): I need to know what powers that town. Again.
+
+### wb_transfer_station (won): Fair and square
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - LEROY (defeat): Well, shoot. Fair and square. Here's your picture, ma'am.
+  - LEROY (happy): And I must say, you're still as beautiful as you were when that photo was shot.
+  - MAGRAGOOR (defeat): I'm going to miss looking at the pretty lady before bed. That grey skin looks familiar.
+  - CLETUS (smug): Pa, Magragoor actually believes in aliens.
+  - LEROY & CLETUS (laughing): Oh, Magragoor, you and your crazy conspiracy theories. Aliens aren't real.
+  - JOZI (worried): ...
+  - LUCIUS (worried): ...
+
+### wb_transfer_station (lost): One more
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - LEROY (smug): Scrapyard rules! Now, about this here picture...
+  - JOZI (worried): Please. Don't.
+  - LEROY (normal): ...Aw, shoot. Fine. One more game. But that's it.
+  - CLETUS (angry): NO, Pa! Tonight was my turn with the photo, and I get it less wet than Magragoor!
+  - JOZI (worried): We HAVE TO get that photo back... NOW!
+
+### wb_aquarium (won): Mike, do something
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - JILL (angry): Mike! Do something!
+  - MIKE (worried): ...Yes, Jill.
+  - MR. SCRUMBLES (happy): Woof.
+  - LUCIUS (happy): Regionals are ours. Pizza's on me. Nationals next.
+
+### wb_aquarium (lost): Shoes win games
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft (Rauel's edits, Nov 3)
+- **Lines:**
+  - JILL (laughing): Grey skin and no shoes. Know your place, sweetie. Remember that.
+  - MR. SCRUMBLES (happy): Woof.
+  - JOZI (angry): Lucius. Again. Right now.
+
+### wb_farm (won): The goalie
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - WINONA (laughing): Oh, well played, dears! Bunny, give them the trophy.
+  - BUNNY HUNCHES (smug): Charmed, I'm sure. Well done.
+  - JOZI (happy): ...Can we eat the pie now?
+  - WINONA (smug): Absolutely not. He's our goalie.
+
+### wb_farm (lost): Cider
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - WINONA (smug): Never underestimate a woman with a farm, dears.
+  - BUNNY HUNCHES (laughing): Do try to keep up, I said.
+  - WINONA (happy): Have some cider and try again. The pie insists.
+
+### wb_temple (won): Something new
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - SHADOW HAND (normal): Remarkable.
+  - SHADOW VOICE (happy): Something new, at last. Thank you.
+  - ERNESTO (smug): Told you. My son and his wife built that.
+
+### wb_temple (lost): Not yet great
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - SHADOW HAND (normal): An interesting game. Not yet a great one.
+  - ERNESTO (normal): Again, Lucius. Show them what you showed me.
+  - LUCIUS (worried): No pressure.
+  - JOZI (worried): So much pressure. Again.
+
+### wb_east_haven (won): Best loss
+- **When it plays:** after the player wins the match (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - LUCIUS (laughing): We lost! On our own beach! ...Best loss of my life.
+  - JOZI (happy): Wheel-Ball has its champion. Freedom, friends and a new sport. Let's celebrate.
+
+### wb_east_haven (lost): Earn it
+- **When it plays:** after the player loses; then the match card again (reuses this scene's picture)
+- **Status:** draft
+- **Lines:**
+  - JOZI (smug): Not yet. You have to earn our title.
+  - LUCIUS (happy): One more. Winner buys the ice cream.
+
+### r_winona_01: Someone sensible
+- **When it plays:** driver intro (Winona), only scene
+- **Status:** draft
+- **Lines:**
+  - WINONA (happy): Racing, racing, racing. It's all anyone's talked about in my café for a week.
+  - TABITHA (normal): They're all going to get played by the Vientos.
+  - WINONA (smug): Then someone sensible should be on that track. Someone with a little... experience.
+  - TABITHA (worried): Winona. You don't even have a car.
+  - WINONA (laughing): I do now, dear. Meet the Brew Bruiser.
+
+### r_end_winona_01: Before your grandmother
+- **When it plays:** ending (Winona wins all five cups), scene 1
+- **Status:** draft
+- **Lines:**
+  - TABITHA (worried): You won. All five cups. You've been driving for a week.
+  - WINONA (smug): A week, dear? I've been driving since before your grandmother was born.
+  - WINONA (happy): Half for the shop. Half for anyone who walks through that door needing help.
+
+### r_end_winona_02: Staff meeting
+- **When it plays:** ending, scene 2
+- **Status:** draft
+- **Lines:**
+  - T-HENNY (happy): Boss lady won the WHOLE thing?! New espresso machine?! That's a W, no cap!
+  - SNAKES (smug): A crow once won a race against a fox. Lovely crow. Bought the whole forest.
+  - WINONA (laughing): Mop the floor, Snakes. Henderson, the espresso machine is not a toy.
+
+### r_end_winona_03: Karaoke night
+- **When it plays:** ending, scene 3 (last)
+- **Status:** draft
+- **Lines:**
+  - CASANDRA (normal): Winona. Karaoke at the lounge tonight. You'll come.
+  - WINONA (smug): Casandra. Still giving orders, I see.
+  - CASANDRA (smug): Still taking them, I see.
+  - WINONA (laughing): I'll bring the coffee. You bring your voice, dear.

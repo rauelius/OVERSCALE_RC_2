@@ -75,8 +75,13 @@ static func scene(id: String) -> Dictionary:
 
 ## A scene's picture (an "after" scene reuses its match's still).
 static func still(id: String) -> Texture2D:
-	var p := STILLS % str(scene(id).get("still", id))
-	return load(p) if ResourceLoader.exists(p) else null
+	# (Nov 4) A won / lost scene's own picture when it's painted, else the
+	# match's picture it reuses.
+	for t in [id, str(scene(id).get("still", id))]:
+		var p := STILLS % str(t)
+		if ResourceLoader.exists(p):
+			return load(p)
+	return null
 
 
 static func save_data() -> Dictionary:

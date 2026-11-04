@@ -1295,6 +1295,80 @@
      "Left in three, babe."
     ]
    ]
+  },
+  "bv_winona_01": {
+   "title": "Everyone home in one piece",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "worried",
+     "A missile tournament. And half my regulars signed up."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "Including me."
+    ],
+    [
+     "WINONA",
+     "smug",
+     "Then I'm signing up too. Someone has to bring everyone home in one piece."
+    ],
+    [
+     "WINONA",
+     "happy",
+     "And if I win his chair? Every soul in that tower gets a decent cup of coffee. And a nap."
+    ]
+   ]
+  },
+  "bv_end_winona_01": {
+   "title": "How rude",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "normal",
+     "Lord Shen drove off with my car. How rude."
+    ],
+    [
+     "WINONA",
+     "smug",
+     "...There. It's back. And he's in a swamp. He can share it with his sister."
+    ]
+   ]
+  },
+  "bv_end_winona_02": {
+   "title": "Nobody yells",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "happy",
+     "A coffee bar on every floor. Naps after lunch. Nobody yells."
+    ],
+    [
+     "WINONA",
+     "laughing",
+     "Work is up three hundred percent. Imagine that."
+    ]
+   ]
+  },
+  "bv_end_winona_03": {
+   "title": "Manners",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "defeat",
+     "You put me in a swamp."
+    ],
+    [
+     "WINONA",
+     "smug",
+     "And now I'm putting coffee in your hand. Drink up, dear. Then we'll talk about your manners."
+    ]
+   ]
   }
  }
 }

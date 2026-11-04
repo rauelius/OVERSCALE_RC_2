@@ -46,7 +46,7 @@ func _initialize() -> void:
 			var who := str(l[0])
 			if not StoryRacing.SPEAKERS.has(who) and not StoryRacing.ROLES.has(who):
 				missing.append("%s (speaker %s)" % [id, who])
-	_ok(all.size() == 76 and missing.is_empty(), "76 scenes, each with a picture, lines and known speakers (missing: %s)" % [missing])
+	_ok(all.size() == 80 and missing.is_empty(), "80 scenes (Winona's 4, Nov 4), each with a picture, lines and known speakers (missing: %s)" % [missing])
 	for d in Roster.ALL:
 		if StoryBattle.intro_of(str(d.id)).is_empty() or StoryBattle.ending_of(str(d.id)).size() < 3:
 			missing.append(str(d.id))

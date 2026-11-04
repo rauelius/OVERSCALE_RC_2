@@ -630,6 +630,595 @@
      "So. Want to help me make it bigger than it ever was there?"
     ]
    ]
+  },
+  "wb_vim_stadium_won": {
+   "title": "Filing a complaint",
+   "status": "draft",
+   "lines": [
+    [
+     "PATRICIA",
+     "defeat",
+     "This is... We'll be filing a complaint."
+    ],
+    [
+     "KAREN",
+     "angry",
+     "The goals were a quarter inch off! I MEASURED!"
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Well, I have some good news for you guys."
+    ],
+    [
+     "KAREN",
+     "talking",
+     "Yeah?"
+    ],
+    [
+     "JOZI",
+     "happy",
+     "Vincenzo agreed to replace you all with the new El Viento HR-AI system."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "It's 500% more efficient and 100% of employees love it. Best part? No complaining about stupid things!"
+    ],
+    [
+     "HR LADIES",
+     "angry",
+     "NOOOO! COMPLAINING IS ALL WE HAD LEFT!"
+    ]
+   ],
+   "still": "wb_vim_stadium"
+  },
+  "wb_vim_stadium_lost": {
+   "title": "Rules are rules",
+   "status": "draft",
+   "lines": [
+    [
+     "PATRICIA",
+     "smug",
+     "Rules are rules, sweetie. And we know all of them."
+    ],
+    [
+     "LUCIUS",
+     "worried",
+     "They beat us with paperwork."
+    ],
+    [
+     "JOZI",
+     "talking",
+     "Again. And nobody argue with the HR ladies this time."
+    ]
+   ],
+   "still": "wb_vim_stadium"
+  },
+  "wb_butternut_won": {
+   "title": "Daddy had fun",
+   "status": "draft",
+   "lines": [
+    [
+     "GLENNJAMIN",
+     "happy",
+     "Good game, good game! Kids, Daddy lost, but Daddy had FUN!"
+    ],
+    [
+     "DENNIS",
+     "hit",
+     "I'm okay! I fell on the trophy."
+    ],
+    [
+     "JOZI",
+     "laughing",
+     "Is that why the trophy smells like farts?"
+    ],
+    [
+     "DENNIS",
+     "worried",
+     "I still can't poop right."
+    ]
+   ],
+   "still": "wb_butternut"
+  },
+  "wb_butternut_lost": {
+   "title": "Dads win",
+   "status": "draft",
+   "lines": [
+    [
+     "GLENNJAMIN",
+     "laughing",
+     "This is what years of being a good, responsible father leads to!"
+    ],
+    [
+     "PAUL",
+     "worried",
+     "Good game, grey lady. ...Is that rude? I don't know."
+    ],
+    [
+     "LUCIUS",
+     "talking",
+     "Shake it off. Again."
+    ]
+   ],
+   "still": "wb_butternut"
+  },
+  "wb_spartans_won": {
+   "title": "For today",
+   "status": "draft",
+   "lines": [
+    [
+     "ESTEBAN",
+     "defeat",
+     "Okay... okay. You can have the field. For today."
+    ],
+    [
+     "SEAN",
+     "happy",
+     "Good game. Want a banana?"
+    ],
+    [
+     "JOZI",
+     "worried",
+     "Why would I want a banana?"
+    ],
+    [
+     "LUCIUS",
+     "laughing",
+     "Ha!"
+    ]
+   ],
+   "still": "wb_spartans"
+  },
+  "wb_spartans_lost": {
+   "title": "Home field",
+   "status": "draft",
+   "lines": [
+    [
+     "ESTEBAN",
+     "smug",
+     "Sparks don't lose at home, baby!"
+    ],
+    [
+     "ZACK",
+     "angry",
+     "Field's ours! Get your toy cars off the grass!"
+    ],
+    [
+     "LUCIUS",
+     "worried",
+     "We booked it fair and square. ...Run it back."
+    ],
+    [
+     "SEAN",
+     "angry",
+     "That grey monkey girl took my bananas! If we win, she's gotta give 'em back."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "I'm not a... Sure, fine. Let's do this!"
+    ]
+   ],
+   "still": "wb_spartans"
+  },
+  "wb_middletown_won": {
+   "title": "Studying the footage",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "defeat",
+     "Three cars. Three of mine. And you still found the gaps."
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "Fine. Sectionals are yours. I'll be studying the footage."
+    ],
+    [
+     "JOZI",
+     "smug",
+     "Oh, Olena. You haven't changed at all since PahVahl."
+    ],
+    [
+     "OLIVIA",
+     "angry",
+     "Quiet, J-021. Speak too much, and they will try to get us."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "Oh. You're right."
+    ]
+   ],
+   "still": "wb_middletown"
+  },
+  "wb_middletown_lost": {
+   "title": "The math",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "smug",
+     "It was all of you versus all of ME. The math was always on my side."
+    ],
+    [
+     "OLIVIA",
+     "talking",
+     "Go again. I'm curious whether humans can be trained."
+    ],
+    [
+     "JOZI",
+     "angry",
+     "They're not dogs, Olena."
+    ],
+    [
+     "OLIVIA",
+     "angry",
+     "DON'T ever call me that!"
+    ],
+    [
+     "JOZI",
+     "worried",
+     "Yeah, I'm sorry. Let's go again?"
+    ]
+   ],
+   "still": "wb_middletown"
+  },
+  "wb_cresponia_won": {
+   "title": "Snacks for everyone",
+   "status": "draft",
+   "lines": [
+    [
+     "RAVEL",
+     "happy",
+     "Hey, guys, that was a pretty good game! Marshmallows and strawberries for everyone! Even the winners!"
+    ],
+    [
+     "TOMEE",
+     "angry",
+     "Blobert's fault!"
+    ],
+    [
+     "BLOBERT",
+     "angry",
+     "I was worried about a dentist appointment!"
+    ]
+   ],
+   "still": "wb_cresponia"
+  },
+  "wb_cresponia_lost": {
+   "title": "GAME!",
+   "status": "draft",
+   "lines": [
+    [
+     "RAVEL",
+     "laughing",
+     "Now you mortals know the true power of the Crespos!"
+    ],
+    [
+     "TOMEE",
+     "smug",
+     "Blobert's a useless tool. He at least didn't get in the way."
+    ],
+    [
+     "BLOBERT",
+     "angry",
+     "F&^k you, Tomee."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "They're such happy little lumps. ...Let's give them lumps. Again."
+    ]
+   ],
+   "still": "wb_cresponia"
+  },
+  "wb_neo_canada_won": {
+   "title": "A deal's a deal",
+   "status": "draft",
+   "lines": [
+    [
+     "LIAM",
+     "defeat",
+     "Well played. A deal's a deal, eh. Come see our secret tech."
+    ],
+    [
+     "LEO",
+     "worried",
+     "...Do we have to show them, Liam?"
+    ],
+    [
+     "JOZI",
+     "worried",
+     "What the hell? Are these just cheap RGB LEDs from ArniXpress?"
+    ],
+    [
+     "LUCIUS",
+     "angry",
+     "And it looks like you get your power from Eterna-Source, like everyone else."
+    ],
+    [
+     "JOZI",
+     "defeat",
+     "At least we still have thorium reactors."
+    ]
+   ],
+   "still": "wb_neo_canada"
+  },
+  "wb_neo_canada_lost": {
+   "title": "Winners' privilege",
+   "status": "draft",
+   "lines": [
+    [
+     "LIAM",
+     "smug",
+     "Neo-Canadian engineering, eh. Beat us, and the secret's yours."
+    ],
+    [
+     "THEODORE",
+     "smug",
+     "The fedora stays on. Winners' privilege."
+    ],
+    [
+     "LUCIUS",
+     "talking",
+     "I need to know what powers that town. Again."
+    ]
+   ],
+   "still": "wb_neo_canada"
+  },
+  "wb_transfer_station_won": {
+   "title": "Fair and square",
+   "status": "draft",
+   "lines": [
+    [
+     "LEROY",
+     "defeat",
+     "Well, shoot. Fair and square. Here's your picture, ma'am."
+    ],
+    [
+     "LEROY",
+     "happy",
+     "And I must say, you're still as beautiful as you were when that photo was shot."
+    ],
+    [
+     "MAGRAGOOR",
+     "defeat",
+     "I'm going to miss looking at the pretty lady before bed. That grey skin looks familiar."
+    ],
+    [
+     "CLETUS",
+     "smug",
+     "Pa, Magragoor actually believes in aliens."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "..."
+    ],
+    [
+     "LUCIUS",
+     "worried",
+     "..."
+    ]
+   ],
+   "still": "wb_transfer_station"
+  },
+  "wb_transfer_station_lost": {
+   "title": "One more",
+   "status": "draft",
+   "lines": [
+    [
+     "LEROY",
+     "smug",
+     "Scrapyard rules! Now, about this here picture..."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "Please. Don't."
+    ],
+    [
+     "LEROY",
+     "normal",
+     "...Aw, shoot. Fine. One more game. But that's it."
+    ],
+    [
+     "CLETUS",
+     "angry",
+     "NO, Pa! Tonight was my turn with the photo, and I get it less wet than Magragoor!"
+    ],
+    [
+     "JOZI",
+     "worried",
+     "We HAVE TO get that photo back... NOW!"
+    ]
+   ],
+   "still": "wb_transfer_station"
+  },
+  "wb_aquarium_won": {
+   "title": "Mike, do something",
+   "status": "draft",
+   "lines": [
+    [
+     "JILL",
+     "angry",
+     "Mike! Do something!"
+    ],
+    [
+     "MIKE",
+     "worried",
+     "...Yes, Jill."
+    ],
+    [
+     "MR. SCRUMBLES",
+     "happy",
+     "Woof."
+    ],
+    [
+     "LUCIUS",
+     "happy",
+     "Regionals are ours. Pizza's on me. Nationals next."
+    ]
+   ],
+   "still": "wb_aquarium"
+  },
+  "wb_aquarium_lost": {
+   "title": "Shoes win games",
+   "status": "draft",
+   "lines": [
+    [
+     "JILL",
+     "laughing",
+     "Grey skin and no shoes. Know your place, sweetie. Remember that."
+    ],
+    [
+     "MR. SCRUMBLES",
+     "happy",
+     "Woof."
+    ],
+    [
+     "JOZI",
+     "angry",
+     "Lucius. Again. Right now."
+    ]
+   ],
+   "still": "wb_aquarium"
+  },
+  "wb_farm_won": {
+   "title": "The goalie",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "laughing",
+     "Oh, well played, dears! Bunny, give them the trophy."
+    ],
+    [
+     "BUNNY HUNCHES",
+     "smug",
+     "Charmed, I'm sure. Well done."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "...Can we eat the pie now?"
+    ],
+    [
+     "WINONA",
+     "smug",
+     "Absolutely not. He's our goalie."
+    ]
+   ],
+   "still": "wb_farm"
+  },
+  "wb_farm_lost": {
+   "title": "Cider",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "smug",
+     "Never underestimate a woman with a farm, dears."
+    ],
+    [
+     "BUNNY HUNCHES",
+     "laughing",
+     "Do try to keep up, I said."
+    ],
+    [
+     "WINONA",
+     "happy",
+     "Have some cider and try again. The pie insists."
+    ]
+   ],
+   "still": "wb_farm"
+  },
+  "wb_temple_won": {
+   "title": "Something new",
+   "status": "draft",
+   "lines": [
+    [
+     "SHADOW HAND",
+     "normal",
+     "Remarkable."
+    ],
+    [
+     "SHADOW VOICE",
+     "happy",
+     "Something new, at last. Thank you."
+    ],
+    [
+     "ERNESTO",
+     "smug",
+     "Told you. My son and his wife built that."
+    ]
+   ],
+   "still": "wb_temple"
+  },
+  "wb_temple_lost": {
+   "title": "Not yet great",
+   "status": "draft",
+   "lines": [
+    [
+     "SHADOW HAND",
+     "normal",
+     "An interesting game. Not yet a great one."
+    ],
+    [
+     "ERNESTO",
+     "normal",
+     "Again, Lucius. Show them what you showed me."
+    ],
+    [
+     "LUCIUS",
+     "worried",
+     "No pressure."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "So much pressure. Again."
+    ]
+   ],
+   "still": "wb_temple"
+  },
+  "wb_east_haven_won": {
+   "title": "Best loss",
+   "status": "draft",
+   "lines": [
+    [
+     "LUCIUS",
+     "laughing",
+     "We lost! On our own beach! ...Best loss of my life."
+    ],
+    [
+     "JOZI",
+     "happy",
+     "Wheel-Ball has its champion. Freedom, friends and a new sport. Let's celebrate."
+    ]
+   ],
+   "still": "wb_east_haven"
+  },
+  "wb_east_haven_lost": {
+   "title": "Earn it",
+   "status": "draft",
+   "lines": [
+    [
+     "JOZI",
+     "smug",
+     "Not yet. You have to earn our title."
+    ],
+    [
+     "LUCIUS",
+     "happy",
+     "One more. Winner buys the ice cream."
+    ]
+   ],
+   "still": "wb_east_haven"
   }
  }
 }

@@ -1923,6 +1923,330 @@
      "Let's see if anything left in this world can still surprise me."
     ]
    ]
+  },
+  "r_boss_samantha_02_won": {
+   "title": "Actually fast",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "defeat",
+     "Okay... okay. That was fast. Like, actually fast."
+    ],
+    [
+     "SAMANTHA",
+     "laughing",
+     "Fine! You earned it. Four sports, and RC racing still got me."
+    ],
+    [
+     "SAMANTHA",
+     "happy",
+     "Save me a spot on the grid next time. I'm not done with you."
+    ]
+   ],
+   "still": "r_boss_samantha_02"
+  },
+  "r_boss_samantha_02_lost": {
+   "title": "Still undefeated",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "laughing",
+     "And THAT's how Orangeside High does it!"
+    ],
+    [
+     "SAMANTHA",
+     "smug",
+     "No upgrades. Still undefeated."
+    ],
+    [
+     "SAMANTHA",
+     "happy",
+     "Come on, one more. Best two out of three? I've got all day."
+    ]
+   ],
+   "still": "r_boss_samantha_02"
+  },
+  "r_boss_olivia_02_won": {
+   "title": "Beaten by batteries",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "defeat",
+     "Batteries. Beaten by batteries."
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "One moment. I need to clean my glasses. ...And recheck my math."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "You've given me something to study. Don't get used to it."
+    ]
+   ],
+   "still": "r_boss_olivia_02"
+  },
+  "r_boss_olivia_02_lost": {
+   "title": "As predicted",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "smug",
+     "Cresponium: one. Batteries: zero. As predicted."
+    ],
+    [
+     "OLIVIA",
+     "talking",
+     "Your line through the second turn was inefficient. Fix that."
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "Go on. Try again. I'll take notes."
+    ]
+   ],
+   "still": "r_boss_olivia_02"
+  },
+  "r_boss_casandra_02_won": {
+   "title": "She never says that",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "angry",
+     "...Fine. You win."
+    ],
+    [
+     "JEFF",
+     "laughing",
+     "She never says that. Ever."
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "Don't push it, Jeff. ...You drove well. For a human."
+    ]
+   ],
+   "still": "r_boss_casandra_02"
+  },
+  "r_boss_casandra_02_lost": {
+   "title": "That's racing",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "smug",
+     "That's what racing really is."
+    ],
+    [
+     "JEFF",
+     "happy",
+     "That one's for my knee!"
+    ],
+    [
+     "CASANDRA",
+     "normal",
+     "Go again. I'll wait. I've had a lot of practice waiting."
+    ]
+   ],
+   "still": "r_boss_casandra_02"
+  },
+  "r_boss_wilson_02_won": {
+   "title": "Invest it",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "defeat",
+     "Well. You were streets ahead of me there."
+    ],
+    [
+     "WILSON",
+     "talking",
+     "You only won because I fell asleep in a sunbeam."
+    ],
+    [
+     "WILSON",
+     "happy",
+     "The Champion Cup is yours. It was worth racing just to see the old Orangeside Study Crew again."
+    ],
+    [
+     "WILSON",
+     "happy",
+     "That thing some men call 'failure', I call 'living'. And I'm going to start living again."
+    ]
+   ],
+   "still": "r_boss_wilson_02"
+  },
+  "r_boss_wilson_02_lost": {
+   "title": "Patience",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "smug",
+     "When we seek to destroy others, we often hurt ourselves, because it's the self that wants to be destroyed."
+    ],
+    [
+     "WILSON",
+     "talking",
+     "I've never been one to hold grudges. My father held grudges, and I'll always hate him for that."
+    ],
+    [
+     "WILSON",
+     "normal",
+     "Thank the side effects: verbal dysphasia, and octopus loss."
+    ]
+   ],
+   "still": "r_boss_wilson_02"
+  },
+  "r_boss_snakes_02_won": {
+   "title": "Lovely beetle",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "defeat",
+     "Well, well."
+    ],
+    [
+     "SNAKES",
+     "talking",
+     "A spider once lost a race to a beetle. Nobody believed the beetle. Lovely beetle."
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "The Elite Cup's yours. ...Mind the floor on your way out."
+    ]
+   ],
+   "still": "r_boss_snakes_02"
+  },
+  "r_boss_snakes_02_lost": {
+   "title": "Mostly spite",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "laughing",
+     "Gas and spite. Told you. Mostly spite."
+    ],
+    [
+     "SNAKES",
+     "talking",
+     "An ant once raced a wasp twice. The second time, the ant knew the shortcut."
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "Go on. Try again. I'll leave the secret door open."
+    ]
+   ],
+   "still": "r_boss_snakes_02"
+  },
+  "r_winona_01": {
+   "title": "Someone sensible",
+   "status": "draft",
+   "lines": [
+    [
+     "WINONA",
+     "happy",
+     "Racing, racing, racing. It's all anyone's talked about in my café for a week."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "They're all going to get played by the Vientos."
+    ],
+    [
+     "WINONA",
+     "smug",
+     "Then someone sensible should be on that track. Someone with a little... experience."
+    ],
+    [
+     "TABITHA",
+     "worried",
+     "Winona. You don't even have a car."
+    ],
+    [
+     "WINONA",
+     "laughing",
+     "I do now, dear. Meet the Brew Bruiser."
+    ]
+   ]
+  },
+  "r_end_winona_01": {
+   "title": "Before your grandmother",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "worried",
+     "You won. All five cups. You've been driving for a week."
+    ],
+    [
+     "WINONA",
+     "smug",
+     "A week, dear? I've been driving since before your grandmother was born."
+    ],
+    [
+     "WINONA",
+     "happy",
+     "Half for the shop. Half for anyone who walks through that door needing help."
+    ]
+   ]
+  },
+  "r_end_winona_02": {
+   "title": "Staff meeting",
+   "status": "draft",
+   "lines": [
+    [
+     "T-HENNY",
+     "happy",
+     "Boss lady won the WHOLE thing?! New espresso machine?! That's a W, no cap!"
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "A crow once won a race against a fox. Lovely crow. Bought the whole forest."
+    ],
+    [
+     "WINONA",
+     "laughing",
+     "Mop the floor, Snakes. Henderson, the espresso machine is not a toy."
+    ]
+   ]
+  },
+  "r_end_winona_03": {
+   "title": "Karaoke night",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "normal",
+     "Winona. Karaoke at the lounge tonight. You'll come."
+    ],
+    [
+     "WINONA",
+     "smug",
+     "Casandra. Still giving orders, I see."
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "Still taking them, I see."
+    ],
+    [
+     "WINONA",
+     "laughing",
+     "I'll bring the coffee. You bring your voice, dear."
+    ]
+   ]
   }
  }
 }
