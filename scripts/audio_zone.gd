@@ -27,6 +27,12 @@ static var _amounts := {}
 
 
 func _ready() -> void:
+	# (Nov 4, Rauel: "Music is priority") On the racing tracks the music is
+	# never muffled: their hush zones do nothing (Battlesville's and Basher
+	# Park's stay as they were; the echo stays everywhere).
+	if kind == "hush" and owner and owner.scene_file_path.begins_with("res://scenes/tracks/"):
+		set_process(false)
+		return
 	collision_layer = 0
 	collision_mask = 1
 	var cs := CollisionShape3D.new()

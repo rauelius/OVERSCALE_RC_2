@@ -142,7 +142,82 @@ const CREDITS := {
 	"boss_thenny": "Music: \"No Cap 2 Brakes\" by Rauel Crespo",
 	"boss_vice_dean": "Music: \"Remote Control\" by Rauel Crespo",
 }
-const BASE_DB := -4.0
+## (Nov 4, Rauel: "Music is priority") was -4: the music sits on top of the
+## effects at 100%; the Settings sliders still change the balance.
+const BASE_DB := 0.0
+## (Nov 4) Every song evened out to TARGET_LUFS (Suno's masters differ by
+## up to 4.6 dB): LUFS is each file's integrated loudness, measured with
+## ffmpeg's ebur128 (re-measure when a song is added:
+##   ffmpeg -nostats -i <file> -filter_complex ebur128 -f null -).
+## The files are untouched; the player's level makes up the difference.
+const TARGET_LUFS := -15.0
+const LUFS := {
+	"aquarium_hell.mp3": -13.8,
+	"basic_little_apocalypse.mp3": -13.0,
+	"beautiful_trade.mp3": -14.4,
+	"better_than_that.mp3": -13.5,
+	"broken_like_were_human.mp3": -14.6,
+	"bury_the_bright_one.mp3": -12.9,
+	"car_orphanage.mp3": -16.1,
+	"clipped_riff.mp3": -16.6,
+	"comfort_is_a_cage.mp3": -13.7,
+	"comfort_leased.mp3": -13.9,
+	"concord_night.mp3": -13.3,
+	"crush_it.mp3": -12.5,
+	"daemons.mp3": -12.6,
+	"dead_man_driving.mp3": -16.8,
+	"dead_to_the_world.mp3": -13.2,
+	"done_just_existing.mp3": -13.0,
+	"dont_look_back_elvis.mp3": -14.8,
+	"edit_to_life.mp3": -13.5,
+	"flower_in_the_wrong_garden.mp3": -13.4,
+	"gold_doesnt_rust.mp3": -14.0,
+	"golden_cages.mp3": -13.9,
+	"good_disasters.mp3": -13.1,
+	"hero_in_a_box.mp3": -13.8,
+	"hero_with_a_body_count.mp3": -13.5,
+	"hold_the_spark.mp3": -13.6,
+	"i_crashed_my_own_memorial.mp3": -13.1,
+	"just_smile_for_the_heathens.mp3": -13.1,
+	"life_on_pause.mp3": -13.2,
+	"no_brakes_basic.mp3": -13.2,
+	"no_cap_2_brakes.mp3": -16.4,
+	"no_chain_came_with_me.mp3": -13.4,
+	"no_rematch.mp3": -16.3,
+	"not_just_the_ride.mp3": -12.5,
+	"off_script_hoedown.mp3": -13.7,
+	"paper_lies.mp3": -13.5,
+	"physics_doesnt_pray.mp3": -13.6,
+	"physics_won.mp3": -13.6,
+	"pinky_finger_genius.mp3": -16.3,
+	"porch_light_war.mp3": -13.4,
+	"psychic_socials.mp3": -12.2,
+	"queen_below.mp3": -15.7,
+	"read_past_commas.mp3": -13.8,
+	"remote_control.mp3": -16.4,
+	"salt_and_honey.mp3": -13.7,
+	"sanctuary_closed.mp3": -12.9,
+	"small_things_hard_lessons.mp3": -13.3,
+	"snap_push.mp3": -13.6,
+	"spark_beyond_the_flesh.mp3": -13.1,
+	"spark_in_the_rain.mp3": -13.0,
+	"spark_with_a_gas_tank.mp3": -13.9,
+	"sparks_for_stars.mp3": -14.0,
+	"such_a_pretty_reason.mp3": -13.4,
+	"teenagers_stink.mp3": -12.9,
+	"the_cabin_has_ears.mp3": -14.4,
+	"the_ghost_story_holds.mp3": -12.9,
+	"the_mask_fits_heavy.mp3": -13.6,
+	"they_didnt_come_with_me.mp3": -14.1,
+	"tidying_the_narrative.mp3": -16.3,
+	"tricks_are_for_kids.mp3": -13.7,
+	"upgraded_kicks.mp3": -13.4,
+	"visible.mp3": -13.5,
+	"want_you_toxic.mp3": -14.5,
+	"where_is_my_head.mp3": -13.5,
+	"you_gotta_believe.mp3": -12.9,
+	"you_had_to_ask.mp3": -16.0,
+}
 const FADE_TIME := 1.2
 
 ## The track that's playing ("menu", "race" or "").
@@ -154,6 +229,7 @@ var _ui: AudioStreamPlayer
 var _ui_move: AudioStream
 var _ui_confirm: AudioStream
 var _duck_tween: Tween
+var _gain := 0.0   # the playing song's evening-out (dB)
 
 
 func _ready() -> void:
@@ -275,15 +351,24 @@ func play_track(name: String) -> void:
 	player.volume_db = -40.0
 	player.play()
 	_fade_tween = create_tween().set_parallel()
-	_fade_tween.tween_property(player, "volume_db", BASE_DB, FADE_TIME)
+	_gain = song_gain(str(TRACKS[name]))
+	_fade_tween.tween_property(player, "volume_db", BASE_DB + _gain, FADE_TIME)
 	if _old.playing:
 		_fade_tween.tween_property(_old, "volume_db", -60.0, FADE_TIME)
 		_fade_tween.chain().tween_callback(_old.stop)
 
 
+## The level that evens out the song at `path` (dB; 0 if not measured).
+static func song_gain(path: String) -> float:
+	var f := path.get_file()
+	if not LUFS.has(f):
+		return 0.0
+	return clampf(TARGET_LUFS - float(LUFS[f]), -6.0, 3.0)
+
+
 ## 0.0 = silent, 1.0 = normal.
 func set_volume(amount: float) -> void:
-	player.volume_db = linear_to_db(maxf(amount, 0.0001)) + BASE_DB
+	player.volume_db = linear_to_db(maxf(amount, 0.0001)) + BASE_DB + _gain
 
 
 ## Lower the music for a moment (e.g. while the crowd roars).
@@ -291,9 +376,9 @@ func duck(seconds: float, amount_db := -8.0) -> void:
 	if _duck_tween:
 		_duck_tween.kill()
 	_duck_tween = create_tween()
-	_duck_tween.tween_property(player, "volume_db", BASE_DB + amount_db, 0.3)
+	_duck_tween.tween_property(player, "volume_db", BASE_DB + _gain + amount_db, 0.3)
 	_duck_tween.tween_interval(seconds)
-	_duck_tween.tween_property(player, "volume_db", BASE_DB, 1.2)
+	_duck_tween.tween_property(player, "volume_db", BASE_DB + _gain, 1.2)
 
 
 ## Give every button under `root` a click when focused and pressed.

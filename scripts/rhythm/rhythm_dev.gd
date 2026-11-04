@@ -409,7 +409,7 @@ func _process(delta: float) -> void:
 	if _preview.playing:
 		_preview_t = _preview.get_playback_position()
 		var into := _preview_t - _preview_from
-		_preview.volume_db = linear_to_db(clampf(minf(into / 0.8, (PREVIEW_LEN - into) / 1.5), 0.001, 1.0))
+		_preview.volume_db = linear_to_db(clampf(minf(into / 0.8, (PREVIEW_LEN - into) / 1.5), 0.001, 1.0)) + RhythmSession.MUSIC.song_gain(_preview.stream.resource_path if _preview.stream else "")
 		if into >= PREVIEW_LEN:
 			_preview.play(_preview_from)
 

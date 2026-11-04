@@ -43,6 +43,8 @@ func _ready() -> void:
 
 func set_stream(stream: AudioStream) -> void:
 	player.stream = stream
+	# (Nov 4) The songs evened out, as everywhere (Music.song_gain).
+	player.volume_db = RhythmSession.MUSIC.song_gain(stream.resource_path) if stream else 0.0
 
 
 func length() -> float:
