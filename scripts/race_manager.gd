@@ -1604,6 +1604,11 @@ func _finish() -> void:
 			hud.show_podium(car.driver_id)
 		if _gp():
 			_gp_record()
+			if StoryRacing.boss_race:
+				# (Nov 5, Rauel: a menu showed after beating the boss that shouldn't.
+				# The story goes on by itself: no results buttons, no pause menu.)
+				hud.no_menus = true
+				return
 		if _multi() or _online():
 			return
 	elif car.driver_id != "":

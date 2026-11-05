@@ -288,11 +288,11 @@ func _leaf_blade(node_name: String, d0: float, d1: float, maxw: float, parent: N
 		_own(mi, parent)
 
 
-func _parked(pos: Vector3, yaw: float, i: int, g: Node) -> void:
+## (Nov 5, Rauel: the lot's box cars become the traffic cars, TrafficLook,
+## like the other tracks' parking lots; drawn together by _parked_cars.)
+func _parked(pos: Vector3, yaw: float, i: int, into: Array) -> void:
 	var c: Color = FUN[i % FUN.size()].darkened(rng.randf_range(0.1, 0.4))
-	var b := Basis(Vector3.UP, yaw)
-	_own(_mi("ParkedBody", _box(Vector3(2.2, 1.0, 4.6)), _mat(c, 0.35, 0.4), Transform3D(b, pos + Vector3(0, 0.7, 0))), g)
-	_own(_mi("ParkedCabin", _box(Vector3(2.0, 0.8, 2.4)), _mat(Color(0.2, 0.24, 0.3), 0.15, 0.4), Transform3D(b, pos + Vector3(0, 1.5, 0) + b * Vector3(0, 0, 0.3))), g)
+	into.append([Transform3D(Basis(Vector3.UP, yaw), pos), c, TrafficLook.CARS[i % TrafficLook.CARS.size()], 4.4])
 
 
 # ---- the building
@@ -351,6 +351,7 @@ func _lot() -> void:
 	var pole := _mat(Color(0.25, 0.26, 0.27), 0.4, 0.6)
 	var lamp := _mat(Color(1.0, 0.97, 0.9), 0.3, 0.0, 1.5)
 	var n := 0
+	var parked: Array = []
 	for row in 2:
 		var rz := 88.0 + row * 18.0
 		var x := -70.0
@@ -362,7 +363,7 @@ func _lot() -> void:
 					if n % 9 == 4:
 						_own(_mi("Accessible", _box(Vector3(2.6, 0.04, 5.0)), blue, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.03, 0))), g)
 					elif rng.randf() < 0.55:
-						_parked(p, 0.0 if f > 0.0 else PI, n, g)
+						_parked(p, 0.0 if f > 0.0 else PI, n, parked)
 					n += 1
 			x += 3.4
 		for ix: float in [-74.0, 30.0, 134.0]:
@@ -372,6 +373,7 @@ func _lot() -> void:
 				_own(_mi("Island", _box(Vector3(3.0, 0.45, 7.0)), island, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.23, 0))), g)
 				_own(_mi("LotPole", _cyl(0.18, 10.0, 0.14, 8), pole, Transform3D(Basis.IDENTITY, p + Vector3(0, 5.0, 0))), g)
 				_own(_mi("LotLamp", _box(Vector3(2.0, 0.3, 1.0)), lamp, Transform3D(Basis.IDENTITY, p + Vector3(0, 10.0, 0))), g)
+	_parked_cars("Parked", parked, g)
 	# Bollards along the storefront, landscaped beds.
 	var yellow := _mat(Color(0.95, 0.8, 0.15), 0.5)
 	for i in 30:

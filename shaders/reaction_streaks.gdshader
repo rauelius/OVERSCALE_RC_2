@@ -13,5 +13,8 @@ void fragment() {
 	float thin = 1.0 - smoothstep(0.0, 0.5, abs(fract(uv.y * rows) - 0.5) * 2.0 - 0.2);
 	float on = step(0.35, hash(id + 13.1));
 	vec3 col = mix(vec3(1.0, 0.45, 0.05), vec3(1.0, 0.85, 0.5), r);
-	COLOR = vec4(col, streak * thin * on * amount);
+	// (Nov 5, Rauel: "just CUT in, not smooth") fade out toward every edge of the rect.
+	float edge = smoothstep(0.0, 0.18, uv.x) * smoothstep(0.0, 0.18, 1.0 - uv.x)
+		* smoothstep(0.0, 0.12, uv.y) * smoothstep(0.0, 0.12, 1.0 - uv.y);
+	COLOR = vec4(col, streak * thin * on * amount * edge);
 }

@@ -562,8 +562,13 @@ func show_finish(total: float, lap_times: Array[float], best_lap: float, best_to
 	_first_button(_finish).grab_focus()
 
 
+## (Nov 5) Set after a story boss race: the story goes on by itself, so the
+## pause menu doesn't open in the moment before it does.
+var no_menus := false
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if _finish.visible or is_instance_valid(_settings_menu) or not visible:
+	if no_menus or _finish.visible or is_instance_valid(_settings_menu) or not visible:
 		return
 	var paused_now := _pause.visible if online else get_tree().paused
 	if event.is_action_pressed("pause") or (paused_now and event.is_action_pressed("ui_cancel")):

@@ -43,7 +43,7 @@ const SPOTS := {
 	"wilson": [1880.0, 1012.0, FRONT, 1],
 	"samantha": [1635.0, 1012.0, FRONT, 1],
 	"eliza": [40.0, 1018.0, 0.49, 2],
-	"thenny": [1500.0, 1018.0, 0.47, 2],
+	"thenny": [1490.0, 1018.0, 0.38, 2],   # (Nov 5, Rauel: "still cartoonishly big"; was 0.47)
 }
 ## The space it may fill, and how wide the base may get.
 var area := Rect2(440, 372, 1150, 488)
