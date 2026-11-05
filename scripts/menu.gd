@@ -23,7 +23,8 @@ var _showcase_tween: Tween
 var _hangout: HangoutCorner
 var _host: Panel
 var _host_pic: TextureRect
-const HOSTS := {"racing": "racing", "battle": "battle", "basher": "basher", "soccar": "wheelball"}
+const HOSTS := {"racing": "racing", "battle": "battle", "basher": "basher", "soccar": "wheelball",
+	"music": "music"}   # (Nov 5: Winona welcomes you; shown once assets/ui/menu/hosts/music.png is in)
 ## (Nov 1, Rauel: big, in the open space under the mode's logo.)
 const HOST_RECT := Rect2(646, 372, 732, 488)
 var _sub_art := ""
@@ -229,9 +230,8 @@ func _main() -> void:
 	# unlocks with its level, RhythmUnlocks). Scenes in scenes/rhythm/.
 	if RhythmUnlocks.mode_open() and ResourceLoader.exists("res://scenes/rhythm/rhythm_dev.tscn"):
 		var mi := _buttons.size()
-		_add("Music Lounge", func():
-			_last_main = mi
-			get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col, true, "music_lounge")
+		# (Nov 5, Rauel) Its own little menu now, like the other modes.
+		_add("Music Lounge", func(): _sub("music", mi), _col, true, "music_lounge")
 	# Experiment Mode (Oct 18, Rauel; was Story Mode, Oct 14): where new
 	# modes are tried before they join the game. For now the open-world
 	# Connecticut map (scenes/openworld/; design/open-world-*). In the Demo
@@ -275,7 +275,7 @@ func _sub(which: String, main_index: int) -> void:
 	_clear()
 	_in_sub = which
 	_open_sub = which
-	_sub_art = {"garage": "", "soccar": "wheelball"}.get(which, which)
+	_sub_art = {"garage": "", "soccar": "wheelball", "music": "music_lounge"}.get(which, which)
 	_show_host(str(HOSTS.get(which, "")))
 	match which:
 		"racing":
@@ -343,6 +343,16 @@ func _sub(which: String, main_index: int) -> void:
 				RaceSetup.mode = "soccar"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+		"music":
+			_sub_title.text = "MUSIC LOUNGE"
+			# (Nov 5, Rauel) Track Select: one song at a time, as before.
+			# Set Up Playlist: up to five songs played in a row.
+			_add("Track Select", func():
+				RhythmSession.set_playlist_mode(false)
+				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
+			_add("Set Up Playlist", func():
+				RhythmSession.set_playlist_mode(true)
+				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
 		"garage":
 			_sub_title.text = "GARAGE"
 			_add("All Cars", func():

@@ -251,6 +251,15 @@ func _retry() -> void:
 	get_tree().reload_current_scene()
 
 
+## (Nov 5) The playlist's song number `i`.
+func _playlist_go(i: int) -> void:
+	clock_stop()
+	RhythmSession.playlist_at = i
+	RhythmSession.song_id = str(RhythmSession.playlist[i])
+	RhythmSession.start_time = 0.0
+	get_tree().reload_current_scene()
+
+
 func _back() -> void:
 	clock_stop()
 	get_tree().change_scene_to_file(RhythmSession.return_scene)
@@ -422,6 +431,18 @@ func _build_results() -> void:
 	p.add_child(buttons)
 	var retry := PRUI.menu_button(buttons, "Play again", 440)
 	retry.pressed.connect(_retry)
+	# (Nov 5, Rauel) A playlist: on to its next song, or round again at the end.
+	var pl := RhythmSession.playlist
+	if RhythmSession.playlist_mode and not pl.is_empty():
+		var at := RhythmSession.playlist_at
+		if at + 1 < pl.size():
+			retry.text = "Next song  (%d / %d)" % [at + 2, pl.size()]
+			retry.pressed.disconnect(_retry)
+			retry.pressed.connect(func(): _playlist_go(at + 1))
+		else:
+			retry.text = "Play the playlist again"
+			retry.pressed.disconnect(_retry)
+			retry.pressed.connect(func(): _playlist_go(0))
 	PRUI.menu_button(buttons, "Back", 440).pressed.connect(_back)
 	_add_menu_sounds(_results_panel)
 	retry.grab_focus()

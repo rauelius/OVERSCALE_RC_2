@@ -51,6 +51,8 @@ var _best_stars: RhythmStars
 var _best_label: Label
 var _play: Button
 var _calibrate: Button
+## (Nov 5) Set Up Playlist: the songs picked so far, under the Add button.
+var _playlist_label: Label
 
 # Preview and the cafe behind.
 var _preview: AudioStreamPlayer
@@ -91,11 +93,15 @@ func _ready() -> void:
 		add_child(bg)
 	_add_shade()
 
-	RhythmSession.lounge_header(self, "PICK A SONG")
+	var pl := RhythmSession.playlist_mode
+	RhythmSession.lounge_header(self, "SET UP A PLAYLIST" if pl else "PICK A SONG")
 	_build_list()
 	_build_panel()
 	var hints := [PRUI.A + ["Play"], ["LB", Color(0.85, 0.85, 0.9), ""], ["RB", Color(0.85, 0.85, 0.9), "Page"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]
-	if RhythmSession.is_dev():
+	if pl:
+		hints = [PRUI.A + ["Add song"], PRUI.X + ["Start playlist"], ["LB", Color(0.85, 0.85, 0.9), ""], ["RB", Color(0.85, 0.85, 0.9), "Page"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.B + ["Remove last song"]]
+		_refresh_playlist()
+	elif RhythmSession.is_dev():
 		hints.insert(3, PRUI.X + ["Charting tool"])
 	PRUI.hint_bar(self, hints)
 
@@ -311,6 +317,13 @@ func _build_panel() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)
+	if RhythmSession.playlist_mode:
+		# (Nov 5) The playlist so far, under the Add button (calibrating stays on Y).
+		row.visible = false
+		_playlist_label = PRUI.label(p, "", 19, "heavy", Color(1, 1, 1, 0.85))
+		_playlist_label.position = Vector2(40, 546)
+		_playlist_label.size = Vector2(694, 84)
+		_playlist_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_calibrate = _small_button(row, "Calibrate timing  (%+d ms)" % int(RhythmSave.offset_ms()), _calibrate_timing)
 	if RhythmSession.is_dev():
 		_small_button(row, "Charting tool", _charting_tool)
@@ -433,9 +446,18 @@ func _start_preview() -> void:
 ## (_input, not _unhandled_input: left / right would otherwise move the
 ## focus first.)
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+	if RhythmSession.playlist_mode and event.is_action_pressed("ui_cancel") and not RhythmSession.playlist.is_empty():
+		# (Nov 5) B takes the last song off the playlist; with none left, back as usual.
+		get_viewport().set_input_as_handled()
+		RhythmSession.playlist.pop_back()
+		_refresh_playlist()
+	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_leave(RhythmSession.BAND_SELECT_SCENE)   # (back to who's playing, Oct 18)
+	elif RhythmSession.playlist_mode and ((event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_X) \
+			or (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_X)):
+		get_viewport().set_input_as_handled()
+		_start_playlist()
 	elif (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in [KEY_Q, KEY_E]) \
 			or (event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]):
 		get_viewport().set_input_as_handled()
@@ -457,12 +479,48 @@ func _input(event: InputEvent) -> void:
 func _start_game() -> void:
 	if _selected == "" or not RhythmUnlocks.playable(_selected):
 		return
+	if RhythmSession.playlist_mode:
+		# (Nov 5) A adds the song; the fifth one starts the playlist.
+		if RhythmSession.playlist.size() < RhythmSession.PLAYLIST_MAX:
+			RhythmSession.playlist.append(_selected)
+		_refresh_playlist()
+		if RhythmSession.playlist.size() >= RhythmSession.PLAYLIST_MAX:
+			_start_playlist()
+		return
 	RhythmSession.song_id = _selected
 	RhythmSession.difficulty = _level
 	RhythmSession.start_time = 0.0
 	RhythmSession.test_chart = null
 	RhythmSession.return_scene = RhythmSession.DEV_SCENE
 	_leave(RhythmSession.GAME_SCENE)
+
+
+## (Nov 5) Plays the playlist from its first song (at the difficulty shown).
+func _start_playlist() -> void:
+	if RhythmSession.playlist.is_empty():
+		Music.play_sfx("deny")
+		return
+	RhythmSession.playlist_at = 0
+	RhythmSession.song_id = str(RhythmSession.playlist[0])
+	RhythmSession.difficulty = _level
+	RhythmSession.start_time = 0.0
+	RhythmSession.test_chart = null
+	RhythmSession.return_scene = RhythmSession.DEV_SCENE
+	_leave(RhythmSession.GAME_SCENE)
+
+
+func _refresh_playlist() -> void:
+	if _playlist_label == null:
+		return
+	var n := RhythmSession.playlist.size()
+	_play.text = "Add to playlist  (%d / %d)" % [n, RhythmSession.PLAYLIST_MAX]
+	if n == 0:
+		_playlist_label.text = "Pick up to %d songs. They play in a row." % RhythmSession.PLAYLIST_MAX
+		return
+	var names := []
+	for i in n:
+		names.append("%d. %s" % [i + 1, RhythmSession.title(str(RhythmSession.playlist[i]))])
+	_playlist_label.text = "   ".join(names)
 
 
 func _calibrate_timing() -> void:

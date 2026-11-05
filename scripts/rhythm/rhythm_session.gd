@@ -38,6 +38,13 @@ static var return_scene := DEV_SCENE
 static var lead_id := ""
 ## Easy, normal or hard (RhythmDifficulty).
 static var difficulty := "normal"
+## (Nov 5, Rauel) Set Up Playlist: up to PLAYLIST_MAX songs played in a row.
+## The song list builds `playlist`; the game plays playlist[playlist_at] and
+## offers the next one on its results.
+const PLAYLIST_MAX := 5
+static var playlist_mode := false
+static var playlist: Array = []
+static var playlist_at := 0
 ## Scenes the menu loaded in the background, kept so the play screen finds
 ## them already loaded (path -> PackedScene; only the latest is kept).
 static var preloaded := {}
@@ -120,3 +127,17 @@ static func lounge_header(parent: Control, subtitle: String) -> void:
 	else:
 		PRUI.label(parent, "MUSIC LOUNGE", 64, "display", Color.WHITE).position = Vector2(60, 28)
 		PRUI.label(parent, subtitle, 22, "heavy", PRUI.ORANGE).position = Vector2(64, 104)
+
+
+static func set_playlist_mode(on: bool) -> void:
+	playlist_mode = on
+	playlist = []
+	playlist_at = 0
+
+
+## Back to the Music Lounge's own menu on the main menu.
+static func to_lounge_menu(tree: SceneTree) -> void:
+	var mm = load("res://scripts/menu.gd")
+	mm.set("_open_sub", "music")
+	mm.set("back_to_sub", true)
+	tree.change_scene_to_file(MAIN_MENU)
