@@ -43,6 +43,8 @@ const SIGNATURE := {
 	"wilson": {"boost_drain_rate": 0.85},        # boost efficiency
 	"noah": {"mass": 1.2},                       # contact stability
 	"winona": {"drift_charge_rate": 1.12},       # chains drifts into boosts (Nov 3)
+	"mr_e": {"pad_boost_meter": 1.3},            # boost pads charge more (Nov 5)
+	"grey": {"spin_time": 0.8},                  # steady under hits: shorter spins, keeps more speed (Nov 5)
 }
 
 

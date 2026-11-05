@@ -226,3 +226,10 @@ Rauel (Oct 27): the brand look-alikes (the livery, the coffee cup, three real-ca
 ## Winona White's car, the Brew Bruiser (Nov 3, 2026)
 
 Made by Rauel with Tripo AI (AI-made, Steam AI disclosure); original in Assets3 `overscale-rc/refs/new-cast-nov3/winona/brew_bruiser.glb`. Made game-ready by `tools/cars/tripo_car.py ... paint=0.25,0.6,0.58 hubs=-0.33,0.29,0.06` (`winona.glb`, class medium, paint #407a75 teal). Its skirt hides the wheel arches, so the hubs were placed by hand (the new `hubs=` option) instead of found. Note: the "Summers Brew" sign reads backwards on the right side (Tripo's texture is shared by both sides).
+
+## Mr. E's Rob-E RC and Grey Elwin's StiltPlays (Nov 5, 2026)
+
+Made by Rauel with Tripo AI (AI-made, Steam AI disclosure); originals in Assets3 `overscale-rc/refs/new-cast-nov5/mr_e/rob_e_rc.glb` and `grey/stiltplays.glb`. Made game-ready by `tools/cars/tripo_car.py`:
+- `mr_e.glb`: `paint=0.82,0.79,0.72 hubs=-0.29,0.24,0.13` (class heavy, paint bake #f7f8f8).
+- `grey.glb`: `paint=0.85,0.06,0.05 hubs=-0.30,0.25,0.10` (class light, paint bake #d7060b).
+The hubs were placed by hand from side views (only one arch was found on Rob-E; the pickup's moulded wheels confused the finder), and with hubs by hand the car is no longer tilted by a pitch measured between wrong arches.

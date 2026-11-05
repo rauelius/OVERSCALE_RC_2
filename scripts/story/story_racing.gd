@@ -75,6 +75,7 @@ const SPEAKERS := {
 	"ST. GERMAIN": "saint_germain", "T-HENNY": "thenny", "TABITHA": "tabitha", "TYRONE": "tyrone",
 	"VICE DEAN": "vice_dean", "VINCENZO": "vincenzo", "WILSON": "wilson",
 	"WINONA": "winona",   # (Nov 3: a driver now, with her reaction art)
+	"MR. E": "mr_e", "GREY": "grey",   # (Nov 5: drivers now)
 	# (BattlesVille) Shen's dark side: Shen's face, tinted as in the tour.
 	"LORD SHEN": "shen",
 }
@@ -373,17 +374,33 @@ static func _boss_beaten(c: int) -> void:
 		write()
 		_demo_end()
 		return
+	# (Nov 5, Rauel) Mr. E joins when Casandra is beaten (the Contender Cup).
+	if boss == "casandra":
+		_join("mr_e", "Mr. E and the Rob-E RC join the race.")
 	if int(r.cup) >= BOSSES.size():
 		for s in ending_of(driver):
 			queue.append({"scene": s})
 		r.done = true
 		queue.append({"card": "STORY COMPLETE", "sub": "%s won all five cups. Thanks for playing!" % _name(driver)})
+		# (Nov 5, Rauel) Grey joins when Vincenzo's story is finished.
+		if driver == "vincenzo":
+			_join("grey", "Grey Elwin and the StiltPlays join the race.")
 		then = "menu"
 	else:
 		queue.append(_cup_card(int(r.cup)))
 		then = "cup"
 	write()
 	_show()
+
+
+## Unlocks driver `id` (saved) and, the first time, adds its card.
+static func _join(id: String, sub: String) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(Roster.UNLOCKS)
+	var had := bool(cfg.get_value("drivers", id, false))
+	Roster.unlock(id)
+	if not had:
+		queue.append({"card": "%s UNLOCKED" % _name(id).to_upper(), "sub": sub})
 
 
 ## Leaves the story for the Racing menu.

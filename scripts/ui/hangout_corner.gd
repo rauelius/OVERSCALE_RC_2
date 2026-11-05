@@ -23,6 +23,7 @@ const BOX := {
 	"eliza": [46, 166, 995, 1471], "thenny": [83, 112, 955, 1536], "vice_dean": [202, 7, 805, 1530],
 	"lucius_jozi": [148, 17, 928, 1532], "saint_germain": [225, 19, 788, 1518],
 	"winona": [229, 11, 782, 1516],
+	"mr_e": [193, 8, 796, 1531], "grey": [284, 16, 719, 1520],   # (Nov 5)
 }
 ## Sizes: a standing cut-out's head matches the couch group's at FRONT;
 ## the back row is a step further away.
@@ -36,8 +37,10 @@ const SPOTS := {
 	"casandra": [400.0, 860.0, BACK, 0],
 	"shen": [1195.0, 870.0, BACK, 0],
 	"snakes": [1420.0, 865.0, BACK, 0],
+	"mr_e": [-605.0, 1012.0, FRONT, 1],   # (Nov 5: outermost on the left)
 	"vice_dean": [-350.0, 1012.0, FRONT, 1],
 	"saint_germain": [-95.0, 1012.0, FRONT, 1],
+	"grey": [2670.0, 1012.0, FRONT, 1],   # (Nov 5: outermost on the right)
 	"winona": [2410.0, 1012.0, FRONT, 1],   # (Nov 4: outermost on the right)
 	"lucius_jozi": [2150.0, 1012.0, FRONT, 1],
 	"wilson": [1880.0, 1012.0, FRONT, 1],

@@ -60,6 +60,10 @@ const CARS := [
 	# (Nov 3) Winona White's coffee van, the Brew Bruiser (medium, Rauel; its
 	# skirt hides the arches, so tripo_car.py took the hubs by hand).
 	{"id": "winona_car", "name": "Brew Bruiser", "model": "res://assets/models/vehicles/winona.glb", "paint": Color(0.2510, 0.4784, 0.4588), "paints": [Color(0.2510, 0.4784, 0.4588), Color(0.100, 0.100, 0.110), Color(0.850, 0.850, 0.820)], "class": "medium", "kind": "car", "new_cast": true},
+	# (Nov 5) Mr. E's Rob-E RC (heavy) and Grey's StiltPlays (light), from
+	# Tripo; tripo_car.py with the hubs placed by hand (hubs=).
+	{"id": "mr_e_car", "name": "Rob-E RC", "model": "res://assets/models/vehicles/mr_e.glb", "paint": Color(0.9686, 0.9725, 0.9725), "paints": [Color(0.9686, 0.9725, 0.9725), Color(0.15, 0.3, 0.7), Color(0.100, 0.100, 0.110)], "class": "heavy", "kind": "car", "new_cast": true},
+	{"id": "grey_car", "name": "StiltPlays", "model": "res://assets/models/vehicles/grey.glb", "paint": Color(0.8431, 0.0235, 0.0431), "paints": [Color(0.8431, 0.0235, 0.0431), Color(0.45, 0.46, 0.48), Color(0.100, 0.100, 0.110)], "class": "light", "kind": "car", "new_cast": true},
 	# The classics (retired Oct 10 with the old roster: kept as bonus / DLC).
 ]
 const FILE := "user://settings.cfg"

@@ -25,6 +25,8 @@ NAMES = {
     "saint_germain": ["ST. GERMAIN"],
     "vice_dean": ["VICE DEAN", "STARMER"],
     "winona": ["WINONA", "WHITE"],
+    "mr_e": ["MR. E"],
+    "grey": ["GREY", "ELWIN"],
 }
 
 

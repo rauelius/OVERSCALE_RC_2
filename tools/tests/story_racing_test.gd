@@ -48,6 +48,8 @@ func _initialize() -> void:
 				missing.append("%s (speaker %s)" % [id, who])
 	_ok(all.size() == 87 and missing.is_empty(), "87 scenes (Nov 4: + 10 won / lost, + Winona's 4), each with a picture, lines and known speakers (missing: %s)" % [missing])
 	for d in Roster.ALL:
+		if str(d.id) in ["mr_e", "grey"]:
+			continue   # (Nov 5: their story scenes come from the story session first)
 		if not StoryRacing.ending_of(str(d.id)).size() > 0:
 			missing.append("ending " + str(d.id))
 	_ok(missing.is_empty(), "every driver has an ending")
@@ -164,6 +166,8 @@ func _process(_d: float) -> bool:
 				for b in ["samantha", "olivia", "casandra", "wilson", "snakes"]:
 					all5 = all5 and Roster.is_available(b)
 				_ok(all5 and bool(StoryRacing.run().done), "all five bosses unlocked; the run is done")
+				# (Nov 5) Mr. E joins with Casandra beaten; Grey only after Vincenzo's story.
+				_ok(Roster.is_available("mr_e") and not Roster.is_available("grey"), "Mr. E unlocked by beating Casandra; Grey still locked (Chase's story)")
 				step = 9
 				wait = 0
 		9:

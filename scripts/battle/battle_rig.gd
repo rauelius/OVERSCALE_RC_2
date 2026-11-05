@@ -40,6 +40,7 @@ const BUILD := {
 	"thenny": [0.8, 0.96, 1.3], "eliza": [0.6, 0.88, 1.6], "shen": [1.05, 1.04, 0.9],
 	"lucius_jozi": [0.85, 0.99, 1.15], "saint_germain": [0.75, 1.08, 1.2], "vice_dean": [0.95, 1.0, 1.0],
 	"winona": [0.95, 1.0, 1.0],   # (Nov 3: medium, like her car)
+	"mr_e": [0.8, 0.96, 1.3], "grey": [1.2, 1.06, 0.85],   # (Nov 5: heavy and light, like their cars)
 }
 
 var car: RCCar

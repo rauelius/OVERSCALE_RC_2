@@ -105,6 +105,17 @@ const ALL := [
 		"control": 7, "drift": 8, "boost": 7, "speed": 6, "bias": "Chains drifts into boosts",
 		"blurb": "Owner of Summers Brew. Warm, bright and quietly in charge: the water's always hot before you arrive, and she drifts like she's keeping time.",
 		"cars": ["winona_car"], "locked": true, "stand_in": "tabitha", "unlock": "Win the Wheel-Ball story, then get 5 stars on any Music Lounge song"},
+	# (Nov 5, Rauel) Mr. E and Grey Elwin. Stats, archetypes, traits, cars and
+	# unlocks: Rauel's; skill and blurbs: Claude's drafts. Until their pixel
+	# sprites exist the race screens (and their specials) use the stand-ins'.
+	{"id": "mr_e", "first": "", "last": "Mr. E", "archetype": "Inventor / Speed", "skill": "Advanced",
+		"control": 6, "drift": 6, "boost": 8, "speed": 8, "bias": "Boost pads charge more",
+		"blurb": "Casandra's tech genius. He swapped most of himself for machinery, built Rob-E in an afternoon, and rates the universe two out of ten. Bing Bang Wahzoom.",
+		"cars": ["mr_e_car"], "locked": true, "stand_in": "olivia", "unlock": "Beat Casandra in the Racing story (Contender Cup)"},
+	{"id": "grey", "first": "Grey", "last": "Elwin", "archetype": "Precise / Support", "skill": "Intermediate",
+		"control": 8, "drift": 7, "boost": 6, "speed": 6, "bias": "Steady under hits",
+		"blurb": "Vincenzo's assistant, and the closest thing he has to a conscience. Calm, observant, and says less than he knows. His review of most things: pretty good.",
+		"cars": ["grey_car"], "locked": true, "stand_in": "vincenzo", "unlock": "Finish Vincenzo's Racing story"},
 ]
 
 ## The drivers in the game now: everyone not locked, plus the locked ones

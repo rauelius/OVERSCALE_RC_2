@@ -167,7 +167,9 @@ def main():
     zc, prof = profile(w, hw)
     ar = arches(zc, prof)
     pitch = 0.0
-    if len(ar) == 2:
+    # (Nov 5) With hubs= by hand the arches weren't trusted, so neither is
+    # a pitch measured between them (Grey's pickup came out tipped 4 degrees).
+    if len(ar) == 2 and "hubs" not in args:
         mid = (zc > ar[0][1] + 0.03) & (zc < ar[1][0] - 0.03) & ~np.isnan(prof)
         if mid.sum() >= 4:
             slope = np.polyfit(zc[mid], prof[mid], 1)[0]
