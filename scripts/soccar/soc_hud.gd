@@ -258,7 +258,12 @@ func set_face(id: String) -> void:
 ## while fireworks burst off its edges, then blows up and fades. A little
 ## see-through, so the play behind still shows. Returns false without art.
 func celebrate(id: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
-	var p := GOAL_ART % id
+	return celebrate_art(GOAL_ART % id, seconds, from)
+
+
+## (Nov 5) The same with any picture (the story's other teams celebrating
+## together, SocStory.team_art).
+func celebrate_art(p: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
 	if _celebrate == null or not ResourceLoader.exists(p):
 		return false
 	var vp := Vector2(1600, 900)

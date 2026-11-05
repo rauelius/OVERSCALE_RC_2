@@ -117,6 +117,18 @@ func _process(_d: float) -> bool:
 				var cel: TextureRect = m.hud._celebrate
 				_ok(cel.visible and cel.texture and cel.texture.resource_path.ends_with("goal/chase.png") and cel.modulate.a > 0.3 and cel.modulate.a < 0.9, "GOAL: Chase's celebration pops up, see-through (%.2f)" % cel.modulate.a)
 				_ok(not m.goals_log.is_empty() and str(m.goals_log[-1][1]) == "chase", "the goal is Chase's")
+				# (Nov 5) Five goals up in the story: the other team forfeits. Their goal picture's name.
+				var was: bool = SocStory.active
+				var sc: Array = m.score.duplicate()
+				SocStory.active = true
+				m.score = [5, 0]
+				var five := m._forfeit_due()
+				m.score = [5, 1]
+				var four := m._forfeit_due()
+				SocStory.active = was
+				m.score = sc
+				_ok(five and not four, "story: 5 goals up, the other team forfeits; 4 up, play on")
+				_ok(SocStory.team_art(0).ends_with("goal/teams/the_hr_express.png") and SocStory.team_art(3).ends_with("goal/teams/olivia_and_her_mini_mes.png"), "each story team's goal picture has its name (%s)" % SocStory.team_art(3))
 			if wait == 60 * 4:
 				_ok(not _mgr().hud._celebrate.visible, "then it blows up and goes")
 				RaceSetup.mode = "wb_story"
@@ -196,7 +208,7 @@ func _process(_d: float) -> bool:
 		11:
 			if _player() and wait > 5:
 				var labels := SocStory.queue.map(func(x): return str(x.get("scene", x.get("card", ""))))
-				_ok(labels.slice(0, 3) == ["OLIVIA UNLOCKED", "REGIONALS", "wb_cresponia"], "then OLIVIA UNLOCKED, REGIONALS, the Crespos (%s)" % [labels])
+				_ok(labels.slice(0, 4) == ["wb_middletown_won", "OLIVIA UNLOCKED", "REGIONALS", "wb_cresponia"], "then Olivia's won scene (Nov 4), OLIVIA UNLOCKED, REGIONALS, the Crespos (%s)" % [labels])
 				SocStory.run().match = 11
 				SocStory.start_match()
 				step = 12
@@ -222,7 +234,7 @@ func _process(_d: float) -> bool:
 		14:
 			if _player() and wait > 5:
 				var labels := SocStory.queue.map(func(x): return str(x.get("scene", x.get("card", ""))))
-				_ok(labels == ["LUCIUS & JOZI UNLOCKED", "wb_ending", "STORY COMPLETE"] and bool(SocStory.run().done) and SocStory.progress_text("chase") == "STORY DONE", "then LUCIUS & JOZI UNLOCKED, the ending, STORY COMPLETE (%s)" % [labels])
+				_ok(labels == ["wb_east_haven_won", "LUCIUS & JOZI UNLOCKED", "wb_ending", "STORY COMPLETE"] and bool(SocStory.run().done) and SocStory.progress_text("chase") == "STORY DONE", "then their won scene (Nov 4), LUCIUS & JOZI UNLOCKED, the ending, STORY COMPLETE (%s)" % [labels])
 				# Coming back to a story under way.
 				SocStory._save = {"runs": {"noah": {"open_seen": true, "match": 5, "done": false, "mates": ["chase", "amelia"]}}}
 				SocStory.begin("noah")

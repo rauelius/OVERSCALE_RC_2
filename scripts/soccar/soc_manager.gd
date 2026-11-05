@@ -363,7 +363,10 @@ func _physics_process(delta: float) -> void:
 				if c != victory_car:
 					c.controls_enabled = false
 			if _t <= 0.0:
-				if overtime or (zero_ball and score[0] != score[1]):
+				if _forfeit_due():
+					forfeited = SocStory._title_case(str(SocStory.MATCHES[SocStory.current()].team))
+					_end_match()
+				elif overtime or (zero_ball and score[0] != score[1]):
 					_end_match()
 				elif zero_ball:
 					_start_overtime()
@@ -596,6 +599,15 @@ func _start_overtime() -> void:
 	_kickoff()
 
 
+## (Nov 5, Rauel) Story Mode: five goals up and the other team forfeits.
+const FORFEIT_LEAD := 5
+var forfeited := ""   # (the team that gave up)
+
+
+func _forfeit_due() -> bool:
+	return SocStory.active and not practice and not _autoplay and score[0] - score[1] >= FORFEIT_LEAD
+
+
 ## A goal for `team` worth `points` (1, or 3 in the mouth above).
 func _goal(team: int, points := 1) -> void:
 	state = "goal"
@@ -618,8 +630,12 @@ func _goal(team: int, points := 1) -> void:
 	if points > 1:
 		sub = ("%s  ·  +%d" % [sub, points]) if sub != "" else "+%d" % points
 	hud.message("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
-	# (Nov 1) The scorer celebrating, and your face.
-	if scorer:
+	# (Nov 1) The scorer celebrating, and your face. (Nov 5) In the story,
+	# the other team's goal: all three of them in one picture, once it's in.
+	var team_pic := SocStory.team_art(SocStory.current()) if SocStory.active and not practice and human and team != int(teams.get(human, 0)) else ""
+	if team_pic != "" and ResourceLoader.exists(team_pic):
+		hud.celebrate_art(team_pic, 2.6)
+	elif scorer:
 		# (Out of the goal: where the ball went in, on screen.)
 		var from := Vector2(-1, -1)
 		var cam := get_viewport().get_camera_3d()
@@ -827,7 +843,10 @@ func _end_match() -> void:
 	var s := PRUI.label(p, "%d  -  %d" % [score[0], score[1]], 90, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	s.size = Vector2(600, 110)
 	s.position = Vector2(0, 130)
-	var sub := PRUI.label(p, ("after overtime" if overtime else "full time") + "  ·  " + arena_name, 26, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	var how := "after overtime" if overtime else "full time"
+	if forfeited != "":
+		how = "%s forfeits" % forfeited
+	var sub := PRUI.label(p, how + "  ·  " + arena_name, 26, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	sub.size = Vector2(600, 40)
 	sub.position = Vector2(0, 250)
 	var row := HBoxContainer.new()
@@ -923,3 +942,4 @@ func _play(sound: String, db := 0.0) -> void:
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+

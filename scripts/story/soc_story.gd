@@ -263,6 +263,25 @@ static func team_picked(ids: Array) -> void:
 
 
 ## The teams for match `n`: {"blue": [your two], "orange": [three]}.
+## (Nov 5, Rauel) When the other team scores in the story, all three of
+## them celebrate in one picture, if it's in: assets/ui/soccar/goal/teams/
+## <the team's name, lower case, words joined by _>.png (e.g.
+## the_hr_express.png). Until then the scorer's own picture, as before.
+static func team_art(n: int) -> String:
+	var name := str(MATCHES[clampi(n, 0, MATCHES.size() - 1)].team).to_lower()
+	var slug := ""
+	for ch in name:
+		slug += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
+	while slug.contains("__"):
+		slug = slug.replace("__", "_")
+	return "res://assets/ui/soccar/goal/teams/%s.png" % slug.strip_edges().trim_prefix("_").trim_suffix("_")
+
+
+## The match being played (its index in MATCHES).
+static func current() -> int:
+	return clampi(int(run().match), 0, MATCHES.size() - 1)
+
+
 static func lineup_for(n: int) -> Dictionary:
 	var m: Dictionary = MATCHES[n]
 	var blue: Array = []
