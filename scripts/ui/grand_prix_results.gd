@@ -61,6 +61,15 @@ func _ready() -> void:
 		if pic.set_driver(wid):
 			pic.play_then("victory", "victory_dance")
 		caption.text = "CHAMPION: " + (GrandPrix.display_name(winner).to_upper() if winner != "you" else "YOU!")
+		# (Nov 5, Rauel) Won with Casandra or Vincenzo: their secret driver joins.
+		if GrandPrix.is_human(winner):
+			var joined := Roster.cup_won(wid)
+			if joined != "":
+				var jd := Roster.driver(joined)
+				var jn := (str(jd.first) + " " + str(jd.last)).strip_edges().to_upper()
+				var j := PRUI.label(self, "SECRET DRIVER UNLOCKED: " + jn, 26, "display", Color(1.0, 0.82, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
+				j.position = Vector2(40, 796)
+				j.size = Vector2(520, 40)
 
 	# Right: the table.
 	var p := PRUI.panel(self, Rect2(620, 150, 900, 600), Color(0.04, 0.04, 0.05, 0.85), Color(1, 1, 1, 0.1))

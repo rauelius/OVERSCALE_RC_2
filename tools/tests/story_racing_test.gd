@@ -166,8 +166,9 @@ func _process(_d: float) -> bool:
 				for b in ["samantha", "olivia", "casandra", "wilson", "snakes"]:
 					all5 = all5 and Roster.is_available(b)
 				_ok(all5 and bool(StoryRacing.run().done), "all five bosses unlocked; the run is done")
-				# (Nov 5) Mr. E joins with Casandra beaten; Grey only after Vincenzo's story.
-				_ok(Roster.is_available("mr_e") and not Roster.is_available("grey"), "Mr. E unlocked by beating Casandra; Grey still locked (Chase's story)")
+				# (Nov 5) The secret drivers join only for cups won with Casandra or Vincenzo.
+				_ok(not Roster.is_available("mr_e") and not Roster.is_available("grey"), "Chase's cups don't unlock the secret drivers")
+				_ok(Roster.cup_won("chase") == "" and Roster.cup_won("casandra") == "mr_e" and Roster.is_available("mr_e") and Roster.cup_won("casandra") == "" and Roster.cup_won("vincenzo") == "grey", "a cup won with Casandra: Mr. E joins (once); with Vincenzo: Grey")
 				step = 9
 				wait = 0
 		9:

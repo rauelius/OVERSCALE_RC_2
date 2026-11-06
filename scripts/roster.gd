@@ -105,17 +105,18 @@ const ALL := [
 		"control": 7, "drift": 8, "boost": 7, "speed": 6, "bias": "Chains drifts into boosts",
 		"blurb": "Owner of Summers Brew. Warm, bright and quietly in charge: the water's always hot before you arrive, and she drifts like she's keeping time.",
 		"cars": ["winona_car"], "locked": true, "stand_in": "tabitha", "unlock": "Win the Wheel-Ball story, then get 5 stars on any Music Lounge song"},
-	# (Nov 5, Rauel) Mr. E and Grey Elwin. Stats, archetypes, traits, cars and
+	# (Nov 5, Rauel) Mr. E and Grey Elwin, secret drivers (never named
+	# before they join): see SECRET_UNLOCKS. Stats, archetypes, traits, cars and
 	# unlocks: Rauel's; skill and blurbs: Claude's drafts. Until their pixel
 	# sprites exist the race screens (and their specials) use the stand-ins'.
 	{"id": "mr_e", "first": "", "last": "Mr. E", "archetype": "Inventor / Speed", "skill": "Advanced",
 		"control": 6, "drift": 6, "boost": 8, "speed": 8, "bias": "Boost pads charge more",
 		"blurb": "Casandra's tech genius. He swapped most of himself for machinery, built Rob-E in an afternoon, and rates the universe two out of ten. Bing Bang Wahzoom.",
-		"cars": ["mr_e_car"], "locked": true, "stand_in": "olivia", "unlock": "Beat Casandra in the Racing story (Contender Cup)"},
+		"cars": ["mr_e_car"], "locked": true, "stand_in": "olivia", "secret": true},
 	{"id": "grey", "first": "Grey", "last": "Elwin", "archetype": "Precise / Support", "skill": "Intermediate",
 		"control": 8, "drift": 7, "boost": 6, "speed": 6, "bias": "Steady under hits",
 		"blurb": "Vincenzo's assistant, and the closest thing he has to a conscience. Calm, observant, and says less than he knows. His review of most things: pretty good.",
-		"cars": ["grey_car"], "locked": true, "stand_in": "vincenzo", "unlock": "Finish Vincenzo's Racing story"},
+		"cars": ["grey_car"], "locked": true, "stand_in": "vincenzo", "secret": true},
 ]
 
 ## The drivers in the game now: everyone not locked, plus the locked ones
@@ -136,6 +137,25 @@ static func _available() -> Array:
 		if not bool(d.get("locked", false)) or Edition.is_dev() or saved:
 			out.append(d)
 	return out
+
+
+## (Nov 5, Rauel) Secret drivers: win any cup (a Grand Prix, or a Racing
+## story cup) with the driver on the left and the one on the right joins.
+const SECRET_UNLOCKS := {"casandra": "mr_e", "vincenzo": "grey"}
+
+
+## A cup won with `driver_id`: unlocks their secret driver. Returns who
+## joined just now ("" if no one, or already unlocked).
+static func cup_won(driver_id: String) -> String:
+	var who := str(SECRET_UNLOCKS.get(driver_id, ""))
+	if who == "" or Edition.is_demo():
+		return ""
+	var cfg := ConfigFile.new()
+	cfg.load(UNLOCKS)
+	if bool(cfg.get_value("drivers", who, false)):
+		return ""
+	unlock(who)
+	return who
 
 
 ## Unlocks a locked driver for good (saved), and adds them to DRIVERS.
