@@ -714,7 +714,7 @@ func _pause_menu() -> void:
 		# the levels already won).
 		select_text = "Quit the story"
 		select_scene = "res://scenes/menu.tscn"
-		MainMenu.back_to_sub = true
+		load("res://scripts/menu.gd").set("back_to_sub", true)   # (Nov 6: loaded when needed, so this script doesn't need the menu to compile: the Demo build check)
 	var m := ModePause.open(self, "Restart the level" if tour else "Restart the round", select_text, select_scene, [["Back on your wheels", func():
 		for c in get_tree().get_nodes_in_group("human_cars"):
 			var rig: Node = (c as RCCar).battle

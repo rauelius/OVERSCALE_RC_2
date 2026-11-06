@@ -925,7 +925,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _pause_menu() -> void:
 	var story := SocStory.active and not practice
 	if story:
-		MainMenu.back_to_sub = true   # (Nov 1: out of the story, to the Wheel-Ball menu)
+		load("res://scripts/menu.gd").set("back_to_sub", true)   # (Nov 6: loaded when needed, so this script doesn't need the menu to compile: the Demo build check)   # (Nov 1: out of the story, to the Wheel-Ball menu)
 	var m := ModePause.open(self, "Restart the match", "Quit the story" if story else "WheelBall", "res://scenes/menu.tscn" if story else "res://scenes/soccar_select.tscn")
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)

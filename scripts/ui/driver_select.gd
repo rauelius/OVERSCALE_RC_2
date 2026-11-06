@@ -371,7 +371,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "soccar" and RaceSetup.mode != "battle_tour" and RaceSetup.mode != "story" and RaceSetup.mode != "battle_story" and RaceSetup.mode != "wb_story" and (Players.multi() or Input.get_connected_joypads().size() > 0):
 			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 		else:
-			MainMenu.back_to_sub = true   # (Oct 29: back to the mode's list)
+			load("res://scripts/menu.gd").set("back_to_sub", true)   # (Nov 6: loaded when needed, so this script doesn't need the menu to compile: the Demo build check)   # (Oct 29: back to the mode's list)
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 

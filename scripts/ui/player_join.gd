@@ -106,7 +106,7 @@ func _input(event: InputEvent) -> void:
 	if slot == 0:
 		if b:
 			Players.solo()
-			MainMenu.back_to_sub = true   # (Oct 29: back to the mode's list)
+			load("res://scripts/menu.gd").set("back_to_sub", true)   # (Nov 6: loaded when needed, so this script doesn't need the menu to compile: the Demo build check)   # (Oct 29: back to the mode's list)
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 		elif start or (a and Players.slots.size() == 1):
 			_go()
