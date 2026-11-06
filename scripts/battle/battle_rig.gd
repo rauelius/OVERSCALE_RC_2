@@ -118,6 +118,8 @@ var invincible_left := 0.0
 ## top speed `slow_by` lower (0.7 = 70%) for `slow_left` more seconds.
 var slow_left := 0.0
 var slow_by := 0.0
+## (Nov 5) Steering reversed (T-Henny's RIZZ-QUIZ) for this many more seconds.
+var confused_left := 0.0
 ## Shots this car fires home in while this runs, and hit this much harder.
 var homing_left := 0.0
 var shot_damage_mul := 1.0
@@ -577,6 +579,18 @@ func slow(by: float, seconds: float, from: Node = null) -> bool:
 	return true
 
 
+## (Nov 5) Steering reversed for `seconds` (T-Henny's RIZZ-QUIZ). Not while
+## invincible or just back in. True if it took.
+func confuse(seconds: float, from: Node = null) -> bool:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+		return false
+	if from != null and from != car and is_instance_valid(from) and not BattleFX.is_enemy(from, car):
+		return false
+	confused_left = maxf(confused_left, seconds)
+	car.steer_reversed = true
+	return true
+
+
 ## (Nov 5, Grey's GREY STILL PLAYS) Boost meter empty, no missiles or
 ## rockets left (mines kept), and the machine gun overheated. Not while
 ## invincible or just back in. True if it took.
@@ -665,6 +679,11 @@ func _update_status(delta: float) -> void:
 	else:
 		stun_immune_left = maxf(stun_immune_left - delta, 0.0)
 	invincible_left = maxf(invincible_left - delta, 0.0)
+	if confused_left > 0.0:
+		confused_left -= delta
+		if confused_left <= 0.0:
+			confused_left = 0.0
+			car.steer_reversed = false
 	if slow_left > 0.0:
 		slow_left -= delta
 		if stun_kind == "":
@@ -725,6 +744,8 @@ func _clear_effects() -> void:
 	invincible_left = 0.0
 	slow_left = 0.0
 	slow_by = 0.0
+	confused_left = 0.0
+	car.steer_reversed = false
 	homing_left = 0.0
 	shot_damage_mul = 1.0
 	giant_left = 0.0

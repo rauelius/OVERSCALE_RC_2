@@ -984,7 +984,16 @@ func _strength(action: String) -> float:
 	return Input.get_action_strength(input_prefix + action) if controls_enabled else 0.0
 
 
+## (Nov 5, T-Henny's RIZZ-QUIZ in Battlesville) Left steers right and right
+## steers left while this is on. Off everywhere else.
+var steer_reversed := false
+
+
 func _axis(negative: String, positive: String) -> float:
+	if steer_reversed and (negative == "steer_right" or negative == "steer_left"):
+		var sw := negative
+		negative = positive
+		positive = sw
 	if blocked_actions.has(negative) or blocked_actions.has(positive):
 		return _strength(positive) - _strength(negative)
 	if bot:

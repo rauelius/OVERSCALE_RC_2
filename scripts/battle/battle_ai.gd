@@ -545,6 +545,14 @@ func _special_ready(d: float, dot: float, sees: bool) -> bool:
 			return d < 25.0   # (missiles out all round)
 		"grey":
 			return d < 24.0   # (the drain, 30 m round him)
+		"thenny":
+			return d < 18.0   # (the notes reach 24 m)
+		"eliza":
+			return d < 12.0   # (the coffee wave, 16 m)
+		"shen":
+			return d < 20.0   # (the strings reach 25 m)
+		"lucius_jozi":
+			return d < 10.0   # (the Crespos circle close)
 		"anthony":
 			return d < 15.0   # (spike rain, 20 m round him)
 		"snakes":

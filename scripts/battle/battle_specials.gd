@@ -35,12 +35,23 @@ extends RefCounted
 ##   Mr. E       NEED NOT APPLY  12 missiles out in a circle round him
 ##   Grey        GREY STILL PLAYS a huge wave (30 m): everyone's boost,
 ##                               missiles and rockets gone, guns overheated
+##   T-Henny     RIZZ-QUIZ       music notes spread out 24 m: steering
+##                               reversed for 6 s
+##   Eliza       COFFEE-TIME     a wave of boiling coffee (16 m): 50 damage
+##   Shen        PUPPET MASTER   red strings on up to 3 enemies in 25 m:
+##                               dragged behind him for 5 s, 5 damage a second
+##   Lucius & Jozi CRESPOVILLE BLESSING  three glowing Crespos (pink,
+##                               red/blue, green) circle the car for 10 s; one
+##                               touched latches on and blows up 1.5 s later
+##                               for 30 damage
 ## Drivers without their own yet use their stand-in's (Roster.specials_of).
 ## Plain numbers are starting values for playtests.
 
 const NAMES := {
 	"saint_germain": "RESONANCE", "vice_dean": "JAM SESSION", "winona": "DON'T BE LATTE",
 	"mr_e": "NEED NOT APPLY", "grey": "GREY STILL PLAYS",
+	"thenny": "RIZZ-QUIZ", "eliza": "COFFEE-TIME", "shen": "PUPPET MASTER",
+	"lucius_jozi": "CRESPOVILLE BLESSING",
 	"anthony": "DOWNTIME", "samantha": "HOPPER DRONE", "tyrone": "HAMMER THYME",
 	"tabitha": "BLACK HEART", "casandra": "SLAP DOWN", "vincenzo": "FUNDED CHAOS",
 	"chase": "AIM-BOT", "amelia": "HONEY BEE", "wilson": "OLD MAN SPEECH",
@@ -70,6 +81,10 @@ const CHARGE_TIME := {
 	"mr_e": 32.0,           # NEED NOT APPLY: 12 missiles round him
 	"winona": 42.0,         # DON'T BE LATTE: 26 m slow
 	"grey": 44.0,           # GREY STILL PLAYS: 30 m drain
+	"lucius_jozi": 30.0,    # CRESPOVILLE BLESSING: three Crespos round the car
+	"shen": 36.0,           # PUPPET MASTER: strings on 3 within 25 m
+	"eliza": 38.0,          # COFFEE-TIME: a 16 m coffee wave
+	"thenny": 40.0,         # RIZZ-QUIZ: notes out to 24 m
 }
 
 
@@ -131,6 +146,20 @@ const WINONA_SLOW := 0.7
 const WINONA_TIME := 5.0
 const MR_E_MISSILES := 12
 const GREY_RADIUS := 30.0
+const THENNY_RADIUS := 24.0
+const THENNY_TIME := 6.0
+const ELIZA_RADIUS := 16.0
+const ELIZA_DAMAGE := 50.0
+const SHEN_RANGE := 25.0
+const SHEN_TARGETS := 3
+const SHEN_TIME := 5.0
+const SHEN_DPS := 5.0
+const SHEN_PULL := 14.0           # m/s towards the spot behind him
+const CRESPO_TIME := 10.0
+const CRESPO_ORBIT := 3.6         # m from the car
+const CRESPO_TOUCH := 1.8         # m: an enemy this close to one gets it
+const CRESPO_FUSE := 1.5
+const CRESPO_DAMAGE := 30.0
 
 
 static func name_of(driver_id: String) -> String:
@@ -223,6 +252,32 @@ static func fire(rig: Node) -> String:
 				dir.y = 0.0
 				dir = dir.normalized()
 				BattleShot.fire(car, "missile", p + up * 0.9 + dir * 2.0, dir, 62.0)
+		"thenny":
+			VFX.ring(world, p, "sonic", THENNY_RADIUS * 2.3, 0.8)
+			_wave(car, "ring", THENNY_RADIUS, 0.9, Color(1.0, 0.45, 0.85, 0.5), true, func(o: Node3D):
+				var r: Node = o.get("battle")
+				if r and r.call("confuse", THENNY_TIME, car):
+					Weapons.play_at(world, o.global_position, "zap", -6.0))
+		"eliza":
+			VFX.ring(world, p, "heavy", ELIZA_RADIUS * 2.3, 0.7)
+			Weapons.play_at(world, p, "splash", 2.0)
+			_wave(car, "ring", ELIZA_RADIUS, 0.55, Color(0.42, 0.24, 0.1, 0.75), false, func(o: Node3D):
+				var away := o.global_position - car.global_position
+				away.y = 0.0
+				away = away.normalized() if away.length() > 0.1 else Vector3.FORWARD
+				BattleFX.hurt(o, ELIZA_DAMAGE, car, (away + Vector3.UP * 0.6) * 8.0, "coffee")
+				VFX.flash(world, o.global_position + Vector3.UP, 2.5, Color(0.6, 0.38, 0.2)), 0.6)
+		"shen":
+			var ps := PuppetStrings.new()
+			ps.owner_car = car
+			world.add_child(ps)
+			ps.global_position = p
+		"lucius_jozi":
+			var co := CrespoOrbs.new()
+			co.owner_car = car
+			world.add_child(co)
+			co.global_position = p
+			Weapons.play_at(world, p, "shield_up", 0.0)
 		"grey":
 			VFX.ring(world, p, "electric", GREY_RADIUS * 2.3, 0.9)
 			_wave(car, "ring", GREY_RADIUS, 1.0, Color(0.62, 0.64, 0.68, 0.5), false, func(o: Node3D):
@@ -233,8 +288,9 @@ static func fire(rig: Node) -> String:
 
 
 ## (Nov 5) A SpecialWave from `car`: a "ring" round it or a "line" ahead.
-static func _wave(car: RCCar, shape: String, reach: float, time: float, color: Color, notes: bool, on_hit: Callable) -> void:
+static func _wave(car: RCCar, shape: String, reach: float, time: float, color: Color, notes: bool, on_hit: Callable, glow := -1.0) -> void:
 	var w := SpecialWave.new()
+	w.glow = glow
 	w.owner_car = car
 	w.shape = shape
 	w.reach = reach
@@ -1238,3 +1294,168 @@ class Tornado:
 				_thrown[car] = now + 1500
 				var out := Vector3(rel.x, 0, rel.z).normalized().rotated(Vector3.UP, 1.2)
 				BattleFX.hurt(car, 8.0, owner_car, out * 14.0 + Vector3.UP * 16.0, source)
+
+
+## (Nov 5) Shen's PUPPET MASTER: red strings from his car to up to three
+## enemies within SHEN_RANGE; for SHEN_TIME they're dragged to spots behind
+## him and take SHEN_DPS. Invincible cars shake the pull off.
+class PuppetStrings:
+	extends Node3D
+	var owner_car: RCCar
+	var _age := 0.0
+	var _t := 0.0
+	var _targets: Array = []
+	var _lines: Array[MeshInstance3D] = []
+
+	func _ready() -> void:
+		var picks: Array = []
+		for c in get_tree().get_nodes_in_group("battle_cars"):
+			var o := c as RCCar
+			if o == owner_car or not BattleFX.is_alive(o) or not BattleFX.is_enemy(owner_car, o):
+				continue
+			var d := o.global_position.distance_to(owner_car.global_position)
+			if d <= SHEN_RANGE:
+				picks.append([d, o])
+		picks.sort_custom(func(a, b): return a[0] < b[0])
+		var m := Weapons.lit(Color(0.95, 0.08, 0.12), 0.4, 3.0)
+		for i in mini(picks.size(), SHEN_TARGETS):
+			_targets.append(picks[i][1])
+			var ln := MeshInstance3D.new()
+			var cy := CylinderMesh.new()
+			cy.top_radius = 0.04
+			cy.bottom_radius = 0.04
+			cy.height = 1.0
+			cy.radial_segments = 6
+			ln.mesh = cy
+			ln.material_override = m
+			ln.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(ln)
+			_lines.append(ln)
+		if _targets.is_empty():
+			queue_free()
+
+	func _physics_process(delta: float) -> void:
+		_age += delta
+		if _age > SHEN_TIME or not is_instance_valid(owner_car) or not BattleFX.is_alive(owner_car):
+			queue_free()
+			return
+		global_position = owner_car.global_position
+		var fwd := -owner_car.global_basis.z
+		fwd.y = 0.0
+		fwd = fwd.normalized() if fwd.length() > 0.1 else Vector3.FORWARD
+		var side := fwd.cross(Vector3.UP)
+		_t -= delta
+		var hit := _t <= 0.0
+		if hit:
+			_t = 0.5
+		var from := owner_car.global_position + Vector3.UP * 1.6
+		for i in _targets.size():
+			var o: RCCar = _targets[i]
+			var ln := _lines[i]
+			if not is_instance_valid(o) or not BattleFX.is_alive(o):
+				ln.visible = false
+				continue
+			var to := o.global_position + Vector3.UP * 0.8
+			var v := to - from
+			ln.visible = true
+			ln.global_transform = Transform3D(Basis(), from + v * 0.5)
+			if v.length() > 0.05:
+				var y := v.normalized()
+				var x := y.cross(Vector3.UP if absf(y.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT).normalized()
+				ln.global_basis = Basis(x, y * v.length(), y.cross(x).normalized() * -1.0)
+			var rig: BattleRig = o.battle
+			if rig.invincible_left > 0.0:
+				continue
+			# Dragged to its own spot 7 m behind him, spread out.
+			var spot := owner_car.global_position - fwd * 7.0 + side * (float(i) - 1.0) * 4.0
+			var pull := spot - o.global_position
+			pull.y = 0.0
+			if pull.length() > 0.8:
+				o.external_velocity = pull.normalized() * SHEN_PULL * clampf(pull.length() / 4.0, 0.3, 1.0) + owner_car.velocity * Vector3(1, 0, 1)
+			if hit:
+				BattleFX.hurt(o, SHEN_DPS * 0.5, owner_car, Vector3.ZERO, "strings")
+
+
+## (Nov 5) Lucius & Jozi's CRESPOVILLE BLESSING: Ravel, Blobert and Tomee as
+## glowing balls (pink, red and blue, green; Rauel: no Crespo art yet)
+## circling the car for CRESPO_TIME. An enemy that touches one gets it
+## stuck on; it flashes and blows up CRESPO_FUSE later for CRESPO_DAMAGE.
+class CrespoOrbs:
+	extends Node3D
+	var owner_car: RCCar
+	var _age := 0.0
+	var _orbs: Array[Node3D] = []
+	var _stuck := {}   # orb -> [car, fuse left]
+
+	func _ready() -> void:
+		for spec in [[Color(1.0, 0.45, 0.8)], [Color(0.95, 0.15, 0.15), Color(0.2, 0.4, 1.0)], [Color(0.35, 0.95, 0.35)]]:
+			var orb := Node3D.new()
+			for k in spec.size():
+				var mi := MeshInstance3D.new()
+				var sm := SphereMesh.new()
+				sm.radius = 0.55
+				sm.height = 1.1
+				sm.radial_segments = 16
+				sm.rings = 8
+				if spec.size() == 2:
+					sm.is_hemisphere = true
+					sm.height = 0.55
+					if k == 1:
+						mi.rotation.x = PI   # (the blue half below the red)
+				mi.mesh = sm
+				mi.material_override = Weapons.lit(spec[k], 0.3, 1.2)
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				orb.add_child(mi)
+			var light := OmniLight3D.new()
+			light.light_color = spec[0]
+			light.light_energy = 1.2
+			light.omni_range = 3.0
+			orb.add_child(light)
+			add_child(orb)
+			_orbs.append(orb)
+
+	func _physics_process(delta: float) -> void:
+		_age += delta
+		var alive := is_instance_valid(owner_car) and BattleFX.is_alive(owner_car)
+		if alive:
+			global_position = owner_car.global_position
+		var free_left := 0
+		for i in _orbs.size():
+			var orb := _orbs[i]
+			if not is_instance_valid(orb):
+				continue
+			if _stuck.has(orb):
+				var st: Array = _stuck[orb]
+				var o: RCCar = st[0]
+				st[1] = float(st[1]) - delta
+				if is_instance_valid(o):
+					orb.global_position = o.global_position + Vector3.UP * 1.4
+				orb.visible = fmod(float(st[1]), 0.2) > 0.08
+				if float(st[1]) <= 0.0:
+					_boom(orb, o)
+				continue
+			if _age > CRESPO_TIME or not alive:
+				orb.queue_free()
+				continue
+			free_left += 1
+			var a := _age * 2.6 + TAU * i / 3.0
+			orb.global_position = owner_car.global_position + Vector3(cos(a) * CRESPO_ORBIT, 1.3 + sin(_age * 4.0 + i) * 0.2, sin(a) * CRESPO_ORBIT)
+			for c in get_tree().get_nodes_in_group("battle_cars"):
+				var e := c as RCCar
+				if e == owner_car or not BattleFX.is_alive(e) or not BattleFX.is_enemy(owner_car, e):
+					continue
+				if e.global_position.distance_to(orb.global_position) <= CRESPO_TOUCH:
+					_stuck[orb] = [e, CRESPO_FUSE]
+					Weapons.play_at(get_parent(), e.global_position, "magnet_lock", 0.0)
+					break
+		if free_left == 0 and _stuck.is_empty() and (_age > CRESPO_TIME or not alive or _age > 0.1):
+			queue_free()
+
+	func _boom(orb: Node3D, o: RCCar) -> void:
+		_stuck.erase(orb)
+		var at := orb.global_position
+		orb.queue_free()
+		BattleFX.boom(get_parent(), at, 3.5)
+		if is_instance_valid(o) and BattleFX.is_alive(o) and is_instance_valid(owner_car):
+			BattleFX.hurt(o, CRESPO_DAMAGE, owner_car, Vector3.UP * 6.0, "crespo")
+

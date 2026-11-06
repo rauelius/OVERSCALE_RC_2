@@ -70,6 +70,8 @@ func _cls(n: Node) -> String:
 	if n is BattleSpecials.Turret: return "Turret"
 	if n is BattleSpecials.Tornado: return "Tornado"
 	if n is BattleShot: return "BattleShot"
+	if n is BattleSpecials.PuppetStrings: return "PuppetStrings"
+	if n is BattleSpecials.CrespoOrbs: return "CrespoOrbs"
 	return ""
 
 
@@ -135,7 +137,7 @@ func _run() -> void:
 	for k in ["noah", "tyrone", "chase", "olivia", "casandra", "anthony", "amelia", "vincenzo", "snakes", "tabitha", "wilson", "samantha"]:
 		times[BattleSpecials.CHARGE_TIME[k]] = true
 	_ok(times.size() == 12, "the first twelve's charge times all different")
-	_ok(BattleSpecials.special_id("mr_e") == "mr_e" and BattleSpecials.special_id("thenny") == "tyrone", "the newer drivers fire their own special, or their stand-in's until theirs is in")
+	_ok(BattleSpecials.special_id("mr_e") == "mr_e" and BattleSpecials.special_id("thenny") == "thenny" and BattleSpecials.special_id("nobody") == "noah", "the newer drivers fire their own special")
 
 	print("Olivia SYSTEMS DOWN (EMP)")
 	a.driver_id = "olivia"
@@ -416,6 +418,66 @@ func _run() -> void:
 	await _wait(1.2)
 	_ok(int(rb.ammo.missile) == 0 and int(rb.ammo.homing) == 0 and int(rb.ammo.mine) == 1 and b.boost < 5.0 and rb.overheated, "a car in 30 m: no boost, missiles or rockets (mines kept), gun overheated")
 	_ok(int(rd3.ammo.missile) == 2, "a car 36 m off keeps its missiles")
+
+	await _park(cars)
+	print("T-Henny RIZZ-QUIZ")
+	a.driver_id = "thenny"
+	_put(cars[3], a, 30.0)
+	var rd4: BattleRig = (cars[3] as RCCar).battle
+	BattleSpecials.fire(ra)
+	await _wait(1.2)
+	_ok(rb.confused_left > 4.0 and b.steer_reversed and rc.confused_left > 4.0, "cars in 24 m: steering reversed for 6 s (%.2f)" % rb.confused_left)
+	_ok(rd4.confused_left <= 0.0 and not (cars[3] as RCCar).steer_reversed, "a car 30 m off: fine")
+	b._bot_now = {"steer_left": 1.0}
+	var flipped := b._axis("steer_right", "steer_left")
+	b.steer_reversed = false
+	var plain := b._axis("steer_right", "steer_left")
+	b.steer_reversed = true
+	_ok(flipped == -plain and plain != 0.0, "left steers right while it lasts (%.1f vs %.1f)" % [flipped, plain])
+	await _wait(5.2)
+	_ok(not b.steer_reversed, "and back to normal after 6 s")
+
+	await _park(cars)
+	print("Eliza COFFEE-TIME")
+	a.driver_id = "eliza"
+	_put(cars[3], a, 20.0)
+	var rd5: BattleRig = (cars[3] as RCCar).battle
+	var hd5 := rd5.health
+	BattleSpecials.fire(ra)
+	await _wait(1.0)
+	_ok(rb.health <= 100.0 - 50.0 * 0.75 and rc.health < 100.0, "cars in 16 m: boiling coffee, big damage (%.1f, %.1f)" % [rb.health, rc.health])
+	_ok(rd5.health == hd5, "a car 20 m off: dry")
+
+	await _park(cars)
+	print("Shen PUPPET MASTER")
+	a.driver_id = "shen"
+	BattleSpecials.fire(ra)
+	await _wait(0.1)
+	_ok(_count(main, "PuppetStrings") == 1, "the strings are out")
+	await _wait(2.5)
+	var fw2 := -a.global_basis.z
+	fw2.y = 0.0
+	var behind := (b.global_position - a.global_position).dot(fw2.normalized())
+	_ok(behind < -2.0 and rb.health < 100.0, "a car on a string is dragged behind him (%.1f m) and hurt (%.1f)" % [behind, rb.health])
+	await _wait(3.0)
+	_ok(_count(main, "PuppetStrings") == 0, "over after 5 s")
+
+	await _park(cars)
+	print("Lucius & Jozi CRESPOVILLE BLESSING")
+	a.driver_id = "lucius_jozi"
+	BattleSpecials.fire(ra)
+	await _wait(0.2)
+	var orbs := _find(main, "CrespoOrbs")
+	_ok(orbs != null and orbs.get("_orbs").size() == 3, "three Crespos circle the car")
+	var hb6 := rb.health
+	var orb0: Node3D = orbs.get("_orbs")[0]
+	b.warp_to(Transform3D(b.global_basis, Vector3(orb0.global_position.x, a.global_position.y + 0.3, orb0.global_position.z)))
+	await _wait(0.3)
+	_ok((orbs.get("_stuck") as Dictionary).size() >= 1, "a car that touches one gets it stuck on")
+	await _wait(1.6)
+	_ok(rb.health < hb6 - 15.0, "and it blows up (%.1f -> %.1f)" % [hb6, rb.health])
+	await _wait(8.5)
+	_ok(_count(main, "CrespoOrbs") == 0, "the rest go after 10 s")
 
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

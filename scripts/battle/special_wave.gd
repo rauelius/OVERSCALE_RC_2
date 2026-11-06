@@ -14,6 +14,7 @@ var width := 8.0           # the line's width (m)
 var time := 0.6            # seconds to reach `reach`
 var color := Color(1, 1, 1, 0.6)
 var notes := false
+var glow := -1.0           # (how much it glows; -1: the shape's own)
 var on_hit: Callable       # func(enemy: Node3D)
 
 var _t := 0.0
@@ -28,7 +29,7 @@ var _notes: Array[Node3D] = []
 
 
 func _ready() -> void:
-	_mat = Weapons.lit(color, 0.3, 1.0 if shape == "line" else 3.0)
+	_mat = Weapons.lit(color, 0.3, glow if glow >= 0.0 else (1.0 if shape == "line" else 3.0))
 	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_mesh = MeshInstance3D.new()
