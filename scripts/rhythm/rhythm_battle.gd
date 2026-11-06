@@ -101,7 +101,7 @@ func _ready() -> void:
 		s.cpu = bool(spec[k].get("cpu", false))
 		s.device = int(spec[k].get("device", -2))
 		s.color = Players.COLORS[k % Players.COLORS.size()]
-		s.chart = RhythmDifficulty.make(base, RhythmSession.difficulty)
+		s.chart = RhythmDifficulty.make(base, str(spec[k].get("difficulty", RhythmSession.difficulty)))
 		s.judge = RhythmJudge.new(s.chart.notes, -INF, s.chart.boost, s.chart.bpm)
 		s.highway = RhythmHighway.new()
 		s.highway.position = Vector2(k * w, 0)
@@ -243,7 +243,7 @@ func _press(s: Seat, lane: int, t: float) -> void:
 ## Boost pressed: set it off (and start picking a target), or, while
 ## picking, attack whoever the spotlight is on.
 func _boost(s: Seat) -> void:
-	if s.aiming:
+	if s.aiming and RhythmSession.battle_mode:
 		_attack(s)
 		return
 	var level := s.judge.boost_level()
@@ -257,6 +257,10 @@ func _boost(s: Seat) -> void:
 	if band and s.i == 0:
 		band.on_boost()
 	s.highway.set_meter(s.judge.base_multiplier(), true)
+	# (Nov 6) Track Select and playlists with friends: boost only boosts;
+	# attacks are Music Battles' alone.
+	if not RhythmSession.battle_mode:
+		return
 	s.aim_level = level
 	s.aiming = true
 	s.aim_age = 0.0
@@ -421,7 +425,7 @@ func _finish() -> void:
 	var holder := _panel(Vector2(820, 140 + 78 * order.size() + 190))
 	var p := holder.get_node("Panel") as Panel
 	var w := p.size.x
-	var top := PRUI.label(p, "MUSIC BATTLE  ·  " + RhythmSession.title(RhythmSession.song_id).to_upper(), 22, "heavy", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
+	var top := PRUI.label(p, ("MUSIC BATTLE  ·  " if RhythmSession.battle_mode else "") + RhythmSession.title(RhythmSession.song_id).to_upper(), 22, "heavy", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
 	top.position = Vector2(0, 18)
 	top.size = Vector2(w, 30)
 	var title := PRUI.label(p, head, 56, "display", Color.WHITE if not first.cpu else Color(1, 0.55, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
@@ -452,6 +456,17 @@ func _finish() -> void:
 	p.add_child(buttons)
 	var again := PRUI.menu_button(buttons, "Play again", 440)
 	again.pressed.connect(_retry)
+	# (Nov 6) A playlist with friends: on to its next song, or round again.
+	var pl := RhythmSession.playlist
+	if RhythmSession.playlist_mode and not pl.is_empty():
+		var at := RhythmSession.playlist_at
+		var nxt := at + 1 if at + 1 < pl.size() else 0
+		again.text = ("Next song  (%d / %d)" % [at + 2, pl.size()]) if nxt > 0 else "Play the playlist again"
+		again.pressed.disconnect(_retry)
+		again.pressed.connect(func():
+			RhythmSession.playlist_at = nxt
+			RhythmSession.song_id = str(pl[nxt])
+			_retry())
 	PRUI.menu_button(buttons, "Back", 440).pressed.connect(_back)
 	_menu_sounds(holder)
 	again.grab_focus()

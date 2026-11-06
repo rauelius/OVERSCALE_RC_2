@@ -450,13 +450,7 @@ func _start_preview() -> void:
 ## focus first.)
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(_versus):
-		# (The opponents picker is open: B closes it; its buttons do the rest.)
-		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
-			get_viewport().set_input_as_handled()
-			_versus.queue_free()
-			_versus = null
-			if _rows.has(_selected):
-				(_rows[_selected] as Button).grab_focus()
+		_ready_input(event)
 		return
 	if RhythmSession.playlist_mode and event.is_action_pressed("ui_cancel") and not RhythmSession.playlist.is_empty():
 		# (Nov 5) B takes the last song off the playlist; with none left, back as usual.
@@ -491,9 +485,6 @@ func _input(event: InputEvent) -> void:
 func _start_game() -> void:
 	if _selected == "" or not RhythmUnlocks.playable(_selected):
 		return
-	if RhythmSession.battle_mode:
-		_pick_opponents()
-		return
 	if RhythmSession.playlist_mode:
 		# (Nov 5) A adds the song; the fifth one starts the playlist.
 		if RhythmSession.playlist.size() < RhythmSession.PLAYLIST_MAX:
@@ -501,6 +492,9 @@ func _start_game() -> void:
 		_refresh_playlist()
 		if RhythmSession.playlist.size() >= RhythmSession.PLAYLIST_MAX:
 			_start_playlist()
+		return
+	if RhythmSession.battle_mode or RhythmSession.people_now().size() > 1:
+		_go_split(_selected)
 		return
 	RhythmSession.song_id = _selected
 	RhythmSession.difficulty = _level
@@ -510,75 +504,136 @@ func _start_game() -> void:
 	_leave(RhythmSession.GAME_SCENE)
 
 
-## (Nov 6) Music Battles: how many computer players (1-3), then the battle.
+## (Nov 6, Rauel) More than one person, or a Music Battle: the split-screen
+## battle scene. With 2-4 people, first the ready room: each picks their own
+## difficulty with their own controller (left / right) and presses A; the
+## song starts once everyone's ready. Alone in a Music Battle, straight in at
+## the difficulty shown. Computer players fill a battle's empty seats.
 var _versus: Control
+var _ready_cols: Array = []   # [{device, driver, level, ready, label}]
 
 
-func _pick_opponents() -> void:
-	_versus = Control.new()
-	_versus.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_versus)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_versus.add_child(dim)
-	var p := PRUI.panel(_versus, Rect2(530, 250, 540, 400), PRUI.PANEL_HI, Color(1.0, 0.46, 0.07, 0.4))
-	var head := PRUI.label(p, "HOW MANY OPPONENTS?", 34, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	head.position = Vector2(0, 22)
-	head.size = Vector2(540, 50)
-	var sub := PRUI.label(p, RhythmSession.title(_selected).to_upper() + "  ·  " + str(RhythmDifficulty.NAMES.get(_level, _level)).to_upper(), 20, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
-	sub.position = Vector2(0, 74)
-	sub.size = Vector2(540, 30)
-	var col := VBoxContainer.new()
-	col.position = Vector2(50, 130)
-	col.size = Vector2(440, 240)
-	col.add_theme_constant_override("separation", 10)
-	p.add_child(col)
-	var first: Button
-	var buttons: Array[Button] = []
-	for n in [1, 2, 3]:
-		var b := PRUI.menu_button(col, "1 opponent" if n == 1 else "%d opponents" % n, 440)
-		b.pressed.connect(_battle.bind(n))
-		buttons.append(b)
-		if first == null:
-			first = b
-	# (Nov 6, Rauel: up and down moved the song list behind it.) The focus
-	# stays on these three: up and down wrap round, left and right stay put.
-	for k in buttons.size():
-		var b := buttons[k]
-		var up := buttons[posmod(k - 1, buttons.size())].get_path()
-		var down := buttons[posmod(k + 1, buttons.size())].get_path()
-		b.focus_neighbor_top = up
-		b.focus_neighbor_bottom = down
-		b.focus_previous = up
-		b.focus_next = down
-		b.focus_neighbor_left = b.get_path()
-		b.focus_neighbor_right = b.get_path()
-	var music := get_node_or_null("/root/Music")
-	if music:
-		music.add_menu_sounds(_versus)
-	first.grab_focus()
-
-
-## You (the player picked on the band screen) against `n` drivers you've
-## unlocked, picked at random.
-func _battle(n: int) -> void:
-	var me := RhythmSession.lead_id if RhythmSession.lead_id != "" else str(Roster.current().get("id", "chase"))
-	var pool: Array = []
-	for d in Roster.DRIVERS:
-		if str(d.id) != me and Edition.driver_allowed(str(d.id)):
-			pool.append(str(d.id))
-	pool.shuffle()
-	var seats: Array = [{"driver": me, "cpu": false, "device": -2}]
-	for k in mini(n, pool.size()):
-		seats.append({"driver": pool[k], "cpu": true})
-	RhythmSession.battle_seats = seats
-	RhythmSession.song_id = _selected
+func _go_split(first_song: String) -> void:
+	RhythmSession.song_id = first_song
 	RhythmSession.difficulty = _level
 	RhythmSession.start_time = 0.0
 	RhythmSession.test_chart = null
 	RhythmSession.return_scene = RhythmSession.DEV_SCENE
+	var people := RhythmSession.people_now()
+	if people.size() <= 1:
+		_launch([{"device": -2, "driver": _me(), "level": _level}])
+		return
+	_ready_cols = []
+	for p in people:
+		_ready_cols.append({"device": int(p.device), "driver": str(p.driver), "level": _level if _ready_cols.is_empty() else str(p.get("difficulty", _level)), "ready": false})
+	_versus = Control.new()
+	_versus.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_versus)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.7)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_versus.add_child(dim)
+	var head := PRUI.label(_versus, RhythmSession.title(first_song).to_upper(), 48, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	head.position = Vector2(0, 150)
+	head.size = Vector2(1600, 60)
+	var sub := PRUI.label(_versus, "EVERYONE: PICK YOUR DIFFICULTY (LEFT / RIGHT), THEN A", 24, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.position = Vector2(0, 214)
+	sub.size = Vector2(1600, 34)
+	var n := _ready_cols.size()
+	var w := 330.0
+	var x0 := (1600.0 - n * w - (n - 1) * 24.0) * 0.5
+	for k in n:
+		var col: Dictionary = _ready_cols[k]
+		var c: Color = Players.COLORS[k]
+		var p := PRUI.panel(_versus, Rect2(x0 + k * (w + 24.0), 290, w, 330), c.darkened(0.82), c, 0.0)
+		var who := PRUI.label(p, "P%d  ·  %s" % [k + 1, _first_name(str(col.driver)).to_upper()], 28, "display", c, HORIZONTAL_ALIGNMENT_CENTER)
+		who.position = Vector2(0, 24)
+		who.size = Vector2(w, 40)
+		var lv := PRUI.label(p, "", 40, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+		lv.position = Vector2(0, 120)
+		lv.size = Vector2(w, 56)
+		var st := PRUI.label(p, "", 26, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+		st.position = Vector2(0, 230)
+		st.size = Vector2(w, 40)
+		col["label"] = lv
+		col["state"] = st
+	_refresh_ready()
+
+
+func _refresh_ready() -> void:
+	for col in _ready_cols:
+		(col.label as Label).text = "◀  %s  ▶" % str(RhythmDifficulty.NAMES.get(col.level, col.level)).to_upper()
+		(col.state as Label).text = "READY!" if col.ready else "PRESS A"
+		(col.state as Label).add_theme_color_override("font_color", PRUI.AMBER if col.ready else PRUI.DIM)
+
+
+## The ready room's input: each person's own controller.
+func _ready_input(event: InputEvent) -> void:
+	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.6)
+	if not pressed:
+		return
+	get_viewport().set_input_as_handled()
+	var dev := Players.device_of(event)
+	var k := -1
+	for i in _ready_cols.size():
+		if int(_ready_cols[i].device) == dev:
+			k = i
+	if k < 0:
+		return
+	var col: Dictionary = _ready_cols[k]
+	if event.is_action_pressed("ui_cancel"):
+		if col.ready:
+			col.ready = false
+		elif k == 0:
+			_versus.queue_free()
+			_versus = null
+			if _rows.has(_selected):
+				(_rows[_selected] as Button).grab_focus()
+			return
+	elif event.is_action_pressed("ui_accept"):
+		col.ready = true
+		Music.play_sfx("car_select")
+	elif not col.ready and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+		var i := RhythmDifficulty.LEVELS.find(str(col.level)) + (1 if event.is_action_pressed("ui_right") else -1)
+		col.level = RhythmDifficulty.LEVELS[clampi(i, 0, RhythmDifficulty.LEVELS.size() - 1)]
+	else:
+		return
+	_refresh_ready()
+	if _ready_cols.all(func(c): return bool(c.ready)):
+		var seats: Array = []
+		for c in _ready_cols:
+			seats.append({"device": int(c.device), "driver": str(c.driver), "level": str(c.level)})
+		_launch(seats)
+
+
+## The battle scene with `humans` ([{device, driver, level}]) and, in a
+## Music Battle, computer players up to RhythmSession.battle_total.
+func _launch(humans: Array) -> void:
+	var seats: Array = []
+	var used: Array = []
+	for h in humans:
+		seats.append({"driver": str(h.driver), "cpu": false, "device": int(h.device), "difficulty": str(h.level)})
+		used.append(str(h.driver))
+	if RhythmSession.battle_mode:
+		var pool: Array = []
+		for d in Roster.DRIVERS:
+			if not used.has(str(d.id)) and Edition.driver_allowed(str(d.id)):
+				pool.append(str(d.id))
+		pool.shuffle()
+		while seats.size() < RhythmSession.battle_total and not pool.is_empty():
+			seats.append({"driver": str(pool.pop_front()), "cpu": true, "difficulty": str(humans[0].level)})
+	RhythmSession.battle_seats = seats
+	RhythmSession.difficulty = str(humans[0].level)
 	_leave(RhythmSession.BATTLE_SCENE)
+
+
+func _me() -> String:
+	return RhythmSession.lead_id if RhythmSession.lead_id != "" else str(Roster.current().get("id", "chase"))
+
+
+static func _first_name(id: String) -> String:
+	var d := Roster.driver(id)
+	return str(d.get("first", "")) if str(d.get("first", "")) != "" else str(d.get("last", id))
 
 
 ## (Nov 5) Plays the playlist from its first song (at the difficulty shown).
@@ -587,6 +642,9 @@ func _start_playlist() -> void:
 		Music.play_sfx("deny")
 		return
 	RhythmSession.playlist_at = 0
+	if RhythmSession.people_now().size() > 1:
+		_go_split(str(RhythmSession.playlist[0]))   # (Nov 6: split screen)
+		return
 	RhythmSession.song_id = str(RhythmSession.playlist[0])
 	RhythmSession.difficulty = _level
 	RhythmSession.start_time = 0.0

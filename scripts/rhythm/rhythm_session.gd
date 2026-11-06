@@ -20,6 +20,19 @@ const BAND_SELECT_SCENE := "res://scenes/rhythm/rhythm_band_select.tscn"
 const BATTLE_SCENE := "res://scenes/rhythm/rhythm_battle.tscn"
 static var battle_mode := false
 static var battle_seats: Array = []
+## (Nov 6, Rauel) Music Battles: how many play in all (2-4); the seats nobody
+## joins for are computer players.
+static var battle_total := 2
+## Who's playing, one per person who joined (Players.slots), picked in turn
+## on the band screen: [{device, driver, difficulty}]. Empty: one person.
+static var people: Array = []
+
+
+## The people playing: from the join screen, or just you.
+static func people_now() -> Array:
+	if people.size() > 1:
+		return people
+	return [{"device": -2, "driver": lead_id, "difficulty": difficulty}]
 
 ## Lane colours, left to right (our own palette, not another game's).
 const LANE_COLORS: Array[Color] = [

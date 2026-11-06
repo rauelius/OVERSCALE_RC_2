@@ -24,7 +24,7 @@ var _hangout: HangoutCorner
 var _host: Panel
 var _host_pic: TextureRect
 const HOSTS := {"racing": "racing", "battle": "battle", "basher": "basher", "soccar": "wheelball",
-	"music": "music"}   # (Nov 5: Winona welcomes you; shown once assets/ui/menu/hosts/music.png is in)
+	"music": "music", "music_battles": "music"}   # (Nov 5: Winona welcomes you; shown once assets/ui/menu/hosts/music.png is in)
 ## (Nov 1, Rauel: big, in the open space under the mode's logo.)
 const HOST_RECT := Rect2(646, 372, 732, 488)
 var _sub_art := ""
@@ -275,7 +275,7 @@ func _sub(which: String, main_index: int) -> void:
 	_clear()
 	_in_sub = which
 	_open_sub = which
-	_sub_art = {"garage": "", "soccar": "wheelball", "music": "music_lounge"}.get(which, which)
+	_sub_art = {"garage": "", "soccar": "wheelball", "music": "music_lounge", "music_battles": "music_lounge"}.get(which, which)
 	_show_host(str(HOSTS.get(which, "")))
 	match which:
 		"racing":
@@ -347,20 +347,16 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "MUSIC LOUNGE"
 			# (Nov 5, Rauel) Track Select: one song at a time, as before.
 			# Set Up Playlist: up to five songs played in a row.
-			_add("Track Select", func():
-				RhythmSession.set_playlist_mode(false)
-				RhythmSession.battle_mode = false
-				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
-			_add("Set Up Playlist", func():
-				RhythmSession.set_playlist_mode(true)
-				RhythmSession.battle_mode = false
-				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
-			# (Nov 6, Rauel) Winona's Music Battles: you against 1-3 computer
-			# players on her stage, split screen, boosts as attacks.
-			_add("Music Battles", func():
-				RhythmSession.set_playlist_mode(false)
-				RhythmSession.battle_mode = true
-				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
+			# (Nov 6, Rauel) Every mode is 1-4 players: the join screen first.
+			_add("Track Select", func(): _music_join(false, false, 4), _col)
+			_add("Set Up Playlist", func(): _music_join(true, false, 4), _col)
+			# Winona's Music Battles: boosts are attacks; first how many play
+			# in all, and computer players fill the seats nobody joins.
+			_add("Music Battles", func(): _sub("music_battles", main_index), _col)
+		"music_battles":
+			_sub_title.text = "MUSIC BATTLES"
+			for n in [2, 3, 4]:
+				_add("%d Players" % n, func(): _music_join(false, true, n), _col)
 		"garage":
 			_sub_title.text = "GARAGE"
 			_add("All Cars", func():
@@ -374,6 +370,19 @@ func _sub(which: String, main_index: int) -> void:
 	_link_focus(0)
 
 
+## (Nov 6) A Music Lounge mode: the join screen (up to `seats` people), then
+## who's playing, then the songs.
+func _music_join(playlist: bool, battle: bool, seats: int) -> void:
+	RhythmSession.set_playlist_mode(playlist)
+	RhythmSession.battle_mode = battle
+	RhythmSession.battle_total = seats
+	var pj = load("res://scripts/ui/player_join.gd")
+	pj.set("music", true)
+	pj.set("max_players", seats)
+	Players.solo()
+	get_tree().change_scene_to_file("res://scenes/player_join.tscn")
+
+
 func _go_drivers(mode: String) -> void:
 	RaceSetup.mode = mode
 	# With a controller plugged in, first the players screen (split screen).
@@ -384,6 +393,10 @@ func _go_drivers(mode: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _in_sub == "music_battles":
+		get_viewport().set_input_as_handled()
+		_sub("music", _last_main)
+		return
 	if event.is_action_pressed("ui_cancel") and _in_sub != "":
 		get_viewport().set_input_as_handled()
 		_main()

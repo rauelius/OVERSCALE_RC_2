@@ -15,6 +15,7 @@ var _cards: Array[Button] = []
 var _current := ""
 var _preview: TextureRect
 var _name: Label
+var _turn := 0
 
 
 func _ready() -> void:
@@ -34,7 +35,14 @@ func _ready() -> void:
 	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(curtain)
 
-	RhythmSession.lounge_header(self, "WHO'S PLAYING?")
+	# (Nov 6, Rauel) With 2-4 people (the join screen), each picks in turn,
+	# P1 first; only their controller works the cards meanwhile.
+	_turn = Players.picking if Players.count() > 1 else 0
+	if Players.count() > 1:
+		if _turn == 0:
+			RhythmSession.people = []
+		Players.lock_menus_to(int(Players.slots[_turn].device))
+	RhythmSession.lounge_header(self, ("P%d: WHO'S PLAYING?" % (_turn + 1)) if Players.count() > 1 else "WHO'S PLAYING?")
 
 	# The highlighted player, big, on a spotlight.
 	var spot := ColorRect.new()
@@ -108,6 +116,24 @@ func _pick(id: String) -> void:
 	if not Edition.driver_allowed(id):
 		Music.play_sfx("deny")
 		return
+	if Players.count() > 1:
+		# Not someone already picked by another player.
+		for p in RhythmSession.people:
+			if str(p.driver) == id:
+				Music.play_sfx("deny")
+				return
+		RhythmSession.people.append({"device": int(Players.slots[_turn].device), "driver": id, "difficulty": RhythmSession.difficulty})
+		if _turn == 0:
+			RhythmSession.lead_id = id
+		Music.play_sfx("car_select")
+		Players.picking = _turn + 1
+		if Players.picking < Players.count():
+			get_tree().reload_current_scene()
+		else:
+			Players.lock_menus_to(null)
+			get_tree().change_scene_to_file(RhythmSession.DEV_SCENE)
+		return
+	RhythmSession.people = []
 	RhythmSession.lead_id = id
 	Music.play_sfx("car_select")
 	get_tree().change_scene_to_file(RhythmSession.DEV_SCENE)
@@ -116,6 +142,16 @@ func _pick(id: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
+		# (Nov 6) Back a turn, or (P1) to the join screen.
+		if Players.count() > 1 and _turn > 0:
+			RhythmSession.people.resize(_turn - 1)
+			Players.picking = _turn - 1
+			get_tree().reload_current_scene()
+			return
+		Players.lock_menus_to(null)
+		if load("res://scripts/ui/player_join.gd").get("music"):
+			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
+			return
 		RhythmSession.to_lounge_menu(get_tree())   # (Nov 5: back to the Music Lounge's menu)
 
 
