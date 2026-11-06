@@ -20,6 +20,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # (Nov 6) The game has grown: the runner ran out of disk while zipping
+      # (run 110). Remove the runner's preinstalled tools this job never
+      # uses (about 20 GB) before anything else.
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h /
+
       - uses: actions/checkout@v4
 
       - name: Get Godot and the export templates
@@ -74,14 +83,20 @@ jobs:
 
       - name: Package
         run: |
+          # (Nov 6) Moved, not copied, and the import cache dropped first,
+          # so the disk holds each build only once.
+          rm -rf .godot demo_check.pck
           mkdir -p pkg/OverscaleRC pkg/OverscaleRC_Demo
-          cp build/windows/OverscaleRC.exe pkg/OverscaleRC/
+          mv build/windows/OverscaleRC.exe pkg/OverscaleRC/
           cp demo/* pkg/OverscaleRC/
-          cp build/windows_demo/OverscaleRC.exe pkg/OverscaleRC_Demo/
+          mv build/windows_demo/OverscaleRC.exe pkg/OverscaleRC_Demo/
           cp demo/* pkg/OverscaleRC_Demo/
+          df -h /
           cd pkg
           zip -9 -r ../OverscaleRC_EarlyAccess_Windows.zip OverscaleRC
+          rm -rf OverscaleRC
           zip -9 -r ../OverscaleRC_Demo_Windows.zip OverscaleRC_Demo
+          rm -rf OverscaleRC_Demo
           ls -la ..
 
       - name: Pick the release tag
