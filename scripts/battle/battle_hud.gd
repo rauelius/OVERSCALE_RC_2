@@ -239,7 +239,7 @@ func watch(r: BattleRig) -> void:
 		rig.wrecked_by.connect(_on_wrecked)
 		rig.picked_up.connect(_on_picked_up)
 	if _special_orb and rig and rig.car:
-		var sp_name := BattleSpecials.name_of(rig.car.driver_id).to_lower().replace("-", "_").replace(" ", "_")
+		var sp_name := BattleSpecials.name_of(rig.car.driver_id).to_lower().replace("'", "").replace("-", "_").replace(" ", "_")
 		var sp_p := "res://assets/ui/battle/specials/%s.png" % sp_name
 		if sp_name != "" and ResourceLoader.exists(sp_p):
 			_special_orb.texture = load(sp_p)
