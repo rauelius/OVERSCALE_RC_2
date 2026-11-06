@@ -188,7 +188,8 @@ func _test_boost() -> void:
 	for i in 5:
 		j.press(i % 5, 1.0 + i)
 	_check(is_equal_approx(j.boost_meter, 0.25) and j.phrases_done == 1, "boost: a completed phrase fills a quarter")
-	_check(not j.can_boost() and not j.activate_boost(6.0), "boost: can't set off under half")
+	# (Nov 6, Rauel: every level is boostable) one quarter is enough now: level 1.
+	_check(j.can_boost() and j.boost_level() == 1, "boost: a quarter can be set off (level 1)")
 	j.update(7.5)   # misses note 6 (t=7.0), breaking phrase 2
 	_check(j.phrase_state[1] == 2 and not j.is_boost_note(7), "boost: a miss breaks its phrase")
 	j.boost_meter = 0.5

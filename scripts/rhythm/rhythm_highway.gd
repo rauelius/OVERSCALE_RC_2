@@ -73,6 +73,19 @@ var _glow := 0.0
 var _first := 0
 var _font: Font
 var _hints: Control
+var _fade: ShaderMaterial
+
+## (Nov 6, Music Battles) The attack on this highway now: level 1-4 (0 none),
+## who sent it, and how long it has left. RhythmHighway.ATTACK_TIME.
+const ATTACK_TIME := [0.0, 30.0, 20.0, 17.0, 11.0]
+const CROWD := 8   # (level 4: how many of the attacker's sprites walk on it)
+var attack_level := 0
+var attack_by := ""
+var attack_left := 0.0
+var _attack_nodes: Array[Control] = []
+var _walk_t := 0.0
+var _wave := 0.0
+var _grey := 0.0
 
 
 func _ready() -> void:
@@ -103,6 +116,7 @@ func _ready() -> void:
 	var fade := ShaderMaterial.new()
 	fade.shader = FADE_SHADER
 	_picture.material = fade
+	_fade = fade
 	add_child(_picture)
 	_sky = Control.new()
 	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -541,6 +555,7 @@ func _set_surface(s: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_fit_viewport()   # cheap; catches window resizes and the first layout
 	_update_bolts(delta)
+	_update_attack(delta)
 	if camera and (_shake > 0.0 or camera.position != CAMERA_POS):
 		_shake = maxf(_shake - delta * 1.1, 0.0)
 		var k := _shake * _shake * 0.22
@@ -658,3 +673,123 @@ func _draw_hints() -> void:
 		var c := RhythmSession.LANE_COLORS[lane]
 		_hints.draw_string(_font, p + Vector2(-60, 62), RhythmInput.KEY_NAMES[lane], HORIZONTAL_ALIGNMENT_CENTER, 120, 20, Color(1, 1, 1, 0.7))
 		_hints.draw_string(_font, p + Vector2(-60, 86), RhythmInput.PAD_NAMES[lane], HORIZONTAL_ALIGNMENT_CENTER, 120, 18, Color(c, 0.85))
+
+
+# --- Music Battles (Nov 6, Rauel) -------------------------------------------
+# Another player's boost lands here as an attack; the fuller their meter, the
+# worse it is:
+#   1  their pixel sprite walks all over the highway (30 s)
+#   2  their goal-celebration picture, half see-through, over it (20 s)
+#   3  the highway rolls in hills and valleys (17 s)
+#   4  black and white, and a crowd of their sprites walking on it (11 s)
+# One at a time: a new one replaces the old one (the spotlight skips anyone
+# under attack anyway).
+
+## Starts attack `level` (1-4) from driver `by`.
+func attack(level: int, by: String) -> void:
+	clear_attack()
+	attack_level = clampi(level, 1, 4)
+	attack_by = by
+	attack_left = float(ATTACK_TIME[attack_level])
+	_walk_t = 0.0
+	match attack_level:
+		1:
+			_add_walker(0)
+		2:
+			var p := "res://assets/ui/soccar/goal/%s.png" % by
+			if ResourceLoader.exists(p):
+				var pic := TextureRect.new()
+				pic.texture = load(p)
+				pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				pic.modulate = Color(1, 1, 1, 0.0)
+				add_child(pic)
+				_attack_nodes.append(pic)
+				create_tween().tween_property(pic, "modulate:a", 0.62, 0.4)
+		4:
+			for i in CROWD:
+				_add_walker(i)
+
+
+func clear_attack() -> void:
+	for n in _attack_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_attack_nodes.clear()
+	attack_level = 0
+	attack_by = ""
+	attack_left = 0.0
+
+
+func is_attacked() -> bool:
+	return attack_level > 0
+
+
+func _add_walker(i: int) -> void:
+	var a := PixelActor.new()
+	if not a.set_driver(attack_by):
+		a.queue_free()
+		return
+	a.play("walk")
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.set_meta("i", i)
+	add_child(a)
+	_attack_nodes.append(a)
+
+
+## A spot on the road on screen: `lane_f` 0-4 across (fractions between),
+## `z` metres from the hit line toward the far end (negative).
+func road_screen_pos(lane_f: float, z: float) -> Vector2:
+	if camera == null or not is_inside_tree():
+		return Vector2.ZERO
+	var point := Vector3((lane_f - 2.0) * LANE_W, 0.0, z)
+	if not camera.is_position_in_frustum(point):
+		return Vector2.ZERO
+	return camera.unproject_position(point) / Vector2(viewport.size) * size
+
+
+func _update_attack(delta: float) -> void:
+	var wave_to := 1.0 if attack_level == 3 else 0.0
+	var grey_to := 1.0 if attack_level == 4 else 0.0
+	_wave = move_toward(_wave, wave_to, delta * 1.5)
+	_grey = move_toward(_grey, grey_to, delta * 2.0)
+	if _fade:
+		_fade.set_shader_parameter("wave", _wave)
+		_fade.set_shader_parameter("grey", _grey)
+	if attack_level == 0:
+		return
+	attack_left -= delta
+	if attack_left <= 0.0:
+		clear_attack()
+		return
+	_walk_t += delta
+	var fret := road_screen_pos(0.0, 0.0)
+	var fret_r := road_screen_pos(4.0, 0.0)
+	var far := road_screen_pos(2.0, -11.0)
+	if fret == Vector2.ZERO or far == Vector2.ZERO:
+		return
+	var lane_px := (fret_r.x - fret.x) / 4.0
+	for n in _attack_nodes:
+		if n is PixelActor:
+			# Each walker strolls back and forth across the lanes at its own
+			# depth and pace, bigger near the frets.
+			var i := int(n.get_meta("i", 0))
+			var depth := fmod(0.15 + i * 0.37, 1.0) if attack_level == 4 else 0.35
+			var z := -depth * 10.0
+			var pace := 0.18 + 0.05 * (i % 3)
+			var u := fmod(_walk_t * pace + i * 0.29, 2.0)
+			var lane_f := 4.4 * (u if u < 1.0 else 2.0 - u) - 0.2
+			var at := road_screen_pos(clampf(lane_f, -0.2, 4.2), z)
+			var near_k := lerpf(1.0, 0.55, depth)
+			var h := lane_px * 2.6 * near_k
+			n.size = Vector2(h, h)
+			n.position = at - Vector2(h * 0.5, h * 0.92)
+			(n as PixelActor).flip = u >= 1.0
+		else:
+			# The celebration picture: over the middle of the highway.
+			var w := (fret_r.x - fret.x) * 1.15
+			var hgt := (fret.y - far.y) * 1.25
+			n.size = Vector2(w, hgt)
+			n.position = Vector2((fret.x + fret_r.x) * 0.5 - w * 0.5, fret.y - hgt * 0.95)
+

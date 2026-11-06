@@ -119,6 +119,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if clock.is_paused():
 		return
+	# (Nov 6) Developer build: F5-F8 try the Music Battle attacks 1-4 on your
+	# own highway (a random driver sends them), before split screen exists.
+	if RhythmSession.is_dev() and event is InputEventKey and event.pressed and not event.echo:
+		var k := (event as InputEventKey).keycode
+		if k >= KEY_F5 and k <= KEY_F8:
+			var who: Dictionary = Roster.ALL[randi() % Roster.ALL.size()]
+			_highway.attack(int(k - KEY_F5) + 1, str(who.id))
+			_hud.callout("ATTACK %d!" % (int(k - KEY_F5) + 1), Color(1.0, 0.4, 0.3))
+			get_viewport().set_input_as_handled()
+			return
 	if lanes.boost_pressed(event):
 		get_viewport().set_input_as_handled()
 		if judge.activate_boost(clock.time()):

@@ -24,7 +24,9 @@ const GOOD_WINDOW := 0.135
 const POINTS := [0, 300, 200, 100, 0]
 const MAX_MULTIPLIER := 4
 const BOOST_PER_PHRASE := 0.25
-const BOOST_MIN := 0.5
+## (Nov 6, Rauel: "every level should be boostable") Usable from the first
+## quarter (one boost phrase); each quarter is a level, 1-4.
+const BOOST_MIN := 0.25
 const BOOST_BEATS_PER_HALF := 16.0
 
 enum { PENDING, PERFECT, GREAT, GOOD, MISS, SKIPPED }
@@ -114,7 +116,13 @@ func can_boost() -> bool:
 	return not boost_active and boost_meter >= BOOST_MIN - 0.0001
 
 
-## Set off the boost (RT / L). Returns false if the meter's under half.
+## The boost level the meter is at: 1 per quarter (0 under a quarter). In a
+## Music Battle it's the attack's strength.
+func boost_level() -> int:
+	return clampi(int(floor(boost_meter * 4.0 + 0.0001)), 0, 4)
+
+
+## Set off the boost (RT / L). Returns false if the meter's under a quarter.
 func activate_boost(t: float) -> bool:
 	if not can_boost():
 		return false

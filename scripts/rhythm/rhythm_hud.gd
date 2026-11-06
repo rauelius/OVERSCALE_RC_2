@@ -137,7 +137,8 @@ func _draw_gauge(base: Vector2) -> void:
 	for q in [0.25, 0.5, 0.75]:
 		var y: float = r.end.y - h * q
 		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(0, 0, 0, 0.7), 2.0)
-	var half_y := r.end.y - h * 0.5
+	# (Nov 6) Boostable from the first quarter: the white mark sits there now.
+	var half_y := r.end.y - h * RhythmJudge.BOOST_MIN
 	draw_line(Vector2(r.position.x - 10, half_y), Vector2(r.end.x + 10, half_y), Color(1, 1, 1, 0.8), 2.0)
 	draw_string(heavy, Vector2(r.position.x - 40, r.end.y + 30), "BOOST", HORIZONTAL_ALIGNMENT_CENTER, w + 80, 20, Color.WHITE)
 	var hint := "%s / %s" % [RhythmInput.BOOST_PAD_NAME, RhythmInput.BOOST_KEY_NAME]
