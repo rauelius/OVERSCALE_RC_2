@@ -533,7 +533,18 @@ func _special_ready(d: float, dot: float, sees: bool) -> bool:
 	# (Specials v2: Amelia, Casandra and the area ones when enemies are
 	# close; Noah and Tyrone when hurt; Tabitha at a group; Chase before a
 	# fight. Running from the dangerous ones is _escape.)
-	match car.driver_id:
+	match BattleSpecials.special_id(car.driver_id):
+		# (Nov 5, the newer drivers' own)
+		"saint_germain":
+			return sees and d < 60.0   # (aim and invincibility before a fight)
+		"vice_dean":
+			return d < 35.0 and dot > 0.9   # (the wave runs straight ahead)
+		"winona":
+			return d < 20.0   # (the slow, 26 m round her)
+		"mr_e":
+			return d < 25.0   # (missiles out all round)
+		"grey":
+			return d < 24.0   # (the drain, 30 m round him)
 		"anthony":
 			return d < 15.0   # (spike rain, 20 m round him)
 		"snakes":

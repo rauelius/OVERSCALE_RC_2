@@ -69,6 +69,7 @@ func _cls(n: Node) -> String:
 	if n is BattleSpecials.OldManSpeech: return "OldManSpeech"
 	if n is BattleSpecials.Turret: return "Turret"
 	if n is BattleSpecials.Tornado: return "Tornado"
+	if n is BattleShot: return "BattleShot"
 	return ""
 
 
@@ -131,9 +132,10 @@ func _run() -> void:
 	await _wait(5.0)
 	_ok(absf(ra.special - 500.0 / 42.0) < 1.5, "Olivia's in 42 s (5 s -> %.1f)" % ra.special)
 	var times := {}
-	for k in BattleSpecials.CHARGE_TIME.values():
-		times[k] = true
-	_ok(times.size() == 12, "all twelve charge times different")
+	for k in ["noah", "tyrone", "chase", "olivia", "casandra", "anthony", "amelia", "vincenzo", "snakes", "tabitha", "wilson", "samantha"]:
+		times[BattleSpecials.CHARGE_TIME[k]] = true
+	_ok(times.size() == 12, "the first twelve's charge times all different")
+	_ok(BattleSpecials.special_id("mr_e") == "mr_e" and BattleSpecials.special_id("thenny") == "tyrone", "the newer drivers fire their own special, or their stand-in's until theirs is in")
 
 	print("Olivia SYSTEMS DOWN (EMP)")
 	a.driver_id = "olivia"
@@ -351,6 +353,69 @@ func _run() -> void:
 	await _wait(0.4)
 	_ok(not rb.wrecked, "and isn't wrecked when it goes off")
 	ai.set_physics_process(false)
+
+	# (Nov 5) The newer drivers' own.
+	await _park(cars)
+	print("St. Germain RESONANCE")
+	a.driver_id = "saint_germain"
+	BattleSpecials.fire(ra)
+	await _wait(0.2)
+	var h0 := ra.health
+	BattleFX.hurt(a, 15.0, b)
+	_ok(ra.homing_left > 7.0 and ra.invincible_left > 7.0 and ra.health == h0, "8 s of homing shots and no damage (%.1f, %.1f)" % [ra.homing_left, ra.invincible_left])
+
+	await _park(cars)
+	print("Vice Dean JAM SESSION")
+	a.driver_id = "vice_dean"
+	var fw := -a.global_basis.z
+	fw.y = 0.0
+	b.warp_to(Transform3D(b.global_basis, a.global_position + fw.normalized() * 14.0 + Vector3.UP * 0.3))
+	b.velocity = Vector3.ZERO
+	await _wait(0.4)
+	var hv := rb.health
+	BattleSpecials.fire(ra)
+	await _wait(1.3)
+	_ok(rb.health < hv - 10.0 and is_equal_approx(rb.slow_by, 0.1) and rb.slow_left > 4.0, "the car ahead: hurt (%.1f -> %.1f) and 10%% slower for 6 s (%.2f)" % [hv, rb.health, rb.slow_left])
+	_ok(rc.slow_left <= 0.0, "a car 12 m to the side: missed")
+
+	await _park(cars)
+	print("Winona DON'T BE LATTE")
+	a.driver_id = "winona"
+	_put(cars[3], a, 32.0)
+	var rd2: BattleRig = (cars[3] as RCCar).battle
+	BattleSpecials.fire(ra)
+	await _wait(1.1)
+	_ok(is_equal_approx(rb.slow_by, 0.7) and is_equal_approx(rc.slow_by, 0.7) and rb.slow_left > 3.0, "cars in 26 m: 70%% slower for 5 s (%.2f)" % rb.slow_left)
+	_ok(rd2.slow_left <= 0.0, "a car 32 m off: fine")
+	b.speed = 40.0
+	await _wait(0.6)
+	_ok(absf(b.speed) <= b.max_speed * 0.3 + 1.0, "a slowed car can't go over 30%% of its top speed (%.1f of %.1f)" % [absf(b.speed), b.max_speed])
+
+	await _park(cars)
+	print("Mr. E NEED NOT APPLY")
+	a.driver_id = "mr_e"
+	var shots0 := _count(main, "BattleShot")
+	var he := ra.health
+	BattleSpecials.fire(ra)
+	var out := _count(main, "BattleShot") - shots0
+	_ok(out == BattleSpecials.MR_E_MISSILES, "12 missiles out all round him (%d)" % out)
+	await _wait(0.4)
+	_ok(ra.health == he and rb.health < 100.0, "they hit the car beside him, not him (%.1f, %.1f)" % [ra.health, rb.health])
+
+	await _park(cars)
+	print("Grey GREY STILL PLAYS")
+	a.driver_id = "grey"
+	_put(cars[3], a, 36.0)
+	var rd3: BattleRig = (cars[3] as RCCar).battle
+	rb.give_ammo("missile", 3)
+	rb.give_ammo("homing", 2)
+	rb.give_ammo("mine", 1)
+	b._set_boost(80.0)
+	rd3.give_ammo("missile", 2)
+	BattleSpecials.fire(ra)
+	await _wait(1.2)
+	_ok(int(rb.ammo.missile) == 0 and int(rb.ammo.homing) == 0 and int(rb.ammo.mine) == 1 and b.boost < 5.0 and rb.overheated, "a car in 30 m: no boost, missiles or rockets (mines kept), gun overheated")
+	_ok(int(rd3.ammo.missile) == 2, "a car 36 m off keeps its missiles")
 
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

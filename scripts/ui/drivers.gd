@@ -135,7 +135,7 @@ func _show(k: int) -> void:
 		PRUI.stat_row(_stats, s[0], s[1], 360)
 	var bio := str(BIOS.get(d.id, ""))
 	_bio.set_text(bio if bio != "" else str(d.blurb))
-	_special.text = "BATTLESVILLE SPECIAL: " + str(BattleSpecials.NAMES.get(Roster.specials_of(str(d.id)), "—"))
+	_special.text = "BATTLESVILLE SPECIAL: " + BattleSpecials.name_of(str(d.id))
 	var names: Array[String] = []
 	for id in d.cars:
 		names.append(str(Garage.car(id).name))

@@ -114,6 +114,10 @@ var stun_kind := ""              # "", "emp", "freeze" or "pin"
 var stun_left := 0.0
 var stun_immune_left := 0.0
 var invincible_left := 0.0
+## (Nov 5) Slowed (the Vice Dean's JAM SESSION, Winona's DON'T BE LATTE):
+## top speed `slow_by` lower (0.7 = 70%) for `slow_left` more seconds.
+var slow_left := 0.0
+var slow_by := 0.0
 ## Shots this car fires home in while this runs, and hit this much harder.
 var homing_left := 0.0
 var shot_damage_mul := 1.0
@@ -560,6 +564,35 @@ func _end_stun() -> void:
 	car.blocked_actions.clear()
 
 
+## (Nov 5) Slowed: top speed `by` lower (0.1 = 10%) for `seconds`. Not
+## while invincible or just back in; the stronger slow wins. True if it took.
+func slow(by: float, seconds: float, from: Node = null) -> bool:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+		return false
+	if from != null and from != car and is_instance_valid(from) and not BattleFX.is_enemy(from, car):
+		return false
+	if slow_left <= 0.0 or by >= slow_by:
+		slow_by = clampf(by, 0.0, 0.95)
+	slow_left = maxf(slow_left, seconds)
+	return true
+
+
+## (Nov 5, Grey's GREY STILL PLAYS) Boost meter empty, no missiles or
+## rockets left (mines kept), and the machine gun overheated. Not while
+## invincible or just back in. True if it took.
+func drain() -> bool:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+		return false
+	car._set_boost(0.0)
+	_boost_idle = 0.0   # (and it starts refilling only after the usual pause)
+	for w in ["missile", "homing", "rear", "ricochet"]:
+		ammo[w] = 0
+	heat = 1.0
+	overheated = true
+	Weapons.play_at(car.get_parent(), car.global_position, "bv_overheat", -6.0)
+	return true
+
+
 ## No damage, knockback or stuns for `seconds` (Tyrone's HAMMER THYME).
 ## Shakes off a stun it's in.
 func make_invincible(seconds: float) -> void:
@@ -632,6 +665,11 @@ func _update_status(delta: float) -> void:
 	else:
 		stun_immune_left = maxf(stun_immune_left - delta, 0.0)
 	invincible_left = maxf(invincible_left - delta, 0.0)
+	if slow_left > 0.0:
+		slow_left -= delta
+		if stun_kind == "":
+			var top := (car.boost_speed if car.is_boosting else car.max_speed) * (1.0 - slow_by)
+			_cap_speed(top, 50.0 * delta)
 	if homing_left > 0.0:
 		homing_left -= delta
 		if homing_left <= 0.0:
@@ -657,8 +695,11 @@ func _slow_down(delta: float) -> void:
 	# (A firm brake rather than an easing: this runs after the car's own
 	# tick, so an easing settles where the car's acceleration balances it,
 	# well over the crawl.)
-	var cap := EMP_CRAWL if stun_kind == "emp" else 0.0
-	var step := (60.0 if stun_kind == "emp" else 120.0) * delta
+	_cap_speed(EMP_CRAWL if stun_kind == "emp" else 0.0, (60.0 if stun_kind == "emp" else 120.0) * delta)
+
+
+## Brings the car's speed down to `cap` by `step` this tick.
+func _cap_speed(cap: float, step: float) -> void:
 	if absf(car.speed) > cap:
 		car.speed = move_toward(car.speed, signf(car.speed) * cap, step)
 	if car.is_on_floor():
@@ -682,6 +723,8 @@ func _clear_effects() -> void:
 	_end_stun()
 	stun_immune_left = 0.0
 	invincible_left = 0.0
+	slow_left = 0.0
+	slow_by = 0.0
 	homing_left = 0.0
 	shot_damage_mul = 1.0
 	giant_left = 0.0

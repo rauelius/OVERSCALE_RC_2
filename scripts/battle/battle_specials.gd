@@ -25,9 +25,22 @@ extends RefCounted
 ##                            enemies within 18 m in, 6 damage a second
 ##   Samantha  HOPPER DRONE   a ghost grasshopper over 15 m round her for
 ##                            5 s: half your health, or a life if you're on 1
+## The newer drivers' own (Nov 5, Rauel; numbers his):
+##   St. Germain RESONANCE       8 s of perfect aim (every shot homes in)
+##                               and full invincibility
+##   Vice Dean   JAM SESSION     a straight wave of music, 40 m x 8 m:
+##                               20 damage and 10% slower for 6 s
+##   Winona      DON'T BE LATTE  a big wave (26 m): every enemy 70% slower
+##                               for 5 s
+##   Mr. E       NEED NOT APPLY  12 missiles out in a circle round him
+##   Grey        GREY STILL PLAYS a huge wave (30 m): everyone's boost,
+##                               missiles and rockets gone, guns overheated
+## Drivers without their own yet use their stand-in's (Roster.specials_of).
 ## Plain numbers are starting values for playtests.
 
 const NAMES := {
+	"saint_germain": "RESONANCE", "vice_dean": "JAM SESSION", "winona": "DON'T BE LATTE",
+	"mr_e": "NEED NOT APPLY", "grey": "GREY STILL PLAYS",
 	"anthony": "DOWNTIME", "samantha": "HOPPER DRONE", "tyrone": "HAMMER THYME",
 	"tabitha": "BLACK HEART", "casandra": "SLAP DOWN", "vincenzo": "FUNDED CHAOS",
 	"chase": "AIM-BOT", "amelia": "HONEY BEE", "wilson": "OLD MAN SPEECH",
@@ -51,11 +64,26 @@ const CHARGE_TIME := {
 	"wilson": 38.0,     # OLD MAN SPEECH: 18 m pull
 	"anthony": 40.0,    # DOWNTIME: 20 m spike rain
 	"olivia": 42.0,     # SYSTEMS DOWN: 22 m EMP
+	# (Nov 5, the newer drivers' own; Rauel's numbers)
+	"vice_dean": 28.0,      # JAM SESSION: a 40 x 8 m line
+	"saint_germain": 30.0,  # RESONANCE: himself only, but aim and invincibility
+	"mr_e": 32.0,           # NEED NOT APPLY: 12 missiles round him
+	"winona": 42.0,         # DON'T BE LATTE: 26 m slow
+	"grey": 44.0,           # GREY STILL PLAYS: 30 m drain
 }
 
 
+## The special a driver fires: their own if they have one, else their
+## stand-in's (Oct 29), else Noah's.
+static func special_id(driver_id: String) -> String:
+	if NAMES.has(driver_id):
+		return driver_id
+	var sid := Roster.specials_of(driver_id)
+	return sid if NAMES.has(sid) else "noah"
+
+
 static func charge_time(driver_id: String) -> float:
-	return float(CHARGE_TIME.get(Roster.specials_of(driver_id), 31.0))
+	return float(CHARGE_TIME.get(special_id(driver_id), 31.0))
 
 
 const NOAH_TIME := 7.0
@@ -92,17 +120,27 @@ const SAMANTHA_TIME := 5.0
 const SAMANTHA_RADIUS := 15.0
 const SAMANTHA_SPREAD := 0.6      # seconds to spread to full size
 const SNAKES_GREEN := Color(0.35, 0.95, 0.4, 0.55)
+const SAINT_GERMAIN_TIME := 8.0
+const VICE_DEAN_LENGTH := 40.0
+const VICE_DEAN_WIDTH := 8.0
+const VICE_DEAN_DAMAGE := 20.0
+const VICE_DEAN_SLOW := 0.1
+const VICE_DEAN_SLOW_TIME := 6.0
+const WINONA_RADIUS := 26.0
+const WINONA_SLOW := 0.7
+const WINONA_TIME := 5.0
+const MR_E_MISSILES := 12
+const GREY_RADIUS := 30.0
 
 
 static func name_of(driver_id: String) -> String:
-	return NAMES.get(Roster.specials_of(driver_id), NAMES["noah"])
+	return NAMES[special_id(driver_id)]
 
 
 ## Fire `rig`'s car's special. Returns its name.
 static func fire(rig: Node) -> String:
 	var car := rig.get("car") as RCCar
-	var sid := Roster.specials_of(car.driver_id)   # (Oct 29: a new driver's stand-in)
-	var id := sid if NAMES.has(sid) else "noah"
+	var id := special_id(car.driver_id)   # (their own, or a stand-in's)
 	var fwd := -car.global_basis.z
 	var up := car.global_basis.y
 	var world := car.get_parent()
@@ -160,7 +198,53 @@ static func fire(rig: Node) -> String:
 			g.global_position = _ground(world, p)
 		"olivia":
 			_emp(car)
+		"saint_germain":
+			rig.call("start_homing", SAINT_GERMAIN_TIME, 1.0)
+			rig.call("make_invincible", SAINT_GERMAIN_TIME)
+			Weapons.play_at(world, p, "magnet_lock", 2.0)
+			Weapons.play_at(world, p, "shield_up", 2.0)
+		"vice_dean":
+			_wave(car, "line", VICE_DEAN_LENGTH, 0.9, Color(0.4, 0.75, 1.0, 0.28), true, func(o: Node3D):
+				var away := -car.global_basis.z
+				BattleFX.hurt(o, VICE_DEAN_DAMAGE, car, (away + Vector3.UP * 0.5) * 4.0, "jam")
+				var r: Node = o.get("battle")
+				if r:
+					r.call("slow", VICE_DEAN_SLOW, VICE_DEAN_SLOW_TIME, car))
+		"winona":
+			VFX.ring(world, p, "neutral", WINONA_RADIUS * 2.3, 0.8)
+			_wave(car, "ring", WINONA_RADIUS, 0.8, Color(0.72, 0.5, 0.32, 0.55), false, func(o: Node3D):
+				var r: Node = o.get("battle")
+				if r and r.call("slow", WINONA_SLOW, WINONA_TIME, car):
+					Weapons.play_at(world, o.global_position, "glass_crack", -6.0))
+		"mr_e":
+			for i in MR_E_MISSILES:
+				var a := TAU * i / MR_E_MISSILES
+				var dir := (fwd * cos(a) + car.global_basis.x * sin(a))
+				dir.y = 0.0
+				dir = dir.normalized()
+				BattleShot.fire(car, "missile", p + up * 0.9 + dir * 2.0, dir, 62.0)
+		"grey":
+			VFX.ring(world, p, "electric", GREY_RADIUS * 2.3, 0.9)
+			_wave(car, "ring", GREY_RADIUS, 1.0, Color(0.62, 0.64, 0.68, 0.5), false, func(o: Node3D):
+				var r: Node = o.get("battle")
+				if r:
+					r.call("drain"))
 	return name_of(id)
+
+
+## (Nov 5) A SpecialWave from `car`: a "ring" round it or a "line" ahead.
+static func _wave(car: RCCar, shape: String, reach: float, time: float, color: Color, notes: bool, on_hit: Callable) -> void:
+	var w := SpecialWave.new()
+	w.owner_car = car
+	w.shape = shape
+	w.reach = reach
+	w.width = VICE_DEAN_WIDTH
+	w.time = time
+	w.color = color
+	w.notes = notes
+	w.on_hit = on_hit
+	car.get_parent().add_child(w)
+	w.global_position = _ground(car.get_parent(), car.global_position)
 
 
 static func _after(node: Node, seconds: float, f: Callable) -> void:
