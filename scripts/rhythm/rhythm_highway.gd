@@ -722,6 +722,23 @@ func clear_attack() -> void:
 	attack_left = 0.0
 
 
+## (Nov 6, Music Battles) In a narrow split-screen column: the camera keeps
+## its width instead of its height, zoomed so the five lanes fill the
+## column (`fill`: the share of the full-screen view's width to keep).
+var column_lift := 1.9
+
+
+func fit_column(fill := 0.5) -> void:
+	if camera == null:
+		return
+	var hfov := 2.0 * atan(tan(deg_to_rad(CAMERA_FOV) * 0.5) * 16.0 / 9.0)
+	camera.keep_aspect = Camera3D.KEEP_WIDTH
+	camera.fov = rad_to_deg(2.0 * atan(tan(hfov * 0.5) * fill))
+	# (The tall column shows more road below the frets; lift the view so the
+	# frets sit near the bottom, like the full screen.)
+	camera.v_offset = column_lift
+
+
 func is_attacked() -> bool:
 	return attack_level > 0
 

@@ -15,6 +15,11 @@ const EDITOR_SCENE := "res://scenes/rhythm/rhythm_chart_editor.tscn"
 const MAIN_MENU := "res://scenes/menu.tscn"
 ## Music Lounge's first screen (Oct 18): who leads the band.
 const BAND_SELECT_SCENE := "res://scenes/rhythm/rhythm_band_select.tscn"
+## (Nov 6) Music Battles: the split-screen battle, and who sits where
+## ([{driver, cpu, device}]; device -2 = any controller or the keyboard).
+const BATTLE_SCENE := "res://scenes/rhythm/rhythm_battle.tscn"
+static var battle_mode := false
+static var battle_seats: Array = []
 
 ## Lane colours, left to right (our own palette, not another game's).
 const LANE_COLORS: Array[Color] = [
