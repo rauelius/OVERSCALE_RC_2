@@ -535,11 +535,25 @@ func _pick_opponents() -> void:
 	col.add_theme_constant_override("separation", 10)
 	p.add_child(col)
 	var first: Button
+	var buttons: Array[Button] = []
 	for n in [1, 2, 3]:
 		var b := PRUI.menu_button(col, "1 opponent" if n == 1 else "%d opponents" % n, 440)
 		b.pressed.connect(_battle.bind(n))
+		buttons.append(b)
 		if first == null:
 			first = b
+	# (Nov 6, Rauel: up and down moved the song list behind it.) The focus
+	# stays on these three: up and down wrap round, left and right stay put.
+	for k in buttons.size():
+		var b := buttons[k]
+		var up := buttons[posmod(k - 1, buttons.size())].get_path()
+		var down := buttons[posmod(k + 1, buttons.size())].get_path()
+		b.focus_neighbor_top = up
+		b.focus_neighbor_bottom = down
+		b.focus_previous = up
+		b.focus_next = down
+		b.focus_neighbor_left = b.get_path()
+		b.focus_neighbor_right = b.get_path()
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(_versus)
