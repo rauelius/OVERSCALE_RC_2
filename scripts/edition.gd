@@ -17,6 +17,13 @@ const DEMO_DRIVERS := ["amelia", "chase", "tabitha", "noah"]
 ## Drivers the Demo's Story Mode can unlock (Oct 31, Rauel: beat Samantha in
 ## the Initiate Cup and she's playable in the Demo).
 const DEMO_UNLOCKS := ["samantha"]
+## (Nov 6, Rauel: the Demo's players can earn the first seven) The other
+## starters, earned in the Demo by playing a mode: a Battlesville win, a
+## Basher Park target score, a Wheel-Ball win. Saved under [demo] in
+## Roster.UNLOCKS. (The full game has them from the start.)
+const DEMO_EARNED := {"battle": "vincenzo", "basher": "tyrone", "soccar": "anthony"}
+## How to earn each, for driver select.
+const DEMO_HOW := {"vincenzo": "WIN A BATTLESVILLE MATCH", "tyrone": "BEAT A BASHER PARK TARGET", "anthony": "WIN A WHEEL-BALL MATCH"}
 const DEMO_TRACKS := ["berlin_turnpike", "backyard_canyon", "clintons_crossing", "hammonasset_beach", "meriden_square"]
 const DEMO_LEVELS := {
 	"battle": ["rooftop", "missile_site"],
@@ -54,7 +61,35 @@ static func track_allowed(id: String) -> bool:
 
 
 static func driver_allowed(id: String) -> bool:
-	return not is_demo() or id in DEMO_DRIVERS or id in DEMO_UNLOCKS
+	return not is_demo() or id in DEMO_DRIVERS or id in DEMO_UNLOCKS or demo_earned(id)
+
+
+## (Nov 6) Whether the Demo's player has earned `id` (DEMO_EARNED).
+static func demo_earned(id: String) -> bool:
+	if not id in DEMO_EARNED.values():
+		return false
+	var cfg := ConfigFile.new()
+	cfg.load(Roster.UNLOCKS)
+	return bool(cfg.get_value("demo", id, false))
+
+
+## (Nov 6) The Demo's player just did `mode`'s goal ("battle", "basher",
+## "soccar"): the driver it earns, if this is the first time ("" if not, or
+## not the Demo).
+static func earn(mode: String) -> String:
+	var id := str(DEMO_EARNED.get(mode, ""))
+	if not is_demo() or id == "" or demo_earned(id):
+		return ""
+	var cfg := ConfigFile.new()
+	cfg.load(Roster.UNLOCKS)
+	cfg.set_value("demo", id, true)
+	cfg.save(Roster.UNLOCKS)
+	return id
+
+
+## "VINCENZO UNLOCKED!" for `id`.
+static func unlocked_line(id: String) -> String:
+	return "%s UNLOCKED!" % str(Roster.driver(id).get("first", id)).to_upper()
 
 
 static func cup_allowed(id: String) -> bool:

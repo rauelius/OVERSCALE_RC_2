@@ -207,7 +207,12 @@ func _driver_card(parent: Node, i: int) -> Button:
 	# The Demo's other drivers (Oct 18): darkened, tagged, not pickable.
 	if not Edition.driver_allowed(str(d.id)):
 		pic.modulate = Color(0.32, 0.32, 0.36)
-		PRUI.tab(b, "FULL GAME", Vector2(CARD.x - 118, 6), 13)
+		# (Nov 6) The ones the Demo can earn say how.
+		var how := str(Edition.DEMO_HOW.get(str(d.id), ""))
+		if how != "":
+			PRUI.tab(b, how, Vector2(6, 6), 11)
+		else:
+			PRUI.tab(b, "FULL GAME", Vector2(CARD.x - 118, 6), 13)
 	return b
 
 

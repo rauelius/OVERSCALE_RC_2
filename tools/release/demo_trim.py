@@ -185,8 +185,10 @@ def main():
     # (Nov 4) and their won / lost pictures
     keep_story |= {"r_boss_%s_%s" % (u, how) for u in demo_unlocks for how in ("won", "lost")}
     intros = gd_dict_block(story, "INTROS")
+    # (Nov 6) and the starters the Demo can earn (Edition.DEMO_EARNED)
+    earned = set(re.findall(r'"\w+":\s*"(\w+)"', re.search(r"const DEMO_EARNED := \{[^}]*\}", edition).group(0)))
     for d, v in re.findall(r'"(\w+)":\s*(\[[^\]]*\])', intros):
-        if d in gd_list(edition, "DEMO_DRIVERS"):
+        if d in gd_list(edition, "DEMO_DRIVERS") or d in earned:
             keep_story |= set(re.findall(r'"([^"]+)"', v))
     for f in files:
         if f.startswith("assets/story/racing/") and os.path.splitext(os.path.basename(f))[0] not in keep_story:

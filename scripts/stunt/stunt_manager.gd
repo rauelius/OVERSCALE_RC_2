@@ -572,7 +572,18 @@ func _goals_done() -> Dictionary:
 	return g
 
 
+## (Nov 6) The Demo: the target score beaten (a medal in a competition)
+## earns Tyrone; the line goes on the end screen.
+func _demo_earn(lines: Array) -> void:
+	var got := Edition.earn("basher")
+	if got != "":
+		lines.append(Edition.unlocked_line(got) + "  Now playable in the Demo.")
+		hud.message(Edition.unlocked_line(got), "now playable in the Demo", PRUI.ORANGE, 3.0)
+
+
 func _save_progress(end_of_run: bool) -> void:
+	if end_of_run and score >= target_score:
+		_demo_earn(end_lines)
 	var data := _load_all()
 	var rec: Dictionary = data.get(level_id, {})
 	rec["letters"] = letters
@@ -782,6 +793,8 @@ func _end_career() -> void:
 	var extra: Array[String] = []
 	if not gate_before and BasherCareer.gate_done(i):
 		extra = BasherCareer.unlock_lines(i)
+	if score >= int(tiers[0]):
+		_demo_earn(extra)
 	end_lines = extra
 	_career_summary(best_before, extra)
 
@@ -879,6 +892,8 @@ func _end_competition() -> void:
 	var board := BasherCareer.leaderboard(level_id, score)
 	var medal := BasherCareer.medal_for(level_id, score)
 	var lines := BasherCareer.record_competition(level_id, score, int(board.place))
+	if medal != "":
+		_demo_earn(lines)
 	end_lines = lines
 	_record = BasherCareer.record(level_id)
 	_play("finish_win" if medal != "" else "finish", -2.0)

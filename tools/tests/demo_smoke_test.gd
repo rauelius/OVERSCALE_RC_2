@@ -50,6 +50,9 @@ func _initialize() -> void:
 	plan.append(["story boss race", "", "story_boss"])
 	plan.append(["story: samantha unlocked", "", "story_unlock"])
 	plan.append(["story driver select", "res://scenes/driver_select.tscn", "story"])
+	# (Nov 6) The starters the Demo earns: a Battlesville win, a Basher Park
+	# target, a Wheel-Ball win.
+	plan.append(["demo earns vincenzo, tyrone, anthony", "", "earn"])
 
 
 func _next() -> bool:
@@ -63,7 +66,7 @@ func _next() -> bool:
 	var m := str(s[2])
 	if m == "story_check":
 		var shown := []
-		for d in Edition.DEMO_DRIVERS:
+		for d in Edition.DEMO_DRIVERS + Edition.DEMO_EARNED.values():
 			StoryRacing._save = {"runs": {}}
 			StoryRacing.driver = d
 			StoryRacing._start_run(true)
@@ -83,6 +86,17 @@ func _next() -> bool:
 		StoryRacing.active = true
 		StoryRacing.driver = "amelia"
 		StoryRacing.start_boss()
+		return false
+	if m == "earn":
+		var cfg := ConfigFile.new()
+		cfg.load(Roster.UNLOCKS)
+		if cfg.has_section("demo"):
+			cfg.erase_section("demo")
+			cfg.save(Roster.UNLOCKS)
+		var before: bool = Edition.driver_allowed("vincenzo") or Edition.driver_allowed("tyrone") or Edition.driver_allowed("anthony")
+		var got := [Edition.earn("battle"), Edition.earn("basher"), Edition.earn("soccar"), Edition.earn("battle")]
+		if before or got != ["vincenzo", "tyrone", "anthony", ""] or not (Edition.driver_allowed("vincenzo") and Edition.driver_allowed("tyrone") and Edition.driver_allowed("anthony")):
+			print("DEMO_SMOKE_FAIL the Demo's earned drivers (%s, open before: %s)" % [got, before])
 		return false
 	if m == "story_unlock":
 		StoryRacing.after_boss(true)

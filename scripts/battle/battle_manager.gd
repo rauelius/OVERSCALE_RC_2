@@ -529,6 +529,10 @@ func _finish(alive: Array[RCCar]) -> void:
 		_play("finish_win" if won else "finish", -2.0)
 		if won and not autopilot:
 			_record_win()
+			# (Nov 6) The Demo: a win earns Vincenzo.
+			var got := Edition.earn("battle")
+			if got != "":
+				get_tree().create_timer(2.6).timeout.connect(func(): hud.message(Edition.unlocked_line(got), "now playable in the Demo", PRUI.ORANGE, 3.0))
 	_faces_result(func(c: RCCar) -> bool: return _won(c))
 
 

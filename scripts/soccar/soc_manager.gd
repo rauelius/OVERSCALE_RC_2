@@ -821,6 +821,7 @@ func _end_match() -> void:
 	var won := score[0] > score[1]
 	if won and not practice and not _autoplay:
 		_record_win()
+	var earned := Edition.earn("soccar") if won and not practice and not _autoplay else ""   # (Nov 6: the Demo, Anthony)
 	_face("won" if won else "lost_match")
 	var story := SocStory.active and not practice
 	if story:
@@ -837,6 +838,10 @@ func _end_match() -> void:
 	dim.color = Color(0, 0, 0, 0.5)
 	_overlay.add_child(dim)
 	var p := PRUI.panel(_overlay, Rect2(500, 200, 600, 460), PRUI.PANEL, Color(0.45, 0.7, 1.0) if won else Color(1.0, 0.6, 0.25), 0.0)
+	if earned != "":
+		var u := PRUI.label(_overlay, Edition.unlocked_line(earned) + "  Now playable in the Demo.", 34, "display", Color(1.0, 0.82, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
+		u.position = Vector2(300, 140)
+		u.size = Vector2(1000, 50)
 	var t := PRUI.label(p, "BLUE WINS!" if won else "ORANGE WINS", 70, "display", Color(0.5, 0.75, 1.0) if won else Color(1.0, 0.62, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
 	t.size = Vector2(600, 90)
 	t.position = Vector2(0, 30)
