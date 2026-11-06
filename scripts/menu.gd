@@ -349,9 +349,17 @@ func _sub(which: String, main_index: int) -> void:
 			# Set Up Playlist: up to five songs played in a row.
 			_add("Track Select", func():
 				RhythmSession.set_playlist_mode(false)
+				RhythmSession.battle_mode = false
 				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
 			_add("Set Up Playlist", func():
 				RhythmSession.set_playlist_mode(true)
+				RhythmSession.battle_mode = false
+				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
+			# (Nov 6, Rauel) Winona's Music Battles: you against 1-3 computer
+			# players on her stage, split screen, boosts as attacks.
+			_add("Music Battles", func():
+				RhythmSession.set_playlist_mode(false)
+				RhythmSession.battle_mode = true
 				get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE), _col)
 		"garage":
 			_sub_title.text = "GARAGE"

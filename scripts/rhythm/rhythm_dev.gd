@@ -94,11 +94,14 @@ func _ready() -> void:
 	_add_shade()
 
 	var pl := RhythmSession.playlist_mode
-	RhythmSession.lounge_header(self, "SET UP A PLAYLIST" if pl else "PICK A SONG")
+	RhythmSession.lounge_header(self, "SET UP A PLAYLIST" if pl else ("MUSIC BATTLES" if RhythmSession.battle_mode else "PICK A SONG"))
 	_build_list()
 	_build_panel()
 	var hints := [PRUI.A + ["Play"], ["LB", Color(0.85, 0.85, 0.9), ""], ["RB", Color(0.85, 0.85, 0.9), "Page"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.Y + ["Calibrate"], PRUI.B + ["Change player"]]
-	if pl:
+	if RhythmSession.battle_mode:
+		_play.text = "Battle"
+		hints = [PRUI.A + ["Battle"], ["LB", Color(0.85, 0.85, 0.9), ""], ["RB", Color(0.85, 0.85, 0.9), "Page"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.B + ["Change player"]]
+	elif pl:
 		hints = [PRUI.A + ["Add song"], PRUI.X + ["Start playlist"], ["LB", Color(0.85, 0.85, 0.9), ""], ["RB", Color(0.85, 0.85, 0.9), "Page"], ["◀▶", Color(0.6, 0.6, 0.65), "Difficulty"], PRUI.B + ["Remove last song"]]
 		_refresh_playlist()
 	elif RhythmSession.is_dev():
@@ -446,6 +449,15 @@ func _start_preview() -> void:
 ## (_input, not _unhandled_input: left / right would otherwise move the
 ## focus first.)
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_versus):
+		# (The opponents picker is open: B closes it; its buttons do the rest.)
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			_versus.queue_free()
+			_versus = null
+			if _rows.has(_selected):
+				(_rows[_selected] as Button).grab_focus()
+		return
 	if RhythmSession.playlist_mode and event.is_action_pressed("ui_cancel") and not RhythmSession.playlist.is_empty():
 		# (Nov 5) B takes the last song off the playlist; with none left, back as usual.
 		get_viewport().set_input_as_handled()
@@ -479,6 +491,9 @@ func _input(event: InputEvent) -> void:
 func _start_game() -> void:
 	if _selected == "" or not RhythmUnlocks.playable(_selected):
 		return
+	if RhythmSession.battle_mode:
+		_pick_opponents()
+		return
 	if RhythmSession.playlist_mode:
 		# (Nov 5) A adds the song; the fifth one starts the playlist.
 		if RhythmSession.playlist.size() < RhythmSession.PLAYLIST_MAX:
@@ -493,6 +508,63 @@ func _start_game() -> void:
 	RhythmSession.test_chart = null
 	RhythmSession.return_scene = RhythmSession.DEV_SCENE
 	_leave(RhythmSession.GAME_SCENE)
+
+
+## (Nov 6) Music Battles: how many computer players (1-3), then the battle.
+var _versus: Control
+
+
+func _pick_opponents() -> void:
+	_versus = Control.new()
+	_versus.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_versus)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_versus.add_child(dim)
+	var p := PRUI.panel(_versus, Rect2(530, 250, 540, 400), PRUI.PANEL_HI, Color(1.0, 0.46, 0.07, 0.4))
+	var head := PRUI.label(p, "HOW MANY OPPONENTS?", 34, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	head.position = Vector2(0, 22)
+	head.size = Vector2(540, 50)
+	var sub := PRUI.label(p, RhythmSession.title(_selected).to_upper() + "  ·  " + str(RhythmDifficulty.NAMES.get(_level, _level)).to_upper(), 20, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.position = Vector2(0, 74)
+	sub.size = Vector2(540, 30)
+	var col := VBoxContainer.new()
+	col.position = Vector2(50, 130)
+	col.size = Vector2(440, 240)
+	col.add_theme_constant_override("separation", 10)
+	p.add_child(col)
+	var first: Button
+	for n in [1, 2, 3]:
+		var b := PRUI.menu_button(col, "1 opponent" if n == 1 else "%d opponents" % n, 440)
+		b.pressed.connect(_battle.bind(n))
+		if first == null:
+			first = b
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.add_menu_sounds(_versus)
+	first.grab_focus()
+
+
+## You (the player picked on the band screen) against `n` drivers you've
+## unlocked, picked at random.
+func _battle(n: int) -> void:
+	var me := RhythmSession.lead_id if RhythmSession.lead_id != "" else str(Roster.current().get("id", "chase"))
+	var pool: Array = []
+	for d in Roster.DRIVERS:
+		if str(d.id) != me and Edition.driver_allowed(str(d.id)):
+			pool.append(str(d.id))
+	pool.shuffle()
+	var seats: Array = [{"driver": me, "cpu": false, "device": -2}]
+	for k in mini(n, pool.size()):
+		seats.append({"driver": pool[k], "cpu": true})
+	RhythmSession.battle_seats = seats
+	RhythmSession.song_id = _selected
+	RhythmSession.difficulty = _level
+	RhythmSession.start_time = 0.0
+	RhythmSession.test_chart = null
+	RhythmSession.return_scene = RhythmSession.DEV_SCENE
+	_leave(RhythmSession.BATTLE_SCENE)
 
 
 ## (Nov 5) Plays the playlist from its first song (at the difficulty shown).

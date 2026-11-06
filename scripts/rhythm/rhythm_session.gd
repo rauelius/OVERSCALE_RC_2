@@ -142,6 +142,7 @@ static func set_playlist_mode(on: bool) -> void:
 
 ## Back to the Music Lounge's own menu on the main menu.
 static func to_lounge_menu(tree: SceneTree) -> void:
+	battle_mode = false   # (Music Battles' open songs only count inside it)
 	var mm = load("res://scripts/menu.gd")
 	mm.set("_open_sub", "music")
 	mm.set("back_to_sub", true)

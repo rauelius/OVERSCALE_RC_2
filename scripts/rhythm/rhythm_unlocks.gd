@@ -38,6 +38,10 @@ static func mode_open() -> bool:
 
 
 static func unlocked(song_id: String) -> bool:
+	# (Nov 6, Rauel) Music Battles: the Initiate Cup's songs and the menu song
+	# are open from the start; the rest unlock as usual.
+	if RhythmSession.battle_mode and initiate_song(song_id):
+		return true
 	# (Nov 3) A boss's song: once that boss is beaten (Music.beaten).
 	if song_id.begins_with("boss_"):
 		return MUSIC.beaten(song_id.trim_prefix("boss_"), false)
@@ -62,6 +66,17 @@ static func unlocked(song_id: String) -> bool:
 
 
 ## Playable now: unlocked, or any song in a dev run.
+## A song on the Initiate Cup's page: its racing songs and the menu song
+## (not a boss's song).
+static func initiate_song(song_id: String) -> bool:
+	if song_id == "menu":
+		return true
+	if song_id.begins_with("boss_") or song_id.begins_with("bv_") or song_id.begins_with("sc_"):
+		return false
+	var from := str(RhythmSurface.for_song(song_id).get("from", ""))
+	return from != "" and (GrandPrix.CUPS[0].tracks as Array).has(from)
+
+
 static func playable(song_id: String) -> bool:
 	return RhythmSession.is_dev() or unlocked(song_id)
 
