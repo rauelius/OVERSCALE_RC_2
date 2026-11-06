@@ -13,6 +13,9 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Tell Rauel everything you plan to do and get his OK before starting.
 - Reuse what's already in the game first. Ask Rauel for animations, props or backgrounds; other sessions or Rauel make, find or buy assets. Creating new assets is the absolute last resort (they add size to the game).
 
+## Content rating (Rauel, Nov 5)
+- The game is rated **T**. Mild censored swearing in the story is fine (e.g. Blobert's "F&^k you, Tomee." stays); don't flag it.
+
 ## Non-negotiable engineering practice
 1. Inspect relevant scenes, scripts, and existing tests before editing. Do not assume the code is broken because a handoff lists a potential issue.
 2. Make the smallest change that fixes a demonstrable problem. Preserve current handling/controls unless a requested task explicitly changes them.
