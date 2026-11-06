@@ -126,8 +126,22 @@ func _ready() -> void:
 			trail.gravity = Vector3.UP
 			add_child(trail)
 			trail.emitting = true
-		"missile", "rear", "rocket", "homing":
+		"ricochet" when _toy("missile", 1.5):
+			# (Nov 5, Rauel: it was invisible) The missile's model, washed
+			# orange so it reads as the ricochet one, with its smoke.
+			var over := Weapons.lit(RICOCHET_ORANGE, 0.3, 2.0)
+			over.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			over.albedo_color.a = 0.55
+			for mi in _model.find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).material_overlay = over
+			var trail := Weapons.puffs(Color(1.0, 0.75, 0.5), 18, 0.5, 0.25)
+			trail.gravity = Vector3.UP
+			add_child(trail)
+			trail.emitting = true
+		"missile", "rear", "rocket", "homing", "ricochet":
 			var col := Color(0.9, 0.9, 0.92) if kind != "homing" else Color(0.9, 0.2, 0.15)
+			if kind == "ricochet":
+				col = RICOCHET_ORANGE
 			var s := 0.6 if kind == "rocket" else 1.0
 			_part(_cylz(0.16 * s, 1.2 * s), Weapons.lit(col, 0.4))
 			_part(_box(Vector3(0.18, 0.18, 0.4) * s), Weapons.lit(Color(1.0, 0.5, 0.1), 0.3, 6.0), Vector3(0, 0, 0.75 * s))
@@ -173,6 +187,8 @@ func _ready() -> void:
 
 
 static var _launch_ms := -100000
+## (Nov 5) The ricochet missile's colour: its shot and its HUD icon.
+const RICOCHET_ORANGE := Color(1.0, 0.55, 0.15)
 
 
 ## Adds a special's toy model (SpecialModels) if it exists; true if it did.
