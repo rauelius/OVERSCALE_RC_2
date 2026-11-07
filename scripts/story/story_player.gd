@@ -30,6 +30,15 @@ var _text: Label
 var _card: Control
 var _hints: HBoxContainer
 var _lock := 0.0
+## (Nov 6, Rauel's recordings) A text box's voice, when it's recorded:
+## res://assets/sfx/voice/story/<scene id>_<NN>.ogg, NN = the box's number in
+## that scene from 01 (every speaker counted). Missing: silent, as before.
+## On the "Voice" bus (the Settings slider); the music dips while it plays.
+const VOICE_DIR := "res://assets/sfx/voice/story/"
+const VOICE_DUCK_DB := -8.0
+var _scene_id := ""
+var _voice: AudioStreamPlayer
+var _duck: AudioEffectAmplify
 
 
 func _ready() -> void:
@@ -56,6 +65,19 @@ func _ready() -> void:
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_card)
 	_hints = PRUI.hint_bar(self, [PRUI.A + ["Next"], PRUI.B + ["Skip"]])
+	TourVoice.ensure_buses()
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = TourVoice.BUS
+	add_child(_voice)
+	var mi := AudioServer.get_bus_index("Music")
+	if mi >= 0:
+		for i in AudioServer.get_bus_effect_count(mi):
+			if AudioServer.get_bus_effect(mi, i).resource_name == TourVoice.DUCK_FX:
+				_duck = AudioServer.get_bus_effect(mi, i) as AudioEffectAmplify
+		if _duck == null:
+			_duck = AudioEffectAmplify.new()
+			_duck.resource_name = TourVoice.DUCK_FX
+			AudioServer.add_bus_effect(mi, _duck)
 	_items = (_story().get("queue") as Array).duplicate()
 	var music := get_node_or_null("/root/Music")
 	if music:
@@ -117,6 +139,7 @@ func _play_scene(id: String) -> void:
 	_still.visible = true
 	_old.visible = true
 	_lines = s.get("lines", [])
+	_scene_id = id
 	_li = -1
 	_lock = FADE
 	_next_line()
@@ -124,9 +147,14 @@ func _play_scene(id: String) -> void:
 
 func _next_line() -> void:
 	_li += 1
+	_voice.stop()
 	if _li >= _lines.size():
 		_next_item()
 		return
+	var vp := voice_path(_scene_id, _li)
+	if ResourceLoader.exists(vp):
+		_voice.stream = load(vp)
+		_voice.play()
 	var l: Array = _lines[_li]
 	var who := str(l[0])
 	var mood := str(l[1])
@@ -154,8 +182,15 @@ func _next_line() -> void:
 	_name = PRUI.tab(self, nm, Vector2(BOX.position.x + left - 6, BOX.position.y - 30), 24)
 
 
+## The recording for text box `index` (from 0) of scene `id`.
+static func voice_path(id: String, index: int) -> String:
+	return VOICE_DIR + "%s_%02d.ogg" % [id, index + 1]
+
+
 func _process(delta: float) -> void:
 	_lock = maxf(_lock - delta, 0.0)
+	if _duck:
+		_duck.volume_db = move_toward(_duck.volume_db, VOICE_DUCK_DB if _voice.playing else 0.0, delta * 30.0)
 	if _typing:
 		_shown += TYPE_SPEED * delta
 		var n := _text.text.length()
@@ -168,6 +203,7 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------ cards
 func _play_card(it: Dictionary) -> void:
 	_lines = []
+	_voice.stop()
 	_box.visible = false
 	_face_frame.visible = false
 	if _name:
@@ -242,3 +278,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_text.visible_ratio = 1.0
 	else:
 		_next_line()
+
+
+func _exit_tree() -> void:
+	if _duck:
+		_duck.volume_db = 0.0
