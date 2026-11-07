@@ -2096,6 +2096,8 @@ func take_hit(seconds := -1.0) -> bool:
 	is_boosting = false
 	hit_taken.emit()
 	Weapons.play_at(get_parent(), global_position, "spin_out", 0.0)
+	if not bot:
+		DriverVoice.say(driver_id, "hit")   # (Nov 6: the players' drivers)
 	return true
 
 

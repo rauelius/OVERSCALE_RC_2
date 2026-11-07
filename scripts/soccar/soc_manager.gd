@@ -349,6 +349,8 @@ func _physics_process(delta: float) -> void:
 			if _t <= 0.0:
 				hud.message("GO!", "", PRUI.ORANGE, 0.8)
 				_play("go")
+				if score[0] + score[1] == 0 and not practice:
+					_bark("start")   # (Nov 6: the first kickoff only)
 				ball.freeze = false
 				for c in cars:
 					c.controls_enabled = true
@@ -630,6 +632,8 @@ func _goal(team: int, points := 1) -> void:
 	if points > 1:
 		sub = ("%s  ·  +%d" % [sub, points]) if sub != "" else "+%d" % points
 	hud.message("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
+	if scorer and scorer == human:
+		_bark("overtake")   # (Nov 6: a goal of yours, a taunt)
 	# (Nov 1) The scorer celebrating, and your face. (Nov 5) In the story,
 	# the other team's goal: all three of them in one picture, once it's in.
 	var team_pic := SocStory.team_art(SocStory.current()) if SocStory.active and not practice and human and team != int(teams.get(human, 0)) else ""
@@ -823,6 +827,8 @@ func _end_match() -> void:
 		_record_win()
 	var earned := Edition.earn("soccar") if won and not practice and not _autoplay else ""   # (Nov 6: the Demo, Anthony)
 	_face("won" if won else "lost_match")
+	if not practice:
+		_bark("win" if won else "lose")
 	var story := SocStory.active and not practice
 	if story:
 		SocStory.after_match(won)
@@ -934,6 +940,12 @@ func _pause_menu() -> void:
 	var m := ModePause.open(self, "Restart the match", "Quit the story" if story else "WheelBall", "res://scenes/menu.tscn" if story else "res://scenes/soccar_select.tscn")
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
+
+
+## (Nov 6) Your driver says a line (DriverVoice; not in the menu's demo).
+func _bark(moment: String) -> void:
+	if human and is_instance_valid(human) and not _autoplay and not human.bot:
+		DriverVoice.say(human.driver_id, moment)
 
 
 func _play(sound: String, db := 0.0) -> void:

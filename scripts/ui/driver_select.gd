@@ -283,6 +283,7 @@ func _to_cars(i: int) -> void:
 		Music.play_sfx("deny")   # someone already has them
 		return
 	_show(i)
+	DriverVoice.say(str(Roster.DRIVERS[i].id), "select")
 	var own := _own_car(Roster.DRIVERS[i])
 	# (Oct 29) In the developer build (run from Godot) every driver gets the
 	# car pick, with the new drivers' cars after their own.

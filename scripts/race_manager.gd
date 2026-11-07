@@ -1192,6 +1192,8 @@ func _go() -> void:
 	hud.show_go()
 	_play("go")
 	_say("go")
+	if _is_race:
+		DriverVoice.say((humans.pick_random().car as RCCar).driver_id, "start")
 	# The start boost: gas first pressed within START_EARLY of GO (and still
 	# held), or within START_LATE after it. Bots get one now and then.
 	for h in humans:
@@ -1461,6 +1463,12 @@ func _human_finished(h: Dictionary) -> void:
 	# further back.
 	if _is_race:
 		_update_positions(0.0)
+		# (Nov 6) First: a win line; off the podium: a losing one (the same
+		# split as the victory and defeat screens).
+		if int(h.place) == 1:
+			DriverVoice.say((h.car as RCCar).driver_id, "win")
+		elif int(h.place) > 3:
+			DriverVoice.say((h.car as RCCar).driver_id, "lose")
 	_play("finish_win" if not _is_race or int(h.place) <= 3 else "finish")
 	# (Oct 23: Rauel's own fireworks recording too, one or the other; his is
 	# louder, so it's played lower.)
@@ -1663,8 +1671,12 @@ func _update_positions(delta: float) -> void:
 	var order := racers.duplicate()
 	order.sort_custom(_ahead_of)
 	for h in humans:
+		var was := int(h.get("place", 0))
 		h.place = order.find(h.racer) + 1
 		(h.hud as RaceHUD).set_place(int(h.place), racers.size())
+		# (Nov 6) Passing someone: the driver says so (now and then).
+		if _is_race and state == State.RACING and was > 0 and int(h.place) < was and not h.get("done", false):
+			DriverVoice.say((h.car as RCCar).driver_id, "overtake")
 	place = humans[0].place
 
 	# Ease off AI racers that run away from you (a little). Split screen:

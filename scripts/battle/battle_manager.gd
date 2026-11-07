@@ -310,6 +310,7 @@ func _physics_process(delta: float) -> void:
 		if _countdown <= 0.0:
 			hud.message("FIGHT!", "", PRUI.ORANGE, 0.9)
 			_play("go")
+			_bark(_people().pick_random() if not _people().is_empty() else null, "start")
 			running = true
 			for c in cars:
 				c.controls_enabled = true
@@ -515,6 +516,8 @@ func _finish(alive: Array[RCCar]) -> void:
 			if a.is_in_group("human_cars"):
 				human_won = true
 		result = "win" if human_won else "lose"
+		var winners := alive.filter(func(a): return a.is_in_group("human_cars"))
+		_bark(winners[0] if human_won else _people().pick_random(), "win" if human_won else "lose")
 		var who := str(winner.get_meta("driver_name")).to_upper()
 		if match_mode == "teams" and alive.size() > 1:
 			who = "TEAM " + ("BLUE" if (winner.battle as BattleRig).team == 0 else "ORANGE")
@@ -525,6 +528,7 @@ func _finish(alive: Array[RCCar]) -> void:
 		var mine := (player.battle as BattleRig)
 		var won := not mine.out or (match_mode == "teams" and (winner.battle as BattleRig).team == mine.team)
 		result = "win" if won else "lose"
+		_bark(player, "win" if won else "lose")
 		hud.message("YOU WIN!" if won else "%s WINS" % str(winner.get_meta("driver_name")).to_upper(), "finished with the %s" % finisher, PRUI.ORANGE if won else Color.WHITE, 2.4)
 		_play("finish_win" if won else "finish", -2.0)
 		if won and not autopilot:
@@ -594,6 +598,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and _overlay == null and (running or _countdown > 0.0):
 		get_viewport().set_input_as_handled()
 		_pause_menu()
+
+
+## (Nov 6) The players' cars, for the drivers' lines.
+func _people() -> Array:
+	return cars.filter(func(c): return c.is_in_group("human_cars"))
+
+
+## A player's driver says a line (DriverVoice; not in the menu's demo match).
+func _bark(c: RCCar, moment: String) -> void:
+	if c and not autopilot and not c.bot:
+		DriverVoice.say(c.driver_id, moment)
 
 
 func _play(sound: String, db := 0.0) -> void:

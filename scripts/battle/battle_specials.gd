@@ -175,6 +175,8 @@ static func fire(rig: Node) -> String:
 	var world := car.get_parent()
 	var p := car.global_position
 	Weapons.play_at(world, p, "surge_start", 0.0)
+	if not car.bot and not car.net_puppet:
+		DriverVoice.say(car.driver_id, "special")   # (Nov 6)
 	match id:
 		"anthony":
 			_downtime(car)

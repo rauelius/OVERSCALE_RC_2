@@ -349,6 +349,8 @@ func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") ->
 			car.floor_snap_length = 0.0
 			car.set("_launch_left", 0.25)
 	damaged.emit(real, by)
+	if by != car and not car.bot and not car.net_puppet:
+		DriverVoice.say(car.driver_id, "hit")
 	if health <= 0.0:
 		health = 0.0
 		wreck(by, source)
@@ -375,6 +377,10 @@ func wreck(by: Node, source := "") -> void:
 		var br: Node = by.get("battle")
 		if br:
 			br.set("kills", int(br.get("kills")) + 1)
+		# (Nov 6) A player who wrecks someone gets a taunt in.
+		var kc := by as RCCar
+		if kc and not kc.bot and not kc.net_puppet:
+			DriverVoice.say(kc.driver_id, "overtake")
 	car.controls_enabled = false
 	car.bot_input = {}
 	BattleFX.boom(car.get_parent(), car.global_position + Vector3.UP * 0.5, 6.0)
