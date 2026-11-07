@@ -1,8 +1,8 @@
 extends SceneTree
 ## Driver lines (Nov 6, Rauel's recordings; scripts/driver_voice.gd):
 ## - every file in assets/sfx/voice/chr/ is chr_<real driver>_<moment>_<NN>
-##   with no gaps in the numbers, and Shen, Eliza and Lucius & Jozi have all
-##   seven moments; a driver with none (Chase) stays quiet;
+##   with no gaps in the numbers, and the nine recorded drivers (Nov 6 and 7)
+##   have all seven moments; a driver with none (Tyrone) stays quiet;
 ## - never two at once: a smaller line waits, a line can't cut one as big;
 ##   select / win / lose may cut a smaller one short;
 ## - after a line, nothing small for GAP seconds;
@@ -43,15 +43,15 @@ func _init() -> void:
 		var m := RegEx.create_from_string("^chr_(.+)_(%s)_(\\d\\d)$" % "|".join(MOMENTS)).search(stem)
 		if m == null or not ids.has(m.get_string(1)) or int(m.get_string(3)) > dv.lines_of(m.get_string(1), m.get_string(2)).size():
 			bad.append(f)
-	_ok(n == 51, "51 driver lines (%d)" % n)
+	_ok(n == 153, "153 driver lines (%d)" % n)
 	_ok(bad.is_empty(), "every file is a real driver, moment and number in a row %s" % [bad])
-	for who in ["shen", "eliza", "lucius_jozi"]:
+	for who in ["shen", "eliza", "lucius_jozi", "amelia", "anthony", "casandra", "chase", "grey", "mr_e"]:
 		var miss := MOMENTS.filter(func(mo): return dv.lines_of(who, mo).is_empty())
 		_ok(miss.is_empty(), "%s has all seven moments %s" % [who, miss])
-	_ok(dv.lines_of("chase", "win").is_empty(), "Chase has none (stays quiet)")
+	_ok(dv.lines_of("tyrone", "win").is_empty(), "Tyrone has none yet (stays quiet)")
 
 	# The rules.
-	dv.say("chase", "win")
+	dv.say("tyrone", "win")
 	await _frames(3)
 	_ok(root.get_node_or_null("DriverVoice") == null, "no recordings: nothing made")
 	dv.say("shen", "hit")

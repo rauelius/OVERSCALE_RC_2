@@ -2,8 +2,7 @@ extends SceneTree
 ## Story voices (Nov 6, Rauel's recordings): every file in
 ## assets/sfx/voice/story/ is "<scene id>_<NN>.ogg" for a real scene of the
 ## Racing, BattlesVille or Wheel-Ball story with at least NN text boxes, and
-## the box is said by a speaker who has recordings (so a file never plays
-## over someone else's line).
+## no file sits on a silent "..." box (the numbering would have slipped).
 ##   godot --headless --path . -s res://tools/tests/story_voice_test.gd
 ## Prints STORY_VOICE_RESULT failed=<n>.
 
@@ -24,6 +23,7 @@ func _init() -> void:
 	SocStory.scene("")
 	var bad := []
 	var speakers := {}
+	var silent := []
 	var n := 0
 	for f in DirAccess.get_files_at(DIR):
 		if not f.ends_with(".ogg"):
@@ -43,8 +43,13 @@ func _init() -> void:
 			continue
 		var who := str(lines[box][0])
 		speakers[who] = int(speakers.get(who, 0)) + 1
+		if str(lines[box][2]).strip_edges() == "...":
+			silent.append(f)
 	_ok(n > 0 and bad.is_empty(), "all %d story recordings land on a text box (not: %s)" % [n, bad.slice(0, 8)])
-	_ok(speakers.keys().all(func(w): return w in ["JOZI", "LUCIUS"]), "each is said by Jozi or Lucius, whose lines were recorded (%s)" % [speakers])
+	# (Nov 7: 31 more characters. A recording on a silent "..." box means the
+	# game's scene and the script's numbering have come apart.)
+	_ok(silent.is_empty(), "no recording sits on a silent \"...\" box %s" % [silent])
+	print("speakers: %s" % [speakers])
 	_ok(load("res://scripts/story/story_player.gd").voice_path("wb_farm", 4) == DIR + "wb_farm_05.ogg", "box 5 of wb_farm plays wb_farm_05")
 	print("STORY_VOICE_RESULT failed=%d" % fails)
 	quit(fails)
