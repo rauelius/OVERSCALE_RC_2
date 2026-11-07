@@ -334,6 +334,10 @@ func _dock(g0: Node) -> void:
 	for x: float in [hx0 + 0.75, hx1 - 0.75]:
 		_solid_box("DockWall", Vector3(1.5, top - y + 3.0, 8.0), Transform3D(Basis.IDENTITY, Vector3(x, (top + y - 3.0) * 0.5, 46.0)), wall, g, "concrete")
 	_solid_box("DockRoof", Vector3(hx1 - hx0, 0.6, 8.6), Transform3D(Basis.IDENTITY, Vector3((hx0 + hx1) * 0.5, top, 46.0)), wall, g, "concrete")
+	# (Nov 7, Rauel got stuck: the house's back was open under its roof, so a
+	# car off the upper roof's edge dropped into the hole behind the shutter
+	# and the mall gate kept it there.) Its back wall, the roof edge up.
+	_solid_box("DockBack", Vector3(hx1 - hx0, top, 0.6), Transform3D(Basis.IDENTITY, Vector3((hx0 + hx1) * 0.5, top * 0.5, DOCK_HOLE.position.y - 0.3)), wall, g, "concrete")
 	_solid_box("DockLintel", Vector3(DOCK_HOLE.size.x, top - y - 4.0, 0.6), Transform3D(Basis.IDENTITY, Vector3(CORRIDOR_X, y + 4.0 + (top - y - 4.0) * 0.5, hz1 + 0.2)), wall, g, "concrete")
 	_own(_mi("DockSign", _box(Vector3(6.0, 0.8, 0.1)), _mat(Color(0.95, 0.75, 0.1), 0.6), Transform3D(Basis.IDENTITY, Vector3(CORRIDOR_X, y + 4.5, hz1 + 0.55))), g)
 	_label("LOADING DOCK 3", Vector3(CORRIDOR_X, y + 4.5, hz1 + 0.62), Vector3(0, 0, 1), 30, Color(0.1, 0.1, 0.1), g)
