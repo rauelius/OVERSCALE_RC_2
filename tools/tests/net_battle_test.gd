@@ -43,6 +43,8 @@ func _initialize() -> void:
 	Garage.selected = Garage.pool_for(Roster.current())[0]
 	Garage.paint = Color(0, 0, 0, 0)
 	BattleManager.autopilot = true
+	if OS.get_environment("LIVES") != "":
+		BattleManager.net_lives_override = int(OS.get_environment("LIVES"))
 	net = root.get_node("Net")
 
 

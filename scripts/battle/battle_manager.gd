@@ -169,6 +169,8 @@ static func hud_hint() -> String:
 # ------------------------------------------------------------ online (Nov 7)
 ## The online match (NetBattle), else null.
 var net: NetBattle
+## (Tests) lives for every car online, when above 0.
+static var net_lives_override := 0
 
 
 func _N() -> Node:
@@ -224,6 +226,8 @@ func _build_online(spawns: Array[Node3D]) -> void:
 		c.add_child(rig)
 		rig.kill_height_override = kill_height
 		rig.lives = (5 if not is_bot else (1 if people == 1 else 5))
+		if net_lives_override > 0:
+			rig.lives = net_lives_override
 		rig.max_lives = rig.lives
 		rig.wrecked_by.connect(_on_wrecked.bind(c))
 		rig.damaged.connect(_on_damaged.bind(c))
