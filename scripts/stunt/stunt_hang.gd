@@ -70,9 +70,9 @@ func car_ready(_m: Node) -> void:
 
 
 # ------------------------------------------------------------ the scores
-## (Each player's place, under their own score: "2ND OF 4 · SNAKES LEADS
-## 4,007". A board in the middle of the screen covered someone's clock or
-## meter in every layout.)
+## (Each player's place, under their own score: "2ND · 1,200 BEHIND" the
+## leader, "1ST · 300 AHEAD" of the next. A board in the middle of the
+## screen covered someone's clock or meter in every layout.)
 var _board_t := 0.0
 
 func _build_board() -> void:
@@ -92,13 +92,16 @@ func _process(delta: float) -> void:
 		var m: Node = order[k]
 		if m.hud == null or not m.running:
 			continue
-		var line := "%s OF %d" % [_ordinal(k + 1), order.size()]
+		# Short, to fit under the score: "2ND · 1,200 BEHIND", "1ST · 300 AHEAD".
+		var line := _ordinal(k + 1)
 		if int(top.score) <= 0:
 			line = "HANG-OUT"
 		elif m == top:
-			line += "  ·  LEADING"
+			var gap := int(m.score) - int(order[1].score)
+			line += "  ·  %s AHEAD" % StuntHUD._commas(gap) if gap > 0 else "  ·  TIED"
 		else:
-			line += "  ·  %s LEADS %s" % [_name_of(top, false), StuntHUD._commas(int(top.score))]
+			var gap := int(top.score) - int(m.score)
+			line += "  ·  %s BEHIND" % StuntHUD._commas(gap) if gap > 0 else "  ·  TIED"
 		m.hud.set_target_text(line)
 
 

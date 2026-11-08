@@ -80,7 +80,7 @@ func _process(_delta: float) -> bool:
 		if n > 1:
 			var t0: String = mgrs[0].hud._target.text
 			var tl: String = mgrs[n - 1].hud._target.text
-			_ok(t0.begins_with("%s OF" % ["1ST", "2ND", "3RD", "4TH"][n - 1]) and "LEADS" in t0 and tl.begins_with("1ST") and "LEADING" in tl, "each player's place under their score (%s / %s)" % [t0, tl])
+			_ok(t0 == "%s  ·  %s BEHIND" % [["1ST", "2ND", "3RD", "4TH"][n - 1], StuntHUD._commas(1000 * (n - 1))] and tl == "1ST  ·  1,000 AHEAD", "each player's place under their score (%s / %s)" % [t0, tl])
 		if OS.get_environment("SHOT") != "":
 			_phase = 2
 			return false
