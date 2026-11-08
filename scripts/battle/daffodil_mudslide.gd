@@ -31,7 +31,9 @@ var _hit := {}
 
 
 func _ready() -> void:
-	_wait = randf_range(6.0, quiet_max)
+	add_to_group("battle_net_sync")
+	_rng.randomize()
+	_wait = _rng.randf_range(6.0, quiet_max)
 	_wave = get_child(0) as Node3D if get_child_count() > 0 else null
 	if _wave:
 		_wave.visible = false
@@ -65,7 +67,21 @@ func _ready() -> void:
 		(p as CPUParticles3D).emitting = false
 
 
+## (Online, Nov 8) Its quiet spells from the host's seed, from the match's
+## start, so it goes off at the same moments on every computer
+## (BattleManager.hazards_hold, group battle_net_sync).
+var _rng := RandomNumberGenerator.new()
+
+func net_sync(seed: int) -> void:
+	_rng.seed = hash([seed, str(get_path())])
+	_state = 0
+	_t = 0.0
+	_wait = _rng.randf_range(6.0, quiet_max)
+
+
 func _physics_process(delta: float) -> void:
+	if BattleManager.hazards_hold:
+		return
 	_t += delta
 	match _state:
 		0:
@@ -110,7 +126,7 @@ func _physics_process(delta: float) -> void:
 					_wave.visible = false
 				_state = 0
 				_t = 0.0
-				_wait = randf_range(quiet_min, quiet_max)
+				_wait = _rng.randf_range(quiet_min, quiet_max)
 
 
 func _hits() -> void:

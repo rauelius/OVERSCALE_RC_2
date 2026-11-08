@@ -74,6 +74,14 @@ func setup(manager: BattleManager, by_id: Array) -> void:
 			_puppet_physics_off.call_deferred(c)
 	_net().race = self
 	me = self
+	# The arena's crates, in the same order on every computer (by where they are).
+	pickups = []
+	for p in get_tree().get_nodes_in_group("battle_pickups"):
+		pickups.append(p)
+	pickups.sort_custom(func(a, b):
+		var pa: Vector3 = (a as Node3D).global_position
+		var pb: Vector3 = (b as Node3D).global_position
+		return pa.x < pb.x if absf(pa.x - pb.x) > 0.01 else (pa.z < pb.z if absf(pa.z - pb.z) > 0.01 else pa.y < pb.y))
 
 
 func _puppet_physics_off(c: RCCar) -> void:
@@ -295,6 +303,46 @@ func _remote_landing(id: int) -> void:
 	BattleSpecials.landing_wave(c)
 
 
+# ------------------------------------------------------------ crates (part 3b)
+## The host decides who gets a crate: a car's own computer asks ("want"),
+## the host checks it's still there and tells everyone ("took", with a
+## weapon crate's weapon), and every computer hides it for the same time.
+
+var pickups: Array = []
+var pickups_taken := 0
+
+
+func ask_pickup(p: Node, c: RCCar) -> void:
+	var idx := pickups.find(p)
+	if idx < 0:
+		return
+	if _net().is_host():
+		_grant(idx, id_of(c))
+	else:
+		_net().send_event("want", [idx, id_of(c)])
+
+
+func _grant(idx: int, car_id: int) -> void:
+	if idx < 0 or idx >= pickups.size() or not is_instance_valid(pickups[idx]):
+		return
+	var p := pickups[idx] as BattlePickup
+	var c := car_of(car_id)
+	if c == null or not p.ready_now() or (c.battle as BattleRig).wrecked:
+		return
+	var w: String = BattlePickup.roll_weapon() if p.kind == "weapon" else ""
+	_net().send_event("took", [idx, car_id, w])
+	_took(idx, car_id, w)
+
+
+func _took(idx: int, car_id: int, w: String) -> void:
+	if idx < 0 or idx >= pickups.size() or not is_instance_valid(pickups[idx]):
+		return
+	var c := car_of(car_id)
+	if c:
+		(pickups[idx] as BattlePickup).take(c, w)
+		pickups_taken += 1
+
+
 var specials_in := 0
 var specials_out := 0
 var specials_skipped := 0
@@ -398,6 +446,11 @@ func on_event(kind: String, args: Array, from: int) -> void:
 			_remote_mine(args)
 		"special":
 			_remote_special(int(args[0]), str(args[1]))
+		"want":
+			if _net().is_host():
+				_grant(int(args[0]), int(args[1]))
+		"took":
+			_took(int(args[0]), int(args[1]), str(args[2]))
 		"landing":
 			_remote_landing(int(args[0]))
 		"dealt":

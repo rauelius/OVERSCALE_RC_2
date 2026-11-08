@@ -43,6 +43,7 @@ var _dir := 1.0
 
 
 func _ready() -> void:
+	add_to_group("battle_net_sync")
 	_t = phase * period
 	match kind:
 		"pit":
@@ -180,7 +181,15 @@ func _bed_state(i: int, t: float) -> int:
 	return 0
 
 
+## (Online, Nov 8) Starts from the top of its cycle at the match's start,
+## on every computer at once (BattleManager.hazards_hold, group battle_net_sync).
+func net_sync(_seed: int) -> void:
+	_t = phase * period
+
+
 func _physics_process(delta: float) -> void:
+	if BattleManager.hazards_hold:
+		return
 	_t += delta
 	match kind:
 		"pit":

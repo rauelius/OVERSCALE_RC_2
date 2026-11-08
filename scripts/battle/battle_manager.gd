@@ -43,7 +43,13 @@ var _tags := {}
 
 func _ready() -> void:
 	add_to_group("battle_manager")
+	if not NetBattle.online():
+		hazards_hold = false
 	_spawn.call_deferred()
+
+
+func _exit_tree() -> void:
+	hazards_hold = false
 
 
 func _spawn() -> void:
@@ -171,6 +177,10 @@ static func hud_hint() -> String:
 var net: NetBattle
 ## (Tests) lives for every car online, when above 0.
 static var net_lives_override := 0
+## (Online, Nov 8) The arena's timed hazards wait for the start (Net sets
+## it before an online arena loads, so they don't run while the others
+## are still loading); then they all start together (group battle_net_sync).
+static var hazards_hold := false
 
 
 func _N() -> Node:
@@ -461,6 +471,11 @@ func _physics_process(delta: float) -> void:
 			_play("go")
 			_bark(_people().pick_random() if not _people().is_empty() else null, "start")
 			running = true
+			if net:
+				# (Online, part 3b) The arena's hazards start now on every
+				# computer, from the host's seed, so they go off together.
+				hazards_hold = false
+				get_tree().call_group("battle_net_sync", "net_sync", int(_N().settings.get("seed", 0)))
 			for c in cars:
 				c.controls_enabled = not c.net_puppet
 				(c.battle as BattleRig).invulnerable = false

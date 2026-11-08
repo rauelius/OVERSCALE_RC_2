@@ -484,6 +484,7 @@ func start_race() -> void:
 	if not is_host():
 		return
 	roster = _make_battle_roster() if str(settings.get("mode", "")) == "battle" else _make_roster()
+	settings.seed = randi()   # (Nov 8: the arena hazards' dice, the same everywhere)
 	in_race = true
 	_to_players("_start", [roster, settings])
 	_load_track()
@@ -505,6 +506,7 @@ func _load_track() -> void:
 		# match from the roster (scripts/net/net_battle.gd).
 		RaceSetup.mode = "battle_online"
 		CTTour.stop()
+		BattleManager.hazards_hold = true
 		BattleManager.match_mode = "ffa"
 		get_tree().change_scene_to_file.call_deferred(arena_scene(str(settings.arena)))
 		return

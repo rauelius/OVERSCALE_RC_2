@@ -42,6 +42,9 @@ var specials_sent := []
 var stuns_taken := {}
 ## Statuses seen on other computers' cars here (stunned, invincible, giant...).
 var puppet_status := {}
+## (Part 3b) Each timed hazard's state changes, at host time: path -> [[t, state]].
+var hazard_log := {}
+var _hz_last := {}
 var _hooked := false
 const ALL_SPECIALS := ["anthony", "snakes", "tyrone", "tabitha", "casandra", "vincenzo", "chase", "amelia",
 	"wilson", "noah", "samantha", "olivia", "saint_germain", "vice_dean", "winona", "mr_e", "thenny",
@@ -170,6 +173,16 @@ func _physics_process(delta: float) -> bool:
 	if mgr == null or not is_instance_valid(mgr) or mgr.net == null or not mgr.running:
 		return false
 	var nb: NetBattle = mgr.net
+	for h in get_nodes_in_group("battle_net_sync"):
+		var st = h.get("_state")
+		if typeof(st) != TYPE_INT:
+			continue
+		var key := str(h.get_path())
+		if _hz_last.get(key, -1) != st:
+			_hz_last[key] = st
+			var lst: Array = hazard_log.get(key, [])
+			lst.append([snappedf(float(net.host_time()), 0.01), st])
+			hazard_log[key] = lst
 	for i in nb.cars.size():
 		var c := nb.cars[i] as RCCar
 		if not is_instance_valid(c) or not c.net_puppet or not c.is_inside_tree() or (c.battle as BattleRig).wrecked:
@@ -233,6 +246,9 @@ func _result(ok: bool) -> Dictionary:
 		res["hurt_by_others"] = by_src
 		res["stuns_taken"] = stuns_taken
 		res["puppet_status"] = puppet_status.keys()
+		res["pickups"] = nb.pickups.size()
+		res["pickups_taken"] = nb.pickups_taken
+		res["hazards"] = hazard_log
 		var cars := []
 		for i in nb.cars.size():
 			var c := nb.cars[i] as RCCar

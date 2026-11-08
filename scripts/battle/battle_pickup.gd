@@ -106,31 +106,66 @@ func _process(delta: float) -> void:
 				_on_body(b)
 
 
+## (Online, Nov 8) Asked the host for it this long ago (a second's wait
+## before asking again).
+var _asked := 0.0
+
+
 func _on_body(b: Node) -> void:
 	if _wait > 0.0 or not (b is RCCar):
 		return
-	var rig: Node = (b as RCCar).battle
-	if rig == null or bool(rig.get("wrecked")):
+	var car := b as RCCar
+	var rig: Node = car.battle
+	if rig == null or bool(rig.get("wrecked")) or not wants(car):
 		return
+	# Online (part 3b): the host decides who gets a crate, so every screen
+	# has the same ones. Another computer's car asks from there; ours asks
+	# the host (the host's own cars take it at once).
+	if NetBattle.me:
+		if car.net_puppet:
+			return
+		if Time.get_ticks_msec() / 1000.0 - _asked < 1.0:
+			return
+		_asked = Time.get_ticks_msec() / 1000.0
+		NetBattle.me.ask_pickup(self, car)
+		return
+	take(car, roll_weapon() if kind == "weapon" else "")
+
+
+## Would `car` take this now? (Not a full health or special meter.)
+func wants(car: RCCar) -> bool:
+	var rig: Node = car.battle
 	match kind:
 		"health":
-			if float(rig.get("health")) >= 100.0:
-				return
-			rig.call("heal", 25.0)
-		"turbo":
-			(b as RCCar)._set_boost(minf((b as RCCar).boost + 40.0, 100.0))
-		"weapon":
-			# (Every crate rolls now; a crate's own weapon is ignored.)
-			var w: String = roll_weapon()
-			rig.call("give_ammo", w, int(BUNDLE[w]))
-			b.set_meta("last_pickup", w)
+			return float(rig.get("health")) < 100.0
 		"special":
-			if float(rig.get("special")) >= 100.0:
-				return
-			rig.call("add_special", 12.5)
-	if rig.has_signal("picked_up"):
-		rig.emit_signal("picked_up", kind)
+			return float(rig.get("special")) < 100.0
+	return true
+
+
+## `car` takes it (`w`: a weapon crate's weapon); it comes back after a
+## while. Online, every computer calls this when the host says who got it;
+## only the car's own computer gives it the goods.
+func take(car: RCCar, w: String) -> void:
+	var rig: Node = car.battle
+	if not car.net_puppet:
+		match kind:
+			"health":
+				rig.call("heal", 25.0)
+			"turbo":
+				car._set_boost(minf(car.boost + 40.0, 100.0))
+			"weapon":
+				# (Every crate rolls now; a crate's own weapon is ignored.)
+				if w == "" or not BUNDLE.has(w):
+					w = roll_weapon()
+				rig.call("give_ammo", w, int(BUNDLE[w]))
+				car.set_meta("last_pickup", w)
+			"special":
+				rig.call("add_special", 12.5)
+		if rig.has_signal("picked_up"):
+			rig.emit_signal("picked_up", kind)
 	_wait = float(RESPAWN[kind])
+	_asked = 0.0
 	_model.visible = false
 	Weapons.play_at(get_parent(), global_position, "item_pickup", -2.0)
 	if get_meta("once", false):

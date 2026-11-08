@@ -77,6 +77,28 @@ if os.environ.get("SPECIALS") == "1":
         print("not every special was fired"); bad += 1
     if not hurt:
         print("no special hurt a car across computers"); bad += 1
+# (Part 3b) Crates: the same count taken on every copy; the timed hazards
+# changed state at the same moments (host time) on every copy.
+taken = [s.get("pickups_taken", 0) for s in sides]
+print("crates: %s on the arena, taken %s" % (h.get("pickups"), taken))
+if max(taken) - min(taken) > 1:
+    print("the copies disagree on crates taken"); bad += 1
+for path, hl in h.get("hazards", {}).items():
+    for s in sides[1:]:
+        jl = s.get("hazards", {}).get(path, [])
+        # Compare the changes both saw (a copy may start or stop a little apart).
+        hs = [x for x in hl if x[0] > 3.0]
+        worst = 0.0
+        matched = 0
+        for t, st in hs:
+            near = [abs(t - u) for u, st2 in jl if st2 == st and abs(t - u) < 2.0]
+            if near:
+                matched += 1
+                worst = max(worst, min(near))
+        name = path.split("/")[-1]
+        print("hazard %-22s host %d changes, %s matched %d, worst %.2f s apart" % (name, len(hl), s["role"], matched, worst))
+        if hs and (matched < len(hs) - 1 or worst > 0.3):
+            print("   <-- OUT OF STEP"); bad += 1
 if fight:
     # Hurt across computers: some car's damage, as its own computer counted
     # it, came from a car another computer drives.

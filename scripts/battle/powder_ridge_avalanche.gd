@@ -36,6 +36,7 @@ var _ground_y := 0.0
 
 
 func _ready() -> void:
+	add_to_group("battle_net_sync")
 	_t = phase * period
 	# The fracture line across the top (dark crack, glows in the warning).
 	_line_mat = StandardMaterial3D.new()
@@ -95,7 +96,15 @@ func _ground(local: Vector3) -> float:
 	return float(hit.position.y) if not hit.is_empty() else p.y
 
 
+## (Online, Nov 8) Starts from the top of its cycle at the match's start,
+## on every computer at once (BattleManager.hazards_hold, group battle_net_sync).
+func net_sync(_seed: int) -> void:
+	_t = phase * period
+
+
 func _physics_process(delta: float) -> void:
+	if BattleManager.hazards_hold:
+		return
 	_t += delta
 	match _state:
 		0:
