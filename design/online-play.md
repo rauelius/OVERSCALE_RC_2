@@ -101,8 +101,17 @@ so far; the lobby's MODE row says the others are coming.)
   Results: host Rematch (`Net.start_race()`) or Lobby; the others wait or
   leave. Pause opens a small menu (Resume, Back on your wheels, Leave); the
   game doesn't stop. Online wins don't count toward records or Demo unlocks.
-- Part 2: shots, missiles, mines and damage across computers (the victim's
-  computer decides, as for racing items). Part 3: crates, specials, hazards.
+- Part 2 (Nov 7, built): every shot, missile and mine a car fires goes out
+  ("shot": kind, where, velocity, damage, turn rate, homing target;
+  "mine": where; `BattleShot.fire()` / `BattleRig.fire_weapon()` send them)
+  and the other computers fly a copy from that car. Each computer hurts only
+  its own cars (puppets take no damage), so the copy that hits a car on its
+  own computer is what counts: the victim's computer decides, as for racing
+  items. Damage dealt is shared twice a second ("dealt") so the results
+  agree; kills come with "wrecked". Rams: each side hurts its own car.
+- Part 3: crates, specials, hazards. (A special's own shots already go out
+  through `BattleShot.fire()`; when specials are synced, the copy of a
+  special mustn't fire them again.)
 
 ## Tests
 
@@ -124,7 +133,10 @@ so far; the lobby's MODE row says the others are coming.)
 - `tools/tests/net_battle_test.sh` (Nov 7): an online BattlesVille match
   (`ARENA=rooftop BOTS=2 JOINERS=1`). Each copy wrecks its own cars on a
   timer until only the host's is left; every copy must agree on the winner
-  and every car's lives, and the puppets must move smoothly.
+  and every car's lives, and the puppets must move smoothly. `FIGHT=1
+  LIVES=2` (part 2): no timer, the cars fight it out across computers; every
+  copy must agree on the winner, lives, kills and damage. Passed Nov 7 with
+  two and three players (about 4 minutes each).
 - `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing and BattlesVille).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
