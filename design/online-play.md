@@ -134,6 +134,23 @@ so far; the lobby's MODE row says the others are coming.)
   only its own cars, as always. Hartford's lightning is only for show, on
   each computer's own dice.
 
+## Basher Park Online Hang-Out (Nov 8)
+
+- Rauel's rules (the same as the local Hang-Out, `scripts/stunt/stunt_hang.gd`):
+  any park, five minutes, Free Play scoring, letters and laptops off, ghost
+  cars, results ranked by score, nothing saved. Up to 4 players, no
+  computer players. MODE "BASHER HANG-OUT" in the lobby (`Net.settings`:
+  mode "basher", park); Basher Park > Online Hang-Out opens it there.
+- Each computer runs its own player's run with its own StuntManager (the
+  same code as solo: tricks, score, clock, the park's edge). `scripts/net/
+  net_hang.gd` (NetHang, added by StuntHang) sends where its car is with its
+  score and combo; the others' cars are ghosts (collision layer and mask 0,
+  physics off) slid DELAY behind, with name tags. The host's "countdown"
+  starts every run; each clock runs from the host's GO. At the end each
+  sends "final" (score, best combo); the results wait for everyone's (or
+  FINAL_WAIT s). Host: Rematch or Lobby; pause is a small menu (Resume,
+  Reset the car, Leave) and the game goes on.
+
 ## Tests
 
 - `tools/tests/net_race_test.sh`: a host and joiners (copies of the game on
@@ -166,7 +183,11 @@ so far; the lobby's MODE row says the others are coming.)
   the moments it changed state (host time). Passed Nov 8 on Daffodil (worst
   0.02 s apart), Flurry Ridge (0.02 s), Trailer Park and Hightmein Museum
   (0.07 s), with `FIGHT=1 LIVES=2 ARENA=<id>`.
-- `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing and BattlesVille).
+- `tools/tests/net_hang_test.sh` (Nov 8): an online Hang-Out (`PARK=airport
+  RUN_SECONDS=40 JOINERS=1`); each copy drives about and banks combos; every
+  copy must start and end together, agree on every score and the order, and
+  see the others' cars as smooth ghosts. Passed with 2 and 3 players.
+- `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing, BattlesVille, Hang-Out).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
 
@@ -175,7 +196,7 @@ so far; the lobby's MODE row says the others are coming.)
 - Steam (lobbies, invites, relay servers for play outside the house): needs
   the Steamworks app and the GodotSteam add-on. Swap `host()`/`join()` for
   Steam's and keep the rest.
-- BattlesVille parts 2 and 3; WheelBall and Basher Park online.
+- WheelBall online.
 - Split screen plus online on one computer (one player per computer for now).
 - Lag compensation for far-away players: fine on a LAN; over the internet,
   contact between cars will want prediction.
