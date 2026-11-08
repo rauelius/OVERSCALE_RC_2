@@ -311,6 +311,12 @@ func _sub(which: String, main_index: int) -> void:
 			# (Nov 8, Rauel) Hang-Out Mode: 1 to 4 players in one park, top
 			# score in five minutes (scripts/stunt/stunt_hang.gd).
 			_add("Hang-Out", func(): _go_drivers("basher_hangout"), _col)
+			# Online Hang-Out (Nov 8): the lobby, hosting a Basher Park Hang-Out.
+			_add("Online Hang-Out", func():
+				Net.next_mode = "basher"
+				RaceSetup.mode = "online"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			if not is_demo():
 				_add("Career", func():
 					RaceSetup.mode = "basher_career"

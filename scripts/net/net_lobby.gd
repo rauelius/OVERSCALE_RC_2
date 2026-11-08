@@ -19,9 +19,10 @@ var _connect_to := ""
 var _address: LineEdit
 var _browse_t := 0.0
 ## The modes the host can pick (Nov 7: BattlesVille too); the rest say so.
-const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", true], ["soccar", "WHEELBALL", false], ["basher", "BASHER PARK", false]]
+const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", true], ["soccar", "WHEELBALL", false], ["basher", "BASHER HANG-OUT", true]]
 var _mode := 0
 var _arenas: Array = []
+var _parks: Array = []
 var _tracks: Array = []
 var _focus_key := ""
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 		if TrackCatalog.is_built(t) and Edition.track_allowed(str(t.id)):
 			_tracks.append(t)
 	_arenas = Net.battle_arenas()
+	_parks = Net.basher_parks()
 	_bg = TextureRect.new()
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -165,6 +167,9 @@ func _refresh() -> void:
 	if _battle():
 		var tp := "res://assets/ui/battle/thumbs/%s.jpg" % str(Net.settings.arena)
 		tex = load(tp) if ResourceLoader.exists(tp) else null
+	elif _hang():
+		var tp := "res://assets/ui/basher/thumbs/%s.jpg" % str(Net.settings.park)
+		tex = load(tp) if ResourceLoader.exists(tp) else null
 	_bg.texture = tex
 	match _state:
 		"start":
@@ -261,6 +266,9 @@ func _build_browse() -> void:
 		if str(g.get("mode", "racing")) == "battle":
 			what = "MATCH"
 			where = str(Net.arena_info(str(g.get("track", ""))).get("name", "BattlesVille"))
+		elif str(g.get("mode", "racing")) == "basher":
+			what = "HANG-OUT"
+			where = str(Net.park_info(str(g.get("track", ""))).get("name", "Basher Park"))
 		var label := "%s'S %s  ·  %s  ·  %d/%d" % [str(g.get("name", "?")).to_upper(), what, where.to_upper(), int(g.get("players", 1)), int(g.get("max", 4))]
 		var b := _button(label, _join.bind(str(ip)), "game:" + str(ip), 600.0)
 		b.add_theme_font_size_override("font_size", 26)
@@ -313,11 +321,15 @@ func _build_lobby() -> void:
 	var host := Net.is_host()
 	var t := TrackCatalog.find(str(Net.settings.track))
 	var battle := _battle()
+	var hang := _hang()
 	var arena := Net.arena_info(str(Net.settings.arena))
+	var park := Net.park_info(str(Net.settings.park))
 	if host:
-		_button("Start match" if battle else "Start race", func(): Net.start_race(), "start")
+		_button("Start match" if battle else ("Start the hang-out" if hang else "Start race"), func(): Net.start_race(), "start")
 		_selector("MODE", str(MODES[_mode][1]), _step_mode, "mode")
-		if battle:
+		if hang:
+			_selector("PARK", str(park.get("name", "?")).to_upper(), _step_park, "park")
+		elif battle:
 			_selector("ARENA", str(arena.get("name", "?")).to_upper(), _step_arena, "arena")
 			_selector("COMPUTER CARS", str(_bots_shown()), _step_bots, "bots")
 		else:
@@ -362,7 +374,10 @@ func _build_lobby() -> void:
 		var car: Dictionary = Garage.CARS[posmod(int(p.car), Garage.CARS.size())]
 		PRUI.label(v, str(car.name).to_upper(), 20, "heavy", PRUI.DIM)
 	_text("")
-	if battle:
+	if hang:
+		PRUI.label(_body, "BASHER PARK  ·  ONLINE HANG-OUT MODE", 34, "display", PRUI.ORANGE)
+		_text("%s  ·  five minutes  ·  top score wins  ·  ghost cars" % str(park.get("name", "?")), 28, Color.WHITE, "heavy")
+	elif battle:
 		PRUI.label(_body, "BATTLESVILLE", 34, "display", PRUI.ORANGE)
 		_text("%s  ·  \"%s\"  ·  free for all  ·  %d computer car%s" % [str(arena.get("name", "?")), str(arena.get("title", "")), _bots_shown(), "" if _bots_shown() == 1 else "s"], 28, Color.WHITE, "heavy")
 	else:
@@ -373,14 +388,16 @@ func _build_lobby() -> void:
 		_text("")
 		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
-		if battle:
+		if hang:
+			_text("Up to %d players. Free Play scoring, no letters or laptops; nothing is saved." % Net.MAX_PLAYERS, 22, PRUI.DIM)
+		elif battle:
 			_text("Up to %d players; computer cars fill the arena's corners (%d cars at most)." % [Net.MAX_PLAYERS, Net.BATTLE_CARS], 22, PRUI.DIM)
 		else:
 			_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
 		_firewall_note()
 	else:
 		_text("")
-		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["match" if battle else "race", Net.ping_ms()], 24, PRUI.AMBER, "heavy")
+		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["match" if battle else ("hang-out" if hang else "race"), Net.ping_ms()], 24, PRUI.AMBER, "heavy")
 
 
 # ------------------------------------------------------------ actions
@@ -396,6 +413,8 @@ func _host() -> void:
 	var opts := {"mode": Net.next_mode}
 	if Net.next_mode == "battle" and Net.arena_info(str(Net.settings.arena)).is_empty() and not _arenas.is_empty():
 		opts["arena"] = str(_arenas[0].id)
+	if Net.next_mode == "basher" and Net.park_info(str(Net.settings.park)).is_empty() and not _parks.is_empty():
+		opts["park"] = str(_parks[0].id)
 	Net.set_options(opts)
 	_msg.text = ""
 	_state = "lobby"
@@ -442,12 +461,30 @@ func _step_mode(dir: int) -> void:
 	_mode = k
 	if str(MODES[k][0]) == "battle" and Net.arena_info(str(Net.settings.arena)).is_empty() and not _arenas.is_empty():
 		Net.set_options({"mode": "battle", "arena": str(_arenas[0].id)})
+	elif str(MODES[k][0]) == "basher" and Net.park_info(str(Net.settings.park)).is_empty() and not _parks.is_empty():
+		Net.set_options({"mode": "basher", "park": str(_parks[0].id)})
 	else:
 		Net.set_options({"mode": str(MODES[k][0])})
 
 
 func _battle() -> bool:
 	return str(Net.settings.get("mode", "racing")) == "battle"
+
+
+func _hang() -> bool:
+	return str(Net.settings.get("mode", "racing")) == "basher"
+
+
+func _step_park(dir: int) -> void:
+	if _parks.is_empty():
+		return
+	var i := 0
+	for k in _parks.size():
+		if str(_parks[k].id) == str(Net.settings.park):
+			i = k
+	i = posmod(i + dir, _parks.size())
+	_focus_key = "park"
+	Net.set_options({"park": str(_parks[i].id)})
 
 
 ## Computer cars there'll be (the arena's corners not taken by players).

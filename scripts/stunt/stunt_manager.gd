@@ -110,6 +110,12 @@ var end_lines: Array[String] = []
 var hang_out := false
 var seat := 0
 var hang: Node
+## Where it starts beside the others (Hang-Out; online: its roster place).
+var start_slot := -1
+
+
+## (Tests) a shorter run, in seconds, when above 0.
+static var test_seconds := 0.0
 
 
 ## Hang-Out Mode is on (Basher Park > Hang-Out).
@@ -145,6 +151,8 @@ func _ready() -> void:
 		mode = BasherCareer.CAREER
 	if mode == BasherCareer.COMPETITION:
 		run_seconds = BasherCareer.COMP_SECONDS
+	if test_seconds > 0.0:
+		run_seconds = test_seconds
 	time_left = run_seconds
 	if hang_out:
 		_record = {}   # (Hang-Out: nothing kept from Free Play, nothing saved)
@@ -202,8 +210,9 @@ func _spawn_car() -> void:
 			n.call("set_done")
 	var start := get_node_or_null(start_path) as Node3D
 	var xf := start.global_transform if start else Transform3D.IDENTITY
-	if seat > 0:
-		xf.origin += xf.basis.x * 4.0 * float(seat)   # (Hang-Out: side by side at the start)
+	var spot := start_slot if start_slot >= 0 else seat
+	if spot > 0:
+		xf.origin += xf.basis.x * 4.0 * float(spot)   # (Hang-Out: side by side at the start)
 	car = (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
 	car.name = "Car%d" % (seat + 1)
 	car.use_garage = false

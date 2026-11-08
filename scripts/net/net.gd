@@ -44,7 +44,7 @@ var role := Role.NONE
 var players := {}
 ## What the host picked: the mode ("racing" or, Nov 7, "battle"), the
 ## track, the AI racers, and for BattlesVille the arena and computer cars.
-var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2}
+var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2, "park": "airport"}
 ## The mode a game hosted from here starts on (the menu's Online in Racing
 ## or BattlesVille sets it).
 var next_mode := "racing"
@@ -103,6 +103,11 @@ func racing() -> bool:
 ## (Nov 7) An online BattlesVille match is on (the battle scripts check this).
 func battling() -> bool:
 	return racing() and str(settings.get("mode", "racing")) == "battle"
+
+
+## (Nov 8) An online Basher Park Hang-Out is on (scripts/net/net_hang.gd).
+func hanging() -> bool:
+	return racing() and str(settings.get("mode", "racing")) == "basher"
 
 
 func my_id() -> int:
@@ -381,7 +386,7 @@ func broadcast_targets() -> Array:
 
 func _game_info() -> Dictionary:
 	return {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
-		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else str(settings.track),
+		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else (str(settings.park) if str(settings.get("mode", "")) == "basher" else str(settings.track)),
 		"mode": str(settings.get("mode", "racing")), "players": players.size(),
 		"max": MAX_PLAYERS, "port": PORT, "racing": in_race}
 
@@ -483,7 +488,8 @@ func _pong(t: float, host_t: float) -> void:
 func start_race() -> void:
 	if not is_host():
 		return
-	roster = _make_battle_roster() if str(settings.get("mode", "")) == "battle" else _make_roster()
+	var m := str(settings.get("mode", ""))
+	roster = _make_battle_roster() if m == "battle" else (_make_battle_roster(0) if m == "basher" else _make_roster())
 	settings.seed = randi()   # (Nov 8: the arena hazards' dice, the same everywhere)
 	in_race = true
 	_to_players("_start", [roster, settings])
@@ -509,6 +515,12 @@ func _load_track() -> void:
 		BattleManager.hazards_hold = true
 		BattleManager.match_mode = "ffa"
 		get_tree().change_scene_to_file.call_deferred(arena_scene(str(settings.arena)))
+		return
+	if str(settings.get("mode", "")) == "basher":
+		# (Nov 8) Basher Park's Hang-Out Mode: the park; its StuntManager and
+		# StuntHang play it with the others (scripts/net/net_hang.gd).
+		RaceSetup.mode = "basher_hangout"
+		get_tree().change_scene_to_file.call_deferred(str(park_info(str(settings.park)).get("scene", "res://scenes/basher/airport.tscn")))
 		return
 	RaceSetup.mode = "race"
 	var t := TrackCatalog.find(str(settings.track))
@@ -545,6 +557,22 @@ static func battle_arenas() -> Array:
 	return out
 
 
+## (Nov 8) Basher Park's parks for an online Hang-Out (the Demo: its own).
+static func basher_parks() -> Array:
+	var out: Array = []
+	for p in load("res://scripts/stunt/basher_select.gd").get("LEVELS"):
+		if Edition.level_allowed("basher", str(p.id)):
+			out.append(p)
+	return out
+
+
+static func park_info(id: String) -> Dictionary:
+	for p in basher_parks():
+		if str(p.id) == id:
+			return p
+	return {}
+
+
 static func arena_scene(id: String) -> String:
 	for a in battle_arenas():
 		if str(a.id) == id:
@@ -562,7 +590,7 @@ static func arena_info(id: String) -> Dictionary:
 ## (Nov 7) A BattlesVille match: the players (in the order they joined),
 ## then computer cars, up to BATTLE_CARS; each a corner (its id). Entry:
 ## {id, peer (0 = computer), name, driver, car, paint}.
-func _make_battle_roster() -> Array:
+func _make_battle_roster(bots_most := -1) -> Array:
 	var out: Array = []
 	var taken: Array = []
 	var names := {}
@@ -587,7 +615,7 @@ func _make_battle_roster() -> Array:
 		if not str(d.id) in taken and Edition.driver_allowed(str(d.id)):
 			pool.append(d)
 	pool.shuffle()
-	var bots_n := mini(int(settings.get("bots", 0)), mini(pool.size(), BATTLE_CARS - out.size()))
+	var bots_n := mini(int(settings.get("bots", 0)) if bots_most < 0 else bots_most, mini(pool.size(), BATTLE_CARS - out.size()))
 	for b in bots_n:
 		var who: Dictionary = pool[b]
 		var cars_pool := Garage.pool_for(who)

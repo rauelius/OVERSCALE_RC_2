@@ -48,6 +48,10 @@ func _process(_d: float) -> bool:
 		125:
 			_shot()
 		130:
+			net.set_options({"mode": "basher", "park": "mall"})   # (Nov 8: Online Hang-Out)
+		155:
+			_shot()
+		160:
 			net.leave(false)
 			quit()
 	return false
