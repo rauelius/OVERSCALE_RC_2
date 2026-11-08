@@ -1296,77 +1296,340 @@
     ]
    ]
   },
-  "bv_winona_01": {
-   "title": "Everyone home in one piece",
+  "bv_grey_01": {
+   "title": "A PhantaseaLand of their own",
    "status": "draft",
    "lines": [
     [
-     "WINONA",
-     "worried",
-     "A missile tournament. And half my regulars signed up."
+     "GREY",
+     "normal",
+     "Every server. Every satellite. Every studio. For one year."
     ],
+    [
+     "GREY",
+     "talking",
+     "Everyone deserves a PhantaseaLand of their own."
+    ],
+    [
+     "GREY",
+     "happy",
+     "A real one. Holograms you can walk right into. A whole world in your living room."
+    ],
+    [
+     "GREY",
+     "smug",
+     "Viento Phantasea-View. Technics could build it in a year. ...If I win."
+    ]
+   ]
+  },
+  "bv_end_grey_01": {
+   "title": "Still need an assistant",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "happy",
+     "Grey! Head of Technics! I'm proud of you. Truly."
+    ],
+    [
+     "VINCENZO",
+     "worried",
+     "But I still need an assistant. A loyal one. Who's going to do the wraps?"
+    ],
+    [
+     "GREY",
+     "smug",
+     "I have two candidates in mind. Let me talk to your father."
+    ]
+   ]
+  },
+  "bv_end_grey_02": {
+   "title": "Father's ruling",
+   "status": "draft",
+   "lines": [
+    [
+     "ERNESTO",
+     "normal",
+     "Property damage. Losing at your own event. And Shen has nothing to do for a year."
+    ],
+    [
+     "ERNESTO",
+     "smug",
+     "So for the next year, Shen and Eliza are Vincenzo's maids."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "Maids?! I run El Viento Financial! Financial was never part of the prize!"
+    ],
+    [
+     "ERNESTO",
+     "normal",
+     "I know. While you played with missiles, Financial had problems. Jozi stepped in and fixed them."
+    ],
+    [
+     "ERNESTO",
+     "smug",
+     "So, Eliza. For the next year, you are Jozi's maid."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "NOOOOOO!"
+    ],
+    [
+     "SHEN",
+     "angry",
+     "NOOOOOO!"
+    ]
+   ]
+  },
+  "bv_end_grey_03": {
+   "title": "You missed a spot",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "laughing",
+     "Shen. In an apron. For a whole year. Grey, you're a genius."
+    ],
+    [
+     "JOZI",
+     "laughing",
+     "Eliza! You missed a spot. ...Several spots."
+    ],
+    [
+     "GREY",
+     "normal",
+     "Pretty good."
+    ]
+   ]
+  },
+  "bv_mr_e_01": {
+   "title": "Meatbag",
+   "status": "draft",
+   "lines": [
+    [
+     "ROB-E",
+     "normal",
+     "Hey. Some jerk on TV is running another car event."
+    ],
+    [
+     "MR. E",
+     "normal",
+     "Shen Viento. Missiles, eight arenas, and the keys to El Viento Technics."
+    ],
+    [
+     "MR. E",
+     "talking",
+     "Rob-E. Is your weapons system still active?"
+    ],
+    [
+     "ROB-E",
+     "defeat",
+     "Sure. Let's do this."
+    ],
+    [
+     "ROB-E",
+     "smug",
+     "We'd run Technics better than that meatbag Shen anyway."
+    ]
+   ]
+  },
+  "bv_end_mr_e_01": {
+   "title": "No promises",
+   "status": "draft",
+   "lines": [
+    [
+     "ROB-E",
+     "laughing",
+     "Lord Shen tried to drive off with me. I drove HIM. Into a lake."
+    ],
+    [
+     "MR. E",
+     "normal",
+     "We won. I don't want to run a company. I want to go hang out with Casandra."
+    ],
+    [
+     "ROB-E",
+     "happy",
+     "So Technics is all mine?"
+    ],
+    [
+     "MR. E",
+     "normal",
+     "Sure. Good luck. Don't break anything."
+    ],
+    [
+     "ROB-E",
+     "smug",
+     "...No promises, meatbag."
+    ]
+   ]
+  },
+  "bv_end_mr_e_02": {
+   "title": "Breaking news",
+   "status": "draft",
+   "lines": [
+    [
+     "REPORTER",
+     "worried",
+     "Breaking news. Robots are attacking major cities all over the world."
+    ],
+    [
+     "REPORTER",
+     "worried",
+     "Every one of them looks the same: a little robot with a big attitude."
+    ],
+    [
+     "CASANDRA",
+     "worried",
+     "E. ...Is that Rob-E?"
+    ],
+    [
+     "MR. E",
+     "worried",
+     "That's a lot of Rob-Es."
+    ]
+   ]
+  },
+  "bv_end_mr_e_03": {
+   "title": "Saving the world",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "angry",
+     "You left a robot with weapons in charge of a tech company."
+    ],
+    [
+     "MR. E",
+     "defeat",
+     "In my defense, he said \"no promises.\""
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "Get your coat. We're saving the world."
+    ],
+    [
+     "MR. E",
+     "smug",
+     "Fine. Bing Bang Wahzoom."
+    ]
+   ]
+  },
+  "bv_winona_01": {
+   "title": "Show them what you can do",
+   "status": "draft",
+   "lines": [
     [
      "TABITHA",
      "normal",
-     "Including me."
+     "The Brew Bruiser's adorable. But isn't the name a little aggressive? For you?"
     ],
     [
      "WINONA",
      "smug",
-     "Then I'm signing up too. Someone has to bring everyone home in one piece."
+     "The little guy just hasn't had a chance to show what he can do."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "The prize? My chair. One year at the head of El Viento Technics."
+    ],
+    [
+     "TABITHA",
+     "worried",
+     "Technics. Every game studio the Vientos own."
+    ],
+    [
+     "WINONA",
+     "talking",
+     "Games that teach people to cook. Games that help a troubled soul find a little peace."
     ],
     [
      "WINONA",
      "happy",
-     "And if I win his chair? Every soul in that tower gets a decent cup of coffee. And a nap."
+     "Well, little Bruiser. Let's show them what you can do."
     ]
    ]
   },
   "bv_end_winona_01": {
-   "title": "How rude",
-   "status": "draft",
-   "lines": [
-    [
-     "WINONA",
-     "normal",
-     "Lord Shen drove off with my car. How rude."
-    ],
-    [
-     "WINONA",
-     "smug",
-     "...There. It's back. And he's in a swamp. He can share it with his sister."
-    ]
-   ]
-  },
-  "bv_end_winona_02": {
-   "title": "Nobody yells",
+   "title": "No bad ideas",
    "status": "draft",
    "lines": [
     [
      "WINONA",
      "happy",
-     "A coffee bar on every floor. Naps after lunch. Nobody yells."
+     "Coffee's poured. Ideas, dears. There are no bad ones."
+    ],
+    [
+     "AMELIA",
+     "happy",
+     "A cooking game! Burn the soufflé and it gets sad. Make it right and it sings!"
+    ],
+    [
+     "CHASE",
+     "talking",
+     "No microtransactions. No twenty-dollar hats. Ever."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "And a game where you just... breathe. For once."
+    ]
+   ]
+  },
+  "bv_end_winona_02": {
+   "title": "Impressed",
+   "status": "draft",
+   "lines": [
+    [
+     "ERNESTO",
+     "happy",
+     "Cooking games. Quiet games. Hits, every one of them."
+    ],
+    [
+     "ERNESTO",
+     "smug",
+     "Winona. I'm impressed. And I'm not easily impressed."
     ],
     [
      "WINONA",
-     "laughing",
-     "Work is up three hundred percent. Imagine that."
+     "happy",
+     "Good food and a quiet mind, dear. People will always need both."
     ]
    ]
   },
   "bv_end_winona_03": {
-   "title": "Manners",
+   "title": "Brewing Games",
    "status": "draft",
    "lines": [
     [
-     "SHEN",
-     "defeat",
-     "You put me in a swamp."
+     "WINONA",
+     "happy",
+     "Our own little company. Brewing Games."
     ],
     [
-     "WINONA",
+     "VINCENZO",
+     "happy",
+     "Streamed on VIM, backed by Father. Your first game launches next month."
+    ],
+    [
+     "CHASE",
+     "laughing",
+     "A game company with no hats. Chat is never going to believe it."
+    ],
+    [
+     "AMELIA",
+     "laughing",
+     "That's gotta sting! ...For the other companies."
+    ],
+    [
+     "TABITHA",
      "smug",
-     "And now I'm putting coffee in your hand. Drink up, dear. Then we'll talk about your manners."
+     "Fine. I'm smiling. Don't tell anyone."
     ]
    ]
   }

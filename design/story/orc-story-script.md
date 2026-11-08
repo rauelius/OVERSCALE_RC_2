@@ -1472,37 +1472,198 @@ cover it; anything they don't cover is listed to ask about.
   - JOZI (smug): Not yet. You have to earn our title.
   - LUCIUS (happy): One more. Winner buys the ice cream.
 
-### r_winona_01: Someone sensible
-- **When it plays:** driver intro (Winona), only scene
-- **Status:** draft
-- **Lines:**
-  - WINONA (happy): Racing, racing, racing. It's all anyone's talked about in my café for a week.
-  - TABITHA (normal): They're all going to get played by the Vientos.
-  - WINONA (smug): Then someone sensible should be on that track. Someone with a little... experience.
-  - TABITHA (worried): Winona. You don't even have a car.
-  - WINONA (laughing): I do now, dear. Meet the Brew Bruiser.
+---
 
-### r_end_winona_01: Before your grandmother
-- **When it plays:** ending (Winona wins all five cups), scene 1
-- **Status:** draft
-- **Lines:**
-  - TABITHA (worried): You won. All five cups. You've been driving for a week.
-  - WINONA (smug): A week, dear? I've been driving since before your grandmother was born.
-  - WINONA (happy): Half for the shop. Half for anyone who walks through that door needing help.
+## Added Nov 8, 2026 from the project doc (Grey, Mr. E and Winona; Winona's replace her Nov 3 drafts)
 
-### r_end_winona_02: Staff meeting
+### r_grey_01: The old Study Crew
+- **When it plays:** driver intro (Grey), scene 1
+- **The still:** Grey alone in Vincenzo's VIM office right after the announcement, the stage lights still warm; two streams on the monitors (Amelia in her bee costume on ABeeWin, Chase ranting on SilverTongue) and a small framed college photo of five friends on the desk.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - GREY (normal): He's gone. Off to announce it live. ...Finally, some quiet.
+  - GREY (happy): ABeeWin. SilverTongue. Still streaming, both of them. Still arguing through the same wall.
+  - GREY (talking): Late nights in the library. Cold pizza. Wilson's flash cards. The old Study Crew.
+  - GREY (normal): Pretty good years.
+
+### r_grey_02: Two entrants
+- **When it plays:** driver intro (Grey), scene 2
+- **The still:** Grey leaning in to the monitor, which shows the race sign-ups with two entrant cards (small photos of Tyrone and of an old man in sunglasses, no readable text); a sly half-smile.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - GREY (worried): Sign-ups are open already? Two entrants. Tyrone Barrens. ...And "Wilson F."
+  - GREY (smug): Wilson F. Of course. I knew it.
+  - GREY (talking): Back in college I put a tracking chip in each of them. They never knew.
+  - GREY (normal): Just so I'd know if they ever needed help. Good intentions.
+  - GREY (smug): At his funeral, I went to get Wilson's chip back. It wasn't there. Nobody fakes their death on me.
+
+### r_grey_03: Nobody watches the assistant
+- **When it plays:** driver intro (Grey), scene 3 (last)
+- **The still:** Grey in the dark office lifting his RC car from Vincenzo's shelf, a reflection of the race poster in his glasses.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - GREY (happy): Chase. Amelia. Tyrone. Wilson. The whole Study Crew, on one track.
+  - GREY (talking): Back then I was Elvis Santiago. New name, new look since. Nobody will recognize me.
+  - GREY (smug): So I'll enter. Just to see how they're doing. Up close.
+  - GREY (normal): Nobody watches the assistant.
+
+### r_end_grey_01: Just a good race
+- **When it plays:** ending (Grey wins all five cups), scene 1
+- **The still:** At the finish line: Grey holding the trophy while Amelia, Chase, Tyrone and Wilson congratulate him, not recognizing him; Vincenzo slapping him on the back.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - AMELIA (happy): Grey?! Vincenzo's assistant won the whole thing? That's gotta sting!
+  - CHASE (talking): Good race, man. You drove like you'd seen all our moves before.
+  - GREY (normal): Just a good race. Thank you.
+  - WILSON (worried): Have we met? You seem... familiar.
+  - GREY (smug): I get that a lot.
+  - VINCENZO (laughing): Grey! Five cups! Great race! ...You're still on wraps tomorrow.
+
+### r_end_grey_02: Invested
 - **When it plays:** ending, scene 2
-- **Status:** draft
+- **The still:** Grey at home at night in front of screens of stock, bond and crypto charts climbing, a cup of tea in hand.
+- **Status:** draft (Rauel's story, Nov 8)
 - **Lines:**
-  - T-HENNY (happy): Boss lady won the WHOLE thing?! New espresso machine?! That's a W, no cap!
-  - SNAKES (smug): A crow once won a race against a fox. Lovely crow. Bought the whole forest.
-  - WINONA (laughing): Mop the floor, Snakes. Henderson, the espresso machine is not a toy.
+  - GREY (talking): Five hundred thousand. Stocks, bonds, a little crypto. Spread it out. Be patient.
+  - GREY (smug): A few weeks later... Pretty good. Actually.
 
-### r_end_winona_03: Karaoke night
-- **When it plays:** ending, scene 3 (last)
-- **Status:** draft
+### r_end_grey_03: No name on it
+- **When it plays:** ending, scene 3
+- **The still:** Four panels: Chase, Amelia and Wilson each opening an envelope holding a $500,000 check, stunned; Tyrone reading a handwritten note and looking up in wonder.
+- **Status:** draft (Rauel's story, Nov 8)
 - **Lines:**
-  - CASANDRA (normal): Winona. Karaoke at the lounge tonight. You'll come.
-  - WINONA (smug): Casandra. Still giving orders, I see.
-  - CASANDRA (smug): Still taking them, I see.
-  - WINONA (laughing): I'll bring the coffee. You bring your voice, dear.
+  - CHASE (worried): Five hundred thousand dollars. No name on it. Ames, did you get one too?
+  - AMELIA (happy): EEEEE! I got one too!
+  - WILSON (smug): Someone invested well. ...Very well.
+  - TYRONE (talking): "Great seeing you race. Maybe one day we'll meet again in PhantaseaLand."
+  - TYRONE (worried): PhantaseaLand? ...Elvis? Elvis Santiago? Were you watching?
+
+### r_end_grey_04: Karaoke night
+- **When it plays:** ending, scene 4 (last)
+- **The still:** Grey at his desk, his phone lit up with a text from Vincenzo, a small real smile.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - VINCENZO (happy): Grey. Karaoke at Summers Brew tonight. Chase, Amelia, Tyrone, even Wilson. You in?
+  - GREY (happy): All of them? ...Wouldn't miss it.
+
+### r_mr_e_01: Hold the fort
+- **When it plays:** driver intro (Mr. E), scene 1
+- **The still:** The workshop in Casandra's underground mansion: Casandra setting the scuffed Shot Caller on Mr. E's workbench; Mr. E in a vape cloud, unimpressed; Rob-E, his small robot sidekick, slouched on the bench beside him.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - CASANDRA (normal): E. The Shot Caller needs upgrades before the next race.
+  - MR. E (smug): Upgrades. To the car I built. Because you drove it into a wall. Again.
+  - CASANDRA (angry): If you think you can do better, enter the race yourself.
+  - CASANDRA (smug): Oh, wait. You don't have a car. And it's too late to build one.
+  - CASANDRA (happy): Hold the fort while I'm working.
+  - MR. E (defeat): ...Love you too. Ugh.
+- **Note:** Casandra kisses him on the cheek on her way out.
+
+### r_mr_e_02: How fast?
+- **When it plays:** driver intro (Mr. E), scene 2 (last)
+- **The still:** Mr. E leaning over the workbench toward Rob-E with a slow, scheming look; Rob-E with his arms crossed.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - MR. E (talking): Rob-E. How fast do you think you could go?
+  - ROB-E (angry): Oh, no. No way. Kiss my shiny plastic butt.
+  - MR. E (smug): Half the winnings. Two hundred fifty thousand dollars.
+  - ROB-E (happy): ...Two-fifty? That's a solid gold body. And the key to the city from the mayor!
+  - ROB-E (smug): Fine, meatbag. Let's race.
+  - MR. E (smug): Bing Bang Wahzoom.
+
+### r_end_mr_e_01: The greatest
+- **When it plays:** ending (Mr. E wins all five cups), scene 1
+- **The still:** Mr. E and Rob-E celebrating with the trophy and the big check, Rob-E spraying a bottle of soda everywhere.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - ROB-E (laughing): Five cups! Who's the greatest? Me! I'm the greatest!
+  - MR. E (smug): I built you. So technically, me.
+  - ROB-E (smug): Half of it's mine, meatbag. Gold body, here I come!
+
+### r_end_mr_e_02: Date night
+- **When it plays:** ending, scene 2
+- **The still:** Mr. E and Casandra at a candlelit table in a fancy downtown restaurant; Mr. E awkward in a jacket.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - CASANDRA (happy): A real date. In public. With a tablecloth.
+  - MR. E (normal): I wore the jacket. Don't make it weird.
+  - CASANDRA (smug): And where's Rob-E tonight?
+  - MR. E (talking): Getting his body done in solid gold. What could go wrong?
+
+### r_end_mr_e_03: Key to the city
+- **When it plays:** ending, scene 3 (last)
+- **The still:** A solid-gold Rob-E crashing through the restaurant window with a giant golden key, police lights flashing outside, Mr. E and Casandra frozen mid-bite.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - ROB-E (laughing): Hide me! I got the key to the city!
+  - CASANDRA (angry): Rob-E! Why are the police chasing you?!
+  - ROB-E (angry): Real mayors are way bigger jerks than the ones in the robot movies!
+  - MR. E (defeat): ...Check, please. Bing Bang Wahzoom.
+
+### r_winona_01: Quaint
+- **When it plays:** driver intro (Winona), scene 1
+- **The still:** Summers Brew at opening time, chairs still coming down off the tables; Winona behind the counter with her cream mug; Eliza Viento in the doorway with a coffee cup, sneering.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - ELIZA (smug): Well. Isn't this quaint. One coffee. Make it sweet.
+  - ELIZA (angry): Ugh! Where's the artificial sweetener? The bioengineered flavor? This is just... coffee.
+  - WINONA (happy): All natural, dear. With a dash of a little magic I call love.
+  - ELIZA (angry): It's not SWEET enough! I'm buying this place and turning it into a car orphanage!
+  - WINONA (smug): Everything happens for a reason, dear. Mind the door on your way out.
+
+### r_winona_02: A blessing
+- **When it plays:** driver intro (Winona), scene 2
+- **The still:** An hour later: Tabitha behind the counter with Chase and Amelia (in the bee costume) leaning over it, excited; Winona in the back with a knowing smile.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - AMELIA (happy): Five cups, Tabitha! Five hundred thousand dollars!
+  - TABITHA (normal): I heard you the first three times.
+  - CHASE (talking): Enter with us. Somebody who isn't a Viento should win this thing.
+  - WINONA (happy): Five hundred thousand dollars... Well. Thank you for that blessing.
+
+### r_winona_03: The Brew Bruiser
+- **When it plays:** driver intro (Winona), scene 3 (last)
+- **The still:** Winona alone after closing, purple sparkles at her fingertips, as a tiny RC car shaped like a rolling Summers Brew shop appears on the counter.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - WINONA (talking): Enough to buy this land outright. Then nobody could ever buy my café out from under me.
+  - WINONA (happy): And a little left for a new roof. Maybe a proper espresso machine.
+  - WINONA (smug): Now. A little magic, and a little shop on wheels. Hello, Brew Bruiser.
+
+### r_end_winona_01: All grown up
+- **When it plays:** ending (Winona wins all five cups), scene 1
+- **The still:** Outside Summers Brew: the Brew Bruiser grown into a full-size coffee truck, like an ice cream truck; Winona waving from its window at a line of happy customers; Tabitha staring.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - WINONA (happy): Five cups, dears! And the Brew Bruiser is all grown up.
+  - WINONA (laughing): Fresh coffee on every street in town. Just listen for the bell.
+  - TABITHA (worried): Winona. That was an RC car this morning.
+  - WINONA (smug): And now it's a truck. Things grow, dear.
+
+### r_end_winona_02: Not for sale
+- **When it plays:** ending, scene 2
+- **The still:** Winona at the counter holding the deed to the land; Eliza waving a checkbook in her face.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - WINONA (happy): The land is mine. Every inch. Summers Brew isn't going anywhere.
+  - ELIZA (smug): Name your price. I have a check right here. A big one.
+  - WINONA (normal): It's not for sale, dear.
+  - ELIZA (angry): Everything is for sale! Car orphanage! CAR. ORPHANAGE!
+  - WINONA (angry): That's enough.
+
+### r_end_winona_03: Jeremy Swamp
+- **When it plays:** ending, scene 3
+- **The still:** Eliza sitting in a muddy pond in Jeremy Swamp, soaked, a frog on her head, her check floating away.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - ELIZA (hit): A pond?! She put me in a POND?! In a SWAMP?!
+  - ELIZA (defeat): ...My check is floating away.
+
+### r_end_winona_04: Karaoke night
+- **When it plays:** ending, scene 4 (last)
+- **The still:** Winona on the café phone at night, smiling, a karaoke machine set up by the counter.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - CASANDRA (normal): Winona. Are you doing karaoke at Summers Brew tonight?
+  - WINONA (happy): Of course, dear. I'll put the kettle on.
+  - WINONA (laughing): And if anyone sees Eliza, tell her to wipe her feet.

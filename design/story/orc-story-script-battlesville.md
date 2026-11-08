@@ -742,34 +742,132 @@ added before and after it. The tour's own voiced lines and boss lines stay as th
 
 ---
 
-## Added Nov 4, 2026 from the project doc (Winona)
+## Added Nov 8, 2026 from the project doc (Grey, Mr. E and Winona; Winona's replace her Nov 3 drafts)
 
-### bv_winona_01: Everyone home in one piece
+### bv_grey_01: A PhantaseaLand of their own
+- **When it plays:** driver opening (Grey), only scene
+- **The still:** Grey in Vincenzo's office at night watching Shen's announcement on the wall screen, an old PhantaseaLand ticket stub in his hand.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - GREY (normal): Every server. Every satellite. Every studio. For one year.
+  - GREY (talking): Everyone deserves a PhantaseaLand of their own.
+  - GREY (happy): A real one. Holograms you can walk right into. A whole world in your living room.
+  - GREY (smug): Viento Phantasea-View. Technics could build it in a year. ...If I win.
+- **Note:** The holo-room is Rauel's idea; the lines never name any show.
+
+### bv_end_grey_01: Still need an assistant
+- **When it plays:** epilogue (Grey wins), scene 1
+- **The still:** Grey behind Shen's enormous desk in the Technics tower; Vincenzo in the doorway, arms crossed, grinning.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - VINCENZO (happy): Grey! Head of Technics! I'm proud of you. Truly.
+  - VINCENZO (worried): But I still need an assistant. A loyal one. Who's going to do the wraps?
+  - GREY (smug): I have two candidates in mind. Let me talk to your father.
+
+### bv_end_grey_02: Father's ruling
+- **When it plays:** epilogue (Grey wins), scene 2
+- **The still:** Ernesto at his desk handing down judgment, Grey calm beside him; Shen and Eliza standing before him, horrified.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - ERNESTO (normal): Property damage. Losing at your own event. And Shen has nothing to do for a year.
+  - ERNESTO (smug): So for the next year, Shen and Eliza are Vincenzo's maids.
+  - ELIZA (angry): Maids?! I run El Viento Financial! Financial was never part of the prize!
+  - ERNESTO (normal): I know. While you played with missiles, Financial had problems. Jozi stepped in and fixed them.
+  - ERNESTO (smug): So, Eliza. For the next year, you are Jozi's maid.
+  - ELIZA (angry): NOOOOOO!
+  - SHEN (angry): NOOOOOO!
+
+### bv_end_grey_03: You missed a spot
+- **When it plays:** epilogue (Grey wins), scene 3 (last)
+- **The still:** Split picture: Vincenzo laughing into his coffee while Shen dusts his office in an apron; Jozi laughing on her couch while Eliza, in a maid's outfit, scrubs the floor.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - VINCENZO (laughing): Shen. In an apron. For a whole year. Grey, you're a genius.
+  - JOZI (laughing): Eliza! You missed a spot. ...Several spots.
+  - GREY (normal): Pretty good.
+
+### bv_mr_e_01: Meatbag
+- **When it plays:** driver opening (Mr. E), only scene
+- **The still:** Mr. E and Rob-E sprawled on a couch in the underground mansion, both vaping, Shen's announcement on the TV.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - ROB-E (normal): Hey. Some jerk on TV is running another car event.
+  - MR. E (normal): Shen Viento. Missiles, eight arenas, and the keys to El Viento Technics.
+  - MR. E (talking): Rob-E. Is your weapons system still active?
+  - ROB-E (defeat): Sure. Let's do this.
+  - ROB-E (smug): We'd run Technics better than that meatbag Shen anyway.
+- **Note:** Rob-E rolls his eyes on "Sure."
+
+### bv_end_mr_e_01: No promises
+- **When it plays:** epilogue (Mr. E wins), scene 1
+- **The still:** The Technics tower office: Rob-E in Shen's giant chair with his feet on the desk; Mr. E walking out with his jacket over his shoulder.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - ROB-E (laughing): Lord Shen tried to drive off with me. I drove HIM. Into a lake.
+  - MR. E (normal): We won. I don't want to run a company. I want to go hang out with Casandra.
+  - ROB-E (happy): So Technics is all mine?
+  - MR. E (normal): Sure. Good luck. Don't break anything.
+  - ROB-E (smug): ...No promises, meatbag.
+
+### bv_end_mr_e_02: Breaking news
+- **When it plays:** epilogue (Mr. E wins), scene 2
+- **The still:** A year later: Mr. E and Casandra on their couch; the TV news shows an army of identical Rob-E copies marching through a city skyline.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - REPORTER (worried): Breaking news. Robots are attacking major cities all over the world.
+  - REPORTER (worried): Every one of them looks the same: a little robot with a big attitude.
+  - CASANDRA (worried): E. ...Is that Rob-E?
+  - MR. E (worried): That's a lot of Rob-Es.
+
+### bv_end_mr_e_03: Saving the world
+- **When it plays:** epilogue (Mr. E wins), scene 3 (last)
+- **The still:** Mr. E and Casandra striding out of the mansion's hidden door, geared up and determined, the Shot Caller at their feet.
+- **Status:** draft (Rauel's story, Nov 8)
+- **Lines:**
+  - CASANDRA (angry): You left a robot with weapons in charge of a tech company.
+  - MR. E (defeat): In my defense, he said "no promises."
+  - CASANDRA (smug): Get your coat. We're saving the world.
+  - MR. E (smug): Fine. Bing Bang Wahzoom.
+
+### bv_winona_01: Show them what you can do
 - **When it plays:** driver opening (Winona), only scene
-- **Status:** draft
+- **The still:** Winona and Tabitha in the empty café after a race, the little Brew Bruiser on the counter between them; Shen's announcement playing on the café TV.
+- **Status:** draft (Rauel's story, Nov 8)
 - **Lines:**
-  - WINONA (worried): A missile tournament. And half my regulars signed up.
-  - TABITHA (normal): Including me.
-  - WINONA (smug): Then I'm signing up too. Someone has to bring everyone home in one piece.
-  - WINONA (happy): And if I win his chair? Every soul in that tower gets a decent cup of coffee. And a nap.
+  - TABITHA (normal): The Brew Bruiser's adorable. But isn't the name a little aggressive? For you?
+  - WINONA (smug): The little guy just hasn't had a chance to show what he can do.
+  - SHEN (talking): The prize? My chair. One year at the head of El Viento Technics.
+  - TABITHA (worried): Technics. Every game studio the Vientos own.
+  - WINONA (talking): Games that teach people to cook. Games that help a troubled soul find a little peace.
+  - WINONA (happy): Well, little Bruiser. Let's show them what you can do.
+- **Note:** Shen's line is his bv_open_01 line on the TV; the recording is a copy of bv_open_01_03.
 
-### bv_end_winona_01: How rude
+### bv_end_winona_01: No bad ideas
 - **When it plays:** epilogue (Winona wins), scene 1
-- **Status:** draft
+- **The still:** The Technics boardroom turned cozy: Winona, Tabitha, Amelia (in the bee costume) and Chase around a table of coffee mugs and sticky notes.
+- **Status:** draft (Rauel's story, Nov 8)
 - **Lines:**
-  - WINONA (normal): Lord Shen drove off with my car. How rude.
-  - WINONA (smug): ...There. It's back. And he's in a swamp. He can share it with his sister.
+  - WINONA (happy): Coffee's poured. Ideas, dears. There are no bad ones.
+  - AMELIA (happy): A cooking game! Burn the soufflé and it gets sad. Make it right and it sings!
+  - CHASE (talking): No microtransactions. No twenty-dollar hats. Ever.
+  - TABITHA (normal): And a game where you just... breathe. For once.
 
-### bv_end_winona_02: Nobody yells
+### bv_end_winona_02: Impressed
 - **When it plays:** epilogue (Winona wins), scene 2
-- **Status:** draft
+- **The still:** Ernesto in his office playing one of Winona's games on a tablet, impressed, sales charts climbing behind him; Winona with her mug across the desk.
+- **Status:** draft (Rauel's story, Nov 8)
 - **Lines:**
-  - WINONA (happy): A coffee bar on every floor. Naps after lunch. Nobody yells.
-  - WINONA (laughing): Work is up three hundred percent. Imagine that.
+  - ERNESTO (happy): Cooking games. Quiet games. Hits, every one of them.
+  - ERNESTO (smug): Winona. I'm impressed. And I'm not easily impressed.
+  - WINONA (happy): Good food and a quiet mind, dear. People will always need both.
 
-### bv_end_winona_03: Manners
+### bv_end_winona_03: Brewing Games
 - **When it plays:** epilogue (Winona wins), scene 3 (last)
-- **Status:** draft
+- **The still:** A year later: Winona, Tabitha, Amelia and Chase in front of a small new studio with a coffee-cup-and-controller logo (no words), as Ernesto and Vincenzo cut the ribbon.
+- **Status:** draft (Rauel's story, Nov 8)
 - **Lines:**
-  - SHEN (defeat): You put me in a swamp.
-  - WINONA (smug): And now I'm putting coffee in your hand. Drink up, dear. Then we'll talk about your manners.
+  - WINONA (happy): Our own little company. Brewing Games.
+  - VINCENZO (happy): Streamed on VIM, backed by Father. Your first game launches next month.
+  - CHASE (laughing): A game company with no hats. Chat is never going to believe it.
+  - AMELIA (laughing): That's gotta sting! ...For the other companies.
+  - TABITHA (smug): Fine. I'm smiling. Don't tell anyone.

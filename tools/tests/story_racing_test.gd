@@ -46,10 +46,8 @@ func _initialize() -> void:
 				faces += 1
 			elif not StoryRacing.ROLES.has(who):
 				missing.append("%s (speaker %s)" % [id, who])
-	_ok(all.size() == 87 and missing.is_empty(), "87 scenes (Nov 4: + 10 won / lost, + Winona's 4), each with a picture, lines and known speakers (missing: %s)" % [missing])
+	_ok(all.size() == 102 and missing.is_empty(), "102 scenes (Nov 8: + Grey's 7, Mr. E's 5, Winona's 7), each with a picture, lines and known speakers (missing: %s)" % [missing])
 	for d in Roster.ALL:
-		if str(d.id) in ["mr_e", "grey"]:
-			continue   # (Nov 5: their story scenes come from the story session first)
 		if not StoryRacing.ending_of(str(d.id)).size() > 0:
 			missing.append("ending " + str(d.id))
 	_ok(missing.is_empty(), "every driver has an ending")

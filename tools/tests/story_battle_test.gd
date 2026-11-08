@@ -46,22 +46,20 @@ func _initialize() -> void:
 			var who := str(l[0])
 			if not StoryRacing.SPEAKERS.has(who) and not StoryRacing.ROLES.has(who):
 				missing.append("%s (speaker %s)" % [id, who])
-	_ok(all.size() == 80 and missing.is_empty(), "80 scenes (Winona's 4, Nov 4), each with a picture, lines and known speakers (missing: %s)" % [missing])
+	_ok(all.size() == 88 and missing.is_empty(), "88 scenes (Nov 8: Grey's, Mr. E's and Winona's 4 each), each with a picture, lines and known speakers (missing: %s)" % [missing])
 	for d in Roster.ALL:
-		if str(d.id) in ["mr_e", "grey"]:
-			continue   # (Nov 5: their story scenes come from the story session first)
 		if StoryBattle.intro_of(str(d.id)).is_empty() or StoryBattle.ending_of(str(d.id)).size() < 3:
 			missing.append(str(d.id))
-	_ok(missing.is_empty(), "every driver (but Mr. E and Grey, for now) has an opening and a 3-scene epilogue (missing: %s)" % [missing])
+	_ok(missing.is_empty(), "every driver (Mr. E and Grey too, Nov 8) has an opening and a 3-scene epilogue (missing: %s)" % [missing])
 	# Racing's six new intros (same job).
 	var no_intro := []
-	for id in ["shen", "eliza", "thenny", "vice_dean", "lucius_jozi", "saint_germain"]:
+	for id in ["shen", "eliza", "thenny", "vice_dean", "lucius_jozi", "saint_germain", "winona", "grey", "mr_e"]:
 		for s in StoryRacing.INTROS.get(id, ["?"]):
 			if StoryRacing.scene(str(s)).is_empty() or StoryRacing.still(str(s)) == null:
 				no_intro.append(id)
 		if not StoryRacing.INTROS.has(id):
 			no_intro.append(id)
-	_ok(no_intro.is_empty(), "Racing: the six newer drivers' intros have lines and pictures (missing: %s)" % [no_intro])
+	_ok(no_intro.is_empty(), "Racing: the newer drivers' intros (+ Winona, Grey, Mr. E: Nov 8) have lines and pictures (missing: %s)" % [no_intro])
 	Roster.choose(Roster.index_of("chase"))
 	Garage.choose(Garage.index_of("chase_car"))
 	RaceSetup.mode = "battle_story"

@@ -13,6 +13,9 @@ const BOX := Rect2(40, 640, 1520, 196)
 const FACE := Vector2(300, 208)
 ## Faces tinted for a speaker (Lord Shen: Shen's face in purple, as in the tour).
 const TINTS := {"LORD SHEN": Color(0.8, 0.62, 1.0)}
+## (Nov 8, Rauel) Speakers with no reaction art but a face of their own, cut
+## from a story still (one picture for every mood). Rob-E: from r_mr_e_02.
+const STORY_FACES := {"ROB-E": "res://assets/story/faces/rob_e.jpg"}
 
 var _items: Array = []
 var _i := -1
@@ -160,14 +163,19 @@ func _next_line() -> void:
 	var mood := str(l[1])
 	var did := str(StoryRacing.SPEAKERS.get(who, ""))
 	_box.visible = true
-	_face_frame.visible = did != ""
+	var own := str(STORY_FACES.get(who, ""))
+	var has_face := did != "" or (own != "" and ResourceLoader.exists(own))
+	_face_frame.visible = has_face
 	if did != "":
 		var at := AtlasTexture.new()
 		at.atlas = ReactionArt.sheet(mood)
 		at.region = ReactionArt.portrait(did, mood)
 		_face.texture = at
 		_face.modulate = TINTS.get(who, Color.WHITE)
-	var left := FACE.x + 40.0 if did != "" else 28.0
+	elif has_face:
+		_face.texture = load(own)
+		_face.modulate = Color.WHITE
+	var left := FACE.x + 40.0 if has_face else 28.0
 	_text.position = Vector2(left, 14)
 	_text.size = Vector2(BOX.size.x - left - 28, BOX.size.y - 28)
 	_text.text = str(l[2])

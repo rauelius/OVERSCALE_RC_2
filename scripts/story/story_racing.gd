@@ -46,7 +46,10 @@ const INTROS := {
 	"vice_dean": ["r_vice_dean_01"],
 	"lucius_jozi": ["r_lucius_jozi_01"],
 	"saint_germain": ["r_stgermain_01"],
-	"winona": ["r_winona_01"],   # (Nov 4)
+	# (Nov 8, Rauel's stories) Winona's new three, and Grey's and Mr. E's.
+	"winona": ["r_winona_01", "r_winona_02", "r_winona_03"],
+	"grey": ["r_grey_01", "r_grey_02", "r_grey_03"],
+	"mr_e": ["r_mr_e_01", "r_mr_e_02"],
 	# (Nov 2, Rauel) The five cup bosses have no intro of their own: their
 	# boss scenes play as their intro when you pick them.
 	"samantha": ["r_boss_samantha_01", "r_boss_samantha_02"],
@@ -83,6 +86,8 @@ const SPEAKERS := {
 const ROLES := {
 	"GREY": "Grey Elwin", "WINONA": "Winona White", "ERICA": "Erica Summers", "JEFF": "Jeff",
 	"MR. E": "Mr. E", "ERNESTO": "Ernesto Viento",
+	# (Nov 8) Mr. E's robot (his face: StoryPlayer.STORY_FACES) and a TV voice.
+	"ROB-E": "Rob-E", "REPORTER": "Reporter",
 }
 
 static var active := false
