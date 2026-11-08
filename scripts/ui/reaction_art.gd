@@ -69,6 +69,27 @@ const OVERRIDES := {
 		"talking": Vector3(11, 10, 340), "smug": Vector3(11, 10, 340), "worried": Vector3(11, 10, 340),
 		"angry": Vector3(11, 10, 340), "laughing": Vector3(11, 10, 340),
 	},
+	# (Nov 8, Rauel: "Grey, Winona, and Mr. E all have their heads off a
+	# little in racing mode.") Mr. E and Grey stand lower in their cells,
+	# under a dark band at the top, so their crops move down; Winona is
+	# drawn full length and smaller, so hers zoom in on her head and
+	# shoulders like everyone else's.
+	"winona": {
+		"normal": Vector3(58, 0, 205), "happy": Vector3(78, 5, 205), "hit": Vector3(0, 10, 220),
+		"triple": Vector3(140, 85, 220), "invincible": Vector3(44, 0, 220), "defeat": Vector3(75, 75, 205),
+		"talking": Vector3(78, 0, 205), "smug": Vector3(66, 0, 205), "worried": Vector3(77, 0, 205),
+		"angry": Vector3(68, 5, 205), "laughing": Vector3(68, 0, 205),
+	},
+	"mr_e": {
+		"normal": Vector2(46, 45), "happy": Vector2(46, 25), "hit": Vector2(30, 45), "triple": Vector2(70, 30),
+		"invincible": Vector2(46, 30), "defeat": Vector2(46, 5), "talking": Vector2(46, 20), "smug": Vector2(46, 25),
+		"worried": Vector3(0, 10, 330), "angry": Vector2(46, 30), "laughing": Vector2(46, 35),
+	},
+	"grey": {
+		"normal": Vector2(46, 45), "happy": Vector2(46, 40), "hit": Vector2(46, 45), "triple": Vector2(70, 55),
+		"invincible": Vector2(46, 50), "defeat": Vector2(66, 15), "talking": Vector2(46, 45), "smug": Vector2(46, 35),
+		"worried": Vector2(46, 45), "angry": Vector2(46, 55), "laughing": Vector2(46, 45),
+	},
 }
 ## The HUD frame and the window inside it (frame pixels).
 const FRAME := "frame.png"
