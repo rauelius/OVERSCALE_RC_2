@@ -520,7 +520,7 @@ func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 	if hang_out:
 		score += points
 		hud.set_score(score, 0)
-		hud.set_target_text("HANG-OUT")
+		hud.set_target_text("HANG-OUT")   # (StuntHang puts each player's place here)
 		var big := points >= 2000
 		hud.message("+%s" % StuntHUD._commas(points), "%s x%d" % [StuntHUD._commas(base), mult], PRUI.AMBER if big else Color.WHITE, 1.4)
 		_play("pad" if not big else "crowd_cheer", -4.0)

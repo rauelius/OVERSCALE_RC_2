@@ -18,8 +18,6 @@ var managers: Array = []
 var _ready_n := 0
 var _done := {}
 var _split: CanvasLayer
-var _board: CanvasLayer
-var _rows: Array[Label] = []
 var _results: Control
 
 
@@ -72,37 +70,40 @@ func car_ready(_m: Node) -> void:
 
 
 # ------------------------------------------------------------ the scores
+## (Each player's place, under their own score: "2ND OF 4 · SNAKES LEADS
+## 4,007". A board in the middle of the screen covered someone's clock or
+## meter in every layout.)
+var _board_t := 0.0
+
 func _build_board() -> void:
-	if managers.size() < 2:
-		return
-	_board = CanvasLayer.new()
-	_board.layer = 7
-	add_child(_board)
-	var P := get_tree().root.get_node_or_null("Players")
-	# (In the middle of the screen, where the views meet: it covers no one's
-	# clock or score.)
-	var w := 300.0
-	var h := 14.0 + 30.0 * managers.size()
-	var panel := PRUI.panel(_board, Rect2(800 - w * 0.5, 450 - h * 0.5, w, h), Color(0.03, 0.03, 0.04, 0.78), PRUI.LINE)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in managers.size():
-		var col: Color = P.COLORS[i % P.COLORS.size()] if P else Color.WHITE
-		var l := PRUI.label(panel, "", 22, "heavy", col)
-		l.position = Vector2(14, 4 + 30 * i)
-		l.size = Vector2(w - 28, 30)
-		_rows.append(l)
+	_board_t = 0.0
 
 
-func _process(_delta: float) -> void:
-	if _rows.is_empty():
+func _process(delta: float) -> void:
+	if managers.size() < 2 or _ready_n < managers.size():
 		return
+	_board_t -= delta
+	if _board_t > 0.0:
+		return
+	_board_t = 0.25
 	var order := _ranked()
+	var top: Node = order[0]
 	for k in order.size():
 		var m: Node = order[k]
-		var nm := _name_of(m)
-		_rows[k].text = "%d  %s  %s" % [k + 1, nm, StuntHUD._commas(int(m.score))]
-		var P := get_tree().root.get_node_or_null("Players")
-		_rows[k].add_theme_color_override("font_color", P.COLORS[int(m.seat) % P.COLORS.size()] if P else Color.WHITE)
+		if m.hud == null or not m.running:
+			continue
+		var line := "%s OF %d" % [_ordinal(k + 1), order.size()]
+		if int(top.score) <= 0:
+			line = "HANG-OUT"
+		elif m == top:
+			line += "  ·  LEADING"
+		else:
+			line += "  ·  %s LEADS %s" % [_name_of(top, false), StuntHUD._commas(int(top.score))]
+		m.hud.set_target_text(line)
+
+
+static func _ordinal(n: int) -> String:
+	return ["1ST", "2ND", "3RD", "4TH"][clampi(n - 1, 0, 3)]
 
 
 func _ranked() -> Array:
@@ -111,11 +112,11 @@ func _ranked() -> Array:
 	return order
 
 
-func _name_of(m: Node) -> String:
+func _name_of(m: Node, with_seat := true) -> String:
 	var d := Roster.driver(str(m.car.driver_id)) if m.car else {}
 	var first := str(d.get("first", ""))
 	var nm := first if first != "" else str(d.get("last", "?"))
-	return ("P%d " % (int(m.seat) + 1) if managers.size() > 1 else "") + nm.to_upper()
+	return ("P%d " % (int(m.seat) + 1) if managers.size() > 1 and with_seat else "") + nm.to_upper()
 
 
 # ------------------------------------------------------------ the end

@@ -60,7 +60,7 @@ func _process(_delta: float) -> bool:
 						ghosts = false
 			_ok(ghosts, "ghost cars: no car hits another")
 			var board := main.find_child("StuntHang", true, false)
-			_ok(board != null and int(board.call("count")) == n, "the scoreboard has everyone")
+			_ok(board != null and int(board.call("count")) == n, "the hang-out has everyone")
 		var shown := 0
 		for pk in main.find_children("*", "StuntPickup", true, false):
 			if (pk as Node3D).visible:
@@ -73,6 +73,14 @@ func _process(_delta: float) -> bool:
 		for i in mgrs.size():
 			mgrs[i]._on_banked(1000 * (i + 1) + 7, 1000 * (i + 1) + 7, 1, ["test"])
 		_ok(int(mgrs[n - 1].score) == 1000 * n + 7 and int(mgrs[0].score) == 1007, "scores banked per player")
+		_phase = 5
+		f = 0
+	elif _phase == 5 and f > 40:
+		# Each player's place under their score (StuntHang).
+		if n > 1:
+			var t0: String = mgrs[0].hud._target.text
+			var tl: String = mgrs[n - 1].hud._target.text
+			_ok(t0.begins_with("%s OF" % ["1ST", "2ND", "3RD", "4TH"][n - 1]) and "LEADS" in t0 and tl.begins_with("1ST") and "LEADING" in tl, "each player's place under their score (%s / %s)" % [t0, tl])
 		if OS.get_environment("SHOT") != "":
 			_phase = 2
 			return false
