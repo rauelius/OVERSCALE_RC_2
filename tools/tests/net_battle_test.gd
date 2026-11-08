@@ -40,6 +40,8 @@ var specials_sent := []
 ## Specials and status effects that reached our own cars from another
 ## computer's car: source -> count.
 var stuns_taken := {}
+## Statuses seen on other computers' cars here (stunned, invincible, giant...).
+var puppet_status := {}
 var _hooked := false
 const ALL_SPECIALS := ["anthony", "snakes", "tyrone", "tabitha", "casandra", "vincenzo", "chase", "amelia",
 	"wilson", "noah", "samantha", "olivia", "saint_germain", "vice_dean", "winona", "mr_e", "thenny",
@@ -173,6 +175,15 @@ func _physics_process(delta: float) -> bool:
 		if not is_instance_valid(c) or not c.net_puppet or not c.is_inside_tree() or (c.battle as BattleRig).wrecked:
 			last_pos.erase(i)
 			continue
+		var pr := c.battle as BattleRig
+		if pr.status_kind() != "":
+			puppet_status[pr.status_kind()] = true
+		if pr.size_scale > 1.3:
+			puppet_status["giant"] = true
+		if pr.slow_left > 0.0:
+			puppet_status["slowed"] = true
+		if pr.confused_left > 0.0:
+			puppet_status["confused"] = true
 		var p := c.global_position
 		if last_pos.has(i):
 			var moved := (p - (last_pos[i] as Vector3)).length()
@@ -221,6 +232,7 @@ func _result(ok: bool) -> Dictionary:
 					by_src[k] = snappedf(float(by_src.get(k, 0.0)) + float(dbs[k]), 0.1)
 		res["hurt_by_others"] = by_src
 		res["stuns_taken"] = stuns_taken
+		res["puppet_status"] = puppet_status.keys()
 		var cars := []
 		for i in nb.cars.size():
 			var c := nb.cars[i] as RCCar

@@ -70,7 +70,9 @@ if os.environ.get("SPECIALS") == "1":
     for s in sides:
         for k, v in s.get("hurt_by_others", {}).items():
             hurt[k] = hurt.get(k, 0) + v
-        print("%s: hurt by others %s, stuns taken %s" % (s["role"], s.get("hurt_by_others"), s.get("stuns_taken")))
+        print("%s: hurt by others %s, stuns taken %s, others' cars seen %s" % (s["role"], s.get("hurt_by_others"), s.get("stuns_taken"), s.get("puppet_status")))
+    if not any(s.get("puppet_status") for s in sides):
+        print("no status (giant, invincible, stunned...) showed on another computer's car"); bad += 1
     if len(fired) < 21:
         print("not every special was fired"); bad += 1
     if not hurt:

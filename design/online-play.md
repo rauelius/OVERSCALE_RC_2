@@ -109,9 +109,17 @@ so far; the lobby's MODE row says the others are coming.)
   own computer is what counts: the victim's computer decides, as for racing
   items. Damage dealt is shared twice a second ("dealt") so the results
   agree; kills come with "wrecked". Rams: each side hurts its own car.
-- Part 3: crates, specials, hazards. (A special's own shots already go out
-  through `BattleShot.fire()`; when specials are synced, the copy of a
-  special mustn't fire them again.)
+- Part 3a (Nov 8, built): specials. The owner sends "special" (car, which
+  special) and every computer runs `BattleSpecials.fire()` from that car
+  (`BattleRig.net_special()`); each lets it hurt, stun, slow, confuse or
+  drain only its own cars (the rig ignores all of these on a puppet), so
+  again the car's own computer decides. Shots a special fires itself (Mr.
+  E's missiles, Vincenzo's turret) aren't sent (`BattleShot.net_quiet`):
+  every copy fires its own. Noah's giant landings go as "landing". A car's
+  status (stun kind and time, invincible, slowed, confused, homing, giant,
+  size) rides in the snapshot (STRIDE 30) and shows on the puppet
+  (`BattleRig._puppet_status`).
+- Part 3b: crates and arena hazards.
 
 ## Tests
 
@@ -137,6 +145,10 @@ so far; the lobby's MODE row says the others are coming.)
   LIVES=2` (part 2): no timer, the cars fight it out across computers; every
   copy must agree on the winner, lives, kills and damage. Passed Nov 7 with
   two and three players (about 4 minutes each).
+  `SPECIALS=1 LIVES=20 WRECK_AT=95` (part 3a): each copy's car drives up to
+  another and fires all 21 specials, 4 s apart; every special must go off on
+  the other copies, some must hurt cars across computers, and a status must
+  show on another computer's car. Passed Nov 8.
 - `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing and BattlesVille).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
