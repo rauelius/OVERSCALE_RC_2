@@ -208,6 +208,8 @@ func _result(ok: bool) -> Dictionary:
 		res["me"] = nb.id_of(mgr.player)
 		res["shots_in"] = nb.shots_in
 		res["specials_in"] = nb.specials_in
+		res["specials_out"] = nb.specials_out
+		res["specials_skipped"] = nb.specials_skipped
 		res["specials_sent"] = specials_sent
 		# Damage to our cars by other computers' cars, by what did it (their
 		# rigs count it here as our cars take it), and stuns our cars took.

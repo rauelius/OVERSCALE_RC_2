@@ -267,6 +267,7 @@ func send_shot(s: BattleShot) -> void:
 
 ## (Part 3a) Our car fired its special: it goes off on every computer.
 func send_special(c: RCCar, which: String) -> void:
+	specials_out += 1
 	_net().send_event("special", [id_of(c), which])
 
 
@@ -283,6 +284,8 @@ func _remote_special(id: int, which: String) -> void:
 	if rig and not rig.wrecked:
 		rig.net_special(which)
 		specials_in += 1
+	else:
+		specials_skipped += 1   # (it's wrecked here: the "revived" hasn't come yet)
 
 
 func _remote_landing(id: int) -> void:
@@ -293,6 +296,8 @@ func _remote_landing(id: int) -> void:
 
 
 var specials_in := 0
+var specials_out := 0
+var specials_skipped := 0
 
 
 func send_mine(m: BattleMine) -> void:

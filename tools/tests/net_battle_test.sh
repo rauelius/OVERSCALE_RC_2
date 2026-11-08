@@ -57,11 +57,13 @@ for s in sides:
 if os.environ.get("SPECIALS") == "1":
     # Every special one copy fired went off on every other copy, and some
     # specials hurt or stunned cars across computers.
-    sent = sum(len(s.get("specials_sent", [])) for s in sides)
+    out = sum(s.get("specials_out", 0) for s in sides)
     for s in sides:
-        mine = len(s.get("specials_sent", []))
-        if s.get("specials_in", 0) != sent - mine:
-            print("%s: %s specials came in, %d were fired elsewhere" % (s["role"], s.get("specials_in"), sent - mine)); bad += 1
+        elsewhere = out - s.get("specials_out", 0)
+        got = s.get("specials_in", 0) + s.get("specials_skipped", 0)
+        print("%s: %d specials came in (%d skipped: wrecked here), %d fired elsewhere" % (s["role"], s.get("specials_in", 0), s.get("specials_skipped", 0), elsewhere))
+        if got != elsewhere or s.get("specials_skipped", 0) > 2:
+            bad += 1
     fired = sorted(set(x for s in sides for x in s.get("specials_sent", [])))
     print("specials fired (%d): %s" % (len(fired), ", ".join(fired)))
     hurt = {}
