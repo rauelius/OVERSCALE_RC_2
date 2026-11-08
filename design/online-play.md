@@ -119,7 +119,20 @@ so far; the lobby's MODE row says the others are coming.)
   status (stun kind and time, invincible, slowed, confused, homing, giant,
   size) rides in the snapshot (STRIDE 30) and shows on the puppet
   (`BattleRig._puppet_status`).
-- Part 3b: crates and arena hazards.
+- Part 3b (Nov 8, built): crates and hazards. Crates: the host decides
+  (`BattlePickup._on_body` asks through `NetBattle.ask_pickup()`: "want" to
+  the host, which checks it's still there and sends "took" with the car and
+  a weapon crate's weapon; every computer hides it for the same time, and
+  only the car's own computer gives it the goods). Crates are matched by
+  position. Timed hazards (Flurry Ridge's avalanches, the Fire Walk and
+  fires, the firework rack, the teacups, the mudslide; group
+  `battle_net_sync`) hold still while the arena loads
+  (`BattleManager.hazards_hold`, set by Net) and all start at GO, the random
+  ones from the host's seed (`Net.settings.seed`), so they go off within a
+  frame or two of each other. Hazards set off by a car nearby (fuel cars,
+  weak floors) go off on each computer from the cars it shows; each hurts
+  only its own cars, as always. Hartford's lightning is only for show, on
+  each computer's own dice.
 
 ## Tests
 
@@ -149,6 +162,10 @@ so far; the lobby's MODE row says the others are coming.)
   another and fires all 21 specials, 4 s apart; every special must go off on
   the other copies, some must hurt cars across computers, and a status must
   show on another computer's car. Passed Nov 8.
+  Part 3b: every run also compares crates taken and, for each timed hazard,
+  the moments it changed state (host time). Passed Nov 8 on Daffodil (worst
+  0.02 s apart), Flurry Ridge (0.02 s), Trailer Park and Hightmein Museum
+  (0.07 s), with `FIGHT=1 LIVES=2 ARENA=<id>`.
 - `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing and BattlesVille).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
