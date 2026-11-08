@@ -86,8 +86,10 @@ func _process(delta: float) -> bool:
 		if over_at < 0.0:
 			over_at = t
 			print("NET match over at %.1f s: %s" % [t, mgr.result])
+		elif t - over_at > 2.0 and _final.is_empty():
+			_final = _result(true)   # (before anyone leaves: a car that left counts as out)
 		elif (role == "host" and t - over_at > 7.0) or (role != "host" and t - over_at > 4.0):
-			_report(true)
+			_write(_final)
 			return true
 	return false
 
@@ -127,7 +129,22 @@ func _physics_process(delta: float) -> bool:
 	return false
 
 
+var _final := {}
+
+
 func _report(ok: bool) -> void:
+	_write(_result(ok))
+
+
+func _write(res: Dictionary) -> void:
+	print("NET RESULT ", JSON.stringify(res))
+	if out != "":
+		var f := FileAccess.open(out, FileAccess.WRITE)
+		f.store_string(JSON.stringify(res, "  "))
+		f.close()
+
+
+func _result(ok: bool) -> Dictionary:
 	var res := {"role": role, "ok": ok and mgr != null and mgr.over, "time": t, "wrecks_sent": wrecks_sent}
 	if mgr and mgr.net:
 		var nb: NetBattle = mgr.net
@@ -143,9 +160,5 @@ func _report(ok: bool) -> void:
 				"kills": rig.kills, "dealt": snappedf(rig.damage_dealt, 0.1), "hops": int(hops.get(i, 0)), "frames": int(frames.get(i, 0))})
 		res["cars"] = cars
 		res["snaps_in"] = nb.snaps_in
-		res["events_in"] = nb.events_in
-	print("NET RESULT ", JSON.stringify(res))
-	if out != "":
-		var f := FileAccess.open(out, FileAccess.WRITE)
-		f.store_string(JSON.stringify(res, "  "))
-		f.close()
+		res["events_in"] = nb.events_in.duplicate()
+	return res
