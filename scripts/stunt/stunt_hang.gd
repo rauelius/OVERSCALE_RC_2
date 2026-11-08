@@ -79,13 +79,16 @@ func _build_board() -> void:
 	_board.layer = 7
 	add_child(_board)
 	var P := get_tree().root.get_node_or_null("Players")
+	# (In the middle of the screen, where the views meet: it covers no one's
+	# clock or score.)
 	var w := 300.0
-	var panel := PRUI.panel(_board, Rect2(800 - w * 0.5, 4, w, 18 + 30 * managers.size()), Color(0.03, 0.03, 0.04, 0.72), PRUI.LINE)
+	var h := 14.0 + 30.0 * managers.size()
+	var panel := PRUI.panel(_board, Rect2(800 - w * 0.5, 450 - h * 0.5, w, h), Color(0.03, 0.03, 0.04, 0.78), PRUI.LINE)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in managers.size():
 		var col: Color = P.COLORS[i % P.COLORS.size()] if P else Color.WHITE
 		var l := PRUI.label(panel, "", 22, "heavy", col)
-		l.position = Vector2(14, 6 + 30 * i)
+		l.position = Vector2(14, 4 + 30 * i)
 		l.size = Vector2(w - 28, 30)
 		_rows.append(l)
 
@@ -155,7 +158,8 @@ func _show_results() -> void:
 		var b := PRUI.label(p, StuntHUD._commas(int(m.score)), 34, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
 		b.size = Vector2(260, 44)
 		b.position = Vector2(480, y)
-		var c := PRUI.label(p, "best combo %s" % StuntHUD._commas(int(m.rig.best_combo)) if m.rig else "", 20, "medium", PRUI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+		var bc := int(m.rig.best_combo) if m.rig else 0
+		var c := PRUI.label(p, "best combo %s" % StuntHUD._commas(bc) if bc > 0 else "", 20, "medium", PRUI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
 		c.size = Vector2(260, 24)
 		c.position = Vector2(480, y + 40)
 		y += 64.0
