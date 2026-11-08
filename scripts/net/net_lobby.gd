@@ -29,6 +29,7 @@ var _focus_key := ""
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	RaceSetup.mode = "online"   # (Change driver comes back here)
+	NetFirewall.check()
 	Players.solo()
 	Players.lock_menus_to(null)
 	for t in TrackCatalog.TRACKS:
@@ -80,7 +81,14 @@ func _exit_tree() -> void:
 	Net.browse(false)
 
 
+var _fw_seen := ""
+
+
 func _process(delta: float) -> void:
+	if NetFirewall.state != _fw_seen:
+		_fw_seen = NetFirewall.state
+		if _state in ["start", "lobby"]:
+			_refresh()
 	if _state == "browse":
 		var was := _browse_t
 		_browse_t += delta
@@ -219,12 +227,27 @@ func _build_start() -> void:
 		_msg.text = ""
 		_refresh())
 	_button("Change driver", func(): get_tree().change_scene_to_file("res://scenes/driver_select.tscn"))
+	_firewall_button()
 	_button("Back", _back_to_menu)
 	_you_card()
+	_firewall_note()
 	_text("")
 	_text("Play the others in your house, each on your own computer and screen.", 26, Color.WHITE, "heavy")
 	_text("One computer HOSTS: it picks the mode and the track. The others JOIN it from their computers. Everyone needs the same version of the game (v%s) and to be on the same home network (Wi-Fi or cable). Only Racing works online so far." % Net.version(), 22, PRUI.DIM)
 	_text("The first time you host or join, Windows asks whether Overscale RC can use the network: allow it, and tick BOTH Private and Public (Windows often calls home Wi-Fi \"Public\").", 22, PRUI.DIM)
+
+
+## (Nov 7) Windows only: the firewall rule for hosting (scripts/net/net_firewall.gd).
+func _firewall_button() -> void:
+	if not NetFirewall.available():
+		return
+	var b := _button(NetFirewall.label(), func(): NetFirewall.allow(), "firewall")
+	b.disabled = NetFirewall.state in ["allowed", "checking", "asking"]
+
+
+func _firewall_note() -> void:
+	if NetFirewall.available() and NetFirewall.note() != "":
+		_text(NetFirewall.note(), 22, PRUI.DIM if NetFirewall.state == "allowed" else PRUI.AMBER)
 
 
 func _build_browse() -> void:
@@ -233,7 +256,12 @@ func _build_browse() -> void:
 	for ip in ips:
 		var g: Dictionary = Net.games[ip]
 		var t := TrackCatalog.find(str(g.get("track", "")))
-		var label := "%s'S RACE  ·  %s  ·  %d/%d" % [str(g.get("name", "?")).to_upper(), str(t.get("name", "?")).to_upper(), int(g.get("players", 1)), int(g.get("max", 4))]
+		var where := str(t.get("name", "?"))
+		var what := "RACE"
+		if str(g.get("mode", "racing")) == "battle":
+			what = "MATCH"
+			where = str(Net.arena_info(str(g.get("track", ""))).get("name", "BattlesVille"))
+		var label := "%s'S %s  ·  %s  ·  %d/%d" % [str(g.get("name", "?")).to_upper(), what, where.to_upper(), int(g.get("players", 1)), int(g.get("max", 4))]
 		var b := _button(label, _join.bind(str(ip)), "game:" + str(ip), 600.0)
 		b.add_theme_font_size_override("font_size", 26)
 		if bool(g.get("racing", false)) or str(g.get("version", "")) != Net.version():
@@ -252,7 +280,7 @@ func _build_browse() -> void:
 	_text("")
 	_text("Not showing up? Type the host's address. The host's lobby shows it (it looks like 192.168.1.23).", 22, PRUI.DIM)
 	if ips.is_empty() and _browse_t >= 6.0:
-		_text("Still nothing? Windows Firewall is usually the cause. On BOTH computers: Start > Windows Security > Firewall & network protection > Allow an app through firewall > Change settings, find Overscale RC and tick Private AND Public. Also check both are on the same Wi-Fi (not a guest network).", 22, PRUI.AMBER)
+		_text("Still nothing? The host's firewall is usually the cause. A Windows host: Online > \"Allow through Windows Firewall\" on that computer. A Linux host: open UDP ports %d to %d in its firewall. Also check both are on the same Wi-Fi (not a guest network)." % [Net.PORT, Net.QUERY_PORT], 22, PRUI.AMBER)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_body.add_child(row)
@@ -295,6 +323,8 @@ func _build_lobby() -> void:
 		else:
 			_selector("TRACK", str(t.get("name", "?")).to_upper(), _step_track, "track")
 			_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
+	if host:
+		_firewall_button()
 	_button("Leave" if not host else "Close the game", func():
 		Net.leave(false)
 		_state = "start"
@@ -344,9 +374,10 @@ func _build_lobby() -> void:
 		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
 		if battle:
-			_text("Up to %d players; computer cars fill the arena's corners (%d cars at most). If they can't join even by address, allow Overscale RC through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.BATTLE_CARS], 22, PRUI.DIM)
+			_text("Up to %d players; computer cars fill the arena's corners (%d cars at most)." % [Net.MAX_PLAYERS, Net.BATTLE_CARS], 22, PRUI.DIM)
 		else:
-			_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most). If they can't join even by address, allow Overscale RC through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
+			_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
+		_firewall_note()
 	else:
 		_text("")
 		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["match" if battle else "race", Net.ping_ms()], 24, PRUI.AMBER, "heavy")
