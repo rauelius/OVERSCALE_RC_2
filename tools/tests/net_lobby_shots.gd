@@ -1,6 +1,7 @@
 extends SceneTree
 ## Screenshots of the online lobby: the start screen, the games list (two
-## pretend games), and the host's lobby with three players (two pretend).
+## pretend games), and the host's lobby with three players (two pretend),
+## racing and then BattlesVille.
 ## xvfb-run -a ~/bin/godot --path . --resolution 1600x900 -s res://tools/tests/net_lobby_shots.gd
 ## OUT (env): folder for lobby_N.png.
 
@@ -43,6 +44,10 @@ func _process(_d: float) -> bool:
 		95:
 			_shot()
 		100:
+			net.set_options({"mode": "battle", "arena": "missile_site", "bots": 1})   # (Nov 7: BattlesVille online)
+		125:
+			_shot()
+		130:
 			net.leave(false)
 			quit()
 	return false

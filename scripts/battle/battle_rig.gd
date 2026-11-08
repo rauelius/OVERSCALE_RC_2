@@ -181,6 +181,8 @@ func _physics_process(delta: float) -> void:
 	if wrecked:
 		return
 	_flash = maxf(_flash - delta, 0.0)
+	if car.net_puppet:
+		return   # (online: another computer drives it and decides its wrecks)
 	_update_status(delta)
 	if car.global_position.y < (kill_height_override if kill_height_override != INF else car.kill_height + 2.0):
 		fell()
@@ -313,6 +315,8 @@ func is_jammed() -> bool:
 
 ## Take a hit. `push` is a shove (knockback). True if it landed.
 func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") -> bool:
+	if car.net_puppet:
+		return false   # (online, part 1: its own computer decides what hurts it)
 	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0 or amount <= 0.0:
 		return false
 	if by != null and by != car and team >= 0 and is_instance_valid(by):
@@ -362,6 +366,8 @@ func flashing() -> bool:
 
 
 func wreck(by: Node, source := "") -> void:
+	if car.net_puppet:
+		return   # (online: its own computer says when; see net_wreck)
 	if wrecked or invulnerable:
 		return   # (the countdown, or the round's over: nobody's wrecked now)
 	if guard_t > 0.0 and source != "drop" and source != "fall":
@@ -389,6 +395,35 @@ func wreck(by: Node, source := "") -> void:
 	car.collision_layer = 0
 	car.collision_mask = 1
 	car.velocity = Vector3(randf_range(-3, 3), 9.0, randf_range(-3, 3))
+	var smoke := Weapons.puffs(Color(0.15, 0.15, 0.15), 30, 2.0, 0.8)
+	smoke.direction = Vector3.UP
+	smoke.gravity = Vector3(0, 3, 0)
+	car.add_child(smoke)
+	smoke.emitting = true
+	_smoke = smoke
+	wrecked_by.emit(by, source)
+
+
+## Online (Nov 7): another computer's car was wrecked there; the same here,
+## with that computer's count of lives.
+func net_wreck(by: Node, source: String, lives_left: int, is_out: bool) -> void:
+	if wrecked:
+		return
+	wrecked = true
+	_clear_effects()
+	lives = lives_left
+	out = is_out
+	health = 0.0
+	if by != null and by != car:
+		var br: Node = by.get("battle")
+		if br:
+			br.set("kills", int(br.get("kills")) + 1)
+		var kc := by as RCCar
+		if kc and not kc.bot and not kc.net_puppet:
+			DriverVoice.say(kc.driver_id, "overtake")
+	BattleFX.boom(car.get_parent(), car.global_position + Vector3.UP * 0.5, 6.0)
+	Weapons.play_at(car.get_parent(), car.global_position, BattleFX.take("bv_wreck", 2), -3.0)
+	car.collision_layer = 0
 	var smoke := Weapons.puffs(Color(0.15, 0.15, 0.15), 30, 2.0, 0.8)
 	smoke.direction = Vector3.UP
 	smoke.gravity = Vector3(0, 3, 0)
@@ -426,7 +461,7 @@ func revive(xf: Transform3D) -> void:
 ## Rauel) - back on solid ground where it was a moment ago, 10 health down
 ## (that can still wreck it).
 func fell() -> void:
-	if wrecked or invulnerable:
+	if wrecked or invulnerable or car.net_puppet:
 		return
 	if invincible_left <= 0.0:
 		if health <= 10.0:
@@ -543,7 +578,7 @@ func is_stunned() -> bool:
 ## already stunned, in its 3 s after one, invincible, or just back in.
 ## True if it took.
 func stun(kind: String, seconds: float, by: Node = null) -> bool:
-	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0 or car.net_puppet:
 		return false
 	if stun_kind != "" or stun_immune_left > 0.0 or not STUN_BLOCKS.has(kind):
 		return false
@@ -575,7 +610,7 @@ func _end_stun() -> void:
 ## (Nov 5) Slowed: top speed `by` lower (0.1 = 10%) for `seconds`. Not
 ## while invincible or just back in; the stronger slow wins. True if it took.
 func slow(by: float, seconds: float, from: Node = null) -> bool:
-	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0 or car.net_puppet:
 		return false
 	if from != null and from != car and is_instance_valid(from) and not BattleFX.is_enemy(from, car):
 		return false
@@ -588,7 +623,7 @@ func slow(by: float, seconds: float, from: Node = null) -> bool:
 ## (Nov 5) Steering reversed for `seconds` (T-Henny's RIZZ-QUIZ). Not while
 ## invincible or just back in. True if it took.
 func confuse(seconds: float, from: Node = null) -> bool:
-	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0 or car.net_puppet:
 		return false
 	if from != null and from != car and is_instance_valid(from) and not BattleFX.is_enemy(from, car):
 		return false
@@ -601,7 +636,7 @@ func confuse(seconds: float, from: Node = null) -> bool:
 ## rockets left (mines kept), and the machine gun overheated. Not while
 ## invincible or just back in. True if it took.
 func drain() -> bool:
-	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0:
+	if wrecked or invulnerable or guard_t > 0.0 or invincible_left > 0.0 or car.net_puppet:
 		return false
 	car._set_boost(0.0)
 	_boost_idle = 0.0   # (and it starts refilling only after the usual pause)
@@ -625,7 +660,7 @@ func make_invincible(seconds: float) -> void:
 ## blast, Samantha's 1-health kill). Not during the countdown or the few
 ## seconds after coming back in. True if it took.
 func instant_wreck(by: Node, source := "instant") -> bool:
-	if wrecked or invulnerable or guard_t > 0.0:
+	if wrecked or invulnerable or guard_t > 0.0 or car.net_puppet:
 		return false
 	if car.has_meta("boss"):
 		# (A Connecticut Tour boss isn't wrecked outright: a big hit, a

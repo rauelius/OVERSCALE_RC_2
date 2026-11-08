@@ -83,6 +83,27 @@ so far; the lobby's MODE row says the others are coming.)
 - Untouched offline: solo races, split screen, Grand Prix, time trials. Every
   online branch checks `Net.racing()` / `car.net_puppet`.
 
+## BattlesVille online (Nov 7, part 1 of 3)
+
+- The lobby's MODE switches between Racing and BattlesVille (`Net.settings`:
+  mode, arena, bots); BattlesVille > Online opens the lobby on it
+  (`Net.next_mode`). `Net._make_battle_roster()`: the players, then computer
+  cars, four at most (one per corner).
+- `scripts/net/net_battle.gd` (NetBattle), added by `BattleManager._build_online()`:
+  the same snapshot pattern as NetRace (each computer sends its own cars,
+  the host its computer cars, with health and the special meter); puppets
+  slide DELAY behind. Puppet rigs take no damage, stuns or falls here
+  (`BattleRig` checks `car.net_puppet`).
+- Wrecks and comebacks: the owner decides and sends "wrecked" (lives, out)
+  and "revived" (where); the others call `BattleRig.net_wreck()` / `revive()`.
+  Only the host calls the end ("over" with the cars left; `_check_over()`).
+- Start: everyone's arena in, then the host's "countdown" (as in a race).
+  Results: host Rematch (`Net.start_race()`) or Lobby; the others wait or
+  leave. Pause opens a small menu (Resume, Back on your wheels, Leave); the
+  game doesn't stop. Online wins don't count toward records or Demo unlocks.
+- Part 2: shots, missiles, mines and damage across computers (the victim's
+  computer decides, as for racing items). Part 3: crates, specials, hazards.
+
 ## Tests
 
 - `tools/tests/net_race_test.sh`: a host and joiners (copies of the game on
@@ -100,7 +121,11 @@ so far; the lobby's MODE row says the others are coming.)
   A joiner now waits for every car's time (up to 10 s) before quitting, and
   the host 14 s (Oct 18: one left at 2 s and missed an AI car's time).
   All passed on Oct 16 (Backyard Canyon and Dirt Stadium).
-- `tools/tests/net_lobby_shots.gd`: lobby screenshots.
+- `tools/tests/net_battle_test.sh` (Nov 7): an online BattlesVille match
+  (`ARENA=rooftop BOTS=2 JOINERS=1`). Each copy wrecks its own cars on a
+  timer until only the host's is left; every copy must agree on the winner
+  and every car's lives, and the puppets must move smoothly.
+- `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing and BattlesVille).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
 
@@ -109,7 +134,7 @@ so far; the lobby's MODE row says the others are coming.)
 - Steam (lobbies, invites, relay servers for play outside the house): needs
   the Steamworks app and the GodotSteam add-on. Swap `host()`/`join()` for
   Steam's and keep the rest.
-- Battlesville, WheelBall and Basher Park online.
+- BattlesVille parts 2 and 3; WheelBall and Basher Park online.
 - Split screen plus online on one computer (one player per computer for now).
 - Lag compensation for far-away players: fine on a LAN; over the internet,
   contact between cars will want prediction.

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Online BattlesVille test (Nov 7, part 1): a host and JOINERS joiners
+# (copies of the game on this computer) in one match, every car on its AI.
+#   ARENA=rooftop BOTS=2 JOINERS=1 tools/tests/net_battle_test.sh
+# Exit 0 when every copy saw the match end, they agree on the winner and on
+# every car's lives, the other cars moved smoothly, and no script errors.
+set -u
+cd "$(dirname "$0")/../.."
+GODOT=${GODOT:-~/bin/godot}
+OUTDIR=${OUTDIR:-$(mktemp -d)}
+JOINERS=${JOINERS:-1}
+export ARENA=${ARENA:-rooftop} BOTS=${BOTS:-2} MAX=${MAX:-200}
+export PLAYERS=$((JOINERS + 1))
+DRIVERS=(samantha noah amelia chase)
+mkdir -p $OUTDIR/home0
+HOME=$OUTDIR/home0 NET=host DRIVER=${DRIVERS[0]} OUT=$OUTDIR/host.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_battle_test.gd > $OUTDIR/host.log 2>&1 &
+PIDS=($!)
+sleep 4
+for i in $(seq 1 $JOINERS); do
+  mkdir -p $OUTDIR/home$i
+  HOME=$OUTDIR/home$i NET=join DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_battle_test.gd > $OUTDIR/join$i.log 2>&1 &
+  PIDS+=($!)
+  sleep 1
+done
+for p in "${PIDS[@]}"; do wait $p; done
+echo "logs in $OUTDIR"
+for f in $OUTDIR/*.log; do
+  grep -h "NET \|NetBattle\|SCRIPT ERROR\|ERROR:\|at: " $f | grep -v "NET RESULT\|resources still in use" | head -20 | sed "s|^|$(basename $f .log): |"
+done
+python3 - "$OUTDIR" "$JOINERS" <<'EOF'
+import json, sys, os, glob
+d, n = sys.argv[1], int(sys.argv[2])
+bad = 0
+for f in glob.glob(os.path.join(d, "*.log")):
+    errs = [l for l in open(f, errors="replace") if "SCRIPT ERROR" in l]
+    if errs:
+        print("%s: %d script errors" % (os.path.basename(f), len(errs)))
+        bad += 1
+try:
+    sides = [json.load(open(os.path.join(d, "host.json")))] + [json.load(open(os.path.join(d, "join%d.json" % i))) for i in range(1, n + 1)]
+except Exception as e:
+    print("NET_BATTLE_TEST FAIL: missing results", e); sys.exit(1)
+for s in sides:
+    print("%s: ok=%s result=%s winner=%s snaps_in=%s events=%s wrecks_sent=%s" % (s["role"], s["ok"], s.get("result"), s.get("winner"), s.get("snaps_in"), s.get("events_in"), s.get("wrecks_sent")))
+    if not s["ok"]:
+        bad += 1
+h = sides[0]
+if h.get("winner") != 0 or h.get("result") != "win":
+    print("the host's car should have won"); bad += 1
+for s in sides[1:]:
+    if s.get("winner") != h.get("winner"):
+        print("%s: a different winner" % s["role"]); bad += 1
+    if s.get("result") != "lose":
+        print("%s: should have lost" % s["role"]); bad += 1
+for k, a in enumerate(h.get("cars", [])):
+    line = "  car %d %-10s" % (a["id"], a["name"])
+    for s in sides:
+        b = s["cars"][k]
+        line += "  | %s: lives %d out %s kills %d %d/%d" % (s["role"][0], b["lives"], b["out"], b["kills"], b["hops"], b["frames"])
+        if b["lives"] != a["lives"] or b["out"] != a["out"]:
+            line += " <-- DIFFERENT"
+            bad += 1
+        if b["frames"] > 0 and b["hops"] > b["frames"] * 0.02:
+            line += " <-- JERKY"
+            bad += 1
+    print(line)
+print("NET_BATTLE_TEST %s" % ("PASS" if bad == 0 else "FAIL (%d)" % bad))
+sys.exit(0 if bad == 0 else 1)
+EOF

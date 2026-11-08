@@ -294,6 +294,7 @@ func _sub(which: String, main_index: int) -> void:
 			# own computer, over the home network for now (scripts/net/).
 			# Driver and car first, then the lobby.
 			_add("Online", func():
+				Net.next_mode = "racing"
 				RaceSetup.mode = "online"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "arcade")
@@ -330,6 +331,12 @@ func _sub(which: String, main_index: int) -> void:
 					RaceSetup.mode = "battle_tour"
 					Players.solo()
 					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			# Online (Nov 7): the lobby, hosting a BattlesVille match.
+			_add("Online", func():
+				Net.next_mode = "battle"
+				RaceSetup.mode = "online"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"soccar":
 			_sub_title.text = "WHEELBALL"
 			# Story Mode (Nov 1): Lucius & Jozi's twelve matches

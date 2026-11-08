@@ -54,7 +54,8 @@ func _spawn() -> void:
 	_spawns = spawns
 	var P := get_node_or_null("/root/Players")
 	var people := 1
-	if P and bool(P.call("multi")) and not CTTour.active:
+	var online := NetBattle.online()
+	if P and bool(P.call("multi")) and not CTTour.active and not online:
 		people = mini(int(P.call("count")), 4)
 	humans = people
 	# Lives (Oct 8, Rauel): one player against the AI: you have 5, they
@@ -71,7 +72,10 @@ func _spawn() -> void:
 			others.append(d)
 	others.shuffle()
 	var count := mini(4, maxi(spawns.size(), 1))
-	if CTTour.active:
+	if online:
+		_build_online(spawns)
+		count = 0
+	elif CTTour.active:
 		tour = TourDirector.new()
 		tour.name = "TourDirector"
 		tour.mgr = self
@@ -85,7 +89,8 @@ func _spawn() -> void:
 		if tour and not is_human:
 			skill = tour.enemy_skill()
 		_build_car(i, is_human, d, xf, human_lives if is_human else ai_lives, skill, people)
-	player = cars[0]
+	if not online:
+		player = cars[0]
 	hud = BattleHUD.new()
 	hud.name = "BattleHUD"
 	if people == 1:
@@ -113,7 +118,7 @@ func _spawn() -> void:
 		for k in people:
 			_watching.append(k)
 	_update_left()
-	hud.set_hint("RB gun   B weapon (d-pad: switch)   Y special   X turbo   A hop   LB drift   stick: gas / brake   Back: back on your wheels")
+	hud.set_hint(hud_hint())
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The arena's own song (Rauel's Battlesville list) when there is one.
@@ -135,10 +140,19 @@ func _spawn() -> void:
 	var sub := "Free for all: last car running wins"
 	if match_mode == "teams":
 		sub = "Team battle: you two against the rest" if people == 2 else ("Team battle: you and %s against the rest" % str(cars[2].get_meta("driver_name")) if cars.size() > 2 else "")
-	if people == 1:
+	if online:
+		sub = "Online free for all: last car running wins   ·   " + ("you have 5 lives, they have 1" if _net_people() == 1 else "5 lives each")
+	elif people == 1:
 		sub += "   ·   you have 5 lives, they have 1"
 	else:
 		sub += "   ·   5 lives each"
+	if net:
+		# Online: the host starts the countdown once everyone's arena is in.
+		_countdown = 999.0
+		net.local_ready()
+		hud.message(arena_title.to_upper(), sub, PRUI.AMBER, 3.0)
+		hud.set_hint("ONLINE  ·  " + hud_hint())
+		return
 	if tour:
 		# (Shen's opening transmission first; A skips it.)
 		tour.setup(self)
@@ -146,6 +160,137 @@ func _spawn() -> void:
 		_update_left()
 		return
 	hud.message(arena_title.to_upper(), sub, PRUI.AMBER, 2.4)
+
+
+static func hud_hint() -> String:
+	return "RB gun   B weapon (d-pad: switch)   Y special   X turbo   A hop   LB drift   stick: gas / brake   Back: back on your wheels"
+
+
+# ------------------------------------------------------------ online (Nov 7)
+## The online match (NetBattle), else null.
+var net: NetBattle
+
+
+func _N() -> Node:
+	return get_node_or_null("/root/Net")
+
+
+## Players in the online match (not computer cars).
+func _net_people() -> int:
+	return (_N().roster as Array).filter(func(e): return int(e.peer) != 0).size()
+
+
+## Online: every car in Net.roster at its corner: ours drives here (and, on
+## the host, the computer cars, with their BattleAI); the rest are puppets
+## (scripts/net/net_battle.gd).
+func _build_online(spawns: Array[Node3D]) -> void:
+	var roster: Array = _N().roster
+	var me: int = _N().my_id()
+	var hosting: bool = _N().is_host()
+	var people := _net_people()
+	for k in roster.size():
+		var e: Dictionary = roster[k]
+		var xf: Transform3D = spawns[k % spawns.size()].global_transform if not spawns.is_empty() else Transform3D.IDENTITY
+		var is_bot := int(e.peer) == 0
+		var ours := int(e.peer) == me or (is_bot and hosting)
+		var c := (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
+		c.use_garage = false
+		c.name = ("Bot_" if is_bot else "Net_") + str(e.name).replace(" ", "") + str(k)
+		Garage.apply(c, int(e.car))
+		var paint: Color = e.paint
+		if paint.a > 0.0:
+			c.paint_color = paint
+		var d := Roster.driver(str(e.driver))
+		c.driver_id = str(e.driver)
+		c.set_meta("driver_name", str(e.name))
+		DriverTune.apply(c, d)
+		c.player_index = -1
+		if int(e.peer) == me:
+			c.add_to_group("human_cars")
+			c.player_index = 0
+			player = c
+			if autopilot:
+				c.bot = true
+		elif is_bot:
+			c.bot = true
+		else:
+			c.add_to_group("human_cars")   # (another player: their lines play on their own computer)
+		c.kill_height = kill_height - 20.0
+		c.transform = xf
+		get_parent().add_child(c)
+		c.set_respawn_point(xf)
+		var rig := BattleRig.new()
+		rig.name = "BattleRig"
+		c.add_child(rig)
+		rig.kill_height_override = kill_height
+		rig.lives = (5 if not is_bot else (1 if people == 1 else 5))
+		rig.max_lives = rig.lives
+		rig.wrecked_by.connect(_on_wrecked.bind(c))
+		rig.damaged.connect(_on_damaged.bind(c))
+		rig.special_fired.connect(func(n): _on_special(c, n))
+		if ours and c.bot:
+			var ai := BattleAI.new()
+			ai.name = "BattleAI"
+			ai.skill = 0.75
+			c.add_child(ai)
+		if c != player:
+			_tag(c)
+		cars.append(c)
+	net = NetBattle.new()
+	net.name = "NetBattle"
+	add_child(net)
+	net.setup(self, cars.duplicate())
+
+
+## Online: the host's GO is at `go` (host clock).
+func net_countdown(go: float) -> void:
+	_countdown = maxf(go - float(_N().host_time()), 0.05)
+	_count_shown = 4
+
+
+## Online: the host called the match; `alive` are the cars still in.
+func net_over(alive: Array[RCCar]) -> void:
+	if not over:
+		_finish(alive)
+
+
+## Online: another computer's car came back in.
+func net_revived(_c: RCCar) -> void:
+	_update_left()
+
+
+## Online: a player left; their car is out of the match.
+func net_car_left(c: RCCar) -> void:
+	var rig := c.battle as BattleRig
+	if rig and not rig.out:
+		rig.out = true
+		rig.wrecked = true
+		rig.lives = 0
+		order.append(c)
+	c.visible = false
+	c.collision_layer = 0
+	c.collision_mask = 0
+	c.remove_from_group("battle_cars")
+	c.global_position = Vector3(0, -5000, 0)
+	hud.feed(("%s left the game" % str(c.get_meta("driver_name"))).to_upper(), Color.WHITE)
+	_update_left()
+	if _N().is_host() and running and not over:
+		_check_over()
+
+
+## Is it over? (One car, or one team, left.) Online, only the host decides.
+func _check_over() -> void:
+	if net and not _N().is_host():
+		return
+	var left := _in_round()
+	var teams_left := {}
+	for a in left:
+		var t := (a.battle as BattleRig).team
+		teams_left[t if t >= 0 else a.get_instance_id()] = true
+	if teams_left.size() <= 1:
+		if net:
+			net.send_over(left)
+		_finish(left)
 
 
 ## One car into the round: yours (or a split-screen player's) or an AI
@@ -313,7 +458,7 @@ func _physics_process(delta: float) -> void:
 			_bark(_people().pick_random() if not _people().is_empty() else null, "start")
 			running = true
 			for c in cars:
-				c.controls_enabled = true
+				c.controls_enabled = not c.net_puppet
 				(c.battle as BattleRig).invulnerable = false
 			if tour:
 				tour.on_start()
@@ -382,6 +527,8 @@ func _on_wrecked(by: Node, source: String, c: RCCar) -> void:
 	if over:
 		return
 	var rig := c.battle as BattleRig
+	if net and net.is_mine(c):
+		net.send_wrecked(c, by, source)
 	var who := str(c.get_meta("driver_name"))
 	var killer := str(by.get_meta("driver_name")) if by != null and by != c and by.has_meta("driver_name") else ""
 	var how: String = {"fall": "fell", "drop": "went over the edge", "ram": "rammed", "landing": "landed too hard"}.get(source, "")
@@ -408,21 +555,14 @@ func _on_wrecked(by: Node, source: String, c: RCCar) -> void:
 		var bh := _hud_of(by as RCCar)
 		if bh:
 			bh.message("WRECKED %s!" % who.to_upper(), "", PRUI.AMBER, 1.2)
-	if not rig.out:
+	if not rig.out and not c.net_puppet:
 		get_tree().create_timer(2.6, false).timeout.connect(_revive.bind(c))
 	if tour:
 		tour.on_wrecked(c, by, source)
 		_update_left()
 		return
 	_update_left()
-	# Is it over?
-	var left := _in_round()
-	var teams_left := {}
-	for a in left:
-		var t := (a.battle as BattleRig).team
-		teams_left[t if t >= 0 else a.get_instance_id()] = true
-	if teams_left.size() <= 1:
-		_finish(left)
+	_check_over()
 
 
 ## A hit landed: the attacker's face reacts (their HUD, if they're a player).
@@ -466,6 +606,8 @@ func _revive(c: RCCar) -> void:
 			best = sp
 	var xf := best.global_transform if best else c.respawn_point()
 	rig.revive(xf)
+	if net:
+		net.send_revived(c)
 	var h := _hud_of(c)
 	if h:
 		h.message("BACK IN!", "", PRUI.ORANGE, 1.0)
@@ -531,7 +673,7 @@ func _finish(alive: Array[RCCar]) -> void:
 		_bark(player, "win" if won else "lose")
 		hud.message("YOU WIN!" if won else "%s WINS" % str(winner.get_meta("driver_name")).to_upper(), "finished with the %s" % finisher, PRUI.ORANGE if won else Color.WHITE, 2.4)
 		_play("finish_win" if won else "finish", -2.0)
-		if won and not autopilot:
+		if won and not autopilot and not net:
 			_record_win()
 			# (Nov 6) The Demo: a win earns Vincenzo.
 			var got := Edition.earn("battle")
@@ -703,11 +845,14 @@ func _results() -> void:
 	row.position = Vector2(150, 560)
 	row.add_theme_constant_override("separation", 30)
 	p.add_child(row)
-	var again := PRUI.menu_button(row, "Rematch" if result != "lose" else "Retry", 280.0)
-	again.pressed.connect(func(): get_tree().reload_current_scene())
-	var out := PRUI.menu_button(row, "Battlesville", 280.0)
-	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/battle_select.tscn"))
-	again.grab_focus()
+	if net:
+		_online_buttons(row)
+	else:
+		var again := PRUI.menu_button(row, "Rematch" if result != "lose" else "Retry", 280.0)
+		again.pressed.connect(func(): get_tree().reload_current_scene())
+		var out := PRUI.menu_button(row, "Battlesville", 280.0)
+		out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/battle_select.tscn"))
+		again.grab_focus()
 	# The winner's face, bottom left, on its victory pose (Oct 17). A draw:
 	# yours, on the lost-a-life face.
 	var who: RCCar = winner if result != "draw" and winner != null else (player if humans == 1 else null)
@@ -723,7 +868,64 @@ func _results() -> void:
 			f.lost_match()
 
 
+## Online results: the host picks a rematch or the lobby; the others wait
+## (or leave).
+func _online_buttons(row: HBoxContainer) -> void:
+	if _N().is_host():
+		var again := PRUI.menu_button(row, "Rematch", 280.0)
+		again.pressed.connect(func(): _N().start_race())
+		var lobby := PRUI.menu_button(row, "Lobby", 280.0)
+		lobby.pressed.connect(func(): _N().back_to_lobby())
+		again.grab_focus()
+	else:
+		var wait := PRUI.label(row, "WAITING FOR THE HOST...", 26, "heavy", PRUI.AMBER)
+		wait.custom_minimum_size = Vector2(320, 60)
+		var out := PRUI.menu_button(row, "Leave the game", 280.0)
+		out.pressed.connect(func(): _N().leave())
+		out.grab_focus()
+
+
+## Online: the match goes on behind this menu (the others are still playing).
+func _online_pause() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_overlay = Control.new()
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_overlay)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.5)
+	_overlay.add_child(dim)
+	var col := VBoxContainer.new()
+	col.position = Vector2(600, 260)
+	col.add_theme_constant_override("separation", 8)
+	_overlay.add_child(col)
+	var t := PRUI.label(col, "ONLINE", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	t.custom_minimum_size = Vector2(400, 70)
+	var close := func():
+		layer.queue_free()
+		_overlay = null
+	var resume := PRUI.menu_button(col, "Resume", 400.0)
+	resume.pressed.connect(close)
+	var wheels := PRUI.menu_button(col, "Back on your wheels", 400.0)
+	wheels.pressed.connect(func():
+		close.call()
+		var rig := player.battle as BattleRig
+		if rig and not rig.wrecked:
+			rig.right_car())
+	var leave := PRUI.menu_button(col, "Close the game" if _N().is_host() else "Leave the game", 400.0)
+	leave.pressed.connect(func(): _N().leave())
+	resume.grab_focus()
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.add_menu_sounds(_overlay)
+
+
 func _pause_menu() -> void:
+	if net:
+		_online_pause()
+		return
 	if tour:
 		tour.on_pause()
 	var select_text := "Connecticut Tour" if tour else "Battlesville"

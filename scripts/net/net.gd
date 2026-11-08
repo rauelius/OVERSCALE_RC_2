@@ -42,8 +42,14 @@ enum Role { NONE, HOST, CLIENT }
 var role := Role.NONE
 ## peer id -> {name, driver (id), car (Garage index), paint (Color), order}
 var players := {}
-## What the host picked: track id, AI racers.
-var settings := {"track": "backyard_canyon", "ai": 3}
+## What the host picked: the mode ("racing" or, Nov 7, "battle"), the
+## track, the AI racers, and for BattlesVille the arena and computer cars.
+var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2}
+## The mode a game hosted from here starts on (the menu's Online in Racing
+## or BattlesVille sets it).
+var next_mode := "racing"
+## BattlesVille online: cars in a match (the arenas have four corners).
+const BATTLE_CARS := 4
 ## The field for the race the host started (see _make_roster).
 var roster: Array = []
 ## True from the start of a race until back in the lobby.
@@ -92,6 +98,11 @@ func is_host() -> bool:
 ## True in an online race (the race scripts check this).
 func racing() -> bool:
 	return active() and in_race
+
+
+## (Nov 7) An online BattlesVille match is on (the battle scripts check this).
+func battling() -> bool:
+	return racing() and str(settings.get("mode", "racing")) == "battle"
 
 
 func my_id() -> int:
@@ -312,9 +323,18 @@ func _lobby(p: Dictionary, s: Dictionary) -> void:
 
 ## Host: change the track / AI racers.
 func set_settings(track: String, ai: int) -> void:
+	set_options({"track": track, "ai": clampi(ai, 0, MAX_CARS - 1)})
+
+
+## Host: change any of the settings (mode, track, ai, arena, bots).
+func set_options(changes: Dictionary) -> void:
 	if not is_host():
 		return
-	settings = {"track": track, "ai": clampi(ai, 0, MAX_CARS - 1)}
+	var s := settings.duplicate()
+	s.merge(changes, true)
+	s.ai = clampi(int(s.ai), 0, MAX_CARS - 1)
+	s.bots = clampi(int(s.bots), 0, BATTLE_CARS - 1)
+	settings = s
 	_broadcast_lobby()
 
 
@@ -361,7 +381,8 @@ func broadcast_targets() -> Array:
 
 func _game_info() -> Dictionary:
 	return {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
-		"name": _host_name(), "track": str(settings.track), "players": players.size(),
+		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else str(settings.track),
+		"mode": str(settings.get("mode", "racing")), "players": players.size(),
 		"max": MAX_PLAYERS, "port": PORT, "racing": in_race}
 
 
@@ -462,7 +483,7 @@ func _pong(t: float, host_t: float) -> void:
 func start_race() -> void:
 	if not is_host():
 		return
-	roster = _make_roster()
+	roster = _make_battle_roster() if str(settings.get("mode", "")) == "battle" else _make_roster()
 	in_race = true
 	_to_players("_start", [roster, settings])
 	_load_track()
@@ -477,9 +498,17 @@ func _start(r: Array, s: Dictionary) -> void:
 
 
 func _load_track() -> void:
-	RaceSetup.mode = "race"
 	Players.solo()
 	get_tree().paused = false
+	if str(settings.get("mode", "")) == "battle":
+		# (Nov 7) BattlesVille: the arena; the BattleManager builds the
+		# match from the roster (scripts/net/net_battle.gd).
+		RaceSetup.mode = "battle_online"
+		CTTour.stop()
+		BattleManager.match_mode = "ffa"
+		get_tree().change_scene_to_file.call_deferred(arena_scene(str(settings.arena)))
+		return
+	RaceSetup.mode = "race"
 	var t := TrackCatalog.find(str(settings.track))
 	get_tree().change_scene_to_file.call_deferred(TrackCatalog.scene_path(t))
 
@@ -503,6 +532,72 @@ func _go_lobby() -> void:
 	race = null
 	get_tree().paused = false
 	get_tree().change_scene_to_file.call_deferred(LOBBY_SCENE)
+
+
+## BattlesVille's arenas that can be played online (the Demo has its two).
+static func battle_arenas() -> Array:
+	var out: Array = []
+	for a in load("res://scripts/battle/battle_select.gd").get("ARENAS"):
+		if Edition.level_allowed("battle", str(a.id)):
+			out.append(a)
+	return out
+
+
+static func arena_scene(id: String) -> String:
+	for a in battle_arenas():
+		if str(a.id) == id:
+			return str(a.scene)
+	return "res://scenes/battle/rooftop.tscn"
+
+
+static func arena_info(id: String) -> Dictionary:
+	for a in battle_arenas():
+		if str(a.id) == id:
+			return a
+	return {}
+
+
+## (Nov 7) A BattlesVille match: the players (in the order they joined),
+## then computer cars, up to BATTLE_CARS; each a corner (its id). Entry:
+## {id, peer (0 = computer), name, driver, car, paint}.
+func _make_battle_roster() -> Array:
+	var out: Array = []
+	var taken: Array = []
+	var names := {}
+	var seen := {}
+	for id in player_ids():
+		var p: Dictionary = players[id]
+		var n := str(p.name)
+		names[n] = int(names.get(n, 0)) + 1
+		if int(names[n]) > 1:
+			n = "%s %d" % [n, int(names[n])]
+		var ci := int(p.car)
+		var paint: Color = p.paint
+		if paint.a <= 0.0:
+			var used := int(seen.get(ci, 0))
+			var paints := Garage.paints_of(Garage.CARS[ci])
+			paint = paints[used % paints.size()]
+		seen[ci] = int(seen.get(ci, 0)) + 1
+		out.append({"peer": int(id), "name": n, "driver": str(p.driver), "car": ci, "paint": paint})
+		taken.append(str(p.driver))
+	var pool: Array = []
+	for d in Roster.DRIVERS:
+		if not str(d.id) in taken and Edition.driver_allowed(str(d.id)):
+			pool.append(d)
+	pool.shuffle()
+	var bots_n := mini(int(settings.get("bots", 0)), mini(pool.size(), BATTLE_CARS - out.size()))
+	for b in bots_n:
+		var who: Dictionary = pool[b]
+		var cars_pool := Garage.pool_for(who)
+		var ci: int = cars_pool[randi() % cars_pool.size()] if not cars_pool.is_empty() else 0
+		var used := int(seen.get(ci, 0))
+		var paints := Garage.paints_of(Garage.CARS[ci])
+		seen[ci] = used + 1
+		out.append({"peer": 0, "name": str(who.first) if str(who.first) != "" else str(who.last), "driver": str(who.id),
+			"car": ci, "paint": paints[used % paints.size()] if not paints.is_empty() else Color(0, 0, 0, 0)})
+	for i in out.size():
+		out[i]["id"] = i
+	return out
 
 
 ## The field: AI racers at the front, the players side by side at the back.

@@ -18,9 +18,10 @@ var _connect_t := 0.0
 var _connect_to := ""
 var _address: LineEdit
 var _browse_t := 0.0
-## The modes the host can pick; only Racing plays online so far.
-const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", false], ["soccar", "WHEELBALL", false], ["basher", "BASHER PARK", false]]
+## The modes the host can pick (Nov 7: BattlesVille too); the rest say so.
+const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", true], ["soccar", "WHEELBALL", false], ["basher", "BASHER PARK", false]]
 var _mode := 0
+var _arenas: Array = []
 var _tracks: Array = []
 var _focus_key := ""
 
@@ -33,6 +34,7 @@ func _ready() -> void:
 	for t in TrackCatalog.TRACKS:
 		if TrackCatalog.is_built(t) and Edition.track_allowed(str(t.id)):
 			_tracks.append(t)
+	_arenas = Net.battle_arenas()
 	_bg = TextureRect.new()
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -147,8 +149,14 @@ func _refresh() -> void:
 	if not is_inside_tree():
 		return
 	_clear()
+	for k in MODES.size():
+		if str(MODES[k][0]) == str(Net.settings.get("mode", "racing")):
+			_mode = k
 	var t := TrackCatalog.find(str(Net.settings.track))
 	var tex := TrackCatalog.thumbnail(t) if not t.is_empty() else null
+	if _battle():
+		var tp := "res://assets/ui/battle/thumbs/%s.jpg" % str(Net.settings.arena)
+		tex = load(tp) if ResourceLoader.exists(tp) else null
 	_bg.texture = tex
 	match _state:
 		"start":
@@ -276,11 +284,17 @@ func _build_connecting() -> void:
 func _build_lobby() -> void:
 	var host := Net.is_host()
 	var t := TrackCatalog.find(str(Net.settings.track))
+	var battle := _battle()
+	var arena := Net.arena_info(str(Net.settings.arena))
 	if host:
-		_button("Start race", func(): Net.start_race(), "start")
+		_button("Start match" if battle else "Start race", func(): Net.start_race(), "start")
 		_selector("MODE", str(MODES[_mode][1]), _step_mode, "mode")
-		_selector("TRACK", str(t.get("name", "?")).to_upper(), _step_track, "track")
-		_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
+		if battle:
+			_selector("ARENA", str(arena.get("name", "?")).to_upper(), _step_arena, "arena")
+			_selector("COMPUTER CARS", str(_bots_shown()), _step_bots, "bots")
+		else:
+			_selector("TRACK", str(t.get("name", "?")).to_upper(), _step_track, "track")
+			_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
 	_button("Leave" if not host else "Close the game", func():
 		Net.leave(false)
 		_state = "start"
@@ -318,17 +332,24 @@ func _build_lobby() -> void:
 		var car: Dictionary = Garage.CARS[posmod(int(p.car), Garage.CARS.size())]
 		PRUI.label(v, str(car.name).to_upper(), 20, "heavy", PRUI.DIM)
 	_text("")
-	PRUI.label(_body, "RACING", 34, "display", PRUI.ORANGE)
-	_text("%s  ·  %s  ·  %d AI racer%s" % [str(t.get("name", "?")), TrackCatalog.laps_text(t) if not t.is_empty() else "", int(Net.settings.ai), "" if int(Net.settings.ai) == 1 else "s"], 28, Color.WHITE, "heavy")
+	if battle:
+		PRUI.label(_body, "BATTLESVILLE", 34, "display", PRUI.ORANGE)
+		_text("%s  ·  \"%s\"  ·  free for all  ·  %d computer car%s" % [str(arena.get("name", "?")), str(arena.get("title", "")), _bots_shown(), "" if _bots_shown() == 1 else "s"], 28, Color.WHITE, "heavy")
+	else:
+		PRUI.label(_body, "RACING", 34, "display", PRUI.ORANGE)
+		_text("%s  ·  %s  ·  %d AI racer%s" % [str(t.get("name", "?")), TrackCatalog.laps_text(t) if not t.is_empty() else "", int(Net.settings.ai), "" if int(Net.settings.ai) == 1 else "s"], 28, Color.WHITE, "heavy")
 	if host:
 		var addrs := Net.my_addresses()
 		_text("")
 		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
-		_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most). If they can't join even by address, allow Overscale RC through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
+		if battle:
+			_text("Up to %d players; computer cars fill the arena's corners (%d cars at most). If they can't join even by address, allow Overscale RC through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.BATTLE_CARS], 22, PRUI.DIM)
+		else:
+			_text("Up to %d players; AI racers fill the rest of the grid (%d cars at most). If they can't join even by address, allow Overscale RC through Windows Firewall on this computer (Private and Public)." % [Net.MAX_PLAYERS, Net.MAX_CARS], 22, PRUI.DIM)
 	else:
 		_text("")
-		_text("Waiting for the host to start the race...  (ping %d ms)" % Net.ping_ms(), 24, PRUI.AMBER, "heavy")
+		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["match" if battle else "race", Net.ping_ms()], 24, PRUI.AMBER, "heavy")
 
 
 # ------------------------------------------------------------ actions
@@ -340,6 +361,11 @@ func _host() -> void:
 		return
 	if not _tracks.is_empty() and TrackCatalog.find(str(Net.settings.track)).is_empty():
 		Net.set_settings(str(_tracks[0].id), int(Net.settings.ai))
+	# (Nov 7) Hosting from BattlesVille's Online: a BattlesVille match.
+	var opts := {"mode": Net.next_mode}
+	if Net.next_mode == "battle" and Net.arena_info(str(Net.settings.arena)).is_empty() and not _arenas.is_empty():
+		opts["arena"] = str(_arenas[0].id)
+	Net.set_options(opts)
 	_msg.text = ""
 	_state = "lobby"
 	_focus_key = "start"
@@ -373,16 +399,47 @@ func _step_track(dir: int) -> void:
 	Net.set_settings(str(_tracks[i].id), int(Net.settings.ai))
 
 
-## The mode: only Racing plays online so far; the others say so.
+## The mode: Racing or BattlesVille so far; the others say so.
 func _step_mode(dir: int) -> void:
 	_focus_key = "mode"
 	var k := posmod(_mode + dir, MODES.size())
-	if not bool(MODES[k][2]):
-		_msg.text = "%s online is coming later. Only Racing works online for now." % str(MODES[k][1]).capitalize()
+	while not bool(MODES[k][2]):
+		_msg.text = "%s online is coming later." % str(MODES[k][1]).capitalize()
+		k = posmod(k + dir, MODES.size())
+	if k == _mode:
 		return
 	_mode = k
-	_msg.text = ""
-	_refresh()
+	if str(MODES[k][0]) == "battle" and Net.arena_info(str(Net.settings.arena)).is_empty() and not _arenas.is_empty():
+		Net.set_options({"mode": "battle", "arena": str(_arenas[0].id)})
+	else:
+		Net.set_options({"mode": str(MODES[k][0])})
+
+
+func _battle() -> bool:
+	return str(Net.settings.get("mode", "racing")) == "battle"
+
+
+## Computer cars there'll be (the arena's corners not taken by players).
+func _bots_shown() -> int:
+	return mini(int(Net.settings.get("bots", 0)), maxi(Net.BATTLE_CARS - Net.players.size(), 0))
+
+
+func _step_arena(dir: int) -> void:
+	if _arenas.is_empty():
+		return
+	var i := 0
+	for k in _arenas.size():
+		if str(_arenas[k].id) == str(Net.settings.arena):
+			i = k
+	i = posmod(i + dir, _arenas.size())
+	_focus_key = "arena"
+	Net.set_options({"arena": str(_arenas[i].id)})
+
+
+func _step_bots(dir: int) -> void:
+	var most := maxi(Net.BATTLE_CARS - Net.players.size(), 0)
+	_focus_key = "bots"
+	Net.set_options({"bots": posmod(_bots_shown() + dir, most + 1)})
 
 
 func _step_ai(dir: int) -> void:
