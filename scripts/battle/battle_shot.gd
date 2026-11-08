@@ -23,6 +23,11 @@ var _age := 0.0
 var _model: Node3D
 
 
+## (Online, Nov 8) Shots a special fires: not sent on their own, since every
+## computer runs the special and fires them itself (BattleSpecials).
+static var net_quiet := false
+
+
 static func fire(owner: Node3D, kind_: String, from: Vector3, dir: Vector3, speed: float) -> BattleShot:
 	var s := BattleShot.new()
 	s.owner_car = owner
@@ -85,7 +90,7 @@ static func fire(owner: Node3D, kind_: String, from: Vector3, dir: Vector3, spee
 	s.global_position = from
 	# (Nov 7, online part 2) Our cars' shots fly on every computer too; the
 	# end of this frame, so a homing target set after fire() goes with it.
-	if NetBattle.me and NetBattle.me.is_mine(owner as RCCar):
+	if NetBattle.me and not net_quiet and NetBattle.me.is_mine(owner as RCCar):
 		NetBattle.me.send_shot.call_deferred(s)
 	return s
 

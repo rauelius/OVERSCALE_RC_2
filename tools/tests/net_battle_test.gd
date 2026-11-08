@@ -11,6 +11,10 @@ extends SceneTree
 ## FIGHT=1 (part 2): no timer; the cars fight it out across computers
 ## (shots, missiles, mines). Everyone must agree on the winner, every car's
 ## lives, kills and damage, and cars must have been hurt by other computers.
+## SPECIALS=1 (part 3a, Nov 8): every SPECIAL_EVERY seconds each copy's own
+## car drives up behind another car and fires a special, going through all
+## 21 (each copy from its own place in the list). Every special must go off
+## on the other copies, and specials must hurt or stun cars across computers.
 
 var net: Node
 var role := ""
@@ -28,6 +32,18 @@ var frames := {}
 var wrecks_sent := 0
 var _begun := false
 var fight := false
+var specials := false
+var special_every := 4.0
+var _sp_t := 0.0
+var _sp_i := 0
+var specials_sent := []
+## Specials and status effects that reached our own cars from another
+## computer's car: source -> count.
+var stuns_taken := {}
+var _hooked := false
+const ALL_SPECIALS := ["anthony", "snakes", "tyrone", "tabitha", "casandra", "vincenzo", "chase", "amelia",
+	"wilson", "noah", "samantha", "olivia", "saint_germain", "vice_dean", "winona", "mr_e", "thenny",
+	"eliza", "shen", "lucius_jozi", "grey"]
 
 
 func _initialize() -> void:
@@ -36,6 +52,9 @@ func _initialize() -> void:
 	if OS.get_environment("MAX") != "":
 		max_t = float(OS.get_environment("MAX"))
 	fight = OS.get_environment("FIGHT") == "1"
+	specials = OS.get_environment("SPECIALS") == "1"
+	if OS.get_environment("SPECIAL_EVERY") != "":
+		special_every = float(OS.get_environment("SPECIAL_EVERY"))
 	if OS.get_environment("WRECK_AT") != "":
 		wreck_at = float(OS.get_environment("WRECK_AT"))
 	var drv := OS.get_environment("DRIVER") if OS.get_environment("DRIVER") != "" else ("samantha" if role == "host" else "noah")
@@ -78,10 +97,18 @@ func _process(delta: float) -> bool:
 		mgr = get_first_node_in_group("battle_manager") as BattleManager
 	if mgr == null or mgr.net == null:
 		return false
+	if not _hooked and mgr.player:
+		_hooked = true
+		(mgr.player.battle as BattleRig).stunned.connect(func(kind, _s): stuns_taken[kind] = int(stuns_taken.get(kind, 0)) + 1)
 	if mgr.running:
 		fight_t += delta
 		if fight_t > wreck_at and not fight:
 			_wreck_mine()
+		if specials and _sp_i < ALL_SPECIALS.size():
+			_sp_t += delta
+			if _sp_t >= special_every:
+				_sp_t = 0.0
+				_fire_next_special()
 	if mgr.over:
 		if over_at < 0.0:
 			over_at = t
@@ -92,6 +119,34 @@ func _process(delta: float) -> bool:
 			_write(_final)
 			return true
 	return false
+
+
+## Our player's car: next to another car, then the next special in the list
+## (each copy starts from its own place, so the copies fire different ones).
+func _fire_next_special() -> void:
+	var me := mgr.player
+	var rig := me.battle as BattleRig
+	if rig.wrecked:
+		return
+	var target: RCCar = null
+	for c in mgr.cars:
+		if c != me and not (c.battle as BattleRig).wrecked and c.is_inside_tree():
+			if target == null or c.net_puppet:
+				target = c
+	if target:
+		var back := target.global_basis.z
+		back.y = 0.0
+		back = back.normalized() if back.length() > 0.1 else Vector3.BACK
+		var at := target.global_position + back * 7.0 + Vector3.UP * 0.6
+		me.warp_to(Transform3D(Basis.looking_at(-back, Vector3.UP), at))
+	var start := 0 if role == "host" else 7 * int(OS.get_environment("JOIN_NO") if OS.get_environment("JOIN_NO") != "" else "1")
+	var which: String = ALL_SPECIALS[(start + _sp_i) % ALL_SPECIALS.size()]
+	_sp_i += 1
+	rig.special = 100.0
+	rig.forced_special = which
+	rig.use_special()
+	rig.forced_special = ""
+	specials_sent.append(which)
 
 
 ## Our cars, wrecked one life at a time (the joiner: its player; the host:
@@ -152,6 +207,18 @@ func _result(ok: bool) -> Dictionary:
 		res["winner"] = nb.id_of(mgr.winner) if mgr.winner else -1
 		res["me"] = nb.id_of(mgr.player)
 		res["shots_in"] = nb.shots_in
+		res["specials_in"] = nb.specials_in
+		res["specials_sent"] = specials_sent
+		# Damage to our cars by other computers' cars, by what did it (their
+		# rigs count it here as our cars take it), and stuns our cars took.
+		var by_src := {}
+		for c in nb.cars:
+			if (c as RCCar).net_puppet:
+				var dbs: Dictionary = (c.battle as BattleRig).damage_by_source
+				for k in dbs:
+					by_src[k] = snappedf(float(by_src.get(k, 0.0)) + float(dbs[k]), 0.1)
+		res["hurt_by_others"] = by_src
+		res["stuns_taken"] = stuns_taken
 		var cars := []
 		for i in nb.cars.size():
 			var c := nb.cars[i] as RCCar

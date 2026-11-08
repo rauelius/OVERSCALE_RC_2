@@ -167,9 +167,11 @@ static func name_of(driver_id: String) -> String:
 
 
 ## Fire `rig`'s car's special. Returns its name.
-static func fire(rig: Node) -> String:
+## `which`: a special id to fire instead (online: the one its own computer
+## fired; tests).
+static func fire(rig: Node, which := "") -> String:
 	var car := rig.get("car") as RCCar
-	var id := special_id(car.driver_id)   # (their own, or a stand-in's)
+	var id := special_id(car.driver_id) if which == "" else which   # (their own, or a stand-in's)
 	var fwd := -car.global_basis.z
 	var up := car.global_basis.y
 	var world := car.get_parent()
@@ -248,12 +250,14 @@ static func fire(rig: Node) -> String:
 				if r and r.call("slow", WINONA_SLOW, WINONA_TIME, car):
 					Weapons.play_at(world, o.global_position, "glass_crack", -6.0))
 		"mr_e":
+			BattleShot.net_quiet = true   # (online: every computer fires these itself)
 			for i in MR_E_MISSILES:
 				var a := TAU * i / MR_E_MISSILES
 				var dir := (fwd * cos(a) + car.global_basis.x * sin(a))
 				dir.y = 0.0
 				dir = dir.normalized()
 				BattleShot.fire(car, "missile", p + up * 0.9 + dir * 2.0, dir, 62.0)
+			BattleShot.net_quiet = false
 		"thenny":
 			VFX.ring(world, p, "sonic", THENNY_RADIUS * 2.3, 0.8)
 			_wave(car, "ring", THENNY_RADIUS, 0.9, Color(1.0, 0.45, 0.85, 0.5), true, func(o: Node3D):
@@ -1199,7 +1203,9 @@ class Turret:
 				_t = 0.14
 				var muzzle := _head.global_position + Vector3.UP * _muzzle_y
 				var dir := (aim - muzzle).normalized()
+				BattleShot.net_quiet = true   # (online: every computer's turret fires its own)
 				var shot := BattleShot.fire(owner_car, "gun", muzzle + dir * 1.6, dir, 120.0)
+				BattleShot.net_quiet = false
 				shot.damage *= 0.25
 
 

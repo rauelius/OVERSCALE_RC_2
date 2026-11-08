@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 GODOT=${GODOT:-~/bin/godot}
 OUTDIR=${OUTDIR:-$(mktemp -d)}
 JOINERS=${JOINERS:-1}
-export ARENA=${ARENA:-rooftop} BOTS=${BOTS:-2} MAX=${MAX:-200} FIGHT=${FIGHT:-0}
+export ARENA=${ARENA:-rooftop} BOTS=${BOTS:-2} MAX=${MAX:-200} FIGHT=${FIGHT:-0} SPECIALS=${SPECIALS:-0}
 export PLAYERS=$((JOINERS + 1))
 DRIVERS=(samantha noah amelia chase)
 mkdir -p $OUTDIR/home0
@@ -18,7 +18,7 @@ PIDS=($!)
 sleep 4
 for i in $(seq 1 $JOINERS); do
   mkdir -p $OUTDIR/home$i
-  HOME=$OUTDIR/home$i NET=join DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_battle_test.gd > $OUTDIR/join$i.log 2>&1 &
+  HOME=$OUTDIR/home$i JOIN_NO=$i NET=join DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_battle_test.gd > $OUTDIR/join$i.log 2>&1 &
   PIDS+=($!)
   sleep 1
 done
@@ -54,6 +54,25 @@ for s in sides:
     want = "win" if s.get("winner") == s.get("me") else "lose"
     if s.get("winner", -1) >= 0 and s.get("result") != want:
         print("%s: result %s, should be %s" % (s["role"], s.get("result"), want)); bad += 1
+if os.environ.get("SPECIALS") == "1":
+    # Every special one copy fired went off on every other copy, and some
+    # specials hurt or stunned cars across computers.
+    sent = sum(len(s.get("specials_sent", [])) for s in sides)
+    for s in sides:
+        mine = len(s.get("specials_sent", []))
+        if s.get("specials_in", 0) != sent - mine:
+            print("%s: %s specials came in, %d were fired elsewhere" % (s["role"], s.get("specials_in"), sent - mine)); bad += 1
+    fired = sorted(set(x for s in sides for x in s.get("specials_sent", [])))
+    print("specials fired (%d): %s" % (len(fired), ", ".join(fired)))
+    hurt = {}
+    for s in sides:
+        for k, v in s.get("hurt_by_others", {}).items():
+            hurt[k] = hurt.get(k, 0) + v
+        print("%s: hurt by others %s, stuns taken %s" % (s["role"], s.get("hurt_by_others"), s.get("stuns_taken")))
+    if len(fired) < 21:
+        print("not every special was fired"); bad += 1
+    if not hurt:
+        print("no special hurt a car across computers"); bad += 1
 if fight:
     # Hurt across computers: some car's damage, as its own computer counted
     # it, came from a car another computer drives.

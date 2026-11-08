@@ -19,8 +19,12 @@ extends Node
 ## Fighting other computers' cars (shots, damage, specials, crates) is
 ## part 2 and 3: for now a puppet takes no damage here.
 
-## Floats per car in a message.
-const STRIDE := 21
+## Floats per car in a message: id, where, turned, the body's lean, speed,
+## steer, flags, velocity, health, kills, special meter, then (Nov 8) its
+## status: stun (STUNS), and the seconds left of stun, invincible, slow,
+## confused, homing, giant; slow amount; size.
+const STRIDE := 30
+const STUNS := ["", "emp", "freeze", "pin"]
 const SEND_EVERY := 2
 const DELAY := 0.085
 const MAX_AHEAD := 0.25
@@ -149,6 +153,11 @@ func _send() -> void:
 		data.append_array([i, p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w,
 			c.speed, c.net_steer(), c.net_flags(), v.x, v.y, v.z,
 			rig.health if rig else 100.0, float(rig.kills) if rig else 0.0, rig.special if rig else 0.0])
+		if rig:
+			data.append_array([maxi(STUNS.find(rig.stun_kind), 0), rig.stun_left, rig.invincible_left, rig.slow_left,
+				rig.confused_left, rig.homing_left, rig.giant_left, rig.slow_by, rig.size_scale])
+		else:
+			data.append_array([0, 0, 0, 0, 0, 0, 0, 0, 1])
 	if not data.is_empty():
 		_net().send_snap(_net().host_time(), data)
 
@@ -174,6 +183,16 @@ func on_snap(t: float, data: PackedFloat32Array) -> void:
 		if rig and not rig.wrecked:
 			rig.health = rec[18]
 			rig.special = rec[20]
+			# (Its status, shown on the puppet: BattleRig._puppet_status.)
+			rig.stun_kind = STUNS[clampi(int(rec[21]), 0, STUNS.size() - 1)]
+			rig.stun_left = rec[22]
+			rig.invincible_left = rec[23]
+			rig.slow_left = rec[24]
+			rig.confused_left = rec[25]
+			rig.homing_left = rec[26]
+			rig.giant_left = rec[27]
+			rig.slow_by = rec[28]
+			rig.net_size = rec[29]
 
 
 func _move_puppets(delta: float) -> void:
@@ -244,6 +263,36 @@ func send_shot(s: BattleShot) -> void:
 	if not is_instance_valid(s):
 		return
 	_net().send_event("shot", [id_of(s.owner_car), s.kind, s.global_position, s.vel, s.damage, s.turn_rate, id_of(s.target)])
+
+
+## (Part 3a) Our car fired its special: it goes off on every computer.
+func send_special(c: RCCar, which: String) -> void:
+	_net().send_event("special", [id_of(c), which])
+
+
+## Noah's giant landing shockwave (from his own computer's landings).
+func send_landing(c: RCCar) -> void:
+	_net().send_event("landing", [id_of(c)])
+
+
+func _remote_special(id: int, which: String) -> void:
+	var c := car_of(id)
+	if c == null or mine(id) or not c.is_inside_tree():
+		return
+	var rig := c.battle as BattleRig
+	if rig and not rig.wrecked:
+		rig.net_special(which)
+		specials_in += 1
+
+
+func _remote_landing(id: int) -> void:
+	var c := car_of(id)
+	if c == null or mine(id) or not c.is_inside_tree():
+		return
+	BattleSpecials.landing_wave(c)
+
+
+var specials_in := 0
 
 
 func send_mine(m: BattleMine) -> void:
@@ -342,6 +391,10 @@ func on_event(kind: String, args: Array, from: int) -> void:
 			_remote_shot(args)
 		"mine":
 			_remote_mine(args)
+		"special":
+			_remote_special(int(args[0]), str(args[1]))
+		"landing":
+			_remote_landing(int(args[0]))
 		"dealt":
 			_remote_dealt(args[0], from)
 		"bump":

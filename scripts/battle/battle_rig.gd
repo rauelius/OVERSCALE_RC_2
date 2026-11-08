@@ -182,6 +182,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_flash = maxf(_flash - delta, 0.0)
 	if car.net_puppet:
+		_puppet_status(delta)
 		return   # (online: another computer drives it and decides its wrecks)
 	_update_status(delta)
 	if car.global_position.y < (kill_height_override if kill_height_override != INF else car.kill_height + 2.0):
@@ -288,8 +289,36 @@ func use_special() -> void:
 		return
 	special = 0.0
 	specials_used += 1
-	var n := BattleSpecials.fire(self)
+	var which := forced_special
+	var n := BattleSpecials.fire(self, which)
 	special_fired.emit(n)
+	if NetBattle.me and NetBattle.me.is_mine(car):
+		NetBattle.me.send_special(car, which if which != "" else BattleSpecials.special_id(car.driver_id))   # (online: it goes off on every computer)
+
+
+## Online (Nov 8, part 3a): another computer's car fired its special; it
+## goes off here too, from this puppet. Every computer runs it, and each
+## lets it hurt only its own cars (a puppet takes nothing here), so the
+## car's own computer decides what it did to that car.
+func net_special(which: String) -> void:
+	special = 0.0
+	specials_used += 1
+	var n := BattleSpecials.fire(self, which)
+	special_fired.emit(n)
+
+
+## (Tests) fire this special instead of the driver's own.
+var forced_special := ""
+
+
+## Online: a puppet's status (stunned, slowed, giant...) as its own computer
+## last said (NetBattle sets the timers and net_size); shown, never run.
+var net_size := 1.0
+
+func _puppet_status(delta: float) -> void:
+	if size_scale != net_size:
+		set_size(move_toward(size_scale, net_size, GROW_RATE * delta))
+	_refresh_fx()
 
 
 func add_special(v: float) -> void:
@@ -536,6 +565,8 @@ func _on_landed(fall: float) -> void:
 	if giant_left > 0.0 and not wrecked and fall > 5.0 and _land_wave_cool <= 0.0:
 		_land_wave_cool = 0.5
 		BattleSpecials.landing_wave(car)
+		if NetBattle.me and NetBattle.me.is_mine(car):
+			NetBattle.me.send_landing(car)
 
 
 static var _ram_cool := {}
