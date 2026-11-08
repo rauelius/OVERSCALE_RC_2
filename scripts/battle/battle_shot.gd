@@ -83,6 +83,10 @@ static func fire(owner: Node3D, kind_: String, from: Vector3, dir: Vector3, spee
 	s.position = from   # (the arena root sits at the origin)
 	owner.get_parent().add_child(s)
 	s.global_position = from
+	# (Nov 7, online part 2) Our cars' shots fly on every computer too; the
+	# end of this frame, so a homing target set after fire() goes with it.
+	if NetBattle.me and NetBattle.me.is_mine(owner as RCCar):
+		NetBattle.me.send_shot.call_deferred(s)
 	return s
 
 

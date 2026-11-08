@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 GODOT=${GODOT:-~/bin/godot}
 OUTDIR=${OUTDIR:-$(mktemp -d)}
 JOINERS=${JOINERS:-1}
-export ARENA=${ARENA:-rooftop} BOTS=${BOTS:-2} MAX=${MAX:-200}
+export ARENA=${ARENA:-rooftop} BOTS=${BOTS:-2} MAX=${MAX:-200} FIGHT=${FIGHT:-0}
 export PLAYERS=$((JOINERS + 1))
 DRIVERS=(samantha noah amelia chase)
 mkdir -p $OUTDIR/home0
@@ -45,19 +45,26 @@ for s in sides:
     if not s["ok"]:
         bad += 1
 h = sides[0]
-if h.get("winner") != 0 or h.get("result") != "win":
+fight = os.environ.get("FIGHT") == "1"
+if not fight and (h.get("winner") != 0 or h.get("result") != "win"):
     print("the host's car should have won"); bad += 1
-for s in sides[1:]:
+for s in sides:
     if s.get("winner") != h.get("winner"):
         print("%s: a different winner" % s["role"]); bad += 1
-    if s.get("result") != "lose":
-        print("%s: should have lost" % s["role"]); bad += 1
+    want = "win" if s.get("winner") == s.get("me") else "lose"
+    if s.get("winner", -1) >= 0 and s.get("result") != want:
+        print("%s: result %s, should be %s" % (s["role"], s.get("result"), want)); bad += 1
+if fight:
+    # Hurt across computers: some car's damage, as its own computer counted
+    # it, came from a car another computer drives.
+    if sum(s.get("shots_in", 0) for s in sides) == 0:
+        print("no shots crossed computers"); bad += 1
 for k, a in enumerate(h.get("cars", [])):
     line = "  car %d %-10s" % (a["id"], a["name"])
     for s in sides:
         b = s["cars"][k]
-        line += "  | %s: lives %d out %s kills %d %d/%d" % (s["role"][0], b["lives"], b["out"], b["kills"], b["hops"], b["frames"])
-        if b["lives"] != a["lives"] or b["out"] != a["out"]:
+        line += "  | %s: lives %d out %s kills %d dmg %.0f %d/%d" % (s["role"][0], b["lives"], b["out"], b["kills"], b.get("dealt", 0), b["hops"], b["frames"])
+        if b["lives"] != a["lives"] or b["out"] != a["out"] or b["kills"] != a["kills"] or abs(b.get("dealt", 0) - a.get("dealt", 0)) > 1.0:
             line += " <-- DIFFERENT"
             bad += 1
         if b["frames"] > 0 and b["hops"] > b["frames"] * 0.02:

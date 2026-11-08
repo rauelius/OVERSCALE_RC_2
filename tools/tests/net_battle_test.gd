@@ -8,6 +8,9 @@ extends SceneTree
 ## the match; the host its computer cars from WRECK_AT too. The host's car
 ## is left: everyone must agree it won, on every car's lives and wrecks,
 ## and the other cars must have moved smoothly.
+## FIGHT=1 (part 2): no timer; the cars fight it out across computers
+## (shots, missiles, mines). Everyone must agree on the winner, every car's
+## lives, kills and damage, and cars must have been hurt by other computers.
 
 var net: Node
 var role := ""
@@ -24,6 +27,7 @@ var hops := {}
 var frames := {}
 var wrecks_sent := 0
 var _begun := false
+var fight := false
 
 
 func _initialize() -> void:
@@ -31,6 +35,7 @@ func _initialize() -> void:
 	out = OS.get_environment("OUT")
 	if OS.get_environment("MAX") != "":
 		max_t = float(OS.get_environment("MAX"))
+	fight = OS.get_environment("FIGHT") == "1"
 	if OS.get_environment("WRECK_AT") != "":
 		wreck_at = float(OS.get_environment("WRECK_AT"))
 	var drv := OS.get_environment("DRIVER") if OS.get_environment("DRIVER") != "" else ("samantha" if role == "host" else "noah")
@@ -73,7 +78,7 @@ func _process(delta: float) -> bool:
 		return false
 	if mgr.running:
 		fight_t += delta
-		if fight_t > wreck_at:
+		if fight_t > wreck_at and not fight:
 			_wreck_mine()
 	if mgr.over:
 		if over_at < 0.0:
@@ -126,12 +131,14 @@ func _report(ok: bool) -> void:
 		var nb: NetBattle = mgr.net
 		res["result"] = mgr.result
 		res["winner"] = nb.id_of(mgr.winner) if mgr.winner else -1
+		res["me"] = nb.id_of(mgr.player)
+		res["shots_in"] = nb.shots_in
 		var cars := []
 		for i in nb.cars.size():
 			var c := nb.cars[i] as RCCar
 			var rig := c.battle as BattleRig
 			cars.append({"id": i, "name": str(net.roster[i].name), "mine": nb.mine(i), "lives": rig.lives, "out": rig.out,
-				"kills": rig.kills, "hops": int(hops.get(i, 0)), "frames": int(frames.get(i, 0))})
+				"kills": rig.kills, "dealt": snappedf(rig.damage_dealt, 0.1), "hops": int(hops.get(i, 0)), "frames": int(frames.get(i, 0))})
 		res["cars"] = cars
 		res["snaps_in"] = nb.snaps_in
 		res["events_in"] = nb.events_in

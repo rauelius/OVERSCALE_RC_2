@@ -27,6 +27,8 @@ const MAX_AHEAD := 0.25
 const SNAP_DIST := 25.0
 const READY_WAIT := 30.0
 
+## This computer's online match (the battle scripts check it), else null.
+static var me: NetBattle
 var mgr: BattleManager
 var cars: Array = []
 var owner_peer: Array = []
@@ -56,17 +58,18 @@ func setup(manager: BattleManager, by_id: Array) -> void:
 	mgr = manager
 	cars = by_id
 	owner_peer.clear()
-	var me := int(_net().my_id())
+	var my := int(_net().my_id())
 	for i in cars.size():
 		var e: Dictionary = _net().roster[i]
 		owner_peer.append(int(e.peer) if int(e.peer) != 0 else 1)
 		var c := cars[i] as RCCar
 		c.set_meta("net_id", i)
-		if owner_peer[i] != me:
+		if owner_peer[i] != my:
 			c.net_puppet = true
 			c.controls_enabled = false
 			_puppet_physics_off.call_deferred(c)
 	_net().race = self
+	me = self
 
 
 func _puppet_physics_off(c: RCCar) -> void:
@@ -109,6 +112,8 @@ func _exit_tree() -> void:
 	var n := _net()
 	if n and n.race == self:
 		n.race = null
+	if me == self:
+		me = null
 
 
 # ------------------------------------------------------------ sending
@@ -117,6 +122,11 @@ func _physics_process(delta: float) -> void:
 	_tick += 1
 	if _tick % SEND_EVERY == 0:
 		_send()
+	_dealt_t += delta
+	if _dealt_t >= DEALT_EVERY and not _dealt.is_empty():
+		_dealt_t = 0.0
+		_net().send_event("dealt", [_dealt])
+		_dealt = {}
 	_move_puppets(delta)
 	if _net().is_host():
 		_host_start_check(delta)
@@ -217,6 +227,71 @@ func _move_puppets(delta: float) -> void:
 			body.quaternion = bq.normalized()
 
 
+# ------------------------------------------------------------ fighting (part 2)
+## Every shot, missile and mine our cars fire is sent; the others fly a copy
+## from that car. Damage: each computer hurts only its own cars (a puppet
+## takes none, BattleRig.take_damage), so whatever copy hits a car on its
+## own computer is what counts, the same as for racing's items: the car's
+## own computer decides. Wrecks then go out as "wrecked" (with who did it).
+
+const DEALT_EVERY := 0.5
+var _dealt := {}
+var _dealt_t := 0.0
+var shots_in := 0
+
+
+func send_shot(s: BattleShot) -> void:
+	if not is_instance_valid(s):
+		return
+	_net().send_event("shot", [id_of(s.owner_car), s.kind, s.global_position, s.vel, s.damage, s.turn_rate, id_of(s.target)])
+
+
+func send_mine(m: BattleMine) -> void:
+	_net().send_event("mine", [id_of(m.owner_car), m.global_position])
+
+
+func _remote_shot(args: Array) -> void:
+	var c := car_of(int(args[0]))
+	if c == null or mine(int(args[0])) or not c.is_inside_tree():
+		return
+	var v: Vector3 = args[3]
+	var s := BattleShot.fire(c, str(args[1]), args[2], v, v.length())
+	s.damage = float(args[4])
+	s.turn_rate = float(args[5])
+	var t := car_of(int(args[6]))
+	if t:
+		s.target = t
+	shots_in += 1
+
+
+func _remote_mine(args: Array) -> void:
+	var c := car_of(int(args[0]))
+	if c == null or mine(int(args[0])) or not c.is_inside_tree():
+		return
+	var m := BattleMine.new()
+	m.owner_car = c
+	c.get_parent().add_child(m)
+	m.global_position = args[1]
+
+
+## Damage our cars took, by whom (BattleRig.take_damage adds it here as it
+## adds it to the attacker): sent twice a second, so every computer's
+## results add up the same (BattleRig.damage_dealt).
+func note_dealt(by: Node, amount: float) -> void:
+	var id := id_of(by)
+	if id >= 0:
+		_dealt[id] = float(_dealt.get(id, 0.0)) + amount
+
+
+func _remote_dealt(d: Dictionary, from: int) -> void:
+	for k in d:
+		var c := car_of(int(k))
+		if c == null:
+			continue
+		var rig := c.battle as BattleRig
+		rig.damage_dealt += float(d[k])
+
+
 # ------------------------------------------------------------ wrecks
 
 ## One of our cars was wrecked (BattleManager._on_wrecked): tell everyone.
@@ -263,6 +338,12 @@ func on_event(kind: String, args: Array, from: int) -> void:
 			_remote_wrecked(int(args[0]), int(args[1]), str(args[2]), int(args[3]), bool(args[4]))
 		"revived":
 			_remote_revived(int(args[0]), args[1])
+		"shot":
+			_remote_shot(args)
+		"mine":
+			_remote_mine(args)
+		"dealt":
+			_remote_dealt(args[0], from)
 		"bump":
 			# (Another computer's car ran into ours: we get the shove, as in a race.)
 			var id := int(args[0])

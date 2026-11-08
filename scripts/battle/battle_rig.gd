@@ -275,6 +275,8 @@ func fire_weapon() -> void:
 			m.owner_car = car
 			car.get_parent().add_child(m)
 			m.global_position = car.global_position - fwd * 2.2
+			if NetBattle.me and NetBattle.me.is_mine(car):
+				NetBattle.me.send_mine(m)   # (online: on every computer)
 	if current_weapon() == "":
 		_cycle(1)
 
@@ -332,6 +334,8 @@ func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") ->
 		var br: Node = by.get("battle")
 		if br:
 			br.set("damage_dealt", float(br.get("damage_dealt")) + real)
+			if NetBattle.me:
+				NetBattle.me.note_dealt(by, real)   # (online: the others add it too)
 			var dbs: Dictionary = br.get("damage_by_source")
 			dbs[source] = float(dbs.get(source, 0.0)) + real
 	if push != Vector3.ZERO:
