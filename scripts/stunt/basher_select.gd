@@ -25,6 +25,10 @@ func setup() -> void:
 	BasherCareer.stop()
 	title = "BASHER PARK"
 	tagline = "FIVE MINUTES. FLIPS, SPINS, RAILS AND LIPS. LAND IT TO BANK IT."
+	if StuntManager.hanging():
+		# (Nov 8) Hang-Out Mode: everyone in the park picked here.
+		title = "HANG-OUT"
+		tagline = "EVERYONE IN ONE PARK. FIVE MINUTES. TOP SCORE WINS."
 	art = "basher"
 	hints = [PRUI.A + ["Start the run"], PRUI.B + ["Back"]]
 	for i in LEVELS.size():
@@ -35,6 +39,10 @@ func setup() -> void:
 		# (Oct 15: a park's laptops are counted from the park; seen when it's played.)
 		var lt := BasherCareer.laptops_seen(str(lv.id))
 		var laps := (rec.get("laptops", []) as Array).size()
+		if StuntManager.hanging():
+			entries.append({"id": lv.id, "name": lv.name, "sub": "HANG-OUT", "scene": lv.scene,
+				"info": "Five minutes, Free Play scoring, no letters or laptops. Ghost cars.\n%s" % song})
+			continue
 		entries.append({"id": lv.id, "name": lv.name, "sub": "TARGET %s" % StuntHUD._commas(int(lv.target)), "scene": lv.scene,
 			"info": "Best run %s\nLetters %d / 6   ·   laptops %s   ·   goals %d / %d\n%s" % [
 				StuntHUD._commas(int(rec.get("best", 0))), (rec.get("letters", []) as Array).size(),

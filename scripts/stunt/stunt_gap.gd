@@ -140,7 +140,7 @@ func _flying(car: RCCar) -> bool:
 func _made(car: RCCar) -> void:
 	made += 1
 	gap_made.emit(car, self)
-	var mgr := get_tree().get_first_node_in_group("stunt_manager")
+	var mgr := StuntManager.for_car(get_tree(), car)   # (Hang-Out: that car's player's)
 	if mgr and mgr.has_method("gap_made"):
 		mgr.call("gap_made", self, car)
 

@@ -54,7 +54,7 @@ func _ready() -> void:
 		var who := PRUI.label(self, "P%d" % (Players.picking + 1), 70, "display", Players.COLORS[Players.picking], HORIZONTAL_ALIGNMENT_RIGHT)
 		who.position = Vector2(1180, 52)
 		who.size = Vector2(380, 80)
-	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "wb_story": "WHEEL-BALL STORY", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "soccar": "WHEELBALL", "online": "ONLINE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "wb_story": "WHEEL-BALL STORY", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "basher_hangout": "BASHER PARK HANG-OUT", "soccar": "WHEELBALL", "online": "ONLINE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
 	mode.position = Vector2(1280, 30)
 	mode.size = Vector2(280, 30)
 
@@ -348,7 +348,7 @@ func _pick_car(index: int) -> void:
 		SocStory.begin(str(Roster.DRIVERS[Roster.selected].id))
 	elif RaceSetup.mode == "grand_prix":
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
-	elif RaceSetup.mode == "basher":
+	elif RaceSetup.mode == "basher" or RaceSetup.mode == "basher_hangout":
 		get_tree().change_scene_to_file("res://scenes/basher_select.tscn")
 	elif RaceSetup.mode == "basher_career":
 		get_tree().change_scene_to_file("res://scenes/basher_career.tscn")

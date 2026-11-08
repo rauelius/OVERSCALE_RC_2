@@ -101,6 +101,31 @@ var _penalty_frame := -1
 var _career_before := {}
 ## The end screen's extra lines (unlocks, new best).
 var end_lines: Array[String] = []
+## (Nov 8, Rauel) HANG-OUT MODE: 1 to 4 players in one park (split screen
+## here; online later the same), five minutes, Free Play scoring, letters
+## and laptops off, ghost cars, the scores side by side and the results
+## ranked (scripts/stunt/stunt_hang.gd). Each player has a StuntManager of
+## their own (`seat` 0 is the park's; StuntHang adds the others); nothing is
+## saved and nothing unlocks.
+var hang_out := false
+var seat := 0
+var hang: Node
+
+
+## Hang-Out Mode is on (Basher Park > Hang-Out).
+static func hanging() -> bool:
+	return RaceSetup.mode == "basher_hangout"
+
+
+## The manager whose car this is (Hang-Out has one per player).
+static func for_car(tree: SceneTree, c: Node) -> Node:
+	var first: Node = null
+	for m in tree.get_nodes_in_group("stunt_manager"):
+		if first == null:
+			first = m
+		if m.get("car") == c:
+			return m
+	return first
 
 
 func _ready() -> void:
@@ -109,17 +134,26 @@ func _ready() -> void:
 	# The parks' signs read from the front only; the builders do this too now.
 	for l in get_parent().find_children("*", "Label3D", true, false):
 		(l as Label3D).double_sided = false
-	PlaceAmbience.add_loops(self)   # the park's background loops (skatepark, mall, school)
-	mode = BasherCareer.mode_for(level_id)
+	if seat == 0:
+		PlaceAmbience.add_loops(self)   # the park's background loops (skatepark, mall, school)
+	hang_out = hanging()
+	mode = BasherCareer.mode_for(level_id) if not hang_out else BasherCareer.FREE
 	career = BasherCareer.park(level_id)
-	if career.is_empty():
+	if career.is_empty() or hang_out:
 		mode = BasherCareer.FREE
 	if mode == BasherCareer.COMPETITION and not BasherCareer.is_competition(level_id):
 		mode = BasherCareer.CAREER
 	if mode == BasherCareer.COMPETITION:
 		run_seconds = BasherCareer.COMP_SECONDS
 	time_left = run_seconds
-	if mode == BasherCareer.FREE:
+	if hang_out:
+		_record = {}   # (Hang-Out: nothing kept from Free Play, nothing saved)
+		if seat == 0:
+			hang = load("res://scripts/stunt/stunt_hang.gd").new()
+			hang.name = "StuntHang"
+			get_parent().add_child.call_deferred(hang)
+			hang.call("setup", self)
+	elif mode == BasherCareer.FREE:
 		_record = _load_level()
 	elif mode == BasherCareer.CAREER:
 		_record = BasherCareer.record(level_id)
@@ -153,7 +187,7 @@ func _spawn_car() -> void:
 		var have: bool = (pk.kind == "letter" and pk.value in letters) or (pk.kind == "laptop" and pk.value in laptops)
 		if pk.kind == "hard_drive":
 			have = mode != BasherCareer.CAREER or hard_drive
-		if mode == BasherCareer.COMPETITION:
+		if mode == BasherCareer.COMPETITION or hang_out:
 			have = true
 		if have:
 			pk.taken = true
@@ -168,15 +202,29 @@ func _spawn_car() -> void:
 			n.call("set_done")
 	var start := get_node_or_null(start_path) as Node3D
 	var xf := start.global_transform if start else Transform3D.IDENTITY
+	if seat > 0:
+		xf.origin += xf.basis.x * 4.0 * float(seat)   # (Hang-Out: side by side at the start)
 	car = (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
-	car.name = "Car1"
+	car.name = "Car%d" % (seat + 1)
 	car.use_garage = false
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
-	Garage.apply(car, Garage.selected)
-	if Garage.paint.a > 0.0:
-		car.paint_color = Garage.paint
 	var d := Roster.current()
+	var P := get_node_or_null("/root/Players")
+	if hang_out and P and bool(P.call("multi")) and seat < (P.get("slots") as Array).size():
+		# (Hang-Out, split screen) this seat's player: their driver, car, paint, buttons.
+		var slot: Dictionary = (P.get("slots") as Array)[seat]
+		d = Roster.DRIVERS[int(slot.driver)]
+		Garage.apply(car, int(slot.car))
+		var sp: Color = slot.get("paint", Color(0, 0, 0, 0))
+		if sp.a > 0.0:
+			car.paint_color = sp
+		car.input_prefix = str(P.call("prefix", seat))
+		car.player_index = seat
+	else:
+		Garage.apply(car, Garage.selected)
+		if Garage.paint.a > 0.0:
+			car.paint_color = Garage.paint
 	car.driver_id = str(d.get("id", ""))
 	DriverTune.apply(car, d)
 	car.kill_height = kill_height
@@ -212,7 +260,10 @@ func _spawn_car() -> void:
 	hud.set_letters(letters)
 	hud.set_laptops(laptops.size(), laptop_total)
 	hud.set_clock(time_left)
-	if mode == BasherCareer.CAREER:
+	if hang_out:
+		hud.set_collectibles(false)
+		hud.set_target_text("HANG-OUT")
+	elif mode == BasherCareer.CAREER:
 		hud.set_goals(_goal_lines())
 	elif mode == BasherCareer.COMPETITION:
 		hud.set_collectibles(false)
@@ -220,7 +271,7 @@ func _spawn_car() -> void:
 		hud.set_goals(_medal_lines())
 		car.bailed.connect(_on_car_bailed)
 	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, held: hover (the stick flies it), at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind, again on a rail: transfer   X: boost (fly)   2 taps + B (air) / + Y (rail): specials   stick back on the ground: manual   BACK: reset the car")
-	var music := get_node_or_null("/root/Music")
+	var music := get_node_or_null("/root/Music") if seat == 0 else null
 	if music:
 		# The level's own song (Rauel's Basher Park list) when there is one.
 		# (Nov 3) Or its boss's (T-Henny, Vice Dean): every 3rd run once beaten.
@@ -228,7 +279,11 @@ func _spawn_car() -> void:
 	car.controls_enabled = false
 	_countdown = 3.0
 	_count_shown = 4
-	if mode == BasherCareer.COMPETITION:
+	if hang_out:
+		hud.message(level_name.to_upper(), "HANG-OUT  ·  %s  ·  top score wins" % _duration(run_seconds), PRUI.AMBER, 2.4)
+		if hang:
+			hang.call("car_ready", self)
+	elif mode == BasherCareer.COMPETITION:
 		hud.message(level_name.to_upper(), "COMPETITION  ·  %s  ·  gold %s" % [_duration(run_seconds), StuntHUD._commas(target_score)], PRUI.AMBER, 2.4)
 	elif mode == BasherCareer.CAREER:
 		hud.message(level_name.to_upper(), "CAREER  ·  %s  ·  score %s, then %s" % [_duration(run_seconds), StuntHUD._commas(int(tiers[0])), StuntHUD._commas(int(tiers[1]))], PRUI.AMBER, 2.4)
@@ -395,7 +450,8 @@ func _watch_bounds(delta: float) -> void:
 		_out_floor = 0.0
 		_out_air = 0.0
 		var xf := _safe_spot()
-		if RescueDrone.rescue(car, {"fade": true, "to": xf}) != null:
+		# (Hang-Out's split screen: no full-screen fade, it'd black out everyone.)
+		if RescueDrone.rescue(car, {"fade": not (hang_out and seat_count() > 1), "to": xf}) != null:
 			hud.message("OUT OF BOUNDS", "", Color(1.0, 0.85, 0.3), 1.4)
 
 
@@ -432,7 +488,14 @@ func _safe_spot() -> Transform3D:
 	return car.respawn_point()
 
 
+## Players in this Hang-Out (1 outside it).
+func seat_count() -> int:
+	return int(hang.call("count")) if hang else (int(get_tree().get_first_node_in_group("stunt_manager").get("hang").call("count")) if hang_out and seat > 0 else 1)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if hang_out and seat > 0:
+		return   # (Hang-Out: the park's own manager opens the pause menu)
 	if event.is_action_pressed("pause") and car != null and _overlay == null and running:
 		get_viewport().set_input_as_handled()
 		_pause_menu()
@@ -453,6 +516,14 @@ func _on_combo(base: int, mult: int, names: Array) -> void:
 
 func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 	if not running:
+		return
+	if hang_out:
+		score += points
+		hud.set_score(score, 0)
+		hud.set_target_text("HANG-OUT")
+		var big := points >= 2000
+		hud.message("+%s" % StuntHUD._commas(points), "%s x%d" % [StuntHUD._commas(base), mult], PRUI.AMBER if big else Color.WHITE, 1.4)
+		_play("pad" if not big else "crowd_cheer", -4.0)
 		return
 	if mode == BasherCareer.COMPETITION:
 		_comp_banked(points, base, mult, _names)
@@ -543,6 +614,14 @@ func _end_run() -> void:
 	rig.enabled = false
 	hud.set_combo(0, 1, [])
 	hud.set_clock(0.0)
+	if hang_out:
+		# (Hang-Out: nothing saved; the results come up when everyone's done.)
+		if seat == 0:
+			_play("finish", -2.0)
+		var h: Node = hang if hang else get_tree().get_first_node_in_group("stunt_manager").get("hang")
+		if h:
+			h.call("player_done", self)
+		return
 	if mode == BasherCareer.CAREER:
 		_end_career()
 		return
@@ -662,6 +741,8 @@ func _summary(best_before: int) -> void:
 
 
 func _pause_menu() -> void:
+	if hang and hang.has_method("pause_menu") and bool(hang.call("pause_menu")):
+		return   # (Hang-Out online: its own menu)
 	var back := FREE_SCENE if mode == BasherCareer.FREE else CAREER_SCENE
 	var m := ModePause.open(self, "Restart the run", "Basher Park" if mode == BasherCareer.FREE else "Career", back, [["Reset the car", _reset_car]])
 	_overlay = m.get_child(0) as Control

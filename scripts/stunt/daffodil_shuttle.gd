@@ -37,7 +37,7 @@ func _physics_process(_delta: float) -> void:
 func _ride(car: RCCar) -> void:
 	_busy[car] = true
 	var stamp: int = car._last_respawn_ms
-	var mgr := get_tree().get_first_node_in_group("stunt_manager")
+	var mgr := StuntManager.for_car(get_tree(), car)   # (Hang-Out: that car's player's)
 	if mgr:
 		var hud: Variant = mgr.get("hud")
 		if hud is Node and (hud as Node).has_method("message"):
