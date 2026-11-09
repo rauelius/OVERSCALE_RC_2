@@ -19,10 +19,11 @@ var _connect_to := ""
 var _address: LineEdit
 var _browse_t := 0.0
 ## The modes the host can pick (Nov 7: BattlesVille too); the rest say so.
-const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", true], ["soccar", "WHEELBALL", false], ["basher", "BASHER HANG-OUT", true]]
+const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", true], ["soccar", "WHEELBALL", true], ["basher", "BASHER HANG-OUT", true]]
 var _mode := 0
 var _arenas: Array = []
 var _parks: Array = []
+var _wb: Array = []
 var _tracks: Array = []
 var _focus_key := ""
 
@@ -38,6 +39,7 @@ func _ready() -> void:
 			_tracks.append(t)
 	_arenas = Net.battle_arenas()
 	_parks = Net.basher_parks()
+	_wb = Net.wb_arenas()
 	_bg = TextureRect.new()
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -170,6 +172,9 @@ func _refresh() -> void:
 	elif _hang():
 		var tp := "res://assets/ui/basher/thumbs/%s.jpg" % str(Net.settings.park)
 		tex = load(tp) if ResourceLoader.exists(tp) else null
+	elif _wheel():
+		var tp := "res://assets/ui/soccar/thumbs/%s.jpg" % str(Net.settings.get("wb_arena", ""))
+		tex = load(tp) if ResourceLoader.exists(tp) else null
 	_bg.texture = tex
 	match _state:
 		"start":
@@ -269,6 +274,9 @@ func _build_browse() -> void:
 		elif str(g.get("mode", "racing")) == "basher":
 			what = "HANG-OUT"
 			where = str(Net.park_info(str(g.get("track", ""))).get("name", "Basher Park"))
+		elif str(g.get("mode", "racing")) == "soccar":
+			what = "WHEEL-BALL"
+			where = str(Net.wb_arena_info(str(g.get("track", ""))).get("name", "Wheel-Ball"))
 		var label := "%s'S %s  ·  %s  ·  %d/%d" % [str(g.get("name", "?")).to_upper(), what, where.to_upper(), int(g.get("players", 1)), int(g.get("max", 4))]
 		var b := _button(label, _join.bind(str(ip)), "game:" + str(ip), 600.0)
 		b.add_theme_font_size_override("font_size", 26)
@@ -324,10 +332,16 @@ func _build_lobby() -> void:
 	var hang := _hang()
 	var arena := Net.arena_info(str(Net.settings.arena))
 	var park := Net.park_info(str(Net.settings.park))
+	var wheel := _wheel()
+	var wb := Net.wb_arena_info(str(Net.settings.get("wb_arena", "")))
 	if host:
-		_button("Start match" if battle else ("Start the hang-out" if hang else "Start race"), func(): Net.start_race(), "start")
+		var start := _button("Start match" if battle or wheel else ("Start the hang-out" if hang else "Start race"), func(): Net.start_race(), "start")
+		# (Nov 8, part 1) Wheel-Ball online is 1v1 for now: two players.
+		start.disabled = wheel and Net.players.size() != 2
 		_selector("MODE", str(MODES[_mode][1]), _step_mode, "mode")
-		if hang:
+		if wheel:
+			_selector("ARENA", str(wb.get("name", "?")).to_upper(), _step_wb, "wb_arena")
+		elif hang:
 			_selector("PARK", str(park.get("name", "?")).to_upper(), _step_park, "park")
 		elif battle:
 			_selector("ARENA", str(arena.get("name", "?")).to_upper(), _step_arena, "arena")
@@ -374,7 +388,12 @@ func _build_lobby() -> void:
 		var car: Dictionary = Garage.CARS[posmod(int(p.car), Garage.CARS.size())]
 		PRUI.label(v, str(car.name).to_upper(), 20, "heavy", PRUI.DIM)
 	_text("")
-	if hang:
+	if wheel:
+		PRUI.label(_body, "WHEEL-BALL", 34, "display", PRUI.ORANGE)
+		_text("%s  ·  1 V 1  ·  five minutes, overtime on a tie" % str(wb.get("name", "?")), 28, Color.WHITE, "heavy")
+		if Net.players.size() != 2:
+			_text("Wheel-Ball online is one against one for now: it needs exactly two players (teams come next).", 22, PRUI.AMBER)
+	elif hang:
 		PRUI.label(_body, "BASHER PARK  ·  ONLINE HANG-OUT MODE", 34, "display", PRUI.ORANGE)
 		_text("%s  ·  five minutes  ·  top score wins  ·  ghost cars" % str(park.get("name", "?")), 28, Color.WHITE, "heavy")
 	elif battle:
@@ -388,7 +407,9 @@ func _build_lobby() -> void:
 		_text("")
 		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
-		if hang:
+		if wheel:
+			_text("The first player to join is Blue, the second Orange. The host's computer runs the ball. Nothing is saved.", 22, PRUI.DIM)
+		elif hang:
 			_text("Up to %d players. Free Play scoring, no letters or laptops; nothing is saved." % Net.MAX_PLAYERS, 22, PRUI.DIM)
 		elif battle:
 			_text("Up to %d players; computer cars fill the arena's corners (%d cars at most)." % [Net.MAX_PLAYERS, Net.BATTLE_CARS], 22, PRUI.DIM)
@@ -397,7 +418,7 @@ func _build_lobby() -> void:
 		_firewall_note()
 	else:
 		_text("")
-		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["match" if battle else ("hang-out" if hang else "race"), Net.ping_ms()], 24, PRUI.AMBER, "heavy")
+		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["match" if battle or wheel else ("hang-out" if hang else "race"), Net.ping_ms()], 24, PRUI.AMBER, "heavy")
 
 
 # ------------------------------------------------------------ actions
@@ -415,6 +436,8 @@ func _host() -> void:
 		opts["arena"] = str(_arenas[0].id)
 	if Net.next_mode == "basher" and Net.park_info(str(Net.settings.park)).is_empty() and not _parks.is_empty():
 		opts["park"] = str(_parks[0].id)
+	if Net.next_mode == "soccar" and Net.wb_arena_info(str(Net.settings.get("wb_arena", ""))).is_empty() and not _wb.is_empty():
+		opts["wb_arena"] = str(_wb[0].id)
 	Net.set_options(opts)
 	_msg.text = ""
 	_state = "lobby"
@@ -463,6 +486,8 @@ func _step_mode(dir: int) -> void:
 		Net.set_options({"mode": "battle", "arena": str(_arenas[0].id)})
 	elif str(MODES[k][0]) == "basher" and Net.park_info(str(Net.settings.park)).is_empty() and not _parks.is_empty():
 		Net.set_options({"mode": "basher", "park": str(_parks[0].id)})
+	elif str(MODES[k][0]) == "soccar" and Net.wb_arena_info(str(Net.settings.get("wb_arena", ""))).is_empty() and not _wb.is_empty():
+		Net.set_options({"mode": "soccar", "wb_arena": str(_wb[0].id)})
 	else:
 		Net.set_options({"mode": str(MODES[k][0])})
 
@@ -473,6 +498,22 @@ func _battle() -> bool:
 
 func _hang() -> bool:
 	return str(Net.settings.get("mode", "racing")) == "basher"
+
+
+func _wheel() -> bool:
+	return str(Net.settings.get("mode", "racing")) == "soccar"
+
+
+func _step_wb(dir: int) -> void:
+	if _wb.is_empty():
+		return
+	var i := 0
+	for k in _wb.size():
+		if str(_wb[k].id) == str(Net.settings.get("wb_arena", "")):
+			i = k
+	i = posmod(i + dir, _wb.size())
+	_focus_key = "wb_arena"
+	Net.set_options({"wb_arena": str(_wb[i].id)})
 
 
 func _step_park(dir: int) -> void:

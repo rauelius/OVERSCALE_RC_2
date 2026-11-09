@@ -65,6 +65,8 @@ var humans: Array[RCCar] = []
 var cameras: Array[SocCamera] = []
 var huds: Array[SocHUD] = []
 var _split: CanvasLayer
+## (Nov 8) Online (scripts/net/net_soc.gd): null when not.
+var net: NetSoc
 var score: Array[int] = [0, 0]
 var time_left := 300.0
 var state := "start"    # countdown, play, goal, over
@@ -134,6 +136,8 @@ func _setup() -> void:
 			ball.pass_through.append((n as PhysicsBody3D).get_rid())
 	ball.touched.connect(_on_touched)
 	ball.floor_hit.connect(_on_ball_floor)
+	if NetSoc.online():
+		_setup_online()
 	# The cars: you (blue), team-mates, the other team.
 	var others: Array = []
 	for d in Roster.DRIVERS:
@@ -144,7 +148,9 @@ func _setup() -> void:
 	var k := 0
 	if local_multi():
 		_setup_multi(n, others)
-	for team in (0 if local_multi() else 2):
+	if net:
+		n = maxi(team_size, 1)
+	for team in (0 if local_multi() or net else 2):
 		if practice and team == 1:
 			break
 		var set_list: Array = lineup.get("blue" if team == 0 else "orange", []) if not practice else []
@@ -225,6 +231,102 @@ func _setup() -> void:
 		music.play_track(own if music.TRACKS.has(own) else music_track)
 	_msg("WHEELBALL", arena_name, PRUI.AMBER, 2.0)
 	_kickoff(true)
+	if net:
+		net.local_ready()
+
+
+# ------------------------------------------------------------ online
+## (Nov 8) Online: the cars from the lobby's roster (every computer the same:
+## ids, teams, drivers, cars, paints). Ours is driven here, the others are
+## puppets (NetSoc).
+func _setup_online() -> void:
+	net = NetSoc.new()
+	net.name = "NetSoc"
+	net.manager = self
+	add_child(net)
+	var N := NetSoc._net()
+	var roster: Array = N.roster
+	var most := [0, 0]
+	for i in roster.size():
+		var e: Dictionary = roster[i]
+		var team := int(e.get("team", i % 2))
+		most[team] += 1
+		var mine := int(e.peer) == int(N.my_id())
+		var c := _make_car(mine, Roster.driver(str(e.driver)), team, i, 0, e)
+		cars.append(c)
+		net.add_car(i, c, mine)
+	team_size = maxi(maxi(most[0], most[1]), 1)
+
+
+## A joiner, not the host: the host runs the ball, the clock and the score.
+func net_client() -> bool:
+	return net != null and not net.is_host()
+
+
+## Host: everyone's in, the first kickoff.
+func net_begin() -> void:
+	_kickoff(true)
+
+
+## Joiner: the host's kickoff, GO at host time `go`.
+func net_kickoff(go: float, first: bool, s0: int, s1: int) -> void:
+	score = [s0, s1]
+	for hd in huds:
+		hd.set_score(score[0], score[1])
+	_kickoff(first)
+	_t = maxf(go - net.host_time(), 0.05)
+
+
+## Joiner: the host's goal (its scorer, its score).
+func net_goal(team: int, points: int, scorer: RCCar, s0: int, s1: int) -> void:
+	ball.last_touch = scorer
+	_goal(team, points)
+	score = [s0, s1]
+	for hd in huds:
+		hd.set_score(score[0], score[1])
+
+
+func net_clock(t: float, zb: bool, ot: bool) -> void:
+	time_left = t
+	zero_ball = zb
+	overtime = ot
+	if state == "play":
+		for hd in huds:
+			hd.set_clock(time_left, overtime, zero_ball)
+
+
+func net_time_up(s0: int, s1: int) -> void:
+	score = [s0, s1]
+	_start_overtime_soon()
+
+
+func net_overtime() -> void:
+	overtime = true
+	zero_ball = false
+	time_left = 0.0
+	_msg("OVERTIME", "next goal wins", PRUI.AMBER, 2.4)
+
+
+func net_over(s0: int, s1: int) -> void:
+	score = [s0, s1]
+	for hd in huds:
+		hd.set_score(score[0], score[1])
+	if state != "over":
+		_end_match()
+
+
+## Someone left: their car goes. In a 1v1 that's the match (the host ends it).
+func net_left(c: RCCar, who: String) -> void:
+	_msg("%s LEFT" % who.to_upper(), "", PRUI.AMBER, 2.4)
+	if c:
+		c.visible = false
+	if net and net.is_host() and state != "over":
+		var left := [0, 0]
+		for car in cars:
+			if car.visible:
+				left[int(teams[car])] += 1
+		if left[0] == 0 or left[1] == 0:
+			_end_match()
 
 
 ## (Nov 8) Local multiplayer: 2-4 players on one screen, in a normal match
@@ -289,10 +391,24 @@ func hud_of(c: RCCar) -> SocHUD:
 	return huds[i] if i >= 0 and i < huds.size() else null
 
 
-func _make_car(is_human: bool, d: Dictionary, team: int, idx: int, seat := 0) -> RCCar:
+func _make_car(is_human: bool, d: Dictionary, team: int, idx: int, seat := 0, net_e := {}) -> RCCar:
 	var c := (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
 	c.use_garage = false
-	if is_human and local_multi() and seat < _P().slots.size():
+	if not net_e.is_empty():
+		# (Nov 8) Online: the roster's car and paint; ours or a puppet.
+		c.name = "Net_%d" % idx
+		Garage.apply(c, int(net_e.car))
+		var np: Color = net_e.get("paint", Color(0, 0, 0, 0))
+		if np.a > 0.0:
+			c.paint_color = np
+		if is_human:
+			c.add_to_group("human_cars")
+			c.player_index = 0
+			human = c
+			humans.append(c)
+		else:
+			c.player_index = -1
+	elif is_human and local_multi() and seat < _P().slots.size():
 		# (Nov 8) This seat's player: their car, paint and buttons.
 		var slot: Dictionary = _P().slots[seat]
 		c.name = "Car%d" % (seat + 1)
@@ -445,6 +561,12 @@ func _kickoff(first := false) -> void:
 			_place(c, lane)
 	for ai in ais:
 		ai.kickoff = true
+	if net:
+		# (Online: the host's countdown, everyone's GO at the same moment.)
+		if net.is_host() and net.started():
+			net.send_kickoff(net.host_time() + _t, first, score[0], score[1])
+		else:
+			_t = 9999.0
 
 
 func _place(c: RCCar, at: Vector3) -> void:
@@ -482,7 +604,8 @@ func _physics_process(delta: float) -> void:
 				_play("go")
 				if score[0] + score[1] == 0 and not practice:
 					_bark("start")   # (Nov 6: the first kickoff only)
-				ball.freeze = false
+				if not net_client():
+					ball.freeze = false
 				for c in cars:
 					c.controls_enabled = true
 				state = "play"
@@ -495,7 +618,7 @@ func _physics_process(delta: float) -> void:
 			for c in cars:
 				if c != victory_car:
 					c.controls_enabled = false
-			if _t <= 0.0:
+			if _t <= 0.0 and not net_client():
 				if _forfeit_due():
 					forfeited = SocStory._title_case(str(SocStory.MATCHES[SocStory.current()].team))
 					_end_match()
@@ -505,7 +628,8 @@ func _physics_process(delta: float) -> void:
 					_start_overtime()
 				else:
 					_kickoff()
-	_tick_demos(delta)
+	if net == null:
+		_tick_demos(delta)
 	for c in cars:
 		_pre_vel[c] = c.velocity
 		var r := rigs.get(c) as SocRig
@@ -524,6 +648,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_play(delta: float) -> void:
+	if net_client():
+		# (Online, a joiner: the host's clock, goals and ball.)
+		_tick_pads()
+		return
 	if not practice:
 		if overtime:
 			time_left += delta
@@ -543,7 +671,8 @@ func _tick_play(delta: float) -> void:
 				hd.set_clock(time_left, false, zero_ball)
 	_tick_pads()
 	_tick_roles(delta)
-	_check_demos()
+	if net == null:
+		_check_demos()   # (online: later, Rauel's part 3)
 	# A goal: the whole ball over the line, inside the goal (1), or all the
 	# way into a 3-point mouth above it (3).
 	var bp := ball.global_position
@@ -656,6 +785,8 @@ func boosted_recently(c: RCCar) -> bool:
 
 
 func _on_rammed(a: RCCar, b: Node, closing: float) -> void:
+	if net:
+		return   # (online tackles: part 3)
 	if ball == null or ball.carrier == null or state != "play":
 		return
 	if not (b is RCCar) or not teams.has(b) or not teams.has(a) or int(teams[a]) == int(teams[b]):
@@ -715,7 +846,7 @@ func _on_touched(c: RCCar) -> void:
 func _on_ball_floor() -> void:
 	# Zero clock: the next time the ball touches the main floor, it's over
 	# (or overtime if level).
-	if state != "play" or not zero_ball or overtime:
+	if state != "play" or not zero_ball or overtime or net_client():
 		return
 	if score[0] == score[1]:
 		_start_overtime_soon()
@@ -724,6 +855,8 @@ func _on_ball_floor() -> void:
 
 
 func _start_overtime_soon() -> void:
+	if net and net.is_host():
+		net.send("time_up", [score[0], score[1]])
 	state = "goal"
 	_t = 2.0
 	_msg("TIME!", "Level at %d - %d" % [score[0], score[1]], Color.WHITE, 2.0)
@@ -732,6 +865,8 @@ func _start_overtime_soon() -> void:
 
 
 func _start_overtime() -> void:
+	if net and net.is_host():
+		net.send("overtime")
 	overtime = true
 	zero_ball = false
 	time_left = 0.0
@@ -757,6 +892,8 @@ func _goal(team: int, points := 1) -> void:
 		score[team] += points
 	for hd in huds:
 		hd.set_score(score[0], score[1])
+	if net and net.is_host():
+		net.send_goal(team, points, ball.last_touch, score[0], score[1])
 	var who := ""
 	var scorer: RCCar = null
 	if ball.last_touch and is_instance_valid(ball.last_touch):
@@ -969,6 +1106,8 @@ func _shot_drill() -> void:
 
 # ------------------------------------------------------------ the end
 func _end_match() -> void:
+	if net and net.is_host() and state != "over":
+		net.send("over", [score[0], score[1]])
 	state = "over"
 	_end_victory_roll()
 	for c in cars:
@@ -978,9 +1117,9 @@ func _end_match() -> void:
 	var p1_team := int(teams.get(human, 0)) if human else 0
 	var blue_won := score[0] > score[1]
 	var won := score[p1_team] > score[1 - p1_team]
-	if won and not practice and not _autoplay:
+	if won and not practice and not _autoplay and net == null:
 		_record_win()
-	var earned := Edition.earn("soccar") if won and not practice and not _autoplay else ""   # (Nov 6: the Demo, Anthony)
+	var earned := Edition.earn("soccar") if won and not practice and not _autoplay and net == null else ""   # (online: nothing's saved)   # (Nov 6: the Demo, Anthony)
 	for h in humans:
 		var ht := int(teams.get(h, 0))
 		_face("won" if score[ht] > score[1 - ht] else "lost_match", hud_of(h))
@@ -1038,6 +1177,22 @@ func _end_match() -> void:
 		quit_s.pressed.connect(func(): SocStory.quit())
 		(first if first else again_s).grab_focus()
 		return
+	if net:
+		# (Online: the host picks a rematch or the lobby.)
+		var N := NetSoc._net()
+		if N.is_host():
+			var again_n := PRUI.menu_button(row, "Rematch", 210.0)
+			again_n.pressed.connect(func(): N.start_race())
+			var lobby := PRUI.menu_button(row, "Lobby", 210.0)
+			lobby.pressed.connect(func(): N.back_to_lobby())
+			again_n.grab_focus()
+		else:
+			var wait := PRUI.label(row, "WAITING FOR THE HOST...", 24, "heavy", PRUI.AMBER)
+			wait.custom_minimum_size = Vector2(240, 60)
+			var leave := PRUI.menu_button(row, "Leave", 180.0)
+			leave.pressed.connect(func(): N.leave())
+			leave.grab_focus()
+		return
 	var again := PRUI.menu_button(row, "Rematch", 210.0)
 	again.pressed.connect(func(): get_tree().reload_current_scene())
 	var out := PRUI.menu_button(row, "WheelBall", 210.0)
@@ -1091,12 +1246,47 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pause_menu() -> void:
+	if net:
+		_net_pause()
+		return
 	var story := SocStory.active and not practice
 	if story:
 		load("res://scripts/menu.gd").set("back_to_sub", true)   # (Nov 6: loaded when needed, so this script doesn't need the menu to compile: the Demo build check)   # (Nov 1: out of the story, to the Wheel-Ball menu)
 	var m := ModePause.open(self, "Restart the match", "Quit the story" if story else "WheelBall", "res://scenes/menu.tscn" if story else "res://scenes/soccar_select.tscn")
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
+
+
+## Online, the match goes on behind the menu (the other computers play on).
+func _net_pause() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_overlay = Control.new()
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_overlay)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.5)
+	_overlay.add_child(dim)
+	var col := VBoxContainer.new()
+	col.position = Vector2(600, 300)
+	col.add_theme_constant_override("separation", 8)
+	_overlay.add_child(col)
+	var t := PRUI.label(col, "ONLINE", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	t.custom_minimum_size = Vector2(400, 70)
+	var close := func():
+		layer.queue_free()
+		_overlay = null
+	var resume := PRUI.menu_button(col, "Resume", 400.0)
+	resume.pressed.connect(close)
+	var N := NetSoc._net()
+	var leave := PRUI.menu_button(col, "Close the game" if N.is_host() else "Leave the game", 400.0)
+	leave.pressed.connect(func(): N.leave())
+	resume.grab_focus()
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.add_menu_sounds(_overlay)
 
 
 ## (Nov 6) Your driver says a line (DriverVoice; not in the menu's demo).

@@ -1,0 +1,153 @@
+extends SceneTree
+## Wheel-Ball online, part 1 (Nov 8): a 1v1 between two copies of the game
+## on this computer (run by tools/tests/net_soc_test.sh: a host and a joiner).
+## Env: NET=host|join  ARENA (default trinity_stadium)  RUN_SECONDS  OUT  DRIVER
+## Each copy drives at the ball. The host shoots the ball into Orange's goal
+## at GOAL_AT seconds (twice), then runs the clock down. Both must start
+## together, agree on the score, the goals and the end, see the other's car
+## move smoothly, and the joiner's ball must follow the host's (both log
+## where it was, by host time, for the shell script to compare). The host
+## counts the joiner's car touching the ball.
+
+var net: Node
+var role := ""
+var started := false
+var mgr: SocManager
+var ns: NetSoc
+var t := 0.0
+var max_t := 150.0
+var out := ""
+var _begun := false
+var go_seen := -1.0
+var play_t := 0.0
+var shots := 0
+var clock_cut := false
+var over_at := -1.0
+var ball_log: Array = []
+var last_pos := {}
+var hops := {}
+var frames := {}
+var joiner_touches := 0
+
+
+func _initialize() -> void:
+	role = OS.get_environment("NET")
+	out = OS.get_environment("OUT")
+	if OS.get_environment("MAX") != "":
+		max_t = float(OS.get_environment("MAX"))
+	var drv := OS.get_environment("DRIVER") if OS.get_environment("DRIVER") != "" else ("chase" if role == "host" else "amelia")
+	Roster.selected = Roster.index_of(drv)
+	Garage.selected = Garage.pool_for(Roster.current())[0]
+	Garage.paint = Color(0, 0, 0, 0)
+	net = root.get_node("Net")
+
+
+func _begin() -> void:
+	if role == "host":
+		print("NET host: ", error_string(net.host()))
+		net.set_options({"mode": "soccar", "wb_arena": OS.get_environment("ARENA") if OS.get_environment("ARENA") != "" else "trinity_stadium"})
+	else:
+		print("NET join: ", error_string(net.join("127.0.0.1")))
+	net.session_ended.connect(func(why): print("NET session ended: ", why))
+
+
+func _process(delta: float) -> bool:
+	if not _begun:
+		_begun = true
+		_begin()
+		return false
+	t += delta
+	if t > max_t:
+		print("NET TIMEOUT at %.0f s" % t)
+		_report(false)
+		return true
+	if role == "host" and not started:
+		if net.players.size() >= 2:
+			started = true
+			net.start_race()
+	if mgr == null or not is_instance_valid(mgr):
+		mgr = get_first_node_in_group("soc_manager") as SocManager
+		return false
+	if mgr.net == null:
+		return false
+	ns = mgr.net
+	if go_seen < 0.0 and mgr.state == "play":
+		go_seen = float(net.host_time())
+		print("NET go at %.2f" % go_seen)
+	if mgr.state == "play":
+		play_t += delta
+		# Drive at the ball.
+		var c: RCCar = mgr.human
+		c.bot = true   # (reads bot_input)
+		var to := mgr.ball.global_position - c.global_position
+		var fwd := -c.global_basis.z
+		var side := fwd.cross(to.normalized()).y
+		c.bot_input = {"accelerate": 1.0, "steer_left": clampf(side * 3.0, 0.0, 1.0), "steer_right": clampf(-side * 3.0, 0.0, 1.0)}
+		if role == "host":
+			# Two shots into Orange's goal, then the clock nearly out.
+			if shots < 2 and play_t > 6.0 + shots * 0.5:
+				shots += 1
+				play_t = 0.0
+				mgr.ball.reset_to(Vector3(40, 3, 0), Vector3(35, 0, 0))
+			elif shots >= 2 and not clock_cut and play_t > 6.0:
+				clock_cut = true
+				mgr.time_left = 2.0
+	if mgr.state == "over" and over_at < 0.0:
+		over_at = t
+		print("NET over at %.1f s: %s" % [t, mgr.score])
+	if over_at >= 0.0 and t - over_at > (5.0 if role == "host" else 3.0):
+		_report(true)
+		return true
+	return false
+
+
+func _physics_process(_delta: float) -> bool:
+	if mgr == null or ns == null:
+		return false
+	# Where the ball is shown, by host time (both sides).
+	if mgr.state == "play":
+		var bp := mgr.ball.global_position
+		ball_log.append([snappedf(float(net.host_time()), 0.001), snappedf(bp.x, 0.01), snappedf(bp.y, 0.01), snappedf(bp.z, 0.01)])
+	for id in ns.cars:
+		var c := ns.car_of(id)
+		if c == null or not c.net_puppet:
+			continue
+		var p := c.global_position
+		if last_pos.has(id) and mgr.state == "play":
+			var moved := (p - (last_pos[id] as Vector3)).length()
+			var expect := c.velocity.length() * _delta
+			frames[id] = int(frames.get(id, 0)) + 1
+			if moved > expect * 2.5 + 0.35 and moved < NetSoc.SNAP_DIST:
+				hops[id] = int(hops.get(id, 0)) + 1
+		last_pos[id] = p
+		if role == "host" and mgr.ball.last_touch == c and mgr.state == "play":
+			joiner_touches += 1
+			mgr.ball.last_touch = null
+	return false
+
+
+func _report(ok: bool) -> void:
+	var res := {"role": role, "ok": ok and over_at >= 0.0, "time": t, "go": go_seen}
+	if mgr:
+		res["score"] = [mgr.score[0], mgr.score[1]]
+		res["goals"] = mgr.goals_log.size()
+		res["state"] = mgr.state
+		res["frozen_ball_joiner"] = mgr.ball.freeze if role != "host" else null
+	if ns:
+		res["me"] = ns.my_id
+		res["snaps_in"] = ns.snaps_in
+		res["ball_snaps_in"] = ns.ball_snaps_in
+		res["events_in"] = ns.events_in
+		var puppets := {}
+		for id in ns.cars:
+			var c := ns.car_of(id)
+			if c and c.net_puppet:
+				puppets[str(id)] = {"hops": int(hops.get(id, 0)), "frames": int(frames.get(id, 0)), "ai": c.get_node_or_null("SocAI") != null}
+		res["puppets"] = puppets
+	res["joiner_touches"] = joiner_touches
+	res["ball_log"] = ball_log
+	print("NET RESULT ", JSON.stringify({"role": role, "ok": res.ok, "score": res.get("score"), "goals": res.get("goals")}))
+	if out != "":
+		var f := FileAccess.open(out, FileAccess.WRITE)
+		f.store_string(JSON.stringify(res))
+		f.close()

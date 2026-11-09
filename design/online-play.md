@@ -151,6 +151,27 @@ so far; the lobby's MODE row says the others are coming.)
   FINAL_WAIT s). Host: Rematch or Lobby; pause is a small menu (Resume,
   Reset the car, Leave) and the game goes on.
 
+## Wheel-Ball online (Nov 8, part 1 of 3: 1v1)
+
+- MODE "WHEELBALL" in the lobby (`Net.settings`: mode "soccar", wb_arena);
+  Wheel-Ball > Online opens it there. Part 1: exactly two players, the first
+  to join Blue, the second Orange (the roster's "team"). Nothing is saved.
+- `scripts/net/net_soc.gd` (NetSoc, added by SocManager): each computer
+  drives its own car and sends it every physics tick (with the rig's dodge,
+  supersonic, carry and static charge, and its boost); the other's car is a
+  puppet (no AI, rig quiet) shown DELAY (0.035 s) behind. The HOST runs the
+  ball, the clock and the score: its snapshots carry the ball (BALL_ID 99:
+  where, velocity, spin, carrier, last touch, the clock, zero ball,
+  overtime, frozen). The joiner's ball is frozen and follows the host's,
+  run forward along its motion to now (BALL_DELAY 0). The host's events:
+  "kickoff" (GO at a host time, the score), "goal" (team, points, scorer,
+  score), "time_up", "overtime", "over"; the joiner's SocManager plays them
+  (net_kickoff, net_goal...) and never decides any itself. Start: everyone
+  "ready", then the host's first kickoff. Someone leaving a 1v1 ends it.
+- Not yet (parts 2 and 3): teams up to 3v3 with the team screen and computer
+  players; tackles and demolitions online (off for now); a joiner's static
+  charge carry and pass (the host's ball knows it, the joiner's car doesn't).
+
 ## Tests
 
 - `tools/tests/net_race_test.sh`: a host and joiners (copies of the game on
@@ -187,7 +208,14 @@ so far; the lobby's MODE row says the others are coming.)
   RUN_SECONDS=40 JOINERS=1`); each copy drives about and banks combos; every
   copy must start and end together, agree on every score and the order, and
   see the others' cars as smooth ghosts. Passed with 2 and 3 players.
-- `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing, BattlesVille, Hang-Out).
+- `tools/tests/net_soc_test.sh` (Nov 8): an online Wheel-Ball 1v1
+  (`ARENA=trinity_stadium`). Both drive at the ball; the host shoots it into
+  Orange's goal twice, then cuts the clock. Both must start together and
+  agree on the score and goals; the puppets must be smooth with no AI; the
+  joiner's car must touch the host's ball; and the joiner's ball must stay
+  near the host's at the same moment. Passed Nov 8: median 0.19 m, 95%
+  0.70 m apart (0.10 / 0.59 m with `NET_LAG_MS=20 NET_JITTER_MS=10`).
+- `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing, BattlesVille, Hang-Out, Wheel-Ball).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
 
@@ -196,7 +224,7 @@ so far; the lobby's MODE row says the others are coming.)
 - Steam (lobbies, invites, relay servers for play outside the house): needs
   the Steamworks app and the GodotSteam add-on. Swap `host()`/`join()` for
   Steam's and keep the rest.
-- WheelBall online.
+- WheelBall online: teams (part 2), tackles and demolitions (part 3).
 - Split screen plus online on one computer (one player per computer for now).
 - Lag compensation for far-away players: fine on a LAN; over the internet,
   contact between cars will want prediction.

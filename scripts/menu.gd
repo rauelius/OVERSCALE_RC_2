@@ -358,6 +358,12 @@ func _sub(which: String, main_index: int) -> void:
 			# (Nov 8, Rauel) Matches are 1-4 players (split screen): the join
 			# screen first, then each player's driver, the arena, the teams.
 			_add("Matches", func(): _go_drivers("soccar"), _col)
+			# Online (Nov 8): the lobby, hosting a Wheel-Ball match.
+			_add("Online", func():
+				Net.next_mode = "soccar"
+				RaceSetup.mode = "online"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"music":
 			_sub_title.text = "MUSIC LOUNGE"
 			# (Nov 5, Rauel) Track Select: one song at a time, as before.

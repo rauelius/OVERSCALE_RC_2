@@ -44,7 +44,7 @@ var role := Role.NONE
 var players := {}
 ## What the host picked: the mode ("racing" or, Nov 7, "battle"), the
 ## track, the AI racers, and for BattlesVille the arena and computer cars.
-var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2, "park": "airport"}
+var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2, "park": "airport", "wb_arena": "trinity_stadium"}
 ## The mode a game hosted from here starts on (the menu's Online in Racing
 ## or BattlesVille sets it).
 var next_mode := "racing"
@@ -108,6 +108,11 @@ func battling() -> bool:
 ## (Nov 8) An online Basher Park Hang-Out is on (scripts/net/net_hang.gd).
 func hanging() -> bool:
 	return racing() and str(settings.get("mode", "racing")) == "basher"
+
+
+## (Nov 8) An online Wheel-Ball match is on (scripts/net/net_soc.gd).
+func wheeling() -> bool:
+	return racing() and str(settings.get("mode", "racing")) == "soccar"
 
 
 func my_id() -> int:
@@ -386,7 +391,7 @@ func broadcast_targets() -> Array:
 
 func _game_info() -> Dictionary:
 	return {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
-		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else (str(settings.park) if str(settings.get("mode", "")) == "basher" else str(settings.track)),
+		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else (str(settings.park) if str(settings.get("mode", "")) == "basher" else (str(settings.get("wb_arena", "")) if str(settings.get("mode", "")) == "soccar" else str(settings.track))),
 		"mode": str(settings.get("mode", "racing")), "players": players.size(),
 		"max": MAX_PLAYERS, "port": PORT, "racing": in_race}
 
@@ -489,7 +494,12 @@ func start_race() -> void:
 	if not is_host():
 		return
 	var m := str(settings.get("mode", ""))
-	roster = _make_battle_roster() if m == "battle" else (_make_battle_roster(0) if m == "basher" else _make_roster())
+	roster = _make_battle_roster() if m == "battle" else (_make_battle_roster(0) if m == "basher" or m == "soccar" else _make_roster())
+	if m == "soccar":
+		# (Nov 8, part 1) Wheel-Ball: the players in the order they joined,
+		# blue, orange, blue... (the team screen comes in part 2).
+		for i in roster.size():
+			roster[i]["team"] = i % 2
 	settings.seed = randi()   # (Nov 8: the arena hazards' dice, the same everywhere)
 	in_race = true
 	_to_players("_start", [roster, settings])
@@ -521,6 +531,18 @@ func _load_track() -> void:
 		# StuntHang play it with the others (scripts/net/net_hang.gd).
 		RaceSetup.mode = "basher_hangout"
 		get_tree().change_scene_to_file.call_deferred(str(park_info(str(settings.park)).get("scene", "res://scenes/basher/airport.tscn")))
+		return
+	if str(settings.get("mode", "")) == "soccar":
+		# (Nov 8) Wheel-Ball: the arena; its SocManager plays the match with
+		# the others (scripts/net/net_soc.gd).
+		RaceSetup.mode = "soccar_online"
+		# (Loaded, not named: the autoload compiles before the game scripts.)
+		var sm: Script = load("res://scripts/soccar/soc_manager.gd")
+		sm.set("practice", false)
+		sm.set("lineup", {})
+		sm.set("human_teams", [])
+		load("res://scripts/story/soc_story.gd").set("active", false)
+		get_tree().change_scene_to_file.call_deferred(str(wb_arena_info(str(settings.get("wb_arena", ""))).get("scene", "res://scenes/soccar/trinity.tscn")))
 		return
 	RaceSetup.mode = "race"
 	var t := TrackCatalog.find(str(settings.track))
@@ -564,6 +586,24 @@ static func basher_parks() -> Array:
 		if Edition.level_allowed("basher", str(p.id)):
 			out.append(p)
 	return out
+
+
+## (Nov 8) Wheel-Ball's arenas for an online match (the Demo: its own).
+## Each: {id, name, scene}.
+static func wb_arenas() -> Array:
+	var out: Array = []
+	for a in load("res://scripts/soccar/soccar_select.gd").get("ARENAS"):
+		var id := str(load("res://scripts/soccar/soc_manager.gd").call("arena_id_of", str(a[0])))
+		if Edition.level_allowed("soccar", id):
+			out.append({"id": id, "name": str(a[0]), "scene": str(a[1])})
+	return out
+
+
+static func wb_arena_info(id: String) -> Dictionary:
+	for a in wb_arenas():
+		if str(a.id) == id:
+			return a
+	return {}
 
 
 static func park_info(id: String) -> Dictionary:
