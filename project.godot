@@ -27,6 +27,7 @@ Music="*res://scripts/music.gd"
 Settings="*res://scripts/settings.gd"
 Players="*res://scripts/players.gd"
 Net="*res://scripts/net/net.gd"
+SurfaceFix="*res://scripts/surface_fix.gd"
 
 [display]
 

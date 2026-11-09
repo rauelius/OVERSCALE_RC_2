@@ -96,7 +96,9 @@ func _deck(g0: Node) -> void:
 	_floor("DeckN", Rect2(X0, Z0, X1 - X0, t.position.y - Z0), 0.0, deck_mat, g, "asphalt")
 	_floor("DeckW", Rect2(X0, t.position.y, t.position.x - X0, t.size.y), 0.0, deck_mat, g, "asphalt")
 	_floor("DeckE", Rect2(t.end.x, t.position.y, X1 - t.end.x, t.size.y), 0.0, deck_mat, g, "asphalt")
-	_floor("Rim", Rect2(-45, t.end.y, 90, 4), 0.0, deck_mat, g, "asphalt")
+	# (Nov 9, flashing) The rim stops at the wall face down to the lower
+	# roof (RimFace, 0.6 deep) instead of sharing its faces.
+	_floor("Rim", Rect2(-45, t.end.y, 90, 3.4), 0.0, deck_mat, g, "asphalt")
 	# The flank corners south of the rim stay up at deck level.
 	_floor("DeckSW", Rect2(X0, t.end.y, 30, Z1 - t.end.y), 0.0, deck_mat, g, "asphalt")
 	_floor("DeckSE", Rect2(45, t.end.y, 30, Z1 - t.end.y), 0.0, deck_mat, g, "asphalt")
@@ -363,7 +365,7 @@ func _hvac(g0: Node) -> void:
 			lv.append(Transform3D(Basis.from_scale(Vector3(s.x * 0.8, 0.08, 0.08)), c + Vector3(0, 0.4 + k * 0.5, s.z * 0.5 + 0.05)))
 		_scatter("Louvres", _box(Vector3.ONE), grille, lv, [], g, false)
 	# A sloped launch onto the small unit (from the south).
-	_kicker("HVACKicker", Vector3(-16, 0, -10.5), 0.0, 8.0, 6.0, 4.0, _tex_mat(Color(0.55, 0.55, 0.52), "stone", 0.2), g, 0.0, "metal")
+	_kicker("HVACKicker", Vector3(-16, 0, -10.5), 0.0, 8.0, 5.96, 4.0, _tex_mat(Color(0.55, 0.55, 0.52), "stone", 0.2), g, 0.0, "metal")
 	# Steam pipes along the big unit, bursting now and then.
 	var pipe := _mat(Color(0.55, 0.38, 0.25), 0.6, 0.6)
 	_tube("SteamPipe", [Vector3(-6, 0.5, -26.2), Vector3(6, 0.5, -26.2), Vector3(8, 0.5, -24)], 0.35, pipe, g)
@@ -521,8 +523,20 @@ func _below(g0: Node) -> void:
 	var h := -ground
 	# The mall's walls going down to the parking lot, a dark window band.
 	for s: float in [-1.0, 1.0]:
-		_own(_mi("FacadeX", _box(Vector3(0.6, h, Z1 - Z0 + 2)), wall, Transform3D(Basis.IDENTITY, Vector3(s * (X1 + 1.1), ground * 0.5, 0))), g)
-		_own(_mi("FacadeZ", _box(Vector3(X1 - X0 + 2.8, h, 0.6)), wall, Transform3D(Basis.IDENTITY, Vector3(0, ground * 0.5, s * (Z1 + 1.1)))), g)
+		# (Nov 9) The side walls stop inside the end walls (their corners
+		# flashed where the two shared a face).
+		_own(_mi("FacadeX", _box(Vector3(0.6, h, Z1 - Z0 + 1.6)), wall, Transform3D(Basis.IDENTITY, Vector3(s * (X1 + 1.1), ground * 0.5, 0))), g)
+		if s < 0.0:
+			_own(_mi("FacadeZ", _box(Vector3(X1 - X0 + 2.8, h, 0.6)), wall, Transform3D(Basis.IDENTITY, Vector3(0, ground * 0.5, s * (Z1 + 1.1)))), g)
+		else:
+			# (Nov 9, Rauel drove "through a wall and off the field") Along the
+			# lower roof the south wall stops at the lower roof's level: up to
+			# the deck it showed as a wall (with nothing solid) past the
+			# parapet and the broken gap.
+			for r: Vector2 in [Vector2(X0 - 1.4, -45.0), Vector2(45.0, X1 + 1.4)]:
+				_own(_mi("FacadeZ", _box(Vector3(r.y - r.x, h, 0.6)), wall, Transform3D(Basis.IDENTITY, Vector3((r.x + r.y) * 0.5, ground * 0.5, Z1 + 1.1))), g)
+			var lh := TERRACE_Y - ground
+			_own(_mi("FacadeZLow", _box(Vector3(90.0, lh, 0.6)), wall, Transform3D(Basis.IDENTITY, Vector3(0, ground + lh * 0.5, Z1 + 1.1))), g)
 		_own(_mi("BandX", _box(Vector3(0.7, 3.0, Z1 - Z0)), band, Transform3D(Basis.IDENTITY, Vector3(s * (X1 + 1.1), -8.0, 0))), g)
 		_own(_mi("BandZ", _box(Vector3(X1 - X0 + 2, 3.0, 0.7)), band, Transform3D(Basis.IDENTITY, Vector3(0, -8.0, s * (Z1 + 1.1)))), g)
 	_own(_mi("Lot", _box(Vector3(900, 0.5, 900)), _tex_mat(Color(0.3, 0.3, 0.31), "asphalt", 0.03), Transform3D(Basis.IDENTITY, Vector3(0, ground - 0.25, 0))), g)

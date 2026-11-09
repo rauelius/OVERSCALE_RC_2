@@ -93,7 +93,9 @@ func _deck(g0: Node) -> void:
 	_floor_holes("DeckN", Rect2(X0, Z0, X1 - X0, t.position.y - Z0), holes, 0.0, deck_mat, g)
 	_floor("DeckW", Rect2(X0, t.position.y, t.position.x - X0, t.size.y), 0.0, deck_mat, g, "asphalt")
 	_floor("DeckE", Rect2(t.end.x, t.position.y, X1 - t.end.x, t.size.y), 0.0, deck_mat, g, "asphalt")
-	_floor("Rim", Rect2(-45, t.end.y, 90, 4), 0.0, deck_mat, g, "asphalt")
+	# (Nov 9, flashing) The rim stops at the wall face down to the lower
+	# roof (RimFace, 0.6 deep) instead of sharing its faces.
+	_floor("Rim", Rect2(-45, t.end.y, 90, 3.4), 0.0, deck_mat, g, "asphalt")
 	_floor("DeckSW", Rect2(X0, t.end.y, 30, Z1 - t.end.y), 0.0, deck_mat, g, "asphalt")
 	_floor("DeckSE", Rect2(45, t.end.y, 30, Z1 - t.end.y), 0.0, deck_mat, g, "asphalt")
 	# Stains and patches (not over the holes: they'd float).
@@ -314,7 +316,9 @@ func _terrace(g0: Node) -> void:
 	var g := _group("SouthRamp", g0)
 	var z0 := TRENCH.end.y + 4.0
 	var w := Z1 - z0
-	_floor_holes("LowerRoof", Rect2(-45, z0, 90, w), [DOCK_HOLE], TERRACE_Y, deck_mat, g)
+	# (Nov 9, Rauel: a speckled wall) The hole takes in the dock house's side
+	# walls too, so the roof's edge no longer shares their inner faces.
+	_floor_holes("LowerRoof", Rect2(-45, z0, 90, w), [DOCK_HOLE.grow_individual(1.5, 0.0, 1.5, 0.0)], TERRACE_Y, deck_mat, g)
 	_kicker("RampW", Vector3(-30, TERRACE_Y, z0 + w * 0.5), PI * 0.5, 15.0, w, -TERRACE_Y, deck_mat, g, 0.0, "asphalt")
 	_kicker("RampE", Vector3(30, TERRACE_Y, z0 + w * 0.5), -PI * 0.5, 15.0, w, -TERRACE_Y, deck_mat, g, 0.0, "asphalt")
 	_solid_box("RimFace", Vector3(90, -TERRACE_Y, 0.6), Transform3D(Basis.IDENTITY, Vector3(0, TERRACE_Y * 0.5, z0 - 0.3)), concrete, g, "concrete")
@@ -333,7 +337,7 @@ func _dock(g0: Node) -> void:
 	# The dock house: side walls, a roof, the lintel over the shutter.
 	for x: float in [hx0 + 0.75, hx1 - 0.75]:
 		_solid_box("DockWall", Vector3(1.5, top - y + 3.0, 8.0), Transform3D(Basis.IDENTITY, Vector3(x, (top + y - 3.0) * 0.5, 46.0)), wall, g, "concrete")
-	_solid_box("DockRoof", Vector3(hx1 - hx0, 0.6, 8.6), Transform3D(Basis.IDENTITY, Vector3((hx0 + hx1) * 0.5, top, 46.0)), wall, g, "concrete")
+	_solid_box("DockRoof", Vector3(hx1 - hx0 + 0.1, 0.6, 8.6), Transform3D(Basis.IDENTITY, Vector3((hx0 + hx1) * 0.5, top, 46.0)), wall, g, "concrete")
 	# (Nov 7, Rauel got stuck: the house's back was open under its roof, so a
 	# car off the upper roof's edge dropped into the hole behind the shutter
 	# and the mall gate kept it there.) Its back wall, the roof edge up.
@@ -353,12 +357,12 @@ func _dock(g0: Node) -> void:
 	var cz1 := DOCK_HOLE.position.y
 	_kicker("ServiceCorridor", Vector3(CORRIDOR_X, CON_Y, cz0), PI, cz1 - cz0, DOCK_HOLE.size.x, (y - 3.0) - CON_Y, tile, g, 0.0, "concrete")
 	for x: float in [CORRIDOR_X - DOCK_HOLE.size.x * 0.5 - 0.2, CORRIDOR_X + DOCK_HOLE.size.x * 0.5 + 0.2]:
-		_solid_box("CorridorWall", Vector3(0.4, 7.0, cz1 - cz0), Transform3D(Basis.IDENTITY, Vector3(x, CON_Y + 3.5, (cz0 + cz1) * 0.5)), wall, g, "concrete")
+		_solid_box("CorridorWall", Vector3(0.4, 7.0, cz1 - cz0 - 0.02), Transform3D(Basis.IDENTITY, Vector3(x, CON_Y + 3.5, (cz0 + cz1 - 0.02) * 0.5)), wall, g, "concrete")
 	for z in [10.0, 22.0, 34.0]:
 		_light("CorridorLight", Vector3(CORRIDOR_X, -3.0, z), Color(1.0, 0.85, 0.6), 1.6, 14.0, g)
 	_light("DockLight", Vector3(CORRIDOR_X, 0.5, 46.0), Color(1.0, 0.85, 0.6), 1.4, 10.0, g)
 	# The gate into the mall: up when the shutter goes.
-	var gate := _solid_box("DockGate", Vector3(DOCK_HOLE.size.x, 7.0, 0.4), Transform3D(Basis.IDENTITY, Vector3(CORRIDOR_X, CON_Y + 3.5, cz0 + 0.3)), steel, g, "metal")
+	var gate := _solid_box("DockGate", Vector3(DOCK_HOLE.size.x - 0.04, 7.0, 0.4), Transform3D(Basis.IDENTITY, Vector3(CORRIDOR_X, CON_Y + 3.5, cz0 + 0.3)), steel, g, "metal")
 	gate.add_to_group("tour_dock_gate", true)
 	# The dock yard: dumpsters, pallets, box stacks, a vending machine, a
 	# junction box, barriers, cones.
@@ -440,7 +444,7 @@ func _hvac(g0: Node) -> void:
 		sb.add_child(_mi("Fan", _cyl(minf(s.x, s.z) * 0.3, 0.1, -1.0, 20), grille, Transform3D(Basis.IDENTITY, Vector3(0, s.y + 0.06, 0))))
 		for k in int(s.y / 0.5):
 			sb.add_child(_mi("Louvre", _box(Vector3(s.x * 0.8, 0.08, 0.08)), grille, Transform3D(Basis.IDENTITY, Vector3(0, 0.4 + k * 0.5, s.z * 0.5 + 0.05))))
-	_kicker("HVACKicker", Vector3(-16, 0, -10.5), 0.0, 8.0, 6.0, 4.0, _tex_mat(Color(0.55, 0.55, 0.52), "stone", 0.2), g, 0.0, "metal")
+	_kicker("HVACKicker", Vector3(-16, 0, -10.5), 0.0, 8.0, 5.96, 4.0, _tex_mat(Color(0.55, 0.55, 0.52), "stone", 0.2), g, 0.0, "metal")
 	var pipe := _mat(Color(0.55, 0.38, 0.25), 0.6, 0.6)
 	_tube("SteamPipe", [Vector3(-6, 0.5, -26.2), Vector3(6, 0.5, -26.2), Vector3(8, 0.5, -24)], 0.35, pipe, g)
 	_hazard("Steam", "damage", Vector3(0, 1.5, -25.0), Vector3(5.5, 1.5, 1.2), g, {"dps": 14.0, "pulse_on": 1.4, "pulse_off": 3.2, "fx": "steam"})
@@ -539,14 +543,12 @@ func _mall(g0: Node) -> void:
 	_solid_box("ConcourseSW", Vector3(sx1 - c.position.x, -2.0 - CON_Y, 0.8), Transform3D(Basis.IDENTITY, Vector3((sx1 + c.position.x) * 0.5, (CON_Y - 2.0) * 0.5, c.end.y + 0.4)), wall, g, "concrete")
 	for s: float in [-1.0, 1.0]:
 		var x := s * c.end.x
-		# The atrium down below: its floor, its end walls, the face under
-		# the concourse's edge.
+		# The atrium down below: its floor and its end walls.
 		var ax0 := minf(x, s * 75.0)
 		var ax1 := maxf(x, s * 75.0)
 		_floor("AtriumFloor", Rect2(ax0, c.position.y, ax1 - ax0, c.size.y), ATRIUM_Y, tile, g, "concrete")
 		for z: float in [c.position.y - 0.4, c.end.y + 0.4]:
 			_solid_box("AtriumEnd", Vector3(ax1 - ax0, -2.0 - ATRIUM_Y, 0.8), Transform3D(Basis.IDENTITY, Vector3((ax0 + ax1) * 0.5, (ATRIUM_Y - 2.0) * 0.5, z)), wall, g, "concrete")
-		_solid_box("ConcourseEdge", Vector3(0.8, CON_Y - 2.0 - ATRIUM_Y, c.size.y), Transform3D(Basis.IDENTITY, Vector3(x + s * 0.4, (CON_Y - 2.0 + ATRIUM_Y) * 0.5, c.get_center().y)), wall, g, "concrete")
 		# The glass barrier and its rail (solid: nobody goes over).
 		var glass := _mat(Color(0.7, 0.85, 0.95, 0.22), 0.05, 0.2)
 		_solid_box("GlassBarrier", Vector3(0.3, 2.6, c.size.y), Transform3D(Basis.IDENTITY, Vector3(x, CON_Y + 1.3, c.get_center().y)), glass, g, "glass")
