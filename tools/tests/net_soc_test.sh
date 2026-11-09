@@ -77,6 +77,11 @@ for s in js:
 for s in [h] + js:
     if [x[2] for x in s.get("lineup", [])].count("me") != 1:
         print("<-- %s doesn't drive exactly one car" % s["role"]); bad += 1
+for s in [h] + js:
+    kb = s.get("kick_bad", [])
+    print("%s: %d kickoffs checked, %d cars off their spot%s (victory-roll frames %d)" % (s["role"], s.get("kick_checks", 0), len(kb), (": %s" % kb[:6]) if kb else "", s.get("rolls", 0)))
+    if kb:
+        print("<-- cars not in the kickoff formation"); bad += 1
 if (h.get("score") or [0, 0])[0] < 2:
     print("<-- Blue should have the host's two shots"); bad += 1
 if j.get("ball_snaps_in", 0) < 200:

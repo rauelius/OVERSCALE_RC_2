@@ -11,6 +11,8 @@ extends SceneTree
 ## where it was, by host time, for the shell script to compare). The host
 ## counts the joiner's car touching the ball.
 
+const SF := preload("res://scripts/soccar/soc_field.gd")
+
 var net: Node
 var role := ""
 var started := false
@@ -31,6 +33,13 @@ var hops := {}
 var frames := {}
 var joiner_touches := 0
 var _team_asked := false
+## (Nov 9, Rauel: after a goal, cars not in the kickoff formation, his car
+## in the goal) Each kickoff, 0.4 s into the countdown: every car on this
+## screen at one of its team's kickoff spots?
+var rolls := 0
+var kick_checks := 0
+var kick_bad: Array = []
+var _cd_t := -1.0
 var _full_t := -1.0
 
 
@@ -84,25 +93,43 @@ func _process(delta: float) -> bool:
 		return false
 	if mgr.net == null:
 		return false
+	if ns == null and role == "host":
+		mgr.ball.touched.connect(func(c):
+			if c is RCCar and (c as RCCar).net_puppet and mgr.state == "play":
+				joiner_touches += 1)
 	ns = mgr.net
 	if mgr.state == "play":
 		play_t += delta
 		# Drive at the ball.
 		var c: RCCar = mgr.human
-		c.bot = true   # (reads bot_input)
 		var to := mgr.ball.global_position - c.global_position
 		var fwd := -c.global_basis.z
 		var side := fwd.cross(to.normalized()).y
-		c.bot_input = {"accelerate": 1.0, "steer_left": clampf(side * 3.0, 0.0, 1.0), "steer_right": clampf(-side * 3.0, 0.0, 1.0)}
+		_drive(clampf(side * 3.0, 0.0, 1.0), clampf(-side * 3.0, 0.0, 1.0))
 		if role == "host":
 			# Two shots into Orange's goal, then the clock nearly out.
 			if shots < 2 and play_t > 6.0 + shots * 0.5:
 				shots += 1
 				play_t = 0.0
 				mgr.ball.reset_to(Vector3(40, 3, 0), Vector3(35, 0, 0))
+				# (Credited to a player: the first shot the host's, the
+				# second a joiner's, so each gets a victory roll.)
+				for id in ns.cars:
+					var sc := ns.car_of(id)
+					if sc and (sc == mgr.human if shots == 1 else (sc.net_puppet and sc.get_node_or_null("SocAI") == null and not ns.bots.has(id))):
+						mgr.ball.last_touch = sc
+						break
 			elif shots >= 2 and not clock_cut and play_t > 6.0:
 				clock_cut = true
 				mgr.time_left = 2.0
+	if mgr.state == "goal" and mgr.victory_car == mgr.human:
+		# The victory roll: into the goal Blue scores in (Rauel's car ended
+		# up there at the next kickoff).
+		var vc: RCCar = mgr.human
+		var to2 := Vector3(70, 0, 0) - vc.global_position
+		var side2 := (-vc.global_basis.z).cross(to2.normalized()).y
+		_drive(clampf(side2 * 3.0, 0.0, 1.0), clampf(-side2 * 3.0, 0.0, 1.0))
+		rolls += 1
 	if mgr.state == "over" and over_at < 0.0:
 		over_at = t
 		print("NET over at %.1f s: %s" % [t, mgr.score])
@@ -112,9 +139,46 @@ func _process(delta: float) -> bool:
 	return false
 
 
+## A player's buttons, as a controller would press them (not bot_input):
+## the throttle stays down all the time, kickoff countdowns too.
+func _drive(left: float, right: float) -> void:
+	Input.action_press("accelerate", 1.0)
+	if left > 0.0:
+		Input.action_press("steer_left", left)
+	else:
+		Input.action_release("steer_left")
+	if right > 0.0:
+		Input.action_press("steer_right", right)
+	else:
+		Input.action_release("steer_right")
+
+
 func _physics_process(_delta: float) -> bool:
 	if mgr == null or ns == null:
 		return false
+	if mgr.state == "countdown" and mgr._t < 100.0:
+		if _cd_t < 0.0:
+			_cd_t = 0.0
+		_cd_t += _delta
+		if _cd_t >= 0.4 and _cd_t - _delta < 0.4:
+			kick_checks += 1
+			for c in mgr.cars:
+				var best := 999.0
+				for l in SF.lanes(int(mgr.teams[c])):
+					var d := Vector2(c.global_position.x - l.x, c.global_position.z - l.z).length()
+					best = minf(best, d)
+				if best > 1.5:
+					kick_bad.append([kick_checks, str(c.driver_id), "me" if c == mgr.human else ("puppet" if c.net_puppet else "ai"), snappedf(best, 0.1), snappedf(c.global_position.x, 0.1), snappedf(c.global_position.z, 0.1)])
+	else:
+		if _cd_t >= 0.0 and mgr.state == "play":
+			# And again at GO.
+			for c in mgr.cars:
+				var best := 999.0
+				for l in SF.lanes(int(mgr.teams[c])):
+					best = minf(best, Vector2(c.global_position.x - l.x, c.global_position.z - l.z).length())
+				if best > 1.5:
+					kick_bad.append(["GO %d" % kick_checks, str(c.driver_id), "me" if c == mgr.human else ("puppet" if c.net_puppet else "ai"), snappedf(best, 0.1), snappedf(c.global_position.x, 0.1), snappedf(c.global_position.z, 0.1)])
+		_cd_t = -1.0
 	if go_seen < 0.0 and mgr.state == "play":
 		go_seen = float(net.host_time())
 		print("NET go at %.2f" % go_seen)
@@ -134,9 +198,6 @@ func _physics_process(_delta: float) -> bool:
 			if moved > expect * 2.5 + 0.35 and moved < NetSoc.SNAP_DIST:
 				hops[id] = int(hops.get(id, 0)) + 1
 		last_pos[id] = p
-		if role == "host" and mgr.ball.last_touch == c and mgr.state == "play":
-			joiner_touches += 1
-			mgr.ball.last_touch = null
 	return false
 
 
@@ -145,6 +206,7 @@ func _report(ok: bool) -> void:
 	if mgr:
 		res["score"] = [mgr.score[0], mgr.score[1]]
 		res["goals"] = mgr.goals_log.size()
+		res["goals_log"] = mgr.goals_log
 		res["state"] = mgr.state
 		res["kickoff_late"] = mgr.kickoff_late
 		res["frozen_ball_joiner"] = mgr.ball.freeze if role != "host" else null
@@ -164,6 +226,9 @@ func _report(ok: bool) -> void:
 				puppets[str(id)] = {"hops": int(hops.get(id, 0)), "frames": int(frames.get(id, 0)), "ai": c.get_node_or_null("SocAI") != null}
 		res["puppets"] = puppets
 	res["joiner_touches"] = joiner_touches
+	res["kick_checks"] = kick_checks
+	res["rolls"] = rolls
+	res["kick_bad"] = kick_bad
 	res["ball_log"] = ball_log
 	print("NET RESULT ", JSON.stringify({"role": role, "ok": res.ok, "score": res.get("score"), "goals": res.get("goals")}))
 	if out != "":
