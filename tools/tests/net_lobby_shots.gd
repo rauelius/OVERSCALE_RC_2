@@ -63,7 +63,15 @@ func _process(_d: float) -> bool:
 			net.set_options({"mode": "music", "cpus": 1, "song": str(load("res://scripts/net/net_lobby.gd").call("_music_songs")[0])})
 		215:
 			_shot()
-		220:
+		218:
+			# (Nov 9) The song picker: the Aspirant Cup's list (or the next one), and its box.
+			var lob := current_scene
+			lob.call("_step_song_page", 1)
+		230:
+			current_scene.call("_open_song_box")
+		245:
+			_shot()
+		250:
 			net.leave(false)
 			quit()
 	return false

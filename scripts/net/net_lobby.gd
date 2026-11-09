@@ -28,6 +28,12 @@ var _tracks: Array = []
 ## (Nov 9) Online Music Battle: the songs the host can pick (charted, in this
 ## build, and open in Music Battles on this computer).
 var _songs: Array = []
+## (Nov 9, Rauel: "almost 100 songs... it would take forever") The songs in
+## pages, as the Music Lounge's Track Select has them: each Racing cup, then
+## BattlesVille, Basher Park, Wheel-Ball ([{name, ids}]). SONG LIST picks the
+## page; SONG opens a box of that page's songs (_song_box).
+var _song_pages: Array = []
+var _song_box: Control
 var _focus_key := ""
 
 
@@ -44,6 +50,7 @@ func _ready() -> void:
 	_parks = Net.basher_parks()
 	_wb = Net.wb_arenas()
 	_songs = _music_songs()
+	_song_pages = load("res://scripts/rhythm/rhythm_dev.gd").call("song_pages", _songs)
 	_bg = TextureRect.new()
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -209,6 +216,8 @@ func _link_focus() -> void:
 		var b: Button = buttons[i]
 		b.focus_neighbor_top = b.get_path_to(buttons[posmod(i - 1, buttons.size())])
 		b.focus_neighbor_bottom = b.get_path_to(buttons[posmod(i + 1, buttons.size())])
+	if _song_box:
+		return   # (the song box keeps the focus)
 	var target: Button = buttons[0]
 	for b in buttons:
 		if str(b.get_meta("key", "")) == _focus_key:
@@ -355,7 +364,9 @@ func _build_lobby() -> void:
 			start.disabled = start.disabled or _music_seats() < 2 or _songs.is_empty() or str(Net.settings.get("song", "")) == ""
 		_selector("MODE", str(MODES[_mode][1]), _step_mode, "mode")
 		if music:
-			_selector("SONG", RhythmSession.title(str(Net.settings.get("song", ""))).to_upper() if str(Net.settings.get("song", "")) != "" else "?", _step_song, "song")
+			var sp := _song_page()
+			_selector("SONG LIST", str(_song_pages[sp].name).to_upper() if sp >= 0 else "?", _step_song_page, "song_page")
+			_button("SONG:  %s   ▸" % (RhythmSession.title(str(Net.settings.get("song", ""))).to_upper() if str(Net.settings.get("song", "")) != "" else "?"), _open_song_box, "song")
 			_selector("DIFFICULTY", str(RhythmDifficulty.NAMES.get(str(Net.settings.get("level", "normal")), "Normal")).to_upper(), _step_level, "level")
 			_selector("COMPUTER PLAYERS", str(_music_cpus()), _step_cpus, "cpus")
 		elif wheel:
@@ -568,12 +579,77 @@ func _music_seats() -> int:
 	return Net.players.size() + _music_cpus()
 
 
-func _step_song(dir: int) -> void:
-	if _songs.is_empty():
+## The page the chosen song is on (-1: none).
+func _song_page() -> int:
+	var song := str(Net.settings.get("song", ""))
+	for i in _song_pages.size():
+		if (_song_pages[i].ids as Array).has(song):
+			return i
+	return 0 if not _song_pages.is_empty() else -1
+
+
+## SONG LIST: the next page, and its first song.
+func _step_song_page(dir: int) -> void:
+	if _song_pages.is_empty():
 		return
-	var i := maxi(_songs.find(str(Net.settings.get("song", ""))), 0)
-	_focus_key = "song"
-	Net.set_options({"song": str(_songs[posmod(i + dir, _songs.size())])})
+	var i := posmod(_song_page() + dir, _song_pages.size())
+	_focus_key = "song_page"
+	Net.set_options({"song": str(_song_pages[i].ids[0])})
+
+
+## SONG: a box of this page's songs (title and where it plays); A picks
+## one, B closes it.
+func _open_song_box() -> void:
+	var pg := _song_page()
+	if pg < 0:
+		return
+	_close_song_box()
+	_song_box = Control.new()
+	_song_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_song_box)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.6)
+	_song_box.add_child(dim)
+	var panel := PRUI.panel(_song_box, Rect2(400, 90, 800, 720), PRUI.PANEL, PRUI.ORANGE)
+	var title := PRUI.label(panel, "%s  ·  PICK A SONG" % str(_song_pages[pg].name).to_upper(), 30, "display", PRUI.ORANGE)
+	title.position = Vector2(28, 18)
+	var hint := PRUI.label(panel, "A  pick      B  back      SONG LIST changes the list", 18, "heavy", PRUI.DIM)
+	hint.position = Vector2(30, 670)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(24, 70)
+	scroll.size = Vector2(752, 590)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	panel.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var dev: Script = load("res://scripts/rhythm/rhythm_dev.gd")
+	var current: Button = null
+	for id in _song_pages[pg].ids:
+		var sid := str(id)
+		var b := PRUI.menu_button(list, "%s    ·  %s" % [RhythmSession.title(sid).to_upper(), str(dev.call("_place_name", sid))], 740.0)
+		b.add_theme_font_size_override("font_size", 22)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func():
+			_close_song_box()
+			_focus_key = "song"
+			Net.set_options({"song": sid}))
+		if sid == str(Net.settings.get("song", "")) or current == null:
+			current = b
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.add_menu_sounds(_song_box)
+	if current:
+		current.grab_focus.call_deferred()
+
+
+func _close_song_box() -> void:
+	if _song_box and is_instance_valid(_song_box):
+		_song_box.queue_free()
+	_song_box = null
 
 
 func _step_level(dir: int) -> void:
@@ -677,6 +753,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	if _song_box:
+		# (Nov 9) Back out of the song box, onto SONG.
+		_close_song_box()
+		_focus_key = "song"
+		_refresh()
+		return
 	if _address and _address.has_focus():
 		_link_focus()
 		return

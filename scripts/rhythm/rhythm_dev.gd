@@ -172,30 +172,41 @@ func _build_list() -> void:
 	_page_label.position = Vector2(56, 148)
 	_page_label.size = Vector2(LIST_W, 36)
 	# The pages: the cups in order, then Battlesville, Basher Park, WheelBall.
+	var ids: Array = []
+	for id in RhythmSession.song_ids():
+		# (Oct 18, Rauel: songs not unlocked yet don't show at all; dev runs
+		# list everything.)
+		if RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)) and (RhythmUnlocks.unlocked(str(id)) or RhythmSession.is_dev()):
+			ids.append(id)
+	_pages = song_pages(ids)
+
+
+## `ids` in pages: [{name, ids}], the cups in order, then Battlesville,
+## Basher Park, WheelBall (empty pages left out). (Nov 9: also the online
+## Music Battle lobby's song picker, NetLobby.)
+static func song_pages(ids: Array) -> Array:
 	var by := {}
 	for c in GrandPrix.CUPS:
 		by[str(c.name)] = []
 	for g in ["Battlesville", "Basher Park", "WheelBall"]:
 		by[g] = []
-	for id in RhythmSession.song_ids():
-		# (Oct 18, Rauel: songs not unlocked yet don't show at all; dev runs
-		# list everything.)
-		if not (RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)) and (RhythmUnlocks.unlocked(str(id)) or RhythmSession.is_dev())):
-			continue
-		var g := _group_of(id)
+	for id in ids:
+		var g := _group_of(str(id))
 		if g == "Racing":
-			g = _cup_of(id)
+			g = _cup_of(str(id))
 		elif g == "More":
 			g = str(GrandPrix.CUPS[0].name)   # (the menu song: with the Initiate Cup, Rauel)
-		by[g].append(id)
+		by[g].append(str(id))
 	# (The menu song last on its page.)
 	var first_page: Array = by[str(GrandPrix.CUPS[0].name)]
 	if first_page.has("menu"):
 		first_page.erase("menu")
 		first_page.append("menu")
+	var out: Array = []
 	for g in by:
 		if not (by[g] as Array).is_empty():
-			_pages.append({"name": g, "ids": by[g]})
+			out.append({"name": g, "ids": by[g]})
+	return out
 
 
 ## The cup a racing song's track is in (the Initiate Cup if none).
