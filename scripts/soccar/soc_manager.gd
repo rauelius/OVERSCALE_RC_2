@@ -185,6 +185,17 @@ func _setup() -> void:
 		_split.name = "SocSplit"
 		world.add_child(_split)
 		_split.call("build", cameras, huds)
+		# (The split screen's "P2" goes top left: the boost dial has the
+		# bottom right corner here.)
+		for i in huds.size():
+			for l in huds[i].get_children():
+				if l is Label and (l as Label).text == "P%d" % (i + 1):
+					(l as Label).set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+					(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+					(l as Label).offset_left = 30
+					(l as Label).offset_top = 16
+					(l as Label).offset_right = 200
+					(l as Label).offset_bottom = 80
 	if practice:
 		hud.set_clock(0.0)
 		hud.set_names("PRACTICE  ·  %s" % arena_name.to_upper())
