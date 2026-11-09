@@ -644,8 +644,7 @@ func _physics_process(delta: float) -> void:
 					_start_overtime()
 				else:
 					_kickoff()
-	if net == null:
-		_tick_demos(delta)
+	_tick_demos(delta)
 	for c in cars:
 		_pre_vel[c] = c.velocity
 		var r := rigs.get(c) as SocRig
@@ -687,8 +686,7 @@ func _tick_play(delta: float) -> void:
 				hd.set_clock(time_left, false, zero_ball)
 	_tick_pads()
 	_tick_roles(delta)
-	if net == null:
-		_check_demos()   # (online: later, Rauel's part 3)
+	_check_demos()
 	# A goal: the whole ball over the line, inside the goal (1), or all the
 	# way into a 3-point mouth above it (3).
 	var bp := ball.global_position
@@ -801,13 +799,11 @@ func boosted_recently(c: RCCar) -> bool:
 
 
 func _on_rammed(a: RCCar, b: Node, closing: float) -> void:
-	if net:
-		return   # (online tackles: part 3)
-	if ball == null or ball.carrier == null or state != "play":
+	var carrier := carrier_car()
+	if ball == null or carrier == null or state != "play":
 		return
 	if not (b is RCCar) or not teams.has(b) or not teams.has(a) or int(teams[a]) == int(teams[b]):
 		return
-	var carrier: RCCar = ball.carrier
 	var hitter: RCCar
 	if carrier == b:
 		hitter = a
@@ -815,12 +811,23 @@ func _on_rammed(a: RCCar, b: Node, closing: float) -> void:
 		hitter = b as RCCar
 	else:
 		return
+	if net and hitter.net_puppet:
+		return   # (online: the hitter's own computer decides, Nov 9)
 	try_tackle(hitter, carrier, closing)
+
+
+## Who has the ball (online, a joiner: the host's ball says, NetSoc).
+func carrier_car() -> RCCar:
+	if ball == null:
+		return null
+	if net_client():
+		return net.car_of(net.carrier_id)
+	return ball.carrier
 
 
 ## A hit on the carrier: roll for a fumble. Returns true if it came loose.
 func try_tackle(hitter: RCCar, carrier: RCCar, closing: float) -> bool:
-	if ball == null or ball.carrier != carrier or hitter == carrier:
+	if ball == null or carrier_car() != carrier or hitter == carrier:
 		return false
 	var dir := carrier.global_position - hitter.global_position
 	dir.y = 0.0
@@ -839,8 +846,32 @@ func try_tackle(hitter: RCCar, carrier: RCCar, closing: float) -> bool:
 	var roll := fumble_roll if fumble_roll >= 0.0 else fumble_rng.randf()
 	if roll >= chance:
 		return false
-	fumbles += 1
+	if net_client():
+		# (Online, Nov 9: the host has the ball; it knocks it loose and
+		# tells everyone, "fumble".)
+		net.send("fumble_ask", [net.id_of(carrier), net.id_of(hitter), dir, closing])
+		return true
 	ball.fumble(hitter, dir, closing)
+	if net:
+		net.send("fumble", [net.id_of(carrier), net.id_of(hitter)])
+	_fumble_fx(hitter, carrier)
+	return true
+
+
+## Online, the host: a joiner's car knocked the ball off its carrier.
+func net_fumble_ask(carrier: RCCar, hitter: RCCar, dir: Vector3, closing: float) -> void:
+	if ball == null or carrier == null or hitter == null or ball.carrier != carrier or state != "play":
+		return
+	ball.fumble(hitter, dir, closing)
+	net.send("fumble", [net.id_of(carrier), net.id_of(hitter)])
+	_fumble_fx(hitter, carrier)
+
+
+## A fumble: the count, the messages, the bump and the crowd.
+func _fumble_fx(hitter: RCCar, carrier: RCCar) -> void:
+	if hitter == null or carrier == null:
+		return
+	fumbles += 1
 	var by := str(hitter.get_meta("driver_name", ""))
 	var off := str(carrier.get_meta("driver_name", ""))
 	var col := Color(0.45, 0.7, 1.0) if int(teams.get(hitter, 0)) == 0 else Color(1.0, 0.6, 0.25)
@@ -849,7 +880,6 @@ func try_tackle(hitter: RCCar, carrier: RCCar, closing: float) -> bool:
 			hd.message("FUMBLE!" if carrier == hd.car else "TACKLE!", "%s knocks it off %s" % [by, off] if by != "" and off != "" else "", col, 1.3)
 	Weapons.play_at(get_parent(), carrier.global_position, "car_bump", 2.0)
 	_play("crowd_cheer", -6.0)
-	return true
 
 
 func _on_touched(c: RCCar) -> void:
@@ -990,7 +1020,10 @@ func _check_demos() -> void:
 		if not a.visible or not b.visible or not teams.has(b) or teams[a] == teams[b]:
 			continue
 		if can_demolish(a, b, b.global_position - a.global_position, float(contact[2])):
-			_tackle(b, a)
+			if _tackle(b, a) and net:
+				# (Online, Nov 9: the hitter's computer decides; the others
+				# show it, and the victim's computer slows it down.)
+				net.send("car_tackle", [net.id_of(b), net.id_of(a)])
 	_demo_contacts.clear()
 
 
@@ -1035,15 +1068,16 @@ func can_demolish(a: RCCar, b: RCCar, d: Vector3, closing := -1.0) -> bool:
 ## car stays on the field, knocked aside with its doors and hood open,
 ## smoking, slow, and with no powerslide or boost for SocRig.TACKLE_TIME
 ## (see SocRig.tackle). A carrier drops the ball. _demolish is kept, unused.
-func _tackle(victim: RCCar, by: RCCar) -> void:
+func _tackle(victim: RCCar, by: RCCar) -> bool:
 	var rig := rigs.get(victim) as SocRig
-	if rig == null or rig.is_tackled():
-		return
-	if ball and ball.carrier == victim:
+	if rig == null or by == null or rig.is_tackled():
+		return false
+	if ball and ball.carrier == victim and not net_client():
 		var dir := victim.global_position - by.global_position
 		dir.y = 0.0
 		ball.fumble(by, dir.normalized() if dir.length() > 0.01 else -by.global_basis.z, DEMO_CLOSING)
-	rig.tackle()
+	if not victim.net_puppet:
+		rig.tackle()   # (online, another computer's car: its own snapshots open its doors)
 	# Knocked aside and up a little.
 	var push := victim.global_position - by.global_position
 	push.y = 0.0
@@ -1064,6 +1098,13 @@ func _tackle(victim: RCCar, by: RCCar) -> void:
 	if hb:
 		hb.message("TACKLE!", line, Color(1, 0.5, 0.3), 1.4)
 		_face("hit_enemy", hb)
+	return true
+
+
+## Online: another computer's car tackled one (its "car_tackle").
+func net_car_tackle(victim: RCCar, by: RCCar) -> void:
+	if victim and by and state == "play":
+		_tackle(victim, by)
 
 
 func _demolish(victim: RCCar, by: RCCar) -> void:

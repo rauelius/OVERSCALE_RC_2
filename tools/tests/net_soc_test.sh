@@ -22,7 +22,7 @@ PIDS=($!)
 sleep 4
 for i in $(seq 1 $JOINERS); do
   mkdir -p $OUTDIR/home$i
-  HOME=$OUTDIR/home$i NET=join TEAM=${TEAM_OF[$i]:-} DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_soc_test.gd > $OUTDIR/join$i.log 2>&1 &
+  HOME=$OUTDIR/home$i IDX=$i NET=join TEAM=${TEAM_OF[$i]:-} DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_soc_test.gd > $OUTDIR/join$i.log 2>&1 &
   PIDS+=($!)
   sleep 1
 done
@@ -113,6 +113,18 @@ if errs:
         print("<-- the joiner's ball is too far from the host's"); bad += 1
 else:
     print("<-- no ball samples to compare"); bad += 1
+# (Part 3, Nov 9) Contact between the host and the first joiner.
+hp, jp = h.get("p3", {}), j.get("p3", {})
+print("contact (host): %s fumbles=%s tackles=%s" % (hp, h.get("fumbles"), h.get("tackles")))
+print("contact (joiner 1): %s fumbles=%s tackles=%s" % (jp, j.get("fumbles"), j.get("tackles")))
+for ok, what in [(hp.get("gave_joiner") and jp.get("carried"), "the joiner's car didn't carry the host's ball"),
+                 (jp.get("let_go") and hp.get("joiner_flung"), "the joiner's pass didn't reach the host's ball"),
+                 (hp.get("host_fumbled") and jp.get("fumble_seen", 0) >= 1, "the joiner's tackle didn't knock the ball off the host's car"),
+                 (jp.get("demo", 0) >= 1 and hp.get("host_tackled") and jp.get("saw_host_tackled"), "the joiner's supersonic hit didn't tackle the host's car on both screens")]:
+    if not ok and size == 1:
+        print("<-- " + what); bad += 1
+    elif not ok:
+        print("(not checked with computer players on the field, who tackle too: %s)" % what)
 print("NET_SOC_TEST %s" % ("PASS" if bad == 0 else "FAIL (%d)" % bad))
 sys.exit(0 if bad == 0 else 1)
 EOF

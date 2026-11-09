@@ -42,6 +42,15 @@ var kick_bad: Array = []
 var _cd_t := -1.0
 var spots := {}
 var _full_t := -1.0
+## (Part 3, Nov 9) Contact, between the host and the first joiner (IDX=1):
+## the host gives the joiner's car the ball, the joiner passes it on (its
+## powerslide button); the host carries it, the joiner tackles the carrier
+## (the ball comes loose on the host); the joiner's supersonic hit tackles
+## the host's car (its doors open on both screens).
+var p3 := {}
+var _carry_frames := 0
+var _host_carry_frames := 0
+var _drift_held := 0
 
 
 func _initialize() -> void:
@@ -107,6 +116,8 @@ func _process(delta: float) -> bool:
 		var fwd := -c.global_basis.z
 		var side := fwd.cross(to.normalized()).y
 		_drive(clampf(side * 3.0, 0.0, 1.0), clampf(-side * 3.0, 0.0, 1.0))
+		if role == "host" and shots == 0:
+			_host_part3()
 		if role == "host":
 			# Two shots into Orange's goal, then the clock nearly out.
 			if shots < 2 and play_t > 6.0 + shots * 0.5:
@@ -154,9 +165,121 @@ func _drive(left: float, right: float) -> void:
 		Input.action_release("steer_right")
 
 
+## Host (Part 3): the joiner's car gets the ball at 1.5 s, ours at 3.5 s.
+func _host_part3() -> void:
+	var jc := ns.car_of(_first_joiner_id())
+	if jc == null or not jc.net_puppet:
+		return
+	# (Given again if it's knocked loose some other way before the joiner's
+	# turn: both cars drive at the ball, and a poke frees it.)
+	if play_t > 1.5 and play_t < 3.4 and int(ns.events_in.get("fling", 0)) == 0 and mgr.ball.carrier == null:
+		if _give_ball(jc):
+			p3["gave_joiner"] = int(p3.get("gave_joiner", 0)) + 1
+	elif play_t > 3.5 and play_t < 5.8 and int(ns.events_in.get("fumble_ask", 0)) == 0 and mgr.ball.carrier == null:
+		if _give_ball(mgr.human):
+			p3["gave_host"] = int(p3.get("gave_host", 0)) + 1
+
+
+func _first_joiner_id() -> int:
+	var roster: Array = net.roster
+	var best := -1
+	var low := -1
+	for i in roster.size():
+		var peer := int(roster[i].peer)
+		if peer != 1 and peer != 0 and (low < 0 or peer < low):
+			low = peer
+			best = i
+	return best
+
+
+func _host_id() -> int:
+	var roster: Array = net.roster
+	for i in roster.size():
+		if int(roster[i].peer) == 1:
+			return i
+	return -1
+
+
+## (What SocBall._static_pull does on a catch.)
+func _give_ball(c: RCCar) -> bool:
+	var b: SocBall = mgr.ball
+	if b.carrier or not c.visible:
+		return false
+	b.global_position = c.global_transform * SocBall.CARRY
+	b.linear_velocity = c.velocity
+	b.carrier = c
+	(mgr.rigs[c] as SocRig).carrying = true
+	b.last_touch = c
+	return true
+
+
+func _physics_part3() -> void:
+	var me: RCCar = mgr.human
+	var my_rig := mgr.rigs[me] as SocRig
+	if role == "host":
+		var cid := ns.id_of(mgr.ball.carrier)
+		if cid != int(p3.get("_c", -1)):
+			print("NET carrier %d -> %d at %.2f (fumbles %d, tackles %d)" % [int(p3.get("_c", -1)), cid, t, mgr.fumbles, mgr.tackles])
+			p3["_c"] = cid
+		var jid := _first_joiner_id()
+		if p3.has("gave_joiner") and not p3.has("joiner_flung") and int(ns.events_in.get("fling", 0)) > 0 and mgr.ball.carrier != ns.car_of(jid):
+			p3["joiner_flung"] = true
+		if my_rig.is_tackled():
+			p3["host_tackled"] = true
+		if p3.has("gave_host") and mgr.ball.carrier == null and int(ns.events_in.get("fumble_ask", 0)) > 0:
+			p3["host_fumbled"] = true
+		return
+	if OS.get_environment("IDX") != "1" or mgr.state != "play":
+		return
+	# Carrying (the host's ball says so): our charge, then a pass.
+	if _drift_held > 0:
+		_drift_held -= 1
+		if _drift_held == 0:
+			Input.action_release("drift")
+	if ns.carrier_id == ns.my_id:
+		_carry_frames += 1
+		if my_rig.carrying:
+			p3["carried"] = true
+		if _carry_frames == 26 and not p3.has("pressed"):
+			p3["pressed"] = true
+			Input.action_press("drift")
+			_drift_held = 3
+	elif p3.has("pressed") and not p3.has("let_go"):
+		p3["let_go"] = not my_rig.carrying and my_rig.static_left <= 0.0
+	# The host's car carrying: tackle it (a boosted hit, sure to knock it loose).
+	var hid := _host_id()
+	var hc := ns.car_of(hid)
+	if hc and ns.carrier_id == hid:
+		_host_carry_frames += 1
+		if _host_carry_frames == 6 and not p3.has("tackle_asked"):
+			var dir := hc.global_position - me.global_position
+			dir.y = 0.0
+			me.velocity = dir.normalized() * 20.0
+			mgr._boost_ago[me] = 0.0
+			mgr.fumble_roll = 0.0
+			mgr._on_rammed(me, hc, 30.0)
+			mgr.fumble_roll = -1.0
+			p3["tackle_asked"] = true
+	if p3.has("tackle_asked") and int(ns.events_in.get("fumble", 0)) > 0:
+		p3["fumble_seen"] = mgr.fumbles
+	# Then a supersonic hit on the host's car (SocManager._check_demos).
+	if hc and p3.has("fumble_seen") and not p3.has("demo") and ns.carrier_id == -1:
+		var at := hc.global_position
+		at.y = me.global_position.y
+		if at.distance_to(me.global_position) > 0.5:
+			me.global_transform = me.global_transform.looking_at(at, Vector3.UP)
+			me.speed = SocRig.BOOST_BASE
+			mgr._demo_contacts.append([me, hc, 30.0])
+			mgr._check_demos()
+			p3["demo"] = mgr.tackles
+	if hc and (mgr.rigs[hc] as SocRig).is_tackled():
+		p3["saw_host_tackled"] = true
+
+
 func _physics_process(_delta: float) -> bool:
 	if mgr == null or ns == null:
 		return false
+	_physics_part3()
 	if mgr.state == "countdown" and mgr._t < 100.0:
 		if _cd_t < 0.0:
 			_cd_t = 0.0
@@ -242,6 +365,10 @@ func _report(ok: bool) -> void:
 	res["rolls"] = rolls
 	res["kick_bad"] = kick_bad
 	res["ball_log"] = ball_log
+	res["p3"] = p3
+	if mgr:
+		res["fumbles"] = mgr.fumbles
+		res["tackles"] = mgr.tackles
 	print("NET RESULT ", JSON.stringify({"role": role, "ok": res.ok, "score": res.get("score"), "goals": res.get("goals")}))
 	if out != "":
 		var f := FileAccess.open(out, FileAccess.WRITE)

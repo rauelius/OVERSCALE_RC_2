@@ -493,6 +493,8 @@ func fumble(by: RCCar, hit_dir: Vector3, closing: float) -> void:
 
 ## The carrier passes it on (SocRig: the powerslide button).
 func fling(c: RCCar) -> void:
+	if NetSoc.me and NetSoc.me.ball_action("fling", c):
+		return   # (online, a joiner: the host's ball, Nov 9)
 	if carrier != c:
 		return
 	release()
@@ -504,6 +506,8 @@ func fling(c: RCCar) -> void:
 
 ## A sonic boom (SocRig) went off at `car`: the shockwave knocks the ball.
 func shockwave(car: RCCar) -> void:
+	if NetSoc.me and NetSoc.me.ball_action("boom", car):
+		return   # (online, a joiner: the host's ball, Nov 9)
 	if car == carrier:
 		return
 	var kick := shockwave_kick(car, global_position)

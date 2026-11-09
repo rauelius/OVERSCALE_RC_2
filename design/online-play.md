@@ -151,7 +151,7 @@ so far; the lobby's MODE row says the others are coming.)
   FINAL_WAIT s). Host: Rematch or Lobby; pause is a small menu (Resume,
   Reset the car, Leave) and the game goes on.
 
-## Wheel-Ball online (Nov 8, parts 1 and 2 of 3: 1v1, then teams)
+## Wheel-Ball online (Nov 8-9: 1v1, teams, then contact)
 
 - MODE "WHEELBALL" in the lobby (`Net.settings`: mode "soccar", wb_arena,
   wb_size 1-3, wb_skill 0-2); Wheel-Ball > Online opens it there. Up to 6
@@ -176,9 +176,24 @@ so far; the lobby's MODE row says the others are coming.)
   score), "time_up", "overtime", "over"; the joiner's SocManager plays them
   (net_kickoff, net_goal...) and never decides any itself. Start: everyone
   "ready", then the host's first kickoff. Someone leaving a 1v1 ends it.
-- Not yet (part 3): tackles and demolitions online (off for now); a joiner's
-  static charge carry and pass (the host's ball knows it, the joiner's car
-  doesn't).
+- Part 3 (Nov 9): contact. Whoever's computer drives the hitting car
+  decides (a car only bumps into things on the computer that drives it).
+  - Supersonic tackles: SocManager._check_demos as offline, then "car_tackle"
+    (victim, by) to the others; the victim's computer slows it; elsewhere
+    its doors open and smoke from its snapshots (rig bit 8, tackled).
+  - Tackling the ball's carrier: the roll is the hitter's computer's. A
+    joiner sends "fumble_ask" to the host, which knocks the host's ball
+    loose (if that car still has it) and sends "fumble" (the message and the
+    crowd everywhere). The host's own hits send "fumble" straight away.
+  - Carrying: the host's ball decides; its record's carrier tells each
+    joiner (`NetSoc.carrier_id`, `SocManager.carrier_car()`); their own car
+    carries while it says so and loses its charge when it lets go. The host
+    no longer takes a joiner's "carrying" from its snapshots.
+  - A joiner's pass ("fling") and sonic boom ("boom") go to the host's ball
+    (SocBall.fling / shockwave ask `NetSoc.ball_action`); a boom's gust
+    pushes each computer's own cars.
+  - Bumps: a car hitting another computer's car sends "bump" (NetRace's);
+    NetSoc now shoves its own car with it.
 
 ## Tests
 
@@ -227,6 +242,12 @@ so far; the lobby's MODE row says the others are coming.)
   `SIZE=3 JOINERS=2 TEAMS=0,1,1` and `SIZE=2 JOINERS=3 TEAMS=0,1,0,1`; every
   copy must have the same line-up, each team full, the host's computer
   players puppets elsewhere. All passed Nov 9.
+  Part 3: in every run the host hands the first joiner's car the ball, the
+  joiner passes it on (its powerslide button), the host carries it, the
+  joiner hits the carrier (a sure knock-loose), then the joiner's
+  supersonic hit tackles the host's car. Required in a 1v1; with computer
+  players on the field they're only reported (they tackle and poke the ball
+  loose too). Passed Nov 9: 1v1 (twice), 2v2 with 1 player, 3v3 with 4.
 - `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing, BattlesVille, Hang-Out, Wheel-Ball).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
@@ -236,7 +257,6 @@ so far; the lobby's MODE row says the others are coming.)
 - Steam (lobbies, invites, relay servers for play outside the house): needs
   the Steamworks app and the GodotSteam add-on. Swap `host()`/`join()` for
   Steam's and keep the rest.
-- WheelBall online: teams (part 2), tackles and demolitions (part 3).
 - Split screen plus online on one computer (one player per computer for now).
 - Lag compensation for far-away players: fine on a LAN; over the internet,
   contact between cars will want prediction.

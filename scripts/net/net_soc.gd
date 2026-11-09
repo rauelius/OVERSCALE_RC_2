@@ -13,6 +13,14 @@ extends Node
 ## follows the host's, a moment behind and run forward along its own
 ## motion (so it doesn't lag the joiner's car). The start: everyone's arena
 ## loaded, then the host's countdown.
+##
+## (Part 3, Nov 9) Contact: whoever's computer drives the hitting car
+## decides. A supersonic tackle on a car ("car_tackle"): the others show it,
+## the victim's computer slows it. A tackle on the ball's carrier: a
+## joiner asks the host ("fumble_ask"), the host knocks the ball loose and
+## tells everyone ("fumble"). Carrying: the host's ball says who has it
+## (the ball record's carrier); a joiner's pass ("fling") and sonic boom
+## ("boom") go to the host's ball. Bumps shove the other computer's car.
 
 ## Floats per record: a car (id, where, turned, the body's lean, speed,
 ## steer, flags, velocity, the rig's state, static charge, its time left,
@@ -44,6 +52,8 @@ var _tick := 0
 var _ready_peers := {}
 var _started := false
 var _wait_t := -1.0
+## (Part 3) Who has the ball, by the host's ball (-1: nobody).
+var carrier_id := -1
 ## (Tests)
 var snaps_in := 0
 var events_in := {}
@@ -159,6 +169,8 @@ func _car_rec(id: int, c: RCCar) -> PackedFloat32Array:
 			bits |= 2
 		if r.carrying:
 			bits |= 4
+		if r.is_tackled():
+			bits |= 8
 		charge = r.static_charge
 		left = r.static_left
 	return PackedFloat32Array([id, p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w,
@@ -273,9 +285,17 @@ func _move_puppets(delta: float) -> void:
 		var r := c.get_node_or_null("SocRig") as SocRig
 		if r:
 			var bits := int(a[18])
+			# (Part 3) Tackled: the doors open, the smoke, while its computer says.
+			if bits & 8 != 0 and not r.is_tackled():
+				r.tackle()
+			elif bits & 8 == 0 and r.is_tackled():
+				r.call("_end_tackle")
 			r.set("_dodging", bits & 1 != 0)
 			r.set("_supersonic", bits & 2 != 0)
-			r.carrying = bits & 4 != 0
+			# (Part 3) Carrying: the host's ball decides (on the host, its
+			# own; on a joiner, the ball record's carrier).
+			if not is_host():
+				r.carrying = int(id) == carrier_id
 			r.static_charge = a[19]
 			r.static_left = a[20]
 
@@ -318,6 +338,7 @@ func _move_ball() -> void:
 	if jump:
 		ball.reset_physics_interpolation()
 	# Who has it, and who touched it last (the HUD, the goal's scorer).
+	_set_carrier(int(a[10]))
 	var last := car_of(int(a[11]))
 	if last:
 		ball.last_touch = last
@@ -325,10 +346,83 @@ func _move_ball() -> void:
 	manager.net_clock(a[12], a[13] > 0.5, a[14] > 0.5)
 
 
+## A joiner: the host's ball's carrier. Our car: carrying while it says so,
+## and the charge is gone once it lets go (passed, knocked loose).
+func _set_carrier(id: int) -> void:
+	var was := carrier_id
+	carrier_id = id if cars.has(id) else -1
+	var c := car_of(my_id)
+	var r := c.get_node_or_null("SocRig") as SocRig if c else null
+	if r == null:
+		return
+	r.carrying = carrier_id == my_id
+	if was == my_id and carrier_id != my_id:
+		r.lose_charge()
+
+
+## Our car or, on the host, one of its computer players.
+func owns(id: int) -> bool:
+	return id == my_id or (is_host() and bots.has(id))
+
+
+## (Part 3) SocBall: a joiner's car passed the ball (SocRig) or set off a
+## sonic boom: the host's ball does it. Returns true when it went to the host.
+func ball_action(kind: String, c: RCCar) -> bool:
+	var id := id_of(c)
+	if kind == "boom" and owns(id):
+		send("boom", [id])   # (everyone's own cars feel the gust)
+	if is_host():
+		return false
+	if kind == "fling" and id == my_id:
+		send("fling", [id])
+	return true
+
+
+## A sonic boom on another computer: its gust on our own cars (SocRig._boom).
+func _gust(from: RCCar) -> void:
+	for id in cars:
+		var other := car_of(int(id))
+		if other == null or other == from or not owns(int(id)) or not other.visible:
+			continue
+		var to := other.global_position - from.global_position
+		var fade := 1.0 - to.length() / SocRig.GUST_RANGE
+		if fade <= 0.0 or to.length() < 0.01:
+			continue
+		other.external_velocity += (to.normalized() + Vector3.UP * 0.2).normalized() * SocRig.GUST_KICK * fade * fade
+
+
 # ------------------------------------------------------------ events
 func on_event(kind: String, args: Array, from: int) -> void:
 	events_in[kind] = int(events_in.get(kind, 0)) + 1
 	match kind:
+		"bump":
+			# Another computer's car ran into one of ours: the shove.
+			var id := int(args[0])
+			var c := car_of(id)
+			if c and owns(id):
+				var src := car_of(int(args[2]))
+				if src:
+					c._shove_cool[src] = Time.get_ticks_msec() + 250   # (don't shove twice)
+				c.velocity += args[1] as Vector3
+				c.car_bumped.emit(float(args[3]))
+		"car_tackle":
+			manager.net_car_tackle(car_of(int(args[0])), car_of(int(args[1])))
+		"fumble_ask":
+			if is_host():
+				manager.net_fumble_ask(car_of(int(args[0])), car_of(int(args[1])), args[2] as Vector3, float(args[3]))
+		"fumble":
+			if not is_host():
+				manager._fumble_fx(car_of(int(args[1])), car_of(int(args[0])))
+		"fling":
+			var c := car_of(int(args[0]))
+			if is_host() and c and manager.ball:
+				manager.ball.fling(c)
+		"boom":
+			var c := car_of(int(args[0]))
+			if c:
+				if is_host() and manager.ball:
+					manager.ball.shockwave(c)
+				_gust(c)
 		"ready":
 			if is_host():
 				_ready_peers[from] = true
