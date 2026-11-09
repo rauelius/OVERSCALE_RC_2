@@ -138,9 +138,15 @@ func _ready() -> void:
 		PRUI.hint_bar(self, [PRUI.A + ["Take this car"], PRUI.X + ["Paint"], PRUI.B + ["Back"]])
 	else:
 		PRUI.hint_bar(self, [PRUI.A + ["Take this car (if your driver can)"], PRUI.X + ["Paint (your cars)"], ["RS", Color(0.85, 0.85, 0.9), "Turn the car"], PRUI.B + ["Back"]])
-	var at := _pool.find(Garage.selected)
+	# (Nov 9, Rauel) All Cars starts on Amelia's car, not the last one picked.
+	var start := Garage.selected
+	if view == "all":
+		var am := Garage.pool_for(Roster.DRIVERS[maxi(Roster.index_of("amelia"), 0)])
+		if not am.is_empty() and _pool.has(am[0]):
+			start = am[0]
+	var at := maxi(_pool.find(start), 0)
 	_cards[at].grab_focus()
-	_show(Garage.selected)
+	_show(_pool[at])
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track("menu")

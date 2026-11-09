@@ -373,10 +373,12 @@ static func after_loss() -> void:
 
 
 ## Leaves the story for the Wheel-Ball menu.
-static func quit() -> void:
+## (Nov 9, Rauel) `to_main`: "Main menu" goes to the game's main menu, not
+## the mode's.
+static func quit(to_main := false) -> void:
 	active = false
 	SocManager.lineup = {}
 	var mm = load("res://scripts/menu.gd")
-	mm.set("_open_sub", "soccar")
-	mm.set("back_to_sub", true)
+	mm.set("_open_sub", "" if to_main else "soccar")
+	mm.set("back_to_sub", not to_main)
 	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/menu.tscn")

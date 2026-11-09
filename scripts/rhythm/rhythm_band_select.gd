@@ -72,7 +72,7 @@ func _ready() -> void:
 	add_child(grid)
 	for id in _ids:
 		_cards.append(_card(grid, str(id)))
-	PRUI.hint_bar(self, [PRUI.A + ["Play as them"], PRUI.B + ["Main menu"]])
+	PRUI.hint_bar(self, [PRUI.A + ["Play as them"], PRUI.B + ["Back"]])
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track("menu")

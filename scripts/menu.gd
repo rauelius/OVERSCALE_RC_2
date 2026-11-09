@@ -40,6 +40,14 @@ static var _open_sub := ""
 static var back_to_sub := false
 
 
+## (Nov 9, Rauel) "Main menu" anywhere: the game's main menu, never a mode's.
+static func go_main(tree: SceneTree) -> void:
+	_open_sub = ""
+	back_to_sub = false
+	GarageScreen.back_to_list = false
+	tree.change_scene_to_file("res://scenes/menu.tscn")
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Players.lock_menus_to(null)
@@ -234,9 +242,10 @@ func _main() -> void:
 		_add("Music Lounge", func(): _sub("music", mi), _col, true, "music_lounge")
 	# Experiment Mode (Oct 18, Rauel; was Story Mode, Oct 14): where new
 	# modes are tried before they join the game. For now the open-world
-	# Connecticut map (scenes/openworld/; design/open-world-*). In the Demo
-	# and Early Access.
-	if ResourceLoader.exists("res://scenes/openworld/ct_world.tscn"):
+	# Connecticut map (scenes/openworld/; design/open-world-*). (Nov 9,
+	# Rauel: the developer's only, not in the Early Access or the Demo: run
+	# from the Godot editor.)
+	if OS.has_feature("editor") and ResourceLoader.exists("res://scenes/openworld/ct_world.tscn"):
 		var xi := _buttons.size()
 		_add("Experiment Mode", func():
 			_last_main = xi
@@ -303,7 +312,13 @@ func _sub(which: String, main_index: int) -> void:
 			# (Oct 15, Rauel) Free Play: the parks as they've always been;
 			# Career: the driver you pick through the nine parks
 			# (scripts/stunt/basher_career.gd). Career is Early Access only,
-			# like the Connecticut Tour.
+			# like the Connecticut Tour. (Nov 9, Rauel: Career first, then
+			# Free Play, Hang-Out, Online Hang-Out.)
+			if not is_demo():
+				_add("Career", func():
+					RaceSetup.mode = "basher_career"
+					Players.solo()
+					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			_add("Free Play", func():
 				RaceSetup.mode = "basher"
 				Players.solo()
@@ -317,11 +332,6 @@ func _sub(which: String, main_index: int) -> void:
 				RaceSetup.mode = "online"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
-			if not is_demo():
-				_add("Career", func():
-					RaceSetup.mode = "basher_career"
-					Players.solo()
-					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"battle":
 			_sub_title.text = "BATTLESVILLE"
 			# Story Mode (Oct 31): the Connecticut Tour with each driver's
@@ -332,14 +342,15 @@ func _sub(which: String, main_index: int) -> void:
 					RaceSetup.mode = "battle_story"
 					Players.solo()
 					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
-			_add("Arenas", func(): _go_drivers("battle"), _col)
 			# The Connecticut Tour (Oct 14, Rauel): one player through the
-			# eight arenas (scripts/battle/tour/). Early Access only.
+			# eight arenas (scripts/battle/tour/). Early Access only. (Nov 9,
+			# Rauel: Story, the Tour, Arenas, Online.)
 			if not is_demo():
 				_add("Connecticut Tour", func():
 					RaceSetup.mode = "battle_tour"
 					Players.solo()
 					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			_add("Arenas", func(): _go_drivers("battle"), _col)
 			# Online (Nov 7): the lobby, hosting a BattlesVille match.
 			_add("Online", func():
 				Net.next_mode = "battle"
@@ -374,17 +385,19 @@ func _sub(which: String, main_index: int) -> void:
 			# Winona's Music Battles: boosts are attacks; first how many play
 			# in all, and computer players fill the seats nobody joins.
 			_add("Music Battles", func(): _sub("music_battles", main_index), _col)
-		"music_battles":
-			_sub_title.text = "MUSIC BATTLES"
-			for n in [2, 3, 4]:
-				_add("%d Players" % n, func(): _music_join(false, true, n), _col)
 			# (Nov 9, Rauel) Each player on their own computer and screen: the
-			# driver, then the lobby (scripts/net/net_rhythm.gd).
+			# driver, then the lobby (scripts/net/net_rhythm.gd). On the
+			# Lounge's own menu, under Music Battles, like the other modes'
+			# Online.
 			_add("Online Music Battle", func():
 				Net.next_mode = "music"
 				RaceSetup.mode = "online"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+		"music_battles":
+			_sub_title.text = "MUSIC BATTLES"
+			for n in [2, 3, 4]:
+				_add("%d Players" % n, func(): _music_join(false, true, n), _col)
 		"garage":
 			_sub_title.text = "GARAGE"
 			_add("All Cars", func():

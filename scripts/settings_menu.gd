@@ -232,7 +232,7 @@ func _ready() -> void:
 		_button(buttons, "Music Lounge", func():
 			_S.save_settings()
 			get_tree().change_scene_to_file(RhythmSession.BAND_SELECT_SCENE))
-	var back := _button(buttons, "Back", close)
+	_button(buttons, "Back", close)
 
 	_prompt = Label.new()
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -248,7 +248,20 @@ func _ready() -> void:
 		music.add_menu_sounds(self)
 	if _first_focus:
 		_first_focus.grab_focus()
-	back.focus_neighbor_bottom = back.get_path_to(_first_focus)
+	# (Nov 9, Rauel) The bottom row: left and right go straight along it, up
+	# goes to the last controls row, and down stays put (it used to wrap back
+	# to the top of the menu).
+	var row: Array = buttons.get_children().filter(func(n): return n is Button)
+	var last: Array = _rows[SD.ACTIONS[SD.ACTIONS.size() - 1][0]] if not SD.ACTIONS.is_empty() else []
+	for i in row.size():
+		var b: Button = row[i]
+		b.focus_neighbor_left = b.get_path_to(row[maxi(i - 1, 0)])
+		b.focus_neighbor_right = b.get_path_to(row[mini(i + 1, row.size() - 1)])
+		b.focus_neighbor_bottom = b.get_path_to(b)
+		if not last.is_empty():
+			b.focus_neighbor_top = b.get_path_to(last[0] if i < row.size() / 2 else last[1])
+	for box in last:
+		(box as Control).focus_neighbor_bottom = (box as Control).get_path_to(row[0] if box == last[0] else row[row.size() - 1])
 
 
 func close() -> void:

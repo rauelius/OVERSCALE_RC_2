@@ -44,7 +44,9 @@ func _ready() -> void:
 	add_child(bg)
 	PRUI.logo(self, Vector2(40, 26), 0.6)
 	PRUI.label(self, "DRIVERS", 60, "display", PRUI.ORANGE).position = Vector2(44, 128)
-	_i = Roster.selected if Roster.selected >= 0 else Roster.load_choice()
+	# (Nov 9, Rauel) The page starts on Amelia, not the last driver picked
+	# (YOUR DRIVER still marks yours).
+	_i = maxi(Roster.index_of("amelia"), 0)
 
 	var big := PRUI.panel(self, Rect2(40, 210, 520, 380), PRUI.PANEL, Color(1, 0.5, 0.1, 0.4))
 	# (Oct 11, Rauel: the full-body art filling this box cropped to the

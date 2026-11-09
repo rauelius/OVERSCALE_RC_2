@@ -78,6 +78,16 @@ func _ready() -> void:
 	_roamer = PixelRoamer.new()
 	_roamer.position = Vector2(36, 646)
 	_roamer.size = Vector2(712, 196)
+	# (Nov 9, Rauel) With a part-filled last row, the empty space to its
+	# right (they kept running over the last row's cards).
+	var in_last := _cards.size() % _cols
+	if in_last > 0:
+		var rows := ceili(float(_cards.size()) / _cols)
+		var x0 := 36.0 + in_last * (CARD.x + 12.0) + 8.0
+		var right := 36.0 + _cols * (CARD.x + 12.0) - 12.0
+		var top := 136.0 + (rows - 1) * (CARD.y + 12.0)
+		_roamer.position = Vector2(x0, top)
+		_roamer.size = Vector2(right - x0, minf(196.0, 900.0 - 40.0 - top))
 	add_child(_roamer)
 
 	# The highlighted driver.

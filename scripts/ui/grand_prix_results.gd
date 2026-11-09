@@ -95,11 +95,13 @@ func _ready() -> void:
 				GrandPrix.start(idx)
 				get_tree().change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id())))],
 			["CUP SELECT", func(): get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")],
-			["MAIN MENU", func(): get_tree().change_scene_to_file("res://scenes/menu.tscn")]]
+			["MAIN MENU", func():
+				GrandPrix.active = false
+				load("res://scripts/menu.gd").call("go_main", get_tree())]]
 	if StoryRacing.active:
 		# (Story Mode, Oct 31: a trophy opens the cup's boss race.)
 		specs = [["STORY: CONTINUE  »" if rank <= StoryRacing.PASS_RANK else "STORY: CONTINUE", func(): StoryRacing.after_cup(rank)],
-			["MAIN MENU", func(): StoryRacing.quit()]]
+			["MAIN MENU", func(): StoryRacing.quit(true)]]
 	for spec in specs:
 		var btn := PRUI.menu_button(row, str(spec[0]), 290.0)
 		btn.add_theme_font_size_override("font_size", 26)

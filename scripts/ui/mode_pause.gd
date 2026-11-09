@@ -55,7 +55,17 @@ func _build(restart_text: String, select_text: String, select_scene: String, ext
 			_col.visible = true
 			settings.grab_focus()))
 	_add(select_text, func(): _leave(select_scene))
-	_add("Main menu", func(): _leave("res://scenes/menu.tscn"))
+	# (Nov 9, Rauel) The game's main menu, not the mode's (a story ends).
+	_add("Main menu", func():
+		get_tree().paused = false
+		if StoryRacing.active:
+			StoryRacing.quit(true)
+		elif StoryBattle.active:
+			StoryBattle.quit(true)
+		elif SocStory.active:
+			SocStory.quit(true)
+		else:
+			load("res://scripts/menu.gd").call("go_main", get_tree()))
 	resume.grab_focus()
 	var music := get_node_or_null("/root/Music")
 	if music:

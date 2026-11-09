@@ -283,7 +283,7 @@ static func next(pick := "") -> void:
 		"boss":
 			start_boss()
 		"menu":
-			quit()
+			quit(true)
 		_:
 			quit()
 
@@ -400,11 +400,13 @@ const JOIN_LINES := {"mr_e": "Mr. E and the Rob-E RC join the race.", "grey": "G
 
 
 ## Leaves the story for the Racing menu.
-static func quit() -> void:
+## (Nov 9, Rauel) `to_main`: "Main menu" goes to the game's main menu, not
+## the mode's.
+static func quit(to_main := false) -> void:
 	active = false
 	boss_race = false
 	GrandPrix.active = false
 	var mm = load("res://scripts/menu.gd")
-	mm.set("_open_sub", "racing")
-	mm.set("back_to_sub", true)
+	mm.set("_open_sub", "" if to_main else "racing")
+	mm.set("back_to_sub", not to_main)
 	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/menu.tscn")
