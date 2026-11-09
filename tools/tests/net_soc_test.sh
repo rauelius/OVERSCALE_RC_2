@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Wheel-Ball online, part 1 (Nov 8): a host and a joiner (copies of the game
-# on this computer) play a 1v1.
+# Wheel-Ball online (Nov 8): a host and joiners (copies of the game on this
+# computer). Part 1: a 1v1. Part 2: teams, with computer players filling them.
 #   ARENA=trinity_stadium tools/tests/net_soc_test.sh
+#   SIZE=3 JOINERS=2 TEAMS=0,0,1 tools/tests/net_soc_test.sh   (each copy's team, host first)
 # Exit 0 when both reach the end, agree on the score and the goals, started
 # together, the other's car was a smooth puppet (no AI), the joiner's ball
 # followed the host's, the joiner's car touched the host's ball, and no
@@ -10,33 +11,42 @@ set -u
 cd "$(dirname "$0")/../.."
 GODOT=${GODOT:-~/bin/godot}
 OUTDIR=${OUTDIR:-$(mktemp -d)}
-export ARENA=${ARENA:-trinity_stadium} MAX=${MAX:-150}
-mkdir -p $OUTDIR/home0 $OUTDIR/home1
-HOME=$OUTDIR/home0 NET=host OUT=$OUTDIR/host.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_soc_test.gd > $OUTDIR/host.log 2>&1 &
-H=$!
+export ARENA=${ARENA:-trinity_stadium} MAX=${MAX:-150} SIZE=${SIZE:-1}
+JOINERS=${JOINERS:-1}
+export PLAYERS=$((JOINERS + 1))
+IFS=, read -r -a TEAM_OF <<< "${TEAMS:-}"
+DRIVERS=(chase amelia samantha noah tyrone tabitha)
+mkdir -p $OUTDIR/home0
+HOME=$OUTDIR/home0 NET=host TEAM=${TEAM_OF[0]:-} DRIVER=${DRIVERS[0]} OUT=$OUTDIR/host.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_soc_test.gd > $OUTDIR/host.log 2>&1 &
+PIDS=($!)
 sleep 4
-HOME=$OUTDIR/home1 NET=join OUT=$OUTDIR/join.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_soc_test.gd > $OUTDIR/join.log 2>&1 &
-J=$!
-wait $H; wait $J
+for i in $(seq 1 $JOINERS); do
+  mkdir -p $OUTDIR/home$i
+  HOME=$OUTDIR/home$i NET=join TEAM=${TEAM_OF[$i]:-} DRIVER=${DRIVERS[$i]} OUT=$OUTDIR/join$i.json timeout $((MAX + 60)) $GODOT --headless --path . -s res://tools/tests/net_soc_test.gd > $OUTDIR/join$i.log 2>&1 &
+  PIDS+=($!)
+  sleep 1
+done
+for p in "${PIDS[@]}"; do wait $p; done
 echo "logs in $OUTDIR"
 for f in $OUTDIR/*.log; do
   grep -h "NET \|SCRIPT ERROR\|ERROR:\|at: " $f | grep -v "NET RESULT\|resources still in use" | head -12 | sed "s|^|$(basename $f .log): |"
 done
-python3 - "$OUTDIR" <<'EOF'
+python3 - "$OUTDIR" "$JOINERS" "$SIZE" <<'EOF'
 import json, sys, os, bisect
-d = sys.argv[1]
+d, n, size = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 bad = 0
-for f in ("host.log", "join.log"):
+for f in ["host.log"] + ["join%d.log" % i for i in range(1, n + 1)]:
     errs = [l for l in open(os.path.join(d, f), errors="replace") if "SCRIPT ERROR" in l]
     if errs:
         print("%s: %d script errors" % (f, len(errs))); bad += 1
 try:
     h = json.load(open(os.path.join(d, "host.json")))
-    j = json.load(open(os.path.join(d, "join.json")))
+    js = [json.load(open(os.path.join(d, "join%d.json" % i))) for i in range(1, n + 1)]
 except Exception as e:
     print("NET_SOC_TEST FAIL: missing results", e); sys.exit(1)
-for s in (h, j):
-    print("%s: ok=%s go=%.2f score=%s goals=%s snaps_in=%s ball_snaps=%s events=%s" % (s["role"], s["ok"], s.get("go", -1), s.get("score"), s.get("goals"), s.get("snaps_in"), s.get("ball_snaps_in"), s.get("events_in")))
+j = js[0]
+for s in [h] + js:
+    print("%s: late kickoff %.2f s; ok=%s go=%.2f score=%s goals=%s snaps_in=%s ball_snaps=%s events=%s" % (s["role"], s.get("kickoff_late", -9), s["ok"], s.get("go", -1), s.get("score"), s.get("goals"), s.get("snaps_in"), s.get("ball_snaps_in"), s.get("events_in")))
     if not s["ok"]:
         bad += 1
     for pid, p in s.get("puppets", {}).items():
@@ -46,12 +56,29 @@ for s in (h, j):
         if p["frames"] < 200 or p["hops"] > p["frames"] * 0.02:
             line += " <-- JERKY OR STILL"; bad += 1
         print(line)
-if h.get("score") != j.get("score") or h.get("goals") != j.get("goals"):
-    print("<-- the score or the goals differ"); bad += 1
+for s in js:
+    if h.get("score") != s.get("score") or h.get("goals") != s.get("goals"):
+        print("<-- the score or the goals differ"); bad += 1
+    if abs(h.get("go", -9) - s.get("go", 9)) > 0.1:
+        print("<-- started apart"); bad += 1
+# (Part 2) The same line-up everywhere: each team full; the host drives the
+# computer players, the joiners show them as puppets; one "me" each.
+lu = h.get("lineup", [])
+print("line-up (host): %s" % lu)
+if [x[1] for x in lu].count(0) != size or [x[1] for x in lu].count(1) != size:
+    print("<-- each team should have %d cars" % size); bad += 1
+for s in js:
+    other = s.get("lineup", [])
+    if [x[:2] for x in other] != [x[:2] for x in lu]:
+        print("<-- %s's line-up differs: %s" % (s["role"], other)); bad += 1
+    for a, b in zip(lu, other):
+        if a[2] == "ai" and b[2] != "puppet":
+            print("<-- a computer player isn't a puppet on a joiner: %s" % b); bad += 1
+for s in [h] + js:
+    if [x[2] for x in s.get("lineup", [])].count("me") != 1:
+        print("<-- %s doesn't drive exactly one car" % s["role"]); bad += 1
 if (h.get("score") or [0, 0])[0] < 2:
     print("<-- Blue should have the host's two shots"); bad += 1
-if abs(h.get("go", -9) - j.get("go", 9)) > 0.1:
-    print("<-- started apart"); bad += 1
 if j.get("ball_snaps_in", 0) < 200:
     print("<-- the joiner got too few ball snapshots"); bad += 1
 if h.get("joiner_touches", 0) < 1:

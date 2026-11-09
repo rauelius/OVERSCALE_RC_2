@@ -252,10 +252,19 @@ func _setup_online() -> void:
 		var team := int(e.get("team", i % 2))
 		most[team] += 1
 		var mine := int(e.peer) == int(N.my_id())
+		# (Part 2) A computer player: the host drives it, it's a puppet elsewhere.
+		var host_bot: bool = int(e.peer) == 0 and N.is_host()
 		var c := _make_car(mine, Roster.driver(str(e.driver)), team, i, 0, e)
+		if host_bot:
+			c.bot = true
+			_add_ai(c, team)
 		cars.append(c)
-		net.add_car(i, c, mine)
+		net.add_car(i, c, mine, host_bot)
 	team_size = maxi(maxi(most[0], most[1]), 1)
+
+
+## (Tests) How late a joiner's worst kickoff message came (s past its GO).
+var kickoff_late := -9.0
 
 
 ## A joiner, not the host: the host runs the ball, the clock and the score.
@@ -275,6 +284,7 @@ func net_kickoff(go: float, first: bool, s0: int, s1: int) -> void:
 		hd.set_score(score[0], score[1])
 	_kickoff(first)
 	_t = maxf(go - net.host_time(), 0.05)
+	kickoff_late = maxf(kickoff_late, net.host_time() - go)
 
 
 ## Joiner: the host's goal (its scorer, its score).
@@ -463,15 +473,7 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int, seat := 0, ne
 			_demo_contacts.append([c, other, closing]))
 	c.rammed.connect(func(other: Node, closing: float): _on_rammed(c, other, closing))
 	if c.bot:
-		var ai := SocAI.new()
-		ai.name = "SocAI"
-		ai.skill = skill if not is_human else 0.8
-		ai.rig = rig
-		ai.ball = ball
-		ai.team = team
-		ai.manager = self
-		c.add_child(ai)
-		ais.append(ai)
+		_add_ai(c, team, is_human)
 	if is_human and local_multi():
 		# (Nov 8) Split screen: "P2" over each player's car, in their team's colour.
 		var lt := Label3D.new()
@@ -504,6 +506,19 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int, seat := 0, ne
 		c.add_child(tag)
 		_tags[c] = tag
 	return c
+
+
+## A computer player's brain (SocAI).
+func _add_ai(c: RCCar, team: int, is_human := false) -> void:
+	var ai := SocAI.new()
+	ai.name = "SocAI"
+	ai.skill = skill if not is_human else 0.8
+	ai.rig = rigs[c]
+	ai.ball = ball
+	ai.team = team
+	ai.manager = self
+	c.add_child(ai)
+	ais.append(ai)
 
 
 ## A car's paint turned into its team's colour, keeping as much of its own

@@ -337,10 +337,15 @@ func _build_lobby() -> void:
 	if host:
 		var start := _button("Start match" if battle or wheel else ("Start the hang-out" if hang else "Start race"), func(): Net.start_race(), "start")
 		# (Nov 8, part 1) Wheel-Ball online is 1v1 for now: two players.
-		start.disabled = wheel and Net.players.size() != 2
+		# (Nov 8) Wheel-Ball: two players at least, every team within its
+		# size; the other modes: four players at most.
+		start.disabled = (wheel and (Net.players.size() < 2 or not Net.teams_fit())) or (not wheel and Net.players.size() > Net.MAX_PLAYERS)
 		_selector("MODE", str(MODES[_mode][1]), _step_mode, "mode")
 		if wheel:
 			_selector("ARENA", str(wb.get("name", "?")).to_upper(), _step_wb, "wb_arena")
+			var size := int(Net.settings.get("wb_size", 1))
+			_selector("MATCH", "%d V %d" % [size, size], _step_wb_size, "wb_size")
+			_selector("COMPUTER LEVEL", str(Net.WB_SKILLS[int(Net.settings.get("wb_skill", 1))][0]), _step_wb_skill, "wb_skill")
 		elif hang:
 			_selector("PARK", str(park.get("name", "?")).to_upper(), _step_park, "park")
 		elif battle:
@@ -351,13 +356,17 @@ func _build_lobby() -> void:
 			_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
 	if host:
 		_firewall_button()
+	if wheel:
+		# (Nov 8) Everyone picks their own team (left / right).
+		var mine := int(Net.players.get(Net.my_id(), {}).get("team", 0))
+		_selector("YOUR TEAM", "BLUE" if mine == 0 else "ORANGE", _step_team, "team")
 	_button("Leave" if not host else "Close the game", func():
 		Net.leave(false)
 		_state = "start"
 		_refresh(), "leave")
 	var head := HBoxContainer.new()
 	_body.add_child(head)
-	PRUI.label(head, "PLAYERS  %d/%d" % [Net.players.size(), Net.MAX_PLAYERS], 34, "display", PRUI.ORANGE)
+	PRUI.label(head, "PLAYERS  %d/%d" % [Net.players.size(), Net.max_players()], 34, "display", PRUI.ORANGE)
 	var ids := Net.player_ids()
 	for i in ids.size():
 		var id := int(ids[i])
@@ -367,6 +376,8 @@ func _build_lobby() -> void:
 		_body.add_child(row)
 		var chip := ColorRect.new()
 		chip.color = Players.COLORS[i % Players.COLORS.size()]
+		if wheel:
+			chip.color = Color(0.45, 0.7, 1.0) if int(p.get("team", 0)) == 0 else Color(1.0, 0.62, 0.25)
 		chip.custom_minimum_size = Vector2(10, 64)
 		row.add_child(chip)
 		var d := Roster.driver(str(p.driver))
@@ -384,15 +395,26 @@ func _build_lobby() -> void:
 			tags.append("HOST")
 		if id == Net.my_id():
 			tags.append("YOU")
+		if wheel:
+			tags.push_front("BLUE" if int(p.get("team", 0)) == 0 else "ORANGE")
 		PRUI.label(v, Roster.full_name(d).to_upper() + ("    " + "  ·  ".join(tags) if not tags.is_empty() else ""), 32, "display")
 		var car: Dictionary = Garage.CARS[posmod(int(p.car), Garage.CARS.size())]
 		PRUI.label(v, str(car.name).to_upper(), 20, "heavy", PRUI.DIM)
 	_text("")
 	if wheel:
 		PRUI.label(_body, "WHEEL-BALL", 34, "display", PRUI.ORANGE)
-		_text("%s  ·  1 V 1  ·  five minutes, overtime on a tie" % str(wb.get("name", "?")), 28, Color.WHITE, "heavy")
-		if Net.players.size() != 2:
-			_text("Wheel-Ball online is one against one for now: it needs exactly two players (teams come next).", 22, PRUI.AMBER)
+		var size := int(Net.settings.get("wb_size", 1))
+		var n := Net.team_counts()
+		_text("%s  ·  %d V %d  ·  five minutes, overtime on a tie" % [str(wb.get("name", "?")), size, size], 28, Color.WHITE, "heavy")
+		var cb := maxi(size - n[0], 0)
+		var co := maxi(size - n[1], 0)
+		_text("BLUE: %d player%s + %d computer%s   ·   ORANGE: %d player%s + %d computer%s" % [n[0], "" if n[0] == 1 else "s", cb, "" if cb == 1 else "s", n[1], "" if n[1] == 1 else "s", co, "" if co == 1 else "s"], 24, PRUI.AMBER, "heavy")
+		if Net.players.size() < 2:
+			_text("Wheel-Ball online needs two players at least.", 22, PRUI.AMBER)
+		elif not Net.teams_fit():
+			_text("Too many players for %d v %d: pick a bigger match." % [size, size], 22, PRUI.AMBER)
+	elif Net.players.size() > Net.MAX_PLAYERS:
+		_text("This mode takes %d players at most (Wheel-Ball takes %d)." % [Net.MAX_PLAYERS, Net.WB_MAX_PLAYERS], 22, PRUI.AMBER)
 	elif hang:
 		PRUI.label(_body, "BASHER PARK  ·  ONLINE HANG-OUT MODE", 34, "display", PRUI.ORANGE)
 		_text("%s  ·  five minutes  ·  top score wins  ·  ghost cars" % str(park.get("name", "?")), 28, Color.WHITE, "heavy")
@@ -408,7 +430,7 @@ func _build_lobby() -> void:
 		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
 		if wheel:
-			_text("The first player to join is Blue, the second Orange. The host's computer runs the ball. Nothing is saved.", 22, PRUI.DIM)
+			_text("Up to %d players. Each picks a team (YOUR TEAM); computer players fill the spots left. The host's computer runs the ball and the computer players. Nothing is saved." % Net.WB_MAX_PLAYERS, 22, PRUI.DIM)
 		elif hang:
 			_text("Up to %d players. Free Play scoring, no letters or laptops; nothing is saved." % Net.MAX_PLAYERS, 22, PRUI.DIM)
 		elif battle:
@@ -502,6 +524,21 @@ func _hang() -> bool:
 
 func _wheel() -> bool:
 	return str(Net.settings.get("mode", "racing")) == "soccar"
+
+
+func _step_team(_dir: int) -> void:
+	_focus_key = "team"
+	Net.want_team(1 - int(Net.players.get(Net.my_id(), {}).get("team", 0)))
+
+
+func _step_wb_size(dir: int) -> void:
+	_focus_key = "wb_size"
+	Net.set_options({"wb_size": posmod(int(Net.settings.get("wb_size", 1)) - 1 + dir, 3) + 1})
+
+
+func _step_wb_skill(dir: int) -> void:
+	_focus_key = "wb_skill"
+	Net.set_options({"wb_skill": posmod(int(Net.settings.get("wb_skill", 1)) + dir, Net.WB_SKILLS.size())})
 
 
 func _step_wb(dir: int) -> void:

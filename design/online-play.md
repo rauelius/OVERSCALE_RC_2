@@ -151,11 +151,19 @@ so far; the lobby's MODE row says the others are coming.)
   FINAL_WAIT s). Host: Rematch or Lobby; pause is a small menu (Resume,
   Reset the car, Leave) and the game goes on.
 
-## Wheel-Ball online (Nov 8, part 1 of 3: 1v1)
+## Wheel-Ball online (Nov 8, parts 1 and 2 of 3: 1v1, then teams)
 
-- MODE "WHEELBALL" in the lobby (`Net.settings`: mode "soccar", wb_arena);
-  Wheel-Ball > Online opens it there. Part 1: exactly two players, the first
-  to join Blue, the second Orange (the roster's "team"). Nothing is saved.
+- MODE "WHEELBALL" in the lobby (`Net.settings`: mode "soccar", wb_arena,
+  wb_size 1-3, wb_skill 0-2); Wheel-Ball > Online opens it there. Up to 6
+  players (`Net.WB_MAX_PLAYERS`; the other modes 4). Each player picks their
+  team in the lobby (YOUR TEAM: `Net.want_team`, the host checks it fits);
+  a new player joins the smaller team; a smaller match moves players over
+  where there's room (`_fit_teams`). Start needs 2+ players and every team
+  within its size. `_make_wb_roster`: each team's players, then computer
+  players (peer 0) for its spots left. Nothing is saved.
+- Part 2: the host's SocManager drives the computer players (SocAI at the
+  lobby's level) and NetSoc sends them in its snapshots; they're puppets on
+  the joiners. The host relays each joiner's car to the others.
 - `scripts/net/net_soc.gd` (NetSoc, added by SocManager): each computer
   drives its own car and sends it every physics tick (with the rig's dodge,
   supersonic, carry and static charge, and its boost); the other's car is a
@@ -168,9 +176,9 @@ so far; the lobby's MODE row says the others are coming.)
   score), "time_up", "overtime", "over"; the joiner's SocManager plays them
   (net_kickoff, net_goal...) and never decides any itself. Start: everyone
   "ready", then the host's first kickoff. Someone leaving a 1v1 ends it.
-- Not yet (parts 2 and 3): teams up to 3v3 with the team screen and computer
-  players; tackles and demolitions online (off for now); a joiner's static
-  charge carry and pass (the host's ball knows it, the joiner's car doesn't).
+- Not yet (part 3): tackles and demolitions online (off for now); a joiner's
+  static charge carry and pass (the host's ball knows it, the joiner's car
+  doesn't).
 
 ## Tests
 
@@ -215,6 +223,10 @@ so far; the lobby's MODE row says the others are coming.)
   joiner's car must touch the host's ball; and the joiner's ball must stay
   near the host's at the same moment. Passed Nov 8: median 0.19 m, 95%
   0.70 m apart (0.10 / 0.59 m with `NET_LAG_MS=20 NET_JITTER_MS=10`).
+  Part 2: `SIZE=2 TEAMS=0,0` (two players on Blue, two computers on Orange),
+  `SIZE=3 JOINERS=2 TEAMS=0,1,1` and `SIZE=2 JOINERS=3 TEAMS=0,1,0,1`; every
+  copy must have the same line-up, each team full, the host's computer
+  players puppets elsewhere. All passed Nov 9.
 - `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing, BattlesVille, Hang-Out, Wheel-Ball).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).

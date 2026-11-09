@@ -1,7 +1,9 @@
 extends SceneTree
-## Wheel-Ball online, part 1 (Nov 8): a 1v1 between two copies of the game
-## on this computer (run by tools/tests/net_soc_test.sh: a host and a joiner).
-## Env: NET=host|join  ARENA (default trinity_stadium)  RUN_SECONDS  OUT  DRIVER
+## Wheel-Ball online (Nov 8; part 1: 1v1, part 2: teams): copies of the game
+## on this computer (run by tools/tests/net_soc_test.sh: a host and joiners).
+## Env: NET=host|join  ARENA (default trinity_stadium)  OUT  DRIVER
+##   SIZE (1-3: the match)  TEAM (this copy's: 0 Blue, 1 Orange)  PLAYERS
+## Computer players fill each team (the host drives them).
 ## Each copy drives at the ball. The host shoots the ball into Orange's goal
 ## at GOAL_AT seconds (twice), then runs the clock down. Both must start
 ## together, agree on the score, the goals and the end, see the other's car
@@ -28,6 +30,8 @@ var last_pos := {}
 var hops := {}
 var frames := {}
 var joiner_touches := 0
+var _team_asked := false
+var _full_t := -1.0
 
 
 func _initialize() -> void:
@@ -45,7 +49,8 @@ func _initialize() -> void:
 func _begin() -> void:
 	if role == "host":
 		print("NET host: ", error_string(net.host()))
-		net.set_options({"mode": "soccar", "wb_arena": OS.get_environment("ARENA") if OS.get_environment("ARENA") != "" else "trinity_stadium"})
+		net.set_options({"mode": "soccar", "wb_arena": OS.get_environment("ARENA") if OS.get_environment("ARENA") != "" else "trinity_stadium",
+			"wb_size": int(OS.get_environment("SIZE")) if OS.get_environment("SIZE") != "" else 1})
 	else:
 		print("NET join: ", error_string(net.join("127.0.0.1")))
 	net.session_ended.connect(func(why): print("NET session ended: ", why))
@@ -61,19 +66,25 @@ func _process(delta: float) -> bool:
 		print("NET TIMEOUT at %.0f s" % t)
 		_report(false)
 		return true
+	# Our team (once we're in the lobby).
+	if not _team_asked and OS.get_environment("TEAM") != "" and net.players.has(net.my_id()):
+		_team_asked = true
+		net.want_team(int(OS.get_environment("TEAM")))
 	if role == "host" and not started:
-		if net.players.size() >= 2:
-			started = true
-			net.start_race()
+		var want := int(OS.get_environment("PLAYERS")) if OS.get_environment("PLAYERS") != "" else 2
+		if net.players.size() >= want:
+			if _full_t < 0.0:
+				_full_t = t
+			elif t - _full_t > 2.0:   # (the team picks in)
+				started = true
+				print("NET teams: ", net.team_counts(), " fit=", net.teams_fit())
+				net.start_race()
 	if mgr == null or not is_instance_valid(mgr):
 		mgr = get_first_node_in_group("soc_manager") as SocManager
 		return false
 	if mgr.net == null:
 		return false
 	ns = mgr.net
-	if go_seen < 0.0 and mgr.state == "play":
-		go_seen = float(net.host_time())
-		print("NET go at %.2f" % go_seen)
 	if mgr.state == "play":
 		play_t += delta
 		# Drive at the ball.
@@ -104,6 +115,9 @@ func _process(delta: float) -> bool:
 func _physics_process(_delta: float) -> bool:
 	if mgr == null or ns == null:
 		return false
+	if go_seen < 0.0 and mgr.state == "play":
+		go_seen = float(net.host_time())
+		print("NET go at %.2f" % go_seen)
 	# Where the ball is shown, by host time (both sides).
 	if mgr.state == "play":
 		var bp := mgr.ball.global_position
@@ -132,7 +146,12 @@ func _report(ok: bool) -> void:
 		res["score"] = [mgr.score[0], mgr.score[1]]
 		res["goals"] = mgr.goals_log.size()
 		res["state"] = mgr.state
+		res["kickoff_late"] = mgr.kickoff_late
 		res["frozen_ball_joiner"] = mgr.ball.freeze if role != "host" else null
+		var line := []
+		for c in mgr.cars:
+			line.append([str(c.driver_id), int(mgr.teams[c]), "me" if c == mgr.human else ("ai" if c.get_node_or_null("SocAI") else ("puppet" if c.net_puppet else "?"))])
+		res["lineup"] = line
 	if ns:
 		res["me"] = ns.my_id
 		res["snaps_in"] = ns.snaps_in

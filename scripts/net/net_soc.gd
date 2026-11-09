@@ -36,6 +36,8 @@ var manager: Node
 ## Roster id -> car (ours and the puppets).
 var cars := {}
 var my_id := -1
+## (Part 2) Host: the computer players' ids (it drives them and sends them).
+var bots: Array = []
 var _buf := {}
 var _ball_buf: Array = []
 var _tick := 0
@@ -100,11 +102,14 @@ func id_of(c: RCCar) -> int:
 
 ## The roster entry of our car, and each car by its roster id (SocManager
 ## makes them; a puppet: net_puppet, no AI, its rig quiet).
-func add_car(id: int, c: RCCar, mine: bool) -> void:
+func add_car(id: int, c: RCCar, mine: bool, host_bot := false) -> void:
 	cars[id] = c
 	c.set_meta("net_id", id)
 	if mine:
 		my_id = id
+		return
+	if host_bot:
+		bots.append(id)
 		return
 	c.net_puppet = true
 	c.controls_enabled = false
@@ -177,8 +182,13 @@ func _send() -> void:
 	if c == null or not c.is_inside_tree():
 		return
 	var data := _car_rec(my_id, c)
-	if is_host() and manager and manager.ball:
-		data.append_array(_ball_rec())
+	if is_host():
+		for id in bots:
+			var b := car_of(int(id))
+			if b and b.is_inside_tree():
+				data.append_array(_car_rec(int(id), b))
+		if manager and manager.ball:
+			data.append_array(_ball_rec())
 	_net().send_snap(_net().host_time(), data)
 
 
@@ -198,7 +208,7 @@ func on_snap(t: float, data: PackedFloat32Array) -> void:
 			if _ball_buf.size() > 40:
 				_ball_buf.pop_front()
 			continue
-		if id == my_id or not cars.has(id):
+		if id == my_id or not cars.has(id) or bots.has(id):
 			continue
 		var b: Array = _buf.get(id, [])
 		if not b.is_empty() and t <= float(b[-1][0]):

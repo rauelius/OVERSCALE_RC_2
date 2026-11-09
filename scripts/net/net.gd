@@ -33,6 +33,10 @@ const QUERY_PORT := 24682
 ## Bump when the messages change: different builds can't play together.
 const PROTOCOL := 1
 const MAX_PLAYERS := 4
+## (Nov 8, Rauel) Wheel-Ball online takes up to 6 (3v3); the other modes 4.
+const WB_MAX_PLAYERS := 6
+## Wheel-Ball's computer players' level (SocManager.skill), as in its menu.
+const WB_SKILLS := [["ROOKIE", 0.35], ["PRO", 0.6], ["ALL-STAR", 0.9]]
 ## Cars on the grid, players and AI racers together.
 const MAX_CARS := 8
 const LOBBY_SCENE := "res://scenes/net_lobby.tscn"
@@ -44,7 +48,7 @@ var role := Role.NONE
 var players := {}
 ## What the host picked: the mode ("racing" or, Nov 7, "battle"), the
 ## track, the AI racers, and for BattlesVille the arena and computer cars.
-var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2, "park": "airport", "wb_arena": "trinity_stadium"}
+var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2, "park": "airport", "wb_arena": "trinity_stadium", "wb_size": 1, "wb_skill": 1}
 ## The mode a game hosted from here starts on (the menu's Online in Racing
 ## or BattlesVille sets it).
 var next_mode := "racing"
@@ -167,7 +171,7 @@ func _host_name() -> String:
 func host() -> Error:
 	leave(false)
 	_peer = ENetMultiplayerPeer.new()
-	var err := _peer.create_server(PORT, MAX_PLAYERS - 1)
+	var err := _peer.create_server(PORT, WB_MAX_PLAYERS - 1)
 	if err != OK:
 		_peer = null
 		return err
@@ -239,7 +243,70 @@ func _add_player(id: int, info: Dictionary) -> void:
 	p["order"] = _order
 	p.erase("version")
 	p.erase("protocol")
+	# (Nov 8) Wheel-Ball: the team with fewer players (Blue on a tie).
+	var n := [0, 0]
+	for q in players.values():
+		n[int(q.get("team", 0))] += 1
+	p["team"] = 0 if n[0] <= n[1] else 1
 	players[id] = p
+	_fit_teams()
+
+
+## Most players in a game: 6 for Wheel-Ball, 4 for the rest.
+func max_players() -> int:
+	return WB_MAX_PLAYERS if str(settings.get("mode", "")) == "soccar" else MAX_PLAYERS
+
+
+## (Nov 8) Wheel-Ball: the players on each team (Blue, Orange).
+func team_counts() -> Array:
+	var n := [0, 0]
+	for q in players.values():
+		n[int(q.get("team", 0))] += 1
+	return n
+
+
+## True if every Wheel-Ball team has room for its players.
+func teams_fit() -> bool:
+	var n := team_counts()
+	var size := int(settings.get("wb_size", 1))
+	return n[0] <= size and n[1] <= size
+
+
+## Host: players past a team's size move to the other team, if it has room.
+func _fit_teams() -> void:
+	var size := int(settings.get("wb_size", 1))
+	for team in 2:
+		for id in player_ids():
+			var n := team_counts()
+			if n[team] > size and n[1 - team] < size and int(players[id].get("team", 0)) == team:
+				players[id]["team"] = 1 - team
+
+
+## Wheel-Ball: this computer's player wants `team` (0 Blue, 1 Orange).
+func want_team(team: int) -> void:
+	if not active():
+		return
+	if is_host():
+		_set_team(1, team)
+	else:
+		rpc_id(1, "_want_team", team)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _want_team(team: int) -> void:
+	if is_host():
+		_set_team(multiplayer.get_remote_sender_id(), team)
+
+
+func _set_team(id: int, team: int) -> void:
+	if not players.has(id) or in_race:
+		return
+	team = clampi(team, 0, 1)
+	var n := team_counts()
+	if int(players[id].get("team", 0)) == team or n[team] >= int(settings.get("wb_size", 1)):
+		return
+	players[id]["team"] = team
+	_broadcast_lobby()
 
 
 ## Players in the order they joined (host first).
@@ -301,7 +368,7 @@ func _hello(info: Dictionary) -> void:
 		why = "That game is on a different version (%s). Everyone needs the same build." % version()
 	elif in_race:
 		why = "That race has already started. Try again when it's back in the lobby."
-	elif players.size() >= MAX_PLAYERS:
+	elif players.size() >= max_players():
 		why = "That game is full."
 	if why != "":
 		rpc_id(id, "_refused", why)
@@ -344,7 +411,10 @@ func set_options(changes: Dictionary) -> void:
 	s.merge(changes, true)
 	s.ai = clampi(int(s.ai), 0, MAX_CARS - 1)
 	s.bots = clampi(int(s.bots), 0, BATTLE_CARS - 1)
+	s.wb_size = clampi(int(s.get("wb_size", 1)), 1, 3)
+	s.wb_skill = clampi(int(s.get("wb_skill", 1)), 0, WB_SKILLS.size() - 1)
 	settings = s
+	_fit_teams()
 	_broadcast_lobby()
 
 
@@ -393,7 +463,7 @@ func _game_info() -> Dictionary:
 	return {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
 		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else (str(settings.park) if str(settings.get("mode", "")) == "basher" else (str(settings.get("wb_arena", "")) if str(settings.get("mode", "")) == "soccar" else str(settings.track))),
 		"mode": str(settings.get("mode", "racing")), "players": players.size(),
-		"max": MAX_PLAYERS, "port": PORT, "racing": in_race}
+		"max": max_players(), "port": PORT, "racing": in_race}
 
 
 func _found(pkt: PackedByteArray, ip: String) -> bool:
@@ -494,12 +564,7 @@ func start_race() -> void:
 	if not is_host():
 		return
 	var m := str(settings.get("mode", ""))
-	roster = _make_battle_roster() if m == "battle" else (_make_battle_roster(0) if m == "basher" or m == "soccar" else _make_roster())
-	if m == "soccar":
-		# (Nov 8, part 1) Wheel-Ball: the players in the order they joined,
-		# blue, orange, blue... (the team screen comes in part 2).
-		for i in roster.size():
-			roster[i]["team"] = i % 2
+	roster = _make_battle_roster() if m == "battle" else (_make_battle_roster(0) if m == "basher" else (_make_wb_roster() if m == "soccar" else _make_roster()))
 	settings.seed = randi()   # (Nov 8: the arena hazards' dice, the same everywhere)
 	in_race = true
 	_to_players("_start", [roster, settings])
@@ -541,6 +606,8 @@ func _load_track() -> void:
 		sm.set("practice", false)
 		sm.set("lineup", {})
 		sm.set("human_teams", [])
+		sm.set("skill", float(WB_SKILLS[clampi(int(settings.get("wb_skill", 1)), 0, WB_SKILLS.size() - 1)][1]))
+		sm.set("team_size", clampi(int(settings.get("wb_size", 1)), 1, 3))
 		load("res://scripts/story/soc_story.gd").set("active", false)
 		get_tree().change_scene_to_file.call_deferred(str(wb_arena_info(str(settings.get("wb_arena", ""))).get("scene", "res://scenes/soccar/trinity.tscn")))
 		return
@@ -665,6 +732,42 @@ func _make_battle_roster(bots_most := -1) -> Array:
 		seen[ci] = used + 1
 		out.append({"peer": 0, "name": str(who.first) if str(who.first) != "" else str(who.last), "driver": str(who.id),
 			"car": ci, "paint": paints[used % paints.size()] if not paints.is_empty() else Color(0, 0, 0, 0)})
+	for i in out.size():
+		out[i]["id"] = i
+	return out
+
+
+## (Nov 8) A Wheel-Ball match: each team's players (their lobby pick), then
+## computer players for its spots left (drivers no player has), Blue's
+## first. Entry: {id, peer (0 = computer), name, driver, car, paint, team}.
+func _make_wb_roster() -> Array:
+	var size := clampi(int(settings.get("wb_size", 1)), 1, 3)
+	var people := _make_battle_roster(0)
+	var taken := {}
+	for e in people:
+		taken[str(e.driver)] = true
+		e["team"] = int(players[e.peer].get("team", 0)) if players.has(e.peer) else 0
+	var pool: Array = []
+	for d in Roster.DRIVERS:
+		if not taken.has(str(d.id)) and Edition.driver_allowed(str(d.id)):
+			pool.append(d)
+	pool.shuffle()
+	var out: Array = []
+	var k := 0
+	var seen := {}
+	for team in 2:
+		var mine := people.filter(func(e): return int(e.team) == team)
+		out.append_array(mine)
+		for j in maxi(size - mine.size(), 0):
+			var who: Dictionary = pool[k % pool.size()]
+			k += 1
+			var cars_pool := Garage.pool_for(who)
+			var ci: int = cars_pool[randi() % cars_pool.size()] if not cars_pool.is_empty() else 0
+			var used := int(seen.get(ci, 0))
+			seen[ci] = used + 1
+			var paints := Garage.paints_of(Garage.CARS[ci])
+			out.append({"peer": 0, "name": str(who.first) if str(who.first) != "" else str(who.last), "driver": str(who.id),
+				"car": ci, "paint": paints[used % paints.size()] if not paints.is_empty() else Color(0, 0, 0, 0), "team": team})
 	for i in out.size():
 		out[i]["id"] = i
 	return out

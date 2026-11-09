@@ -52,8 +52,10 @@ func _process(_d: float) -> bool:
 		155:
 			_shot()
 		160:
-			net.players.erase(1002)   # (Nov 8: Wheel-Ball online, 1v1)
-			net.set_options({"mode": "soccar", "wb_arena": "neo_canada"})
+			# (Nov 8: Wheel-Ball online, teams: two Orange, the host Blue, 2v2)
+			net.players[1001]["team"] = 1
+			net.players[1002]["team"] = 1
+			net.set_options({"mode": "soccar", "wb_arena": "neo_canada", "wb_size": 2})
 		185:
 			_shot()
 		190:
