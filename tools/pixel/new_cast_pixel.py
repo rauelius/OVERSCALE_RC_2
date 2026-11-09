@@ -21,7 +21,11 @@ from PIL import Image
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DATA = os.path.join(ROOT, "scripts", "ui", "pixel_data.gd")
 CELL, COLS, FEET_Y = 112, 16, 99
-IDS = ["thenny", "eliza", "shen", "lucius_jozi", "saint_germain", "vice_dean"]
+IDS = ["thenny", "eliza", "shen", "lucius_jozi", "saint_germain", "vice_dean",
+       # (Nov 9) Winona, Grey and Mr. E (all 62 moves), and Rob-E, who stands
+       # beside Mr. E (his own 7 moves); the six above got their instruments
+       # and dances the same day.
+       "winona", "grey", "mr_e", "rob_e"]
 
 
 def main():

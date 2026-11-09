@@ -15,3 +15,15 @@ scale.
 
 Used on: Garage > Drivers, the race and Grand Prix results (victory and
 defeat). Coming: driver select's corner, the Music Lounge stage.
+
+## The newer cast (Oct 29 and Nov 9)
+T-Henny, Eliza, Shen, Lucius & Jozi, Saint Germain, the Vice Dean (Oct 29:
+the 12 core moves; Nov 9: the instruments and dances too, 62 moves), and
+Winona, Grey and Mr. E (Nov 9, 62 moves), made by ChatGPT in the art
+studio chat. Their frames are in Assets3 `overscale-rc/game/pixel/<id>/`
+(the raw sheets, the generation record: `overscale-rc/raw/new-cast/<id>/pixel/`).
+`tools/pixel/new_cast_pixel.py <Assets3 overscale-rc/game/pixel>` packs them.
+
+`rob_e.png` is Rob-E's own small set (idle, talk, roll, hop, victory, dance,
+defeat). He isn't a driver: PixelActor draws him beside Mr. E wherever Mr. E
+shows (Rauel, Nov 9: "almost like Jozi and Lucius"), with a move to match.

@@ -4566,6 +4566,306 @@ const DATA := {
    "frames": 5,
    "fps": 8.0,
    "loop": false
+  },
+  "guitar_idle": {
+   "start": 119,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 124,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 129,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 134,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 139,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 144,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 149,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 154,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 159,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 169,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 179,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 184,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 189,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 194,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 199,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 204,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 209,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 214,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 219,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 229,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 239,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 244,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 249,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 254,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 259,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 264,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 269,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 274,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 279,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 289,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 299,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 304,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 309,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 314,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 319,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 324,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 329,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 334,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 339,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 349,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 359,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 369,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 379,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 384,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 389,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 394,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 399,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 404,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 409,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 414,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
   }
  },
  "eliza": {
@@ -4637,6 +4937,306 @@ const DATA := {
   },
   "good_sport_thumbs": {
    "start": 134,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_idle": {
+   "start": 139,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 144,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 149,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 154,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 159,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 164,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 169,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 174,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 179,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 189,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 199,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 204,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 209,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 214,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 219,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 224,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 229,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 234,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 239,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 249,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 259,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 264,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 269,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 274,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 279,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 284,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 289,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 294,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 299,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 309,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 319,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 324,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 329,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 334,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 339,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 344,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 349,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 354,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 359,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 369,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 379,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 389,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 399,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 404,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 409,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 414,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 419,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 424,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 429,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 434,
    "frames": 5,
    "fps": 8.0,
    "loop": false
@@ -4714,6 +5314,306 @@ const DATA := {
    "frames": 10,
    "fps": 10.0,
    "loop": true
+  },
+  "guitar_idle": {
+   "start": 120,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 125,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 130,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 135,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 140,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 145,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 150,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 155,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 160,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 170,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 180,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 185,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 190,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 195,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 200,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 205,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 210,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 215,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 220,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 230,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 240,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 245,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 250,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 255,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 260,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 265,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 270,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 275,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 280,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 290,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 300,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 305,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 310,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 315,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 320,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 325,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 330,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 335,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 340,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 350,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 360,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 370,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 380,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 385,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 390,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 395,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 400,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 405,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 410,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 415,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
   }
  },
  "lucius_jozi": {
@@ -4788,6 +5688,306 @@ const DATA := {
    "frames": 10,
    "fps": 10.0,
    "loop": true
+  },
+  "guitar_idle": {
+   "start": 153,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 158,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 163,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 168,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 173,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 178,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 183,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 188,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 193,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 203,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 213,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 218,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 223,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 228,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 233,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 238,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 243,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 248,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 253,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 263,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 273,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 278,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 283,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 288,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 293,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 298,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 303,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 308,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 313,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 323,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 333,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 338,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 343,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 348,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 353,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 358,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 363,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 368,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 373,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 383,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 393,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 403,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 413,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 418,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 423,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 428,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 433,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 438,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 443,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 448,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
   }
  },
  "saint_germain": {
@@ -4862,6 +6062,306 @@ const DATA := {
    "frames": 10,
    "fps": 10.0,
    "loop": true
+  },
+  "guitar_idle": {
+   "start": 129,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 134,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 139,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 144,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 149,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 154,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 159,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 164,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 169,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 179,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 189,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 194,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 199,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 204,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 209,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 214,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 219,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 224,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 229,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 239,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 249,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 254,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 259,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 264,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 269,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 274,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 279,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 284,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 289,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 299,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 309,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 314,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 319,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 324,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 329,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 334,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 339,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 344,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 349,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 359,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 369,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 379,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 389,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 394,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 399,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 404,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 409,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 414,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 419,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 424,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
   }
  },
  "vice_dean": {
@@ -4935,6 +6435,1472 @@ const DATA := {
    "start": 108,
    "frames": 10,
    "fps": 10.0,
+   "loop": false
+  },
+  "guitar_idle": {
+   "start": 118,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 123,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 128,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 133,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 138,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 143,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 148,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 153,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 158,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 168,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 178,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 183,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 188,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 193,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 198,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 203,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 208,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 213,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 218,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 228,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 238,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 243,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 248,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 253,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 258,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 263,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 268,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 273,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 278,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 288,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 298,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 303,
+   "frames": 4,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 307,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 312,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 317,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 322,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 327,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 332,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 337,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 347,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 357,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 366,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 376,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 381,
+   "frames": 4,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 385,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 390,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 395,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 400,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 405,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 410,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  }
+ },
+ "winona": {
+  "idle": {
+   "start": 0,
+   "frames": 9,
+   "fps": 8.0,
+   "loop": true
+  },
+  "talk": {
+   "start": 9,
+   "frames": 9,
+   "fps": 8.0,
+   "loop": true
+  },
+  "walk": {
+   "start": 18,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "run": {
+   "start": 27,
+   "frames": 9,
+   "fps": 12.0,
+   "loop": true
+  },
+  "jump": {
+   "start": 36,
+   "frames": 9,
+   "fps": 12.0,
+   "loop": false
+  },
+  "victory": {
+   "start": 45,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 54,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 63,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 72,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 82,
+   "frames": 10,
+   "fps": 8.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 92,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 97,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_idle": {
+   "start": 102,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 107,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 112,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 117,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 122,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 127,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 132,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 137,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 142,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 152,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 162,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 167,
+   "frames": 4,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 171,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 176,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 181,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 186,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 191,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 196,
+   "frames": 4,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 200,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 209,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 218,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 223,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 228,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 233,
+   "frames": 4,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 237,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 242,
+   "frames": 4,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 246,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 251,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 256,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 266,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 275,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 280,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 285,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 290,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 295,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 300,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 305,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 310,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 315,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 325,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 335,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 344,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 354,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 359,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 364,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 369,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 374,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 379,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 384,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 389,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  }
+ },
+ "grey": {
+  "idle": {
+   "start": 0,
+   "frames": 10,
+   "fps": 8.0,
+   "loop": true
+  },
+  "talk": {
+   "start": 10,
+   "frames": 10,
+   "fps": 8.0,
+   "loop": true
+  },
+  "walk": {
+   "start": 20,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "run": {
+   "start": 30,
+   "frames": 10,
+   "fps": 12.0,
+   "loop": true
+  },
+  "jump": {
+   "start": 40,
+   "frames": 10,
+   "fps": 12.0,
+   "loop": false
+  },
+  "victory": {
+   "start": 50,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 60,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 69,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 78,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 88,
+   "frames": 10,
+   "fps": 8.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 98,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 103,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_idle": {
+   "start": 108,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 113,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 118,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 123,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 128,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 133,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 138,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 143,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 148,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 158,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 168,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 173,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 178,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 183,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 188,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 193,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 198,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 203,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 208,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 218,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 228,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 233,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 238,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 243,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 248,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 253,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 258,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 263,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 268,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 277,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 287,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 292,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 297,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 302,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 307,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 312,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 317,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 322,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 327,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 337,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 347,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 357,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 367,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 372,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 377,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 382,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 387,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 392,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 397,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 402,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  }
+ },
+ "mr_e": {
+  "idle": {
+   "start": 0,
+   "frames": 9,
+   "fps": 8.0,
+   "loop": true
+  },
+  "talk": {
+   "start": 9,
+   "frames": 9,
+   "fps": 8.0,
+   "loop": true
+  },
+  "walk": {
+   "start": 18,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "run": {
+   "start": 27,
+   "frames": 9,
+   "fps": 12.0,
+   "loop": true
+  },
+  "jump": {
+   "start": 36,
+   "frames": 10,
+   "fps": 12.0,
+   "loop": false
+  },
+  "victory": {
+   "start": 46,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_2": {
+   "start": 56,
+   "frames": 8,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory_dance": {
+   "start": 64,
+   "frames": 8,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 72,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": false
+  },
+  "defeat_2": {
+   "start": 81,
+   "frames": 10,
+   "fps": 8.0,
+   "loop": true
+  },
+  "good_sport_clap": {
+   "start": 91,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "good_sport_thumbs": {
+   "start": 96,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_idle": {
+   "start": 101,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_accent": {
+   "start": 106,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_boost": {
+   "start": 111,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_hype": {
+   "start": 116,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_miss": {
+   "start": 121,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_fail": {
+   "start": 126,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "guitar_walk_on": {
+   "start": 131,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_win": {
+   "start": 136,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "guitar_strum": {
+   "start": 141,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "guitar_solo": {
+   "start": 151,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_idle": {
+   "start": 161,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_accent": {
+   "start": 166,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_boost": {
+   "start": 171,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_hype": {
+   "start": 176,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_miss": {
+   "start": 181,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_fail": {
+   "start": 186,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "bass_walk_on": {
+   "start": 191,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_win": {
+   "start": 196,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "bass_groove": {
+   "start": 201,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "bass_solo": {
+   "start": 211,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_idle": {
+   "start": 221,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_accent": {
+   "start": 226,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_boost": {
+   "start": 231,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_hype": {
+   "start": 236,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_miss": {
+   "start": 241,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_fail": {
+   "start": 246,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "drums_walk_on": {
+   "start": 251,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_win": {
+   "start": 256,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "drums_beat": {
+   "start": 261,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "drums_fill": {
+   "start": 271,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_idle": {
+   "start": 281,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_accent": {
+   "start": 286,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_boost": {
+   "start": 291,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_hype": {
+   "start": 296,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_miss": {
+   "start": 301,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_fail": {
+   "start": 306,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "mic_walk_on": {
+   "start": 311,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_win": {
+   "start": 316,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "mic_sing": {
+   "start": 321,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "mic_chorus": {
+   "start": 331,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_groove": {
+   "start": 341,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_signature": {
+   "start": 351,
+   "frames": 10,
+   "fps": 10.0,
+   "loop": true
+  },
+  "dance_spin": {
+   "start": 361,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_jump": {
+   "start": 366,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_freeze": {
+   "start": 371,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_miss": {
+   "start": 376,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_left": {
+   "start": 381,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_right": {
+   "start": 386,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_up": {
+   "start": 391,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  },
+  "dance_down": {
+   "start": 396,
+   "frames": 5,
+   "fps": 8.0,
+   "loop": false
+  }
+ },
+ "rob_e": {
+  "idle": {
+   "start": 0,
+   "frames": 9,
+   "fps": 8.0,
+   "loop": true
+  },
+  "talk": {
+   "start": 9,
+   "frames": 9,
+   "fps": 8.0,
+   "loop": true
+  },
+  "roll": {
+   "start": 18,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "hop": {
+   "start": 27,
+   "frames": 5,
+   "fps": 10.0,
+   "loop": false
+  },
+  "victory": {
+   "start": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "loop": false
+  },
+  "dance": {
+   "start": 36,
+   "frames": 9,
+   "fps": 10.0,
+   "loop": true
+  },
+  "defeat": {
+   "start": 45,
+   "frames": 5,
+   "fps": 8.0,
    "loop": false
   }
  }

@@ -34,7 +34,7 @@ func _initialize() -> void:
 	var cell := ReactionArt.cell("winona", "talking")
 	_ok(cell.end.y <= ReactionArt.sheet("talking").get_height(), "her reactions are on the sheets (%s)" % cell)
 	var pa := PixelActor.new()
-	_ok(pa.set_driver("winona"), "the race screens' pixel sprite: Tabitha's for now")
+	_ok(pa.set_driver("winona") and PixelActor.has_driver("winona"), "the race screens' pixel sprite: her own (Nov 9)")
 	pa.free()
 	_ok(Roster.specials_of("winona") == "tabitha", "her specials: Tabitha's for now")
 	# Her unlock.
