@@ -61,6 +61,7 @@ jobs:
       - name: Make the Demo smaller
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || sudo apt-get install -y python3-pil
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)   # (Nov 9: the Demo's music at 128 kbps)
           python3 -I tools/release/demo_trim.py --write
           ./godot --headless --path . --import || true
 

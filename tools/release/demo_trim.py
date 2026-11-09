@@ -28,6 +28,9 @@ export and the Demo export, so every future demo gets it.
    workflow re-imports before the Demo export): every picture under
    assets/models wider or taller than 1024 px is capped at 1024 and stored
    VRAM-compressed.
+3. (Nov 9) The Demo's songs re-encoded at 128 kbps (ffmpeg; written only
+   with --write, over the song files: run it on a copy, or put them back
+   with git checkout).
 """
 import json
 import os
@@ -42,6 +45,9 @@ SKIP_DIRS = {".godot", ".git", "tools", "library", "design", "build", "demo", ".
 TEXT_EXT = {".tscn", ".tres", ".gdshader", ".json", ".cfg", ".gltf"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 TEXTURE_LIMIT = 1024
+## (Nov 9, Rauel: "Lower quality music should have ALWAYS been part of the
+## demo releases.") The Demo's songs, re-encoded (kbps; the full game's are 192).
+MUSIC_KBPS = 128
 
 
 def read(p):
@@ -290,6 +296,26 @@ def main():
                 t = t.replace("[params]\n", "[params]\n\nprocess/size_limit=%d\n" % TEXTURE_LIMIT, 1)
             open(imp, "w").write(t)
     print("3D textures capped at %d px: %d" % (TEXTURE_LIMIT, capped))
+
+    # 3. The Demo's songs at MUSIC_KBPS (ffmpeg; written only with --write,
+    # over the files themselves: the workflow re-imports before the Demo
+    # export, and a local run puts them back with git checkout).
+    songs = [f for f in files if f.startswith("assets/music/") and f.endswith(".mp3") and f not in out]
+    before = sum(os.path.getsize(os.path.join(ROOT, f)) for f in songs)
+    if write:
+        import shutil, subprocess
+        if shutil.which("ffmpeg") is None:
+            sys.exit("demo_trim: ffmpeg is needed to make the Demo's music smaller")
+        for f in songs:
+            src = os.path.join(ROOT, f)
+            tmp = src + ".demo.mp3"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map", "0:a", "-c:a", "libmp3lame",
+                            "-b:a", "%dk" % MUSIC_KBPS, "-map_metadata", "-1", tmp], check=True)
+            os.replace(tmp, src)
+        after = sum(os.path.getsize(os.path.join(ROOT, f)) for f in songs)
+        print("Demo songs at %d kbps: %d songs, %.0f MB -> %.0f MB" % (MUSIC_KBPS, len(songs), before / 1e6, after / 1e6))
+    else:
+        print("Demo songs to re-encode at %d kbps: %d (%.0f MB now)" % (MUSIC_KBPS, len(songs), before / 1e6))
 
     if write:
         new = ", ".join(hand + sorted(o for o in out if not any(r.match(o) for r in hand_res)))
