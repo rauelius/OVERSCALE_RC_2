@@ -230,10 +230,12 @@ static func _start_run(fresh: bool) -> void:
 	# (Nov 2, Rauel) The opening and the driver's intro play every time
 	# until this driver has beaten the Initiate Cup (still skippable).
 	if int(r.cup) == 0:
+		# (Nov 9, Rauel) Skip in the shared opening skips only it: the
+		# driver's intro comes next (its own skip).
 		for s in OPENING:
-			queue.append({"scene": s})
+			queue.append({"scene": s, "part": "opening"})
 		for s in INTROS.get(driver, []):
-			queue.append({"scene": s})
+			queue.append({"scene": s, "part": "intro"})
 		save_data()["opening_seen"] = true
 		r.intro_seen = true
 	write()

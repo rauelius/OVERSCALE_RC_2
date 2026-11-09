@@ -5,7 +5,8 @@ extends Control
 ## the line typed out), and title cards between them (a cup, a boss race,
 ## an unlock), some with a choice. Then the story's next().
 ##   A / Enter / click: the next line (or the whole line at once)
-##   B / Esc: skip to the next card (the rest of these scenes)
+##   B / Esc: skip to the next card (the rest of these scenes; in the shared
+##   opening, to the driver's intro)
 
 const TYPE_SPEED := 55.0      # characters a second
 const FADE := 0.35
@@ -274,8 +275,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _lock > 0.0:
 		return
 	if skip:
-		# The rest of these scenes: on to the next card (or the end).
-		while _i + 1 < _items.size() and (_items[_i + 1] as Dictionary).has("scene"):
+		# The rest of these scenes: on to the next card (or the end). (Nov 9,
+		# Rauel) Scenes marked as parts (the shared opening, then the
+		# driver's intro): only the rest of this part.
+		var part := str(it.get("part", ""))
+		while _i + 1 < _items.size() and (_items[_i + 1] as Dictionary).has("scene") and str((_items[_i + 1] as Dictionary).get("part", "")) == part:
 			_i += 1
 		_next_item()
 		return

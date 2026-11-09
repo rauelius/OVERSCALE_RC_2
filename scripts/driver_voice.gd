@@ -47,6 +47,13 @@ static func say(driver_id: String, moment: String) -> void:
 	_me._say.call_deferred(driver_id, moment)
 
 
+## (Nov 9) A line is playing (or about to: say() starts it next frame).
+static func speaking() -> bool:
+	if _me == null or not is_instance_valid(_me):
+		return false
+	return _me._player != null and _me._player.playing
+
+
 ## A driver's recordings for a moment (looked up once).
 static func lines_of(driver_id: String, moment: String) -> Array:
 	var key := driver_id + "_" + moment

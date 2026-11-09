@@ -30,6 +30,10 @@ var _picking_car := false
 var _car_view: GarageBackdrop
 var _car_name: Label
 var _roamer: PixelRoamer
+## (Nov 9) Into a story: the fade to black, and the longest wait for the
+## driver's pick line to end.
+const STORY_FADE := 0.45
+const STORY_WAIT_MAX := 4.0
 
 
 func _ready() -> void:
@@ -314,6 +318,32 @@ func _to_cars(i: int) -> void:
 	_step_hint.text = "PICK A CAR FOR %s" % Roster.full_name(Roster.DRIVERS[i]).to_upper()
 
 
+## (Nov 9, Rauel) Into a story: a short fade to black while the driver's
+## pick line finishes, so it doesn't play over the story's voices.
+func _to_story() -> void:
+	set_process_unhandled_input(false)
+	for c in _cards + _car_cards:
+		(c as Control).focus_mode = Control.FOCUS_NONE
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(black)
+	create_tween().tween_property(black, "color:a", 1.0, STORY_FADE)
+	var waited := 0.0
+	while waited < STORY_WAIT_MAX and (waited < STORY_FADE + 0.15 or DriverVoice.speaking()):
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	await get_tree().create_timer(0.2).timeout   # (a breath of silence)
+	var id := str(Roster.DRIVERS[Roster.selected].id)
+	if RaceSetup.mode == "story":
+		StoryRacing.begin(id)
+	elif RaceSetup.mode == "battle_story":
+		StoryBattle.begin(id)
+	else:
+		SocStory.begin(id)
+
+
 func _focus_car(at: int) -> void:
 	await get_tree().process_frame
 	_car_scroll.scroll_horizontal = 0
@@ -350,12 +380,8 @@ func _pick_car(index: int) -> void:
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 			return
 		Players.lock_menus_to(int(Players.slots[0].device))   # P1 picks the track
-	if RaceSetup.mode == "story":
-		StoryRacing.begin(str(Roster.DRIVERS[Roster.selected].id))
-	elif RaceSetup.mode == "battle_story":
-		StoryBattle.begin(str(Roster.DRIVERS[Roster.selected].id))
-	elif RaceSetup.mode == "wb_story":
-		SocStory.begin(str(Roster.DRIVERS[Roster.selected].id))
+	if RaceSetup.mode in ["story", "battle_story", "wb_story"]:
+		_to_story()
 	elif RaceSetup.mode == "grand_prix":
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
 	elif RaceSetup.mode == "basher" or RaceSetup.mode == "basher_hangout":
