@@ -52,8 +52,10 @@ static func pads() -> Array:
 
 ## Kickoff lanes for a team (0 = blue, defends -X; 1 = orange, defends +X).
 static func lanes(team: int) -> Array[Vector3]:
-	var x := -36.0 if team == 0 else 36.0
-	return [Vector3(x, 0.6, 0.0), Vector3(x, 0.6, -12.0), Vector3(x, 0.6, 12.0)]
+	# (Nov 9, Rauel) A strict triangle: the two wings nearer the ball, the
+	# middle spot further back.
+	var s := -1.0 if team == 0 else 1.0
+	return [Vector3(44.0 * s, 0.6, 0.0), Vector3(36.0 * s, 0.6, -12.0), Vector3(36.0 * s, 0.6, 12.0)]
 
 
 ## Which lanes a team of n uses (symmetric picks).

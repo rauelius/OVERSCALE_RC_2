@@ -568,11 +568,12 @@ func _kickoff(first := false) -> void:
 	for team in 2:
 		var lanes := F.lanes(team)
 		var order := F.lane_order(maxi((by_team[team] as Array).size(), 1))
-		# (Rotate who takes which lane each kickoff.)
-		var shift := (score[0] + score[1]) % maxi(order.size(), 1)
+		# (Nov 9, Rauel: "Starting positions should be FIXED for both sides.
+		# No swapping of car positions after scoring.") Each car keeps its
+		# spot every kickoff.
 		for i in (by_team[team] as Array).size():
 			var c: RCCar = by_team[team][i]
-			var lane: Vector3 = lanes[order[(i + shift) % order.size()]]
+			var lane: Vector3 = lanes[order[i % order.size()]]
 			_place(c, lane)
 	for ai in ais:
 		ai.kickoff = true

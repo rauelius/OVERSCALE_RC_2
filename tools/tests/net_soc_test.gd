@@ -40,6 +40,7 @@ var rolls := 0
 var kick_checks := 0
 var kick_bad: Array = []
 var _cd_t := -1.0
+var spots := {}
 var _full_t := -1.0
 
 
@@ -164,9 +165,20 @@ func _physics_process(_delta: float) -> bool:
 			kick_checks += 1
 			for c in mgr.cars:
 				var best := 999.0
-				for l in SF.lanes(int(mgr.teams[c])):
+				var which := -1
+				var ls := SF.lanes(int(mgr.teams[c]))
+				for li in ls.size():
+					var l: Vector3 = ls[li]
 					var d := Vector2(c.global_position.x - l.x, c.global_position.z - l.z).length()
-					best = minf(best, d)
+					if d < best:
+						best = d
+						which = li
+				# (Nov 9, Rauel: the same spot every kickoff.)
+				if best <= 1.5:
+					if not spots.has(c):
+						spots[c] = which
+					elif int(spots[c]) != which:
+						kick_bad.append([kick_checks, str(c.driver_id), "moved from spot %d to %d" % [int(spots[c]), which]])
 				if best > 1.5:
 					kick_bad.append([kick_checks, str(c.driver_id), "me" if c == mgr.human else ("puppet" if c.net_puppet else "ai"), snappedf(best, 0.1), snappedf(c.global_position.x, 0.1), snappedf(c.global_position.z, 0.1)])
 	else:
