@@ -23,6 +23,7 @@ banners, boost gauge and the mode HUD/item art (marked "to confirm" below).
 | `battle/`, `basher/`, `soccar/` | mode logos, thumbnails, HUD and pickup art (Oct 11–12) | Rauel (to confirm) |
 | `cars/` | garage card pictures | Rendered from the game's car models by `tools/car_thumbs.gd`; ours |
 | `garage_hdri.exr` | garage backdrop | Poly Haven (CC0) |
+| `battle/tour/ct_map.jpg` | the Connecticut Tour's painted map of Connecticut (Nov 9) | Rauel (ChatGPT image generation) |
 
 ## Art pack 1 (Oct 24, 2026)
 

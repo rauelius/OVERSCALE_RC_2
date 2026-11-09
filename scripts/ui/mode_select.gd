@@ -124,34 +124,7 @@ func _ready() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 
-	# Header: the mode's title art (or its name), tagline, driver and car.
-	var head_p := "res://assets/ui/menu/%s.png" % (title_art if title_art != "" else art)
-	if ResourceLoader.exists(head_p):
-		var head := TextureRect.new()
-		head.texture = load(head_p)
-		head.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		head.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		head.position = Vector2(26, 6)
-		head.size = Vector2(250, 112)
-		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(head)
-	else:
-		# (The name in the title art's place, as big as fits before the
-		# tagline: WheelBall until it has a logo.)
-		var fs := 62
-		while fs > 30 and PRUI.font("display").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 240.0:
-			fs -= 2
-		PRUI.label(self, title, fs, "display", PRUI.ORANGE).position = Vector2(40, 14 + (62 - fs) * 0.5)
-	var tag := PRUI.label(self, tagline, 18, "heavy", Color(1, 1, 1, 0.75))
-	tag.position = Vector2(290, 52)
-	tag.size = Vector2(700, 26)
-	var d := Roster.current()
-	var who := PRUI.label(self, "%s  ·  %s" % [Roster.full_name(d).to_upper(), str(Garage.CARS[maxi(Garage.selected, 0)].name).to_upper()], 20, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
-	who.position = Vector2(960, 26)
-	who.size = Vector2(610, 28)
-	_extra = PRUI.label(self, "", 20, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
-	_extra.position = Vector2(860, 58)
-	_extra.size = Vector2(710, 28)
+	_build_header()
 
 	_scroll = ScrollContainer.new()
 	_scroll.position = Vector2(20, 124)
@@ -189,6 +162,38 @@ func _ready() -> void:
 	if music:
 		music.play_track(music_key)
 		music.add_menu_sounds(self)
+
+
+## The header: the mode's title art (or its name), tagline, driver and car,
+## the mode line. (Nov 9: shared with the Connecticut Tour's map.)
+func _build_header() -> void:
+	var head_p := "res://assets/ui/menu/%s.png" % (title_art if title_art != "" else art)
+	if ResourceLoader.exists(head_p):
+		var head := TextureRect.new()
+		head.texture = load(head_p)
+		head.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		head.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		head.position = Vector2(26, 6)
+		head.size = Vector2(250, 112)
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(head)
+	else:
+		# (The name in the title art's place, as big as fits before the
+		# tagline: WheelBall until it has a logo.)
+		var fs := 62
+		while fs > 30 and PRUI.font("display").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 240.0:
+			fs -= 2
+		PRUI.label(self, title, fs, "display", PRUI.ORANGE).position = Vector2(40, 14 + (62 - fs) * 0.5)
+	var tag := PRUI.label(self, tagline, 18, "heavy", Color(1, 1, 1, 0.75))
+	tag.position = Vector2(290, 52)
+	tag.size = Vector2(700, 26)
+	var d := Roster.current()
+	var who := PRUI.label(self, "%s  ·  %s" % [Roster.full_name(d).to_upper(), str(Garage.CARS[maxi(Garage.selected, 0)].name).to_upper()], 20, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	who.position = Vector2(960, 26)
+	who.size = Vector2(610, 28)
+	_extra = PRUI.label(self, "", 20, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_extra.position = Vector2(860, 58)
+	_extra.size = Vector2(710, 28)
 
 
 func refresh_extra() -> void:
