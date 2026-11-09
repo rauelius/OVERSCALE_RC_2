@@ -118,7 +118,7 @@ jobs:
           body: |
             Two Windows builds:
             - **OverscaleRC_EarlyAccess_Windows.zip**: the whole game (Early Access). Unzip and run OverscaleRC.exe.
-            - **OverscaleRC_Demo_Windows.zip**: the free demo (the Initiate Cup and its five tracks, two Battlesville arenas, two Basher Parks, WheelBall). Unzip and run OverscaleRC.exe.
+            - **OverscaleRC_Demo_Windows.zip**: the free demo (the Initiate Cup, with the Aspirant Cup once all eight Demo drivers are unlocked; the story modes; BattlesVille's and Basher Park's first three levels and Wheel-Ball up to Spartan's Field, opened by playing; Music Lounge). Unzip and run OverscaleRC.exe.
           files: |
             OverscaleRC_EarlyAccess_Windows.zip
             OverscaleRC_Demo_Windows.zip
