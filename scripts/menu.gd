@@ -355,10 +355,9 @@ func _sub(which: String, main_index: int) -> void:
 					RaceSetup.mode = "wb_story"
 					Players.solo()
 					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
-			_add("Matches", func():
-				RaceSetup.mode = "soccar"
-				Players.solo()
-				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			# (Nov 8, Rauel) Matches are 1-4 players (split screen): the join
+			# screen first, then each player's driver, the arena, the teams.
+			_add("Matches", func(): _go_drivers("soccar"), _col)
 		"music":
 			_sub_title.text = "MUSIC LOUNGE"
 			# (Nov 5, Rauel) Track Select: one song at a time, as before.

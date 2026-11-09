@@ -266,9 +266,11 @@ func celebrate(id: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
 func celebrate_art(p: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
 	if _celebrate == null or not ResourceLoader.exists(p):
 		return false
-	var vp := Vector2(1600, 900)
+	# (Nov 8) This HUD's own screen (a split-screen view is its own size).
+	var vp := get_viewport().get_visible_rect().size if get_viewport() else Vector2(1600, 900)
+	var end := Vector2(vp.x * 0.5, vp.y * CEL_END.y / 900.0)
 	if from.x < 0.0:
-		from = CEL_END
+		from = end
 	from = from.clamp(Vector2(60, 60), vp - Vector2(60, 60))
 	_celebrate.texture = load(p)
 	_celebrate.visible = true
@@ -282,7 +284,7 @@ func celebrate_art(p: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
 	var out_t := 1.0
 	# Out of the goal to the middle, growing (one step, three properties)...
 	tw.tween_property(_celebrate, "modulate:a", 0.88, 0.25)
-	tw.parallel().tween_property(_celebrate, "position", CEL_END - CEL_SIZE * 0.5, out_t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_celebrate, "position", end - CEL_SIZE * 0.5, out_t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_celebrate, "scale", Vector2.ONE * 0.8, out_t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	# ...still growing while the fireworks go off...
 	tw.tween_property(_celebrate, "scale", Vector2.ONE * 1.12, maxf(seconds - out_t - 0.2, 0.3))

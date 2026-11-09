@@ -41,6 +41,10 @@ static var skill := 0.6
 ## story's teams: {"id": "", "first": "PATRICIA", "car": "<garage id>"}.
 ## Empty: the usual random drivers.
 static var lineup := {}
+## (Nov 8, Rauel) Local multiplayer (split screen, 2-4 players): each
+## player's team by seat (0 blue, 1 orange), from the team screen
+## (SocTeamPick). A team's empty spots are computer players.
+static var human_teams: Array = []
 
 @export var arena_name := "VIM Stadium"
 @export var music_track := "stadium"
@@ -55,6 +59,12 @@ var pads: Array[SocPad] = []
 var human: RCCar
 var camera: SocCamera
 var hud: SocHUD
+## (Nov 8) Every human's car, camera and HUD, by seat (one each when alone:
+## human, camera, hud are Player 1's).
+var humans: Array[RCCar] = []
+var cameras: Array[SocCamera] = []
+var huds: Array[SocHUD] = []
+var _split: CanvasLayer
 var score: Array[int] = [0, 0]
 var time_left := 300.0
 var state := "start"    # countdown, play, goal, over
@@ -72,6 +82,7 @@ var _attackers := {}     # retain the attacker until another car is clearly clos
 var _drill := 0
 var _autoplay := OS.has_environment("SOC_AUTOPLAY")
 var _tags := {}         # car -> its team marker
+var _ptags := {}        # (Nov 8) car -> its player's "P2" tag (split screen)
 ## The scorer driving on between a goal and the kickoff (null: nobody).
 var victory_car: RCCar = null
 var last_goal_points := 0
@@ -131,7 +142,9 @@ func _setup() -> void:
 	others.shuffle()
 	var n := 1 if practice else clampi(team_size, 1, 3)
 	var k := 0
-	for team in 2:
+	if local_multi():
+		_setup_multi(n, others)
+	for team in (0 if local_multi() else 2):
 		if practice and team == 1:
 			break
 		var set_list: Array = lineup.get("blue" if team == 0 else "orange", []) if not practice else []
@@ -145,52 +158,144 @@ func _setup() -> void:
 	if not lineup.is_empty():
 		n = maxi((lineup.get("blue", []) as Array).size() + 1, (lineup.get("orange", []) as Array).size())
 	ball.cars = cars
-	# Camera and HUD.
-	camera = SocCamera.new()
-	camera.name = "SocCamera"
-	camera.car = human
-	camera.rig = rigs[human]
-	camera.ball = ball
-	world.add_child(camera)
+	# Camera and HUD (one each per player).
+	for h in humans:
+		var cam := SocCamera.new()
+		cam.name = "SocCamera" if cameras.is_empty() else "SocCamera%d" % (cameras.size() + 1)
+		cam.car = h
+		cam.rig = rigs[h]
+		cam.ball = ball
+		world.add_child(cam)
+		cameras.append(cam)
+		var hd := SocHUD.new()
+		hd.name = "SocHUD" if huds.is_empty() else "SocHUD%d" % (huds.size() + 1)
+		hd.car = h
+		hd.rig = rigs[h]
+		world.add_child(hd)
+		hd.set_face(h.driver_id)
+		hd.set_score(0, 0)
+		huds.append(hd)
+	camera = cameras[0]
+	hud = huds[0]
 	camera.make_current()
-	hud = SocHUD.new()
-	hud.name = "SocHUD"
-	hud.car = human
-	hud.rig = rigs[human]
-	world.add_child(hud)
-	hud.set_face(human.driver_id)
-	hud.set_score(0, 0)
+	if huds.size() > 1:
+		# (Nov 8) Split screen: Basher Park Hang-Out's (two one above the
+		# other, three or four in quarters).
+		_split = load("res://scripts/stunt/stunt_split.gd").new()
+		_split.name = "SocSplit"
+		world.add_child(_split)
+		_split.call("build", cameras, huds)
 	if practice:
 		hud.set_clock(0.0)
 		hud.set_names("PRACTICE  ·  %s" % arena_name.to_upper())
 		hud.set_hint("BACK reset   D-pad up: set up a shot   X boost (unlimited)   A jump, again + stick: dodge   LB powerslide, in the air + stick: roll   Y ball cam")
 		(rigs[human] as SocRig).infinite_boost = true
 	else:
-		hud.set_clock(time_left)
-		hud.set_names("%dv%d  ·  %s" % [n, n, arena_name.to_upper()])
+		for hd in huds:
+			hd.set_clock(time_left)
+			hd.set_names("%dv%d  ·  %s" % [n, n, arena_name.to_upper()])
 		hud.set_hint("RT gas   LT brake   X boost   A jump, again + stick: dodge   LB powerslide (circle at full boost: static charge)   Y ball cam")
 	# Who's on which team, by the crests (Oct 14, Rauel): yours first.
 	var rosters := [[], []]
 	for c in cars:
 		var nm := str(c.get_meta("driver_name", "")).to_upper()
-		if c == human:
+		if c == human and humans.size() == 1:
 			rosters[int(teams[c])].push_front(nm + " (YOU)")
+		elif humans.has(c):
+			rosters[int(teams[c])].push_front(nm + " (P%d)" % (c.player_index + 1))
 		else:
 			rosters[int(teams[c])].append(nm)
-	hud.set_teams(rosters[0], rosters[1])
+	for hd in huds:
+		hd.set_teams(rosters[0], rosters[1])
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The arena's own song (Rauel's Soc-Car list), by its name in snake case.
 		var own := "sc_" + arena_id_of(arena_name)
 		music.play_track(own if music.TRACKS.has(own) else music_track)
-	hud.message("WHEELBALL", arena_name, PRUI.AMBER, 2.0)
+	_msg("WHEELBALL", arena_name, PRUI.AMBER, 2.0)
 	_kickoff(true)
 
 
-func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
+## (Nov 8) Local multiplayer: 2-4 players on one screen, in a normal match
+## (not Story Mode or Practice).
+func local_multi() -> bool:
+	return _P().multi() and not practice and lineup.is_empty() and not SocStory.active
+
+
+## Each team: its players (their own drivers, cars and buttons), then
+## computer players for the spots left (none of them a player's driver).
+func _setup_multi(n: int, others: Array) -> void:
+	var nh: int = _P().count()
+	var ht := default_teams(nh, n, human_teams)
+	var mine := {}
+	for i in nh:
+		mine[str(Roster.DRIVERS[int(_P().slots[i].driver)].get("id", ""))] = true
+	var pool: Array = others.filter(func(d): return not mine.has(str(d.get("id", ""))))
+	var k := 0
+	for team in 2:
+		var seats := 0
+		for i in nh:
+			if int(ht[i]) == team:
+				cars.append(_make_car(true, Roster.DRIVERS[int(_P().slots[i].driver)], team, i, i))
+				seats += 1
+		for j in maxi(n - seats, 0):
+			cars.append(_make_car(false, pool[k % pool.size()], team, k))
+			k += 1
+	# (By seat: P1's view top left, P2's next, ...)
+	humans.sort_custom(func(a: RCCar, b: RCCar): return a.player_index < b.player_index)
+
+
+## Where the players start: last time's teams if they still fit, otherwise
+## P1 and P3 blue, P2 and P4 orange (the rest wherever there's room).
+static func default_teams(n: int, size: int, last: Array) -> Array:
+	if last.size() == n and fits(last, size):
+		return last.duplicate()
+	var out: Array = []
+	var room := [size, size]
+	for i in n:
+		var want := i % 2
+		if room[want] <= 0:
+			want = 1 - want
+		room[want] -= 1
+		out.append(want)
+	return out
+
+
+## No team has more players than its size.
+static func fits(t: Array, size: int) -> bool:
+	return t.count(0) <= size and t.count(1) <= size
+
+
+## A big message on every player's screen.
+func _msg(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> void:
+	for hd in huds:
+		hd.message(text, sub, color, seconds)
+
+
+## The HUD of the player driving `c` (null: a computer player).
+func hud_of(c: RCCar) -> SocHUD:
+	var i := humans.find(c)
+	return huds[i] if i >= 0 and i < huds.size() else null
+
+
+func _make_car(is_human: bool, d: Dictionary, team: int, idx: int, seat := 0) -> RCCar:
 	var c := (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
 	c.use_garage = false
-	if is_human:
+	if is_human and local_multi() and seat < _P().slots.size():
+		# (Nov 8) This seat's player: their car, paint and buttons.
+		var slot: Dictionary = _P().slots[seat]
+		c.name = "Car%d" % (seat + 1)
+		Garage.apply(c, int(slot.car))
+		var sp: Color = slot.get("paint", Color(0, 0, 0, 0))
+		if sp.a > 0.0:
+			c.paint_color = sp
+		c.add_to_group("human_cars")
+		c.input_prefix = _P().prefix(seat)
+		c.player_index = seat
+		humans.append(c)
+		if seat == 0:
+			human = c
+	elif is_human:
 		c.name = "Car1"
 		if Garage.selected < 0:
 			Garage.selected = Garage.load_choice()
@@ -200,6 +305,7 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 		c.add_to_group("human_cars")
 		c.player_index = 0
 		human = c
+		humans.append(c)
 		if _autoplay:
 			c.bot = true
 	else:
@@ -239,6 +345,20 @@ func _make_car(is_human: bool, d: Dictionary, team: int, idx: int) -> RCCar:
 		ai.manager = self
 		c.add_child(ai)
 		ais.append(ai)
+	if is_human and local_multi():
+		# (Nov 8) Split screen: "P2" over each player's car, in their team's colour.
+		var lt := Label3D.new()
+		lt.name = "PlayerTag"
+		lt.text = "P%d" % (seat + 1)
+		lt.font_size = 80
+		lt.pixel_size = 0.012
+		lt.outline_size = 20
+		lt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lt.no_depth_test = true
+		lt.modulate = Color(0.55, 0.78, 1.0) if team == 0 else Color(1.0, 0.68, 0.3)
+		lt.top_level = true
+		c.add_child(lt)
+		_ptags[c] = lt
 	# A team marker over the car (a blue / orange arrow, seen through walls).
 	if not is_human:
 		var tag := MeshInstance3D.new()
@@ -344,10 +464,10 @@ func _physics_process(delta: float) -> void:
 			var n := int(ceil(_t))
 			if n != _count_shown and n <= 3 and n >= 1:
 				_count_shown = n
-				hud.message(str(n), "", Color.WHITE, 0.9)
+				_msg(str(n), "", Color.WHITE, 0.9)
 				_play("countdown")
 			if _t <= 0.0:
-				hud.message("GO!", "", PRUI.ORANGE, 0.8)
+				_msg("GO!", "", PRUI.ORANGE, 0.8)
 				_play("go")
 				if score[0] + score[1] == 0 and not practice:
 					_bark("start")   # (Nov 6: the first kickoff only)
@@ -386,13 +506,18 @@ func _physics_process(delta: float) -> void:
 		var tg := _tags[c] as Node3D
 		tg.global_transform = Transform3D(Basis(Vector3.RIGHT, PI), (c as Node3D).global_position + Vector3.UP * 2.7)
 		tg.visible = (c as Node3D).visible
+	for c in _ptags:
+		var pt := _ptags[c] as Node3D
+		pt.global_position = (c as Node3D).global_position + Vector3.UP * 2.4
+		pt.visible = (c as Node3D).visible
 
 
 func _tick_play(delta: float) -> void:
 	if not practice:
 		if overtime:
 			time_left += delta
-			hud.set_clock(time_left, true)
+			for hd in huds:
+				hd.set_clock(time_left, true)
 		elif not zero_ball:
 			time_left -= delta
 			if time_left <= 0.0:
@@ -403,7 +528,8 @@ func _tick_play(delta: float) -> void:
 				if ball.on_main_floor():
 					_on_ball_floor()
 					return
-			hud.set_clock(time_left, false, zero_ball)
+			for hd in huds:
+				hd.set_clock(time_left, false, zero_ball)
 	_tick_pads()
 	_tick_roles(delta)
 	_check_demos()
@@ -440,7 +566,7 @@ func _tick_pads() -> void:
 			if d < pad.radius():
 				var add := pad.take()
 				c._set_boost(minf(c.boost + add, 100.0))
-				if c == human:
+				if humans.has(c):
 					_play("pad", -8.0 if not pad.full else -2.0)
 
 
@@ -561,7 +687,8 @@ func try_tackle(hitter: RCCar, carrier: RCCar, closing: float) -> bool:
 	var off := str(carrier.get_meta("driver_name", ""))
 	var col := Color(0.45, 0.7, 1.0) if int(teams.get(hitter, 0)) == 0 else Color(1.0, 0.6, 0.25)
 	if hud:
-		hud.message("FUMBLE!" if carrier == human else "TACKLE!", "%s knocks it off %s" % [by, off] if by != "" and off != "" else "", col, 1.3)
+		for hd in huds:
+			hd.message("FUMBLE!" if carrier == hd.car else "TACKLE!", "%s knocks it off %s" % [by, off] if by != "" and off != "" else "", col, 1.3)
 	Weapons.play_at(get_parent(), carrier.global_position, "car_bump", 2.0)
 	_play("crowd_cheer", -6.0)
 	return true
@@ -588,7 +715,7 @@ func _on_ball_floor() -> void:
 func _start_overtime_soon() -> void:
 	state = "goal"
 	_t = 2.0
-	hud.message("TIME!", "Level at %d - %d" % [score[0], score[1]], Color.WHITE, 2.0)
+	_msg("TIME!", "Level at %d - %d" % [score[0], score[1]], Color.WHITE, 2.0)
 	for c in cars:
 		c.controls_enabled = false
 
@@ -597,7 +724,7 @@ func _start_overtime() -> void:
 	overtime = true
 	zero_ball = false
 	time_left = 0.0
-	hud.message("OVERTIME", "next goal wins", PRUI.AMBER, 2.4)
+	_msg("OVERTIME", "next goal wins", PRUI.AMBER, 2.4)
 	_kickoff()
 
 
@@ -617,7 +744,8 @@ func _goal(team: int, points := 1) -> void:
 	_t = 3.2 if not practice else 2.0
 	if not practice:
 		score[team] += points
-	hud.set_score(score[0], score[1])
+	for hd in huds:
+		hd.set_score(score[0], score[1])
 	var who := ""
 	var scorer: RCCar = null
 	if ball.last_touch and is_instance_valid(ball.last_touch):
@@ -631,9 +759,9 @@ func _goal(team: int, points := 1) -> void:
 	var sub := ("%s scores" % who) if who != "" else ""
 	if points > 1:
 		sub = ("%s  ·  +%d" % [sub, points]) if sub != "" else "+%d" % points
-	hud.message("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
-	if scorer and scorer == human:
-		_bark("overtake")   # (Nov 6: a goal of yours, a taunt)
+	_msg("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
+	if scorer and humans.has(scorer):
+		_bark("overtake", scorer)   # (Nov 6: a goal of yours, a taunt)
 	# (Nov 1) The scorer celebrating, and your face. (Nov 5) In the story,
 	# the other team's goal: all three of them in one picture, once it's in.
 	var team_pic := SocStory.team_art(SocStory.current()) if SocStory.active and not practice and human and team != int(teams.get(human, 0)) else ""
@@ -645,9 +773,11 @@ func _goal(team: int, points := 1) -> void:
 		var cam := get_viewport().get_camera_3d()
 		if cam and not cam.is_position_behind(ball.global_position):
 			from = cam.unproject_position(ball.global_position) * (Vector2(1600, 900) / get_viewport().get_visible_rect().size)
-		hud.celebrate(scorer.driver_id, 2.6, from)
-	if not practice and human:
-		_face("won" if int(teams.get(human, 0)) == team else "got_hit")
+		for hd in huds:
+			hd.celebrate(scorer.driver_id, 2.6, from if huds.size() == 1 else Vector2(-1, -1))
+	if not practice:
+		for h in humans:
+			_face("won" if int(teams.get(h, 0)) == team else "got_hit", hud_of(h))
 	goals_log.append([team, scorer.driver_id if scorer else ""])
 	BattleFX.boom(get_parent(), ball.global_position, 9.0 if points == 1 else 12.0, col)
 	_play("crowd_cheer_big", -2.0 if points == 1 else 1.0)
@@ -659,7 +789,7 @@ func _goal(team: int, points := 1) -> void:
 	for c in cars:
 		c.controls_enabled = false
 	# The victory roll: you scored, you keep driving till the kickoff.
-	if scorer and scorer == human and scorer.visible and not _autoplay:
+	if scorer and humans.has(scorer) and scorer.visible and not _autoplay:
 		_start_victory_roll(scorer)
 	if not practice and (overtime or zero_ball):
 		_t = 3.0
@@ -675,16 +805,17 @@ func _start_victory_roll(c: RCCar) -> void:
 	var r := rigs.get(c) as SocRig
 	if r:
 		r.lose_charge(false)
-	if camera and camera.car == c:
-		camera.celebrate = true
+	for cam in cameras:
+		if cam.car == c:
+			cam.celebrate = true
 
 
 func _end_victory_roll() -> void:
 	if victory_car and is_instance_valid(victory_car):
 		victory_car.controls_enabled = false
 	victory_car = null
-	if camera:
-		camera.celebrate = false
+	for cam in cameras:
+		cam.celebrate = false
 
 
 # ------------------------------------------------------------ demolitions
@@ -700,20 +831,26 @@ func _check_demos() -> void:
 
 
 ## Your face box (SocHUD.face): one of its reactions.
-func _face(what: String) -> void:
-	if hud == null or hud.face == null or not hud.face.visible:
+## (Nov 8) `on`: that player's HUD (default: Player 1's; "back_in": everyone's).
+func _face(what: String, on: SocHUD = null) -> void:
+	if on == null and what == "back_in" and huds.size() > 1:
+		for hd in huds:
+			_face(what, hd)
+		return
+	var h := on if on else hud
+	if h == null or h.face == null or not h.face.visible:
 		return
 	match what:
 		"got_hit":
-			hud.face.got_hit(30.0)
+			h.face.got_hit(30.0)
 		"hit_enemy":
-			hud.face.hit_enemy(30.0)
+			h.face.hit_enemy(30.0)
 		"won":
-			hud.face.won()
+			h.face.won()
 		"lost_match":
-			hud.face.lost_match()
+			h.face.lost_match()
 		"back_in":
-			hud.face.back_in()
+			h.face.back_in()
 
 
 ## Closing speed a demolition needs (was 26 at the old 34 boost; scaled
@@ -754,12 +891,15 @@ func _tackle(victim: RCCar, by: RCCar) -> void:
 	BattleFX.boom(get_parent(), victim.global_position, 2.0, Color(1.0, 0.75, 0.4))
 	Weapons.play_at(get_parent(), victim.global_position, "car_bump", 4.0)
 	tackles += 1
-	if hud and (victim == human or by == human):
-		hud.message("TACKLED!" if victim == human else "TACKLE!", str(by.get_meta("driver_name", "")) + " flattens " + str(victim.get_meta("driver_name", "")), Color(1, 0.5, 0.3), 1.4)
-	if victim == human:
-		_face("got_hit")
-	elif by == human:
-		_face("hit_enemy")
+	var line := str(by.get_meta("driver_name", "")) + " flattens " + str(victim.get_meta("driver_name", ""))
+	var hv := hud_of(victim)
+	var hb := hud_of(by)
+	if hv:
+		hv.message("TACKLED!", line, Color(1, 0.5, 0.3), 1.4)
+		_face("got_hit", hv)
+	if hb:
+		hb.message("TACKLE!", line, Color(1, 0.5, 0.3), 1.4)
+		_face("hit_enemy", hb)
 
 
 func _demolish(victim: RCCar, by: RCCar) -> void:
@@ -822,11 +962,17 @@ func _end_match() -> void:
 	_end_victory_roll()
 	for c in cars:
 		c.controls_enabled = false
-	var won := score[0] > score[1]
+	# (Nov 8) "won": Player 1's team (blue when alone). The banner says
+	# which colour won.
+	var p1_team := int(teams.get(human, 0)) if human else 0
+	var blue_won := score[0] > score[1]
+	var won := score[p1_team] > score[1 - p1_team]
 	if won and not practice and not _autoplay:
 		_record_win()
 	var earned := Edition.earn("soccar") if won and not practice and not _autoplay else ""   # (Nov 6: the Demo, Anthony)
-	_face("won" if won else "lost_match")
+	for h in humans:
+		var ht := int(teams.get(h, 0))
+		_face("won" if score[ht] > score[1 - ht] else "lost_match", hud_of(h))
 	if not practice:
 		_bark("win" if won else "lose")
 	var story := SocStory.active and not practice
@@ -843,12 +989,12 @@ func _end_match() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0, 0, 0, 0.5)
 	_overlay.add_child(dim)
-	var p := PRUI.panel(_overlay, Rect2(500, 200, 600, 460), PRUI.PANEL, Color(0.45, 0.7, 1.0) if won else Color(1.0, 0.6, 0.25), 0.0)
+	var p := PRUI.panel(_overlay, Rect2(500, 200, 600, 460), PRUI.PANEL, Color(0.45, 0.7, 1.0) if blue_won else Color(1.0, 0.6, 0.25), 0.0)
 	if earned != "":
 		var u := PRUI.label(_overlay, Edition.unlocked_line(earned) + "  Now playable in the Demo.", 34, "display", Color(1.0, 0.82, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
 		u.position = Vector2(300, 140)
 		u.size = Vector2(1000, 50)
-	var t := PRUI.label(p, "BLUE WINS!" if won else "ORANGE WINS", 70, "display", Color(0.5, 0.75, 1.0) if won else Color(1.0, 0.62, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
+	var t := PRUI.label(p, "BLUE WINS!" if blue_won else ("ORANGE WINS!" if humans.size() > 1 else "ORANGE WINS"), 70, "display", Color(0.5, 0.75, 1.0) if blue_won else Color(1.0, 0.62, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
 	t.size = Vector2(600, 90)
 	t.position = Vector2(0, 30)
 	var s := PRUI.label(p, "%d  -  %d" % [score[0], score[1]], 90, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
@@ -943,9 +1089,11 @@ func _pause_menu() -> void:
 
 
 ## (Nov 6) Your driver says a line (DriverVoice; not in the menu's demo).
-func _bark(moment: String) -> void:
-	if human and is_instance_valid(human) and not _autoplay and not human.bot:
-		DriverVoice.say(human.driver_id, moment)
+## (Nov 8) `who`: a player's car (default Player 1).
+func _bark(moment: String, who: RCCar = null) -> void:
+	var c := who if who else human
+	if c and is_instance_valid(c) and not _autoplay and not c.bot:
+		DriverVoice.say(c.driver_id, moment)
 
 
 func _play(sound: String, db := 0.0) -> void:
@@ -960,3 +1108,8 @@ func _play(sound: String, db := 0.0) -> void:
 	p.finished.connect(p.queue_free)
 	p.play()
 
+
+## The Players autoload, looked up (not named: this script also compiles in
+## tools that load it before the autoloads exist, as StuntManager does).
+static func _P():
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Players")

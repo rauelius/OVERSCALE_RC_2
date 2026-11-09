@@ -59,8 +59,10 @@ func refresh_extra() -> void:
 	super.refresh_extra()
 	if _chips.is_empty():
 		_build_selector()
+	_fit_match()
 	for i in _chips.size():
 		_style_chip(_chips[i], i == _match_i)
+		_chips[i].visible = match_ok(i)
 	for i in _skill_chips.size():
 		_style_chip(_skill_chips[i], i == _skill_i)
 
@@ -76,7 +78,9 @@ func _build_selector() -> void:
 	rb.size = Vector2(200, 26)
 	for i in MATCHES.size():
 		_chips.append(_chip(p, Rect2(16 + i * (CHIP.x + 14), 40, CHIP.x, CHIP.y), str(MATCHES[i][0]), "res://assets/ui/soccar/match/%s.png" % MATCH_ICONS[i], 34,
-			func(): _match_i = i))
+			func():
+				if match_ok(i):
+					_match_i = i))
 	# The AI level: a row in the arena panel, above PRESS A TO START.
 	var ai_p := Control.new()
 	ai_p.position = Vector2(844, 674)
@@ -120,7 +124,9 @@ func _style_chip(c: Panel, on: bool) -> void:
 func extra_input(event: InputEvent) -> bool:
 	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
-			_match_i = posmod(_match_i + (1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1), MATCHES.size())
+			var step := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
+			_match_i = posmod(_match_i + step, MATCHES.size())
+			_fit_match(step)
 			return true
 		if event.button_index == JOY_BUTTON_X:
 			_cycle_skill()
@@ -128,6 +134,7 @@ func extra_input(event: InputEvent) -> bool:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_TAB:
 			_match_i = (_match_i + 1) % MATCHES.size()
+			_fit_match()
 			return true
 		if event.keycode == KEY_X:
 			_cycle_skill()
@@ -141,7 +148,35 @@ func _cycle_skill() -> void:
 
 
 func start(index: int) -> void:
+	_fit_match()
 	var m: Array = MATCHES[_match_i]
 	SocManager.team_size = int(m[1])
 	SocManager.practice = bool(m[2])
+	if Players.multi() and _team_pick == null:
+		# (Nov 8) Local multiplayer: the team screen first.
+		_team_pick = SocTeamPick.new()
+		_team_pick.team_size = int(m[1])
+		_team_pick.arena = str(entries[index].name)
+		_team_pick.done.connect(func(_t): get_tree().change_scene_to_file(str(entries[index].scene)))
+		_team_pick.cancelled.connect(func(): _team_pick = null)
+		add_child(_team_pick)
+		return
 	get_tree().change_scene_to_file(str(entries[index].scene))
+
+
+## (Nov 8, Rauel) Local multiplayer: no Practice (it's one player), and no
+## match too small for everyone (3 or 4 players can't play 1v1).
+var _team_pick: SocTeamPick = null
+
+
+func match_ok(i: int) -> bool:
+	if not Players.multi():
+		return true
+	return not bool(MATCHES[i][2]) and Players.count() <= 2 * int(MATCHES[i][1])
+
+
+func _fit_match(step := 1) -> void:
+	for k in MATCHES.size():
+		if match_ok(_match_i):
+			return
+		_match_i = posmod(_match_i + step, MATCHES.size())
