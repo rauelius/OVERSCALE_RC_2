@@ -41,7 +41,7 @@ func _initialize() -> void:
 			if art == "soccar" and not ResourceLoader.exists(sc):
 				sc = "res://scenes/soccar/trinity.tscn"
 			plan.append(["%s %s" % [art, id], sc, {"battle": "battle", "basher": "basher", "soccar": "soccar"}[art]])
-	plan.append(["experiment mode", "res://scenes/openworld/ct_world.tscn", ""])
+	# (Nov 9: Experiment Mode is the editor's only, not in the Demo.)
 	for d in Edition.DEMO_DRIVERS:
 		plan.append(["garage " + d, "res://scenes/garage.tscn", "garage:" + d])
 	# (Oct 31) The Demo's Story Mode: every picture it can show, then the

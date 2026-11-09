@@ -26,8 +26,8 @@ export and the Demo export, so every future demo gets it.
      at all (the code may build its name), always stays.
 2. Smaller 3D textures (written only with --write, to the .import files; the
    workflow re-imports before the Demo export): every picture under
-   assets/models wider or taller than 1024 px is capped at 1024 and stored
-   VRAM-compressed.
+   assets/models wider or taller than 768 px (1024 until Nov 9) is capped at
+   768 and stored VRAM-compressed.
 3. (Nov 9) The Demo's songs re-encoded at 128 kbps (ffmpeg; written only
    with --write, over the song files: run it on a copy, or put them back
    with git checkout).
@@ -44,7 +44,7 @@ DEMO_PRESET = "Windows Demo"
 SKIP_DIRS = {".godot", ".git", "tools", "library", "design", "build", "demo", ".github", "addons"}
 TEXT_EXT = {".tscn", ".tres", ".gdshader", ".json", ".cfg", ".gltf"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
-TEXTURE_LIMIT = 1024
+TEXTURE_LIMIT = 768   # (Nov 9, Rauel: was 1024; the Demo's size)
 ## (Nov 9, Rauel: "Lower quality music should have ALWAYS been part of the
 ## demo releases.") The Demo's songs, re-encoded (kbps; the full game's are 192).
 MUSIC_KBPS = 128
@@ -230,6 +230,14 @@ def main():
             out.add(f)
         if f.startswith("assets/story/wheelball/") and base not in keep_wb:
             out.add(f)
+    # (Nov 9) The Connecticut Tour's scenes for levels outside the Demo
+    # (named by ct_tour.gd, so the users rule below keeps them otherwise),
+    # and Experiment Mode's open world (the editor's only now).
+    tour = read("scripts/battle/tour/ct_tour.gd")
+    for lid, tsc in re.findall(r'\{"id":\s*"(\w+)".*?"tour_scene":\s*"res://([^"]+)"', tour, re.S):
+        if lid not in demo_levels.get("battle", ()):
+            out.add(tsc)
+    out |= {f for f in files if f.startswith(("scenes/openworld/", "assets/openworld/"))}
     pr = [re.compile("^" + p + "$") for p in pats]
     keep_car_res = [re.compile(r"^assets/models/vehicles/%s(\.glb|_.*)$" % c[:-len("_car")]) for c in keep_cars]
     out |= {f for f in files if any(r.match(f) for r in pr) and not any(k.match(f) for k in keep_car_res)}
@@ -320,6 +328,11 @@ def main():
     if write:
         new = ", ".join(hand + sorted(o for o in out if not any(r.match(o) for r in hand_res)))
         block = block[:exm.start(1)] + new + block[exm.end(1):]
+        # (Experiment Mode's open world isn't in the Demo: off its include list too.)
+        inc = re.search(r'^include_filter="([^"]*)"', block, re.M)
+        if inc:
+            keep = [g.strip() for g in inc.group(1).split(",") if g.strip() and "openworld" not in g]
+            block = block[:inc.start(1)] + ", ".join(keep) + block[inc.end(1):]
         open(PRESETS, "w").write(text[:s0] + block + text[s1:])
         print("export_presets.cfg: the Demo's exclude list written")
 
