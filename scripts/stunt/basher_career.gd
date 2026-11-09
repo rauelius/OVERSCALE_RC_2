@@ -236,6 +236,9 @@ static func gate_done(i: int, driver := "") -> bool:
 	var id := str(PARKS[i].id)
 	if is_competition(id):
 		return str(record(id, driver).comp.get("medal", "")) == "gold"
+	if Edition.is_demo():
+		# (Nov 9, Rauel's Demo update) Both score tiers and S-C-A-L-E.
+		return goal_done(id, "score1", driver) and goal_done(id, "score2", driver) and goal_done(id, "letters", driver)
 	return goal_done(id, "score2", driver)
 
 
@@ -245,8 +248,11 @@ static func is_unlocked(i: int, driver := "") -> bool:
 
 
 static func unlocked_count(driver := "") -> int:
+	var most := PARKS.size()
+	if Edition.is_demo():
+		most = mini(most, Edition.DEMO_LEVELS.basher.size())   # (the Demo's three parks)
 	var n := 1
-	while n < PARKS.size() and gate_done(n - 1, driver):
+	while n < most and gate_done(n - 1, driver):
 		n += 1
 	return n
 
@@ -258,8 +264,13 @@ static func complete(driver := "") -> bool:
 ## What finishing a park's gate opened (lines for the results screen).
 static func unlock_lines(i: int) -> Array[String]:
 	var out: Array[String] = []
+	if Edition.is_demo() and i + 1 >= Edition.DEMO_LEVELS.basher.size():
+		out.append("THE OTHER SIX PARKS ARE IN THE FULL GAME")
+		return out
 	if i + 1 < PARKS.size():
 		out.append("UNLOCKED: %s" % str(PARKS[i + 1].name).to_upper())
+		if Edition.is_demo():
+			out.append("OPEN IN FREE PLAY TOO")
 	else:
 		out.append("BASHER PARK CAREER COMPLETE!")
 	return out

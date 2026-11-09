@@ -16,8 +16,10 @@ extends RefCounted
 ## reached) or NEW STORY (Oct 31, Rauel). Driver select shows each driver's
 ## progress on their card (progress_text).
 ## The Demo (Oct 31, Rauel): the opening, the intro, the Initiate Cup and
-## Samantha; beating her unlocks her in the Demo (Edition.DEMO_UNLOCKS), and
-## the rest is in the full game.
+## Samantha; beating her unlocks her in the Demo (Edition.DEMO_UNLOCKS).
+## (Nov 9, Rauel) Then the Aspirant Cup, once all eight of the Demo's drivers
+## are unlocked (a card says who's left and how until then); its boss race
+## (Olivia) and the rest are in the full game.
 ## The secret race against St. Germain (after every mode's story) waits for
 ## the other story modes; his scenes and ending are in the data already.
 ##
@@ -240,8 +242,7 @@ static func _start_run(fresh: bool) -> void:
 		r.intro_seen = true
 	write()
 	var c := int(r.cup)
-	if Edition.is_demo() and c >= 1:
-		_demo_end()
+	if Edition.is_demo() and c >= 1 and _demo_stop(c):
 		return
 	if str(r.stage) == "boss":
 		_queue_boss(c)
@@ -251,15 +252,31 @@ static func _start_run(fresh: bool) -> void:
 	_show()
 
 
-## The Demo's story stops after Samantha.
+## The Demo's story stops after the Aspirant Cup.
 static func _demo_end() -> void:
-	queue.append({"card": "TO BE CONTINUED", "sub": "The Aspirant Cup and the rest of the story are in the full game."})
+	queue.append({"card": "TO BE CONTINUED", "sub": "Olivia's boss race and the rest of the story are in the full game."})
 	then = "menu"
 	_show()
 
 
+## (Nov 9) The Demo, from cup `c` on: past the Aspirant Cup, the end; at it,
+## the drivers still to unlock until all eight are. True when it stopped.
+static func _demo_stop(c: int) -> bool:
+	if c >= 2:
+		_demo_end()
+		return true
+	if not Edition.demo_all_unlocked():
+		queue.append({"card": "UNLOCK ALL EIGHT DRIVERS", "sub": "The Aspirant Cup opens when the Demo's eight drivers are all unlocked. Still to go:\n" + "\n".join(Edition.demo_still_locked())})
+		then = "menu"
+		_show()
+		return true
+	return false
+
+
 static func _cup_card(c: int) -> Dictionary:
 	var cup: Dictionary = GrandPrix.CUPS[c]
+	if Edition.is_demo() and c >= 1:
+		return {"card": str(cup.name).to_upper(), "sub": "CUP %d OF 5  ·  The Demo's last cup." % (c + 1)}
 	return {"card": str(cup.name).to_upper(), "sub": "CUP %d OF 5  ·  Finish in the top %d to face %s." % [c + 1, PASS_RANK, _name(str(BOSSES[c].id))]}
 
 
@@ -308,6 +325,12 @@ static func after_cup(rank: int) -> void:
 		queue.append({"card": "%s FINISHED %s" % [_name(driver).to_upper(), RaceHUD.ordinal(rank).to_upper()], "sub": "Finish in the top %d to face %s." % [PASS_RANK, _name(boss)],
 			"choices": [["RACE THE CUP AGAIN", "cup"], ["MAIN MENU", "menu"]]})
 		_show()
+		return
+	if Edition.is_demo() and c >= 1:
+		# (Nov 9) The Demo: no boss race after the Aspirant Cup (Olivia is in
+		# the full game).
+		queue.append({"card": "ASPIRANT CUP DONE", "sub": "%s finished %s." % [_name(driver), RaceHUD.ordinal(rank)]})
+		_demo_end()
 		return
 	if boss == driver:
 		# (You're driving the boss: no race against yourself.)
@@ -379,7 +402,12 @@ static func _boss_beaten(c: int) -> void:
 		queue.append({"card": "%s BEATEN" % _name(boss).to_upper(), "sub": ("%s is now playable %s." % [_name(boss), where]) if newly else "%s complete." % str(GrandPrix.CUPS[c].name)})
 	if Edition.is_demo():
 		write()
-		_demo_end()
+		if Edition.demo_all_unlocked():
+			queue.append({"card": "ASPIRANT CUP OPEN", "sub": "All eight drivers are unlocked: the Aspirant Cup is open, here and in Grand Prix and Arcade."})
+		if not _demo_stop(int(r.cup)):
+			queue.append(_cup_card(int(r.cup)))
+			then = "cup"
+			_show()
 		return
 	# (Nov 5, Rauel) A cup won with Casandra or Vincenzo: their secret driver joins.
 	var joined := Roster.cup_won(driver)

@@ -16,7 +16,9 @@ extends RefCounted
 ## Progress is saved per driver (user://story_battle.json): pick the same
 ## driver again and choose CONTINUE (from the level you reached) or NEW STORY.
 ## Driver select shows each driver's progress ("LEVELS 3/8").
-## Not in the Demo (the tour isn't either).
+## The Demo (Nov 9, Rauel): the first three levels (Merry Den Mall,
+## Meshomasic, Washington Park); each win opens the next in Arenas and the
+## tour too (Edition.demo_level_open), and the rest is in the full game.
 ## The unlocks (beat Eliza: Eliza; beat Level 8: Shen) happen in TourDirector,
 ## so they count in the tour as well.
 ##
@@ -159,6 +161,9 @@ static func _start_run(fresh: bool) -> void:
 		r.intro_seen = true
 	write()
 	var n := int(r.level)
+	if Edition.is_demo() and n >= demo_levels():
+		_demo_end()
+		return
 	if n >= CTTour.LEVELS.size():
 		_queue_epilogue()
 	else:
@@ -215,11 +220,26 @@ static func won(i: int) -> void:
 ## Level 8 the epilogue.
 static func carry_on() -> void:
 	var n := int(run().level)
+	if Edition.is_demo() and n >= demo_levels():
+		queue = []
+		_demo_end()
+		return
 	if n < CTTour.LEVELS.size():
 		start_level()
 		return
 	queue = []
 	_queue_epilogue()
+	_show()
+
+
+## (Nov 9) The Demo's levels: its story stops after them.
+static func demo_levels() -> int:
+	return Edition.DEMO_LEVELS.battle.size()
+
+
+static func _demo_end() -> void:
+	queue.append({"card": "THREE LEVELS OPEN", "sub": "Merry Den Mall, Meshomasic Missile Site and Washington Park are open in Arenas and the Connecticut Tour. The other five levels, and the rest of the story, are in the full game."})
+	then = "menu"
 	_show()
 
 

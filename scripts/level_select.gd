@@ -117,7 +117,7 @@ func _make_card(t: Dictionary, index: int) -> Button:
 	var pic := PRUI.picture(b, TrackCatalog.thumbnail(t), Rect2(5, 5, CARD_SIZE.x - 10, 84))
 	if not built:
 		pic.modulate = Color(0.35, 0.35, 0.4)
-		PRUI.tab(b, "FULL GAME" if not Edition.track_allowed(t.id) else "COMING SOON", Vector2(CARD_SIZE.x - 124, 6), 13)
+		PRUI.tab(b, ("LOCKED" if t.id in Edition.DEMO_LATER_TRACKS else "FULL GAME") if not Edition.track_allowed(t.id) else "COMING SOON", Vector2(CARD_SIZE.x - 124, 6), 13)
 	var nm := TrackCatalog.card_name(t).to_upper()
 	var name_l := PRUI.label(b, nm, 20 if nm.length() <= 15 else (18 if nm.length() <= 19 else 16), "display")
 	name_l.position = Vector2(10, 90)
@@ -200,7 +200,7 @@ func _show(index: int) -> void:
 		_detail_go.text = "PRESS A TO %s  »" % ("RACE" if RaceSetup.mode == "race" else "START")
 	else:
 		_detail_times.text = ""
-		_detail_go.text = "IN THE FULL GAME" if not Edition.track_allowed(t.id) else "COMING SOON"
+		_detail_go.text = ("UNLOCK ALL 8 DRIVERS FIRST" if t.id in Edition.DEMO_LATER_TRACKS else "IN THE FULL GAME") if not Edition.track_allowed(t.id) else "COMING SOON"   # (Nov 9: the Demo's Aspirant tracks)
 
 
 func _start(index: int) -> void:

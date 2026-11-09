@@ -65,7 +65,7 @@ func _ready() -> void:
 		tag.position = Vector2(20, 56)
 		if not Edition.cup_allowed(str(c.id)):
 			nm.modulate = Color(0.55, 0.55, 0.6)
-			tag.text = "IN THE FULL GAME"
+			tag.text = "UNLOCK ALL 8 DRIVERS" if str(c.id) in Edition.DEMO_CUPS else "IN THE FULL GAME"   # (Nov 9: the Demo's Aspirant Cup)
 			tag.modulate = PRUI.AMBER
 		var idx := i
 		b.pressed.connect(func(): _start(idx))
@@ -111,7 +111,7 @@ func _show(i: int) -> void:
 	_name.text = str(c.name).to_upper()
 	_blurb.text = str(c.blurb)
 	if _go_l:
-		_go_l.text = "PRESS A TO START  »" if Edition.cup_allowed(str(c.id)) else "IN THE FULL GAME"
+		_go_l.text = "PRESS A TO START  »" if Edition.cup_allowed(str(c.id)) else ("UNLOCK ALL 8 DRIVERS FIRST" if str(c.id) in Edition.DEMO_CUPS else "IN THE FULL GAME")
 	var best := GrandPrix.best_rank(i)
 	_best.text = ("BEST: %s" % RaceHUD.ordinal(best).to_upper()) if best > 0 else ""
 	_best.modulate = _trophy_color(best) if best >= 1 and best <= 3 else Color.WHITE

@@ -18,7 +18,8 @@ extends RefCounted
 ## Unlocks: beat Olivia at Middletown (Sectionals final): Olivia; win the
 ## final at East Haven: Lucius & Jozi. Lose a match and play it again.
 ## Saved per driver (user://story_wheelball.json): CONTINUE or NEW STORY,
-## "MATCHES 5/12" on driver select. Early Access only (not in the Demo).
+## "MATCHES 5/12" on driver select. The Demo (Nov 9, Rauel): the first three
+## matches, which open their arenas in Matches (Edition.demo_level_open).
 
 const DATA := "res://assets/story/wheelball_story.json"
 const STILLS := "res://assets/story/wheelball/%s.jpg"
@@ -108,6 +109,22 @@ static func run(id := "") -> Dictionary:
 	return runs[k]
 
 
+## (Nov 9) The most matches any driver has won in a story run (kept when a
+## run starts again): the Demo's arenas open with it (Edition).
+static func matches_won() -> int:
+	var n := int(save_data().get("best", 0))
+	for r in (save_data().runs as Dictionary).values():
+		if r is Dictionary:
+			n = maxi(n, int(r.get("match", 0)))
+	return n
+
+
+## (Nov 9, Rauel's Demo update) The Demo's story: the first three matches
+## (their arenas then open in Matches); the rest is in the full game.
+static func demo_matches() -> int:
+	return Edition.DEMO_LEVELS.soccar.size()
+
+
 ## How far `id` got, for driver select: "", "MATCHES 5/12" or "STORY DONE".
 static func progress_text(id: String) -> String:
 	var runs: Dictionary = save_data().runs
@@ -177,6 +194,9 @@ static func _start_run(fresh: bool) -> void:
 		queue.append({"scene": "wb_open"})
 		r.open_seen = true
 	write()
+	if Edition.is_demo() and int(r.match) >= demo_matches():
+		_demo_end()
+		return
 	_queue_match(int(r.match))
 	_show()
 
@@ -327,6 +347,7 @@ static func after_match(won: bool) -> void:
 	var n := clampi(int(r.match), 0, MATCHES.size() - 1)
 	var m: Dictionary = MATCHES[n]
 	r.match = n + 1
+	save_data()["best"] = maxi(int(save_data().get("best", 0)), n + 1)
 	var who := str(m.get("unlock", ""))
 	r["unlocked"] = ""
 	if who != "":
@@ -349,7 +370,20 @@ static func carry_on() -> void:
 		var who := str(r.get("unlocked", ""))
 		if who != "":
 			queue.append({"card": "%s UNLOCKED" % _name(who).to_upper(), "sub": "%s is now playable in every mode." % _name(who)})
+		if Edition.is_demo() and n + 1 < demo_matches():
+			var arena := str(MATCHES[n + 1].arena)
+			queue.append({"card": "ARENA OPEN: %s" % arena.to_upper(), "sub": "%s is open in Wheel-Ball Matches too." % arena})
+	if Edition.is_demo() and int(r.match) >= demo_matches():
+		_demo_end()
+		return
 	_queue_match(int(r.match))
+	_show()
+
+
+## (Nov 9) The Demo's story ends after its third match.
+static func _demo_end() -> void:
+	queue.append({"card": "THREE ARENAS OPEN", "sub": "VIM Stadium, Butternut Hollow Park and Spartan's Field are open in Wheel-Ball Matches. The rest of the story, and the other nine arenas, are in the full game."})
+	then = "menu"
 	_show()
 
 

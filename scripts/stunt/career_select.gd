@@ -80,10 +80,14 @@ func is_locked(index: int) -> bool:
 
 
 func lock_text(index: int) -> String:
+	if not Edition.level_in_demo(art, str(entries[index].id)):
+		return "FULL GAME"   # (Nov 9: the Demo's three parks)
 	return "LOCKED" if not _open(index) else super.lock_text(index)
 
 
 func lock_info(index: int) -> String:
+	if not Edition.level_in_demo(art, str(entries[index].id)):
+		return "In the full game."
 	if not _open(index):
 		var prev: Dictionary = BasherCareer.PARKS[maxi(index - 1, 0)]
 		if BasherCareer.is_competition(str(prev.id)):

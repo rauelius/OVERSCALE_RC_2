@@ -128,7 +128,7 @@ func _ready() -> void:
 	credit.offset_top = -40
 	credit.offset_right = -24
 	credit.offset_bottom = -14
-	var note := PRUI.label(self, ("Free demo: the first cup and two levels of each mode.  v%s" if is_demo() else "Early Access: still growing, and your feedback shapes it.  v%s") % Edition.version(), 16, "medium", Color(1, 1, 1, 0.55))
+	var note := PRUI.label(self, ("Free demo: two cups, three levels of each mode and the story modes.  v%s" if is_demo() else "Early Access: still growing, and your feedback shapes it.  v%s") % Edition.version(), 16, "medium", Color(1, 1, 1, 0.55))
 	note.position = Vector2(44, 836)
 
 	var music := get_node_or_null("/root/Music")
@@ -314,11 +314,10 @@ func _sub(which: String, main_index: int) -> void:
 			# (scripts/stunt/basher_career.gd). Career is Early Access only,
 			# like the Connecticut Tour. (Nov 9, Rauel: Career first, then
 			# Free Play, Hang-Out, Online Hang-Out.)
-			if not is_demo():
-				_add("Career", func():
-					RaceSetup.mode = "basher_career"
-					Players.solo()
-					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			_add("Career", func():   # (Nov 9: in the Demo too, its three parks)
+				RaceSetup.mode = "basher_career"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			_add("Free Play", func():
 				RaceSetup.mode = "basher"
 				Players.solo()
@@ -337,19 +336,17 @@ func _sub(which: String, main_index: int) -> void:
 			# Story Mode (Oct 31): the Connecticut Tour with each driver's
 			# story before and after it (scripts/story/story_battle.gd).
 			# Early Access only, like the tour.
-			if not is_demo():
-				_add("Story Mode", func():
-					RaceSetup.mode = "battle_story"
-					Players.solo()
-					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			_add("Story Mode", func():   # (Nov 9: in the Demo too, its three levels)
+				RaceSetup.mode = "battle_story"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			# The Connecticut Tour (Oct 14, Rauel): one player through the
 			# eight arenas (scripts/battle/tour/). Early Access only. (Nov 9,
 			# Rauel: Story, the Tour, Arenas, Online.)
-			if not is_demo():
-				_add("Connecticut Tour", func():
-					RaceSetup.mode = "battle_tour"
-					Players.solo()
-					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			_add("Connecticut Tour", func():   # (Nov 9: in the Demo too)
+				RaceSetup.mode = "battle_tour"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			_add("Arenas", func(): _go_drivers("battle"), _col)
 			# Online (Nov 7): the lobby, hosting a BattlesVille match.
 			_add("Online", func():
@@ -361,11 +358,10 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "WHEELBALL"
 			# Story Mode (Nov 1): Lucius & Jozi's twelve matches
 			# (scripts/story/soc_story.gd). Early Access only.
-			if not is_demo():
-				_add("Story Mode", func():
-					RaceSetup.mode = "wb_story"
-					Players.solo()
-					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
+			_add("Story Mode", func():   # (Nov 9: in the Demo too, its first three matches)
+				RaceSetup.mode = "wb_story"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			# (Nov 8, Rauel) Matches are 1-4 players (split screen): the join
 			# screen first, then each player's driver, the arena, the teams.
 			_add("Matches", func(): _go_drivers("soccar"), _col)

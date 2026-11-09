@@ -73,13 +73,16 @@ func is_locked(index: int) -> bool:
 	return not Edition.level_allowed(art, str(entries[index].id))
 
 
-## The tag on a locked card (a mode can lock levels its own way).
-func lock_text(_index: int) -> String:
-	return "FULL GAME"
+## The tag on a locked card (a mode can lock levels its own way). (Nov 9)
+## The Demo's own levels not opened yet: LOCKED, with how to open them.
+func lock_text(index: int) -> String:
+	return "LOCKED" if Edition.level_in_demo(art, str(entries[index].id)) else "FULL GAME"
 
 
 ## The detail line for a locked level.
-func lock_info(_index: int) -> String:
+func lock_info(index: int) -> String:
+	if Edition.level_in_demo(art, str(entries[index].id)):
+		return Edition.demo_open_how(art)
 	return "In the full game."
 
 

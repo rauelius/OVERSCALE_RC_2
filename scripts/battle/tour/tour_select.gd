@@ -46,10 +46,14 @@ func is_locked(index: int) -> bool:
 
 
 func lock_text(index: int) -> String:
+	if not Edition.level_in_demo(art, str(entries[index].id)):
+		return "FULL GAME"   # (Nov 9: the Demo's three levels)
 	return "LOCKED" if not _open(index) else super.lock_text(index)
 
 
 func lock_info(index: int) -> String:
+	if not Edition.level_in_demo(art, str(entries[index].id)):
+		return "In the full game."
 	if not _open(index):
 		return "Beat %s to open this one." % str(CTTour.LEVELS[maxi(index - 1, 0)].name)
 	return super.lock_info(index)

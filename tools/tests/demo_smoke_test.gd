@@ -50,9 +50,14 @@ func _initialize() -> void:
 	plan.append(["story boss race", "", "story_boss"])
 	plan.append(["story: samantha unlocked", "", "story_unlock"])
 	plan.append(["story driver select", "res://scenes/driver_select.tscn", "story"])
+	# (Nov 9, Rauel's Demo update) BattlesVille's and Wheel-Ball's stories,
+	# and the levels opening in order.
+	plan.append(["other stories' pictures and cars", "", "stories_check"])
+	plan.append(["levels open in order", "", "levels_check"])
 	# (Nov 6) The starters the Demo earns: a Battlesville win, a Basher Park
 	# target, a Wheel-Ball win.
 	plan.append(["demo earns vincenzo, tyrone, anthony", "", "earn"])
+	plan.append(["all eight: the Aspirant Cup", "", "aspirant"])
 
 
 func _next() -> bool:
@@ -101,9 +106,58 @@ func _next() -> bool:
 	if m == "story_unlock":
 		StoryRacing.after_boss(true)
 		var q: Array = StoryRacing.queue
-		if not Roster.is_available("samantha") or str(q[-1].get("card", "")) != "TO BE CONTINUED":
+		if not Roster.is_available("samantha") or str(q[-1].get("card", "")) != "UNLOCK ALL EIGHT DRIVERS":
 			print("DEMO_SMOKE_FAIL Samantha didn't unlock, or the story didn't stop at her (%s)" % [q.map(func(x): return x.get("card", x.get("scene", "")))])
 		return false
+	if m == "stories_check":
+		var n := 0
+		for d in Edition.DEMO_DRIVERS + Edition.DEMO_EARNED.values() + Edition.DEMO_UNLOCKS:
+			for id in StoryBattle.OPENING + StoryBattle.intro_of(str(d)):
+				n += 1
+				if StoryBattle.still(str(id)) == null:
+					print("DEMO_SMOKE_FAIL BattlesVille story picture missing: ", id)
+		for k in SocStory.demo_matches():
+			var mt: Dictionary = SocStory.MATCHES[k]
+			for id in ["wb_open"] + (mt.before as Array):
+				n += 1
+				if SocStory.still(str(id)) == null:
+					print("DEMO_SMOKE_FAIL Wheel-Ball story picture missing: ", id)
+			for o in mt.orange:
+				var car := str(o[1])
+				var ci := Garage.index_of(car) if car != "" else -1
+				if car != "" and (ci < 0 or not ResourceLoader.exists(str(Garage.CARS[ci].get("model", "")))):
+					print("DEMO_SMOKE_FAIL Wheel-Ball story car missing: ", car)
+		print("DEMO_SMOKE other stories' pictures checked: %d" % n)
+		return _next()
+	if m == "levels_check":
+		var bad := []
+		for art in Edition.DEMO_LEVELS:
+			var ids: Array = Edition.DEMO_LEVELS[art]
+			if not Edition.level_allowed(art, str(ids[0])) or Edition.level_allowed(art, str(ids[1])):
+				bad.append(art)
+		if bad.size() > 0:
+			print("DEMO_SMOKE_FAIL levels not opening in order (fresh save): ", bad)
+		if Edition.cup_allowed("aspirant") or Edition.track_allowed("dirt_stadium"):
+			print("DEMO_SMOKE_FAIL the Aspirant Cup is open before all eight drivers")
+		return _next()
+	if m == "aspirant":
+		if not Edition.demo_all_unlocked() or not Edition.cup_allowed("aspirant") or not Edition.track_allowed("powder_ridge"):
+			print("DEMO_SMOKE_FAIL all eight unlocked, but the Aspirant Cup isn't open: ", Edition.demo_still_locked())
+		StoryRacing.driver = "amelia"
+		StoryRacing.active = true
+		StoryRacing.run().cup = 1
+		StoryRacing.run().stage = "cup"
+		StoryRacing.queue = []
+		StoryRacing._start_run(false)
+		var q: Array = StoryRacing.queue
+		if str(q[-1].get("card", "")) != "ASPIRANT CUP":
+			print("DEMO_SMOKE_FAIL the story doesn't go on to the Aspirant Cup: ", q.map(func(x): return x.get("card", x.get("scene", ""))))
+		StoryRacing.queue = []
+		StoryRacing.after_cup(1)
+		q = StoryRacing.queue
+		if str(q[-1].get("card", "")) != "TO BE CONTINUED":
+			print("DEMO_SMOKE_FAIL the Demo's story doesn't stop after the Aspirant Cup: ", q.map(func(x): return x.get("card", x.get("scene", ""))))
+		return _next()
 	if m.begins_with("garage:"):
 		Roster.choose(Roster.index_of(m.trim_prefix("garage:")))
 	elif m != "":

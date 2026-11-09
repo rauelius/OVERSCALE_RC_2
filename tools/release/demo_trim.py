@@ -18,6 +18,9 @@ export and the Demo export, so every future demo gets it.
      dancers, portraits, plates, faces and pixel sprites;
    - Racing's Story Mode's stills past Samantha (the Demo's story stops
      there; Edition.DEMO_UNLOCKS keeps her files);
+   - (Nov 9) BattlesVille's and Wheel-Ball's story stills past the Demo's
+     levels (their openings, the Demo drivers' intros and Wheel-Ball's first
+     matches stay; so do the cars those matches' teams drive);
    - then any file whose every user (a scene, resource, model or data file
      naming it) is already left out. A file named by a script, or by nothing
      at all (the code may build its name), always stays.
@@ -190,14 +193,40 @@ def main():
     for d, v in re.findall(r'"(\w+)":\s*(\[[^\]]*\])', intros):
         if d in gd_list(edition, "DEMO_DRIVERS") or d in earned:
             keep_story |= set(re.findall(r'"([^"]+)"', v))
+    # (Nov 9, Rauel's Demo update) BattlesVille's and Wheel-Ball's Story
+    # Modes are in the Demo too, up to its levels: BattlesVille's shared
+    # opening and the Demo drivers' intros (bv_<id>_01/_02; the tour's
+    # levels are voiced, not stills); Wheel-Ball's opening and its first
+    # matches' scenes (with their won / lost pictures).
+    demo_drivers = set(gd_list(edition, "DEMO_DRIVERS")) | earned | demo_unlocks
+    bstory = read("scripts/story/story_battle.gd")
+    keep_bv = set(gd_list(bstory, "OPENING"))
+    for d in demo_drivers:
+        keep_bv |= {"bv_%s_01" % d, "bv_%s_02" % d}
+    wstory = read("scripts/story/soc_story.gd")
+    n_wb = len(demo_levels.get("soccar", ()))
+    matches = re.findall(r'\{"round":.*?"before":\s*(\[[^\]]*\])', wstory, re.S)[:n_wb]
+    keep_wb = {"wb_open"}
+    for m in matches:
+        for sid in re.findall(r'"([^"]+)"', m):
+            keep_wb |= {sid, sid + "_won", sid + "_lost"}
+    # The cars the Demo's Wheel-Ball story teams drive (garage cars of drivers
+    # the Demo otherwise leaves out).
+    wb_rows = re.findall(r'\{"round":.*?"orange":\s*\[(.*?)\]\s*,\s*"skill"', wstory, re.S)[:n_wb]
+    keep_cars = set()
+    for row in wb_rows:
+        keep_cars |= set(re.findall(r'"(\w+_car)"', row))
     for f in files:
-        if f.startswith("assets/story/racing/") and os.path.splitext(os.path.basename(f))[0] not in keep_story:
+        base = os.path.splitext(os.path.basename(f))[0]
+        if f.startswith("assets/story/racing/") and base not in keep_story:
             out.add(f)
-        # BattlesVille's Story Mode (Oct 31) is Early Access only, like the tour.
-        if f.startswith("assets/story/battlesville/") or f.startswith("assets/story/wheelball/"):
+        if f.startswith("assets/story/battlesville/") and base not in keep_bv:
+            out.add(f)
+        if f.startswith("assets/story/wheelball/") and base not in keep_wb:
             out.add(f)
     pr = [re.compile("^" + p + "$") for p in pats]
-    out |= {f for f in files if any(r.match(f) for r in pr)}
+    keep_car_res = [re.compile(r"^assets/models/vehicles/%s(\.glb|_.*)$" % c[:-len("_car")]) for c in keep_cars]
+    out |= {f for f in files if any(r.match(f) for r in pr) and not any(k.match(f) for k in keep_car_res)}
 
     # Who names whom.
     users = {}

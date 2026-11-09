@@ -604,7 +604,8 @@ func show_results() -> Control:
 		# (Oct 31) Story Mode: on to the next level (after Level 8, the
 		# driver's epilogue), the level again, or out of the story.
 		if won:
-			var go := PRUI.menu_button(row, "STORY: NEXT LEVEL  »" if CTTour.level + 1 < CTTour.LEVELS.size() else "STORY: CONTINUE  »", 400.0)
+			var more := CTTour.level + 1 < CTTour.LEVELS.size() and Edition.level_in_demo("battle", str(CTTour.LEVELS[mini(CTTour.level + 1, CTTour.LEVELS.size() - 1)].id))
+			var go := PRUI.menu_button(row, "STORY: NEXT LEVEL  »" if more else "STORY: CONTINUE  »", 400.0)
 			go.pressed.connect(func(): StoryBattle.carry_on())
 			first = go
 		var again_s := PRUI.menu_button(row, "Retry", 200.0)
@@ -615,7 +616,12 @@ func show_results() -> Control:
 		quit_s.pressed.connect(func(): StoryBattle.quit())
 		first.grab_focus()
 		return root
-	if won and CTTour.level + 1 < CTTour.LEVELS.size():
+	if won and CTTour.level + 1 < CTTour.LEVELS.size() and not Edition.level_in_demo("battle", str(CTTour.LEVELS[CTTour.level + 1].id)):
+		# (Nov 9) The Demo's last level: the rest are in the full game.
+		var full := PRUI.label(row, "THE OTHER LEVELS ARE IN THE FULL GAME", 22, "heavy", PRUI.AMBER)
+		full.custom_minimum_size = Vector2(420, 56)
+		full.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	elif won and CTTour.level + 1 < CTTour.LEVELS.size():
 		var nxt := PRUI.menu_button(row, "Next: " + str(CTTour.LEVELS[CTTour.level + 1].name), 400.0)
 		nxt.pressed.connect(func():
 			CTTour.begin(CTTour.level + 1)

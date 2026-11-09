@@ -9,7 +9,16 @@ extends RefCounted
 ## Parks, and Soc-Car's one arena. Everything else shows on the select
 ## screens, darkened, with a FULL GAME tag.
 
-const DEMO_CUPS := ["initiate"]
+## (Nov 9, Rauel's Demo update) The Initiate Cup from the start; the
+## Aspirant Cup once all eight of the Demo's drivers are unlocked
+## (demo_all_unlocked: the four starters, Samantha from Racing's story, and
+## Vincenzo, Tyrone and Anthony earned in the other modes). The levels each
+## mode opens in order by playing its story (demo_level_open): BattlesVille's
+## first three tour levels, Basher Park's first three Career parks (both
+## score tiers and S-C-A-L-E), and Wheel-Ball's first three story arenas.
+const DEMO_CUPS := ["initiate", "aspirant"]
+## The Aspirant Cup's tracks (in the Demo's build; open with the cup).
+const DEMO_LATER_TRACKS := ["dirt_stadium", "mystic_aquarium", "meriden_city_hall", "captain_kidd", "powder_ridge"]
 ## The Demo's drivers (Oct 18, Rauel: "the Demo should only be Amelia,
 ## Chase, Tabitha and Noah"). The others show on driver select, darkened,
 ## with a FULL GAME tag (they still race as AI opponents).
@@ -24,11 +33,14 @@ const DEMO_UNLOCKS := ["samantha"]
 const DEMO_EARNED := {"battle": "vincenzo", "basher": "tyrone", "soccar": "anthony"}
 ## How to earn each, for driver select.
 const DEMO_HOW := {"vincenzo": "WIN A BATTLESVILLE MATCH", "tyrone": "BEAT A BASHER PARK TARGET", "anthony": "WIN A WHEEL-BALL MATCH"}
-const DEMO_TRACKS := ["berlin_turnpike", "backyard_canyon", "clintons_crossing", "hammonasset_beach", "meriden_square"]
+## Every track in the Demo's build (tools/release/demo_trim.py reads it).
+const DEMO_TRACKS := ["berlin_turnpike", "backyard_canyon", "clintons_crossing", "hammonasset_beach", "meriden_square",
+	"dirt_stadium", "mystic_aquarium", "meriden_city_hall", "captain_kidd", "powder_ridge"]
+## The levels in the Demo's build, in the order they open (demo_trim reads it).
 const DEMO_LEVELS := {
-	"battle": ["rooftop", "missile_site"],
-	"basher": ["airport", "high_school"],
-	"soccar": ["trinity_stadium"],
+	"battle": ["rooftop", "missile_site", "washington_park"],
+	"basher": ["airport", "high_school", "mall"],
+	"soccar": ["trinity_stadium", "butternut_hollow_park", "spartans_field"],
 }
 
 ## The version (project.godot application/config/version), shown on the menu.
@@ -57,7 +69,11 @@ static func tag() -> String:
 
 
 static func track_allowed(id: String) -> bool:
-	return not is_demo() or id in DEMO_TRACKS
+	if not is_demo():
+		return true
+	if id in DEMO_LATER_TRACKS:
+		return demo_all_unlocked()
+	return id in DEMO_TRACKS
 
 
 static func driver_allowed(id: String) -> bool:
@@ -89,13 +105,88 @@ static func earn(mode: String) -> String:
 
 ## "VINCENZO UNLOCKED!" for `id`.
 static func unlocked_line(id: String) -> String:
-	return "%s UNLOCKED!" % str(Roster.driver(id).get("first", id)).to_upper()
+	var t := "%s UNLOCKED!" % str(Roster.driver(id).get("first", id)).to_upper()
+	if is_demo() and demo_all_unlocked():
+		t += "  ASPIRANT CUP OPEN!"   # (Nov 9: the eighth driver)
+	return t
 
 
 static func cup_allowed(id: String) -> bool:
-	return not is_demo() or id in DEMO_CUPS
+	if not is_demo():
+		return true
+	if id == "aspirant":
+		return demo_all_unlocked()
+	return id in DEMO_CUPS
 
 
-## art: "battle", "basher" or "soccar" (ModeSelect.art).
+## (Nov 9) All eight of the Demo's drivers are playable: the Aspirant Cup.
+static func demo_all_unlocked() -> bool:
+	for id in DEMO_UNLOCKS:
+		if not Roster.is_available(str(id)):
+			return false
+	for id in DEMO_EARNED.values():
+		if not demo_earned(str(id)):
+			return false
+	return true
+
+
+## The Demo's drivers still to unlock, and how ("VINCENZO: WIN A
+## BATTLESVILLE MATCH"), for the Aspirant Cup's message.
+static func demo_still_locked() -> Array[String]:
+	var out: Array[String] = []
+	for id in DEMO_UNLOCKS:
+		if not Roster.is_available(str(id)):
+			out.append("%s: BEAT HER IN RACING'S STORY MODE" % str(Roster.driver(str(id)).get("first", id)).to_upper())
+	for id in DEMO_EARNED.values():
+		if not demo_earned(str(id)):
+			out.append("%s: %s" % [str(Roster.driver(str(id)).get("first", id)).to_upper(), str(DEMO_HOW.get(id, ""))])
+	return out
+
+
+## art: "battle", "basher" or "soccar" (ModeSelect.art). In the Demo: in its
+## build and opened by playing (demo_level_open).
 static func level_allowed(art: String, id: String) -> bool:
+	return not is_demo() or (id in DEMO_LEVELS.get(art, []) and demo_level_open(art, id))
+
+
+## How a Demo level not open yet opens (its card's line).
+static func demo_open_how(art: String) -> String:
+	match art:
+		"battle":
+			return "Opens when you win the level before it in BattlesVille's Story Mode or the Connecticut Tour."
+		"basher":
+			return "Opens when the park before it gets both score tiers and S-C-A-L-E in Basher Park Career."
+		"soccar":
+			return "Opens when you win the match before it in Wheel-Ball's Story Mode."
+	return "Opens as you play."
+
+
+## In the Demo's build at all (shown, maybe still locked).
+static func level_in_demo(art: String, id: String) -> bool:
 	return not is_demo() or id in DEMO_LEVELS.get(art, [])
+
+
+## (Nov 9, Rauel) The Demo's levels open in order, each by playing the one
+## before in its mode's story:
+## - BattlesVille: winning the tour level before (story or tour; CTTour);
+## - Basher Park: the Career park before with both score tiers and S-C-A-L-E
+##   (any driver; BasherCareer.gate_done);
+## - Wheel-Ball: the story match before won (any driver; SocStory).
+static func demo_level_open(art: String, id: String) -> bool:
+	var order: Array = DEMO_LEVELS.get(art, [])
+	var i := order.find(id)
+	if i <= 0:
+		return i == 0
+	match art:
+		"battle":
+			return CTTour.is_unlocked(CTTour.index_of(id))
+		"basher":
+			var bc: Script = load("res://scripts/stunt/basher_career.gd")
+			var park := int(bc.call("index_of", id))
+			for driver in (bc.call("data") as Dictionary).keys():
+				if bool(bc.call("gate_done", park - 1, str(driver))):
+					return true
+			return false
+		"soccar":
+			return SocStory.matches_won() >= i
+	return false
