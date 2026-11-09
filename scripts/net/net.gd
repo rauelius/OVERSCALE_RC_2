@@ -48,7 +48,7 @@ var role := Role.NONE
 var players := {}
 ## What the host picked: the mode ("racing" or, Nov 7, "battle"), the
 ## track, the AI racers, and for BattlesVille the arena and computer cars.
-var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2, "park": "airport", "wb_arena": "trinity_stadium", "wb_size": 1, "wb_skill": 1}
+var settings := {"mode": "racing", "track": "backyard_canyon", "ai": 3, "arena": "rooftop", "bots": 2, "park": "airport", "wb_arena": "trinity_stadium", "wb_size": 1, "wb_skill": 1, "song": "", "level": "normal", "cpus": 1}
 ## The mode a game hosted from here starts on (the menu's Online in Racing
 ## or BattlesVille sets it).
 var next_mode := "racing"
@@ -117,6 +117,11 @@ func hanging() -> bool:
 ## (Nov 8) An online Wheel-Ball match is on (scripts/net/net_soc.gd).
 func wheeling() -> bool:
 	return racing() and str(settings.get("mode", "racing")) == "soccar"
+
+
+## (Nov 9) An Online Music Battle is on (scripts/net/net_rhythm.gd).
+func music_battling() -> bool:
+	return racing() and str(settings.get("mode", "racing")) == "music"
 
 
 func my_id() -> int:
@@ -413,6 +418,7 @@ func set_options(changes: Dictionary) -> void:
 	s.bots = clampi(int(s.bots), 0, BATTLE_CARS - 1)
 	s.wb_size = clampi(int(s.get("wb_size", 1)), 1, 3)
 	s.wb_skill = clampi(int(s.get("wb_skill", 1)), 0, WB_SKILLS.size() - 1)
+	s.cpus = clampi(int(s.get("cpus", 1)), 0, MAX_PLAYERS - 1)
 	settings = s
 	_fit_teams()
 	_broadcast_lobby()
@@ -461,7 +467,7 @@ func broadcast_targets() -> Array:
 
 func _game_info() -> Dictionary:
 	return {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
-		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else (str(settings.park) if str(settings.get("mode", "")) == "basher" else (str(settings.get("wb_arena", "")) if str(settings.get("mode", "")) == "soccar" else str(settings.track))),
+		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else (str(settings.park) if str(settings.get("mode", "")) == "basher" else (str(settings.get("wb_arena", "")) if str(settings.get("mode", "")) == "soccar" else (str(settings.get("song", "")) if str(settings.get("mode", "")) == "music" else str(settings.track)))),
 		"mode": str(settings.get("mode", "racing")), "players": players.size(),
 		"max": max_players(), "port": PORT, "racing": in_race}
 
@@ -564,7 +570,7 @@ func start_race() -> void:
 	if not is_host():
 		return
 	var m := str(settings.get("mode", ""))
-	roster = _make_battle_roster() if m == "battle" else (_make_battle_roster(0) if m == "basher" else (_make_wb_roster() if m == "soccar" else _make_roster()))
+	roster = _make_battle_roster() if m == "battle" else (_make_battle_roster(0) if m == "basher" else (_make_wb_roster() if m == "soccar" else (_make_music_roster() if m == "music" else _make_roster())))
 	settings.seed = randi()   # (Nov 8: the arena hazards' dice, the same everywhere)
 	in_race = true
 	_to_players("_start", [roster, settings])
@@ -610,6 +616,23 @@ func _load_track() -> void:
 		sm.set("team_size", clampi(int(settings.get("wb_size", 1)), 1, 3))
 		load("res://scripts/story/soc_story.gd").set("active", false)
 		get_tree().change_scene_to_file.call_deferred(str(wb_arena_info(str(settings.get("wb_arena", ""))).get("scene", "res://scenes/soccar/trinity.tscn")))
+		return
+	if str(settings.get("mode", "")) == "music":
+		# (Nov 9) Online Music Battle: Music Battles' scene, its seats from
+		# the roster (scripts/rhythm/rhythm_battle.gd, scripts/net/net_rhythm.gd).
+		RaceSetup.mode = "music_online"
+		var rs: Script = load("res://scripts/rhythm/rhythm_session.gd")
+		rs.call("set_playlist_mode", false)
+		rs.set("battle_mode", true)
+		rs.set("song_id", str(settings.get("song", "")))
+		rs.set("difficulty", str(settings.get("level", "normal")))
+		rs.set("lead_id", "")
+		var seats: Array = []
+		for e in roster:
+			seats.append({"driver": str(e.driver), "cpu": int(e.peer) == 0, "difficulty": str(settings.get("level", "normal"))})
+		rs.set("battle_seats", seats)
+		rs.set("battle_total", seats.size())
+		get_tree().change_scene_to_file.call_deferred("res://scenes/rhythm/rhythm_battle.tscn")
 		return
 	RaceSetup.mode = "race"
 	var t := TrackCatalog.find(str(settings.track))
@@ -735,6 +758,12 @@ func _make_battle_roster(bots_most := -1) -> Array:
 	for i in out.size():
 		out[i]["id"] = i
 	return out
+
+
+## (Nov 9) An Online Music Battle: the players, then computer players up to
+## the lobby's number (4 seats at most), drivers nobody has.
+func _make_music_roster() -> Array:
+	return _make_battle_roster(clampi(int(settings.get("cpus", 1)), 0, MAX_PLAYERS - 1))
 
 
 ## (Nov 8) A Wheel-Ball match: each team's players (their lobby pick), then

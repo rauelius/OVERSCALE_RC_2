@@ -59,6 +59,11 @@ func _process(_d: float) -> bool:
 		185:
 			_shot()
 		190:
+			# (Nov 9: Online Music Battle, one computer player)
+			net.set_options({"mode": "music", "cpus": 1, "song": str(load("res://scripts/net/net_lobby.gd").call("_music_songs")[0])})
+		215:
+			_shot()
+		220:
 			net.leave(false)
 			quit()
 	return false

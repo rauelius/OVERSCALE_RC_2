@@ -378,6 +378,13 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "MUSIC BATTLES"
 			for n in [2, 3, 4]:
 				_add("%d Players" % n, func(): _music_join(false, true, n), _col)
+			# (Nov 9, Rauel) Each player on their own computer and screen: the
+			# driver, then the lobby (scripts/net/net_rhythm.gd).
+			_add("Online Music Battle", func():
+				Net.next_mode = "music"
+				RaceSetup.mode = "online"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 		"garage":
 			_sub_title.text = "GARAGE"
 			_add("All Cars", func():

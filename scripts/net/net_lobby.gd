@@ -19,12 +19,15 @@ var _connect_to := ""
 var _address: LineEdit
 var _browse_t := 0.0
 ## The modes the host can pick (Nov 7: BattlesVille too); the rest say so.
-const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", true], ["soccar", "WHEELBALL", true], ["basher", "BASHER HANG-OUT", true]]
+const MODES := [["racing", "RACING", true], ["battle", "BATTLESVILLE", true], ["soccar", "WHEELBALL", true], ["basher", "BASHER HANG-OUT", true], ["music", "MUSIC BATTLE", true]]
 var _mode := 0
 var _arenas: Array = []
 var _parks: Array = []
 var _wb: Array = []
 var _tracks: Array = []
+## (Nov 9) Online Music Battle: the songs the host can pick (charted, in this
+## build, and open in Music Battles on this computer).
+var _songs: Array = []
 var _focus_key := ""
 
 
@@ -40,6 +43,7 @@ func _ready() -> void:
 	_arenas = Net.battle_arenas()
 	_parks = Net.basher_parks()
 	_wb = Net.wb_arenas()
+	_songs = _music_songs()
 	_bg = TextureRect.new()
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -175,6 +179,8 @@ func _refresh() -> void:
 	elif _wheel():
 		var tp := "res://assets/ui/soccar/thumbs/%s.jpg" % str(Net.settings.get("wb_arena", ""))
 		tex = load(tp) if ResourceLoader.exists(tp) else null
+	elif _music():
+		tex = null
 	_bg.texture = tex
 	match _state:
 		"start":
@@ -277,6 +283,9 @@ func _build_browse() -> void:
 		elif str(g.get("mode", "racing")) == "soccar":
 			what = "WHEEL-BALL"
 			where = str(Net.wb_arena_info(str(g.get("track", ""))).get("name", "Wheel-Ball"))
+		elif str(g.get("mode", "racing")) == "music":
+			what = "MUSIC BATTLE"
+			where = RhythmSession.title(str(g.get("track", ""))) if str(g.get("track", "")) != "" else "Music Lounge"
 		var label := "%s'S %s  ·  %s  ·  %d/%d" % [str(g.get("name", "?")).to_upper(), what, where.to_upper(), int(g.get("players", 1)), int(g.get("max", 4))]
 		var b := _button(label, _join.bind(str(ip)), "game:" + str(ip), 600.0)
 		b.add_theme_font_size_override("font_size", 26)
@@ -334,14 +343,22 @@ func _build_lobby() -> void:
 	var park := Net.park_info(str(Net.settings.park))
 	var wheel := _wheel()
 	var wb := Net.wb_arena_info(str(Net.settings.get("wb_arena", "")))
+	var music := _music()
 	if host:
-		var start := _button("Start match" if battle or wheel else ("Start the hang-out" if hang else "Start race"), func(): Net.start_race(), "start")
+		var start := _button("Start the battle" if music else ("Start match" if battle or wheel else ("Start the hang-out" if hang else "Start race")), func(): Net.start_race(), "start")
 		# (Nov 8, part 1) Wheel-Ball online is 1v1 for now: two players.
 		# (Nov 8) Wheel-Ball: two players at least, every team within its
 		# size; the other modes: four players at most.
 		start.disabled = (wheel and (Net.players.size() < 2 or not Net.teams_fit())) or (not wheel and Net.players.size() > Net.MAX_PLAYERS)
+		if music:
+			# (Nov 9) Two seats at least; four at most.
+			start.disabled = start.disabled or _music_seats() < 2 or _songs.is_empty() or str(Net.settings.get("song", "")) == ""
 		_selector("MODE", str(MODES[_mode][1]), _step_mode, "mode")
-		if wheel:
+		if music:
+			_selector("SONG", RhythmSession.title(str(Net.settings.get("song", ""))).to_upper() if str(Net.settings.get("song", "")) != "" else "?", _step_song, "song")
+			_selector("DIFFICULTY", str(RhythmDifficulty.NAMES.get(str(Net.settings.get("level", "normal")), "Normal")).to_upper(), _step_level, "level")
+			_selector("COMPUTER PLAYERS", str(_music_cpus()), _step_cpus, "cpus")
+		elif wheel:
 			_selector("ARENA", str(wb.get("name", "?")).to_upper(), _step_wb, "wb_arena")
 			var size := int(Net.settings.get("wb_size", 1))
 			_selector("MATCH", "%d V %d" % [size, size], _step_wb_size, "wb_size")
@@ -415,6 +432,12 @@ func _build_lobby() -> void:
 			_text("Too many players for %d v %d: pick a bigger match." % [size, size], 22, PRUI.AMBER)
 	elif Net.players.size() > Net.MAX_PLAYERS:
 		_text("This mode takes %d players at most (Wheel-Ball takes %d)." % [Net.MAX_PLAYERS, Net.WB_MAX_PLAYERS], 22, PRUI.AMBER)
+	elif music:
+		PRUI.label(_body, "ONLINE MUSIC BATTLE", 34, "display", PRUI.ORANGE)
+		var song := str(Net.settings.get("song", ""))
+		_text("%s  ·  %s  ·  %d computer player%s" % [RhythmSession.title(song) if song != "" else "?", str(RhythmDifficulty.NAMES.get(str(Net.settings.get("level", "normal")), "Normal")), _music_cpus(), "" if _music_cpus() == 1 else "s"], 28, Color.WHITE, "heavy")
+		if _music_seats() < 2:
+			_text("A battle needs two at least: add a computer player, or wait for someone to join.", 22, PRUI.AMBER)
 	elif hang:
 		PRUI.label(_body, "BASHER PARK  ·  ONLINE HANG-OUT MODE", 34, "display", PRUI.ORANGE)
 		_text("%s  ·  five minutes  ·  top score wins  ·  ghost cars" % str(park.get("name", "?")), 28, Color.WHITE, "heavy")
@@ -429,7 +452,9 @@ func _build_lobby() -> void:
 		_text("")
 		_text("The others join from Online > Join a game. If this game doesn't show up for them, they can type this computer's address:", 22, PRUI.DIM)
 		_text(", ".join(addrs) if not addrs.is_empty() else "(no network found)", 40, PRUI.AMBER, "display")
-		if wheel:
+		if music:
+			_text("Up to %d players and computer players together. Everyone plays the same song on their own screen; boost again to attack. Nothing is saved." % Net.MAX_PLAYERS, 22, PRUI.DIM)
+		elif wheel:
 			_text("Up to %d players. Each picks a team (YOUR TEAM); computer players fill the spots left. The host's computer runs the ball and the computer players. Nothing is saved." % Net.WB_MAX_PLAYERS, 22, PRUI.DIM)
 		elif hang:
 			_text("Up to %d players. Free Play scoring, no letters or laptops; nothing is saved." % Net.MAX_PLAYERS, 22, PRUI.DIM)
@@ -440,7 +465,7 @@ func _build_lobby() -> void:
 		_firewall_note()
 	else:
 		_text("")
-		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["match" if battle or wheel else ("hang-out" if hang else "race"), Net.ping_ms()], 24, PRUI.AMBER, "heavy")
+		_text("Waiting for the host to start the %s...  (ping %d ms)" % ["battle" if music else ("match" if battle or wheel else ("hang-out" if hang else "race")), Net.ping_ms()], 24, PRUI.AMBER, "heavy")
 
 
 # ------------------------------------------------------------ actions
@@ -460,6 +485,8 @@ func _host() -> void:
 		opts["park"] = str(_parks[0].id)
 	if Net.next_mode == "soccar" and Net.wb_arena_info(str(Net.settings.get("wb_arena", ""))).is_empty() and not _wb.is_empty():
 		opts["wb_arena"] = str(_wb[0].id)
+	if not _songs.has(str(Net.settings.get("song", ""))) and not _songs.is_empty():
+		opts["song"] = str(_songs[0])
 	Net.set_options(opts)
 	_msg.text = ""
 	_state = "lobby"
@@ -510,8 +537,55 @@ func _step_mode(dir: int) -> void:
 		Net.set_options({"mode": "basher", "park": str(_parks[0].id)})
 	elif str(MODES[k][0]) == "soccar" and Net.wb_arena_info(str(Net.settings.get("wb_arena", ""))).is_empty() and not _wb.is_empty():
 		Net.set_options({"mode": "soccar", "wb_arena": str(_wb[0].id)})
+	elif str(MODES[k][0]) == "music" and not _songs.has(str(Net.settings.get("song", ""))) and not _songs.is_empty():
+		Net.set_options({"mode": "music", "song": str(_songs[0])})
 	else:
 		Net.set_options({"mode": str(MODES[k][0])})
+
+
+func _music() -> bool:
+	return str(Net.settings.get("mode", "racing")) == "music"
+
+
+## (Nov 9) Online Music Battle: the songs (as Music Battles lists them here).
+static func _music_songs() -> Array:
+	var was := RhythmSession.battle_mode
+	RhythmSession.battle_mode = true
+	var out: Array = []
+	for id in RhythmSession.song_ids():
+		if RhythmChart.has_chart(str(id)) and RhythmUnlocks.in_build(str(id)) and RhythmUnlocks.playable(str(id)):
+			out.append(str(id))
+	RhythmSession.battle_mode = was
+	return out
+
+
+## Computer players that fit (4 seats at most).
+func _music_cpus() -> int:
+	return mini(int(Net.settings.get("cpus", 1)), maxi(Net.MAX_PLAYERS - Net.players.size(), 0))
+
+
+func _music_seats() -> int:
+	return Net.players.size() + _music_cpus()
+
+
+func _step_song(dir: int) -> void:
+	if _songs.is_empty():
+		return
+	var i := maxi(_songs.find(str(Net.settings.get("song", ""))), 0)
+	_focus_key = "song"
+	Net.set_options({"song": str(_songs[posmod(i + dir, _songs.size())])})
+
+
+func _step_level(dir: int) -> void:
+	var levels := RhythmDifficulty.LEVELS
+	var i := maxi(levels.find(str(Net.settings.get("level", "normal"))), 0)
+	_focus_key = "level"
+	Net.set_options({"level": levels[posmod(i + dir, levels.size())]})
+
+
+func _step_cpus(dir: int) -> void:
+	_focus_key = "cpus"
+	Net.set_options({"cpus": posmod(_music_cpus() + dir, Net.MAX_PLAYERS)})
 
 
 func _battle() -> bool:

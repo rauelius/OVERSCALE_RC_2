@@ -195,6 +195,32 @@ so far; the lobby's MODE row says the others are coming.)
   - Bumps: a car hitting another computer's car sends "bump" (NetRace's);
     NetSoc now shoves its own car with it.
 
+## Online Music Battle (Nov 9)
+
+Music Lounge > Music Battles > Online Music Battle (or MODE in the lobby).
+The host picks the SONG (those open in Music Battles on the host), the
+DIFFICULTY and COMPUTER PLAYERS; 2-4 seats in all (`Net._make_music_roster`).
+`Net._load_track` sets RhythmSession (battle_mode, song, difficulty, the
+seats in roster order) and loads Music Battles' scene; `RhythmBattle` adds
+`NetRhythm` (scripts/net/net_rhythm.gd) when `Net.music_battling()`.
+- **Your screen:** your highway full size; every other seat a panel down the
+  right (`RhythmBattle.NetPanel`). Their highways exist but are hidden, with
+  their viewports off; attacks still land on them, so every screen agrees
+  who's under attack (the spotlight skips them).
+- **Who plays what:** each computer judges its own player's notes; the host
+  plays the computer players. Each sends its seats' numbers ten times a
+  second (score, combo, boost meter, boost on, picking a target and whom,
+  accuracy; `NetRhythm.STRIDE`).
+- **Start:** "ready" when loaded; the host sends "start" (host time,
+  1 s ahead); each starts its count-in then, shortened by however late its
+  frame came, so every song's first beat lands at the same moment.
+- **Attacks:** "attack" [target, by, level] from the attacker's computer;
+  every computer plays it on its copy of the target (the target's own on
+  their highway).
+- **The end:** each computer's song ends on its own; "final" [seat, score,
+  accuracy] for its seats; the results wait for everyone's (6 s at most).
+  The host picks Rematch or Lobby. Pause only opens a menu. Nothing is saved.
+
 ## Tests
 
 - `tools/tests/net_race_test.sh`: a host and joiners (copies of the game on
@@ -248,7 +274,17 @@ so far; the lobby's MODE row says the others are coming.)
   supersonic hit tackles the host's car. Required in a 1v1; with computer
   players on the field they're only reported (they tackle and poke the ball
   loose too). Passed Nov 9: 1v1 (twice), 2v2 with 1 player, 3v3 with 4.
-- `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing, BattlesVille, Hang-Out, Wheel-Ball).
+- `tools/tests/net_rhythm_test.sh`: Online Music Battle. A host and joiners
+  (JOINERS, CPUS) play the lobby's first song, ended early at CUT seconds;
+  each plays its notes (nine in ten), joiner 1 boosts and attacks the host.
+  Checks: the songs start together (0.1 s), every screen's results are the
+  same, the attack reaches the host's highway and the other screens, one
+  panel per other seat. SHOT=1 draws the host's screen (xvfb) and saves it
+  (then the start isn't timed: software drawing runs a few frames a second).
+  Passed Nov 9: 1 joiner + 1 CPU, 2 joiners + 1 CPU, 3 joiners.
+- `tools/tests/music_battle_split_test.gd`: split-screen Music Battles still
+  play (columns, computer players scoring and attacking).
+- `tools/tests/net_lobby_shots.gd`: lobby screenshots (racing, BattlesVille, Hang-Out, Wheel-Ball, Music Battle).
 - `tools/tests/net_puppet_shots.gd`: a remote car on a joiner's screen (made-up
   messages, no second computer).
 
