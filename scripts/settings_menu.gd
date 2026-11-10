@@ -73,11 +73,15 @@ func _ready() -> void:
 			close()
 			get_tree().change_scene_to_file("res://scenes/credits.tscn"))
 		# (Nov 10) The True Credits play after the Finale, which isn't built
-		# yet: in the editor only, a button to watch them.
+		# yet: in the editor only, buttons to watch them and to race Ernesto
+		# (with the driver and car you last picked).
 		if OS.has_feature("editor"):
 			_button(top, "True Credits", func():
 				close()
 				get_tree().change_scene_to_file("res://scenes/true_credits.tscn"))
+			_button(top, "Finale Race", func():
+				close()
+				Finale.start(get_tree()))
 	_heading(col, "Volume", 32)
 	var grid := GridContainer.new()
 	grid.columns = 3
