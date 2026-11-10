@@ -128,6 +128,13 @@ var _guard: SurfaceTool
 	set(v):
 		fill_bottom_y = v
 		_queue_rebuild()
+## (Nov 10, the Finale) Road above this height goes in its own meshes
+## ("...High"), and the rest joins group "realm_ground", so the sky can hide
+## the roads down on the ground (RealmZone). INF: one set of meshes.
+@export var split_y := INF:
+	set(v):
+		split_y = v
+		_queue_rebuild()
 ## Distance between generated cross-sections. Smaller = smoother curves.
 @export var step := 2.0:
 	set(v):
@@ -359,6 +366,11 @@ func _rebuild() -> void:
 	sides.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rails := SurfaceTool.new()
 	rails.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var split := split_y < INF
+	var sides_hi := SurfaceTool.new()
+	sides_hi.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rails_hi := SurfaceTool.new()
+	rails_hi.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_kerb = SurfaceTool.new()
 	_kerb.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_guard = SurfaceTool.new()
@@ -400,11 +412,13 @@ func _rebuild() -> void:
 		cur["rb"] = (Vector3(cur.r.x, fill_bottom_y, cur.r.z) if filled else cur.r - up * thickness)
 		if not prev.is_empty() and _per_point(point_gap, (prev.d + d) * 0.5, 0) == 0:
 			var style := _style_at((prev.d + d) * 0.5)
-			if not tops.has(style):
+			var hi := split and minf((prev.l as Vector3).y, (cur.l as Vector3).y) > split_y
+			var key: Variant = (str(style) + "_hi") if hi else style
+			if not tops.has(key):
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
-				tops[style] = st
-			_add_segment(prev, cur, tops[style], sides, rails, collision)
+				tops[key] = st
+			_add_segment(prev, cur, tops[key], sides_hi if hi else sides, rails_hi if hi else rails, collision)
 		prev = cur
 
 	var side_shader := ShaderMaterial.new()
@@ -428,18 +442,21 @@ func _rebuild() -> void:
 	mat_rail.shader = BARRIER_SHADER
 	mat_rail.set_shader_parameter("color_b", barrier_b)
 
-	for style in tops:
+	for key in tops:
+		var style := int(str(key).trim_suffix("_hi"))
 		var mat_top := ShaderMaterial.new()
 		mat_top.shader = ROAD_SHADER
-		mat_top.set_shader_parameter("style", int(style))
+		mat_top.set_shader_parameter("style", style)
 		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
 		mat_top.set_shader_parameter("asphalt_gain", asphalt_gain)
 		mat_top.set_shader_parameter("hazard", edge_a)
 		mat_top.set_shader_parameter("hazard_b", edge_b)
 		set_detail(mat_top)
-		(tops[style] as SurfaceTool).generate_tangents()   # for the detail normal maps
-		_add_mesh(tops[style], mat_top, "RoadSurface" if tops.size() == 1 else "RoadSurface%d" % int(style))
-	_add_mesh(sides, mat_side, "RoadSides")
+		(tops[key] as SurfaceTool).generate_tangents()   # for the detail normal maps
+		_add_mesh(tops[key], mat_top, ("RoadSurface" if tops.size() == 1 else "RoadSurface%d" % style) + ("High" if str(key).ends_with("_hi") else ""), split and not str(key).ends_with("_hi"))
+	_add_mesh(sides, mat_side, "RoadSides", split)
+	if split:
+		_add_mesh(sides_hi, mat_side, "RoadSidesHigh")
 	if barrier_style == 1:
 		var mat_kerb := ShaderMaterial.new()
 		mat_kerb.shader = BARRIER_SHADER
@@ -453,7 +470,9 @@ func _rebuild() -> void:
 		mat_guard.roughness = 0.45
 		_add_mesh(_guard, mat_guard, "RoadGuardRails")
 	else:
-		_add_mesh(rails, mat_rail, "RoadBarriers")
+		_add_mesh(rails, mat_rail, "RoadBarriers", split)
+		if split:
+			_add_mesh(rails_hi, mat_rail, "RoadBarriersHigh")
 
 	var body := StaticBody3D.new()
 	body.set_meta("generated", true)
@@ -469,11 +488,13 @@ func _rebuild() -> void:
 	add_child(body)
 
 
-func _add_mesh(st: SurfaceTool, mat: Material, mesh_name: String) -> void:
+func _add_mesh(st: SurfaceTool, mat: Material, mesh_name: String, ground := false) -> void:
 	var mesh := st.commit()
 	if mesh.get_surface_count() == 0:
 		return
 	var mi := MeshInstance3D.new()
+	if ground:
+		mi.add_to_group("realm_ground")
 	mi.set_meta("generated", true)
 	mi.name = mesh_name
 	mi.mesh = mesh

@@ -7,13 +7,18 @@ extends "res://tools/concept_kit.gd"
 ##   B. down into a fire-and-brimstone realm        (part 2)
 ##   C. back onto normal land, a stretch of coast   (part 2)
 ##   D. the ocean depths, in a glass tube           (part 2)
-##   E. dry land again                              (part 3)
+##   E. dry land again: the beach meadow             (part 3)
 ##   F. up into the sky, the Earth far below        (part 3)
-##   G. down to the finish at El Viento Estate      (part 3)
+##   G. down a spiral to the finish at El Viento Estate (part 3)
 ## Part 1: section A. Part 2 (Nov 10): the road dives off the end of the
 ## country road into a cavern of lava and brimstone, climbs back out to a
 ## stretch of coast with a lighthouse, then runs under the sea in a glass
-## tube and comes up on a beach: a temporary finish until part 3. The road is wide (W) so Doctrine fits; the
+## tube and comes up on a beach. Part 3 (Nov 10): along the beach meadow,
+## then a long climb up through the clouds, high above a round Earth (Rauel's
+## picture: centred on the North Pole, its white rim running out almost
+## forever; earth_map.jpg, made by tools/make_earth_map.py from public-domain
+## land data), and a spiral back down through the clouds to the finish at
+## El Viento Estate. The road is wide (W) so Doctrine fits; the
 ## RC car's way ahead is the farm-track short cut, boost pads and items.
 ## Run: godot --headless --path . --script res://tools/build_finale.gd
 
@@ -29,6 +34,17 @@ const ROOF_Y := -26.0
 ## D: the sea (east of the coast, south of the far beach), its seabed.
 const SEA := Rect2(1330, 1980, 760, 590)
 const SEABED_Y := -62.0
+## F: the cloud layer, the sky above it (where Connecticut gives way to the
+## Earth far below), and the Earth's height under the sky.
+const CLOUD_Y := Vector2(150, 290)
+const EARTH_Y := -1500.0
+const EARTH_R := 3800.0
+## G: the spiral down to the estate (centre x, z; radius; top and bottom).
+const HELIX := Vector2(1170, 2450)
+const HELIX_R := 120.0
+const HELIX_TOP := 600.0
+const HELIX_BOTTOM := 22.0
+const ESTATE := Vector2(1130, 2790)
 ## Farms: [house spot, barn spot, yaw] (x, z).
 const FARMS := [
 	[Vector2(150, 200), Vector2(185, 250), 0.6],
@@ -51,7 +67,7 @@ func _configure() -> void:
 	GRID_X0 = -380.0
 	GRID_Z0 = -200.0
 	GRID_X1 = 2080.0
-	GRID_Z1 = 2760.0
+	GRID_Z1 = 2900.0
 	CELL = 8.0
 	TERRAIN_SURFACE = "grass"
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1), "gravel_zone": Vector4(0, 0, 0, 0),
@@ -64,10 +80,12 @@ func _configure() -> void:
 	AMBIENT = 0.8
 	FOG = {"color": Color(0.95, 0.84, 0.74), "density": 0.0016}
 	CHECKPOINTS = ["start", "farm1", "hill1", "village", "bridge", "orchard", "crest", "lake", "barns", "ridge", "edge",
-		"dive", "lava_bridge", "brimstone", "climb", "surface", "shore", "tube_in", "deep", "reef", "tube_out", "far_shore"]
+		"dive", "lava_bridge", "brimstone", "climb", "surface", "shore", "tube_in", "deep", "reef", "tube_out", "far_shore",
+		"meadow", "sky_ramp", "clouds", "summit", "earth_view", "cruise", "helix_top", "helix_mid", "helix_low", "estate"]
 	PADS = [["farm1", 30.0, 6.0], ["village", -60.0, -6.0], ["bridge", 70.0, 0.0], ["crest", -40.0, 6.0], ["lake", 40.0, -6.0], ["ridge", 20.0, 0.0],
-		["lava_bridge", 40.0, 0.0], ["brimstone", 60.0, -5.0], ["climb", 30.0, 0.0], ["shore", -30.0, 5.0], ["deep", 50.0, 0.0], ["reef", 40.0, 0.0]]
-	ITEM_ROWS = [[0, 1, 0.6], [2, 3, 0.5], [4, 5, 0.5], [6, 7, 0.5], [8, 9, 0.5], [11, 12, 0.5], [13, 14, 0.5], [15, 16, 0.5], [17, 18, 0.5]]
+		["lava_bridge", 40.0, 0.0], ["brimstone", 60.0, -5.0], ["climb", 30.0, 0.0], ["shore", -30.0, 5.0], ["deep", 50.0, 0.0], ["reef", 40.0, 0.0],
+		["meadow", 30.0, 0.0], ["sky_ramp", 0.0, 0.0], ["clouds", 40.0, 0.0], ["summit", 60.0, 0.0], ["cruise", 0.0, -5.0], ["helix_mid", 0.0, 4.0]]
+	ITEM_ROWS = [[0, 1, 0.6], [2, 3, 0.5], [4, 5, 0.5], [6, 7, 0.5], [8, 9, 0.5], [11, 12, 0.5], [13, 14, 0.5], [15, 16, 0.5], [17, 18, 0.5], [21, 22, 0.5], [24, 25, 0.5], [25, 26, 0.5], [27, 28, 0.5]]
 	AMBIENCE_SPOTS = [["Farm", Vector3(150, 0, 220)], ["Village", Vector3(VILLAGE.x, 0, VILLAGE.y)]]
 	WIND_DB = -24.0
 	# No bushes and grass in the fire realm or under the sea.
@@ -138,7 +156,49 @@ func _route() -> void:
 	_pt(1830, -12.0, 2490, W, 0, "tube_out", 0, 1, 3)
 	_pt(1855, 4.0, 2575, W, 0, "", 0, 1, 0)
 	_pt(1880, 7.0, 2650, W, 0, "far_shore", 0, 1, 0)
-	_pt(1895, 7.0, 2690, W, 0, "", 0, 1, 0)
+	# E. Dry land again: along the beach meadow, then turning west.
+	_pt(1890, 8.0, 2705, W, 0, "", 0, 1, 0)
+	_pt(1835, 10.0, 2752, W, 0, "meadow", 0, 1, 0)
+	_pt(1730, 18.0, 2770, W, 0, "", 0, 1, 3)
+	# F. Up into the sky: a long climb west, up through the clouds, then
+	# round to the south high above the Earth, and back east.
+	_pt(1600, 52.0, 2772, W, 0, "sky_ramp", 0, 0, 3)
+	_pt(1460, 105.0, 2760, W, 0, "", 0, 0, 3)
+	_pt(1320, 165.0, 2735, W, 0, "", 0, 0, 3)
+	_pt(1180, 228.0, 2700, W, 0, "clouds", 0, 0, 3)
+	_pt(1040, 292.0, 2650, W, 0, "", 0, 0, 3)
+	_pt(905, 355.0, 2585, W, 0, "", 0, 0, 3)
+	_pt(785, 420.0, 2500, W, 0, "summit", 0, 0, 3)
+	_pt(690, 482.0, 2390, W, 0, "", 0, 0, 3)
+	_pt(630, 540.0, 2260, W, 0, "", 0, 0, 3)
+	_pt(625, 585.0, 2120, W, 0, "earth_view", 0, 0, 3)
+	_pt(680, 610.0, 1985, W, 0, "", 0, 0, 3)
+	_pt(810, 622.0, 1895, W, 0, "cruise", 0, 0, 3)
+	_pt(975, 626.0, 1875, W, 0, "", 0, 0, 3)
+	_pt(1135, 622.0, 1925, W, 0, "", 0, 0, 3)
+	_pt(1250, 614.0, 2030, W, 0, "", 0, 0, 3)
+	_pt(1290, 606.0, 2160, W, 0, "", 0, 0, 3)
+	_pt(1293, 603.0, 2300, W, 0, "", 0, 0, 3)
+	# G. The spiral down: two and a quarter turns, through the clouds, out
+	# heading west at the bottom, then north up the drive to the estate.
+	var turns := 2.25
+	var steps := 36
+	for i in steps + 1:
+		var k := float(i) / steps
+		var a := deg_to_rad(360.0 * turns * k)
+		var y := lerpf(HELIX_TOP, HELIX_BOTTOM, k)
+		var nm := ""
+		if i == 0:
+			nm = "helix_top"
+		elif i == steps / 2:
+			nm = "helix_mid"
+		elif i == steps * 5 / 6:
+			nm = "helix_low"
+		_pt(HELIX.x + HELIX_R * cos(a), y, HELIX.y + HELIX_R * sin(a), W, 0, nm, 0, 0, 3)
+	_pt(1110, 16.0, 2600, W, 0, "", 0, 1, 3)
+	_pt(1102, 10.0, 2660, W, 0, "", 0, 1, 0)
+	_pt(1115, 8.0, 2725, W, 0, "estate", 0, 1, 0)
+	_pt(1125, 8.0, 2755, W, 0, "", 0, 1, 0)
 
 
 ## The farm-track short cut (narrow dirt: too tight for Doctrine): across
@@ -203,6 +263,8 @@ func _features() -> void:
 	_fire_realm(_group("FireRealm", _root))
 	_coast(_group("Coast", _root))
 	_sea(_group("Sea", _root))
+	_estate(_group("Estate", _root))
+	_sky(_group("Sky", _root))
 	_finish_banner(g)
 	_flush_parts(g)
 
@@ -410,10 +472,9 @@ func _maples(g: Node) -> void:
 	_trees(260, GRID_X0 + 20, GRID_Z0 + 20, GRID_X1 - 20, GRID_Z1 - 20, ok, g, Color(0.25, 0.42, 0.15), Color(0.55, 0.5, 0.15), 9.0, Vector2(9.0, 15.0))
 
 
-## The finish (for now, until part 3): a banner across the road on the far
-## beach.
+## The finish: a banner across the drive at El Viento Estate.
 func _finish_banner(g: Node) -> void:
-	var d := _nd("far_shore")
+	var d := _nd("estate")
 	var f := _frame(d)
 	var basis := Basis.looking_at(f[1], Vector3.UP)
 	var half := _width_at(d) * 0.5 + 2.0
@@ -582,10 +643,7 @@ func _coast(g: Node) -> void:
 			continue
 		var gy := _ground_at(x, z)
 		_part(grass, gm, Transform3D(Basis.from_scale(Vector3(0.6, rng.randf_range(1.0, 2.2), 0.6)), Vector3(x, gy + 0.6, z)))
-	for i in 3:
-		var hp := Vector2(1100 + i * 55, 2420 + (i % 2) * 40)
-		if _road_clear(hp.x, hp.y) > 10.0:
-			_house(_on_ground(hp.x, hp.y), rng.randf() * TAU, Vector3(10, 6, 8), [Color(0.6, 0.72, 0.8), Color(0.95, 0.94, 0.9), Color(0.85, 0.75, 0.55)][i], Color(0.25, 0.25, 0.28), g, 30 + i)
+	# (Part 3: the cottages that stood here went: the spiral comes down here.)
 	_sfx_loop("Waves", "res://assets/sfx/waves_loop.wav", Vector3(1320, 2.0, 2250), -4.0, 60.0, g)
 
 
@@ -687,3 +745,161 @@ func _sea(g: Node) -> void:
 	dz.position = Vector3(c.x, SEABED_Y * 0.5 - 4.0, c.z)
 	_own(dz, g)
 	_sfx_loop("Underwater", "res://assets/sfx/underwater_loop.wav", _frame(_nd("deep"))[0] as Vector3, 0.0, 120.0, g)
+
+
+
+# ---------------------------------------------------------------- G: El Viento Estate
+func _estate(g: Node) -> void:
+	var stone := _mat(Color(0.86, 0.82, 0.74), 0.8)
+	var roofm := _mat(Color(0.24, 0.26, 0.3), 0.7)
+	var p := _on_ground(ESTATE.x, ESTATE.y)
+	var h := _group("Mansion", g)
+	h.position = p
+	# The main house, two wings, a columned portico and a pitched roof.
+	_solid_box("Main", Vector3(56, 20, 26), Transform3D(Basis.IDENTITY, Vector3(0, 10, 0)), stone, h)
+	for side in [-1.0, 1.0]:
+		_solid_box("Wing", Vector3(26, 14, 34), Transform3D(Basis.IDENTITY, Vector3(side * 40, 7, 4)), stone, h)
+		var wr := PrismMesh.new()
+		wr.size = Vector3(28, 6, 36)
+		_own(_mi("WingRoof", wr, roofm, Transform3D(Basis.IDENTITY, Vector3(side * 40, 17, 4))), h)
+	var rf := PrismMesh.new()
+	rf.size = Vector3(58, 9, 28)
+	_own(_mi("Roof", rf, roofm, Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3(28.0 / 58.0, 1, 58.0 / 28.0)), Vector3(0, 24.5, 0))), h)
+	for i in 6:
+		_own(_mi("Column", _cyl(1.0, 18, -1.0, 12), _mat(Color(0.96, 0.95, 0.92), 0.6), Transform3D(Basis.IDENTITY, Vector3(-15 + i * 6, 9, -16))), h)
+	var ped := PrismMesh.new()
+	ped.size = Vector3(40, 6, 6)
+	_own(_mi("Pediment", ped, stone, Transform3D(Basis.IDENTITY, Vector3(0, 21, -16))), h)
+	for i in 14:
+		for row in 2:
+			_own(_mi("Window", _box(Vector3(2.4, 3.6, 0.3)), _mat(Color(1.0, 0.85, 0.55), 0.3, 0.0, 0.6), Transform3D(Basis.IDENTITY, Vector3(-26 + i * 4, 6 + row * 8, -13.2))), h)
+	# A fountain in the forecourt, cypresses lining the drive, gate pillars.
+	var fp := _on_ground(ESTATE.x - 8, ESTATE.y - 48)
+	if _road_clear(fp.x, fp.z) > 6.0:
+		_solid_cyl("FountainBasin", 8.0, 1.6, fp + Vector3(0, 0.8, 0), stone, g)
+		_own(_mi("FountainWater", _cyl(7.2, 0.3, -1.0, 24), _mat(Color(0.3, 0.55, 0.7), 0.05, 0.2), Transform3D(Basis.IDENTITY, fp + Vector3(0, 1.5, 0))), g)
+		_own(_mi("FountainTier", _cyl(1.2, 5.0, 0.6, 12), stone, Transform3D(Basis.IDENTITY, fp + Vector3(0, 3.6, 0))), g)
+	var cyp := _cyl(1.0, 1.0, 0.0, 8)
+	var cmat := _mat(Color(0.12, 0.28, 0.12), 0.9)
+	var d := _nd("helix_low", 60.0)
+	while d < _nd("estate", -6.0):
+		var f := _frame(d)
+		if (f[0] as Vector3).y < 30.0:
+			for side in [-1.0, 1.0]:
+				var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (_width_at(d) * 0.5 + 5.0)
+				if _road_clear(q.x, q.z) > 2.5:
+					var gy := _ground_at(q.x, q.z)
+					_part(cyp, cmat, Transform3D(Basis.from_scale(Vector3(2.2, 16, 2.2)), Vector3(q.x, gy + 8, q.z)))
+		d += 14.0
+	var gate := _frame(_nd("estate", -70.0))
+	for side in [-1.0, 1.0]:
+		var q: Vector3 = (gate[0] as Vector3) + (gate[2] as Vector3) * side * (_width_at(_nd("estate", -70.0)) * 0.5 + 3.0)
+		_solid_box("GatePillar", Vector3(3, 9, 3), Transform3D(Basis.IDENTITY, Vector3(q.x, _ground_at(q.x, q.z) + 4.5, q.z)), stone, g)
+	# Hedged gardens, wind-swept.
+	var hedge := _box(Vector3(1.0, 1.0, 1.0))
+	var hm := _mat(Color(0.2, 0.36, 0.16), 0.9)
+	for i in 40:
+		var x := ESTATE.x + rng.randf_range(-110, 110)
+		var z := ESTATE.y + rng.randf_range(-90, 40)
+		if _road_clear(x, z) < 6.0 or absf(x - ESTATE.x) < 60.0 and z > ESTATE.y - 20.0:
+			continue
+		var gy := _ground_at(x, z)
+		_part(hedge, hm, Transform3D(Basis(Vector3.UP, rng.randf() * PI).scaled(Vector3(rng.randf_range(6, 14), 2.2, 1.6)), Vector3(x, gy + 1.1, z)))
+
+
+# ---------------------------------------------------------------- F: the sky
+func _sky(g: Node) -> void:
+	var box_c := Vector3(1170, 0, 2300)
+	var box_s := Vector2(1900, 1300)
+	# The Earth far below (shown only up in the sky: RealmZone).
+	var earth := _group("EarthBelow", g)
+	earth.add_to_group("realm_sky", true)
+	earth.visible = false
+	var em := StandardMaterial3D.new()
+	em.albedo_texture = load("res://assets/finale/earth_map.jpg")
+	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(EARTH_R * 2.0, EARTH_R * 2.0)
+	var under := Vector3(950, EARTH_Y, 2250)
+	_own(_mi("Earth", plane, em, Transform3D(Basis.IDENTITY, under)), earth)
+	var rim := PlaneMesh.new()
+	rim.size = Vector2(500000, 500000)
+	var rm := _mat(Color(0.95, 0.96, 0.98), 1.0)
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_own(_mi("WhiteRim", rim, rm, Transform3D(Basis.IDENTITY, under + Vector3(0, -8, 0))), earth)
+	# The cloud layer: billows of white everywhere at CLOUD_Y, off the roads.
+	var puffs: Array = []
+	var cols: Array = []
+	var n := 0
+	var tries := 0
+	while n < 360 and tries < 6000:
+		tries += 1
+		var x := box_c.x + rng.randf_range(-box_s.x * 0.5, box_s.x * 0.5)
+		var z := box_c.z + rng.randf_range(-box_s.y * 0.5, box_s.y * 0.5)
+		if _road_clear(x, z) < 30.0:
+			continue
+		# (A clear view of the Earth from the high road: no layer under it.)
+		if Vector2(x, z).distance_to(Vector2(960, 2120)) < 520.0:
+			continue
+		var y := rng.randf_range(CLOUD_Y.x + 15.0, CLOUD_Y.y - 20.0)
+		for k in 4:
+			var r := rng.randf_range(14.0, 34.0)
+			puffs.append(Transform3D(Basis.from_scale(Vector3(r * 1.4, r * 0.75, r * 1.2)), Vector3(x + rng.randf_range(-30, 30), y + rng.randf_range(-8, 10), z + rng.randf_range(-30, 30))))
+			var v := rng.randf_range(0.9, 1.0)
+			cols.append(Color(v, v, v * 1.02))
+		n += 1
+	# Islands of cloud up beside the sky road too.
+	var d := _nd("summit")
+	while d < _nd("helix_top"):
+		var f := _frame(d)
+		for side in [-1.0, 1.0]:
+			if rng.randf() < 0.6:
+				var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * rng.randf_range(60.0, 160.0) + Vector3(0, rng.randf_range(-70, 30), 0)
+				for k in 3:
+					var r := rng.randf_range(12.0, 26.0)
+					puffs.append(Transform3D(Basis.from_scale(Vector3(r * 1.4, r * 0.7, r * 1.2)), q + Vector3(rng.randf_range(-20, 20), rng.randf_range(-5, 6), rng.randf_range(-20, 20))))
+					cols.append(Color(1, 1, 1))
+		d += 70.0
+	var cm := _vertex_color_mat(1.0)
+	cm.emission_enabled = true
+	cm.emission = Color(0.35, 0.36, 0.4)
+	_scatter("Clouds", _sphere(1.0, 12), cm, puffs, cols, g, false)
+	# Inside the cloud layer: white-out.
+	var cz := Area3D.new()
+	cz.name = "CloudFog"
+	cz.set_script(load("res://scripts/dark_zone.gd"))
+	cz.set("size", Vector3(box_s.x + 400.0, CLOUD_Y.y - CLOUD_Y.x, box_s.y + 400.0))
+	cz.set("ambient", 1.0)
+	cz.set("sun", 1.0)
+	cz.set("tint", Color(0.93, 0.94, 0.96, 1.0))
+	cz.set("tint_density", 0.03)
+	cz.set("recapture", false)
+	cz.position = Vector3(box_c.x, (CLOUD_Y.x + CLOUD_Y.y) * 0.5, box_c.z)
+	_own(cz, g)
+	# Above it: the sky, Connecticut gone, the Earth below.
+	var rz := Area3D.new()
+	rz.name = "SkyRealm"
+	rz.set_script(load("res://scripts/realm_zone.gd"))
+	rz.set("size", Vector3(box_s.x + 400.0, 1400.0, box_s.y + 400.0))
+	rz.set("far", 14000.0)
+	rz.position = Vector3(box_c.x, CLOUD_Y.y + 700.0, box_c.z)
+	_own(rz, g)
+	# A fall off the sky road respawns you on it.
+	for side in [-1.0, 1.0]:
+		_edge_catch("SkyCatch%s" % ("L" if side < 0 else "R"), _nd("sky_ramp", 40.0), _nd("helix_low"), side, g, 18.0, 8.0, 14.0)
+	_sfx_loop("SkyWind", "res://assets/sfx/wind_rush_loop.wav", _frame(_nd("cruise"))[0] as Vector3, -4.0, 200.0, g)
+
+
+## Everything of Connecticut's (the ground, the sea, the scenery, and the
+## roads below the clouds) is hidden while you're up in the sky.
+func _roadside_dressing() -> void:
+	super._roadside_dressing()
+	# The sky road gets its own meshes (road_path.gd split_y): the ones below
+	# it are hidden up there with the rest.
+	main_path.set("split_y", CLOUD_Y.x)
+	for sr in side_roads:
+		(sr.path as Node).set("split_y", CLOUD_Y.x)
+	for c in _root.get_children():
+		var nm := str(c.name)
+		if nm in ["Terrain", "Country", "FireRealm", "Coast", "Sea", "Estate", "Roadside"] or nm.begins_with("Horizon") or (c is MeshInstance3D and nm.begins_with("@")):
+			c.add_to_group("realm_ground", true)

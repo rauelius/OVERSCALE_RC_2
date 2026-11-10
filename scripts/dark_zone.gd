@@ -17,6 +17,10 @@ extends Area3D
 ## none): deep blue under the sea, red in the fire realm; and its density.
 @export var tint := Color(0, 0, 0, 0)
 @export var tint_density := 0.0
+## Take the light outside again each time you come in (a day/night cycle).
+## Off: always come back to the track's light from the start (the Finale's
+## clouds, which sit next to the sky's own RealmZone).
+@export var recapture := true
 var _base_density := 0.0
 var _beam: SpotLight3D
 var _beam_base := 0.0
@@ -95,7 +99,7 @@ func _on_enter(b: Node) -> void:
 
 func _process(delta: float) -> void:
 	var target := 1.0 if _inside > 0 else 0.0
-	if target > 0.0 and _amount <= 0.0:
+	if target > 0.0 and _amount <= 0.0 and recapture:
 		_capture_base()   # (the light outside may have changed: day to night)
 	if target > 0.0:
 		_active = self
