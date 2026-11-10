@@ -13,6 +13,11 @@ extends Area3D
 @export var black := false
 ## Headlights this many times brighter in here (so they cut the black).
 @export var beam_boost := 4.0
+## (Nov 10, the Finale) A colour to wash the fog to while inside (alpha 0 =
+## none): deep blue under the sea, red in the fire realm; and its density.
+@export var tint := Color(0, 0, 0, 0)
+@export var tint_density := 0.0
+var _base_density := 0.0
 var _beam: SpotLight3D
 var _beam_base := 0.0
 
@@ -48,6 +53,7 @@ func _ready() -> void:
 		_base_bg = _env.background_energy_multiplier
 		_base_fog = _env.fog_light_color
 		_base_sky_contrib = _env.ambient_light_sky_contribution
+		_base_density = _env.fog_density
 	_sun = root.find_child("Sun", true, false) as DirectionalLight3D
 	if _sun:
 		_base_sun = _sun.light_energy
@@ -55,6 +61,7 @@ func _ready() -> void:
 
 func _capture_base() -> void:
 	if _env:
+		_base_density = _env.fog_density
 		_base_ambient = _env.ambient_light_energy
 		_base_bg = _env.background_energy_multiplier
 		_base_fog = _env.fog_light_color
@@ -103,6 +110,9 @@ func _process(delta: float) -> void:
 			_env.fog_light_color = _base_fog.lerp(Color.BLACK, _amount)
 			_env.ambient_light_sky_contribution = lerpf(_base_sky_contrib, 0.0, _amount)
 			_env.background_energy_multiplier = lerpf(_base_bg, 0.0, _amount)
+		elif tint.a > 0.0:
+			_env.fog_light_color = _base_fog.lerp(Color(tint.r, tint.g, tint.b), _amount)
+			_env.fog_density = lerpf(_base_density, tint_density, _amount)
 	if _sun:
 		_sun.light_energy = lerpf(_base_sun, sun, _amount)
 	if _amount <= 0.0 and _active == self:
@@ -116,5 +126,8 @@ func _exit_tree() -> void:
 			_env.fog_light_color = _base_fog
 			_env.ambient_light_sky_contribution = _base_sky_contrib
 			_env.background_energy_multiplier = _base_bg
+		elif tint.a > 0.0:
+			_env.fog_light_color = _base_fog
+			_env.fog_density = _base_density
 	if _sun:
 		_sun.light_energy = _base_sun

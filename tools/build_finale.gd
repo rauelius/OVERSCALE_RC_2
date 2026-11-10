@@ -4,14 +4,16 @@ extends "res://tools/concept_kit.gd"
 ## SCALE times an RC car), point to point. The whole road, in order:
 ##   A. Connecticut country road (loosely CT Route 89): dawn mist, stone
 ##      walls, autumn maples, farms, a village green, a covered bridge.
-##   B. down into a fire-and-brimstone realm        (part 2, to come)
-##   C. back onto normal land                       (part 2)
+##   B. down into a fire-and-brimstone realm        (part 2)
+##   C. back onto normal land, a stretch of coast   (part 2)
 ##   D. the ocean depths, in a glass tube           (part 2)
 ##   E. dry land again                              (part 3)
 ##   F. up into the sky, the Earth far below        (part 3)
 ##   G. down to the finish at El Viento Estate      (part 3)
-## Part 1 (this): section A, ending at a temporary finish at the ravine where
-## part 2's road will dive down. The road is wide (W) so Doctrine fits; the
+## Part 1: section A. Part 2 (Nov 10): the road dives off the end of the
+## country road into a cavern of lava and brimstone, climbs back out to a
+## stretch of coast with a lighthouse, then runs under the sea in a glass
+## tube and comes up on a beach: a temporary finish until part 3. The road is wide (W) so Doctrine fits; the
 ## RC car's way ahead is the farm-track short cut, boost pads and items.
 ## Run: godot --headless --path . --script res://tools/build_finale.gd
 
@@ -19,6 +21,14 @@ const W := 26.0               # the road (Doctrine is 3.2 m wide, 8.4 m long)
 const WALL_OFF := 5.5         # stone walls: this far past the road's edge
 const STREAM_Z := 935.0       # the covered bridge's stream (runs along x)
 const VILLAGE := Vector2(-40, 720)
+## B: the fire realm, a cavern under the ground (x, z, w, h), its lava
+## lake's level and the rock ceiling's underside.
+const CAVERN := Rect2(300, 2040, 600, 520)
+const LAVA_Y := -150.0
+const ROOF_Y := -26.0
+## D: the sea (east of the coast, south of the far beach), its seabed.
+const SEA := Rect2(1330, 1980, 760, 590)
+const SEABED_Y := -62.0
 ## Farms: [house spot, barn spot, yaw] (x, z).
 const FARMS := [
 	[Vector2(150, 200), Vector2(185, 250), 0.6],
@@ -37,12 +47,12 @@ func _configure() -> void:
 	TRACK_NAME = "The Finale"
 	MUSIC = "finale"
 	LAPS = 0                      # point to point: the last checkpoint is the finish
-	KILL_HEIGHT = -30.0
+	KILL_HEIGHT = -260.0         # (the fire realm is 150 down: lava and the sea have catch zones)
 	GRID_X0 = -380.0
 	GRID_Z0 = -200.0
-	GRID_X1 = 460.0
-	GRID_Z1 = 2260.0
-	CELL = 6.0
+	GRID_X1 = 2080.0
+	GRID_Z1 = 2760.0
+	CELL = 8.0
 	TERRAIN_SURFACE = "grass"
 	TERRAIN_PARAMS = {"volcano": Vector2(9999, 9999), "lake": Vector3(9999, 9999, 1), "gravel_zone": Vector4(0, 0, 0, 0),
 		"grass_a": Color(0.36, 0.5, 0.2), "grass_b": Color(0.48, 0.5, 0.22)}
@@ -53,11 +63,16 @@ func _configure() -> void:
 		"nature": true, "roadside": true, "kerbs": false, "dress_far": 260.0}
 	AMBIENT = 0.8
 	FOG = {"color": Color(0.95, 0.84, 0.74), "density": 0.0016}
-	CHECKPOINTS = ["start", "farm1", "hill1", "village", "bridge", "orchard", "crest", "lake", "barns", "ridge", "edge"]
-	PADS = [["farm1", 30.0, 6.0], ["village", -60.0, -6.0], ["bridge", 70.0, 0.0], ["crest", -40.0, 6.0], ["lake", 40.0, -6.0], ["ridge", 20.0, 0.0]]
-	ITEM_ROWS = [[0, 1, 0.6], [2, 3, 0.5], [4, 5, 0.5], [6, 7, 0.5], [8, 9, 0.5]]
+	CHECKPOINTS = ["start", "farm1", "hill1", "village", "bridge", "orchard", "crest", "lake", "barns", "ridge", "edge",
+		"dive", "lava_bridge", "brimstone", "climb", "surface", "shore", "tube_in", "deep", "reef", "tube_out", "far_shore"]
+	PADS = [["farm1", 30.0, 6.0], ["village", -60.0, -6.0], ["bridge", 70.0, 0.0], ["crest", -40.0, 6.0], ["lake", 40.0, -6.0], ["ridge", 20.0, 0.0],
+		["lava_bridge", 40.0, 0.0], ["brimstone", 60.0, -5.0], ["climb", 30.0, 0.0], ["shore", -30.0, 5.0], ["deep", 50.0, 0.0], ["reef", 40.0, 0.0]]
+	ITEM_ROWS = [[0, 1, 0.6], [2, 3, 0.5], [4, 5, 0.5], [6, 7, 0.5], [8, 9, 0.5], [11, 12, 0.5], [13, 14, 0.5], [15, 16, 0.5], [17, 18, 0.5]]
 	AMBIENCE_SPOTS = [["Farm", Vector3(150, 0, 220)], ["Village", Vector3(VILLAGE.x, 0, VILLAGE.y)]]
 	WIND_DB = -24.0
+	# No bushes and grass in the fire realm or under the sea.
+	DRESS_OK = func(x: float, z: float, _gy: float) -> bool:
+		return not CAVERN.grow(60.0).has_point(Vector2(x, z)) and not SEA.has_point(Vector2(x, z))
 	ROAD_SIDE_COLOR = Color(0.42, 0.4, 0.34)
 
 
@@ -89,7 +104,41 @@ func _route() -> void:
 	_pt(-60, 18.0, 2015, W, 0, "ridge", 0, 1, 0)
 	_pt(10, 20.0, 2110, W, 0, "", 0, 1, 0)
 	_pt(60, 20.0, 2170, W, 0, "edge", 0, 1, 0)
-	_pt(85, 20.0, 2200, W, 0, "", 0, 1, 0)
+	# B. The dive: off the end of the country road and down a trench into
+	# the ground, through the cave mouth into the fire realm.
+	_pt(110, 14.0, 2220, W, 0, "", 0, 1, 3)
+	_pt(185, -12.0, 2252, W, 8, "dive", 0, 1, 3)
+	_pt(265, -55.0, 2262, W, 8, "", 0, 1, 3)
+	_pt(335, -98.0, 2245, W, 8, "", 0, 1, 3)
+	_pt(400, -132.0, 2210, W, 8, "", 0, 1, 3)
+	# Across the lava on causeways and basalt bridges, round the brimstone
+	# pillars, then the long climb out.
+	_pt(470, -140.0, 2150, W, 8, "", 0, 1, 3)
+	_pt(565, -138.0, 2120, W, 8, "lava_bridge", 0, 1, 3)
+	_pt(655, -134.0, 2185, W, 8, "", 0, 1, 3)
+	_pt(700, -131.0, 2300, W, 8, "brimstone", 0, 1, 3)
+	_pt(650, -128.0, 2410, W, 8, "", 0, 1, 3)
+	_pt(720, -126.0, 2480, W, 8, "", 0, 1, 3)
+	_pt(815, -122.0, 2440, W, 8, "climb", 0, 1, 3)
+	_pt(900, -88.0, 2395, W, 8, "", 0, 1, 3)
+	_pt(975, -40.0, 2360, W, 8, "", 0, 1, 3)
+	# C. Back up into daylight: a stretch of coast, dunes and a lighthouse.
+	_pt(1045, 4.0, 2335, W, 0, "surface", 0, 1, 0)
+	_pt(1140, 6.0, 2300, W, 0, "", 0, 1, 0)
+	_pt(1235, 5.0, 2245, W, 0, "shore", 0, 1, 0)
+	_pt(1300, 2.0, 2205, W, 0, "", 0, 1, 3)
+	# D. Under the sea in a glass tube: down to the reef, along the seabed,
+	# and up onto the far beach.
+	_pt(1365, -8.0, 2180, W, 0, "tube_in", 0, 1, 3)
+	_pt(1450, -32.0, 2150, W, 0, "", 0, 1, 3)
+	_pt(1555, -46.0, 2150, W, 0, "deep", 0, 1, 3)
+	_pt(1660, -47.0, 2215, W, 0, "", 0, 1, 3)
+	_pt(1735, -42.0, 2310, W, 0, "reef", 0, 1, 3)
+	_pt(1790, -30.0, 2405, W, 0, "", 0, 1, 3)
+	_pt(1830, -12.0, 2490, W, 0, "tube_out", 0, 1, 3)
+	_pt(1855, 4.0, 2575, W, 0, "", 0, 1, 0)
+	_pt(1880, 7.0, 2650, W, 0, "far_shore", 0, 1, 0)
+	_pt(1895, 7.0, 2690, W, 0, "", 0, 1, 0)
 
 
 ## The farm-track short cut (narrow dirt: too tight for Doctrine): across
@@ -108,13 +157,29 @@ func _base_height(x: float, z: float) -> float:
 	# Rolling hills, lower toward the stream.
 	var h := 10.0 + 9.0 * sin(x / 170.0) * cos(z / 230.0) + 5.0 * sin(z / 95.0 + x / 140.0)
 	h -= 6.0 * exp(-pow((z - STREAM_Z) / 40.0, 2.0))
+	# C: flattening out to the coast (dunes) east of the fire realm.
+	var coast := 5.0 + 1.5 * sin(x / 23.0) * sin(z / 31.0)
+	h = lerpf(h, coast, smoothstep(920.0, 1080.0, x))
+	# D: the sea floor, sloping down from the shore and the far beach.
+	var into := minf(x - SEA.position.x, SEA.end.y - z)
+	if into > 0.0 and z > SEA.position.y:
+		h = lerpf(h, SEABED_Y + 2.0 * sin(x / 17.0) * cos(z / 21.0), smoothstep(0.0, 90.0, into))
 	return h
 
 
-func _ground_post(x: float, z: float, h: float, _dmin: float, _nearest: Dictionary) -> float:
+func _ground_post(x: float, z: float, h: float, dmin: float, _nearest: Dictionary) -> float:
 	# The stream's channel under the covered bridge.
 	var k := exp(-pow((z - STREAM_Z) / 14.0, 2.0))
-	return lerpf(h, minf(h, -1.5), k)
+	h = lerpf(h, minf(h, -1.5), k)
+	# B: the fire realm is a pit under its rock roof, down past the lava;
+	# only the road's causeways stand up out of it.
+	# (The road stands on its own walls down to the floor: basalt bridges.)
+	if CAVERN.has_point(Vector2(x, z)):
+		h = LAVA_Y - 24.0
+	# D: the tube runs on its piers above the open seabed.
+	if SEA.has_point(Vector2(x, z)) and x > SEA.position.x + 40.0 and z < SEA.end.y - 40.0:
+		h = minf(h, SEABED_Y - 2.5)
+	return h
 
 
 func _edge_y(x: float, z: float) -> float:
@@ -135,6 +200,9 @@ func _features() -> void:
 		_farm(i, g)
 	_poles(g)
 	_maples(g)
+	_fire_realm(_group("FireRealm", _root))
+	_coast(_group("Coast", _root))
+	_sea(_group("Sea", _root))
 	_finish_banner(g)
 	_flush_parts(g)
 
@@ -148,7 +216,8 @@ func _stone_walls(g: Node) -> void:
 	gap_rng.seed = 89
 	var skip_until := -1.0
 	var d := 0.0
-	while d < road_len - 10.0:
+	var end_a := _nd("edge") - 10.0
+	while d < end_a:
 		d += 3.0
 		var near_village := Vector2(_frame(d)[0].x - VILLAGE.x, _frame(d)[0].z - VILLAGE.y).length() < 70.0
 		var near_bridge := absf(_frame(d)[0].z - STREAM_Z) < 45.0
@@ -281,7 +350,7 @@ func _poles(g: Node) -> void:
 	bar.size = Vector3(2.6, 0.18, 0.18)
 	var wood := _mat(Color(0.32, 0.25, 0.18), 0.95)
 	var d := 30.0
-	while d < road_len - 20.0:
+	while d < _nd("edge") - 20.0:
 		var f := _frame(d)
 		var p: Vector3 = f[0] + (f[2] as Vector3) * (_width_at(d) * 0.5 + WALL_OFF + 3.0)
 		if _road_clear(p.x, p.z) > 2.5:
@@ -304,6 +373,8 @@ func _maples(g: Node) -> void:
 				return false
 		if Vector2(x, z).distance_to(VILLAGE) < 60.0:
 			return false
+		if x > CAVERN.position.x - 30.0:
+			return false   # (the fire realm's roof, the coast, the sea)
 		return absf(z - STREAM_Z) > 12.0
 	var trunks: Array = []
 	var crowns: Array = []
@@ -335,9 +406,10 @@ func _maples(g: Node) -> void:
 	_trees(260, GRID_X0 + 20, GRID_Z0 + 20, GRID_X1 - 20, GRID_Z1 - 20, ok, g, Color(0.25, 0.42, 0.15), Color(0.55, 0.5, 0.15), 9.0, Vector2(9.0, 15.0))
 
 
-## The finish (for now): a banner across the road at the ravine's edge.
+## The finish (for now, until part 3): a banner across the road on the far
+## beach.
 func _finish_banner(g: Node) -> void:
-	var d := _nd("edge")
+	var d := _nd("far_shore")
 	var f := _frame(d)
 	var basis := Basis.looking_at(f[1], Vector3.UP)
 	var half := _width_at(d) * 0.5 + 2.0
@@ -349,3 +421,267 @@ func _finish_banner(g: Node) -> void:
 	sh.code = "shader_type spatial;\nrender_mode cull_disabled;\nvoid fragment(){ vec2 c = floor(UV * vec2(24.0, 3.0)); ALBEDO = mod(c.x + c.y, 2.0) < 1.0 ? vec3(0.95) : vec3(0.05); ROUGHNESS = 0.8; }"
 	check.shader = sh
 	_own(_mi("FinishBanner", _box(Vector3(half * 2.0, 2.4, 0.3)), check, Transform3D(basis, (f[0] as Vector3) + Vector3(0, 11, 0))), g)
+
+
+
+# ---------------------------------------------------------------- B: the fire realm
+## A lava shader: slow glowing churn, dark crust drifting over it.
+func _lava_mat() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode unshaded;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void fragment(){
+	vec2 p = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz * 0.04;
+	float a = n(p + TIME * 0.05) * 0.6 + n(p * 2.3 - TIME * 0.08) * 0.4;
+	float crust = smoothstep(0.55, 0.7, a);
+	vec3 hot = mix(vec3(1.0, 0.62, 0.12), vec3(0.85, 0.16, 0.02), a);
+	ALBEDO = mix(hot * 1.15, vec3(0.07, 0.025, 0.02), crust);
+}
+"""
+	m.shader = sh
+	return m
+
+
+func _fire_realm(g: Node) -> void:
+	var rock := _mat(Color(0.16, 0.09, 0.07), 0.95)
+	var basalt := _mat(Color(0.1, 0.08, 0.08), 0.9)
+	var c := Vector3(CAVERN.get_center().x, 0, CAVERN.get_center().y)
+	# The lava lake, and a catch zone in it (a fall respawns you).
+	_own(_mi("Lava", _box(Vector3(CAVERN.size.x, 0.4, CAVERN.size.y)), _lava_mat(), Transform3D(Basis.IDENTITY, Vector3(c.x, LAVA_Y, c.z))), g)
+	_catch("LavaCatch", Vector3(c.x, LAVA_Y - 2.0, c.z), Vector3(CAVERN.size.x, 8.0, CAVERN.size.y), 0.0, g)
+	# The rock roof, with its skin of stalactites; walls round the edge.
+	_solid_box("Roof", Vector3(CAVERN.size.x + 40.0, 36.0, CAVERN.size.y + 40.0), Transform3D(Basis.IDENTITY, Vector3(c.x, ROOF_Y + 18.0, c.z)), rock, g, "stone")
+	for side in [[Vector3(c.x, 0, CAVERN.position.y - 4.0), Vector3(CAVERN.size.x + 40.0, 0, 8.0)], [Vector3(c.x, 0, CAVERN.end.y + 4.0), Vector3(CAVERN.size.x + 40.0, 0, 8.0)]]:
+		var at: Vector3 = side[0]
+		var sz: Vector3 = side[1]
+		_own(_mi("CaveWall", _box(Vector3(sz.x, ROOF_Y - LAVA_Y + 40.0, sz.z)), rock, Transform3D(Basis.IDENTITY, Vector3(at.x, (ROOF_Y + LAVA_Y - 40.0) * 0.5, at.z))), g)
+	var cone := _cyl(1.0, 1.0, 0.0, 7)
+	for i in 260:
+		var x := rng.randf_range(CAVERN.position.x + 10, CAVERN.end.x - 10)
+		var z := rng.randf_range(CAVERN.position.y + 10, CAVERN.end.y - 10)
+		var r := rng.randf_range(2.0, 7.0)
+		var hgt := rng.randf_range(10.0, 40.0)
+		# Hanging tip down (a cone flipped over).
+		_part(cone, rock, Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3(r, hgt, r)), Vector3(x, ROOF_Y - hgt * 0.5, z)))
+	# Brimstone pillars from the lava to the roof, off the road.
+	var placed := 0
+	var tries := 0
+	while placed < 34 and tries < 400:
+		tries += 1
+		var x := rng.randf_range(CAVERN.position.x + 15, CAVERN.end.x - 15)
+		var z := rng.randf_range(CAVERN.position.y + 15, CAVERN.end.y - 15)
+		if _road_clear(x, z) < 12.0:
+			continue
+		var r := rng.randf_range(5.0, 14.0)
+		_part(_cyl(1.0, 1.0, 0.75, 9), basalt, Transform3D(Basis.from_scale(Vector3(r, ROOF_Y - LAVA_Y, r)), Vector3(x, (ROOF_Y + LAVA_Y) * 0.5, z)))
+		# Sulphur crusts glowing yellow round their feet.
+		_part(_cyl(1.0, 1.0, 1.0, 9), _mat(Color(0.95, 0.85, 0.2), 0.6, 0.0, 1.2), Transform3D(Basis.from_scale(Vector3(r * 1.3, 1.5, r * 1.3)), Vector3(x, LAVA_Y + 0.6, z)))
+		placed += 1
+	# Lavafalls pouring from cracks in the roof.
+	var lavamat := _lava_mat()
+	for i in 9:
+		var x := rng.randf_range(CAVERN.position.x + 30, CAVERN.end.x - 30)
+		var z := rng.randf_range(CAVERN.position.y + 30, CAVERN.end.y - 30)
+		if _road_clear(x, z) < 20.0:
+			continue
+		_own(_mi("Lavafall", _box(Vector3(rng.randf_range(6.0, 14.0), ROOF_Y - LAVA_Y, 3.0)), lavamat, Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(x, (ROOF_Y + LAVA_Y) * 0.5, z))), g)
+	# Fire jets beside the road (they spin you if you drive through them).
+	var jets := 0
+	var d := _nd("lava_bridge", -60.0)
+	while d < _nd("climb") and jets < 10:
+		var f := _frame(d)
+		var side := 1.0 if jets % 2 == 0 else -1.0
+		var jet := Node3D.new()
+		jet.name = "FireJet%d" % jets
+		jet.set_script(load("res://scripts/fire_jet.gd"))
+		jet.set("phase", float(jets) * 0.7)
+		jet.set("period", 4.5)
+		jet.position = (f[0] as Vector3) + (f[2] as Vector3) * side * (_width_at(d) * 0.25)
+		_own(jet, g)
+		jets += 1
+		d += 95.0
+	# Red light along the road, and the glow off the lava.
+	d = _nd("dive", 40.0)
+	while d < _nd("surface", -30.0):
+		var f := _frame(d)
+		_light("Glow", (f[0] as Vector3) + Vector3(0, 14, 0), Color(1.0, 0.35, 0.1), 2.2, 70.0, g)
+		d += 70.0
+	# Embers rising off the lava.
+	var em := CPUParticles3D.new()
+	em.amount = 400
+	em.lifetime = 7.0
+	em.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	em.emission_box_extents = Vector3(CAVERN.size.x * 0.5, 1.0, CAVERN.size.y * 0.5)
+	em.direction = Vector3.UP
+	em.spread = 25.0
+	em.gravity = Vector3(0, 2.5, 0)
+	em.initial_velocity_min = 2.0
+	em.initial_velocity_max = 6.0
+	em.scale_amount_min = 0.25
+	em.scale_amount_max = 0.6
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.5, 0.5)
+	var emat := _mat(Color(1.0, 0.5, 0.1), 1.0, 0.0, 3.0)
+	emat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	emat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.material = emat
+	em.mesh = qm
+	_emitter("Embers", em, Vector3(c.x, LAVA_Y + 2.0, c.z), g)
+	# Dark in here: only fire lights the way.
+	var dz := Area3D.new()
+	dz.name = "FireDark"
+	dz.set_script(load("res://scripts/dark_zone.gd"))
+	dz.set("size", Vector3(CAVERN.size.x + 120.0, 200.0, CAVERN.size.y + 40.0))
+	dz.set("ambient", 0.18)
+	dz.set("sun", 0.0)
+	dz.set("tint", Color(0.4, 0.09, 0.03, 1.0))
+	dz.set("tint_density", 0.006)
+	dz.position = Vector3(c.x, (ROOF_Y + LAVA_Y) * 0.5, c.z)
+	_own(dz, g)
+	_sfx_loop("LavaRoar", "res://assets/sfx/fire_loop.wav", Vector3(c.x, LAVA_Y + 10.0, c.z), 0.0, 120.0, g)
+	_sfx_loop("Rumble", "res://assets/sfx/rumble.wav", Vector3(c.x, ROOF_Y - 10.0, c.z), -6.0, 120.0, g)
+
+
+# ---------------------------------------------------------------- C: the coast
+func _coast(g: Node) -> void:
+	# A red and white lighthouse on the point.
+	var lp := _on_ground(1250, 2330)
+	var lh := _group("Lighthouse", g)
+	lh.position = lp
+	for i in 6:
+		var col := Color(0.92, 0.92, 0.9) if i % 2 == 0 else Color(0.75, 0.12, 0.1)
+		var r0 := 6.0 - i * 0.45
+		_own(_mi("Band%d" % i, _cyl(r0, 6.0, r0 - 0.45, 16), _mat(col, 0.7), Transform3D(Basis.IDENTITY, Vector3(0, 3.0 + i * 6.0, 0))), lh)
+	_own(_mi("Lamp", _cyl(2.6, 4.0, -1.0, 12), _mat(Color(1.0, 0.92, 0.6), 0.2, 0.0, 3.0), Transform3D(Basis.IDENTITY, Vector3(0, 38.0, 0))), lh)
+	_own(_mi("Cap", _cyl(3.4, 3.0, 0.0, 12), _mat(Color(0.15, 0.15, 0.17)), Transform3D(Basis.IDENTITY, Vector3(0, 41.5, 0))), lh)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var shp := CylinderShape3D.new()
+	shp.radius = 6.0
+	shp.height = 36.0
+	cs.shape = shp
+	cs.position.y = 18.0
+	body.add_child(cs)
+	lh.add_child(body)
+	# Beach grass and driftwood on the dunes.
+	var grass := _cyl(0.5, 1.0, 0.0, 5)
+	var gm := _mat(Color(0.7, 0.66, 0.38), 0.95)
+	for i in 400:
+		var x := rng.randf_range(1000, 1330)
+		var z := rng.randf_range(2080, 2560)
+		if _road_clear(x, z) < 4.0:
+			continue
+		var gy := _ground_at(x, z)
+		_part(grass, gm, Transform3D(Basis.from_scale(Vector3(0.6, rng.randf_range(1.0, 2.2), 0.6)), Vector3(x, gy + 0.6, z)))
+	for i in 3:
+		var hp := Vector2(1100 + i * 55, 2420 + (i % 2) * 40)
+		if _road_clear(hp.x, hp.y) > 10.0:
+			_house(_on_ground(hp.x, hp.y), rng.randf() * TAU, Vector3(10, 6, 8), [Color(0.6, 0.72, 0.8), Color(0.95, 0.94, 0.9), Color(0.85, 0.75, 0.55)][i], Color(0.25, 0.25, 0.28), g, 30 + i)
+	_sfx_loop("Waves", "res://assets/sfx/waves_loop.wav", Vector3(1320, 2.0, 2250), -4.0, 60.0, g)
+
+
+# ---------------------------------------------------------------- D: the sea
+func _sea(g: Node) -> void:
+	var c := Vector3(SEA.get_center().x, 0, SEA.get_center().y)
+	# The sea's surface and the water itself (seen from the tube, everything
+	# out there is blue).
+	var surf := _mat(Color(0.12, 0.38, 0.55, 0.78), 0.05, 0.1)
+	surf.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	surf.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_own(_mi("SeaSurface", _box(Vector3(SEA.size.x + 4000.0, 0.2, SEA.size.y + 400.0)), surf, Transform3D(Basis.IDENTITY, Vector3(c.x + 2000.0, 0.0, c.z - 100.0))), g)
+	var water := _mat(Color(0.05, 0.3, 0.42, 0.42), 0.1)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.cull_mode = BaseMaterial3D.CULL_DISABLED
+	water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_own(_mi("SeaWater", _box(Vector3(SEA.size.x, -SEABED_Y, SEA.size.y)), water, Transform3D(Basis.IDENTITY, Vector3(c.x, SEABED_Y * 0.5, c.z))), g)
+	# A fall into the sea (out of the tube) respawns you.
+	_catch("SeaCatch", Vector3(c.x, SEABED_Y + 2.0, c.z), Vector3(SEA.size.x, 10.0, SEA.size.y), 0.0, g)
+	# The glass tube round the road, with steel ribs.
+	var glass := _mat(Color(0.75, 0.9, 1.0, 0.16), 0.03, 0.1)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var steel := _mat(Color(0.55, 0.6, 0.65), 0.35, 0.8)
+	var t0 := _nd("tube_in", -40.0)
+	var t1 := _nd("tube_out", 40.0)
+	var rad := W * 0.5 + 3.0
+	var d := t0
+	var k := 0
+	while d < t1:
+		var dn := minf(d + 6.0, t1)
+		var f := _frame((d + dn) * 0.5)
+		var b := Basis.looking_at(f[1], f[3])
+		var tube := _cyl(rad, dn - d + 0.3, -1.0, 28)
+		tube.cap_top = false
+		tube.cap_bottom = false
+		_own(_mi("Tube", tube, glass, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), (f[0] as Vector3) + (f[3] as Vector3) * (rad * 0.45))), g)
+		if k % 3 == 0:
+			var rib := TorusMesh.new()
+			rib.inner_radius = rad - 0.25
+			rib.outer_radius = rad + 0.45
+			rib.rings = 28
+			rib.ring_segments = 6
+			_own(_mi("Rib", rib, steel, Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), (f[0] as Vector3) + (f[3] as Vector3) * (rad * 0.45))), g)
+			_light("TubeLight", (f[0] as Vector3) + (f[3] as Vector3) * (rad * 1.2), Color(0.4, 0.75, 1.0), 1.2, 40.0, g)
+		d = dn
+		k += 1
+	# The seabed: sand, kelp, coral, rocks, and fish going round.
+	var sand := _mat(Color(0.72, 0.65, 0.48), 0.95)
+	_own(_mi("Sand", _box(Vector3(SEA.size.x, 0.3, SEA.size.y)), sand, Transform3D(Basis.IDENTITY, Vector3(c.x, SEABED_Y + 0.4, c.z))), g)
+	var kelp := _mat(Color(0.2, 0.42, 0.18), 0.8)
+	var coral := [Color(0.95, 0.4, 0.45), Color(0.98, 0.65, 0.25), Color(0.6, 0.35, 0.85), Color(0.3, 0.8, 0.75)]
+	for i in 500:
+		var x := rng.randf_range(SEA.position.x + 60, SEA.end.x - 10)
+		var z := rng.randf_range(SEA.position.y + 10, SEA.end.y - 60)
+		if _road_clear(x, z) < 6.0:
+			continue
+		if i % 3 == 0:
+			var hgt := rng.randf_range(8.0, 26.0)
+			_part(_box(Vector3(0.8, 1.0, 0.3)), kelp, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1, hgt, 1)), Vector3(x, SEABED_Y + hgt * 0.5, z)))
+		elif i % 3 == 1:
+			var r := rng.randf_range(1.0, 3.5)
+			_part(_sphere(1.0, 8), _mat(coral[i % coral.size()], 0.7), Transform3D(Basis.from_scale(Vector3(r, r * 0.7, r)), Vector3(x, SEABED_Y + r * 0.4, z)))
+		else:
+			var r := rng.randf_range(1.5, 5.0)
+			_part(_sphere(1.0, 6), _mat(Color(0.35, 0.36, 0.38), 0.95), Transform3D(Basis.from_scale(Vector3(r, r * 0.6, r)), Vector3(x, SEABED_Y + r * 0.3, z)))
+	for school in 6:
+		var at: Vector3 = (_frame(lerpf(_nd("tube_in", 80.0), _nd("tube_out", -80.0), (float(school) + 0.5) / 6.0))[0] as Vector3)
+		var top := -8.0 - at.y          # room above the road, under the surface
+		if top < 30.0:
+			continue
+		var sea := Node3D.new()
+		sea.name = "Fish%d" % school
+		sea.set_script(load("res://scripts/swimmers.gd"))
+		sea.position = at
+		for i in 8:
+			var big := school == 2 and i == 0
+			var fish := Node3D.new()
+			var fm := MeshInstance3D.new()
+			fm.mesh = _sphere(1.0, 8)
+			fm.material_override = _mat(Color(0.25, 0.28, 0.33) if big else [Color(0.95, 0.75, 0.2), Color(0.4, 0.6, 0.85), Color(0.9, 0.45, 0.3)][i % 3], 0.5)
+			fm.scale = Vector3(3.0, 2.4, 11.0) if big else Vector3(0.5, 0.6, 1.4)
+			fish.add_child(fm)
+			fish.set_meta("rx", rng.randf_range(26.0, 40.0) if big else rng.randf_range(16.0, 30.0))
+			fish.set_meta("rz", rng.randf_range(30.0, 50.0) if big else rng.randf_range(18.0, 34.0))
+			fish.set_meta("speed", (0.05 if big else rng.randf_range(0.12, 0.25)) * (1.0 if i % 2 else -1.0))
+			fish.set_meta("y", rng.randf_range(24.0, top - 2.0))
+			fish.set_meta("bob", 0.8)
+			fish.set_meta("phase", rng.randf() * TAU)
+			sea.add_child(fish)
+		_own(sea, g)
+	# Blue and dim down here.
+	var dz := Area3D.new()
+	dz.name = "SeaDim"
+	dz.set_script(load("res://scripts/dark_zone.gd"))
+	dz.set("size", Vector3(SEA.size.x, -SEABED_Y + 10.0, SEA.size.y))
+	dz.set("ambient", 0.45)
+	dz.set("sun", 0.35)
+	dz.set("tint", Color(0.03, 0.2, 0.33, 1.0))
+	dz.set("tint_density", 0.012)
+	dz.position = Vector3(c.x, SEABED_Y * 0.5 - 4.0, c.z)
+	_own(dz, g)
+	_sfx_loop("Underwater", "res://assets/sfx/underwater_loop.wav", _frame(_nd("deep"))[0] as Vector3, 0.0, 120.0, g)

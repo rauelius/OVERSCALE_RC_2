@@ -56,14 +56,14 @@ func _process(_d: float) -> bool:
 		return false
 	var t: float = rm.race_time
 	if t > log_next:
-		log_next += 10.0
+		log_next += 15.0
 		print("  player pos %s v %.1f floor %s" % [rm.car.global_position.round(), rm.car.velocity.length(), rm.car.is_on_floor()])
 		print("t=%3.0f  player d=%6.0f  ernesto d=%6.0f  ernesto speed %.1f  item '%s'" % [t, rm.main_route.curve.get_closest_offset(rm.main_route.to_local(rm.car.global_position)), rm.main_route.curve.get_closest_offset(rm.main_route.to_local(ernesto.global_position)), ernesto.velocity.length(), ernesto.item])
 	var done := 0
 	for r in rm.racers:
 		if float(r.finish_time) >= 0.0:
 			done += 1
-	if done == 2 or t > float(OS.get_environment("FINALE_T") if OS.has_environment("FINALE_T") else "240"):
+	if done == 2 or t > float(OS.get_environment("FINALE_T") if OS.has_environment("FINALE_T") else "320"):
 		for r in rm.racers:
 			print("RACER %s finish %.1f" % [r.name, float(r.finish_time)])
 		_ok(done == 2, "both finished")
