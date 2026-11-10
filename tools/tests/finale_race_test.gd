@@ -39,6 +39,10 @@ func _process(_d: float) -> bool:
 			ai.main_route = rm.main_route
 			rm.car.bot = true
 			rm.car.add_child(ai)
+			if OS.has_environment("FAST_PLAYER"):
+				# (a stand-in for a good player: boosts and short cuts)
+				rm.car.max_speed *= 1.35
+				rm.car.boost_speed *= 1.35
 		return false
 	if ernesto == null:
 		for c in get_nodes_in_group("cars"):

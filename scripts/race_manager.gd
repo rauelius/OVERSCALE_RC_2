@@ -429,6 +429,10 @@ func _build_grid() -> void:
 		bot.add_child(ai)
 		get_parent().add_child.call_deferred(bot)
 		racers.append(_new_racer(bot, shown, false))
+	if Finale.active:
+		for r in racers:
+			if (r.car as Node).has_meta("finale_boss"):
+				Finale.pace(r.car, car, main_route)
 	var all_cars := racers.map(func(r): return r.car)
 	for r in racers:
 		var ai := (r.car as Node).get_node_or_null("AIDriver")
@@ -654,8 +658,12 @@ func _quiet_bots() -> void:
 	for r in racers:
 		if int(r.get("human", -1)) >= 0:
 			continue   # (this computer's players; online, the others' cars are quieter too)
+		var big := (r.car as Node).has_meta("finale_boss")
 		for p in (r.car as Node).find_children("*", "AudioStreamPlayer3D", true, false):
-			(p as AudioStreamPlayer3D).max_db = -4.0
+			# (Nov 10) Doctrine, a real car: loud, and heard from further off.
+			(p as AudioStreamPlayer3D).max_db = 6.0 if big else -4.0
+			if big:
+				(p as AudioStreamPlayer3D).unit_size *= 2.5
 
 
 ## Where the crest kicker and the rail kicker are, along and across the main road.

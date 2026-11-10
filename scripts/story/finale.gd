@@ -51,6 +51,17 @@ static func set_beaten() -> void:
 	c.save(SAVE)
 
 
+## Ernesto's pace (scripts/story/ernesto_pace.gd): ahead of you, or right
+## on your tail.
+static func pace(bot: RCCar, player: RCCar, route: Path3D) -> void:
+	var p: Node = load("res://scripts/story/ernesto_pace.gd").new()
+	p.name = "ErnestoPace"
+	p.bot = bot
+	p.player = player
+	p.route = route
+	bot.add_child(p)
+
+
 ## Make an AI car into Ernesto in Doctrine. Called before it's added to the
 ## tree, so _ready builds the model at Doctrine's size.
 static func make_ernesto(bot: RCCar) -> void:

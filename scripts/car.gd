@@ -2070,6 +2070,8 @@ func in_cannon_flight() -> bool:
 func take_hit(seconds := -1.0) -> bool:
 	if net_puppet:
 		return false   # (online: the computer driving it decides)
+	if has_meta("finale_boss"):
+		return false   # (Nov 10, Rauel: Ernesto's real car shrugs off the toys' weapons)
 	if in_cannon_flight() or beam_left > 0.0:
 		return false
 	if shield_left > 0.0:
@@ -2103,7 +2105,7 @@ func take_hit(seconds := -1.0) -> bool:
 
 ## Driving through a puddle: lose grip and wobble for a moment.
 func slip() -> void:
-	if net_puppet:
+	if net_puppet or has_meta("finale_boss"):
 		return
 	if shield_left > 0.0 or _spin_left > 0.0 or in_cannon_flight() or sus_left > 0.0:
 		return
