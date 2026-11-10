@@ -23,10 +23,13 @@ const CLASS_WHEELS := {
 	"medium_heavy": {"r": 0.120, "w": 0.101},
 	"heavy_plus": {"r": 0.136, "w": 0.118},
 	"perfect": {"r": 0.114, "w": 0.094},
+	# (Nov 10) A real, full-size car (Ernesto's Doctrine in the Finale): road
+	# tires filling the arches, no lift, flush with the body.
+	"real": {"r": 0.0, "w": 0.06},
 }
 ## Which of the three Tripo wheel models each class uses.
 const BASE_CLASS := {"light": "light", "medium": "medium", "heavy": "heavy", "medium_light": "medium",
-	"medium_heavy": "medium", "heavy_plus": "heavy", "perfect": "medium"}
+	"medium_heavy": "medium", "heavy_plus": "heavy", "perfect": "medium", "real": "light"}
 const DROOP := 0.32     # how far a wheel hangs in the air (tire radii)
 const BUMP := 0.26      # how far a wheel can push up (tire radii)
 const MAX_ROLL := deg_to_rad(6.5)
@@ -458,7 +461,9 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		var h := hubs[k] as Node3D
 		old[k] = [h.position, h.scale.x]
 		r_max = maxf(r_max, h.scale.x)
-	var r_class: float = maxf(float(tune.r), r_max * 1.25)
+	var real := car_class == "real"
+	var r_class: float = r_max * 0.92 if real else maxf(float(tune.r), r_max * 1.25)
+	var gap := -0.004 if real else RIDE_GAP
 	var tw: float = float(tune.w)
 	var axle := {}
 	var ground := INF
@@ -469,10 +474,10 @@ func _build(model: Node3D, hubs: Dictionary, car_class: String) -> void:
 		var r := r_class * clampf(sqrt(r_old / maxf(r_max, 0.001)), 0.75, 1.0)
 		var top := (pl.y + pr.y) * 0.5 + r_old     # the old tire's top: the arch
 		axle[end] = {"z": (pl.z + pr.z) * 0.5, "r": r}
-		ground = minf(ground, top - RIDE_GAP - 2.0 * r)
+		ground = minf(ground, top - gap - 2.0 * r)
 	ground_y = ground
 	radius = float(axle["R"].r)
-	var wheel_x := half_w + tw * WHEEL_OUT
+	var wheel_x := half_w + tw * (-0.45 if real else WHEEL_OUT)
 	var mid_y := ground + radius
 	_pivot = Vector3(0, mid_y, ((axle["F"].z as float) + (axle["R"].z as float)) * 0.5)
 

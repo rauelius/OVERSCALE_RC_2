@@ -233,3 +233,7 @@ Made by Rauel with Tripo AI (AI-made, Steam AI disclosure); originals in Assets3
 - `mr_e.glb`: `paint=0.82,0.79,0.72 hubs=-0.29,0.24,0.13` (class heavy, paint bake #f7f8f8).
 - `grey.glb`: `paint=0.85,0.06,0.05 hubs=-0.30,0.25,0.10` (class light, paint bake #d7060b).
 The hubs were placed by hand from side views (only one arch was found on Rob-E; the pickup's moulded wheels confused the finder), and with hubs by hand the car is no longer tilted by a pitch measured between wrong arches.
+
+## Doctrine (Nov 10, 2026)
+Ernesto Viento's car in the Finale (a real, full-size car: `Finale.SCALE` times an RC car). Made by Rauel with Tripo AI (AI-made, Steam AI disclosure); original in Assets3 `overscale-rc/refs/new-cast-nov9/ernesto/doctrine.glb`. Made game-ready by `tools/cars/tripo_car.py`:
+- `doctrine.glb`: `paint=0.75,0.76,0.78 lw=0.9` (class "real": road tires in the arches, scripts/rc_rig.gd).

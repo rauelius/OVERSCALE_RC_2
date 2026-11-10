@@ -6,6 +6,9 @@ extends Node
 
 const TRACKS := {
 	"menu": "res://assets/music/clipped_riff.mp3",
+	# (Nov 10) The Finale race against Ernesto (in Music Lounge only once
+	# he's beaten: RhythmSession.song_ids).
+	"finale": "res://assets/music/una_vox_finale.mp3",
 	"race": "res://assets/music/good_disasters.mp3",       # Backyard Canyon (and the arena)
 	"stadium": "res://assets/music/off_script_hoedown.mp3",  # Dirt Stadium
 	"park": "res://assets/music/no_brakes_basic.mp3",        # Hubbard Park
@@ -77,6 +80,7 @@ const TRACKS := {
 ## Shown on the main menu.
 const CREDITS := {
 	"menu": "Music: \"Clipped Riff\" by Rauel Crespo",
+	"finale": "Music: \"Una Vox - Finale\" by Rauel Crespo",
 	"race": "Music: \"Good Disasters\" by Rauel Crespo",
 	"stadium": "Music: \"Off-Script Hoedown\" by Rauel Crespo",
 	"park": "Music: \"No Brakes, Basic\" by Rauel Crespo",

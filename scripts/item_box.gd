@@ -73,6 +73,8 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if _taken.has(car) or car.item != "":
 		return
+	if car.has_meta("finale_boss"):
+		return   # (Nov 10: Ernesto's Doctrine is a real car: no items)
 	_taken[car] = reuse_time
 	_grow = 0.0
 	var rm := get_tree().get_first_node_in_group("race_manager")

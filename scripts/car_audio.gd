@@ -45,6 +45,7 @@ const VOICES := {
 	"civic": [933.0, 1354.0, 1965.0, 2850.0],   # Car 01 Jeffs Civic
 	"impala": [1410.0, 1548.0, 1704.0, 1886.0],   # Car 02 Carls Impala
 	"rx7": [1246.0, 1493.0, 1770.0, 2135.0],   # Car 04 Berts RX-7
+	"dodge": [1487.0, 1500.0, 1646.0, 1789.0],   # (Nov 10) Rauel's Dodge: Doctrine, the Finale
 }
 
 const SFX := "res://assets/sfx/"

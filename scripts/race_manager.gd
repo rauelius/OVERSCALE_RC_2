@@ -308,6 +308,8 @@ func _build_grid() -> void:
 	# Two columns behind the start line. You start near the back.
 	var people: int = _P().count()
 	var bots_n := mini(RaceSetup.opponents, BOTS.size())
+	if Finale.active:
+		bots_n = 1   # (Nov 10: the Finale, one on one with Ernesto)
 	if _multi():
 		bots_n = 0 if _versus() else maxi(MULTI_FIELD - people, 0)
 	var gp_field: Array = []
@@ -399,6 +401,9 @@ func _build_grid() -> void:
 			if not gp.is_empty() and bool(gp.nemesis):
 				_nemesis = bot
 				_nemesis_base = Vector2(bot.max_speed, bot.boost_speed)
+		if Finale.active:
+			shown = "Ernesto"
+			Finale.make_ernesto(bot)
 		bot.name = "Bot_" + shown.replace(" ", "")
 		bot.use_garage = false
 		bot.bot = true
@@ -410,6 +415,8 @@ func _build_grid() -> void:
 		ai.car = bot
 		ai.plan = info.plan
 		ai.skill = info.skill
+		if Finale.active:
+			ai.skill = Finale.SKILL
 		if who.has("gp"):
 			ai.skill = 1.0 if bool(who.gp.rival) else GrandPrix.FILLER_SKILL
 		ai.lane = info.lane

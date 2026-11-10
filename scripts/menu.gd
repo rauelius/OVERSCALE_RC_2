@@ -49,6 +49,7 @@ static func go_main(tree: SceneTree) -> void:
 
 
 func _ready() -> void:
+	Finale.active = false   # (Nov 10: back from the Finale race)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Players.lock_menus_to(null)
 	CTTour.stop()

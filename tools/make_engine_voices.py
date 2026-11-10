@@ -27,7 +27,14 @@ VOICES = {
     "civic": ("Car_01_Jeffs_Civic_CLEAN.wav", (7.0, 20.5), (150, 900)),
     "impala": ("Car_02_Carls_Impala_CLEAN.wav", (5.0, 16.0), (140, 320)),
     "rx7": ("Car_04_Berts_RX-7_CLEAN.wav", (0.3, 4.4), (250, 900)),
+    # (Nov 10) Doctrine, Ernesto's full-size car: Rauel's recording of a
+    # local Dodge (DOCTRINE_SOUNDS.wav), its first rev sweep.
+    "dodge": ("DOCTRINE_SOUNDS.wav", (0.35, 2.3), (105, 185)),
 }
+PLAIN_RIDGE = {"dodge"}
+# ONLY=dodge makes just that voice (the others' entries in the json stay).
+if os.environ.get("ONLY"):
+    VOICES = {k: v for k, v in VOICES.items() if k in os.environ["ONLY"].split(",")}
 LOOP = 0.5          # seconds per loop
 PARTS = ["idle", "low", "mid", "high"]
 
@@ -86,14 +93,19 @@ def make_loop(y, sr, xf=0.08):
     return np.concatenate([y[n:-n], y[-n:] * (1 - w) + y[:n] * w])
 
 
-report = {}
+JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine_voices.json")
+report = json.load(open(JSON)) if os.path.exists(JSON) else {}
 for voice, (fname, (a, b), band) in VOICES.items():
     x, sr = sf.read(os.path.join(SRC, fname))
     if x.ndim > 1:
         x = x.mean(1)
     hop = 0.02
     F, grid = logspec(x, sr, hop, 0.16, *band)
-    fr = gaussian_filter1d(grid[viterbi(F)], 3)
+    if voice in PLAIN_RIDGE:
+        # (A short, clean blip: the loudest pitch in the band each moment.)
+        fr = gaussian_filter1d(grid[np.argmax(F, axis=1)], 4)
+    else:
+        fr = gaussian_filter1d(grid[viterbi(F)], 3)
     t = np.arange(len(fr)) * hop + 0.08
     use = (t >= a) & (t <= b)
     tu, fu = t[use], fr[use]
@@ -124,4 +136,4 @@ for voice, (fname, (a, b), band) in VOICES.items():
     rpms = [round(rpm_lo * r) for r in ratios]
     report[voice] = {"source": fname, "spots_s": [round(p[0], 2) for p in picked], "ridge_hz": [round(p[1]) for p in picked], "layer_rpm": rpms}
     print(voice, report[voice])
-json.dump(report, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine_voices.json"), "w"), indent=1)
+json.dump(report, open(JSON, "w"), indent=1)
