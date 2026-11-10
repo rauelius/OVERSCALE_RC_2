@@ -289,8 +289,12 @@ func _village(g: Node) -> void:
 	_own(_mi("Roof", roof, _mat(Color(0.25, 0.25, 0.27)), Transform3D(Basis.IDENTITY, Vector3(0, 13, 0))), church)
 	_solid_box("Tower", Vector3(6, 18, 6), Transform3D(Basis.IDENTITY, Vector3(0, 9, 14)), _white, church)
 	_own(_mi("Spire", _cyl(3.4, 12.0, 0.0, 8), _white, Transform3D(Basis.IDENTITY, Vector3(0, 24, 14))), church)
-	var gp := _on_ground(VILLAGE.x + 60, VILLAGE.y - 30)
-	_house(gp, 2.6, Vector3(16, 7, 11), Color(0.85, 0.82, 0.7), Color(0.3, 0.2, 0.18), v, 0)
+	# The general store (Nov 10, Rauel: it stood in the road): on the green's
+	# far side, clear of the road.
+	for spot: Vector2 in [Vector2(VILLAGE.x - 40, VILLAGE.y - 80), Vector2(VILLAGE.x + 90, VILLAGE.y - 40), Vector2(VILLAGE.x - 120, VILLAGE.y - 50)]:
+		if _road_clear(spot.x, spot.y) > 12.0:
+			_house(_on_ground(spot.x, spot.y), 2.6, Vector3(16, 7, 11), Color(0.85, 0.82, 0.7), Color(0.3, 0.2, 0.18), v, 0)
+			break
 	var houses := [Vector2(VILLAGE.x - 80, VILLAGE.y - 60), Vector2(VILLAGE.x + 70, VILLAGE.y + 40), Vector2(VILLAGE.x - 20, VILLAGE.y + 75), Vector2(VILLAGE.x + 20, VILLAGE.y - 80)]
 	var cols := [Color(0.95, 0.94, 0.9), Color(0.6, 0.7, 0.75), Color(0.9, 0.85, 0.6), Color(0.7, 0.3, 0.25)]
 	for i in houses.size():
@@ -594,11 +598,9 @@ func _sea(g: Node) -> void:
 	surf.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	surf.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_own(_mi("SeaSurface", _box(Vector3(SEA.size.x + 4000.0, 0.2, SEA.size.y + 400.0)), surf, Transform3D(Basis.IDENTITY, Vector3(c.x + 2000.0, 0.0, c.z - 100.0))), g)
-	var water := _mat(Color(0.05, 0.3, 0.42, 0.42), 0.1)
-	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water.cull_mode = BaseMaterial3D.CULL_DISABLED
-	water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_own(_mi("SeaWater", _box(Vector3(SEA.size.x, -SEABED_Y, SEA.size.y)), water, Transform3D(Basis.IDENTITY, Vector3(c.x, SEABED_Y * 0.5, c.z))), g)
+	# (Nov 10, Rauel: "polygon mess" going under: the water was a big see-
+	# through box the camera passed into. The blue now comes from the fog
+	# while you're down there, SeaDim below.)
 	# A fall into the sea (out of the tube) respawns you.
 	_catch("SeaCatch", Vector3(c.x, SEABED_Y + 2.0, c.z), Vector3(SEA.size.x, 10.0, SEA.size.y), 0.0, g)
 	# The glass tube round the road, with steel ribs.
@@ -681,7 +683,7 @@ func _sea(g: Node) -> void:
 	dz.set("ambient", 0.45)
 	dz.set("sun", 0.35)
 	dz.set("tint", Color(0.03, 0.2, 0.33, 1.0))
-	dz.set("tint_density", 0.012)
+	dz.set("tint_density", 0.016)
 	dz.position = Vector3(c.x, SEABED_Y * 0.5 - 4.0, c.z)
 	_own(dz, g)
 	_sfx_loop("Underwater", "res://assets/sfx/underwater_loop.wav", _frame(_nd("deep"))[0] as Vector3, 0.0, 120.0, g)

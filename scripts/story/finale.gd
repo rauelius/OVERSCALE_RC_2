@@ -79,6 +79,10 @@ static func make_ernesto(bot: RCCar) -> void:
 	bot.acceleration = ACCEL
 	bot.ground_probe_length = 1.6 * SCALE * 0.6
 	bot.set_meta("finale_boss", true)
+	# (Nov 10, Rauel: "barely" heard) A real V8: well over the toys.
+	var ca := bot.get_node_or_null("CarAudio")
+	if ca:
+		ca.set("volume_offset_db", 10.0)
 	# The body: the shared capsule, copied and made Doctrine-sized.
 	var col := bot.get_node("Collision") as CollisionShape3D
 	var cap := (col.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
