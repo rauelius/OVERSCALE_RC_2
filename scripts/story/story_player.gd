@@ -93,6 +93,8 @@ func _ready() -> void:
 
 ## Whose story is playing: BattlesVille's or Racing's (the same calls).
 func _story() -> Object:
+	if Cinematics.active:
+		return Cinematics
 	if Finale.story:
 		return Finale
 	if WinonaJoin.active:
@@ -131,6 +133,7 @@ func _next_item() -> void:
 
 # ------------------------------------------------------------ scenes
 func _play_scene(id: String) -> void:
+	Cinematics.saw(id)   # (Nov 11: to watch again in Cinematics)
 	var s: Dictionary = _story().call("scene", id)
 	var tex: Texture2D = _story().call("still", id)
 	# (Nov 1 fix: a title card dims the picture behind it; a scene after a

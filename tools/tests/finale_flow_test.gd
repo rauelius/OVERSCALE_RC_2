@@ -83,12 +83,12 @@ func _process(_d: float) -> bool:
 				names.append((b as Button).text.strip_edges())
 			_ok("FINALE" in names and "CINEMATICS" in names, "FINALE and CINEMATICS on the main menu: %s" % str(names))
 			_ok(not Finale.active, "the menu ends the Finale")
-			Finale.replay("won", self)
+			Cinematics.play({"name": "Ernesto's Blessing", "scenes": Finale.WON})
 		7:
-			_ok(cs.scene_file_path == "res://scenes/story.tscn" and Finale.then == "cinematics", "Cinematics: Ernesto's blessing again")
-			Finale.next()
+			_ok(cs.scene_file_path == "res://scenes/story.tscn" and Cinematics.active, "Cinematics: Ernesto's blessing again")
+			Cinematics.next()
 		8:
-			_ok(cs.scene_file_path == "res://scenes/menu.tscn" and str(cs.get("_in_sub")) == "cinematics", "then back to the Cinematics list")
+			_ok(cs.scene_file_path == Cinematics.MENU, "then back to Cinematics")
 			DirAccess.remove_absolute(Finale.SAVE)
 			print("FINALE_FLOW_RESULT failed=%d" % failed)
 			quit(failed)

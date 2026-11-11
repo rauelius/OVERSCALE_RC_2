@@ -11,7 +11,8 @@ extends RefCounted
 ## Ernesto's challenge (fin_open_01..04) → the race → won: his blessing
 ## (fin_win_01..03), then the True Credits; lost: fin_lose_01..02, then
 ## TRY AGAIN (straight back to the race) or MAIN MENU. Once he's beaten,
-## CINEMATICS joins the main menu (his scenes again, the True Credits).
+## his scenes and the True Credits are in Cinematics (scripts/story/
+## cinematics.gd).
 ## The scenes play in the StoryPlayer (this class is its story, like
 ## StoryRacing): stills in assets/story/finale/, lines in
 ## assets/story/finale_story.json, Ernesto's voice in
@@ -103,11 +104,6 @@ static func begin(tree: SceneTree) -> void:
 	_play(OPENING, "race", tree)
 
 
-## (Cinematics) The scenes again, back to the Cinematics list after.
-static func replay(which: String, tree: SceneTree) -> void:
-	_play(OPENING if which == "open" else WON, "cinematics", tree)
-
-
 static func _play(ids: Array, after: String, tree: SceneTree) -> void:
 	active = false
 	story = true
@@ -140,12 +136,6 @@ static func next(pick := "") -> void:
 			start(tree)
 		"credits":
 			tree.change_scene_to_file(CREDITS)
-		"cinematics":
-			# (back to the Cinematics list it was picked from)
-			var menu: Script = load("res://scripts/menu.gd")
-			menu.set("_open_sub", "cinematics")
-			menu.set("back_to_sub", true)
-			tree.change_scene_to_file("res://scenes/menu.tscn")
 		_:
 			tree.change_scene_to_file("res://scenes/menu.tscn")
 

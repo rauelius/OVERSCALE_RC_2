@@ -45,6 +45,7 @@ var _fades := {}                     # TextureRect -> its fade-out Tween
 
 
 func _ready() -> void:
+	Cinematics.saw(Cinematics.CREDITS)   # (Nov 11: to watch again in Cinematics)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -274,4 +275,5 @@ func _leave() -> void:
 	set_process(false)
 	if _player:
 		_player.stop()
-	get_tree().change_scene_to_file("res://scenes/menu.tscn")
+	# (Back to Cinematics when they were played from there.)
+	get_tree().change_scene_to_file(Cinematics.after_credits())
