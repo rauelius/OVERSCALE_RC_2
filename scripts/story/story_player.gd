@@ -16,7 +16,9 @@ const FACE := Vector2(300, 208)
 const TINTS := {"LORD SHEN": Color(0.8, 0.62, 1.0)}
 ## (Nov 8, Rauel) Speakers with no reaction art but a face of their own, cut
 ## from a story still (one picture for every mood). Rob-E: from r_mr_e_02.
-const STORY_FACES := {"ROB-E": "res://assets/story/faces/rob_e.jpg"}
+## (Nov 10) Ernesto: from his approved head turnaround (Assets3
+## overscale-rc/raw/story/new-faces/ernesto_viento/).
+const STORY_FACES := {"ROB-E": "res://assets/story/faces/rob_e.jpg", "ERNESTO": "res://assets/story/faces/ernesto.jpg"}
 
 var _items: Array = []
 var _i := -1
@@ -91,6 +93,8 @@ func _ready() -> void:
 
 ## Whose story is playing: BattlesVille's or Racing's (the same calls).
 func _story() -> Object:
+	if Finale.story:
+		return Finale
 	if WinonaJoin.active:
 		return WinonaJoin
 	if StoryBattle.active:

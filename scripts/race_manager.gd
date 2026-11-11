@@ -1399,6 +1399,12 @@ func _on_checkpoint(body: Node3D, index: int) -> void:
 		_finish_order.append(r)
 		if hi >= 0:
 			_human_checkpoint(humans[hi], index)
+		elif Finale.active and state == State.RACING:
+			# (Nov 10) Ernesto got to the Estate first: the race is his.
+			for h in humans:
+				h.done = true
+				(h.car as RCCar).controls_enabled = false
+			_finish()
 		return
 	if index == 0:
 		if not r.crossed:
@@ -1625,6 +1631,14 @@ func _finish() -> void:
 			hud.show_defeat(car.driver_id)
 		elif not _multi() and place > 1:
 			hud.show_podium(car.driver_id)
+		if Finale.active:
+			# (Nov 10) The Finale: first over the line wins; a moment on the
+			# finish, then Ernesto's scenes (won: the True Credits after).
+			hud.no_menus = true
+			var won: bool = winner.player
+			get_tree().create_timer(4.0).timeout.connect(func():
+				Finale.after_race(won))
+			return
 		if _gp():
 			_gp_record()
 			if StoryRacing.boss_race:

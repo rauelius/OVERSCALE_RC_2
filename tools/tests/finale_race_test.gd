@@ -3,12 +3,14 @@ extends SceneTree
 ## road only) against Ernesto in Doctrine, point to point to the finish.
 ## Checks Ernesto is there, Doctrine-sized and item-free, and that both get
 ## to the finish. Prints the times and where Ernesto was along the way.
+## (Nov 10) The first over the line ends it: then Ernesto's scenes.
 ## Run: godot --headless --path . --fixed-fps 60 -s res://tools/tests/finale_race_test.gd -- --no-dev
 var f := 0
 var rm: Node
 var ernesto: RCCar
 var failed := 0
 var log_next := 10.0
+var seen := false
 
 
 func _ok(c: bool, what: String) -> void:
@@ -29,6 +31,16 @@ func _initialize() -> void:
 
 func _process(_d: float) -> bool:
 	f += 1
+	# (A freed node equals null: the flag says the race had started.)
+	if seen and not is_instance_valid(rm):
+		# (Nov 10) The race is over: on to Ernesto's scenes, won or lost.
+		var won := not Finale.queue.is_empty() and str(Finale.queue[0].get("scene", "")) == "fin_win_01"
+		print("RACE OVER: %s" % ("the player won" if won else "Ernesto won"))
+		_ok(Finale.story and not Finale.active, "the race hands over to Ernesto's scenes")
+		DirAccess.remove_absolute(Finale.SAVE)
+		print("FINALE_RACE_RESULT failed=%d" % failed)
+		quit(failed)
+		return false
 	if rm == null:
 		rm = get_first_node_in_group("race_manager")
 		if rm:
@@ -49,6 +61,7 @@ func _process(_d: float) -> bool:
 			if c != rm.car and c.has_meta("finale_boss"):
 				ernesto = c
 		if ernesto and ernesto.is_inside_tree():
+			seen = true
 			var cap := (ernesto.get_node("Collision") as CollisionShape3D).shape as CapsuleShape3D
 			_ok(rm.racers.size() == 2, "one on one: %d racers" % rm.racers.size())
 			_ok(cap.radius > 1.5, "Doctrine is big: capsule radius %.2f" % cap.radius)
@@ -63,7 +76,11 @@ func _process(_d: float) -> bool:
 	for r in rm.racers:
 		if float(r.finish_time) >= 0.0:
 			done += 1
-	if done == 2 or t > float(OS.get_environment("FINALE_T") if OS.has_environment("FINALE_T") else "320"):
+	if done > 0 and log_next < 9000.0:
+		log_next = 9999.0
+		for r in rm.racers:
+			print("RACER %s finish %.1f" % [r.name, float(r.finish_time)])
+	if t > float(OS.get_environment("FINALE_T") if OS.has_environment("FINALE_T") else "320"):
 		for r in rm.racers:
 			print("RACER %s finish %.1f" % [r.name, float(r.finish_time)])
 		_ok(done == 2, "both finished")

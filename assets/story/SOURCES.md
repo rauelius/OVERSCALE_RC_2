@@ -5,4 +5,6 @@ The story stills are AI-generated (ChatGPT, run by Rauel, from the art studio's 
 | File | What | Source |
 |---|---|---|
 | `racing/r_grey_*`, `r_end_grey_*`, `r_mr_e_*`, `r_end_mr_e_*`, `r_winona_*`, `r_end_winona_*`; `battlesville/bv_grey_*`, `bv_end_grey_*`, `bv_mr_e_*`, `bv_end_mr_e_*`, `bv_winona_*`, `bv_end_winona_*` (31) | Grey's, Mr. E's and Winona's story scenes (Nov 8, 2026; Winona's replace her Nov 3 ones), 1920 x 1080 crops by the story session | Assets3 `overscale-rc/raw/story/nov8_grey_mr_e_winona/` (`STILLS_NOV8.tsv` maps each one) |
+| `finale/fin_open_01`–`04`, `fin_win_01`–`03`, `fin_lose_01`–`02` (9) | The Finale's scenes with Ernesto (Nov 10, 2026), 1920 x 1080 | Assets3 `overscale-rc/game/assets/story/finale/` (prompts in `overscale-rc/prompts/finale-cutscenes/`) |
+| `faces/ernesto.jpg` | Ernesto's face in the story text box (one picture for every mood), 600 x 416 | Cut by Claude (Nov 10, 2026) from his approved head turnaround, Assets3 `overscale-rc/raw/story/new-faces/ernesto_viento/ernesto_viento_turnaround_head_gpt.png` (ChatGPT) |
 | `faces/rob_e.jpg` | Rob-E's face in the story text box (one picture for every mood), 432 x 300 | Cut by Claude (Nov 8, 2026) from `racing/r_mr_e_02.jpg` |

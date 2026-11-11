@@ -241,6 +241,23 @@ func _main() -> void:
 		var mi := _buttons.size()
 		# (Nov 5, Rauel) Its own little menu now, like the other modes.
 		_add("Music Lounge", func(): _sub("music", mi), _col, true, "music_lounge")
+	# The Finale (Nov 10, Rauel: where Experiment Mode was): Ernesto's
+	# challenge and the race to El Viento Estate (scripts/story/finale.gd).
+	# Players see it once every story's done (Finale.unlocked); in Godot,
+	# always. Never in the Demo.
+	if Finale.unlocked() and ResourceLoader.exists(Finale.SCENE):
+		var fi := _buttons.size()
+		# Pick your driver and car, then Ernesto's challenge and the race.
+		_add("Finale", func():
+			_last_main = fi
+			RaceSetup.mode = "finale"
+			Players.solo()
+			get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "finale")
+		# (Rauel's plan) Once Ernesto's beaten: his scenes and the True
+		# Credits again. (In Godot: always, for testing.)
+		if Finale.beaten() or OS.has_feature("editor"):
+			var ci := _buttons.size()
+			_add("Cinematics", func(): _sub("cinematics", ci), _col, true, "cinematics")
 	# Experiment Mode (Oct 18, Rauel; was Story Mode, Oct 14): where new
 	# modes are tried before they join the game. For now the open-world
 	# Connecticut map (scenes/openworld/; design/open-world-*). (Nov 9,
@@ -395,6 +412,11 @@ func _sub(which: String, main_index: int) -> void:
 			_sub_title.text = "MUSIC BATTLES"
 			for n in [2, 3, 4]:
 				_add("%d Players" % n, func(): _music_join(false, true, n), _col)
+		"cinematics":
+			_sub_title.text = "CINEMATICS"
+			_add("Ernesto's Challenge", func(): Finale.replay("open", get_tree()), _col)
+			_add("Ernesto's Blessing", func(): Finale.replay("won", get_tree()), _col)
+			_add("True Credits", func(): get_tree().change_scene_to_file(Finale.CREDITS), _col)
 		"garage":
 			_sub_title.text = "GARAGE"
 			_add("All Cars", func():

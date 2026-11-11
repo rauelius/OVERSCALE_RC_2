@@ -1,0 +1,41 @@
+{
+  "source": "Project doc claude/finale-story-script.md (Rauel, Nov 10). Stills in assets/story/finale/<id>.jpg; voices in assets/sfx/voice/story/<id>_NN.ogg.",
+  "scenes": {
+    "fin_open_01": {"lines": [
+      ["ERNESTO", "smug", "Racers. Brawlers. Bashers. Ballers. I've watched every one of your runs."],
+      ["ERNESTO", "talking", "My sons' race. Shen's tournament. Lucius and Jozi's ball game. Every park you bashed."],
+      ["ERNESTO", "happy", "It's been a long time since anyone made this old man feel young."]
+    ]},
+    "fin_open_02": {"lines": [
+      ["ERNESTO", "talking", "So here's my challenge. One road. You, me, and Doctrine."],
+      ["ERNESTO", "smug", "Yes, she's a real car. Full size. I don't race toys. ...Usually."],
+      ["ERNESTO", "smug", "It starts on a quiet country road. Where it ends... well. You'll see."]
+    ]},
+    "fin_open_03": {"lines": [
+      ["ERNESTO", "talking", "Fair warning: this road doesn't stay on any map for long. Or in any one realm."],
+      ["ERNESTO", "happy", "Beat me to El Viento Estate, and you'll earn something no money can buy."]
+    ]},
+    "fin_open_04": {"lines": [
+      ["ERNESTO", "normal", "First stop is some old territory. I took it off an old friend, a long time ago."],
+      ["ERNESTO", "smug", "Try to keep up."]
+    ]},
+    "fin_win_01": {"lines": [
+      ["ERNESTO", "laughing", "Ha! Beaten by a car I could fit in my coat pocket!"],
+      ["ERNESTO", "happy", "You earned it. Every inch of that road."]
+    ]},
+    "fin_win_02": {"lines": [
+      ["ERNESTO", "talking", "My family has one gift to give. Not money. Not a trophy. A blessing."],
+      ["ERNESTO", "normal", "Make one wish. Don't tell me. Think about it real hard while you enjoy the end of the game."]
+    ]},
+    "fin_win_03": {"lines": [
+      ["ERNESTO", "happy", "Now go on. Karaoke tonight, I hear. Somebody's saving you a seat."]
+    ]},
+    "fin_lose_01": {"lines": [
+      ["ERNESTO", "happy", "Close. Closer than most ever get."],
+      ["ERNESTO", "talking", "But I know you can do better than that."]
+    ]},
+    "fin_lose_02": {"lines": [
+      ["ERNESTO", "smug", "Come on. Back to the start. Let's try again."]
+    ]}
+  }
+}
