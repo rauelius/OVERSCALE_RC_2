@@ -58,6 +58,9 @@ func _initialize() -> void:
 	# target, a Wheel-Ball win.
 	plan.append(["demo earns vincenzo, tyrone, anthony", "", "earn"])
 	plan.append(["all eight: the Aspirant Cup", "", "aspirant"])
+	# (Nov 11, Rauel) No Cinematics and no Finale on the Demo's main menu.
+	plan.append(["menu again", "res://scenes/menu.tscn", ""])
+	plan.append(["no cinematics or finale", "", "menu_check"])
 
 
 func _next() -> bool:
@@ -69,6 +72,14 @@ func _next() -> bool:
 	var s: Array = plan[step]
 	print("DEMO_SMOKE ", s[0])
 	var m := str(s[2])
+	if m == "menu_check":
+		var names: Array = []
+		if current_scene and current_scene.get("_buttons") != null:
+			for b in current_scene.get("_buttons"):
+				names.append((b as Button).text.strip_edges())
+		if names.is_empty() or "CINEMATICS" in names or "FINALE" in names:
+			print("DEMO_SMOKE_FAIL the Demo's main menu: %s" % str(names))
+		return false
 	if m == "story_check":
 		var shown := []
 		for d in Edition.DEMO_DRIVERS + Edition.DEMO_EARNED.values():

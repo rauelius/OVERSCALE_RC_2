@@ -256,7 +256,8 @@ func _main() -> void:
 	# Cinematics (Nov 11, Rauel): every story scene you've seen, to watch
 	# again, per driver, per mode and the Finale's (scripts/story/
 	# cinematics.gd). Shows once there's something to watch; in Godot, always.
-	if Cinematics.any():
+	# (Nov 11, Rauel) Not in the Demo.
+	if not Edition.is_demo() and Cinematics.any():
 		var ci := _buttons.size()
 		_add("Cinematics", func():
 			_last_main = ci
