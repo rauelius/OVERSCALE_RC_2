@@ -5,8 +5,8 @@ extends ModeSelect
 ## get the image for the level on the map with the Avatar (the sprite of the
 ## character jumping happy) going to the next location.")
 ## Rauel's painted map (assets/ui/battle/tour/ct_map.jpg) pans to the chosen
-## spot; each level is a spot at its town (the stick or d-pad goes to the
-## nearest spot that way), the chosen one shows the level's picture and logo
+## spot; each level is a spot at its town (the stick or d-pad steps through
+## them in order, 1, 2, 3...: Nov 11), the chosen one shows the level's picture and logo
 ## pinned beside it, and your driver's pixel sprite hops along the road to
 ## it. A level opens when you beat the one before it. The panel: the level's
 ## numbers, the boss, what you've found there (the plate, the no-death
@@ -254,31 +254,17 @@ func _make_spot(index: int) -> Button:
 	return b
 
 
-## The stick and d-pad: to the nearest spot that way (more off to the side
-## counts as farther); none that way stays put.
+## The stick and d-pad (Nov 11, Rauel: "just have it go from 1 to 2 to 3
+## to 4"): right or down goes to the next level, left or up to the one
+## before, in order, wherever they are on the map; the avatar hops there.
 func _link_spots() -> void:
-	var dirs := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "top": Vector2.UP, "bottom": Vector2.DOWN}
 	for i in _spots.size():
-		for side: String in dirs:
-			var d: Vector2 = dirs[side]
-			var best := -1
-			var best_score := INF
-			for j in _spots.size():
-				if j == i:
-					continue
-				var v := _spot_pos(j) - _spot_pos(i)
-				var along := v.dot(d)
-				if along <= 0.0:
-					continue
-				var across := absf(v.cross(d))
-				if across > along * 1.1:
-					continue
-				var score := along + across * 2.0
-				if score < best_score:
-					best_score = score
-					best = j
-			var path := _spots[i].get_path_to(_spots[best if best >= 0 else i])
-			_spots[i].set("focus_neighbor_" + side, path)
+		var nxt := _spots[mini(i + 1, _spots.size() - 1)]
+		var prv := _spots[maxi(i - 1, 0)]
+		for side in ["right", "bottom"]:
+			_spots[i].set("focus_neighbor_" + side, _spots[i].get_path_to(nxt))
+		for side in ["left", "top"]:
+			_spots[i].set("focus_neighbor_" + side, _spots[i].get_path_to(prv))
 		_spots[i].focus_next = _spots[i].get_path_to(_spots[(i + 1) % _spots.size()])
 		_spots[i].focus_previous = _spots[i].get_path_to(_spots[(i - 1 + _spots.size()) % _spots.size()])
 
