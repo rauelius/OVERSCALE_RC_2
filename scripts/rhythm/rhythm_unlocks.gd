@@ -33,6 +33,10 @@ const BASHER_SELECT := "res://scripts/stunt/basher_select.gd"
 
 
 ## Whether the mode shows at all: something's unlocked (or a dev run).
+## (Nov 10) The Finale's songs: their own page, open once Ernesto's beaten.
+const FINALE_SONGS := ["finale", "true_shift"]
+
+
 static func mode_open() -> bool:
 	return RhythmSession.is_dev() or mode_open_without_menu()
 
@@ -45,6 +49,10 @@ static func unlocked(song_id: String) -> bool:
 	# (Nov 3) A boss's song: once that boss is beaten (Music.beaten).
 	if song_id.begins_with("boss_"):
 		return MUSIC.beaten(song_id.trim_prefix("boss_"), false)
+	# (Nov 10, Rauel) The Finale's race song and the True Credits' song: once
+	# Ernesto is beaten.
+	if song_id in FINALE_SONGS:
+		return Finale.beaten()
 	if song_id == "menu":
 		return mode_open_without_menu()
 	if song_id == "bv_menu":
@@ -84,6 +92,8 @@ static func playable(song_id: String) -> bool:
 ## Whether a song's level is in this build (the Demo has only some): songs
 ## that can't be unlocked here aren't listed at all.
 static func in_build(song_id: String) -> bool:
+	if song_id in FINALE_SONGS:
+		return ResourceLoader.exists(RhythmSession.audio_path(song_id))   # (not in the Demo)
 	# (Nov 3) A boss's song: when the build has it (the Demo leaves some out).
 	if song_id.begins_with("boss_"):
 		return ResourceLoader.exists(RhythmSession.audio_path(song_id))
@@ -115,6 +125,8 @@ static func how(song_id: String) -> String:
 		if lvl.begins_with("bv_"):
 			return "Beat %s in Battlesville" % who
 		return "Beat %s in Racing's Story Mode" % who
+	if song_id in FINALE_SONGS:
+		return "Beat Ernesto in the Finale"
 	if song_id == "menu":
 		return "Unlock any other song"
 	if song_id == "bv_menu":

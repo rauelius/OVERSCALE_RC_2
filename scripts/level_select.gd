@@ -237,6 +237,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# (Nov 10, Rauel: too sensitive) One step per push of the stick.
+	if StickGate.repeat(event):
+		get_viewport().set_input_as_handled()
+		return
 	# Left/right on the mode button flips the mode instead of moving focus.
 	if _mode_button.has_focus() and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
 		_toggle_mode()

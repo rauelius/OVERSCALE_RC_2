@@ -220,8 +220,9 @@ func _ready() -> void:
 	_button(buttons, "Reset controls", func():
 		_S.reset_controls()
 		_refresh())
-	# The Test Arena is a dev tool: only from the editor, or a build run with `-- --dev`.
-	if _from_main and (not OS.has_feature("template") or "--dev" in OS.get_cmdline_user_args()):
+	# The Test Arena (Nov 10, Rauel): in every version (Demo, Early Access,
+	# full game), for players to find on their own; from the main menu.
+	if _from_main:
 		_button(buttons, "Test Arena", func():
 			_S.save_settings()
 			get_tree().change_scene_to_file("res://scenes/test_arena.tscn"))

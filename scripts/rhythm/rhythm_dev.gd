@@ -171,7 +171,8 @@ func _build_list() -> void:
 	_page_label = PRUI.label(self, "", 24, "heavy", PRUI.ORANGE)
 	_page_label.position = Vector2(56, 148)
 	_page_label.size = Vector2(LIST_W, 36)
-	# The pages: the cups in order, then Battlesville, Basher Park, WheelBall.
+	# The pages: the cups in order, then Battlesville, Basher Park, WheelBall,
+	# the Finale.
 	var ids: Array = []
 	for id in RhythmSession.song_ids():
 		# (Oct 18, Rauel: songs not unlocked yet don't show at all; dev runs
@@ -188,7 +189,7 @@ static func song_pages(ids: Array) -> Array:
 	var by := {}
 	for c in GrandPrix.CUPS:
 		by[str(c.name)] = []
-	for g in ["Battlesville", "Basher Park", "WheelBall"]:
+	for g in ["Battlesville", "Basher Park", "WheelBall", "Finale"]:
 		by[g] = []
 	for id in ids:
 		var g := _group_of(str(id))
@@ -460,6 +461,11 @@ func _start_preview() -> void:
 ## (_input, not _unhandled_input: left / right would otherwise move the
 ## focus first.)
 func _input(event: InputEvent) -> void:
+	# (Nov 10, Rauel: the difficulty was too sensitive) One step per push of
+	# the stick, here and in the ready room (StickGate).
+	if StickGate.repeat(event):
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(_versus):
 		_ready_input(event)
 		return
@@ -580,7 +586,7 @@ func _refresh_ready() -> void:
 
 ## The ready room's input: each person's own controller.
 func _ready_input(event: InputEvent) -> void:
-	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.6)
+	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > InputMap.action_get_deadzone("ui_up"))
 	if not pressed:
 		return
 	get_viewport().set_input_as_handled()
@@ -695,6 +701,8 @@ func _leave(scene: String) -> void:
 # --- Song facts --------------------------------------------------------------------
 
 static func _group_of(id: String) -> String:
+	if id in RhythmUnlocks.FINALE_SONGS:
+		return "Finale"   # (Nov 10: the Finale's race song and the True Credits')
 	# (Nov 3) A boss's song goes with their level: Racing (their cup's page),
 	# Battlesville or Basher Park.
 	if id.begins_with("boss_"):

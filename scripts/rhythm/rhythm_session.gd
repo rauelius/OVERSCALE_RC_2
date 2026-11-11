@@ -77,8 +77,8 @@ static func is_dev() -> bool:
 
 
 static func song_ids() -> Array:
-	# (Nov 10) The Finale's song opens once Ernesto is beaten.
-	return MUSIC.TRACKS.keys().filter(func(k): return k != "finale" or load("res://scripts/story/finale.gd").beaten())
+	# (The Finale's songs open once Ernesto is beaten: RhythmUnlocks.)
+	return MUSIC.TRACKS.keys()
 
 
 static func audio_path(id: String) -> String:

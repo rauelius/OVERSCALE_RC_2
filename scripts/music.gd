@@ -6,9 +6,10 @@ extends Node
 
 const TRACKS := {
 	"menu": "res://assets/music/clipped_riff.mp3",
-	# (Nov 10) The Finale race against Ernesto (in Music Lounge only once
-	# he's beaten: RhythmSession.song_ids).
+	# (Nov 10) The Finale race against Ernesto, and the True Credits' song
+	# (in Music Lounge once he's beaten: RhythmUnlocks; always in Godot).
 	"finale": "res://assets/music/una_vox_finale.mp3",
+	"true_shift": "res://assets/music/its_a_true_shift.mp3",
 	"race": "res://assets/music/good_disasters.mp3",       # Backyard Canyon (and the arena)
 	"stadium": "res://assets/music/off_script_hoedown.mp3",  # Dirt Stadium
 	"park": "res://assets/music/no_brakes_basic.mp3",        # Hubbard Park
@@ -81,6 +82,7 @@ const TRACKS := {
 const CREDITS := {
 	"menu": "Music: \"Clipped Riff\" by Rauel Crespo",
 	"finale": "Music: \"Una Vox - Finale\" by Rauel Crespo",
+	"true_shift": "Music: \"It's a True Shift\" by Rauel Crespo",
 	"race": "Music: \"Good Disasters\" by Rauel Crespo",
 	"stadium": "Music: \"Off-Script Hoedown\" by Rauel Crespo",
 	"park": "Music: \"No Brakes, Basic\" by Rauel Crespo",
