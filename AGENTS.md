@@ -16,6 +16,9 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 ## New voice lines (Rauel, Nov 7: an absolute rule)
 - A new recording of a line the game already has **always replaces the old one completely**. Don't ask, don't keep both, don't offer the old take. Within one delivery, the newest take wins.
 
+## The Test Arena (Rauel, Nov 10)
+- **Keep the Test Arena in the Demo, Early Access and full release.** Never cut it from a build. (As of Nov 10 its Settings button shows only in Godot or in a build run with `-- --dev`; ask Rauel before changing who sees it.)
+
 ## Content rating (Rauel, Nov 5)
 - The game is rated **T**. Mild censored swearing in the story is fine (e.g. Blobert's "F&^k you, Tomee." stays); don't flag it.
 

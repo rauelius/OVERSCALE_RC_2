@@ -749,6 +749,32 @@ func _back_to_menu() -> void:
 	get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 
+## (Nov 10, Rauel: "the analog stick is insanely over sensitive") One step
+## per push of the stick. A held stick keeps sending small movements, and
+## each one moved the focus or changed a setting again; now everything after
+## the first is dropped until the stick comes back to the middle.
+var _stick_held := {}
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventJoypadMotion:
+		return
+	var m := event as InputEventJoypadMotion
+	if m.axis != JOY_AXIS_LEFT_X and m.axis != JOY_AXIS_LEFT_Y:
+		return
+	var dz := InputMap.action_get_deadzone("ui_up")
+	var key := "%d:%d" % [m.device, m.axis]
+	if absf(m.axis_value) < dz * 0.6:
+		_stick_held.erase(key)
+		return
+	if absf(m.axis_value) <= dz:
+		return
+	if _stick_held.get(key, 0.0) == signf(m.axis_value):
+		get_viewport().set_input_as_handled()
+		return
+	_stick_held[key] = signf(m.axis_value)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
