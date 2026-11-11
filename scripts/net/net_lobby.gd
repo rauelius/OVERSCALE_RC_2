@@ -366,7 +366,9 @@ func _build_lobby() -> void:
 		if music:
 			var sp := _song_page()
 			_selector("SONG LIST", str(_song_pages[sp].name).to_upper() if sp >= 0 else "?", _step_song_page, "song_page")
-			_button("SONG:  %s   ▸" % (RhythmSession.title(str(Net.settings.get("song", ""))).to_upper() if str(Net.settings.get("song", "")) != "" else "?"), _open_song_box, "song")
+			# (Nov 11, Rauel) Says how to open the list; the song picked shows
+			# on the right ("ONLINE MUSIC BATTLE").
+			_button("SONG:  HIT A TO SEE LIST   ▸", _open_song_box, "song")
 			_selector("DIFFICULTY", str(RhythmDifficulty.NAMES.get(str(Net.settings.get("level", "normal")), "Normal")).to_upper(), _step_level, "level")
 			_selector("COMPUTER PLAYERS", str(_music_cpus()), _step_cpus, "cpus")
 		elif wheel:

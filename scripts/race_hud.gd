@@ -514,7 +514,10 @@ func show_race_finish(lines: Array[String], place: int, first_time: bool, title 
 		_center.text = ""
 		reaction.visible = false
 		_finish.visible = true
-		_first_button(_finish).grab_focus()
+		if no_menus:
+			_no_buttons()
+		else:
+			_first_button(_finish).grab_focus()
 
 
 ## Back from the replay: the results' buttons take the focus again.
@@ -523,8 +526,20 @@ func refocus_results() -> void:
 		for b in _gp_panel.find_children("*", "Button", true, false):
 			(b as Button).grab_focus()
 			return
-	if _finish.visible:
+	if _finish.visible and not no_menus:
 		_first_button(_finish).grab_focus()
+
+
+## (Nov 11, Rauel: after a boss race or the Finale a menu popped up, and a
+## stray button press could restart the race) The results stay, without
+## their buttons: the story goes on by itself.
+func _no_buttons() -> void:
+	for b in _finish.find_children("*", "Button", true, false):
+		(b as Button).visible = false
+		(b as Button).focus_mode = Control.FOCUS_NONE
+	var fo := get_viewport().gui_get_focus_owner()
+	if fo:
+		fo.release_focus()
 
 
 func set_wrong_way(on: bool) -> void:
@@ -559,7 +574,10 @@ func show_finish(total: float, lap_times: Array[float], best_lap: float, best_to
 	if _gp_panel and is_instance_valid(_gp_panel) and _gp_panel.visible:
 		return
 	_finish.visible = true
-	_first_button(_finish).grab_focus()
+	if no_menus:
+		_no_buttons()
+	else:
+		_first_button(_finish).grab_focus()
 
 
 ## (Nov 5) Set after a story boss race: the story goes on by itself, so the

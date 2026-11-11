@@ -956,6 +956,10 @@ func _goal(team: int, points := 1) -> void:
 	_msg("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
 	if scorer and humans.has(scorer):
 		_bark("overtake", scorer)   # (Nov 6: a goal of yours, a taunt)
+	elif scorer and not _autoplay and _team_of_humans(team):
+		# (Nov 11, Rauel: teammates were mute) A computer teammate's goal:
+		# they cheer too.
+		DriverVoice.say(scorer.driver_id, "overtake")
 	# (Nov 1) The scorer celebrating, and your face. (Nov 5) In the story,
 	# the other team's goal: all three of them in one picture, once it's in.
 	var team_pic := SocStory.team_art(SocStory.current()) if SocStory.active and not practice and human and team != int(teams.get(human, 0)) else ""
@@ -1344,6 +1348,14 @@ func _net_pause() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(_overlay)
+
+
+## A team with someone playing on this computer in it.
+func _team_of_humans(team: int) -> bool:
+	for h in humans:
+		if is_instance_valid(h) and int(teams.get(h, -1)) == team:
+			return true
+	return false
 
 
 ## (Nov 6) Your driver says a line (DriverVoice; not in the menu's demo).

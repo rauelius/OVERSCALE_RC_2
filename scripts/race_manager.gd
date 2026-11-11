@@ -1605,6 +1605,10 @@ func _finish() -> void:
 	if not _multi():
 		hud.set_wrong_way(false)
 	if _is_race:
+		# (Nov 11) A story boss race or the Finale: the story goes on by itself,
+		# so the results come without buttons (set before they show).
+		if (StoryRacing.active and StoryRacing.boss_race) or Finale.active:
+			hud.no_menus = true
 		_update_positions(0.0)
 		var best_place := racers.size()
 		for h in humans:
