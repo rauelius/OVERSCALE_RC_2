@@ -22,6 +22,10 @@ extends Node
 @export var d_clear := 4100.0      ## under the sea: the storm clears
 @export var d_tube_end := 4600.0   ## out of the tube: bright day
 @export var d_sky := 5000.0        ## the sky road (the sky realm's own light)
+## (Nov 12, Rauel) Coming down the spiral from heaven, the day turns to dusk
+## for the estate (and its fireworks and saucers).
+@export var d_eve := 9000.0
+@export var d_eve_full := 9600.0
 
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -138,6 +142,7 @@ func _process(delta: float) -> void:
 	var night := smoothstep(d_dusk - 100.0, d_night, d)  # dusk to night
 	var storm := smoothstep(d_dusk, d_rain + 300.0, d)
 	var clear := smoothstep(d_clear - 60.0, d_clear + 60.0, d)
+	var eve := smoothstep(d_eve, d_eve_full, d)
 	night *= 1.0 - clear
 	storm *= 1.0 - clear
 	var underground := d > d_under and d < d_surface
@@ -162,6 +167,7 @@ func _process(delta: float) -> void:
 		_sky.set_shader_parameter("night", night)
 		_sky.set_shader_parameter("storm", storm)
 		_sky.set_shader_parameter("clear_day", clear)
+		_sky.set_shader_parameter("evening", eve)
 		_sky.set_shader_parameter("flash", fl)
 	var sky_rot := _base_sky_rot + deg_to_rad(-75.0) * slide * (1.0 - clear)
 	# (Nov 11, Rauel: "I didn't see the sun or the moon") Both sit ahead of
@@ -172,7 +178,9 @@ func _process(delta: float) -> void:
 	var mh := Vector3(-0.4, 0.0, 1.0).normalized()
 	var me := deg_to_rad(moon_el)
 	var moon_world := Vector3(mh.x * cos(me), sin(me), mh.z * cos(me))
-	var sun_world := Basis.from_euler(Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0)) * Vector3.BACK
+	# (Nov 12: the dusk sun sinks low.)
+	var day_rot := Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0).lerp(Vector3(deg_to_rad(-6.0), deg_to_rad(110.0), 0.0), eve)
+	var sun_world := Basis.from_euler(day_rot) * Vector3.BACK
 	# The light: the sun slides away with the sky and goes; the moon gives a
 	# little cold light; the clear day is high and bright.
 	var amb := lerpf(_base_ambient, 0.3, night) + fl * 1.5
@@ -186,6 +194,12 @@ func _process(delta: float) -> void:
 		fog = fog.lerp(Color(0.52, 0.7, 1.0), clear)
 		dens = lerpf(dens, 0.0007, clear)
 		aff = lerpf(aff, 0.15, clear)
+	if eve > 0.0:
+		amb = lerpf(amb, 0.32, eve)
+		sun_e = lerpf(sun_e, 0.75, eve)
+		fog = fog.lerp(Color(0.6, 0.38, 0.42), eve)
+		dens = lerpf(dens, 0.0013, eve)
+		aff = lerpf(aff, 0.25, eve)
 	var dawn_world := Vector3.UP
 	if _sun:
 		var rot := _base_sun_rot
@@ -194,9 +208,9 @@ func _process(delta: float) -> void:
 		# (The drawn sun: where the light comes from, before the clear day.)
 		dawn_world = Basis.from_euler(rot) * Vector3.BACK
 		if clear > 0.0:
-			rot = rot.lerp(Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0), clear)
+			rot = rot.lerp(day_rot, clear)
 		_sun.rotation = rot
-		_sun.light_color = _base_sun_color.lerp(Color(1.0, 0.97, 0.9), clear)
+		_sun.light_color = _base_sun_color.lerp(Color(1.0, 0.97, 0.9), clear).lerp(Color(1.0, 0.55, 0.32), eve)
 	if _sky:
 		var to_sky := Basis(Vector3.UP, -sky_rot)
 		_sky.set_shader_parameter("moon_dir", to_sky * moon_world)
@@ -208,7 +222,7 @@ func _process(delta: float) -> void:
 	var realm_on := _realm != null and bool(_realm.get("_on"))
 	if _env:
 		_env.sky_rotation.y = sky_rot
-		_env.background_energy_multiplier = lerpf(_base_bg, 1.0, clear)
+		_env.background_energy_multiplier = lerpf(lerpf(_base_bg, 1.0, clear), 0.8, eve)
 		var dz := DarkZone.active_zone()
 		if realm_on:
 			pass   # (up in the sky the realm has the light)

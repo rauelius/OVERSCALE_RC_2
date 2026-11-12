@@ -1079,6 +1079,8 @@ func _weather(g: Node) -> void:
 	w.set("d_clear", _nd("deep"))
 	w.set("d_tube_end", _nd("far_shore", 30.0))
 	w.set("d_sky", _nd("sky_ramp"))
+	w.set("d_eve", _nd("helix_top"))
+	w.set("d_eve_full", _nd("helix_mid", 150.0))
 	_own(w, g)
 
 
@@ -1170,7 +1172,7 @@ func _estate_show(g: Node, p: Vector3) -> void:
 	fw.set("radius", Vector2(70.0, 200.0))
 	fw.set("height", Vector2(60.0, 140.0))
 	fw.set("every", 0.28)
-	fw.set("spark_scale", 2.6)
+	fw.set("spark_scale", 1.6)
 	_own(fw, g)
 	var m := Node3D.new()
 	m.name = "Meteor"

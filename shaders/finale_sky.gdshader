@@ -17,6 +17,7 @@ uniform vec3 band[64];
 uniform float night = 0.0;        // 0 the photo's day .. 1 night
 uniform float storm = 0.0;        // 0 clear .. 1 thick storm clouds
 uniform float clear_day = 0.0;    // 1: the bright blue day after the sea
+uniform float evening = 0.0;      // (Nov 12) 1: dusk at the estate, coming down from heaven
 uniform float flash = 0.0;        // lightning, 0..1
 uniform vec3 moon_dir = vec3(0.0, -1.0, 0.0);
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);   // (for the clear day)
@@ -106,6 +107,20 @@ void sky() {
 		vec2 dp = dir.xz / max(up + 0.1, 0.05) * 0.9 + vec2(TIME * 0.006, 0.0);
 		float puff = smoothstep(0.58, 0.8, fbm(dp)) * smoothstep(0.0, 0.15, up);
 		day = mix(day, vec3(1.0), puff * 0.8);
+		// (Nov 12, Rauel: "The estate should be at dusk") Coming down the
+		// spiral the day turns to dusk: a deep blue-violet sky, orange and
+		// pink at the horizon round a low, red-gold sun, the clouds lit pink,
+		// and the first stars.
+		if (evening > 0.0) {
+			vec3 eve = mix(vec3(1.0, 0.48, 0.2), vec3(0.42, 0.2, 0.42), smoothstep(0.0, 0.22, up));
+			eve = mix(eve, vec3(0.05, 0.05, 0.2), smoothstep(0.18, 0.75, up));
+			eve = mix(eve, vec3(0.16, 0.1, 0.12), smoothstep(0.0, -0.25, up));
+			eve += vec3(1.0, 0.55, 0.25) * (smoothstep(0.9990, 0.9994, sd) * 6.0 + pow(max(sd, 0.0), 24.0) * 0.8 + pow(max(sd, 0.0), 4.0) * 0.18);
+			eve = mix(eve, vec3(1.0, 0.62, 0.55) * 0.75, puff * 0.6);
+			vec2 sp2 = dir.xz / max(dir.y + 1.2, 0.2) * 260.0;
+			eve += step(0.998, hash(floor(sp2))) * smoothstep(0.3, 0.7, up) * vec3(0.8) * smoothstep(0.5, 1.0, evening) * (1.0 - puff);
+			day = mix(day, eve / 1.3, evening);
+		}
 		col = mix(col, day * 1.3, clear_day);
 	}
 	COLOR = col;
