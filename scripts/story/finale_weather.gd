@@ -164,42 +164,46 @@ func _process(delta: float) -> void:
 		_sky.set_shader_parameter("clear_day", clear)
 		_sky.set_shader_parameter("flash", fl)
 	var sky_rot := _base_sky_rot + deg_to_rad(-75.0) * slide * (1.0 - clear)
-	# The moon rises from behind the trees in the east, quickly.
-	var moon_el := lerpf(-10.0, 38.0, smoothstep(d_dusk, d_night, d))
-	var moon_world := Basis.from_euler(Vector3(deg_to_rad(-moon_el), deg_to_rad(-30.0), 0.0)) * Vector3.FORWARD * -1.0
-	var sun_world := Basis.from_euler(Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0)) * Vector3.FORWARD * -1.0
-	if _sky:
-		var to_sky := Basis(Vector3.UP, -sky_rot)
-		_sky.set_shader_parameter("moon_dir", to_sky * moon_world)
-		_sky.set_shader_parameter("sun_dir", to_sky * sun_world)
-		# The dawn sun where the photo has it (sky space: u 0.6), lifted over
-		# the trees, sinking as it slides away (it turns with the sky).
-		var az := deg_to_rad(0.6 * 360.0)
-		var el := deg_to_rad(lerpf(9.0, -4.0, slide))
-		var dawn := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
-		_sky.set_shader_parameter("dawn_sun", Vector4(dawn.x, dawn.y, dawn.z, (1.0 - night) * (1.0 - clear)))
+	# (Nov 11, Rauel: "I didn't see the sun or the moon") Both sit ahead of
+	# you over the road: the dawn sun low ahead and to the right (the track
+	# lights from there: tools/build_finale.gd), the moon rising ahead and to
+	# the right over the night stretch (the road runs north, +z).
+	var moon_el := lerpf(-8.0, 13.0, smoothstep(d_dusk, d_night, d))
+	var mh := Vector3(-0.4, 0.0, 1.0).normalized()
+	var me := deg_to_rad(moon_el)
+	var moon_world := Vector3(mh.x * cos(me), sin(me), mh.z * cos(me))
+	var sun_world := Basis.from_euler(Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0)) * Vector3.BACK
 	# The light: the sun slides away with the sky and goes; the moon gives a
 	# little cold light; the clear day is high and bright.
 	var amb := lerpf(_base_ambient, 0.3, night) + fl * 1.5
 	var sun_e := _base_sun * (1.0 - smoothstep(0.0, 0.8, slide)) * (1.0 - night)
 	var fog := _base_fog.lerp(Color(0.05, 0.06, 0.09), night).lerp(Color(0.12, 0.13, 0.16), storm * 0.5)
 	var dens := lerpf(_base_density, 0.004, storm)
-	var aff := lerpf(_base_sky_affect, 0.5, storm)
+	var aff := lerpf(_base_sky_affect, 0.22, storm)   # (the moon shows through)
 	if clear > 0.0:
 		amb = lerpf(amb, 0.85, clear)
 		sun_e = lerpf(sun_e, 1.8, clear)
 		fog = fog.lerp(Color(0.52, 0.7, 1.0), clear)
 		dens = lerpf(dens, 0.0007, clear)
 		aff = lerpf(aff, 0.15, clear)
+	var dawn_world := Vector3.UP
 	if _sun:
 		var rot := _base_sun_rot
 		rot.y += deg_to_rad(-75.0) * slide
 		rot.x = lerpf(_base_sun_rot.x, deg_to_rad(4.0), slide)   # (dipping under)
+		# (The drawn sun: where the light comes from, before the clear day.)
+		dawn_world = Basis.from_euler(rot) * Vector3.BACK
 		if clear > 0.0:
 			rot = rot.lerp(Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0), clear)
 		_sun.rotation = rot
 		_sun.light_color = _base_sun_color.lerp(Color(1.0, 0.97, 0.9), clear)
-	_moon.rotation = Vector3(deg_to_rad(-maxf(moon_el, 2.0)), deg_to_rad(-30.0), 0.0)
+	if _sky:
+		var to_sky := Basis(Vector3.UP, -sky_rot)
+		_sky.set_shader_parameter("moon_dir", to_sky * moon_world)
+		_sky.set_shader_parameter("sun_dir", to_sky * sun_world)
+		var dawn := to_sky * dawn_world
+		_sky.set_shader_parameter("dawn_sun", Vector4(dawn.x, dawn.y, dawn.z, (1.0 - night) * (1.0 - clear)))
+	_moon.global_transform.basis = Basis.looking_at(-Vector3(moon_world.x, maxf(moon_world.y, 0.05), moon_world.z))
 	_moon.light_energy = 0.5 * night * smoothstep(-5.0, 10.0, moon_el) + fl * 1.2
 	var realm_on := _realm != null and bool(_realm.get("_on"))
 	if _env:

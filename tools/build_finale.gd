@@ -74,8 +74,10 @@ func _configure() -> void:
 		"grass_a": Color(0.36, 0.5, 0.2), "grass_b": Color(0.48, 0.5, 0.22)}
 	# Dawn (the opening cutscene): low warm sun, mist in the hollows.
 	SKY = {"top": Color(0.36, 0.5, 0.78), "horizon": Color(1.0, 0.78, 0.6), "ground": Color(0.3, 0.3, 0.24), "saturation": 1.05}
-	SUN = {"color": Color(1.0, 0.78, 0.55), "energy": 1.1, "rot": Vector3(-12, 160, 0)}
-	LOOK = {"sky": "umhlanga_sunrise", "warmth": 1.0, "sun_el": 10.0, "min_sun": 9.0, "haze": 0.0016, "saturation": 1.2,
+	# (Nov 11, Rauel: he couldn't see the sun) The dawn sun sits ahead of
+	# the start, low and to the left, where you're looking.
+	SUN = {"color": Color(1.0, 0.78, 0.55), "energy": 1.1, "rot": Vector3(-12, -8, 0)}
+	LOOK = {"sky": "umhlanga_sunrise", "warmth": 1.0, "sun_el": 9.0, "min_sun": 8.0, "haze": 0.0016, "saturation": 1.2,
 		"nature": true, "roadside": true, "kerbs": false, "dress_far": 260.0}
 	AMBIENT = 0.8
 	FOG = {"color": Color(0.95, 0.84, 0.74), "density": 0.0016}
