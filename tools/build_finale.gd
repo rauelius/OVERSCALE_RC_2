@@ -780,24 +780,33 @@ func _demons(g: Node) -> void:
 	# Walkers: on islands of black rock in the lava, off the road.
 	var placed := 0
 	var tries := 0
-	while placed < 12 and tries < 600:
+	while placed < 14 and tries < 2000:
 		tries += 1
 		var x := rng.randf_range(CAVERN.position.x + 40, CAVERN.end.x - 40)
 		var z := rng.randf_range(CAVERN.position.y + 40, CAVERN.end.y - 40)
-		if _road_clear(x, z) < 32.0:
+		# (Near enough the road to be seen through the smoke.)
+		var clear := _road_clear(x, z)
+		if clear < 34.0 or clear > 100.0:
 			continue
-		var r := rng.randf_range(6.0, 11.0)
+		var r := rng.randf_range(8.0, 12.0)
 		var top := LAVA_Y + 1.5
 		_part(_cyl(1.0, 1.0, 0.85, 10), basalt, Transform3D(Basis.from_scale(Vector3(r + 6.0, 6.0, r + 6.0)), Vector3(x, top - 3.0, z)))
 		_part(_cyl(1.0, 1.0, 1.0, 10), glow, Transform3D(Basis.from_scale(Vector3(r + 7.0, 0.6, r + 7.0)), Vector3(x, LAVA_Y + 0.3, z)))
-		mk.call("Demon%d" % placed, demon, Vector3(x, top, z), {"height": rng.randf_range(7.0, 10.0), "anim": "Walk",
+		mk.call("Demon%d" % placed, demon, Vector3(x, top, z), {"height": rng.randf_range(12.0, 15.0), "anim": "Walk", "lit": 2.0,
 			"radius": r, "speed": rng.randf_range(2.5, 4.0), "clockwise": placed % 2 == 0, "phase": rng.randf() * TAU})
 		placed += 1
 	# Fliers: demons on their wings, and red dragons, circling under the roof.
 	var c := Vector3(CAVERN.get_center().x, 0, CAVERN.get_center().y)
-	for i in 8:
-		var at := Vector3(rng.randf_range(CAVERN.position.x + 90, CAVERN.end.x - 90), LAVA_Y + rng.randf_range(55.0, 100.0), rng.randf_range(CAVERN.position.y + 90, CAVERN.end.y - 90))
-		mk.call("FlyingDemon%d" % i, flyer, at, {"height": rng.randf_range(6.0, 8.0), "anim": "Fast_Flying",
+	var flown := 0
+	tries = 0
+	while flown < 10 and tries < 2000:
+		tries += 1
+		var at := Vector3(rng.randf_range(CAVERN.position.x + 60, CAVERN.end.x - 60), LAVA_Y + rng.randf_range(35.0, 75.0), rng.randf_range(CAVERN.position.y + 60, CAVERN.end.y - 60))
+		if _road_clear(at.x, at.z) > 70.0:
+			continue
+		var i := flown
+		flown += 1
+		mk.call("FlyingDemon%d" % i, flyer, at, {"height": rng.randf_range(8.0, 10.0), "anim": "Fast_Flying", "lit": 1.5,
 			"radius": rng.randf_range(25.0, 60.0), "speed": rng.randf_range(10.0, 16.0), "clockwise": i % 2 == 1,
 			"bob": 3.0, "bank": 14.0, "phase": rng.randf() * TAU})
 	for i in 3:
@@ -806,15 +815,15 @@ func _demons(g: Node) -> void:
 			"clockwise": i == 1, "bob": 4.0, "bank": 22.0, "phase": float(i) * 2.1})
 	# The pair at the way out, on rock pillars either side of the road,
 	# bowing as you pass (nodding low, again and again).
-	var d := _nd("climb", 45.0)
+	var d := _nd("climb", -15.0)
 	var f := _frame(d)
 	for side in [-1.0, 1.0]:
-		var base: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (W * 0.5 + 16.0)
+		var base: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (W * 0.5 + 13.0)
 		var top := (f[0] as Vector3).y - 1.0
 		var r := 9.0
 		_part(_cyl(1.0, 1.0, 0.8, 10), basalt, Transform3D(Basis.from_scale(Vector3(r, top - LAVA_Y, r)), Vector3(base.x, (top + LAVA_Y) * 0.5, base.z)))
 		var n: Node3D = mk.call("BowingDemon%s" % ("L" if side < 0.0 else "R"), demon, Vector3(base.x, top, base.z),
-			{"mode": "still", "height": 22.0, "anim": "Yes", "anim_speed": 0.5, "tilt": 32.0})
+			{"mode": "still", "height": 17.0, "anim": "Yes", "anim_speed": 0.5, "tilt": 32.0, "lit": 4.0})
 		# Facing the road.
 		var to_road: Vector3 = (f[0] as Vector3) - base
 		n.rotation.y = atan2(to_road.x, to_road.z)

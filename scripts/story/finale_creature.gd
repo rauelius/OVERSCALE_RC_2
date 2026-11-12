@@ -23,6 +23,8 @@ extends Node3D
 ## The model's own facing: 0 if it faces +z (most do).
 @export var face := 0.0
 @export var awake_range := 650.0
+## A warm light on it, so it shows in the dark (0: none).
+@export var lit := 0.0
 
 var _body: Node3D
 var _anim: AnimationPlayer
