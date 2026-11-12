@@ -1079,8 +1079,9 @@ func _weather(g: Node) -> void:
 	w.set("d_clear", _nd("deep"))
 	w.set("d_tube_end", _nd("far_shore", 30.0))
 	w.set("d_sky", _nd("sky_ramp"))
-	w.set("d_eve", _nd("helix_top"))
-	w.set("d_eve_full", _nd("helix_mid", 150.0))
+	# (Through the orb: you come out of heaven's light into dusk.)
+	w.set("d_eve", _nd("helix_top", -240.0))
+	w.set("d_eve_full", _nd("helix_top", 120.0))
 	_own(w, g)
 
 
@@ -1177,7 +1178,7 @@ func _estate_show(g: Node, p: Vector3) -> void:
 	var m := Node3D.new()
 	m.name = "Meteor"
 	m.set_script(load("res://scripts/story/finale_meteor.gd"))
-	m.set("d_trigger", _nd("estate", -320.0))
+	m.set("d_trigger", _nd("helix_top", 10.0))   # (leaving heaven's orb)
 	m.set("blast", load("res://assets/sfx/finale/nuclear_blast.ogg"))
 	m.set("rumble", load("res://assets/sfx/finale/thunder_roll.ogg"))
 	m.position = p

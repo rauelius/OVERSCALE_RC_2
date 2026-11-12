@@ -41,6 +41,7 @@ var _flash := 0.0
 var _next_strike := 6.0
 var _thunder_in := -1.0
 var _realm: Node
+var _realm_fog := Color(0.62, 0.74, 0.9)
 
 # The start's light (the photo's dawn), taken at _ready.
 var _base_ambient := 0.8
@@ -72,6 +73,8 @@ func _ready() -> void:
 		_base_sun_rot = _sun.rotation
 		_base_sun_color = _sun.light_color
 	_realm = root.find_child("SkyRealm", true, false)
+	if _realm:
+		_realm_fog = _realm.get("fog_color")
 	_moon = DirectionalLight3D.new()
 	_moon.name = "Moon"
 	_moon.light_color = Color(0.62, 0.7, 0.95)
@@ -179,7 +182,7 @@ func _process(delta: float) -> void:
 	var me := deg_to_rad(moon_el)
 	var moon_world := Vector3(mh.x * cos(me), sin(me), mh.z * cos(me))
 	# (Nov 12: the dusk sun sinks low.)
-	var day_rot := Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0).lerp(Vector3(deg_to_rad(-6.0), deg_to_rad(110.0), 0.0), eve)
+	var day_rot := Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0).lerp(Vector3(deg_to_rad(-3.0), deg_to_rad(110.0), 0.0), eve)
 	var sun_world := Basis.from_euler(day_rot) * Vector3.BACK
 	# The light: the sun slides away with the sky and goes; the moon gives a
 	# little cold light; the clear day is high and bright.
@@ -195,11 +198,12 @@ func _process(delta: float) -> void:
 		dens = lerpf(dens, 0.0007, clear)
 		aff = lerpf(aff, 0.15, clear)
 	if eve > 0.0:
-		amb = lerpf(amb, 0.32, eve)
-		sun_e = lerpf(sun_e, 0.75, eve)
-		fog = fog.lerp(Color(0.6, 0.38, 0.42), eve)
-		dens = lerpf(dens, 0.0013, eve)
-		aff = lerpf(aff, 0.25, eve)
+		# (Nov 12, Rauel: "should be darker": late dusk, nearly night.)
+		amb = lerpf(amb, 0.16, eve)
+		sun_e = lerpf(sun_e, 0.35, eve)
+		fog = fog.lerp(Color(0.3, 0.2, 0.28), eve)
+		dens = lerpf(dens, 0.0015, eve)
+		aff = lerpf(aff, 0.3, eve)
 	var dawn_world := Vector3.UP
 	if _sun:
 		var rot := _base_sun_rot
@@ -222,10 +226,17 @@ func _process(delta: float) -> void:
 	var realm_on := _realm != null and bool(_realm.get("_on"))
 	if _env:
 		_env.sky_rotation.y = sky_rot
-		_env.background_energy_multiplier = lerpf(lerpf(_base_bg, 1.0, clear), 0.8, eve)
+		_env.background_energy_multiplier = lerpf(lerpf(_base_bg, 1.0, clear), 0.5, eve)
 		var dz := DarkZone.active_zone()
 		if realm_on:
-			pass   # (up in the sky the realm has the light)
+			# (Up in the sky the realm has the fog; coming down the spiral
+			# the light still turns to dusk.)
+			if eve > 0.0:
+				_env.ambient_light_energy = amb
+				if _sun:
+					_sun.light_energy = sun_e
+			if _realm:
+				_realm.set("fog_color", _realm_fog.lerp(Color(0.3, 0.2, 0.28), eve))
 		elif dz != null:
 			dz.rebase_env(amb, sun_e, fog, dens, aff)
 		else:

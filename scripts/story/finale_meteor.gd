@@ -1,22 +1,29 @@
 extends Node3D
-## (Nov 12, Rauel) The Finale's last surprise: as you come down to El
-## Viento Estate a giant burning meteor streaks out of the sky toward it,
-## and a bright white beam from Doctrine (Ernesto's car) blows it to pieces:
-## a blinding flash and Rauel's nuclear blast.
+## (Nov 12, Rauel) The Finale's last surprise: as you leave heaven's bright
+## orb and start down the spiral, a giant burning meteor roars past over the
+## cars, diving down the middle of the spiral toward El Viento Estate, and
+## a bright white beam from Doctrine (Ernesto's car) blows it to pieces over
+## the house, long before the finish: a blinding flash and Rauel's nuclear
+## blast. (Nov 12, Rauel's playtest: it came far too late, at the finish
+## line; it now starts as you leave the orb.)
 ## Starts when the player passes route distance `d_trigger`. This node sits
 ## at the estate (where the meteor is headed).
 
 @export var d_trigger := 0.0
-## Where it comes from (a direction, flattened) and how far and high.
-@export var from_dir := Vector3(0.15, 0.0, 1.0)
-@export var start_dist := 3000.0
-@export var start_height := 520.0
-## Where it's struck: this far beyond the estate (toward where it came
-## from) and up, so it's in front of you, over the house, as you drive in.
-@export var burst_ahead := 260.0
-@export var burst_height := 105.0   # (under the cloud layer)
-@export var fall_time := 8.0
-@export var beam_at := 6.4
+## It crosses the road this far ahead of the player and this high, so it
+## roars over the cars as they come to that spot, on its way to the house.
+@export var via_ahead := 220.0
+@export var via_above := 40.0
+@export var via_xz := Vector2.ZERO   # (no longer used)
+## How far behind that it comes from, and how fast (m/s).
+@export var lead_in := 450.0
+@export var speed := 120.0
+## Where it's struck: this far above the estate.
+@export var burst_height := 200.0
+## The beam fires this long before it would reach the house.
+@export var beam_before := 1.0
+var fall_time := 8.0
+var beam_at := 6.4
 @export var meteor_radius := 75.0
 @export var blast: AudioStream
 @export var rumble: AudioStream
@@ -108,10 +115,20 @@ void fragment() {
 
 
 func _start() -> void:
+	var rm0 := get_tree().get_first_node_in_group("race_manager")
+	var car = rm0.get("car") if rm0 else null
+	var route = rm0.get("main_route") if rm0 else null
+	_to = global_position + Vector3.UP * burst_height
+	var q := global_position + Vector3.UP * 500.0
+	if car and route and is_instance_valid(car):
+		var c: Curve3D = (route as Path3D).curve
+		var d := c.get_closest_offset((route as Path3D).to_local((car as Node3D).global_position))
+		q = (route as Path3D).to_global(c.sample_baked(minf(d + via_ahead, c.get_baked_length()))) + Vector3.UP * via_above
+	var dir := (_to - q).normalized()
+	_from = q - dir * lead_in
+	fall_time = _from.distance_to(_to) / speed
+	beam_at = fall_time - beam_before
 	_t = float(OS.get_environment("METEOR_SKIP")) if OS.get_environment("METEOR_SKIP") != "" else 0.0
-	var dir := Vector3(from_dir.x, 0.0, from_dir.z).normalized()
-	_to = global_position + dir * burst_ahead + Vector3.UP * burst_height
-	_from = global_position + dir * start_dist + Vector3.UP * start_height
 	# The meteor: a big dark rock, burning orange, in a fiery glow.
 	_meteor = Node3D.new()
 	_meteor.name = "Meteor"
@@ -190,6 +207,16 @@ func _start() -> void:
 	_trail.global_position = _from
 	_trail.emitting = true
 	_meteor.global_position = _from
+	# Its roar, going by.
+	if ResourceLoader.exists("res://assets/sfx/fire_loop.wav"):
+		var roar := AudioStreamPlayer3D.new()
+		roar.stream = load("res://assets/sfx/fire_loop.wav")
+		roar.bus = "SFX"
+		roar.volume_db = 10.0
+		roar.unit_size = 220.0
+		roar.max_distance = 2500.0
+		_meteor.add_child(roar)
+		roar.play()
 	if rumble:
 		var r := AudioStreamPlayer.new()
 		r.stream = rumble

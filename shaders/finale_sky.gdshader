@@ -112,13 +112,14 @@ void sky() {
 		// pink at the horizon round a low, red-gold sun, the clouds lit pink,
 		// and the first stars.
 		if (evening > 0.0) {
-			vec3 eve = mix(vec3(1.0, 0.48, 0.2), vec3(0.42, 0.2, 0.42), smoothstep(0.0, 0.22, up));
-			eve = mix(eve, vec3(0.05, 0.05, 0.2), smoothstep(0.18, 0.75, up));
+			// (Nov 12, Rauel: darker: late dusk, the glow low on the horizon.)
+			vec3 eve = mix(vec3(0.85, 0.36, 0.14), vec3(0.24, 0.1, 0.26), smoothstep(0.0, 0.14, up));
+			eve = mix(eve, vec3(0.02, 0.02, 0.08), smoothstep(0.1, 0.55, up));
 			eve = mix(eve, vec3(0.16, 0.1, 0.12), smoothstep(0.0, -0.25, up));
 			eve += vec3(1.0, 0.55, 0.25) * (smoothstep(0.9990, 0.9994, sd) * 6.0 + pow(max(sd, 0.0), 24.0) * 0.8 + pow(max(sd, 0.0), 4.0) * 0.18);
-			eve = mix(eve, vec3(1.0, 0.62, 0.55) * 0.75, puff * 0.6);
+			eve = mix(eve, vec3(0.7, 0.4, 0.42) * 0.45, puff * 0.6);
 			vec2 sp2 = dir.xz / max(dir.y + 1.2, 0.2) * 260.0;
-			eve += step(0.998, hash(floor(sp2))) * smoothstep(0.3, 0.7, up) * vec3(0.8) * smoothstep(0.5, 1.0, evening) * (1.0 - puff);
+			eve += step(0.998, hash(floor(sp2))) * smoothstep(0.15, 0.5, up) * vec3(0.9) * smoothstep(0.4, 1.0, evening) * (1.0 - puff);
 			day = mix(day, eve / 1.3, evening);
 		}
 		col = mix(col, day * 1.3, clear_day);
