@@ -611,6 +611,7 @@ func _fire_realm(g: Node) -> void:
 	dz.set("tint_density", 0.006)
 	dz.position = Vector3(c.x, (ROOF_Y + LAVA_Y) * 0.5, c.z)
 	_own(dz, g)
+	_demons(g)
 	_sfx_loop("LavaRoar", "res://assets/sfx/fire_loop.wav", Vector3(c.x, LAVA_Y + 10.0, c.z), 0.0, 120.0, g)
 	_sfx_loop("Rumble", "res://assets/sfx/rumble.wav", Vector3(c.x, ROOF_Y - 10.0, c.z), -6.0, 120.0, g)
 
@@ -755,6 +756,67 @@ func _sea(g: Node) -> void:
 	_own(dz, g)
 	_sfx_loop("Underwater", "res://assets/sfx/underwater_loop.wav", _frame(_nd("deep"))[0] as Vector3, 0.0, 120.0, g)
 
+
+## (Nov 12, Rauel) The fire realm's demons: walking round their rock islands
+## in the lava, flying round under the roof with dragons, and a giant pair
+## bowing either side of the road at the way out
+## (scripts/story/finale_creature.gd).
+func _demons(g: Node) -> void:
+	var demon: PackedScene = load("res://assets/models/finale/demon.glb")
+	var dragon: PackedScene = load("res://assets/models/finale/red_dragon.glb")
+	var basalt := _mat(Color(0.12, 0.08, 0.07), 0.9)
+	var glow := _mat(Color(0.95, 0.45, 0.1), 0.6, 0.0, 1.4)
+	var mk := func(nm: String, scene: PackedScene, at: Vector3, props: Dictionary) -> Node3D:
+		var n := Node3D.new()
+		n.name = nm
+		n.set_script(load("res://scripts/story/finale_creature.gd"))
+		n.set("model", scene)
+		for k in props:
+			n.set(k, props[k])
+		n.position = at
+		_own(n, g)
+		return n
+	# Walkers: on islands of black rock in the lava, off the road.
+	var placed := 0
+	var tries := 0
+	while placed < 12 and tries < 600:
+		tries += 1
+		var x := rng.randf_range(CAVERN.position.x + 40, CAVERN.end.x - 40)
+		var z := rng.randf_range(CAVERN.position.y + 40, CAVERN.end.y - 40)
+		if _road_clear(x, z) < 32.0:
+			continue
+		var r := rng.randf_range(6.0, 11.0)
+		var top := LAVA_Y + 1.5
+		_part(_cyl(1.0, 1.0, 0.85, 10), basalt, Transform3D(Basis.from_scale(Vector3(r + 6.0, 6.0, r + 6.0)), Vector3(x, top - 3.0, z)))
+		_part(_cyl(1.0, 1.0, 1.0, 10), glow, Transform3D(Basis.from_scale(Vector3(r + 7.0, 0.6, r + 7.0)), Vector3(x, LAVA_Y + 0.3, z)))
+		mk.call("Demon%d" % placed, demon, Vector3(x, top, z), {"height": rng.randf_range(7.0, 10.0), "anim": "Walk",
+			"radius": r, "speed": rng.randf_range(2.5, 4.0), "clockwise": placed % 2 == 0, "phase": rng.randf() * TAU})
+		placed += 1
+	# Fliers: demons on their wings, and red dragons, circling under the roof.
+	var c := Vector3(CAVERN.get_center().x, 0, CAVERN.get_center().y)
+	for i in 8:
+		var at := Vector3(rng.randf_range(CAVERN.position.x + 90, CAVERN.end.x - 90), LAVA_Y + rng.randf_range(55.0, 100.0), rng.randf_range(CAVERN.position.y + 90, CAVERN.end.y - 90))
+		mk.call("FlyingDemon%d" % i, demon, at, {"height": rng.randf_range(8.0, 11.0), "anim": "Jump_Idle",
+			"radius": rng.randf_range(25.0, 60.0), "speed": rng.randf_range(10.0, 16.0), "clockwise": i % 2 == 1,
+			"bob": 3.0, "bank": 14.0, "phase": rng.randf() * TAU})
+	for i in 3:
+		var at := c + Vector3(rng.randf_range(-120.0, 120.0), LAVA_Y + rng.randf_range(75.0, 100.0), rng.randf_range(-90.0, 90.0))
+		mk.call("Dragon%d" % i, dragon, at, {"height": 9.0, "radius": rng.randf_range(80.0, 120.0), "speed": 24.0,
+			"clockwise": i == 1, "bob": 4.0, "bank": 22.0, "phase": float(i) * 2.1})
+	# The pair at the way out, on rock pillars either side of the road,
+	# bowing as you pass (nodding low, again and again).
+	var d := _nd("climb", 45.0)
+	var f := _frame(d)
+	for side in [-1.0, 1.0]:
+		var base: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * (W * 0.5 + 16.0)
+		var top := (f[0] as Vector3).y - 1.0
+		var r := 9.0
+		_part(_cyl(1.0, 1.0, 0.8, 10), basalt, Transform3D(Basis.from_scale(Vector3(r, top - LAVA_Y, r)), Vector3(base.x, (top + LAVA_Y) * 0.5, base.z)))
+		var n: Node3D = mk.call("BowingDemon%s" % ("L" if side < 0.0 else "R"), demon, Vector3(base.x, top, base.z),
+			{"mode": "still", "height": 22.0, "anim": "Yes", "anim_speed": 0.5, "tilt": 32.0})
+		# Facing the road.
+		var to_road: Vector3 = (f[0] as Vector3) - base
+		n.rotation.y = atan2(to_road.x, to_road.z)
 
 
 ## The sea's surface, flat at y 0, with a gap round the tube where it goes

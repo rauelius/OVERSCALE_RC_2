@@ -1,0 +1,112 @@
+extends Node3D
+## One of the Finale race's creatures (Nov 12, Rauel): the fire realm's
+## demons and dragons now; the sea's, the sky road's and heaven's later.
+## Loads its model, sizes it to `height`, and moves it:
+##   "circle": round a circle (`radius`, `speed` m/s), facing the way it
+##             goes, with an optional bob and bank (walkers, fliers);
+##   "still":  stays put, leaning forward `tilt` degrees (the bowing pair).
+## It plays `anim` on a loop, if the model has one. Far from the camera it
+## hides and stops, so a long road full of them costs little.
+
+@export var model: PackedScene
+@export var height := 8.0
+@export var mode := "circle"
+@export var anim := ""
+@export var anim_speed := 1.0
+@export var radius := 10.0
+@export var speed := 3.0
+@export var clockwise := false
+@export var bob := 0.0
+@export var bank := 0.0
+@export var tilt := 0.0
+@export var phase := 0.0
+## The model's own facing: 0 if it faces +z (most do).
+@export var face := 0.0
+@export var awake_range := 650.0
+
+var _body: Node3D
+var _anim: AnimationPlayer
+var _center := Vector3.ZERO
+var _t := 0.0
+var _awake := true
+var _check := 0.0
+
+
+func _ready() -> void:
+	_center = position
+	if model == null:
+		return
+	var holder := Node3D.new()
+	holder.name = "Body"
+	add_child(holder)
+	_body = holder
+	var inst := model.instantiate() as Node3D
+	holder.add_child(inst)
+	# Size it: its height to `height`, its feet at our origin.
+	var box := _aabb(inst, Transform3D.IDENTITY)
+	if box.size.y > 0.0001:
+		var s := height / box.size.y
+		inst.scale = Vector3.ONE * s
+		inst.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z) * s
+	inst.rotation.y = deg_to_rad(face)
+	holder.rotation.x = deg_to_rad(tilt)
+	_anim = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if _anim and anim != "":
+		var name := anim
+		if not _anim.has_animation(name):
+			for a in _anim.get_animation_list():
+				if a.ends_with(anim):
+					name = a
+		if _anim.has_animation(name):
+			_anim.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+			_anim.play(name, -1.0, anim_speed)
+			_anim.seek(fmod(phase * 3.7, maxf(_anim.current_animation_length, 0.01)), true)
+	for m in inst.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_place(0.0)
+
+
+func _aabb(n: Node, xf: Transform3D) -> AABB:
+	var t := xf * (n as Node3D).transform if n is Node3D else xf
+	var out := AABB()
+	var first := true
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+		out = t * (n as MeshInstance3D).get_aabb()
+		first = false
+	for c in n.get_children():
+		var b := _aabb(c, t)
+		if b.size == Vector3.ZERO:
+			continue
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
+func _process(delta: float) -> void:
+	_check -= delta
+	if _check <= 0.0:
+		_check = 0.5 + randf() * 0.2
+		var cam := get_viewport().get_camera_3d()
+		var awake := cam != null and cam.global_position.distance_to(global_position) < awake_range
+		if awake != _awake:
+			_awake = awake
+			visible = awake
+			if _anim:
+				_anim.active = awake
+	if not _awake:
+		return
+	_t += delta
+	_place(_t)
+
+
+func _place(t: float) -> void:
+	if mode != "circle" or radius <= 0.0:
+		return
+	var dir := -1.0 if clockwise else 1.0
+	var a := phase + dir * t * speed / radius
+	var p := _center + Vector3(cos(a), 0.0, sin(a)) * radius
+	if bob != 0.0:
+		p.y += bob * sin(t * 1.3 + phase * 2.0)
+	position = p
+	var tangent := Vector3(-sin(a), 0.0, cos(a)) * dir
+	rotation = Vector3(0.0, atan2(tangent.x, tangent.z), deg_to_rad(-bank) * dir)
