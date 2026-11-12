@@ -1189,6 +1189,9 @@ func _sky(g: Node) -> void:
 		for side in [-1.0, 1.0]:
 			if rng.randf() < 0.6:
 				var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * side * rng.randf_range(60.0, 160.0) + Vector3(0, rng.randf_range(-70, 30), 0)
+				# (Nov 12: none in front of the throne.)
+				if Vector2(q.x - _throne_spot().x, q.z - _throne_spot().z).length() < 170.0:
+					continue
 				for k in 3:
 					var r := rng.randf_range(12.0, 26.0)
 					puffs.append(Transform3D(Basis.from_scale(Vector3(r * 1.4, r * 0.7, r * 1.2)), q + Vector3(rng.randf_range(-20, 20), rng.randf_range(-5, 6), rng.randf_range(-20, 20))))
@@ -1316,13 +1319,22 @@ func _meadow_life(g: Node) -> void:
 			"clockwise": i % 2 == 0, "bob": 4.0, "bank": 20.0, "phase": rng.randf() * TAU}, gg)
 
 
+## Where the throne stands: on past the high view of the Earth, in line
+## with the road up from the gates, so it's ahead of you all the way up.
+func _throne_spot() -> Vector3:
+	var ev: Vector3 = _frame(_nd("earth_view"))[0]
+	var gp: Vector3 = _frame(_nd("summit", -70.0))[0]
+	var ahead := Vector3(ev.x - gp.x, 0.0, ev.z - gp.z).normalized()
+	return Vector3(ev.x, ev.y - 35.0, ev.z) + ahead * 290.0
+
+
 ## (Nov 12, Rauel) Heaven, above the clouds: the pearly gates opening as
 ## the cars arrive, rows of angels with trumpets along the road, a giant
 ## empty throne with winged angels round it, and a huge bright white orb the
 ## road runs straight through (Wadsworth's bright opening, ten times over).
 func _heaven(g: Node) -> void:
 	var gg := _group("Heaven", g)
-	var pearl := _mat(Color(0.96, 0.95, 0.92), 0.35, 0.0, 0.25)
+	var pearl := _mat(Color(0.96, 0.95, 0.92), 0.35, 0.0, 0.7)
 	var gold := _mat(Color(1.0, 0.8, 0.35), 0.25, 0.9, 0.35)
 	var puff := _mat(Color(1.0, 1.0, 1.0), 1.0, 0.0, 0.35)
 	# The gates, across the road as you come up out of the clouds.
@@ -1398,25 +1410,26 @@ func _heaven(g: Node) -> void:
 	mmi.material_override = pearl
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_own(mmi, gg)
-	# The throne: giant, golden and empty, on a bank of cloud inside the
-	# high loop, facing the road along the top.
-	var tc := Vector3(960.0, 520.0, 2060.0)
-	var tn: Node3D = _creature("Throne", "throne.glb", tc, {"mode": "still", "height": 150.0, "tint": Color(1.0, 0.82, 0.4), "glow": 0.45,
+	# The throne: giant, golden and empty, on a bank of cloud straight ahead
+	# at the end of the angels' road (the road turns away just before it),
+	# facing you all the way up.
+	var cruise: Vector3 = _frame(gd)[0]       # (what it faces: the gates)
+	var tc := _throne_spot()
+	var tn: Node3D = _creature("Throne", "throne.glb", tc, {"mode": "still", "height": 260.0, "tint": Color(1.0, 0.82, 0.4), "glow": 0.45,
 		"awake_range": 3000.0}, gg)
-	var cruise: Vector3 = _frame(_nd("cruise", 80.0))[0]
 	tn.rotation.y = atan2(cruise.x - tc.x, cruise.z - tc.z)
 	for k in 14:
 		var ang := TAU * float(k) / 14.0
-		var r := rng.randf_range(40.0, 75.0)
+		var r := rng.randf_range(60.0, 105.0)
 		var q := tc + Vector3(cos(ang) * r, rng.randf_range(-12.0, 2.0), sin(ang) * r)
-		_part(_sphere(1.0, 12), puff, Transform3D(Basis.from_scale(Vector3(rng.randf_range(30, 45), rng.randf_range(12, 18), rng.randf_range(30, 45))), q))
+		_part(_sphere(1.0, 12), puff, Transform3D(Basis.from_scale(Vector3(rng.randf_range(40, 60), rng.randf_range(14, 22), rng.randf_range(40, 60))), q))
 	_light("ThroneGlow", tc + Vector3(0, 70, 0) + (cruise - tc).normalized() * 60.0, Color(1.0, 0.9, 0.7), 4.0, 220.0, gg)
 	# Winged angels round it, standing guard on the clouds.
 	var faces := (cruise - tc).normalized()
 	var models := ["angel1.glb", "angel4.glb", "angel5.glb", "angel6.glb", "angel9.glb", "angel4.glb"]
 	for k in 6:
 		var ang := atan2(faces.z, faces.x) + deg_to_rad(-75.0 + 30.0 * float(k))
-		var at := tc + Vector3(cos(ang) * 85.0, 14.0, sin(ang) * 85.0)
+		var at := tc + Vector3(cos(ang) * 120.0, 18.0, sin(ang) * 120.0)
 		var an: Node3D = _creature("ThroneAngel%d" % k, models[k], at, {"mode": "still", "height": 34.0,
 			"tint": Color(0.97, 0.96, 0.93), "glow": 0.25, "awake_range": 3000.0}, gg)
 		an.rotation.y = atan2(cruise.x - at.x, cruise.z - at.z)
