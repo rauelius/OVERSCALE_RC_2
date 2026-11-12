@@ -812,8 +812,8 @@ func _demons(g: Node) -> void:
 			"radius": rng.randf_range(25.0, 60.0), "speed": rng.randf_range(10.0, 16.0), "clockwise": i % 2 == 1,
 			"bob": 3.0, "bank": 14.0, "phase": rng.randf() * TAU})
 	for i in 3:
-		var at := c + Vector3(rng.randf_range(-120.0, 120.0), LAVA_Y + rng.randf_range(75.0, 100.0), rng.randf_range(-90.0, 90.0))
-		mk.call("Dragon%d" % i, dragon, at, {"height": 9.0, "radius": rng.randf_range(80.0, 120.0), "speed": 24.0,
+		var at := c + Vector3(rng.randf_range(-120.0, 120.0), LAVA_Y + rng.randf_range(55.0, 80.0), rng.randf_range(-90.0, 90.0))
+		mk.call("Dragon%d" % i, dragon, at, {"height": 14.0, "lit": 3.0, "radius": rng.randf_range(80.0, 120.0), "speed": 24.0,
 			"clockwise": i == 1, "bob": 4.0, "bank": 22.0, "phase": float(i) * 2.1})
 	# The pair at the way out, on rock pillars either side of the road,
 	# bowing as you pass (nodding low, again and again).
