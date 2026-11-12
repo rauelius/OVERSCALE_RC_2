@@ -13,8 +13,8 @@ extends Node3D
 @export var start_height := 1500.0
 ## Where it's struck: this far beyond the estate (toward where it came
 ## from) and up, so it's in front of you, over the house, as you drive in.
-@export var burst_ahead := 350.0
-@export var burst_height := 180.0
+@export var burst_ahead := 260.0
+@export var burst_height := 105.0   # (under the cloud layer)
 @export var fall_time := 8.0
 @export var beam_at := 6.4
 @export var meteor_radius := 38.0
@@ -213,8 +213,8 @@ func _fire_beam() -> void:
 	if _beam:
 		return
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 3.0
-	cyl.bottom_radius = 1.6
+	cyl.top_radius = 7.0
+	cyl.bottom_radius = 3.0
 	cyl.height = 1.0
 	cyl.radial_segments = 16
 	cyl.cap_top = false
@@ -226,6 +226,20 @@ func _fire_beam() -> void:
 	_beam.material_override = _beam_mat
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
+	var outer := CylinderMesh.new()
+	outer.top_radius = 18.0
+	outer.bottom_radius = 8.0
+	outer.height = 1.0
+	outer.radial_segments = 16
+	outer.cap_top = false
+	outer.cap_bottom = false
+	var om := _glow(Color(0.75, 0.88, 1.0), 1.2, true)
+	om.set_shader_parameter("alpha", 0.45)
+	var glow := MeshInstance3D.new()
+	glow.mesh = outer
+	glow.material_override = om
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.add_child(glow)
 	_aim_beam()
 
 
@@ -239,7 +253,7 @@ func _aim_beam() -> void:
 		return
 	var up := v / len
 	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
-	var basis := Basis(side, up, side.cross(up)).scaled(Vector3(1.0, len, 1.0))
+	var basis := Basis(side, up, side.cross(up)) * Basis.from_scale(Vector3(1.0, len, 1.0))
 	_beam.global_transform = Transform3D(basis, a + v * 0.5)
 
 
