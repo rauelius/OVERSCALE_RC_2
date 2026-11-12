@@ -11,6 +11,12 @@ var ernesto: RCCar
 var failed := 0
 var log_next := 10.0
 var seen := false
+# (Nov 12) The heaven gates and the estate's meteor, seen during the race.
+var gates_open := false
+var meteor_started := false
+var meteor_boomed := false
+var gate: Node
+var met: Node
 
 
 func _ok(c: bool, what: String) -> void:
@@ -36,6 +42,9 @@ func _process(_d: float) -> bool:
 		# (Nov 10) The race is over: on to Ernesto's scenes, won or lost.
 		var won := not Finale.queue.is_empty() and str(Finale.queue[0].get("scene", "")) == "fin_win_01"
 		print("RACE OVER: %s" % ("the player won" if won else "Ernesto won"))
+		_ok(gates_open, "the pearly gates opened as the cars came")
+		print("meteor: started %s, shot down %s" % [meteor_started, meteor_boomed])
+		_ok(not meteor_started or meteor_boomed, "the meteor, once it comes, is shot down by Doctrine's beam")
 		_ok(Finale.story and not Finale.active, "the race hands over to Ernesto's scenes")
 		DirAccess.remove_absolute(Finale.SAVE)
 		print("FINALE_RACE_RESULT failed=%d" % failed)
@@ -67,6 +76,16 @@ func _process(_d: float) -> bool:
 			_ok(cap.radius > 1.5, "Doctrine is big: capsule radius %.2f" % cap.radius)
 			_ok(ernesto.engine_voice == "dodge", "Doctrine sounds like Rauel's Dodge")
 		return false
+	if gate == null:
+		gate = root.find_child("PearlyGates", true, false)
+		met = root.find_child("Meteor", true, false)
+	if gate and float(gate.get("_t")) >= 0.0:
+		gates_open = true
+	if met and met.get_script() != null:
+		if float(met.get("_t")) >= 0.0:
+			meteor_started = true
+		if bool(met.get("_boomed")):
+			meteor_boomed = true
 	var t: float = rm.race_time
 	if t > log_next:
 		log_next += 15.0
