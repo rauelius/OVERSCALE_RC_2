@@ -1336,6 +1336,8 @@ func _heaven(g: Node) -> void:
 	gate.set_script(load("res://scripts/story/finale_gate.gd"))
 	gate.set("gate_sound", load("res://assets/sfx/finale/gate_open.ogg"))
 	gate.set("fanfare", load("res://assets/sfx/finale/trumpets.ogg"))
+	gate.set("trigger", 130.0)
+	gate.set("open_time", 2.2)
 	# (Its x along the road, its z across it: the model's doors span z.)
 	gate.transform = Transform3D(Basis(fwd, Vector3.UP, fwd.cross(Vector3.UP)), (gf[0] as Vector3) + Vector3(0, -0.4, 0))
 	var gs := (W + 16.0) / 8.0          # the model is 8 wide
@@ -1389,15 +1391,10 @@ func _heaven(g: Node) -> void:
 			xfs.append(Transform3D(face.scaled(Vector3.ONE * ts), at))
 			_part(_sphere(1.0, 8), puff, Transform3D(Basis.from_scale(Vector3(6, 2.4, 6)), at + Vector3(0, -1.2, 0)))
 		d += 34.0
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = tm
-	mm.instance_count = xfs.size()
+	var whites: Array = []
 	for i in xfs.size():
-		mm.set_instance_transform(i, xfs[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "TrumpetAngels"
-	mmi.multimesh = mm
+		whites.append(Color.WHITE)
+	var mmi: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("TrumpetAngels", tm, xfs, whites)
 	mmi.material_override = pearl
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_own(mmi, gg)
