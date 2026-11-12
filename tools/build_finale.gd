@@ -1222,6 +1222,227 @@ func _sky(g: Node) -> void:
 	for side in [-1.0, 1.0]:
 		_edge_catch("SkyCatch%s" % ("L" if side < 0 else "R"), _nd("sky_ramp", 40.0), _nd("helix_low"), side, g, 18.0, 8.0, 14.0)
 	_sfx_loop("SkyWind", "res://assets/sfx/wind_rush_loop.wav", _frame(_nd("cruise"))[0] as Vector3, -4.0, 200.0, g)
+	_meadow_life(g)
+	_heaven(g)
+
+
+## Adds a Finale creature (scripts/story/finale_creature.gd).
+func _creature(nm: String, file: String, at: Vector3, props: Dictionary, g: Node) -> Node3D:
+	var n := Node3D.new()
+	n.name = nm
+	n.set_script(load("res://scripts/story/finale_creature.gd"))
+	n.set("model", load("res://assets/models/finale/" + file))
+	for k in props:
+		n.set(k, props[k])
+	n.position = at
+	_own(n, g)
+	return n
+
+
+## The first mesh in a model file (for the angels drawn many times over).
+func _model_mesh(file: String) -> Mesh:
+	var inst := (load("res://assets/models/finale/" + file) as PackedScene).instantiate()
+	var mi := inst.find_child("*", true, false) as MeshInstance3D
+	for c in inst.find_children("*", "MeshInstance3D", true, false):
+		mi = c
+		break
+	var m: Mesh = mi.mesh if mi else null
+	inst.free()
+	return m
+
+
+## (Nov 12, Rauel) After the sea: giant dinosaurs walking beside the road
+## through the beach meadow, and giant birds flying alongside the climb
+## into the sky.
+func _meadow_life(g: Node) -> void:
+	var gg := _group("MeadowLife", g)
+	var a := _nd("far_shore", -20.0)
+	var b := _nd("sky_ramp", 40.0)
+	# Somewhere beside this stretch, `near..far` metres off the road, on the
+	# ground and off the sea.
+	var spot := func(near: float, far: float, r: float) -> Vector3:
+		for t in 300:
+			var f := _frame(rng.randf_range(a, b))
+			var sd := -1.0 if rng.randf() < 0.5 else 1.0
+			var q: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * sd * rng.randf_range(near, far)
+			if SEA.grow(20.0).has_point(Vector2(q.x, q.z)):
+				continue
+			var ok := true
+			for k in 8:
+				var ang := TAU * float(k) / 8.0
+				var x := q.x + cos(ang) * r
+				var z := q.z + sin(ang) * r
+				if _road_clear(x, z) < near * 0.6 or SEA.grow(10.0).has_point(Vector2(x, z)):
+					ok = false
+					break
+			if ok:
+				return Vector3(q.x, _ground_at(q.x, q.z), q.z)
+		return Vector3.INF
+	var walkers := [
+		["TRex", "t_rex.glb", 2, 16.0, 20.0, "Walk", 5.0],
+		["Stegosaurus", "stegosaurus.glb", 2, 10.0, 12.0, "Walk", 3.5],
+		["Raptor", "velociraptor.glb", 4, 6.0, 7.0, "Run", 9.0],
+	]
+	for w in walkers:
+		for i in int(w[2]):
+			var r := rng.randf_range(14.0, 24.0)
+			var at: Vector3 = spot.call(30.0, 70.0, r)
+			if at == Vector3.INF:
+				continue
+			_creature("%s%d" % [w[0], i], str(w[1]), at, {"height": rng.randf_range(float(w[3]), float(w[4])), "anim": str(w[5]),
+				"radius": r, "speed": float(w[6]), "clockwise": i % 2 == 0, "phase": rng.randf() * TAU}, gg)
+	# Long-necks standing in the meadow, heads swaying, and an armoured one.
+	for i in 3:
+		var at: Vector3 = spot.call(45.0, 90.0, 12.0)
+		if at != Vector3.INF:
+			var dn: Node3D = _creature("Diplodocus%d" % i, "diplodocus.glb", at, {"mode": "still", "height": rng.randf_range(26.0, 34.0), "sway": 2.5, "phase": float(i)}, gg)
+			dn.rotation.y = rng.randf() * TAU
+	var al: Vector3 = spot.call(35.0, 60.0, 10.0)
+	if al != Vector3.INF:
+		var an: Node3D = _creature("Allosaurus", "allosaurus.glb", al, {"mode": "still", "height": 14.0, "sway": 2.0}, gg)
+		var rd: Vector3 = _frame(_nd("meadow"))[0]
+		an.rotation.y = atan2(rd.x - al.x, rd.z - al.z)
+	# Giant birds: macaws flying alongside the climb up into the clouds,
+	# and black birds wheeling over the meadow.
+	for i in 4:
+		var sd := -1.0 if i % 2 == 0 else 1.0
+		_creature("Macaw%d" % i, "parrot.glb", _frame(_nd("meadow"))[0], {"mode": "follow", "length": 9.0,
+			"d0": _nd("meadow"), "d1": _nd("clouds", -30.0), "lead": 28.0 + 10.0 * float(i), "side": sd * rng.randf_range(24.0, 34.0),
+			"rise": rng.randf_range(8.0, 18.0), "bob": 3.0, "phase": float(i) * 1.3}, gg)
+	for i in 6:
+		var f := _frame(rng.randf_range(a, b))
+		var at: Vector3 = (f[0] as Vector3) + Vector3(rng.randf_range(-60.0, 60.0), rng.randf_range(35.0, 70.0), rng.randf_range(-60.0, 60.0))
+		_creature("Bird%d" % i, "bird.glb", at, {"length": rng.randf_range(7.0, 10.0), "radius": rng.randf_range(40.0, 80.0), "speed": 14.0,
+			"clockwise": i % 2 == 0, "bob": 4.0, "bank": 20.0, "phase": rng.randf() * TAU}, gg)
+
+
+## (Nov 12, Rauel) Heaven, above the clouds: the pearly gates opening as
+## the cars arrive, rows of angels with trumpets along the road, a giant
+## empty throne with winged angels round it, and a huge bright white orb the
+## road runs straight through (Wadsworth's bright opening, ten times over).
+func _heaven(g: Node) -> void:
+	var gg := _group("Heaven", g)
+	var pearl := _mat(Color(0.96, 0.95, 0.92), 0.35, 0.0, 0.25)
+	var gold := _mat(Color(1.0, 0.8, 0.35), 0.25, 0.9, 0.35)
+	var puff := _mat(Color(1.0, 1.0, 1.0), 1.0, 0.0, 0.35)
+	# The gates, across the road as you come up out of the clouds.
+	var gd := _nd("summit", -70.0)
+	var gf := _frame(gd)
+	var fwd: Vector3 = gf[1]
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var gate := Node3D.new()
+	gate.name = "PearlyGates"
+	gate.set_script(load("res://scripts/story/finale_gate.gd"))
+	gate.set("gate_sound", load("res://assets/sfx/finale/gate_open.ogg"))
+	gate.set("fanfare", load("res://assets/sfx/finale/trumpets.ogg"))
+	# (Its x along the road, its z across it: the model's doors span z.)
+	gate.transform = Transform3D(Basis(fwd, Vector3.UP, fwd.cross(Vector3.UP)), (gf[0] as Vector3) + Vector3(0, -0.4, 0))
+	var gs := (W + 16.0) / 8.0          # the model is 8 wide
+	var posts := MeshInstance3D.new()
+	posts.name = "Posts"
+	posts.mesh = _model_mesh("gate_posts.glb")
+	posts.material_override = pearl
+	posts.scale = Vector3.ONE * gs
+	gate.add_child(posts)
+	for side in ["L", "R"]:
+		var hinge := Node3D.new()
+		hinge.name = "Door" + side
+		var hz := 3.8616 * gs
+		hinge.position = Vector3(0, 0, -hz if side == "L" else hz)
+		hinge.rotation.y = 0.0 if side == "L" else PI
+		var door := MeshInstance3D.new()
+		door.name = "Bars"
+		door.mesh = _model_mesh("gate_door.glb")
+		door.material_override = gold
+		door.scale = Vector3.ONE * gs
+		hinge.add_child(door)
+		gate.add_child(hinge)
+	_own(gate, gg)
+	_light("GateGlow", (gf[0] as Vector3) + Vector3(0, 14, 0), Color(1.0, 0.95, 0.8), 3.0, 70.0, gg)
+	# A winged angel on a cloud either side of the gates.
+	var gright := fwd.cross(Vector3.UP)
+	for k in 2:
+		var sd := -1.0 if k == 0 else 1.0
+		var at: Vector3 = (gf[0] as Vector3) + gright * sd * (W * 0.5 + 22.0) + Vector3(0, -2.0, 0)
+		var an: Node3D = _creature("GateAngel%d" % k, ["angel1.glb", "angel9.glb"][k], at, {"mode": "still", "height": 24.0,
+			"tint": Color(0.97, 0.96, 0.93), "glow": 0.25, "awake_range": 1200.0}, gg)
+		an.rotation.y = atan2(-fwd.x, -fwd.z)
+		_part(_sphere(1.0, 10), puff, Transform3D(Basis.from_scale(Vector3(14, 5, 12)), at + Vector3(0, -2.5, 0)))
+	# Rows of angels with trumpets, on little clouds both sides of the road,
+	# from the gates to the high view of the Earth.
+	var tm := _model_mesh("trumpet_angel.glb")
+	var th := 13.0
+	var ts := th / 12.8                  # (the model is 12.8 tall)
+	var xfs: Array[Transform3D] = []
+	var d := gd + 45.0
+	while d < _nd("earth_view", -30.0):
+		var f := _frame(d)
+		var fw: Vector3 = f[1]
+		fw.y = 0.0
+		fw = fw.normalized()
+		for sd in [-1.0, 1.0]:
+			var at: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * sd * (W * 0.5 + 9.0) + Vector3(0, -1.0, 0)
+			# Facing across the road, trumpets raised over it (the model's
+			# trumpet points along +z).
+			var face := Basis(Vector3.UP, atan2(-sd * (f[2] as Vector3).x, -sd * (f[2] as Vector3).z))
+			xfs.append(Transform3D(face.scaled(Vector3.ONE * ts), at))
+			_part(_sphere(1.0, 8), puff, Transform3D(Basis.from_scale(Vector3(6, 2.4, 6)), at + Vector3(0, -1.2, 0)))
+		d += 34.0
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = tm
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "TrumpetAngels"
+	mmi.multimesh = mm
+	mmi.material_override = pearl
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mmi, gg)
+	# The throne: giant, golden and empty, on a bank of cloud inside the
+	# high loop, facing the road along the top.
+	var tc := Vector3(960.0, 520.0, 2060.0)
+	var tn: Node3D = _creature("Throne", "throne.glb", tc, {"mode": "still", "height": 150.0, "tint": Color(1.0, 0.82, 0.4), "glow": 0.45,
+		"awake_range": 3000.0}, gg)
+	var cruise: Vector3 = _frame(_nd("cruise", 80.0))[0]
+	tn.rotation.y = atan2(cruise.x - tc.x, cruise.z - tc.z)
+	for k in 14:
+		var ang := TAU * float(k) / 14.0
+		var r := rng.randf_range(40.0, 75.0)
+		var q := tc + Vector3(cos(ang) * r, rng.randf_range(-12.0, 2.0), sin(ang) * r)
+		_part(_sphere(1.0, 12), puff, Transform3D(Basis.from_scale(Vector3(rng.randf_range(30, 45), rng.randf_range(12, 18), rng.randf_range(30, 45))), q))
+	_light("ThroneGlow", tc + Vector3(0, 70, 0) + (cruise - tc).normalized() * 60.0, Color(1.0, 0.9, 0.7), 4.0, 220.0, gg)
+	# Winged angels round it, standing guard on the clouds.
+	var faces := (cruise - tc).normalized()
+	var models := ["angel1.glb", "angel4.glb", "angel5.glb", "angel6.glb", "angel9.glb", "angel4.glb"]
+	for k in 6:
+		var ang := atan2(faces.z, faces.x) + deg_to_rad(-75.0 + 30.0 * float(k))
+		var at := tc + Vector3(cos(ang) * 85.0, 14.0, sin(ang) * 85.0)
+		var an: Node3D = _creature("ThroneAngel%d" % k, models[k], at, {"mode": "still", "height": 34.0,
+			"tint": Color(0.97, 0.96, 0.93), "glow": 0.25, "awake_range": 3000.0}, gg)
+		an.rotation.y = atan2(cruise.x - at.x, cruise.z - at.z)
+		_part(_sphere(1.0, 10), puff, Transform3D(Basis.from_scale(Vector3(18, 7, 16)), at + Vector3(0, -3.0, 0)))
+	# The orb: the road runs straight through it, and inside it everything
+	# but the road is white light.
+	var od := _nd("helix_top", -120.0)
+	var oc: Vector3 = _frame(od)[0]
+	var orb_r := 120.0
+	var om := StandardMaterial3D.new()
+	om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	om.albedo_color = Color(1.0, 1.0, 0.98, 0.94)
+	om.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	om.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_own(_mi("Orb", _sphere(orb_r, 32), om, Transform3D(Basis.IDENTITY, oc)), gg)
+	var halo := StandardMaterial3D.new()
+	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halo.albedo_color = Color(1.0, 0.98, 0.9, 0.22)
+	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	halo.cull_mode = BaseMaterial3D.CULL_FRONT
+	_own(_mi("OrbHalo", _sphere(orb_r * 1.25, 32), halo, Transform3D(Basis.IDENTITY, oc)), gg)
+	_light("OrbLight", oc, Color(1.0, 0.98, 0.92), 6.0, orb_r * 2.2, gg)
 
 
 ## Everything of Connecticut's (the ground, the sea, the scenery, and the
