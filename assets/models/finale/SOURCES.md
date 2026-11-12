@@ -18,6 +18,15 @@ The creatures are placed by `tools/build_finale.gd` and moved by
 | tentacle.glb | Tentacle (the kraken arms) | Bill Baran (Sirkut) | CC BY 3.0 (credited) | poly.pizza/m/9m1NMRwGKPy |
 | mermaid.glb | Mermaid (Sea Shells), a remix of darkside501st's Mermaid Ship's Figurehead; made a 12,000-triangle model from the STL, stood upright | Dnicolalde314 | CC BY (credited) | thingiverse.com/thing:4914804 |
 | atlantis.glb | Atlantis (Atlantis_fixed.glb) | Rauel (made by him) | his own | GLBs-Series-1.zip |
+| t_rex.glb, stegosaurus.glb, velociraptor.glb | T-Rex, Stegosaurus, Velociraptor (the meadow's walking dinosaurs) | Quaternius | CC0 | poly.pizza/m/UYtneO5FpF, eFcNbOlpvl, cnlGH2UcDd |
+| diplodocus.glb (+ its texture) | Diplodocus | Poly by Google | CC BY 3.0 (credited) | poly.pizza/m/12n6ICAVpYB |
+| allosaurus.glb | Armored Allosaurus | Hoai Nguyen | CC BY 3.0 (credited) | poly.pizza/m/5870A3Nrz8t |
+| parrot.glb | Parrot (the giant macaws by the sky road) | Poly by Google | CC BY 3.0 (credited) | poly.pizza/m/dpl7B31PqWX |
+| bird.glb | Bird (the black birds over the meadow) | Poly by Google | CC BY 3.0 (credited) | poly.pizza/m/8Ph79kHbt9s |
+| gate_posts.glb, gate_door.glb | Gate (split into its posts and one door; the other door is the same one turned round) | Poly by Google | CC BY 3.0 (credited) | poly.pizza/m/9LXddGLPnRF |
+| throne.glb | Fantasy Throne (Rauel's GLB of the STL) | bendansie | Public domain (CC0) | thingiverse.com/thing:3332572 |
+| angel1/4/5/6/9.glb | Angels (Rauel's GLBs of the STLs, slimmed to 14,000 triangles, printing bases cut off) | Simonciganda | CC BY (credited) | thingiverse.com/thing:3603280 |
+| trumpet_angel.glb | Moroni with Trumpet (made a 9,000-triangle model from the STL, stood upright) | XCIXdesignllc, a remix of JP1's thing:3265451 | CC BY (credited) | thingiverse.com/thing:4792173 |
 | red_dragon.glb | Red Dragon (the gliding dragons) | Tomek Zamojski | CC BY 3.0 (credited in the game's credits) | poly.pizza/m/5SgYrV6nhws |
 
 Also tried and not used (Nov 12): Dragon and Dragon Evolved by Quaternius,
