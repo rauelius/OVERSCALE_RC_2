@@ -9,15 +9,15 @@ extends Node3D
 @export var d_trigger := 0.0
 ## Where it comes from (a direction, flattened) and how far and high.
 @export var from_dir := Vector3(0.15, 0.0, 1.0)
-@export var start_dist := 2600.0
-@export var start_height := 1500.0
+@export var start_dist := 3000.0
+@export var start_height := 520.0
 ## Where it's struck: this far beyond the estate (toward where it came
 ## from) and up, so it's in front of you, over the house, as you drive in.
 @export var burst_ahead := 260.0
 @export var burst_height := 105.0   # (under the cloud layer)
 @export var fall_time := 8.0
 @export var beam_at := 6.4
-@export var meteor_radius := 38.0
+@export var meteor_radius := 75.0
 @export var blast: AudioStream
 @export var rumble: AudioStream
 

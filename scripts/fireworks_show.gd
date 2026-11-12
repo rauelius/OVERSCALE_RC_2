@@ -13,6 +13,9 @@ extends Node3D
 @export var radius := Vector2(90.0, 220.0)
 @export var height := Vector2(60.0, 120.0)
 @export var every := 0.32
+## (Nov 12) Bigger shells for daylight (the Finale's estate): the sparks and
+## how far they fly, times this.
+@export var spark_scale := 1.0
 
 const COLORS := [Color(1.0, 0.12, 0.08), Color(0.15, 0.4, 1.0), Color(1.0, 0.78, 0.08), Color(0.2, 1.0, 0.3),
 	Color(1.0, 0.2, 0.85), Color(1.0, 0.45, 0.05), Color(0.75, 0.82, 1.0)]
@@ -34,8 +37,8 @@ func _ready() -> void:
 		a.collision_mask = 1
 		a.body_entered.connect(_on_enter)
 	_spark_mesh = SphereMesh.new()
-	_spark_mesh.radius = 0.9
-	_spark_mesh.height = 1.8
+	_spark_mesh.radius = 0.9 * spark_scale
+	_spark_mesh.height = 1.8 * spark_scale
 	_spark_mesh.radial_segments = 6
 	_spark_mesh.rings = 3
 	_trail_mesh = _spark_mesh.duplicate()
@@ -127,12 +130,12 @@ func _burst(p: Vector3, col: Color) -> void:
 	b.amount = _rng.randi_range(90, 160)
 	b.lifetime = _rng.randf_range(1.6, 2.4)
 	b.local_coords = false
-	b.visibility_aabb = AABB(Vector3(-80, -80, -80), Vector3(160, 160, 160))
+	b.visibility_aabb = AABB(Vector3(-80, -80, -80) * spark_scale, Vector3(160, 160, 160) * spark_scale)
 	var pm := ParticleProcessMaterial.new()
 	pm.direction = Vector3.UP
 	pm.spread = 180.0
-	pm.initial_velocity_min = 22.0
-	pm.initial_velocity_max = 32.0
+	pm.initial_velocity_min = 22.0 * spark_scale
+	pm.initial_velocity_max = 32.0 * spark_scale
 	pm.damping_min = 6.0
 	pm.damping_max = 9.0
 	pm.gravity = Vector3(0, -4.0, 0)

@@ -1170,6 +1170,7 @@ func _estate_show(g: Node, p: Vector3) -> void:
 	fw.set("radius", Vector2(70.0, 200.0))
 	fw.set("height", Vector2(60.0, 140.0))
 	fw.set("every", 0.28)
+	fw.set("spark_scale", 2.6)
 	_own(fw, g)
 	var m := Node3D.new()
 	m.name = "Meteor"
