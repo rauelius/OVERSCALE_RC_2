@@ -763,6 +763,7 @@ func _sea(g: Node) -> void:
 ## (scripts/story/finale_creature.gd).
 func _demons(g: Node) -> void:
 	var demon: PackedScene = load("res://assets/models/finale/demon.glb")
+	var flyer: PackedScene = load("res://assets/models/finale/demon_flyer.glb")
 	var dragon: PackedScene = load("res://assets/models/finale/red_dragon.glb")
 	var basalt := _mat(Color(0.12, 0.08, 0.07), 0.9)
 	var glow := _mat(Color(0.95, 0.45, 0.1), 0.6, 0.0, 1.4)
@@ -796,7 +797,7 @@ func _demons(g: Node) -> void:
 	var c := Vector3(CAVERN.get_center().x, 0, CAVERN.get_center().y)
 	for i in 8:
 		var at := Vector3(rng.randf_range(CAVERN.position.x + 90, CAVERN.end.x - 90), LAVA_Y + rng.randf_range(55.0, 100.0), rng.randf_range(CAVERN.position.y + 90, CAVERN.end.y - 90))
-		mk.call("FlyingDemon%d" % i, demon, at, {"height": rng.randf_range(8.0, 11.0), "anim": "Jump_Idle",
+		mk.call("FlyingDemon%d" % i, flyer, at, {"height": rng.randf_range(6.0, 8.0), "anim": "Fast_Flying",
 			"radius": rng.randf_range(25.0, 60.0), "speed": rng.randf_range(10.0, 16.0), "clockwise": i % 2 == 1,
 			"bob": 3.0, "bank": 14.0, "phase": rng.randf() * TAU})
 	for i in 3:

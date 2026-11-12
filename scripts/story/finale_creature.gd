@@ -66,19 +66,89 @@ func _ready() -> void:
 	_place(0.0)
 
 
+## The model's box in its own space. A skinned mesh's own box isn't where
+## it's drawn (the skeleton places it), so its points are put through the
+## skeleton's rest pose. Worked out once per model.
+static var _boxes := {}
+
+
 func _aabb(n: Node, xf: Transform3D) -> AABB:
+	if n == null:
+		return AABB()
+	if xf == Transform3D.IDENTITY and model and _boxes.has(model.resource_path):
+		return _boxes[model.resource_path]
+	var box := _box(n, xf)
+	if xf == Transform3D.IDENTITY and model:
+		_boxes[model.resource_path] = box
+	return box
+
+
+func _box(n: Node, xf: Transform3D) -> AABB:
 	var t := xf * (n as Node3D).transform if n is Node3D else xf
 	var out := AABB()
 	var first := true
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
-		out = t * (n as MeshInstance3D).get_aabb()
-		first = false
+		var mi := n as MeshInstance3D
+		var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.skin else null
+		if sk:
+			out = _skinned(mi, sk, xf * _rel(n.get_parent(), sk))
+		else:
+			out = t * mi.get_aabb()
+		first = out.size == Vector3.ZERO
 	for c in n.get_children():
-		var b := _aabb(c, t)
+		var b := _box(c, t)
 		if b.size == Vector3.ZERO:
 			continue
 		out = b if first else out.merge(b)
 		first = false
+	return out
+
+
+## `to`'s transform relative to `from` (`to` at or below it).
+func _rel(from: Node, to: Node) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n := to
+	while n != null and n != from:
+		if n is Node3D:
+			t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t if n == from else Transform3D.IDENTITY
+
+
+## Where a skinned mesh's points are drawn in the rest pose (each point
+## follows the bone that holds it most; every few points is plenty).
+func _skinned(mi: MeshInstance3D, sk: Skeleton3D, sk_xf: Transform3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var skin := mi.skin
+	var binds: Array[Transform3D] = []
+	for i in skin.get_bind_count():
+		var b := skin.get_bind_bone(i)
+		if b < 0:
+			b = sk.find_bone(skin.get_bind_name(i))
+		binds.append(sk_xf * sk.get_bone_global_rest(maxi(b, 0)) * skin.get_bind_pose(i))
+	for s in mi.mesh.get_surface_count():
+		var a := mi.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var bones = a[Mesh.ARRAY_BONES]
+		var w = a[Mesh.ARRAY_WEIGHTS]
+		if bones == null or w == null or v.is_empty():
+			continue
+		var per: int = (bones as PackedInt32Array).size() / v.size()
+		for i in range(0, v.size(), 3):
+			var best := 0
+			for k in per:
+				if w[i * per + k] > w[i * per + best]:
+					best = k
+			var bi: int = bones[i * per + best]
+			if bi < 0 or bi >= binds.size():
+				continue
+			var p := binds[bi] * v[i]
+			if first:
+				out = AABB(p, Vector3.ZERO)
+				first = false
+			else:
+				out = out.expand(p)
 	return out
 
 
