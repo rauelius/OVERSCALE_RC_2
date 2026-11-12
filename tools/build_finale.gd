@@ -927,8 +927,8 @@ func _ocean_life(g: Node) -> void:
 	for i in 4:
 		var sd := -1.0 if i % 2 == 0 else 1.0
 		mk.call("Dolphin%d" % i, "dolphin.glb", _frame(_nd("tube_in", 10.0))[0], {"mode": "follow", "length": 13.0, "anim": "Swim",
-			"d0": _nd("tube_in", 10.0), "d1": _nd("reef"), "lead": 10.0 + 9.0 * float(i), "side": sd * (rad + rng.randf_range(6.0, 11.0)),
-			"rise": rng.randf_range(2.0, 9.0), "bob": 2.5, "phase": float(i) * 1.7})
+			"d0": _nd("tube_in", 10.0), "d1": _nd("reef"), "lead": 24.0 + 7.0 * float(i), "side": sd * (rad + rng.randf_range(4.0, 7.0)),
+			"rise": rng.randf_range(0.0, 6.0), "bob": 2.5, "phase": float(i) * 1.7})
 
 
 ## (Nov 12, Rauel) The fire realm's demons: walking round their rock islands
