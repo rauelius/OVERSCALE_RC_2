@@ -789,10 +789,12 @@ func _demons(g: Node) -> void:
 		if clear < 34.0 or clear > 100.0:
 			continue
 		var r := rng.randf_range(8.0, 12.0)
-		var top := LAVA_Y + 1.5
-		_part(_cyl(1.0, 1.0, 0.85, 10), basalt, Transform3D(Basis.from_scale(Vector3(r + 6.0, 6.0, r + 6.0)), Vector3(x, top - 3.0, z)))
+		# (A rock stack up to about the road's height, so they're seen over
+		# the kerbs.)
+		var top := LAVA_Y + rng.randf_range(19.0, 24.0)
+		_part(_cyl(0.8, 1.0, 0.85, 10), basalt, Transform3D(Basis.from_scale(Vector3(r + 4.0, top - LAVA_Y + 3.0, r + 4.0)), Vector3(x, (top + LAVA_Y - 3.0) * 0.5, z)))
 		_part(_cyl(1.0, 1.0, 1.0, 10), glow, Transform3D(Basis.from_scale(Vector3(r + 7.0, 0.6, r + 7.0)), Vector3(x, LAVA_Y + 0.3, z)))
-		mk.call("Demon%d" % placed, demon, Vector3(x, top, z), {"height": rng.randf_range(12.0, 15.0), "anim": "Walk", "lit": 2.0,
+		mk.call("Demon%d" % placed, demon, Vector3(x, top, z), {"height": rng.randf_range(13.0, 16.0), "anim": "Walk", "lit": 3.0,
 			"radius": r, "speed": rng.randf_range(2.5, 4.0), "clockwise": placed % 2 == 0, "phase": rng.randf() * TAU})
 		placed += 1
 	# Fliers: demons on their wings, and red dragons, circling under the roof.
