@@ -265,6 +265,7 @@ func _features() -> void:
 	_sea(_group("Sea", _root))
 	_estate(_group("Estate", _root))
 	_sky(_group("Sky", _root))
+	_weather(_root)
 	_finish_banner(g)
 	_flush_parts(g)
 
@@ -655,7 +656,11 @@ func _sea(g: Node) -> void:
 	var surf := _mat(Color(0.12, 0.38, 0.55, 0.78), 0.05, 0.1)
 	surf.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	surf.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_own(_mi("SeaSurface", _box(Vector3(SEA.size.x + 4000.0, 0.2, SEA.size.y + 400.0)), surf, Transform3D(Basis.IDENTITY, Vector3(c.x + 2000.0, 0.0, c.z - 100.0))), g)
+	# (Nov 11, Rauel: still a glitch going under, and a flash coming out)
+	# The camera rode the tube through the water's surface: the surface now
+	# has a gap where the tube passes through it, so it's only ever seen
+	# from inside the glass.
+	_own(_sea_surface(surf, Rect2(SEA.position.x, c.z - 100.0 - (SEA.size.y + 400.0) * 0.5, SEA.size.x + 4000.0, SEA.size.y + 400.0)), g)
 	# (Nov 10, Rauel: "polygon mess" going under: the water was a big see-
 	# through box the camera passed into. The blue now comes from the fog
 	# while you're down there, SeaDim below.)
@@ -666,8 +671,9 @@ func _sea(g: Node) -> void:
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var steel := _mat(Color(0.55, 0.6, 0.65), 0.35, 0.8)
-	var t0 := _nd("tube_in", -40.0)
-	var t1 := _nd("tube_out", 40.0)
+	# (Nov 11, Rauel) The tube starts out on dry land, then goes under.
+	var t0 := _nd("shore", -90.0)
+	var t1 := _nd("far_shore", 30.0)
 	var rad := W * 0.5 + 3.0
 	var d := t0
 	var k := 0
@@ -742,10 +748,88 @@ func _sea(g: Node) -> void:
 	dz.set("sun", 0.35)
 	dz.set("tint", Color(0.03, 0.2, 0.33, 1.0))
 	dz.set("tint_density", 0.016)
+	dz.set("fade", 1.2)   # (Nov 11: a gentle change, no flash, going in and out)
 	dz.position = Vector3(c.x, SEABED_Y * 0.5 - 4.0, c.z)
 	_own(dz, g)
 	_sfx_loop("Underwater", "res://assets/sfx/underwater_loop.wav", _frame(_nd("deep"))[0] as Vector3, 0.0, 120.0, g)
 
+
+
+## The sea's surface, flat at y 0, with a gap round the tube where it goes
+## down through it and comes back up (route points within a tube's reach
+## of the surface): 40 m squares, cut into 4 m ones near the gap.
+func _sea_surface(mat: Material, area: Rect2) -> MeshInstance3D:
+	var rad := W * 0.5 + 3.0
+	var pts: Array[Vector2] = []
+	var d := _nd("shore", -120.0)
+	while d < _nd("far_shore", 60.0):
+		var p: Vector3 = _frame(d)[0]
+		if p.y > -rad * 1.6 and p.y < rad * 0.7:
+			pts.append(Vector2(p.x, p.z))
+		d += 3.0
+	var clear := rad + 1.5
+	var near := func(x: float, z: float, r: float) -> bool:
+		for q in pts:
+			if absf(q.x - x) < r and absf(q.y - z) < r and q.distance_to(Vector2(x, z)) < r:
+				return true
+		return false
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var quad := func(x0: float, z0: float, s: float) -> void:
+		var a := Vector3(x0, 0, z0)
+		var b := Vector3(x0 + s, 0, z0)
+		var cc := Vector3(x0 + s, 0, z0 + s)
+		var dd := Vector3(x0, 0, z0 + s)
+		for v in [a, b, cc, a, cc, dd]:
+			st.add_vertex(v)
+	var big := 40.0
+	var x := area.position.x
+	while x < area.end.x:
+		var z := area.position.y
+		while z < area.end.y:
+			if not near.call(x + big * 0.5, z + big * 0.5, clear + big):
+				quad.call(x, z, big)
+			else:
+				var sx := 0.0
+				while sx < big:
+					var sz := 0.0
+					while sz < big:
+						if not near.call(x + sx + 2.0, z + sz + 2.0, clear):
+							quad.call(x + sx, z + sz, 4.0)
+						sz += 4.0
+					sx += 4.0
+			z += big
+		x += big
+	var mi := MeshInstance3D.new()
+	mi.name = "SeaSurface"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## (Nov 11, Rauel) The weather and time of day: dawn, the sun sliding away,
+## a stormy night by the fire realm, and a bright day after the sea
+## (scripts/story/finale_weather.gd, the sky in shaders/finale_sky.gdshader).
+func _weather(g: Node) -> void:
+	var we := _root.find_child("WorldEnvironment", true, false) as WorldEnvironment
+	if we and we.environment.sky and we.environment.sky.sky_material is ShaderMaterial:
+		(we.environment.sky.sky_material as ShaderMaterial).shader = load("res://shaders/finale_sky.gdshader")
+	var w := Node.new()
+	w.name = "Weather"
+	w.set_script(load("res://scripts/story/finale_weather.gd"))
+	w.set("d_slide", _nd("farm1", -60.0))
+	w.set("d_dusk", _nd("hill1", 60.0))
+	w.set("d_rain", _nd("village"))
+	w.set("d_night", _nd("orchard"))
+	w.set("d_under", _nd("dive", -40.0))
+	w.set("d_surface", _nd("surface", -60.0))
+	w.set("d_tube", _nd("shore", -90.0))
+	w.set("d_clear", _nd("deep"))
+	w.set("d_tube_end", _nd("far_shore", 30.0))
+	w.set("d_sky", _nd("sky_ramp"))
+	_own(w, g)
 
 
 # ---------------------------------------------------------------- G: El Viento Estate

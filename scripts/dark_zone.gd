@@ -22,6 +22,7 @@ extends Area3D
 ## clouds, which sit next to the sky's own RealmZone).
 @export var recapture := true
 var _base_density := 0.0
+var _base_sky_affect := 0.0
 var _beam: SpotLight3D
 var _beam_base := 0.0
 
@@ -58,6 +59,7 @@ func _ready() -> void:
 		_base_fog = _env.fog_light_color
 		_base_sky_contrib = _env.ambient_light_sky_contribution
 		_base_density = _env.fog_density
+		_base_sky_affect = _env.fog_sky_affect
 	_sun = root.find_child("Sun", true, false) as DirectionalLight3D
 	if _sun:
 		_base_sun = _sun.light_energy
@@ -70,8 +72,24 @@ func _capture_base() -> void:
 		_base_bg = _env.background_energy_multiplier
 		_base_fog = _env.fog_light_color
 		_base_sky_contrib = _env.ambient_light_sky_contribution
+		_base_sky_affect = _env.fog_sky_affect
 	if _sun:
 		_base_sun = _sun.light_energy
+
+
+## (Nov 11, the Finale's weather) Everything outside changed (day to a
+## stormy night, then a clear day): come back up to these instead.
+func rebase_env(ambient_energy: float, sun_energy: float, fog_color: Color, fog_density: float, sky_affect: float) -> void:
+	_base_ambient = ambient_energy
+	_base_sun = sun_energy
+	_base_fog = fog_color
+	_base_density = fog_density
+	_base_sky_affect = sky_affect
+
+
+## The zone darkening things right now, if any.
+static func active_zone() -> DarkZone:
+	return _active
 
 
 ## The light outside changed while we're holding it down (SkyCycle: a new
@@ -117,6 +135,9 @@ func _process(delta: float) -> void:
 		elif tint.a > 0.0:
 			_env.fog_light_color = _base_fog.lerp(Color(tint.r, tint.g, tint.b), _amount)
 			_env.fog_density = lerpf(_base_density, tint_density, _amount)
+			# (Nov 11) The sky goes the fog's colour too: from under the sea
+			# no daylight shows through the water's surface.
+			_env.fog_sky_affect = lerpf(_base_sky_affect, 1.0, _amount)
 	if _sun:
 		_sun.light_energy = lerpf(_base_sun, sun, _amount)
 	if _amount <= 0.0 and _active == self:
@@ -133,5 +154,6 @@ func _exit_tree() -> void:
 		elif tint.a > 0.0:
 			_env.fog_light_color = _base_fog
 			_env.fog_density = _base_density
+			_env.fog_sky_affect = _base_sky_affect
 	if _sun:
 		_sun.light_energy = _base_sun
