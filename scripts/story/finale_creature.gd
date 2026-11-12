@@ -258,6 +258,7 @@ func _follow(delta: float) -> void:
 	var fwd := -xf.basis.z
 	var right := xf.basis.x
 	var target := xf.origin + right * side + Vector3.UP * (rise + away * 0.6 + bob * sin(_t * 1.6 + phase))
+	var climb := 0.0
 	if not _started:
 		_started = true
 		global_position = target
@@ -265,8 +266,10 @@ func _follow(delta: float) -> void:
 		var was := global_position
 		global_position = was.lerp(target, 1.0 - exp(-2.5 * delta))
 		var v := global_position - was
-		if v.length() > 0.01:
-			fwd = v.normalized()
-	global_rotation = Vector3(-asin(clampf(fwd.y, -1.0, 1.0)) * 0.6, atan2(fwd.x, fwd.z), 0.0)
+		if v.length() > 0.001:
+			climb = clampf(v.y / v.length(), -0.4, 0.4)
+	# Facing along the road, nose a little up or down as it rises and dives.
+	var h := Vector2(fwd.x, fwd.z).normalized()
+	global_rotation = Vector3(-asin(clampf(fwd.y * 0.5 + climb, -0.5, 0.5)), atan2(h.x, h.y), 0.0)
 	if away > 120.0:
 		visible = false
