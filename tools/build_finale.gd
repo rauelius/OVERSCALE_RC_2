@@ -1139,6 +1139,46 @@ func _estate(g: Node) -> void:
 			continue
 		var gy := _ground_at(x, z)
 		_part(hedge, hm, Transform3D(Basis(Vector3.UP, rng.randf() * PI).scaled(Vector3(rng.randf_range(6, 14), 2.2, 1.6)), Vector3(x, gy + 1.1, z)))
+	_estate_show(g, p)
+
+
+## (Nov 12, Rauel) The celebration at the estate: flying saucers circling
+## the house with flashing lights, fireworks over it as you come down the
+## spiral, and the meteor shot down by a beam from Doctrine
+## (scripts/story/finale_ufos.gd, fireworks_show.gd, finale_meteor.gd).
+func _estate_show(g: Node, p: Vector3) -> void:
+	var ufos := Node3D.new()
+	ufos.name = "Saucers"
+	ufos.set_script(load("res://scripts/story/finale_ufos.gd"))
+	ufos.position = p
+	_own(ufos, g)
+	var a := Area3D.new()
+	a.name = "FireworksTrigger"
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(HELIX_R * 2.0 + 120.0, 160.0, HELIX_R * 2.0 + 300.0)
+	cs.shape = box
+	a.add_child(cs)
+	a.position = Vector3(HELIX.x, 70.0, HELIX.y + 120.0)
+	_own(a, g)
+	var fw := Node3D.new()
+	fw.name = "Fireworks"
+	fw.set_script(load("res://scripts/fireworks_show.gd"))
+	fw.set("trigger", NodePath("../FireworksTrigger"))
+	fw.set("start_lap", 0)
+	fw.set("center", p)
+	fw.set("radius", Vector2(70.0, 200.0))
+	fw.set("height", Vector2(60.0, 140.0))
+	fw.set("every", 0.28)
+	_own(fw, g)
+	var m := Node3D.new()
+	m.name = "Meteor"
+	m.set_script(load("res://scripts/story/finale_meteor.gd"))
+	m.set("d_trigger", _nd("estate", -320.0))
+	m.set("blast", load("res://assets/sfx/finale/nuclear_blast.ogg"))
+	m.set("rumble", load("res://assets/sfx/finale/thunder_roll.ogg"))
+	m.position = p
+	_own(m, g)
 
 
 # ---------------------------------------------------------------- F: the sky

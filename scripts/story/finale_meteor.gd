@@ -1,0 +1,279 @@
+extends Node3D
+## (Nov 12, Rauel) The Finale's last surprise: as you come down to El
+## Viento Estate a giant burning meteor streaks out of the sky toward it,
+## and a bright white beam from Doctrine (Ernesto's car) blows it to pieces:
+## a blinding flash and Rauel's nuclear blast.
+## Starts when the player passes route distance `d_trigger`. This node sits
+## at the estate (where the meteor is headed).
+
+@export var d_trigger := 0.0
+## Where it comes from (a direction, flattened) and how far and high.
+@export var from_dir := Vector3(0.15, 0.0, 1.0)
+@export var start_dist := 2600.0
+@export var start_height := 1500.0
+## Where it's struck: this far beyond the estate (toward where it came
+## from) and up, so it's in front of you, over the house, as you drive in.
+@export var burst_ahead := 350.0
+@export var burst_height := 180.0
+@export var fall_time := 8.0
+@export var beam_at := 6.4
+@export var meteor_radius := 38.0
+@export var blast: AudioStream
+@export var rumble: AudioStream
+
+var _t := -1.0
+var _done := false
+var _check := 0.0
+var _meteor: Node3D
+var _trail: GPUParticles3D
+var _from := Vector3.ZERO
+var _to := Vector3.ZERO
+var _beam: MeshInstance3D
+var _beam_mat: ShaderMaterial
+var _flash: MeshInstance3D
+var _flash_mat: ShaderMaterial
+var _screen: ColorRect
+var _boomed := false
+
+
+func _process(delta: float) -> void:
+	if _done:
+		return
+	if _t < 0.0:
+		_check -= delta
+		if _check > 0.0:
+			return
+		_check = 0.1
+		var rm := get_tree().get_first_node_in_group("race_manager")
+		if rm == null:
+			return
+		var car = rm.get("car")
+		var route = rm.get("main_route")
+		if car == null or route == null or not is_instance_valid(car):
+			return
+		var d: float = (route as Path3D).curve.get_closest_offset((route as Path3D).to_local((car as Node3D).global_position))
+		if d >= d_trigger or OS.get_environment("METEOR") == "1":
+			_start()
+		return
+	_t += delta
+	var k := clampf(_t / fall_time, 0.0, 1.0)
+	if _meteor and not _boomed:
+		_meteor.global_position = _from.lerp(_to, k)
+		_meteor.rotate_x(delta * 0.6)
+		_meteor.rotate_z(delta * 0.4)
+		_trail.global_position = _meteor.global_position
+	if _t >= beam_at and not _boomed:
+		_fire_beam()
+	if _beam and _beam.visible:
+		_aim_beam()
+		var bt := _t - beam_at
+		_beam_mat.set_shader_parameter("energy", 6.0 * clampf(1.0 - (bt - 0.5) / 0.6, 0.0, 1.0))
+		if bt > 1.1:
+			_beam.visible = false
+	if _t >= beam_at + 0.35 and not _boomed:
+		_boom()
+	if _boomed:
+		var ft := _t - beam_at - 0.35
+		var s := 20.0 + ft * 260.0
+		_flash.scale = Vector3.ONE * s
+		_flash_mat.set_shader_parameter("energy", 8.0 * clampf(1.0 - ft / 2.2, 0.0, 1.0))
+		if _screen:
+			_screen.color.a = clampf(0.9 - ft / 1.6, 0.0, 0.9)
+		if ft > 2.4:
+			_flash.visible = false
+			if _screen:
+				_screen.get_parent().queue_free()
+				_screen = null
+			_done = true
+
+
+func _glow(c: Color, energy: float, additive := false) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled, depth_draw_never%s;
+uniform vec3 col : source_color = vec3(1.0);
+uniform float energy = 1.0;
+uniform float alpha = 1.0;
+void fragment() {
+	float facing = abs(dot(normalize(NORMAL), normalize(VIEW)));
+	ALBEDO = col * energy;
+	ALPHA = alpha * clamp(energy, 0.0, 1.0) * mix(0.35, 1.0, facing);
+}
+""" % (", blend_add" if additive else "")
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter("energy", energy)
+	return m
+
+
+func _start() -> void:
+	_t = float(OS.get_environment("METEOR_SKIP")) if OS.get_environment("METEOR_SKIP") != "" else 0.0
+	var dir := Vector3(from_dir.x, 0.0, from_dir.z).normalized()
+	_to = global_position + dir * burst_ahead + Vector3.UP * burst_height
+	_from = global_position + dir * start_dist + Vector3.UP * start_height
+	# The meteor: a big dark rock, burning orange, in a fiery glow.
+	_meteor = Node3D.new()
+	_meteor.name = "Meteor"
+	add_child(_meteor)
+	var rock := SphereMesh.new()
+	rock.radius = meteor_radius
+	rock.height = meteor_radius * 1.7
+	rock.radial_segments = 9
+	rock.rings = 6
+	var rm := StandardMaterial3D.new()
+	rm.albedo_color = Color(0.22, 0.16, 0.12)
+	rm.roughness = 1.0
+	rm.emission_enabled = true
+	rm.emission = Color(1.0, 0.35, 0.05)
+	rm.emission_energy_multiplier = 1.4
+	var mi := MeshInstance3D.new()
+	mi.mesh = rock
+	mi.material_override = rm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_meteor.add_child(mi)
+	var halo := SphereMesh.new()
+	halo.radius = meteor_radius * 1.45
+	halo.height = meteor_radius * 2.9
+	var hm := MeshInstance3D.new()
+	hm.mesh = halo
+	var hmat := _glow(Color(1.0, 0.45, 0.1), 1.6, true)
+	hmat.set_shader_parameter("alpha", 0.5)
+	hm.material_override = hmat
+	_meteor.add_child(hm)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.5, 0.2)
+	l.light_energy = 6.0
+	l.omni_range = 400.0
+	_meteor.add_child(l)
+	# Its fiery trail.
+	_trail = GPUParticles3D.new()
+	_trail.amount = 260
+	_trail.lifetime = 2.6
+	_trail.local_coords = false
+	_trail.visibility_aabb = AABB(Vector3(-3000, -2000, -3000), Vector3(6000, 4000, 6000))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = meteor_radius * 0.8
+	pm.gravity = Vector3.ZERO
+	pm.initial_velocity_min = 2.0
+	pm.initial_velocity_max = 8.0
+	pm.scale_min = 0.7
+	pm.scale_max = 1.3
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(1, 2.4))
+	var ct := CurveTexture.new()
+	ct.curve = curve
+	pm.scale_curve = ct
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 0.85, 0.4, 1.0))
+	grad.set_color(1, Color(0.25, 0.1, 0.05, 0.0))
+	grad.add_point(0.3, Color(1.0, 0.4, 0.05, 0.9))
+	var gt := GradientTexture1D.new()
+	gt.gradient = grad
+	pm.color_ramp = gt
+	_trail.process_material = pm
+	var puff := SphereMesh.new()
+	puff.radius = meteor_radius * 0.6
+	puff.height = meteor_radius * 1.2
+	puff.radial_segments = 8
+	puff.rings = 4
+	var pmat := StandardMaterial3D.new()
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pmat.vertex_color_use_as_albedo = true
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	puff.material = pmat
+	_trail.draw_pass_1 = puff
+	add_child(_trail)
+	_trail.global_position = _from
+	_trail.emitting = true
+	_meteor.global_position = _from
+	if rumble:
+		var r := AudioStreamPlayer.new()
+		r.stream = rumble
+		r.bus = "SFX"
+		r.volume_db = -3.0
+		add_child(r)
+		r.play()
+
+
+## Doctrine: the one car that isn't the player's.
+func _doctrine() -> Node3D:
+	var rm := get_tree().get_first_node_in_group("race_manager")
+	var mine = rm.get("car") if rm else null
+	for c in get_tree().get_nodes_in_group("cars"):
+		if c != mine:
+			return c as Node3D
+	return null
+
+
+func _fire_beam() -> void:
+	if _beam:
+		return
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 3.0
+	cyl.bottom_radius = 1.6
+	cyl.height = 1.0
+	cyl.radial_segments = 16
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	_beam_mat = _glow(Color(1.0, 1.0, 1.0), 6.0)
+	_beam = MeshInstance3D.new()
+	_beam.name = "Beam"
+	_beam.mesh = cyl
+	_beam.material_override = _beam_mat
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_beam)
+	_aim_beam()
+
+
+func _aim_beam() -> void:
+	var doc := _doctrine()
+	var a := (doc.global_position if doc else global_position) + Vector3.UP * 3.0
+	var b := _meteor.global_position if _meteor else _to
+	var v := b - a
+	var len := v.length()
+	if len < 1.0:
+		return
+	var up := v / len
+	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var basis := Basis(side, up, side.cross(up)).scaled(Vector3(1.0, len, 1.0))
+	_beam.global_transform = Transform3D(basis, a + v * 0.5)
+
+
+func _boom() -> void:
+	_boomed = true
+	var at := _meteor.global_position
+	_meteor.queue_free()
+	_meteor = null
+	_trail.emitting = false
+	# A white flash swelling out where it was, and the screen whited out.
+	var sp := SphereMesh.new()
+	sp.radius = 1.0
+	sp.height = 2.0
+	_flash_mat = _glow(Color(1.0, 0.98, 0.92), 8.0, true)
+	_flash = MeshInstance3D.new()
+	_flash.mesh = sp
+	_flash.material_override = _flash_mat
+	add_child(_flash)
+	_flash.global_position = at
+	var cl := CanvasLayer.new()
+	cl.layer = 60
+	_screen = ColorRect.new()
+	_screen.color = Color(1.0, 1.0, 0.97, 0.9)
+	_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(_screen)
+	add_child(cl)
+	if blast:
+		var s := AudioStreamPlayer.new()
+		s.stream = blast
+		s.bus = "SFX"
+		s.volume_db = 2.0
+		add_child(s)
+		s.play()
+	for cam in get_tree().get_nodes_in_group("chase_camera"):
+		if cam.has_method("shake"):
+			cam.call("shake", 1.0)
