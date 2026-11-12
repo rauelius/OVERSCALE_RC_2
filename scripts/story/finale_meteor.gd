@@ -12,12 +12,12 @@ extends Node3D
 @export var d_trigger := 0.0
 ## It crosses the road this far ahead of the player and this high, so it
 ## roars over the cars as they come to that spot, on its way to the house.
-@export var via_ahead := 220.0
-@export var via_above := 40.0
+@export var via_ahead := 110.0
+@export var via_above := 45.0
 @export var via_xz := Vector2.ZERO   # (no longer used)
 ## How far behind that it comes from, and how fast (m/s).
-@export var lead_in := 450.0
-@export var speed := 120.0
+@export var lead_in := 320.0
+@export var speed := 140.0
 ## Where it's struck: this far above the estate.
 @export var burst_height := 200.0
 ## The beam fires this long before it would reach the house.
@@ -121,9 +121,11 @@ func _start() -> void:
 	_to = global_position + Vector3.UP * burst_height
 	var q := global_position + Vector3.UP * 500.0
 	if car and route and is_instance_valid(car):
-		var c: Curve3D = (route as Path3D).curve
-		var d := c.get_closest_offset((route as Path3D).to_local((car as Node3D).global_position))
-		q = (route as Path3D).to_global(c.sample_baked(minf(d + via_ahead, c.get_baked_length()))) + Vector3.UP * via_above
+		# (Straight ahead of the car, where the camera looks: the spiral
+		# turns, so a point further along the road is off to the side.)
+		var fwd := -(car as Node3D).global_basis.z
+		fwd.y = 0.0
+		q = (car as Node3D).global_position + fwd.normalized() * via_ahead + Vector3.UP * via_above
 	var dir := (_to - q).normalized()
 	_from = q - dir * lead_in
 	fall_time = _from.distance_to(_to) / speed

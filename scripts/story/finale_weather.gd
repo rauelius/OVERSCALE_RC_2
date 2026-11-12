@@ -182,7 +182,7 @@ func _process(delta: float) -> void:
 	var me := deg_to_rad(moon_el)
 	var moon_world := Vector3(mh.x * cos(me), sin(me), mh.z * cos(me))
 	# (Nov 12: the dusk sun sinks low.)
-	var day_rot := Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0).lerp(Vector3(deg_to_rad(-3.0), deg_to_rad(110.0), 0.0), eve)
+	var day_rot := Vector3(deg_to_rad(-62.0), deg_to_rad(150.0), 0.0).lerp(Vector3(deg_to_rad(-10.0), deg_to_rad(110.0), 0.0), eve)
 	var sun_world := Basis.from_euler(day_rot) * Vector3.BACK
 	# The light: the sun slides away with the sky and goes; the moon gives a
 	# little cold light; the clear day is high and bright.
@@ -199,8 +199,8 @@ func _process(delta: float) -> void:
 		aff = lerpf(aff, 0.15, clear)
 	if eve > 0.0:
 		# (Nov 12, Rauel: "should be darker": late dusk, nearly night.)
-		amb = lerpf(amb, 0.16, eve)
-		sun_e = lerpf(sun_e, 0.35, eve)
+		amb = lerpf(amb, 0.24, eve)
+		sun_e = lerpf(sun_e, 0.6, eve)
 		fog = fog.lerp(Color(0.3, 0.2, 0.28), eve)
 		dens = lerpf(dens, 0.0015, eve)
 		aff = lerpf(aff, 0.3, eve)
