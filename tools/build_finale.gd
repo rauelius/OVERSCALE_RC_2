@@ -654,6 +654,7 @@ func _coast(g: Node) -> void:
 # ---------------------------------------------------------------- D: the sea
 func _sea(g: Node) -> void:
 	var c := Vector3(SEA.get_center().x, 0, SEA.get_center().y)
+	_atlantis = _atlantis_spot()
 	# The sea's surface and the water itself (seen from the tube, everything
 	# out there is blue).
 	var surf := _mat(Color(0.12, 0.38, 0.55, 0.78), 0.05, 0.1)
@@ -706,7 +707,7 @@ func _sea(g: Node) -> void:
 	for i in 500:
 		var x := rng.randf_range(SEA.position.x + 60, SEA.end.x - 10)
 		var z := rng.randf_range(SEA.position.y + 10, SEA.end.y - 60)
-		if _road_clear(x, z) < 6.0:
+		if _road_clear(x, z) < 6.0 or Vector2(x - _atlantis.x, z - _atlantis.z).length() < ATLANTIS_R + 4.0:
 			continue
 		if i % 3 == 0:
 			var hgt := rng.randf_range(8.0, 26.0)
@@ -750,11 +751,184 @@ func _sea(g: Node) -> void:
 	dz.set("ambient", 0.45)
 	dz.set("sun", 0.35)
 	dz.set("tint", Color(0.03, 0.2, 0.33, 1.0))
-	dz.set("tint_density", 0.016)
+	dz.set("tint_density", 0.011)   # (Nov 12: clearer, to see the creatures)
 	dz.set("fade", 1.2)   # (Nov 11: a gentle change, no flash, going in and out)
 	dz.position = Vector3(c.x, SEABED_Y * 0.5 - 4.0, c.z)
 	_own(dz, g)
 	_sfx_loop("Underwater", "res://assets/sfx/underwater_loop.wav", _frame(_nd("deep"))[0] as Vector3, 0.0, 120.0, g)
+	_ocean_life(g)
+
+
+## (Nov 12, Rauel) Atlantis: a sunken city on the seabed inside the tube's
+## bend, close enough to be seen through the water.
+const ATLANTIS_R := 65.0
+var _atlantis := Vector3.ZERO
+var _tube_pts: Array[Vector3] = []
+
+
+## How far (x, z) is from the side of the road through the sea (the
+## kit's _road_clear only looks a bucket or two away).
+func _tube_clear(x: float, z: float) -> float:
+	if _tube_pts.is_empty():
+		var d := _nd("shore", -120.0)
+		while d < _nd("far_shore", 60.0):
+			_tube_pts.append(_frame(d)[0])
+			d += 4.0
+	var best := INF
+	for q in _tube_pts:
+		best = minf(best, Vector2(q.x - x, q.z - z).length())
+	return best - W * 0.5
+
+
+func _atlantis_spot() -> Vector3:
+	var reef: Vector3 = _frame(_nd("reef"))[0]
+	var best := Vector3(SEA.get_center().x, SEABED_Y, SEA.get_center().y)
+	var best_d := INF
+	var x := SEA.position.x + ATLANTIS_R + 10.0
+	while x < SEA.end.x - ATLANTIS_R - 10.0:
+		var z := SEA.position.y + ATLANTIS_R + 10.0
+		while z < SEA.end.y - ATLANTIS_R - 10.0:
+			if _tube_clear(x, z) > ATLANTIS_R + 18.0:
+				var dd := Vector2(x - reef.x, z - reef.z).length()
+				if dd < best_d:
+					best_d = dd
+					best = Vector3(x, SEABED_Y, z)
+			z += 5.0
+		x += 5.0
+	return best
+
+
+## A circle of `r` round `at` that stays `margin` off the road (and the
+## tube), inside the sea and clear of Atlantis.
+func _swim_ok(at: Vector3, r: float, margin: float) -> bool:
+	for k in 16:
+		var a := TAU * float(k) / 16.0
+		var x := at.x + cos(a) * r
+		var z := at.z + sin(a) * r
+		if not SEA.grow(-15.0).has_point(Vector2(x, z)) or _tube_clear(x, z) < margin:
+			return false
+		if Vector2(x - _atlantis.x, z - _atlantis.z).length() < ATLANTIS_R + 8.0:
+			return false
+	return true
+
+
+## (Nov 12, Rauel) The sea's life: whales, giant turtles, squid, manta
+## rays, eels, kraken tentacles rising from the seabed, a pair of sea
+## monsters, mermaids round Atlantis, and giant dolphins swimming beside the
+## tube for a while (scripts/story/finale_creature.gd).
+func _ocean_life(g: Node) -> void:
+	var path := "res://assets/models/finale/"
+	var mk := func(nm: String, file: String, at: Vector3, props: Dictionary) -> Node3D:
+		var n := Node3D.new()
+		n.name = nm
+		n.set_script(load("res://scripts/story/finale_creature.gd"))
+		n.set("model", load(path + file))
+		for k in props:
+			n.set(k, props[k])
+		n.position = at
+		_own(n, g)
+		return n
+	# Somewhere in the sea at height `y0..y1`, a circle of `r` that's clear.
+	var spot := func(r: float, margin: float, y0: float, y1: float, near: float) -> Vector3:
+		for t in 400:
+			var at := Vector3(rng.randf_range(SEA.position.x, SEA.end.x), rng.randf_range(y0, y1), rng.randf_range(SEA.position.y, SEA.end.y))
+			if _tube_clear(at.x, at.z) > near + r:
+				continue
+			if _swim_ok(at, r, margin):
+				return at
+		return Vector3.INF
+	var n := 0
+	# Whales, slow and huge.
+	for i in 2:
+		var r := rng.randf_range(70.0, 100.0)
+		var at: Vector3 = spot.call(r, 40.0, -38.0, -26.0, 60.0)
+		if at != Vector3.INF:
+			mk.call("Whale%d" % i, "whale.glb", at, {"length": 38.0, "anim": "Swim", "anim_speed": 0.5, "radius": r, "speed": 7.0,
+				"clockwise": i == 1, "bob": 2.0, "bank": 6.0, "phase": rng.randf() * TAU})
+	# Giant turtles.
+	for i in 5:
+		var r := rng.randf_range(22.0, 40.0)
+		var at: Vector3 = spot.call(r, 28.0, -45.0, -16.0, 45.0)
+		if at != Vector3.INF:
+			mk.call("Turtle%d" % i, "turtle.glb", at, {"length": rng.randf_range(10.0, 14.0), "radius": r, "speed": rng.randf_range(4.0, 6.0),
+				"clockwise": i % 2 == 0, "bob": 1.5, "bank": 10.0, "phase": rng.randf() * TAU})
+	# Giant squid, mantle first.
+	for i in 2:
+		var r := rng.randf_range(28.0, 40.0)
+		var at: Vector3 = spot.call(r, 30.0, -34.0, -20.0, 50.0)
+		if at != Vector3.INF:
+			mk.call("Squid%d" % i, "giant_squid.glb", at, {"length": 28.0, "face": 180.0, "radius": r, "speed": 3.5,
+				"clockwise": i == 0, "bob": 2.5, "phase": rng.randf() * TAU})
+	# Manta rays gliding.
+	for i in 4:
+		var r := rng.randf_range(30.0, 55.0)
+		var at: Vector3 = spot.call(r, 28.0, -30.0, -14.0, 50.0)
+		if at != Vector3.INF:
+			mk.call("Manta%d" % i, "manta_ray.glb", at, {"length": rng.randf_range(14.0, 18.0), "anim": "Swim", "anim_speed": 0.7,
+				"radius": r, "speed": 6.0, "clockwise": i % 2 == 1, "bob": 2.0, "bank": 14.0, "phase": rng.randf() * TAU})
+	# Eels along the seabed.
+	for i in 3:
+		var r := rng.randf_range(14.0, 24.0)
+		var at: Vector3 = spot.call(r, 22.0, SEABED_Y + 5.0, SEABED_Y + 9.0, 40.0)
+		if at != Vector3.INF:
+			mk.call("Eel%d" % i, "eel.glb", at, {"length": 16.0, "radius": r, "speed": 5.0, "clockwise": i == 1, "bob": 1.0, "phase": rng.randf() * TAU})
+	# Kraken tentacles rising from the seabed beside the tube, swaying.
+	n = 0
+	for t in 600:
+		if n >= 6:
+			break
+		var d := rng.randf_range(_nd("tube_in", 60.0), _nd("tube_out", -50.0))
+		var f := _frame(d)
+		var sd := -1.0 if rng.randf() < 0.5 else 1.0
+		var base: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * sd * rng.randf_range(30.0, 42.0)
+		base.y = SEABED_Y - 1.0
+		if not SEA.grow(-10.0).has_point(Vector2(base.x, base.z)) or _tube_clear(base.x, base.z) < 26.0:
+			continue
+		var tn: Node3D = mk.call("Tentacle%d" % n, "tentacle.glb", base, {"mode": "still", "height": rng.randf_range(24.0, 34.0), "sway": 7.0,
+			"phase": rng.randf() * TAU})
+		var to_road: Vector3 = (f[0] as Vector3) - base
+		tn.rotation.y = atan2(to_road.x, to_road.z) + PI * 0.5
+		n += 1
+	# Two sea monsters rearing up out in the deep.
+	n = 0
+	for t in 600:
+		if n >= 2:
+			break
+		var at := Vector3(rng.randf_range(SEA.position.x + 30, SEA.end.x - 30), SEABED_Y - 2.0, rng.randf_range(SEA.position.y + 30, SEA.end.y - 30))
+		var clear := _tube_clear(at.x, at.z)
+		if clear < 55.0 or clear > 85.0 or Vector2(at.x - _atlantis.x, at.z - _atlantis.z).length() < ATLANTIS_R + 30.0:
+			continue
+		var road := at
+		var near_d := INF
+		var dd := _nd("tube_in")
+		while dd < _nd("tube_out"):
+			var q: Vector3 = _frame(dd)[0]
+			if Vector2(q.x - at.x, q.z - at.z).length() < near_d:
+				near_d = Vector2(q.x - at.x, q.z - at.z).length()
+				road = q
+			dd += 10.0
+		var pm: Node3D = mk.call("SeaMonster%d" % n, "plesiomonster.glb", at, {"mode": "still", "height": 50.0, "sway": 3.0, "phase": float(n) * 2.0})
+		pm.rotation.y = atan2(road.x - at.x, road.z - at.z)
+		n += 1
+	# Atlantis, its lights, and mermaids swimming round it.
+	mk.call("Atlantis", "atlantis.glb", _atlantis, {"mode": "still", "height": ATLANTIS_R * 2.0 * 349.0 / 872.0,
+		"tint": Color(0.82, 0.9, 0.94), "glow": 0.18, "awake_range": 900.0})
+	for k in 6:
+		var a := TAU * float(k) / 6.0
+		_light("AtlantisLight", _atlantis + Vector3(cos(a) * ATLANTIS_R * 0.7, 18.0, sin(a) * ATLANTIS_R * 0.7), Color(0.45, 0.95, 1.0), 2.5, 55.0, g)
+	for i in 5:
+		var at := _atlantis + Vector3(rng.randf_range(-15.0, 15.0), rng.randf_range(22.0, 34.0), rng.randf_range(-15.0, 15.0))
+		mk.call("Mermaid%d" % i, "mermaid.glb", at, {"height": 7.0, "radius": rng.randf_range(ATLANTIS_R * 0.5, ATLANTIS_R * 0.95), "speed": 4.0,
+			"clockwise": i % 2 == 0, "bob": 1.8, "bank": 8.0, "phase": TAU * float(i) / 5.0,
+			"tint": Color(0.86, 0.96, 0.93), "glow": 0.35})
+	# Giant dolphins swimming beside the tube from the way in to the reef,
+	# then off up and away.
+	var rad := W * 0.5 + 3.0
+	for i in 4:
+		var sd := -1.0 if i % 2 == 0 else 1.0
+		mk.call("Dolphin%d" % i, "dolphin.glb", _frame(_nd("tube_in", 10.0))[0], {"mode": "follow", "length": 13.0, "anim": "Swim",
+			"d0": _nd("tube_in", 10.0), "d1": _nd("reef"), "lead": 10.0 + 9.0 * float(i), "side": sd * (rad + rng.randf_range(6.0, 11.0)),
+			"rise": rng.randf_range(2.0, 9.0), "bob": 2.5, "phase": float(i) * 1.7})
 
 
 ## (Nov 12, Rauel) The fire realm's demons: walking round their rock islands

@@ -105,6 +105,8 @@ static func sections() -> Array:
 		"Farm animals: Quaternius (CC0)",
 		"The Finale's demons: \"Demon\" models by Quaternius (CC0)",
 		"The Finale's dragons: \"Red Dragon\" by Tomek Zamojski (poly.pizza, CC BY 3.0)",
+		"The Finale's sea: \"Turtle\" and \"Eel\" by Poly by Google, \"Giant Squid\" by S. Paul Michael, \"Plesiomonster\" by Hoai Nguyen, \"Tentacle\" by Bill Baran (poly.pizza, CC BY 3.0); whale, dolphin and manta ray by Quaternius (CC0)",
+		"The Finale's mermaids: \"Mermaid\" by Dnicolalde314, from darkside501st's figurehead (Thingiverse, CC BY)",
 		"Music Lounge 3D stage instruments (Nov 1): \"Guitar\" by burunduk, \"Bass Guitar\" by Zsky, \"Full Drum Kit\" by Batoski, \"Microphone\" by Poly by Google (poly.pizza, CC BY 3.0)",
 		"Driver bodies, clothes and hair: MakeHuman Community (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"]])

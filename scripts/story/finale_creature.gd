@@ -4,7 +4,11 @@ extends Node3D
 ## Loads its model, sizes it to `height`, and moves it:
 ##   "circle": round a circle (`radius`, `speed` m/s), facing the way it
 ##             goes, with an optional bob and bank (walkers, fliers);
-##   "still":  stays put, leaning forward `tilt` degrees (the bowing pair).
+##   "still":  stays put, leaning forward `tilt` degrees (the bowing pair),
+##             swaying `sway` degrees if set (the sea's tentacles);
+##   "follow": swims beside the road a little ahead of the player, from
+##             route distance `d0` to `d1`, then peels off up and away
+##             (the dolphins that follow the glass tube).
 ## It plays `anim` on a loop, if the model has one. Far from the camera it
 ## hides and stops, so a long road full of them costs little.
 
@@ -25,6 +29,21 @@ extends Node3D
 @export var awake_range := 650.0
 ## A warm light on it, so it shows in the dark (0: none).
 @export var lit := 0.0
+## Sized by its length (nose to tail) instead of its height, if set.
+@export var length := 0.0
+## "still": swaying side to side, degrees.
+@export var sway := 0.0
+## One colour all over (alpha 0: the model's own colours); `glow` makes it
+## shine a little in the dark water.
+@export var tint := Color(0, 0, 0, 0)
+@export var glow := 0.0
+## "follow": the stretch of road, how far ahead of the player, and where
+## beside the road (metres right of it, and up).
+@export var d0 := 0.0
+@export var d1 := 0.0
+@export var lead := 15.0
+@export var side := 10.0
+@export var rise := 3.0
 
 var _body: Node3D
 var _anim: AnimationPlayer
@@ -48,6 +67,8 @@ func _ready() -> void:
 	var box := _aabb(inst, Transform3D.IDENTITY)
 	if box.size.y > 0.0001:
 		var s := height / box.size.y
+		if length > 0.0 and box.size.z > 0.0001:
+			s = length / box.size.z
 		inst.scale = Vector3.ONE * s
 		inst.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z) * s
 	inst.rotation.y = deg_to_rad(face)
@@ -63,8 +84,19 @@ func _ready() -> void:
 			_anim.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 			_anim.play(name, -1.0, anim_speed)
 			_anim.seek(fmod(phase * 3.7, maxf(_anim.current_animation_length, 0.01)), true)
+	var over: StandardMaterial3D = null
+	if tint.a > 0.0:
+		over = StandardMaterial3D.new()
+		over.albedo_color = tint
+		over.roughness = 0.55
+		if glow > 0.0:
+			over.emission_enabled = true
+			over.emission = tint
+			over.emission_energy_multiplier = glow
 	for m in inst.find_children("*", "GeometryInstance3D", true, false):
 		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if over:
+			(m as GeometryInstance3D).material_override = over
 	_place(0.0)
 
 
@@ -168,7 +200,13 @@ func _process(delta: float) -> void:
 	if not _awake:
 		return
 	_t += delta
-	_place(_t)
+	if mode == "follow":
+		_follow(delta)
+	elif mode == "still":
+		if sway != 0.0 and _body:
+			_body.rotation.z = deg_to_rad(sway) * sin(_t * 0.55 + phase)
+	else:
+		_place(_t)
 
 
 func _place(t: float) -> void:
@@ -182,3 +220,53 @@ func _place(t: float) -> void:
 	position = p
 	var tangent := Vector3(-sin(a), 0.0, cos(a)) * dir
 	rotation = Vector3(0.0, atan2(tangent.x, tangent.z), deg_to_rad(-bank) * dir)
+
+
+# "follow": the player's place on the road, shared by every follower and
+# worked out once a frame.
+static var _route: Path3D
+static var _prog := 0.0
+static var _prog_frame := -1
+var _started := false
+
+
+static func _progress(tree: SceneTree) -> float:
+	var f := Engine.get_process_frames()
+	if f == _prog_frame:
+		return _prog
+	_prog_frame = f
+	var rm := tree.get_first_node_in_group("race_manager")
+	if rm == null:
+		return _prog
+	var car = rm.get("car")
+	_route = rm.get("main_route")
+	if car == null or _route == null or not is_instance_valid(car):
+		return _prog
+	_prog = _route.curve.get_closest_offset(_route.to_local((car as Node3D).global_position))
+	return _prog
+
+
+func _follow(delta: float) -> void:
+	var p := _progress(get_tree())
+	if _route == null:
+		return
+	var want := p + lead
+	var d := clampf(want, d0, d1)
+	var away := maxf(want - d1, 0.0)   # past the end: on ahead, up and away
+	d = minf(d + away * 1.5, _route.curve.get_baked_length())
+	var xf := _route.global_transform * _route.curve.sample_baked_with_rotation(d, true)
+	var fwd := -xf.basis.z
+	var right := xf.basis.x
+	var target := xf.origin + right * side + Vector3.UP * (rise + away * 0.6 + bob * sin(_t * 1.6 + phase))
+	if not _started:
+		_started = true
+		global_position = target
+	else:
+		var was := global_position
+		global_position = was.lerp(target, 1.0 - exp(-2.5 * delta))
+		var v := global_position - was
+		if v.length() > 0.01:
+			fwd = v.normalized()
+	global_rotation = Vector3(-asin(clampf(fwd.y, -1.0, 1.0)) * 0.6, atan2(fwd.x, fwd.z), 0.0)
+	if away > 120.0:
+		visible = false
