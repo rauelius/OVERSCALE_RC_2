@@ -2,6 +2,9 @@ extends Node3D
 ## The pearly gates on the Finale's sky road (Nov 12, Rauel): shut as you
 ## come up through the clouds, they swing open when the first car (you or
 ## Ernesto) gets near, with their creak and a fanfare of trumpets.
+## (Nov 12, Rauel: "I heard no fanfare": it was a quiet recording on the
+## ambience bus, and it went off when Ernesto got there. It now plays for
+## you, as you come up to the gates, at the music's loudness.)
 ## Its children "DoorL" and "DoorR" are the doors' hinges: each swings
 ## `open_deg` about its hinge, away from the cars, so the road ahead clears.
 
@@ -15,6 +18,7 @@ var _l: Node3D
 var _r: Node3D
 var _t := -1.0
 var _check := 0.0
+var _played := false
 
 
 func _ready() -> void:
@@ -23,15 +27,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _t < 0.0:
+	if _t < 0.0 or not _played:
 		_check -= delta
-		if _check > 0.0:
-			return
-		_check = 0.15
-		for c in get_tree().get_nodes_in_group("cars"):
-			if (c as Node3D).global_position.distance_to(global_position) < trigger:
-				_open()
-				break
+		if _check <= 0.0:
+			_check = 0.15
+			for c in get_tree().get_nodes_in_group("cars"):
+				var dist := (c as Node3D).global_position.distance_to(global_position)
+				if _t < 0.0 and dist < trigger:
+					_open()
+				if not _played and dist < trigger + 90.0 and not bool(c.get("bot")):
+					_fanfare()
+	if _t < 0.0:
 		return
 	if _t >= 1.0:
 		return
@@ -54,10 +60,15 @@ func _open() -> void:
 		s.volume_db = 4.0
 		add_child(s)
 		s.play()
+
+
+
+func _fanfare() -> void:
+	_played = true
 	if fanfare:
 		var f := AudioStreamPlayer.new()
 		f.stream = fanfare
-		f.bus = "Ambience"
-		f.volume_db = -2.0
+		f.bus = "SFX"
+		f.volume_db = 9.0     # (the recording sits about 9 dB under the music)
 		add_child(f)
 		f.play()

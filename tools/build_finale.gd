@@ -1315,8 +1315,10 @@ func _meadow_life(g: Node) -> void:
 	for i in 6:
 		var f := _frame(rng.randf_range(a, b))
 		var at: Vector3 = (f[0] as Vector3) + Vector3(rng.randf_range(-60.0, 60.0), rng.randf_range(35.0, 70.0), rng.randf_range(-60.0, 60.0))
-		_creature("Bird%d" % i, "bird.glb", at, {"length": rng.randf_range(7.0, 10.0), "radius": rng.randf_range(40.0, 80.0), "speed": 14.0,
-			"clockwise": i % 2 == 0, "bob": 4.0, "bank": 20.0, "phase": rng.randf() * TAU}, gg)
+		# (Nov 12, Rauel: they "kinda just stayed there": now quicker, in
+		# tighter swooping circles.)
+		_creature("Bird%d" % i, "bird.glb", at, {"length": rng.randf_range(7.0, 10.0), "radius": rng.randf_range(22.0, 40.0), "speed": rng.randf_range(26.0, 34.0),
+			"clockwise": i % 2 == 0, "bob": 7.0, "bank": 32.0, "phase": rng.randf() * TAU}, gg)
 
 
 ## Where the throne stands: on past the high view of the Earth, in line
@@ -1334,8 +1336,9 @@ func _throne_spot() -> Vector3:
 ## road runs straight through (Wadsworth's bright opening, ten times over).
 func _heaven(g: Node) -> void:
 	var gg := _group("Heaven", g)
-	var pearl := _mat(Color(0.96, 0.95, 0.92), 0.35, 0.0, 0.7)
-	var gold := _mat(Color(1.0, 0.8, 0.35), 0.25, 0.9, 0.35)
+	# (Nov 12, Rauel: the angels and the gates glowing gold.)
+	var pearl := _mat(Color(1.0, 0.78, 0.3), 0.3, 0.5, 1.1)
+	var gold := _mat(Color(1.0, 0.8, 0.35), 0.25, 0.7, 1.6)
 	var puff := _mat(Color(1.0, 1.0, 1.0), 1.0, 0.0, 0.35)
 	# The gates, across the road as you come up out of the clouds.
 	var gd := _nd("summit", -70.0)
@@ -1380,7 +1383,7 @@ func _heaven(g: Node) -> void:
 		var sd := -1.0 if k == 0 else 1.0
 		var at: Vector3 = (gf[0] as Vector3) + gright * sd * (W * 0.5 + 22.0) + Vector3(0, -2.0, 0)
 		var an: Node3D = _creature("GateAngel%d" % k, ["angel1.glb", "angel9.glb"][k], at, {"mode": "still", "height": 24.0,
-			"tint": Color(0.97, 0.96, 0.93), "glow": 0.25, "awake_range": 1200.0}, gg)
+			"tint": Color(1.0, 0.78, 0.3), "glow": 1.2, "awake_range": 1200.0}, gg)
 		an.rotation.y = atan2(-fwd.x, -fwd.z)
 		_part(_sphere(1.0, 10), puff, Transform3D(Basis.from_scale(Vector3(14, 5, 12)), at + Vector3(0, -2.5, 0)))
 	# Rows of angels with trumpets, on little clouds both sides of the road,
@@ -1431,7 +1434,7 @@ func _heaven(g: Node) -> void:
 		var ang := atan2(faces.z, faces.x) + deg_to_rad(-75.0 + 30.0 * float(k))
 		var at := tc + Vector3(cos(ang) * 120.0, 18.0, sin(ang) * 120.0)
 		var an: Node3D = _creature("ThroneAngel%d" % k, models[k], at, {"mode": "still", "height": 34.0,
-			"tint": Color(0.97, 0.96, 0.93), "glow": 0.25, "awake_range": 3000.0}, gg)
+			"tint": Color(1.0, 0.78, 0.3), "glow": 1.2, "awake_range": 3000.0}, gg)
 		an.rotation.y = atan2(cruise.x - at.x, cruise.z - at.z)
 		_part(_sphere(1.0, 10), puff, Transform3D(Basis.from_scale(Vector3(18, 7, 16)), at + Vector3(0, -3.0, 0)))
 	# The orb: the road runs straight through it, and inside it everything
@@ -1439,15 +1442,13 @@ func _heaven(g: Node) -> void:
 	var od := _nd("helix_top", -120.0)
 	var oc: Vector3 = _frame(od)[0]
 	var orb_r := 120.0
-	var om := StandardMaterial3D.new()
-	om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	om.albedo_color = Color(1.0, 1.0, 0.98, 0.94)
-	om.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	om.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# (Nov 12, Rauel: "it's grey, instead of a blinding golden/white")
+	var om := ShaderMaterial.new()
+	om.shader = load("res://shaders/finale_orb.gdshader")
 	_own(_mi("Orb", _sphere(orb_r, 32), om, Transform3D(Basis.IDENTITY, oc)), gg)
 	var halo := StandardMaterial3D.new()
 	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halo.albedo_color = Color(1.0, 0.98, 0.9, 0.22)
+	halo.albedo_color = Color(1.0, 0.85, 0.45, 0.3)
 	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	halo.cull_mode = BaseMaterial3D.CULL_FRONT
