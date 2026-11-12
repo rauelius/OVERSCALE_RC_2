@@ -63,6 +63,10 @@ const OVERRIDES := {
 		"invincible": Vector2(46, 0), "defeat": Vector2(46, 0), "talking": Vector2(46, 0), "smug": Vector2(46, 0),
 		"worried": Vector2(46, 0), "angry": Vector2(46, 0), "laughing": Vector2(46, 0),
 	},
+	# (Nov 11, Rauel: Snakes' head out of the box in one picture) He kneels
+	# low in his defeat cell with his head at the very top: that crop starts
+	# at the top and zooms out a little.
+	"snakes": {"defeat": Vector3(40, 0, 310)},
 	"lucius_jozi": {
 		"normal": Vector3(11, 10, 340), "happy": Vector3(11, 0, 340), "hit": Vector3(11, 20, 340),
 		"triple": Vector3(11, 30, 340), "invincible": Vector3(11, 0, 340),
