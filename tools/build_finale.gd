@@ -1178,30 +1178,19 @@ func _estate_show(g: Node, p: Vector3) -> void:
 	var m := Node3D.new()
 	m.name = "Meteor"
 	m.set_script(load("res://scripts/story/finale_meteor.gd"))
-	# (Nov 12, Rauel: it "seems to go through us... right on top of the
-	# tracks") Its line: beside the orb's way out, on the outside of the
-	# spiral and above the road, then down to above the house, staying off
-	# the spiral all the way.
-	var d_exit := _nd("helix_top", 5.0)            # (out of the orb: 120 m past its middle)
-	var ef := _frame(d_exit)
-	var ep: Vector3 = ef[0]
-	var out := Vector3(ep.x - HELIX.x, 0.0, ep.z - HELIX.y).normalized()
-	var efw := Vector3((ef[1] as Vector3).x, 0.0, (ef[1] as Vector3).z).normalized()
-	# (Ahead of you as you come out, a little to the outside and above: it
-	# crosses in front of you, diving to the house, which you face for the
-	# next couple of seconds as the spiral begins.)
-	var pass_at := ep + efw * 150.0 + out * 40.0 + Vector3.UP * 55.0
-	m.set("d_exit", d_exit)
-	m.set("d_trigger", d_exit - 170.0)
-	m.set("pass_at", pass_at)
-	# (How near the spiral's road it comes, for the builder's log.)
-	var burst := p + Vector3.UP * 200.0
-	var near := INF
-	for k in 101:
-		var q := pass_at.lerp(burst, float(k) / 100.0)
-		if q.y < HELIX_TOP + 60.0:
-			near = minf(near, absf(Vector2(q.x - HELIX.x, q.z - HELIX.y).length() - HELIX_R))
-	print("meteor: passes %.0f m from the car's road at the orb, and stays %.0f m or more from the spiral's road" % [pass_at.distance_to(ep), near])
+	# (Nov 12, Rauel: "It should be seen throughout that last stretch...
+	# following them sort of... purely a background effect") It falls with
+	# you all the way down the spiral, 360 m out from its middle (the road is
+	# 120 out), and Doctrine shoots it down near the bottom, with the run to
+	# the estate still to drive.
+	m.set("d_trigger", _nd("helix_top", -110.0))   # (inside the orb: it's there as you come out)
+	m.set("d_beam", _nd("helix_low", -100.0))
+	m.set("axis", HELIX)
+	# (360 out and 50 up keeps it 90 m or more from every road, the sky
+	# ramp you climbed earlier included: it runs up beside the spiral.)
+	m.set("orbit", 360.0)
+	m.set("rise", 50.0)
+	print("meteor: from %.0f, shot down at %.0f, %.0f m before the finish" % [_nd("helix_top", -110.0), _nd("helix_low", -100.0), _nd("estate") - _nd("helix_low", -100.0)])
 	m.set("blast", load("res://assets/sfx/finale/nuclear_blast.ogg"))
 	m.set("rumble", load("res://assets/sfx/finale/thunder_roll.ogg"))
 	m.position = p

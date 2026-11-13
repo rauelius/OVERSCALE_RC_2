@@ -1,39 +1,36 @@
 extends Node3D
-## (Nov 12, Rauel) The Finale's last surprise: as you come out of heaven's
-## bright orb, a giant burning meteor roars past beside the cars (outside
-## the spiral, close but clear of the road) and on down toward El Viento
-## Estate ahead; a bright white beam from Doctrine (Ernesto's car) blows it
-## to pieces over the house, long before the finish: a blinding flash and
-## Rauel's nuclear blast.
-## (Rauel's playtests: it came far too late; then it was hidden; then it
-## went through the cars and hung over the road. Its path is now one line,
-## set by the track builder: past `pass_at`, beside the orb's way out, to
-## above the estate, staying clear of the spiral.)
-## Starts when the player passes route distance `d_trigger` (inside the
-## orb), timed to reach `pass_at` as the player comes out at `d_exit`.
-## This node sits at the estate (where the meteor is headed).
+## (Nov 12, Rauel) The Finale's epic last surprise, all the way down the
+## spiral from heaven: as you come out of the bright orb a giant burning
+## meteor swoops in and falls with you, out beyond the spiral, always a
+## little ahead of you on the outside, on its way down to El Viento Estate.
+## Near the bottom a bright white beam from Doctrine (Ernesto's car) blows
+## it to pieces: a flash and Rauel's nuclear blast, with the run to the
+## estate still to drive.
+## It's scenery only: it keeps `orbit` metres out from the spiral's middle
+## (the road is 120 out), so it never touches the road.
+## (Rauel's playtests: it came far too late; it was hidden; it went through
+## the cars; then it was over in six seconds. "It should be seen throughout
+## that last stretch... following them sort of".)
+## This node sits at the estate.
 
+## Route distances: where it starts (inside the orb) and where the beam fires.
 @export var d_trigger := 0.0
-@export var d_exit := 0.0
-@export var pass_at := Vector3.ZERO
-## How far before `pass_at` it comes from.
-@export var lead_in := 420.0
-## Where it's struck: this far above the estate.
-@export var burst_height := 200.0
-## After it's gone by it slows a little, over `slow_over` metres, to this
-## speed, so there's time to watch it dive at the house.
-@export var speed_after := 70.0
-@export var slow_over := 200.0
-## The beam fires when it's this far along from `pass_at` to the house and
-## in front of your camera (you face the house for a couple of seconds as
-## the spiral begins), or at `beam_last` whatever you're looking at.
-@export var beam_from := 0.38
-@export var beam_last := 0.93
-var speed := 110.0
+@export var d_beam := 0.0
+## The spiral's middle (x, z), how far out from it the meteor keeps, how far
+## ahead of you along the road it stays (metres of road), and how high above
+## the road there.
+@export var axis := Vector2.ZERO
+@export var orbit := 360.0
+@export var lead := 135.0
+@export var rise := 50.0
+## It swoops in from this far out and up, over this long.
+@export var swoop := Vector3(260.0, 320.0, 0.0)
+@export var swoop_time := 3.5
 var beam_at := 1.0e9
-var _s := 0.0        # how far along its line it is
-var _len2 := 1.0     # pass_at to the burst
-@export var meteor_radius := 50.0
+var _u := 0.0        # the road distance it's level with
+var _route: Path3D
+var _car: Node3D
+@export var meteor_radius := 45.0
 @export var blast: AudioStream
 @export var rumble: AudioStream
 
@@ -75,11 +72,11 @@ func _process(delta: float) -> void:
 	if OS.get_environment("METEOR_LOG") != "" and _meteor and Engine.get_process_frames() % 15 == 0:
 		_log()
 	if _meteor and not _boomed:
-		var v := lerpf(speed, speed_after, smoothstep(0.0, slow_over, _s - lead_in))
-		_s += v * delta
-		var along := clampf((_s - lead_in) / _len2, -10.0, 1.0)   # 0 at pass_at, 1 at the burst
-		_meteor.global_position = pass_at + (_to - pass_at) * along
-		if beam_at > 1.0e8 and (along >= beam_last or (along >= beam_from and _in_view(_meteor.global_position))):
+		var d := _car_d()
+		# Ahead of you by `lead`, never going back, and never standing still.
+		_u = maxf(_u + 6.0 * delta, lerpf(_u, maxf(_u, d + lead), 1.0 - exp(-3.0 * delta)))
+		_meteor.global_position = _spot(_u) + _swoop_offset()
+		if beam_at > 1.0e8 and d >= d_beam:
 			beam_at = _t
 		_meteor.rotate_x(delta * 0.6)
 		_meteor.rotate_z(delta * 0.4)
@@ -96,11 +93,12 @@ func _process(delta: float) -> void:
 		_boom()
 	if _boomed:
 		var ft := _t - beam_at - 0.35
-		var s := 20.0 + ft * 260.0
+		# (Scenery only: the flash stops short of the road.)
+		var s := minf(20.0 + ft * 260.0, maxf(orbit - 180.0, 60.0))
 		_flash.scale = Vector3.ONE * s
 		_flash_mat.set_shader_parameter("energy", 8.0 * clampf(1.0 - ft / 2.2, 0.0, 1.0))
 		if _screen:
-			_screen.color.a = clampf(0.9 - ft / 1.6, 0.0, 0.9)
+			_screen.color.a = clampf(0.6 - ft / 1.5, 0.0, 0.6)
 		if ft > 2.4:
 			_flash.visible = false
 			if _screen:
@@ -129,22 +127,40 @@ void fragment() {
 	return m
 
 
+## How far along the road the player is.
+func _car_d() -> float:
+	if _car == null or not is_instance_valid(_car) or _route == null:
+		return _u - lead
+	return _route.curve.get_closest_offset(_route.to_local(_car.global_position))
+
+
+## Its place when level with road distance `u`: straight out from the
+## spiral's middle through the road there, `orbit` out.
+func _spot(u: float) -> Vector3:
+	var p := _route.to_global(_route.curve.sample_baked(clampf(u, 0.0, _route.curve.get_baked_length())))
+	var out := Vector2(p.x - axis.x, p.z - axis.y).normalized()
+	return Vector3(axis.x + out.x * orbit, p.y + rise, axis.y + out.y * orbit)
+
+
+## Swooping in at the start: further out and high above, easing in.
+func _swoop_offset() -> Vector3:
+	var k := 1.0 - smoothstep(0.0, swoop_time, _t)
+	if k <= 0.0:
+		return Vector3.ZERO
+	var at := _spot(_u)
+	var out := Vector3(at.x - axis.x, 0.0, at.z - axis.y).normalized()
+	return (out * swoop.x + Vector3.UP * swoop.y) * k * k
+
+
 func _start() -> void:
 	var rm0 := get_tree().get_first_node_in_group("race_manager")
-	var car = rm0.get("car") if rm0 else null
-	_to = global_position + Vector3.UP * burst_height
-	_len2 = maxf(pass_at.distance_to(_to), 1.0)
-	_from = pass_at - (_to - pass_at) / _len2 * lead_in
-	# Timed to go by as the player comes out of the orb.
-	var v := 45.0
-	if car and is_instance_valid(car) and (car as Node3D).get("velocity") != null:
-		v = clampf(((car as Node3D).get("velocity") as Vector3).length(), 25.0, 80.0)
-	speed = clampf(lead_in / (maxf(d_exit - d_trigger, 20.0) / v), 80.0, 170.0)
-	_s = 0.0
+	_car = rm0.get("car") if rm0 else null
+	_route = rm0.get("main_route") if rm0 else null
 	beam_at = 1.0e9
 	_t = 0.0
-	if OS.get_environment("METEOR_SKIP") != "":
-		_s = float(OS.get_environment("METEOR_SKIP"))
+	_u = _car_d() + lead
+	_to = global_position
+	_from = _spot(_u) + _swoop_offset()
 	# The meteor: a big dark rock, burning orange, in a fiery glow.
 	_meteor = Node3D.new()
 	_meteor.name = "Meteor"
@@ -187,7 +203,7 @@ func _start() -> void:
 	_trail.visibility_aabb = AABB(Vector3(-3000, -2000, -3000), Vector3(6000, 4000, 6000))
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = meteor_radius * 0.8
+	pm.emission_sphere_radius = meteor_radius * 0.5
 	pm.gravity = Vector3.ZERO
 	pm.initial_velocity_min = 2.0
 	pm.initial_velocity_max = 8.0
@@ -195,7 +211,7 @@ func _start() -> void:
 	pm.scale_max = 1.3
 	var curve := Curve.new()
 	curve.add_point(Vector2(0, 1))
-	curve.add_point(Vector2(1, 2.4))
+	curve.add_point(Vector2(1, 1.6))
 	var ct := CurveTexture.new()
 	ct.curve = curve
 	pm.scale_curve = ct
@@ -208,8 +224,9 @@ func _start() -> void:
 	pm.color_ramp = gt
 	_trail.process_material = pm
 	var puff := SphereMesh.new()
-	puff.radius = meteor_radius * 0.6
-	puff.height = meteor_radius * 1.2
+	# (Small puffs: the trail mustn't billow over a road.)
+	puff.radius = meteor_radius * 0.35
+	puff.height = meteor_radius * 0.7
 	puff.radial_segments = 8
 	puff.rings = 4
 	var pmat := StandardMaterial3D.new()
@@ -228,7 +245,7 @@ func _start() -> void:
 		var roar := AudioStreamPlayer3D.new()
 		roar.stream = load("res://assets/sfx/fire_loop.wav")
 		roar.bus = "SFX"
-		roar.volume_db = 10.0
+		roar.volume_db = 5.0
 		roar.unit_size = 220.0
 		roar.max_distance = 2500.0
 		_meteor.add_child(roar)
@@ -322,7 +339,7 @@ func _boom() -> void:
 	var cl := CanvasLayer.new()
 	cl.layer = 60
 	_screen = ColorRect.new()
-	_screen.color = Color(1.0, 1.0, 0.97, 0.9)
+	_screen.color = Color(1.0, 1.0, 0.97, 0.6)   # (a flash, the road still seen)
 	_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cl.add_child(_screen)

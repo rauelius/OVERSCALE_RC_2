@@ -16,6 +16,12 @@ var gates_open := false
 var meteor_started := false
 var meteor_boomed := false
 var meteor_hidden_checked := false
+var meteor_clear := INF       # the nearest its middle came to the road
+var meteor_seen := 0          # how long (ticks) it was up
+var meteor_ahead := 0         # ... and in front of the car
+var beam_d := -1.0
+var route_len := 0.0
+var meteor_near := ""
 var gate: Node
 var met: Node
 
@@ -46,6 +52,11 @@ func _process(_d: float) -> bool:
 		_ok(gates_open, "the pearly gates opened as the cars came")
 		print("meteor: started %s, shot down %s" % [meteor_started, meteor_boomed])
 		_ok(not meteor_started or meteor_boomed, "the meteor, once it comes, is shot down by Doctrine's beam")
+		if meteor_started:
+			var flen := route_len
+			_ok(meteor_clear > 90.0, "the meteor keeps off every road (nearest %.0f m from a road's middle: %s)" % [meteor_clear, meteor_near])
+			_ok(meteor_seen > 0 and float(meteor_ahead) / meteor_seen > 0.8, "it's in front of the car most of the way down (%d%% of the time)" % int(100.0 * meteor_ahead / maxi(meteor_seen, 1)))
+			_ok(flen - beam_d > 450.0, "shot down with the run to the estate still to drive (%.0f m before the finish)" % (flen - beam_d))
 		_ok(Finale.story and not Finale.active, "the race hands over to Ernesto's scenes")
 		DirAccess.remove_absolute(Finale.SAVE)
 		print("FINALE_RACE_RESULT failed=%d" % failed)
@@ -93,7 +104,25 @@ func _process(_d: float) -> bool:
 				_ok((met as Node3D).is_visible_in_tree(), "the meteor is drawn while you're up in the sky realm")
 				rz.call("_switch", false)
 		if bool(met.get("_boomed")):
+			if not meteor_boomed:
+				beam_d = rm.main_route.curve.get_closest_offset(rm.main_route.to_local(rm.car.global_position))
 			meteor_boomed = true
+		var rock = met.get("_meteor")
+		if rock != null and is_instance_valid(rock):
+			var mp: Vector3 = (rock as Node3D).global_position
+			for path in root.find_children("*", "Path3D", true, false):
+				var c: Curve3D = (path as Path3D).curve
+				if c and c.get_baked_length() > 50.0:
+					var cd := mp.distance_to((path as Path3D).to_global(c.get_closest_point((path as Path3D).to_local(mp))))
+					if cd < meteor_clear:
+						meteor_clear = cd
+						meteor_near = "%s, meteor at %s, player at road distance %.0f" % [path.name, str(mp.round()), rm.main_route.curve.get_closest_offset(rm.main_route.to_local(rm.car.global_position))]
+			meteor_seen += 1
+			route_len = rm.main_route.curve.get_baked_length()
+			var to: Vector3 = mp - rm.car.global_position
+			var fwd: Vector3 = -rm.car.global_basis.z
+			if absf(rad_to_deg(Vector2(fwd.x, fwd.z).angle_to(Vector2(to.x, to.z)))) < 40.0:
+				meteor_ahead += 1
 	var t: float = rm.race_time
 	if t > log_next:
 		log_next += 15.0
