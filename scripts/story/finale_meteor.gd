@@ -1,37 +1,39 @@
 extends Node3D
-## (Nov 12, Rauel) The Finale's last surprise: as you leave heaven's bright
-## orb and start down the spiral, a giant burning meteor roars past over the
-## cars, diving down the middle of the spiral toward El Viento Estate, and
-## a bright white beam from Doctrine (Ernesto's car) blows it to pieces over
-## the house, long before the finish: a blinding flash and Rauel's nuclear
-## blast. (Nov 12, Rauel's playtest: it came far too late, at the finish
-## line; it now starts as you leave the orb.)
-## Starts when the player passes route distance `d_trigger`. This node sits
-## at the estate (where the meteor is headed).
+## (Nov 12, Rauel) The Finale's last surprise: as you come out of heaven's
+## bright orb, a giant burning meteor roars past beside the cars (outside
+## the spiral, close but clear of the road) and on down toward El Viento
+## Estate ahead; a bright white beam from Doctrine (Ernesto's car) blows it
+## to pieces over the house, long before the finish: a blinding flash and
+## Rauel's nuclear blast.
+## (Rauel's playtests: it came far too late; then it was hidden; then it
+## went through the cars and hung over the road. Its path is now one line,
+## set by the track builder: past `pass_at`, beside the orb's way out, to
+## above the estate, staying clear of the spiral.)
+## Starts when the player passes route distance `d_trigger` (inside the
+## orb), timed to reach `pass_at` as the player comes out at `d_exit`.
+## This node sits at the estate (where the meteor is headed).
 
 @export var d_trigger := 0.0
-## It roars over the road this far ahead of where the player will be when
-## it gets there (the spiral turns, so it has to be worked out along the
-## road), and this high, on its way to the house.
-@export var via_ahead := 110.0
-@export var via_above := 45.0
-@export var via_xz := Vector2.ZERO   # (no longer used)
-## How far behind that it comes from, and how fast (m/s).
-@export var lead_in := 380.0
-@export var speed := 110.0
+@export var d_exit := 0.0
+@export var pass_at := Vector3.ZERO
+## How far before `pass_at` it comes from.
+@export var lead_in := 420.0
 ## Where it's struck: this far above the estate.
 @export var burst_height := 200.0
-## The beam fires this long before it would reach the house.
-@export var beam_before := 1.0
-var fall_time := 8.0
+## After it's gone by it slows a little, over `slow_over` metres, to this
+## speed, so there's time to watch it dive at the house.
+@export var speed_after := 70.0
+@export var slow_over := 200.0
+## The beam fires when it's this far along from `pass_at` to the house and
+## in front of your camera (you face the house for a couple of seconds as
+## the spiral begins), or at `beam_last` whatever you're looking at.
+@export var beam_from := 0.38
+@export var beam_last := 0.93
+var speed := 110.0
 var beam_at := 1.0e9
-var _q := Vector3.ZERO
-var _t1 := 3.0     # when it's over the road
-## After it's gone over you it slows (it's far off, heading for the house),
-## and the beam fires once it's in front of your camera (the spiral turns
-## you round), or just before it would reach the house.
-@export var speed_after := 32.0
-@export var meteor_radius := 75.0
+var _s := 0.0        # how far along its line it is
+var _len2 := 1.0     # pass_at to the burst
+@export var meteor_radius := 50.0
 @export var blast: AudioStream
 @export var rumble: AudioStream
 
@@ -73,11 +75,11 @@ func _process(delta: float) -> void:
 	if OS.get_environment("METEOR_LOG") != "" and _meteor and Engine.get_process_frames() % 15 == 0:
 		_log()
 	if _meteor and not _boomed:
-		if _t < _t1:
-			_meteor.global_position = _from.lerp(_q, _t / _t1)
-		else:
-			_meteor.global_position = _q.lerp(_to, clampf((_t - _t1) / (fall_time - _t1), 0.0, 1.0))
-		if beam_at > 1.0e8 and _t > _t1 + 1.5 and (_t >= fall_time - beam_before or _in_view(_meteor.global_position)):
+		var v := lerpf(speed, speed_after, smoothstep(0.0, slow_over, _s - lead_in))
+		_s += v * delta
+		var along := clampf((_s - lead_in) / _len2, -10.0, 1.0)   # 0 at pass_at, 1 at the burst
+		_meteor.global_position = pass_at + (_to - pass_at) * along
+		if beam_at > 1.0e8 and (along >= beam_last or (along >= beam_from and _in_view(_meteor.global_position))):
 			beam_at = _t
 		_meteor.rotate_x(delta * 0.6)
 		_meteor.rotate_z(delta * 0.4)
@@ -130,24 +132,19 @@ void fragment() {
 func _start() -> void:
 	var rm0 := get_tree().get_first_node_in_group("race_manager")
 	var car = rm0.get("car") if rm0 else null
-	var route = rm0.get("main_route") if rm0 else null
 	_to = global_position + Vector3.UP * burst_height
-	var q := global_position + Vector3.UP * 500.0
-	if car and route and is_instance_valid(car):
-		# Where the car will be when the meteor gets there, then on along
-		# the road from that: ahead of the camera at that moment.
-		var c: Curve3D = (route as Path3D).curve
-		var d := c.get_closest_offset((route as Path3D).to_local((car as Node3D).global_position))
-		var v := clampf(((car as Node3D).get("velocity") as Vector3).length(), 20.0, 70.0) if (car as Node3D).get("velocity") != null else 40.0
-		var at := minf(d + v * lead_in / speed + via_ahead, c.get_baked_length())
-		q = (route as Path3D).to_global(c.sample_baked(at)) + Vector3.UP * via_above
-	var dir := (_to - q).normalized()
-	_q = q
-	_from = q - dir * lead_in
-	_t1 = lead_in / speed
-	fall_time = _t1 + q.distance_to(_to) / speed_after
+	_len2 = maxf(pass_at.distance_to(_to), 1.0)
+	_from = pass_at - (_to - pass_at) / _len2 * lead_in
+	# Timed to go by as the player comes out of the orb.
+	var v := 45.0
+	if car and is_instance_valid(car) and (car as Node3D).get("velocity") != null:
+		v = clampf(((car as Node3D).get("velocity") as Vector3).length(), 25.0, 80.0)
+	speed = clampf(lead_in / (maxf(d_exit - d_trigger, 20.0) / v), 80.0, 170.0)
+	_s = 0.0
 	beam_at = 1.0e9
-	_t = float(OS.get_environment("METEOR_SKIP")) if OS.get_environment("METEOR_SKIP") != "" else 0.0
+	_t = 0.0
+	if OS.get_environment("METEOR_SKIP") != "":
+		_s = float(OS.get_environment("METEOR_SKIP"))
 	# The meteor: a big dark rock, burning orange, in a fiery glow.
 	_meteor = Node3D.new()
 	_meteor.name = "Meteor"
@@ -348,7 +345,7 @@ func _in_view(p: Vector3) -> bool:
 	if cam == null:
 		return false
 	var to := (p - cam.global_position).normalized()
-	return (-cam.global_basis.z).dot(to) > cos(deg_to_rad(28.0))
+	return (-cam.global_basis.z).dot(to) > cos(deg_to_rad(33.0))
 
 
 ## (Testing: METEOR_LOG=1) Where the meteor is from the player's car.
