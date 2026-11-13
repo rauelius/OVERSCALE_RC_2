@@ -30,6 +30,28 @@ func _make(i: int) -> Array:
 	var n := Node3D.new()
 	n.name = "Saucer%d" % i
 	add_child(n)
+	var made := build(n)
+	var lamps: Array = made[0]
+	var light: OmniLight3D = made[1]
+	n.scale = Vector3.ONE * _rng.randf_range(1.3, 2.0)
+	if i < 2:
+		var hum := AudioStreamPlayer3D.new()
+		hum.bus = "SFX"
+		hum.volume_db = -4.0
+		hum.unit_size = 45.0
+		hum.max_distance = 500.0
+		if ResourceLoader.exists("res://assets/sfx/ufo_hum_loop.wav"):
+			hum.stream = load("res://assets/sfx/ufo_hum_loop.wav")
+			hum.autoplay = true
+		n.add_child(hum)
+	var r := _rng.randf_range(radius.x, radius.y)
+	var sp := _rng.randf_range(10.0, 20.0) / r * (1.0 if i % 2 == 0 else -1.0)
+	return [n, r, _rng.randf_range(height.x, height.y), sp, _rng.randf() * TAU, lamps, light, _rng.randf()]
+
+
+## A saucer's parts built under `n`: returns [its rim lamps' materials, the
+## light under it]. (Also used by the meteor's saucers, finale_meteor.gd.)
+static func build(n: Node3D) -> Array:
 	var hull := StandardMaterial3D.new()
 	hull.albedo_color = Color(0.62, 0.66, 0.72)
 	hull.metallic = 0.8
@@ -65,23 +87,24 @@ func _make(i: int) -> Array:
 	light.position = Vector3(0, -3.0, 0)
 	light.shadow_enabled = false
 	n.add_child(light)
-	n.scale = Vector3.ONE * _rng.randf_range(1.3, 2.0)
-	if i < 2:
-		var hum := AudioStreamPlayer3D.new()
-		hum.bus = "SFX"
-		hum.volume_db = -4.0
-		hum.unit_size = 45.0
-		hum.max_distance = 500.0
-		if ResourceLoader.exists("res://assets/sfx/ufo_hum_loop.wav"):
-			hum.stream = load("res://assets/sfx/ufo_hum_loop.wav")
-			hum.autoplay = true
-		n.add_child(hum)
-	var r := _rng.randf_range(radius.x, radius.y)
-	var sp := _rng.randf_range(10.0, 20.0) / r * (1.0 if i % 2 == 0 else -1.0)
-	return [n, r, _rng.randf_range(height.x, height.y), sp, _rng.randf() * TAU, lamps, light, _rng.randf()]
+	return [lamps, light]
 
 
-func _part(parent: Node3D, mesh: Mesh, mat: Material, xf: Transform3D) -> void:
+## The rim lamps' colours at time `t` (chasing round; all flashing white
+## together while `flash`).
+static func blink(lamps: Array, light: OmniLight3D, t: float, offset: float, flash: bool) -> void:
+	var step := int(t * 10.0)
+	for k in lamps.size():
+		var c: Color = COLORS[(k + step + int(offset * 7.0)) % COLORS.size()]
+		if flash:
+			c = Color(1.0, 1.0, 1.0) if step % 2 == 0 else c
+		var on := flash or (k + step) % 3 != 0
+		(lamps[k] as StandardMaterial3D).albedo_color = c
+		(lamps[k] as StandardMaterial3D).emission = c if on else c * 0.1
+	light.light_color = COLORS[(step / 3 + int(offset * 7.0)) % COLORS.size()]
+
+
+static func _part(parent: Node3D, mesh: Mesh, mat: Material, xf: Transform3D) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
@@ -109,14 +132,4 @@ func _process(delta: float) -> void:
 		n.rotation = Vector3(0.0, _t * 1.4, sin(_t * 1.1 + float(u[4])) * 0.12)
 		# The rim lights chase round in colours and flash together now and
 		# then; the light under it changes colour with them.
-		var lamps: Array = u[5]
-		var flash := fmod(_t + float(u[7]) * 3.0, 3.0) < 0.35
-		var step := int(_t * 10.0)
-		for k in lamps.size():
-			var c: Color = COLORS[(k + step + int(float(u[7]) * 7.0)) % COLORS.size()]
-			if flash:
-				c = Color(1.0, 1.0, 1.0) if step % 2 == 0 else c
-			var on := flash or (k + step) % 3 != 0
-			(lamps[k] as StandardMaterial3D).albedo_color = c
-			(lamps[k] as StandardMaterial3D).emission = c if on else c * 0.1
-		(u[6] as OmniLight3D).light_color = COLORS[(step / 3 + int(float(u[7]) * 7.0)) % COLORS.size()]
+		blink(u[5], u[6] as OmniLight3D, _t, float(u[7]), fmod(_t + float(u[7]) * 3.0, 3.0) < 0.35)

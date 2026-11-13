@@ -1147,7 +1147,7 @@ func _estate(g: Node) -> void:
 
 ## (Nov 12, Rauel) The celebration at the estate: flying saucers circling
 ## the house with flashing lights, fireworks over it as you come down the
-## spiral, and the meteor shot down by a beam from Doctrine
+## spiral, and the meteor rammed by flying saucers near the bottom
 ## (scripts/story/finale_ufos.gd, fireworks_show.gd, finale_meteor.gd).
 func _estate_show(g: Node, p: Vector3) -> void:
 	var ufos := Node3D.new()
@@ -1181,7 +1181,7 @@ func _estate_show(g: Node, p: Vector3) -> void:
 	# (Nov 12, Rauel: "It should be seen throughout that last stretch...
 	# following them sort of... purely a background effect") It falls with
 	# you all the way down the spiral, 360 m out from its middle (the road is
-	# 120 out), and Doctrine shoots it down near the bottom, with the run to
+	# 120 out), and flying saucers ram it near the bottom, with the run to
 	# the estate still to drive.
 	m.set("d_trigger", _nd("helix_top", -110.0))   # (inside the orb: it's there as you come out)
 	m.set("d_beam", _nd("helix_low", -100.0))
@@ -1376,8 +1376,12 @@ func _meadow_life(g: Node) -> void:
 		var at: Vector3 = (f[0] as Vector3) + Vector3(rng.randf_range(-60.0, 60.0), rng.randf_range(35.0, 70.0), rng.randf_range(-60.0, 60.0))
 		# (Nov 12, Rauel: they "kinda just stayed there": now quicker, in
 		# tighter swooping circles.)
-		_creature("Bird%d" % i, "bird.glb", at, {"length": rng.randf_range(7.0, 10.0), "radius": rng.randf_range(22.0, 40.0), "speed": rng.randf_range(26.0, 34.0),
-			"clockwise": i % 2 == 0, "bob": 7.0, "bank": 32.0, "phase": rng.randf() * TAU}, gg)
+		# (Nov 12, CONFIRMED: the crow model lay on its side, body along x and
+		# wings up and down, so they flew sideways, wings on edge: "flying
+		# awkwardly". The model file is turned the right way up, head to +z;
+		# `length` is now really nose to tail, and the circles are wider.)
+		_creature("Bird%d" % i, "bird.glb", at, {"length": rng.randf_range(15.0, 20.0), "radius": rng.randf_range(40.0, 65.0), "speed": rng.randf_range(22.0, 28.0),
+			"clockwise": i % 2 == 0, "bob": 5.0, "bank": 22.0, "phase": rng.randf() * TAU}, gg)
 
 
 ## Where the throne stands: on past the high view of the Earth, in line

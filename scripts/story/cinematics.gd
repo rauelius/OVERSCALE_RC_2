@@ -204,6 +204,11 @@ static func after_credits() -> String:
 	return "res://scenes/menu.tscn"
 
 
+## StoryPlayer: the song for these scenes ("" = the menu's).
+static func music() -> String:
+	return Finale.music_for(queue)
+
+
 ## StoryPlayer: the scenes are over.
 static func next(_pick := "") -> void:
 	active = false

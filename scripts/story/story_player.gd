@@ -87,7 +87,14 @@ func _ready() -> void:
 	_items = (_story().get("queue") as Array).duplicate()
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		# (Nov 12, Rauel: the menu's song under Ernesto's blessing "feels
+		# grossly inappropriate": a story can name its own.)
+		var track := ""
+		if Cinematics.active:
+			track = Cinematics.music()
+		elif Finale.story:
+			track = Finale.music()
+		music.play_track(track if track != "" else "menu")
 	_next_item()
 
 

@@ -20,6 +20,10 @@ var meteor_clear := INF       # the nearest its middle came to the road
 var meteor_seen := 0          # how long (ticks) it was up
 var meteor_ahead := 0         # ... and in front of the car
 var beam_d := -1.0
+var saucers_seen := 0
+var blast_pos := 0.0
+var music_dip := 0.0
+var music_db0 := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))
 var route_len := 0.0
 var meteor_near := ""
 var gate: Node
@@ -51,7 +55,11 @@ func _process(_d: float) -> bool:
 		print("RACE OVER: %s" % ("the player won" if won else "Ernesto won"))
 		_ok(gates_open, "the pearly gates opened as the cars came")
 		print("meteor: started %s, shot down %s" % [meteor_started, meteor_boomed])
-		_ok(not meteor_started or meteor_boomed, "the meteor, once it comes, is shot down by Doctrine's beam")
+		_ok(not meteor_started or meteor_boomed, "the meteor, once it comes, is rammed by the saucers and blown up")
+		_ok(saucers_seen >= 2, "saucers flew at it first (%d)" % saucers_seen)
+		_ok(blast_pos > 12.0, "Rauel's blast plays from its roar (%.1f s in), not its quiet opening" % blast_pos)
+		_ok(music_dip > 25.0, "the blast drowns out the music (down %.0f dB)" % music_dip)
+		_ok(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")) - music_db0) < 0.2, "and the music comes back to where it was")
 		if meteor_started:
 			var flen := route_len
 			_ok(meteor_clear > 90.0, "the meteor keeps off every road (nearest %.0f m from a road's middle: %s)" % [meteor_clear, meteor_near])
@@ -107,6 +115,11 @@ func _process(_d: float) -> bool:
 			if not meteor_boomed:
 				beam_d = rm.main_route.curve.get_closest_offset(rm.main_route.to_local(rm.car.global_position))
 			meteor_boomed = true
+		saucers_seen = maxi(saucers_seen, (met.get("_ships") as Array).size())
+		var bp = met.get("_blast_player")
+		if bp != null and is_instance_valid(bp) and (bp as AudioStreamPlayer).playing:
+			blast_pos = maxf(blast_pos, (bp as AudioStreamPlayer).get_playback_position())
+		music_dip = maxf(music_dip, music_db0 - AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")))
 		var rock = met.get("_meteor")
 		if rock != null and is_instance_valid(rock):
 			var mp: Vector3 = (rock as Node3D).global_position

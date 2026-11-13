@@ -3,9 +3,11 @@ extends Node3D
 ## spiral from heaven: as you come out of the bright orb a giant burning
 ## meteor swoops in and falls with you, out beyond the spiral, always a
 ## little ahead of you on the outside, on its way down to El Viento Estate.
-## Near the bottom a bright white beam from Doctrine (Ernesto's car) blows
-## it to pieces: a flash and Rauel's nuclear blast, with the run to the
-## estate still to drive.
+## Near the bottom, flying saucers race over the road above you and ram it,
+## blowing it to pieces: a flash and Rauel's nuclear blast, which drowns
+## out everything (the music too) and then lets it come back, with the run
+## to the estate still to drive. (Nov 12, Rauel: no beam from Doctrine: it
+## looked wrong; saucers crash into it instead.)
 ## It's scenery only: it keeps `orbit` metres out from the spiral's middle
 ## (the road is 120 out), so it never touches the road.
 ## (Rauel's playtests: it came far too late; it was hidden; it went through
@@ -13,7 +15,8 @@ extends Node3D
 ## that last stretch... following them sort of".)
 ## This node sits at the estate.
 
-## Route distances: where it starts (inside the orb) and where the beam fires.
+## Route distances: where it starts (inside the orb) and where it's blown up
+## (the saucers set off `saucer_time` seconds of your driving before that).
 @export var d_trigger := 0.0
 @export var d_beam := 0.0
 ## The spiral's middle (x, z), how far out from it the meteor keeps, how far
@@ -26,7 +29,21 @@ extends Node3D
 ## It swoops in from this far out and up, over this long.
 @export var swoop := Vector3(260.0, 320.0, 0.0)
 @export var swoop_time := 3.5
-var beam_at := 1.0e9
+@export var saucers := 3
+@export var saucer_time := 4.0
+## The blast recording opens with two seconds of silence and ten of low
+## rumble; the roar itself starts here (Rauel never heard it: the race was
+## over first).
+@export var blast_from := 12.3
+## Everything else drops this far (dB) under the blast, holds, then returns.
+@export var duck_db := 30.0
+@export var duck_hold := 4.0
+@export var duck_back := 5.0
+var beam_at := 1.0e9     # when the saucers hit
+var _ships: Array = []   # [node, start, side, delay, lamps, light]
+var _ships_t := -1.0
+var _ducked := 0.0       # dB taken off the other buses right now
+var _blast_player: AudioStreamPlayer
 var _u := 0.0        # the road distance it's level with
 var _route: Path3D
 var _car: Node3D
@@ -41,8 +58,6 @@ var _meteor: Node3D
 var _trail: GPUParticles3D
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
-var _beam: MeshInstance3D
-var _beam_mat: ShaderMaterial
 var _flash: MeshInstance3D
 var _flash_mat: ShaderMaterial
 var _screen: ColorRect
@@ -76,23 +91,20 @@ func _process(delta: float) -> void:
 		# Ahead of you by `lead`, never going back, and never standing still.
 		_u = maxf(_u + 6.0 * delta, lerpf(_u, maxf(_u, d + lead), 1.0 - exp(-3.0 * delta)))
 		_meteor.global_position = _spot(_u) + _swoop_offset()
-		if beam_at > 1.0e8 and d >= d_beam:
-			beam_at = _t
+		if _ships_t < 0.0 and d >= d_beam - saucer_time * 45.0:
+			_launch()
 		_meteor.rotate_x(delta * 0.6)
 		_meteor.rotate_z(delta * 0.4)
 		_trail.global_position = _meteor.global_position
-	if _t >= beam_at and not _boomed:
-		_fire_beam()
-	if _beam and _beam.visible:
-		_aim_beam()
-		var bt := _t - beam_at
-		_beam_mat.set_shader_parameter("energy", 6.0 * clampf(1.0 - (bt - 0.5) / 0.6, 0.0, 1.0))
-		if bt > 1.1:
-			_beam.visible = false
-	if _t >= beam_at + 0.35 and not _boomed:
-		_boom()
+	if _ships_t >= 0.0:
+		_ships_t += delta
+		_fly_ships()
+		if not _boomed and _ships_t >= saucer_time:
+			beam_at = _t
+			_boom()
 	if _boomed:
-		var ft := _t - beam_at - 0.35
+		var ft := _t - beam_at
+		_duck(ft)
 		# (Scenery only: the flash stops short of the road.)
 		var s := minf(20.0 + ft * 260.0, maxf(orbit - 180.0, 60.0))
 		_flash.scale = Vector3.ONE * s
@@ -104,6 +116,7 @@ func _process(delta: float) -> void:
 			if _screen:
 				_screen.get_parent().queue_free()
 				_screen = null
+		if ft > duck_hold + duck_back + 0.1:
 			_done = true
 
 
@@ -259,65 +272,91 @@ func _start() -> void:
 		r.play()
 
 
-## Doctrine: the one car that isn't the player's.
-func _doctrine() -> Node3D:
-	var rm := get_tree().get_first_node_in_group("race_manager")
-	var mine = rm.get("car") if rm else null
-	for c in get_tree().get_nodes_in_group("cars"):
-		if c != mine:
-			return c as Node3D
-	return null
+## The saucers: they come from behind and above you, race over the road
+## over your head and out to the meteor, and ram it.
+func _launch() -> void:
+	_ships_t = 0.0
+	var ufo := load("res://scripts/story/finale_ufos.gd")
+	var fwd := Vector3.FORWARD
+	var at := global_position
+	if _car and is_instance_valid(_car):
+		fwd = -_car.global_basis.z
+		at = _car.global_position
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var right := fwd.cross(Vector3.UP)
+	for i in saucers:
+		var n := Node3D.new()
+		n.name = "Rammer%d" % i
+		add_child(n)
+		var made: Array = ufo.build(n)
+		n.scale = Vector3.ONE * 1.6
+		var side := (float(i) - float(saucers - 1) * 0.5) * 26.0
+		var start := at - fwd * (150.0 + 30.0 * i) + right * side + Vector3.UP * (38.0 + 8.0 * i)
+		n.global_position = start
+		if i == 0 and ResourceLoader.exists("res://assets/sfx/ufo_hum_loop.wav"):
+			var hum := AudioStreamPlayer3D.new()
+			hum.stream = load("res://assets/sfx/ufo_hum_loop.wav")
+			hum.bus = "SFX"
+			hum.volume_db = 4.0
+			hum.unit_size = 60.0
+			hum.max_distance = 800.0
+			hum.pitch_scale = 1.5
+			n.add_child(hum)
+			hum.play()
+		_ships.append([n, start, side, 0.12 * i, made[0], made[1]])
 
 
-func _fire_beam() -> void:
-	if _beam:
+func _fly_ships() -> void:
+	if _boomed and _ships.is_empty():
 		return
-	if OS.get_environment("METEOR_LOG") != "":
-		print("METEOR BEAM at t=%.1f" % _t)
-		_log()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 7.0
-	cyl.bottom_radius = 3.0
-	cyl.height = 1.0
-	cyl.radial_segments = 16
-	cyl.cap_top = false
-	cyl.cap_bottom = false
-	_beam_mat = _glow(Color(1.0, 1.0, 1.0), 6.0)
-	_beam = MeshInstance3D.new()
-	_beam.name = "Beam"
-	_beam.mesh = cyl
-	_beam.material_override = _beam_mat
-	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_beam)
-	var outer := CylinderMesh.new()
-	outer.top_radius = 18.0
-	outer.bottom_radius = 8.0
-	outer.height = 1.0
-	outer.radial_segments = 16
-	outer.cap_top = false
-	outer.cap_bottom = false
-	var om := _glow(Color(0.75, 0.88, 1.0), 1.2, true)
-	om.set_shader_parameter("alpha", 0.45)
-	var glow := MeshInstance3D.new()
-	glow.mesh = outer
-	glow.material_override = om
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_beam.add_child(glow)
-	_aim_beam()
+	var target := _meteor.global_position if _meteor else _to
+	for sh: Array in _ships:
+		var n := sh[0] as Node3D
+		if not is_instance_valid(n):
+			continue
+		# From behind you, low over the road over your head, then out and
+		# up to the meteor, faster and faster.
+		var k := clampf((_ships_t - float(sh[3])) / (saucer_time - float(sh[3])), 0.0, 1.0)
+		k = pow(k, 1.5)
+		var a: Vector3 = sh[1]
+		var over := a
+		if _car and is_instance_valid(_car):
+			var f := -_car.global_basis.z
+			f.y = 0.0
+			over = _car.global_position + f.normalized() * 60.0 + f.cross(Vector3.UP).normalized() * float(sh[2]) + Vector3.UP * 30.0
+		var p := a.lerp(over, k).lerp(over.lerp(target, k), k)
+		var was := n.global_position
+		n.global_position = p
+		n.rotation = Vector3(0.0, _t * 3.0, 0.0)
+		var v := p - was
+		if v.length() > 0.01:
+			n.rotation.z = clampf(v.normalized().y, -0.5, 0.5)
+		load("res://scripts/story/finale_ufos.gd").blink(sh[4], sh[5] as OmniLight3D, _t * 2.0, float(sh[3]) * 5.0, k > 0.8)
 
 
-func _aim_beam() -> void:
-	var doc := _doctrine()
-	var a := (doc.global_position if doc else global_position) + Vector3.UP * 3.0
-	var b := _meteor.global_position if _meteor else _to
-	var v := b - a
-	var len := v.length()
-	if len < 1.0:
+## Everything but the blast drops under it, holds, then comes back
+## (the Music, SFX, Ambience and Voice buses; the blast plays on Master).
+## The change is tracked, so the player's own volume settings are kept.
+func _duck(ft: float) -> void:
+	var want := duck_db * (clampf(ft / 0.15, 0.0, 1.0) if ft < duck_hold else clampf(1.0 - (ft - duck_hold) / duck_back, 0.0, 1.0))
+	_set_duck(want)
+	if _blast_player and is_instance_valid(_blast_player) and ft > duck_hold:
+		_blast_player.volume_db = lerpf(3.0, -30.0, clampf((ft - duck_hold) / (duck_back + 4.0), 0.0, 1.0))
+
+
+func _set_duck(want: float) -> void:
+	if is_equal_approx(want, _ducked):
 		return
-	var up := v / len
-	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
-	var basis := Basis(side, up, side.cross(up)) * Basis.from_scale(Vector3(1.0, len, 1.0))
-	_beam.global_transform = Transform3D(basis, a + v * 0.5)
+	for bus in ["Music", "SFX", "Ambience", "Voice"]:
+		var i := AudioServer.get_bus_index(bus)
+		if i >= 0:
+			AudioServer.set_bus_volume_db(i, AudioServer.get_bus_volume_db(i) - (want - _ducked))
+	_ducked = want
+
+
+func _exit_tree() -> void:
+	_set_duck(0.0)
 
 
 func _boom() -> void:
@@ -326,6 +365,10 @@ func _boom() -> void:
 	_meteor.queue_free()
 	_meteor = null
 	_trail.emitting = false
+	for sh: Array in _ships:
+		if is_instance_valid(sh[0]):
+			(sh[0] as Node).queue_free()
+	_ships.clear()
 	# A white flash swelling out where it was, and the screen whited out.
 	var sp := SphereMesh.new()
 	sp.radius = 1.0
@@ -345,24 +388,16 @@ func _boom() -> void:
 	cl.add_child(_screen)
 	add_child(cl)
 	if blast:
-		var s := AudioStreamPlayer.new()
-		s.stream = blast
-		s.bus = "SFX"
-		s.volume_db = 2.0
-		add_child(s)
-		s.play()
+		_blast_player = AudioStreamPlayer.new()
+		_blast_player.stream = blast
+		_blast_player.bus = "Master"
+		_blast_player.volume_db = 3.0
+		add_child(_blast_player)
+		_blast_player.play(blast_from)
+	_duck(0.15)
 	for cam in get_tree().get_nodes_in_group("chase_camera"):
 		if cam.has_method("shake"):
 			cam.call("shake", 1.0)
-
-
-## Is it in front of the camera, well inside the picture?
-func _in_view(p: Vector3) -> bool:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return false
-	var to := (p - cam.global_position).normalized()
-	return (-cam.global_basis.z).dot(to) > cos(deg_to_rad(33.0))
 
 
 ## (Testing: METEOR_LOG=1) Where the meteor is from the player's car.

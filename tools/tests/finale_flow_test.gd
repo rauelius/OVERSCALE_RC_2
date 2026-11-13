@@ -66,6 +66,7 @@ func _process(_d: float) -> bool:
 			var last: Dictionary = Finale.queue[-1]
 			_ok(cs.scene_file_path == "res://scenes/story.tscn" and (last.get("choices", []) as Array).size() == 2, "lost: his scenes, then TRY AGAIN / MAIN MENU")
 			_ok(not Finale.beaten(), "not beaten yet")
+			_ok(str(root.get_node("Music").current) == "menu", "losing: the menu's song")
 			Finale.next("race")
 		3:
 			_ok(cs.scene_file_path == Finale.SCENE, "TRY AGAIN: straight back to the race")
@@ -73,6 +74,7 @@ func _process(_d: float) -> bool:
 		4:
 			_ok(Finale.beaten(), "won: Ernesto's beaten (saved)")
 			_ok(Finale.queue.size() == 3 and str(Finale.then) == "credits", "his blessing, then the credits")
+			_ok(str(root.get_node("Music").current) == "hard_won", "his blessing has its own song (Hard-Won Friendship), not the menu's")
 			Finale.next()
 		5:
 			_ok(cs.scene_file_path == Finale.CREDITS, "the True Credits roll")
@@ -86,6 +88,7 @@ func _process(_d: float) -> bool:
 			Cinematics.play({"name": "Ernesto's Blessing", "scenes": Finale.WON})
 		7:
 			_ok(cs.scene_file_path == "res://scenes/story.tscn" and Cinematics.active, "Cinematics: Ernesto's blessing again")
+			_ok(str(root.get_node("Music").current) == "hard_won", "and its song again")
 			Cinematics.next()
 		8:
 			_ok(cs.scene_file_path == Cinematics.MENU, "then back to Cinematics")

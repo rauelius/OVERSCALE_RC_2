@@ -114,6 +114,19 @@ static func _play(ids: Array, after: String, tree: SceneTree) -> void:
 	tree.change_scene_to_file("res://scenes/story.tscn")
 
 
+## StoryPlayer: the song for these scenes ("" = the menu's). Ernesto's
+## blessing after you win has its own (Rauel, Nov 12: "Hard-Won Friendship").
+static func music() -> String:
+	return music_for(queue)
+
+
+static func music_for(q: Array) -> String:
+	for it in q:
+		if str((it as Dictionary).get("scene", "")) in WON:
+			return "hard_won"
+	return ""
+
+
 ## The race is over (race_manager, a moment after the finish).
 static func after_race(won: bool) -> void:
 	var tree := Engine.get_main_loop() as SceneTree

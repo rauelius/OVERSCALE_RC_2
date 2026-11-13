@@ -10,6 +10,9 @@ const TRACKS := {
 	# (in Music Lounge once he's beaten: RhythmUnlocks; always in Godot).
 	"finale": "res://assets/music/una_vox_finale.mp3",
 	"true_shift": "res://assets/music/its_a_true_shift.mp3",
+	# (Nov 12, Rauel) Ernesto's blessing after you beat him (the Finale's
+	# winning scenes), in place of the menu's song.
+	"hard_won": "res://assets/music/hard_won_friendship.mp3",
 	"race": "res://assets/music/good_disasters.mp3",       # Backyard Canyon (and the arena)
 	"stadium": "res://assets/music/off_script_hoedown.mp3",  # Dirt Stadium
 	"park": "res://assets/music/no_brakes_basic.mp3",        # Hubbard Park
@@ -83,6 +86,7 @@ const CREDITS := {
 	"menu": "Music: \"Clipped Riff\" by Rauel Crespo",
 	"finale": "Music: \"Una Vox - Finale\" by Rauel Crespo",
 	"true_shift": "Music: \"It's a True Shift\" by Rauel Crespo",
+	"hard_won": "Music: \"Hard-Won Friendship\" by Rauel Crespo",
 	"race": "Music: \"Good Disasters\" by Rauel Crespo",
 	"stadium": "Music: \"Off-Script Hoedown\" by Rauel Crespo",
 	"park": "Music: \"No Brakes, Basic\" by Rauel Crespo",
@@ -159,6 +163,7 @@ const BASE_DB := 0.0
 const TARGET_LUFS := -15.0
 const LUFS := {
 	"aquarium_hell.mp3": -13.8,
+	"hard_won_friendship.mp3": -16.0,
 	"basic_little_apocalypse.mp3": -13.0,
 	"beautiful_trade.mp3": -14.4,
 	"better_than_that.mp3": -13.5,
