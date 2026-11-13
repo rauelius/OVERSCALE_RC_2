@@ -10,20 +10,27 @@ extends Node3D
 ## at the estate (where the meteor is headed).
 
 @export var d_trigger := 0.0
-## It crosses the road this far ahead of the player and this high, so it
-## roars over the cars as they come to that spot, on its way to the house.
+## It roars over the road this far ahead of where the player will be when
+## it gets there (the spiral turns, so it has to be worked out along the
+## road), and this high, on its way to the house.
 @export var via_ahead := 110.0
 @export var via_above := 45.0
 @export var via_xz := Vector2.ZERO   # (no longer used)
 ## How far behind that it comes from, and how fast (m/s).
-@export var lead_in := 320.0
-@export var speed := 140.0
+@export var lead_in := 380.0
+@export var speed := 110.0
 ## Where it's struck: this far above the estate.
 @export var burst_height := 200.0
 ## The beam fires this long before it would reach the house.
 @export var beam_before := 1.0
 var fall_time := 8.0
-var beam_at := 6.4
+var beam_at := 1.0e9
+var _q := Vector3.ZERO
+var _t1 := 3.0     # when it's over the road
+## After it's gone over you it slows (it's far off, heading for the house),
+## and the beam fires once it's in front of your camera (the spiral turns
+## you round), or just before it would reach the house.
+@export var speed_after := 32.0
 @export var meteor_radius := 75.0
 @export var blast: AudioStream
 @export var rumble: AudioStream
@@ -63,9 +70,15 @@ func _process(delta: float) -> void:
 			_start()
 		return
 	_t += delta
-	var k := clampf(_t / fall_time, 0.0, 1.0)
+	if OS.get_environment("METEOR_LOG") != "" and _meteor and Engine.get_process_frames() % 15 == 0:
+		_log()
 	if _meteor and not _boomed:
-		_meteor.global_position = _from.lerp(_to, k)
+		if _t < _t1:
+			_meteor.global_position = _from.lerp(_q, _t / _t1)
+		else:
+			_meteor.global_position = _q.lerp(_to, clampf((_t - _t1) / (fall_time - _t1), 0.0, 1.0))
+		if beam_at > 1.0e8 and _t > _t1 + 1.5 and (_t >= fall_time - beam_before or _in_view(_meteor.global_position)):
+			beam_at = _t
 		_meteor.rotate_x(delta * 0.6)
 		_meteor.rotate_z(delta * 0.4)
 		_trail.global_position = _meteor.global_position
@@ -121,15 +134,19 @@ func _start() -> void:
 	_to = global_position + Vector3.UP * burst_height
 	var q := global_position + Vector3.UP * 500.0
 	if car and route and is_instance_valid(car):
-		# (Straight ahead of the car, where the camera looks: the spiral
-		# turns, so a point further along the road is off to the side.)
-		var fwd := -(car as Node3D).global_basis.z
-		fwd.y = 0.0
-		q = (car as Node3D).global_position + fwd.normalized() * via_ahead + Vector3.UP * via_above
+		# Where the car will be when the meteor gets there, then on along
+		# the road from that: ahead of the camera at that moment.
+		var c: Curve3D = (route as Path3D).curve
+		var d := c.get_closest_offset((route as Path3D).to_local((car as Node3D).global_position))
+		var v := clampf(((car as Node3D).get("velocity") as Vector3).length(), 20.0, 70.0) if (car as Node3D).get("velocity") != null else 40.0
+		var at := minf(d + v * lead_in / speed + via_ahead, c.get_baked_length())
+		q = (route as Path3D).to_global(c.sample_baked(at)) + Vector3.UP * via_above
 	var dir := (_to - q).normalized()
+	_q = q
 	_from = q - dir * lead_in
-	fall_time = _from.distance_to(_to) / speed
-	beam_at = fall_time - beam_before
+	_t1 = lead_in / speed
+	fall_time = _t1 + q.distance_to(_to) / speed_after
+	beam_at = 1.0e9
 	_t = float(OS.get_environment("METEOR_SKIP")) if OS.get_environment("METEOR_SKIP") != "" else 0.0
 	# The meteor: a big dark rock, burning orange, in a fiery glow.
 	_meteor = Node3D.new()
@@ -241,6 +258,9 @@ func _doctrine() -> Node3D:
 func _fire_beam() -> void:
 	if _beam:
 		return
+	if OS.get_environment("METEOR_LOG") != "":
+		print("METEOR BEAM at t=%.1f" % _t)
+		_log()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 7.0
 	cyl.bottom_radius = 3.0
@@ -320,3 +340,27 @@ func _boom() -> void:
 	for cam in get_tree().get_nodes_in_group("chase_camera"):
 		if cam.has_method("shake"):
 			cam.call("shake", 1.0)
+
+
+## Is it in front of the camera, well inside the picture?
+func _in_view(p: Vector3) -> bool:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	var to := (p - cam.global_position).normalized()
+	return (-cam.global_basis.z).dot(to) > cos(deg_to_rad(28.0))
+
+
+## (Testing: METEOR_LOG=1) Where the meteor is from the player's car.
+func _log() -> void:
+	var rm := get_tree().get_first_node_in_group("race_manager")
+	var car = rm.get("car") if rm else null
+	if car == null or not is_instance_valid(car):
+		return
+	var c := car as Node3D
+	var to := _meteor.global_position - c.global_position
+	var fwd := -c.global_basis.z
+	var route: Path3D = rm.get("main_route")
+	var d := route.curve.get_closest_offset(route.to_local(c.global_position))
+	print("METEOR t=%.1f dist=%d ahead_angle=%d up=%d car_d=%d of %d" % [_t, int(to.length()),
+		int(rad_to_deg(Vector2(fwd.x, fwd.z).angle_to(Vector2(to.x, to.z)))), int(to.y), int(d), int(route.curve.get_baked_length())])
