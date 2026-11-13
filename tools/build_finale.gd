@@ -1182,7 +1182,10 @@ func _estate_show(g: Node, p: Vector3) -> void:
 	m.set("blast", load("res://assets/sfx/finale/nuclear_blast.ogg"))
 	m.set("rumble", load("res://assets/sfx/finale/thunder_roll.ogg"))
 	m.position = p
-	_own(m, g)
+	# (Nov 12, CONFIRMED bug: Rauel never saw the meteor or the beam. The
+	# Estate group is hidden while you're up in the sky, and the meteor was
+	# in it. It gets its own group, never hidden.)
+	_own(m, _group("MeteorShow", _root))
 
 
 # ---------------------------------------------------------------- F: the sky

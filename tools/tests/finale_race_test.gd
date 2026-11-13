@@ -15,6 +15,7 @@ var seen := false
 var gates_open := false
 var meteor_started := false
 var meteor_boomed := false
+var meteor_hidden_checked := false
 var gate: Node
 var met: Node
 
@@ -84,6 +85,13 @@ func _process(_d: float) -> bool:
 	if met and met.get_script() != null:
 		if float(met.get("_t")) >= 0.0:
 			meteor_started = true
+			# (Nov 12: it was hidden with the ground while up in the sky.)
+			var rz := root.find_child("SkyRealm", true, false)
+			if rz and not meteor_hidden_checked:
+				meteor_hidden_checked = true
+				rz.call("_switch", true)
+				_ok((met as Node3D).is_visible_in_tree(), "the meteor is drawn while you're up in the sky realm")
+				rz.call("_switch", false)
 		if bool(met.get("_boomed")):
 			meteor_boomed = true
 	var t: float = rm.race_time
