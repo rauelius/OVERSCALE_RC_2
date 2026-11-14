@@ -41,6 +41,8 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 PRESETS = os.path.join(ROOT, "export_presets.cfg")
 DEMO_PRESET = "Windows Demo"
+## (Nov 14: the Linux Demo.) These get the same lists, written with --write.
+ALSO_PRESETS = ["Linux Demo"]
 SKIP_DIRS = {".godot", ".git", "tools", "library", "design", "build", "demo", ".github", "addons"}
 TEXT_EXT = {".tscn", ".tres", ".gdshader", ".json", ".cfg", ".gltf"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
@@ -89,14 +91,19 @@ def all_files():
     return out
 
 
-def preset_section(text):
+def preset_section(text, name=DEMO_PRESET):
     """(start, end) of the Demo preset's [preset.N] block."""
     for m in re.finditer(r"^\[preset\.(\d+)\]\s*$", text, re.M):
         nxt = re.search(r"^\[preset\.\d+\]\s*$", text[m.end():], re.M)
         end = m.end() + nxt.start() if nxt else len(text)
-        if re.search(r'^name="%s"' % re.escape(DEMO_PRESET), text[m.end():end], re.M):
+        if re.search(r'^name="%s"' % re.escape(name), text[m.end():end], re.M):
             return m.end(), end
-    raise SystemExit("no %s preset" % DEMO_PRESET)
+    raise SystemExit("no %s preset" % name)
+
+
+def set_filter(block, key, value):
+    m = re.search(r'^%s="([^"]*)"' % key, block, re.M)
+    return block[:m.start(1)] + value + block[m.end(1):] if m else block
 
 
 def glob_to_re(g):
@@ -333,7 +340,14 @@ def main():
         if inc:
             keep = [g.strip() for g in inc.group(1).split(",") if g.strip() and "openworld" not in g]
             block = block[:inc.start(1)] + ", ".join(keep) + block[inc.end(1):]
-        open(PRESETS, "w").write(text[:s0] + block + text[s1:])
+        text = text[:s0] + block + text[s1:]
+        for name in ALSO_PRESETS:
+            a0, a1 = preset_section(text, name)
+            other = set_filter(text[a0:a1], "exclude_filter", new)
+            if inc:
+                other = set_filter(other, "include_filter", ", ".join(keep))
+            text = text[:a0] + other + text[a1:]
+        open(PRESETS, "w").write(text)
         print("export_presets.cfg: the Demo's exclude list written")
 
 
