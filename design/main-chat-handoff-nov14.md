@@ -1,0 +1,65 @@
+# Overscale RC main chat: handoff (Nov 14, 2026)
+
+For a new Claude chat taking over from the "OVERSCALE-RC MAIN CHAT". The new
+chat runs on Rauel's laptop and can reach its local files, which the old one
+could not.
+
+## Read first
+1. `CLAUDE.md` and `AGENTS.md` in the game repo (`rauelius/pocket-racing`, private; the game is named **Overscale RC**).
+2. `design/graphics-drivers.md` (today's work).
+3. Project doc `claude/finale-race-assets-needed.md` (the Finale race, finished this week).
+
+## Rauel's standing rules
+- **Priority one: don't waste time or resources.** Say the plan and get his OK before starting. Reuse what the game has. If a request is vague, ask.
+- Plain short sentences, in game terms. Say how heavy a job is (light, medium, heavy).
+- When he asks a question or says stop, just answer. Answer yes/no questions at once.
+- Commit and push at the end of every job. Never commit `.godot/`. Keep repos private.
+- Label issues CONFIRMED / SUSPECTED / TEST NEEDED and say what to test with his controller.
+- He owns every design decision. The game is rated T. Never name other companies' games or brands.
+- New voice lines always replace the old ones. Keep the Test Arena in every build.
+- Don't push to `rauelius/Assets` or `Assets3` (read only). Never use Assets' `not-cleared/` folder.
+- Don't use Google Drive unless he says so. No GitHub builds unless he asks.
+- If you see a problem somewhere else, fix it too (but new autoloads or rule changes need his OK first).
+
+## Where things are
+- Game repo: `rauelius/pocket-racing`, branch `main` at `1723365` (Nov 14).
+- Engine: Godot 4.7.2 stable, Forward+. Export templates 4.7.2 are needed for builds (Windows and `linux_release.x86_64`).
+- Laptop: Bazzite (Fedora). His folder for Claude's files: `/var/mnt/usb-SanDisk_Portable_SSD_323333304A35343033333138-0:0/Claude-Projects/`. The Linux Early Access build from Nov 14 is there as `OverscaleRC.x86_64` (he ran it: "that ran great"), with the 8 `OverscaleRC_Linux_EA.part0*` pieces it was joined from (safe to delete).
+- Windows PC: builds go to `F:\Cresponia Story Works Games\GITHUB-TEMP`, only when he asks.
+- Players' logs on Windows: `%APPDATA%\Godot\app_userdata\Overscale RC\logs`.
+
+## Builds
+- `godot --headless --path . --editor --import --quit`, then
+  `godot --headless --path . --export-release "<preset>" <file>`.
+  Presets: `Windows Early Access`, `Windows Demo`, `Linux Early Access`, `Linux Demo`. Each build is one file of about 2.3 GB.
+- Linux builds are always handed out as a `.tar.gz` (Rauel, Nov 14): `tools/release/package_linux.sh ea|demo [folder]`.
+- The Demo is made smaller first with `python3 -I tools/release/demo_trim.py --write` and a re-import (it rewrites files: do it on a copy, or `git checkout` after).
+- The GitHub workflow (`.github/workflows/demo.yml`) makes the Windows builds only.
+
+## Done on Nov 13 and 14 (all on main)
+- Boss music plays only in boss encounters.
+- Art fixes: Jozi's extra foot (Wheel-Ball goal pictures), Eliza's extra pupil (Racing Story opening, scene 5).
+- Windows builds start on DX12, then Vulkan, then OpenGL if a driver can't start. Linux starts on Vulkan, then OpenGL. Reason: his daughter's PC (Radeon RX 5500 XT 8 GB) crashed at the menu on every launch with "Vulkan device was lost" in the log. He said not to focus on VRAM.
+- Linux build presets and the `.tar.gz` packaging script.
+
+## Waiting on Rauel
+1. **Crash safety net, yes or no?** Branch `render-guard` (`de79562`): new autoload `scripts/render_guard.gd`. If the game dies in its first minutes, the next launch restarts one driver down (DX12, Vulkan, OpenGL). Under Proton it would restart once per launch to get back to Vulkan (can be dropped). Tested on a Linux build only. Not merged because it adds an autoload.
+2. **Windows Early Access on DX12** for his daughter's PC: not delivered yet. TEST NEEDED there: does it get past the menu?
+3. **The Linux `.tar.gz`**: he asked where to get it. Options given: make it on the laptop from the file he has, or add the Linux build to the GitHub workflow (needs his say-so).
+4. Atlantis in the Finale's ocean: he asked to "change it up a little" (rights worry). Offered: cut its six arms, add a rock plateau and temple ruins (light). No yes yet.
+5. Menu background race: offered loading it on one thread plus a still-picture safety net. Not approved.
+6. Open choices: add "Hard-Won Friendship" to Music Lounge? Different music for the Finale's opening and losing scenes? Keep boss songs in Music Lounge? (T-Henny's and Vice Dean's songs now play in no level.)
+7. Basher Park Story's ending cinematic waits on his images.
+
+## Rauel still has to playtest
+- Finale: the three saucers ramming the meteor and the blast's loudness; the crows; "Hard-Won Friendship" under Ernesto's blessing.
+- Boss music only in boss fights (fresh save: no boss song in a normal race).
+- Eliza in the Racing Story opening, scene 5; Lucius and Jozi's goal picture in Wheel-Ball.
+- DX12 on his Windows PC (look and speed); the Windows exe under Proton (it now runs DX12 through Proton).
+- Extracting a Linux `.tar.gz` and starting the game with a double-click.
+
+## Things that cost time before
+- Use `pkill -x godot`, not `-f`.
+- A MultiMesh built headless loses its transforms: use `scripts/scatter_mesh.gd`.
+- A headless test that only checks "it happened" is not enough: check that the player can see or hear it. Headless tests are not playtests.
+- Models made from STL files need re-centring, and every still model's axes need a look.
