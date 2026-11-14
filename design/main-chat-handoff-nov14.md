@@ -63,3 +63,15 @@ could not.
 - A MultiMesh built headless loses its transforms: use `scripts/scatter_mesh.gd`.
 - A headless test that only checks "it happened" is not enough: check that the player can see or hear it. Headless tests are not playtests.
 - Models made from STL files need re-centring, and every still model's axes need a look.
+
+## How the old chat put builds on Rauel's PC (do the same)
+The chat builds in its cloud workspace and copies the result to the linked
+PC. Neo-Eden (his server, always on): folder `G:\Claude-Code`.
+
+1. Export the build in the cloud workspace (see Builds).
+2. Split it: `split -b 300M -d -a 2 <file> /mnt/user-data/outputs/<name>/part_` (8 pieces; 300 MB pieces worked).
+3. Send each piece with `SendUserFile` to get its `file_uuid`. (`stagedPath` in the next step failed; `fileUuid` works.)
+4. `mcp__remote-devices__device_commit_files`, 3 pieces per call, to `G:\Claude-Code\<name>\part_NN`.
+5. Join them on the PC with `mcp__remote-devices__device_bash` (find it with ToolSearch; `get_device_info` shows where the folder is mounted): `cat` 3 pieces at a time (`>` first, then `>>`), then `sha256sum` and compare with the cloud file.
+6. Delete the pieces. That needs `mcp__remote-devices__device_request_delete_permission` for the folder, once per session.
+7. Tell Rauel the file's name and folder in plain words. He should never have to join pieces himself; if the shell tool truly isn't there, give him one `copy /b` line.
