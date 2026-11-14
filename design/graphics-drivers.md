@@ -24,11 +24,19 @@ did the same now and then. Godot itself moved Windows to DX12 by default in
   `opengl3 --rendering-method gl_compatibility`).
 
 ## Linux builds
-`godot --headless --path . --export-release "Linux Early Access" build/linux/OverscaleRC.x86_64`
-and the same with `"Linux Demo"` and `build/linux_demo/`. They need
-`linux_release.x86_64` in the export templates folder. The Demo's smaller
-lists (`tools/release/demo_trim.py --write`) are written to both Demo
-presets. The GitHub workflow still makes the Windows builds only.
+**Always handed out as a `.tar.gz`** (Rauel, Nov 14). A Linux file downloaded
+on its own loses its "this is a program" permission, so the player would
+need a terminal (`chmod +x`) before it starts. The archive keeps the
+permission: extract it, then double-click `OverscaleRC.x86_64`.
+
+- `tools/release/package_linux.sh ea [folder]` makes `OverscaleRC_Linux.tar.gz`
+- `tools/release/package_linux.sh demo [folder]` makes `OverscaleRC_Demo_Linux.tar.gz`
+
+Each exports the preset (`Linux Early Access`, `Linux Demo`) and packs the
+game with a short README. They need `linux_release.x86_64` in the export
+templates folder. For the smaller Demo, run `tools/release/demo_trim.py
+--write` and re-import first; it writes its lists to both Demo presets. The
+GitHub workflow still makes the Windows builds only.
 
 Checked Nov 14: the Linux Demo build starts and reaches the main menu
 (on a machine with no Vulkan, so it also showed the fall to OpenGL).
