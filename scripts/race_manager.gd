@@ -128,7 +128,8 @@ func _ready() -> void:
 	print("Overscale RC: %s, %s" % [track_name, RaceSetup.mode])
 	var music := get_node_or_null("/root/Music")
 	if music:
-		# Each track has its own song (or, Nov 3, its boss's: Music.play_level).
+		# Each track has its own song; a cup's boss race has the boss's
+		# (Nov 13, Rauel: boss songs in boss encounters only).
 		var boss := ""
 		if StoryRacing.active and StoryRacing.boss_race:
 			var c := int(StoryRacing.run().get("cup", 0))

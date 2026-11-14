@@ -128,7 +128,7 @@ func _spawn() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The arena's own song (Rauel's Battlesville list) when there is one.
-		# (Nov 3) Or its boss's song: in the tour's boss level, and after.
+		# (Nov 3) Or its boss's song: in the tour's boss level only (Nov 13).
 		var boss := ""
 		if CTTour.active and CTTour.level >= 0 and CTTour.level < CTTour.LEVELS.size() and str(CTTour.LEVELS[CTTour.level].id) == arena_id:
 			boss = str(CTTour.LEVELS[CTTour.level].get("boss", ""))

@@ -1,6 +1,7 @@
 extends SceneTree
 ## The bosses' songs (Nov 3, Rauel): each boss's level, their song in the
-## boss fight, and every 3rd play of their level once beaten (the developer
+## boss fight and nowhere else (Nov 13, Rauel; it used to come back every
+## 3rd play of their level once beaten) (the developer
 ## build counts every boss as beaten).
 ##   godot --headless --path . -s res://tools/tests/boss_music_test.gd
 ## Prints BOSS_MUSIC_RESULT failed=<n>.
@@ -31,7 +32,6 @@ func _process(_d: float) -> bool:
 
 
 func _run() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(music.PLAYS))
 	var where := {}
 	for b in ["samantha", "olivia", "casandra", "wilson", "snakes", "eliza", "shen"]:
 		where[b] = ""
@@ -46,13 +46,24 @@ func _run() -> void:
 		_ok(ResourceLoader.exists(str(music.TRACKS["boss_" + b])), "%s's song is in the game" % b)
 	music.play_level("mall", "meriden_square", "samantha")
 	_ok(music.current == "boss_samantha", "the boss race plays Samantha's song")
-	var got := []
-	for i in 6:
+	# (Nov 13, Rauel) Never outside a boss encounter, beaten or not, however
+	# many times the level is played, in every mode's levels.
+	var got := {}
+	for i in 9:
 		music.play_level("mall", "meriden_square")
-		got.append(music.current)
-	_ok(got == ["mall", "mall", "boss_samantha", "mall", "mall", "boss_samantha"], "once beaten: her song every 3rd race there (%s)" % [got])
+		got[music.current] = true
+		music.play_level("bv_trailer_park", "bv_trailer_park")
+		got[music.current] = true
+		music.play_level("bp_meriden_skatepark", "bp_meriden_skatepark")
+		got[music.current] = true
+	var boss_heard := false
+	for k in got:
+		if str(k).begins_with("boss_"):
+			boss_heard = true
+	_ok(not boss_heard, "no boss song outside a boss encounter (heard: %s)" % [got.keys()])
+	music.play_level("bv_trailer_park", "bv_trailer_park", "eliza")
+	_ok(music.current == "boss_eliza", "the tour's boss level plays Eliza's song")
 	music.play_level("race", "backyard_canyon")
 	_ok(music.current == "race", "a track without a boss keeps its own song")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(music.PLAYS))
 	print("BOSS_MUSIC_RESULT failed=%d" % fails)
 	quit(fails)

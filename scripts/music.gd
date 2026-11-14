@@ -260,33 +260,24 @@ func _ready() -> void:
 	_ui_confirm = load("res://assets/sfx/ui_confirm.wav")
 
 
-## (Nov 3, Rauel) A level's song, or its boss's: always in the boss fight
-## (`boss_fight`: the boss's id), and once that boss is beaten, every 3rd
-## time the level is played in any mode. `level`: the racing track's id,
-## or bv_<arena> / bp_<level>. Bosses: the cup bosses at their cup's last
-## track, Eliza and Shen at their Battlesville levels (CTTour), T-Henny and
-## Vice Dean at their Basher Park parks (BOSS_LEVELS).
-const PLAYS := "user://boss_songs.cfg"
+## A level's song, or its boss's. (Nov 13, Rauel: "BOSS music is only played
+## during boss encounters. Only.") The boss's song plays only when
+## `boss_fight` names the boss being faced right now: the cup's boss race
+## in Racing's story (race_manager) and the tour's boss level in
+## BattlesVille (battle_manager). Everywhere else, always the level's own
+## song. (It used to come back every 3rd play of the level once the boss
+## was beaten, since Nov 3: that's gone.) `level` is kept for the callers.
 ## (Nov 3, Rauel) Until their competitions exist, T-Henny and Vice Dean are
 ## "beaten" by banking the park's target score: Meriden Skatepark and
-## Cheshire Circuit.
+## Cheshire Circuit (the Music Lounge's unlocks use this).
 const BOSS_LEVELS := {"bp_meriden_skatepark": "thenny", "bp_cheshire_skatepark": "vice_dean"}
 
 
-func play_level(own: String, level: String, boss_fight := "") -> void:
+func play_level(own: String, _level: String, boss_fight := "") -> void:
 	if boss_fight != "" and _has_song("boss_" + boss_fight):
 		play_track("boss_" + boss_fight)
 		return
-	var boss := boss_of(level)
-	if boss == "" or not _has_song("boss_" + boss) or not beaten(boss):
-		play_track(own)
-		return
-	var cfg := ConfigFile.new()
-	cfg.load(PLAYS)
-	var n := int(cfg.get_value("plays", level, 0)) + 1
-	cfg.set_value("plays", level, n)
-	cfg.save(PLAYS)
-	play_track("boss_" + boss if n % 3 == 0 else own)
+	play_track(own)
 
 
 ## Where `boss` is faced: a racing track id, bv_<arena> or bp_<park> ("" if
