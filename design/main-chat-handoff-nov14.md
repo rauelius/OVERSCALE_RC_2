@@ -83,3 +83,8 @@ PC. Neo-Eden (his server, always on): folder `G:\Claude-Code`.
 - **No `device_bash` in this chat** (searched with ToolSearch), and computer use was off on Neo-Eden. So each folder got a `join.bat`: it joins into a `.tmp` file, checks the sha256 with `certutil`, renames, deletes the pieces only on a match, writes `join_result.txt` (OK / MISMATCH / COPY FAILED) and waits with `pause`. Rauel double-clicks it; check `join_result.txt` with `device_list_dir` / `device_stage_files`.
 - The first Windows join stopped after 6 of 8 pieces (SUSPECTED: window closed, or antivirus on the half-written .exe). Hence the `.tmp` name and `pause`.
 - Cloud workspace notes: a fresh headless import takes about 19 minutes on 2 cores; the export takes about 1 minute after that.
+- **Rauel approved the `join.bat` way** ("That join thing works great, let's keep doing that"). Use it for every build put on Neo-Eden: pieces + `join.bat`, he double-clicks it, you read `join_result.txt`. Both Early Access joins came back OK.
+- Demos (Nov 14, from `5993ede`, after `demo_trim.py --write` + re-import, then `git checkout -- .`; the Demo smoke test passed):
+  - `G:\Claude-Code\OverscaleRC_Windows_Demo\OverscaleRC.exe`, sha256 `31025e49...08cddf`, 946,773,048 bytes, with the `demo/` files beside it (HOW TO PLAY, the compatibility-mode .bat, THIRD-PARTY NOTICES), as the workflow packs it. Those three files were also added to the Windows EA folder.
+  - `G:\Claude-Code\OverscaleRC_Linux_Demo\OverscaleRC_Demo_Linux.tar.gz`, sha256 `5a1c363d...cd3370`, 772,136,068 bytes.
+- After a Demo build, the cloud workspace's `.godot` cache holds the trimmed textures and songs: re-import before the next Early Access export (it happens on its own, since the files changed back).
