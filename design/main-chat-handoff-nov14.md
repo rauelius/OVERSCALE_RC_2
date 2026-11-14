@@ -75,3 +75,11 @@ PC. Neo-Eden (his server, always on): folder `G:\Claude-Code`.
 5. Join them on the PC with `mcp__remote-devices__device_bash` (find it with ToolSearch; `get_device_info` shows where the folder is mounted): `cat` 3 pieces at a time (`>` first, then `>>`), then `sha256sum` and compare with the cloud file.
 6. Delete the pieces. That needs `mcp__remote-devices__device_request_delete_permission` for the folder, once per session.
 7. Tell Rauel the file's name and folder in plain words. He should never have to join pieces himself; if the shell tool truly isn't there, give him one `copy /b` line.
+
+## Nov 14 afternoon: builds on Neo-Eden (new main chat)
+- Built from `main` at `19c4482`:
+  - `G:\Claude-Code\OverscaleRC_Windows_EA\OverscaleRC.exe` (DX12 first), sha256 `9deee5d3...5f848`, 2,282,589,802 bytes.
+  - `G:\Claude-Code\OverscaleRC_Linux_EA\OverscaleRC_Linux.tar.gz`, sha256 `0c71aac2...65e67`, 2,063,984,735 bytes. It started and quit cleanly headless.
+- **No `device_bash` in this chat** (searched with ToolSearch), and computer use was off on Neo-Eden. So each folder got a `join.bat`: it joins into a `.tmp` file, checks the sha256 with `certutil`, renames, deletes the pieces only on a match, writes `join_result.txt` (OK / MISMATCH / COPY FAILED) and waits with `pause`. Rauel double-clicks it; check `join_result.txt` with `device_list_dir` / `device_stage_files`.
+- The first Windows join stopped after 6 of 8 pieces (SUSPECTED: window closed, or antivirus on the half-written .exe). Hence the `.tmp` name and `pause`.
+- Cloud workspace notes: a fresh headless import takes about 19 minutes on 2 cores; the export takes about 1 minute after that.
