@@ -50,8 +50,9 @@ var announcer := "male"
 ## Basher Park's camera when you flip: "watch" (it stays upright and you see
 ## the car flip) or "follow" (it turns over with the car).
 var basher_cam := "watch"
-## Graphics (Oct 9, Rauel: a mode for laptops). "low", "medium", "high".
-var quality := "high"
+## Graphics (Oct 9, Rauel: a mode for laptops). "low", "medium", "high";
+## "phone" (Nov 16) on Android, where it is the default.
+var quality := "phone" if OS.has_feature("mobile") else "high"
 ## 50..100: the 3D is drawn at this % of the window and scaled up (FSR).
 var render_scale := 100.0
 ## "windowed", "borderless" (borderless full screen), "fullscreen" (exclusive).
@@ -61,6 +62,11 @@ const QUALITY := {
 	"low": {"scale": 0.7, "shadow_atlas": 2048, "splits": 2, "omni_shadows": false, "ssao": false, "glow": false, "lod": 4.0, "msaa": 0},
 	"medium": {"scale": 0.85, "shadow_atlas": 4096, "splits": 4, "omni_shadows": false, "ssao": false, "glow": true, "lod": 2.0, "msaa": 0},
 	"high": {"scale": 1.0, "shadow_atlas": 8192, "splits": 4, "omni_shadows": true, "ssao": true, "glow": true, "lod": 1.0, "msaa": 0},
+	# (Nov 16, Rauel: the Android Demo at 15-20 fps on a Galaxy A54, Racing
+	# worst.) No sun shadows; lamps fade out past light_fade metres; the
+	# cameras draw out to `far` metres; distant detail drops sooner; plain
+	# upscaling (FSR costs a pass on phones). Offered on Android only.
+	"phone": {"scale": 0.6, "shadow_atlas": 1024, "splits": 2, "sun_shadows": false, "omni_shadows": false, "ssao": false, "glow": false, "lod": 8.0, "msaa": 0, "light_fade": 40.0, "far": 400.0},
 }
 
 
@@ -75,6 +81,9 @@ func _ready() -> void:
 		var i := AudioServer.get_bus_index(VOLUMES[key])
 		_bus_base_db[key] = AudioServer.get_bus_volume_db(i) if i >= 0 else 0.0
 	load_settings()
+	# (Nov 16) The frame-rate readout: on Android, or on PC with -- --perf.
+	if OS.has_feature("mobile") or "--perf" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/ui/perf_overlay.gd").new())
 	# Graphics bits that live on nodes (environments, lights): set as each
 	# scene's nodes come in.
 	get_tree().node_added.connect(_on_node_added)
@@ -90,7 +99,7 @@ func load_settings() -> void:
 	basher_cam = str(cfg.get_value("gameplay", "basher_cam", basher_cam))
 	quality = str(cfg.get_value("graphics", "quality", quality))
 	if not QUALITY.has(quality):
-		quality = "high"
+		quality = "phone" if OS.has_feature("mobile") else "high"
 	render_scale = clampf(float(cfg.get_value("graphics", "render_scale", render_scale)), 50.0, 100.0)
 	window_mode = str(cfg.get_value("graphics", "window_mode", window_mode))
 	vsync = bool(cfg.get_value("graphics", "vsync", vsync))
@@ -144,7 +153,7 @@ func apply_graphics() -> void:
 	var q: Dictionary = QUALITY[quality]
 	var vp := get_viewport()
 	var scale := float(q.scale) * render_scale / 100.0
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 and quality != "phone" else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = scale
 	vp.mesh_lod_threshold = float(q.lod)
 	vp.positional_shadow_atlas_size = 4096 if bool(q.omni_shadows) else 2048
@@ -160,10 +169,12 @@ func apply_graphics() -> void:
 			_on_node_added(n)
 		for n in get_tree().root.find_children("*", "Light3D", true, false):
 			_on_node_added(n)
+		for n in get_tree().root.find_children("*", "Camera3D", true, false):
+			_on_node_added(n)
 
 
 func _on_node_added(n: Node) -> void:
-	if not (n is WorldEnvironment or n is Light3D):
+	if not (n is WorldEnvironment or n is Light3D or n is Camera3D):
 		return
 	var q: Dictionary = QUALITY[quality]
 	if n is WorldEnvironment:
@@ -178,15 +189,52 @@ func _on_node_added(n: Node) -> void:
 		env.ssao_enabled = bool(env.get_meta("pr_ssao")) and bool(q.ssao)
 		env.ssil_enabled = bool(env.get_meta("pr_ssil")) and quality == "high"
 		env.glow_enabled = bool(env.get_meta("pr_glow")) and bool(q.glow)
-		env.volumetric_fog_enabled = bool(env.get_meta("pr_vol")) and quality != "low"
+		env.volumetric_fog_enabled = bool(env.get_meta("pr_vol")) and (quality == "medium" or quality == "high")
 	elif n is DirectionalLight3D:
 		var d := n as DirectionalLight3D
 		d.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(q.splits) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		if not d.has_meta("pr_shadow"):
+			d.set_meta("pr_shadow", d.shadow_enabled)
+		d.shadow_enabled = bool(d.get_meta("pr_shadow")) and bool(q.get("sun_shadows", true))
 	elif n is OmniLight3D or n is SpotLight3D:
 		var l := n as Light3D
 		if not l.has_meta("pr_shadow"):
 			l.set_meta("pr_shadow", l.shadow_enabled)
+			l.set_meta("pr_fade", [l.distance_fade_enabled, l.distance_fade_begin, l.distance_fade_length])
 		l.shadow_enabled = bool(l.get_meta("pr_shadow")) and bool(q.omni_shadows)
+		var fade: Array = l.get_meta("pr_fade")
+		if q.has("light_fade"):
+			# (Nov 16) Lamps past this distance from the camera are skipped.
+			var begin: float = float(q.light_fade)
+			if bool(fade[0]):
+				begin = minf(begin, float(fade[1]))
+			l.distance_fade_enabled = true
+			l.distance_fade_begin = begin
+			l.distance_fade_length = 10.0
+		else:
+			l.distance_fade_enabled = bool(fade[0])
+			l.distance_fade_begin = float(fade[1])
+			l.distance_fade_length = float(fade[2])
+	elif n is Camera3D:
+		# Deferred: the scripts that make cameras set their own far after
+		# adding them.
+		_camera_far.call_deferred(n)
+
+
+## (Nov 16) On "phone", cameras draw out to the preset's `far` metres;
+## other presets get each camera's own distance back.
+func _camera_far(cam: Camera3D) -> void:
+	if not is_instance_valid(cam) or cam.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		return
+	var q: Dictionary = QUALITY[quality]
+	if q.has("far"):
+		if cam.far > float(q.far):
+			if not cam.has_meta("pr_far"):
+				cam.set_meta("pr_far", cam.far)
+			cam.far = float(q.far)
+	elif cam.has_meta("pr_far"):
+		cam.far = float(cam.get_meta("pr_far"))
+		cam.remove_meta("pr_far")
 
 
 # ------------------------------------------------------------ volume

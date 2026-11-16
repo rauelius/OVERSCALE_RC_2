@@ -138,7 +138,10 @@ func _ready() -> void:
 	col.add_child(qrow)
 	_text(qrow, "Quality", 24, 360)
 	var qb := OptionButton.new()
-	for o in [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"]]:
+	var levels := [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"]]
+	if OS.has_feature("mobile"):
+		levels.append(["Phone", "phone"])   # (Nov 16) Android only
+	for o in levels:
 		qb.add_item(o[0])
 		qb.set_item_metadata(qb.item_count - 1, o[1])
 		if o[1] == _S.quality:
