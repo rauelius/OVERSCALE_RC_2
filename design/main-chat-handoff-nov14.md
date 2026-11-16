@@ -88,3 +88,11 @@ PC. Neo-Eden (his server, always on): folder `G:\Claude-Code`.
   - `G:\Claude-Code\OverscaleRC_Windows_Demo\OverscaleRC.exe`, sha256 `31025e49...08cddf`, 946,773,048 bytes, with the `demo/` files beside it (HOW TO PLAY, the compatibility-mode .bat, THIRD-PARTY NOTICES), as the workflow packs it. Those three files were also added to the Windows EA folder.
   - `G:\Claude-Code\OverscaleRC_Linux_Demo\OverscaleRC_Demo_Linux.tar.gz`, sha256 `5a1c363d...cd3370`, 772,136,068 bytes.
 - After a Demo build, the cloud workspace's `.godot` cache holds the trimmed textures and songs: re-import before the next Early Access export (it happens on its own, since the files changed back).
+
+## Nov 16: Android Demo (test APK)
+- Rauel's test phone: Samsung Galaxy A54 (Mali-G68), Bluetooth controller, no touch controls. Android uses Godot's Mobile renderer on its own (no project change): SSAO (63 scenes) is off there, glow and MSAA stay; per-object light limits may drop some lamps (SUSPECTED).
+- `Android Demo` preset (arm64 only, `com.cresponia.overscalerc.demo`, immersive, network permissions for LAN, `custom_features="demo"`). `demo_trim.py` writes its lists too.
+- `.github/workflows/android.yml` (Rauel OK'd GitHub for this; started by hand): ETC2/ASTC textures switched on **in that build only**, Demo trim, import, Demo smoke test, signed APK (the runner's Android SDK has apksigner), pre-release `android-demo-<run>`. About 35 minutes.
+- **Signing:** Claude sessions can't set Actions secrets (proxy 403), and committing a key was blocked. So without the secrets `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` (alias `overscalerc`) each run uses a throwaway key: the next APK only installs after uninstalling the last. See `tools/release/android/README.md`.
+- First build: run 1, release `android-demo-1`, APK 929,402,350 bytes, sha256 `a935d3aa...0bbf30`, from `d3c2606`. Also on Neo-Eden: `G:\Claude-Code\OverscaleRC_Android_Demo\` (pieces + join.bat + HOW TO INSTALL).
+- TEST NEEDED on the A54: installs, starts, controller works in menus and races, frame rate, how the levels look without SSAO.
