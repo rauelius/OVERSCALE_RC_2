@@ -56,7 +56,7 @@ func setup() -> void:
 	hints = [PRUI.A + ["Fight"], PRUI.X + ["Difficulty"], PRUI.B + ["Back"]]
 	CTTour.stop()
 	for i in CTTour.LEVELS.size():
-		var l: Dictionary = CTTour.LEVELS[i]
+		var l: Dictionary = CTTour.info(i)   # (Nov 16: with the phone's limit on Android)
 		var r := CTTour.record(str(l.id))
 		var lines: Array[String] = []
 		lines.append("%s  ·  %d opponents (%d at the start, %d at once)%s" % [str(l.difficulty), int(l.total), int(l.start), int(l.max_active),

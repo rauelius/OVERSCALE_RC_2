@@ -4,7 +4,8 @@ extends SceneTree
 ## joining, each wreck, the boss arriving and its phases, the end.
 ## Env: LEVEL (0-7, default 0), MAXT (seconds, default 400), TOUGH=1 (your
 ## car takes a tenth of the damage, to see a level through to the end),
-## DIFF (easy / normal / hard), SCENE (force a scene).
+## DIFF (easy / normal / hard), SCENE (force a scene), PHONE=1 (Android's
+## limit: 3 enemy cars at once).
 ## Checks: never more enemy cars at once than the level allows, every one
 ## of them comes in, the right number in all, the boss on levels 4 and 8.
 var main: Node
@@ -24,6 +25,8 @@ func _initialize() -> void:
 	var i := int(OS.get_environment("LEVEL")) if OS.has_environment("LEVEL") else 0
 	if OS.has_environment("DIFF"):
 		CTTour.set_difficulty(OS.get_environment("DIFF"))
+	if OS.get_environment("PHONE") == "1":
+		CTTour.phone_limits = true
 	CTTour.begin(i)
 	lvl = CTTour.info()
 	BattleManager.autopilot = true

@@ -196,8 +196,21 @@ static var _data := {}
 static var _loaded := false
 
 
+## (Nov 16, Rauel: Android only, for the phone's frame rate) At most this many
+## enemy cars at the start and on the field at once: 4 cars with yours. Each
+## level's total to beat stays the same; the rest come in one by one.
+const PHONE_MAX_ACTIVE := 3
+## On for Android builds; tests can switch it on.
+static var phone_limits := OS.has_feature("mobile")
+
+
 static func info(i := -1) -> Dictionary:
-	return LEVELS[clampi(level if i < 0 else i, 0, LEVELS.size() - 1)]
+	var l: Dictionary = LEVELS[clampi(level if i < 0 else i, 0, LEVELS.size() - 1)]
+	if phone_limits:
+		l = l.duplicate()
+		l["start"] = mini(int(l.start), PHONE_MAX_ACTIVE)
+		l["max_active"] = mini(int(l.max_active), PHONE_MAX_ACTIVE)
+	return l
 
 
 static func index_of(id: String) -> int:

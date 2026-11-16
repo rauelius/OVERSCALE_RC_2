@@ -22,11 +22,12 @@ func _check(ok: bool, what: String) -> void:
 
 func _initialize() -> void:
 	S = root.get_node("Settings")
-	S.quality = "phone"
 
 
-## Built on the first frame, once Settings is ready (as in the game).
+## Built on the first frame, once Settings is ready and has loaded the
+## settings file (as in the game).
 func _build() -> void:
+	S.quality = "phone"
 	var world := Node3D.new()
 	root.add_child(world)
 	var we := WorldEnvironment.new()

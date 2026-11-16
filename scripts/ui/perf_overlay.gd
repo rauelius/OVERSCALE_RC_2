@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## (Nov 16, Rauel: the Android Demo ran at 15-20 fps on a Galaxy A54.)
 ## A small readout in the top-left corner: the frame rate and where each
-## frame's time goes, so we can tell whether the phone's processor (the game,
-## physics, preparing the drawing) or its graphics chip is the limit.
+## frame's time goes, so we can tell whether the phone's processor (physics,
+## preparing the drawing) or its graphics chip is the limit.
 ## Shown on Android, and on PC when started with `-- --perf`.
 ## Added by Settings (not an autoload of its own).
 
@@ -46,7 +46,8 @@ func _process(delta: float) -> void:
 
 ## The text, also used by the test.
 func readout(fps: float, worst: float) -> String:
-	var game_ms: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	# (TIME_PROCESS is the whole frame, not only the game's own scripts.)
+	var frame_ms: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	var phys_ms: float = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 	var draw := _render_times()
 	var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
@@ -56,8 +57,8 @@ func readout(fps: float, worst: float) -> String:
 	if get_tree().current_scene:
 		scene = str(get_tree().current_scene.name)
 	var quality := str(Settings.quality)
-	return "%d fps   worst frame %.0f ms\nGame %.1f ms   Physics %.1f ms\nDrawing: CPU %.1f ms   GPU %.1f ms\n%d draw calls   %d objects   %dk triangles\n%s   (%s)" % [
-		roundi(fps), worst * 1000.0, game_ms, phys_ms, draw.x, draw.y,
+	return "%d fps   worst frame %.0f ms\nFrame %.1f ms   Physics %.1f ms\nDrawing: CPU %.1f ms   GPU %.1f ms\n%d draw calls   %d objects   %dk triangles\n%s   (%s)" % [
+		roundi(fps), worst * 1000.0, frame_ms, phys_ms, draw.x, draw.y,
 		calls, objects, tris / 1000, scene, quality]
 
 
