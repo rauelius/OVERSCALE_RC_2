@@ -41,8 +41,8 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 PRESETS = os.path.join(ROOT, "export_presets.cfg")
 DEMO_PRESET = "Windows Demo"
-## (Nov 14: the Linux Demo.) These get the same lists, written with --write.
-ALSO_PRESETS = ["Linux Demo"]
+## (Nov 14: the Linux Demo; Nov 16: the Android Demo.) These get the same lists, written with --write.
+ALSO_PRESETS = ["Linux Demo", "Android Demo"]
 SKIP_DIRS = {".godot", ".git", "tools", "library", "design", "build", "demo", ".github", "addons"}
 TEXT_EXT = {".tscn", ".tres", ".gdshader", ".json", ".cfg", ".gltf"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}

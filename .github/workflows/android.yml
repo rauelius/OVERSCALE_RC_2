@@ -1,0 +1,136 @@
+# The Android Demo as a test APK (Rauel, Nov 16, 2026), for a phone with a
+# Bluetooth controller (no touch controls). Started by hand only (Actions tab
+# or the API). The PC builds and their workflow are not touched.
+#
+# - Android uses Godot's Mobile renderer on its own; the project is not changed.
+# - Phones need ETC2/ASTC textures: switched on here only, so the PC editor
+#   and builds keep importing as before.
+# - Signed with the key in the repo secrets ANDROID_KEYSTORE_BASE64 and
+#   ANDROID_KEYSTORE_PASSWORD (alias overscalerc), added by Rauel on GitHub.
+#   Without them, a throwaway key is made for this run: the APK still
+#   installs, but only after uninstalling the last one (see
+#   tools/release/android/README.md).
+# - The APK goes on a pre-release named android-demo-<date>-<run>.
+name: Android Demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # Room on the disk, keeping the runner's Android SDK (it signs the APK).
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Get Godot and the export templates
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable
+          curl -sSfL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          curl -sSfL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz -d tmpl
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          mv tmpl/templates/* "$dest/"
+          rm -rf godot.zip templates.tpz tmpl
+
+      - name: Phone textures and the version number
+        run: |
+          # ETC2/ASTC textures, in this build only.
+          if grep -q '^\[rendering\]' project.godot; then
+            sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' project.godot
+          else
+            printf '\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
+          fi
+          # Each build a higher version code, so it installs over the last one.
+          sed -i "s/^version\/code=1$/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
+          grep -n 'import_etc2_astc' project.godot
+          grep -n '^version/code' export_presets.cfg
+
+      - name: Make the Demo smaller
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow || sudo apt-get install -y python3-pil
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          python3 -I tools/release/demo_trim.py --write
+
+      - name: Import the project
+        run: |
+          ./godot --headless --path . --import || true
+          ./godot --headless --path . --import || true
+
+      - name: Demo smoke test
+        run: |
+          ./godot --headless --path . --export-pack "Android Demo" demo_check.pck
+          ./godot --headless --main-pack demo_check.pck -s "$PWD/tools/tests/demo_smoke_test.gd" -- --demo --no-dev > smoke.out 2> smoke.err || true
+          grep DEMO_SMOKE smoke.out
+          if ! grep -q DEMO_SMOKE_DONE smoke.out || grep -iE "Cannot open|Failed loading|not found|No loader|SCRIPT ERROR" smoke.err || grep DEMO_SMOKE_FAIL smoke.out; then
+            echo "The Demo is missing something (above)."; exit 1
+          fi
+          rm -f demo_check.pck
+
+      - name: Point Godot at the Android SDK
+        run: |
+          echo "SDK: $ANDROID_HOME  Java: $JAVA_HOME_17_X64"
+          ls "$ANDROID_HOME/build-tools" | tail -3
+          f=$(ls "$HOME"/.config/godot/editor_settings-4*.tres | head -1)
+          sed -i '/^export\/android\/android_sdk_path/d; /^export\/android\/java_sdk_path/d' "$f"
+          sed -i "/^\[resource\]/a export/android/android_sdk_path = \"$ANDROID_HOME\"\nexport/android/java_sdk_path = \"$JAVA_HOME_17_X64\"" "$f"
+          grep -n 'export/android' "$f"
+
+      - name: The signing key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ks="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$ks"
+            echo "Signing with the key from the repo secrets."
+          else
+            KS_PASS=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore "$ks" -alias overscalerc -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Overscale RC test" > /dev/null
+            echo "::warning::No signing key in the repo secrets: a throwaway key was used. Uninstall the last test APK before installing this one."
+          fi
+          echo "::add-mask::$KS_PASS"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$ks" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=overscalerc" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+
+      - name: Export the APK
+        run: |
+          mkdir -p build/android_demo
+          ./godot --headless --path . --export-release "Android Demo" build/android_demo/OverscaleRC_Demo.apk 2>&1 | tail -40
+          ls -la build/android_demo
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --print-certs build/android_demo/OverscaleRC_Demo.apk | head -5
+          "$bt/aapt" dump badging build/android_demo/OverscaleRC_Demo.apk | grep -E "^package|^sdkVersion|^targetSdkVersion|^native-code|^launchable" || true
+          sha256sum build/android_demo/OverscaleRC_Demo.apk
+          rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Overscale RC Android Demo (android-demo-${{ github.run_number }})"
+          tag_name: android-demo-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          body: |
+            Test APK of the Demo for Android, for a Bluetooth controller (no touch controls).
+            On the phone: download OverscaleRC_Demo.apk, open it, and allow installing from your browser when asked.
+          files: build/android_demo/OverscaleRC_Demo.apk
