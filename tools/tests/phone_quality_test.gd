@@ -76,6 +76,13 @@ func _process(_d: float) -> bool:
 		_check(is_equal_approx(bush.visibility_range_end, 50.0), "phone: a 2 m bush stops drawing at 50 m (%s)" % bush.visibility_range_end)
 		_check(is_equal_approx(sign_.visibility_range_end, 120.0), "phone: a sign keeps its own shorter 120 m")
 		_check(car_part.visibility_range_end == 0.0, "phone: a car's mesh is never cut")
+		var has_perf := func() -> bool: return S.get_children().any(func(c): return c.get_script() and str(c.get_script().resource_path).ends_with("perf_overlay.gd") and not c.is_queued_for_deletion())
+		S.perf_info = true
+		S.apply_perf_info()
+		_check(has_perf.call(), "Performance info on: the readout shows")
+		S.perf_info = false
+		S.apply_perf_info()
+		_check(not has_perf.call(), "Performance info off: the readout goes")
 		S.frame_cap = 30
 		S.apply_frame_rate()
 		_check(Engine.physics_ticks_per_second == 30 and Engine.max_fps == 30, "steady 30: 30 frames and 30 physics steps")

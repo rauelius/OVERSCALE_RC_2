@@ -215,6 +215,18 @@ func _ready() -> void:
 		_S.vsync = on
 		_S.apply_graphics())
 	vrow.add_child(vb)
+	# (Nov 17) The frame-rate readout in the corner, on every version.
+	var prow := HBoxContainer.new()
+	prow.add_theme_constant_override("separation", 24)
+	col.add_child(prow)
+	_text(prow, "Performance info", 24, 360)
+	var pb := CheckButton.new()
+	pb.button_pressed = _S.perf_info
+	pb.focus_mode = Control.FOCUS_ALL
+	pb.toggled.connect(func(on: bool):
+		_S.perf_info = on
+		_S.apply_perf_info())
+	prow.add_child(pb)
 
 	_heading(col, "Controls", 32)
 	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)

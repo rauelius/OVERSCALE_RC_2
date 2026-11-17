@@ -3,7 +3,8 @@ extends CanvasLayer
 ## A small readout in the top-left corner: the frame rate and where each
 ## frame's time goes, so we can tell whether the phone's processor (physics,
 ## preparing the drawing) or its graphics chip is the limit.
-## Shown on Android, and on PC when started with `-- --perf`.
+## (Nov 17) Switched on or off in Settings ("Performance info"), off to
+## start, on every version; `-- --perf` shows it from the start on PC.
 ## Added by Settings (not an autoload of its own).
 
 const EVERY := 0.5   # seconds between updates

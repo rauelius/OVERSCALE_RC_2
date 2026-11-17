@@ -65,6 +65,10 @@ var vsync := true
 ## motion smooth; it can change how the cars feel). In Settings on Android
 ## and (Nov 17) PC ("Normal" there: as fast as the screen allows).
 var frame_cap := 60
+## (Nov 17, Rauel) The frame-rate readout in the corner, switched in
+## Settings on every version; off to start. `-- --perf` shows it on PC too.
+var perf_info := false
+var _perf: Node = null
 const QUALITY := {
 	"low": {"scale": 0.7, "shadow_atlas": 2048, "splits": 2, "omni_shadows": false, "ssao": false, "glow": false, "lod": 4.0, "msaa": 0},
 	"medium": {"scale": 0.85, "shadow_atlas": 4096, "splits": 4, "omni_shadows": false, "ssao": false, "glow": true, "lod": 2.0, "msaa": 0},
@@ -92,9 +96,9 @@ func _ready() -> void:
 		var i := AudioServer.get_bus_index(VOLUMES[key])
 		_bus_base_db[key] = AudioServer.get_bus_volume_db(i) if i >= 0 else 0.0
 	load_settings()
-	# (Nov 16) The frame-rate readout: on Android, or on PC with -- --perf.
-	if OS.has_feature("mobile") or "--perf" in OS.get_cmdline_user_args():
-		add_child(load("res://scripts/ui/perf_overlay.gd").new())
+	if "--perf" in OS.get_cmdline_user_args():
+		perf_info = true
+	apply_perf_info()
 	# Graphics bits that live on nodes (environments, lights): set as each
 	# scene's nodes come in.
 	get_tree().node_added.connect(_on_node_added)
@@ -115,6 +119,7 @@ func load_settings() -> void:
 	window_mode = str(cfg.get_value("graphics", "window_mode", window_mode))
 	vsync = bool(cfg.get_value("graphics", "vsync", vsync))
 	frame_cap = 30 if int(cfg.get_value("graphics", "frame_cap", frame_cap)) == 30 else 60
+	perf_info = bool(cfg.get_value("graphics", "perf_info", perf_info))
 	apply_frame_rate()
 	apply_graphics()
 	if cfg.has_section("controls"):
@@ -137,6 +142,7 @@ func save_settings() -> void:
 	cfg.set_value("graphics", "window_mode", window_mode)
 	cfg.set_value("graphics", "vsync", vsync)
 	cfg.set_value("graphics", "frame_cap", frame_cap)
+	cfg.set_value("graphics", "perf_info", perf_info)
 	if cfg.has_section("controls"):
 		cfg.erase_section("controls")
 	var defaults := _default_events()
@@ -149,6 +155,16 @@ func save_settings() -> void:
 
 
 # ------------------------------------------------------------ graphics
+
+
+## (Nov 17) Shows or hides the frame-rate readout (perf_info).
+func apply_perf_info() -> void:
+	if perf_info and _perf == null:
+		_perf = load("res://scripts/ui/perf_overlay.gd").new()
+		add_child(_perf)
+	elif not perf_info and _perf != null:
+		_perf.queue_free()
+		_perf = null
 
 
 ## (Nov 16) The frame cap and the physics rate (see frame_cap). Works
