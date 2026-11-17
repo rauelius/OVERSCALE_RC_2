@@ -78,8 +78,8 @@ func _ready() -> void:
 	# Rauel). No car on show any more (Oct 18, Rauel: "get rid of the
 	# spinning car" now the background is live); black until the first race
 	# loads.
-	# (Nov 16, Rauel) On Android, a waving checkered flag instead: the
-	# replays took a while to load on the phone.
+	# (Nov 16, Rauel) A waving checkered flag instead, on every platform:
+	# the replays made the menu hang while they loaded.
 	if FlagBackdrop.wanted():
 		add_child(FlagBackdrop.new())
 	else:

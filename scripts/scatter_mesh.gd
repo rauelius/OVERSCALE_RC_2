@@ -23,9 +23,31 @@ const CHUNK := 48.0
 const CHUNK_MAX := 160.0
 const CHUNK_MIN := 48
 
+## (Nov 16, Rauel: "cut back the vegetation" on phones, Hammonasset Beach,
+## Inda-Zone, Jester's Courtyard and other busy levels.) On the Phone
+## quality level these scatters keep this share of their instances. Only
+## picture-only scenery (no collision): plants, rocks, the ball pit. What's
+## kept is decided by 4 m patch of ground, so a tree's crown and trunk (or a
+## reed and its puff, a daffodil's parts) stay or go together.
+const PHONE_KEEP := {
+	"Trees": 0.5, "Pines": 0.5, "Pine": 0.5, "SnowPines": 0.5, "FarPines": 0.5, "FarTrees": 0.5,
+	"BareTrees": 0.5, "RoundTree": 0.5, "Crowns": 0.5, "Trunks": 0.5, "AutumnCrowns": 0.5,
+	"AutumnTrunks": 0.5, "Apples": 0.5, "Bushes": 0.5, "Leaves": 0.5,
+	"Grass": 0.4, "Cordgrass": 0.35, "DuneGrass": 0.4, "Reeds": 0.4, "Puffs": 0.4, "Tufts": 0.4,
+	"Flowers": 0.4, "Wildflowers": 0.4, "Daffodils": 0.4, "DaffodilLeaf": 0.4, "DaffodilStem": 0.4,
+	"DaffodilPetal": 0.4, "DaffodilCup": 0.4, "Petals": 0.4, "LilyPads": 0.5,
+	"Stones": 0.5, "Rocks": 0.5, "Balls": 0.35,
+}
+const PHONE_PATCH := 4.0
+## Parked cars have collision, so on phones they aren't removed: they just
+## stop drawing past this distance (their collision stays put).
+const PHONE_PARKED_RANGE := 70.0
+
 
 func _ready() -> void:
 	var stride := 16 if with_colors else 12
+	if not Engine.is_editor_hint():
+		_phone_trim(stride)
 	var count := data.size() / stride
 	if Engine.is_editor_hint() or count < CHUNK_MIN or not chunked:
 		multimesh = _build(data)
@@ -71,6 +93,39 @@ func _ready() -> void:
 		part.gi_mode = gi_mode
 		part.layers = layers
 		add_child(part)
+
+
+## (Nov 16) Phone quality only: thin the plants and rocks, and draw parked
+## cars only up close. `data` is this node's copy, so the scene isn't changed.
+func _phone_trim(stride: int) -> void:
+	var s := get_node_or_null("/root/Settings")
+	if s == null or str(s.get("quality")) != "phone":
+		return
+	var kind := str(name).trim_suffix(str(name).lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"))
+	if kind.begins_with("Parked") or kind == "CarWheels":
+		if visibility_range_end <= 0.0 or visibility_range_end > PHONE_PARKED_RANGE:
+			visibility_range_end = PHONE_PARKED_RANGE
+		return
+	if not PHONE_KEEP.has(kind):
+		return
+	data = phone_thin(data, stride, float(PHONE_KEEP[kind]), global_transform)
+
+
+## Keeps about `keep` of the instances, by 4 m patch of ground (world x/z),
+## the same patches for every scatter (so parts of one thing agree).
+static func phone_thin(buf: PackedFloat32Array, stride: int, keep: float, xf: Transform3D) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var n := buf.size() / stride
+	for i in n:
+		var o := i * stride
+		var p := xf * Vector3(buf[o + 3], buf[o + 7], buf[o + 11])
+		var cx := floori(p.x / PHONE_PATCH)
+		var cz := floori(p.z / PHONE_PATCH)
+		var h := (cx * 73856093) ^ (cz * 19349663)
+		h = (h ^ (h >> 13)) * 1274126177
+		if float((h >> 8) & 0xffff) / 65535.0 < keep:
+			out.append_array(buf.slice(o, o + stride))
+	return out
 
 
 func _build(buf: PackedFloat32Array) -> MultiMesh:

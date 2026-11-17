@@ -1,14 +1,16 @@
 class_name FlagBackdrop
 extends ColorRect
-## (Nov 16, Rauel) The main menu's background on Android: an orange and
-## black checkered flag waving across the screen, with a dim checker wall
-## scrolling slower behind it. It replaces the race replays (MenuFootage),
-## which took a while to load on the phone. One full-screen shader, no 3D.
-## On PC the replays stay; `-- --flag-menu` shows this one there to look at.
+## (Nov 16, Rauel) The main menu's background: an orange and black
+## checkered flag waving across the screen, with a dim checker wall
+## scrolling slower behind it. One full-screen shader, no 3D. It replaced
+## the race replays (MenuFootage), first on Android (they loaded slowly
+## there), then everywhere (Rauel: "the PC version does hang with that car
+## intro, and the flag looks better"). `-- --replay-menu` brings the
+## replays back on PC, to compare.
 
 
 static func wanted() -> bool:
-	return OS.has_feature("mobile") or "--flag-menu" in OS.get_cmdline_user_args()
+	return not "--replay-menu" in OS.get_cmdline_user_args()
 
 
 func _ready() -> void:
