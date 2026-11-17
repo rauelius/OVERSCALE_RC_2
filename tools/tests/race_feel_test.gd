@@ -12,6 +12,8 @@ var fails := 0
 var how := "charged"
 var saw_charge := 0.0
 var go_frame := -1
+var roll_phase := 0
+var hold_f := 0
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -66,6 +68,10 @@ func _process(_d: float) -> bool:
 		var cam := root.get_viewport().get_camera_3d()
 		check(cam != null and is_equal_approx(float(cam.get("distance")), 4.5), "close race camera (%s)" % (cam.get("distance") if cam else null))
 		check(cam != null and float(cam.get("fisheye_base")) > 0.1, "slight fisheye on")
+		# (Nov 17 fixes) The jets point out of the back.
+		var jets: Array = fx.get("_side_flames")
+		if how == "charged":
+			check(jets.size() == 2 and (jets[0] as CPUParticles3D).direction.z > 0.9 and (jets[0] as CPUParticles3D).position.z > 0.0, "launch jets out of the back")
 		root.get_node("Settings").set("race_cam", "classic")
 		return false
 	if go_frame > 0 and f == go_frame + 5:
@@ -97,6 +103,42 @@ func _process(_d: float) -> bool:
 		for c in get_nodes_in_group("cars"):
 			ids.append(str(c.get("driver_id")))
 		print("note: drivers %s" % [ids])
+		# (Nov 17 fixes) A new item rolls for 2 s and can't be used; gas does
+		# nothing to it; the fire button stops the roll without firing.
+		car.set_item("dart")
+		var hud: Node = rm.get("hud")
+		check(is_equal_approx(car.item_roll_left, RCCar.ITEM_ROLL_TIME) and float(hud.get("_roll_left")) > 2.0, "a new item rolls (car %.1f s, slot %.1f s)" % [car.item_roll_left, float(hud.get("_roll_left"))])
+		Input.action_press("accelerate")
+		roll_phase = 1
+		return false
+	if roll_phase == 1:
+		roll_phase = 2
+		Input.action_release("accelerate")
+		check(car.item_roll_left > 1.5 and car.item == "dart", "gas doesn't stop the roll")
+		Input.action_press("use_item")
+		return false
+	if roll_phase == 2:
+		roll_phase = 3
+		Input.action_release("use_item")
+		var hud: Node = rm.get("hud")
+		check(car.item_roll_left == 0.0 and car.item == "dart", "fire stops the roll and keeps the item (not fired)")
+		check(float(hud.get("_roll_left")) <= 0.0, "the slot landed on it")
+		return false
+	if roll_phase == 3:
+		roll_phase = 4
+		hold_f = f
+		Input.action_press("use_item")
+		return false
+	if roll_phase == 4:
+		if f < hold_f + 12:
+			return false   # (held across a few physics steps)
+		Input.action_release("use_item")
+		check(car.item == "", "the next press fires it")
+		var bot: RCCar = null
+		for c in get_nodes_in_group("cars"):
+			if (c as RCCar).bot: bot = c
+		bot.set_item("dart")
+		check(bot.item_roll_left > 1.9, "bots' items roll too")
 		print("RACE_FEEL_OK" if fails == 0 else "RACE_FEEL_FAILED %d" % fails)
 		return true
 	return f > 3000

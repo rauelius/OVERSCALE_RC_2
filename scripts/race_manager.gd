@@ -187,6 +187,7 @@ func _ready() -> void:
 	for h in humans:
 		if _is_race:
 			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)
+			(h.car as RCCar).item_revealed.connect((h.hud as RaceHUD).reveal_item)
 		(h.hud as RaceHUD).set_item("")
 
 	_sfx = AudioStreamPlayer.new()
@@ -288,6 +289,8 @@ func _setup_split() -> void:
 		if _is_race:
 			(h.car as RCCar).item_changed.disconnect((h.hud as RaceHUD).set_item)
 			(h.car as RCCar).item_changed.connect(ph.set_item)
+			(h.car as RCCar).item_revealed.disconnect((h.hud as RaceHUD).reveal_item)
+			(h.car as RCCar).item_revealed.connect(ph.reveal_item)
 		h.hud = ph
 		ph.set_track(track_name, laps, _best_lap)
 		ph.set_place_visible(_is_race)

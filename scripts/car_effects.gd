@@ -38,11 +38,12 @@ const STAGE_COLORS := [Color(1.0, 0.9, 0.8), Color(1.4, 0.06, 0.04), Color(1.4, 
 const STAGE_SCALE := [0.6, 1.0, 1.25, 1.5]
 
 
-# (Nov 17) The charged launch: hot spots and a light at the rear wheels
-# while it charges, flames out of both sides after it fires.
+# (Nov 17) The charged launch: hot spots, sparks, flickering flames and a
+# light at the rear wheels while it charges; big jets out the back after.
 var _rev_spots: Array[MeshInstance3D] = []
 var _rev_light: OmniLight3D
 var _side_flames: Array[CPUParticles3D] = []
+var _rev_sparks: Array[CPUParticles3D] = []
 var _side_left := 0.0
 var _rear_pts: Array[Vector3] = []
 var _holder: Node3D
@@ -145,20 +146,36 @@ func _build_launch() -> void:
 	_rev_light.shadow_enabled = false
 	_rev_light.position = (_rear_pts[0] + _rear_pts[1]) * 0.5 + Vector3(0, 0.35, 0)
 	add_child(_rev_light)
-	for side in [-1.0, 1.0]:
-		var f := _make_flame(0.07, Color(1.0, 0.8, 0.35, 0.9), Color(1.0, 0.25, 0.0, 0.0), 0.22)
-		f.amount = 36
-		f.spread = 18.0
-		f.direction = Vector3(side * 1.0, 0.15, 0.6)   # out of the side, a little back
-		f.initial_velocity_min = 3.0
-		f.initial_velocity_max = 5.5
-		var x: float = absf(_rear_pts[0].x) + 0.12
-		f.position = Vector3(side * x, 0.3, (_rear_pts[0].z) * 0.4)
+	# (Nov 17, Rauel: behind the car, not out of the sides.) Two jets out of
+	# the back, one behind each rear wheel; they also flicker while it charges.
+	var back_z: float = maxf(_rear_pts[0].z, _rear_pts[1].z) + 0.15
+	for p in _rear_pts:
+		var f := _make_flame(0.08, Color(1.0, 0.8, 0.35, 0.9), Color(1.0, 0.25, 0.0, 0.0), 0.26)
+		f.amount = 48
+		f.spread = 10.0
+		f.direction = Vector3(0, 0.12, 1)   # straight out the back
+		f.initial_velocity_min = 4.0
+		f.initial_velocity_max = 7.0
+		f.position = Vector3(p.x * 0.85, 0.28, back_z)
 		_holder.add_child(f)
 		_side_flames.append(f)
+	# Extra sparks off the spinning rear wheels while it charges.
+	for p in _rear_pts:
+		var sp := _make_sparks()
+		sp.amount = 110
+		sp.lifetime = 0.4
+		sp.spread = 55.0
+		sp.initial_velocity_min = 4.0
+		sp.initial_velocity_max = 10.0
+		sp.scale_amount_min = 0.8
+		sp.scale_amount_max = 2.0
+		sp.color = SPARK_HOT
+		sp.position = p + Vector3(0, 0.05, 0.1)
+		add_child(sp)
+		_rev_sparks.append(sp)
 
 
-## Flames out of both sides for `seconds` (a charged launch fired).
+## Flames out of the back for `seconds` (a charged launch fired).
 func launch_flames(seconds: float) -> void:
 	if _side_flames.is_empty():
 		_build_launch()
@@ -177,10 +194,15 @@ func _update_launch(delta: float) -> void:
 		if on:
 			var k := charge * (0.85 + 0.3 * randf())
 			spot.scale = Vector3.ONE * k
-	_rev_light.light_energy = charge * (1.2 + 0.8 * randf()) if on else 0.0
+	_rev_light.light_energy = charge * (1.6 + 1.0 * randf()) if on else 0.0
 	_side_left = maxf(_side_left - delta, 0.0)
+	for sp in _rev_sparks:
+		sp.emitting = on
 	for f in _side_flames:
-		f.emitting = _side_left > 0.0
+		# Full jets after GO; short flickering ones while it charges.
+		f.emitting = _side_left > 0.0 or (on and randf() < 0.35 + 0.6 * charge)
+		f.speed_scale = 1.0 if _side_left > 0.0 else 0.55
+		f.scale = Vector3.ONE * (1.25 if _side_left > 0.0 else 0.7 + 0.3 * charge)
 
 
 func _cone(radius: float, length: float, color: Color, parent: Node3D = null) -> MeshInstance3D:

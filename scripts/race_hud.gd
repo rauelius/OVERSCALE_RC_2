@@ -54,6 +54,7 @@ const LAP_BOX_Y := 20.0
 const LAP_BOX_Y_ITEMS := 196.0
 var _roll_snd: AudioStreamPlayer
 var _roll_n := 0
+var _roll_t := 0.0
 ## "full" (one player: everything), "shared" (split screen, full screen: the
 ## countdown, results and pause menu) or "player" (split screen, one view:
 ## that player's laps, place, item, portrait and warnings).
@@ -119,9 +120,7 @@ func _ready() -> void:
 	_item_hint.offset_bottom = 12 + SLOT_SIZE * 0.5 + 22
 	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_roll_snd = AudioStreamPlayer.new()
-	_roll_snd.stream = load("res://assets/sfx/ui_move.wav")
 	_roll_snd.bus = &"SFX"
-	_roll_snd.volume_db = -6.0
 	_roll_snd.max_polyphony = 3
 	add_child(_roll_snd)
 	_item_hint.modulate = Color(1, 1, 1, 0.75)
@@ -346,11 +345,13 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 
 
 ## The item you're holding ("" empties the slot). A new one spins through
-## the icons for a moment first, like a slot machine.
+## the icons first, like a slot machine: (Nov 17, Rauel) until the car says
+## it's ready (RCCar.ITEM_ROLL_TIME, or the fire button stops it early).
 func set_item(item: String) -> void:
 	if item != "" and _items_on:
 		_roll_item = item
-		_roll_left = 0.45
+		_roll_left = RCCar.ITEM_ROLL_TIME + 0.6   # (only a safety: reveal_item ends it)
+		_roll_t = 0.0
 		_roll_tick = 0.0
 		_roll_n = 0
 		_item.text = ""
@@ -359,8 +360,43 @@ func set_item(item: String) -> void:
 	_show_item(item)
 
 
-const _TICK := preload("res://assets/sfx/ui_move.wav")
+## The car's item has stopped rolling: land on it.
+func reveal_item(item: String) -> void:
+	if _roll_left > 0.0 and item == _roll_item:
+		_land()
+
+
+func _land() -> void:
+	_roll_snd.stream = _LAND
+	_roll_snd.pitch_scale = 1.0
+	_roll_snd.volume_db = -4.0
+	_roll_snd.play()
+	_show_item(_roll_item)
+
+
 const _LAND := preload("res://assets/sfx/ui_confirm.wav")
+static var _tick_wav: AudioStreamWAV
+
+
+## (Nov 17) The roll's tick, made in code (a short bright blip: the 23 ms
+## menu click was lost under the engine).
+static func _tick() -> AudioStreamWAV:
+	if _tick_wav:
+		return _tick_wav
+	var rate := 44100
+	var n := int(rate * 0.045)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / rate
+		var env := exp(-t * 90.0) * minf(t * 2000.0, 1.0)
+		var v := (sin(TAU * 1760.0 * t) * 0.7 + sin(TAU * 2640.0 * t) * 0.3) * env * 0.8
+		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 32767.0))
+	_tick_wav = AudioStreamWAV.new()
+	_tick_wav.format = AudioStreamWAV.FORMAT_16_BITS
+	_tick_wav.mix_rate = rate
+	_tick_wav.data = data
+	return _tick_wav
 
 
 func _show_item(item: String) -> void:
@@ -624,18 +660,20 @@ func _process(delta: float) -> void:
 	if _roll_left > 0.0:
 		_roll_left -= delta
 		_roll_tick -= delta
+		_roll_t += delta
 		if _roll_left <= 0.0:
-			_roll_snd.stream = _LAND   # (Nov 17: the roll stops on the item)
-			_roll_snd.pitch_scale = 1.0
-			_roll_snd.play()
-			_show_item(_roll_item)
+			_land()
 		elif _roll_tick <= 0.0:
-			_roll_tick = 0.07
+			# Fast at first, slowing toward the end, like a slot machine.
+			_roll_tick = lerpf(0.06, 0.14, clampf(_roll_t / RCCar.ITEM_ROLL_TIME, 0.0, 1.0))
 			_slot.modulate = Color.WHITE
-			_slot_icon.texture = _icon(ITEM_ICONS[randi() % ITEM_ICONS.size()])
-			# (Nov 17) A little tick for each icon, climbing as it rolls.
-			_roll_snd.stream = _TICK
-			_roll_snd.pitch_scale = 1.0 + 0.08 * _roll_n
+			_slot_icon.texture = _icon(ITEM_ICONS[(_roll_n * 7 + randi() % 3) % ITEM_ICONS.size()])
+			_slot.scale = Vector2(1.06, 1.06)
+			create_tween().tween_property(_slot, "scale", Vector2.ONE, 0.05)
+			# (Nov 17) A tick for each icon.
+			_roll_snd.stream = _tick()
+			_roll_snd.pitch_scale = 1.0 + 0.1 * float(_roll_n % 2)
+			_roll_snd.volume_db = 0.0
 			_roll_snd.play()
 			_roll_n += 1
 	if _center_timer > 0.0:

@@ -259,8 +259,8 @@ func _hazard_ahead(pos: Vector3, fwd: Vector3, speed: float) -> bool:
 
 ## Use the item when it would hit someone (after a human-ish pause).
 func _think_item(delta: float, input: Dictionary, clear_straight := false) -> void:
-	if car.item == "":
-		_item_hold = 0.0
+	if car.item == "" or car.item_roll_left > 0.0:
+		_item_hold = 0.0   # (Nov 17: nothing to use while it's still rolling)
 		return
 	_item_hold += delta
 	if _item_hold < 0.6:

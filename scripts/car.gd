@@ -35,6 +35,8 @@ signal ring_boosted
 signal item_changed(item: String)
 ## Used an item (for sounds/tests/HUD).
 signal item_used(item: String)
+## (Nov 17) A new item has finished rolling in the slot and can be used.
+signal item_revealed(item: String)
 ## Hit by a dart or balloon (spinning out).
 signal hit_taken
 signal shield_changed(up: bool)
@@ -380,6 +382,10 @@ var _bot_last := {}
 ## Weapons: "" (none), "dart", "balloon", "shield", "gum", "surge", "drone",
 ## "sus", "slam" or "tornado". See weapons.gd.
 var item := ""
+## (Nov 17, Rauel) A new item rolls in the slot for ITEM_ROLL_TIME before it
+## can be used; the fire button stops the roll early (it doesn't fire).
+const ITEM_ROLL_TIME := 2.0
+var item_roll_left := 0.0
 ## Seconds of shield left (0 = none).
 var shield_left := 0.0
 var _spin_left := 0.0
@@ -470,6 +476,8 @@ var _wheel_spin := 0.0
 ## the countdown. The rear wheels spin and glow (CarEffects); RaceManager sets it.
 var launch_charge := 0.0
 var _rear_spin := 0.0
+var _shimmy := 0.0
+var _shimmy_t := 0.0
 var _visual_steer := 0.0
 ## The RC basher chassis and suspension (roster shells only; see rc_rig.gd).
 var rc_rig: RCRig
@@ -1988,7 +1996,14 @@ func _update_visuals(steer: float, delta: float) -> void:
 	var t := 1.0 - exp(-10.0 * delta)
 	_body.rotation.x = lerp_angle(_body.rotation.x, target_pitch, t)
 	_body.rotation.z = lerp_angle(_body.rotation.z, target_roll, t)
-	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))   # snappy tail swing
+	# (Nov 17, Rauel) A charged launch: the back of the car shimmies left and
+	# right while the rear wheels spin (on top of the usual yaw, not into it).
+	var shimmy := 0.0
+	if launch_charge > 0.0:
+		_shimmy_t += delta
+		shimmy = (sin(_shimmy_t * 47.0) * 0.6 + sin(_shimmy_t * 29.0) * 0.4) * 0.065 * launch_charge
+	_body.rotation.y = lerp_angle(_body.rotation.y - _shimmy, target_yaw, 1.0 - exp(-12.0 * delta)) + shimmy   # snappy tail swing
+	_shimmy = shimmy
 	if body_roll_extra != 0.0 or _roll_pivot_on:
 		_roll_about_wheels()
 	if _spin_left > 0.0:
@@ -2057,6 +2072,14 @@ func _update_weapons(delta: float) -> void:
 			_goo.visible = _gum_left > 0.0
 			var k := minf(_gum_left / 0.3, 1.0)
 			_goo.scale = Vector3(1.0, 0.6 + 0.4 * sin(_gum_left * 18.0) * k, 1.0) * maxf(k, 0.05)
+	if item_roll_left > 0.0:
+		# Still rolling: the fire button stops it on the item (bots wait).
+		item_roll_left = maxf(item_roll_left - delta, 0.0)
+		if not bot and _just_pressed("use_item"):
+			item_roll_left = 0.0
+		if item_roll_left <= 0.0:
+			item_revealed.emit(item)
+		return
 	if item != "" and _just_pressed("dump_item"):
 		# Don't want it? Throw it away (and pick up another at the next boxes).
 		var old := item
@@ -2074,6 +2097,8 @@ func _update_weapons(delta: float) -> void:
 
 func set_item(new_item: String) -> void:
 	item = new_item
+	# (Nov 17) A new one rolls first (races; online copies just show it).
+	item_roll_left = ITEM_ROLL_TIME if new_item != "" and not net_puppet else 0.0
 	item_changed.emit(item)
 
 

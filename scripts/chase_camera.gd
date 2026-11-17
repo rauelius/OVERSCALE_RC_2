@@ -83,6 +83,10 @@ func _ready() -> void:
 
 var _race := false
 var _race_cam := ""
+## (Nov 17, Rauel) In a race, a sustained boost lets the car pull away from
+## the camera a little (metres); it eases back in after.
+const BOOST_PULL := 1.4
+var _boost_pull := 0.0
 ## (Nov 17) How much of the fisheye the HUD keeps on all the time (the close
 ## race camera: a little; otherwise none). Hyper boost adds the rest.
 var fisheye_base := 0.0
@@ -126,6 +130,9 @@ func shake(strength: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _race:
 		_race_view()
+		if target:
+			var on := target.is_turbo()
+			_boost_pull = move_toward(_boost_pull, BOOST_PULL if on else 0.0, delta * (1.6 if on else 1.1))
 	if not target:
 		return
 	if target.held_left > 0.0 or target.in_beam():
@@ -223,7 +230,7 @@ func _desired_position() -> Vector3:
 	# Gum drops trailing: pull back (and up) enough to see all three.
 	var want := 2.2 if not target.gum_drops.is_empty() else 0.0
 	_gum_extra = move_toward(_gum_extra, want, get_physics_process_delta_time() * 3.0)
-	return target.global_position + _back * (distance + _gum_extra) + _cam_up * (height + _gum_extra * 0.45)
+	return target.global_position + _back * (distance + _gum_extra + _boost_pull) + _cam_up * (height + _gum_extra * 0.45)
 
 
 func _look(focus: Vector3) -> void:
