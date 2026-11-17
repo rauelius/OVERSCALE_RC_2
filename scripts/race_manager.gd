@@ -964,11 +964,22 @@ const START_EARLY := 0.3
 ## ...to this long after it.
 const START_LATE := 0.15
 
+## (Nov 17) A charged launch: gas first pressed while "3" was up (and not
+## let go since: a new press moves gas_t) and still held now.
+func _charging(h: Dictionary) -> bool:
+	var t := float(h.get("gas_t", INF))
+	return t > 2.0 and t <= 3.0 and Input.is_action_pressed((h.car as RCCar).input_prefix + "accelerate")
+
+
 func _start_countdown() -> void:
 	state = State.COUNTDOWN
 	_countdown = 3.0
 	for r in racers:
 		(r.car as RCCar).controls_enabled = false
+		(r.car as RCCar).launch_charge = 0.0
+	for h in humans:
+		# Gas already down as "3" comes up counts as pressed at "3".
+		h["gas_t"] = 3.0 if Input.is_action_pressed((h.car as RCCar).input_prefix + "accelerate") else INF
 	car.freeze()
 	hud.show_countdown(3)
 	_play("countdown")
@@ -986,9 +997,14 @@ func _physics_process(delta: float) -> void:
 				if (r.car as Node).is_inside_tree():
 					(r.car as RCCar).freeze()
 			# A perfect start: gas pressed just as GO comes up (see _go).
+			# (Nov 17) A charged launch: gas pressed during "3" and held:
+			# the rear wheels spin up and glow until GO.
 			for h in humans:
-				if Input.is_action_just_pressed((h.car as RCCar).input_prefix + "accelerate"):
+				var hc := h.car as RCCar
+				if Input.is_action_just_pressed(hc.input_prefix + "accelerate"):
 					h["gas_t"] = _countdown
+				var charging := _charging(h)
+				hc.launch_charge = move_toward(hc.launch_charge, 1.0, delta * 1.5) if charging else 0.0
 			if _countdown > 900.0:
 				return   # (online: waiting for the host's countdown)
 			var before := ceili(_countdown)
@@ -1217,13 +1233,17 @@ func _go() -> void:
 	for h in humans:
 		var c := h.car as RCCar
 		h["start_done"] = false
-		if float(h.get("gas_t", INF)) <= START_EARLY and Input.is_action_pressed(c.input_prefix + "accelerate"):
+		if _charging(h):
+			h["start_done"] = true
+			c.charged_start()   # (Nov 17: pressed at "3" and held: the bigger launch)
+		elif float(h.get("gas_t", INF)) <= START_EARLY and Input.is_action_pressed(c.input_prefix + "accelerate"):
 			h["start_done"] = true
 			c.start_boost()
 		elif Input.is_action_pressed(c.input_prefix + "accelerate"):
 			h["start_done"] = true   # (held down too early: no boost)
 		h["gas_t"] = INF
 	for r in racers:
+		(r.car as RCCar).launch_charge = 0.0
 		if int(r.get("human", -1)) < 0 and not (r.car as RCCar).net_puppet and randf() < 0.3:
 			(r.car as RCCar).start_boost()
 

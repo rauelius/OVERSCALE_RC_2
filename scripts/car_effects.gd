@@ -1,7 +1,8 @@
 class_name CarEffects
 extends Node3D
 ## Visual effects for a car: sparks from the rear wheels while drifting
-## (orange, turning blue once your boost meter is full) and a flame from the
+## (Nov 17: by the slide's stage, deep red, then yellow, then blue at the
+## most; Basher Park keeps orange, blue once the meter is full) and a flame from the
 ## exhaust while boosting. During a Battery Surge the flame turns electric
 ## blue, sparks crackle off the wheels and the car glows. RCCar adds this
 ## node to itself.
@@ -32,6 +33,19 @@ var _scrape_amount := 0.0
 const SPARK_HOT := Color(1.0, 0.85, 0.4)
 const SPARK_ORANGE := Color(1.0, 0.45, 0.1)
 const SPARK_BLUE := Color(0.35, 0.7, 1.0)
+## (Nov 17) Powerslide stages: too short yet, deep red, yellow, blue.
+const STAGE_COLORS := [Color(1.0, 0.9, 0.8), Color(1.4, 0.06, 0.04), Color(1.4, 1.1, 0.12), Color(0.3, 0.75, 1.6)]   # (over 1: they glow)
+const STAGE_SCALE := [0.6, 1.0, 1.25, 1.5]
+
+
+# (Nov 17) The charged launch: hot spots and a light at the rear wheels
+# while it charges, flames out of both sides after it fires.
+var _rev_spots: Array[MeshInstance3D] = []
+var _rev_light: OmniLight3D
+var _side_flames: Array[CPUParticles3D] = []
+var _side_left := 0.0
+var _rear_pts: Array[Vector3] = []
+var _holder: Node3D
 
 
 ## `body` is the car's visible body: the flame rides on it, so it stays on
@@ -44,6 +58,8 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 		add_child(s)
 		_sparks.append(s)
 	var holder: Node3D = body if body else self
+	_holder = holder
+	_rear_pts = [rear_left, rear_right]
 	# The steady part: two glowing cones pointing straight back from the
 	# exhaust. They pivot at the exhaust, so only the tip moves.
 	_jet = Node3D.new()
@@ -101,6 +117,70 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 	_glow.position = Vector3(0, 0.6, 0)
 	_glow.shadow_enabled = false
 	add_child(_glow)
+
+
+## The charged launch's look, built the first time it's needed.
+func _build_launch() -> void:
+	var m := _glow_material()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	m.albedo_color = Color(1.6, 0.55, 0.1, 0.9)
+	for p in _rear_pts:
+		var spot := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.16
+		sph.height = 0.32
+		sph.radial_segments = 10
+		sph.rings = 5
+		spot.mesh = sph
+		spot.material_override = m
+		spot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		spot.position = p + Vector3(0, 0.12, 0)
+		spot.visible = false
+		add_child(spot)
+		_rev_spots.append(spot)
+	_rev_light = OmniLight3D.new()
+	_rev_light.light_color = Color(1.0, 0.5, 0.15)
+	_rev_light.light_energy = 0.0
+	_rev_light.omni_range = 3.0
+	_rev_light.shadow_enabled = false
+	_rev_light.position = (_rear_pts[0] + _rear_pts[1]) * 0.5 + Vector3(0, 0.35, 0)
+	add_child(_rev_light)
+	for side in [-1.0, 1.0]:
+		var f := _make_flame(0.07, Color(1.0, 0.8, 0.35, 0.9), Color(1.0, 0.25, 0.0, 0.0), 0.22)
+		f.amount = 36
+		f.spread = 18.0
+		f.direction = Vector3(side * 1.0, 0.15, 0.6)   # out of the side, a little back
+		f.initial_velocity_min = 3.0
+		f.initial_velocity_max = 5.5
+		var x: float = absf(_rear_pts[0].x) + 0.12
+		f.position = Vector3(side * x, 0.3, (_rear_pts[0].z) * 0.4)
+		_holder.add_child(f)
+		_side_flames.append(f)
+
+
+## Flames out of both sides for `seconds` (a charged launch fired).
+func launch_flames(seconds: float) -> void:
+	if _side_flames.is_empty():
+		_build_launch()
+	_side_left = seconds
+
+
+func _update_launch(delta: float) -> void:
+	var charge := _car.launch_charge
+	if charge > 0.0 and _rev_spots.is_empty():
+		_build_launch()
+	if _rev_spots.is_empty():
+		return
+	var on := charge > 0.01
+	for spot in _rev_spots:
+		spot.visible = on
+		if on:
+			var k := charge * (0.85 + 0.3 * randf())
+			spot.scale = Vector3.ONE * k
+	_rev_light.light_energy = charge * (1.2 + 0.8 * randf()) if on else 0.0
+	_side_left = maxf(_side_left - delta, 0.0)
+	for f in _side_flames:
+		f.emitting = _side_left > 0.0
 
 
 func _cone(radius: float, length: float, color: Color, parent: Node3D = null) -> MeshInstance3D:
@@ -225,9 +305,23 @@ func _process(delta: float) -> void:
 	var surge := _car.is_surging()
 	var drifting := _car.is_drifting and _car.is_on_floor() and _car.speed > 8.0
 	var full := _car.boost >= 99.9 or surge
+	var stage := _car.drift_stage()
+	_update_launch(delta)
+	var revving := _car.launch_charge > 0.01
 	for s in _sparks:
-		s.emitting = drifting or (surge and _car.is_on_floor())
-		s.color = SPARK_BLUE if full else SPARK_ORANGE
+		s.emitting = drifting or (surge and _car.is_on_floor()) or revving
+		if revving and not drifting:
+			s.color = SPARK_HOT
+			s.scale_amount_min = 0.6
+			s.scale_amount_max = 1.4
+		elif surge or stage < 0 or not drifting:
+			s.color = SPARK_BLUE if full else SPARK_ORANGE
+			s.scale_amount_min = 0.6
+			s.scale_amount_max = 1.4
+		else:
+			s.color = STAGE_COLORS[stage]
+			s.scale_amount_min = 0.6 * STAGE_SCALE[stage]
+			s.scale_amount_max = 1.4 * STAGE_SCALE[stage]
 	if surge != _surging:
 		_surging = surge
 		_flame.color_ramp = _flame_ramps[1 if surge else 0]

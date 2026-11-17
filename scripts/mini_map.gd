@@ -2,7 +2,9 @@ class_name MiniMap
 extends Control
 ## A small map of the track in the corner: the roads seen from above, a dot
 ## for every car, yours bigger and brighter (with an arrow for the way you
-## face). North is up. Built from the track's RoadPaths when it starts, so
+## face). (Nov 17, Rauel: tiny heads instead of dots, from the BattlesVille
+## face pictures; yours circled in white, with a little pointer for the
+## way you face. A driver without a face keeps a dot.) North is up. Built from the track's RoadPaths when it starts, so
 ## every track gets one for free.
 
 const ROAD := Color(0.92, 0.92, 0.95, 0.9)
@@ -13,6 +15,11 @@ const BOT := Color(1.0, 0.4, 0.35)
 
 var car: RCCar
 var _lines: Array = []        # [PackedVector2Array, is_main]
+const FACES := "res://assets/ui/battle/faces/%s.webp"
+const HEAD_PX := 48            # the head pictures' size (drawn smaller)
+const HEAD_R := 10.0           # the others' heads, radius on the map
+const ME_R := 12.5             # yours
+static var _heads := {}        # driver id -> ImageTexture or null
 var _rect := Rect2()
 var _scale := 1.0
 var _offset := Vector2.ZERO
@@ -50,6 +57,9 @@ func setup(track_root: Node, player: RCCar) -> void:
 			else:
 				_rect = _rect.expand(q)
 	visible = not _lines.is_empty()
+	# Make the heads now, while the race loads (not on the first frame drawn).
+	for c in track_root.get_tree().get_nodes_in_group("cars"):
+		head_of(str(c.get("driver_id")))
 	_fit()
 	resized.connect(_fit)
 
@@ -96,6 +106,13 @@ func _draw() -> void:
 		if c == car or not (c is Node3D):
 			continue
 		var m := _to_map((c as Node3D).global_position)
+		var head := head_of(str(c.get("driver_id")))
+		if head:
+			var ring := EDGE
+			if (c as Node).is_in_group("human_cars"):
+				ring = _P().COLORS[int((c as RCCar).player_index) % _P().COLORS.size()]
+			_draw_head(m, head, HEAD_R, ring, 2.0)
+			continue
 		if (c as Node).is_in_group("human_cars"):
 			# Split screen: the other players, bigger, in their colours.
 			draw_circle(m, 6.0, EDGE)
@@ -106,6 +123,18 @@ func _draw() -> void:
 	var me := _to_map(car.global_position)
 	var fwd3 := -car.global_basis.z
 	var fwd := Vector2(fwd3.x, fwd3.z)
+	var my_head := head_of(car.driver_id)
+	if my_head:
+		if fwd.length() > 0.05:
+			# A little white pointer just outside the ring, the way you face.
+			fwd = fwd.normalized()
+			var side := Vector2(-fwd.y, fwd.x)
+			var tip := me + fwd * (ME_R + 7.0)
+			var base := me + fwd * (ME_R + 0.5)
+			draw_colored_polygon(PackedVector2Array([tip + fwd, base + side * 6.0, base - side * 6.0]), EDGE)
+			draw_colored_polygon(PackedVector2Array([tip, base + side * 4.5, base - side * 4.5]), Color.WHITE)
+		_draw_head(me, my_head, ME_R, Color.WHITE, 3.0)
+		return
 	if fwd.length() > 0.05:
 		fwd = fwd.normalized()
 		var side := Vector2(-fwd.y, fwd.x)
@@ -116,6 +145,46 @@ func _draw() -> void:
 	else:
 		draw_circle(me, 6.0, EDGE)
 		draw_circle(me, 4.5, _me_color())
+
+
+## A head on the map: a dark edge, a coloured ring, the face inside.
+func _draw_head(at: Vector2, head: Texture2D, r: float, ring: Color, ring_w: float) -> void:
+	draw_circle(at, r + ring_w + 1.5, EDGE)
+	draw_circle(at, r + ring_w, ring)
+	draw_texture_rect(head, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false)
+
+
+## The round head picture for a driver (made once from the first frame of
+## their BattlesVille face sheet), or null if they have none.
+static func head_of(driver: String) -> Texture2D:
+	if driver == "":
+		return null
+	if _heads.has(driver):
+		return _heads[driver]
+	var tex: Texture2D = null
+	var path := FACES % driver
+	if ResourceLoader.exists(path):
+		var img := (load(path) as Texture2D).get_image()
+		if img:
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			# The first cell (288 x 200): the head sits in the middle.
+			var cut := img.get_region(Rect2i(54, 6, 180, 180))
+			cut.resize(HEAD_PX, HEAD_PX, Image.INTERPOLATE_LANCZOS)
+			# Round it, on a dark backing so light hair still reads.
+			var c := (HEAD_PX - 1) * 0.5
+			for y in HEAD_PX:
+				for x in HEAD_PX:
+					var d := Vector2(x - c, y - c).length()
+					var px := cut.get_pixel(x, y)
+					var back := Color(0.16, 0.17, 0.24)
+					var col := back.lerp(Color(px.r, px.g, px.b), px.a)
+					col.a = clampf(c + 0.5 - d, 0.0, 1.0)
+					cut.set_pixel(x, y, col)
+			tex = ImageTexture.create_from_image(cut)
+	_heads[driver] = tex
+	return tex
 
 
 func _me_color() -> Color:

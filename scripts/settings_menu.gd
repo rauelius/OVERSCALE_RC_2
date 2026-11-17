@@ -115,6 +115,22 @@ func _ready() -> void:
 	arow.add_child(ann)
 
 	# Basher Park: does the camera flip over with the car?
+	# (Nov 17, Rauel) The race camera: close with a slight fisheye (new), or
+	# the classic one.
+	var rcrow := HBoxContainer.new()
+	rcrow.add_theme_constant_override("separation", 24)
+	col.add_child(rcrow)
+	_text(rcrow, "Race camera", 24, 360)
+	var rcb := OptionButton.new()
+	for o in [["Close (more speed)", "close"], ["Classic", "classic"]]:
+		rcb.add_item(o[0])
+		rcb.set_item_metadata(rcb.item_count - 1, o[1])
+		if o[1] == _S.race_cam:
+			rcb.select(rcb.item_count - 1)
+	rcb.custom_minimum_size = Vector2(300, 40)
+	rcb.focus_mode = Control.FOCUS_ALL
+	rcb.item_selected.connect(func(i: int): _S.race_cam = str(rcb.get_item_metadata(i)))
+	rcrow.add_child(rcb)
 	var brow := HBoxContainer.new()
 	brow.add_theme_constant_override("separation", 24)
 	col.add_child(brow)

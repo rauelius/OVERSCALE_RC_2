@@ -50,6 +50,9 @@ var announcer := "male"
 ## Basher Park's camera when you flip: "watch" (it stays upright and you see
 ## the car flip) or "follow" (it turns over with the car).
 var basher_cam := "watch"
+## (Nov 17, Rauel) The race camera: "close" (the default: nearer the car,
+## with a slight fisheye for more sense of speed) or "classic" (the old one).
+var race_cam := "close"
 ## Graphics (Oct 9, Rauel: a mode for laptops). "low", "medium", "high";
 ## "phone" (Nov 16) on Android, where it is the default; (Nov 17) offered on
 ## PC too as "Phone-Class", for low-end computers.
@@ -112,6 +115,7 @@ func load_settings() -> void:
 	apply_volumes()
 	announcer = str(cfg.get_value("audio", "announcer", announcer))
 	basher_cam = str(cfg.get_value("gameplay", "basher_cam", basher_cam))
+	race_cam = "classic" if str(cfg.get_value("gameplay", "race_cam", race_cam)) == "classic" else "close"
 	quality = str(cfg.get_value("graphics", "quality", quality))
 	if not QUALITY.has(quality):
 		quality = "phone" if OS.has_feature("mobile") else "high"
@@ -137,6 +141,7 @@ func save_settings() -> void:
 		cfg.set_value("audio", key, volume[key])
 	cfg.set_value("audio", "announcer", announcer)
 	cfg.set_value("gameplay", "basher_cam", basher_cam)
+	cfg.set_value("gameplay", "race_cam", race_cam)
 	cfg.set_value("graphics", "quality", quality)
 	cfg.set_value("graphics", "render_scale", render_scale)
 	cfg.set_value("graphics", "window_mode", window_mode)

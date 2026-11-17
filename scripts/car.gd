@@ -466,6 +466,10 @@ var _model_wheel_radius := 0.3
 var _paint_mat: Material
 const PAINT_SHADER := preload("res://shaders/car_paint.gdshader")
 var _wheel_spin := 0.0
+## (Nov 17) The charged launch: 0 to 1 while gas has been held since "3" in
+## the countdown. The rear wheels spin and glow (CarEffects); RaceManager sets it.
+var launch_charge := 0.0
+var _rear_spin := 0.0
 var _visual_steer := 0.0
 ## The RC basher chassis and suspension (roster shells only; see rc_rig.gd).
 var rc_rig: RCRig
@@ -1287,6 +1291,17 @@ func _align_up(target_up: Vector3, weight: float) -> void:
 
 # ------------------------------------------------------------ driving
 
+## (Nov 17, Rauel) The powerslide's stage, for the sparks: 0 too short for
+## a kick yet, 1 deep red (a kick), 2 yellow (super), 3 blue (ultra, the
+## most). -1 when another system runs the powerslide (Basher Park).
+func drift_stage() -> int:
+	if stunt != null and stunt.has_method("update_powerslide"):
+		return -1
+	if not is_drifting or _drift_time < drift_kick_min_time:
+		return 0
+	return 1 if _drift_time < 1.2 else (2 if _drift_time < 2.0 else 3)
+
+
 func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
 	if stunt != null and stunt.has_method("update_powerslide"):
 		stunt.call("update_powerslide", steer, on_floor, delta)
@@ -1997,17 +2012,21 @@ func animate_wheels(steer: float, delta: float) -> void:
 	var t := 1.0 - exp(-10.0 * delta)
 	for wheel in _front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, steer * 0.45, t)
+	var rev := launch_charge * 40.0 * delta   # (charged launch: the rear wheels spin in place)
 	for wheel in _all_wheels:
 		var tire := wheel.get_child(0) as Node3D
-		tire.rotate_x(-speed * delta / 0.35)
+		tire.rotate_x(-speed * delta / 0.35 - (rev if not wheel in _front_wheels else 0.0))
 	if not _model_wheels.is_empty():
 		_wheel_spin = wrapf(_wheel_spin - speed * delta / _model_wheel_radius, -PI, PI)
+		_rear_spin = wrapf(_rear_spin - rev, -PI, PI)
 		_visual_steer = lerpf(_visual_steer, steer * 0.45, t)
 		for wheel_name in _model_wheels:
 			var w: Node3D = _model_wheels[wheel_name][0]
 			var rest: Basis = _model_wheels[wheel_name][1]
-			var turn := _visual_steer if wheel_name.ends_with("FL") or wheel_name.ends_with("FR") else 0.0
-			w.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, _wheel_spin) * rest
+			var front: bool = wheel_name.ends_with("FL") or wheel_name.ends_with("FR")
+			var turn := _visual_steer if front else 0.0
+			var roll := _wheel_spin + (0.0 if front else _rear_spin)
+			w.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, roll) * rest
 	if rc_rig:
 		rc_rig.drive(self, delta)
 
@@ -2243,6 +2262,20 @@ func start_boost() -> void:
 	speed = maxf(speed, max_speed * 0.6)
 	pad_boosted.emit()
 	Weapons.play_at(get_parent(), global_position, "boost_start", -2.0)
+
+
+## (Nov 17, Rauel) A charged launch: gas pressed at "3" and held to GO. A
+## bigger reward than the perfect start: a longer, faster boost, a full
+## meter, and flames out of both sides.
+func charged_start() -> void:
+	launch_charge = 0.0
+	_set_boost(100.0)
+	_pad_boost_left = pad_boost_time * 2.2
+	speed = maxf(speed, max_speed * 0.85)
+	pad_boosted.emit()
+	Weapons.play_at(get_parent(), global_position, "boost_start", 0.0)
+	if _fx:
+		_fx.launch_flames(1.6)
 
 
 ## Shoved away from `from` (a castle hammer): loses most of its speed and

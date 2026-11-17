@@ -73,13 +73,39 @@ func _ready() -> void:
 	add_to_group("chase_camera")
 	# Races sit closer behind the car for more sense of speed (Oct 11,
 	# Rauel); Basher Park and Battlesville keep the wider view.
-	if get_parent() and get_parent().has_node("RaceManager") and is_equal_approx(distance, 7.0):
-		distance = 5.6
-		height = 2.2
+	_race = get_parent() != null and get_parent().has_node("RaceManager") and is_equal_approx(distance, 7.0)
+	_race_view()
 	if target:
 		target.respawned.connect(snap_to_target)
 		snap_to_target()
 	_build_grid.call_deferred()
+
+
+var _race := false
+var _race_cam := ""
+## (Nov 17) How much of the fisheye the HUD keeps on all the time (the close
+## race camera: a little; otherwise none). Hyper boost adds the rest.
+var fisheye_base := 0.0
+
+## (Nov 17, Rauel) Races: "close" (default) sits nearer the car and the HUD
+## bends the view a touch; "classic" is the Oct 11 race view. Followed if
+## the setting changes mid-race (the pause menu's Settings).
+func _race_view() -> void:
+	if not _race:
+		return
+	var S := get_node_or_null("/root/Settings")
+	var mode := str(S.get("race_cam")) if S else "close"
+	# (Phone-Class skips the bend: it costs a full-screen pass.)
+	fisheye_base = 0.16 if mode != "classic" and not (S and str(S.get("quality")) == "phone") else 0.0
+	if mode == _race_cam:
+		return
+	_race_cam = mode
+	if mode == "classic":
+		distance = 5.6
+		height = 2.2
+	else:
+		distance = 4.5
+		height = 1.85
 
 
 ## Jump straight to the resting position behind the car (used after resets).
@@ -98,6 +124,8 @@ func shake(strength: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _race:
+		_race_view()
 	if not target:
 		return
 	if target.held_left > 0.0 or target.in_beam():

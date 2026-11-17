@@ -47,6 +47,13 @@ const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone"
 var _center_timer := 0.0
 var _split_timer := 0.0
 var _lap_box: Control
+## (Nov 17, Rauel) The item slot sits top-left; the lap and time box just
+## below it. Without items (time trials, other modes) the box moves up.
+const SLOT_SIZE := 112.0
+const LAP_BOX_Y := 20.0
+const LAP_BOX_Y_ITEMS := 196.0
+var _roll_snd: AudioStreamPlayer
+var _roll_n := 0
 ## "full" (one player: everything), "shared" (split screen, full screen: the
 ## countdown, results and pause menu) or "player" (split screen, one view:
 ## that player's laps, place, item, portrait and warnings).
@@ -56,7 +63,7 @@ var role := "full"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var box := VBoxContainer.new()
-	box.position = Vector2(24, 20)
+	box.position = Vector2(24, LAP_BOX_Y)
 	add_child(box)
 	_lap_box = box
 	_lap_label = _label(box, "LAP 1/3", 44)
@@ -74,18 +81,18 @@ func _ready() -> void:
 	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place.visible = false
 
-	# The item slot, top middle: the frame, the item's icon in it, its name
-	# and the buttons underneath.
+	# The item slot, top left (Nov 17; it was top middle): the frame, the
+	# item's icon in it, its name and the buttons beside it.
 	_slot = TextureRect.new()
 	_slot.texture = load("res://assets/ui/items/slot_frame.png")
 	_slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_slot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_slot.offset_left = -64
-	_slot.offset_right = 64
-	_slot.offset_top = 10
-	_slot.offset_bottom = 138
-	_slot.pivot_offset = Vector2(64, 64)
+	_slot.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_slot.offset_left = 16
+	_slot.offset_right = 16 + SLOT_SIZE
+	_slot.offset_top = 12
+	_slot.offset_bottom = 12 + SLOT_SIZE
+	_slot.pivot_offset = Vector2(SLOT_SIZE, SLOT_SIZE) * 0.5
 	_slot.visible = false
 	add_child(_slot)
 	_slot_icon = TextureRect.new()
@@ -98,19 +105,25 @@ func _ready() -> void:
 	_slot_icon.offset_bottom = -18
 	_slot.add_child(_slot_icon)
 	_item = _label(self, "", 22)
-	_item.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_item.offset_left = -220
-	_item.offset_right = 220
-	_item.offset_top = 138
-	_item.offset_bottom = 166
-	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_item.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_item.offset_left = 24 + SLOT_SIZE
+	_item.offset_right = 24 + SLOT_SIZE + 420
+	_item.offset_top = 12 + SLOT_SIZE * 0.5 - 30
+	_item.offset_bottom = 12 + SLOT_SIZE * 0.5 - 2
+	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_item_hint = _label(self, "", 16)
-	_item_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_item_hint.offset_left = -260
-	_item_hint.offset_right = 260
-	_item_hint.offset_top = 164
-	_item_hint.offset_bottom = 186
-	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_item_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_item_hint.offset_left = 24 + SLOT_SIZE
+	_item_hint.offset_right = 24 + SLOT_SIZE + 420
+	_item_hint.offset_top = 12 + SLOT_SIZE * 0.5
+	_item_hint.offset_bottom = 12 + SLOT_SIZE * 0.5 + 22
+	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_roll_snd = AudioStreamPlayer.new()
+	_roll_snd.stream = load("res://assets/sfx/ui_move.wav")
+	_roll_snd.bus = &"SFX"
+	_roll_snd.volume_db = -6.0
+	_roll_snd.max_polyphony = 3
+	add_child(_roll_snd)
 	_item_hint.modulate = Color(1, 1, 1, 0.75)
 
 	_center = _label(self, "", 140)
@@ -339,10 +352,15 @@ func set_item(item: String) -> void:
 		_roll_item = item
 		_roll_left = 0.45
 		_roll_tick = 0.0
+		_roll_n = 0
 		_item.text = ""
 		_item_hint.text = ""
 		return
 	_show_item(item)
+
+
+const _TICK := preload("res://assets/sfx/ui_move.wav")
+const _LAND := preload("res://assets/sfx/ui_confirm.wav")
 
 
 func _show_item(item: String) -> void:
@@ -375,6 +393,7 @@ func set_place_visible(on: bool) -> void:
 	# Items are a race thing: the slot shows in races only.
 	_items_on = on
 	_slot.visible = on
+	_lap_box.position.y = LAP_BOX_Y_ITEMS if on else LAP_BOX_Y
 
 
 ## Your position in a race, e.g. "3rd / 6".
@@ -606,11 +625,19 @@ func _process(delta: float) -> void:
 		_roll_left -= delta
 		_roll_tick -= delta
 		if _roll_left <= 0.0:
+			_roll_snd.stream = _LAND   # (Nov 17: the roll stops on the item)
+			_roll_snd.pitch_scale = 1.0
+			_roll_snd.play()
 			_show_item(_roll_item)
 		elif _roll_tick <= 0.0:
 			_roll_tick = 0.07
 			_slot.modulate = Color.WHITE
 			_slot_icon.texture = _icon(ITEM_ICONS[randi() % ITEM_ICONS.size()])
+			# (Nov 17) A little tick for each icon, climbing as it rolls.
+			_roll_snd.stream = _TICK
+			_roll_snd.pitch_scale = 1.0 + 0.08 * _roll_n
+			_roll_snd.play()
+			_roll_n += 1
 	if _center_timer > 0.0:
 		_center_timer -= delta
 		if _center_timer <= 0.0:

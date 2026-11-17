@@ -128,8 +128,15 @@ func _process(delta: float) -> void:
 	# for as long as it lasts.
 	_hyper_t = _hyper_t + delta if car.is_hyper else 0.0
 	var fish_want := (1.0 if _hyper_t < 1.2 else 0.5) if car.is_hyper else 0.0
+	# (Nov 17) The close race camera keeps a slight bend all the time.
+	var cam := get_viewport().get_camera_3d()
+	var fish_base := 0.0
+	if cam and "fisheye_base" in cam:
+		fish_base = float(cam.get("fisheye_base"))
+		fish_want = maxf(fish_want, fish_base)
 	var fa := move_toward(float(_fish_mat.get_shader_parameter("amount")), fish_want, delta * (3.0 if car.is_hyper else 2.5))
 	_fish_mat.set_shader_parameter("amount", fa)
+	_fish_mat.set_shader_parameter("tint", clampf((fa - fish_base) / maxf(1.0 - fish_base, 0.01), 0.0, 1.0))
 	_fish_mat.set_shader_parameter("aspect", _fish.size.x / maxf(_fish.size.y, 1.0))
 	_fish.visible = fa > 0.005
 	_boost_bar.value = car.boost
