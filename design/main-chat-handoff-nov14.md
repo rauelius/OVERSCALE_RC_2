@@ -111,3 +111,19 @@ PC. Neo-Eden (his server, always on): folder `G:\Claude-Code`.
 - **Done in `4bca4b0` (build `android-demo-5`, sha256 `f12f9851...2213a675`, also on Neo-Eden):** `ScatterMesh.PHONE_KEEP`: on Phone quality, picture-only scatters (trees, pines, bushes, grass, reeds, flowers, daffodil parts, lily pads, stones, rocks, apples, ball-pit balls) keep 35-50%, decided per 4 m patch of world ground so a thing's parts agree. None have collision (checked: no StaticBodies under them; ScatterMesh makes none). Parked cars (`Parked*`, `CarWheels`) have collision, so they only stop drawing past 70 m. Hammonasset 1773k -> 1093k triangles, Jester's 1298k -> 902k; screenshots looked natural. Inda-Zone's plants are inside its merged "Concept/Parts" (hall, cave, retail, lot pieces by material): not thinnable by name; a level-specific pass would be needed. Props' "Parts", windows, rails, crowd and pennants are never thinned.
 - **The flag menu is now the main menu on every platform** (`FlagBackdrop.wanted()`; `-- --replay-menu` shows the replays; `MenuFootage` kept, unused). Needs new PC builds to reach Rauel.
 - **LAN, phone and PC:** the game only joins the same version and edition (`Net.version()`: "0.1.0" + " Demo"), so the phone Demo can join a PC **Demo**, not Early Access. For a fair test the PC Demos should be built from the same commit as the APK. Online races send every 2 physics steps: use Smooth 60 on the phone for LAN. Android's Wi-Fi may drop broadcast packets (SUSPECTED); joining by IP still works. TEST NEEDED.
+
+## Nov 17: standing rules from Rauel
+- **Ask before acting on an assumption.** If a request could mean two things, stop and ask; don't build on a guess. But when he has clearly asked for something (like PC builds), do it: don't ask again.
+- **Every release is six builds:** Windows, Linux and Android; Early Access and Demo. All six go to Neo-Eden (`G:\Claude-Code\OverscaleRC_<Platform>_<EA|Demo>\`, pieces + `join.bat`); the Android two also on GitHub releases. The source is always pushed to GitHub.
+- **Developer unlock** = the full game with everything unlocked, as if a player had played and unlocked it all. Nothing more, nothing less: no chapter jumping, no tools, the save isn't changed. On the main menu: hold LB + RB, press Back three times (again turns it off). `Edition.dev_unlocked()`; it makes `Edition.is_dev()` true (so every lock that asks it opens), plus the Finale, Cinematics and Music Lounge songs (the music dev tools stay off). Test: `tools/tests/dev_unlock_test.gd -- --no-dev`.
+- **Phone-Class:** the "phone" quality level, offered on PC too as "Phone-Class" (low-end computers); the Frame rate choice too (PC: Normal / Steady 30; Android: Smooth 60 / Steady 30).
+- **Android is one player per device** (`Players.split_screen` off on mobile): no split screen, LAN for playing together. The PC is unchanged. Test: `tools/tests/phone_one_player_test.gd`.
+
+## Nov 17 release (main `3995ef5`)
+- PC, built in the cloud workspace with `scratch`-style script (import, export both EA, `demo_trim.py --write`, import, both Demos, smoke test, `git checkout -- .`):
+  - Windows EA `OverscaleRC.exe` 2,282,605,802 bytes, sha256 `7789e709...a874e`
+  - Windows Demo `OverscaleRC.exe` 946,789,136, `c737971d...7c2a4` (Demo smoke test passed)
+  - Linux EA `OverscaleRC_Linux.tar.gz` 2,063,998,699, `0067fce0...28cf1`
+  - Linux Demo `OverscaleRC_Demo_Linux.tar.gz` 772,143,319, `079adc2f...1914`
+- Android (GitHub, `android.yml` input `edition`): Demo `android-demo-6` 929,415,053, `3beeec85...a57b`; Early Access `android-ea-7` (`com.cresponia.overscalerc`, installs next to the Demo) **2,041,918,505 bytes: just under Android's and GitHub's 2 GiB**, `cfe14145...3d66`. It's phone-sized (`demo_trim.py --phone`: textures 768 px, music 128 kbps) but still big; if it won't install, next step is a lower texture cap for Android EA.
+- The old zips in `G:\Claude-Code\` (Nov 14) are out of date.
