@@ -116,7 +116,10 @@ func _story() -> Object:
 func _picture() -> TextureRect:
 	var t := TextureRect.new()
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	# (Nov 17, Rauel: on the phone's wider screen the stills were cropped
+	# top and bottom, cutting off heads) The whole picture, at full height;
+	# a wider screen gets black bars at the sides. 16:9 screens look the same.
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.set_anchors_preset(Control.PRESET_FULL_RECT)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(t)

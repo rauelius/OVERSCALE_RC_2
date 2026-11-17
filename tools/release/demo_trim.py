@@ -34,8 +34,13 @@ export and the Demo export, so every future demo gets it.
 
 --phone (Nov 17, Rauel: Android Early Access, "phone-sized, all content"):
 only 2 and 3, for the whole game: every 3D texture capped and every song at
-128 kbps, nothing left out and export_presets.cfg not touched. The Android
-workflow runs it for the Android Early Access build.
+PHONE_MUSIC_KBPS, nothing left out and export_presets.cfg not touched. And
+(Nov 17, the 2.04 GB APK wouldn't install: "shrink the textures and lower
+the music quality if you must") every JPG picture outside assets/models
+(story stills, menu art, credits, concepts: stored lossless, about 2 MB
+each) is stored lossy (WebP, PHONE_JPG_QUALITY), the same size on screen.
+PNGs stay lossless (pixel art). The Android workflow runs it for the
+Android Early Access build.
   python3 -I tools/release/demo_trim.py --phone --write
 """
 import json
@@ -56,6 +61,9 @@ TEXTURE_LIMIT = 768   # (Nov 9, Rauel: was 1024; the Demo's size)
 ## (Nov 9, Rauel: "Lower quality music should have ALWAYS been part of the
 ## demo releases.") The Demo's songs, re-encoded (kbps; the full game's are 192).
 MUSIC_KBPS = 128
+## (Nov 17) Android Early Access (--phone): its songs, and its JPG pictures' quality.
+PHONE_MUSIC_KBPS = 96
+PHONE_JPG_QUALITY = 0.85
 
 
 def read(p):
@@ -323,6 +331,26 @@ def main():
             open(imp, "w").write(t)
     print("3D textures capped at %d px: %d" % (TEXTURE_LIMIT, capped))
 
+    # (--phone) JPG pictures outside the 3D models: stored lossy.
+    if phone:
+        lossy = 0
+        for f in files:
+            if f.startswith("assets/models/") or os.path.splitext(f)[1].lower() not in (".jpg", ".jpeg"):
+                continue
+            imp = os.path.join(ROOT, f + ".import")
+            if not os.path.exists(imp):
+                continue
+            t = open(imp).read()
+            if 'importer="texture"' not in t or not re.search(r"^compress/mode=0", t, re.M):
+                continue
+            lossy += 1
+            if write:
+                t = re.sub(r"^compress/mode=0", "compress/mode=1", t, flags=re.M)
+                t = re.sub(r"^compress/lossy_quality=[0-9.]+", "compress/lossy_quality=%s" % PHONE_JPG_QUALITY, t, flags=re.M)
+                open(imp, "w").write(t)
+        print("JPG pictures stored lossy (quality %s): %d" % (PHONE_JPG_QUALITY, lossy))
+    kbps = PHONE_MUSIC_KBPS if phone else MUSIC_KBPS
+
     # 3. The Demo's songs at MUSIC_KBPS (ffmpeg; written only with --write,
     # over the files themselves: the workflow re-imports before the Demo
     # export, and a local run puts them back with git checkout).
@@ -336,12 +364,12 @@ def main():
             src = os.path.join(ROOT, f)
             tmp = src + ".demo.mp3"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map", "0:a", "-c:a", "libmp3lame",
-                            "-b:a", "%dk" % MUSIC_KBPS, "-map_metadata", "-1", tmp], check=True)
+                            "-b:a", "%dk" % kbps, "-map_metadata", "-1", tmp], check=True)
             os.replace(tmp, src)
         after = sum(os.path.getsize(os.path.join(ROOT, f)) for f in songs)
-        print("Demo songs at %d kbps: %d songs, %.0f MB -> %.0f MB" % (MUSIC_KBPS, len(songs), before / 1e6, after / 1e6))
+        print("Songs at %d kbps: %d songs, %.0f MB -> %.0f MB" % (kbps, len(songs), before / 1e6, after / 1e6))
     else:
-        print("Demo songs to re-encode at %d kbps: %d (%.0f MB now)" % (MUSIC_KBPS, len(songs), before / 1e6))
+        print("Songs to re-encode at %d kbps: %d (%.0f MB now)" % (kbps, len(songs), before / 1e6))
 
     if write and not phone:
         new = ", ".join(hand + sorted(o for o in out if not any(r.match(o) for r in hand_res)))

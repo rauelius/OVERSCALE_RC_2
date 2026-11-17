@@ -142,6 +142,8 @@ jobs:
           # GitHub takes release files up to 2 GiB.
           size=$(stat -c %s "build/android/$APK")
           if [ "$size" -ge 2147483648 ]; then echo "::error::The APK is $size bytes: over GitHub's 2 GiB limit."; exit 1; fi
+          # (Nov 17) A 2.04 GB APK wouldn't install on Rauel's phone.
+          if [ "$size" -ge 1800000000 ]; then echo "::warning::The APK is $size bytes: phones may refuse to install it (2.04 GB failed)."; fi
           rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
 
       - name: Release
