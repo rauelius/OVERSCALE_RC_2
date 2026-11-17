@@ -11,3 +11,10 @@
 - TEST NEEDED (Rauel, controller): charge feel and timing, spark colours readable, slot/lap layout incl. split screen, heads on the map, the close camera and its bend (and Classic in Settings).
 
 ## Next: Phase 2 (countdown/lap drone, honeycombs)
+
+## Phase 1 fixes from Rauel's test (`581c70e`)
+- Rauel: launch fire went out the sides (should be behind); wanted more flames and sparks while charging and the back of the car shifting left/right; item roll "horrid": any press seemed to pick, no sound, no time to roll; close camera good but a sustained boost should let the car pull away a little.
+- Item roll: `RCCar.ITEM_ROLL_TIME` 2.0 s, `item_roll_left`; nothing can be used or dumped while rolling; only the fire button stops it early (doesn't fire); `item_revealed` signal -> `RaceHUD.reveal_item` (the HUD rolls until then; slows toward the end). Bots wait (`AIDriver._think_item`). The tick is an AudioStreamWAV made in code (`RaceHUD._tick()`, 45 ms blip): `ui_move.wav` is only 23 ms.
+- Launch: two jets out of the back at the rear wheels (`_side_flames`, now pointing +Z); while charging, flickering small jets, `_rev_sparks` (110 each) and a stronger light; body yaw shimmy (`RCCar._shimmy`, about ±3.7°) on top of the normal yaw.
+- Camera: `ChaseCamera.BOOST_PULL` 1.4 m while `is_turbo()` (races, both views), eases in 1.6 m/s, out 1.1 m/s.
+- Release 5 (all six from `581c70e`): Windows EA `ec69a3e7...aa5ddf7` 2,283,320,926; Windows Demo `ebb24ec0...a47bec` 947,504,312; Linux EA `ed048dd7...ed242f` 2,064,575,814; Linux Demo `e25b4b51...d9209a` 772,708,372; `android-demo-15` `12719d84...57eab7` 930,132,677; `android-ea-16` `146eecff...dd1f39c` 1,376,540,513. Demo smoke test passed (fresh save).
