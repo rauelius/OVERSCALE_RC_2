@@ -38,6 +38,12 @@ var _trace_on := OS.has_environment("BAI_TRACE")
 var trace: Array[String] = []
 var probe_note := ""
 const SAFE_DROP := 6.0   # low cover is escapable; rooftop edges are not
+## (Nov 16, Rauel: Android at 60 fps) On phones each AI car thinks on every
+## other physics step (half of them on the odd steps, half on the even), its
+## inputs held in between: its rays (whiskers, edge probes, sight lines) were
+## the biggest part of a BattlesVille physics step. Not at 30 steps a second.
+static var half_rate := OS.has_feature("mobile")
+var _held_dt := 0.0
 
 
 func _ready() -> void:
@@ -73,6 +79,12 @@ func rebuild_nav() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if half_rate and Engine.physics_ticks_per_second >= 50:
+		_held_dt += delta
+		if (Engine.get_physics_frames() + get_instance_id()) % 2 != 0:
+			return   # car.bot_input keeps the last step's
+		delta = _held_dt
+		_held_dt = 0.0
 	if rig == null:
 		rig = car.battle as BattleRig
 	var input := {}

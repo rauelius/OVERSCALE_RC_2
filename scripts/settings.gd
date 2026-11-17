@@ -58,6 +58,11 @@ var render_scale := 100.0
 ## "windowed", "borderless" (borderless full screen), "fullscreen" (exclusive).
 var window_mode := "windowed"
 var vsync := true
+## (Nov 16, Rauel: "a stable and smooth 30fps on Android to check it out")
+## 60: up to 60 frames a second (on phones capped at 60). 30: a steady 30
+## frames and 30 physics steps a second (physics interpolation keeps the
+## motion smooth; it can change how the cars feel). Offered on Android only.
+var frame_cap := 60
 const QUALITY := {
 	"low": {"scale": 0.7, "shadow_atlas": 2048, "splits": 2, "omni_shadows": false, "ssao": false, "glow": false, "lod": 4.0, "msaa": 0},
 	"medium": {"scale": 0.85, "shadow_atlas": 4096, "splits": 4, "omni_shadows": false, "ssao": false, "glow": true, "lod": 2.0, "msaa": 0},
@@ -66,7 +71,10 @@ const QUALITY := {
 	# worst.) No sun shadows; lamps fade out past light_fade metres; the
 	# cameras draw out to `far` metres; distant detail drops sooner; plain
 	# upscaling (FSR costs a pass on phones). Offered on Android only.
-	"phone": {"scale": 0.6, "shadow_atlas": 1024, "splits": 2, "sun_shadows": false, "omni_shadows": false, "ssao": false, "glow": false, "lod": 8.0, "msaa": 0, "light_fade": 40.0, "far": 400.0},
+	# scenery_range (Nov 16): small still scenery (props, bushes, tree
+	# clusters, signs under 16 m) stops drawing past this many times its
+	# size (40-250 m); cars, pickups, shots and buildings are never cut.
+	"phone": {"scale": 0.6, "shadow_atlas": 1024, "splits": 2, "sun_shadows": false, "omni_shadows": false, "ssao": false, "glow": false, "lod": 8.0, "msaa": 0, "light_fade": 40.0, "far": 400.0, "scenery_range": 25.0},
 }
 
 
@@ -103,6 +111,8 @@ func load_settings() -> void:
 	render_scale = clampf(float(cfg.get_value("graphics", "render_scale", render_scale)), 50.0, 100.0)
 	window_mode = str(cfg.get_value("graphics", "window_mode", window_mode))
 	vsync = bool(cfg.get_value("graphics", "vsync", vsync))
+	frame_cap = 30 if int(cfg.get_value("graphics", "frame_cap", frame_cap)) == 30 else 60
+	apply_frame_rate()
 	apply_graphics()
 	if cfg.has_section("controls"):
 		for action in cfg.get_section_keys("controls"):
@@ -123,6 +133,7 @@ func save_settings() -> void:
 	cfg.set_value("graphics", "render_scale", render_scale)
 	cfg.set_value("graphics", "window_mode", window_mode)
 	cfg.set_value("graphics", "vsync", vsync)
+	cfg.set_value("graphics", "frame_cap", frame_cap)
 	if cfg.has_section("controls"):
 		cfg.erase_section("controls")
 	var defaults := _default_events()
@@ -135,6 +146,18 @@ func save_settings() -> void:
 
 
 # ------------------------------------------------------------ graphics
+
+
+## (Nov 16) The frame cap and the physics rate (see frame_cap). Works
+## headless too, so tests can run the game at 30 steps a second.
+func apply_frame_rate() -> void:
+	var ticks: int = ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60)
+	if frame_cap == 30:
+		Engine.max_fps = 30
+		Engine.physics_ticks_per_second = 30
+	else:
+		Engine.max_fps = 60 if OS.has_feature("mobile") else 0
+		Engine.physics_ticks_per_second = ticks
 
 ## Applies the window mode, vsync, the render scale and the quality preset
 ## (and redoes the environments and lights already in the scene).
@@ -171,9 +194,15 @@ func apply_graphics() -> void:
 			_on_node_added(n)
 		for n in get_tree().root.find_children("*", "Camera3D", true, false):
 			_on_node_added(n)
+		for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+			_on_node_added(n)
 
 
 func _on_node_added(n: Node) -> void:
+	if n is MeshInstance3D or n is MultiMeshInstance3D:
+		if QUALITY[quality].has("scenery_range") or n.has_meta("pr_vr"):
+			_scenery_range.call_deferred(n)   # (deferred: built meshes get their mesh after adding)
+		return
 	if not (n is WorldEnvironment or n is Light3D or n is Camera3D):
 		return
 	var q: Dictionary = QUALITY[quality]
@@ -219,6 +248,41 @@ func _on_node_added(n: Node) -> void:
 		# Deferred: the scripts that make cameras set their own far after
 		# adding them.
 		_camera_far.call_deferred(n)
+
+
+## (Nov 16) On "phone", small still scenery stops drawing past
+## scenery_range times its size; other presets give it back.
+func _scenery_range(g: GeometryInstance3D) -> void:
+	if not is_instance_valid(g) or not g.is_inside_tree():
+		return
+	var q: Dictionary = QUALITY[quality]
+	if q.has("scenery_range"):
+		if g.has_meta("pr_vr") or _moves(g):
+			return
+		var s := g.get_aabb().size * g.global_basis.get_scale()
+		var l := maxf(s.x, maxf(s.y, s.z))
+		if l <= 0.0 or l >= 16.0:
+			return
+		var own := g.visibility_range_end   # some levels set their own (0 = none)
+		var r := clampf(l * float(q.scenery_range), 40.0, 250.0)
+		if own > 0.0:
+			r = minf(r, own)
+		g.set_meta("pr_vr", own)
+		g.visibility_range_end = r
+	elif g.has_meta("pr_vr"):
+		g.visibility_range_end = float(g.get_meta("pr_vr"))
+		g.remove_meta("pr_vr")
+
+
+## Part of something that moves or matters at any distance: a car, a
+## pickup or trigger, a body, a shot or mine.
+static func _moves(n: Node) -> bool:
+	var p := n.get_parent()
+	while p:
+		if p is CharacterBody3D or p is RigidBody3D or p is Area3D or p is BattleShot or p is BattleMine:
+			return true
+		p = p.get_parent()
+	return false
 
 
 ## (Nov 16) On "phone", cameras draw out to the preset's `far` metres;

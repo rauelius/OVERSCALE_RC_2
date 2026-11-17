@@ -78,11 +78,16 @@ func _ready() -> void:
 	# Rauel). No car on show any more (Oct 18, Rauel: "get rid of the
 	# spinning car" now the background is live); black until the first race
 	# loads.
-	var footage := MenuFootage.new()
-	footage.name = "Footage"
-	add_child(footage)
-	footage.fade.color.a = 1.0
-	add_child(footage.fade)
+	# (Nov 16, Rauel) On Android, a waving checkered flag instead: the
+	# replays took a while to load on the phone.
+	if FlagBackdrop.wanted():
+		add_child(FlagBackdrop.new())
+	else:
+		var footage := MenuFootage.new()
+		footage.name = "Footage"
+		add_child(footage)
+		footage.fade.color.a = 1.0
+		add_child(footage.fade)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.material = _left_shade()

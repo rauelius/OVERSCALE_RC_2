@@ -13,6 +13,26 @@ const TRIPO_FOR := {"hammer": "giant_hammer", "heart": "black_heart", "hopper": 
 	"ghost": "ghost_missile", "missile": "missile", "homing": "homing_rocket", "turret": "auto_turret",
 	"machine_gun": "machine_gun", "laptop": "laptop", "transmitter": "transmitter"}
 static var _cache := {}
+## (Nov 16) Every kind the game makes, for warm().
+const KINDS := ["missile", "homing", "rocket", "shell", "ghost", "hammer", "hand", "bee", "heart",
+	"hopper", "laptop", "transmitter", "machine_gun", "turret", "turret_base", "turret_head", "whirl"]
+static var _pending := {}   # kind -> path being loaded in the background
+
+
+static func _path(kind: String) -> String:
+	return TRIPO % TRIPO_FOR[kind] if is_tripo(kind) else DIR + kind + ".glb"
+
+
+## (Nov 16) Starts loading every model in the background when a battle is
+## built, so the first missile or special doesn't stall the game while its
+## model loads from disk (measured: 85-110 ms on PC, far longer on phones).
+static func warm() -> void:
+	for kind: String in KINDS:
+		if _cache.has(kind) or _pending.has(kind):
+			continue
+		var path := _path(kind)
+		if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path) == OK:
+			_pending[kind] = path
 
 
 ## Is there a Tripo model for `kind`?
@@ -22,10 +42,13 @@ static func is_tripo(kind: String) -> bool:
 
 static func make(kind: String, size: float) -> Node3D:
 	if not _cache.has(kind):
-		var path := DIR + kind + ".glb"
-		if is_tripo(kind):
-			path = TRIPO % TRIPO_FOR[kind]
-		_cache[kind] = load(path) if ResourceLoader.exists(path) else null
+		if _pending.has(kind):
+			# Started by warm(): usually done by now (waits if not).
+			_cache[kind] = ResourceLoader.load_threaded_get(str(_pending[kind]))
+			_pending.erase(kind)
+		else:
+			var path := _path(kind)
+			_cache[kind] = load(path) if ResourceLoader.exists(path) else null
 	var ps := _cache[kind] as PackedScene
 	if ps == null:
 		return null

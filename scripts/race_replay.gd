@@ -81,8 +81,8 @@ func start_recording(race_cars: Array) -> void:
 ## then stop (so the replay doesn't end on cars coasting into walls).
 func stop_recording_soon() -> void:
 	if recording and _stop_tick < 0:
-		_stop_tick = _tick + int(AFTER_FINISH * 60.0)
-		_finish_t = _tick / 60.0
+		_stop_tick = _tick + int(AFTER_FINISH * Engine.physics_ticks_per_second)
+		_finish_t = _tick / float(Engine.physics_ticks_per_second)
 
 
 func _physics_process(_delta: float) -> void:
@@ -92,7 +92,7 @@ func _physics_process(_delta: float) -> void:
 	if _stop_tick >= 0 and _tick >= _stop_tick:
 		recording = false
 		return
-	if _tick % int(60.0 / RATE) != 0:
+	if _tick % maxi(int(Engine.physics_ticks_per_second / RATE), 1) != 0:   # (Nov 16: the step rate can be 30 on phones)
 		return
 	for i in cars.size():
 		var c := cars[i]

@@ -43,6 +43,7 @@ var _tags := {}
 
 func _ready() -> void:
 	add_to_group("battle_manager")
+	SpecialModels.warm()   # (Nov 16) no stall on the first missile or special
 	if not NetBattle.online():
 		hazards_hold = false
 	_spawn.call_deferred()

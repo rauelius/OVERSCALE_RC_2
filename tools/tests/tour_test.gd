@@ -5,7 +5,7 @@ extends SceneTree
 ## Env: LEVEL (0-7, default 0), MAXT (seconds, default 400), TOUGH=1 (your
 ## car takes a tenth of the damage, to see a level through to the end),
 ## DIFF (easy / normal / hard), SCENE (force a scene), PHONE=1 (Android's
-## limit: 3 enemy cars at once).
+## limit: 3 enemy cars at once, and the AI thinking every other step).
 ## Checks: never more enemy cars at once than the level allows, every one
 ## of them comes in, the right number in all, the boss on levels 4 and 8.
 var main: Node
@@ -27,6 +27,7 @@ func _initialize() -> void:
 		CTTour.set_difficulty(OS.get_environment("DIFF"))
 	if OS.get_environment("PHONE") == "1":
 		CTTour.phone_limits = true
+		BattleAI.half_rate = true
 	CTTour.begin(i)
 	lvl = CTTour.info()
 	BattleManager.autopilot = true

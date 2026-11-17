@@ -181,7 +181,9 @@ func _break(by: Node) -> void:
 
 
 func _debris(world: Node, at: Vector3) -> void:
-	for k in debris:
+	# (Nov 16) Half as many pieces on phones: each is a body of its own.
+	var count := debris if not OS.has_feature("mobile") else (debris + 1) / 2
+	for k in count:
 		var s := debris_size * randf_range(0.6, 1.4)
 		var p := _piece(Vector3(s, s * randf_range(0.3, 1.0), s * randf_range(0.6, 1.2)), debris_color.darkened(randf() * 0.3), at)
 		world.add_child(p)
