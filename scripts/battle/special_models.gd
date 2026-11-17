@@ -26,8 +26,9 @@ static func _path(kind: String) -> String:
 ## (Nov 16) Starts loading every model in the background when a battle is
 ## built, so the first missile or special doesn't stall the game while its
 ## model loads from disk (measured: 85-110 ms on PC, far longer on phones).
-static func warm() -> void:
-	for kind: String in KINDS:
+## (Nov 17) `kinds` picks a few (a race only needs the tornado's "whirl").
+static func warm(kinds: Array = KINDS) -> void:
+	for kind: String in kinds:
 		if _cache.has(kind) or _pending.has(kind):
 			continue
 		var path := _path(kind)

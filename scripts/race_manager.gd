@@ -164,6 +164,8 @@ func _ready() -> void:
 		_place_straight_pads.call_deferred()
 	_P().build_actions()   # (the controls may have been rebound since)
 	_P().lock_menus_to(null)
+	if _is_race:
+		RaceWarmup.start(get_parent())   # (Nov 17: the items' looks, drawn once now)
 	racers.append(_new_racer(car, "You" if not _multi() else _P().label(0), true))
 	if _online():
 		racers[0]["net_human"] = true
