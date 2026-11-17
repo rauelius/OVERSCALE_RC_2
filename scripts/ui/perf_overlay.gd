@@ -31,6 +31,10 @@ func _ready() -> void:
 	_label.add_theme_font_size_override("font_size", 18)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(_label)
+	# (Nov 17) The hitch log: long frames go to hitch_log.txt by the .exe.
+	var log := preload("res://scripts/ui/hitch_log.gd").new()
+	log.name = "HitchLog"
+	add_child(log)
 
 
 func _process(delta: float) -> void:
