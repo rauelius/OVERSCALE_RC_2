@@ -55,8 +55,33 @@ static func version() -> String:
 ## the demo build's smoke test).
 static func is_dev() -> bool:
 	if "--no-dev" in OS.get_cmdline_user_args():
-		return false
-	return OS.has_feature("editor") or "--dev" in OS.get_cmdline_user_args()
+		return dev_unlocked()   # (as a player: only the player's own unlock)
+	return OS.has_feature("editor") or "--dev" in OS.get_cmdline_user_args() or dev_unlocked()
+
+
+## (Nov 17, Rauel: "for the phone release, I will need some sort of unlock
+## for my self so the game is completely opened up") The developer unlock,
+## saved on the device: on the main menu, hold LB and RB and press Back
+## three times (the same again turns it off). It counts as the developer
+## build (is_dev): everything locked opens. In the Demo it opens everything
+## the Demo has (its full-game content still isn't in its build).
+const DEV_FILE := "user://dev_unlock.cfg"
+static var _dev_saved := -1
+
+
+static func dev_unlocked() -> bool:
+	if _dev_saved < 0:
+		var cfg := ConfigFile.new()
+		_dev_saved = 1 if cfg.load(DEV_FILE) == OK and bool(cfg.get_value("dev", "on", false)) else 0
+	return _dev_saved == 1
+
+
+static func set_dev_unlocked(on: bool) -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("dev", "on", on)
+	cfg.save(DEV_FILE)
+	_dev_saved = 1 if on else 0
+	Roster.refresh()
 
 
 static func is_demo() -> bool:
@@ -84,6 +109,8 @@ static func driver_allowed(id: String) -> bool:
 static func demo_earned(id: String) -> bool:
 	if not id in DEMO_EARNED.values():
 		return false
+	if is_dev():
+		return true   # (Nov 17: the developer unlock)
 	var cfg := ConfigFile.new()
 	cfg.load(Roster.UNLOCKS)
 	return bool(cfg.get_value("demo", id, false))
@@ -177,6 +204,8 @@ static func demo_level_open(art: String, id: String) -> bool:
 	var i := order.find(id)
 	if i <= 0:
 		return i == 0
+	if is_dev():
+		return true   # (Nov 17: the developer unlock)
 	match art:
 		"battle":
 			return CTTour.is_unlocked(CTTour.index_of(id))

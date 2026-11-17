@@ -456,6 +456,37 @@ func _go_drivers(mode: String) -> void:
 		get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 
 
+## (Nov 17) The developer unlock (Edition.dev_unlocked): hold LB + RB and
+## press Back three times within three seconds.
+var _dev_n := 0
+var _dev_t := 0
+
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK):
+		return
+	var dev := (event as InputEventJoypadButton).device
+	if not (Input.is_joy_button_pressed(dev, JOY_BUTTON_LEFT_SHOULDER) and Input.is_joy_button_pressed(dev, JOY_BUTTON_RIGHT_SHOULDER)):
+		return
+	get_viewport().set_input_as_handled()
+	var now := Time.get_ticks_msec()
+	if now - _dev_t > 3000:
+		_dev_n = 0
+	_dev_t = now
+	_dev_n += 1
+	if _dev_n < 3:
+		return
+	_dev_n = 0
+	Edition.set_dev_unlocked(not Edition.dev_unlocked())
+	var on := Edition.dev_unlocked()
+	var note := PRUI.label(self, "DEVELOPER UNLOCK %s" % ("ON: EVERYTHING IS OPEN" if on else "OFF"), 40, "display", PRUI.AMBER if on else Color(1, 1, 1))
+	note.position = Vector2(470, 420)
+	# The menus read the unlocks as they build: start the menu again.
+	get_tree().create_timer(1.5).timeout.connect(func():
+		if is_inside_tree():
+			get_tree().reload_current_scene())
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _in_sub == "music_battles":
 		get_viewport().set_input_as_handled()

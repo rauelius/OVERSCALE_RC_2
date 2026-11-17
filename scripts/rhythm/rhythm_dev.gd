@@ -177,7 +177,7 @@ func _build_list() -> void:
 	for id in RhythmSession.song_ids():
 		# (Oct 18, Rauel: songs not unlocked yet don't show at all; dev runs
 		# list everything.)
-		if RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)) and (RhythmUnlocks.unlocked(str(id)) or RhythmSession.is_dev()):
+		if RhythmChart.has_chart(id) and RhythmUnlocks.in_build(str(id)) and (RhythmUnlocks.unlocked(str(id)) or RhythmSession.is_dev() or Edition.dev_unlocked()):   # (Nov 17: the developer unlock lists them all)
 			ids.append(id)
 	_pages = song_pages(ids)
 

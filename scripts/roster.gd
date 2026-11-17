@@ -158,6 +158,14 @@ static func cup_won(driver_id: String) -> String:
 	return who
 
 
+## (Nov 17) Builds DRIVERS again (the developer unlock switched on or off),
+## keeping the player on the same driver if they're still in it.
+static func refresh() -> void:
+	var mine := str(DRIVERS[selected].id) if selected >= 0 and selected < DRIVERS.size() else ""
+	DRIVERS = _available()
+	selected = maxi(index_of(mine), 0) if mine != "" else selected
+
+
 ## Unlocks a locked driver for good (saved), and adds them to DRIVERS.
 static func unlock(id: String) -> void:
 	var cfg := ConfigFile.new()

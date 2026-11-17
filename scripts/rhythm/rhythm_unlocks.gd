@@ -38,7 +38,7 @@ const FINALE_SONGS := ["finale", "true_shift"]
 
 
 static func mode_open() -> bool:
-	return RhythmSession.is_dev() or mode_open_without_menu()
+	return RhythmSession.is_dev() or Edition.dev_unlocked() or mode_open_without_menu()   # (Nov 17: the developer unlock opens it; the dev tools stay off)
 
 
 static func unlocked(song_id: String) -> bool:
@@ -86,7 +86,7 @@ static func initiate_song(song_id: String) -> bool:
 
 
 static func playable(song_id: String) -> bool:
-	return RhythmSession.is_dev() or unlocked(song_id)
+	return RhythmSession.is_dev() or Edition.dev_unlocked() or unlocked(song_id)   # (Nov 17)
 
 
 ## Whether a song's level is in this build (the Demo has only some): songs

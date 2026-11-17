@@ -167,7 +167,7 @@ static func _exists(id: String) -> bool:
 
 ## Anything to watch (for the main menu's button).
 static func any() -> bool:
-	return not groups(OS.has_feature("editor")).is_empty()
+	return not groups(Edition.is_dev()).is_empty()   # (Nov 17: the developer unlock too)
 
 
 static func _title(t: String) -> String:

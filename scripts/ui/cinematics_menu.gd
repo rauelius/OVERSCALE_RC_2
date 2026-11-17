@@ -20,7 +20,7 @@ func _ready() -> void:
 	add_child(bg)
 	PRUI.label(self, "CINEMATICS", 70, "display", PRUI.ORANGE).position = Vector2(40, 14)
 	PRUI.label(self, "W A T C H   T H E   S T O R Y   A G A I N", 20, "heavy", Color(1, 1, 1, 0.7)).position = Vector2(44, 94)
-	_groups = Cinematics.groups(OS.has_feature("editor"))
+	_groups = Cinematics.groups(Edition.is_dev())   # (Nov 17: the developer unlock too)
 	var lp := PRUI.panel(self, Rect2(40, 140, 560, 680))
 	_left = _list(lp, Vector2(536, 656))
 	var rp := PRUI.panel(self, Rect2(620, 140, 940, 680))

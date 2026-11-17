@@ -52,11 +52,12 @@ static var _data := {}
 # ------------------------------------------------------------ the unlock
 ## (Nov 10, Rauel) Racing's and BattlesVille's stories finished with every
 ## driver, and the Wheel-Ball and Basher Park stories finished once. Music
-## doesn't count. Never in the Demo; always open when run from Godot.
+## doesn't count. Never in the Demo; always open when run from Godot (or
+## with the developer unlock, Nov 17).
 static func unlocked() -> bool:
 	if Edition.is_demo():
 		return false
-	if OS.has_feature("editor"):
+	if Edition.is_dev():
 		return true
 	return missing().is_empty()
 
