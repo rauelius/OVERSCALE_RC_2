@@ -24,3 +24,5 @@ line below is shown in the game's credits (`scripts/ui/credits.gd`).
 **Not used, and why** (checked Oct 12): MakerBot's Jewelry Hand, budrokas's Springy Grasshopper, nejcsever's Happy Ghosty, ThePrintingGoesEverOn's Tornado and DeltaX_F's MD-11 are all Non-Commercial; JonBoy470's tea-light ghost is a remix of an unnamed original. JP1's "Death Star Laser Turret" (CC BY-SA) was turned down because it reproduces a Star Wars (Lucasfilm) design; sonicspeed17's Auto Turret (CC BY-SA) is no longer used.
 
 The source downloads aren't in the repo (the bee alone is a 100 MB print file). To rebuild, unpack them into one folder with these names: `Amelia bee`, `Tabithas heart`, `Tyrones Hammer`, `Chase Rockets`, `Noah Cannon Shell`, `Ghost Family`, `Hand by Teak`, `Singing Grasshopper`, `Whirlwind Effect` (each with its `files/` folder), then run `python3 -I tools/weapons/build_weapon_models.py <that folder> assets/models/weapons`.
+
+**coffee_mug.glb** (Nov 17): provided by Rauel for the Black-Coffee and Espresso Shot items ("cute coffee mug 3D model").

@@ -1,0 +1,82 @@
+# Gameplay upgrades (Rauel, Nov 17)
+
+Rauel's list, with his answers. Racing only (Story, Grand Prix, Arcade);
+other modes unchanged. Never name other companies' games in code, docs or
+store text: describe the idea instead.
+
+## Phases (each ends with a build he tests; OK'd Nov 17)
+1. **Feel:** drift colors, charged launch, item roll sound, item box
+   top-left (lap/time box moves just below it), driver heads on the
+   minimap (his own circled white), closer camera with a slight fisheye
+   (the current camera stays as option 2 in Settings).
+2. **Track additions:** countdown drone with a tablet, lap drone, honeycombs.
+3. **Air tricks on Y.**
+4. **Three difficulties.**
+5. **New weapons**, in batches of 3-4 (art prompts first).
+Online races: test the new things later (offline first).
+
+## Details and answers
+- **Countdown drone:** at the start a drone holds a tablet with the
+  countdown; it flashes GO and flies away. It **replaces** the big numbers
+  on screen (the announcer stays). It comes back every lap with the tablet
+  to show the laps done.
+- **Honeycombs:** golden polygonal combs along the track, like coins in
+  other kart games. Each adds **+1% top speed**, max **10** (+10%). Count
+  shown bottom-left above the driver portrait. One item-box result gives
+  **5 combs**. Falling out (rescue drone) costs 3; being hit by an item
+  costs 3, and those 3 **drop on the road for anyone to grab**. **AI
+  collect them too.**
+- **Charged launch:** gas pressed at "3" and held: the rear wheels spin and
+  glow; at GO, flames shoot from the sides. It's a **bigger reward** than
+  the current perfect start (gas right on GO), which stays.
+- **Drift:** stage 1 deep red, stage 2 yellow, stage 3 blue (max).
+- **Item box:** a little sound while it rolls through items; moved to the
+  upper left.
+- **Minimap:** tiny heads of every racer moving along it; the player's
+  circled in white.
+- **Air tricks:** Y (unused in races) does tricks in the air for as long
+  as the car is airborne, with lights and glow, building boost. Long jumps
+  (Falcon Field, Hubbard Park) are the place for them. **Safe: landing
+  mid-trick costs nothing.**
+- **Camera:** closer to the car, slight fisheye for speed; the current
+  camera is the second option.
+- **Difficulty** for Story, Grand Prix and Arcade: EZPZ (about as now),
+  Tuff-E (AI keep up and use weapons well), Freakin Hard (the rival races
+  almost like Ernesto in the final race and uses items wisely; the others
+  are toned-down versions). **Arcade gets a rival on Freakin Hard. The
+  Finale race stays as it is.**
+
+## New weapons
+- **Triple Foam Dart:** 3 darts circle the car; shoot them one by one; the
+  unshot ones block incoming shots.
+- **Triple Top of Doom:** same idea, tops 1/3 size while circling.
+- **Cold Shot:** a snowball that flies like the dart; a hit freezes the
+  racer in an ice cube for 1.2 s.
+- **Espresso Shot x1:** maxes the boost meter and gives a speed-pad boost.
+- **Espresso Shot x3:** 3 small cups circle the car, used one at a time.
+- **Spotlight Shy:** a big bright bulb: every other racer shrinks to 1/3
+  size and speed for 2.75 s.
+- **Springy:** a spring for a very high jump.
+- **Seismic Slam:** unchanged, except a well-timed slam makes an incoming
+  enemy drone go away.
+- **Hammer of Tyrone:** Tyrone's BattlesVille hammer (a bit smaller) sends
+  a wave ahead of the car, knocking out racers in front.
+- **Wrenching It:** 2 seconds to throw as many wrenches as you can, in an
+  arc ahead; a hit works like a Foam Dart hit.
+- **Bees Knees:** you become a giant bee and fly down the track on your
+  own, knocking out racers you hit (Amelia's BattlesVille bee model).
+- **Da Bomb:** drop a round mortar-style bomb behind; 0.75 s later a big
+  blast takes out racers nearby.
+- **Oh Rob-E:** a mini Rob-E flies to a racer holding an item and steals
+  it for you.
+- **Black-Coffee:** shoot a black coffee at a racer; a hit covers their
+  screen with a dark see-through coffee splotch.
+
+## Models
+- Have: Tyrone's hammer and Amelia's bee (`assets/models/weapons`), the
+  drones (`assets/models/drones`), Rob-E's car (`assets/models/vehicles/mr_e.glb`,
+  shrink it for mini Rob-E), the coffee mug (`assets/models/weapons/coffee_mug.glb`,
+  from Rauel, Nov 17), the top and dart (built in code).
+- Make in-game: honeycomb, tablet, ice cube, the bulb (try a 3D one),
+  snowball (an orb with a snow texture), and if easy the spring, bomb and
+  wrench; otherwise another session makes those from prompts.
