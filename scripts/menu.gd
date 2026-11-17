@@ -450,7 +450,11 @@ func _music_join(playlist: bool, battle: bool, seats: int) -> void:
 func _go_drivers(mode: String) -> void:
 	RaceSetup.mode = mode
 	# With a controller plugged in, first the players screen (split screen).
-	if Input.get_connected_joypads().size() > 0 or Players.multi():
+	# (Nov 17) Not on Android: one player, straight to the drivers.
+	if not Players.local_multiplayer():
+		Players.solo()
+		get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
+	elif Input.get_connected_joypads().size() > 0 or Players.multi():
 		get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 	else:
 		get_tree().change_scene_to_file("res://scenes/driver_select.tscn")

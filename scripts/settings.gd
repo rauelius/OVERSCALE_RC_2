@@ -51,7 +51,8 @@ var announcer := "male"
 ## the car flip) or "follow" (it turns over with the car).
 var basher_cam := "watch"
 ## Graphics (Oct 9, Rauel: a mode for laptops). "low", "medium", "high";
-## "phone" (Nov 16) on Android, where it is the default.
+## "phone" (Nov 16) on Android, where it is the default; (Nov 17) offered on
+## PC too as "Phone-Class", for low-end computers.
 var quality := "phone" if OS.has_feature("mobile") else "high"
 ## 50..100: the 3D is drawn at this % of the window and scaled up (FSR).
 var render_scale := 100.0
@@ -61,7 +62,8 @@ var vsync := true
 ## (Nov 16, Rauel: "a stable and smooth 30fps on Android to check it out")
 ## 60: up to 60 frames a second (on phones capped at 60). 30: a steady 30
 ## frames and 30 physics steps a second (physics interpolation keeps the
-## motion smooth; it can change how the cars feel). Offered on Android only.
+## motion smooth; it can change how the cars feel). In Settings on Android
+## and (Nov 17) PC ("Normal" there: as fast as the screen allows).
 var frame_cap := 60
 const QUALITY := {
 	"low": {"scale": 0.7, "shadow_atlas": 2048, "splits": 2, "omni_shadows": false, "ssao": false, "glow": false, "lod": 4.0, "msaa": 0},
@@ -70,7 +72,8 @@ const QUALITY := {
 	# (Nov 16, Rauel: the Android Demo at 15-20 fps on a Galaxy A54, Racing
 	# worst.) No sun shadows; lamps fade out past light_fade metres; the
 	# cameras draw out to `far` metres; distant detail drops sooner; plain
-	# upscaling (FSR costs a pass on phones). Offered on Android only.
+	# upscaling (FSR costs a pass on phones). The default on Android; on PC
+	# it's "Phone-Class" in Settings (Nov 17).
 	# scenery_range (Nov 16): small still scenery (props, bushes, tree
 	# clusters, signs under 16 m) stops drawing past this many times its
 	# size (40-250 m); cars, pickups, shots and buildings are never cut.

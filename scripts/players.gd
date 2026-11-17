@@ -51,6 +51,16 @@ func count() -> int:
 	return maxi(slots.size(), 1)
 
 
+## (Nov 17, Rauel) Split screen is for computers: on a phone the screen is
+## too small, so Android plays one player per device (LAN for playing
+## together). The PC is unchanged.
+static var split_screen := not OS.has_feature("mobile")   # (tests can switch it)
+
+
+static func local_multiplayer() -> bool:
+	return split_screen
+
+
 func multi() -> bool:
 	return slots.size() > 1
 

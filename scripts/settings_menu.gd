@@ -138,9 +138,9 @@ func _ready() -> void:
 	col.add_child(qrow)
 	_text(qrow, "Quality", 24, 360)
 	var qb := OptionButton.new()
-	var levels := [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"]]
-	if OS.has_feature("mobile"):
-		levels.append(["Phone", "phone"])   # (Nov 16) Android only
+	# (Nov 16) "phone": Android's level; (Nov 17, Rauel) on PC too, for
+	# low-end computers, named Phone-Class.
+	var levels := [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"], ["Phone-Class", "phone"]]
 	for o in levels:
 		qb.add_item(o[0])
 		qb.set_item_metadata(qb.item_count - 1, o[1])
@@ -152,24 +152,24 @@ func _ready() -> void:
 		_S.quality = str(qb.get_item_metadata(i))
 		_S.apply_graphics())
 	qrow.add_child(qb)
-	if OS.has_feature("mobile"):
-		# (Nov 16) Android only: a steady 30 to try against 60.
-		var frow := HBoxContainer.new()
-		frow.add_theme_constant_override("separation", 24)
-		col.add_child(frow)
-		_text(frow, "Frame rate", 24, 360)
-		var fb := OptionButton.new()
-		for o in [["Smooth 60", 60], ["Steady 30", 30]]:
-			fb.add_item(o[0])
-			fb.set_item_metadata(fb.item_count - 1, o[1])
-			if int(o[1]) == _S.frame_cap:
-				fb.select(fb.item_count - 1)
-		fb.custom_minimum_size = Vector2(300, 40)
-		fb.focus_mode = Control.FOCUS_ALL
-		fb.item_selected.connect(func(i: int):
-			_S.frame_cap = int(fb.get_item_metadata(i))
-			_S.apply_frame_rate())
-		frow.add_child(fb)
+	# (Nov 16) A steady 30 to try against 60: Android, and (Nov 17) PC too.
+	var frow := HBoxContainer.new()
+	frow.add_theme_constant_override("separation", 24)
+	col.add_child(frow)
+	_text(frow, "Frame rate", 24, 360)
+	var fb := OptionButton.new()
+	# (On PC the first is the usual: as fast as the screen allows.)
+	for o in [["Smooth 60" if OS.has_feature("mobile") else "Normal", 60], ["Steady 30", 30]]:
+		fb.add_item(o[0])
+		fb.set_item_metadata(fb.item_count - 1, o[1])
+		if int(o[1]) == _S.frame_cap:
+			fb.select(fb.item_count - 1)
+	fb.custom_minimum_size = Vector2(300, 40)
+	fb.focus_mode = Control.FOCUS_ALL
+	fb.item_selected.connect(func(i: int):
+		_S.frame_cap = int(fb.get_item_metadata(i))
+		_S.apply_frame_rate())
+	frow.add_child(fb)
 	var srow := HBoxContainer.new()
 	srow.add_theme_constant_override("separation", 24)
 	col.add_child(srow)

@@ -31,6 +31,12 @@ export and the Demo export, so every future demo gets it.
 3. (Nov 9) The Demo's songs re-encoded at 128 kbps (ffmpeg; written only
    with --write, over the song files: run it on a copy, or put them back
    with git checkout).
+
+--phone (Nov 17, Rauel: Android Early Access, "phone-sized, all content"):
+only 2 and 3, for the whole game: every 3D texture capped and every song at
+128 kbps, nothing left out and export_presets.cfg not touched. The Android
+workflow runs it for the Android Early Access build.
+  python3 -I tools/release/demo_trim.py --phone --write
 """
 import json
 import os
@@ -282,6 +288,11 @@ def main():
     for g, b in sorted(groups.items(), key=lambda x: -x[1])[:25]:
         print("  %7.1f MB  %s" % (b / 1e6, g))
 
+    phone = "--phone" in sys.argv
+    if phone:
+        out = set()   # (the whole game: nothing left out)
+        print("--phone: the whole game, only smaller textures and music")
+
     # Smaller 3D textures.
     capped = 0
     try:
@@ -332,7 +343,7 @@ def main():
     else:
         print("Demo songs to re-encode at %d kbps: %d (%.0f MB now)" % (MUSIC_KBPS, len(songs), before / 1e6))
 
-    if write:
+    if write and not phone:
         new = ", ".join(hand + sorted(o for o in out if not any(r.match(o) for r in hand_res)))
         block = block[:exm.start(1)] + new + block[exm.end(1):]
         # (Experiment Mode's open world isn't in the Demo: off its include list too.)

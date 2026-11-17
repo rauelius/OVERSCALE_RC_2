@@ -1,6 +1,7 @@
-# The Android Demo as a test APK (Rauel, Nov 16, 2026), for a phone with a
-# Bluetooth controller (no touch controls). Started by hand only (Actions tab
-# or the API). The PC builds and their workflow are not touched.
+# Android APKs (Rauel, Nov 16, 2026: the Demo; Nov 17: the Early Access game
+# too, "phone-sized, all content"), for a phone with a Bluetooth controller
+# (no touch controls). Started by hand only (Actions tab or the API), one
+# edition per run: demo or early_access. The PC builds are not touched.
 #
 # - Android uses Godot's Mobile renderer on its own; the project is not changed.
 # - Phones need ETC2/ASTC textures: switched on here only, so the PC editor
@@ -10,17 +11,25 @@
 #   Without them, a throwaway key is made for this run: the APK still
 #   installs, but only after uninstalling the last one (see
 #   tools/release/android/README.md).
-# - The APK goes on a pre-release named android-demo-<date>-<run>.
+# - The APK goes on a pre-release named android-demo-<run> or android-ea-<run>.
 name: Android Demo
 
 on:
   workflow_dispatch:
+    inputs:
+      edition:
+        description: "demo or early_access"
+        required: true
+        default: "demo"
+        type: choice
+        options: [demo, early_access]
 
 permissions:
   contents: write
 
 env:
   GODOT_VERSION: "4.7.2"
+  EDITION: ${{ inputs.edition || 'demo' }}
 
 jobs:
   build:
@@ -62,11 +71,16 @@ jobs:
           grep -n 'import_etc2_astc' project.godot
           grep -n '^version/code' export_presets.cfg
 
-      - name: Make the Demo smaller
+      - name: Make it smaller
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || sudo apt-get install -y python3-pil
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
-          python3 -I tools/release/demo_trim.py --write
+          if [ "$EDITION" = "demo" ]; then
+            python3 -I tools/release/demo_trim.py --write
+          else
+            # The whole game, phone-sized: 3D textures capped, music at 128 kbps.
+            python3 -I tools/release/demo_trim.py --phone --write
+          fi
 
       - name: Import the project
         run: |
@@ -74,6 +88,7 @@ jobs:
           ./godot --headless --path . --import || true
 
       - name: Demo smoke test
+        if: env.EDITION == 'demo'
         run: |
           ./godot --headless --path . --export-pack "Android Demo" demo_check.pck
           ./godot --headless --main-pack demo_check.pck -s "$PWD/tools/tests/demo_smoke_test.gd" -- --demo --no-dev > smoke.out 2> smoke.err || true
@@ -114,23 +129,29 @@ jobs:
 
       - name: Export the APK
         run: |
-          mkdir -p build/android_demo
-          ./godot --headless --path . --export-release "Android Demo" build/android_demo/OverscaleRC_Demo.apk 2>&1 | tail -40
-          ls -la build/android_demo
+          if [ "$EDITION" = "demo" ]; then PRESET="Android Demo"; APK="OverscaleRC_Demo.apk"; TAG="android-demo"; else PRESET="Android Early Access"; APK="OverscaleRC.apk"; TAG="android-ea"; fi
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          echo "TAG=$TAG-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          mkdir -p build/android
+          ./godot --headless --path . --export-release "$PRESET" "build/android/$APK" 2>&1 | tail -40
+          ls -la build/android
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$bt/apksigner" verify --print-certs build/android_demo/OverscaleRC_Demo.apk | head -5
-          "$bt/aapt" dump badging build/android_demo/OverscaleRC_Demo.apk | grep -E "^package|^sdkVersion|^targetSdkVersion|^native-code|^launchable" || true
-          sha256sum build/android_demo/OverscaleRC_Demo.apk
+          "$bt/apksigner" verify --print-certs "build/android/$APK" | head -5
+          "$bt/aapt" dump badging "build/android/$APK" | grep -E "^package|^sdkVersion|^targetSdkVersion|^native-code|^launchable" || true
+          sha256sum "build/android/$APK"
+          # GitHub takes release files up to 2 GiB.
+          size=$(stat -c %s "build/android/$APK")
+          if [ "$size" -ge 2147483648 ]; then echo "::error::The APK is $size bytes: over GitHub's 2 GiB limit."; exit 1; fi
           rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
 
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "Overscale RC Android Demo (android-demo-${{ github.run_number }})"
-          tag_name: android-demo-${{ github.run_number }}
+          name: "Overscale RC Android ${{ env.EDITION == 'demo' && 'Demo' || 'Early Access' }} (${{ env.TAG }})"
+          tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
           prerelease: true
           body: |
-            Test APK of the Demo for Android, for a Bluetooth controller (no touch controls).
-            On the phone: download OverscaleRC_Demo.apk, open it, and allow installing from your browser when asked.
-          files: build/android_demo/OverscaleRC_Demo.apk
+            Test APK for Android (${{ env.EDITION }}), for a Bluetooth controller (no touch controls).
+            On the phone: download the APK, open it, and allow installing from your browser when asked.
+          files: build/android/${{ env.APK }}

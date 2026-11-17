@@ -36,7 +36,7 @@ func _ready() -> void:
 		mode_name = ("MUSIC BATTLES  ·  %d PLAYERS" % max_players) if RhythmSession.battle_mode else "MUSIC LOUNGE"
 	var mode := PRUI.label(self, mode_name, 22, "heavy", PRUI.AMBER)
 	mode.position = Vector2(96, 86)
-	var sub := PRUI.label(self, "Split screen on this computer. Each player needs their own controller (the keyboard counts as one).", 20, "medium", Color(1, 1, 1, 0.7))
+	var sub := PRUI.label(self, "Split screen on this computer. Each player needs their own controller (the keyboard counts as one)." if Players.local_multiplayer() else "One player on this device (play together over the home network: Online).", 20, "medium", Color(1, 1, 1, 0.7))
 	sub.position = Vector2(96, 120)
 
 	# Player 1: whoever opened this screen (or kept from last time).
@@ -64,6 +64,8 @@ func _refresh() -> void:
 		var col: Color = Players.COLORS[i]
 		var joined := i < Players.slots.size()
 		var seat := not music or i < max_players
+		# (Nov 17) Android: only player 1; Music Battles' other seats are computers.
+		var local := Players.local_multiplayer() or i == 0
 		p.add_theme_stylebox_override("panel", PRUI.box(Color(0.07, 0.07, 0.08, 0.95) if not joined else col.darkened(0.82), col if joined else Color(1, 1, 1, 0.12), 3 if joined else 2, 0.0, 8))
 		var big := PRUI.label(p, "P%d" % (i + 1), 120, "display", col if joined else Color(1, 1, 1, 0.18 if seat else 0.05), HORIZONTAL_ALIGNMENT_CENTER)
 		big.position = Vector2(0, 40)
@@ -76,6 +78,8 @@ func _refresh() -> void:
 			dev = "KEYBOARD" if d == Players.KEYBOARD else _pad_name(d)
 		elif not seat:
 			line = ""
+		elif not local:
+			line = "COMPUTER" if seat and music and RhythmSession.battle_mode else ""
 		elif music and RhythmSession.battle_mode:
 			line = "PRESS  A  TO JOIN\nOR A COMPUTER PLAYS"
 		else:
@@ -115,7 +119,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if slot < 0:
-		if a and Players.slots.size() < (max_players if music else Players.MAX):
+		if a and Players.local_multiplayer() and Players.slots.size() < (max_players if music else Players.MAX):
 			Players.slots.append({"device": dev, "driver": -1, "car": -1, "paint": Color(0, 0, 0, 0)})
 			Music.play_sfx("car_select")
 			_refresh()
