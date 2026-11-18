@@ -24,7 +24,7 @@ var _left := FRAMES
 static func start(world: Node) -> void:
 	if not world.get_tree().get_nodes_in_group("race_warmup").is_empty():
 		return
-	SpecialModels.warm(["whirl"])
+	SpecialModels.warm(["whirl", "heart", "hammer", "bee"])   # (Nov 18: Da Bomb, the Hammer, Bees Knees)
 	var w := RaceWarmup.new()
 	w.name = "RaceWarmup"
 	world.add_child.call_deferred(w)

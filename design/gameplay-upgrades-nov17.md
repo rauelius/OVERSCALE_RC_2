@@ -163,3 +163,31 @@ Online races: test the new things later (offline first).
 - Races only, offline only for now, Demo too. Stand-in icons (snowball,
   coffee splash, the heart, the wrench). Test:
   `tools/tests/weapons_batch2_test.gd`.
+
+## Phase 5, batch 3 (Rauel's 40 answers, Nov 18)
+- **HAMMER OF TYRONE** (`hammer`): Tyrone's hammer (only the model, a bit
+  smaller) over your car slams the road just ahead; a ground shock (cracks
+  + a dust wall) rolls ~80 m in 2 s along the route, the whole road wide.
+  Racers it reaches are tossed up (a short launcher-style hop,
+  `RCCar.toss_up`), then spin out (3 combs). A shield stops it (popped).
+  Your car keeps driving. `scripts/hammer_wave.gd`.
+- **BEES KNEES** (`bee`): you become Amelia's bee (model only), ~3x a car,
+  for 6 s at about Battery Surge speed, at car height, on autopilot along
+  the route; the stick moves you a little side to side. Racers hit spin
+  out (3 combs; a shield stops it). Untouchable meanwhile (`RCCar.bee`).
+  Then the car pops back where the bee is, keeping its speed. Buzz made in
+  code. `scripts/bee_ride.gd`.
+- **OH ROB-E** (`robe`): a mini Rob-E (his car model, half a car) flies fast
+  over everything to the nearest racer ahead holding an item and steals it;
+  you get it at once (lost if your slot is full). Rolling items and
+  circling threes are taken as they are. Nobody ahead with an item: 3 combs
+  from the nearest racer ahead, given to you. Shields don't stop him.
+  `scripts/rob_e.gd`.
+- **SEISMIC SLAM** change: a slam knocks away a Drone Attack or Rob-E coming
+  for you if it's within the slam's reach (sparks, flies off). Otherwise
+  unchanged.
+- AI: hammer at someone ahead in reach; bee on a straight; Rob-E when
+  someone ahead holds an item; slam also when a drone / Rob-E is near.
+- Races only, offline only for now, Demo too; twice as likely as old items.
+  Stand-in icons from the models. Test: `tools/tests/weapons_batch3_test.gd`.
+- Left: Spotlight Shy, Springy.

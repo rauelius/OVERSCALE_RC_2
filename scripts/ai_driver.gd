@@ -362,6 +362,11 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 				if dd < 11.0:
 					near += 1
 			fire = near >= 2 or closest < 6.0 or _item_hold > 18.0 * w
+			# (Nov 18) Or a Drone Attack / Rob-E coming for us is within reach.
+			for g in ["drone_attacks", "rob_e"]:
+				for d in car.get_tree().get_nodes_in_group(g):
+					if d.get("target") == car and (d as Node3D).global_position.distance_to(car.global_position) < 12.0:
+						fire = true
 		"tornado":
 			fire = _target_ahead(70.0, 0.4, 6.0) or _item_hold > 8.0 * w
 		"combs":
@@ -405,6 +410,13 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 		"espresso", "espresso3":
 			# Like Battery Surge: on a straight.
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
+		# (Nov 18, batch 3)
+		"hammer":
+			fire = _target_ahead(70.0, 0.35, 6.0) or _item_hold > 15.0 * w
+		"bee":
+			fire = (clear_straight or _item_hold > 12.0) and car.is_on_floor() and not car.is_grinding
+		"robe":
+			fire = (_item_hold > 1.0 and RobE.pick_target(car, true) != null) or _item_hold > 10.0 * w
 		"sus":
 			# Huge speed: only where there's room for it (or it's been held a while).
 			fire = (clear_straight or _item_hold > 10.0) and car.is_on_floor() and not car.is_grinding

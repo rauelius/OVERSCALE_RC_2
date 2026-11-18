@@ -32,6 +32,7 @@ var _hum: AudioStreamPlayer3D
 
 func launch(car: RCCar) -> void:
 	owner_car = car
+	add_to_group("drone_attacks")
 	spin_seconds = spin_for(car.boost)
 	target = pick_target(car)
 	global_position = car.global_position + car.global_basis.y * 1.4
@@ -147,6 +148,17 @@ func _hit() -> void:
 		owner_car.item_used.emit("drone_hit")
 		owner_car.scored_hit.emit()
 	Weapons.play_at(world, global_position, "drone_hit", -2.0)
+
+
+## (Nov 18) Knocked away by a well-timed Seismic Slam: sparks, flies off.
+func knock_away() -> void:
+	if _state != "chase":
+		return
+	if target and is_instance_valid(target):
+		target.drone_warning_until = 0
+	_burst(Color(1.0, 0.7, 0.3))
+	Weapons.play_at(get_parent(), global_position, "drone_hit", -4.0)
+	_let_go()
 
 
 func _let_go() -> void:

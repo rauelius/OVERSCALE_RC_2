@@ -38,18 +38,20 @@ extends RefCounted
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
 		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO", "combs": "HONEYCOMBS x5",
 		"dart3": "TRIPLE FOAM DART", "top3": "TRIPLE TOP OF DOOM", "espresso": "ESPRESSO SHOT", "espresso3": "ESPRESSO SHOT x3",
-		"cold": "COLD SHOT", "coffee": "BLACK-COFFEE", "bomb": "DA BOMB", "wrench": "WRENCHING IT"}
+		"cold": "COLD SHOT", "coffee": "BLACK-COFFEE", "bomb": "DA BOMB", "wrench": "WRENCHING IT",
+		"hammer": "HAMMER OF TYRONE", "bee": "BEES KNEES", "robe": "OH ROB-E"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
 		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95), "combs": Color(1.0, 0.78, 0.2),
 		"dart3": Color(1.0, 0.55, 0.15), "top3": Color(0.95, 0.2, 0.25), "espresso": Color(0.75, 0.5, 0.3), "espresso3": Color(0.75, 0.5, 0.3),
-		"cold": Color(0.7, 0.9, 1.0), "coffee": Color(0.35, 0.2, 0.1), "bomb": Color(0.85, 0.1, 0.2), "wrench": Color(0.8, 0.82, 0.86)}
+		"cold": Color(0.7, 0.9, 1.0), "coffee": Color(0.35, 0.2, 0.1), "bomb": Color(0.85, 0.1, 0.2), "wrench": Color(0.8, 0.82, 0.86),
+		"hammer": Color(0.75, 0.5, 0.3), "bee": Color(1.0, 0.82, 0.15), "robe": Color(0.55, 0.85, 1.0)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
 ## (Nov 18, Rauel, for testing) Every item has the same chance, whatever
 ## your place. Set false to go back to the place-based odds below.
 const EQUAL_ODDS := true
-const NEW_ITEMS := ["dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench"]
+const NEW_ITEMS := ["dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe"]
 
 
 static func roll(place: int, total: int) -> String:
@@ -80,7 +82,7 @@ static func roll(place: int, total: int) -> String:
 		weights["espresso"] = lerpf(0.0, 0.16, back)                               # like Battery Surge
 		weights["espresso3"] = lerpf(0.0, 0.16, back)
 		# (Nov 18) Phase 5 batch 2.
-		for k in ["cold", "coffee", "bomb", "wrench"]:
+		for k in ["cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe"]:
 			weights[k] = 0.12
 	if EQUAL_ODDS:
 		# (Rauel, Nov 18) The new Phase 5 items twice as likely as the others.
@@ -166,6 +168,16 @@ static func use(car: RCCar, aim := -1) -> void:
 			world.add_child(blob)
 			blob.launch(car, false)
 			play_at(world, car.global_position, "balloon_throw", -2.0)
+		"hammer":
+			var hw := HammerWave.new()
+			world.add_child(hw)
+			hw.launch(car)
+		"bee":
+			BeeRide.start(car)
+		"robe":
+			var rob := RobE.new()
+			world.add_child(rob)
+			rob.launch(car)
 		"bomb":
 			var bomb := DaBomb.new()
 			world.add_child(bomb)
@@ -401,8 +413,13 @@ static func espresso_shot(car: RCCar) -> void:
 
 ## Rauel's coffee mug, its longest side `size` metres.
 static func mug_model(size: float) -> Node3D:
+	return model_sized(MUG, size)
+
+
+## Any model, its longest side `size` metres, centred.
+static func model_sized(path: String, size: float) -> Node3D:
 	var holder := Node3D.new()
-	var scene := load(MUG) as PackedScene
+	var scene := load(path) as PackedScene
 	if scene == null:
 		return holder
 	var inner := Node3D.new()

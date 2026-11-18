@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 			_boost_pull = move_toward(_boost_pull, BOOST_PULL if on else 0.0, delta * (1.6 if on else 1.1))
 	if not target:
 		return
-	if target.held_left > 0.0 or target.in_beam():
+	if (target.held_left > 0.0 and target.bee == null) or target.in_beam():
 		# Something has the car (a hand, a hook, a tractor beam): stay put and
 		# watch, rather than following it down into the mud or up into a UFO.
 		_look(target.global_position + _cam_up * 0.8)

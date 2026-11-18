@@ -63,6 +63,14 @@ func _slam() -> void:
 			o.velocity += away * shove * (1.0 - rel.length() / radius * 0.5) + owner_car.global_basis.y * 3.0
 	if hits > 0:
 		owner_car.scored_hit.emit()
+	# (Nov 18, Rauel) A well-timed slam knocks away a Drone Attack or a Rob-E
+	# coming for you, if it's within reach.
+	for d in get_tree().get_nodes_in_group("drone_attacks"):
+		if d.get("target") == owner_car and (d as Node3D).global_position.distance_to(p) <= radius:
+			d.call("knock_away")
+	for r in get_tree().get_nodes_in_group("rob_e"):
+		if r.get("target") == owner_car and (r as Node3D).global_position.distance_to(p) <= radius:
+			r.call("knock_away")
 	# The look: an expanding ring of dust and a thump (and Rauel's heavy
 	# impact ring, Oct 11).
 	VFX.ring(get_parent(), p, "heavy", radius * 2.3, 0.75)

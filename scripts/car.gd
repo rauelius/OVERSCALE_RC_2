@@ -474,6 +474,9 @@ var _wrench_gap := 0.0
 const WRENCH_TIME := 2.0
 const WRENCH_GAP := 0.125
 var coffee_left := 0.0
+## (Nov 18, batch 3) Bees Knees: the bee ride flying this car (BeeRide); while
+## it's set nothing can touch the car.
+var bee: Node = null
 var _ice: MeshInstance3D
 signal coffee_splashed
 var _spin_angle := 0.0
@@ -2379,6 +2382,8 @@ func in_cannon_flight() -> bool:
 ## `force` (Nov 18: Da Bomb, the wrenches): shields, Battery Surge and
 ## Track-Sus don't stop it.
 func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
+	if bee != null:
+		return false   # (a Bees Knees bee: untouchable)
 	if net_puppet:
 		return false   # (online: the computer driving it decides)
 	if has_meta("finale_boss"):
@@ -2424,6 +2429,8 @@ func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
 ## on with no control, then it shatters. Drops 3 honeycombs. Stopped like a
 ## dart hit (shield, Surge, Track-Sus). True if it froze us.
 func ice_up(seconds := 1.2) -> bool:
+	if bee != null:
+		return false   # (a Bees Knees bee: untouchable)
 	if net_puppet or has_meta("finale_boss") or in_cannon_flight() or beam_left > 0.0:
 		return false
 	if shield_left > 0.0:
@@ -2490,6 +2497,8 @@ func _thaw() -> void:
 ## (Nov 18) Hit by a Black-Coffee: a short wobble, and for 3 s the screen
 ## splotch (people) or worse steering (bots). Nothing stops it.
 func coffee_hit(seconds := 3.0) -> bool:
+	if bee != null:
+		return false   # (a Bees Knees bee: untouchable)
 	if net_puppet or has_meta("finale_boss") or in_cannon_flight() or beam_left > 0.0:
 		return false
 	coffee_left = seconds
@@ -2501,6 +2510,8 @@ func coffee_hit(seconds := 3.0) -> bool:
 
 ## Driving through a puddle: lose grip and wobble for a moment.
 func slip() -> void:
+	if bee != null:
+		return
 	if net_puppet or has_meta("finale_boss"):
 		return
 	if shield_left > 0.0 or _spin_left > 0.0 or in_cannon_flight() or sus_left > 0.0:
@@ -2591,6 +2602,8 @@ func in_beam() -> bool:
 ## Caught in a beam: held (rising toward `point`) for `seconds`. `kind`:
 ## "drone" (jumping helps you out too) or "ufo".
 func beam_hold(seconds: float, point: Vector3, kind: String) -> void:
+	if bee != null:
+		return
 	if net_puppet:
 		return
 	if is_grinding:
@@ -2655,6 +2668,14 @@ func charged_start() -> void:
 		_fx.launch_flames(1.6)
 
 
+## (Nov 18) Knocked into the air (the Hammer of Tyrone's wave): a short
+## ballistic hop on the launcher-flight path (not a titan jump).
+func toss_up(up_speed: float) -> void:
+	var flat := Vector3(velocity.x, 0.0, velocity.z) * 0.4
+	var t := 2.0 * up_speed / maxf(gravity, 1.0)
+	fire_cannon(flat + Vector3.UP * up_speed, t, speed)
+
+
 ## (Nov 18) Wrenching It: throw one (the first starts the 2 s). False if too
 ## soon after the last.
 func throw_wrench() -> bool:
@@ -2684,6 +2705,8 @@ func espresso() -> void:
 ## Shoved away from `from` (a castle hammer): loses most of its speed and
 ## skids sideways. A shield blocks it.
 func get_repelled(from: Vector3) -> void:
+	if bee != null:
+		return
 	if net_puppet:
 		return
 	if in_cannon_flight():
