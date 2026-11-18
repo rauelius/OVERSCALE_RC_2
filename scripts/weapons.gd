@@ -29,9 +29,9 @@ extends RefCounted
 ## Who gets what depends on your place: the further back, the better.
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
-		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO"}
+		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO", "combs": "HONEYCOMBS x5"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
-		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95)}
+		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95), "combs": Color(1.0, 0.78, 0.2)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
@@ -53,6 +53,8 @@ static func roll(place: int, total: int) -> String:
 		# in), the tornado from the back half.
 		"slam": lerpf(0.04, 0.1, back) if back > 0.1 else 0.02,
 		"tornado": 0.0 if back < 0.3 else lerpf(0.0, 0.1, back),
+		# (Nov 17, Rauel) Five honeycombs at once.
+		"combs": 0.16,
 	}
 	var sum := 0.0
 	for k in weights:
@@ -108,6 +110,9 @@ static func use(car: RCCar, aim := -1) -> void:
 			world.add_child(balloon)
 			balloon.launch(car, back)
 			play_at(world, car.global_position, "balloon_throw", -2.0)
+		"combs":
+			car.add_combs(5)   # (Nov 17: five honeycombs)
+			_comb_burst(car)
 		"shield":
 			car.raise_shield()
 		"surge":
@@ -135,6 +140,22 @@ static func use(car: RCCar, aim := -1) -> void:
 
 
 ## Can this car use its item right now? (A drone needs someone to chase.)
+## A golden sparkle around a car taking five honeycombs (and the ding).
+static func _comb_burst(car: RCCar) -> void:
+	var p := puffs(Color(1.0, 0.8, 0.2, 0.9), 18, 0.5, 0.35)
+	p.one_shot = true
+	p.explosiveness = 0.9
+	car.get_parent().add_child(p)
+	p.global_position = car.global_position + Vector3.UP * 0.7
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	var snd := AudioStreamPlayer3D.new()
+	snd.stream = Honeycomb._ding_wav()
+	snd.bus = &"SFX"
+	p.add_child(snd)
+	snd.play()
+
+
 static func can_use(car: RCCar) -> bool:
 	if car.item == "drone":
 		return DroneAttack.pick_target(car) != null

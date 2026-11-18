@@ -70,6 +70,9 @@ static var _mats := {}
 static func rescue(c: RCCar, opts := {}) -> Node3D:
 	if c == null or not c.is_inside_tree() or busy(c) or c.in_beam():
 		return null
+	# (Nov 17, Rauel) Fetched back after going out: 3 honeycombs lost.
+	if c.has_method("lose_combs"):
+		c.lose_combs(3, false)
 	var d: Node3D = (load("res://scripts/rescue_drone.gd") as GDScript).new()
 	d.name = "RescueDrone"
 	d.set("car", c)

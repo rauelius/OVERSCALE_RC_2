@@ -148,7 +148,7 @@ func _hug_ground() -> void:
 
 
 func _hit(c: RCCar) -> void:
-	var landed := c.take_hit(spin_seconds)
+	var landed := c.take_hit(spin_seconds, true)
 	Weapons.play_at(get_parent(), global_position, "drone_hit", 0.0)
 	if landed and is_instance_valid(owner_car):
 		owner_car.scored_hit.emit()

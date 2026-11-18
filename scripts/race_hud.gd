@@ -43,7 +43,11 @@ var _items_on := false
 var _roll_left := 0.0
 var _roll_item := ""
 var _roll_tick := 0.0
-const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado"]
+const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs"]
+## (Nov 17, Rauel) Honeycombs held, bottom-left above the portrait.
+var _combs_box: HBoxContainer
+var _combs_label: Label
+var _combs_n := -1
 var _center_timer := 0.0
 var _split_timer := 0.0
 var _lap_box: Control
@@ -201,6 +205,22 @@ func _ready() -> void:
 	reaction.visible = false
 	add_child(reaction)
 	move_child(reaction, 0)
+	_combs_box = HBoxContainer.new()
+	_combs_box.add_theme_constant_override("separation", 6)
+	_combs_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_combs_box.offset_left = 20
+	_combs_box.offset_top = -64
+	_combs_box.offset_bottom = -12
+	_combs_box.visible = false
+	add_child(_combs_box)
+	var ci := TextureRect.new()
+	ci.texture = _icon("combs")
+	ci.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ci.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ci.custom_minimum_size = Vector2(52, 52)
+	_combs_box.add_child(ci)
+	_combs_label = _label(_combs_box, "0", 34)
+	_combs_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_defeat = PixelActor.new()
 	_defeat.pixel_scale = 4
 	_defeat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
@@ -338,8 +358,7 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 	if record:
 		_best_label.text = "BEST LAP %s" % Records.format_time(lap_time)
 		_center_text("NEW BEST LAP!", GOLD, 1.8)
-	elif lap < _laps:
-		_center_text("LAP %d" % (lap + 1), Color.WHITE, 1.2)
+	# (Nov 17) The race drone brings the laps done; FINAL LAP stays here too.
 	if lap == _laps - 1:
 		_center_text("FINAL LAP", GOLD, 1.5)
 
@@ -429,6 +448,7 @@ func set_place_visible(on: bool) -> void:
 	# Items are a race thing: the slot shows in races only.
 	_items_on = on
 	_slot.visible = on
+	_combs_box.visible = on
 	_lap_box.position.y = LAP_BOX_Y_ITEMS if on else LAP_BOX_Y
 
 
@@ -530,11 +550,36 @@ func show_gp_results(cup: Dictionary, race_index: int, results: Array, standings
 
 ## Shows your driver's reaction portrait and hooks it to the car's events.
 func watch_player(car: RCCar) -> void:
+	if not car.combs_changed.is_connected(set_combs):
+		car.combs_changed.connect(set_combs)
+	set_combs(car.combs)
 	if ReactionArt.index_of(car.driver_id) < 0:
 		reaction.visible = false
+		_place_combs_box()
 		return
 	reaction.watch(car)
 	reaction.visible = true
+	_place_combs_box()
+
+
+## The honeycomb count sits just above the portrait (or in the corner).
+func _place_combs_box() -> void:
+	var above := reaction.size.y + 8.0 if reaction.visible else 6.0
+	_combs_box.offset_bottom = -above
+	_combs_box.offset_top = -above - 52.0
+
+
+## (Nov 17) Honeycombs held: a pop when it goes up, gold at the most.
+func set_combs(n: int) -> void:
+	if n == _combs_n:
+		return
+	var up := n > _combs_n and _combs_n >= 0
+	_combs_n = n
+	_combs_label.text = "MAX" if n >= RCCar.MAX_COMBS else "x%d" % n
+	_combs_label.modulate = GOLD if n >= RCCar.MAX_COMBS else Color.WHITE
+	_combs_box.pivot_offset = Vector2(26, 26)
+	_combs_box.scale = Vector2(1.25, 1.25) if up else Vector2(0.85, 0.85)
+	create_tween().tween_property(_combs_box, "scale", Vector2.ONE, 0.18)
 
 
 ## Finished outside the top 3: your driver's defeat pose next to the results.

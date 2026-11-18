@@ -317,6 +317,8 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			fire = near >= 2 or closest < 6.0 or _item_hold > 18.0
 		"tornado":
 			fire = _target_ahead(70.0, 0.4, 6.0) or _item_hold > 8.0
+		"combs":
+			fire = true   # (Nov 17: five honeycombs, use them straight away)
 		"sus":
 			# Huge speed: only where there's room for it (or it's been held a while).
 			fire = (clear_straight or _item_hold > 10.0) and car.is_on_floor() and not car.is_grinding

@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 		var rel := o.global_position - global_position
 		if Vector2(rel.x, rel.z).length() < catch_radius and rel.y > -2.0 and rel.y < 9.0:
 			_caught.append(o)
-			if o.take_hit(spin_seconds):
+			if o.take_hit(spin_seconds, true):
 				o.velocity = o.velocity * 0.3 + Vector3.UP * 12.0
 				o.floor_snap_length = 0.0
 				o.set("_launch_left", 0.5)

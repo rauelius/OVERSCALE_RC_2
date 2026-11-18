@@ -184,6 +184,8 @@ func _ready() -> void:
 		else:
 			_build_grid()
 		_place_item_boxes()
+		if not _online():
+			_place_combs()   # (Nov 17; online later)
 	for h in humans:
 		if _is_race:
 			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)
@@ -892,6 +894,63 @@ func _place_item_boxes() -> void:
 			holder.add_child(box)
 
 
+## (Nov 17, Rauel) Honeycombs: rows of COMBS_PER_ROW along the main road,
+## about every COMB_GAP metres, kept clear of the start line and the item
+## box rows. Each row is either a line down the middle, down one side, or a
+## gentle diagonal across the road.
+const COMB_GAP := 140.0
+const COMBS_PER_ROW := 5
+const COMB_STEP := 3.4
+
+func _place_combs() -> void:
+	var cp_d: Array[float] = []
+	for cp in _checkpoints:
+		cp_d.append(_offset_of(cp.global_position))
+	var box_d: Array[float] = []
+	for row in item_rows:
+		var a := cp_d[int(row[0]) % cp_d.size()]
+		var b := cp_d[int(row[1]) % cp_d.size()]
+		box_d.append(fposmod(a + fposmod(b - a, _route_len) * float(row[2]), _route_len))
+	var start_d := _offset_of(car.global_position)
+	var holder := Node3D.new()
+	holder.name = "Honeycombs"
+	get_parent().add_child.call_deferred(holder)
+	var rows := maxi(4, roundi(_route_len / COMB_GAP))
+	var gap := _route_len / rows
+	var kind := 0
+	for r in rows:
+		var d_mid := fposmod(start_d + gap * (r + 0.5), _route_len)
+		var clear := true
+		for bd in box_d:
+			var dd := absf(fposmod(d_mid - bd + _route_len * 0.5, _route_len) - _route_len * 0.5)
+			if dd < 24.0:
+				clear = false
+		var ds := absf(fposmod(d_mid - start_d + _route_len * 0.5, _route_len) - _route_len * 0.5)
+		if ds < 40.0 or not clear:
+			d_mid = fposmod(d_mid + gap * 0.5, _route_len)   # (try a bit further on)
+		kind = (kind + 1) % 4
+		for k in COMBS_PER_ROW:
+			var along := (float(k) - (COMBS_PER_ROW - 1) * 0.5) * COMB_STEP
+			var d := fposmod(d_mid + along, _route_len)
+			var p := main_route.to_global(main_route.curve.sample_baked(d))
+			var ahead := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 1.0, _route_len)))
+			var right := (ahead - p).normalized().cross(Vector3.UP).normalized()
+			var width := 20.0
+			if main_route.has_method("width_at"):
+				width = float(main_route.call("width_at", d))
+			var spread := clampf(width - 7.0, 2.0, 14.0)
+			var t := float(k) / (COMBS_PER_ROW - 1)
+			var lateral := 0.0
+			match kind:
+				1: lateral = -0.3 * spread
+				2: lateral = 0.3 * spread
+				3: lateral = lerpf(-0.25, 0.25, t) * spread
+			var comb := Honeycomb.new()
+			comb.name = "Honeycomb"
+			comb.position = p + right * lateral + Vector3.UP * 0.9
+			holder.add_child(comb)
+
+
 ## Place (1 = leading) of any car in the race.
 func place_of(c: RCCar) -> int:
 	var order := racers.duplicate()
@@ -974,6 +1033,9 @@ func _charging(h: Dictionary) -> bool:
 	return t > 2.0 and t <= 3.0 and Input.is_action_pressed((h.car as RCCar).input_prefix + "accelerate")
 
 
+var _count_drones: Array = []
+
+
 func _start_countdown() -> void:
 	state = State.COUNTDOWN
 	_countdown = 3.0
@@ -984,7 +1046,11 @@ func _start_countdown() -> void:
 		# Gas already down as "3" comes up counts as pressed at "3".
 		h["gas_t"] = 3.0 if Input.is_action_pressed((h.car as RCCar).input_prefix + "accelerate") else INF
 	car.freeze()
-	hud.show_countdown(3)
+	# (Nov 17, Rauel) The race drone shows the countdown on its tablet, in
+	# front of each player's car, instead of the big numbers.
+	_count_drones.clear()
+	for h in humans:
+		_count_drones.append(RaceDrone.start_countdown(h.car as RCCar))
 	_play("countdown")
 	_say("3")
 
@@ -1016,7 +1082,9 @@ func _physics_process(delta: float) -> void:
 			if _countdown <= 0.0:
 				_go()
 			elif after != before:
-				hud.show_countdown(after)
+				for d in _count_drones:
+					if is_instance_valid(d):
+						(d as RaceDrone).show_number(after)
 				_play("countdown")
 				_say(str(after))
 		State.RACING, State.FINISHED:
@@ -1226,7 +1294,10 @@ func _go() -> void:
 	_recording.clear()
 	if not _is_race:
 		ghost.start(_best_ghost)
-	hud.show_go()
+	for d in _count_drones:
+		if is_instance_valid(d):
+			(d as RaceDrone).go()
+	_count_drones.clear()
 	_play("go")
 	_say("go")
 	if _is_race:
@@ -1479,6 +1550,8 @@ func _complete_lap(h: Dictionary) -> void:
 			Records.save_ghost(track_id, _best_ghost)
 			Records.save_track(track_id, _best_lap, _best_total, _best_splits)
 	(h.hud as RaceHUD).show_lap(h.lap, t, record)
+	if int(h.lap) < _laps_needed():
+		RaceDrone.show_laps(h.car as RCCar, int(h.lap), _laps_needed())   # (Nov 17: laps done)
 	if int(h.lap) >= _laps_needed():
 		_human_finished(h)
 		return

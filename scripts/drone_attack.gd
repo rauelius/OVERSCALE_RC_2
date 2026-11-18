@@ -141,6 +141,7 @@ func _hit() -> void:
 		_let_go()
 		return
 	target.beam_hold(spin_seconds, target.global_position + Vector3.UP * 1.3, "drone")
+	target.lose_combs(3, true)   # (Nov 17: an item hit knocks 3 honeycombs loose)
 	_state = "beam"
 	if owner_car and is_instance_valid(owner_car):
 		owner_car.item_used.emit("drone_hit")

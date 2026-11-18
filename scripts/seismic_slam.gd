@@ -58,7 +58,7 @@ func _slam() -> void:
 			continue
 		var away := rel - owner_car.global_basis.y * rel.dot(owner_car.global_basis.y)
 		away = away.normalized() if away.length() > 0.2 else owner_car.global_basis.x
-		if o.take_hit(spin_seconds):
+		if o.take_hit(spin_seconds, true):
 			hits += 1
 			o.velocity += away * shove * (1.0 - rel.length() / radius * 0.5) + owner_car.global_basis.y * 3.0
 	if hits > 0:

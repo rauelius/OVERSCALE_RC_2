@@ -37,6 +37,8 @@ signal item_changed(item: String)
 signal item_used(item: String)
 ## (Nov 17) A new item has finished rolling in the slot and can be used.
 signal item_revealed(item: String)
+## (Nov 17, Rauel) Honeycombs held changed (0..MAX_COMBS).
+signal combs_changed(n: int)
 ## Hit by a dart or balloon (spinning out).
 signal hit_taken
 signal shield_changed(up: bool)
@@ -386,6 +388,31 @@ var item := ""
 ## can be used; the fire button stops the roll early (it doesn't fire).
 const ITEM_ROLL_TIME := 2.0
 var item_roll_left := 0.0
+## (Nov 17, Rauel) Honeycombs: each held adds COMB_SPEED to the top speed
+## (1%, up to 10 combs). Picked up on the track (Honeycomb) or 5 from an
+## item box; 3 lost when the rescue drone fetches you, 3 knocked onto the
+## road when an item hits you.
+const MAX_COMBS := 10
+const COMB_SPEED := 0.01
+var combs := 0
+
+
+func add_combs(n: int) -> void:
+	var was := combs
+	combs = clampi(combs + n, 0, MAX_COMBS)
+	if combs != was:
+		combs_changed.emit(combs)
+
+
+## Lose up to `n` combs; `drop`: they fall on the road for anyone to grab.
+func lose_combs(n: int, drop: bool) -> void:
+	var lost := mini(n, combs)
+	if lost <= 0:
+		return
+	combs -= lost
+	combs_changed.emit(combs)
+	if drop and is_inside_tree():
+		Honeycomb.drop_from(self, lost)
 ## Seconds of shield left (0 = none).
 var shield_left := 0.0
 var _spin_left := 0.0
@@ -1382,7 +1409,7 @@ func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
 	if not on_floor:
 		return  # Wheels can't push against air. Keep your momentum.
 
-	var top := max_speed * float(_feel()[1]) + draft_bonus * drafting + (hyper_bonus if is_hyper else 0.0)
+	var top := max_speed * float(_feel()[1]) * (1.0 + COMB_SPEED * combs) + draft_bonus * drafting + (hyper_bonus if is_hyper else 0.0)
 	if tractor_until > Time.get_ticks_msec():
 		top = minf(top, tractor_speed)
 	if drafting > 0.3 and throttle > 0.5:
@@ -2111,7 +2138,9 @@ func in_cannon_flight() -> bool:
 
 ## A hit spins you out for `seconds` (default spin_time). Returns false if
 ## something stopped it (a shield, a surge, already spinning).
-func take_hit(seconds := -1.0) -> bool:
+## `by_item` (Nov 17): a weapon hit, which also knocks 3 honeycombs loose
+## (track hazards don't).
+func take_hit(seconds := -1.0, by_item := false) -> bool:
 	if net_puppet:
 		return false   # (online: the computer driving it decides)
 	if has_meta("finale_boss"):
@@ -2130,6 +2159,8 @@ func take_hit(seconds := -1.0) -> bool:
 		_end_grind(velocity * 0.5 + global_basis.y * 3.0)   # knocked off the rail
 		bailed.emit()
 	GumDrop.release_trail(self)   # knocked loose: they stay on the road
+	if by_item:
+		lose_combs(3, true)
 	if item == "gum":
 		set_item("")
 	_gum_left = 0.0
@@ -2410,7 +2441,7 @@ func _zap_nearby() -> void:
 		if (other.global_position + other.global_basis.y * 0.5).distance_to(me) < model_length * 1.25:
 			_zapped[other] = true
 			Weapons.play_at(get_parent(), other.global_position, "zap", 0.0)
-			if other.take_hit():
+			if other.take_hit(-1.0, true):
 				scored_hit.emit()
 
 
@@ -2476,7 +2507,7 @@ func _update_sus(delta: float) -> void:
 		if d < model_length * 1.3 and int(_sus_hits.get(other, 0)) < now:
 			_sus_hits[other] = now + 1500
 			other.velocity += (-flat.normalized() + Vector3.UP * 0.4) * 9.0   # knocked away (one shove, not a push that keeps adding up)
-			if other.take_hit(1.4):
+			if other.take_hit(1.4, true):
 				sus_left += sus_bonus_time
 				scored_hit.emit()
 				Weapons.play_at(get_parent(), other.global_position, "zap", 0.0)
