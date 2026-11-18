@@ -69,3 +69,9 @@
 - **Phase 5 batch 1 built: e9acc47,** Windows EA only, TEST NEEDED: Triple
   Foam Dart, Triple Top of Doom, Espresso Shot, Espresso Shot x3 (details
   in gameplay-upgrades-nov17.md). Stand-in icons until the art session's.
+- Rauel: batch 1 items "feel fine" but too rare. Now every item is equal
+  (`Weapons.EQUAL_ODDS`), new Phase 5 items twice as likely (953838c, 17db3c0).
+- **Phase 5 batch 2 built: 17db3c0,** Windows EA only, TEST NEEDED: Cold
+  Shot, Black-Coffee, Da Bomb, Wrenching It (details in
+  gameplay-upgrades-nov17.md). Left for later batches: Spotlight Shy,
+  Springy, Seismic Slam change, Hammer of Tyrone, Bees Knees, Oh Rob-E.
