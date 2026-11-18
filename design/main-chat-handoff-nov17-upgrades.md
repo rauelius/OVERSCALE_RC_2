@@ -25,4 +25,18 @@
 - Release 6 (all six from `3b43f27`): Windows EA `ac7b19ea...9c3e370` 2,283,402,616; Windows Demo `bc89a0b5...9126068` 947,586,016; Linux EA `5e145b56...799962` 2,064,655,068; Linux Demo `5d8d270e...91adda` 772,809,681; `android-demo-17` `d7bacacf...d284e7` 930,215,106; `android-ea-18` `7344be89...ced538` 1,376,622,942. Demo smoke test passed (fresh save).
 - Choices made without asking (told Rauel): combs item weight 0.16 at every place; hazards don't cost combs (he said "hit by an item"); drone hits do; dropped combs fade after 12 s; about 13 rows a track.
 
-## Next: Phase 3 (air tricks on Y)
+
+## join.bat fix (Nov 17, late)
+- Rauel: the Windows joins left `OverscaleRC.exe.tmp` (the new build, correct size) next to the old `OverscaleRC.exe`; he renamed it himself. Cause: `del` of the old exe failed (in use / locked) and the script didn't check, then `ren` failed and it still wrote OK.
+- `/home/claude/scratch/pieces.sh` (the cloud workspace's splitter; not in the repo) now writes a join.bat that renames the old file to `<name>_OLD.<ext>` (Windows can rename a running exe, not delete it), stops with "OLD FILE LOCKED" if that fails, checks the new file exists before saying OK, then tries to delete the _OLD one.
+
+## Phase 3, done (`4f061b5`): air tricks, tap style
+- Rauel: like the tap tricks in other kart games, not Basher Park's flips. Each tap of Y (`stunt_lock`, G on keyboard) in the air = one trick of `RCCar.AIR_TRICK_TIME` 0.55 s (tuned so Falcon Field's giant jumps fit about 7 and Dirt Stadium's 2-3; Rauel's target 6-8 and 2-3). Stick: left/right tail whip, forward nose pop, back wheelie pop, centred twirl. Tap buffer 0.18 s before the lip. Holding doesn't repeat. Not in Basher Park / BattlesVille (`air_tricks` set by RaceManager for all racers; online puppets skip).
+- Reward: each trick +8 meter (+2 per further trick in the chain), `air_trick_done(name, chain, gain)`; landing after tricks `_trick_landing()`: pad boost `pad_boost_time * (0.45 + 0.12 n)` (max 1.4x), speed to at least 85-100% of max, `air_trick_landed(n)`.
+- Only `Body` is posed: `_update_visuals` puts the previous pose back, runs the normal body code (`_update_visuals_inner`), then `_update_air_trick` applies the trick about the car's middle. The car itself never tilts, so landing mid-trick just straightens out (that trick doesn't count). The old stick pitch flips are skipped only while a Y trick plays. `respawn()` clears the chain.
+- Look: `CarEffects.trick_flash(chain)` (an omni light plus a radial-gradient billboard glow in cyan/pink/gold/white by chain, a one-shot sparkle burst, `bv_rocket_whoosh.wav` pitched up by chain); `trick_landing_flash(n)` gold. HUD banner text "2x  TAIL WHIP!  +10 BOOST" (no image).
+- AI (`AIDriver._think_trick`): 75% of jumps, taps (press/release alternating) whenever a whole trick fits (raycast reach = fall speed x trick time + 1 m, or still rising). Falcon Field: longest bot chain 7; Dirt Stadium 2.
+- Test `tools/tests/air_trick_test.gd` (TRACK=falcon_field default). Note: Falcon Field's gold "LandingCircle" on the hangar roof is level art (not an effect).
+- Release 7 (all six from `4f061b5`): Windows EA `3fb6b490...5d84293` 2,283,409,700; Windows Demo `ff7e81e6...433388e` 947,593,088; Linux EA `30044011...22fcf` 2,064,663,361; Linux Demo `869c1f5e...cc18b` 772,816,888; `android-demo-19` `58719e69...a424f7` 930,223,298; `android-ea-20` `f7edc292...daf91e0` 1,376,631,134. Demo smoke test passed (fresh save).
+
+## Next: Phase 4 (difficulty: EZPZ / Tuff-E / Freakin Hard)
