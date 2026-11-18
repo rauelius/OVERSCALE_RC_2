@@ -290,56 +290,15 @@ func _build_trick_fx() -> void:
 	_trick_snd = AudioStreamPlayer3D.new()
 	_trick_snd.stream = load("res://assets/sfx/bv_rocket_whoosh.wav")
 	_trick_snd.bus = &"SFX"
-	_trick_snd.volume_db = -8.0
+	_trick_snd.volume_db = -3.0
 	_trick_snd.unit_size = 12.0
 	add_child(_trick_snd)
-	_twinkle = AudioStreamPlayer3D.new()
-	_twinkle.stream = _twinkle_stream()
-	_twinkle.bus = &"SFX"
-	_twinkle.volume_db = 0.0
-	_twinkle.unit_size = 14.0
-	_twinkle.max_polyphony = 3
-	add_child(_twinkle)
 
 
 func _ring(size: float) -> void:
 	_trick_ring_t = 0.0
 	_trick_ring_max = size
 	_trick_ring.visible = true
-
-
-## (Nov 18, Rauel) The trick twinkle: a quick bright sparkle of bell notes,
-## made in code; each trick in a row plays it a step higher (pentatonic).
-static var _twinkle_wav: AudioStreamWAV
-const TWINKLE_STEPS := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
-var _twinkle: AudioStreamPlayer3D
-
-static func _twinkle_stream() -> AudioStreamWAV:
-	if _twinkle_wav:
-		return _twinkle_wav
-	var rate := 44100
-	var n := int(rate * 0.55)
-	var data := PackedByteArray()
-	data.resize(n * 2)
-	# Three quick bell notes going up (C6 E6 G6), then a shimmer on top.
-	var notes := [[0.0, 1046.5], [0.045, 1318.5], [0.09, 1568.0], [0.135, 2093.0]]
-	for i in n:
-		var t := float(i) / rate
-		var v := 0.0
-		for nt in notes:
-			var t0: float = nt[0]
-			if t < t0:
-				continue
-			var tt := t - t0
-			var f: float = nt[1]
-			var env := exp(-tt * 9.0) * minf(tt * 4000.0, 1.0)
-			v += (sin(TAU * f * tt) * 0.6 + sin(TAU * f * 2.0 * tt) * 0.25 + sin(TAU * f * 3.01 * tt) * 0.1) * env
-		data.encode_s16(i * 2, int(clampf(v * 0.5, -1.0, 1.0) * 32767.0))
-	_twinkle_wav = AudioStreamWAV.new()
-	_twinkle_wav.format = AudioStreamWAV.FORMAT_16_BITS
-	_twinkle_wav.mix_rate = rate
-	_twinkle_wav.data = data
-	return _twinkle_wav
 
 
 ## A trick finished: ring, flash, sparkles, whoosh (pitch climbs with the chain).
@@ -353,9 +312,6 @@ func trick_flash(chain: int) -> void:
 	_ring(4.5)
 	_trick_snd.pitch_scale = 1.0 + 0.08 * mini(chain - 1, 7)
 	_trick_snd.play()
-	var step: int = TWINKLE_STEPS[clampi(chain - 1, 0, TWINKLE_STEPS.size() - 1)]
-	_twinkle.pitch_scale = pow(2.0, step / 12.0)
-	_twinkle.play()
 
 
 ## Down after tricks: a big gold ring and flash with the speed burst.

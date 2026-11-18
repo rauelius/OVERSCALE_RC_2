@@ -425,16 +425,6 @@ var _trick_pre := Transform3D.IDENTITY
 const TRICKS := {"roll_l": "BARREL ROLL", "roll_r": "BARREL ROLL", "front": "FRONT FLIP",
 	"back": "BACKFLIP", "cork": "CORKSCREW"}
 var _trick_turns := 1.0            # 1 = a single, 2 = a double
-## (Nov 18, Rauel) Course lock: while a trick plays (or a chain is going),
-## or over a big drop (no ground within AIR_LOCK_DROP below), the car's path
-## through the air can't be changed: no turning, no carving, no boost
-## steering, no stick flips, no air jump or hover. It's turned gently to face
-## the way it's flying, so it lands heading on. The stick still swings and
-## banks the body (the feel of control).
-const AIR_LOCK_DROP := 4.0
-var air_locked := false
-var _air_lock_check := 0
-var _air_illusion := 0.0
 var air_trick_glow := 0.0          # 0..1: the car's glow (CarEffects)
 const MAX_COMBS := 10
 const COMB_SPEED := 0.01
@@ -847,7 +837,6 @@ func _physics_process(delta: float) -> void:
 	_update_draft(on_floor, delta)
 	_update_drift(steer, on_floor, delta)
 	_update_speed(throttle, on_floor, delta)
-	_update_air_lock(steer, on_floor, delta)
 	_update_steering(steer, on_floor, delta)
 	_update_velocity(on_floor, delta)
 	_update_jump(on_floor)
@@ -1380,8 +1369,8 @@ func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 
 
 func _air_flip(delta: float) -> bool:
-	if air_trick != "" or air_locked:
-		return false   # (Nov 17-18: mid Y trick / locked course: no stick flips)
+	if air_trick != "":
+		return false   # (Nov 17: mid Y trick, the stick picked the trick)
 	if stunt != null and stunt.has_method("air_pitch_step"):
 		return bool(stunt.call("air_pitch_step", delta))
 	var pitch := _strength("pitch_down") - _strength("pitch_up")
@@ -1595,46 +1584,7 @@ func _update_draft(on_floor: bool, delta: float) -> void:
 		print("DRAFT %s at %s spd %.1f" % [name, global_position.snapped(Vector3.ONE * 0.1), speed])
 
 
-## (Nov 18) See air_locked.
-func _update_air_lock(steer: float, on_floor: bool, delta: float) -> void:
-	if not air_tricks or net_puppet or on_floor or on_magnetic or is_grinding or cannon_left > 0.0:
-		air_locked = false
-		_air_lock_check = 0
-		_air_illusion = move_toward(_air_illusion, 0.0, delta * 4.0)
-		return
-	var lock := air_trick != "" or air_trick_chain > 0
-	if not lock:
-		# A big drop under us? (looked at straight away, then every 3 steps)
-		_air_lock_check -= 1
-		if _air_lock_check <= 0:
-			_air_lock_check = 3
-			var from := global_position + Vector3.UP * 0.3
-			var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * AIR_LOCK_DROP)
-			q.exclude = [get_rid()]
-			_big_drop = get_world_3d().direct_space_state.intersect_ray(q).is_empty()
-		lock = _big_drop
-	if lock and not air_locked:
-		_yaw_rate = 0.0
-		is_hovering = false
-	air_locked = lock
-	_air_illusion = lerpf(_air_illusion, steer if lock else 0.0, 1.0 - exp(-6.0 * delta))
-
-
-var _big_drop := false
-
-
 func _update_steering(steer: float, on_floor: bool, delta: float) -> void:
-	if air_locked:
-		# Locked course: face the way we're flying (gently), no turning.
-		_yaw_rate = 0.0
-		_air_yaw_step = 0.0
-		var flat := Vector3(velocity.x, 0.0, velocity.z)
-		var fwd := -global_basis.z
-		fwd.y = 0.0
-		if flat.length() > 2.0 and fwd.length() > 0.2:
-			var ang := fwd.normalized().signed_angle_to(flat.normalized(), Vector3.UP)
-			rotate(Vector3.UP, ang * (1.0 - exp(-3.0 * delta)))
-		return
 	if stunt != null and stunt.has_method("steering_step"):
 		stunt.call("steering_step", steer, on_floor, delta)
 		return
@@ -1732,7 +1682,7 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 	if _air_yaw_step != 0.0 and along.length() > 0.5:
 		along = along.rotated(up, _air_yaw_step * air_carve)
 		velocity = along + up * away_speed
-	if is_boosting and not rig_air_boost and not air_locked:
+	if is_boosting and not rig_air_boost:
 		along = along.lerp(forward * speed, 1.0 - exp(-3.0 * delta))
 		velocity = along + up * away_speed
 	if is_hovering:
@@ -1764,7 +1714,7 @@ func _update_jump(on_floor: bool) -> void:
 	var away_speed := velocity.dot(up)
 	if on_floor and away_speed <= 0.5:
 		_jumps_left = max_jumps
-	if _just_pressed("jump") and _jumps_left > 0 and not air_locked:
+	if _just_pressed("jump") and _jumps_left > 0:
 		# Jump away from whatever we're on: up from the floor, out from a wall,
 		# down from a ceiling.
 		if not on_floor and _trick_pitch != 0.0:
@@ -2208,12 +2158,8 @@ func _update_visuals_inner(steer: float, delta: float) -> void:
 	elif not is_on_floor() and not on_magnetic:
 		# Bank into turns in the air, like a plane.
 		target_roll = clampf(_yaw_rate / maxf(air_steer_speed, 0.1), -1.0, 1.0) * air_bank
-		if air_locked:
-			target_roll = _air_illusion * air_bank   # (locked course: the look only)
 	target_roll += body_roll_extra
 	var target_yaw := _drift_direction * 0.45 if is_drifting else 0.0
-	if air_locked:
-		target_yaw = _air_illusion * 0.35
 
 	var t := 1.0 - exp(-10.0 * delta)
 	_body.rotation.x = lerp_angle(_body.rotation.x, target_pitch, t)
