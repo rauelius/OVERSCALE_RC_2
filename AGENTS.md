@@ -14,7 +14,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Reuse what's already in the game first. Ask Rauel for animations, props or backgrounds; other sessions or Rauel make, find or buy assets. Creating new assets is the absolute last resort (they add size to the game).
 
 ## 40 questions before ANY game change (Rauel, Nov 18: an absolute rule)
-- Before making ANY change to the game, ask Rauel **40 questions** about the change you are about to make, to verify you fully understand it. Wait for his answers. Only then start work.
+- Before making ANY change to the game, ask Rauel **40 questions** about the change you are about to make, to verify you fully understand it. Ask them as pick-one options (2-3 choices, he can type his own as the last option), a few at a time — never as one long list. Wait for his answers. Only then start work.
 - No guessing what a term means (e.g. "titan jump"). Ask instead of running tests to find out.
 - Builds while a change is being tested: **only the Windows Early Access build**. The other five come only after Rauel agrees the Windows EA build is good.
 
