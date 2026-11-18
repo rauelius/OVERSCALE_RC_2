@@ -44,6 +44,11 @@ const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
+## (Nov 18, Rauel, for testing) Every item has the same chance, whatever
+## your place. Set false to go back to the place-based odds below.
+const EQUAL_ODDS := true
+
+
 static func roll(place: int, total: int) -> String:
 	if OS.has_environment("FORCE_ITEM"):   # (tests: FORCE_ITEM=slam,tornado)
 		return Array(OS.get_environment("FORCE_ITEM").split(",")).pick_random()
@@ -71,6 +76,9 @@ static func roll(place: int, total: int) -> String:
 		weights["top3"] = 0.0 if back < 0.3 else lerpf(0.0, 0.1, back)            # rare, back of the pack
 		weights["espresso"] = lerpf(0.0, 0.16, back)                               # like Battery Surge
 		weights["espresso3"] = lerpf(0.0, 0.16, back)
+	if EQUAL_ODDS:
+		for k in weights:
+			weights[k] = 1.0
 	var sum := 0.0
 	for k in weights:
 		sum += weights[k]
