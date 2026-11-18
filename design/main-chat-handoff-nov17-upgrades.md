@@ -64,3 +64,8 @@
 - **Phase 4 (difficulties) built: 7259572,** Windows EA only, TEST NEEDED.
   Details in gameplay-upgrades-nov17.md.
 - Next: Phase 5 (weapons, art prompts first) after Rauel OKs Phase 4.
+- Nov 18 (later): Rauel OK'd Phase 4 ("excellent"); he chose to skip its
+  other five builds (next full six after Phase 5 is OK'd).
+- **Phase 5 batch 1 built: e9acc47,** Windows EA only, TEST NEEDED: Triple
+  Foam Dart, Triple Top of Doom, Espresso Shot, Espresso Shot x3 (details
+  in gameplay-upgrades-nov17.md). Stand-in icons until the art session's.
