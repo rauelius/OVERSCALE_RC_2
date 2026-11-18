@@ -48,3 +48,19 @@
 - **Neo-Eden Windows folders: the old Nov 14 `OverscaleRC.exe` in both `OverscaleRC_Windows_EA` and `_Demo` can't be renamed or deleted** (join_result "OLD FILE LOCKED", release 7). The verified new build sits beside it as `OverscaleRC.exe.tmp`. SUSPECTED: open on another PC over the network, or a permissions issue. `pieces.sh` now saves the new build as `OverscaleRC_new.exe` in that case (from release 9 on).
 
 ## Next: Phase 4 (difficulty: EZPZ / Tuff-E / Freakin Hard), after Rauel tests the tricks
+
+## Nov 18 update
+- **New absolute rules (AGENTS.md):** 40 questions (pick-one options, a few
+  at a time) before ANY game change; while testing, build only Windows EA,
+  the other five after Rauel's OK.
+- **Phase 3 done:** the first broad course lock was reverted (20ae23a).
+  Kept: the twinkle per trick and the crowd cheer on landing. **Titan
+  jumps = Launcher pads only** (Falcon Field x3, Hubbard Park x2, Powder
+  Ridge barrel, Zen Leaf), races only, bots too: the path is fixed to the
+  landing, the stick only turns (~20 deg) and banks the body, boost plays
+  the flight faster to the same spot. MW Hospital's ramp has `titan =
+  false` (11/16 feel). All other jumps: 11/16 air control plus tricks.
+  Release 580dbd7 (+ b8b3add docs): all six built; Rauel: "perfect".
+- **Phase 4 (difficulties) built: 7259572,** Windows EA only, TEST NEEDED.
+  Details in gameplay-upgrades-nov17.md.
+- Next: Phase 5 (weapons, art prompts first) after Rauel OKs Phase 4.
