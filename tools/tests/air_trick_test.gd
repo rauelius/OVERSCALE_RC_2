@@ -68,24 +68,27 @@ func _physics_process(_d: float) -> bool:
 			t0 = f
 		1:
 			min_up = minf(min_up, car.global_basis.y.y)
-			max_turn = maxf(max_turn, body.basis.get_euler().y)
+			max_turn = maxf(max_turn, -body.global_basis.y.dot(Vector3.UP))
 			var t := f - t0
 			if t % 35 == 4:
 				Input.action_press("stunt_lock")
 			elif t % 35 == 7:
 				Input.action_release("stunt_lock")
 			if t == 9:
-				check(car.air_trick == "whip_l", "a tap + left: a tail whip (%s)" % car.air_trick)
+				check(car.air_trick == "roll_l", "a tap + left: a barrel roll (%s)" % car.air_trick)
+				check(car.air_trick_glow > 0.0, "the car glows while it tricks")
 			if not car.is_on_floor() and t < 900:
 				return false
 			Input.action_release("stunt_lock")
 			Input.action_release("steer_left")
 			check(tricks.size() >= 4, "one trick per tap, several in a long fall (%d)" % tricks.size())
 			if tricks.size() >= 2:
-				check(str(tricks[0][0]) == "TAIL WHIP" and int(tricks[1][1]) == 2, "named, and the chain counts")
+				check(str(tricks[0][0]) == "BARREL ROLL" and int(tricks[1][1]) == 2, "named, and the chain counts")
+				if tricks.size() >= 3:
+					check(str(tricks[2][0]).begins_with("DOUBLE"), "the third in a row is a double (%s)" % tricks[2][0])
 				check(float(tricks[1][2]) > float(tricks[0][2]), "more boost further into the chain (%.0f, %.0f)" % [tricks[0][2], tricks[1][2]])
 			check(car.boost > 25.0, "boost meter built up (%.0f)" % car.boost)
-			check(max_turn > 0.8, "the body whipped round (%.2f rad)" % max_turn)
+			check(max_turn > 0.9, "the body went fully upside down mid-roll (%.2f)" % max_turn)
 			check(min_up > 0.9, "the car itself stayed level (%.2f)" % min_up)
 			step = 2
 			t0 = f

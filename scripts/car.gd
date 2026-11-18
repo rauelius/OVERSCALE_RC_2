@@ -419,8 +419,13 @@ var _trick_kind_last := ""
 var _trick_tap_left := 0.0         # a buffered tap
 var _trick_pose_on := false
 var _trick_pre := Transform3D.IDENTITY
-const TRICKS := {"whip_l": "TAIL WHIP", "whip_r": "TAIL WHIP", "nose": "NOSE POP",
-	"wheelie": "WHEELIE POP", "twirl": "TWIRL"}
+## (Nov 18, Rauel: "full air acrobatics", not mild turns.) Every tap is a
+## whole stunt: a barrel roll, a front flip, a backflip or a corkscrew (spin
+## and roll at once); from the third in a row they're doubles.
+const TRICKS := {"roll_l": "BARREL ROLL", "roll_r": "BARREL ROLL", "front": "FRONT FLIP",
+	"back": "BACKFLIP", "cork": "CORKSCREW"}
+var _trick_turns := 1.0            # 1 = a single, 2 = a double
+var air_trick_glow := 0.0          # 0..1: the car's glow (CarEffects)
 const MAX_COMBS := 10
 const COMB_SPEED := 0.01
 var combs := 0
@@ -897,7 +902,7 @@ func _update_air_trick(delta: float) -> void:
 				air_trick_chain += 1
 				var gain := air_trick_boost + air_trick_chain_bonus * (air_trick_chain - 1)
 				_set_boost(minf(boost + gain, 100.0))
-				air_trick_done.emit(str(TRICKS[air_trick]), air_trick_chain, gain)
+				air_trick_done.emit(("DOUBLE " if _trick_turns > 1.5 else "") + str(TRICKS[air_trick]), air_trick_chain, gain)
 				if _fx:
 					_fx.trick_flash(air_trick_chain)
 				air_trick = ""
@@ -908,40 +913,50 @@ func _update_air_trick(delta: float) -> void:
 			_trick_k = 0.0
 	if not flying and air_trick == "" and air_trick_chain > 0:
 		_trick_landing()
+	# The glow: on while a trick plays (and through a chain), fades after.
+	var want_glow := 1.0 if air_trick != "" or (flying and air_trick_chain > 0) else 0.0
+	air_trick_glow = move_toward(air_trick_glow, want_glow, delta * (8.0 if want_glow > 0.0 else 2.0))
 	if _trick_k <= 0.0:
 		return
-	# The pose (put back next frame), about the car's middle.
+	# The pose (put back next frame), about the car's middle: a whole turn
+	# (or two), fast in the middle, with a little pop up and a squash.
 	_trick_pre = _body.transform
 	var k := _trick_k
-	var out := sin(k * PI)                       # out and back
+	var e := k * k * k * (k * (k * 6.0 - 15.0) + 10.0)   # smootherstep
+	var a := TAU * _trick_turns * e
+	var out := sin(k * PI)
 	var r := Basis.IDENTITY
 	match _trick_kind_last:
-		"whip_l", "whip_r":
-			var side := 1.0 if _trick_kind_last == "whip_l" else -1.0
-			r = Basis(Vector3.UP, side * out * 1.25) * Basis(Vector3.BACK, side * out * 0.45)
-		"nose":
-			r = Basis(Vector3.RIGHT, -out * 0.75) * Basis(Vector3.BACK, sin(k * TAU) * 0.2)
-		"wheelie":
-			r = Basis(Vector3.RIGHT, out * 0.85) * Basis(Vector3.UP, sin(k * TAU) * 0.25)
+		"roll_l":
+			r = Basis(Vector3.BACK, a)
+		"roll_r":
+			r = Basis(Vector3.BACK, -a)
+		"front":
+			r = Basis(Vector3.RIGHT, -a)
+		"back":
+			r = Basis(Vector3.RIGHT, a)
 		_:
-			r = Basis(Vector3.UP, TAU * (k * k * (3.0 - 2.0 * k))) * Basis(Vector3.BACK, out * 0.3)
+			r = Basis(Vector3.UP, a) * Basis(Vector3.BACK, a)
+	r = r * Basis.from_scale(Vector3(1.0 + 0.08 * out, 1.0 - 0.08 * out, 1.0 + 0.08 * out))
 	var c := Vector3(0, clampf(float(_model_top) * 0.5, 0.25, 0.7), 0)
-	_body.transform = Transform3D(r, c - r * c) * _trick_pre
+	var lift := Vector3.UP * 0.45 * out
+	_body.transform = Transform3D(r, c - r * c + lift) * _trick_pre
 	_trick_pose_on = true
 
 
 func _start_air_trick() -> void:
 	var steer := _strength("steer_left") - _strength("steer_right")
 	var pitch := _strength("pitch_down") - _strength("pitch_up")
-	var kind := "twirl"
+	var kind := "cork"
 	if absf(steer) > 0.4 and absf(steer) >= absf(pitch):
-		kind = "whip_l" if steer > 0.0 else "whip_r"
+		kind = "roll_l" if steer > 0.0 else "roll_r"
 	elif absf(pitch) > 0.4:
-		kind = "nose" if pitch > 0.0 else "wheelie"
+		kind = "front" if pitch > 0.0 else "back"
 	if bot:
-		kind = ["whip_l", "whip_r", "nose", "wheelie", "twirl"].pick_random()
+		kind = ["roll_l", "roll_r", "front", "back", "cork"].pick_random()
 	air_trick = kind
 	_trick_kind_last = kind
+	_trick_turns = 2.0 if air_trick_chain >= 2 else 1.0
 	_trick_t = 0.0
 	_trick_k = 0.0
 

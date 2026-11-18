@@ -47,14 +47,22 @@ var _rev_sparks: Array[CPUParticles3D] = []
 var _side_left := 0.0
 var _rear_pts: Array[Vector3] = []
 var _holder: Node3D
-# (Nov 17, Rauel) Air tricks: a flash as each one finishes (a glow around
-# the car and a burst of sparkles, the colour climbing with the chain) and a
-# whoosh; a bigger flash for the landing burst.
-const TRICK_COLORS := [Color(0.3, 0.9, 1.0), Color(1.0, 0.35, 0.9), Color(1.0, 0.8, 0.2), Color(1.0, 1.0, 1.0)]
+# (Nov 17-18, Rauel) Air tricks: while the car tricks it glows all over
+# (an outline glow in the chain's colour) and streams sparkles; each finished
+# trick fires an expanding ring of light, a sparkle burst, a bright flash
+# and a whoosh; landing after tricks, a big gold ring and flash.
+const TRICK_COLORS := [Color(0.3, 0.9, 1.0), Color(1.0, 0.3, 0.9), Color(1.0, 0.8, 0.15), Color(0.6, 1.0, 0.35), Color(1.0, 1.0, 1.0)]
 var _trick_light: OmniLight3D
 var _trick_halo: MeshInstance3D
 var _trick_halo_mat: StandardMaterial3D
 var _trick_sparks: CPUParticles3D
+var _trick_stream: CPUParticles3D
+var _trick_ring: MeshInstance3D
+var _trick_ring_mat: StandardMaterial3D
+var _trick_ring_t := 1.0
+var _trick_ring_max := 4.0
+var _trick_glow_mat: ShaderMaterial
+var _trick_glow_on := false
 var _trick_flash := 0.0
 var _trick_color := Color.WHITE
 var _trick_snd: AudioStreamPlayer3D
@@ -193,97 +201,172 @@ func launch_flames(seconds: float) -> void:
 	_side_left = seconds
 
 
-func _build_trick_fx() -> void:
-	var mid := Vector3(0, 0.45, 0)
-	_trick_light = OmniLight3D.new()
-	_trick_light.omni_range = 4.5
-	_trick_light.light_energy = 0.0
-	_trick_light.shadow_enabled = false
-	_trick_light.position = mid
-	add_child(_trick_light)
-	# A soft round glow, always facing the camera, around the car.
+func _radial(stops: Array) -> GradientTexture2D:
 	var grad := Gradient.new()
-	grad.set_color(0, Color(1, 1, 1, 0.9))
-	grad.set_color(1, Color(1, 1, 1, 0.0))
-	grad.add_point(0.45, Color(1, 1, 1, 0.35))
+	grad.offsets = PackedFloat32Array(stops.map(func(x): return x[0]))
+	grad.colors = PackedColorArray(stops.map(func(x): return x[1]))
 	var gt := GradientTexture2D.new()
 	gt.gradient = grad
 	gt.fill = GradientTexture2D.FILL_RADIAL
 	gt.fill_from = Vector2(0.5, 0.5)
 	gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = 128
-	gt.height = 128
-	_trick_halo_mat = StandardMaterial3D.new()
-	_trick_halo_mat.albedo_texture = gt
-	_trick_halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_trick_halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_trick_halo_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_trick_halo_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	gt.width = 256
+	gt.height = 256
+	return gt
+
+
+func _add_mat(tex: Texture2D) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.no_depth_test = true   # (seen through the car: it's a burst of light)
+	m.render_priority = 2
+	return m
+
+
+func _build_trick_fx() -> void:
+	var mid := Vector3(0, 0.45, 0)
+	_trick_light = OmniLight3D.new()
+	_trick_light.omni_range = 7.0
+	_trick_light.light_energy = 0.0
+	_trick_light.shadow_enabled = false
+	_trick_light.position = mid
+	add_child(_trick_light)
+	# A soft round glow behind the car.
+	_trick_halo_mat = _add_mat(_radial([[0.0, Color(1, 1, 1, 0.8)], [0.4, Color(1, 1, 1, 0.3)], [1.0, Color(1, 1, 1, 0)]]))
 	_trick_halo = MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(3.4, 3.4)
+	q.size = Vector2(4.0, 4.0)
 	_trick_halo.mesh = q
 	_trick_halo.material_override = _trick_halo_mat
 	_trick_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_trick_halo.position = mid
 	_trick_halo.visible = false
 	add_child(_trick_halo)
+	# The ring of light each trick fires (grows and fades).
+	_trick_ring_mat = _add_mat(_radial([[0.0, Color(1, 1, 1, 0)], [0.72, Color(1, 1, 1, 0)], [0.86, Color(1, 1, 1, 1)], [1.0, Color(1, 1, 1, 0)]]))
+	_trick_ring = MeshInstance3D.new()
+	var rq := QuadMesh.new()
+	rq.size = Vector2(1.0, 1.0)
+	_trick_ring.mesh = rq
+	_trick_ring.material_override = _trick_ring_mat
+	_trick_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_trick_ring.position = mid
+	_trick_ring.visible = false
+	add_child(_trick_ring)
+	# A burst of big sparkles per trick, and a stream while it tricks.
 	_trick_sparks = _make_sparks()
-	_trick_sparks.amount = 40
-	_trick_sparks.lifetime = 0.5
+	_trick_sparks.amount = 70
+	_trick_sparks.lifetime = 0.7
 	_trick_sparks.one_shot = true
-	_trick_sparks.explosiveness = 0.9
+	_trick_sparks.explosiveness = 0.95
 	_trick_sparks.spread = 180.0
-	_trick_sparks.initial_velocity_min = 2.0
-	_trick_sparks.initial_velocity_max = 5.0
-	_trick_sparks.gravity = Vector3(0, -2.0, 0)
-	_trick_sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	_trick_sparks.emission_sphere_radius = 0.6
-	_trick_sparks.scale_amount_min = 0.8
-	_trick_sparks.scale_amount_max = 2.2
+	_trick_sparks.initial_velocity_min = 4.0
+	_trick_sparks.initial_velocity_max = 9.0
+	_trick_sparks.gravity = Vector3(0, -4.0, 0)
+	_trick_sparks.scale_amount_min = 2.5
+	_trick_sparks.scale_amount_max = 5.0
 	_trick_sparks.position = mid
 	_trick_sparks.emitting = false
 	add_child(_trick_sparks)
+	_trick_stream = _make_sparks()
+	_trick_stream.amount = 140
+	_trick_stream.lifetime = 0.55
+	_trick_stream.spread = 180.0
+	_trick_stream.initial_velocity_min = 0.5
+	_trick_stream.initial_velocity_max = 2.0
+	_trick_stream.gravity = Vector3(0, -2.0, 0)
+	_trick_stream.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_trick_stream.emission_sphere_radius = 0.9
+	_trick_stream.scale_amount_min = 1.5
+	_trick_stream.scale_amount_max = 3.5
+	_trick_stream.position = mid
+	add_child(_trick_stream)
+	_trick_glow_mat = ShaderMaterial.new()
+	_trick_glow_mat.shader = preload("res://shaders/sus_glow.gdshader")
 	_trick_snd = AudioStreamPlayer3D.new()
 	_trick_snd.stream = load("res://assets/sfx/bv_rocket_whoosh.wav")
 	_trick_snd.bus = &"SFX"
-	_trick_snd.volume_db = -6.0
-	_trick_snd.unit_size = 10.0
+	_trick_snd.volume_db = -3.0
+	_trick_snd.unit_size = 12.0
 	add_child(_trick_snd)
 
 
-## A trick finished: flash, sparkles, whoosh (pitch climbs with the chain).
+func _ring(size: float) -> void:
+	_trick_ring_t = 0.0
+	_trick_ring_max = size
+	_trick_ring.visible = true
+
+
+## A trick finished: ring, flash, sparkles, whoosh (pitch climbs with the chain).
 func trick_flash(chain: int) -> void:
 	if _trick_light == null:
 		_build_trick_fx()
 	_trick_flash = 1.0
 	_trick_color = TRICK_COLORS[clampi(chain - 1, 0, TRICK_COLORS.size() - 1)]
-	_trick_sparks.color = Color(_trick_color.r * 1.5, _trick_color.g * 1.5, _trick_color.b * 1.5)
+	_trick_sparks.color = Color(_trick_color.r * 2.0, _trick_color.g * 2.0, _trick_color.b * 2.0)
 	_trick_sparks.restart()
+	_ring(4.5)
 	_trick_snd.pitch_scale = 1.0 + 0.08 * mini(chain - 1, 7)
 	_trick_snd.play()
 
 
-## Down after tricks: a bigger, golden flash with the speed burst.
+## Down after tricks: a big gold ring and flash with the speed burst.
 func trick_landing_flash(tricks: int) -> void:
 	if _trick_light == null:
 		_build_trick_fx()
-	_trick_flash = 1.0 + minf(tricks * 0.15, 0.8)
-	_trick_color = Color(1.0, 0.8, 0.25)
-	_trick_sparks.color = Color(1.6, 1.2, 0.4)
+	_trick_flash = 1.3 + minf(tricks * 0.15, 0.9)
+	_trick_color = Color(1.0, 0.8, 0.2)
+	_trick_sparks.color = Color(2.0, 1.5, 0.4)
 	_trick_sparks.restart()
+	_ring(6.5 + minf(tricks, 6) * 0.5)
 
 
 func _update_trick_fx(delta: float) -> void:
+	var glow := _car.air_trick_glow
 	if _trick_light == null:
-		return
-	_trick_flash = maxf(_trick_flash - delta * 3.5, 0.0)
-	var k := _trick_flash
-	_trick_light.light_color = _trick_color
-	_trick_light.light_energy = 3.0 * k
-	_trick_halo.visible = k > 0.01
-	_trick_halo_mat.albedo_color = Color(_trick_color.r, _trick_color.g, _trick_color.b, clampf(0.6 * k, 0.0, 0.9))
-	_trick_halo.scale = Vector3.ONE * (0.8 + 0.5 * (1.0 - minf(k, 1.0)))
+		if glow <= 0.0:
+			return
+		_build_trick_fx()
+	_trick_flash = maxf(_trick_flash - delta * 1.8, 0.0)
+	var col := _trick_color
+	if _car.air_trick != "":
+		col = TRICK_COLORS[clampi(_car.air_trick_chain, 0, TRICK_COLORS.size() - 1)]
+	var k := clampf(_trick_flash, 0.0, 2.0)
+	var lit := maxf(k, glow * 0.6)
+	_trick_light.light_color = col
+	_trick_light.light_energy = 5.0 * lit
+	_trick_halo.visible = lit > 0.01
+	_trick_halo_mat.albedo_color = Color(col.r, col.g, col.b, clampf(0.75 * lit, 0.0, 1.0))
+	_trick_halo.scale = Vector3.ONE * (0.9 + 0.4 * minf(k, 1.0))
+	# The ring grows and fades.
+	if _trick_ring.visible:
+		_trick_ring_t += delta / 0.45
+		var t := minf(_trick_ring_t, 1.0)
+		_trick_ring.scale = Vector3.ONE * lerpf(0.8, _trick_ring_max, 1.0 - pow(1.0 - t, 3.0))
+		_trick_ring_mat.albedo_color = Color(col.r * 1.6, col.g * 1.6, col.b * 1.6, 1.0 - t)
+		_trick_ring.visible = t < 1.0
+	_trick_stream.emitting = _car.air_trick != ""
+	_trick_stream.color = Color(col.r * 1.8, col.g * 1.8, col.b * 1.8)
+	# The whole car glows (Track-Sus has its own glow: it wins).
+	var want := maxf(glow, minf(k, 1.0))
+	var on := want > 0.02 and _car.sus_left <= 0.0
+	if on:
+		_trick_glow_mat.set_shader_parameter("color", col)
+		_trick_glow_mat.set_shader_parameter("strength", 0.7 + 1.3 * want)
+	if on != _trick_glow_on:
+		_trick_glow_on = on
+		var body := _car.get_node_or_null("Body")
+		if body:
+			for mi in body.find_children("*", "MeshInstance3D", true, false):
+				var g := mi as MeshInstance3D
+				if on:
+					g.material_overlay = _trick_glow_mat
+				elif g.material_overlay == _trick_glow_mat:
+					g.material_overlay = null
 
 
 func _update_launch(delta: float) -> void:
