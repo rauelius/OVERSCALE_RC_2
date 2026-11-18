@@ -20,6 +20,8 @@ var bot_tricks := 0
 var bot_best := 0
 var min_up := 1.0
 var max_turn := 0.0
+var dir0 := Vector3.ZERO
+var yaw0 := 0.0
 
 func _initialize() -> void:
 	OS.set_environment("INTRO", "0")
@@ -118,11 +120,55 @@ func _physics_process(_d: float) -> bool:
 				return false
 			Input.action_release("stunt_lock")
 			check(tricks.size() <= 3, "holding Y doesn't keep tricking (%d)" % tricks.size())
+			# (Nov 18) The course is locked while tricking / over a big drop:
+			# steering in the air doesn't bend the path.
+			tricks.clear()
+			lift(60.0)
+			car.velocity = -car.global_basis.z * 20.0
+			car.speed = 20.0
+			dir0 = Vector3(car.velocity.x, 0, car.velocity.z).normalized()
+			Input.action_press("steer_left")
+			step = 40
+			t0 = f
+		40:
+			var t := f - t0
+			if t == 20:
+				check(car.air_locked, "big drop below: the course is locked")
+			if t < 50:
+				return false
+			var d := Vector3(car.velocity.x, 0, car.velocity.z).normalized()
+			check(rad_to_deg(dir0.angle_to(d)) < 3.0, "steering over a big drop doesn't bend the path (%.1f deg)" % rad_to_deg(dir0.angle_to(d)))
+			var body2: Node3D = car.get_node("Body")
+			check(absf(body2.rotation.z) > 0.1 or absf(body2.rotation.y) > 0.1, "but the body still leans with the stick")
+			Input.action_release("steer_left")
+			step = 41
+			t0 = f
+		41:
+			if not car.is_on_floor() and f < t0 + 600:
+				return false
+			# A small hop (ground close below, no trick): steering still works.
+			car.global_position += Vector3.UP * 1.5
+			car.velocity = -car.global_basis.z * 15.0 + Vector3.UP * 4.0
+			car.speed = 15.0
+			dir0 = Vector3(car.velocity.x, 0, car.velocity.z).normalized()
+			yaw0 = car.global_rotation.y
+			Input.action_press("steer_left")
+			step = 42
+			t0 = f
+		42:
+			if f < t0 + 12:
+				return false
+			check(not car.air_locked, "a small hop isn't locked")
+			check(absf(angle_difference(yaw0, car.global_rotation.y)) > 0.05, "steering still turns the car on a small hop (%.2f)" % absf(angle_difference(yaw0, car.global_rotation.y)))
+			Input.action_release("steer_left")
+			car.respawn()   # (back on the road for the next check)
 			# A tap just before leaving the ground counts.
 			tricks.clear()
 			step = 4
-			t0 = f
+			t0 = f + 60
 		4:
+			if f < t0:
+				return false
 			if f == t0 + 30:
 				Input.action_press("stunt_lock")
 			if f == t0 + 32:
