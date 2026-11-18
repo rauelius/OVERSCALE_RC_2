@@ -11074,6 +11074,7 @@ flight_time = 1.6
 land_speed = 30.0
 size = Vector3(6, 3, 4)
 color = Color(1, 0.55, 0.1, 1)
+titan = false
 
 [node name="RampSlab" type="MeshInstance3D" parent="Roof" unique_id=1613748591]
 transform = Transform3D(-0.97483134, -0.026689075, -0.22134039, 0, 0.99280864, -0.119712204, 0.22294365, -0.11669921, -0.967821, -18.06923, 26.700003, -156.20714)

@@ -433,6 +433,8 @@ var _trick_turns := 1.0            # 1 = a single, 2 = a double
 ## lands heading on. The stick still swings and banks the body (the feel of
 ## control). Tricks still work.
 var air_locked := false
+var cannon_titan := false          # this Launcher flight is a titan jump
+const TITAN_BOOST_RATE := 1.25     # boosting: the flight plays this much faster (same landing spot)
 var _air_illusion := 0.0
 var air_trick_glow := 0.0          # 0..1: the car's glow (CarEffects)
 const MAX_COMBS := 10
@@ -1252,7 +1254,8 @@ func _update_surface(on_floor: bool, delta: float) -> void:
 ## you can't land on your roof.
 ## Fire the car along `v` (a Launcher's arc) for `seconds`, then let it land
 ## at `land_speed`.
-func fire_cannon(v: Vector3, seconds: float, land_speed: float) -> void:
+func fire_cannon(v: Vector3, seconds: float, land_speed: float, titan := false) -> void:
+	cannon_titan = titan
 	if is_grinding:
 		_end_grind(Vector3.ZERO)
 	velocity = v
@@ -1596,7 +1599,8 @@ func _update_draft(on_floor: bool, delta: float) -> void:
 
 ## (Nov 18) See air_locked. Titan jumps = Launcher flights only.
 func _update_air_lock(steer: float, _on_floor: bool, delta: float) -> void:
-	var lock := cannon_left > 0.0 and not net_puppet
+	# Races only (air_tricks is on in races), titan launchers only, bots too.
+	var lock := cannon_left > 0.0 and cannon_titan and air_tricks and not net_puppet
 	if lock and not air_locked:
 		_yaw_rate = 0.0
 		is_hovering = false
@@ -1671,8 +1675,20 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 		if on_floor and _air_time == 0.0 and cannon_left < 0.0:
 			cannon_left = 0.0
 		elif not (on_floor and _since_land > 0.0 and _launch_left <= 0.0):
-			# Flying off a launcher (a titan jump): the arc is set and the car
-			# flies straight to the landing. The stick only moves the look.
+			if air_locked:
+				# A titan jump: the arc is set and the car flies straight to the
+				# landing. The stick only moves the look. Boost plays the flight
+				# a bit faster: same path, same landing spot, there sooner.
+				var k := TITAN_BOOST_RATE if is_boosting else 1.0
+				if k > 1.0:
+					cannon_left -= (k - 1.0) * delta
+					global_position += velocity * (k - 1.0) * delta
+				velocity += Vector3.DOWN * gravity * k * delta
+				return
+			# Flying off a launcher: the arc is set; steering nudges you sideways.
+			var side := Vector3(-forward.z, 0.0, forward.x).normalized()   # car's right, flat
+			var steer_in := _axis("steer_right", "steer_left")
+			velocity -= side * steer_in * 7.0 * delta
 			velocity += Vector3.DOWN * gravity * delta
 			return
 		else:

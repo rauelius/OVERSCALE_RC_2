@@ -784,6 +784,7 @@ func _roof() -> void:
 	l.set("land_speed", 30.0)
 	l.set("size", Vector3(6.0, 3.0, 4.0))
 	l.set("color", Color(1.0, 0.55, 0.1))
+	l.set("titan", false)   # (Nov 18: not a titan jump)
 	_own(l, g)
 	_own(_mi("RampSlab", _box(Vector3(6.0, 0.5, 5.0)), gravel, Transform3D(Basis.looking_at(Vector3(target.x - lp.x, 0, target.z - lp.z).normalized(), Vector3.UP) * Basis(Vector3.RIGHT, 0.12), lp + Vector3(0, 0.1, 0))), g)
 	# Cracks and soft patches along the line (visual).

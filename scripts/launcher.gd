@@ -12,6 +12,9 @@ extends Area3D
 @export var flight_time := 3.0
 ## The car's speed when it lands.
 @export var land_speed := 40.0
+## (Nov 18, Rauel) A titan jump: in races the path is locked to the landing.
+## MW Hospital's ramp is not one (it keeps the 11/16 feel).
+@export var titan := true
 @export var size := Vector3(10.0, 3.0, 8.0)
 @export var color := Color(1.0, 0.45, 0.1)
 
@@ -60,7 +63,7 @@ func _on_body_entered(body: Node) -> void:
 	var t := flight_time
 	var g := Vector3.DOWN * car.gravity
 	var v := (target - p - 0.5 * g * t * t) / t
-	car.fire_cannon(v, t, land_speed)
+	car.fire_cannon(v, t, land_speed, titan)
 	car.pad_boosted.emit()
 	Weapons.play_at(get_parent(), p, "boost_start", 0.0)
 
