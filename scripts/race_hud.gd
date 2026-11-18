@@ -39,11 +39,12 @@ var _item: Label
 var _item_hint: Label
 var _slot: TextureRect
 var _slot_icon: TextureRect
+var _slot_count: Label   # (Nov 18) how many of a circling item are left
 var _items_on := false
 var _roll_left := 0.0
 var _roll_item := ""
 var _roll_tick := 0.0
-const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs"]
+const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3"]
 ## (Nov 17, Rauel) Honeycombs held, bottom-left above the portrait.
 var _combs_box: HBoxContainer
 var _combs_label: Label
@@ -109,6 +110,14 @@ func _ready() -> void:
 	_slot_icon.offset_right = -18
 	_slot_icon.offset_bottom = -18
 	_slot.add_child(_slot_icon)
+	_slot_count = _label(_slot, "", 30)
+	_slot_count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_slot_count.offset_left = -46
+	_slot_count.offset_top = -44
+	_slot_count.offset_right = -6
+	_slot_count.offset_bottom = -4
+	_slot_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_slot_count.visible = false
 	_item = _label(self, "", 22)
 	_item.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_item.offset_left = 24 + SLOT_SIZE
@@ -366,7 +375,15 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 ## The item you're holding ("" empties the slot). A new one spins through
 ## the icons first, like a slot machine: (Nov 17, Rauel) until the car says
 ## it's ready (RCCar.ITEM_ROLL_TIME, or the fire button stops it early).
+## (Nov 18) How many of the circling three are left (0 hides it).
+func set_item_count(n: int) -> void:
+	_slot_count.text = str(n)
+	_slot_count.visible = n > 0
+
+
 func set_item(item: String) -> void:
+	if item == "":
+		_slot_count.visible = false
 	if item != "" and _items_on:
 		_roll_item = item
 		_roll_left = RCCar.ITEM_ROLL_TIME + 0.6   # (only a safety: reveal_item ends it)

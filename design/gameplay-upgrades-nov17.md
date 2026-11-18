@@ -103,3 +103,30 @@ Online races: test the new things later (offline first).
 - Code: `scripts/race_difficulty.gd`, `scripts/ui/difficulty_picker.gd`,
   `scenes/difficulty_select.tscn`, race_manager (`_diff`, `_update_rival`),
   ai_driver (`level`, `rival`). Test: `tools/tests/difficulty_test.gd`.
+
+## Phase 5, batch 1 (Rauel's 40 answers, Nov 18)
+- **Triple Foam Dart** (`dart3`), **Triple Top of Doom** (`top3`),
+  **Espresso Shot** (`espresso`), **Espresso Shot x3** (`espresso3`).
+  All racing modes (Arcade, GP, Story), Demo too; offline only for now; not
+  in Battlesville / Basher Park / Soc-Car; not in the Test Arena.
+- The triples and the x3: all three circle the car together, close, about
+  one turn a second, from when the roll lands (`OrbitItems`). Each use fires
+  one (forward, or back with the stick). The slot shows how many are left.
+- Darts and tops guard you: an incoming dart, balloon or top that reaches
+  the ring is stopped (that one is used up); bumping a racer hits them
+  (that one is used up). Mugs don't block or hit.
+- Any spin-out loses all of them; the dump button drops all of them.
+- A fired top grows to full size and hunts like the normal Top of Doom.
+- Espresso: full boost meter + a speed-pad boost, flames, a brown steam
+  puff, a quick mug popping up over the car, a sip made in code. Each x3
+  mug is a full shot.
+- Odds: Triple Dart mid-pack, uncommon (less than the single dart);
+  Triple Top rare, back of the pack; Espresso and x3 like Battery Surge.
+  Singles unchanged.
+- AI: triples kept as a guard, one fired when someone's close ahead (or
+  right behind); espresso on a straight.
+- Stand-in icons (to be replaced by the art session): the dart and top
+  icons with "x3"; a snapshot of the mug model (+ "x3").
+- Code: `scripts/orbit_items.gd`, `Weapons.espresso_shot`, `RCCar.espresso`,
+  `RCCar.orbit`, `item_count_changed`, `TopOfDoom.build_model`. Test:
+  `tools/tests/weapons_batch1_test.gd`.

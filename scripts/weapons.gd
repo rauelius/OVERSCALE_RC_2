@@ -26,12 +26,21 @@ extends RefCounted
 ##             car close round you spins out and is shoved away (SeismicSlam).
 ##   tornado — Tornado (Oct 8, from Battlesville): a twister down the track
 ##             ahead that throws up every car it meets (RaceTornado).
+##   (Nov 18, Phase 5 batch 1; races, offline only for now)
+##   dart3     — Triple Foam Dart: three darts circle you (OrbitItems); fire
+##               them one by one; the unshot ones guard you.
+##   top3      — Triple Top of Doom: three small tops circle you; each one
+##               sent off goes full size and hunts.
+##   espresso  — Espresso Shot: full boost meter and a speed-pad boost.
+##   espresso3 — Espresso Shot x3: three mugs circle you; each use is a shot.
 ## Who gets what depends on your place: the further back, the better.
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
-		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO", "combs": "HONEYCOMBS x5"}
+		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO", "combs": "HONEYCOMBS x5",
+		"dart3": "TRIPLE FOAM DART", "top3": "TRIPLE TOP OF DOOM", "espresso": "ESPRESSO SHOT", "espresso3": "ESPRESSO SHOT x3"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
-		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95), "combs": Color(1.0, 0.78, 0.2)}
+		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95), "combs": Color(1.0, 0.78, 0.2),
+		"dart3": Color(1.0, 0.55, 0.15), "top3": Color(0.95, 0.2, 0.25), "espresso": Color(0.75, 0.5, 0.3), "espresso3": Color(0.75, 0.5, 0.3)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
@@ -56,6 +65,12 @@ static func roll(place: int, total: int) -> String:
 		# (Nov 17, Rauel) Five honeycombs at once.
 		"combs": 0.16,
 	}
+	# (Nov 18, Rauel: Phase 5 batch 1; offline races only for now)
+	if not _online():
+		weights["dart3"] = 0.12 * clampf(1.0 - absf(back - 0.5) * 2.0, 0.0, 1.0)   # mid-pack, uncommon
+		weights["top3"] = 0.0 if back < 0.3 else lerpf(0.0, 0.1, back)            # rare, back of the pack
+		weights["espresso"] = lerpf(0.0, 0.16, back)                               # like Battery Surge
+		weights["espresso3"] = lerpf(0.0, 0.16, back)
 	var sum := 0.0
 	for k in weights:
 		sum += weights[k]
@@ -65,6 +80,11 @@ static func roll(place: int, total: int) -> String:
 		if pick <= 0.0:
 			return k
 	return "dart"
+
+
+static func _online() -> bool:
+	var n := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/Net")
+	return n != null and n.racing()
 
 
 ## Online: the car a drone or top goes after when another computer's car
@@ -85,6 +105,14 @@ static func use(car: RCCar, aim := -1) -> void:
 		back = aim == 1
 	elif not car.net_puppet:
 		NetRace.item_used(car, item, back)   # (online: the other computers do the same)
+	if OrbitItems.KINDS.has(item):
+		# (Nov 18) One of the circling three. The item stays till the last.
+		if car.orbit and is_instance_valid(car.orbit):
+			car.orbit.use_one(back)
+			car.item_used.emit(item + ("_back" if back else ""))
+		else:
+			car.set_item("")
+		return
 	if item == "gum":
 		# First use: they pop out behind. Then one per use, until none are left.
 		if car.gum_drops.is_empty():
@@ -117,6 +145,8 @@ static func use(car: RCCar, aim := -1) -> void:
 			car.raise_shield()
 		"surge":
 			car.start_surge()
+		"espresso":
+			espresso_shot(car)
 		"sus":
 			car.start_track_sus()
 		"top":
@@ -272,3 +302,113 @@ static func puffs(color: Color, amount: int, life: float, size: float) -> CPUPar
 	grow.add_point(Vector2(1, 2.0))
 	p.scale_amount_curve = grow
 	return p
+
+
+# --- (Nov 18, Rauel's Phase 5) Espresso Shot -------------------------------
+const MUG := "res://assets/models/weapons/coffee_mug.glb"
+static var _sip: AudioStreamWAV
+
+
+## Full boost meter and a speed-pad boost, with flames, a brown steam puff,
+## a mug that pops up over the car and shrinks away, and a sip.
+static func espresso_shot(car: RCCar) -> void:
+	car.espresso()
+	var world := car.get_parent()
+	var steam := puffs(Color(0.55, 0.36, 0.22, 0.75), 26, 0.9, 0.45)
+	steam.one_shot = true
+	steam.explosiveness = 0.8
+	steam.direction = Vector3.UP
+	steam.spread = 50.0
+	steam.initial_velocity_min = 1.5
+	steam.initial_velocity_max = 3.5
+	car.add_child(steam)
+	steam.position = Vector3(0, 0.9, 0)
+	steam.emitting = true
+	steam.finished.connect(steam.queue_free)
+	var mug := mug_model(0.7)
+	car.add_child(mug)
+	mug.position = Vector3(0, 0.9, 0)
+	mug.scale = Vector3.ONE * 0.01
+	var tw := mug.create_tween()
+	tw.tween_property(mug, "scale", Vector3.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(mug, "position:y", 1.6, 0.35)
+	tw.tween_interval(0.25)
+	tw.tween_property(mug, "scale", Vector3.ONE * 0.01, 0.2)
+	tw.tween_callback(mug.queue_free)
+	var snd := AudioStreamPlayer3D.new()
+	snd.stream = _sip_wav()
+	snd.bus = &"SFX"
+	snd.unit_size = 25.0
+	car.add_child(snd)
+	snd.finished.connect(snd.queue_free)
+	snd.play()
+
+
+## Rauel's coffee mug, its longest side `size` metres.
+static func mug_model(size: float) -> Node3D:
+	var holder := Node3D.new()
+	var scene := load(MUG) as PackedScene
+	if scene == null:
+		return holder
+	var inner := Node3D.new()
+	holder.add_child(inner)
+	var m := scene.instantiate() as Node3D
+	inner.add_child(m)
+	var box := AABB()
+	var first := true
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var a: AABB = _rel(mi as Node3D, inner) * (mi as MeshInstance3D).get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+	var longest := maxf(box.size.x, maxf(box.size.y, box.size.z))
+	if longest > 0.0:
+		var k := size / longest
+		inner.scale = Vector3.ONE * k
+		inner.position = -box.get_center() * k
+	return holder
+
+
+static func _rel(n: Node3D, top: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var cur: Node = n
+	while cur != null and cur != top:
+		if cur is Node3D:
+			t = (cur as Node3D).transform * t
+		cur = cur.get_parent()
+	return t
+
+
+## A sip and a hiss, made in code: a short slurp (filtered noise sweeping up)
+## then a soft steamy hiss.
+static func _sip_wav() -> AudioStreamWAV:
+	if _sip:
+		return _sip
+	var rate := 44100
+	var n := int(rate * 0.7)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var lp := 0.0
+	var lp2 := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in n:
+		var t := float(i) / rate
+		var noise := rng.randf_range(-1.0, 1.0)
+		# Slurp (0-0.32 s): a band of noise sweeping up, wobbling.
+		var v := 0.0
+		if t < 0.32:
+			var cut := 0.05 + 0.25 * (t / 0.32) + 0.05 * sin(TAU * 18.0 * t)
+			lp += (noise - lp) * cut
+			lp2 += (lp - lp2) * cut
+			var env := minf(t * 40.0, 1.0) * (1.0 - smoothstep(0.24, 0.32, t))
+			v += (lp - lp2) * 3.2 * env
+		# Hiss (0.25-0.7 s): bright, soft, fading.
+		if t > 0.25:
+			var e2 := smoothstep(0.25, 0.32, t) * (1.0 - smoothstep(0.4, 0.7, t))
+			v += noise * 0.16 * e2
+		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 30000.0))
+	_sip = AudioStreamWAV.new()
+	_sip.format = AudioStreamWAV.FORMAT_16_BITS
+	_sip.mix_rate = rate
+	_sip.data = data
+	return _sip

@@ -109,6 +109,12 @@ func _physics_process(delta: float) -> void:
 		_vel = _vel.lerp(want, 1.0 - exp(-10.0 * delta))
 		global_position += _vel * delta
 		_hug_ground()
+		if OrbitItems.block(get_tree(), global_position, 1.0, owner_car):
+			_burst(Color(1.0, 0.3, 0.25))   # (Nov 18: stopped by a guarding ring)
+			if is_instance_valid(target):
+				target.top_warning_until = 0
+			queue_free()
+			return
 		if global_position.distance_to(tp) < hit_radius:
 			_hit(target)
 		return
@@ -178,8 +184,21 @@ func _burst(color: Color) -> void:
 
 
 func _build() -> void:
-	_model = Node3D.new()
+	_model = build_model()
 	add_child(_model)
+	_whirr = AudioStreamPlayer3D.new()
+	_whirr.stream = load("res://assets/sfx/drill_loop.wav")
+	_whirr.bus = "SFX"
+	_whirr.volume_db = -8.0
+	_whirr.pitch_scale = 1.6
+	_whirr.unit_size = 16.0
+	add_child(_whirr)
+	_whirr.play()
+
+
+## The top itself (also the small ones circling a car: OrbitItems).
+static func build_model(with_light := true) -> Node3D:
+	var _model := Node3D.new()
 	var red := Weapons.lit(Color(0.85, 0.08, 0.1), 0.35, 0.6)
 	var black := Weapons.lit(Color(0.06, 0.05, 0.06), 0.3)
 	var gold := Weapons.lit(Color(1.0, 0.75, 0.25), 0.25, 1.2)
@@ -238,13 +257,9 @@ func _build() -> void:
 	eye.light_energy = 1.2
 	eye.omni_range = 4.0
 	eye.position.y = 0.6
-	_model.add_child(eye)
+	if with_light:
+		_model.add_child(eye)
+	else:
+		eye.free()
 	_model.scale = Vector3.ONE * 1.25
-	_whirr = AudioStreamPlayer3D.new()
-	_whirr.stream = load("res://assets/sfx/drill_loop.wav")
-	_whirr.bus = "SFX"
-	_whirr.volume_db = -8.0
-	_whirr.pitch_scale = 1.6
-	_whirr.unit_size = 16.0
-	add_child(_whirr)
-	_whirr.play()
+	return _model

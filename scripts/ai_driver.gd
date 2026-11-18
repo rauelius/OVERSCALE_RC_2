@@ -362,6 +362,21 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			fire = _target_ahead(70.0, 0.4, 6.0) or _item_hold > 8.0 * w
 		"combs":
 			fire = true   # (Nov 17: five honeycombs, use them straight away)
+		# (Nov 18) The circling three are a guard: keep them up, fire one
+		# when someone's close ahead (or right behind).
+		"dart3":
+			fire = _target_ahead(30.0, 0.1)
+			if not fire and _item_hold > 2.0 and _target_behind(20.0, 0.15):
+				fire = true
+				back = true
+		"top3":
+			fire = _item_hold > 1.2 and _target_ahead(60.0, 0.5, 10.0) and TopOfDoom.pick_target(car, false) != null
+			if not fire and _item_hold > 2.0 and _target_behind(25.0, 0.3, 3.0):
+				fire = true
+				back = true
+		"espresso", "espresso3":
+			# Like Battery Surge: on a straight.
+			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
 		"sus":
 			# Huge speed: only where there's room for it (or it's been held a while).
 			fire = (clear_straight or _item_hold > 10.0) and car.is_on_floor() and not car.is_grinding
@@ -371,7 +386,7 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			input["aim_back"] = 1.0
 		if ahead:
 			input["aim_ahead"] = 1.0
-		if car.item == "gum":
+		if car.item == "gum" or OrbitItems.KINDS.has(car.item):
 			_item_hold = 0.0   # (a pause before the next one)
 
 

@@ -96,7 +96,8 @@ func _physics_process(delta: float) -> void:
 		global_position = (floor_hit.position as Vector3) + _up * 0.7
 	_face()
 	# A gum drop in the way stops it.
-	if GumDrop.block(get_tree(), global_position, 0.6, _owner_car):
+	if GumDrop.block(get_tree(), global_position, 0.6, _owner_car) \
+			or OrbitItems.block(get_tree(), global_position, 0.6, _owner_car):   # (Nov 18: a guarding ring)
 		_pop()
 		return
 	# Hit a car?

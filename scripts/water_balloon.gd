@@ -46,7 +46,8 @@ func _physics_process(delta: float) -> void:
 	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + step)
 	q.exclude = exclude
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if _age > 0.15 and GumDrop.block(get_tree(), global_position + step * 0.5, 0.7, _owner_car):
+	if _age > 0.15 and (GumDrop.block(get_tree(), global_position + step * 0.5, 0.7, _owner_car)
+			or OrbitItems.block(get_tree(), global_position + step * 0.5, 0.7, _owner_car)):
 		_burst(global_position, Vector3.UP, false)
 		return
 	for c in Weapons.cars(get_tree()):

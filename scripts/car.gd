@@ -30,6 +30,8 @@ signal grind_started
 signal grind_ended
 signal bailed
 signal pad_boosted
+## (Nov 18) How many of a circling item (OrbitItems) are left; 0 = none.
+signal item_count_changed(n: int)
 signal ring_boosted
 ## Weapons: the item you're holding changed ("" = none).
 signal item_changed(item: String)
@@ -470,6 +472,8 @@ var _zapped := {}         # cars this surge has already zapped
 ## Gum Drops trailing behind (GumDrop nodes; the item stays "gum" until the
 ## last one is used).
 var gum_drops: Array = []
+## (Nov 18) The triple darts / tops / espresso cups circling the car.
+var orbit: OrbitItems = null
 var _gum_left := 0.0      # stuck in gum: seconds left
 var _goo: Node3D
 var _trick_pitch := 0.0   # how far we've flipped this jump (radians)
@@ -2298,6 +2302,8 @@ func _update_weapons(delta: float) -> void:
 		if not bot and _just_pressed("use_item"):
 			item_roll_left = 0.0
 		if item_roll_left <= 0.0:
+			if OrbitItems.KINDS.has(item):
+				OrbitItems.deploy(self, item)   # (Nov 18: the three start circling)
 			item_revealed.emit(item)
 		return
 	if item != "" and _just_pressed("dump_item"):
@@ -2316,6 +2322,8 @@ func _update_weapons(delta: float) -> void:
 
 
 func set_item(new_item: String) -> void:
+	if orbit and is_instance_valid(orbit) and new_item != orbit.kind:
+		orbit.clear()   # (dumped, or replaced: the circling ones go)
 	item = new_item
 	# (Nov 17) A new one rolls first (races; online copies just show it).
 	item_roll_left = ITEM_ROLL_TIME if new_item != "" and not net_puppet else 0.0
@@ -2356,6 +2364,8 @@ func take_hit(seconds := -1.0, by_item := false) -> bool:
 		lose_combs(3, true)
 	if item == "gum":
 		set_item("")
+	if orbit and is_instance_valid(orbit):
+		set_item("")   # (Nov 18: a spin-out loses the circling three)
 	_gum_left = 0.0
 	is_hovering = false
 	_spin_total = spin_time if seconds <= 0.0 else seconds
@@ -2525,6 +2535,17 @@ func charged_start() -> void:
 	Weapons.play_at(get_parent(), global_position, "boost_start", 0.0)
 	if _fx:
 		_fx.launch_flames(1.6)
+
+
+## (Nov 18) An Espresso Shot: full meter and a speed-pad boost, with flames.
+func espresso() -> void:
+	_set_boost(100.0)
+	_pad_boost_left = maxf(_pad_boost_left, pad_boost_time)
+	speed = maxf(speed, max_speed * 0.8)
+	pad_boosted.emit()
+	Weapons.play_at(get_parent(), global_position, "boost_start", -2.0)
+	if _fx:
+		_fx.launch_flames(1.0)
 
 
 ## Shoved away from `from` (a castle hammer): loses most of its speed and
