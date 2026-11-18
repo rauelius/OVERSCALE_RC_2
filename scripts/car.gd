@@ -425,17 +425,14 @@ var _trick_pre := Transform3D.IDENTITY
 const TRICKS := {"roll_l": "BARREL ROLL", "roll_r": "BARREL ROLL", "front": "FRONT FLIP",
 	"back": "BACKFLIP", "cork": "CORKSCREW"}
 var _trick_turns := 1.0            # 1 = a single, 2 = a double
-## (Nov 18, Rauel) Course lock, on the giant jumps only (Falcon Field's,
-## Hubbard Park's): once there's no ground within AIR_LOCK_DROP below, the
-## path through the air can't be changed until the car lands: no turning,
-## no carving, no boost steering, no stick flips, no air jump or hover. It's
-## turned gently to face the way it's flying, so it lands heading on. The
-## stick still swings and banks the body (the feel of control). Ordinary
-## jumps (measured: at most 14 m of drop) keep full air control, tricks or
-## not; the giant ones drop 21 m or more.
-const AIR_LOCK_DROP := 20.0
+## (Nov 18, Rauel) Course lock, on the titan jumps only: the computer-guided
+## Launcher flights (Falcon Field, Hubbard Park and a few others). Natural
+## jumps, however big, keep full air control. While locked the path can't be
+## changed: no turning, no carving, no boost steering, no stick flips, no air
+## jump or hover. The car turns gently to face the way it's flying, so it
+## lands heading on. The stick still swings and banks the body (the feel of
+## control). Tricks still work.
 var air_locked := false
-var _air_lock_check := 0
 var _air_illusion := 0.0
 var air_trick_glow := 0.0          # 0..1: the car's glow (CarEffects)
 const MAX_COMBS := 10
@@ -1597,29 +1594,17 @@ func _update_draft(on_floor: bool, delta: float) -> void:
 		print("DRAFT %s at %s spd %.1f" % [name, global_position.snapped(Vector3.ONE * 0.1), speed])
 
 
-## (Nov 18) See air_locked.
-func _update_air_lock(steer: float, on_floor: bool, delta: float) -> void:
-	if not air_tricks or net_puppet or on_floor or on_magnetic or is_grinding or cannon_left > 0.0:
-		air_locked = false
-		_air_lock_check = 0
-		_air_illusion = move_toward(_air_illusion, 0.0, delta * 4.0)
-		return
-	var lock := air_locked   # (once on, it stays on until the landing)
-	if not lock:
-		# A giant drop under us? (looked at straight away, then every 3 steps)
-		_air_lock_check -= 1
-		if _air_lock_check <= 0:
-			_air_lock_check = 3
-			var from := global_position + Vector3.UP * 0.3
-			var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * AIR_LOCK_DROP)
-			q.exclude = [get_rid()]
-			lock = get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+## (Nov 18) See air_locked. Titan jumps = Launcher flights only.
+func _update_air_lock(steer: float, _on_floor: bool, delta: float) -> void:
+	var lock := cannon_left > 0.0 and not net_puppet
 	if lock and not air_locked:
 		_yaw_rate = 0.0
 		is_hovering = false
 	air_locked = lock
-	_air_illusion = lerpf(_air_illusion, steer if lock else 0.0, 1.0 - exp(-6.0 * delta))
-
+	if lock:
+		_air_illusion = lerpf(_air_illusion, steer, 1.0 - exp(-6.0 * delta))
+	else:
+		_air_illusion = move_toward(_air_illusion, 0.0, delta * 4.0)
 
 
 func _update_steering(steer: float, on_floor: bool, delta: float) -> void:
@@ -1686,10 +1671,8 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 		if on_floor and _air_time == 0.0 and cannon_left < 0.0:
 			cannon_left = 0.0
 		elif not (on_floor and _since_land > 0.0 and _launch_left <= 0.0):
-			# Flying off a launcher: the arc is set; steering nudges you sideways.
-			var side := Vector3(-forward.z, 0.0, forward.x).normalized()   # car's right, flat
-			var steer_in := _axis("steer_right", "steer_left")
-			velocity -= side * steer_in * 7.0 * delta
+			# Flying off a launcher (a titan jump): the arc is set and the car
+			# flies straight to the landing. The stick only moves the look.
 			velocity += Vector3.DOWN * gravity * delta
 			return
 		else:

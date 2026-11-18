@@ -120,12 +120,11 @@ func _physics_process(_d: float) -> bool:
 				return false
 			Input.action_release("stunt_lock")
 			check(tricks.size() <= 3, "holding Y doesn't keep tricking (%d)" % tricks.size())
-			# (Nov 18) The course is locked while tricking / over a big drop:
+			# (Nov 18) The course is locked on titan jumps (Launcher flights):
 			# steering in the air doesn't bend the path.
 			tricks.clear()
 			lift(60.0)
-			car.velocity = -car.global_basis.z * 20.0
-			car.speed = 20.0
+			car.fire_cannon(-car.global_basis.z * 20.0 + Vector3.UP * 6.0, 3.0, 20.0)
 			dir0 = Vector3(car.velocity.x, 0, car.velocity.z).normalized()
 			Input.action_press("steer_left")
 			step = 40
@@ -133,11 +132,11 @@ func _physics_process(_d: float) -> bool:
 		40:
 			var t := f - t0
 			if t == 20:
-				check(car.air_locked, "giant drop below: the course is locked")
+				check(car.air_locked, "titan jump (launcher): the course is locked")
 			if t < 50:
 				return false
 			var d := Vector3(car.velocity.x, 0, car.velocity.z).normalized()
-			check(rad_to_deg(dir0.angle_to(d)) < 3.0, "steering over a giant drop doesn't bend the path (%.1f deg)" % rad_to_deg(dir0.angle_to(d)))
+			check(rad_to_deg(dir0.angle_to(d)) < 3.0, "steering on a titan jump doesn't bend the path (%.1f deg)" % rad_to_deg(dir0.angle_to(d)))
 			var body2: Node3D = car.get_node("Body")
 			check(absf(body2.rotation.z) > 0.1 or absf(body2.rotation.y) > 0.1, "but the body still leans with the stick")
 			Input.action_release("steer_left")
@@ -167,8 +166,9 @@ func _physics_process(_d: float) -> bool:
 		43:
 			if f < t0:
 				return false
-			# An ordinary jump (8 m up): tricking keeps full air control.
-			car.global_position += Vector3.UP * 8.0
+			# A big natural jump (40 m drop, no launcher): tricking keeps full
+			# air control.
+			car.global_position += Vector3.UP * 40.0
 			car.velocity = -car.global_basis.z * 15.0
 			car.speed = 15.0
 			yaw0 = car.global_rotation.y
@@ -182,8 +182,8 @@ func _physics_process(_d: float) -> bool:
 			if f < t0 + 20:
 				return false
 			check(car.air_trick != "" or car.air_trick_chain > 0, "tricking on an ordinary jump")
-			check(not car.air_locked, "an ordinary jump isn't locked, even mid-trick")
-			check(absf(angle_difference(yaw0, car.global_rotation.y)) > 0.05, "steering still works mid-trick on an ordinary jump (%.2f)" % absf(angle_difference(yaw0, car.global_rotation.y)))
+			check(not car.air_locked, "a big natural jump isn't locked, even mid-trick")
+			check(absf(angle_difference(yaw0, car.global_rotation.y)) > 0.05, "steering still works mid-trick on a big natural jump (%.2f)" % absf(angle_difference(yaw0, car.global_rotation.y)))
 			Input.action_release("steer_left")
 			car.respawn()   # (back on the road for the next check)
 			# A tap just before leaving the ground counts.
