@@ -186,6 +186,8 @@ func _ready() -> void:
 		_place_item_boxes()
 		if not _online():
 			_place_combs()   # (Nov 17; online later)
+	for r in racers:
+		(r.car as RCCar).air_tricks = true   # (Nov 17: Y in the air does tricks)
 	for h in humans:
 		if _is_race:
 			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)

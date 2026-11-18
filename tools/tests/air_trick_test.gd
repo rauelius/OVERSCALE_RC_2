@@ -1,0 +1,142 @@
+extends SceneTree
+## (Nov 17, Rauel's Phase 3) Air tricks, tap style: each tap of Y in the air
+## does one quick trick (the stick picks it); holding doesn't repeat; a tap
+## just before take-off counts; each adds boost; landing after tricks gives a
+## speed burst; only the visual body moves (the car stays level); landing
+## mid-trick is safe; bots tap tricks on the jumps (long chains on the giant
+## ones).
+## Run: godot --headless -s tools/tests/air_trick_test.gd   (TRACK=falcon_field)
+var main: Node
+var rm: Node
+var car: RCCar
+var f := 0
+var fails := 0
+var step := 0
+var t0 := 0
+var go_f := -1
+var tricks: Array = []
+var landings: Array = []
+var bot_tricks := 0
+var bot_best := 0
+var min_up := 1.0
+var max_turn := 0.0
+
+func _initialize() -> void:
+	OS.set_environment("INTRO", "0")
+	OS.set_environment("NO_REPLAY", "1")
+	RaceSetup.mode = "race"
+	var track := OS.get_environment("TRACK") if OS.get_environment("TRACK") != "" else "falcon_field"
+	main = load("res://scenes/tracks/%s.tscn" % track).instantiate()
+	root.add_child(main)
+	rm = main.get_node("RaceManager")
+
+func check(ok: bool, what: String) -> void:
+	print(("ok   " if ok else "FAIL ") + what)
+	if not ok: fails += 1
+
+func lift(h: float) -> void:
+	car.global_position += Vector3.UP * h
+	car.velocity = Vector3.ZERO
+	car.speed = 0.0
+
+func _physics_process(_d: float) -> bool:
+	f += 1
+	if car == null:
+		car = rm.get("car")
+		return false
+	if int(rm.get("state")) != RaceManager.State.RACING:
+		return false
+	if go_f < 0:
+		go_f = f
+		check(car.air_tricks, "air tricks on in a race")
+		car.air_trick_done.connect(func(n, c, g): tricks.append([n, c, g]))
+		car.air_trick_landed.connect(func(n): landings.append(n))
+		for c in get_nodes_in_group("cars"):
+			if (c as RCCar).bot:
+				(c as RCCar).air_trick_done.connect(func(_n, ch, _g): bot_tricks += 1; bot_best = maxi(bot_best, ch))
+		return false
+	var body: Node3D = car.get_node("Body")
+	match step:
+		0:
+			if f < go_f + 60:
+				return false
+			# Tapping in a long fall, stick left: tail whips, one per tap.
+			lift(140.0)
+			car.boost = 0.0
+			Input.action_press("steer_left")
+			step = 1
+			t0 = f
+		1:
+			min_up = minf(min_up, car.global_basis.y.y)
+			max_turn = maxf(max_turn, body.basis.get_euler().y)
+			var t := f - t0
+			if t % 35 == 4:
+				Input.action_press("stunt_lock")
+			elif t % 35 == 7:
+				Input.action_release("stunt_lock")
+			if t == 9:
+				check(car.air_trick == "whip_l", "a tap + left: a tail whip (%s)" % car.air_trick)
+			if not car.is_on_floor() and t < 900:
+				return false
+			Input.action_release("stunt_lock")
+			Input.action_release("steer_left")
+			check(tricks.size() >= 4, "one trick per tap, several in a long fall (%d)" % tricks.size())
+			if tricks.size() >= 2:
+				check(str(tricks[0][0]) == "TAIL WHIP" and int(tricks[1][1]) == 2, "named, and the chain counts")
+				check(float(tricks[1][2]) > float(tricks[0][2]), "more boost further into the chain (%.0f, %.0f)" % [tricks[0][2], tricks[1][2]])
+			check(car.boost > 25.0, "boost meter built up (%.0f)" % car.boost)
+			check(max_turn > 0.8, "the body whipped round (%.2f rad)" % max_turn)
+			check(min_up > 0.9, "the car itself stayed level (%.2f)" % min_up)
+			step = 2
+			t0 = f
+		2:
+			if f == t0 + 2:
+				check(landings.size() == 1 and int(landings[0]) == tricks.size(), "a landing burst after the tricks (%s)" % [landings])
+				check(float(car.get("_pad_boost_left")) > 0.0, "the burst is on")
+			if f < t0 + 30:
+				return false
+			check(float(car.get("_spin_left")) <= 0.0, "no spin-out")
+			check(body.basis.get_euler().length() < 0.4, "body straight again")
+			# Holding Y doesn't repeat: one trick only.
+			tricks.clear()
+			lift(16.0)
+			Input.action_press("stunt_lock")
+			step = 3
+			t0 = f
+		3:
+			if f == t0 + 5:
+				Input.action_release("stunt_lock")
+				Input.action_press("stunt_lock")   # (a fresh press while it plays: buffered? no: too early)
+			if f == t0 + 6:
+				Input.action_release("stunt_lock")
+			if f == t0 + 20:
+				Input.action_press("stunt_lock")   # held from here on
+			if not car.is_on_floor() and f < t0 + 400:
+				return false
+			Input.action_release("stunt_lock")
+			check(tricks.size() <= 3, "holding Y doesn't keep tricking (%d)" % tricks.size())
+			# A tap just before leaving the ground counts.
+			tricks.clear()
+			step = 4
+			t0 = f
+		4:
+			if f == t0 + 30:
+				Input.action_press("stunt_lock")
+			if f == t0 + 32:
+				Input.action_release("stunt_lock")
+				lift(6.0)
+			if f == t0 + 40:
+				check(car.air_trick != "" or tricks.size() > 0, "a tap just before take-off counts")
+			if f < t0 + 160:
+				return false
+			step = 5
+			t0 = f
+		5:
+			Input.action_press("accelerate")
+			if f < t0 + 60 * 75:
+				return false
+			check(bot_tricks > 0, "bots trick on the jumps (%d)" % bot_tricks)
+			print("note: bots' longest chain: %d" % bot_best)
+			print("AIR_TRICK_OK" if fails == 0 else "AIR_TRICK_FAILED %d" % fails)
+			return true
+	return f > 30000

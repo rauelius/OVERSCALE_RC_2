@@ -206,6 +206,7 @@ func _physics_process(delta: float) -> void:
 		input["boost"] = 1.0   # need the speed to make the jump
 
 	_think_item(delta, input, straight and not on_line)
+	_think_trick(input)
 	car.bot_input = input
 	_check_stuck(delta, speed, pos.distance_to(main_point), high_dist)
 
@@ -258,6 +259,37 @@ func _hazard_ahead(pos: Vector3, fwd: Vector3, speed: float) -> bool:
 
 
 ## Use the item when it would hit someone (after a human-ish pause).
+## (Nov 17) Air tricks (tap Y): on a jump with room under it, the bots tap
+## one trick after another while there's time for another (not on small hops,
+## and not every jump).
+var _trick_check := 0
+var _trick_jump := false    # this jump: going to trick at all?
+var _was_air := false
+var _tap_next := false
+const TRICK_CHANCE := 0.75
+
+func _think_trick(input: Dictionary) -> void:
+	if not car.air_tricks or car.is_on_floor() or car.is_grinding:
+		_was_air = false
+		return
+	if not _was_air:
+		_was_air = true
+		_trick_jump = randf() < TRICK_CHANCE
+	if not _trick_jump or car.air_trick != "" or car._air_time < 0.06:
+		return
+	# Room for a whole trick: well clear of the ground, or still rising.
+	_trick_check += 1
+	var from := car.global_position + Vector3.UP * 0.3
+	var reach := maxf(1.2, -car.velocity.y * RCCar.AIR_TRICK_TIME + 1.0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * reach)
+	q.exclude = [car.get_rid()]
+	var room := car.velocity.y > 2.0 or car.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	# A tap is a press: alternate pressed / not pressed so each counts.
+	_tap_next = not _tap_next
+	if room and _tap_next:
+		input["stunt_lock"] = 1.0
+
+
 func _think_item(delta: float, input: Dictionary, clear_straight := false) -> void:
 	if car.item == "" or car.item_roll_left > 0.0:
 		_item_hold = 0.0   # (Nov 17: nothing to use while it's still rolling)

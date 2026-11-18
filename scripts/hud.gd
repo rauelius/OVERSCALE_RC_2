@@ -94,6 +94,7 @@ func _ready() -> void:
 				_trick_key = "drift_boost" if tier < 1.5 else ("super_drift_boost" if tier < 2.0 else "ultra_drift_boost")
 				_trick_left = 0.8)
 		car.trick_landed.connect(_on_trick)
+		car.air_trick_done.connect(_on_air_trick)
 		car.hyper_changed.connect(func(on: bool):
 			if on:
 				_trick_text = "HYPER BOOST!"
@@ -111,6 +112,13 @@ func _on_trick(flips: int, gain: float) -> void:
 	# Rauel's banners show 25 boost a flip, 1x to 5x (what the car gives).
 	_trick_key = ("flip_%dx" % flips) if flips >= 1 and flips <= 5 and absf(gain - 25.0 * flips) < 0.5 else ("double_flip" if flips == 2 else "flip")
 	_trick_left = 1.6
+
+
+## (Nov 17) A Y air trick finished: its name, the chain and the boost.
+func _on_air_trick(trick_name: String, chain: int, gain: float) -> void:
+	_trick_text = ("%s!" % trick_name if chain <= 1 else "%dx  %s!" % [chain, trick_name]) + "  +%d BOOST" % roundi(gain)
+	_trick_key = ""
+	_trick_left = 0.9
 
 
 func _process(delta: float) -> void:

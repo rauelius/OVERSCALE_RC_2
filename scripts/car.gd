@@ -39,6 +39,11 @@ signal item_used(item: String)
 signal item_revealed(item: String)
 ## (Nov 17, Rauel) Honeycombs held changed (0..MAX_COMBS).
 signal combs_changed(n: int)
+## (Nov 17, Rauel) An air trick (Y in the air) finished: its name, how many
+## in a row this jump, and the boost it gave.
+signal air_trick_done(trick_name: String, chain: int, boost_gained: float)
+## (Nov 17) Landed after `tricks` air tricks (the speed burst).
+signal air_trick_landed(tricks: int)
 ## Hit by a dart or balloon (spinning out).
 signal hit_taken
 signal shield_changed(up: bool)
@@ -392,6 +397,30 @@ var item_roll_left := 0.0
 ## (1%, up to 10 combs). Picked up on the track (Honeycomb) or 5 from an
 ## item box; 3 lost when the rescue drone fetches you, 3 knocked onto the
 ## road when an item hits you.
+## (Nov 17, Rauel) Air tricks, tap style: in a race, each tap of Y
+## (stunt_lock) in the air does one quick trick: the stick picks it (left or
+## right a tail whip, forward a nose pop, back a wheelie pop, centred a
+## twirl). Tap again when it's done for another: short hops fit 1, big
+## jumps 2-3, the giant ones 6-8. Each trick adds boost to the meter, and
+## landing after any gives a speed burst (bigger for more). A tap just
+## before the lip counts. Only the visual body moves (the car stays level),
+## so landing mid-trick is safe: it straightens out, that one doesn't count.
+var air_tricks := false            # (set by the RaceManager)
+const AIR_TRICK_TIME := 0.55   # (Rauel: giant jumps 6-8, big ones 2-3)
+const AIR_TRICK_BUFFER := 0.18     # a tap this long before take-off counts
+@export var air_trick_boost := 8.0
+@export var air_trick_chain_bonus := 2.0
+var air_trick := ""                # the one playing now ("" = none)
+var air_trick_chain := 0           # finished this jump
+var _trick_t := 0.0
+var _trick_k := 0.0                # 0..1 through the current trick
+var _trick_settle := 0.0           # 1 = fully posed, easing back to 0
+var _trick_kind_last := ""
+var _trick_tap_left := 0.0         # a buffered tap
+var _trick_pose_on := false
+var _trick_pre := Transform3D.IDENTITY
+const TRICKS := {"whip_l": "TAIL WHIP", "whip_r": "TAIL WHIP", "nose": "NOSE POP",
+	"wheelie": "WHEELIE POP", "twirl": "TWIRL"}
 const MAX_COMBS := 10
 const COMB_SPEED := 0.01
 var combs := 0
@@ -847,8 +876,93 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(steer, delta)
 
 
+## (Nov 17, Rauel) Air tricks (see air_tricks): taps, play, chain, landing.
+func _update_air_trick(delta: float) -> void:
+	if not air_tricks or net_puppet:
+		return
+	var flying := not is_on_floor() and not on_magnetic and not is_grinding
+	if controls_enabled and _just_pressed("stunt_lock"):
+		_trick_tap_left = AIR_TRICK_BUFFER
+	_trick_tap_left = maxf(_trick_tap_left - delta, 0.0)
+	if flying and air_trick == "" and _trick_tap_left > 0.0 and _spin_left <= 0.0 and not in_beam():
+		_trick_tap_left = 0.0
+		_start_air_trick()
+	if air_trick != "":
+		if not flying:
+			air_trick = ""   # landed mid-trick: no harm, it straightens out
+		else:
+			_trick_t += delta
+			_trick_k = clampf(_trick_t / AIR_TRICK_TIME, 0.0, 1.0)
+			if _trick_k >= 1.0:
+				air_trick_chain += 1
+				var gain := air_trick_boost + air_trick_chain_bonus * (air_trick_chain - 1)
+				_set_boost(minf(boost + gain, 100.0))
+				air_trick_done.emit(str(TRICKS[air_trick]), air_trick_chain, gain)
+				if _fx:
+					_fx.trick_flash(air_trick_chain)
+				air_trick = ""
+				_trick_k = 0.0
+	if air_trick == "" and _trick_k > 0.0:
+		_trick_k = move_toward(_trick_k, 0.0 if _trick_k < 0.5 else 1.0, delta * 6.0)   # (straightening out)
+		if _trick_k >= 1.0:
+			_trick_k = 0.0
+	if not flying and air_trick == "" and air_trick_chain > 0:
+		_trick_landing()
+	if _trick_k <= 0.0:
+		return
+	# The pose (put back next frame), about the car's middle.
+	_trick_pre = _body.transform
+	var k := _trick_k
+	var out := sin(k * PI)                       # out and back
+	var r := Basis.IDENTITY
+	match _trick_kind_last:
+		"whip_l", "whip_r":
+			var side := 1.0 if _trick_kind_last == "whip_l" else -1.0
+			r = Basis(Vector3.UP, side * out * 1.25) * Basis(Vector3.BACK, side * out * 0.45)
+		"nose":
+			r = Basis(Vector3.RIGHT, -out * 0.75) * Basis(Vector3.BACK, sin(k * TAU) * 0.2)
+		"wheelie":
+			r = Basis(Vector3.RIGHT, out * 0.85) * Basis(Vector3.UP, sin(k * TAU) * 0.25)
+		_:
+			r = Basis(Vector3.UP, TAU * (k * k * (3.0 - 2.0 * k))) * Basis(Vector3.BACK, out * 0.3)
+	var c := Vector3(0, clampf(float(_model_top) * 0.5, 0.25, 0.7), 0)
+	_body.transform = Transform3D(r, c - r * c) * _trick_pre
+	_trick_pose_on = true
+
+
+func _start_air_trick() -> void:
+	var steer := _strength("steer_left") - _strength("steer_right")
+	var pitch := _strength("pitch_down") - _strength("pitch_up")
+	var kind := "twirl"
+	if absf(steer) > 0.4 and absf(steer) >= absf(pitch):
+		kind = "whip_l" if steer > 0.0 else "whip_r"
+	elif absf(pitch) > 0.4:
+		kind = "nose" if pitch > 0.0 else "wheelie"
+	if bot:
+		kind = ["whip_l", "whip_r", "nose", "wheelie", "twirl"].pick_random()
+	air_trick = kind
+	_trick_kind_last = kind
+	_trick_t = 0.0
+	_trick_k = 0.0
+
+
+## Down after tricks: a speed burst, bigger for more of them.
+func _trick_landing() -> void:
+	var n := air_trick_chain
+	air_trick_chain = 0
+	_pad_boost_left = maxf(_pad_boost_left, pad_boost_time * clampf(0.45 + 0.12 * n, 0.45, 1.4))
+	speed = maxf(speed, max_speed * minf(0.85 + 0.03 * n, 1.0))
+	pad_boosted.emit()
+	air_trick_landed.emit(n)
+	if _fx:
+		_fx.trick_landing_flash(n)
+
+
 ## Puts the car back at its spawn point (the last test station you warped to).
 func respawn() -> void:
+	air_trick = ""          # (Nov 17: no trick burst for being put back)
+	air_trick_chain = 0
+	_trick_k = 0.0
 	if net_puppet:
 		return
 	var now := Time.get_ticks_msec()
@@ -1240,6 +1354,8 @@ func _update_slam(on_floor: bool, steer: float, delta: float) -> void:
 
 
 func _air_flip(delta: float) -> bool:
+	if air_trick != "":
+		return false   # (Nov 17: mid Y trick, the stick picked the trick)
 	if stunt != null and stunt.has_method("air_pitch_step"):
 		return bool(stunt.call("air_pitch_step", delta))
 	var pitch := _strength("pitch_down") - _strength("pitch_up")
@@ -2005,6 +2121,16 @@ func _roll_about_wheels() -> void:
 	_body.position = pivot - Basis(Vector3(0, 0, 1), a) * pivot
 
 func _update_visuals(steer: float, delta: float) -> void:
+	# (Nov 17) Take last frame's trick turn back off first: the rest of this
+	# works on the body's own pose (see _update_air_trick).
+	if _trick_pose_on:
+		_body.transform = _trick_pre
+		_trick_pose_on = false
+	_update_visuals_inner(steer, delta)
+	_update_air_trick(delta)
+
+
+func _update_visuals_inner(steer: float, delta: float) -> void:
 	# Lean into turns, swing the tail out while drifting, and smooth out
 	# small bumps. Only the visual Body moves here.
 	var ground_normal := get_floor_normal() if is_on_floor() else global_basis.y
