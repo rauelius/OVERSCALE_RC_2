@@ -13,6 +13,11 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Tell Rauel everything you plan to do and get his OK before starting.
 - Reuse what's already in the game first. Ask Rauel for animations, props or backgrounds; other sessions or Rauel make, find or buy assets. Creating new assets is the absolute last resort (they add size to the game).
 
+## 40 questions before ANY game change (Rauel, Nov 18: an absolute rule)
+- Before making ANY change to the game, ask Rauel **40 questions** about the change you are about to make, to verify you fully understand it. Wait for his answers. Only then start work.
+- No guessing what a term means (e.g. "titan jump"). Ask instead of running tests to find out.
+- Builds while a change is being tested: **only the Windows Early Access build**. The other five come only after Rauel agrees the Windows EA build is good.
+
 ## New voice lines (Rauel, Nov 7: an absolute rule)
 - A new recording of a line the game already has **always replaces the old one completely**. Don't ask, don't keep both, don't offer the old take. Within one delivery, the newest take wins.
 
