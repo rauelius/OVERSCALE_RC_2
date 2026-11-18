@@ -191,3 +191,18 @@ Online races: test the new things later (offline first).
 - Races only, offline only for now, Demo too; twice as likely as old items.
   Stand-in icons from the models. Test: `tools/tests/weapons_batch3_test.gd`.
 - Left: Spotlight Shy, Springy.
+
+## Phase 5 batch 3 fixes (Rauel's 40 answers, Nov 18 afternoon)
+- **Hammer of Tyrone:** the dust and cracks are gone. The road itself rolls:
+  one big hump (~3 m high, ~12 m long) rises fast, rolls ~80 m in 2 s along
+  the track edge to edge (fitted to each road's width, hugging bridges and
+  ramps, skipping gaps) and sinks at the end. It's the track's own road
+  surface (same material and lane lines; a plain road colour where the route
+  isn't a built road). Solid for everyone: racers it rolls into on the road
+  ride up, are thrown and spin (once each; shield stops it); a car catching
+  it from behind (yours too) bumps over with a little air; cars in the air
+  are left alone. A deep rumble travels with it; cameras near it shake.
+- **Bees Knees:** soft, gently pulsing gold glow over the bee plus a gold
+  light; ~12 m of gold and honey-orange sparkle dust from its wings; a gold
+  burst on start, end and each hit; leans into the stick; follows the
+  road's slope; louder buzz. Still 2x a car.

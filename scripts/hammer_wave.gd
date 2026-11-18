@@ -1,31 +1,48 @@
 class_name HammerWave
 extends Node3D
-## (Nov 18, Rauel's Phase 5 batch 3) HAMMER OF TYRONE: Tyrone's hammer (only
-## the model, a bit smaller than in Battlesville) appears over your car and
-## slams the road just in front; a ground shock (cracks and a wall of dust)
-## rolls ahead the whole width of the road, about 80 m in 2 s (along the
-## track's route, so it follows the bends; straight ahead if there's none). Racers in
-## front that it reaches are tossed up, then spin out (3 honeycombs). A
-## shield stops it (popped). Your own car keeps driving.
+## (Nov 18, Rauel's Phase 5 batch 3; the rolling road reworked the same day)
+## HAMMER OF TYRONE: Tyrone's hammer (only the model, a bit smaller than in
+## Battlesville) appears over your car and slams the road just in front. The
+## road itself then lifts into one big hump, about 3 m high and 12 m long,
+## edge to edge, that rolls on along the track (and its bends, bridges and
+## ramps) about 80 m in 2 s: it rises fast and sinks away at the end. It
+## looks like the track's own road (its surface, lines and all). A deep
+## rumble travels with it, and the cameras it passes shake.
+## It's solid for everyone: racers it rolls into on the road ride up it, are
+## thrown and spin out (3 honeycombs; once each; a shield stops it, popped).
+## A car that catches it from behind (yours too) bumps over it with a little
+## air. Cars in the air are left alone. Where there's no road (a gap) it
+## skips that bit. On a track whose route isn't a built road it's a plain
+## road-coloured hump over the ground.
 
 const REACH := 80.0
 const TIME := 2.0
-const HALF_WIDTH := 12.0     # "the whole road"
 const SWING := 0.35          # the hammer coming down
+const HEIGHT := 3.0
+const LENGTH := 12.0
+const ROWS := 18             # along the hump
+const COLS := 12             # across the road
+const FALLBACK_WIDTH := 16.0
+const RISE := 0.15           # seconds to full height
+const SINK := 0.35           # seconds to sink away at the end
 
 var owner_car: RCCar
 var _t := 0.0
 var _hammer: Node3D
-var _origin := Vector3.ZERO
-var _dir := Vector3.FORWARD
-var _right := Vector3.RIGHT
-var _done := {}
-var _dust: CPUParticles3D
 var _slammed := false
-var _cracks_at := 0.0
-var _route: Path3D
+var _dir := Vector3.FORWARD
+var _route: Path3D           # the built road (RoadPath) or the plain route
+var _road: RoadPath          # set when the route is a built road
 var _len := 0.0
 var _o0 := 0.0
+var _sign := 1.0
+var _hump: MeshInstance3D
+var _mat: Material
+var _rumble: AudioStreamPlayer3D
+var _hit := {}               # cars thrown (once each)
+var _bumped := {}            # cars that hopped over it from behind (once each)
+var _last := {}              # car -> where it was along the wave last frame
+var _front := 0.0
 
 
 func launch(car: RCCar) -> void:
@@ -66,153 +83,211 @@ func _physics_process(delta: float) -> void:
 		_follow()
 		# Raised high behind, then swung down onto the road ahead.
 		var k := clampf(_t / SWING, 0.0, 1.0)
-		var ang := lerpf(-1.9, 0.0, k * k)
 		_hammer.position = Vector3(0, 4.5, -3.0)
-		_hammer.rotation = Vector3(ang, PI * 0.5, 0)
+		_hammer.rotation = Vector3(lerpf(-1.9, 0.0, k * k), PI * 0.5, 0)
 		if k >= 1.0:
 			_slam()
 		return
 	var run := _t - SWING
-	var front := minf(run / TIME, 1.0) * REACH
-	# The hammer lifts away and fades out of the way.
+	# The hammer lifts away and shrinks out of the way.
 	_hammer.scale = Vector3.ONE * maxf(1.0 - run * 2.5, 0.01)
-	# The shock: dust wall at the front, cracks behind it.
-	var at := _point(front)
-	_dust.global_position = _ground(at) + Vector3.UP * 0.4
-	_dust.global_basis = Basis.looking_at(_tangent(front), Vector3.UP)
-	if front - _cracks_at > 5.0:
-		_cracks_at = front
-		_crack(_ground(at), _tangent(front))
-	for c in Weapons.cars(get_tree()):
-		var o := c as RCCar
-		if o == owner_car or _done.has(o):
-			continue
-		var along := _along(o.global_position)
-		if along < 0.0 or along > front:
-			continue
-		var near := _point(along)
-		var off := o.global_position - near
-		if Vector2(off.x, off.z).length() > HALF_WIDTH or absf(off.y) > 6.0:
-			continue
-		_done[o] = true
-		if o.take_hit(-1.0, true):
-			o.toss_up(9.0)
-			if is_instance_valid(owner_car):
-				owner_car.scored_hit.emit()
+	_front = minf(run / TIME, 1.0) * REACH + 3.0
+	var amp := HEIGHT * clampf(run / RISE, 0.0, 1.0) * clampf((TIME - run) / SINK, 0.0, 1.0)
+	_shape(amp)
+	if _rumble:
+		_rumble.global_position = _point(_front - LENGTH * 0.5)
+	_hit_cars(amp)
+	_shake_cameras(amp)
 	if run >= TIME:
-		_dust.emitting = false
-		if run >= TIME + 1.2:
-			queue_free()
+		queue_free()
 
 
 func _slam() -> void:
 	_slammed = true
 	var b := owner_car.global_basis
 	_dir = Vector3(-b.z.x, 0.0, -b.z.z).normalized()
-	_right = Vector3(b.x.x, 0.0, b.x.z).normalized()
-	_origin = owner_car.global_position + _dir * 3.0
-	var rm := get_tree().get_first_node_in_group("race_manager")
-	_route = rm.get("main_route") if rm else null
-	if _route and _route.curve and _route.curve.point_count > 1:
-		_len = _route.curve.get_baked_length()
-		_o0 = _route.curve.get_closest_offset(_route.to_local(_origin))
-		# Which way along the route is "ahead"?
-		var t := _route.to_global(_route.curve.sample_baked(fposmod(_o0 + 2.0, _len))) - _route.to_global(_route.curve.sample_baked(_o0))
-		if t.dot(_dir) < 0.0:
-			_len = -_len   # (the route runs backward here: walk it the other way)
-	else:
-		_route = null
-	# Detach: the shock rolls on by itself.
+	var origin := owner_car.global_position
+	# Hammer stays where it hit.
 	var hammer_at := _hammer.global_transform
 	top_level = true
 	_hammer.global_transform = hammer_at
-	var world := get_parent()
-	_dust = Weapons.puffs(Color(0.72, 0.62, 0.48, 0.85), 90, 0.9, 1.3)
-	_dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_dust.emission_box_extents = Vector3(HALF_WIDTH, 0.3, 0.6)
-	_dust.direction = Vector3.UP
-	_dust.spread = 25.0
-	_dust.initial_velocity_min = 4.0
-	_dust.initial_velocity_max = 9.0
-	_dust.gravity = Vector3(0, -4.0, 0)
-	_dust.local_coords = false
-	world.add_child(_dust)
-	_dust.global_basis = Basis.looking_at(_dir, Vector3.UP)
-	_dust.global_position = _ground(_origin)
-	_dust.emitting = true
+	var rm := get_tree().get_first_node_in_group("race_manager")
+	var route: Path3D = rm.get("main_route") if rm else null
+	if route == null or route.curve == null or route.curve.point_count < 2:
+		queue_free()
+		return
+	_route = route
+	_road = route as RoadPath
+	_len = _route.curve.get_baked_length()
+	_o0 = _route.curve.get_closest_offset(_route.to_local(origin))
+	var ahead := _route.to_global(_route.curve.sample_baked(fposmod(_o0 + 2.0, _len))) - _route.to_global(_route.curve.sample_baked(_o0))
+	_sign = 1.0 if ahead.dot(_dir) >= 0.0 else -1.0
+	# The hump: the road's own surface material, or a plain road colour.
+	_hump = MeshInstance3D.new()
+	_hump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_mat = _road_material()
+	_route.add_child(_hump)
+	_hump.transform = Transform3D.IDENTITY
 	tree_exiting.connect(func():
-		if is_instance_valid(_dust):
-			_dust.emitting = false
-			_dust.get_tree().create_timer(1.2).timeout.connect(_dust.queue_free))
-	Weapons.play_at(world, _origin, "hand_slam", 6.0)
-	Weapons.play_at(world, _origin, "rumble", 2.0)
-	VFX.ring(world, _ground(_origin), "heavy", 9.0, 0.6)
+		if is_instance_valid(_hump):
+			_hump.queue_free())
+	# The rumble travels with it.
+	_rumble = AudioStreamPlayer3D.new()
+	_rumble.stream = load("res://assets/sfx/rumble.wav")
+	_rumble.bus = &"SFX"
+	_rumble.volume_db = 6.0
+	_rumble.unit_size = 30.0
+	get_parent().add_child(_rumble)
+	_rumble.global_position = origin
+	_rumble.play()
+	tree_exiting.connect(func():
+		if is_instance_valid(_rumble):
+			var r := _rumble
+			r.get_tree().create_timer(1.0).timeout.connect(r.queue_free))
 	for cam in get_tree().get_nodes_in_group("chase_camera"):
-		if (cam as Node3D).global_position.distance_to(_origin) < 30.0 and cam.has_method("shake"):
+		if (cam as Node3D).global_position.distance_to(origin) < 30.0 and cam.has_method("shake"):
 			cam.call("shake", 0.35)
 
 
-## Where the shock is, `d` metres on from where it started.
-func _point(d: float) -> Vector3:
-	if _route == null:
-		return _origin + _dir * d
-	return _route.to_global(_route.curve.sample_baked(_wrap(_o0 + d * signf(_len))))
+func _road_material() -> Material:
+	if _road:
+		for c in _road.get_children():
+			if c is MeshInstance3D and str(c.name).begins_with("RoadSurface"):
+				var m := (c as MeshInstance3D).get_active_material(0)
+				if m:
+					return m
+	var plain := StandardMaterial3D.new()
+	plain.albedo_color = Color(0.2, 0.2, 0.22)
+	plain.roughness = 0.9
+	return plain
 
 
-func _tangent(d: float) -> Vector3:
-	var a := _point(d)
-	var b := _point(d + 1.0)
-	var t := Vector3(b.x - a.x, 0.0, b.z - a.z)
-	return t.normalized() if t.length() > 0.01 else _dir
+## A distance along the route, wrapped onto it (loops go round).
+func _wrap(d: float) -> float:
+	return fposmod(d, _len)
 
 
-## How far on from the start a racer at `p` is (negative: behind).
-func _along(p: Vector3) -> float:
-	if _route == null:
-		return (p - _origin).dot(_dir)
-	var o := _route.curve.get_closest_offset(_route.to_local(p))
-	var L := absf(_len)
-	var d := (o - _o0) * signf(_len)
-	return fposmod(d + L * 0.5, L) - L * 0.5   # (a loop: the near way round)
+## Where the wave is, `s` metres on from where it started (world).
+func _point(s: float) -> Vector3:
+	return _route.to_global(_route.curve.sample_baked(_wrap(_o0 + s * _sign), true))
 
 
-func _wrap(o: float) -> float:
-	var L := absf(_len)
-	return fposmod(o, L) if L > 0.0 else o
+## Road frame at `s`: [centre, right, up] in the route's own space, and the
+## width there.
+func _frame(s: float) -> Array:
+	var d := _wrap(_o0 + s * _sign)
+	var p := _route.curve.sample_baked(d, true)
+	var a := _route.curve.sample_baked(_wrap(d - 0.5), true)
+	var b := _route.curve.sample_baked(_wrap(d + 0.5), true)
+	var fwd := (b - a).normalized()
+	var right := fwd.cross(Vector3.UP).normalized()
+	var up := right.cross(fwd).normalized()
+	var w := _road.width_at(d) if _road else FALLBACK_WIDTH
+	return [p, right, up, w, d]
 
 
-## A row of dark cracks across the road at `p`, fading after a while.
-func _crack(p: Vector3, dir: Vector3) -> void:
-	var world := get_parent()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.12, 0.09, 0.07, 0.85)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var root := Node3D.new()
-	world.add_child(root)
-	root.global_position = p + Vector3.UP * 0.06
-	for i in 6:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(randf_range(2.5, 5.0), 0.04, randf_range(0.18, 0.35))
-		mi.mesh = bm
-		mi.material_override = m
-		root.add_child(mi)
-		var side := dir.cross(Vector3.UP).normalized()
-		mi.global_position = p + Vector3.UP * 0.06 + side * randf_range(-HALF_WIDTH * 0.9, HALF_WIDTH * 0.9) + dir * randf_range(-2.0, 2.0)
-		mi.global_basis = Basis.looking_at(dir.rotated(Vector3.UP, randf_range(-0.6, 0.6)), Vector3.UP)
-	var tw := root.create_tween()
-	tw.tween_interval(2.5)
-	tw.tween_property(m, "albedo_color:a", 0.0, 1.0)
-	tw.tween_callback(root.queue_free)
+## Rebuild the hump's mesh for this frame (`amp` = its height now).
+func _shape(amp: float) -> void:
+	if _hump == null:
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var verts := []
+	var any := false
+	for i in ROWS + 1:
+		var fi := float(i) / ROWS
+		var s := _front - LENGTH + LENGTH * fi
+		var fr := _frame(s)
+		var gap := s < 0.0 or (_road and _road.is_gap_at(float(fr[4])))
+		var row := []
+		var bump := sin(PI * fi)
+		bump *= bump
+		for j in COLS + 1:
+			var u := float(j) / COLS
+			var across := (u - 0.5) * float(fr[3])
+			var base: Vector3 = fr[0] + (fr[1] as Vector3) * across
+			if _road == null:
+				base = _ground_local(base)
+			var edge := 1.0 - pow(absf(u * 2.0 - 1.0), 8.0)
+			var h := 0.0 if gap else amp * bump * edge
+			if h > 0.01:
+				any = true
+			row.append([base + (fr[2] as Vector3) * (h + 0.04), Vector2(u, float(fr[4])), float(fr[3])])
+		verts.append(row)
+	if not any:
+		_hump.visible = false
+		return
+	_hump.visible = true
+	for i in ROWS:
+		for j in COLS:
+			var q := [verts[i][j], verts[i][j + 1], verts[i + 1][j + 1], verts[i + 1][j]]
+			# (Walking the route backward mirrors the grid: flip the winding.)
+			for tri in ([[0, 2, 1], [0, 3, 2]] if _sign > 0.0 else [[0, 1, 2], [0, 2, 3]]):
+				for k in tri:
+					var v: Array = q[k]
+					st.set_uv(v[1])
+					st.set_uv2(Vector2(v[2], 0.0))
+					st.add_vertex(v[0])
+	st.generate_normals()
+	st.set_material(_mat)
+	_hump.mesh = st.commit()
 
 
-func _ground(p: Vector3) -> Vector3:
+## Ground under a point in the route's space (plain routes over terrain).
+func _ground_local(p: Vector3) -> Vector3:
+	var g := _route.to_global(p)
 	var space := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 6.0, p + Vector3.DOWN * 12.0)
+	var q := PhysicsRayQueryParameters3D.create(g + Vector3.UP * 6.0, g + Vector3.DOWN * 12.0)
 	var ex: Array[RID] = []
 	for c in Weapons.cars(get_tree()):
 		ex.append((c as CollisionObject3D).get_rid())
 	q.exclude = ex
 	var hit := space.intersect_ray(q)
-	return hit.position if not hit.is_empty() else p
+	return _route.to_local(hit.position) if not hit.is_empty() else p
+
+
+## How far on from the start a car at `p` is (negative: behind), and how far
+## it is from the road's middle.
+func _along(p: Vector3) -> float:
+	var o := _route.curve.get_closest_offset(_route.to_local(p))
+	var d := (o - _o0) * _sign
+	return fposmod(d + _len * 0.5, _len) - _len * 0.5
+
+
+func _hit_cars(amp: float) -> void:
+	if amp < 0.5:
+		return
+	for c in Weapons.cars(get_tree()):
+		var o := c as RCCar
+		var s := _along(o.global_position)
+		var was: float = _last.get(o, s)
+		_last[o] = s
+		if not o.is_on_floor():
+			continue   # (in the air: left alone)
+		var fr := _frame(s)
+		var mid := _route.to_global(fr[0])
+		var off := o.global_position - mid
+		if Vector2(off.x, off.z).length() > float(fr[3]) * 0.5 + 1.0 or absf(off.y) > 6.0:
+			continue
+		if s > _front - LENGTH and s <= _front:
+			if was > _front - 1.5 and o != owner_car and not _hit.has(o) and not _bumped.has(o):
+				# The front rolled into it: up the hump, thrown, spun.
+				_hit[o] = true
+				if o.take_hit(-1.0, true):
+					o.toss_up(10.0)
+					if is_instance_valid(owner_car):
+						owner_car.scored_hit.emit()
+			elif not _hit.has(o) and not _bumped.has(o) and s < _front - LENGTH * 0.5:
+				# Caught it from behind: bump over it, a little air.
+				_bumped[o] = true
+				o.toss_up(4.5)
+
+
+func _shake_cameras(amp: float) -> void:
+	if amp < 0.5:
+		return
+	var at := _point(_front - LENGTH * 0.5)
+	for cam in get_tree().get_nodes_in_group("chase_camera"):
+		var d := (cam as Node3D).global_position.distance_to(at)
+		if d < 22.0 and cam.has_method("shake"):
+			cam.call("shake", lerpf(0.3, 0.05, d / 22.0))

@@ -79,3 +79,6 @@
   Tyrone, Bees Knees (bee now 2x a car and lifted so it doesn't sink into the
   road, Rauel), Oh Rob-E, the slam knocking away drones/Rob-E. Left:
   Spotlight Shy, Springy.
+- Rauel on batch 3: Rob-E and the slam "very well"; the hammer needed the
+  road itself to roll (not dust) and the bee a gold trail and glow. Reworked
+  (see gameplay-upgrades-nov17.md), Windows EA only, TEST NEEDED.

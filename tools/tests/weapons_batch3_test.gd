@@ -12,6 +12,7 @@ var t := 0.0
 var tossed := false
 var drone: DroneAttack
 var hits := 0
+var hump_h := 0.0
 var vy_after := 0.0
 
 func _initialize() -> void:
@@ -79,9 +80,14 @@ func _physics_process(delta: float) -> bool:
 		1:
 			if bot.velocity.y > 3.0 or bot.global_position.y > car.global_position.y + 0.8:
 				tossed = true
+			for hw in root.find_children("*", "HammerWave", true, false):
+				var hm: MeshInstance3D = hw.get("_hump")
+				if hm and hm.mesh and hm.visible:
+					hump_h = maxf(hump_h, hm.mesh.get_aabb().size.y)
 			if t > 2.0:
 				check(hits == 1, "the wave reached the bot 30 m ahead: spin-out")
 				check(tossed, "tossed up in the air")
+				check(hump_h > 2.5, "the road rolls up into a hump (%.1f m tall incl. the road's slope)" % hump_h)
 				check(car._spin_left <= 0.0, "your own car keeps driving")
 				park(20.0)
 				bot._spin_left = 0.0
@@ -143,10 +149,11 @@ func _physics_process(delta: float) -> bool:
 				main.add_child(drone)
 				drone.launch(bot)
 				drone.target = car
+				drone.cruise_speed = 30.0   # (slowed so the test's timing is steady)
 				t = 0.0
 				step = 7
 		7:
-			if drone.global_position.distance_to(car.global_position) < 24.0 or t > 5.0:
+			if drone.global_position.distance_to(car.global_position) < 14.0 or t > 5.0:
 				use("slam")
 				t = 0.0
 				step = 8
