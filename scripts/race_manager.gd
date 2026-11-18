@@ -189,6 +189,12 @@ func _ready() -> void:
 	for r in racers:
 		(r.car as RCCar).air_tricks = true   # (Nov 17: Y in the air does tricks)
 	for h in humans:
+		# (Nov 18, Rauel) The crowd cheers a player landing after tricks
+		# (the big cheer for 3 or more).
+		(h.car as RCCar).air_trick_landed.connect(func(n: int):
+			if ambience:
+				ambience.cheer(n >= 3))
+	for h in humans:
 		if _is_race:
 			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)
 			(h.car as RCCar).item_revealed.connect((h.hud as RaceHUD).reveal_item)
