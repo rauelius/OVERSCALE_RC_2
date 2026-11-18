@@ -75,3 +75,7 @@
   Shot, Black-Coffee, Da Bomb, Wrenching It (details in
   gameplay-upgrades-nov17.md). Left for later batches: Spotlight Shy,
   Springy, Seismic Slam change, Hammer of Tyrone, Bees Knees, Oh Rob-E.
+- **Phase 5 batch 3 built: 6f20fe0,** Windows EA only, TEST NEEDED: Hammer of
+  Tyrone, Bees Knees (bee now 2x a car and lifted so it doesn't sink into the
+  road, Rauel), Oh Rob-E, the slam knocking away drones/Rob-E. Left:
+  Spotlight Shy, Springy.
