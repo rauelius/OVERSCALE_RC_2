@@ -137,6 +137,9 @@ func _ready() -> void:
 				boss = str(StoryRacing.BOSSES[c].id)
 		music.play_level(music_track, track_id, boss)
 	_is_race = RaceSetup.mode == "race" or _gp() or _multi() or _online()
+	if (RaceSetup.mode == "race" or _gp()) and not Finale.active and not _online():
+		_diff = RaceDifficulty.level()
+		_show_diff = true
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D
 	for child in checkpoints_root.get_children():
@@ -436,6 +439,10 @@ func _build_grid() -> void:
 		if who.has("gp"):
 			ai.skill = 1.0 if bool(who.gp.rival) else GrandPrix.FILLER_SKILL
 		ai.lane = info.lane
+		ai.level = _diff
+		if _diff >= RaceDifficulty.TUFF_E and ai.plan == "main" and high_route and float(kicks.high_d) >= 0.0 \
+				and _bot_rng.randf() < 0.5:
+			ai.plan = "high"   # (Tuff-E and up: more of them take the short cuts)
 		ai.main_route = main_route
 		ai.high_route = high_route
 		ai.high_kick_d = kicks.high_d
@@ -443,8 +450,11 @@ func _build_grid() -> void:
 		ai.rail_kick_d = kicks.rail_d
 		ai.rail_kick_lateral = kicks.rail_lat
 		bot.add_child(ai)
+		_bot_base[bot] = Vector2(bot.max_speed, bot.boost_speed)
 		get_parent().add_child.call_deferred(bot)
 		racers.append(_new_racer(bot, shown, false))
+	if _diff == RaceDifficulty.FREAKIN:
+		_pick_rival()
 	if Finale.active:
 		for r in racers:
 			if (r.car as Node).has_meta("finale_boss"):
@@ -642,6 +652,14 @@ func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
 
 var _bot_rng := RandomNumberGenerator.new()
 var _nemesis: RCCar
+## (Nov 18, Phase 4) RaceDifficulty for this race (EZPZ in the Finale, online,
+## time trials). Each AI racer's own top speeds (for Tuff-E's pack), and
+## Freakin Hard's rival (see _update_rival).
+var _diff := 0
+var _show_diff := false   # (on the results)
+var _bot_base := {}
+var _rival: RCCar
+var _rival_extra := 0.0
 var _nemesis_base := Vector2.ZERO
 
 
@@ -1326,7 +1344,9 @@ func _go() -> void:
 		h["gas_t"] = INF
 	for r in racers:
 		(r.car as RCCar).launch_charge = 0.0
-		if int(r.get("human", -1)) < 0 and not (r.car as RCCar).net_puppet and randf() < 0.3:
+		if r.car == _rival and randf() < 0.85:
+			(r.car as RCCar).charged_start()   # (Freakin Hard's rival: most of the time)
+		elif int(r.get("human", -1)) < 0 and not (r.car as RCCar).net_puppet and randf() < 0.3:
 			(r.car as RCCar).start_boost()
 
 
@@ -1834,6 +1854,9 @@ func _update_positions(delta: float) -> void:
 			var ai := (r.car as Node).get_node_or_null("AIDriver")
 			if ai:
 				var gap := float(r.progress) - me
+				if r.car == _rival:
+					ai.pace = 1.0   # (its speed: _update_rival, every frame)
+					continue
 				ai.pace = 0.86 if gap > 300.0 else (0.93 if gap > 150.0 else 1.0)
 				if _gp() and (r.car as Node).has_meta("gp_rival"):
 					ai.pace = maxf(ai.pace, 0.96)   # Grand Prix rivals barely wait for you
@@ -1844,6 +1867,16 @@ func _update_positions(delta: float) -> void:
 					var k := 1.07 if gap < -25.0 else (1.03 if gap < 60.0 else 1.0)
 					_nemesis.max_speed = _nemesis_base.x * k
 					_nemesis.boost_speed = _nemesis_base.y * k
+				elif _diff >= RaceDifficulty.TUFF_E and _bot_base.has(r.car):
+					# Tuff-E (and Freakin Hard's others): a pack around you.
+					# Ease off when far ahead, catch up when behind.
+					ai.pace = 1.0 if gap < 60.0 else (0.93 if gap < 150.0 else 0.88)
+					var kt := 1.08 if gap < -80.0 else (1.04 if gap < -25.0 else 1.0)
+					var bb: Vector2 = _bot_base[r.car]
+					(r.car as RCCar).max_speed = bb.x * kt
+					(r.car as RCCar).boost_speed = bb.y * kt
+	if _rival and is_instance_valid(_rival) and state == State.RACING:
+		_update_rival(delta)
 
 	if state == State.FINISHED:
 		_finish_refresh -= delta
@@ -1871,7 +1904,10 @@ func _standings_lines() -> Array[String]:
 		var t := Records.format_time(r.finish_time) if r.finish_time >= 0.0 else "racing..."
 		if bool(r.get("estimated", false)):
 			t = "~" + t   # (still racing when you finished: the time they were on for)
-		lines.append("%d.  %s   %s" % [i + 1, r.name, t])
+		lines.append("%d.  %s   %s%s" % [i + 1, r.name, t, "   (RIVAL)" if r.car == _rival else ""])
+	if _show_diff:
+		lines.append("")
+		lines.append("DIFFICULTY: %s" % RaceDifficulty.NAMES[_diff])
 	return lines
 
 
@@ -2239,3 +2275,79 @@ func _P() -> Node:
 ## The Net autoload (online play), looked up for the same reason.
 func _N() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Net")
+
+
+# --- (Nov 18, Rauel's Phase 4) Freakin Hard's rival -------------------------
+## Races like Ernesto in the Finale (scripts/story/ernesto_pace.gd): a few car
+## lengths ahead of you or right behind you; fall back and it eases off a
+## little, get close or past it and it puts its foot down. Over the last
+## stretch its catch-up is capped, so the race is yours to win.
+const RIVAL_AHEAD := 8.0
+const RIVAL_EASE_AFTER := 30.0
+const RIVAL_CATCH_RATE := 0.6
+const RIVAL_CATCH_MAX := 26.0
+const RIVAL_CATCH_MAX_END := 8.0
+const RIVAL_END_FROM := 0.85
+const RIVAL_EASE_RATE := 0.2
+const RIVAL_EASE_MAX := 10.0
+
+
+## Grand Prix / Story: the nemesis (a boss race's boss is its nemesis).
+## Arcade: a random AI racer. Marked: a red tag over the car, a red ring
+## on the minimap.
+func _pick_rival() -> void:
+	if _nemesis and is_instance_valid(_nemesis):
+		_rival = _nemesis
+	else:
+		var bots: Array = []
+		for r in racers:
+			if int(r.get("human", -1)) < 0 and _bot_base.has(r.car):
+				bots.append(r.car)
+		if bots.is_empty():
+			return
+		_rival = bots[_bot_rng.randi() % bots.size()]
+	if not _bot_base.has(_rival):
+		_bot_base[_rival] = Vector2(_rival.max_speed, _rival.boost_speed)
+	_rival.set_meta("race_rival", true)
+	var ai := _rival.get_node_or_null("AIDriver")
+	if ai:
+		ai.rival = true
+	var l := Label3D.new()
+	l.name = "RivalTag"
+	l.text = "RIVAL"
+	l.font = PRUI.font("heavy")
+	l.font_size = 64
+	l.pixel_size = 0.012
+	l.outline_size = 14
+	l.modulate = RaceDifficulty.COLORS[RaceDifficulty.FREAKIN]
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = Vector3(0, 1.9, 0)
+	_rival.add_child(l)
+
+
+func _update_rival(delta: float) -> void:
+	var rr: Dictionary = {}
+	for r in racers:
+		if r.car == _rival:
+			rr = r
+			break
+	if rr.is_empty() or float(rr.finish_time) >= 0.0:
+		return
+	var me := -INF
+	for h in humans:
+		if not bool(h.get("done", false)):
+			me = maxf(me, float(h.racer.progress))
+	if me == -INF:
+		return
+	var gap := float(rr.progress) - me
+	var end_at := (RIVAL_END_FROM if _p2p() else float(laps - 1) + RIVAL_END_FROM) * _route_len
+	var want := 0.0
+	if gap < RIVAL_AHEAD:
+		want = minf((RIVAL_AHEAD - gap) * RIVAL_CATCH_RATE, RIVAL_CATCH_MAX_END if me >= end_at else RIVAL_CATCH_MAX)
+	elif gap > RIVAL_EASE_AFTER:
+		want = -minf((gap - RIVAL_EASE_AFTER) * RIVAL_EASE_RATE, RIVAL_EASE_MAX)
+	_rival_extra = lerpf(_rival_extra, want, 1.0 - exp(-1.5 * delta))
+	var b: Vector2 = _bot_base[_rival]
+	_rival.max_speed = b.x + _rival_extra
+	_rival.boost_speed = b.y + _rival_extra

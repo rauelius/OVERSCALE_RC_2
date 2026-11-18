@@ -29,6 +29,12 @@ var rail_kick_lateral := 5.0
 var others: Array = []
 ## Set by the RaceManager each second: < 1 eases off when far ahead of you.
 var pace := 1.0
+## (Nov 18, Phase 4) RaceDifficulty: 0 EZPZ (as before), 1 Tuff-E (drift,
+## short cuts and tricks more, items held for a good shot, shields saved),
+## 2 Freakin Hard (the same, plus the one `rival`, whose attacks are for the
+## players).
+var level := 0
+var rival := false
 
 var _stuck_time := 0.0
 var _lost_time := 0.0
@@ -190,6 +196,8 @@ func _physics_process(delta: float) -> void:
 	if _on_high and bend > 0.5:
 		input["accelerate"] = minf(throttle, 0.8)   # no barriers up there
 	var drifting_corner := bend > 0.55 and car.speed > 22.0 and absf(steer) > 0.35 and car.is_on_floor()
+	if level >= 1:   # (Tuff-E and up: drift into more corners, for the boost)
+		drifting_corner = bend > 0.4 and car.speed > 20.0 and absf(steer) > 0.25 and car.is_on_floor()
 	# (Not on narrow roads: boardwalks and bridges have nowhere to slide to.)
 	var narrow := main_route.has_method("width_at") and float(main_route.call("width_at", main_d)) < 8.5 and pos.distance_to(main_point) < 8.0
 	# Hold a drift only while it's still a drift: off the road or slowed
@@ -274,7 +282,7 @@ func _think_trick(input: Dictionary) -> void:
 		return
 	if not _was_air:
 		_was_air = true
-		_trick_jump = randf() < TRICK_CHANCE
+		_trick_jump = randf() < (0.95 if level >= 1 else TRICK_CHANCE)
 	if not _trick_jump or car.air_trick != "" or car._air_time < 0.06:
 		return
 	# Room for a whole trick: well clear of the ground, or still rising.
@@ -300,18 +308,21 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 	var fire := false
 	var back := false
 	var ahead := false
+	# Tuff-E and up hold an attack longer, waiting for a good shot.
+	var w := 2.0 if level >= 1 else 1.0
 	match car.item:
 		"shield":
-			fire = true
+			# Tuff-E and up save it for when someone's on our tail.
+			fire = level == 0 or _target_behind(25.0, 0.35, 2.0) or _item_hold > 12.0
 		"dart":
-			fire = _target_ahead(50.0, 0.1) or _item_hold > 15.0
+			fire = _target_ahead(50.0, 0.1) or _item_hold > 15.0 * w
 			if not fire and _item_hold > 3.0 and _target_behind(40.0, 0.1):
 				fire = true
 				back = true
 		"balloon":
 			fire = _target_ahead(26.0, 0.2, 12.0)   # where the lob lands
 			ahead = fire
-			if not fire and (_item_hold > 12.0 or (_item_hold > 2.0 and _target_behind(18.0, 0.25, 3.0))):
+			if not fire and (_item_hold > 12.0 * w or (_item_hold > 2.0 and _target_behind(18.0, 0.25, 3.0))):
 				fire = true   # drop it in front of whoever's on our tail
 		"gum":
 			if car.gum_drops.is_empty():
@@ -321,7 +332,7 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 				ahead = true
 			elif _item_hold > 2.0 and _target_behind(14.0, 0.25, 3.0):
 				fire = true   # drop one in the face of whoever's on our tail
-			elif _item_hold > 20.0:
+			elif _item_hold > 20.0 * w:
 				fire = true
 		"surge":
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
@@ -333,7 +344,7 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			elif _item_hold > 3.0 and _target_behind(30.0, 0.3, 3.0):
 				fire = true
 				back = true
-			elif _item_hold > 14.0:
+			elif _item_hold > 14.0 * w:
 				fire = true
 		"slam":
 			# When there's company close by: two cars within 11 m, or one right beside.
@@ -346,9 +357,9 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 				closest = minf(closest, dd)
 				if dd < 11.0:
 					near += 1
-			fire = near >= 2 or closest < 6.0 or _item_hold > 18.0
+			fire = near >= 2 or closest < 6.0 or _item_hold > 18.0 * w
 		"tornado":
-			fire = _target_ahead(70.0, 0.4, 6.0) or _item_hold > 8.0
+			fire = _target_ahead(70.0, 0.4, 6.0) or _item_hold > 8.0 * w
 		"combs":
 			fire = true   # (Nov 17: five honeycombs, use them straight away)
 		"sus":
@@ -371,6 +382,8 @@ func _target_behind(reach: float, cone: float, near := 4.0) -> bool:
 	for o in others:
 		if o == car or not is_instance_valid(o):
 			continue
+		if rival and not (o as Node).is_in_group("human_cars"):
+			continue   # (Freakin Hard's rival: its attacks are for you)
 		var rel: Vector3 = (o as Node3D).global_position - car.global_position
 		var behind := rel.dot(fwd)
 		if behind > near and behind < reach and absf(rel.dot(right)) < 1.2 + behind * cone and absf(rel.dot(up)) < 3.0:
@@ -385,6 +398,8 @@ func _target_ahead(reach: float, cone: float, near := 4.0) -> bool:
 	for o in others:
 		if o == car or not is_instance_valid(o):
 			continue
+		if rival and not (o as Node).is_in_group("human_cars"):
+			continue   # (Freakin Hard's rival: its attacks are for you)
 		var rel: Vector3 = (o as Node3D).global_position - car.global_position
 		var ahead := rel.dot(fwd)
 		if ahead > near and ahead < reach and absf(rel.dot(right)) < 1.2 + ahead * cone and absf(rel.dot(up)) < 3.0:

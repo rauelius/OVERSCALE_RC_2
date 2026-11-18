@@ -298,9 +298,10 @@ static func next(pick := "") -> void:
 		"new":
 			_start_run(true)
 		"cup":
-			start_cup()
+			# (Nov 18) The difficulty first, before each cup and boss race.
+			RaceDifficulty.pick_then(Engine.get_main_loop() as SceneTree, func(): start_cup())
 		"boss":
-			start_boss()
+			RaceDifficulty.pick_then(Engine.get_main_loop() as SceneTree, func(): start_boss())
 		"menu":
 			quit(true)
 		_:

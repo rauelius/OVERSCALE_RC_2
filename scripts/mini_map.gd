@@ -17,6 +17,7 @@ var car: RCCar
 var _lines: Array = []        # [PackedVector2Array, is_main]
 const FACES := "res://assets/ui/battle/faces/%s.webp"
 const HEAD_PX := 48            # the head pictures' size (drawn smaller)
+const RIVAL_RING := Color(0.95, 0.18, 0.15)   # Freakin Hard's rival
 const HEAD_R := 10.0           # the others' heads, radius on the map
 const ME_R := 12.5             # yours
 static var _heads := {}        # driver id -> ImageTexture or null
@@ -111,7 +112,9 @@ func _draw() -> void:
 			var ring := EDGE
 			if (c as Node).is_in_group("human_cars"):
 				ring = _P().COLORS[int((c as RCCar).player_index) % _P().COLORS.size()]
-			_draw_head(m, head, HEAD_R, ring, 2.0)
+			elif (c as Node).has_meta("race_rival"):
+				ring = RIVAL_RING   # (Nov 18: Freakin Hard's rival)
+			_draw_head(m, head, HEAD_R, ring, 3.0 if (c as Node).has_meta("race_rival") else 2.0)
 			continue
 		if (c as Node).is_in_group("human_cars"):
 			# Split screen: the other players, bigger, in their colours.
@@ -119,7 +122,7 @@ func _draw() -> void:
 			draw_circle(m, 4.6, _P().COLORS[int((c as RCCar).player_index) % _P().COLORS.size()])
 			continue
 		draw_circle(m, 4.5, EDGE)
-		draw_circle(m, 3.2, BOT)
+		draw_circle(m, 3.2, RIVAL_RING if (c as Node).has_meta("race_rival") else BOT)
 	var me := _to_map(car.global_position)
 	var fwd3 := -car.global_basis.z
 	var fwd := Vector2(fwd3.x, fwd3.z)

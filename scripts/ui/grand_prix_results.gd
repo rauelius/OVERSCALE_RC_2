@@ -25,7 +25,7 @@ func _ready() -> void:
 	bg.modulate = Color(0.35, 0.35, 0.4)
 	add_child(bg)
 
-	var title := PRUI.label(self, str(cup.name).to_upper() + "  ·  FINAL STANDINGS", 52, "display", PRUI.ORANGE)
+	var title := PRUI.label(self, str(cup.name).to_upper() + "  ·  FINAL STANDINGS  ·  " + RaceDifficulty.label(), 52, "display", PRUI.ORANGE)
 	title.position = Vector2(40, 20)
 	var me := Roster.current()
 	var verdict := ""
@@ -92,8 +92,11 @@ func _ready() -> void:
 	add_child(row)
 	var idx := GrandPrix.cup
 	var specs: Array = [["RACE THIS CUP AGAIN", func():
-				GrandPrix.start(idx)
-				get_tree().change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id())))],
+				# (Nov 18) The difficulty first (set for the whole cup).
+				var tree := get_tree()
+				RaceDifficulty.pick_then(tree, func():
+					GrandPrix.start(idx)
+					tree.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id()))))],
 			["CUP SELECT", func(): get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")],
 			["MAIN MENU", func():
 				GrandPrix.active = false

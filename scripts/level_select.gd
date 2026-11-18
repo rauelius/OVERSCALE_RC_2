@@ -109,6 +109,12 @@ func _ready() -> void:
 	if music:
 		music.play_track("menu")
 		music.add_menu_sounds(self)
+	# (Nov 18) The difficulty step first; B goes back to the driver select.
+	_open_picker.call_deferred()
+
+
+func _open_picker() -> void:
+	DifficultyPicker.open(self, func(): _cards[_selected].grab_focus(), _back)
 
 
 func _make_card(t: Dictionary, index: int) -> Button:

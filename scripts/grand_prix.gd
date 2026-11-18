@@ -191,7 +191,11 @@ static func finish_cup() -> void:
 	var best := int(cfg.get_value("best", key, 99))
 	if rank < best:
 		cfg.set_value("best", key, rank)
-		cfg.save(FILE)
+	# (Nov 18) The Freakin Hard badge: the cup won on Freakin Hard (Story
+	# cups count too; a boss race isn't the cup).
+	if rank == 1 and RaceDifficulty.level() == RaceDifficulty.FREAKIN and not (StoryRacing.active and StoryRacing.boss_race):
+		cfg.set_value("freakin", key, true)
+	cfg.save(FILE)
 	active = false
 
 
@@ -201,6 +205,13 @@ static func best_rank(cup_index: int) -> int:
 	cfg.load(FILE)
 	var v := int(cfg.get_value("best", CUPS[cup_index].id, 0))
 	return v
+
+
+## Won on Freakin Hard (the badge on the cup list).
+static func freakin_badge(cup_index: int) -> bool:
+	var cfg := ConfigFile.new()
+	cfg.load(FILE)
+	return bool(cfg.get_value("freakin", CUPS[cup_index].id, false))
 
 
 static func trophy_name(rank: int) -> String:

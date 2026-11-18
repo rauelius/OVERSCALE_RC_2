@@ -80,3 +80,26 @@ Online races: test the new things later (offline first).
 - Make in-game: honeycomb, tablet, ice cube, the bulb (try a 3D one),
   snowball (an orb with a snow texture), and if easy the spring, bomb and
   wrench; otherwise another session makes those from prompts.
+
+## Phase 4: difficulties (Rauel's 40 answers, Nov 18)
+- Picked **before each cup / race** (3 big buttons, its own step), Story
+  racing (cups and boss races), Grand Prix, Arcade. Remembered; default
+  EZPZ; locked for the whole cup. Lines: EZPZ "Chill race", TUFF-E "They
+  fight back", FREAKIN HARD "A rival is out for you". Colours blue /
+  orange / red. No announcer line. Demo: all three. Split screen: player 1
+  picks. Online: the host picks (later). The Finale is unchanged.
+- **EZPZ:** the AI exactly as before.
+- **Tuff-E:** the AI stay in a pack near you (catch up when behind, ease off
+  when far ahead); smarter items (hold attacks for a good shot, save
+  shields for someone on their tail); more drifting, short cuts, tricks.
+- **Freakin Hard:** the others as Tuff-E; one rival races like Ernesto
+  (a few car lengths ahead or right behind you; catch-up capped on the last
+  stretch). GP/Story: the nemesis and Story's boss; Arcade: a random AI.
+  Its attacks are for you; charged launch most of the time. Marked: red
+  "RIVAL" tag over the car, red ring on the minimap, "(RIVAL)" on results.
+- AI only: same player car, item odds, records. Results show the
+  difficulty. Badge: winning a cup (1st overall) on Freakin Hard puts a red
+  FREAKIN HARD badge on that cup in the cup list (Story cups count).
+- Code: `scripts/race_difficulty.gd`, `scripts/ui/difficulty_picker.gd`,
+  `scenes/difficulty_select.tscn`, race_manager (`_diff`, `_update_rival`),
+  ai_driver (`level`, `rival`). Test: `tools/tests/difficulty_test.gd`.

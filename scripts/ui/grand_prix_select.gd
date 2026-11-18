@@ -63,6 +63,11 @@ func _ready() -> void:
 		var best := GrandPrix.best_rank(i)
 		var tag := PRUI.label(b, ("%s TROPHY" % GrandPrix.trophy_name(best)) if best >= 1 and best <= 3 else ("BEST: %s" % RaceHUD.ordinal(best).to_upper() if best > 0 else "NOT RACED YET"), 17, "heavy", _trophy_color(best) if best >= 1 and best <= 3 else PRUI.DIM)
 		tag.position = Vector2(20, 56)
+		if GrandPrix.freakin_badge(i):
+			# (Nov 18) Won on Freakin Hard.
+			var badge := PRUI.label(b, "FREAKIN HARD", 17, "heavy", RaceDifficulty.COLORS[RaceDifficulty.FREAKIN], HORIZONTAL_ALIGNMENT_RIGHT)
+			badge.position = Vector2(CUP_CARD.x - 220, 58)
+			badge.size = Vector2(200, 24)
 		if not Edition.cup_allowed(str(c.id)):
 			nm.modulate = Color(0.55, 0.55, 0.6)
 			tag.text = "UNLOCK ALL 8 DRIVERS" if str(c.id) in Edition.DEMO_CUPS else "IN THE FULL GAME"   # (Nov 9: the Demo's Aspirant Cup)
@@ -103,6 +108,13 @@ func _ready() -> void:
 	if music:
 		music.play_track("menu")
 		music.add_menu_sounds(self)
+	# (Nov 18) The difficulty step first; B goes back to the driver select.
+	_open_picker.call_deferred()
+
+
+func _open_picker() -> void:
+	DifficultyPicker.open(self, func(): _cups[_selected].grab_focus(),
+		func(): get_tree().change_scene_to_file("res://scenes/driver_select.tscn"))
 
 
 func _show(i: int) -> void:
