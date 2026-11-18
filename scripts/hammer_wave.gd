@@ -5,7 +5,8 @@ extends Node3D
 ## Battlesville) appears over your car and slams the road just in front. The
 ## road itself then lifts into one big hump, about 3 m high and 12 m long,
 ## edge to edge, that rolls on along the track (and its bends, bridges and
-## ramps) about 80 m in 2 s: it rises fast and sinks away at the end. It
+## ramps) from ~20 m ahead for 17% of a lap at ~80 m/s, forward only: it
+## rises fast and sinks away at the end. It
 ## looks like the track's own road (its surface, lines and all). A deep
 ## rumble travels with it, and the cameras it passes shake.
 ## It's solid for everyone: racers it rolls into on the road ride up it, are
@@ -15,8 +16,13 @@ extends Node3D
 ## skips that bit. On a track whose route isn't a built road it's a plain
 ## road-coloured hump over the ground.
 
-const REACH := 80.0
-const TIME := 2.0
+## (Rauel, Nov 18 evening) It starts about 20 m ahead of you and only ever
+## rolls forward (the race's direction), at about 80 m/s, for 17% of a lap.
+const START := 20.0
+const LAP_SHARE := 0.17
+const SPEED := 80.0
+var _reach := 80.0
+var _time := 1.0
 const SWING := 0.35          # the hammer coming down
 const HEIGHT := 3.0
 const LENGTH := 12.0
@@ -92,14 +98,14 @@ func _physics_process(delta: float) -> void:
 	var run := _t - SWING
 	# The hammer lifts away and shrinks out of the way.
 	_hammer.scale = Vector3.ONE * maxf(1.0 - run * 2.5, 0.01)
-	_front = minf(run / TIME, 1.0) * REACH + 3.0
-	var amp := HEIGHT * clampf(run / RISE, 0.0, 1.0) * clampf((TIME - run) / SINK, 0.0, 1.0)
+	_front = START + minf(run / _time, 1.0) * _reach
+	var amp := HEIGHT * clampf(run / RISE, 0.0, 1.0) * clampf((_time - run) / SINK, 0.0, 1.0)
 	_shape(amp)
 	if _rumble:
 		_rumble.global_position = _point(_front - LENGTH * 0.5)
 	_hit_cars(amp)
 	_shake_cameras(amp)
-	if run >= TIME:
+	if run >= _time:
 		queue_free()
 
 
@@ -121,8 +127,11 @@ func _slam() -> void:
 	_road = route as RoadPath
 	_len = _route.curve.get_baked_length()
 	_o0 = _route.curve.get_closest_offset(_route.to_local(origin))
-	var ahead := _route.to_global(_route.curve.sample_baked(fposmod(_o0 + 2.0, _len))) - _route.to_global(_route.curve.sample_baked(_o0))
-	_sign = 1.0 if ahead.dot(_dir) >= 0.0 else -1.0
+	# Always the race's way round (the route runs that way), never back
+	# toward you.
+	_sign = 1.0
+	_reach = maxf(_len * LAP_SHARE, 60.0)
+	_time = _reach / SPEED
 	# The hump: the road's own surface material, or a plain road colour.
 	_hump = MeshInstance3D.new()
 	_hump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -144,7 +153,10 @@ func _slam() -> void:
 	tree_exiting.connect(func():
 		if is_instance_valid(_rumble):
 			var r := _rumble
-			r.get_tree().create_timer(1.0).timeout.connect(r.queue_free))
+			if r.is_inside_tree():
+				r.get_tree().create_timer(1.0).timeout.connect(r.queue_free)
+			else:
+				r.queue_free())
 	for cam in get_tree().get_nodes_in_group("chase_camera"):
 		if (cam as Node3D).global_position.distance_to(origin) < 30.0 and cam.has_method("shake"):
 			cam.call("shake", 0.35)

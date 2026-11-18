@@ -124,6 +124,7 @@ var _split: SplitScreen
 
 
 func _ready() -> void:
+	ItemOdds.reset()   # (Nov 18: the item limits' clocks)
 	add_to_group("race_manager")
 	print("Overscale RC: %s, %s" % [track_name, RaceSetup.mode])
 	var music := get_node_or_null("/root/Music")
@@ -202,6 +203,8 @@ func _ready() -> void:
 			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)
 			(h.car as RCCar).item_revealed.connect((h.hud as RaceHUD).reveal_item)
 			(h.car as RCCar).item_count_changed.connect((h.hud as RaceHUD).set_item_count)
+			(h.car as RCCar).item2_changed.connect((h.hud as RaceHUD).set_item2)
+			(h.car as RCCar).item2_revealed.connect((h.hud as RaceHUD).reveal_item2)
 			(h.car as RCCar).coffee_splashed.connect(func(): (h.hud as RaceHUD).coffee_splotch(3.0))
 		(h.hud as RaceHUD).set_item("")
 
@@ -308,6 +311,10 @@ func _setup_split() -> void:
 			(h.car as RCCar).item_revealed.connect(ph.reveal_item)
 			(h.car as RCCar).item_count_changed.disconnect((h.hud as RaceHUD).set_item_count)
 			(h.car as RCCar).item_count_changed.connect(ph.set_item_count)
+			(h.car as RCCar).item2_changed.disconnect((h.hud as RaceHUD).set_item2)
+			(h.car as RCCar).item2_changed.connect(ph.set_item2)
+			(h.car as RCCar).item2_revealed.disconnect((h.hud as RaceHUD).reveal_item2)
+			(h.car as RCCar).item2_revealed.connect(ph.reveal_item2)
 		h.hud = ph
 		ph.set_track(track_name, laps, _best_lap)
 		ph.set_place_visible(_is_race)
@@ -1079,8 +1086,14 @@ func _start_countdown() -> void:
 	# (Nov 17, Rauel) The race drone shows the countdown on its tablet, in
 	# front of each player's car, instead of the big numbers.
 	_count_drones.clear()
-	for h in humans:
-		_count_drones.append(RaceDrone.start_countdown(h.car as RCCar))
+	if not humans.is_empty():
+		# (Rauel, Nov 18) One drone for everyone, over the middle of the road
+		# above the start line, in front of the pack.
+		var fl := _finish_line()
+		var line := fl.origin
+		if main_route:
+			line = main_route.to_global(main_route.curve.sample_baked(_offset_of(fl.origin)))
+		_count_drones.append(RaceDrone.start_countdown(humans[0].car as RCCar, line, -fl.basis.z))
 	_play("countdown")
 	_say("3")
 

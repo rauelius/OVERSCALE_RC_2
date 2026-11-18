@@ -11,6 +11,7 @@ var t := 0.0
 var top_y := 0.0
 var start_y := 0.0
 var hud: RaceHUD
+var grow_seen := false
 
 func _initialize() -> void:
 	OS.set_environment("INTRO", "0")
@@ -86,11 +87,19 @@ func _physics_process(delta: float) -> bool:
 			if bot.squashed or t > 0.5:
 				check(bot.squashed and bot.get_node("Body").scale.y < 0.1, "run over: squashed flat")
 				check(bot.combs <= 2, "it dropped 3 honeycombs (%d left)" % bot.combs)
+				car.global_position += car.global_basis.z * 8.0   # (drive off it)
+				car.speed = 0.0
 				t = 0.0
 				step = 3
 		3:
-			if bot.shrink_left <= 0.0 or t > 3.0:
-				check(not bot.squashed and is_equal_approx(bot.get_node("Body").scale.y, 1.0), "after 2.75 s it pops back to full size")
+			if t > 1.7 and t < 1.75:
+				check(not bot.squashed and bot.get_node("Body").scale.y < 0.4 and bot.shrink_left > 0.0, "flat ~1.5 s, then small again")
+			if bot.shrink_left > 0.0 and bot.shrink_left < 0.5 and not grow_seen:
+				grow_seen = true
+				check(bot.get_node("Body").scale.x > 0.5 and bot.get_node("Body").scale.x < 1.0, "growing back in steps (%.2f)" % bot.get_node("Body").scale.x)
+			if bot.shrink_left <= 0.0 or t > 6.0:
+				check(t > 2.0, "shrunk for about 5 s")
+				check(not bot.squashed and is_equal_approx(bot.get_node("Body").scale.y, 1.0), "then it's back to full size")
 				car.speed = 0.0
 				car.velocity = Vector3.ZERO
 				park(30.0)

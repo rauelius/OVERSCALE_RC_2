@@ -39,7 +39,8 @@ func _physics_process(_d: float) -> bool:
 		return false
 	var st: int = rm.get("state")
 	if st == RaceManager.State.COUNTDOWN:
-		if car.has_meta("race_drone") and is_instance_valid(car.get_meta("race_drone")):
+		# (Nov 18 evening) One shared countdown drone at the start line.
+		if not (rm.get("_count_drones") as Array).is_empty():
 
 			saw_count_drone = true
 			if f % 30 == 0:
@@ -115,7 +116,7 @@ func _physics_process(_d: float) -> bool:
 			check(not car.has_meta("race_drone"), "the lap drone left")
 			var rolled := {}
 			for i in 400:
-				rolled[Weapons.roll(3, 6)] = true
+				rolled[Weapons.roll(1, 6)] = true   # (Nov 18 evening odds: combs up front)
 			check(rolled.has("combs"), "the item boxes can give combs")
 			var got := 0
 			for c in get_nodes_in_group("cars"):

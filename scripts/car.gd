@@ -39,6 +39,9 @@ signal item_changed(item: String)
 signal item_used(item: String)
 ## (Nov 17) A new item has finished rolling in the slot and can be used.
 signal item_revealed(item: String)
+## (Rauel, Nov 18 evening) The second item slot (the small one).
+signal item2_changed(item: String)
+signal item2_revealed(item: String)
 ## (Nov 17, Rauel) Honeycombs held changed (0..MAX_COMBS).
 signal combs_changed(n: int)
 ## (Nov 17, Rauel) An air trick (Y in the air) finished: its name, how many
@@ -395,6 +398,12 @@ var item := ""
 ## can be used; the fire button stops the roll early (it doesn't fire).
 const ITEM_ROLL_TIME := 2.0
 var item_roll_left := 0.0
+## (Rauel, Nov 18 evening) Two item slots: `item` is the big (first) slot,
+## the one the fire button uses; `item2` the small one. A box fills the big
+## slot if it's empty, else the small one (replacing what's there). When the
+## big one is used up the small one moves up.
+var item2 := ""
+var item2_roll_left := 0.0
 ## (Nov 17, Rauel) Honeycombs: each held adds COMB_SPEED to the top speed
 ## (1%, up to 10 combs). Picked up on the track (Honeycomb) or 5 from an
 ## item box; 3 lost when the rescue drone fetches you, 3 knocked onto the
@@ -470,6 +479,11 @@ var frozen_left := 0.0
 ## (Nov 18) Wrenching It: the 2 s window (from the first throw), the gap
 ## between throws (about 8 a second at most).
 var wrench_left := 0.0
+## (Nov 18 evening) Golden Espresso Shot: unlimited espresso boosts for
+## gold_left seconds from the first use; a gold mug glows on the roof.
+var gold_left := 0.0
+var _gold_mug: Node3D
+const GOLD_TIME := 7.5
 var _wrench_gap := 0.0
 const WRENCH_TIME := 2.0
 const WRENCH_GAP := 0.125
@@ -482,6 +496,11 @@ var bee: Node = null
 ## full-size car: squashed flat and stopped until it grows back.
 var shrink_left := 0.0
 var squashed := false
+var _squash_left := 0.0
+## (Rauel, Nov 18 evening) Growing back comes in three little steps.
+const GROW_STEPS := [0.6, 0.4, 0.2]     # seconds left when each step pops
+const GROW_SCALES := [0.55, 0.78, 1.0]
+var _grow_step := 0
 var _full_shape: Shape3D
 var _full_shape_y := 0.0
 const SHRINK := 1.0 / 3.0
@@ -1063,7 +1082,7 @@ func respawn() -> void:
 		beam_left = 0.0
 		beam_ended.emit(true)
 	_gum_left = 0.0
-	if not gum_drops.is_empty() and item == "gum":
+	if not gum_drops.is_empty() and (item == "gum" or item == "gum1"):
 		set_item("")   # (a reset loses the trailing gum drops, item and all)
 	GumDrop.clear_trail(self)
 	is_drifting = false
@@ -2335,11 +2354,28 @@ func _update_weapons(delta: float) -> void:
 	coffee_left = maxf(coffee_left - delta, 0.0)
 	if shrink_left > 0.0:
 		shrink_left = maxf(shrink_left - delta, 0.0)
+		if squashed:
+			_squash_left -= delta
+			if _squash_left <= 0.0:
+				squashed = false   # (flat for ~1.5 s, then small again)
+				_set_small_scale()
 		if shrink_left <= 0.0:
 			_grow_back()
 		elif not squashed:
 			_check_squash()
+			while _grow_step < GROW_STEPS.size() and shrink_left <= float(GROW_STEPS[_grow_step]):
+				_grow_step += 1
+				_set_small_scale()
+				Weapons.play_at(get_parent(), global_position, "egg_pop", -2.0 + _grow_step * 2.0)
 	_wrench_gap = maxf(_wrench_gap - delta, 0.0)
+	if gold_left > 0.0:
+		gold_left = maxf(gold_left - delta, 0.0)
+		if _gold_mug:
+			_gold_mug.rotation.y += delta * 3.0
+		if gold_left <= 0.0:
+			_end_gold()
+			if item == "gold":
+				set_item("")   # (time's up)
 	if wrench_left > 0.0:
 		wrench_left = maxf(wrench_left - delta, 0.0)
 		if wrench_left <= 0.0 and item == "wrench":
@@ -2367,6 +2403,11 @@ func _update_weapons(delta: float) -> void:
 			_goo.visible = _gum_left > 0.0
 			var k := minf(_gum_left / 0.3, 1.0)
 			_goo.scale = Vector3(1.0, 0.6 + 0.4 * sin(_gum_left * 18.0) * k, 1.0) * maxf(k, 0.05)
+	if item2_roll_left > 0.0:
+		# (Nov 18) The small slot rolls on its own.
+		item2_roll_left = maxf(item2_roll_left - delta, 0.0)
+		if item2_roll_left <= 0.0:
+			item2_revealed.emit(item2)
 	if item_roll_left > 0.0:
 		# Still rolling: the fire button stops it on the item (bots wait).
 		item_roll_left = maxf(item_roll_left - delta, 0.0)
@@ -2397,10 +2438,57 @@ func set_item(new_item: String) -> void:
 		orbit.clear()   # (dumped, or replaced: the circling ones go)
 	if new_item != "wrench":
 		wrench_left = 0.0
+	if new_item != "gold" and gold_left > 0.0:
+		_end_gold()
+	if new_item == "" and item2 != "":
+		_promote()   # (the small slot's item moves up)
+		return
 	item = new_item
 	# (Nov 17) A new one rolls first (races; online copies just show it).
 	item_roll_left = ITEM_ROLL_TIME if new_item != "" and not net_puppet else 0.0
 	item_changed.emit(item)
+
+
+## (Nov 18) An item from a box: into the big slot if it's empty, else into
+## the small one (replacing what's there).
+func give_item(new_item: String) -> void:
+	if new_item == "":
+		return
+	if item == "":
+		set_item(new_item)
+	else:
+		set_item2(new_item)
+
+
+func set_item2(new_item: String) -> void:
+	item2 = new_item
+	item2_roll_left = ITEM_ROLL_TIME if new_item != "" and not net_puppet else 0.0
+	item2_changed.emit(item2)
+
+
+## Both slots emptied (Spotlight Shy, a reset).
+func clear_items() -> void:
+	item2 = ""
+	item2_roll_left = 0.0
+	item2_changed.emit("")
+	set_item("")
+
+
+## The small slot's item moves up into the big slot (still rolling if it
+## was; a circling three starts circling once it's revealed there).
+func _promote() -> void:
+	var it := item2
+	var left := item2_roll_left
+	item2 = ""
+	item2_roll_left = 0.0
+	item2_changed.emit("")
+	item = it
+	item_roll_left = left
+	item_changed.emit(item)
+	if left <= 0.0:
+		if OrbitItems.KINDS.has(item):
+			OrbitItems.deploy(self, item)
+		item_revealed.emit(item)
 
 
 ## Hit by a dart or a balloon. Returns false if a shield (or an ongoing
@@ -2441,7 +2529,7 @@ func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
 	GumDrop.release_trail(self)   # knocked loose: they stay on the road
 	if by_item:
 		lose_combs(3, true)
-	if item == "gum":
+	if item == "gum" or item == "gum1":
 		set_item("")
 	if orbit and is_instance_valid(orbit):
 		set_item("")   # (Nov 18: a spin-out loses the circling three)
@@ -2463,19 +2551,20 @@ func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
 ## (Nov 18) Spotlight Shy: shrink to 1/3 size and speed for `seconds`.
 ## Lose the item (and any circling three); knocked off a rail. Not the bee,
 ## Battery Surge or Track-Sus. Nothing else stops it. True if shrunk.
-func shrink_down(seconds := 2.75) -> bool:
+func shrink_down(seconds := 5.0) -> bool:
 	if bee != null or net_puppet or has_meta("finale_boss") or _surge_left > 0.0 or sus_left > 0.0:
 		return false
 	if shrink_left > 0.0:
 		shrink_left = maxf(shrink_left, seconds)
 		return true
-	set_item("")
+	clear_items()   # (both slots)
 	if is_grinding:
 		_end_grind(velocity * 0.5 + global_basis.y * 2.0)
 		bailed.emit()
 	is_hovering = false
 	shrink_left = seconds
 	squashed = false
+	_grow_step = 0
 	if _body:
 		_body.scale = Vector3.ONE * SHRINK
 	var col := get_node_or_null("Collision") as CollisionShape3D
@@ -2496,8 +2585,18 @@ func shrink_down(seconds := 2.75) -> bool:
 	return true
 
 
+## The body's size while small: 1/3, or the growth step reached.
+func _set_small_scale() -> void:
+	if _body == null or squashed:
+		return
+	var k := SHRINK if _grow_step == 0 else float(GROW_SCALES[_grow_step - 1])
+	_body.scale = Vector3.ONE * k
+
+
 func _grow_back() -> void:
 	squashed = false
+	_squash_left = 0.0
+	_grow_step = 0
 	if _body:
 		_body.scale = Vector3.ONE
 	var col := get_node_or_null("Collision") as CollisionShape3D
@@ -2518,6 +2617,7 @@ func _check_squash() -> void:
 		var rel := o.global_position - global_position
 		if Vector2(rel.x, rel.z).length() < o.model_length * 0.55 and absf(rel.y) < 1.5 and o.speed > 4.0:
 			squashed = true
+			_squash_left = 1.5
 			speed = 0.0
 			velocity = Vector3.ZERO
 			if _body:
@@ -2563,7 +2663,7 @@ func ice_up(seconds := 1.2) -> bool:
 		bailed.emit()
 	GumDrop.release_trail(self)
 	lose_combs(3, true)
-	if item == "gum" or (orbit and is_instance_valid(orbit)):
+	if item == "gum" or item == "gum1" or (orbit and is_instance_valid(orbit)):
 		set_item("")
 	is_hovering = false
 	is_drifting = false
@@ -2793,6 +2893,40 @@ func toss_up(up_speed: float) -> void:
 	var flat := Vector3(velocity.x, 0.0, velocity.z) * 0.4
 	var t := 2.0 * up_speed / maxf(gravity, 1.0)
 	fire_cannon(flat + Vector3.UP * up_speed, t, speed)
+
+
+## (Nov 18 evening) Golden Espresso Shot: the first use starts ~7.5 s;
+## every tap in that time is a full Espresso Shot (no limit).
+func golden_shot() -> bool:
+	if gold_left <= 0.0:
+		gold_left = GOLD_TIME
+		if _gold_mug == null:
+			_gold_mug = Weapons.mug_model(0.55)
+			var glow := StandardMaterial3D.new()
+			glow.albedo_color = Color(1.0, 0.8, 0.2)
+			glow.metallic = 1.0
+			glow.roughness = 0.2
+			glow.emission_enabled = true
+			glow.emission = Color(1.0, 0.75, 0.2)
+			glow.emission_energy_multiplier = 1.4
+			for mi in _gold_mug.find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).material_override = glow
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.8, 0.3)
+			l.light_energy = 1.2
+			l.omni_range = 4.0
+			_gold_mug.add_child(l)
+			add_child(_gold_mug)
+			_gold_mug.position = Vector3(0, 1.05, 0.1)
+	Weapons.espresso_shot(self)
+	return true
+
+
+func _end_gold() -> void:
+	gold_left = 0.0
+	if _gold_mug:
+		_gold_mug.queue_free()
+		_gold_mug = null
 
 
 ## (Nov 18) Wrenching It: throw one (the first starts the 2 s). False if too

@@ -96,6 +96,7 @@ func _grab() -> void:
 			target.set_item("")
 			if owner_car.item == "":
 				owner_car.set_item(it)
+				owner_car.item_roll_left = 0.0   # (no roll: you see it at once)
 				if OrbitItems.KINDS.has(it):
 					OrbitItems.deploy(owner_car, it)
 					while count > 0 and owner_car.orbit and owner_car.orbit._models.size() > count:
@@ -103,6 +104,12 @@ func _grab() -> void:
 						m.queue_free()
 					owner_car.item_count_changed.emit(owner_car.orbit._models.size() if owner_car.orbit else 0)
 				owner_car.item_revealed.emit(it)
+			elif owner_car.item2 == "":
+				# (Nov 18) Into the small slot (a circling three starts circling
+				# once it moves up).
+				owner_car.set_item2(it)
+				owner_car.item2_roll_left = 0.0
+				owner_car.item2_revealed.emit(it)
 			owner_car.item_used.emit("robe_steal")
 		else:
 			var n := mini(3, target.combs)

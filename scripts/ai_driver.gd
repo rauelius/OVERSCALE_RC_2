@@ -328,7 +328,7 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			ahead = fire
 			if not fire and (_item_hold > 12.0 * w or (_item_hold > 2.0 and _target_behind(18.0, 0.25, 3.0))):
 				fire = true   # drop it in front of whoever's on our tail
-		"gum":
+		"gum", "gum1":
 			if car.gum_drops.is_empty():
 				fire = true   # out they come: a defense straight away
 			elif _target_ahead(32.0, 0.15, 10.0):
@@ -407,6 +407,9 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 				back = true
 		"wrench":
 			fire = car.wrench_left > 0.0 or _target_ahead(30.0, 0.2) or _item_hold > 12.0 * w
+		"gold":
+			# (Nov 18) Golden Espresso Shot: start it on a straight, then keep tapping.
+			fire = car.gold_left > 0.0 or ((clear_straight or _item_hold > 10.0) and car.is_on_floor())
 		"espresso", "espresso3":
 			# Like Battery Surge: on a straight.
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
@@ -433,8 +436,10 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			input["aim_back"] = 1.0
 		if ahead:
 			input["aim_ahead"] = 1.0
-		if car.item == "gum" or OrbitItems.KINDS.has(car.item):
+		if car.item == "gum" or car.item == "gum1" or OrbitItems.KINDS.has(car.item):
 			_item_hold = 0.0   # (a pause before the next one)
+		elif car.item == "gold":
+			_item_hold = 0.1   # (a tap about every half second)
 		elif car.item == "wrench":
 			_item_hold = 0.45   # (a short release before the next throw)
 

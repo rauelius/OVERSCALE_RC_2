@@ -71,8 +71,8 @@ func _on_body_entered(body: Node) -> void:
 			_taken[car] = reuse_time
 			_grow = 0.0
 		return
-	if _taken.has(car) or car.item != "":
-		return
+	if _taken.has(car):
+		return   # (Nov 18: two slots; with both full a box replaces the 2nd)
 	if car.has_meta("finale_boss"):
 		return   # (Nov 10: Ernesto's Doctrine is a real car: no items)
 	_taken[car] = reuse_time
@@ -83,6 +83,6 @@ func _on_body_entered(body: Node) -> void:
 	if rm and rm.has_method("place_of"):
 		place = rm.place_of(car)
 		total = rm.racers.size()
-	car.set_item(Weapons.roll(place, total))
+	car.give_item(Weapons.roll(place, total, car))
 	if not car.bot:
 		Weapons.play_at(get_parent(), global_position, "item_pickup", -2.0)

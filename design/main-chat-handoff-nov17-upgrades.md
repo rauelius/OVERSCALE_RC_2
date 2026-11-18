@@ -87,3 +87,6 @@
   TEST NEEDED. Phase 5 weapons are all in; Rauel wants more changes before
   the six builds. Tests fixed on the way: air_trick_test (titan launcher
   flag, hop check), weapons_batch3_test (drone timing).
+- **QOL/HUD + two item slots + new odds built** (Rauel's list, Nov 18
+  evening; see gameplay-upgrades-nov17.md), Windows EA only, TEST NEEDED.
+  Equal odds are off: `Weapons.EQUAL_ODDS = false`, ItemOdds in use.

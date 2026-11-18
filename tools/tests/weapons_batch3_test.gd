@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> bool:
 				check(tossed, "tossed up in the air")
 				check(hump_h > 2.5, "the road rolls up into a hump (%.1f m tall incl. the road's slope)" % hump_h)
 				check(car._spin_left <= 0.0, "your own car keeps driving")
-				park(20.0)
+				park(45.0)
 				bot._spin_left = 0.0
 				bot.shield_left = 5.0
 				use("hammer")

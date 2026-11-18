@@ -40,11 +40,18 @@ var _item_hint: Label
 var _slot: TextureRect
 var _slot_icon: TextureRect
 var _slot_count: Label   # (Nov 18) how many of a circling item are left
+var _slot2: TextureRect
+var _slot2_icon: TextureRect
+var _roll2_left := 0.0
+var _roll2_item := ""
+var _roll2_tick := 0.0
+var _roll2_t := 0.0
+var _roll2_n := 0
 var _items_on := false
 var _roll_left := 0.0
 var _roll_item := ""
 var _roll_tick := 0.0
-const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot", "spring"]
+const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot", "spring", "gum1", "gold"]
 ## (Nov 17, Rauel) Honeycombs held, bottom-left above the portrait.
 var _combs_box: HBoxContainer
 var _combs_label: Label
@@ -54,7 +61,11 @@ var _split_timer := 0.0
 var _lap_box: Control
 ## (Nov 17, Rauel) The item slot sits top-left; the lap and time box just
 ## below it. Without items (time trials, other modes) the box moves up.
-const SLOT_SIZE := 112.0
+const SLOT_SIZE := 128.0
+## (Rauel, Nov 18 evening) Two item slots: the small second slot in the top-
+## left corner, the big first slot (the one you fire) to its right.
+const SLOT2_SIZE := 80.0
+const SLOT_X := 16.0 + SLOT2_SIZE + 10.0
 const LAP_BOX_Y := 20.0
 const LAP_BOX_Y_ITEMS := 196.0
 var _roll_snd: AudioStreamPlayer
@@ -94,8 +105,8 @@ func _ready() -> void:
 	_slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_slot.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_slot.offset_left = 16
-	_slot.offset_right = 16 + SLOT_SIZE
+	_slot.offset_left = SLOT_X
+	_slot.offset_right = SLOT_X + SLOT_SIZE
 	_slot.offset_top = 12
 	_slot.offset_bottom = 12 + SLOT_SIZE
 	_slot.pivot_offset = Vector2(SLOT_SIZE, SLOT_SIZE) * 0.5
@@ -105,11 +116,34 @@ func _ready() -> void:
 	_slot_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_slot_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_slot_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_slot_icon.offset_left = 18
-	_slot_icon.offset_top = 18
-	_slot_icon.offset_right = -18
-	_slot_icon.offset_bottom = -18
+	_slot_icon.offset_left = 20
+	_slot_icon.offset_top = 20
+	_slot_icon.offset_right = -20
+	_slot_icon.offset_bottom = -20
 	_slot.add_child(_slot_icon)
+	# The small second slot, in the corner.
+	_slot2 = TextureRect.new()
+	_slot2.texture = _slot.texture
+	_slot2.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slot2.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_slot2.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_slot2.offset_left = 16
+	_slot2.offset_right = 16 + SLOT2_SIZE
+	_slot2.offset_top = 12
+	_slot2.offset_bottom = 12 + SLOT2_SIZE
+	_slot2.pivot_offset = Vector2(SLOT2_SIZE, SLOT2_SIZE) * 0.5
+	_slot2.visible = false
+	_slot2.modulate = Color(1, 1, 1, 0.45)
+	add_child(_slot2)
+	_slot2_icon = TextureRect.new()
+	_slot2_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slot2_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_slot2_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_slot2_icon.offset_left = 13
+	_slot2_icon.offset_top = 13
+	_slot2_icon.offset_right = -13
+	_slot2_icon.offset_bottom = -13
+	_slot2.add_child(_slot2_icon)
 	_slot_count = _label(_slot, "", 30)
 	_slot_count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_slot_count.offset_left = -46
@@ -120,15 +154,15 @@ func _ready() -> void:
 	_slot_count.visible = false
 	_item = _label(self, "", 22)
 	_item.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_item.offset_left = 24 + SLOT_SIZE
-	_item.offset_right = 24 + SLOT_SIZE + 420
+	_item.offset_left = SLOT_X + 8 + SLOT_SIZE
+	_item.offset_right = SLOT_X + 8 + SLOT_SIZE + 420
 	_item.offset_top = 12 + SLOT_SIZE * 0.5 - 30
 	_item.offset_bottom = 12 + SLOT_SIZE * 0.5 - 2
 	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_item_hint = _label(self, "", 16)
 	_item_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_item_hint.offset_left = 24 + SLOT_SIZE
-	_item_hint.offset_right = 24 + SLOT_SIZE + 420
+	_item_hint.offset_left = SLOT_X + 8 + SLOT_SIZE
+	_item_hint.offset_right = SLOT_X + 8 + SLOT_SIZE + 420
 	_item_hint.offset_top = 12 + SLOT_SIZE * 0.5
 	_item_hint.offset_bottom = 12 + SLOT_SIZE * 0.5 + 22
 	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -307,6 +341,7 @@ func set_role(r: String) -> void:
 	_lap_box.visible = mine
 	_place.visible = _place.visible and mine
 	_slot.visible = _slot.visible and mine
+	_slot2.visible = _slot2.visible and mine
 	_item.visible = _item.visible and mine
 	_item_hint.visible = _item_hint.visible and mine
 	_split.visible = mine
@@ -494,6 +529,34 @@ func set_item(item: String) -> void:
 	_show_item(item)
 
 
+## (Nov 18) The small second slot: rolls like the big one, then shows it.
+func set_item2(item: String) -> void:
+	if item != "" and _items_on:
+		_roll2_item = item
+		_roll2_left = RCCar.ITEM_ROLL_TIME + 0.6
+		_roll2_t = 0.0
+		_roll2_tick = 0.0
+		_roll2_n = 0
+		return
+	_show_item2(item)
+
+
+func reveal_item2(item: String) -> void:
+	if _roll2_left > 0.0 and item == _roll2_item:
+		_show_item2(item)
+	elif _roll2_left <= 0.0:
+		_show_item2(item)
+
+
+func _show_item2(item: String) -> void:
+	_roll2_left = 0.0
+	_slot2.modulate = Color(1, 1, 1, 1.0 if item != "" else 0.45)
+	_slot2_icon.texture = _icon(item) if item != "" else null
+	if item != "":
+		_slot2.scale = Vector2(1.2, 1.2)
+		create_tween().tween_property(_slot2, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 ## The car's item has stopped rolling: land on it.
 func reveal_item(item: String) -> void:
 	if _roll_left > 0.0 and item == _roll_item:
@@ -563,8 +626,43 @@ func set_place_visible(on: bool) -> void:
 	# Items are a race thing: the slot shows in races only.
 	_items_on = on
 	_slot.visible = on
+	_slot2.visible = on
 	_combs_box.visible = on
-	_lap_box.position.y = LAP_BOX_Y_ITEMS if on else LAP_BOX_Y
+	_layout_race(on)
+
+
+## (Rauel, Nov 18 evening) In races: the lap ("LAP 1/3") sits just above the
+## boost meter, the times are gone (Time Trial keeps them, top-left), and
+## the place is big in the lower right, left of the minimap, its bottom
+## lined up with the map's.
+func _layout_race(on: bool) -> void:
+	_time_label.visible = not on
+	_total_label.visible = not on
+	_best_label.visible = not on
+	if on:
+		_lap_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		_lap_box.alignment = BoxContainer.ALIGNMENT_END
+		# (The boost meter sits beside the portrait, or in the corner without one.)
+		var meter_left := 318.0 if reaction and reaction.visible else 10.0
+		var meter_w := 420.0
+		var meter_h := meter_w * 230.0 / 724.0
+		_lap_box.offset_left = meter_left + meter_w - 280.0
+		_lap_box.offset_right = meter_left + meter_w - 20.0
+		_lap_box.offset_bottom = -6.0 - meter_h + 14.0
+		_lap_box.offset_top = _lap_box.offset_bottom - 60.0
+		_lap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_place.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		_place.add_theme_font_size_override("font_size", 96)
+		_place.add_theme_constant_override("outline_size", 18)
+		_place.offset_right = -284.0 - 18.0
+		_place.offset_left = _place.offset_right - 420.0
+		_place.offset_bottom = -18.0
+		_place.offset_top = -18.0 - 120.0
+		_place.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	else:
+		_lap_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_lap_box.position = Vector2(24, LAP_BOX_Y)
+		_lap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 
 ## Your position in a race, e.g. "3rd / 6".
@@ -671,10 +769,14 @@ func watch_player(car: RCCar) -> void:
 	if ReactionArt.index_of(car.driver_id) < 0:
 		reaction.visible = false
 		_place_combs_box()
+		if _items_on:
+			_layout_race(true)
 		return
 	reaction.watch(car)
 	reaction.visible = true
 	_place_combs_box()
+	if _items_on:
+		_layout_race(true)   # (the lap follows the boost meter)
 
 
 ## The honeycomb count sits just above the portrait (or in the corner).
@@ -836,6 +938,22 @@ func _process(delta: float) -> void:
 			_roll_snd.volume_db = 0.0
 			_roll_snd.play()
 			_roll_n += 1
+	if _roll2_left > 0.0:
+		_roll2_left -= delta
+		_roll2_tick -= delta
+		_roll2_t += delta
+		if _roll2_left <= 0.0:
+			_show_item2(_roll2_item)
+		elif _roll2_tick <= 0.0:
+			_roll2_tick = lerpf(0.06, 0.14, clampf(_roll2_t / RCCar.ITEM_ROLL_TIME, 0.0, 1.0))
+			_slot2.modulate = Color.WHITE
+			_slot2_icon.texture = _icon(ITEM_ICONS[(_roll2_n * 5 + randi() % 3) % ITEM_ICONS.size()])
+			_roll2_n += 1
+			if _roll_left <= 0.0:
+				_roll_snd.stream = _tick()
+				_roll_snd.pitch_scale = 1.15 + 0.1 * float(_roll2_n % 2)
+				_roll_snd.volume_db = -3.0
+				_roll_snd.play()
 	if _center_timer > 0.0:
 		_center_timer -= delta
 		if _center_timer <= 0.0:

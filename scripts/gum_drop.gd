@@ -41,11 +41,12 @@ var _t := 0.0
 static var _mats := {}
 
 
-## Three gum drops pop out behind `car` and trail it.
-static func deploy(car: RCCar) -> void:
+## Three gum drops (or `count`: the single Gumdrop, Nov 18) pop out behind
+## `car` and trail it.
+static func deploy(car: RCCar, count := COUNT) -> void:
 	clear_trail(car)
 	var world := car.get_parent()
-	for i in COUNT:
+	for i in count:
 		var d := GumDrop.new()
 		d.owner_car = car
 		d.slot = i
@@ -335,7 +336,7 @@ func _stick(car: RCCar) -> void:
 func _burst() -> void:
 	if is_instance_valid(owner_car):
 		owner_car.gum_drops.erase(self)
-		if state == TRAIL and owner_car.gum_drops.is_empty() and owner_car.item == "gum":
+		if state == TRAIL and owner_car.gum_drops.is_empty() and (owner_car.item == "gum" or owner_car.item == "gum1"):
 			owner_car.set_item("")
 	var puff := Weapons.puffs(color.lightened(0.3), 14, 0.5, 0.18)
 	get_parent().add_child(puff)

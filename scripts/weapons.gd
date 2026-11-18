@@ -37,12 +37,14 @@ extends RefCounted
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
 		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO", "combs": "HONEYCOMBS x5",
+		"gum1": "GUMDROP", "gold": "GOLDEN ESPRESSO SHOT",
 		"dart3": "TRIPLE FOAM DART", "top3": "TRIPLE TOP OF DOOM", "espresso": "ESPRESSO SHOT", "espresso3": "ESPRESSO SHOT x3",
 		"cold": "COLD SHOT", "coffee": "BLACK-COFFEE", "bomb": "DA BOMB", "wrench": "WRENCHING IT",
 		"hammer": "HAMMER OF TYRONE", "bee": "BEES KNEES", "robe": "OH ROB-E",
 		"spot": "SPOTLIGHT SHY", "spring": "SPRINGY"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
 		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95), "combs": Color(1.0, 0.78, 0.2),
+		"gum1": Color(1.0, 0.35, 0.55), "gold": Color(1.0, 0.8, 0.2),
 		"dart3": Color(1.0, 0.55, 0.15), "top3": Color(0.95, 0.2, 0.25), "espresso": Color(0.75, 0.5, 0.3), "espresso3": Color(0.75, 0.5, 0.3),
 		"cold": Color(0.7, 0.9, 1.0), "coffee": Color(0.35, 0.2, 0.1), "bomb": Color(0.85, 0.1, 0.2), "wrench": Color(0.8, 0.82, 0.86),
 		"hammer": Color(0.75, 0.5, 0.3), "bee": Color(1.0, 0.82, 0.15), "robe": Color(0.55, 0.85, 1.0),
@@ -52,13 +54,15 @@ const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
 ## (Nov 18, Rauel, for testing) Every item has the same chance, whatever
 ## your place. Set false to go back to the place-based odds below.
-const EQUAL_ODDS := true
+const EQUAL_ODDS := false   # (Rauel, Nov 18 evening: his odds table now, ItemOdds)
 const NEW_ITEMS := ["dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot", "spring"]
 
 
-static func roll(place: int, total: int) -> String:
+static func roll(place: int, total: int, car: RCCar = null) -> String:
 	if OS.has_environment("FORCE_ITEM"):   # (tests: FORCE_ITEM=slam,tornado)
 		return Array(OS.get_environment("FORCE_ITEM").split(",")).pick_random()
+	if not EQUAL_ODDS and not _online():
+		return ItemOdds.pick(place, total, car)   # (Nov 18 evening: by tier, gap and time)
 	var back := 0.0 if total <= 1 else float(place - 1) / float(total - 1)   # 0 = leader, 1 = last
 	var weights := {
 		"shield": lerpf(0.5, 0.08, back),
@@ -120,7 +124,7 @@ static func use(car: RCCar, aim := -1) -> void:
 	if item == "spring" and not car.is_on_floor():
 		return
 	var back := car.aiming_back()
-	if item == "balloon" or item == "gum" or item == "bomb":
+	if item == "balloon" or item == "gum" or item == "gum1" or item == "bomb":
 		back = not car.aiming_ahead()   # (these drop behind you unless you hold up)
 	if item == "coffee":
 		back = false   # (forward only)
@@ -142,10 +146,18 @@ static func use(car: RCCar, aim := -1) -> void:
 		if car.throw_wrench():
 			car.item_used.emit("wrench")
 		return
-	if item == "gum":
-		# First use: they pop out behind. Then one per use, until none are left.
+	if item == "gold":
+		# (Nov 18) Golden Espresso Shot: ~7.5 s of unlimited espresso boosts
+		# from the first use, one per tap (the item goes when the time's up:
+		# RCCar._update_weapons).
+		if car.golden_shot():
+			car.item_used.emit("gold")
+		return
+	if item == "gum" or item == "gum1":
+		# First use: they pop out behind (three; the single Gumdrop: one).
+		# Then one per use, until none are left.
 		if car.gum_drops.is_empty():
-			GumDrop.deploy(car)
+			GumDrop.deploy(car, 1 if item == "gum1" else GumDrop.COUNT)
 			car.item_used.emit("gum_out")
 			return
 		GumDrop.use_one(car, back)
@@ -520,7 +532,7 @@ static var _squish: AudioStreamWAV
 
 ## SPOTLIGHT SHY: a sky-wide white flash (every player's screen flashes and
 ## fades) with a huge light-switch click and hum, and every other racer,
-## anywhere, shrinks to 1/3 size and speed for 2.75 s (RCCar.shrink_down:
+## anywhere, shrinks to 1/3 size and speed for 5 s (RCCar.shrink_down:
 ## items lost, steer and drift only; the bee, Battery Surge and Track-Sus
 ## are safe; nothing else stops it).
 static func spotlight(car: RCCar) -> void:
@@ -528,7 +540,7 @@ static func spotlight(car: RCCar) -> void:
 	for c in cars(tree):
 		var o := c as RCCar
 		if o != car:
-			o.shrink_down(2.75)
+			o.shrink_down(5.0)
 	var rm := tree.get_first_node_in_group("race_manager")
 	if rm:
 		for h in rm.get("humans"):

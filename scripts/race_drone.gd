@@ -36,24 +36,41 @@ var _screen_mat: StandardMaterial3D
 var _big: Label3D
 var _small: Label3D
 var _flash := 0.0
+## The shared countdown drone at the start line (seen by every player).
+var _shared := false
+var _line := Vector3.INF
+var _line_fwd := Vector3.ZERO
+const LINE_UP := 6.0
 
 
 static func _layer_bit(c: RCCar) -> int:
 	return 1 << (10 + clampi(int(c.player_index), 0, 7))
 
 
-## The countdown drone for `car` (a human's): comes in and shows "3".
-static func start_countdown(c: RCCar) -> RaceDrone:
-	var d := _make(c, "count")
+## The countdown drone: one for everyone (Rauel, Nov 18), hovering over the
+## middle of the road above the start line, in front of the pack. `car` is
+## the first player's (for facing), `line` the spot on the start line and
+## `fwd` the race's direction there.
+static func start_countdown(c: RCCar, line := Vector3.INF, fwd := Vector3.ZERO) -> RaceDrone:
+	var d := RaceDrone.new()
+	d.car = c
+	d._mode = "count"
+	d._shared = true
+	if line != Vector3.INF:
+		d._line = line
+		d._line_fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.ZERO
+	c.get_parent().add_child(d)
 	d.show_number(3)
 	return d
 
 
-## After a lap: comes in with "laps done / laps".
+## After a lap: comes in with the lap you're starting (Rauel, Nov 18:
+## "LAP 2/3", then "FINAL LAP" with 3/3), matching the HUD.
 static func show_laps(c: RCCar, done: int, laps: int) -> RaceDrone:
 	var d := _make(c, "lap")
-	d._small.text = "FINAL LAP!" if done == laps - 1 else "LAPS DONE"
-	d._big.text = "%d/%d" % [done, laps]
+	var now := done + 1
+	d._small.text = "FINAL LAP!" if now == laps else "LAP"
+	d._big.text = "%d/%d" % [now, laps]
 	return d
 
 
@@ -72,14 +89,16 @@ static func _make(c: RCCar, mode: String) -> RaceDrone:
 func _ready() -> void:
 	top_level = true
 	_build()
-	# Its own render layer; the other players' cameras skip it.
-	var bit := _layer_bit(car)
-	for v in find_children("*", "VisualInstance3D", true, false):
-		(v as VisualInstance3D).layers = bit
-	for cam in get_tree().root.find_children("*", "Camera3D", true, false):
-		var t: Variant = cam.get("target")
-		if t is RCCar and t != car and (t as RCCar).is_in_group("human_cars"):
-			(cam as Camera3D).cull_mask &= ~bit
+	# Its own render layer; the other players' cameras skip it. (The shared
+	# countdown drone is seen by everyone.)
+	if not _shared:
+		var bit := _layer_bit(car)
+		for v in find_children("*", "VisualInstance3D", true, false):
+			(v as VisualInstance3D).layers = bit
+		for cam in get_tree().root.find_children("*", "Camera3D", true, false):
+			var t: Variant = cam.get("target")
+			if t is RCCar and t != car and (t as RCCar).is_in_group("human_cars"):
+				(cam as Camera3D).cull_mask &= ~bit
 	# In from above and ahead.
 	var spot := _spot()
 	_from = spot + Vector3.UP * 9.0 + _fwd() * 6.0
@@ -115,12 +134,18 @@ func go() -> void:
 
 
 func _fwd() -> Vector3:
+	if _shared and _line_fwd != Vector3.ZERO:
+		var lf := _line_fwd
+		lf.y = 0.0
+		return lf.normalized()
 	var f := -car.global_basis.z
 	f.y = 0.0
 	return f.normalized() if f.length() > 0.01 else Vector3.FORWARD
 
 
 func _spot() -> Vector3:
+	if _shared and _line != Vector3.INF:
+		return _line + Vector3.UP * LINE_UP
 	if _mode == "lap":
 		return car.global_position + _fwd() * AHEAD_LAP + Vector3.UP * UP_LAP
 	return car.global_position + _fwd() * AHEAD_START + Vector3.UP * UP
@@ -162,9 +187,12 @@ func _process(delta: float) -> void:
 	_face(delta)
 
 
-## Faces back toward the car (and its camera), leaning a little.
+## Faces back toward the car (and its camera), leaning a little. The shared
+## countdown drone faces back down the grid.
 func _face(delta: float) -> void:
 	var to := car.global_position + Vector3.UP * 0.8 - global_position
+	if _shared and _line_fwd != Vector3.ZERO:
+		to = -_line_fwd
 	to.y = 0.0
 	if to.length() < 0.1:
 		return

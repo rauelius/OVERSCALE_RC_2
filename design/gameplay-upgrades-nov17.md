@@ -230,3 +230,39 @@ Online races: test the new things later (offline first).
 - Twice as likely as old items. Stand-in icons drawn in code (bulb, coil).
   Test: `tools/tests/weapons_batch4_test.gd`.
 - All 14 new weapons are in. Rauel: more changes before the six builds.
+
+## QOL and HUD (Rauel's 40 answers, Nov 18 evening)
+- **Spotlight Shy:** 5 s; a squashed racer is flat ~1.5 s, then small again;
+  growing back comes in three little steps (0.55, 0.78, full).
+- **Hammer of Tyrone:** the road roll starts ~20 m ahead, only ever rolls
+  forward (the race's way round), at ~80 m/s for 17% of a lap. Racers it
+  rolls into: thrown + spin; anyone catching it from behind bumps over it.
+- **Countdown drone:** one for everyone, over the middle of the road above
+  the start line (same size as before), flies up and away at GO.
+- **Lap drone:** shows the lap you're starting ("LAP 2/3", then "FINAL LAP"
+  with 3/3), matching the HUD.
+- **HUD (races):** "LAP 1/3" just above the boost meter; the times box only
+  in Time Trial; the place big (96 px) in the lower right, left of the
+  minimap, bottoms lined up. The driver portrait stays.
+- **Two item slots (players and bots):** small 2nd slot in the top-left
+  corner, big 1st slot to its right. Fire uses the big one; when it's used
+  up the 2nd moves up (still rolling if it was; a circling three starts
+  circling then). A box: big slot if empty, else the small one (replacing
+  what's there). Circling threes in the big slot don't block boxes. The 2nd
+  slot rolls too. Dump drops the big one. Spotlight Shy empties both. Never
+  the same strong item in both slots. Rob-E's loot goes to a free slot.
+- **Item odds** (`scripts/item_odds.gd`; online keeps the older table):
+  tiers by share of the field (six racers: 1st, 2nd, 3rd, 4th, 5th-6th);
+  gap to 1st blends CLOSE (<=15 m), MID (120 m) and FAR (>=250 m) rows;
+  strong items (Drone, Track-Sus, Surge, Bees Knees, Spotlight, Rob-E,
+  Golden Espresso) only after 30 s; Triple Top, Cold Shot, Wrenching It
+  after 20 s; one Drone Attack at a time + 20 s between; one Spotlight per
+  25 s. "A or B" lines split evenly. Rauel gave every CLOSE row and the
+  5th-6th FAR row; the other rows are filled in following his rules and
+  are in the file for him to tweak. The unfinished plant and eight-item
+  entries are left out (their share re-spreads).
+- **New items:** GUMDROP (`gum1`, a single gum drop: trails you, then throw
+  it ahead or drop it behind) and GOLDEN ESPRESSO SHOT (`gold`: ~7.5 s of
+  unlimited espresso boosts from the first use, a glowing gold mug on the
+  roof). Stand-in icons drawn in code.
+- Test: `tools/tests/item_slots_test.gd`.
