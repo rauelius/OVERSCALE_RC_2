@@ -1,7 +1,7 @@
 class_name BeeRide
 extends Node3D
 ## (Nov 18, Rauel's Phase 5 batch 3) BEES KNEES: you become a giant bee
-## (Amelia's bee: only the model; the effects are racing's own), about 3x a
+## (Amelia's bee: only the model; the effects are racing's own), about 2x a
 ## car, and fly yourself down the track at car height for 6 s, about as fast
 ## as a Battery Surge. Autopilot along the route; the stick moves you a
 ## little side to side to aim at racers. Racers you hit spin out (3 combs; a
@@ -22,6 +22,7 @@ var _side := 0.0
 var _speed := 56.0
 var _bee: Node3D
 var _mask := 0
+var _lift := 1.0           # how high the bee's middle sits so its bottom clears the road
 var _buzz: AudioStreamPlayer3D
 static var _buzz_wav: AudioStreamWAV
 
@@ -54,9 +55,19 @@ func _begin() -> void:
 	(car.get_node("Body") as Node3D).visible = false
 	_bee = Node3D.new()
 	add_child(_bee)
-	var toy := SpecialModels.make("bee", car.model_length * 3.0)
+	var toy := SpecialModels.make("bee", car.model_length * 2.0)
 	if toy:
 		_bee.add_child(toy)
+		# (Nov 18, Rauel: it sank into the road.) Sit its bottom just above
+		# the road: measure the model.
+		var box := AABB()
+		var first := true
+		for mi in toy.find_children("*", "MeshInstance3D", true, false):
+			var a: AABB = Weapons._rel(mi as Node3D, _bee) * (mi as MeshInstance3D).get_aabb()
+			box = a if first else box.merge(a)
+			first = false
+		if not first:
+			_lift = -box.position.y + 0.25
 	else:
 		var s := MeshInstance3D.new()
 		var sm := SphereMesh.new()
@@ -64,6 +75,7 @@ func _begin() -> void:
 		s.mesh = sm
 		s.material_override = Weapons.lit(Color(1.0, 0.8, 0.1))
 		_bee.add_child(s)
+		_lift = sm.radius + 0.25
 	_buzz = AudioStreamPlayer3D.new()
 	_buzz.stream = _buzz_stream()
 	_buzz.bus = &"SFX"
@@ -127,10 +139,10 @@ func _place(delta: float) -> void:
 	car.global_transform = Transform3D(Basis.looking_at(t, Vector3.UP), p + Vector3.UP * 0.1)
 	car.velocity = t * _speed
 	car.speed = _speed
-	global_position = p + Vector3.UP * (car.model_length * 0.55)
+	global_position = p + Vector3.UP * _lift
 	global_basis = Basis.looking_at(t, Vector3.UP)
 	# Bob and wobble a little.
-	_bee.position.y = sin(_t * 9.0) * 0.15
+	_bee.position.y = 0.15 + sin(_t * 9.0) * 0.15   # (bobbing, never below the road)
 	_bee.rotation.z = sin(_t * 5.0) * 0.08 - _side * 0.0
 
 
