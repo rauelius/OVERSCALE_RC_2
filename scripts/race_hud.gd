@@ -44,7 +44,7 @@ var _items_on := false
 var _roll_left := 0.0
 var _roll_item := ""
 var _roll_tick := 0.0
-const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3"]
+const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench"]
 ## (Nov 17, Rauel) Honeycombs held, bottom-left above the portrait.
 var _combs_box: HBoxContainer
 var _combs_label: Label
@@ -375,6 +375,84 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 ## The item you're holding ("" empties the slot). A new one spins through
 ## the icons first, like a slot machine: (Nov 17, Rauel) until the car says
 ## it's ready (RCCar.ITEM_ROLL_TIME, or the fire button stops it early).
+## (Nov 18) Black-Coffee in the face: a dark see-through coffee splotch over
+## this player's view for `seconds`, fading out.
+var _coffee: TextureRect
+static var _coffee_tex: ImageTexture
+
+
+func coffee_splotch(seconds := 3.0) -> void:
+	if _coffee == null:
+		_coffee = TextureRect.new()
+		_coffee.texture = _splotch_texture()
+		_coffee.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_coffee.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_coffee.stretch_mode = TextureRect.STRETCH_SCALE
+		_coffee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_coffee.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		add_child(_coffee)
+		move_child(_coffee, 0)
+	_coffee.visible = true
+	_coffee.modulate.a = 1.0
+	_coffee.flip_h = randf() < 0.5
+	var tw := _coffee.create_tween()
+	tw.tween_interval(seconds * 0.35)
+	tw.tween_property(_coffee, "modulate:a", 0.0, seconds * 0.65)
+	tw.tween_callback(func(): _coffee.visible = false)
+
+
+## Dark coffee blobs and drips, made in code (a stand-in until the art).
+static func _splotch_texture() -> ImageTexture:
+	if _coffee_tex:
+		return _coffee_tex
+	var w := 320
+	var h := 180
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	var blobs: Array = []
+	for i in 11:
+		blobs.append([Vector2(rng.randf_range(40, w - 40), rng.randf_range(27, h - 47)), rng.randf_range(19, 57)])
+	for i in 26:
+		var b: Array = blobs[rng.randi() % blobs.size()]
+		var a := rng.randf() * TAU
+		blobs.append([(b[0] as Vector2) + Vector2(cos(a), sin(a)) * float(b[1]) * rng.randf_range(0.7, 1.2), rng.randf_range(5, 16)])
+	var drips: Array = []
+	for i in 9:
+		var b: Array = blobs[rng.randi() % 11]
+		drips.append([(b[0] as Vector2).x + rng.randf_range(-20, 20), (b[0] as Vector2).y, rng.randf_range(27, 80), rng.randf_range(3, 6)])
+	# A field: each blob adds within its own box (fast enough at load).
+	var field := PackedFloat32Array()
+	field.resize(w * h)
+	for bb in blobs:
+		var c: Vector2 = bb[0]
+		var r: float = bb[1]
+		for y in range(maxi(0, int(c.y - r)), mini(h, int(c.y + r) + 1)):
+			for x in range(maxi(0, int(c.x - r)), mini(w, int(c.x + r) + 1)):
+				var d := Vector2(x, y).distance_to(c) / r
+				if d < 1.0:
+					field[y * w + x] += 1.0 - d * d
+	for d in drips:
+		for y in range(int(d[1]), mini(h, int(float(d[1]) + float(d[2])))):
+			for x in range(maxi(0, int(float(d[0]) - float(d[3]))), mini(w, int(float(d[0]) + float(d[3])))):
+				field[y * w + x] += 1.0
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.03
+	for y in h:
+		for x in w:
+			var f := field[y * w + x]
+			if f < 0.15:
+				continue
+			var edge := f + noise.get_noise_2d(x, y) * 0.35
+			if edge > 0.5:
+				var shade := 0.85 + noise.get_noise_2d(x * 3.0, y * 3.0) * 0.15
+				img.set_pixel(x, y, Color(0.13 * shade, 0.07 * shade, 0.03 * shade, 0.82))
+			elif edge > 0.42:
+				img.set_pixel(x, y, Color(0.22, 0.12, 0.05, 0.5))
+	_coffee_tex = ImageTexture.create_from_image(img)
+	return _coffee_tex
+
+
 ## (Nov 18) How many of the circling three are left (0 hides it).
 func set_item_count(n: int) -> void:
 	_slot_count.text = str(n)

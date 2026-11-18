@@ -37,16 +37,19 @@ extends RefCounted
 
 const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIELD",
 		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO", "combs": "HONEYCOMBS x5",
-		"dart3": "TRIPLE FOAM DART", "top3": "TRIPLE TOP OF DOOM", "espresso": "ESPRESSO SHOT", "espresso3": "ESPRESSO SHOT x3"}
+		"dart3": "TRIPLE FOAM DART", "top3": "TRIPLE TOP OF DOOM", "espresso": "ESPRESSO SHOT", "espresso3": "ESPRESSO SHOT x3",
+		"cold": "COLD SHOT", "coffee": "BLACK-COFFEE", "bomb": "DA BOMB", "wrench": "WRENCHING IT"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
 		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95), "combs": Color(1.0, 0.78, 0.2),
-		"dart3": Color(1.0, 0.55, 0.15), "top3": Color(0.95, 0.2, 0.25), "espresso": Color(0.75, 0.5, 0.3), "espresso3": Color(0.75, 0.5, 0.3)}
+		"dart3": Color(1.0, 0.55, 0.15), "top3": Color(0.95, 0.2, 0.25), "espresso": Color(0.75, 0.5, 0.3), "espresso3": Color(0.75, 0.5, 0.3),
+		"cold": Color(0.7, 0.9, 1.0), "coffee": Color(0.35, 0.2, 0.1), "bomb": Color(0.85, 0.1, 0.2), "wrench": Color(0.8, 0.82, 0.86)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
 ## (Nov 18, Rauel, for testing) Every item has the same chance, whatever
 ## your place. Set false to go back to the place-based odds below.
 const EQUAL_ODDS := true
+const NEW_ITEMS := ["dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench"]
 
 
 static func roll(place: int, total: int) -> String:
@@ -76,9 +79,13 @@ static func roll(place: int, total: int) -> String:
 		weights["top3"] = 0.0 if back < 0.3 else lerpf(0.0, 0.1, back)            # rare, back of the pack
 		weights["espresso"] = lerpf(0.0, 0.16, back)                               # like Battery Surge
 		weights["espresso3"] = lerpf(0.0, 0.16, back)
+		# (Nov 18) Phase 5 batch 2.
+		for k in ["cold", "coffee", "bomb", "wrench"]:
+			weights[k] = 0.12
 	if EQUAL_ODDS:
+		# (Rauel, Nov 18) The new Phase 5 items twice as likely as the others.
 		for k in weights:
-			weights[k] = 1.0
+			weights[k] = 2.0 if NEW_ITEMS.has(k) else 1.0
 	var sum := 0.0
 	for k in weights:
 		sum += weights[k]
@@ -107,8 +114,10 @@ static func use(car: RCCar, aim := -1) -> void:
 	if item == "":
 		return
 	var back := car.aiming_back()
-	if item == "balloon" or item == "gum":
+	if item == "balloon" or item == "gum" or item == "bomb":
 		back = not car.aiming_ahead()   # (these drop behind you unless you hold up)
+	if item == "coffee":
+		back = false   # (forward only)
 	if aim >= 0:
 		back = aim == 1
 	elif not car.net_puppet:
@@ -120,6 +129,12 @@ static func use(car: RCCar, aim := -1) -> void:
 			car.item_used.emit(item + ("_back" if back else ""))
 		else:
 			car.set_item("")
+		return
+	if item == "wrench":
+		# (Nov 18) Wrenching It: 2 s from the first throw, one per tap (the
+		# item goes when the time's up: RCCar._update_weapons).
+		if car.throw_wrench():
+			car.item_used.emit("wrench")
 		return
 	if item == "gum":
 		# First use: they pop out behind. Then one per use, until none are left.
@@ -141,6 +156,20 @@ static func use(car: RCCar, aim := -1) -> void:
 			world.add_child(dart)
 			dart.launch(car, back)
 			play_at(world, car.global_position, "dart_fire", -2.0)
+		"cold":
+			var snow := ColdShot.new()
+			world.add_child(snow)
+			snow.launch(car, back)
+			play_at(world, car.global_position, "dart_fire", -2.0)
+		"coffee":
+			var blob := CoffeeBlob.new()
+			world.add_child(blob)
+			blob.launch(car, false)
+			play_at(world, car.global_position, "balloon_throw", -2.0)
+		"bomb":
+			var bomb := DaBomb.new()
+			world.add_child(bomb)
+			bomb.launch(car, not back)
 		"balloon":
 			var balloon := WaterBalloon.new()
 			world.add_child(balloon)
@@ -210,6 +239,24 @@ static func clear_view(a: RCCar, b: RCCar) -> bool:
 
 
 ## Every car in the scene (player and AI).
+## (Nov 18) The racer ahead of `from` (Black-Coffee homes in on it): the
+## nearest car in front, within `reach` metres.
+static func racer_ahead(from: RCCar, reach: float) -> RCCar:
+	var best: RCCar = null
+	var bd := reach
+	var fwd := -from.global_basis.z
+	for c in cars(from.get_tree()):
+		var o := c as RCCar
+		if o == from:
+			continue
+		var rel := o.global_position - from.global_position
+		var d := rel.length()
+		if d < bd and rel.normalized().dot(fwd) > 0.35:
+			bd = d
+			best = o
+	return best
+
+
 static func cars(tree: SceneTree) -> Array[Node]:
 	return tree.get_nodes_in_group("cars")
 

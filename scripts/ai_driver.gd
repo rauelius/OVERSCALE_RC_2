@@ -143,6 +143,10 @@ func _physics_process(delta: float) -> void:
 	var steer := clampf(ang * 2.6 + _whiskers(speed), -1.0, 1.0)
 	if not car.is_on_floor():
 		steer *= 0.5   # gentle in the air: a hard turn mid-jump lands you off the road
+	if car.coffee_left > 0.0:
+		# (Nov 18) Black-Coffee in the face: steering worse (late and wobbly).
+		var k := clampf(car.coffee_left / 1.0, 0.0, 1.0)
+		steer = clampf(steer * lerpf(1.0, 0.45, k) + sin(car.coffee_left * 7.0) * 0.55 * k, -1.0, 1.0)
 	if steer > 0.0:
 		input["steer_left"] = steer
 	else:
@@ -374,6 +378,30 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			if not fire and _item_hold > 2.0 and _target_behind(25.0, 0.3, 3.0):
 				fire = true
 				back = true
+		# (Nov 18, batch 2) Like the dart: at someone ahead; the bomb when
+		# someone's close behind (or lobbed at someone just ahead).
+		"cold":
+			if _target_ahead(70.0, 0.15):
+				fire = true
+			elif _item_hold > 1.5 and _target_behind(30.0, 0.15):
+				fire = true
+				back = true
+			elif _item_hold > 15.0 * w:
+				fire = true
+		"coffee":
+			fire = (_item_hold > 1.0 and Weapons.racer_ahead(car, 120.0) != null) or _item_hold > 15.0 * w
+		"bomb":
+			if _target_behind(18.0, 0.3, 4.0):
+				fire = true
+				back = true
+			elif _target_ahead(26.0, 0.3, 4.0):
+				fire = true
+				ahead = true   # (lobbed ahead)
+			elif _item_hold > 18.0 * w:
+				fire = true
+				back = true
+		"wrench":
+			fire = car.wrench_left > 0.0 or _target_ahead(30.0, 0.2) or _item_hold > 12.0 * w
 		"espresso", "espresso3":
 			# Like Battery Surge: on a straight.
 			fire = (clear_straight or _item_hold > 14.0) and car.is_on_floor() and not car.is_grinding
@@ -388,6 +416,8 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			input["aim_ahead"] = 1.0
 		if car.item == "gum" or OrbitItems.KINDS.has(car.item):
 			_item_hold = 0.0   # (a pause before the next one)
+		elif car.item == "wrench":
+			_item_hold = 0.45   # (a short release before the next throw)
 
 
 func _target_behind(reach: float, cone: float, near := 4.0) -> bool:

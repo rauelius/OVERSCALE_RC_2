@@ -130,3 +130,36 @@ Online races: test the new things later (offline first).
 - Code: `scripts/orbit_items.gd`, `Weapons.espresso_shot`, `RCCar.espresso`,
   `RCCar.orbit`, `item_count_changed`, `TopOfDoom.build_model`. Test:
   `tools/tests/weapons_batch1_test.gd`.
+
+## Item odds for testing (Rauel, Nov 18)
+- Every item the same chance, whatever your place (`Weapons.EQUAL_ODDS`);
+  the new Phase 5 items (batch 1 and 2) twice as likely (`NEW_ITEMS`). The
+  place-based table stays in the code for later.
+
+## Phase 5, batch 2 (Rauel's 40 answers, Nov 18)
+- **COLD SHOT** (`cold`): a snowball (sphere, snow noise texture) flying
+  like the Foam Dart, forward or back; shields, gum drops and guarding rings
+  stop it. A hit: frozen in an ice cube 1.2 s, sliding on with no control,
+  3 honeycombs dropped; then the ice shatters (pieces + glass crack).
+  `RCCar.ice_up`, `scripts/cold_shot.gd`.
+- **BLACK-COFFEE** (`coffee`): a blob of black coffee, forward only, homes
+  in on the racer ahead; nothing stops it. A hit: a short wobble (no
+  spin-out, no combs lost) and a dark see-through splotch over that
+  player's screen for 3 s, fading (`RaceHUD.coffee_splotch`); a bot steers
+  worse for 3 s. `RCCar.coffee_hit`, `scripts/coffee_blob.gd`.
+- **DA BOMB** (`bomb`): only the model of Tabitha's Black Heart (none of
+  Battlesville's effects). Dropped behind, or lobbed about 20 m ahead with
+  the stick forward. Blinks red over a red ring showing its 15 m reach for
+  0.75 s, then a big orange fireball, smoke and a boom (camera shake if
+  near). Everyone within 15 m but you spins out (3 combs); nothing stops
+  it. `scripts/da_bomb.gd`.
+- **WRENCHING IT** (`wrench`): 2 s from the first throw; each tap throws a
+  chrome wrench (made in code), up to about 8 a second, in an arc about
+  25 m ahead with a small random spray. A hit is like a dart hit; shields,
+  gum drops and rings don't stop them. `RCCar.throw_wrench`,
+  `scripts/wrench_toss.gd`.
+- AI: like the dart (Cold Shot / Coffee / Wrench at someone ahead; the bomb
+  when someone's close behind, or lobbed at someone just ahead).
+- Races only, offline only for now, Demo too. Stand-in icons (snowball,
+  coffee splash, the heart, the wrench). Test:
+  `tools/tests/weapons_batch2_test.gd`.

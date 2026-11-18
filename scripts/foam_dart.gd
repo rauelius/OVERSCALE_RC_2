@@ -9,6 +9,11 @@ extends Node3D
 @export var hit_radius := 1.8
 @export var bounces := 7
 var _bounced := 0
+## (Nov 18) Subclasses: stopped by gum drops / guarding rings? A car to home
+## in on (flat, along the road)?
+var blockable := true
+var homing: RCCar = null
+var turn_rate := 3.5
 
 var _owner_car: RCCar
 var _dir := Vector3.FORWARD
@@ -59,6 +64,11 @@ func _physics_process(delta: float) -> void:
 		_pop()
 		return
 	var space := get_world_3d().direct_space_state
+	if homing and is_instance_valid(homing):
+		var to := homing.global_position + homing.global_basis.y * 0.5 - global_position
+		to = (to - _up * to.dot(_up))
+		if to.length() > 0.5:
+			_dir = _dir.slerp(to.normalized(), clampf(turn_rate * delta, 0.0, 1.0)).normalized()
 	var step := _dir * speed * delta
 	var exclude: Array[RID] = []
 	for c in Weapons.cars(get_tree()):
@@ -96,8 +106,8 @@ func _physics_process(delta: float) -> void:
 		global_position = (floor_hit.position as Vector3) + _up * 0.7
 	_face()
 	# A gum drop in the way stops it.
-	if GumDrop.block(get_tree(), global_position, 0.6, _owner_car) \
-			or OrbitItems.block(get_tree(), global_position, 0.6, _owner_car):   # (Nov 18: a guarding ring)
+	if blockable and (GumDrop.block(get_tree(), global_position, 0.6, _owner_car)
+			or OrbitItems.block(get_tree(), global_position, 0.6, _owner_car)):   # (Nov 18: a guarding ring)
 		_pop()
 		return
 	# Hit a car?
@@ -106,10 +116,15 @@ func _physics_process(delta: float) -> void:
 		if car == _owner_car and _age < 0.4:
 			continue
 		if (car.global_position + car.global_basis.y * 0.5).distance_to(global_position) < hit_radius:
-			if car.take_hit(-1.0, true) and is_instance_valid(_owner_car):
+			if _strike(car) and is_instance_valid(_owner_car):
 				_owner_car.scored_hit.emit()
 			_pop()
 			return
+
+
+## What a hit does (subclasses: freeze, coffee). True if it landed.
+func _strike(car: RCCar) -> bool:
+	return car.take_hit(-1.0, true)
 
 
 func _pop() -> void:

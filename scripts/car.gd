@@ -463,6 +463,19 @@ func lose_combs(n: int, drop: bool) -> void:
 ## Seconds of shield left (0 = none).
 var shield_left := 0.0
 var _spin_left := 0.0
+## (Nov 18, Phase 5 batch 2) Cold Shot: frozen in an ice cube, sliding on
+## with no control. Black-Coffee: the screen splotch (HUD) / a bot's worse
+## steering, for coffee_left seconds.
+var frozen_left := 0.0
+## (Nov 18) Wrenching It: the 2 s window (from the first throw), the gap
+## between throws (about 8 a second at most).
+var wrench_left := 0.0
+var _wrench_gap := 0.0
+const WRENCH_TIME := 2.0
+const WRENCH_GAP := 0.125
+var coffee_left := 0.0
+var _ice: MeshInstance3D
+signal coffee_splashed
 var _spin_angle := 0.0
 var _slip_left := 0.0
 var _slip_seen := false   # for tests: has this car ever slipped
@@ -842,8 +855,8 @@ func _physics_process(delta: float) -> void:
 		# pedal, down an extra brake.
 		throttle = maxf(_strength("accelerate"), _strength("pitch_down")) - maxf(_strength("brake"), _strength("pitch_up"))
 	var steer := _axis("steer_right", "steer_left")
-	if _spin_left > 0.0:
-		throttle = 0.0   # spinning out: no control for a moment
+	if _spin_left > 0.0 or frozen_left > 0.0:
+		throttle = 0.0   # spinning out (or frozen): no control for a moment
 		steer = 0.0
 		is_drifting = false
 	var on_floor := is_on_floor()
@@ -1022,6 +1035,8 @@ func respawn() -> void:
 	_spin_left = 0.0
 	_slip_left = 0.0
 	_surge_left = 0.0
+	if frozen_left > 0.0:
+		frozen_left = 0.001   # (thaws on the next tick)
 	if sus_left > 0.0:
 		sus_left = 0.001   # ends on the next tick
 	external_velocity = Vector3.ZERO
@@ -1515,6 +1530,12 @@ func _update_drift(steer: float, on_floor: bool, delta: float) -> void:
 
 
 func _update_speed(throttle: float, on_floor: bool, delta: float) -> void:
+	if frozen_left > 0.0:
+		# In an ice cube: sliding on, slowly losing speed.
+		is_boosting = false
+		_pad_boost_left = 0.0
+		speed = move_toward(speed, 0.0, 4.0 * delta)
+		return
 	if _spin_left > 0.0:
 		is_boosting = false
 		_pad_boost_left = 0.0
@@ -1710,6 +1731,8 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 			current_grip = maxf(current_grip, grip * 3.0)   # Track-Sus: on rails
 		if _slip_left > 0.0:
 			current_grip *= 0.12   # in a puddle: barely any grip
+		if frozen_left > 0.0:
+			current_grip *= 0.04   # an ice cube slides
 		# Just landed: let grip build up instead of snapping to the nose.
 		current_grip *= lerpf(landing_grip, 1.0, clampf(_since_land / maxf(landing_soften_time, 0.001), 0.0, 1.0))
 		# Blend the actual motion toward where the car is pointing.
@@ -1760,7 +1783,7 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 
 
 func _update_jump(on_floor: bool) -> void:
-	if _spin_left > 0.0:
+	if _spin_left > 0.0 or frozen_left > 0.0:
 		return
 	var up := global_basis.y
 	var away_speed := velocity.dot(up)
@@ -2277,6 +2300,16 @@ func _update_weapons(delta: float) -> void:
 		_update_sus(delta)
 	_spin_left = maxf(_spin_left - delta, 0.0)
 	_slip_left = maxf(_slip_left - delta, 0.0)
+	coffee_left = maxf(coffee_left - delta, 0.0)
+	_wrench_gap = maxf(_wrench_gap - delta, 0.0)
+	if wrench_left > 0.0:
+		wrench_left = maxf(wrench_left - delta, 0.0)
+		if wrench_left <= 0.0 and item == "wrench":
+			set_item("")   # (time's up)
+	if frozen_left > 0.0:
+		frozen_left = maxf(frozen_left - delta, 0.0)
+		if frozen_left <= 0.0:
+			_thaw()
 	if shield_left > 0.0:
 		shield_left -= delta
 		if shield_left <= 0.0:
@@ -2324,6 +2357,8 @@ func _update_weapons(delta: float) -> void:
 func set_item(new_item: String) -> void:
 	if orbit and is_instance_valid(orbit) and new_item != orbit.kind:
 		orbit.clear()   # (dumped, or replaced: the circling ones go)
+	if new_item != "wrench":
+		wrench_left = 0.0
 	item = new_item
 	# (Nov 17) A new one rolls first (races; online copies just show it).
 	item_roll_left = ITEM_ROLL_TIME if new_item != "" and not net_puppet else 0.0
@@ -2341,21 +2376,25 @@ func in_cannon_flight() -> bool:
 ## something stopped it (a shield, a surge, already spinning).
 ## `by_item` (Nov 17): a weapon hit, which also knocks 3 honeycombs loose
 ## (track hazards don't).
-func take_hit(seconds := -1.0, by_item := false) -> bool:
+## `force` (Nov 18: Da Bomb, the wrenches): shields, Battery Surge and
+## Track-Sus don't stop it.
+func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
 	if net_puppet:
 		return false   # (online: the computer driving it decides)
 	if has_meta("finale_boss"):
 		return false   # (Nov 10, Rauel: Ernesto's real car shrugs off the toys' weapons)
 	if in_cannon_flight() or beam_left > 0.0:
 		return false
-	if shield_left > 0.0:
+	if shield_left > 0.0 and not force:
 		_drop_shield()
 		Weapons.play_at(get_parent(), global_position, "shield_pop", 0.0)
 		return false
 	if _spin_left > 0.0:
 		return false
-	if _surge_left > 0.0 or sus_left > 0.0:
+	if (_surge_left > 0.0 or sus_left > 0.0) and not force:
 		return false   # nothing stops a Battery Surge or Track-Sus
+	if frozen_left > 0.0:
+		frozen_left = 0.001   # (a hit breaks the ice)
 	if is_grinding:
 		_end_grind(velocity * 0.5 + global_basis.y * 3.0)   # knocked off the rail
 		bailed.emit()
@@ -2378,6 +2417,85 @@ func take_hit(seconds := -1.0, by_item := false) -> bool:
 	Weapons.play_at(get_parent(), global_position, "spin_out", 0.0)
 	if not bot:
 		DriverVoice.say(driver_id, "hit")   # (Nov 6: the players' drivers)
+	return true
+
+
+## (Nov 18) Hit by a Cold Shot: frozen in an ice cube for `seconds`, sliding
+## on with no control, then it shatters. Drops 3 honeycombs. Stopped like a
+## dart hit (shield, Surge, Track-Sus). True if it froze us.
+func ice_up(seconds := 1.2) -> bool:
+	if net_puppet or has_meta("finale_boss") or in_cannon_flight() or beam_left > 0.0:
+		return false
+	if shield_left > 0.0:
+		_drop_shield()
+		Weapons.play_at(get_parent(), global_position, "shield_pop", 0.0)
+		return false
+	if _spin_left > 0.0 or frozen_left > 0.0 or _surge_left > 0.0 or sus_left > 0.0:
+		return false
+	if is_grinding:
+		_end_grind(velocity * 0.5 + global_basis.y * 3.0)
+		bailed.emit()
+	GumDrop.release_trail(self)
+	lose_combs(3, true)
+	if item == "gum" or (orbit and is_instance_valid(orbit)):
+		set_item("")
+	is_hovering = false
+	is_drifting = false
+	is_boosting = false
+	frozen_left = seconds
+	if _ice == null:
+		_ice = MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(model_length * 0.8, 1.15, model_length * 1.12)
+		_ice.mesh = box
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.7, 0.9, 1.0, 0.55)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.metallic_specular = 1.0
+		m.roughness = 0.08
+		m.emission_enabled = true
+		m.emission = Color(0.35, 0.6, 0.9)
+		m.emission_energy_multiplier = 0.6
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_ice.material_override = m
+		_ice.position = Vector3(0, 0.55, 0)
+		add_child(_ice)
+	_ice.visible = true
+	hit_taken.emit()
+	Weapons.play_at(get_parent(), global_position, "glass_crack", -2.0)
+	if not bot:
+		DriverVoice.say(driver_id, "hit")
+	return true
+
+
+func _thaw() -> void:
+	if _ice == null or not _ice.visible:
+		return
+	_ice.visible = false
+	# Shatter: ice chunks fly off, and a crack.
+	var p := Weapons.puffs(Color(0.8, 0.95, 1.0, 0.9), 40, 0.8, 0.22)
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.spread = 180.0
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 7.0
+	p.gravity = Vector3(0, -14, 0)
+	get_parent().add_child(p)
+	p.global_position = global_position + global_basis.y * 0.6
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	Weapons.play_at(get_parent(), global_position, "glass_shatter", -2.0)
+
+
+## (Nov 18) Hit by a Black-Coffee: a short wobble, and for 3 s the screen
+## splotch (people) or worse steering (bots). Nothing stops it.
+func coffee_hit(seconds := 3.0) -> bool:
+	if net_puppet or has_meta("finale_boss") or in_cannon_flight() or beam_left > 0.0:
+		return false
+	coffee_left = seconds
+	_slip_left = maxf(_slip_left, 0.45)   # the wobble
+	coffee_splashed.emit()
+	Weapons.play_at(get_parent(), global_position, "splash", 0.0)
 	return true
 
 
@@ -2535,6 +2653,21 @@ func charged_start() -> void:
 	Weapons.play_at(get_parent(), global_position, "boost_start", 0.0)
 	if _fx:
 		_fx.launch_flames(1.6)
+
+
+## (Nov 18) Wrenching It: throw one (the first starts the 2 s). False if too
+## soon after the last.
+func throw_wrench() -> bool:
+	if wrench_left <= 0.0:
+		wrench_left = WRENCH_TIME
+	if _wrench_gap > 0.0:
+		return false
+	_wrench_gap = WRENCH_GAP
+	var w := WrenchToss.new()
+	get_parent().add_child(w)
+	w.launch(self)
+	Weapons.play_at(get_parent(), global_position, "balloon_throw", -6.0)
+	return true
 
 
 ## (Nov 18) An Espresso Shot: full meter and a speed-pad boost, with flames.

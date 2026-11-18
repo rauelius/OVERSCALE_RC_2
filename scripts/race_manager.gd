@@ -202,6 +202,7 @@ func _ready() -> void:
 			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)
 			(h.car as RCCar).item_revealed.connect((h.hud as RaceHUD).reveal_item)
 			(h.car as RCCar).item_count_changed.connect((h.hud as RaceHUD).set_item_count)
+			(h.car as RCCar).coffee_splashed.connect(func(): (h.hud as RaceHUD).coffee_splotch(3.0))
 		(h.hud as RaceHUD).set_item("")
 
 	_sfx = AudioStreamPlayer.new()
