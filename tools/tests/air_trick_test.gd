@@ -124,7 +124,7 @@ func _physics_process(_d: float) -> bool:
 			# steering in the air doesn't bend the path.
 			tricks.clear()
 			lift(60.0)
-			car.fire_cannon(-car.global_basis.z * 20.0 + Vector3.UP * 6.0, 3.0, 20.0)
+			car.fire_cannon(-car.global_basis.z * 20.0 + Vector3.UP * 6.0, 3.0, 20.0, true)
 			dir0 = Vector3(car.velocity.x, 0, car.velocity.z).normalized()
 			Input.action_press("steer_left")
 			step = 40
@@ -155,7 +155,7 @@ func _physics_process(_d: float) -> bool:
 			step = 42
 			t0 = f
 		42:
-			if f < t0 + 12:
+			if f < t0 + 20:
 				return false
 			check(not car.air_locked, "a small hop isn't locked")
 			check(absf(angle_difference(yaw0, car.global_rotation.y)) > 0.05, "steering still turns the car on a small hop (%.2f)" % absf(angle_difference(yaw0, car.global_rotation.y)))

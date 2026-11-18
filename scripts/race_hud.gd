@@ -44,7 +44,7 @@ var _items_on := false
 var _roll_left := 0.0
 var _roll_item := ""
 var _roll_tick := 0.0
-const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe"]
+const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot", "spring"]
 ## (Nov 17, Rauel) Honeycombs held, bottom-left above the portrait.
 var _combs_box: HBoxContainer
 var _combs_label: Label
@@ -375,6 +375,26 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 ## The item you're holding ("" empties the slot). A new one spins through
 ## the icons first, like a slot machine: (Nov 17, Rauel) until the car says
 ## it's ready (RCCar.ITEM_ROLL_TIME, or the fire button stops it early).
+## (Nov 18) Spotlight Shy: a bright white flash over this player's view,
+## fading.
+var _white: ColorRect
+
+
+func white_flash(strength := 0.9) -> void:
+	if _white == null:
+		_white = ColorRect.new()
+		_white.color = Color.WHITE
+		_white.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_white)
+	_white.visible = true
+	_white.modulate.a = strength
+	var tw := _white.create_tween()
+	tw.tween_interval(0.15)
+	tw.tween_property(_white, "modulate:a", 0.0, 1.1).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): _white.visible = false)
+
+
 ## (Nov 18) Black-Coffee in the face: a dark see-through coffee splotch over
 ## this player's view for `seconds`, fading out.
 var _coffee: TextureRect

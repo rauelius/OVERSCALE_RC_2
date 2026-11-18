@@ -39,19 +39,21 @@ const NAMES := {"dart": "FOAM DART", "balloon": "WATER BALLOON", "shield": "SHIE
 		"gum": "GUM DROPS", "top": "TOP OF DOOM", "surge": "BATTERY SURGE", "drone": "DRONE ATTACK", "sus": "TRACK-SUS", "slam": "SEISMIC SLAM", "tornado": "TORNADO", "combs": "HONEYCOMBS x5",
 		"dart3": "TRIPLE FOAM DART", "top3": "TRIPLE TOP OF DOOM", "espresso": "ESPRESSO SHOT", "espresso3": "ESPRESSO SHOT x3",
 		"cold": "COLD SHOT", "coffee": "BLACK-COFFEE", "bomb": "DA BOMB", "wrench": "WRENCHING IT",
-		"hammer": "HAMMER OF TYRONE", "bee": "BEES KNEES", "robe": "OH ROB-E"}
+		"hammer": "HAMMER OF TYRONE", "bee": "BEES KNEES", "robe": "OH ROB-E",
+		"spot": "SPOTLIGHT SHY", "spring": "SPRINGY"}
 const COLORS := {"dart": Color(1.0, 0.55, 0.15), "balloon": Color(0.3, 0.65, 1.0), "shield": Color(0.45, 1.0, 0.85),
 		"gum": Color(1.0, 0.35, 0.55), "top": Color(0.95, 0.2, 0.25), "surge": Color(0.55, 0.8, 1.0), "drone": Color(1.0, 0.45, 0.2), "sus": Color(1.0, 0.78, 0.2), "slam": Color(1.0, 0.6, 0.2), "tornado": Color(0.7, 0.8, 0.95), "combs": Color(1.0, 0.78, 0.2),
 		"dart3": Color(1.0, 0.55, 0.15), "top3": Color(0.95, 0.2, 0.25), "espresso": Color(0.75, 0.5, 0.3), "espresso3": Color(0.75, 0.5, 0.3),
 		"cold": Color(0.7, 0.9, 1.0), "coffee": Color(0.35, 0.2, 0.1), "bomb": Color(0.85, 0.1, 0.2), "wrench": Color(0.8, 0.82, 0.86),
-		"hammer": Color(0.75, 0.5, 0.3), "bee": Color(1.0, 0.82, 0.15), "robe": Color(0.55, 0.85, 1.0)}
+		"hammer": Color(0.75, 0.5, 0.3), "bee": Color(1.0, 0.82, 0.15), "robe": Color(0.55, 0.85, 1.0),
+		"spot": Color(1.0, 0.97, 0.75), "spring": Color(0.7, 0.75, 0.8)}
 
 
 ## Pick an item for a car in `place` (1 = leading) out of `total` cars.
 ## (Nov 18, Rauel, for testing) Every item has the same chance, whatever
 ## your place. Set false to go back to the place-based odds below.
 const EQUAL_ODDS := true
-const NEW_ITEMS := ["dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe"]
+const NEW_ITEMS := ["dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot", "spring"]
 
 
 static func roll(place: int, total: int) -> String:
@@ -82,7 +84,7 @@ static func roll(place: int, total: int) -> String:
 		weights["espresso"] = lerpf(0.0, 0.16, back)                               # like Battery Surge
 		weights["espresso3"] = lerpf(0.0, 0.16, back)
 		# (Nov 18) Phase 5 batch 2.
-		for k in ["cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe"]:
+		for k in ["cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot", "spring"]:
 			weights[k] = 0.12
 	if EQUAL_ODDS:
 		# (Rauel, Nov 18) The new Phase 5 items twice as likely as the others.
@@ -113,7 +115,9 @@ static var forced_target: RCCar = null
 ## backward, 0 = forward, -1 = read this car's stick.
 static func use(car: RCCar, aim := -1) -> void:
 	var item := car.item
-	if item == "":
+	if item == "" or car.shrink_left > 0.0:
+		return
+	if item == "spring" and not car.is_on_floor():
 		return
 	var back := car.aiming_back()
 	if item == "balloon" or item == "gum" or item == "bomb":
@@ -174,6 +178,11 @@ static func use(car: RCCar, aim := -1) -> void:
 			hw.launch(car)
 		"bee":
 			BeeRide.start(car)
+		"spot":
+			spotlight(car)
+		"spring":
+			if car.spring_jump(20.0):
+				spring_coil(car)
 		"robe":
 			var rob := RobE.new()
 			world.add_child(rob)
@@ -236,6 +245,10 @@ static func _comb_burst(car: RCCar) -> void:
 
 
 static func can_use(car: RCCar) -> bool:
+	if car.shrink_left > 0.0:
+		return false   # (Spotlight Shy: no items while small)
+	if car.item == "spring":
+		return car.is_on_floor()   # (Springy: only from the ground)
 	if car.item == "drone":
 		return DroneAttack.pick_target(car) != null
 	return car.item != ""
@@ -484,3 +497,158 @@ static func _sip_wav() -> AudioStreamWAV:
 	_sip.mix_rate = rate
 	_sip.data = data
 	return _sip
+
+
+## A sound made in code, at a spot.
+static func play_stream(parent: Node, pos: Vector3, stream: AudioStream, db := 0.0) -> void:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream
+	p.bus = "SFX"
+	p.volume_db = db
+	p.unit_size = 25.0
+	parent.add_child(p)
+	p.global_position = pos
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
+# --- (Nov 18, Rauel's Phase 5, last batch) ----------------------------------
+static var _click_hum: AudioStreamWAV
+static var _boing: AudioStreamWAV
+static var _squish: AudioStreamWAV
+
+
+## SPOTLIGHT SHY: a sky-wide white flash (every player's screen flashes and
+## fades) with a huge light-switch click and hum, and every other racer,
+## anywhere, shrinks to 1/3 size and speed for 2.75 s (RCCar.shrink_down:
+## items lost, steer and drift only; the bee, Battery Surge and Track-Sus
+## are safe; nothing else stops it).
+static func spotlight(car: RCCar) -> void:
+	var tree := car.get_tree()
+	for c in cars(tree):
+		var o := c as RCCar
+		if o != car:
+			o.shrink_down(2.75)
+	var rm := tree.get_first_node_in_group("race_manager")
+	if rm:
+		for h in rm.get("humans"):
+			var hud = h.get("hud")
+			if hud and hud.has_method("white_flash"):
+				hud.white_flash(0.55 if h.car == car else 0.95)
+	var p := AudioStreamPlayer.new()
+	p.stream = _click_hum_wav()
+	p.bus = &"SFX"
+	tree.root.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
+## SPRINGY: a big metal coil pops out under the car where it jumped, then
+## shrinks away, with a cartoon boing.
+static func spring_coil(car: RCCar) -> void:
+	var world := car.get_parent()
+	var root := Node3D.new()
+	world.add_child(root)
+	root.global_transform = Transform3D(car.global_basis, car.global_position)
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.78, 0.8, 0.85)
+	metal.metallic = 0.9
+	metal.roughness = 0.25
+	var coil := Node3D.new()
+	root.add_child(coil)
+	var r := car.model_length * 0.32
+	for i in 7:
+		var ring := MeshInstance3D.new()
+		var t := TorusMesh.new()
+		t.inner_radius = r * 0.82
+		t.outer_radius = r
+		ring.mesh = t
+		ring.material_override = metal
+		ring.position.y = 0.18 + i * 0.22
+		ring.rotation.x = 0.12 if i % 2 == 0 else -0.12   # (a coil's lean)
+		coil.add_child(ring)
+	coil.scale = Vector3(1.0, 0.05, 1.0)
+	var tw := root.create_tween()
+	tw.tween_property(coil, "scale", Vector3(1.0, 1.25, 1.0), 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(coil, "scale", Vector3(1.0, 1.0, 1.0), 0.12)
+	tw.tween_interval(0.25)
+	tw.tween_property(coil, "scale", Vector3.ONE * 0.01, 0.35)
+	tw.tween_callback(root.queue_free)
+	play_stream(world, car.global_position, _boing_wav(), 2.0)
+
+
+static func _wav(samples: PackedFloat32Array, rate: int) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(samples.size() * 2)
+	for i in samples.size():
+		data.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 30000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = rate
+	w.data = data
+	return w
+
+
+## A huge light switch: a sharp click and thump, then an electric hum fading.
+static func _click_hum_wav() -> AudioStreamWAV:
+	if _click_hum:
+		return _click_hum
+	var rate := 22050
+	var n := int(rate * 1.8)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in n:
+		var t := float(i) / rate
+		var v := 0.0
+		if t < 0.03:
+			v += rng.randf_range(-1.0, 1.0) * (1.0 - t / 0.03) * 0.9   # click
+		if t < 0.25:
+			v += sin(TAU * 70.0 * t) * exp(-t * 18.0) * 0.8           # thump
+		if t > 0.02:
+			var e := minf((t - 0.02) * 10.0, 1.0) * exp(-(t - 0.02) * 1.6)
+			v += (sin(TAU * 120.0 * t) * 0.35 + sin(TAU * 240.0 * t) * 0.18 + sin(TAU * 360.0 * t) * 0.08) * e
+		out[i] = v
+	_click_hum = _wav(out, rate)
+	return _click_hum
+
+
+## A cartoon boing: a tone sweeping up with a wobble that dies away.
+static func _boing_wav() -> AudioStreamWAV:
+	if _boing:
+		return _boing
+	var rate := 22050
+	var n := int(rate * 0.7)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / rate
+		var f := 160.0 + 380.0 * (1.0 - exp(-t * 9.0)) + sin(TAU * 14.0 * t) * 70.0 * exp(-t * 4.0)
+		ph += f / rate
+		out[i] = sin(TAU * ph) * exp(-t * 4.5) * 0.85
+	_boing = _wav(out, rate)
+	return _boing
+
+
+## A squish: a wet, falling blurt.
+static func squish_wav() -> AudioStreamWAV:
+	if _squish:
+		return _squish
+	var rate := 22050
+	var n := int(rate * 0.35)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var lp := 0.0
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / rate
+		var cut := 0.35 * exp(-t * 6.0) + 0.03
+		lp += (rng.randf_range(-1.0, 1.0) - lp) * cut
+		ph += (220.0 * exp(-t * 5.0) + 60.0) / rate
+		out[i] = (lp * 2.2 + sin(TAU * ph) * 0.5) * minf(t * 60.0, 1.0) * exp(-t * 7.0)
+	_squish = _wav(out, rate)
+	return _squish

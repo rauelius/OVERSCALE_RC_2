@@ -417,6 +417,13 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			fire = (clear_straight or _item_hold > 12.0) and car.is_on_floor() and not car.is_grinding
 		"robe":
 			fire = (_item_hold > 1.0 and RobE.pick_target(car, true) != null) or _item_hold > 10.0 * w
+		# (Nov 18, last batch)
+		"spot":
+			var rm := car.get_tree().get_first_node_in_group("race_manager")
+			var place: int = rm.place_of(car) if rm and rm.has_method("place_of") else 9
+			fire = (_item_hold > 1.0 and place > 3) or _item_hold > 25.0
+		"spring":
+			fire = car.is_on_floor() and (_ground_danger() or (_item_hold > 15.0 and clear_straight))
 		"sus":
 			# Huge speed: only where there's room for it (or it's been held a while).
 			fire = (clear_straight or _item_hold > 10.0) and car.is_on_floor() and not car.is_grinding
@@ -430,6 +437,23 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 			_item_hold = 0.0   # (a pause before the next one)
 		elif car.item == "wrench":
 			_item_hold = 0.45   # (a short release before the next throw)
+
+
+## (Nov 18) A ground attack about to get us (for Springy): a Top of Doom
+## closing in, a bomb about to blow nearby, the hammer's road roll coming.
+func _ground_danger() -> bool:
+	if car.top_warning_until > Time.get_ticks_msec():
+		for t in car.get_tree().get_nodes_in_group("tops_of_doom"):
+			if t.get("target") == car and (t as Node3D).global_position.distance_to(car.global_position) < 18.0:
+				return true
+	for b in car.get_tree().get_nodes_in_group("da_bombs"):
+		if b.get("owner_car") != car and (b as Node3D).global_position.distance_to(car.global_position) < DaBomb.RADIUS + 2.0 \
+				and float(b.get("_fuse")) > 0.0 and float(b.get("_fuse")) < 0.4:
+			return true
+	for h in car.get_tree().get_nodes_in_group("hammer_waves"):
+		if h.get("owner_car") != car and h.has_method("front_near") and h.front_near(car, 14.0):
+			return true
+	return false
 
 
 func _target_behind(reach: float, cone: float, near := 4.0) -> bool:

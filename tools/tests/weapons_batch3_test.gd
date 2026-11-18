@@ -142,8 +142,14 @@ func _physics_process(delta: float) -> bool:
 				t = 0.0
 				step = 0
 		9:
-				# A Drone Attack comes for us; a slam knocks it away.
-				car.set_item("")
+			# A Drone Attack comes for us; a slam knocks it away. (First let
+			# the car settle on the road.)
+			car.set_item("")
+			car.speed = 0.0
+			car.velocity = Vector3.ZERO
+			if t < 1.0 or not car.is_on_floor():
+				return false
+			if true:
 				park(60.0)
 				drone = DroneAttack.new()
 				main.add_child(drone)

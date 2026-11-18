@@ -206,3 +206,27 @@ Online races: test the new things later (offline first).
   light; ~12 m of gold and honey-orange sparkle dust from its wings; a gold
   burst on start, end and each hit; leans into the stick; follows the
   road's slope; louder buzz. Still 2x a car.
+
+## Phase 5, last batch (Rauel's 40 answers, Nov 18)
+- **SPOTLIGHT SHY** (`spot`): a sky-wide white flash (every player's screen
+  flashes and fades) with a huge light-switch click and hum (made in code).
+  Every other racer, anywhere, shrinks to 1/3 size and 1/3 speed (top and
+  boost) for 2.75 s: their item (and any circling three) is lost; steer
+  and drift only, no items; grinding racers fall off; airborne / titan-jump
+  racers shrink too (same path). Safe: the bee, Battery Surge, Track-Sus.
+  Nothing else stops it. A full-size car driving over a small one squashes
+  its model flat (stopped, 3 combs dropped, a squish made in code) until it
+  pops back to size (with a pop). `RCCar.shrink_down`, `Weapons.spotlight`.
+- **SPRINGY** (`spring`): only from the ground. A big metal coil pops out
+  under the car (made in code) with a cartoon boing (made in code), and the
+  car jumps about 20 m up and forward with a speed-pad boost. Normal air
+  control and tricks; shortcuts over walls are the fun. While in a Springy
+  jump the ground attacks miss: Top of Doom, Da Bomb's blast, the hammer's
+  road roll, gum drops, Seismic Slam. Landing: only the trick burst (if
+  tricks). `RCCar.spring_jump`, `Weapons.spring_coil`.
+- AI: Spotlight Shy when not in the top 3 (else after 25 s); Springy to dodge
+  a ground attack coming (top closing in, bomb about to blow, road roll
+  coming), else on a straight after ~15 s.
+- Twice as likely as old items. Stand-in icons drawn in code (bulb, coil).
+  Test: `tools/tests/weapons_batch4_test.gd`.
+- All 14 new weapons are in. Rauel: more changes before the six builds.

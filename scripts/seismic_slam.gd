@@ -51,8 +51,8 @@ func _slam() -> void:
 	var hits := 0
 	for c in Weapons.cars(get_tree()):
 		var o := c as RCCar
-		if o == owner_car:
-			continue
+		if o == owner_car or o.springing:
+			continue   # (a Springy jump clears it)
 		var rel := o.global_position - p
 		if rel.length() > radius or absf(rel.dot(owner_car.global_basis.y)) > 4.0:
 			continue

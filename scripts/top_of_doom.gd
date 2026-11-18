@@ -31,6 +31,7 @@ var _whirr: AudioStreamPlayer3D
 
 func launch(car: RCCar, backward: bool) -> void:
 	owner_car = car
+	add_to_group("tops_of_doom")
 	_back = backward
 	target = pick_target(car, backward)
 	var rm := car.get_tree().get_first_node_in_group("race_manager")
@@ -113,6 +114,12 @@ func _physics_process(delta: float) -> void:
 			_burst(Color(1.0, 0.3, 0.25))   # (Nov 18: stopped by a guarding ring)
 			if is_instance_valid(target):
 				target.top_warning_until = 0
+			queue_free()
+			return
+		if target.springing and global_position.distance_to(tp) < hit_radius * 3.0:
+			# (Nov 18) Jumped over with a Springy: it misses and spins away.
+			_burst(Color(1.0, 0.3, 0.25))
+			target.top_warning_until = 0
 			queue_free()
 			return
 		if global_position.distance_to(tp) < hit_radius:

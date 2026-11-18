@@ -47,6 +47,7 @@ var _front := 0.0
 
 func launch(car: RCCar) -> void:
 	owner_car = car
+	add_to_group("hammer_waves")
 	_build()
 	_follow()
 	Weapons.play_at(car.get_parent(), car.global_position, "hammer_wind", -2.0)
@@ -281,6 +282,15 @@ func _hit_cars(amp: float) -> void:
 				# Caught it from behind: bump over it, a little air.
 				_bumped[o] = true
 				o.toss_up(4.5)
+
+
+## The road roll's front is within `reach` m behind `car` on the route,
+## coming for it (the AI's cue for a Springy jump).
+func front_near(car: RCCar, reach: float) -> bool:
+	if not _slammed or _route == null:
+		return false
+	var s := _along(car.global_position)
+	return s > _front and s - _front < reach
 
 
 func _shake_cameras(amp: float) -> void:

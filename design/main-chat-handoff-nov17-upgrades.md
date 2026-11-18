@@ -82,3 +82,8 @@
 - Rauel on batch 3: Rob-E and the slam "very well"; the hammer needed the
   road itself to roll (not dust) and the bee a gold trail and glow. Reworked
   (see gameplay-upgrades-nov17.md), Windows EA only, TEST NEEDED.
+- Rauel OK'd the hammer road roll and the glowing bee ("great").
+- **Phase 5 last batch built:** Spotlight Shy and Springy, Windows EA only,
+  TEST NEEDED. Phase 5 weapons are all in; Rauel wants more changes before
+  the six builds. Tests fixed on the way: air_trick_test (titan launcher
+  flag, hop check), weapons_batch3_test (drone timing).

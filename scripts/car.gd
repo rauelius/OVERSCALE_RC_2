@@ -477,6 +477,18 @@ var coffee_left := 0.0
 ## (Nov 18, batch 3) Bees Knees: the bee ride flying this car (BeeRide); while
 ## it's set nothing can touch the car.
 var bee: Node = null
+## (Nov 18, last batch) Spotlight Shy: shrunk to 1/3 size and speed for
+## shrink_left seconds (steer and drift only, no items); run over by a
+## full-size car: squashed flat and stopped until it grows back.
+var shrink_left := 0.0
+var squashed := false
+var _full_shape: Shape3D
+var _full_shape_y := 0.0
+const SHRINK := 1.0 / 3.0
+## Springy: in the air from a spring (ground attacks miss it).
+var springing := false
+var _spring_request := 0.0
+var _spring_air := 0.0
 var _ice: MeshInstance3D
 signal coffee_splashed
 var _spin_angle := 0.0
@@ -858,8 +870,8 @@ func _physics_process(delta: float) -> void:
 		# pedal, down an extra brake.
 		throttle = maxf(_strength("accelerate"), _strength("pitch_down")) - maxf(_strength("brake"), _strength("pitch_up"))
 	var steer := _axis("steer_right", "steer_left")
-	if _spin_left > 0.0 or frozen_left > 0.0:
-		throttle = 0.0   # spinning out (or frozen): no control for a moment
+	if _spin_left > 0.0 or frozen_left > 0.0 or squashed:
+		throttle = 0.0   # spinning out (or frozen, or squashed flat): no control for a moment
 		steer = 0.0
 		is_drifting = false
 	var on_floor := is_on_floor()
@@ -868,6 +880,9 @@ func _physics_process(delta: float) -> void:
 	_update_draft(on_floor, delta)
 	_update_drift(steer, on_floor, delta)
 	_update_speed(throttle, on_floor, delta)
+	if shrink_left > 0.0:
+		# (Spotlight Shy) A third of the speed, boosting or not; flat: stopped.
+		speed = 0.0 if squashed else minf(speed, (boost_speed if is_boosting else max_speed) * SHRINK)
 	_update_air_lock(steer, on_floor, delta)
 	_update_steering(steer, on_floor, delta)
 	_update_velocity(on_floor, delta)
@@ -1007,6 +1022,7 @@ func _trick_landing() -> void:
 
 ## Puts the car back at its spawn point (the last test station you warped to).
 func respawn() -> void:
+	springing = false
 	air_trick = ""          # (Nov 17: no trick burst for being put back)
 	air_trick_chain = 0
 	_trick_k = 0.0
@@ -1786,10 +1802,23 @@ func _update_velocity(on_floor: bool, delta: float) -> void:
 
 
 func _update_jump(on_floor: bool) -> void:
-	if _spin_left > 0.0 or frozen_left > 0.0:
+	if _spin_left > 0.0 or frozen_left > 0.0 or squashed:
 		return
 	var up := global_basis.y
 	var away_speed := velocity.dot(up)
+	if _spring_request > 0.0 and on_floor:
+		# (Springy) A very high jump, up and forward.
+		velocity += up * (_spring_request - away_speed)
+		_spring_request = 0.0
+		springing = true
+		_spring_air = 0.0
+		_jumps_left = 0
+		jumped.emit()
+		return
+	if springing:
+		_spring_air += get_physics_process_delta_time()
+		if on_floor and _spring_air > 0.3:
+			springing = false
 	if on_floor and away_speed <= 0.5:
 		_jumps_left = max_jumps
 	if _just_pressed("jump") and _jumps_left > 0 and not air_locked:
@@ -2304,6 +2333,12 @@ func _update_weapons(delta: float) -> void:
 	_spin_left = maxf(_spin_left - delta, 0.0)
 	_slip_left = maxf(_slip_left - delta, 0.0)
 	coffee_left = maxf(coffee_left - delta, 0.0)
+	if shrink_left > 0.0:
+		shrink_left = maxf(shrink_left - delta, 0.0)
+		if shrink_left <= 0.0:
+			_grow_back()
+		elif not squashed:
+			_check_squash()
 	_wrench_gap = maxf(_wrench_gap - delta, 0.0)
 	if wrench_left > 0.0:
 		wrench_left = maxf(wrench_left - delta, 0.0)
@@ -2422,6 +2457,90 @@ func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
 	Weapons.play_at(get_parent(), global_position, "spin_out", 0.0)
 	if not bot:
 		DriverVoice.say(driver_id, "hit")   # (Nov 6: the players' drivers)
+	return true
+
+
+## (Nov 18) Spotlight Shy: shrink to 1/3 size and speed for `seconds`.
+## Lose the item (and any circling three); knocked off a rail. Not the bee,
+## Battery Surge or Track-Sus. Nothing else stops it. True if shrunk.
+func shrink_down(seconds := 2.75) -> bool:
+	if bee != null or net_puppet or has_meta("finale_boss") or _surge_left > 0.0 or sus_left > 0.0:
+		return false
+	if shrink_left > 0.0:
+		shrink_left = maxf(shrink_left, seconds)
+		return true
+	set_item("")
+	if is_grinding:
+		_end_grind(velocity * 0.5 + global_basis.y * 2.0)
+		bailed.emit()
+	is_hovering = false
+	shrink_left = seconds
+	squashed = false
+	if _body:
+		_body.scale = Vector3.ONE * SHRINK
+	var col := get_node_or_null("Collision") as CollisionShape3D
+	if col and col.shape:
+		_full_shape = col.shape
+		_full_shape_y = col.position.y
+		var small := col.shape.duplicate() as Shape3D
+		if small is CapsuleShape3D:
+			(small as CapsuleShape3D).radius *= SHRINK
+			(small as CapsuleShape3D).height *= SHRINK
+		elif small is BoxShape3D:
+			(small as BoxShape3D).size *= SHRINK
+		elif small is SphereShape3D:
+			(small as SphereShape3D).radius *= SHRINK
+		col.shape = small
+		col.position.y = _full_shape_y * SHRINK
+	negative_effect.emit()
+	return true
+
+
+func _grow_back() -> void:
+	squashed = false
+	if _body:
+		_body.scale = Vector3.ONE
+	var col := get_node_or_null("Collision") as CollisionShape3D
+	if col and _full_shape:
+		col.shape = _full_shape
+		col.position.y = _full_shape_y
+		global_position += global_basis.y * (_full_shape_y * (1.0 - SHRINK))
+	_full_shape = null
+	Weapons.play_at(get_parent(), global_position, "egg_pop", 2.0)
+
+
+## A full-size car driving over us while we're small: squashed flat.
+func _check_squash() -> void:
+	for c in Weapons.cars(get_tree()):
+		var o := c as RCCar
+		if o == self or o.shrink_left > 0.0 or o.bee != null:
+			continue
+		var rel := o.global_position - global_position
+		if Vector2(rel.x, rel.z).length() < o.model_length * 0.55 and absf(rel.y) < 1.5 and o.speed > 4.0:
+			squashed = true
+			speed = 0.0
+			velocity = Vector3.ZERO
+			if _body:
+				_body.scale = Vector3(1.35, 0.12, 1.35) * SHRINK
+			lose_combs(3, true)
+			is_drifting = false
+			is_boosting = false
+			Weapons.play_stream(get_parent(), global_position, Weapons.squish_wav(), 0.0)
+			hit_taken.emit()
+			if is_instance_valid(o):
+				o.scored_hit.emit()
+			return
+
+
+## (Nov 18) Springy: a very high jump (about `height` m) up and forward, with
+## a speed-pad boost. Only from the ground. True if it went.
+func spring_jump(height := 20.0) -> bool:
+	if not is_on_floor() or squashed or _spin_left > 0.0 or frozen_left > 0.0:
+		return false
+	_spring_request = sqrt(2.0 * gravity * height)
+	_pad_boost_left = maxf(_pad_boost_left, pad_boost_time)
+	speed = maxf(speed, max_speed * 0.9)
+	pad_boosted.emit()
 	return true
 
 

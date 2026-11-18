@@ -24,6 +24,7 @@ var _age := 0.0
 
 func launch(from: RCCar, forward: bool) -> void:
 	owner_car = from
+	add_to_group("da_bombs")
 	var b := from.global_basis
 	_build()
 	if forward:
@@ -133,8 +134,8 @@ func _blast() -> void:
 	var at := global_position
 	for c in Weapons.cars(get_tree()):
 		var o := c as RCCar
-		if o == owner_car:
-			continue   # never you
+		if o == owner_car or o.springing:
+			continue   # never you (and a Springy jump clears it)
 		var rel := o.global_position - at
 		if Vector2(rel.x, rel.z).length() <= RADIUS and absf(rel.y) < 8.0:
 			if o.take_hit(-1.0, true, true) and is_instance_valid(owner_car):
