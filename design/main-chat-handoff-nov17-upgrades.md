@@ -39,4 +39,12 @@
 - Test `tools/tests/air_trick_test.gd` (TRACK=falcon_field default). Note: Falcon Field's gold "LandingCircle" on the hangar roof is level art (not an effect).
 - Release 7 (all six from `4f061b5`): Windows EA `3fb6b490...5d84293` 2,283,409,700; Windows Demo `ff7e81e6...433388e` 947,593,088; Linux EA `30044011...22fcf` 2,064,663,361; Linux Demo `869c1f5e...cc18b` 772,816,888; `android-demo-19` `58719e69...a424f7` 930,223,298; `android-ea-20` `f7edc292...daf91e0` 1,376,631,134. Demo smoke test passed (fresh save).
 
-## Next: Phase 4 (difficulty: EZPZ / Tuff-E / Freakin Hard)
+
+## Phase 3 redo (Nov 18, `1e08c7a`): full acrobatics
+- Rauel on release 7: the tricks were "lack luster", "mild mid air turns", and he saw no effects. He wanted full air acrobatics per tap (my misread: "like the other kart game" meant the tap controls, not small moves).
+- Now every tap is a whole stunt (still 0.55 s, still visual body only): `roll_l`/`roll_r` barrel roll, `front` front flip, `back` backflip, `cork` corkscrew (yaw + roll together); from the third in a row `_trick_turns` = 2 ("DOUBLE ..."). A 0.45 m pop up and a slight squash mid-move.
+- Effects (`CarEffects`): while tricking the whole car gets `sus_glow.gdshader` as `material_overlay` (own ShaderMaterial, chain colour, strength 0.7-2.0; Track-Sus's own overlay wins), `_trick_stream` sparkles (140, big); per trick `_ring()` (radial ring billboard, no depth test, grows to 4.5 m in 0.45 s), a 70-spark burst, 5x light flash decaying over about 0.55 s, a whoosh; landing a gold ring of 6.5 m or more. Checked in software-render frames on Dirt Stadium: clearly visible (the glow was toned down from 3.2 to 2.0 max so the car keeps its shape).
+- Release 8 (all six from `1e08c7a`): Windows EA `af176bbb...cd47534` 2,283,412,486; Windows Demo `214b93b7...fc3a1498` 947,595,872; Linux EA `606921c3...8e524e` 2,064,666,361; Linux Demo `2e55a67f...1735a` 772,818,974; `android-demo-21` `1a7a0e0e...0bfb9394` 930,227,394; `android-ea-22` `48ee3701...b150c36d` 1,376,631,134. Demo smoke test passed.
+- **Neo-Eden Windows folders: the old Nov 14 `OverscaleRC.exe` in both `OverscaleRC_Windows_EA` and `_Demo` can't be renamed or deleted** (join_result "OLD FILE LOCKED", release 7). The verified new build sits beside it as `OverscaleRC.exe.tmp`. SUSPECTED: open on another PC over the network, or a permissions issue. `pieces.sh` now saves the new build as `OverscaleRC_new.exe` in that case (from release 9 on).
+
+## Next: Phase 4 (difficulty: EZPZ / Tuff-E / Freakin Hard), after Rauel tests the tricks
