@@ -100,7 +100,7 @@ func _race_view() -> void:
 	var S := get_node_or_null("/root/Settings")
 	var mode := str(S.get("race_cam")) if S else "close"
 	# (Phone-Class skips the bend: it costs a full-screen pass.)
-	fisheye_base = 0.16 if mode != "classic" and not (S and str(S.get("quality")) == "phone") else 0.0
+	fisheye_base = 0.16 if mode != "classic" and not (S and S.phoneish()) else 0.0
 	if mode == _race_cam:
 		return
 	_race_cam = mode

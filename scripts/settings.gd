@@ -56,7 +56,7 @@ var race_cam := "close"
 ## Graphics (Oct 9, Rauel: a mode for laptops). "low", "medium", "high";
 ## "phone" (Nov 16) on Android, where it is the default; (Nov 17) offered on
 ## PC too as "Phone-Class", for low-end computers.
-var quality := "phone" if OS.has_feature("mobile") else "high"
+var quality := default_quality()
 ## 50..100: the 3D is drawn at this % of the window and scaled up (FSR).
 var render_scale := 100.0
 ## "windowed", "borderless" (borderless full screen), "fullscreen" (exclusive).
@@ -85,7 +85,36 @@ const QUALITY := {
 	# clusters, signs under 16 m) stops drawing past this many times its
 	# size (40-250 m); cars, pickups, shots and buildings are never cut.
 	"phone": {"scale": 0.6, "shadow_atlas": 1024, "splits": 2, "sun_shadows": false, "omni_shadows": false, "ssao": false, "glow": false, "lod": 8.0, "msaa": 0, "light_fade": 40.0, "far": 400.0, "scenery_range": 25.0},
+	# (Nov 19, Rauel) "Entry Phone", below Phone-Class, for phones with
+	# little memory (the Android default under 4 GB). 3D at 50%, out to
+	# 250 m, small scenery at 15x its size; lamps glow but light nothing,
+	# half the particles; scattered plants about 20% (ScatterMesh), no
+	# parked cars or crowds, and (EntryTrim) the decoration cars can't
+	# reach goes. Starts at a steady 30 frames (players can change it).
+	"entry": {"scale": 0.5, "shadow_atlas": 1024, "splits": 2, "sun_shadows": false, "omni_shadows": false, "ssao": false, "glow": false, "lod": 12.0, "msaa": 0, "light_fade": 40.0, "far": 250.0, "scenery_range": 15.0, "no_lamps": true, "particles": 0.5, "entry": true},
 }
+## (Nov 19) Phones' memory line for Entry Phone: reported memory under this
+## many bytes. Phones sold as "4 GB" report about 3.6-3.8 GB, so 3.5 GB means
+## phones sold with under 4 GB (3 GB and less).
+const ENTRY_RAM := 3.5 * 1024.0 * 1024.0 * 1024.0
+
+
+## The quality a new player starts on: high on PC; on Android Phone-Class,
+## or Entry Phone with little memory (Nov 19, Rauel).
+static func default_quality() -> String:
+	if not OS.has_feature("mobile"):
+		return "high"
+	var ram := float(OS.get_memory_info().get("physical", 0))
+	return "entry" if ram > 0.0 and ram < ENTRY_RAM else "phone"
+
+
+## Phone-Class or Entry Phone (the checks the two share).
+func phoneish() -> bool:
+	return quality == "phone" or quality == "entry"
+
+
+func entry() -> bool:
+	return quality == "entry"
 
 
 func announcer_on() -> bool:
@@ -118,11 +147,12 @@ func load_settings() -> void:
 	race_cam = "classic" if str(cfg.get_value("gameplay", "race_cam", race_cam)) == "classic" else "close"
 	quality = str(cfg.get_value("graphics", "quality", quality))
 	if not QUALITY.has(quality):
-		quality = "phone" if OS.has_feature("mobile") else "high"
+		quality = default_quality()
 	render_scale = clampf(float(cfg.get_value("graphics", "render_scale", render_scale)), 50.0, 100.0)
 	window_mode = str(cfg.get_value("graphics", "window_mode", window_mode))
 	vsync = bool(cfg.get_value("graphics", "vsync", vsync))
-	frame_cap = 30 if int(cfg.get_value("graphics", "frame_cap", frame_cap)) == 30 else 60
+	# (Nov 19) Entry Phone starts at a steady 30.
+	frame_cap = 30 if int(cfg.get_value("graphics", "frame_cap", 30 if quality == "entry" else frame_cap)) == 30 else 60
 	perf_info = bool(cfg.get_value("graphics", "perf_info", perf_info))
 	apply_frame_rate()
 	apply_graphics()
@@ -200,7 +230,7 @@ func apply_graphics() -> void:
 	var q: Dictionary = QUALITY[quality]
 	var vp := get_viewport()
 	var scale := float(q.scale) * render_scale / 100.0
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 and quality != "phone" else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 and not phoneish() else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = scale
 	vp.mesh_lod_threshold = float(q.lod)
 	vp.positional_shadow_atlas_size = 4096 if bool(q.omni_shadows) else 2048
@@ -226,6 +256,12 @@ func _on_node_added(n: Node) -> void:
 	if n is MeshInstance3D or n is MultiMeshInstance3D:
 		if QUALITY[quality].has("scenery_range") or n.has_meta("pr_vr"):
 			_scenery_range.call_deferred(n)   # (deferred: built meshes get their mesh after adding)
+		if entry() or n.has_meta("pr_entry"):
+			EntryTrim.check.call_deferred(n, entry())
+		return
+	if n is GPUParticles3D or n is CPUParticles3D:
+		if QUALITY[quality].has("particles") or n.has_meta("pr_amt"):
+			_particles.call_deferred(n)   # (deferred: effects set their amount after adding)
 		return
 	if not (n is WorldEnvironment or n is Light3D or n is Camera3D):
 		return
@@ -255,6 +291,15 @@ func _on_node_added(n: Node) -> void:
 			l.set_meta("pr_shadow", l.shadow_enabled)
 			l.set_meta("pr_fade", [l.distance_fade_enabled, l.distance_fade_begin, l.distance_fade_length])
 		l.shadow_enabled = bool(l.get_meta("pr_shadow")) and bool(q.omni_shadows)
+		# (Nov 19) Entry Phone: lamps glow (their own meshes) but light
+		# nothing. Lights on cars, shots and pickups stay.
+		if bool(q.get("no_lamps", false)) and not _moves(l):
+			if not l.has_meta("pr_vis"):
+				l.set_meta("pr_vis", l.visible)
+			l.visible = false
+		elif l.has_meta("pr_vis"):
+			l.visible = bool(l.get_meta("pr_vis"))
+			l.remove_meta("pr_vis")
 		var fade: Array = l.get_meta("pr_fade")
 		if q.has("light_fade"):
 			# (Nov 16) Lamps past this distance from the camera are skipped.
@@ -296,6 +341,22 @@ func _scenery_range(g: GeometryInstance3D) -> void:
 	elif g.has_meta("pr_vr"):
 		g.visibility_range_end = float(g.get_meta("pr_vr"))
 		g.remove_meta("pr_vr")
+
+
+## (Nov 19) Entry Phone: fewer particles (the preset's share).
+func _particles(p: Node) -> void:
+	if not is_instance_valid(p):
+		return
+	var q: Dictionary = QUALITY[quality]
+	var amt := int(p.get("amount"))
+	if q.has("particles"):
+		if p.has_meta("pr_amt"):
+			return
+		p.set_meta("pr_amt", amt)
+		p.set("amount", maxi(1, roundi(amt * float(q.particles))))
+	elif p.has_meta("pr_amt"):
+		p.set("amount", int(p.get_meta("pr_amt")))
+		p.remove_meta("pr_amt")
 
 
 ## Part of something that moves or matters at any distance: a car, a

@@ -14,6 +14,7 @@ const SD := preload("res://scripts/settings.gd")   # constants (lists, labels)
 @onready var _S: Node = get_node("/root/Settings")
 @onready var _music: Node = get_node_or_null("/root/Music")
 
+var _frame_box: OptionButton   # (Nov 19) the frame-rate picker (Entry Phone sets 30)
 var _rows := {}            # action -> [keyboard button, controller button]
 var _listen_action := ""
 var _listen_pad := false
@@ -156,7 +157,7 @@ func _ready() -> void:
 	var qb := OptionButton.new()
 	# (Nov 16) "phone": Android's level; (Nov 17, Rauel) on PC too, for
 	# low-end computers, named Phone-Class.
-	var levels := [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"], ["Phone-Class", "phone"]]
+	var levels := [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"], ["Phone-Class", "phone"], ["Entry Phone", "entry"]]
 	for o in levels:
 		qb.add_item(o[0])
 		qb.set_item_metadata(qb.item_count - 1, o[1])
@@ -166,7 +167,15 @@ func _ready() -> void:
 	qb.focus_mode = Control.FOCUS_ALL
 	qb.item_selected.connect(func(i: int):
 		_S.quality = str(qb.get_item_metadata(i))
-		_S.apply_graphics())
+		_S.apply_graphics()
+		# (Nov 19) Entry Phone starts at a steady 30 (still changeable).
+		if _S.quality == "entry" and _S.frame_cap != 30:
+			_S.frame_cap = 30
+			_S.apply_frame_rate()
+			if _frame_box:
+				for k in _frame_box.item_count:
+					if int(_frame_box.get_item_metadata(k)) == 30:
+						_frame_box.select(k))
 	qrow.add_child(qb)
 	# (Nov 16) A steady 30 to try against 60: Android, and (Nov 17) PC too.
 	var frow := HBoxContainer.new()
@@ -182,6 +191,7 @@ func _ready() -> void:
 			fb.select(fb.item_count - 1)
 	fb.custom_minimum_size = Vector2(300, 40)
 	fb.focus_mode = Control.FOCUS_ALL
+	_frame_box = fb
 	fb.item_selected.connect(func(i: int):
 		_S.frame_cap = int(fb.get_item_metadata(i))
 		_S.apply_frame_rate())

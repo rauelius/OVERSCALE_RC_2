@@ -29,6 +29,7 @@ const CHUNK_MIN := 48
 ## picture-only scenery (no collision): plants, rocks, the ball pit. What's
 ## kept is decided by 4 m patch of ground, so a tree's crown and trunk (or a
 ## reed and its puff, a daffodil's parts) stay or go together.
+const ENTRY_KEEP := 0.2
 const PHONE_KEEP := {
 	"Trees": 0.5, "Pines": 0.5, "Pine": 0.5, "SnowPines": 0.5, "FarPines": 0.5, "FarTrees": 0.5,
 	"BareTrees": 0.5, "RoundTree": 0.5, "Crowns": 0.5, "Trunks": 0.5, "AutumnCrowns": 0.5,
@@ -99,16 +100,24 @@ func _ready() -> void:
 ## cars only up close. `data` is this node's copy, so the scene isn't changed.
 func _phone_trim(stride: int) -> void:
 	var s := get_node_or_null("/root/Settings")
-	if s == null or str(s.get("quality")) != "phone":
+	if s == null or not s.phoneish():
 		return
+	var entry: bool = s.entry()
 	var kind := str(name).trim_suffix(str(name).lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"))
 	if kind.begins_with("Parked") or kind == "CarWheels":
+		if entry:   # (Nov 19, Rauel) Entry Phone: no parked cars
+			data = PackedFloat32Array()
+			return
 		if visibility_range_end <= 0.0 or visibility_range_end > PHONE_PARKED_RANGE:
 			visibility_range_end = PHONE_PARKED_RANGE
 		return
+	if entry and kind.begins_with("Crowd"):   # (Entry Phone: no crowds)
+		data = PackedFloat32Array()
+		return
 	if not PHONE_KEEP.has(kind):
 		return
-	data = phone_thin(data, stride, float(PHONE_KEEP[kind]), global_transform)
+	# (Nov 19, Rauel) Entry Phone keeps about 20% of the plants and rocks.
+	data = phone_thin(data, stride, ENTRY_KEEP if entry else float(PHONE_KEEP[kind]), global_transform)
 
 
 ## Keeps about `keep` of the instances, by 4 m patch of ground (world x/z),
