@@ -88,6 +88,12 @@ func _ready() -> void:
 	_total_label = _label(box, "TOTAL 0:00.00", 20)
 	_best_label = _label(box, "BEST LAP --:--.--", 20)
 	_best_label.modulate = GOLD
+	# (Nov 18, Rauel) In races the lap is art: LAP + the digits ("2/3"), or SPRINT.
+	_lap_art = HBoxContainer.new()
+	_lap_art.alignment = BoxContainer.ALIGNMENT_END
+	_lap_art.add_theme_constant_override("separation", 2)
+	_lap_art.visible = false
+	box.add_child(_lap_art)
 
 	_place = _label(self, "", 64)
 	_place.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -97,6 +103,12 @@ func _ready() -> void:
 	_place.offset_bottom = 100
 	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_place.visible = false
+	# (Nov 18, Rauel) The place is art ("3RD"), bottom-right inside the label.
+	_place_art = TextureRect.new()
+	_place_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_place_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_place_art.visible = false
+	_place.add_child(_place_art)
 
 	# The item slot, top left (Nov 17; it was top middle): the frame, the
 	# item's icon in it, its name and the buttons beside it.
@@ -179,6 +191,13 @@ func _ready() -> void:
 	_center.offset_top = -170
 	_center.offset_bottom = 10
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# (Nov 18) Art in the middle instead of text: the finish place, FINAL LAP!
+	_center_art = TextureRect.new()
+	_center_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_center_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_center_art.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_center_art.visible = false
+	add_child(_center_art)
 
 	_split = _label(self, "", 36)
 	_split.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -359,6 +378,7 @@ func set_role(r: String) -> void:
 ## Split screen: this player is over the line (their place, until the end).
 func show_player_done(place: int) -> void:
 	_center_text("%s!" % ordinal(place).to_upper(), GOLD if place == 1 else Color.WHITE, 9999.0)
+	_center_image(_place_tex(place), 200.0)
 	_wrong.visible = false
 	_offtrack.text = ""
 
@@ -372,6 +392,7 @@ func set_track(track_name: String, laps: int, best_lap: float) -> void:
 	_laps = laps
 	_best_label.text = ("BEST %s" if laps == 0 else "BEST LAP %s") % Records.format_time(best_lap)
 	_lap_label.text = "SPRINT" if laps == 0 else "LAP 1/%d" % laps
+	_set_lap_art(1)
 
 
 func show_countdown(n: int) -> void:
@@ -384,6 +405,7 @@ func show_go() -> void:
 
 func update_times(lap: int, lap_time: float, total: float) -> void:
 	_lap_label.text = "SPRINT" if _laps == 0 else "LAP %d/%d" % [lap, _laps]
+	_set_lap_art(lap)
 	_time_label.text = Records.format_time(lap_time)
 	_total_label.text = "TOTAL %s" % Records.format_time(total)
 
@@ -405,6 +427,7 @@ func show_lap(lap: int, lap_time: float, record: bool) -> void:
 	# (Nov 17) The race drone brings the laps done; FINAL LAP stays here too.
 	if lap == _laps - 1:
 		_center_text("FINAL LAP", GOLD, 1.5)
+		_center_image(_hud_tex("final_lap"), 130.0)
 
 
 ## The item you're holding ("" empties the slot). A new one spins through
@@ -636,6 +659,7 @@ func set_place_visible(on: bool) -> void:
 ## the place is big in the lower right, left of the minimap, its bottom
 ## lined up with the map's.
 func _layout_race(on: bool) -> void:
+	_race_layout = on
 	_time_label.visible = not on
 	_total_label.visible = not on
 	_best_label.visible = not on
@@ -651,6 +675,9 @@ func _layout_race(on: bool) -> void:
 		_lap_box.offset_bottom = -6.0 - meter_h + 14.0
 		_lap_box.offset_top = _lap_box.offset_bottom - 60.0
 		_lap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_lap_box.offset_top = _lap_box.offset_bottom - LAP_ART_H - 4.0
+		_lap_label.visible = not _lap_art_ok
+		_lap_art.visible = _lap_art_ok
 		_place.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		_place.add_theme_font_size_override("font_size", 96)
 		_place.add_theme_constant_override("outline_size", 18)
@@ -663,12 +690,117 @@ func _layout_race(on: bool) -> void:
 		_lap_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_lap_box.position = Vector2(24, LAP_BOX_Y)
 		_lap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_lap_label.visible = true
+		_lap_art.visible = false
 
 
 ## Your position in a race, e.g. "3rd / 6".
 func set_place(place: int, total: int) -> void:
-	_place.text = "%s / %d" % [ordinal(place), total]
-	_place.modulate = GOLD if place == 1 else Color.WHITE
+	var tex := _place_tex(place)
+	if tex == null:
+		_place.text = "%s / %d" % [ordinal(place), total]
+		_place.modulate = GOLD if place == 1 else Color.WHITE
+		_place_art.visible = false
+		_shown_place = 0
+		return
+	# (Nov 18, Rauel) Only the place art ("3RD", no "/ 6"), about 120 px tall.
+	_place.text = ""
+	_place.modulate = Color.WHITE
+	if place == _shown_place:
+		return
+	var pop := _shown_place != 0
+	_shown_place = place
+	var w := PLACE_ART_H * float(tex.get_width()) / float(tex.get_height())
+	_place_art.texture = tex
+	_place_art.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_place_art.offset_left = -w
+	_place_art.offset_right = 0.0
+	_place_art.offset_top = -PLACE_ART_H
+	_place_art.offset_bottom = 0.0
+	_place_art.pivot_offset = Vector2(w * 0.5, PLACE_ART_H * 0.5)
+	_place_art.visible = true
+	if pop:   # a quick pop when the place changes
+		if _place_tw:
+			_place_tw.kill()
+		_place_art.scale = Vector2.ONE * 1.3
+		_place_tw = create_tween()
+		_place_tw.tween_property(_place_art, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## (Nov 18) The HUD art: res://assets/ui/hud/<name>.png (null if missing).
+const PLACE_ART_H := 120.0
+const LAP_ART_H := 70.0
+var _place_art: TextureRect
+var _place_tw: Tween
+var _shown_place := 0
+var _lap_art: HBoxContainer
+var _lap_art_key := ""
+var _lap_art_ok := false
+var _race_layout := false
+var _center_art: TextureRect
+
+
+static func _hud_tex(name: String) -> Texture2D:
+	var path := "res://assets/ui/hud/%s.png" % name
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+static func _place_tex(place: int) -> Texture2D:
+	if place < 1 or place > 6:
+		return null
+	return _hud_tex("place_" + ordinal(place).to_lower())
+
+
+## The lap box art: "LAP" + digits ("2/3"), or SPRINT. Only rebuilt on change.
+func _set_lap_art(lap: int) -> void:
+	var key := "sprint" if _laps == 0 else "%d/%d" % [lap, _laps]
+	if key == _lap_art_key:
+		return
+	_lap_art_key = key
+	for c in _lap_art.get_children():
+		c.queue_free()
+	var names: Array = ["sprint"] if _laps == 0 else ["lap", ""]
+	if _laps != 0:
+		for ch in key:
+			names.append("digits/slash" if ch == "/" else "digits/" + ch)
+	var ok := true
+	for n in names:
+		if n == "":   # a small gap between LAP and the digits
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(10, 0)
+			_lap_art.add_child(gap)
+			continue
+		var tex := _hud_tex(n)
+		if tex == null:
+			ok = false
+			break
+		var r := TextureRect.new()
+		r.texture = tex
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.custom_minimum_size = Vector2(LAP_ART_H * float(tex.get_width()) / float(tex.get_height()), LAP_ART_H)
+		_lap_art.add_child(r)
+	if not ok:   # (art missing: back to the text)
+		for c in _lap_art.get_children():
+			c.queue_free()
+			_lap_art.remove_child(c)
+	_lap_art_ok = ok
+	_lap_label.visible = not (_race_layout and ok)
+	_lap_art.visible = _race_layout and ok
+
+
+## A picture in the middle in place of the centre text (same timer).
+func _center_image(tex: Texture2D, h: float) -> void:
+	if tex == null:
+		return
+	var w := h * float(tex.get_width()) / float(tex.get_height())
+	_center_art.texture = tex
+	_center_art.offset_left = -w * 0.5
+	_center_art.offset_right = w * 0.5
+	_center_art.offset_top = -80.0 - h * 0.5
+	_center_art.offset_bottom = -80.0 + h * 0.5
+	_center_art.visible = true
+	_center.text = ""
 
 
 static func ordinal(n: int) -> String:
@@ -958,6 +1090,7 @@ func _process(delta: float) -> void:
 		_center_timer -= delta
 		if _center_timer <= 0.0:
 			_center.text = ""
+			_center_art.visible = false
 	if _split_timer > 0.0:
 		_split_timer -= delta
 		if _split_timer <= 0.0:
@@ -966,6 +1099,7 @@ func _process(delta: float) -> void:
 
 func _center_text(text: String, color: Color, seconds: float) -> void:
 	_center.text = text
+	_center_art.visible = false
 	_center.modulate = color
 	_center_timer = seconds
 

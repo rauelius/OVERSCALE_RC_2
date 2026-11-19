@@ -460,6 +460,16 @@ func add_combs(n: int) -> void:
 		combs_changed.emit(combs)
 
 
+## (Nov 18, Rauel) A comb picked up off the road (track or dropped) adds a
+## quarter of the gauge, half a boost pad's. Even at 10 combs. Only meter:
+## no speed burst, not part of hyper boost. The x5 item and Rob-E's stolen
+## combs don't call this. Losing combs keeps the meter.
+const COMB_METER := 25.0
+
+func add_comb_meter() -> void:
+	_set_boost(boost + COMB_METER)
+
+
 ## Lose up to `n` combs; `drop`: they fall on the road for anyone to grab.
 func lose_combs(n: int, drop: bool) -> void:
 	var lost := mini(n, combs)

@@ -5,7 +5,9 @@ extends Control
 ## The last pick is remembered and focused. A picks, B goes back (when the
 ## opener gives a way back).
 
-const CARD := Vector2(400, 300)
+const CARD := Vector2(480, 360)   # (Nov 18, Rauel: was 400 x 300)
+## (Nov 18) The card pictures, assets/ui/difficulty/<name>.jpg.
+const ART := ["ezpz", "tuff_e", "freakin_hard"]
 
 var on_pick := Callable()
 var on_back := Callable()
@@ -35,7 +37,7 @@ func _ready() -> void:
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 40)
-	row.position = Vector2(800 - (CARD.x * 3 + 80) / 2.0, 260)
+	row.position = Vector2(800 - (CARD.x * 3 + 80) / 2.0, 230)
 	add_child(row)
 	for i in 3:
 		var b := PRUI.card(row, CARD)
@@ -46,12 +48,30 @@ func _ready() -> void:
 		bar.size = Vector2(CARD.x, 14)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(bar)
-		var nm := PRUI.label(b, RaceDifficulty.NAMES[i], 52 if i < 2 else 44, "display", col, HORIZONTAL_ALIGNMENT_CENTER)
-		nm.position = Vector2(0, 90)
-		nm.size = Vector2(CARD.x, 70)
-		var bl := PRUI.label(b, RaceDifficulty.BLURBS[i], 26, "medium", Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
-		bl.position = Vector2(0, 180)
-		bl.size = Vector2(CARD.x, 40)
+		var art_path := "res://assets/ui/difficulty/%s.jpg" % ART[i]
+		if ResourceLoader.exists(art_path):
+			# (Nov 18, Rauel) The picture fills the card; its lettering is the
+			# name. The bar stays on top, the blurb in a strip at the bottom.
+			var pic := PRUI.picture(b, load(art_path), Rect2(Vector2.ZERO, CARD))
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.move_child(bar, -1)
+			var strip := ColorRect.new()
+			strip.color = Color(0, 0, 0, 0.62)
+			strip.position = Vector2(0, CARD.y - 50)
+			strip.size = Vector2(CARD.x, 50)
+			strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(strip)
+			var bl := PRUI.label(b, RaceDifficulty.BLURBS[i], 26, "medium", Color(1, 1, 1, 0.95), HORIZONTAL_ALIGNMENT_CENTER)
+			bl.position = Vector2(0, CARD.y - 47)
+			bl.size = Vector2(CARD.x, 44)
+			_glow(b, col)
+		else:
+			var nm := PRUI.label(b, RaceDifficulty.NAMES[i], 52 if i < 2 else 44, "display", col, HORIZONTAL_ALIGNMENT_CENTER)
+			nm.position = Vector2(0, 90)
+			nm.size = Vector2(CARD.x, 70)
+			var bl := PRUI.label(b, RaceDifficulty.BLURBS[i], 26, "medium", Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+			bl.position = Vector2(0, 180)
+			bl.size = Vector2(CARD.x, 40)
 		var idx := i
 		b.pressed.connect(func(): _pick(idx))
 		_buttons.append(b)
@@ -69,6 +89,38 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(self)
+
+
+## (Nov 18, Rauel) The selected card: a glowing border in its colour and a
+## slight grow. The border sits over the picture (the button's own focus
+## style is under it).
+func _glow(b: Button, col: Color) -> void:
+	b.clip_contents = false
+	b.pivot_offset = CARD * 0.5
+	var edge := Panel.new()
+	var st := StyleBoxFlat.new()
+	st.draw_center = false
+	st.border_color = col.lightened(0.25)
+	st.set_border_width_all(5)
+	edge.add_theme_stylebox_override("panel", st)
+	# The glow itself: the button's focus style (under the picture) shines
+	# out around the card in its colour.
+	var hot := StyleBoxFlat.new()
+	hot.bg_color = Color(0, 0, 0, 0)
+	hot.shadow_color = Color(col, 0.75)
+	hot.shadow_size = 22
+	for name in ["hover", "focus", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(name, hot)
+	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.visible = false
+	b.add_child(edge)
+	var grow := func(on: bool) -> void:
+		edge.visible = on
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2.ONE * (1.05 if on else 1.0), 0.12)
+	b.focus_entered.connect(grow.bind(true))
+	b.focus_exited.connect(grow.bind(false))
 
 
 func _focus() -> void:

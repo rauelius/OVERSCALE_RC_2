@@ -105,6 +105,7 @@ func _on_body_entered(body: Node) -> void:
 	if _carried(car):
 		return   # (being carried by the rescue drone)
 	car.add_combs(1)
+	car.add_comb_meter()   # (Nov 18, Rauel: road and dropped combs fill the gauge)
 	_sound()
 	if dropped:
 		queue_free()

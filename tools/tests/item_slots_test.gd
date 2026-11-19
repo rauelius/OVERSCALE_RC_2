@@ -146,9 +146,12 @@ func _physics_process(delta: float) -> bool:
 			check(car.item != "gold" and car.gold_left <= 0.0, "after ~7.5 s it's gone")
 			# The lap drone's text.
 			var d := RaceDrone.show_laps(car, 1, 3)
-			check(d._small.text == "LAP" and d._big.text == "2/3", "after lap 1: LAP 2/3")
+			# (Nov 18) Grey holds up the sign: pictures, not text.
+			var tex: Texture2D = (d._screen_mat as StandardMaterial3D).albedo_texture
+			check(tex != null and tex.resource_path.ends_with("grey_lap_2of3.png"), "after lap 1: LAP 2/3")
 			var d2 := RaceDrone.show_laps(car, 2, 3)
-			check(d2._small.text == "FINAL LAP!" and d2._big.text == "3/3", "after lap 2: FINAL LAP 3/3")
+			var tex2: Texture2D = (d2._screen_mat as StandardMaterial3D).albedo_texture
+			check(tex2 != null and tex2.resource_path.ends_with("grey_final_lap.png"), "after lap 2: FINAL LAP!")
 			# The hammer: forward only, starting ~20 m ahead.
 			var hw := HammerWave.new()
 			main.add_child(hw)

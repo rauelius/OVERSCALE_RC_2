@@ -17,8 +17,10 @@ const SCALE := 0.65
 ## Where it hovers, from the car: ahead, up (the tablet hangs below it).
 const AHEAD_START := 3.6
 const AHEAD_LAP := 9.0
-const UP_LAP := 4.6
-const UP := 2.9
+## (Nov 18, Rauel) The tablet is 1.5x bigger and hangs lower, so the drone
+## flies higher: the screen's middle sits about 1 m above where it was.
+const UP_LAP := 6.0     # (was 4.6)
+const UP := 4.3         # (was 2.9)
 const ARRIVE := 0.55
 const LAP_HOLD := 2.2
 const LEAVE := 1.6
@@ -40,7 +42,14 @@ var _flash := 0.0
 var _shared := false
 var _line := Vector3.INF
 var _line_fwd := Vector3.ZERO
-const LINE_UP := 6.0
+const LINE_UP := 7.4   # (was 6.0; Nov 18: bigger tablet, ~1 m higher)
+const LINE_BACK := 5.0
+## (Nov 18, Rauel) Grey on the tablet: counting down on his fingers, then
+## holding up the lap sign. res://assets/ui/race_drone/grey_<name>.png.
+const ART := "res://assets/ui/race_drone/grey_%s.png"
+var _frame_mat: StandardMaterial3D
+var _screen_w := 4.5
+var _screen_h := 3.0
 
 
 static func _layer_bit(c: RCCar) -> int:
@@ -69,6 +78,14 @@ static func start_countdown(c: RCCar, line := Vector3.INF, fwd := Vector3.ZERO) 
 static func show_laps(c: RCCar, done: int, laps: int) -> RaceDrone:
 	var d := _make(c, "lap")
 	var now := done + 1
+	d._flash = 0.25
+	if now == laps and d._show_art("final_lap"):
+		return d
+	if now == 2 and laps == 3 and d._show_art("lap_2of3"):
+		return d
+	if d._show_art("lap_blank"):   # (any other lap count: the game writes it)
+		d._sign.text = "FINAL LAP!" if now == laps else "LAP %d/%d" % [now, laps]
+		return d
 	d._small.text = "FINAL LAP!" if now == laps else "LAP"
 	d._big.text = "%d/%d" % [now, laps]
 	return d
@@ -114,18 +131,27 @@ func _exit_tree() -> void:
 
 ## The countdown's number on the tablet.
 func show_number(n: int) -> void:
+	_flash = 0.25
+	if _show_art("count_%d" % n):
+		return
 	_big.text = str(n)
 	_small.text = "GET READY"
-	_flash = 0.25
 
 
 ## GO: the tablet flashes green, then the drone flies away.
 func go() -> void:
-	_big.text = "GO!"
-	_small.text = ""
 	_flash = 0.0
-	_screen_mat.albedo_color = GO_GREEN
-	_screen_mat.emission = GO_GREEN
+	if _show_art("count_go"):
+		# Grey stays clean; the tablet's frame glows green instead.
+		_frame_mat.albedo_color = GO_GREEN
+		_frame_mat.emission_enabled = true
+		_frame_mat.emission = GO_GREEN
+		_frame_mat.emission_energy_multiplier = 3.0
+	else:
+		_big.text = "GO!"
+		_small.text = ""
+		_screen_mat.albedo_color = GO_GREEN
+		_screen_mat.emission = GO_GREEN
 	# Straight up and away at once (a boosted start would catch it).
 	_pt = 0.0
 	_phase = 2
@@ -145,7 +171,8 @@ func _fwd() -> Vector3:
 
 func _spot() -> Vector3:
 	if _shared and _line != Vector3.INF:
-		return _line + Vector3.UP * LINE_UP
+		# (Nov 18) A little back toward the grid, in front of the start sign.
+		return _line + Vector3.UP * LINE_UP - _fwd() * LINE_BACK
 	if _mode == "lap":
 		return car.global_position + _fwd() * AHEAD_LAP + Vector3.UP * UP_LAP
 	return car.global_position + _fwd() * AHEAD_START + Vector3.UP * UP
@@ -211,28 +238,31 @@ func _build() -> void:
 			(part as Node3D).visible = false
 	# The tablet hangs under the drone on two short straps, screen to the car.
 	var tablet := Node3D.new()
-	tablet.position = Vector3(0, -2.0, -0.4)
+	tablet.position = Vector3(0, -2.6, -0.4)   # (Nov 18: lower for the bigger tablet)
 	add_child(tablet)
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.12, 0.12, 0.14)
 	dark.roughness = 0.5
-	for sx in [-0.7, 0.7]:
+	for sx in [-1.0, 1.0]:
 		var strap := MeshInstance3D.new()
 		var sm := BoxMesh.new()
-		sm.size = Vector3(0.06, 1.1, 0.06)
+		sm.size = Vector3(0.07, 1.1, 0.07)
 		strap.mesh = sm
 		strap.material_override = dark
-		strap.position = Vector3(sx, 1.4, 0)
+		strap.position = Vector3(sx, 2.15, 0)
 		tablet.add_child(strap)
+	# (Nov 18, Rauel) 1.5x the old 3.3 x 2.2 tablet; the screen is 3:2 like
+	# Grey's pictures.
 	var frame := MeshInstance3D.new()
 	var fm := BoxMesh.new()
-	fm.size = Vector3(3.3, 2.2, 0.14)
+	fm.size = Vector3(4.95, 3.3, 0.16)
 	frame.mesh = fm
-	frame.material_override = dark
+	_frame_mat = dark.duplicate()
+	frame.material_override = _frame_mat
 	tablet.add_child(frame)
 	var screen := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(3.0, 1.95)
+	qm.size = Vector2(_screen_w, _screen_h)
 	screen.mesh = qm
 	_screen_mat = StandardMaterial3D.new()
 	_screen_mat.albedo_color = SCREEN
@@ -241,14 +271,43 @@ func _build() -> void:
 	_screen_mat.roughness = 0.2
 	screen.material_override = _screen_mat
 	# The drone faces the car with its -Z, so the screen looks along -Z too.
-	screen.position = Vector3(0, 0, -0.075)
+	screen.position = Vector3(0, 0, -0.085)
 	screen.rotation.y = PI
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tablet.add_child(screen)
-	_big = _label(0.03, Color.WHITE, Vector3(0, -0.18, -0.09))
-	_small = _label(0.01, Color(1.0, 0.82, 0.25), Vector3(0, 0.68, -0.09))
+	_big = _label(0.045, Color.WHITE, Vector3(0, -0.27, -0.1))
+	_small = _label(0.015, Color(1.0, 0.82, 0.25), Vector3(0, 1.02, -0.1))
 	tablet.add_child(_big)
 	tablet.add_child(_small)
+	# The lap written on Grey's blank sign (its cream card: x 0.246-0.751,
+	# y 0.521-0.873 of the picture), dark letters, no outline.
+	_sign = _label(0.0105, Color(0.1, 0.07, 0.05), Vector3(0, _screen_h * (0.5 - 0.697), -0.1))
+	_sign.outline_size = 0
+	tablet.add_child(_sign)
+
+
+var _sign: Label3D
+var _art := false
+
+
+## Grey's picture on the screen (lit from inside so it reads on dark
+## tracks). False if the picture is missing (the old text stays).
+func _show_art(name: String) -> bool:
+	var path := ART % name
+	if not ResourceLoader.exists(path):
+		return false
+	var tex: Texture2D = load(path)
+	# (Rauel, Nov 18) Grey's pictures show exactly as drawn: unshaded (lit
+	# from inside, not washed out by the sun or the bloom), no glow, no flash.
+	_screen_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_screen_mat.emission_enabled = false
+	_screen_mat.albedo_color = Color.WHITE
+	_screen_mat.albedo_texture = tex
+	_art = true
+	_big.text = ""
+	_small.text = ""
+	_sign.text = ""
+	return true
 
 
 func _label(px: float, col: Color, at: Vector3) -> Label3D:
