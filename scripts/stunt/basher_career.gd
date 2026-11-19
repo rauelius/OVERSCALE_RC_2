@@ -76,6 +76,81 @@ const PARKS := [
 		"competition": true, "medals": [30000, 50000, 70000]},
 ]
 
+## (Nov 19, Rauel) The two competition bosses: on their park's leaderboard
+## (just under gold) as the one to beat, with their boss song in the run.
+## T-Henny joins with any driver's first GOLD at Meriden Skatepark; the
+## Vice Dean when you finish above him at Cheshire Circuit. Not in the Demo,
+## and not when you're playing as them (a random rival instead).
+const BOSS_PARKS := {"meriden_skatepark": "thenny", "cheshire_skatepark": "vice_dean"}
+## The boss's score: this share of the park's gold line (Meriden 33,600,
+## Cheshire 48,000).
+const BOSS_SHARE := 0.96
+
+
+## The boss faced at `id`'s competition for `player` ("" if none).
+static func boss_of(id: String, player := "") -> String:
+	var b := str(BOSS_PARKS.get(id, ""))
+	var me := player if player != "" else driver_id()
+	if b == "" or b == me or Edition.is_demo():
+		return ""
+	return b
+
+
+static func boss_score(id: String) -> int:
+	var m: Array = park(id).get("medals", [10000, 20000, 35000])
+	return int(round(float(m[2]) * BOSS_SHARE / 50.0) * 50.0)
+
+
+## Does this competition result (or an old save's best) earn the park's boss?
+static func beats_boss(id: String, score: int, medal: String) -> bool:
+	match str(BOSS_PARKS.get(id, "")):
+		"thenny":
+			return medal == "gold"
+		"vice_dean":
+			return score > boss_score(id)
+	return false
+
+
+## Unlocks the boss for good (every mode); the medal screen's line, or ""
+## if they'd already joined.
+static func unlock_boss(id: String) -> String:
+	var who := str(BOSS_PARKS.get(id, ""))
+	# (Saved, not "in the roster": the developer build lists everyone.)
+	if who == "" or Edition.is_demo() or _boss_saved(who):
+		return ""
+	Roster.unlock(who)
+	var d := Roster.driver(who)
+	return "NEW DRIVER: %s (playable in every mode)" % Roster.full_name(d).to_upper()
+
+
+static func _boss_saved(who: String) -> bool:
+	var cfg := ConfigFile.new()
+	cfg.load(Roster.UNLOCKS)
+	return bool(cfg.get_value("drivers", who, false))
+
+
+## (Nov 19) Old saves: anyone who already won gold at Meriden Skatepark, or
+## beat the Vice Dean's score at Cheshire, before this update gets them now.
+## Called once per launch, from the main menu.
+static var _old_checked := false
+
+static func unlock_from_old_saves() -> void:
+	if Edition.is_demo() or _old_checked:
+		return
+	_old_checked = true
+	for drv in data():
+		var rec = data()[drv]
+		if not (rec is Dictionary) or not (rec.get("parks") is Dictionary):
+			continue
+		for pid in BOSS_PARKS:
+			var p = rec.parks.get(pid)
+			if not (p is Dictionary) or not (p.get("comp") is Dictionary):
+				continue
+			var c: Dictionary = p.comp
+			if beats_boss(pid, int(c.get("best", 0)), str(c.get("medal", ""))):
+				unlock_boss(pid)
+
+
 ## Set by the career map before a park loads (StuntManager reads it).
 static var run_mode := FREE
 static var park_id := ""
@@ -261,6 +336,15 @@ static func complete(driver := "") -> bool:
 	return gate_done(PARKS.size() - 1, driver)
 
 
+## (Nov 19) Any driver has finished the Career (gold at the Sam L. Clemens
+## Estate): St. Germain's race and the Finale need it.
+static func career_done_any() -> bool:
+	for drv in data():
+		if data()[drv] is Dictionary and complete(str(drv)):
+			return true
+	return false
+
+
 ## What finishing a park's gate opened (lines for the results screen).
 static func unlock_lines(i: int) -> Array[String]:
 	var out: Array[String] = []
@@ -403,8 +487,9 @@ static func rivals(id: String, player := "") -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("rivals:%s:%s" % [id, me])
 	var pool: Array = []
+	var boss := boss_of(id, me)
 	for d in Roster.DRIVERS:
-		if str(d.id) != me:
+		if str(d.id) != me and str(d.id) != boss:
 			pool.append(d)
 	for i in range(pool.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -412,8 +497,11 @@ static func rivals(id: String, player := "") -> Array:
 		pool[i] = pool[j]
 		pool[j] = t
 	var out: Array = []
-	for i in mini(5, pool.size()):
-		var band: Array = bands[i]
+	if boss != "":   # (Nov 19: the park's boss, just under gold, in the top spot)
+		out.append({"id": boss, "name": Roster.full_name(Roster.driver(boss)), "score": boss_score(id), "boss": true})
+	var first := out.size()
+	for i in mini(5 - first, pool.size()):
+		var band: Array = bands[i + first]
 		var sc := int(round(rng.randf_range(float(band[0]), float(band[1])) / 50.0) * 50.0)
 		out.append({"id": str(pool[i].id), "name": Roster.full_name(pool[i]), "score": sc})
 	return out
@@ -454,6 +542,11 @@ static func record_competition(id: String, score: int, place: int, driver := "")
 	save()
 	if not was_gate and gate_done(i, driver):
 		out.append_array(unlock_lines(i))
+	# (Nov 19) T-Henny / the Vice Dean.
+	if boss_of(id, driver) != "" and beats_boss(id, score, medal):
+		var line := unlock_boss(id)
+		if line != "":
+			out.append(line)
 	return out
 
 

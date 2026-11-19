@@ -283,8 +283,10 @@ func _spawn_car() -> void:
 	var music := get_node_or_null("/root/Music") if seat == 0 else null
 	if music:
 		# The level's own song (Rauel's Basher Park list) when there is one.
-		# (Nov 13: no boss's song here: boss songs play only in boss encounters.)
-		music.play_level("bp_" + level_id if music.TRACKS.has("bp_" + level_id) else music_track, "bp_" + level_id)
+		# (Nov 19, Rauel) A Career competition against T-Henny or the Vice
+		# Dean is a boss encounter: their boss song.
+		var boss := BasherCareer.boss_of(level_id) if mode == BasherCareer.COMPETITION else ""
+		music.play_level("bp_" + level_id if music.TRACKS.has("bp_" + level_id) else music_track, "bp_" + level_id, boss)
 	car.controls_enabled = false
 	_countdown = 3.0
 	_count_shown = 4

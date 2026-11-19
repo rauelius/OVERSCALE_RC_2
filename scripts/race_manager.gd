@@ -134,7 +134,9 @@ func _ready() -> void:
 		var boss := ""
 		if StoryRacing.active and StoryRacing.boss_race:
 			var c := int(StoryRacing.run().get("cup", 0))
-			if c >= 0 and c < StoryRacing.BOSSES.size():
+			if StoryRacing.secret_race:
+				boss = StoryRacing.SECRET_BOSS   # (Nov 19: "The Seat of Earth")
+			elif c >= 0 and c < StoryRacing.BOSSES.size():
 				boss = str(StoryRacing.BOSSES[c].id)
 		music.play_level(music_track, track_id, boss)
 	_is_race = RaceSetup.mode == "race" or _gp() or _multi() or _online()
@@ -428,7 +430,7 @@ func _build_grid() -> void:
 			DriverTune.apply(bot, who)
 			if not gp.is_empty():
 				# Later cups are quicker; the slower half of the field is a step behind.
-				var gk := GrandPrix.pace() * (1.0 if bool(gp.rival) else GrandPrix.FILLER_PACE)
+				var gk := GrandPrix.pace() * (1.0 if bool(gp.rival) else GrandPrix.FILLER_PACE) * float(gp.get("pace", 1.0))   # ("pace": St. Germain, Nov 19)
 				bot.max_speed *= gk
 				bot.boost_speed *= gk
 			if not gp.is_empty() and bool(gp.rival):

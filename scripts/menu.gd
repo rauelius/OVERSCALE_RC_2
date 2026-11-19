@@ -50,6 +50,9 @@ static func go_main(tree: SceneTree) -> void:
 
 func _ready() -> void:
 	Finale.active = false   # (Nov 10: back from the Finale race)
+	# (Nov 19) Gold at Meriden Skatepark / beating the Vice Dean's score at
+	# Cheshire before this update: they join now.
+	preload("res://scripts/stunt/basher_career.gd").unlock_from_old_saves()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Players.lock_menus_to(null)
 	CTTour.stop()

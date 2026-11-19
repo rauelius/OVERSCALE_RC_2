@@ -80,6 +80,7 @@ const TRACKS := {
 	"boss_shen": "res://assets/music/pinky_finger_genius.mp3",
 	"boss_thenny": "res://assets/music/no_cap_2_brakes.mp3",
 	"boss_vice_dean": "res://assets/music/remote_control.mp3",
+	"boss_saint_germain": "res://assets/music/the_seat_of_earth.mp3",   # (Nov 19, Rauel: his secret race)
 }
 ## Shown on the main menu.
 const CREDITS := {
@@ -147,6 +148,7 @@ const CREDITS := {
 	"boss_casandra": "Music: \"Queen Below\" by Rauel Crespo",
 	"boss_wilson": "Music: \"Dead Man Driving\" by Rauel Crespo",
 	"boss_snakes": "Music: \"Tidying the Narrative\" by Rauel Crespo",
+	"boss_saint_germain": "Music: \"The Seat of Earth\" by Rauel Crespo",
 	"boss_eliza": "Music: \"Car Orphanage\" by Rauel Crespo",
 	"boss_shen": "Music: \"Pinky Finger Genius\" by Rauel Crespo",
 	"boss_thenny": "Music: \"No Cap 2 Brakes\" by Rauel Crespo",
@@ -219,6 +221,7 @@ const LUFS := {
 	"the_cabin_has_ears.mp3": -14.4,
 	"the_ghost_story_holds.mp3": -12.9,
 	"the_mask_fits_heavy.mp3": -13.6,
+	"the_seat_of_earth.mp3": -15.0,
 	"they_didnt_come_with_me.mp3": -14.1,
 	"tidying_the_narrative.mp3": -16.3,
 	"tricks_are_for_kids.mp3": -13.7,
@@ -267,9 +270,10 @@ func _ready() -> void:
 ## BattlesVille (battle_manager). Everywhere else, always the level's own
 ## song. (It used to come back every 3rd play of the level once the boss
 ## was beaten, since Nov 3: that's gone.) `level` is kept for the callers.
-## (Nov 3, Rauel) Until their competitions exist, T-Henny and Vice Dean are
-## "beaten" by banking the park's target score: Meriden Skatepark and
-## Cheshire Circuit (the Music Lounge's unlocks use this).
+## (Nov 3, Rauel) T-Henny and Vice Dean's songs open in the Music Lounge by
+## banking the park's target score: Meriden Skatepark and Cheshire Circuit.
+## (Nov 19) Their boss songs also play in those parks' Career competitions
+## (StuntManager), where they're on the leaderboard.
 const BOSS_LEVELS := {"bp_meriden_skatepark": "thenny", "bp_cheshire_skatepark": "vice_dean"}
 
 
@@ -289,6 +293,8 @@ static func level_of(boss: String) -> String:
 	for i in mini(GrandPrix.CUPS.size(), StoryRacing.BOSSES.size()):
 		if str(StoryRacing.BOSSES[i].id) == boss:
 			return str((GrandPrix.CUPS[i].tracks as Array)[-1])
+	if boss == StoryRacing.SECRET_BOSS:   # (Nov 19: St. Germain's secret race)
+		return StoryRacing.SECRET_TRACK
 	for l in CTTour.LEVELS:
 		if str(l.get("boss", "")) == boss:
 			return "bv_" + str(l.id)

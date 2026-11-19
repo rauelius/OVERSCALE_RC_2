@@ -20,8 +20,15 @@ extends RefCounted
 ## (Nov 9, Rauel) Then the Aspirant Cup, once all eight of the Demo's drivers
 ## are unlocked (a card says who's left and how until then); its boss race
 ## (Olivia) and the rest are in the full game.
-## The secret race against St. Germain (after every mode's story) waits for
-## the other story modes; his scenes and ending are in the data already.
+## (Nov 19, Rauel) The secret race against St. Germain: once Racing's,
+## BattlesVille's and Wheel-Ball's stories are finished (with any driver) and
+## Basher Park's Career is done (gold at the Sam L. Clemens Estate), picking
+## any driver (not St. Germain himself) shows the card "TIME TO FACE THE
+## COUNT" first. His two scenes, then a one on one boss race at Wadsworth
+## Museum, the Elite Cup's last track, to his song "The Seat of Earth"; he's
+## quicker than Snakes. Win: he's playable in every mode (and his song in the
+## Music Lounge); lose: race again. The card stays. Fully secret until then;
+## never in the Demo.
 ##
 ## The scenes play in StoryPlayer (scenes/story.tscn): StoryRacing.queue holds
 ## what to show, then StoryPlayer calls StoryRacing.next() for what comes after.
@@ -95,6 +102,14 @@ const ROLES := {
 static var active := false
 static var driver := ""
 static var boss_race := false
+## (Nov 19) The boss race is St. Germain's secret race.
+static var secret_race := false
+const SECRET_BOSS := "saint_germain"
+const SECRET_SCENES := ["r_boss_stgermain_01", "r_boss_stgermain_02"]
+const SECRET_TRACK := "wadsworth_museum"
+const SECRET_CUP := 4   # (the Elite Cup: its last track is Wadsworth Museum)
+## How much quicker than the cup's own boss pace he is (Snakes: 1.0).
+const SECRET_PACE := 1.05
 ## What StoryPlayer shows next: [{"scene": id} or {"card": title, "sub": text,
 ## "choices": [[label, token], ...]}]. After the last one, StoryPlayer calls
 ## next() with the token picked (or "" ).
@@ -207,13 +222,92 @@ static func begin(id: String) -> void:
 	StoryBattle.active = false
 	SocStory.active = false
 	boss_race = false
+	secret_race = false
 	driver = id
+	if secret_open() and id != SECRET_BOSS:
+		queue = [{"card": "TIME TO FACE THE COUNT", "sub": "A mysterious man will race only someone who has proven themselves in every kind of RC driving. You have.",
+			"choices": [["FACE ST. GERMAIN", "count"], ["%s'S STORY" % _name(id).to_upper(), "story"]]}]
+		_show()
+		return
+	_begin_story()
+
+
+## (Nov 19) Every story finished (Racing, BattlesVille, Wheel-Ball: any
+## driver) and Basher Park's Career done: St. Germain's race is open.
+static func secret_open() -> bool:
+	if Edition.is_demo():
+		return false
+	return _any_done(save_data()) and _any_done(StoryBattle.save_data()) and _any_done(SocStory.save_data()) \
+		and BasherCareerScript.career_done_any()
+
+
+static func _any_done(save: Dictionary) -> bool:
+	for r in (save.get("runs", {}) as Dictionary).values():
+		if r is Dictionary and bool(r.get("done", false)):
+			return true
+	return false
+
+
+const BasherCareerScript := preload("res://scripts/stunt/basher_career.gd")
+
+
+static func _queue_secret() -> void:
+	queue = []
+	for s in SECRET_SCENES:
+		queue.append({"scene": s})
+	queue.append({"card": "BOSS RACE", "sub": "%s  ·  one on one at %s" % [_name(SECRET_BOSS), TrackCatalog.card_name(TrackCatalog.find(SECRET_TRACK))]})
+	then = "count_race"
+
+
+## St. Germain's race (a one-race Grand Prix at Wadsworth Museum, like the
+## cup bosses' races).
+static func start_secret() -> void:
+	boss_race = true
+	secret_race = true
+	RaceSetup.mode = "grand_prix"
+	GrandPrix.active = true
+	GrandPrix.cup = SECRET_CUP
+	GrandPrix.race = 4
+	GrandPrix.points = {"you": 0, SECRET_BOSS: 0}
+	var d := Roster.driver(SECRET_BOSS)
+	var ci := Garage.index_of(str(d.cars[0]))
+	GrandPrix.field = [{"id": SECRET_BOSS, "rival": true, "nemesis": true, "car": ci, "paint": Garage.CARS[ci].paint, "pace": SECRET_PACE}]
+	GrandPrix.nemesis = SECRET_BOSS
+	GrandPrix.last_results = []
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(SECRET_TRACK)))
+
+
+## St. Germain's race is over.
+static func _after_secret(won: bool) -> void:
+	secret_race = false
+	if not won:
+		var lost := "%s_lost" % str(SECRET_SCENES[-1])
+		queue = ([{"scene": lost}] if not (scene(lost).get("lines", []) as Array).is_empty() else []) + [{"card": "%s WINS" % _name(SECRET_BOSS).to_upper(), "sub": "Race him again, or come back later: the card waits for you.",
+			"choices": [["RACE AGAIN", "count_race"], ["MAIN MENU", "menu"]]}]
+		_show()
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(Roster.UNLOCKS)
+	var newly := not bool(cfg.get_value("drivers", SECRET_BOSS, false))
+	if not save_data().has("beaten"):
+		save_data()["beaten"] = {}
+	save_data().beaten[SECRET_BOSS] = true
+	write()
+	Roster.unlock(SECRET_BOSS)
+	queue = [{"card": "%s BEATEN" % _name(SECRET_BOSS).to_upper(), "sub": ("%s is now playable in every mode." % _name(SECRET_BOSS)) if newly else "You beat the Count again."}]
+	then = "story_screen"
+	_show()
+
+
+## (The story's own start: carry on or start again.)
+static func _begin_story() -> void:
 	var r := run()
 	var c := int(r.cup)
 	var started := c > 0 or str(r.stage) == "boss"
 	if started and not bool(r.done):
 		var where := "the boss race against %s" % _name(str(BOSSES[c].id)) if str(r.stage) == "boss" else "the %s" % str(GrandPrix.CUPS[c].name)
-		queue = [{"card": "%s'S STORY" % _name(id).to_upper(), "sub": "Cups beaten so far: %d of 5. Carry on from %s, or start again from the Initiate Cup?" % [c, where],
+		queue = [{"card": "%s'S STORY" % _name(driver).to_upper(), "sub": "Cups beaten so far: %d of 5. Carry on from %s, or start again from the Initiate Cup?" % [c, where],
 			"choices": [["CONTINUE", "continue"], ["NEW STORY", "new"]]}]
 		_show()
 		return
@@ -302,6 +396,15 @@ static func next(pick := "") -> void:
 			RaceDifficulty.pick_then(Engine.get_main_loop() as SceneTree, func(): start_cup())
 		"boss":
 			RaceDifficulty.pick_then(Engine.get_main_loop() as SceneTree, func(): start_boss())
+		"count":
+			_queue_secret()
+			_show()
+		"count_race":
+			RaceDifficulty.pick_then(Engine.get_main_loop() as SceneTree, func(): start_secret())
+		"story":
+			_begin_story()
+		"story_screen":
+			begin(driver)
 		"menu":
 			quit(true)
 		_:
@@ -376,6 +479,9 @@ static func start_boss() -> void:
 static func after_boss(won: bool) -> void:
 	boss_race = false
 	GrandPrix.active = false
+	if secret_race:
+		_after_secret(won)
+		return
 	var c := int(run().cup)
 	if not won:
 		# (Nov 3) The boss's after-the-race scene (giving you another chance), then the card.

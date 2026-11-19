@@ -51,7 +51,8 @@ static var _data := {}
 
 # ------------------------------------------------------------ the unlock
 ## (Nov 10, Rauel) Racing's and BattlesVille's stories finished with every
-## driver, and the Wheel-Ball and Basher Park stories finished once. Music
+## driver, and the Wheel-Ball story finished once; (Nov 19) and Basher Park's
+## Career finished once (the Basher Park Story is dropped). Music
 ## doesn't count. Never in the Demo; always open when run from Godot (or
 ## with the developer unlock, Nov 17).
 static func unlocked() -> bool:
@@ -73,10 +74,9 @@ static func missing() -> Array:
 			out.append("battle:" + id)
 	if not _any_done(SocStory.save_data()):
 		out.append("wheelball")
-	# The Basher Park Story isn't built yet (Nov 10): its save will be
-	# user://story_basher.json, like the others. Until it exists nobody
-	# can finish it, so the Finale stays shut for players (Godot: open).
-	if not _any_done(_basher_save()):
+	# (Nov 19, Rauel) The Basher Park Story is dropped: Basher Park's Career
+	# finished (gold at the Sam L. Clemens Estate, any driver) instead.
+	if not BasherCareerScript.career_done_any():
 		out.append("basher")
 	return out
 
@@ -92,11 +92,7 @@ static func _any_done(save: Dictionary) -> bool:
 	return false
 
 
-static func _basher_save() -> Dictionary:
-	const BASHER_SAVE := "user://story_basher.json"
-	var t := FileAccess.get_file_as_string(BASHER_SAVE) if FileAccess.file_exists(BASHER_SAVE) else ""
-	var d = JSON.parse_string(t) if t != "" else null
-	return d if d is Dictionary else {}
+const BasherCareerScript := preload("res://scripts/stunt/basher_career.gd")
 
 
 # ------------------------------------------------------------ the scenes
