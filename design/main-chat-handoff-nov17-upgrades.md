@@ -110,7 +110,13 @@
   Rauel's original PNGs, unshaded, no flash; GO glows the frame green).
   Rauel then moved the lap to the top-right corner (it covered the boost
   meter). Test `tools/tests/nov18_art_test.gd`.
-  Builds: PC four from cedacc1 delivered; Windows EA rebuilt from 0a0647b
-  (TEST NEEDED). Android runs were dispatched at cedacc1 (older lap spot).
-  The other five from 0a0647b after Rauel OKs the Windows EA.
+  Release 10 (all six with the lap top-right; Rauel asked for all):
+  Windows EA from 0a0647b `f454c09e...c5c70f` 2,300,463,930; from 61690d5:
+  Linux EA `f9ce17a8...3154dae` 2,081,483,128; Windows Demo
+  `acf095ef...728e1` 964,692,880; Linux Demo `db406e85...590b95`
+  789,670,652; `android-ea-39` `6544af50...eec058` 1,391,871,418;
+  `android-demo-40` `c0a4fb29...809c27` 947,347,942. Demo smoke test passed.
+- Lesson (Rauel, Nov 18): the lap art sat on the boost meter and my own
+  screenshot showed it. Check every HUD change against the other HUD
+  pieces (overlaps) before building.
 - AGENTS.md: a simple on-screen move doesn't need the 40 questions.
