@@ -33,4 +33,5 @@ Rauel's 40 answers (Nov 18-19, late night). Work in progress until marked done.
   - TEST NEEDED (two PCs): tricks' flips on the others' cars, the bee riding along, Rob-E stealing from a person, the shared combs, the lobby's AI DIFFICULTY.
 - **Split screen + HUD** (ffa0a78): `tools/tests/hud_overlap_test.gd` (PLAYERS=1..4, DRIVER=) checks no HUD piece covers another. It found the combs counter on the boost meter for drivers without a portrait: moved above the meter.
 - Test note: `air_trick_test`'s small-hop steering check failed once and passed on three reruns (SUSPECTED flaky).
-- Builds: Windows EA from ffa0a78 delivered. **Android Demo: GitHub refused the job (billing: "recent account payments have failed or your spending limit needs to be increased").** Rauel has to fix the GitHub billing; then dispatch again.
+- Builds: Windows EA from ffa0a78 delivered. The first Android Demo dispatch was refused by GitHub (billing); Rauel fixed it.
+- **Release 11 (Nov 19 morning; Rauel approved the Windows EA, then all six):** Windows EA from ffa0a78 `9688f347...41c5d` 2,300,475,704; from 94930a5: Linux EA `049f54a4...29e6b8` 2,081,492,729; Windows Demo `ed38fc86...705e2` 964,704,672; Linux Demo `f5526e10...244b` 789,682,705; `android-demo-42` `f50f13e0...70f099` 947,356,289; `android-ea-43` `c8c13006...930951` 1,391,883,861. Demo smoke test passed. All on Neo-Eden.
