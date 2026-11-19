@@ -31,7 +31,7 @@ const DISCOVERY_PORT := 24681
 ## computer sent), so a game shows up on more home networks.
 const QUERY_PORT := 24682
 ## Bump when the messages change: different builds can't play together.
-const PROTOCOL := 1
+const PROTOCOL := 2   # (Nov 19: items, combs, tricks in the race messages)
 const MAX_PLAYERS := 4
 ## (Nov 8, Rauel) Wheel-Ball online takes up to 6 (3v3); the other modes 4.
 const WB_MAX_PLAYERS := 6

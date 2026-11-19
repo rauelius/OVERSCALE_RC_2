@@ -31,9 +31,9 @@ func _build() -> void:
 	_blob.scale = Vector3(1.0, 0.85, 1.35)
 	add_child(_blob)
 	var drips := Weapons.puffs(Color(0.18, 0.09, 0.04, 0.85), 24, 0.45, 0.12)
-	drips.emitting = true
 	drips.gravity = Vector3(0, -9, 0)
 	add_child(drips)
+	drips.emitting = true   # (after it's in the tree: Godot logs an error otherwise)
 
 
 func _physics_process(delta: float) -> void:

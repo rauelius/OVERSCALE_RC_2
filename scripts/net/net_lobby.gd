@@ -353,6 +353,8 @@ func _build_lobby() -> void:
 	var wheel := _wheel()
 	var wb := Net.wb_arena_info(str(Net.settings.get("wb_arena", "")))
 	var music := _music()
+	if host and not Net.settings.has("race_diff"):
+		Net.set_options.call_deferred({"race_diff": RaceDifficulty.level()})   # (Nov 19: the host's own pick to start)
 	if host:
 		var start := _button("Start the battle" if music else ("Start match" if battle or wheel else ("Start the hang-out" if hang else "Start race")), func(): Net.start_race(), "start")
 		# (Nov 8, part 1) Wheel-Ball online is 1v1 for now: two players.
@@ -384,6 +386,8 @@ func _build_lobby() -> void:
 		else:
 			_selector("TRACK", str(t.get("name", "?")).to_upper(), _step_track, "track")
 			_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
+			# (Nov 19, Rauel) The AI racers' difficulty: the host picks it.
+			_selector("AI DIFFICULTY", RaceDifficulty.NAMES[_race_diff()], _step_race_diff, "race_diff")
 	if host:
 		_firewall_button()
 	if wheel:
@@ -459,7 +463,7 @@ func _build_lobby() -> void:
 		_text("%s  ·  \"%s\"  ·  free for all  ·  %d computer car%s" % [str(arena.get("name", "?")), str(arena.get("title", "")), _bots_shown(), "" if _bots_shown() == 1 else "s"], 28, Color.WHITE, "heavy")
 	else:
 		PRUI.label(_body, "RACING", 34, "display", PRUI.ORANGE)
-		_text("%s  ·  %s  ·  %d AI racer%s" % [str(t.get("name", "?")), TrackCatalog.laps_text(t) if not t.is_empty() else "", int(Net.settings.ai), "" if int(Net.settings.ai) == 1 else "s"], 28, Color.WHITE, "heavy")
+		_text("%s  ·  %s  ·  %d AI racer%s  ·  %s" % [str(t.get("name", "?")), TrackCatalog.laps_text(t) if not t.is_empty() else "", int(Net.settings.ai), "" if int(Net.settings.ai) == 1 else "s", RaceDifficulty.NAMES[_race_diff()]], 28, Color.WHITE, "heavy")
 	if host:
 		var addrs := Net.my_addresses()
 		_text("")
@@ -738,6 +742,17 @@ func _step_bots(dir: int) -> void:
 	var most := maxi(Net.BATTLE_CARS - Net.players.size(), 0)
 	_focus_key = "bots"
 	Net.set_options({"bots": posmod(_bots_shown() + dir, most + 1)})
+
+
+## (Nov 19) The AI racers' difficulty online (0 EZPZ .. 2 FREAKIN HARD);
+## the host's own pick to start with.
+func _race_diff() -> int:
+	return clampi(int(Net.settings.get("race_diff", RaceDifficulty.level())), 0, 2)
+
+
+func _step_race_diff(dir: int) -> void:
+	_focus_key = "race_diff"
+	Net.set_options({"race_diff": posmod(_race_diff() + dir, 3)})
 
 
 func _step_ai(dir: int) -> void:

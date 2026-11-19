@@ -59,7 +59,8 @@ func _begin() -> void:
 	_side = clampf((car.global_position - here).dot(side_dir), -SIDE, SIDE)
 	_speed = maxf(car.surge_speed, car.speed)
 	_mask = car.collision_mask
-	car.collision_mask = 0
+	if not car.net_puppet:
+		car.collision_mask = 0
 	(car.get_node("Body") as Node3D).visible = false
 	_bee = Node3D.new()
 	add_child(_bee)
@@ -111,11 +112,18 @@ func _begin() -> void:
 	add_child(_buzz)
 	_buzz.play()
 	_gold_pop(car.global_position + Vector3.UP, 1.0)
-	_place(0.0)
+	if not car.net_puppet:
+		_place(0.0)
 
 
 func _at(o: float) -> Vector3:
 	return _route.to_global(_route.curve.sample_baked(fposmod(o, _len)))
+
+
+## (Nov 19) How fast it's flying (online: sent as the car's velocity, so the
+## other computers move it smoothly between messages).
+func velocity_now() -> Vector3:
+	return _tangent() * _speed
 
 
 func _tangent() -> Vector3:
@@ -141,8 +149,19 @@ func _physics_process(delta: float) -> void:
 	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
 	_glow.set_shader_parameter("strength", 0.35 + 0.3 * pulse)
 	_light.light_energy = 1.2 + 0.9 * pulse
-	_off += _speed * delta * _dirn
-	_place(delta)
+	if car.net_puppet:
+		# (Nov 19) Online, a car another computer drives: that computer flies
+		# it (its messages move the car); the bee just rides along on it.
+		var t := -car.global_basis.z
+		t.y = 0.0
+		if t.length() > 0.01:
+			global_basis = Basis.looking_at(t.normalized(), Vector3.UP)
+		global_position = car.global_position + Vector3.UP * (_lift - 0.1)
+		_bee.position.y = 0.15 + sin(_t * 9.0) * 0.15
+		_bee.rotation.z = sin(_t * 5.0) * 0.05
+	else:
+		_off += _speed * delta * _dirn
+		_place(delta)
 	# Hit racers.
 	var me := car.global_position
 	for c in Weapons.cars(get_tree()):
@@ -195,11 +214,13 @@ func _end() -> void:
 	if is_instance_valid(car):
 		car.bee = null
 		car.held_left = 0.0
-		car.collision_mask = _mask
+		if not car.net_puppet:
+			car.collision_mask = _mask
 		(car.get_node("Body") as Node3D).visible = true
-		var t := _tangent()
-		car.velocity = t * _speed
-		car.speed = _speed
+		if not car.net_puppet:
+			var t := _tangent()
+			car.velocity = t * _speed
+			car.speed = _speed
 		_gold_pop(car.global_position + Vector3.UP, 1.0)
 	queue_free()
 

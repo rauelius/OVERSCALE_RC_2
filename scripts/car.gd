@@ -2679,23 +2679,7 @@ func ice_up(seconds := 1.2) -> bool:
 	is_drifting = false
 	is_boosting = false
 	frozen_left = seconds
-	if _ice == null:
-		_ice = MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(model_length * 0.8, 1.15, model_length * 1.12)
-		_ice.mesh = box
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(0.7, 0.9, 1.0, 0.55)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.metallic_specular = 1.0
-		m.roughness = 0.08
-		m.emission_enabled = true
-		m.emission = Color(0.35, 0.6, 0.9)
-		m.emission_energy_multiplier = 0.6
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_ice.material_override = m
-		_ice.position = Vector3(0, 0.55, 0)
-		add_child(_ice)
+	_ice_box()
 	_ice.visible = true
 	hit_taken.emit()
 	Weapons.play_at(get_parent(), global_position, "glass_crack", -2.0)
@@ -2721,6 +2705,27 @@ func _thaw() -> void:
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 	Weapons.play_at(get_parent(), global_position, "glass_shatter", -2.0)
+
+
+## The ice cube around the car (made once).
+func _ice_box() -> void:
+	if _ice == null:
+		_ice = MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(model_length * 0.8, 1.15, model_length * 1.12)
+		_ice.mesh = box
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.7, 0.9, 1.0, 0.55)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.metallic_specular = 1.0
+		m.roughness = 0.08
+		m.emission_enabled = true
+		m.emission = Color(0.35, 0.6, 0.9)
+		m.emission_energy_multiplier = 0.6
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_ice.material_override = m
+		_ice.position = Vector3(0, 0.55, 0)
+		add_child(_ice)
 
 
 ## (Nov 18) Hit by a Black-Coffee: a short wobble, and for 3 s the screen
@@ -3213,6 +3218,18 @@ func _set_boost(value: float) -> void:
 ## flags: boost, drift, shield, surge, Track-Sus, gum, grinding, hovering).
 func net_apply_flags(f: int) -> void:
 	is_boosting = f & 1 != 0
+	# (Nov 19) Its air-trick glow and a Cold Shot's ice cube.
+	air_trick_glow = move_toward(air_trick_glow, 1.0 if f & 2048 != 0 else 0.0, 0.08)
+	if f & 4096 != 0:
+		_ice_box()
+		_ice.visible = true
+	elif _ice and _ice.visible:
+		_ice.visible = false
+	# Shrunk by a Spotlight Shy (its computer shrinks it; here it just looks
+	# small, growing back smoothly).
+	if _body:
+		var want := SHRINK if f & 8192 != 0 else 1.0
+		_body.scale = Vector3.ONE * move_toward(_body.scale.x, want, 0.04)
 	is_drifting = f & 2 != 0
 	is_grinding = f & 64 != 0
 	is_hovering = f & 128 != 0
@@ -3249,6 +3266,16 @@ func net_apply_flags(f: int) -> void:
 func net_puppet_tick(steer: float, delta: float) -> void:
 	if sus_left > 0.0:
 		_update_sus(delta)
+	# (Nov 19) The timers of the new items it used here (Wrenching It's
+	# throws, the Golden Espresso Shot's gold mug).
+	_wrench_gap = maxf(_wrench_gap - delta, 0.0)
+	wrench_left = maxf(wrench_left - delta, 0.0)
+	if gold_left > 0.0:
+		gold_left = maxf(gold_left - delta, 0.0)
+		if _gold_mug:
+			_gold_mug.rotation.y += delta * 3.0
+		if gold_left <= 0.0:
+			_end_gold()
 	if _surge_left > 0.0:
 		_zap_nearby()
 	if _goo:
@@ -3268,6 +3295,9 @@ func net_flags() -> int:
 	if is_grinding: f |= 64
 	if is_hovering: f |= 128
 	if _spin_left > 0.0: f |= 1024
+	if air_trick_glow > 0.3: f |= 2048   # (Nov 19: tricking, for the glow)
+	if frozen_left > 0.0: f |= 4096      # (Nov 19: in a Cold Shot's ice)
+	if shrink_left > 0.0 or squashed: f |= 8192   # (Nov 19: Spotlight Shy)
 	return f
 
 

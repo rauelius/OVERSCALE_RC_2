@@ -145,6 +145,8 @@ func _physics_process(delta: float) -> bool:
 			# (a jump much bigger than its speed explains, not a respawn)
 			if moved > expect * 2.5 + 0.35 and moved < NetRace.SNAP_DIST:
 				hops[i] = int(hops.get(i, 0)) + 1
+				if OS.has_environment("HOP_LOG") and int(hops[i]) % 5 == 1:
+					print("NET HOP car %d at %.2f s: moved %.2f, speed says %.2f, frozen %.2f shrink %.2f bee %s flags %d" % [i, rm.race_time, moved, expect, c.frozen_left, c.shrink_left, c.bee != null, c.net_flags()])
 		last_pos[i] = p
 	return false
 

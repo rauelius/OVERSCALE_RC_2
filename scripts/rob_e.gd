@@ -30,6 +30,10 @@ func launch(car: RCCar) -> void:
 	if target == null:
 		target = pick_target(car, false)
 		steal_combs = true
+	# (Nov 19) Online: the racer the other computer picked.
+	if Weapons.forced_target:
+		target = Weapons.forced_target
+		steal_combs = Weapons.forced_combs
 	global_position = car.global_position + car.global_basis.y * 1.4
 	_vel = -car.global_basis.z * maxf(car.speed, 20.0) + Vector3.UP * 8.0
 	_model = Weapons.model_sized(ROBE, car.model_length * 0.5)
@@ -86,39 +90,55 @@ func _physics_process(delta: float) -> void:
 func _grab() -> void:
 	var world := get_parent()
 	Weapons.play_at(world, global_position, "zap", -2.0)
-	if is_instance_valid(owner_car):
+	# (Nov 19) Online: the computer that drives the target does the stealing
+	# (here he only flies off) and tells the thief's computer what he got.
+	var remote_target := target.net_puppet and NetRace.racing()
+	if is_instance_valid(owner_car) and not remote_target:
+		var it := ""
+		var count := 0
+		var n := 0
 		if not steal_combs and target.item != "":
-			var it := target.item
-			var count := 0
+			it = target.item
 			if target.orbit and is_instance_valid(target.orbit):
 				count = target.orbit._models.size()
 			target.item_roll_left = 0.0
 			target.set_item("")
-			if owner_car.item == "":
-				owner_car.set_item(it)
-				owner_car.item_roll_left = 0.0   # (no roll: you see it at once)
-				if OrbitItems.KINDS.has(it):
-					OrbitItems.deploy(owner_car, it)
-					while count > 0 and owner_car.orbit and owner_car.orbit._models.size() > count:
-						var m: Node3D = owner_car.orbit._models.pop_back()
-						m.queue_free()
-					owner_car.item_count_changed.emit(owner_car.orbit._models.size() if owner_car.orbit else 0)
-				owner_car.item_revealed.emit(it)
-			elif owner_car.item2 == "":
-				# (Nov 18) Into the small slot (a circling three starts circling
-				# once it moves up).
-				owner_car.set_item2(it)
-				owner_car.item2_roll_left = 0.0
-				owner_car.item2_revealed.emit(it)
-			owner_car.item_used.emit("robe_steal")
 		else:
-			var n := mini(3, target.combs)
+			n = mini(3, target.combs)
 			if n > 0:
 				target.lose_combs(n, false)
-				owner_car.add_combs(n)
-		owner_car.scored_hit.emit()
+		if owner_car.net_puppet and NetRace.racing():
+			NetRace.send_robbed(owner_car, it, count, n)
+		else:
+			give(owner_car, it, count, n)
 	_leaving = true
 	_vel = Vector3(randf_range(-6, 6), 10.0, randf_range(-6, 6))
+
+
+## What Rob-E took goes to `owner_car`: the item (into a free slot; `count`:
+## how many of a circling three were left) or `n` combs.
+static func give(owner_car: RCCar, it: String, count: int, n: int) -> void:
+	if it != "":
+		if owner_car.item == "":
+			owner_car.set_item(it)
+			owner_car.item_roll_left = 0.0   # (no roll: you see it at once)
+			if OrbitItems.KINDS.has(it):
+				OrbitItems.deploy(owner_car, it)
+				while count > 0 and owner_car.orbit and owner_car.orbit._models.size() > count:
+					var m: Node3D = owner_car.orbit._models.pop_back()
+					m.queue_free()
+				owner_car.item_count_changed.emit(owner_car.orbit._models.size() if owner_car.orbit else 0)
+			owner_car.item_revealed.emit(it)
+		elif owner_car.item2 == "":
+			# (Nov 18) Into the small slot (a circling three starts circling
+			# once it moves up).
+			owner_car.set_item2(it)
+			owner_car.item2_roll_left = 0.0
+			owner_car.item2_revealed.emit(it)
+		owner_car.item_used.emit("robe_steal")
+	elif n > 0:
+		owner_car.add_combs(n)
+	owner_car.scored_hit.emit()
 
 
 ## Knocked away (a Seismic Slam) or gave up: sparks, then flies off.

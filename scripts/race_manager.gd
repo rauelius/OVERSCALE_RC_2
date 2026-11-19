@@ -141,6 +141,12 @@ func _ready() -> void:
 	if (RaceSetup.mode == "race" or _gp()) and not Finale.active and not _online():
 		_diff = RaceDifficulty.level()
 		_show_diff = true
+	elif _online():
+		# (Nov 19, Rauel) Online: the host's pick in the lobby (its computer
+		# drives the AI racers). No rival online.
+		var net := get_node_or_null("/root/Net")
+		_diff = clampi(int(net.settings.get("race_diff", RaceDifficulty.level())), 0, 2) if net else 0
+		_show_diff = true
 	if high_route == null:
 		high_route = get_parent().find_child("HighRoad", true, false) as Path3D
 	for child in checkpoints_root.get_children():
@@ -188,8 +194,7 @@ func _ready() -> void:
 		else:
 			_build_grid()
 		_place_item_boxes()
-		if not _online():
-			_place_combs()   # (Nov 17; online later)
+		_place_combs()   # (Nov 17; Nov 19: online too, the same rows everywhere)
 	for r in racers:
 		(r.car as RCCar).air_tricks = true   # (Nov 17: Y in the air does tricks)
 	for h in humans:
@@ -552,6 +557,8 @@ func _build_grid_online() -> void:
 			ai.high_kick_lateral = kicks.high_lat
 			ai.rail_kick_d = kicks.rail_d
 			ai.rail_kick_lateral = kicks.rail_lat
+			ai.level = _diff   # (Nov 19: the host's pick)
+			_bot_base[c] = Vector2(c.max_speed, c.boost_speed)
 			c.add_child(ai)
 		else:
 			c.net_puppet = true
@@ -948,7 +955,8 @@ func _place_combs() -> void:
 		var a := cp_d[int(row[0]) % cp_d.size()]
 		var b := cp_d[int(row[1]) % cp_d.size()]
 		box_d.append(fposmod(a + fposmod(b - a, _route_len) * float(row[2]), _route_len))
-	var start_d := _offset_of(car.global_position)
+	# (Online: measured from the pole car, the same on every computer.)
+	var start_d := _offset_of((racers[0].car as RCCar).global_position if _online() and not racers.is_empty() else car.global_position)
 	var holder := Node3D.new()
 	holder.name = "Honeycombs"
 	get_parent().add_child.call_deferred(holder)
@@ -984,6 +992,7 @@ func _place_combs() -> void:
 				3: lateral = lerpf(-0.25, 0.25, t) * spread
 			var comb := Honeycomb.new()
 			comb.name = "Honeycomb"
+			comb.net_index = r * COMBS_PER_ROW + k
 			comb.position = p + right * lateral + Vector3.UP * 0.9
 			holder.add_child(comb)
 

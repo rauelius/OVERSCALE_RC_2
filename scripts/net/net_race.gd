@@ -10,8 +10,12 @@ extends Node
 ## they were DELAY seconds ago, sliding between the messages, so they move
 ## smoothly even when a message is late.
 
-## Floats per car in a message.
-const STRIDE := 23
+## Floats per car in a message. (Nov 19: +2, the items held: see _item_code.)
+const STRIDE := 25
+## (Nov 19) Items by number in the race messages (0 = none).
+const ITEMS := ["", "dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs",
+	"dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot",
+	"spring", "gum1", "gold"]
 ## Physics ticks between messages (60 Hz physics: 30 messages a second).
 const SEND_EVERY := 2
 ## Other cars are shown this far behind (two messages' worth and a bit).
@@ -68,6 +72,11 @@ func setup(manager: RaceManager, by_id: Array, racer_by_id: Array) -> void:
 			_puppet_physics_off.call_deferred(c)
 			if int(e.peer) != 0:
 				_name_tag(c, str(e.name))
+		else:
+			# (Nov 19) Our cars' air tricks: the others flash them too.
+			var id := i
+			c.air_trick_done.connect(func(_n: String, chain: int, _g: float): _net().send_event("trick", [id, chain]))
+			c.air_trick_landed.connect(func(n: int): _net().send_event("trick_land", [id, n]))
 	_net().race = self
 
 
@@ -129,13 +138,17 @@ func _send() -> void:
 		var body := c.get_node_or_null("Body") as Node3D
 		var bq := body.quaternion if body else Quaternion.IDENTITY
 		var v := c.velocity
+		if c.bee != null and is_instance_valid(c.bee):
+			v = (c.bee as BeeRide).velocity_now()   # (the car waits; the bee flies it)
 		var f := c.net_flags()
 		if bool(r.get("crossed", false)):
 			f |= 256
 		data.append_array([i, p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w,
 			c.speed, c.net_steer(), f, v.x, v.y, v.z,
 			float(r.get("next", 0)), float(r.get("laps_done", 0)), float(r.get("progress", 0.0)),
-			float(r.get("finish_time", -1.0)), float(r.get("rel", 0.0))])
+			float(r.get("finish_time", -1.0)), float(r.get("rel", 0.0)),
+			_item_code(c.item, c.orbit._models.size() if c.orbit and is_instance_valid(c.orbit) else 0),
+			_item_code(c.item2, 0)])
 	if not data.is_empty():
 		_net().send_snap(_net().host_time(), data)
 
@@ -245,11 +258,42 @@ func _move_puppets(delta: float) -> void:
 			c.reset_physics_interpolation()
 		var body := c.get_node_or_null("Body") as Node3D
 		c.net_apply_flags(int(a[14]))
+		_apply_items(c, a)
 		c.speed = spd
 		c.velocity = v
 		c.net_puppet_tick(steer, delta)
 		if body:
 			body.quaternion = bq.normalized()
+
+
+## (Nov 19) An item as a number: its place in ITEMS, plus 100 x how many of
+## a circling three are left.
+static func _item_code(it: String, left: int) -> float:
+	return float(maxi(ITEMS.find(it), 0) + 100 * left)
+
+
+## (Nov 19) Another computer's car: the items it holds (for Oh Rob-E and
+## the odds), and its circling three (so they can bump into this
+## computer's car). No HUD and no signals: just the values.
+func _apply_items(c: RCCar, a: PackedFloat32Array) -> void:
+	if a.size() < STRIDE:
+		return
+	var code := int(a[23])
+	var it: String = ITEMS[clampi(code % 100, 0, ITEMS.size() - 1)]
+	var left := code / 100
+	c.item = it
+	c.item2 = ITEMS[clampi(int(a[24]) % 100, 0, ITEMS.size() - 1)]
+	var has_orbit := c.orbit != null and is_instance_valid(c.orbit)
+	if OrbitItems.KINDS.has(it) and left > 0:
+		if not has_orbit or c.orbit.kind != it:
+			if has_orbit:
+				c.orbit.clear()
+			OrbitItems.deploy(c, it)
+		while c.orbit and c.orbit._models.size() > left:
+			var m: Node3D = c.orbit._models.pop_back()
+			m.queue_free()
+	elif has_orbit:
+		c.orbit.clear()
 
 
 # ------------------------------------------------------------ events
@@ -261,14 +305,51 @@ static func item_used(car: RCCar, item: String, back: bool) -> void:
 		return
 	var target := -1
 	var t: RCCar = null
+	# (Nov 19) One of a circling three goes as the single item (the others
+	# see that car's three circle from the race messages).
+	if item == "dart3":
+		item = "dart"
+	elif item == "top3":
+		item = "top"
+	elif item == "espresso3":
+		item = "espresso"
 	if item == "drone":
 		t = DroneAttack.pick_target(car)
 	elif item == "top":
 		t = TopOfDoom.pick_target(car, back)
+	elif item == "robe":
+		# Oh Rob-E: the same racer everywhere, and whether it's the item or
+		# the combs he's after (sent as `back`).
+		t = RobE.pick_target(car, true)
+		back = t == null
+		if t == null:
+			t = RobE.pick_target(car, false)
 	if t and t.has_meta("net_id"):
 		target = int(t.get_meta("net_id"))
 	_net().send_event("item", [int(car.get_meta("net_id")), item, 1 if back else 0,
 		car.global_transform, car.speed, target])
+
+
+## (Nov 19) Our car took a honeycomb (a track comb by number, a dropped one
+## by key): gone for everyone.
+static func send_comb(index: int, key: String) -> void:
+	if racing():
+		_net().send_event("comb", [index, key])
+
+
+## (Nov 19) Combs knocked out of our car: they land on the others' roads
+## where they landed here.
+static func send_drop(car: RCCar, spots: Array, keys: Array) -> void:
+	if racing() and car.has_meta("net_id"):
+		_net().send_event("drop", [int(car.get_meta("net_id")), spots, keys])
+
+
+## (Nov 19) Oh Rob-E took `it` (or `n` combs) from our car for a car another
+## computer drives: that computer gives it to its car.
+static func send_robbed(owner_car: RCCar, it: String, count: int, n: int) -> void:
+	if not racing() or not owner_car.has_meta("net_id"):
+		return
+	_net().send_event("robbed", [int(owner_car.get_meta("net_id")), it, count, n])
 
 
 ## Our car ran into a car another computer drives: that computer gets the
@@ -293,6 +374,26 @@ func on_event(kind: String, args: Array, from: int) -> void:
 					c._shove_cool[cars[src]] = Time.get_ticks_msec() + 250   # (don't shove twice)
 				c.velocity += args[1] as Vector3
 				c.car_bumped.emit(float(args[3]))
+		"comb":
+			Honeycomb.take_remote(rm.get_tree(), int(args[0]), str(args[1]))
+		"drop":
+			var did := int(args[0])
+			if did >= 0 and did < cars.size() and not mine(did) and is_instance_valid(cars[did]):
+				var spots: Array = args[1]
+				Honeycomb.drop_from(cars[did] as RCCar, spots.size(), spots, args[2])
+		"trick", "trick_land":
+			var tid := int(args[0])
+			if tid >= 0 and tid < cars.size() and not mine(tid) and is_instance_valid(cars[tid]):
+				var fx: CarEffects = (cars[tid] as RCCar)._fx
+				if fx:
+					if kind == "trick":
+						fx.trick_flash(int(args[1]))
+					else:
+						fx.trick_landing_flash(int(args[1]))
+		"robbed":
+			var oid := int(args[0])
+			if mine(oid) and is_instance_valid(cars[oid]):
+				RobE.give(cars[oid] as RCCar, str(args[1]), int(args[2]), int(args[3]))
 		"ready":
 			if _net().is_host():
 				_ready_peers[from] = true
@@ -319,16 +420,21 @@ func _remote_item(id: int, item: String, back: int, xf: Transform3D, spd: float,
 	# Launch it from where that car really is (it's a moment ahead of what we show).
 	var keep := c.global_transform
 	var keep_speed := c.speed
+	var keep_item := c.item
 	c.global_transform = xf
 	c.speed = spd
 	c.item = item
 	Weapons.forced_target = cars[target] if target >= 0 and target < cars.size() and is_instance_valid(cars[target]) else null
+	Weapons.forced_combs = item == "robe" and back == 1
 	Weapons.use(c, back)
 	Weapons.forced_target = null
+	Weapons.forced_combs = false
 	c.global_transform = keep
 	c.speed = keep_speed
-	if item != "gum":
-		c.item = ""
+	# (Nov 19) What it holds comes from the race messages; a Gumdrop or
+	# Gum Drops keep going (one per use).
+	if c.item == item or c.item == "":
+		c.item = keep_item if keep_item != "" or (item != "gum" and item != "gum1") else item
 
 
 ## A player left: their car goes (out of the race, out of sight).

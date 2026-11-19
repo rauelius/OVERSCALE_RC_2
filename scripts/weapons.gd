@@ -61,8 +61,8 @@ const NEW_ITEMS := ["dart3", "top3", "espresso", "espresso3", "cold", "coffee", 
 static func roll(place: int, total: int, car: RCCar = null) -> String:
 	if OS.has_environment("FORCE_ITEM"):   # (tests: FORCE_ITEM=slam,tornado)
 		return Array(OS.get_environment("FORCE_ITEM").split(",")).pick_random()
-	if not EQUAL_ODDS and not _online():
-		return ItemOdds.pick(place, total, car)   # (Nov 18 evening: by tier, gap and time)
+	if not EQUAL_ODDS:
+		return ItemOdds.pick(place, total, car)   # (Nov 18 evening: by tier, gap and time; Nov 19: online too)
 	var back := 0.0 if total <= 1 else float(place - 1) / float(total - 1)   # 0 = leader, 1 = last
 	var weights := {
 		"shield": lerpf(0.5, 0.08, back),
@@ -113,6 +113,9 @@ static func _online() -> bool:
 ## Online: the car a drone or top goes after when another computer's car
 ## used it (so it chases the same car everywhere). Set only during use().
 static var forced_target: RCCar = null
+## (Nov 19) Online: Oh Rob-E goes for combs (no one ahead held an item when
+## it was used on the other computer).
+static var forced_combs := false
 
 
 ## Use the car's item. `aim` (online, a car another computer drives): 1 =

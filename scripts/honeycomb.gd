@@ -13,6 +13,11 @@ const DROPPED_LIFE := 12.0
 const RADIUS := 0.42
 
 var dropped := false
+## (Nov 19) Online: which comb this is, the same on every computer: a track
+## comb's number (RaceManager._place_combs), or a dropped one's key.
+var net_index := -1
+var net_key := ""
+static var _drop_seq := 0
 var _from_car: Node = null
 var _no_take := 0.0        # (dropped: the owner can't grab them right back)
 var _gone := 0.0           # > 0: taken, growing back
@@ -38,13 +43,19 @@ func _ready() -> void:
 	add_child(shape)
 	_build()
 	body_entered.connect(_on_body_entered)
+	add_to_group("honeycombs")
 	_t = randf() * TAU
 
 
 ## A few combs knocked out of `car` (hit by an item): they pop out around
 ## it and land on the road.
-static func drop_from(car: RCCar, count: int) -> void:
+static func drop_from(car: RCCar, count: int, spots: Array = [], keys: Array = []) -> void:
 	var world := car.get_parent()
+	# (Nov 19) Online: our car's drop lands for everyone (where it landed
+	# here); another computer's drop comes with its spots.
+	var send := spots.is_empty() and not car.net_puppet and NetRace.racing()
+	var sent_spots := []
+	var sent_keys := []
 	for i in count:
 		var c := Honeycomb.new()
 		c.dropped = true
@@ -62,8 +73,28 @@ static func drop_from(car: RCCar, count: int) -> void:
 		var hit := space.intersect_ray(q)
 		if hit:
 			c._arc_to = (hit.position as Vector3) + Vector3.UP * 0.75
+		if i < spots.size():
+			c._arc_to = spots[i]
+			c.net_key = str(keys[i]) if i < keys.size() else ""
+		elif send:
+			_drop_seq += 1
+			c.net_key = "%d:%d" % [int(car.get_meta("net_id", -1)), _drop_seq]
+			sent_spots.append(c._arc_to)
+			sent_keys.append(c.net_key)
 		c._arc_t = 0.0
 		c.global_position = c._arc_from
+	if send and not sent_spots.is_empty():
+		NetRace.send_drop(car, sent_spots, sent_keys)
+
+
+## (Nov 19) Online: the comb another computer's car took (a track comb by
+## number, a dropped one by key) is gone here too.
+static func take_remote(tree: SceneTree, index: int, key: String) -> void:
+	for n in tree.get_nodes_in_group("honeycombs"):
+		var c := n as Honeycomb
+		if (index >= 0 and c.net_index == index) or (key != "" and c.net_key == key):
+			c.taken()
+			return
 
 
 func _physics_process(delta: float) -> void:
@@ -107,8 +138,18 @@ func _on_body_entered(body: Node) -> void:
 	car.add_combs(1)
 	car.add_comb_meter()   # (Nov 18, Rauel: road and dropped combs fill the gauge)
 	_sound()
+	if NetRace.racing():   # (Nov 19: gone for everyone)
+		NetRace.send_comb(net_index, net_key)
+	taken()
+
+
+## Taken (here, or on another computer online): a track comb grows back, a
+## dropped one goes.
+func taken() -> void:
 	if dropped:
 		queue_free()
+		return
+	if _gone > 0.0:
 		return
 	_gone = RESPAWN
 	_vis.visible = false
