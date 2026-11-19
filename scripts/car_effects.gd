@@ -165,6 +165,7 @@ func _build_launch() -> void:
 	_rev_light.shadow_enabled = false
 	_rev_light.position = (_rear_pts[0] + _rear_pts[1]) * 0.5 + Vector3(0, 0.35, 0)
 	add_child(_rev_light)
+	_build_smoke()
 	# (Nov 17, Rauel: behind the car, not out of the sides.) Two jets out of
 	# the back, one behind each rear wheel; they also flicker while it charges.
 	var back_z: float = maxf(_rear_pts[0].z, _rear_pts[1].z) + 0.15
@@ -181,17 +182,158 @@ func _build_launch() -> void:
 	# Extra sparks off the spinning rear wheels while it charges.
 	for p in _rear_pts:
 		var sp := _make_sparks()
-		sp.amount = 110
-		sp.lifetime = 0.4
-		sp.spread = 55.0
-		sp.initial_velocity_min = 4.0
-		sp.initial_velocity_max = 10.0
-		sp.scale_amount_min = 0.8
-		sp.scale_amount_max = 2.0
+		# (Nov 19, Rauel) Only occasional tiny sparks near the rear tyres (a
+		# constant shower reads as drifting or scraping).
+		sp.amount = 10
+		sp.lifetime = 0.25
+		sp.spread = 45.0
+		sp.initial_velocity_min = 2.5
+		sp.initial_velocity_max = 6.0
+		sp.scale_amount_min = 0.4
+		sp.scale_amount_max = 0.8
 		sp.color = SPARK_HOT
 		sp.position = p + Vector3(0, 0.05, 0.1)
 		add_child(sp)
 		_rev_sparks.append(sp)
+
+
+## (Nov 19) The pale tyre smoke, left behind in the world.
+var _tyre_smoke: Array[CPUParticles3D] = []
+var _burst_go := 0.0
+
+
+func _build_smoke() -> void:
+	for p in _rear_pts:
+		var sm := CPUParticles3D.new()
+		sm.amount = 16
+		sm.lifetime = 0.55
+		sm.local_coords = false   # left on the grid as the car pulls away
+		var q := QuadMesh.new()
+		q.size = Vector2(0.45, 0.45)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.vertex_color_use_as_albedo = true
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.albedo_texture = _radial([[0.0, Color(1, 1, 1, 1)], [1.0, Color(1, 1, 1, 0)]])
+		q.material = m
+		sm.mesh = q
+		sm.direction = Vector3(0, 0.4, 1)
+		sm.spread = 40.0
+		sm.initial_velocity_min = 0.6
+		sm.initial_velocity_max = 1.6
+		sm.gravity = Vector3(0, 0.6, 0)   # rises a little
+		var grow := Curve.new()
+		grow.add_point(Vector2(0, 0.5))
+		grow.add_point(Vector2(1, 1.8))
+		sm.scale_amount_curve = grow
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0.9))
+		fade.set_color(1, Color(1, 1, 1, 0))
+		sm.color_ramp = fade
+		sm.position = p + Vector3(0, -0.05, 0.05)
+		sm.emitting = false
+		add_child(sm)
+		_tyre_smoke.append(sm)
+
+
+## (Nov 19, Rauel) GO: "charged": a bright flash at each exhaust (white-
+## yellow core, orange edge), then a pointed flame 2-3 times the charge
+## flickers' length with a fluttering tip and a few embers, narrowing into
+## the normal boost flame; a grey exhaust puff; the tyre smoke runs on a
+## moment. "perfect": a crisp pop, half the length, ~0.12 s. `lod`: the
+## distance share (0: just the flash).
+func launch_burst(kind: String, lod := 1.0) -> void:
+	if _rev_spots.is_empty():
+		_build_launch()
+	var charged := kind == "charged"
+	var back_z: float = maxf(_rear_pts[0].z, _rear_pts[1].z) + 0.15
+	for p in _rear_pts:
+		var at := Vector3(p.x * 0.85, 0.28, back_z)
+		# The flash: a glow sprite, quick in, quick out.
+		var flash := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * (0.7 if charged else 0.45)
+		var fm := _glow_material()
+		fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		fm.vertex_color_use_as_albedo = false
+		fm.albedo_texture = _radial([[0.0, Color(1.0, 0.97, 0.8, 1)], [0.35, Color(1.0, 0.85, 0.35, 0.9)], [0.7, Color(1.0, 0.45, 0.05, 0.5)], [1.0, Color(1.0, 0.3, 0.0, 0)]])
+		q.material = fm
+		flash.mesh = q
+		flash.position = at
+		flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_holder.add_child(flash)
+		var tf := flash.create_tween()
+		flash.scale = Vector3.ONE * 0.3
+		tf.tween_property(flash, "scale", Vector3.ONE * 1.2, 0.033)
+		tf.tween_property(flash, "scale", Vector3.ONE * 0.2, 0.12 if charged else 0.08)
+		tf.tween_callback(flash.queue_free)
+		if lod <= 0.0:
+			continue   # (far away: the flash is enough)
+		# The pointed flame, attached at its base.
+		var pivot := Node3D.new()
+		pivot.position = at
+		_holder.add_child(pivot)
+		_cone(0.1 if charged else 0.07, 0.5, Color(1.0, 0.62, 0.15), pivot)
+		_cone(0.05 if charged else 0.035, 0.42, Color(1.0, 0.95, 0.7), pivot)
+		pivot.scale = Vector3(1, 1, 0.3)
+		var long := 2.6 if charged else 1.3
+		var tp := pivot.create_tween()
+		if charged:
+			tp.tween_interval(0.033)
+			tp.tween_property(pivot, "scale", Vector3(1.15, 1.15, long), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tp.tween_property(pivot, "scale", Vector3(0.55, 0.55, 0.7), 0.22).set_trans(Tween.TRANS_SINE)
+		else:
+			tp.tween_property(pivot, "scale", Vector3(1, 1, long), 0.04)
+			tp.tween_property(pivot, "scale", Vector3(0.6, 0.6, 0.4), 0.08)
+		tp.tween_callback(pivot.queue_free)
+		if charged:
+			# A few embers off the tip, and the grey puff.
+			var em := _make_sparks()
+			em.one_shot = true
+			em.explosiveness = 0.9
+			em.amount = maxi(2, roundi(7 * lod))
+			em.lifetime = 0.35
+			em.color = SPARK_HOT
+			em.position = at + Vector3(0, 0, 0.6)
+			_holder.add_child(em)
+			em.emitting = true
+			em.finished.connect(em.queue_free)
+			var puff := CPUParticles3D.new()
+			puff.one_shot = true
+			puff.explosiveness = 0.8
+			puff.amount = maxi(2, roundi(6 * lod))
+			puff.lifetime = 0.9
+			puff.local_coords = false
+			var pq := QuadMesh.new()
+			pq.size = Vector2(0.5, 0.5)
+			var pm := StandardMaterial3D.new()
+			pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			pm.vertex_color_use_as_albedo = true
+			pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			pm.albedo_texture = _radial([[0.0, Color(1, 1, 1, 1)], [1.0, Color(1, 1, 1, 0)]])
+			pq.material = pm
+			puff.mesh = pq
+			puff.direction = Vector3(0, 0.3, 1)
+			puff.spread = 30.0
+			puff.initial_velocity_min = 1.0
+			puff.initial_velocity_max = 2.5
+			puff.gravity = Vector3(0, 0.5, 0)
+			var grow := Curve.new()
+			grow.add_point(Vector2(0, 0.6))
+			grow.add_point(Vector2(1, 2.0))
+			puff.scale_amount_curve = grow
+			var fade := Gradient.new()
+			fade.set_color(0, Color(0.55, 0.55, 0.55, 0.55))
+			fade.set_color(1, Color(0.6, 0.6, 0.6, 0.0))
+			puff.color_ramp = fade
+			puff.position = at
+			_holder.add_child(puff)
+			puff.emitting = true
+			puff.finished.connect(puff.queue_free)
+	if charged:
+		_burst_go = 0.12   # (the tyre smoke runs on until the tyres grip)
 
 
 ## Flames out of the back for `seconds` (a charged launch fired).
@@ -414,26 +556,40 @@ func _update_trick_fx(delta: float) -> void:
 
 
 func _update_launch(delta: float) -> void:
-	var charge := _car.launch_charge
-	if charge > 0.0 and _rev_spots.is_empty():
+	# (Nov 19, Rauel) The charge's look builds slightly through the charge and
+	# leaves a clear jump for GO: hot spots with a subtle pulse, short
+	# intermittent exhaust flickers, occasional tiny sparks, pale tyre smoke
+	# (dust on dirt) while the rear wheels spin. Fewer far away (LaunchFx).
+	var lfx := _car.launch_fx if _car.launch_fx and is_instance_valid(_car.launch_fx) else null
+	var charge := lfx.charge_fx if lfx else _car.launch_charge
+	var lod := lfx.lod_fx if lfx else 1.0
+	var spin := lfx.spin if lfx else charge
+	if (charge > 0.0 or spin > 0.0) and _rev_spots.is_empty():
 		_build_launch()
 	if _rev_spots.is_empty():
 		return
-	var on := charge > 0.01
+	var on := charge > 0.01 and lod > 0.0
 	for spot in _rev_spots:
 		spot.visible = on
 		if on:
-			var k := charge * (0.85 + 0.3 * randf())
-			spot.scale = Vector3.ONE * k
-	_rev_light.light_energy = charge * (1.6 + 1.0 * randf()) if on else 0.0
+			spot.scale = Vector3.ONE * charge * (0.8 + 0.12 * sin(_t * 14.0))
+	_rev_light.light_energy = charge * (1.1 + 0.25 * sin(_t * 14.0)) * lod if on else 0.0
 	_side_left = maxf(_side_left - delta, 0.0)
 	for sp in _rev_sparks:
-		sp.emitting = on
+		sp.emitting = on and charge > 0.3 and randf() < 0.12 * lod
 	for f in _side_flames:
-		# Full jets after GO; short flickering ones while it charges.
-		f.emitting = _side_left > 0.0 or (on and randf() < 0.35 + 0.6 * charge)
-		f.speed_scale = 1.0 if _side_left > 0.0 else 0.55
-		f.scale = Vector3.ONE * (1.25 if _side_left > 0.0 else 0.7 + 0.3 * charge)
+		# Full jets after GO; short flickers now and then while it charges.
+		f.emitting = _side_left > 0.0 or (on and randf() < (0.12 + 0.3 * charge) * lod)
+		f.speed_scale = 1.0 if _side_left > 0.0 else 0.5
+		f.scale = Vector3.ONE * (1.25 if _side_left > 0.0 else 0.5 + 0.25 * charge)
+	_burst_go = maxf(_burst_go - delta, 0.0)
+	var smoking := (spin > 0.3 or _burst_go > 0.0) and lod > 0.0
+	for sm in _tyre_smoke:
+		# (Fewer far away: it puffs on and off.)
+		sm.emitting = smoking and (lod >= 1.0 or randf() < lod)
+		if smoking:
+			var dirt := _car.surface in ["dirt", "grass", "sand", "gravel", "snow", "mud"]
+			sm.color = Color(0.62, 0.5, 0.34, 0.4) if dirt else Color(0.86, 0.86, 0.86, 0.32)
 
 
 func _cone(radius: float, length: float, color: Color, parent: Node3D = null) -> MeshInstance3D:
@@ -561,7 +717,7 @@ func _process(delta: float) -> void:
 	var stage := _car.drift_stage()
 	_update_launch(delta)
 	_update_trick_fx(delta)
-	var revving := _car.launch_charge > 0.01
+	var revving := false   # (Nov 19: the charge has its own few sparks now)
 	for s in _sparks:
 		s.emitting = drifting or (surge and _car.is_on_floor()) or revving
 		if revving and not drifting:

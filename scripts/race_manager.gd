@@ -1090,6 +1090,8 @@ func _start_countdown() -> void:
 	for r in racers:
 		(r.car as RCCar).controls_enabled = false
 		(r.car as RCCar).launch_charge = 0.0
+		(r.car as RCCar).launch_rev = 0.0
+		_start_role(r)
 	for h in humans:
 		# Gas already down as "3" comes up counts as pressed at "3".
 		h["gas_t"] = 3.0 if Input.is_action_pressed((h.car as RCCar).input_prefix + "accelerate") else INF
@@ -1128,6 +1130,14 @@ func _physics_process(delta: float) -> void:
 					h["gas_t"] = _countdown
 				var charging := _charging(h)
 				hc.launch_charge = move_toward(hc.launch_charge, 1.0, delta * 1.5) if charging else 0.0
+				# (Nov 19) Gas held too late to charge: a little throttle shudder.
+				hc.launch_rev = 1.0 if not charging and Input.is_action_pressed(hc.input_prefix + "accelerate") else 0.0
+			# (Nov 19, Rauel) Bots that charge: each from its own moment, to its
+			# own strength (not in sync).
+			for r in racers:
+				if str(r.get("start_role", "")) == "charge" and _countdown <= float(r.get("charge_at", 3.0)):
+					var bc := r.car as RCCar
+					bc.launch_charge = move_toward(bc.launch_charge, float(r.get("charge_max", 1.0)), delta * 1.5)
 			if _countdown > 900.0:
 				return   # (online: waiting for the host's countdown)
 			var before := ceili(_countdown)
@@ -1371,11 +1381,48 @@ func _go() -> void:
 			h["start_done"] = true   # (held down too early: no boost)
 		h["gas_t"] = INF
 	for r in racers:
-		(r.car as RCCar).launch_charge = 0.0
-		if r.car == _rival and randf() < 0.85:
-			(r.car as RCCar).charged_start()   # (Freakin Hard's rival: most of the time)
-		elif int(r.get("human", -1)) < 0 and not (r.car as RCCar).net_puppet and randf() < 0.3:
-			(r.car as RCCar).start_boost()
+		var bc := r.car as RCCar
+		bc.launch_charge = 0.0
+		bc.launch_rev = 0.0
+		# (Nov 19, Rauel) A bot's start (_start_role): a charged launch, a
+		# perfect start, or nothing.
+		match str(r.get("start_role", "")):
+			"charge":
+				bc.charged_start()
+			"perfect":
+				bc.start_boost()
+
+
+## (Nov 19, Rauel; design/launch-charge-nov19.md) The countdown: each racer
+## gets the start's look (LaunchFx), and each bot (driven here) a start:
+## EZPZ 20% / Tuff-E 40% / Freakin Hard 60% charge (and get the charged
+## launch), 30% a perfect start, the rest nothing; story bosses (and St.
+## Germain) always charge; Freakin Hard's rival most of the time; not the
+## Finale's Ernesto.
+const CHARGE_SHARE := [0.2, 0.4, 0.6]
+
+
+func _start_role(r: Dictionary) -> void:
+	var c := r.car as RCCar
+	r["start_role"] = ""
+	if not _is_race or c.has_meta("finale_boss"):
+		return
+	LaunchFx.attach(c, humans.any(func(h): return h.car == c))
+	if int(r.get("human", -1)) >= 0 or c.net_puppet:
+		return
+	var role := ""
+	var x := randf()
+	if StoryRacing.boss_race and c == _nemesis:
+		role = "charge"
+	elif c == _rival:
+		role = "charge" if x < 0.85 else ""
+	elif x < float(CHARGE_SHARE[clampi(_diff, 0, 2)]):
+		role = "charge"
+	elif x < float(CHARGE_SHARE[clampi(_diff, 0, 2)]) + 0.3:
+		role = "perfect"
+	r["start_role"] = role
+	r["charge_at"] = randf_range(2.3, 2.97)
+	r["charge_max"] = randf_range(0.8, 1.0)
 
 
 ## A car about to be reset that is already past its next checkpoint (it

@@ -609,8 +609,16 @@ var _wheel_spin := 0.0
 ## the countdown. The rear wheels spin and glow (CarEffects); RaceManager sets it.
 var launch_charge := 0.0
 var _rear_spin := 0.0
-var _shimmy := 0.0
-var _shimmy_t := 0.0
+## (Nov 19) Gas held at "2" or "1", too late to charge (0..1): only a little
+## throttle shudder and rev (LaunchFx).
+var launch_rev := 0.0
+## (Nov 19, Rauel) The race start's look and sound (LaunchFx; RaceManager
+## makes it at the countdown).
+var launch_fx: LaunchFx = null
+## A launch fired (online: the others show it): "charged" or "perfect".
+signal launched(kind: String)
+## The launch pose's offsets last frame (taken off before the pose code).
+var _lfx := Vector4.ZERO   # pitch, roll, yaw, lift
 var _visual_steer := 0.0
 ## The RC basher chassis and suspension (roster shells only; see rc_rig.gd).
 var rc_rig: RCRig
@@ -2302,18 +2310,23 @@ func _update_visuals_inner(steer: float, delta: float) -> void:
 		target_yaw = _air_illusion * 0.35
 
 	var t := 1.0 - exp(-10.0 * delta)
+	# (Nov 19, Rauel) The race start's tremble, squat and GO pose (LaunchFx)
+	# ride on top of the pose: last frame's come off first (it replaces the
+	# Nov 17 tail shimmy).
+	_body.rotation.x -= _lfx.x
+	_body.rotation.z -= _lfx.y
+	_body.rotation.y -= _lfx.z
+	_body.position.y -= _lfx.w
 	_body.rotation.x = lerp_angle(_body.rotation.x, target_pitch, t)
 	_body.rotation.z = lerp_angle(_body.rotation.z, target_roll, t)
-	# (Nov 17, Rauel) A charged launch: the back of the car shimmies left and
-	# right while the rear wheels spin (on top of the usual yaw, not into it).
-	var shimmy := 0.0
-	if launch_charge > 0.0:
-		_shimmy_t += delta
-		shimmy = (sin(_shimmy_t * 47.0) * 0.6 + sin(_shimmy_t * 29.0) * 0.4) * 0.065 * launch_charge
-	_body.rotation.y = lerp_angle(_body.rotation.y - _shimmy, target_yaw, 1.0 - exp(-12.0 * delta)) + shimmy   # snappy tail swing
-	_shimmy = shimmy
+	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))   # snappy tail swing
 	if body_roll_extra != 0.0 or _roll_pivot_on:
 		_roll_about_wheels()
+	_lfx = Vector4(launch_fx.pitch, launch_fx.roll, launch_fx.yaw, launch_fx.lift) if launch_fx and is_instance_valid(launch_fx) else Vector4.ZERO
+	_body.rotation.x += _lfx.x
+	_body.rotation.z += _lfx.y
+	_body.rotation.y += _lfx.z
+	_body.position.y += _lfx.w
 	if _spin_left > 0.0:
 		# Spinning out: two full turns a second or so, then it eases back straight.
 		var turns := clampf(roundf(_spin_total * 1.8), 1.0, 6.0)
@@ -2335,7 +2348,9 @@ func animate_wheels(steer: float, delta: float) -> void:
 	var t := 1.0 - exp(-10.0 * delta)
 	for wheel in _front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, steer * 0.45, t)
-	var rev := launch_charge * 40.0 * delta   # (charged launch: the rear wheels spin in place)
+	# (charged launch: the rear wheels spin in place; Nov 19: they slow to a
+	# stop when it's let go)
+	var rev := (launch_fx.spin if launch_fx and is_instance_valid(launch_fx) else launch_charge) * 40.0 * delta
 	for wheel in _all_wheels:
 		var tire := wheel.get_child(0) as Node3D
 		tire.rotate_x(-speed * delta / 0.35 - (rev if not wheel in _front_wheels else 0.0))
@@ -2885,7 +2900,11 @@ func start_boost() -> void:
 	_pad_boost_left = pad_boost_time * 1.4
 	speed = maxf(speed, max_speed * 0.6)
 	pad_boosted.emit()
-	Weapons.play_at(get_parent(), global_position, "boost_start", -2.0)
+	Weapons.play_at(get_parent(), global_position, "boost_start", -5.0)   # (Nov 19: lighter than the charged launch's)
+	# (Nov 19) The small pop.
+	if launch_fx and is_instance_valid(launch_fx):
+		launch_fx.launch("perfect")
+	launched.emit("perfect")
 
 
 ## (Nov 17, Rauel) A charged launch: gas pressed at "3" and held to GO. A
@@ -2900,6 +2919,10 @@ func charged_start() -> void:
 	Weapons.play_at(get_parent(), global_position, "boost_start", 0.0)
 	if _fx:
 		_fx.launch_flames(1.6)
+	# (Nov 19) The GO pose, the exhaust flare, the bark.
+	if launch_fx and is_instance_valid(launch_fx):
+		launch_fx.launch("charged")
+	launched.emit("charged")
 
 
 ## (Nov 18) Knocked into the air (the Hammer of Tyrone's wave): a short
@@ -3225,6 +3248,9 @@ func net_apply_flags(f: int) -> void:
 		_ice.visible = true
 	elif _ice and _ice.visible:
 		_ice.visible = false
+	# (Nov 19) Charging at the start (the look is animated here, LaunchFx).
+	launch_charge = move_toward(launch_charge, 1.0 if f & 16384 != 0 else 0.0, 0.025)
+	launch_rev = 1.0 if f & 32768 != 0 else 0.0
 	# Shrunk by a Spotlight Shy (its computer shrinks it; here it just looks
 	# small, growing back smoothly).
 	if _body:
@@ -3298,6 +3324,8 @@ func net_flags() -> int:
 	if air_trick_glow > 0.3: f |= 2048   # (Nov 19: tricking, for the glow)
 	if frozen_left > 0.0: f |= 4096      # (Nov 19: in a Cold Shot's ice)
 	if shrink_left > 0.0 or squashed: f |= 8192   # (Nov 19: Spotlight Shy)
+	if launch_charge > 0.05: f |= 16384   # (Nov 19: charging at the start)
+	if launch_rev > 0.05: f |= 32768      # (gas too late to charge)
 	return f
 
 

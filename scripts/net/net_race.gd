@@ -77,6 +77,9 @@ func setup(manager: RaceManager, by_id: Array, racer_by_id: Array) -> void:
 			var id := i
 			c.air_trick_done.connect(func(_n: String, chain: int, _g: float): _net().send_event("trick", [id, chain]))
 			c.air_trick_landed.connect(func(n: int): _net().send_event("trick_land", [id, n]))
+			# (Nov 19) Our cars' launches: the others play them (the charge
+			# itself comes in the race messages' flags).
+			c.launched.connect(func(kind: String): _net().send_event("launch", [id, kind]))
 	_net().race = self
 
 
@@ -381,6 +384,14 @@ func on_event(kind: String, args: Array, from: int) -> void:
 			if did >= 0 and did < cars.size() and not mine(did) and is_instance_valid(cars[did]):
 				var spots: Array = args[1]
 				Honeycomb.drop_from(cars[did] as RCCar, spots.size(), spots, args[2])
+		"launch":
+			var lid := int(args[0])
+			if lid >= 0 and lid < cars.size() and not mine(lid) and is_instance_valid(cars[lid]):
+				var lc := cars[lid] as RCCar
+				if lc.launch_fx and is_instance_valid(lc.launch_fx):
+					lc.launch_fx.launch(str(args[1]))
+				if str(args[1]) == "charged" and lc._fx:
+					lc._fx.launch_flames(1.6)
 		"trick", "trick_land":
 			var tid := int(args[0])
 			if tid >= 0 and tid < cars.size() and not mine(tid) and is_instance_valid(cars[tid]):

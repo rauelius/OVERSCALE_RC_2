@@ -195,8 +195,9 @@ func _physics_process(delta: float) -> void:
 
 	# A kick when a boost starts, then a faint rumble while it lasts.
 	var turbo := target.is_turbo()
-	if turbo and not _was_turbo:
-		shake(0.16)
+	var lfx: LaunchFx = target.launch_fx if target.launch_fx and is_instance_valid(target.launch_fx) else null
+	if turbo and not _was_turbo and not (lfx and lfx._go_t < 0.3):
+		shake(0.16)   # (Nov 19: not at a launch, which has its own kick)
 	elif turbo:
 		shake(0.045)
 	_was_turbo = turbo
@@ -207,6 +208,10 @@ func _physics_process(delta: float) -> void:
 		_shake_t += delta * 37.0
 		cam += (global_basis.x * sin(_shake_t * 1.3) + global_basis.y * sin(_shake_t * 1.7 + 1.0)) * _shake
 		_shake = move_toward(_shake, 0.0, delta * 1.5)
+	# (Nov 19, Rauel) The race start: a faint vertical shake near full charge,
+	# and a short kick backward at GO (LaunchFx; no roll).
+	if lfx:
+		cam += global_basis.y * lfx.cam_shake + global_basis.z * lfx.cam_kick
 	global_position = cam
 	_look(focus)
 
