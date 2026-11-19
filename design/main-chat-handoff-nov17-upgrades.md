@@ -90,3 +90,12 @@
 - **QOL/HUD + two item slots + new odds built** (Rauel's list, Nov 18
   evening; see gameplay-upgrades-nov17.md), Windows EA only, TEST NEEDED.
   Equal odds are off: `Weapons.EQUAL_ODDS = false`, ItemOdds in use.
+- Rauel tested the QOL/HUD build and asked for all six (Nov 18, late).
+  Release 9 (all six from `e9e2ed6`): Windows EA `6a63b4b6...` 2,283,976,554;
+  Windows Demo `45eb6846...0853a25` 948,205,464; Linux EA `3c595f0b...379e7f`
+  2,065,216,410; Linux Demo `7a9489df...4b5907` 773,396,479;
+  `android-demo-35` `8771e9c6...409ceb5` 930,843,039; `android-ea-36`
+  `40200856...488b9d1` 1,377,209,715. Demo smoke test passed (fresh save).
+  All delivered to Neo-Eden `G:\Claude-Code\OverscaleRC_*` as pieces + join.bat.
+- Next: online support for the new items and two slots; swap the stand-in
+  item icons for the art session's. Any game change: the 40 questions first.
