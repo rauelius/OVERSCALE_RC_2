@@ -908,9 +908,11 @@ func watch_player(car: RCCar) -> void:
 		_layout_race(true)   # (the lap follows the boost meter)
 
 
-## The honeycomb count sits just above the portrait (or in the corner).
+## The honeycomb count sits just above the portrait (or, for a driver with
+## no portrait, just above the boost meter in the corner: Nov 19, it sat on
+## the meter).
 func _place_combs_box() -> void:
-	var above := reaction.size.y + 8.0 if reaction.visible else 6.0
+	var above := reaction.size.y + 8.0 if reaction.visible else 6.0 + 420.0 * 230.0 / 724.0 + 8.0
 	_combs_box.offset_bottom = -above
 	_combs_box.offset_top = -above - 52.0
 

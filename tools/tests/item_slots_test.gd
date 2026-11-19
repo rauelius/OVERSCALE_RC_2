@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> bool:
 			car.controls_enabled = false
 			# HUD layout.
 			check(hud._place.anchor_top == 1.0 and hud._place.anchor_left == 1.0, "place in the lower right")
-			check(hud._lap_box.anchor_top == 1.0 and not hud._time_label.visible, "lap above the boost meter; no times in a race")
+			check(hud._lap_box.anchor_top == 0.0 and hud._lap_box.anchor_left == 1.0 and not hud._time_label.visible, "lap top-right (Nov 18 late); no times in a race")
 			check(hud._slot2.offset_left < hud._slot.offset_left and hud._slot2.offset_right - hud._slot2.offset_left < hud._slot.offset_right - hud._slot.offset_left, "small 2nd slot top-left, big 1st slot to its right")
 			# Two slots.
 			car.give_item("dart")
