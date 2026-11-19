@@ -66,7 +66,9 @@ func _process(_d: float) -> bool:
 		# (Nov 18 evening) The big slot right of the small one, both top-left;
 		# the lap sits low, above the boost meter.
 		check(slot.visible and slot.get_global_rect().position.x < 140.0 and slot.get_global_rect().position.y < 40.0, "item slot top-left (%s)" % slot.get_global_rect())
-		check(lap.get_global_rect().position.y > 400.0, "lap down by the boost meter (%.0f)" % lap.get_global_rect().position.y)
+		# (Nov 18 late) The lap moved to the top-right corner.
+		var vw := float(root.get_viewport().get_visible_rect().size.x)
+		check(lap.get_global_rect().position.y < 40.0 and lap.get_global_rect().end.x > vw - 40.0, "lap top-right (%s)" % lap.get_global_rect())
 		var cam := root.get_viewport().get_camera_3d()
 		check(cam != null and is_equal_approx(float(cam.get("distance")), 4.5), "close race camera (%s)" % (cam.get("distance") if cam else null))
 		check(cam != null and float(cam.get("fisheye_base")) > 0.1, "slight fisheye on")

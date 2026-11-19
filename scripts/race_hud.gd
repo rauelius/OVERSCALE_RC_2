@@ -654,8 +654,8 @@ func set_place_visible(on: bool) -> void:
 	_layout_race(on)
 
 
-## (Rauel, Nov 18 evening) In races: the lap ("LAP 1/3") sits just above the
-## boost meter, the times are gone (Time Trial keeps them, top-left), and
+## (Rauel, Nov 18 evening) In races: the lap ("LAP 1/3") sits top-right
+## (moved there Nov 18 late), the times are gone (Time Trial keeps them, top-left), and
 ## the place is big in the lower right, left of the minimap, its bottom
 ## lined up with the map's.
 func _layout_race(on: bool) -> void:
@@ -664,18 +664,15 @@ func _layout_race(on: bool) -> void:
 	_total_label.visible = not on
 	_best_label.visible = not on
 	if on:
-		_lap_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		_lap_box.alignment = BoxContainer.ALIGNMENT_END
-		# (The boost meter sits beside the portrait, or in the corner without one.)
-		var meter_left := 318.0 if reaction and reaction.visible else 10.0
-		var meter_w := 420.0
-		var meter_h := meter_w * 230.0 / 724.0
-		_lap_box.offset_left = meter_left + meter_w - 280.0
-		_lap_box.offset_right = meter_left + meter_w - 20.0
-		_lap_box.offset_bottom = -6.0 - meter_h + 14.0
-		_lap_box.offset_top = _lap_box.offset_bottom - 60.0
+		# (Rauel, Nov 18 late) Top-right corner, level with the item slots'
+		# top; it was over the boost meter. (Split screen: above the P tag.)
+		_lap_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		_lap_box.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_lap_box.offset_right = -16.0
+		_lap_box.offset_left = -16.0 - 360.0
+		_lap_box.offset_top = 12.0
+		_lap_box.offset_bottom = 12.0 + LAP_ART_H + 4.0
 		_lap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_lap_box.offset_top = _lap_box.offset_bottom - LAP_ART_H - 4.0
 		_lap_label.visible = not _lap_art_ok
 		_lap_art.visible = _lap_art_ok
 		_place.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
