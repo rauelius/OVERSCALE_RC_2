@@ -99,3 +99,18 @@
   All delivered to Neo-Eden `G:\Claude-Code\OverscaleRC_*` as pieces + join.bat.
 - Next: online support for the new items and two slots; swap the stand-in
   item icons for the art session's. Any game change: the 40 questions first.
+- **Nov 18 late: art in + combs meter (cedacc1), lap moved (0a0647b).**
+  After Rauel's 40 answers: a road or dropped comb adds 25 meter
+  (`RCCar.add_comb_meter`; not the x5 item or Rob-E; bots too; no burst,
+  not hyper). The art from `claude/orc-art-delivered-nov18.md`: 16 item
+  icons; HUD place art (`hud/place_*.png`, no "/ 6", pop on change),
+  lap art (LAP + digits, SPRINT), FINAL LAP! and finish place art in the
+  middle; difficulty cards 480x360 with the pictures; Grey on the drone
+  tablet (1.5x, ~1 m higher, start drone 5 m in front of the line;
+  Rauel's original PNGs, unshaded, no flash; GO glows the frame green).
+  Rauel then moved the lap to the top-right corner (it covered the boost
+  meter). Test `tools/tests/nov18_art_test.gd`.
+  Builds: PC four from cedacc1 delivered; Windows EA rebuilt from 0a0647b
+  (TEST NEEDED). Android runs were dispatched at cedacc1 (older lap spot).
+  The other five from 0a0647b after Rauel OKs the Windows EA.
+- AGENTS.md: a simple on-screen move doesn't need the 40 questions.
