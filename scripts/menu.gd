@@ -144,6 +144,7 @@ func _ready() -> void:
 	if music:
 		music.play_track("menu")
 		music.add_menu_sounds(self)
+	_freeze_tip()
 	# Testing hook for exported builds: `-- --race=<track id>` starts a race.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--race="):
@@ -565,3 +566,22 @@ void fragment() {
 """
 	m.shader = sh
 	return m
+
+
+## (Nov 20, Rauel Q10/Q37) Once, after a session that ended with the
+## graphics card freezing: a tip at the top right, gone after 12 s.
+func _freeze_tip() -> void:
+	if GraphicsMode.freeze_tip == "":
+		return
+	var text := GraphicsMode.freeze_tip
+	GraphicsMode.freeze_tip = ""   # (one time only)
+	var box := PRUI.panel(self, Rect2(Vector2(1084, 24), Vector2(496, 126)), Color(0, 0, 0, 0.8), PRUI.ORANGE)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := PRUI.label(box, text, 20, "medium")
+	l.position = Vector2(16, 12)
+	l.size = Vector2(464, 102)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var tw := box.create_tween()
+	tw.tween_interval(12.0)
+	tw.tween_property(box, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(box.queue_free)

@@ -253,6 +253,33 @@ func _ready() -> void:
 		_S.perf_info = on
 		_S.apply_perf_info())
 	prow.add_child(pb)
+	# (Nov 20, Rauel Q3-Q13) Graphics Mode, Windows only, at the bottom of
+	# Graphics: used from the next launch (the engine picks it at start).
+	if GraphicsMode.choosable():
+		var grow := HBoxContainer.new()
+		grow.add_theme_constant_override("separation", 24)
+		col.add_child(grow)
+		_text(grow, "Graphics Mode", 24, 360)
+		var gb := OptionButton.new()
+		for o in [["Vulkan (Recommended)", GraphicsMode.VULKAN], ["DirectX 12 (Experimental)", GraphicsMode.D3D12]]:
+			gb.add_item(o[0])
+			gb.set_item_metadata(gb.item_count - 1, o[1])
+			if o[1] == GraphicsMode.chosen():
+				gb.select(gb.item_count - 1)
+		gb.custom_minimum_size = Vector2(300, 40)
+		gb.focus_mode = Control.FOCUS_ALL
+		grow.add_child(gb)
+		var gnote := _text(col, "", 20, 0)
+		gnote.modulate = Color(1, 1, 1, 0.7)
+		var note_of := func() -> String:
+			var t := "Now running: %s" % GraphicsMode.label(GraphicsMode.running())
+			if GraphicsMode.chosen() != GraphicsMode.running() and GraphicsMode.source != "shortcut":
+				t += "    Restart the game to switch."
+			return t
+		gnote.text = note_of.call()
+		gb.item_selected.connect(func(i: int):
+			GraphicsMode.choose(str(gb.get_item_metadata(i)))
+			gnote.text = note_of.call())
 
 	_heading(col, "Controls", 32)
 	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)

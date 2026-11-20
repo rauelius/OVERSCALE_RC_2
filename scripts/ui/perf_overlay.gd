@@ -62,6 +62,9 @@ func readout(fps: float, worst: float) -> String:
 	if get_tree().current_scene:
 		scene = str(get_tree().current_scene.name)
 	var quality := str(Settings.quality)
+	var mode := GraphicsMode.label(GraphicsMode.running())   # (Nov 20, Q14)
+	if mode != "":
+		quality += ", " + mode
 	return "%d fps   worst frame %.0f ms\nFrame %.1f ms   Physics %.1f ms\nDrawing: CPU %.1f ms   GPU %.1f ms\n%d draw calls   %d objects   %dk triangles\n%s   (%s)" % [
 		roundi(fps), worst * 1000.0, frame_ms, phys_ms, draw.x, draw.y,
 		calls, objects, tris / 1000, scene, quality]

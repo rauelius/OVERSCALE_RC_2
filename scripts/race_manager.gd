@@ -178,6 +178,7 @@ func _ready() -> void:
 	_P().lock_menus_to(null)
 	if _is_race:
 		RaceWarmup.start(get_parent())   # (Nov 17: the items' looks, drawn once now)
+		TrackPrep.start(get_parent(), main_route)   # (Nov 20: the track's looks, Q18-Q21)
 	racers.append(_new_racer(car, "You" if not _multi() else _P().label(0), true))
 	if _online():
 		racers[0]["net_human"] = true

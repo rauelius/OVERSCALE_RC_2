@@ -101,7 +101,11 @@ const ENTRY_RAM := 3.5 * 1024.0 * 1024.0 * 1024.0
 
 ## The quality a new player starts on: high on PC; on Android Phone-Class,
 ## or Entry Phone with little memory (Nov 19, Rauel).
+## (Nov 20, Rauel Q31/Q33) Medium on Windows for new players (a saved
+## Quality is kept): on his 7900 GRE the card froze on High.
 static func default_quality() -> String:
+	if OS.get_name() == "Windows":
+		return "medium"
 	if not OS.has_feature("mobile"):
 		return "high"
 	var ram := float(OS.get_memory_info().get("physical", 0))
@@ -128,6 +132,7 @@ func _ready() -> void:
 		var i := AudioServer.get_bus_index(VOLUMES[key])
 		_bus_base_db[key] = AudioServer.get_bus_volume_db(i) if i >= 0 else 0.0
 	load_settings()
+	GraphicsMode.startup()   # (Nov 20: the mode, why, and last session's freeze)
 	if "--perf" in OS.get_cmdline_user_args():
 		perf_info = true
 	apply_perf_info()

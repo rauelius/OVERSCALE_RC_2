@@ -19,6 +19,7 @@ const DATA := "res://assets/rhythm/surfaces.json"
 const OTHER := {
 	"menu": {"style": 35},                       # indoor raceway
 	"bv_menu": {"style": 35},
+	"all_roads_back_home": {"style": 35},        # (Nov 20: the Preparing graphics loop)
 	# Battlesville arenas
 	"bv_rooftop": {"style": 24, "kerb": [1.0, 0.78, 0.1]},     # steel deck, hazard edges
 	"bv_missile_site": {"style": 6, "asphalt_tint": [0.85, 0.85, 0.8]},

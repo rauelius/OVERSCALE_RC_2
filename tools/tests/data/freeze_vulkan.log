@@ -1,0 +1,57 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 7900 GRE
+
+Overscale RC: 67 Berlin Turnpike, grand_prix
+Overscale RC: Backyard Canyon, grand_prix
+  1 checkpoint twin(s) on side roads
+Overscale RC: Seagull Crossing, grand_prix
+Overscale RC: Hammonasset Beach, grand_prix
+Overscale RC: The Merry Den Mall, grand_prix
+  2 checkpoint twin(s) on side roads
+Overscale RC: The Merry Den Mall, grand_prix
+  2 checkpoint twin(s) on side roads
+Overscale RC: The Merry Den Mall, grand_prix
+  2 checkpoint twin(s) on side roads
+Overscale RC: Dirt Stadium, grand_prix
+Overscale RC: Mythic Bay Aquarium, grand_prix
+Overscale RC: Meriden City Hall, grand_prix
+Overscale RC: Captain Kidd's Treasure Lane, grand_prix
+Overscale RC: Flurry Ridge, grand_prix
+Overscale RC: Flurry Ridge, grand_prix
+Overscale RC: Inda-Zone Shop, grand_prix
+Overscale RC: The Continental Silver Company, grand_prix
+Overscale RC: Jeremy Swamp Road, grand_prix
+Overscale RC: Jester's Courtyard 2001, grand_prix
+Overscale RC: Wolf Forest Casino, grand_prix
+Overscale RC: Wolf Forest Casino, grand_prix
+Overscale RC: Hubbard Park, grand_prix
+Overscale RC: Greenwich Pantheon, grand_prix
+Overscale RC: Elm City Spiral, grand_prix
+  2 checkpoint twin(s) on side roads
+Overscale RC: Cheshire Cliffs, grand_prix
+  1 checkpoint twin(s) on side roads
+Overscale RC: Gillette Castle, grand_prix
+Overscale RC: Gillette Castle, grand_prix
+Overscale RC: Dudleytown, grand_prix
+Overscale RC: Merry Wall Hospital, grand_prix
+  1 checkpoint twin(s) on side roads
+ERROR: ** Report from VK_EXT_device_fault **
+Description: Device lost detected
+Vendor infos:
+Addresses info:
+   at: on_device_lost (drivers/vulkan/rendering_device_driver_vulkan.cpp:6993)
+ERROR: === Driver Memory Report ===
+Launch with --extra-gpu-memory-tracking and build with DEBUG_ENABLED for this functionality to work.
+Device memory may be unavailable if the API does not support it(e.g. VK_EXT_device_memory_report is unsupported).
+
+Total Driver Memory:0.0 MB
+Total Driver Num Allocations: 0
+Total Device Memory:0.0 MB
+Total Device Num Allocations: 0
+
+Memory use by object type (CSV format):
+
+Category; Driver memory in MB; Driver Allocation Count; Device memory in MB; Device Allocation Count
+   at: on_device_lost (drivers/vulkan/rendering_device_driver_vulkan.cpp:7002)
+ERROR: Vulkan device was lost. This could be due to a driver issue, a hardware issue, or the driver resetting itself because it was unresponsive for too long (TDR).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3268)

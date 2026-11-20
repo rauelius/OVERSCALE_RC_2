@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: AMD - AMD Radeon RX 7900 GRE
+
+Overscale RC: Backyard Canyon, race
+  1 checkpoint twin(s) on side roads
+Overscale RC: 67 Berlin Turnpike, grand_prix
+Overscale RC: Backyard Canyon, grand_prix
+  1 checkpoint twin(s) on side roads
+Overscale RC: Seagull Crossing, grand_prix
+ERROR: Map failed with error 0x887a0005.
+   at: buffer_map (drivers/d3d12/rendering_device_driver_d3d12.cpp:998)
+ERROR: Parameter "data_ptr" is null.
+   at: _buffer_initialize (servers/rendering/rendering_device.cpp:871)
+ERROR: Can't create buffer of size: 3696, error 0x887a0005.
+   at: buffer_create (drivers/d3d12/rendering_device_driver_d3d12.cpp:941)
+ERROR: Condition "!buffer.driver_id" is true. Returning: RID()
+   at: vertex_buffer_create (servers/rendering/rendering_device.cpp:3847)
+ERROR: Can't create buffer of size: 7056, error 0x887a0005.
+   at: buffer_create (drivers/d3d12/rendering_device_driver_d3d12.cpp:941)
+ERROR: Condition "!buffer.driver_id" is true. Returning: RID()
+   at: vertex_buffer_create (servers/rendering/rendering_device.cpp:3847)
+ERROR: Can't create buffer of size: 2352, error 0x887a0005.
+   at: buffer_create (drivers/d3d12/rendering_device_driver_d3d12.cpp:941)
+ERROR: Condition "!buffer.driver_id" is true. Returning: RID()
+   at: vertex_buffer_create (servers/rendering/rendering_device.cpp:3847)
+ERROR: Can't create buffer of size: 3456, error 0x887a0005.
+   at: buffer_create (drivers/d3d12/rendering_device_driver_d3d12.cpp:941)
+ERROR: Condition "!buffer.driver_id" is true. Returning: RID()
+   at: vertex_buffer_create (servers/rendering/rendering_device.cpp:3847)
+ERROR: Condition "!vertex_buffer_owner.owns(buf)" is true. Returning: RID()
+   at: vertex_array_create (servers/rendering/rendering_device.cpp:3954)
+ERROR: Can't create buffer of size: 1280, error 0x887a0005.
+   at: buffer_create (drivers/d3d12/rendering_device_driver_d3d12.cpp:941)
+ERROR: Condition "!index_buffer.driver_id" is true. Returning: RID()
+   at: index_buffer_create (servers/rendering/rendering_device.cpp:4064)
+ERROR: Condition "!index_buffer_owner.owns(p_index_buffer)" is true. Returning: RID()
+   at: index_array_create (servers/rendering/rendering_device.cpp:4090)
+ERROR: Can't create buffer of size: 19328, error 0x887a0005.
+   at: buffer_create (drivers/d3d12/rendering_device_driver_d3d12.cpp:941)
+ERROR: Condition "!buffer.driver_id" is true. Returning: RID()

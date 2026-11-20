@@ -35,6 +35,8 @@ const BASHER_SELECT := "res://scripts/stunt/basher_select.gd"
 ## Whether the mode shows at all: something's unlocked (or a dev run).
 ## (Nov 10) The Finale's songs: their own page, open once Ernesto's beaten.
 const FINALE_SONGS := ["finale", "true_shift"]
+## (Nov 20, Rauel Q35) The "Preparing graphics" loop: in the Lounge, opening like the menu song.
+const PREP_SONG := "all_roads_back_home"
 
 
 static func mode_open() -> bool:
@@ -53,7 +55,7 @@ static func unlocked(song_id: String) -> bool:
 	# Ernesto is beaten.
 	if song_id in FINALE_SONGS:
 		return Finale.beaten()
-	if song_id == "menu":
+	if song_id == "menu" or song_id == PREP_SONG:
 		return mode_open_without_menu()
 	if song_id == "bv_menu":
 		for a in load(BATTLE_SELECT).ARENAS:
@@ -97,7 +99,7 @@ static func in_build(song_id: String) -> bool:
 	# (Nov 3) A boss's song: when the build has it (the Demo leaves some out).
 	if song_id.begins_with("boss_"):
 		return ResourceLoader.exists(RhythmSession.audio_path(song_id))
-	if song_id == "menu" or song_id == "bv_menu":
+	if song_id == "menu" or song_id == "bv_menu" or song_id == PREP_SONG:
 		return true
 	if song_id.begins_with("bv_"):
 		var id := song_id.trim_prefix("bv_")
@@ -127,7 +129,7 @@ static func how(song_id: String) -> String:
 		return "Beat %s in Racing's Story Mode" % who
 	if song_id in FINALE_SONGS:
 		return "Beat Ernesto in the Finale"
-	if song_id == "menu":
+	if song_id == "menu" or song_id == PREP_SONG:
 		return "Unlock any other song"
 	if song_id == "bv_menu":
 		return "Win any Battlesville battle"

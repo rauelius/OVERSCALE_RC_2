@@ -81,6 +81,7 @@ const TRACKS := {
 	"boss_thenny": "res://assets/music/no_cap_2_brakes.mp3",
 	"boss_vice_dean": "res://assets/music/remote_control.mp3",
 	"boss_saint_germain": "res://assets/music/the_seat_of_earth.mp3",   # (Nov 19, Rauel: his secret race)
+	"all_roads_back_home": "res://assets/music/all_roads_back_home.mp3",   # (Nov 20, Rauel: the "Preparing graphics" screen's loop)
 }
 ## Shown on the main menu.
 const CREDITS := {
@@ -149,6 +150,7 @@ const CREDITS := {
 	"boss_wilson": "Music: \"Dead Man Driving\" by Rauel Crespo",
 	"boss_snakes": "Music: \"Tidying the Narrative\" by Rauel Crespo",
 	"boss_saint_germain": "Music: \"The Seat of Earth\" by Rauel Crespo",
+	"all_roads_back_home": "Music: \"All Roads Back Home\" by Rauel Crespo",
 	"boss_eliza": "Music: \"Car Orphanage\" by Rauel Crespo",
 	"boss_shen": "Music: \"Pinky Finger Genius\" by Rauel Crespo",
 	"boss_thenny": "Music: \"No Cap 2 Brakes\" by Rauel Crespo",
@@ -222,6 +224,7 @@ const LUFS := {
 	"the_ghost_story_holds.mp3": -12.9,
 	"the_mask_fits_heavy.mp3": -13.6,
 	"the_seat_of_earth.mp3": -15.0,
+	"all_roads_back_home.mp3": -16.8,
 	"they_didnt_come_with_me.mp3": -14.1,
 	"tidying_the_narrative.mp3": -16.3,
 	"tricks_are_for_kids.mp3": -13.7,
