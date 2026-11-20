@@ -7,7 +7,7 @@ extends Control
 ## again after a new build, a driver change or a Graphics Mode change (Q24),
 ## this screen draws every racing track, every car and the item looks in a
 ## hidden view while the cast goes by (their victory art, a slow slide and
-## fade, name and car, Q22/Q23/Q26/Q27), with a thin progress bar (Q28) and
+## fade, name and car, Q22/Q23/Q26/Q27; their own pictures since Nov 20), with a thin progress bar (Q28) and
 ## music (Q25/Q29). No skip (Q30). Then the main menu.
 ## Each race's start also prepares its own track (TrackPrep) for anything
 ## missed here.
@@ -124,7 +124,10 @@ func _build_ui() -> void:
 	_bar.size = Vector2(0, 4)
 	add_child(_bar)
 	for d in Roster.DRIVERS:
-		var tex := Roster.art(d, "victory")
+		# (Nov 20, Rauel) The screen's own pictures (assets/ui/prep), the
+		# victory art if one's missing.
+		var pic := "res://assets/ui/prep/%s.jpg" % str(d.id)
+		var tex: Texture2D = load(pic) if ResourceLoader.exists(pic) else Roster.art(d, "victory")
 		if tex:
 			_cast.append({"tex": tex, "text": _caption(d)})
 
