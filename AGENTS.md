@@ -18,6 +18,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Exception (Rauel, Nov 18): a simple move of something on screen doesn't need the 40 questions.
 - No guessing what a term means (e.g. "titan jump"). Ask instead of running tests to find out.
 - Builds while a change is being tested: **only the Windows Early Access build**. The other five come only after Rauel agrees the Windows EA build is good.
+- (Rauel, Nov 20) **Never make separate "test" builds or folders.** The EA builds are internal only, so every change goes straight into the normal EA builds (`OverscaleRC_<Platform>_EA`). Only the demos are public.
 
 ## New voice lines (Rauel, Nov 7: an absolute rule)
 - A new recording of a line the game already has **always replaces the old one completely**. Don't ask, don't keep both, don't offer the old take. Within one delivery, the newest take wins.
