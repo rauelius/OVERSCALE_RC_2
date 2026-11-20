@@ -159,10 +159,11 @@ static func cup_of(song_id: String) -> int:
 
 # --- The other modes' saves (read only) -------------------------------------------
 
-## Something besides the menu song is unlocked.
+## Something besides the menu song (and the Preparing graphics loop, which
+## opens the same way) is unlocked.
 static func mode_open_without_menu() -> bool:
 	for id in RhythmSession.song_ids():
-		if id != "menu" and unlocked(str(id)):
+		if id != "menu" and id != PREP_SONG and unlocked(str(id)):
 			return true
 	return false
 
