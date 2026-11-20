@@ -10,7 +10,9 @@ extends Node
 ##     again: a second jump, or with the stick pushed a DODGE that way
 ##   X boost along the nose, on the ground and in the air (100 lasts ~3 s)
 ##   LB / RB powerslide on the ground; held in the air, the stick rolls the car
-##   Y ball camera on / off; right stick looks round
+##   Select (R) ball camera on / off (Nov 20, Rauel: was Y); right stick looks round
+##   Y in the air: Racing's air tricks; they fill the orange meter (see
+##     TRICK_FILL; design/wheelball-tricks-nov20.md)
 ## (Oct 14, Rauel: the buttons as in Racing, boost on X and the powerslide on
 ## the drift button, LB / RB; they were B boost, X powerslide and LB / RB
 ## air roll, which he found too close to another game and no use here.)
@@ -82,6 +84,8 @@ var tackled_left := 0.0
 var _tackle_smoke: CPUParticles3D
 
 signal ball_cam_toggled(on: bool)
+## (Nov 20) Landed after `tricks` air tricks (they went into the meter).
+signal trick_landed(tricks: int)
 ## Boosted up to top speed: the boom (the camera and effects listen).
 signal sonic_boom
 signal supersonic_changed(on: bool)
@@ -143,6 +147,23 @@ const STATIC_FILL := 2.5          ## seconds of circling to fill it
 const STATIC_TIME := 5.0          ## seconds a full charge lasts (not carrying)
 const STATIC_MIN_STEER := 0.5     ## "in circles": at least this much lock
 const STATIC_FADE := 0.3          ## a part charge drains this fast a second off the slide
+## AIR TRICKS (Nov 20, Rauel's 40 answers, design/wheelball-tricks-nov20.md):
+## Y in the air plays Racing's tricks (the look only; the flight path is
+## the same). Each finished one adds TRICK_FILL to the orange meter, the
+## next in the same jump TRICK_CHAIN more each (20, 25, 30%...), at any
+## boost. They count once the car lands on its wheels; landing mid-trick
+## (a sloppy landing) loses that jump's. Banked trick charge stays where it
+## is (no drain) until it's used, the car's tackled or the next kickoff.
+## Powersliding on top keeps the old rule (full boost, circling), and once
+## you do, the whole meter drains when you stop (Rauel, Q17: "fill it or
+## lose it"). An A dodge, the ball, a car or a wall cancels a trick (no
+## penalty). No tricks while tackled or carrying the ball. No boost.
+const TRICK_FILL := 0.20
+const TRICK_CHAIN := 0.05
+var trick_pending := 0.0             ## this jump's finished tricks, not banked yet
+var tricks_banked := 0               ## (for the tests) tricks that reached the meter
+var _trick_hold := false             ## the meter's from tricks: it doesn't drain
+var _pending_count := 0
 const GUST_RANGE := 10.0
 const GUST_KICK := 16.0         # (a shove of about 2 m at point blank: the car eases it off)
 ## SLIDING (Oct 15, Rauel: "a few times the cars would slide around the
@@ -302,6 +323,16 @@ func _ready() -> void:
 	car.wall_slam = false
 	car.drift_grip = 1.8
 	car.landing_soften_time = 0.12
+	car.reset_respawns = false       # (Nov 20: Select is the ball cam)
+	car.air_tricks = true            # (Nov 20: Y in the air; see TRICK_FILL)
+	car.trick_by_rig = true
+	car.trick_hit_cancels = true
+	car.air_trick_boost = 0.0
+	car.air_trick_chain_bonus = 0.0
+	car.air_trick_done.connect(_on_air_trick)
+	car.air_trick_cut.connect(func():
+		trick_pending = 0.0
+		_pending_count = 0)
 	_air_steer = car.air_steer_speed
 	car.jumped.connect(_on_jumped)
 	car.respawned.connect(reset_motion)
@@ -311,6 +342,11 @@ func _ready() -> void:
 ## Tackled: see TACKLE_TIME.
 func tackle() -> void:
 	tackled_left = TACKLE_TIME
+	car.cancel_air_trick()
+	trick_pending = 0.0
+	if _trick_hold and static_left <= 0.0 and not carrying:
+		static_charge = 0.0   # (Nov 20: a tackle loses the banked trick charge)
+	_trick_hold = false
 	car.blocked_actions["boost"] = true
 	car.blocked_actions["drift"] = true
 	car.max_speed = DRIVE_SPEED * TACKLE_SPEED
@@ -389,6 +425,7 @@ func update_powerslide(steer: float, on: bool, delta: float) -> void:
 		# Circling with the boost full: static charge.
 		if on and car.boost >= 99.5 and absf(steer) >= STATIC_MIN_STEER and static_left <= 0.0 and not carrying:
 			static_charge = minf(static_charge + delta / STATIC_FILL, 1.0)
+			_trick_hold = false   # (Nov 20: drifting on top; it all drains when you stop)
 			if static_charge >= 1.0:
 				static_left = STATIC_TIME
 				Weapons.play_at(car.get_parent(), car.global_position, "zap", -4.0)
@@ -527,6 +564,7 @@ func wheels_on_ball() -> void:
 
 
 func _dodge(stick: Vector2) -> void:
+	car.cancel_air_trick()   # (Nov 20, Rauel: a dodge stops a trick, no penalty)
 	# One of eight directions; how far the stick is pushed doesn't matter.
 	var a := snappedf(stick.angle(), PI * 0.25)
 	var s := Vector2(cos(a), sin(a))
@@ -739,6 +777,7 @@ func _physics_process(delta: float) -> void:
 			tackled_left = 0.001
 			_end_tackle()
 	_tick_static(delta)
+	_tick_tricks(delta)
 	_boom_t += delta
 	_post_dodge_hold = maxf(_post_dodge_hold - delta, 0.0)
 	var on := car.is_on_floor()
@@ -755,6 +794,7 @@ func _physics_process(delta: float) -> void:
 			# Touched down: the engine carries on at the speed we land with.
 			var fwd := -car.global_basis.z
 			car.speed = car.velocity.dot(fwd)
+			_bank_tricks()
 		_first_jump = false
 		_second_used = false
 		_air_window = 0.0
@@ -768,7 +808,7 @@ func _physics_process(delta: float) -> void:
 		_air_window = maxf(_air_window - delta, 0.0)
 	_was_on = grounded
 	# Ball camera.
-	if car._just_pressed("stunt_lock") and not car.bot:
+	if car._just_pressed("reset") and not car.bot:
 		ball_cam = not ball_cam
 		ball_cam_toggled.emit(ball_cam)
 	# Holding the first jump: a little higher.
@@ -889,7 +929,7 @@ func _tick_static(delta: float) -> void:
 		static_left -= delta
 		if static_left <= 0.0:
 			lose_charge()
-	elif static_charge > 0.0 and not car.is_drifting:
+	elif static_charge > 0.0 and not car.is_drifting and not _trick_hold:
 		static_charge = maxf(static_charge - STATIC_FADE * delta, 0.0)
 
 
@@ -901,6 +941,54 @@ func lose_charge(sound := true) -> void:
 	static_charge = 0.0
 	carrying = false
 	carry_t = 0.0
+	trick_pending = 0.0
+	_pending_count = 0
+	_trick_hold = false
+
+
+## The orange meter as shown (the HUD ring, the glow, online): the charge
+## plus this jump's finished tricks.
+func meter() -> float:
+	if static_left > 0.0 or carrying:
+		return 1.0
+	return minf(static_charge + trick_pending, 1.0)
+
+
+# ------------------------------------------------------------ air tricks
+
+func _tick_tricks(delta: float) -> void:
+	if car.net_puppet:
+		return
+	car.air_trick_blocked = is_tackled() or carrying or _dodging or not car.controls_enabled
+	if car.air_trick != "" and car.air_trick_blocked:
+		car.cancel_air_trick()
+	# Racing's glow (the car leaves it to the rig when trick_by_rig).
+	var flying := not car.is_on_floor() and not car.on_magnetic
+	var want := 1.0 if car.air_trick != "" or (flying and car.air_trick_chain > 0) else 0.0
+	car.air_trick_glow = move_toward(car.air_trick_glow, want, delta * (8.0 if want > 0.0 else 2.0))
+
+
+func _on_air_trick(_trick_name: String, chain: int, _boost: float) -> void:
+	trick_pending += TRICK_FILL + TRICK_CHAIN * (chain - 1)
+	_pending_count = chain
+
+
+## Down on the wheels: this jump's tricks go into the meter, and it holds.
+func _bank_tricks() -> void:
+	if trick_pending <= 0.0:
+		return
+	tricks_banked += _pending_count
+	if car._fx:
+		car._fx.trick_landing_flash(_pending_count)
+	trick_landed.emit(_pending_count)
+	if static_left <= 0.0 and not carrying:
+		static_charge = minf(static_charge + trick_pending, 1.0)
+		_trick_hold = true
+		if static_charge >= 1.0:
+			static_left = STATIC_TIME
+			Weapons.play_at(car.get_parent(), car.global_position, "zap", -4.0)
+	trick_pending = 0.0
+	_pending_count = 0
 
 
 ## The orange glow round the car: a rim that grows thicker as the charge
@@ -938,7 +1026,7 @@ void fragment() {
 func _update_glow() -> void:
 	if _glow == null:
 		return
-	var a := static_charge
+	var a := meter()
 	if static_left > 0.0 or carrying:
 		a = 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.012)
 	_glow.visible = a > 0.02 and car.visible

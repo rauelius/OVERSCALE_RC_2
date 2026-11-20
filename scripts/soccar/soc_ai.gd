@@ -254,4 +254,40 @@ func _physics_process(delta: float) -> void:
 			input["boost"] = 1.0
 		if want.y > nose.y + 0.1:
 			input["pitch_up"] = 0.6
+	_think_trick(delta, input, on, (bp - pos).length(), ang)
 	car.bot_input = input
+
+
+## (Nov 20, Rauel's Wheel-Ball tricks) Only well away from the ball, and
+## better bots more: now and then a hop on a straight run, then a trick
+## while there's room for a whole one (they fill the orange meter by the
+## same rules as yours). Not on kickoffs, tackled, carrying or charged.
+const TRICK_FAR := 22.0
+var _trick_hop_t := 0.0
+var _tap_next := false
+var trick_hops := 0          ## (for the tests)
+
+func _think_trick(delta: float, input: Dictionary, on: bool, dist: float, ang: float) -> void:
+	if kickoff or _tackle or dist < TRICK_FAR or rig.is_tackled() or rig.carrying or rig.is_charged():
+		return
+	# Far off, don't fill it to full (the charge would run out before the ball).
+	if dist > 35.0 and rig.meter() > 0.75:
+		return
+	if on:
+		_trick_hop_t -= delta
+		if _trick_hop_t <= 0.0:
+			_trick_hop_t = 1.0
+			if absf(ang) < 0.25 and car.speed > 8.0 and _jump_hold <= 0.0 and _dodge_wait < 0.0 and _rng.randf() < skill * 0.35:
+				_jump_hold = 0.22
+				trick_hops += 1
+		return
+	if rig.in_dodge() or car.air_trick != "" or _dodge_wait >= 0.0 or car._air_time < 0.04:
+		return
+	var from := car.global_position + Vector3.UP * 0.3
+	var reach := maxf(1.2, -car.velocity.y * RCCar.AIR_TRICK_TIME + 1.0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * reach, 1)
+	q.exclude = [car.get_rid()]
+	var room := car.velocity.y > 2.0 or car.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	_tap_next = not _tap_next
+	if room and _tap_next:
+		input["stunt_lock"] = 1.0

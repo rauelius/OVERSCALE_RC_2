@@ -419,6 +419,13 @@ var item2_roll_left := 0.0
 ## before the lip counts. Only the visual body moves (the car stays level),
 ## so landing mid-trick is safe: it straightens out, that one doesn't count.
 var air_tricks := false            # (set by the RaceManager)
+## (Nov 20, Rauel) Select / R puts the car back on the track. Wheel-Ball
+## turns it off (Select is its ball cam there).
+var reset_respawns := true
+## (Nov 20, Wheel-Ball) Bumping into something mid-trick (the ball, a car,
+## a wall) or touching down on a wall just cancels the trick: no sloppy
+## landing. Only coming down on the floor mid-trick is one.
+var trick_hit_cancels := false
 ## (Nov 20, Basher Park's context Y, design/basher-big-combo-nov20.md) The
 ## stunt rig runs the trick's look, score and landing (no boost or landing
 ## burst here), and blocks a trick while a rail is in reach (Y grinds).
@@ -872,7 +879,7 @@ func _physics_process(delta: float) -> void:
 	if bot:
 		_bot_last = _bot_now
 		_bot_now = bot_input.duplicate()
-	if not bot and controls_enabled and held_left <= 0.0 and _just_pressed("reset"):
+	if not bot and controls_enabled and held_left <= 0.0 and reset_respawns and _just_pressed("reset"):
 		if battle != null:
 			battle.call("right_car")   # (Battlesville: no respawns; just back on its wheels)
 		else:
@@ -983,6 +990,9 @@ func _update_air_trick(delta: float) -> void:
 	if flying and air_trick == "" and _trick_tap_left > 0.0 and _spin_left <= 0.0 and not in_beam() and not air_trick_blocked:
 		_trick_tap_left = 0.0
 		_start_air_trick()
+	if air_trick != "" and trick_hit_cancels:
+		if (flying and get_slide_collision_count() > 0) or (not flying and not (is_on_floor() and get_floor_normal().y > 0.7)):
+			cancel_air_trick()
 	if air_trick != "":
 		if not flying:
 			air_trick = ""   # landed mid-trick: no harm, it straightens out
@@ -1038,6 +1048,15 @@ func _update_air_trick(delta: float) -> void:
 	var lift := Vector3.UP * 0.45 * out
 	_body.transform = Transform3D(r, c - r * c + lift) * _trick_pre
 	_trick_pose_on = true
+
+
+## (Nov 20, Wheel-Ball) Stops the trick playing now, no penalty: it
+## straightens out and doesn't count (the finished ones in this jump do).
+func cancel_air_trick() -> void:
+	if air_trick == "":
+		return
+	air_trick = ""
+	_trick_tap_left = 0.0
 
 
 func _start_air_trick() -> void:
@@ -2907,10 +2926,12 @@ func _update_beam(delta: float) -> void:
 
 
 ## A perfect start (gas right on GO): a burst of boost and a full meter.
-func start_boost() -> void:
-	_set_boost(100.0)
-	_pad_boost_left = pad_boost_time * 1.4
-	speed = maxf(speed, max_speed * 0.6)
+## (Nov 20) Wheel-Ball's kickoff passes its own numbers (boost kept at 33,
+## a smaller burst, no lingering pad boost).
+func start_boost(boost_to := 100.0, speed_k := 0.6, pad_k := 1.4) -> void:
+	_set_boost(boost_to)
+	_pad_boost_left = pad_boost_time * pad_k
+	speed = maxf(speed, max_speed * speed_k)
 	pad_boosted.emit()
 	Weapons.play_at(get_parent(), global_position, "boost_start", -5.0)   # (Nov 19: lighter than the charged launch's)
 	# (Nov 19) The small pop.
@@ -2922,11 +2943,11 @@ func start_boost() -> void:
 ## (Nov 17, Rauel) A charged launch: gas pressed at "3" and held to GO. A
 ## bigger reward than the perfect start: a longer, faster boost, a full
 ## meter, and flames out of both sides.
-func charged_start() -> void:
+func charged_start(boost_to := 100.0, speed_k := 0.85, pad_k := 2.2) -> void:
 	launch_charge = 0.0
-	_set_boost(100.0)
-	_pad_boost_left = pad_boost_time * 2.2
-	speed = maxf(speed, max_speed * 0.85)
+	_set_boost(boost_to)
+	_pad_boost_left = pad_boost_time * pad_k
+	speed = maxf(speed, max_speed * speed_k)
 	pad_boosted.emit()
 	Weapons.play_at(get_parent(), global_position, "boost_start", 0.0)
 	if _fx:

@@ -26,7 +26,8 @@ extends Node
 ## steer, flags, velocity, the rig's state, static charge, its time left,
 ## boost), or the ball (BALL_ID, where, velocity, spin, carrier id, last
 ## touch id, the clock, zero ball, overtime, frozen).
-const STRIDE := 22
+## (Nov 20) + the body's offset (an air trick's lift) and the trick glow.
+const STRIDE := 26
 const BALL_ID := 99
 const SEND_EVERY := 1
 ## A puppet car: this far behind its computer (s). Low: a joiner's car
@@ -115,6 +116,14 @@ func id_of(c: RCCar) -> int:
 func add_car(id: int, c: RCCar, mine: bool, host_bot := false) -> void:
 	cars[id] = c
 	c.set_meta("net_id", id)
+	if mine or host_bot:
+		# (Nov 20) Our cars' air tricks: the others flash them too.
+		c.air_trick_done.connect(func(_n: String, chain: int, _g: float): send("trick", [id, chain]))
+		c.launched.connect(func(kind: String): send("launch", [id, kind]))
+		(func():
+			var r := c.get_node_or_null("SocRig") as SocRig
+			if r:
+				r.trick_landed.connect(func(n: int): send("trick_land", [id, n]))).call_deferred()
 	if mine:
 		my_id = id
 		return
@@ -171,10 +180,12 @@ func _car_rec(id: int, c: RCCar) -> PackedFloat32Array:
 			bits |= 4
 		if r.is_tackled():
 			bits |= 8
-		charge = r.static_charge
+		charge = r.meter()   # (Nov 20: with this jump's tricks)
 		left = r.static_left
+	var bpos := body.position if body else Vector3.ZERO
 	return PackedFloat32Array([id, p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w,
-		c.speed, c.net_steer(), c.net_flags(), v.x, v.y, v.z, bits, charge, left, c.boost])
+		c.speed, c.net_steer(), c.net_flags(), v.x, v.y, v.z, bits, charge, left, c.boost,
+		bpos.x, bpos.y, bpos.z, c.air_trick_glow])
 
 
 func _ball_rec() -> PackedFloat32Array:
@@ -282,6 +293,8 @@ func _move_puppets(delta: float) -> void:
 		var body := c.get_node_or_null("Body") as Node3D
 		if body:
 			body.quaternion = bq.normalized()
+			body.position = Vector3(a[22], a[23], a[24])   # (Nov 20: an air trick's pose)
+		c.air_trick_glow = a[25]
 		var r := c.get_node_or_null("SocRig") as SocRig
 		if r:
 			var bits := int(a[18])
@@ -405,6 +418,20 @@ func on_event(kind: String, args: Array, from: int) -> void:
 					c._shove_cool[src] = Time.get_ticks_msec() + 250   # (don't shove twice)
 				c.velocity += args[1] as Vector3
 				c.car_bumped.emit(float(args[3]))
+		"launch":
+			var lc := car_of(int(args[0]))
+			if lc and not owns(int(args[0])):
+				if lc.launch_fx and is_instance_valid(lc.launch_fx):
+					lc.launch_fx.launch(str(args[1]))
+				if str(args[1]) == "charged" and lc._fx:
+					lc._fx.launch_flames(1.6)
+		"trick", "trick_land":
+			var tc := car_of(int(args[0]))
+			if tc and not owns(int(args[0])) and tc._fx:
+				if kind == "trick":
+					tc._fx.trick_flash(int(args[1]))
+				else:
+					tc._fx.trick_landing_flash(int(args[1]))
 		"car_tackle":
 			manager.net_car_tackle(car_of(int(args[0])), car_of(int(args[1])))
 		"fumble_ask":

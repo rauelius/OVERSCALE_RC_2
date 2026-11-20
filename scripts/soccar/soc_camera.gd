@@ -1,7 +1,7 @@
 class_name SocCamera
 extends Camera3D
 ## WheelBall's camera (the doc: "a chase camera and a ball-tracking camera"):
-## behind the car, low; with the ball camera on (Y) it swings round so the
+## behind the car, low; with the ball camera on (Select) it swings round so the
 ## ball is ahead, the car low in the frame. The right stick looks round
 ## (springs back). Kept inside the arena so it never ends up in a wall.
 ## During a victory roll (SocManager, celebrate) it's the car camera behind
@@ -98,7 +98,13 @@ func _physics_process(delta: float) -> void:
 		var toward := _look - _pos
 		if Vector2(toward.x, toward.z).length() < 0.05:
 			_look -= _last_back * 0.1
-		look_at_from_position(_pos, _look, _up)
+		# (Nov 20) The kickoff launch: Racing's faint shake while charging
+		# and the kick back at GO (LaunchFx).
+		var at := _pos
+		var lfx: LaunchFx = car.launch_fx if car.launch_fx and is_instance_valid(car.launch_fx) else null
+		if lfx:
+			at += global_basis.y * lfx.cam_shake + global_basis.z * lfx.cam_kick
+		look_at_from_position(at, _look, _up)
 
 
 ## A rectangular clamp is insufficient at rounded corners and the goal lip.

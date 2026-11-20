@@ -205,13 +205,13 @@ func _setup() -> void:
 	if practice:
 		hud.set_clock(0.0)
 		hud.set_names("PRACTICE  ·  %s" % arena_name.to_upper())
-		hud.set_hint("BACK reset   D-pad up: set up a shot   X boost (unlimited)   A jump, again + stick: dodge   LB powerslide, in the air + stick: roll   Y ball cam")
+		hud.set_hint("D-pad up: set up a shot   X boost (unlimited)   A jump, again + stick: dodge   Y in the air: trick   LB powerslide, in the air + stick: roll   SELECT ball cam")
 		(rigs[human] as SocRig).infinite_boost = true
 	else:
 		for hd in huds:
 			hd.set_clock(time_left)
 			hd.set_names("%dv%d  ·  %s" % [n, n, arena_name.to_upper()])
-		hud.set_hint("RT gas   LT brake   X boost   A jump, again + stick: dodge   LB powerslide (circle at full boost: static charge)   Y ball cam")
+		hud.set_hint("RT gas   LT brake   X boost   A jump, again + stick: dodge   Y in the air: trick   LB powerslide (circle at full boost: charge)   SELECT ball cam")
 	# Who's on which team, by the crests (Oct 14, Rauel): yours first.
 	var rosters := [[], []]
 	for c in cars:
@@ -577,6 +577,7 @@ func _kickoff(first := false) -> void:
 			_place(c, lane)
 	for ai in ais:
 		ai.kickoff = true
+	_launch_setup()
 	if net:
 		# (Online: the host's countdown, everyone's GO at the same moment.)
 		if net.is_host() and net.started():
@@ -609,6 +610,7 @@ func _physics_process(delta: float) -> void:
 		"countdown":
 			for c in cars:
 				c.freeze()
+			_launch_tick(delta)
 			_t -= delta
 			var n := int(ceil(_t))
 			if n != _count_shown and n <= 3 and n >= 1:
@@ -625,7 +627,9 @@ func _physics_process(delta: float) -> void:
 				for c in cars:
 					c.controls_enabled = true
 				state = "play"
+				_launch_go()
 		"play":
+			_late_start(delta)
 			_tick_play(delta)
 		"goal":
 			_t -= delta
@@ -699,10 +703,9 @@ func _tick_play(delta: float) -> void:
 		ball.reset_to(Vector3(0, 8, 0))
 	if practice:
 		var ip := human.input_prefix
-		if Input.is_action_just_pressed(ip + "reset"):
-			_kickoff()
-			_t = 1.0
-		elif Input.is_action_just_pressed(ip + "dump_item"):
+		# (Nov 20, Rauel: Select is the ball cam now; the kickoff restart is
+		# in the pause menu.)
+		if Input.is_action_just_pressed(ip + "dump_item"):
 			_shot_drill()
 
 
@@ -883,6 +886,8 @@ func _fumble_fx(hitter: RCCar, carrier: RCCar) -> void:
 
 
 func _on_touched(c: RCCar) -> void:
+	if is_instance_valid(c):
+		c.cancel_air_trick()   # (Nov 20, Rauel: a trick never spoils a touch)
 	if not _kickoff_touched:
 		_kickoff_touched = true
 		for ai in ais:
@@ -994,6 +999,126 @@ func _goal(team: int, points := 1) -> void:
 	await get_tree().create_timer(_t - 0.2).timeout
 	if is_instance_valid(ball):
 		ball.visible = true
+
+
+# ------------------------------------------------------------ kickoff launch
+## (Nov 20, Rauel's 40 answers: design/wheelball-tricks-nov20.md) Racing's
+## start at every kickoff: gas pressed while "3" is up (or already down as
+## it comes up) and held to GO is a charged launch; pressed within
+## RaceManager.START_EARLY before GO (or START_LATE after) a perfect start;
+## any other time nothing (no penalty). The boost stays at the kickoff's 33:
+## the launch is only a speed burst, smaller than Racing's. Racing's look
+## and sound (LaunchFx). Bots charge by skill.
+const LAUNCH_CHARGED := 0.5       ## of top speed (Racing's: 0.85)
+const LAUNCH_PERFECT := 0.3       ## (Racing's: 0.6)
+var _gas_t := {}                  ## a player's car: countdown time gas was first pressed
+var _bot_start := {}              ## a bot's car: [role, charge_at, charge_max]
+var _start_done := {}
+var _go_t := 0.0
+var launches := []                ## (for the tests) [car, kind] this kickoff
+
+
+func _local_player(c: RCCar) -> bool:
+	return humans.has(c) and not c.bot and not c.net_puppet and not _autoplay
+
+
+func _launch_setup() -> void:
+	launches.clear()
+	_gas_t.clear()
+	_bot_start.clear()
+	_start_done.clear()
+	for c in cars:
+		if not is_instance_valid(c):
+			continue
+		LaunchFx.attach(c, _local_player(c))
+		c.launch_charge = 0.0
+		c.launch_rev = 0.0
+		if _local_player(c):
+			_gas_t[c] = 3.0 if Input.is_action_pressed(c.input_prefix + "accelerate") else INF
+		elif c.bot and not c.net_puppet:
+			var sk := 0.6
+			for ai in ais:
+				if ai.car == c:
+					sk = ai.skill
+			var share := clampf(lerpf(0.1, 0.9, (sk - 0.3) / 0.5), 0.1, 0.9)
+			var x := randf()
+			var role := "charge" if x < share else ("perfect" if x < share + 0.2 else "")
+			_bot_start[c] = [role, randf_range(2.3, 2.97), randf_range(0.8, 1.0)]
+
+
+func _gas_held(c: RCCar) -> bool:
+	return Input.is_action_pressed(c.input_prefix + "accelerate")
+
+
+func _charging(c: RCCar) -> bool:
+	var t := float(_gas_t.get(c, INF))
+	return t > 2.0 and t <= 3.0 and _gas_held(c)
+
+
+func _launch_tick(delta: float) -> void:
+	if _t > 900.0:
+		return   # (online: waiting for the host's countdown)
+	for c in _gas_t:
+		if not is_instance_valid(c):
+			continue
+		if Input.is_action_just_pressed(c.input_prefix + "accelerate"):
+			_gas_t[c] = minf(_t, 3.0)   # (before "3" shows: counts as at "3")
+		var charging := _charging(c) and _t <= 3.0
+		c.launch_charge = move_toward(c.launch_charge, 1.0, delta * 1.5) if charging else 0.0
+		c.launch_rev = 1.0 if not charging and _gas_held(c) else 0.0
+	for c in _bot_start:
+		var st: Array = _bot_start[c]
+		if is_instance_valid(c) and str(st[0]) == "charge" and _t <= float(st[1]):
+			c.launch_charge = move_toward(c.launch_charge, float(st[2]), delta * 1.5)
+
+
+func _launch(c: RCCar, kind: String) -> void:
+	_start_done[c] = true
+	if kind == "charged":
+		c.charged_start(c.boost, LAUNCH_CHARGED, 0.0)
+	else:
+		c.start_boost(c.boost, LAUNCH_PERFECT, 0.0)
+	launches.append([c, kind])
+
+
+func _launch_go() -> void:
+	_go_t = 0.0
+	for c in _gas_t:
+		if not is_instance_valid(c):
+			continue
+		_start_done[c] = false
+		if _charging(c):
+			_launch(c, "charged")
+		elif float(_gas_t[c]) <= RaceManager.START_EARLY and _gas_held(c):
+			_launch(c, "perfect")
+		elif _gas_held(c):
+			_start_done[c] = true   # (held down too early: nothing)
+		c.launch_charge = 0.0
+		c.launch_rev = 0.0
+		_gas_t[c] = INF
+	for c in _bot_start:
+		if not is_instance_valid(c):
+			continue
+		c.launch_charge = 0.0
+		c.launch_rev = 0.0
+		match str((_bot_start[c] as Array)[0]):
+			"charge":
+				_launch(c, "charged")
+			"perfect":
+				_launch(c, "perfect")
+
+
+## Gas first pressed just after GO still counts as a perfect start.
+func _late_start(delta: float) -> void:
+	if _go_t > RaceManager.START_LATE:
+		return
+	_go_t += delta
+	for c in _start_done:
+		if not bool(_start_done[c]) and is_instance_valid(c):
+			if _go_t > RaceManager.START_LATE:
+				_start_done[c] = true
+			elif Input.is_action_just_pressed(c.input_prefix + "accelerate"):
+				_launch(c, "perfect")
 
 
 # ------------------------------------------------------------ victory roll
@@ -1313,7 +1438,12 @@ func _pause_menu() -> void:
 	var story := SocStory.active and not practice
 	if story:
 		load("res://scripts/menu.gd").set("back_to_sub", true)   # (Nov 6: loaded when needed, so this script doesn't need the menu to compile: the Demo build check)   # (Nov 1: out of the story, to the Wheel-Ball menu)
-	var m := ModePause.open(self, "Restart the match", "Quit the story" if story else "WheelBall", "res://scenes/menu.tscn" if story else "res://scenes/soccar_select.tscn")
+	var extras := []
+	if practice:
+		extras.append(["Restart the kickoff", func():
+			_kickoff()
+			_t = 1.0])
+	var m := ModePause.open(self, "Restart the match", "Quit the story" if story else "WheelBall", "res://scenes/menu.tscn" if story else "res://scenes/soccar_select.tscn", extras)
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
 

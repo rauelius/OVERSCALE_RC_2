@@ -150,7 +150,7 @@ func _ready() -> void:
 	var bl := PRUI.label(bp, "BOOST", 16, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	bl.position = Vector2(10, 118)
 	bl.size = Vector2(190, 22)
-	_cam = PRUI.label(bp, "BALL CAM  (Y)", 17, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
+	_cam = PRUI.label(bp, "BALL CAM  (SELECT)", 17, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 	_cam.position = Vector2(0, 202)
 	_cam.size = Vector2(210, 24)
 	if ResourceLoader.exists("res://assets/ui/soccar/ball.png"):
@@ -202,7 +202,7 @@ func _draw_dial() -> void:
 func _draw_static() -> void:
 	if rig == null:
 		return
-	var f := rig.static_charge
+	var f := rig.meter()
 	var full := rig.static_left > 0.0 or rig.carrying
 	if rig.carrying:
 		f = 1.0
@@ -239,6 +239,21 @@ func set_names(text: String) -> void:
 func set_teams(blue: Array, orange: Array) -> void:
 	(_team_l[0] as Label).text = "\n".join(PackedStringArray(blue))
 	(_team_l[1] as Label).text = "\n".join(PackedStringArray(orange))
+
+
+## (Nov 20, Rauel) The ball cam's button for this player's device: Select
+## on a controller, R on the keyboard.
+func _cam_button() -> String:
+	var P := get_node_or_null("/root/Players")
+	if P == null or rig == null or rig.car == null:
+		return "SELECT"
+	var dev := int(P.last_device)
+	var pre := rig.car.input_prefix
+	if pre.begins_with("p") and P.multi():
+		var i := int(pre.substr(1, pre.find("_") - 1)) - 1
+		if i >= 0 and i < P.slots.size():
+			dev = int(P.slots[i].device)
+	return "R" if dev < 0 else "SELECT"
 
 
 func set_hint(text: String) -> void:
@@ -382,9 +397,9 @@ func _process(delta: float) -> void:
 		_dial.queue_redraw()
 		_static.queue_redraw()
 		if rig:
-			_static_l.text = ("TACKLED  ·  NO BOOST  %d" % int(ceil(rig.tackled_left))) if rig.is_tackled() else "CARRYING  ·  LB: PASS" if rig.carrying else ("STATIC CHARGE" if rig.static_left > 0.0 else ("CHARGING" if rig.static_charge > 0.05 else ""))
+			_static_l.text = ("TACKLED  ·  NO BOOST  %d" % int(ceil(rig.tackled_left))) if rig.is_tackled() else "CARRYING  ·  LB: PASS" if rig.carrying else ("STATIC CHARGE" if rig.static_left > 0.0 else ("CHARGING" if rig.meter() > 0.05 else ""))
 	if rig:
-		_cam.text = "BALL CAM  (Y)" if rig.ball_cam else "CAR CAM  (Y)"
+		_cam.text = ("BALL CAM  (%s)" if rig.ball_cam else "CAR CAM  (%s)") % _cam_button()
 	if _msg_t > 0.0:
 		_msg_t -= delta
 		var a := clampf(_msg_t / 0.4, 0.0, 1.0)
