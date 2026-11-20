@@ -47,6 +47,8 @@ signal combs_changed(n: int)
 ## (Nov 17, Rauel) An air trick (Y in the air) finished: its name, how many
 ## in a row this jump, and the boost it gave.
 signal air_trick_done(trick_name: String, chain: int, boost_gained: float)
+## (Nov 20) Landed while a trick was still turning (Basher Park: sloppy).
+signal air_trick_cut
 ## (Nov 17) Landed after `tricks` air tricks (the speed burst).
 signal air_trick_landed(tricks: int)
 ## Hit by a dart or balloon (spinning out).
@@ -417,6 +419,11 @@ var item2_roll_left := 0.0
 ## before the lip counts. Only the visual body moves (the car stays level),
 ## so landing mid-trick is safe: it straightens out, that one doesn't count.
 var air_tricks := false            # (set by the RaceManager)
+## (Nov 20, Basher Park's context Y, design/basher-big-combo-nov20.md) The
+## stunt rig runs the trick's look, score and landing (no boost or landing
+## burst here), and blocks a trick while a rail is in reach (Y grinds).
+var trick_by_rig := false
+var air_trick_blocked := false
 const AIR_TRICK_TIME := 0.55   # (Rauel: giant jumps 6-8, big ones 2-3)
 const AIR_TRICK_BUFFER := 0.18     # a tap this long before take-off counts
 @export var air_trick_boost := 8.0
@@ -973,12 +980,13 @@ func _update_air_trick(delta: float) -> void:
 	if controls_enabled and _just_pressed("stunt_lock"):
 		_trick_tap_left = AIR_TRICK_BUFFER
 	_trick_tap_left = maxf(_trick_tap_left - delta, 0.0)
-	if flying and air_trick == "" and _trick_tap_left > 0.0 and _spin_left <= 0.0 and not in_beam():
+	if flying and air_trick == "" and _trick_tap_left > 0.0 and _spin_left <= 0.0 and not in_beam() and not air_trick_blocked:
 		_trick_tap_left = 0.0
 		_start_air_trick()
 	if air_trick != "":
 		if not flying:
 			air_trick = ""   # landed mid-trick: no harm, it straightens out
+			air_trick_cut.emit()
 		else:
 			_trick_t += delta
 			_trick_k = clampf(_trick_t / AIR_TRICK_TIME, 0.0, 1.0)
@@ -996,10 +1004,14 @@ func _update_air_trick(delta: float) -> void:
 		if _trick_k >= 1.0:
 			_trick_k = 0.0
 	if not flying and air_trick == "" and air_trick_chain > 0:
-		_trick_landing()
+		if trick_by_rig:
+			air_trick_chain = 0
+		else:
+			_trick_landing()
 	# The glow: on while a trick plays (and through a chain), fades after.
-	var want_glow := 1.0 if air_trick != "" or (flying and air_trick_chain > 0) else 0.0
-	air_trick_glow = move_toward(air_trick_glow, want_glow, delta * (8.0 if want_glow > 0.0 else 2.0))
+	if not trick_by_rig:
+		var want_glow := 1.0 if air_trick != "" or (flying and air_trick_chain > 0) else 0.0
+		air_trick_glow = move_toward(air_trick_glow, want_glow, delta * (8.0 if want_glow > 0.0 else 2.0))
 	if _trick_k <= 0.0:
 		return
 	# The pose (put back next frame), about the car's middle: a whole turn

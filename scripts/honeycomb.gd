@@ -13,6 +13,11 @@ const DROPPED_LIFE := 12.0
 const RADIUS := 0.42
 
 var dropped := false
+## (Nov 20, Basher Park: design/basher-big-combo-nov20.md, Q25-Q32) Basher's
+## combs grow back after 20 s and only fill the boost gauge (no top-speed
+## combs); during a combo each adds +10 to it (StuntRig.on_comb).
+var respawn_time := RESPAWN
+var speed_combs := true
 ## (Nov 19) Online: which comb this is, the same on every computer: a track
 ## comb's number (RaceManager._place_combs), or a dropped one's key.
 var net_index := -1
@@ -135,8 +140,11 @@ func _on_body_entered(body: Node) -> void:
 		return   # (online: the computer driving it collects for itself)
 	if _carried(car):
 		return   # (being carried by the rescue drone)
-	car.add_combs(1)
+	if speed_combs:
+		car.add_combs(1)
 	car.add_comb_meter()   # (Nov 18, Rauel: road and dropped combs fill the gauge)
+	if car.stunt and car.stunt.has_method("on_comb"):
+		car.stunt.on_comb()
 	_sound()
 	if NetRace.racing():   # (Nov 19: gone for everyone)
 		NetRace.send_comb(net_index, net_key)
@@ -151,7 +159,7 @@ func taken() -> void:
 		return
 	if _gone > 0.0:
 		return
-	_gone = RESPAWN
+	_gone = respawn_time
 	_vis.visible = false
 	set_deferred("monitoring", false)
 

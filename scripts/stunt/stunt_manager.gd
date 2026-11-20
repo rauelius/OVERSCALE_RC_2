@@ -251,6 +251,11 @@ func _spawn_car() -> void:
 	rig.combo_banked.connect(_on_banked)
 	rig.combo_lost.connect(_on_lost)
 	rig.signature_done.connect(_on_signature)
+	# (Nov 20) The 25,000 show (design/basher-big-combo-nov20.md).
+	_show = BigComboShow.new()
+	_show.name = "BigComboShow"
+	_show.car = car
+	add_child(_show)
 	rig.manual_changed.connect(func(on, b): hud.set_manual(on, b))
 	camera = Camera3D.new()
 	camera.name = "ChaseCamera"
@@ -298,6 +303,7 @@ func _spawn_car() -> void:
 	_start_done = true
 	_final_shown = 0
 	if seat == 0:
+		StuntCombs.place(get_parent())   # (Nov 20: honeycombs, once per park)
 		_count_drone = RaceDrone.start_countdown(car)
 		_count_drone.lift = DRONE_LIFT
 	if hang_out:
@@ -538,11 +544,15 @@ func _on_trick(label: String, points: int) -> void:
 
 func _on_combo(base: int, mult: int, names: Array) -> void:
 	hud.set_combo(base, mult, names)
+	if _show and not names.is_empty():
+		_show.combo(base * mult)
 	if names.is_empty():
 		_combo_pts.clear()
 
 
 func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
+	if _show:
+		_show.landed()
 	if not running:
 		return
 	if hang_out:
@@ -571,6 +581,8 @@ func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 
 
 func _on_lost(reason: String) -> void:
+	if _show:
+		_show.lost()
 	_combo_pts.clear()
 	if not running:
 		return
@@ -1138,6 +1150,7 @@ var _go_t := 0.0
 var _count_drone: RaceDrone = null
 var _final_drone: RaceDrone = null
 var _final_shown := 0
+var _show: BigComboShow = null
 
 
 func _gas_held() -> bool:

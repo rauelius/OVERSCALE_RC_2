@@ -52,6 +52,11 @@ var _holder: Node3D
 # trick fires an expanding ring of light, a sparkle burst, a bright flash
 # and a whoosh; landing after tricks, a big gold ring and flash.
 const TRICK_COLORS := [Color(0.3, 0.9, 1.0), Color(1.0, 0.3, 0.9), Color(1.0, 0.8, 0.15), Color(0.6, 1.0, 0.35), Color(1.0, 1.0, 1.0)]
+## (Nov 20, Rauel Q1) How strong the trick look is: 1 in races, 1.5 in
+## Basher Park ("as bright or BRIGHTER, more vibrant than racing").
+var trick_gain := 1.0
+## (Q2) Basher's chain, for racing's colour ladder (racing reads its own).
+var trick_chain := 0
 var _trick_light: OmniLight3D
 var _trick_halo: MeshInstance3D
 var _trick_halo_mat: StandardMaterial3D
@@ -501,28 +506,31 @@ func trick_flash(chain: int) -> void:
 	_twinkle.play()
 
 
-## (Nov 20, Rauel: design/basher-effects-launch-nov20.md) Basher Park's
-## tricks: the glow in racing's orange (the stunt rig sets the car's
-## air_trick_glow at half strength), and on a clean landing a half-size burst
-## of sparks only, no ring or flash (Q1, Q3). Entry Phone: no sparks (Q6).
-const BASHER_ORANGE := Color(1.0, 0.55, 0.15)
+## (Nov 20, Rauel: design/basher-big-combo-nov20.md) Basher Park's tricks:
+## 1.5x racing's look with racing's colour ladder as tricks chain.
 
 
-func basher_trick_glow() -> void:
+func basher_trick_glow(chain: int) -> void:
 	if _trick_light == null:
 		_build_trick_fx()
-	_trick_color = BASHER_ORANGE
+	trick_gain = 1.5
+	trick_chain = chain
 
 
-func basher_trick_landing() -> void:
+## A clean landing after tricks: racing's ring, flash and sparks, brighter
+## (Q3); Entry Phone keeps the glow and ring, no sparks (Q4).
+func basher_trick_landing(tricks: int) -> void:
+	if _trick_light == null:
+		_build_trick_fx()
+	trick_gain = 1.5
+	_trick_flash = (1.3 + minf(tricks * 0.15, 0.9)) * 1.2
+	_trick_color = TRICK_COLORS[clampi(tricks - 1, 0, TRICK_COLORS.size() - 1)]
+	_ring(7.5 + minf(tricks, 6) * 0.6)
 	var S := get_node_or_null("/root/Settings")
 	if S and S.entry():
 		return
-	if _trick_light == null:
-		_build_trick_fx()
-	_trick_color = BASHER_ORANGE
-	_trick_sparks.amount = 35
-	_trick_sparks.color = Color(2.0, 1.1, 0.3)
+	_trick_sparks.amount = 105
+	_trick_sparks.color = Color(_trick_color.r * 2.2, _trick_color.g * 2.2, _trick_color.b * 2.2)
 	_trick_sparks.restart()
 
 
@@ -560,9 +568,10 @@ func bail_puff() -> void:
 	fade.set_color(1, Color(1, 1, 1, 0))
 	p.color_ramp = fade
 	p.color = Color(0.62, 0.5, 0.34, 0.5) if dirt else Color(0.8, 0.8, 0.8, 0.45)
+	p.emitting = false   # (one-shot: placed first, then fired)
 	_car.get_parent().add_child(p)
 	p.global_position = _car.global_position
-	p.emitting = true
+	p.restart()
 	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
 
 
@@ -588,19 +597,22 @@ func _update_trick_fx(delta: float) -> void:
 	var col := _trick_color
 	if _car.air_trick != "":
 		col = TRICK_COLORS[clampi(_car.air_trick_chain, 0, TRICK_COLORS.size() - 1)]
+	elif trick_chain > 0 and glow > 0.0:
+		col = TRICK_COLORS[clampi(trick_chain - 1, 0, TRICK_COLORS.size() - 1)]
 	var k := clampf(_trick_flash, 0.0, 2.0)
 	var lit := maxf(k, glow * 0.6)
 	_trick_light.light_color = col
-	_trick_light.light_energy = 5.0 * lit
+	_trick_light.light_energy = 5.0 * lit * trick_gain
 	_trick_halo.visible = lit > 0.01
-	_trick_halo_mat.albedo_color = Color(col.r, col.g, col.b, clampf(0.75 * lit, 0.0, 1.0))
-	_trick_halo.scale = Vector3.ONE * (0.9 + 0.4 * minf(k, 1.0))
+	_trick_halo_mat.albedo_color = Color(col.r, col.g, col.b, clampf(0.75 * lit * trick_gain, 0.0, 1.0))
+	_trick_halo.scale = Vector3.ONE * (0.9 + 0.4 * minf(k, 1.0)) * (1.0 + 0.3 * (trick_gain - 1.0))
 	# The ring grows and fades.
 	if _trick_ring.visible:
 		_trick_ring_t += delta / 0.45
 		var t := minf(_trick_ring_t, 1.0)
 		_trick_ring.scale = Vector3.ONE * lerpf(0.8, _trick_ring_max, 1.0 - pow(1.0 - t, 3.0))
-		_trick_ring_mat.albedo_color = Color(col.r * 1.6, col.g * 1.6, col.b * 1.6, 1.0 - t)
+		var rg := 1.6 * trick_gain
+		_trick_ring_mat.albedo_color = Color(col.r * rg, col.g * rg, col.b * rg, 1.0 - t)
 		_trick_ring.visible = t < 1.0
 	_trick_stream.emitting = _car.air_trick != ""
 	_trick_stream.color = Color(col.r * 1.8, col.g * 1.8, col.b * 1.8)
@@ -609,7 +621,7 @@ func _update_trick_fx(delta: float) -> void:
 	var on := want > 0.02 and _car.sus_left <= 0.0
 	if on:
 		_trick_glow_mat.set_shader_parameter("color", col)
-		_trick_glow_mat.set_shader_parameter("strength", 0.7 + 1.3 * want)
+		_trick_glow_mat.set_shader_parameter("strength", (0.7 + 1.3 * want) * trick_gain)
 	if on != _trick_glow_on:
 		_trick_glow_on = on
 		var body := _car.get_node_or_null("Body")

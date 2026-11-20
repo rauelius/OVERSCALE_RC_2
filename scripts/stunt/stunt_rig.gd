@@ -208,6 +208,18 @@ func _ready() -> void:
 	# (Oct 15: B no longer boosts here (it did, as in Soc-Car): it's the air
 	# specials' button now. X still boosts.)
 	car.respawning.connect(_on_respawning)
+	# (Nov 20, Rauel: design/basher-big-combo-nov20.md, Q21-Q24/Q33-Q37)
+	# Context Y: near a rail it grinds as before; in the air with nothing
+	# grindable in reach it's racing's air trick, worth combo points like a
+	# flip (racing's chain bonus), no boost. Landing mid-trick is sloppy.
+	car.air_tricks = true
+	car.trick_by_rig = true
+	car.air_trick_boost = 0.0
+	car.air_trick_chain_bonus = 0.0
+	car.air_trick_done.connect(_on_air_trick)
+	car.air_trick_cut.connect(func():
+		_cut = true
+		_lose("SLOPPY LANDING"))
 	car.bailed.connect(func():
 		_sp_void = true
 		_lose("BAIL"))
@@ -440,14 +452,15 @@ func _physics_process(delta: float) -> void:
 		return
 	# --- on the ground ---
 	if _air:
-		var tricked := _air_tricks > 0
-		_bad_landing = false
+		var tricked := _air_tricks > 0 or _cut
+		_bad_landing = _cut
+		_cut = false
 		_land()
 		if tricked and car._fx:
 			if _bad_landing:
 				car._fx.bail_puff()
 			else:
-				car._fx.basher_trick_landing()
+				car._fx.basher_trick_landing(_air_tricks)
 		_air_tricks = 0
 	_ground_t += delta
 	_air_t = 0.0
@@ -527,7 +540,11 @@ func _end_manual(clean: bool, bank := true) -> void:
 ## small dust puff on a bad one. Grinds keep their own sparks (Q4).
 var _air_tricks := 0
 var _bad_landing := false
-const GLOW := 0.5
+## (Nov 20, round 2: full glow; CarEffects.trick_gain makes it 1.5x racing.)
+const GLOW := 1.0
+const AIR_TRICK_CHAIN := 0.5   # each extra air trick in one jump: +50% (Q24)
+var _reach_t := 0
+var _cut := false   # (landed while racing's air trick was still turning)
 
 
 func _note_air_trick() -> void:
@@ -535,12 +552,64 @@ func _note_air_trick() -> void:
 		return
 	_air_tricks += 1
 	if car._fx:
-		car._fx.basher_trick_glow()
+		car._fx.basher_trick_glow(_air_tricks)
 
 
 func _trick_look(delta: float) -> void:
-	var want := GLOW if _air and _air_tricks > 0 else 0.0
+	var want := GLOW if (_air and _air_tricks > 0) or car.air_trick != "" else 0.0
 	car.air_trick_glow = move_toward(car.air_trick_glow, want, delta * (8.0 if want > 0.0 else 2.0))
+	# Y grinds when a rail is in reach, so no air trick then (Q21). On a
+	# rail, Y is the rail's (specials, transfers): never a buffered trick,
+	# and the reach is checked again on the first frame off it.
+	if car.is_grinding or _grinding:
+		car.air_trick_blocked = true
+		car._trick_tap_left = 0.0
+		_reach_t = 0
+	elif _air:
+		_reach_t -= 1
+		if _reach_t <= 0:
+			_reach_t = 3
+			car.air_trick_blocked = _rail_in_reach()
+	else:
+		car.air_trick_blocked = false
+
+
+func _rail_in_reach() -> bool:
+	var p := car.global_position
+	for n in get_tree().get_nodes_in_group("grind_rails"):
+		var r := n as Path3D
+		if r == null or r.curve == null or r.curve.point_count < 2:
+			continue
+		var o := r.curve.get_closest_offset(r.to_local(p))
+		if r.to_global(r.curve.sample_baked(o, true)).distance_to(p) < LOCK_REACH:
+			return true
+	return false
+
+
+## (Nov 20, Q29/Q30) A honeycomb during a combo: +10 base points (so the
+## multiplier counts); it doesn't keep the combo alive.
+const COMB_POINTS := 10.0
+
+
+func on_comb() -> void:
+	if in_combo():
+		combo_base += COMB_POINTS
+		_emit_combo()
+
+
+## Racing's air trick, finished: combo points like a flip, more for each
+## extra one in the same jump, its name in the combo list (Q22-Q24, Q37).
+func _on_air_trick(trick_name: String, chain: int, _boost: float) -> void:
+	var pts := FLIP_POINTS * (1.0 + AIR_TRICK_CHAIN * float(maxi(chain - 1, 0)))
+	var id := "air_" + str(car._trick_kind_last)
+	if not combo_ids.has(id):
+		_add_trick(id, trick_name, pts)
+	else:
+		combo_base += pts
+		_note_air_trick()
+		combo_names.append(trick_name)
+		trick_done.emit(trick_name, int(pts))
+		_emit_combo()
 
 
 func _start_air() -> void:

@@ -112,6 +112,37 @@ func set_final(n: int) -> void:
 	_big.text = str(n)
 
 
+## (Nov 20, Rauel: design/basher-big-combo-nov20.md, Q6/Q20) A Basher
+## combo past 25,000: Grey flies in high, ahead and off to the side, his
+## sign showing the combo; on a clean landing he cheers (cheer()).
+static func show_watch(c: RCCar, text: String) -> RaceDrone:
+	var d := _make(c, "watch")
+	d.set_sign(text)
+	return d
+
+
+func set_sign(text: String) -> void:
+	if _show_art("lap_blank"):
+		_sign.text = text
+		return
+	_small.text = ""
+	_big.text = text
+
+
+## (Q8) Grey celebrating (a stand-in until his own picture arrives); he
+## hovers down in front of the car (Rauel: "grey should hover down").
+## A final-10 drone stays a final-10 drone (back to counting after).
+func cheer() -> void:
+	_flash = 0.4
+	if _mode == "watch":
+		_mode = "cheer"
+	if ResourceLoader.exists(ART % "celebrate"):
+		_show_art("celebrate")
+	elif not _show_art("count_go"):
+		_small.text = ""
+		_big.text = "YEAH!"
+
+
 ## Up and away now.
 func leave() -> void:
 	if _phase == 2:
@@ -203,6 +234,10 @@ func _spot() -> Vector3:
 	if _shared and _line != Vector3.INF:
 		# (Nov 18) A little back toward the grid, in front of the start sign.
 		return _line + Vector3.UP * LINE_UP - _fwd() * LINE_BACK
+	if _mode == "watch":
+		return car.global_position + _fwd() * AHEAD_LAP + car.global_basis.x * 4.0 + Vector3.UP * (UP_LAP + lift + 1.0)
+	if _mode == "cheer":   # (down from watching, centred, clear of the big messages)
+		return car.global_position + _fwd() * AHEAD_LAP + Vector3.UP * (UP_LAP + lift - 0.5)
 	if _mode == "lap" or _mode == "final":
 		return car.global_position + _fwd() * AHEAD_LAP + Vector3.UP * (UP_LAP + lift)
 	return car.global_position + _fwd() * AHEAD_START + Vector3.UP * (UP + lift)
@@ -229,7 +264,10 @@ func _process(delta: float) -> void:
 				_phase = 1
 				_pt = 0.0
 		1:   # holding in front of the car (a lap drone keeps pace with it)
-			global_position = spot + Vector3.UP * sin(_pt * 4.0) * 0.08
+			if _mode == "cheer":   # (Nov 20: hovers down to cheer, smoothly)
+				global_position = global_position.lerp(spot, 1.0 - exp(-5.0 * delta))
+			else:
+				global_position = spot + Vector3.UP * sin(_pt * 4.0) * 0.08
 			var hold := LAP_HOLD if _mode == "lap" else INF
 			if _pt >= hold:
 				_phase = 2
