@@ -47,6 +47,9 @@ const LINE_BACK := 5.0
 ## (Nov 18, Rauel) Grey on the tablet: counting down on his fingers, then
 ## holding up the lap sign. res://assets/ui/race_drone/grey_<name>.png.
 const ART := "res://assets/ui/race_drone/grey_%s.png"
+## (Nov 20) Extra height: Basher Park flies Grey higher so his tablet sits
+## above the park's big messages (they share the top middle of the screen).
+var lift := 0.0
 var _frame_mat: StandardMaterial3D
 var _screen_w := 4.5
 var _screen_h := 3.0
@@ -89,6 +92,33 @@ static func show_laps(c: RCCar, done: int, laps: int) -> RaceDrone:
 	d._small.text = "FINAL LAP!" if now == laps else "LAP"
 	d._big.text = "%d/%d" % [now, laps]
 	return d
+
+
+## (Nov 20, Rauel: design/basher-effects-launch-nov20.md) Basher Park's
+## last 10 s: Grey with his blank sign, counting 10 down to 1, following the
+## player's car until the time's up (then leave()).
+static func show_final(c: RCCar, n: int) -> RaceDrone:
+	var d := _make(c, "final")
+	d.set_final(n)
+	return d
+
+
+func set_final(n: int) -> void:
+	_flash = 0.25
+	if _show_art("lap_blank"):
+		_sign.text = str(n)
+		return
+	_small.text = "TIME"
+	_big.text = str(n)
+
+
+## Up and away now.
+func leave() -> void:
+	if _phase == 2:
+		return
+	_phase = 2
+	_pt = 0.0
+	_leave_vel = (car.velocity if car and is_instance_valid(car) else Vector3.ZERO) + Vector3.UP * 7.0 + _fwd() * 4.0
 
 
 static func _make(c: RCCar, mode: String) -> RaceDrone:
@@ -173,9 +203,9 @@ func _spot() -> Vector3:
 	if _shared and _line != Vector3.INF:
 		# (Nov 18) A little back toward the grid, in front of the start sign.
 		return _line + Vector3.UP * LINE_UP - _fwd() * LINE_BACK
-	if _mode == "lap":
-		return car.global_position + _fwd() * AHEAD_LAP + Vector3.UP * UP_LAP
-	return car.global_position + _fwd() * AHEAD_START + Vector3.UP * UP
+	if _mode == "lap" or _mode == "final":
+		return car.global_position + _fwd() * AHEAD_LAP + Vector3.UP * (UP_LAP + lift)
+	return car.global_position + _fwd() * AHEAD_START + Vector3.UP * (UP + lift)
 
 
 func _process(delta: float) -> void:

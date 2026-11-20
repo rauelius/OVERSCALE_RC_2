@@ -490,6 +490,7 @@ func trick_flash(chain: int) -> void:
 		_build_trick_fx()
 	_trick_flash = 1.0
 	_trick_color = TRICK_COLORS[clampi(chain - 1, 0, TRICK_COLORS.size() - 1)]
+	_trick_sparks.amount = 70
 	_trick_sparks.color = Color(_trick_color.r * 2.0, _trick_color.g * 2.0, _trick_color.b * 2.0)
 	_trick_sparks.restart()
 	_ring(4.5)
@@ -500,12 +501,78 @@ func trick_flash(chain: int) -> void:
 	_twinkle.play()
 
 
+## (Nov 20, Rauel: design/basher-effects-launch-nov20.md) Basher Park's
+## tricks: the glow in racing's orange (the stunt rig sets the car's
+## air_trick_glow at half strength), and on a clean landing a half-size burst
+## of sparks only, no ring or flash (Q1, Q3). Entry Phone: no sparks (Q6).
+const BASHER_ORANGE := Color(1.0, 0.55, 0.15)
+
+
+func basher_trick_glow() -> void:
+	if _trick_light == null:
+		_build_trick_fx()
+	_trick_color = BASHER_ORANGE
+
+
+func basher_trick_landing() -> void:
+	var S := get_node_or_null("/root/Settings")
+	if S and S.entry():
+		return
+	if _trick_light == null:
+		_build_trick_fx()
+	_trick_color = BASHER_ORANGE
+	_trick_sparks.amount = 35
+	_trick_sparks.color = Color(2.0, 1.1, 0.3)
+	_trick_sparks.restart()
+
+
+## (Q5, Q31) A bad landing after a trick: a small puff of dust in the
+## ground's colour (like the start's tyre smoke).
+func bail_puff() -> void:
+	var dirt := _car.surface in ["dirt", "grass", "sand", "gravel", "snow", "mud"]
+	var p := CPUParticles3D.new()
+	p.amount = 14
+	p.lifetime = 0.6
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.local_coords = false
+	var q := QuadMesh.new()
+	q.size = Vector2(0.5, 0.5)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_texture = _radial([[0.0, Color(1, 1, 1, 1)], [1.0, Color(1, 1, 1, 0)]])
+	q.material = m
+	p.mesh = q
+	p.direction = Vector3.UP
+	p.spread = 80.0
+	p.initial_velocity_min = 0.8
+	p.initial_velocity_max = 2.2
+	p.gravity = Vector3(0, 0.4, 0)
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.6))
+	grow.add_point(Vector2(1, 2.0))
+	p.scale_amount_curve = grow
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0.8))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	p.color = Color(0.62, 0.5, 0.34, 0.5) if dirt else Color(0.8, 0.8, 0.8, 0.45)
+	_car.get_parent().add_child(p)
+	p.global_position = _car.global_position
+	p.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
+
+
 ## Down after tricks: a big gold ring and flash with the speed burst.
 func trick_landing_flash(tricks: int) -> void:
 	if _trick_light == null:
 		_build_trick_fx()
 	_trick_flash = 1.3 + minf(tricks * 0.15, 0.9)
 	_trick_color = Color(1.0, 0.8, 0.2)
+	_trick_sparks.amount = 70
 	_trick_sparks.color = Color(2.0, 1.5, 0.4)
 	_trick_sparks.restart()
 	_ring(6.5 + minf(tricks, 6) * 0.5)

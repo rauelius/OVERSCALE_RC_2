@@ -290,6 +290,16 @@ func _spawn_car() -> void:
 	car.controls_enabled = false
 	_countdown = 3.0
 	_count_shown = 4
+	# (Nov 20, Rauel: design/basher-effects-launch-nov20.md) Racing's start:
+	# the charged launch (each player, Q16) and Grey's drone with the count
+	# (one for everyone, in front of the first player's car, Q18/Q23/Q25).
+	LaunchFx.attach(car, true)
+	_gas_t = INF
+	_start_done = true
+	_final_shown = 0
+	if seat == 0:
+		_count_drone = RaceDrone.start_countdown(car)
+		_count_drone.lift = DRONE_LIFT
 	if hang_out:
 		hud.message(level_name.to_upper(), "HANG-OUT  ·  %s  ·  top score wins" % _duration(run_seconds), PRUI.AMBER, 2.4)
 		if hang:
@@ -316,17 +326,22 @@ func _physics_process(delta: float) -> void:
 		return
 	if _countdown > 0.0:
 		car.freeze()
+		_charge_tick(delta)
 		_countdown -= delta
 		var n := int(ceil(_countdown))
 		if n != _count_shown and n <= 3 and n >= 1:
 			_count_shown = n
-			hud.message(str(n), "", Color.WHITE, 0.9)
+			if is_instance_valid(_count_drone):
+				_count_drone.show_number(n)
 			_play("countdown")
 		if _countdown <= 0.0:
-			hud.message("GO!", "", PRUI.ORANGE, 0.9)
+			if is_instance_valid(_count_drone):
+				_count_drone.go()
+			_count_drone = null
 			_play("go")
 			car.controls_enabled = true
 			running = true
+			_launch()
 		return
 	if not running:
 		return
@@ -335,8 +350,10 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed(car.input_prefix + "reset") and not RescueDrone.busy(car):
 		_reset_car()
 	_watch_bounds(delta)
+	_late_start()
 	time_left -= delta
 	hud.set_clock(time_left)
+	_final_ten()
 	if time_left <= 0.0:
 		_end_run()
 
@@ -534,7 +551,7 @@ func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 		hud.set_target_text("HANG-OUT")   # (StuntHang puts each player's place here)
 		var big := points >= 2000
 		hud.message("+%s" % StuntHUD._commas(points), "%s x%d" % [StuntHUD._commas(base), mult], PRUI.AMBER if big else Color.WHITE, 1.4)
-		_play("pad" if not big else "crowd_cheer", -4.0)
+		_trick_sound(big)
 		return
 	if mode == BasherCareer.COMPETITION:
 		_comp_banked(points, base, mult, _names)
@@ -546,7 +563,7 @@ func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 	hud.set_score(score, target_score)
 	var big := points >= 2000
 	hud.message("+%s" % StuntHUD._commas(points), "%s x%d" % [StuntHUD._commas(base), mult], PRUI.AMBER if big else Color.WHITE, 1.4)
-	_play("pad" if not big else "crowd_cheer", -4.0)
+	_trick_sound(big)
 	if score >= target_score and not bool(_record.get("goals", {}).get("score", false)) and not "score" in _new_this_run:
 		_new_this_run.append("score")
 		hud.message("TARGET BEATEN!", "%s banked" % StuntHUD._commas(score), PRUI.ORANGE, 2.2)
@@ -605,6 +622,28 @@ func collect(kind: String, value: String, pos: Vector3) -> void:
 	_save_progress(false)
 
 
+## (Nov 20, Rauel Q8-Q10, Q35) The crowd cheer: 3 dB quieter than before
+## and at most every CHEER_GAP seconds; inside that, the small trick sound.
+const CHEER_GAP := 4.0
+var _last_cheer := -100.0
+
+
+func _trick_sound(big: bool) -> void:
+	if big:
+		_cheer(-4.0)
+	else:
+		_play("pad", -4.0)
+
+
+func _cheer(db: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_cheer < CHEER_GAP:
+		_play("pad", -4.0)
+		return
+	_last_cheer = now
+	_play("crowd_cheer", db - 3.0)
+
+
 func _play(sound: String, db := 0.0) -> void:
 	var path := "res://assets/sfx/%s.wav" % sound
 	if not ResourceLoader.exists(path):
@@ -620,6 +659,9 @@ func _play(sound: String, db := 0.0) -> void:
 
 # ------------------------------------------------------------ end of the run
 func _end_run() -> void:
+	if is_instance_valid(_final_drone):
+		_final_drone.leave()
+	_final_drone = null
 	running = false
 	car.controls_enabled = false
 	rig.enabled = false
@@ -780,7 +822,7 @@ func gap_made(gap: Node, by: Node) -> void:
 		rig.combo_changed.emit(int(rig.combo_base), rig.multiplier(), rig.combo_names)
 	gaps.append(nm)
 	hud.message(nm, "GAP  +%s" % StuntHUD._commas(pts), PRUI.ORANGE, 1.6)
-	_play("crowd_cheer", -6.0)
+	_cheer(-6.0)
 
 
 # ------------------------------------------------------------ career
@@ -792,7 +834,7 @@ func object_done(id: String, _node: Node = null) -> void:
 	var need := int(career.get("object_count", 5))
 	var label := str(career.get("objects", ""))
 	hud.message(label if label != "" else "SMASHED!", "%d of %d" % [mini(objects.size(), need), need] if label != "" else "", PRUI.ORANGE, 1.6)
-	_play("crowd_cheer", -6.0)
+	_cheer(-6.0)
 	_save_career(false)
 	hud.set_goals(_goal_lines())
 
@@ -801,7 +843,7 @@ func _career_banked(points: int, base: int, mult: int) -> void:
 	score += points
 	var big := points >= 2000
 	hud.message("+%s" % StuntHUD._commas(points), "%s x%d" % [StuntHUD._commas(base), mult], PRUI.AMBER if big else Color.WHITE, 1.4)
-	_play("pad" if not big else "crowd_cheer", -4.0)
+	_trick_sound(big)
 	for k in 2:
 		var gid := "score%d" % (k + 1)
 		if score >= int(tiers[k]) and not gid in _new_this_run:
@@ -947,7 +989,7 @@ func _comp_banked(points: int, base: int, mult: int, names: Array) -> void:
 	if after < points:
 		sub += "   repeats -%s" % StuntHUD._commas(points - after)
 	hud.message("+%s" % StuntHUD._commas(after), sub, PRUI.AMBER if big else Color.WHITE, 1.4)
-	_play("pad" if not big else "crowd_cheer", -4.0)
+	_trick_sound(big)
 	var medal_before := BasherCareer.medal_for(level_id, score - after)
 	var medal := BasherCareer.medal_for(level_id, score)
 	if medal != medal_before:
@@ -1076,3 +1118,95 @@ func _end_buttons(p: Control, at: Vector2) -> void:
 	var out := PRUI.menu_button(row, "Career", 220.0)
 	out.pressed.connect(func(): get_tree().change_scene_to_file(CAREER_SCENE))
 	again.grab_focus()
+
+
+
+# --- (Nov 20, Rauel) Racing's start and Grey's final 10 ----------------------
+# design/basher-effects-launch-nov20.md: the charged launch and the perfect
+# start, same rules as racing (RaceManager._charging, START_EARLY/LATE,
+# Q12-Q16), with a bonus banked like a trick: LAUNCH +500 / PERFECT LAUNCH
+# +1,000 (Q17/Q20/Q21/Q40). Grey's drone counts the last 10 s on his sign,
+# following each player's car, a soft tick each second (Q22/Q24/Q28-Q30).
+
+const LAUNCH_POINTS := 500
+## Grey higher than in races: his tablet above the park's big messages.
+const DRONE_LIFT := 2.5
+const PERFECT_POINTS := 1000
+var _gas_t := INF          # countdown time when the gas was first pressed
+var _start_done := true
+var _go_t := 0.0
+var _count_drone: RaceDrone = null
+var _final_drone: RaceDrone = null
+var _final_shown := 0
+
+
+func _gas_held() -> bool:
+	return Input.is_action_pressed(car.input_prefix + "accelerate")
+
+
+## Gas pressed during "3" and still held (racing's rule).
+func _charging() -> bool:
+	return _gas_t > 2.0 and _gas_t <= 3.0 and _gas_held()
+
+
+func _charge_tick(delta: float) -> void:
+	if Input.is_action_just_pressed(car.input_prefix + "accelerate"):
+		_gas_t = _countdown
+	var charging := _charging()
+	car.launch_charge = move_toward(car.launch_charge, 1.0, delta * 1.5) if charging else 0.0
+	car.launch_rev = 1.0 if not charging and _gas_held() else 0.0
+
+
+func _launch() -> void:
+	var charged := _charging()
+	car.launch_charge = 0.0
+	car.launch_rev = 0.0
+	_go_t = 0.0
+	_start_done = false
+	if charged:
+		_start_done = true
+		car.charged_start()
+		_launch_bonus(false)
+	elif _gas_t <= RaceManager.START_EARLY and _gas_held():
+		_start_done = true
+		car.start_boost()
+		_launch_bonus(true)
+	elif _gas_held():
+		_start_done = true   # (held down too early: no boost)
+	_gas_t = INF
+
+
+## Gas first pressed just after GO still counts as a perfect start.
+func _late_start() -> void:
+	if _start_done:
+		return
+	_go_t += get_physics_process_delta_time()
+	if _go_t > RaceManager.START_LATE:
+		_start_done = true
+	elif Input.is_action_just_pressed(car.input_prefix + "accelerate"):
+		_start_done = true
+		car.start_boost()
+		_launch_bonus(true)
+
+
+func _launch_bonus(perfect: bool) -> void:
+	var pts := PERFECT_POINTS if perfect else LAUNCH_POINTS
+	score += pts
+	hud.set_score(score, target_score)
+	hud.message("%s +%s" % ["PERFECT LAUNCH" if perfect else "LAUNCH", StuntHUD._commas(pts)], "", PRUI.ORANGE, 1.4)
+
+
+## Grey comes back for the last 10 s, counting down on his sign.
+func _final_ten() -> void:
+	if time_left > 10.0 or time_left <= 0.0:
+		return
+	var n := int(ceil(time_left))
+	if n == _final_shown:
+		return
+	_final_shown = n
+	if not is_instance_valid(_final_drone):
+		_final_drone = RaceDrone.show_final(car, n)
+		_final_drone.lift = DRONE_LIFT
+	else:
+		_final_drone.set_final(n)
+	_play("countdown", -10.0)

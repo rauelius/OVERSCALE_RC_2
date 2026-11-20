@@ -315,6 +315,7 @@ func _physics_process(delta: float) -> void:
 	if car == null or not enabled:
 		return
 	_settle_landing(delta)
+	_trick_look(delta)
 	# Driver specials: two taps, then B in the air or Y on a rail.
 	_clock += delta
 	_specials.poll(car, _clock)
@@ -439,7 +440,15 @@ func _physics_process(delta: float) -> void:
 		return
 	# --- on the ground ---
 	if _air:
+		var tricked := _air_tricks > 0
+		_bad_landing = false
 		_land()
+		if tricked and car._fx:
+			if _bad_landing:
+				car._fx.bail_puff()
+			else:
+				car._fx.basher_trick_landing()
+		_air_tricks = 0
 	_ground_t += delta
 	_air_t = 0.0
 	# --- manuals ---
@@ -512,7 +521,30 @@ func _end_manual(clean: bool, bank := true) -> void:
 		_ground_t = SLIDE_LINK   # (wheels down: it banks now)
 
 
+## (Nov 20, Rauel: design/basher-effects-launch-nov20.md) Racing's trick
+## look in Basher Park: the car glows (half strength, racing's orange) while
+## it does flips, rolls and spins in the air; sparks on a clean landing; a
+## small dust puff on a bad one. Grinds keep their own sparks (Q4).
+var _air_tricks := 0
+var _bad_landing := false
+const GLOW := 0.5
+
+
+func _note_air_trick() -> void:
+	if not _air or car.is_grinding:
+		return
+	_air_tricks += 1
+	if car._fx:
+		car._fx.basher_trick_glow()
+
+
+func _trick_look(delta: float) -> void:
+	var want := GLOW if _air and _air_tricks > 0 else 0.0
+	car.air_trick_glow = move_toward(car.air_trick_glow, want, delta * (8.0 if want > 0.0 else 2.0))
+
+
 func _start_air() -> void:
+	_air_tricks = 0
 	_air = true
 	_air_t = 0.0
 	_last_pitch = 0.0
@@ -660,6 +692,7 @@ func _count_flip(name: String) -> void:
 		_flip_slot[name] = combo_names.size() - 1
 	else:
 		combo_base += FLIP_POINTS
+		_note_air_trick()
 		var i: int = _flip_slot.get(name, -1)
 		if i >= 0 and i < combo_names.size():
 			combo_names[i] = label
@@ -675,6 +708,7 @@ func _count_spin() -> void:
 		_spin_slot = combo_names.size() - 1
 	else:
 		combo_base += SPIN_POINTS
+		_note_air_trick()
 		combo_names[_spin_slot] = label
 		trick_done.emit(label, SPIN_POINTS)
 		_emit_combo()
@@ -707,6 +741,8 @@ var _last_rail_off := 0.0
 
 
 func _add_trick(id: String, label: String, points: float) -> void:
+	if not id.begins_with("rail") and id != "big_air" and id != "wall_ride":
+		_note_air_trick()
 	combo_base += points
 	combo_ids[id] = true
 	combo_names.append(label)
@@ -749,6 +785,13 @@ func _clear_combo() -> void:
 
 
 func _lose(reason: String) -> void:
+	if reason.contains("LANDING"):
+		_bad_landing = true
+	elif reason == "BAIL" and _air_tricks > 0:
+		# (A crash out of a trick: the puff now, no sparks when it comes down.)
+		_air_tricks = 0
+		if car._fx:
+			car._fx.bail_puff()
 	if not in_combo():
 		return
 	combo_lost.emit(reason)
@@ -1169,6 +1212,8 @@ func _try_special(button: String) -> bool:
 	_sp_posed = Basis()
 	car._yaw_rate = 0.0
 	special_started.emit(StuntSpecials.label(sp), int(sp.points), str(sp.kind))
+	if button == "B":
+		_note_air_trick()   # (an air special; Y specials are on rails)
 	return true
 
 
