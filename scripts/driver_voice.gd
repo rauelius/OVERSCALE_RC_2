@@ -20,6 +20,9 @@ extends Node
 
 const DIR := "res://assets/sfx/voice/chr/"
 const GAP := 3.0
+## (Nov 21, Rauel) An "attack" line waits ATTACK_GAP after any line (less
+## chatter in a fight).
+const ATTACK_GAP := 5.0
 const DUCK_DB := -4.0
 const PRIO := {"select": 2, "win": 2, "lose": 2, "special": 1, "start": 1, "overtake": 0, "hit": 0, "attack": 0}
 
@@ -29,6 +32,7 @@ static var _files := {}   # "<id>_<moment>" -> Array of paths
 var _player: AudioStreamPlayer
 var _prio := -1
 var _next_ok := 0.0
+var _said_at := -100.0
 var _last := {}
 var _duck: AudioEffectAmplify
 var _ducking := false
@@ -96,6 +100,8 @@ func _say(driver_id: String, moment: String, prio_in := -1) -> void:
 			return
 	elif now < _next_ok and prio < 2:
 		return
+	if moment == "attack" and now < _said_at + ATTACK_GAP:
+		return
 	var files := lines_of(driver_id, moment)
 	var key := driver_id + "_" + moment
 	var pick := str(files[randi() % files.size()])
@@ -107,6 +113,7 @@ func _say(driver_id: String, moment: String, prio_in := -1) -> void:
 		return
 	_player.stream = st
 	_player.play()
+	_said_at = now
 	_prio = prio
 	_next_ok = now + maxf(GAP, st.get_length() + 1.0)
 
