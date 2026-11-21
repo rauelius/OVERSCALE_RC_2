@@ -37,6 +37,7 @@ var _laptop_key := ""
 var _last_pose := ""
 const POSE_TIME := 1.5
 const LAPTOP_H := 34.0
+const FACE_W := 320.0
 const WORD := "SCALE"   # (Oct 24, Rauel: was P-O-C-K-E-T)
 
 
@@ -175,6 +176,8 @@ func _ready() -> void:
 	# The driver's portrait, bottom left (racing's frame).
 	face = CharacterReactionHUD.new()
 	face.name = "CharacterReactionHUD"
+	face.full_body = true      # (Nov 21, Rauel: the whole body, 320 px)
+	face.width = FACE_W
 	root.add_child(face)
 	face.visible = false
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

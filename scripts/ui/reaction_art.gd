@@ -36,6 +36,13 @@ const SHEETS := {
 	"pose_5": "pose_5.jpg",
 }
 const POSES := ["pose_1", "pose_2", "pose_3", "pose_4", "pose_5"]
+## (Nov 21, art studio) The square full-body frame (Basher Park): the whole
+## 362 cell, head to feet, scaled into FULL_WINDOW (it overlaps the window
+## by ~6 px; the mask, cut to that rect, trims it to the window).
+const FULL_FRAME := "frame_fullbody.png"
+const FULL_MASK := "portrait_mask_fullbody_window.png"
+const FULL_FRAME_SIZE := Vector2(1254, 1254)
+const FULL_WINDOW := Rect2(228, 225, 797, 785)
 ## Crop size (same shape as the frame window, 883 x 612) and where it sits
 ## in the cell for each state (characters stand at different heights).
 const PORTRAIT := Vector2(270, 187)

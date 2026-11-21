@@ -19,6 +19,9 @@ extends Control
 
 ## On-screen width of the frame (the frame art is 1448 x 1086).
 @export var width := 330.0
+## (Nov 21, Basher Park) The square frame showing the whole body (head to
+## feet) instead of the wide one cropped to head and chest.
+@export var full_body := false
 
 enum State { NORMAL, HAPPY, HIT, TRIPLE_BOOST, INVINCIBILITY }
 
@@ -51,8 +54,9 @@ var _base_pos := Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var k := width / ReactionArt.FRAME_SIZE.x
-	var size_px := ReactionArt.FRAME_SIZE * k
+	var fsize := ReactionArt.FULL_FRAME_SIZE if full_body else ReactionArt.FRAME_SIZE
+	var k := width / fsize.x
+	var size_px := fsize * k
 	custom_minimum_size = size_px
 	size = size_px
 	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -62,6 +66,8 @@ func _ready() -> void:
 	offset_top = -2 - size_px.y
 	pivot_offset = size_px * 0.5
 	var win := Rect2(ReactionArt.WINDOW.position * k, ReactionArt.WINDOW.size * k)
+	if full_body:
+		win = Rect2(ReactionArt.FULL_WINDOW.position * k, ReactionArt.FULL_WINDOW.size * k)
 
 	effect_layer = Control.new()
 	effect_layer.name = "EffectLayer"
@@ -98,7 +104,7 @@ func _ready() -> void:
 	portrait_texture.size = win.size
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://shaders/reaction_portrait.gdshader")
-	_mat.set_shader_parameter("mask", load(ReactionArt.DIR + ReactionArt.MASK))
+	_mat.set_shader_parameter("mask", load(ReactionArt.DIR + (ReactionArt.FULL_MASK if full_body else ReactionArt.MASK)))
 	portrait_texture.material = _mat
 	portrait_container.add_child(portrait_texture)
 
@@ -128,7 +134,7 @@ func _ready() -> void:
 	frame_overlay = TextureRect.new()
 	frame_overlay.name = "FrameOverlay"
 	frame_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame_overlay.texture = load(ReactionArt.DIR + ReactionArt.FRAME)
+	frame_overlay.texture = load(ReactionArt.DIR + (ReactionArt.FULL_FRAME if full_body else ReactionArt.FRAME))
 	frame_overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	frame_overlay.size = size_px
 	add_child(frame_overlay)
@@ -138,6 +144,9 @@ func _ready() -> void:
 	nameplate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nameplate.position = Vector2(0.41, 0.775) * size_px
 	nameplate.size = Vector2(0.45, 0.085) * size_px
+	if full_body:
+		nameplate.position = Vector2(0.36, 0.855) * size_px
+		nameplate.size = Vector2(0.48, 0.07) * size_px
 	nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nameplate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	nameplate.add_theme_font_size_override("font_size", int(size_px.y * 0.07))
@@ -279,7 +288,7 @@ func _apply_texture() -> void:
 		return
 	var key := _state_key()
 	var tex := ReactionArt.sheet(key)
-	var r := ReactionArt.portrait(driver_id, key)
+	var r := ReactionArt.cell(driver_id, key) if full_body else ReactionArt.portrait(driver_id, key)
 	var ts := Vector2(tex.get_width(), tex.get_height())
 	_mat.set_shader_parameter("sheet", tex)
 	_mat.set_shader_parameter("region", Vector4(r.position.x / ts.x, r.position.y / ts.y, r.size.x / ts.x, r.size.y / ts.y))
