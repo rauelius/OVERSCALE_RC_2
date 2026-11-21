@@ -35,7 +35,9 @@ var _ducking := false
 
 
 ## `driver_id` says a `moment` line, if they have one and the rules allow.
-static func say(driver_id: String, moment: String) -> void:
+## (`prio` >= 0: that priority instead of the moment's; Nov 21: an
+## opponent's goal line is "win" said at the lowest priority.)
+static func say(driver_id: String, moment: String, prio := -1) -> void:
 	if driver_id == "" or lines_of(driver_id, moment).is_empty():
 		return
 	var tree := Engine.get_main_loop() as SceneTree
@@ -45,7 +47,7 @@ static func say(driver_id: String, moment: String) -> void:
 		_me = DriverVoice.new()
 		_me.name = "DriverVoice"
 		tree.root.add_child.call_deferred(_me)
-	_me._say.call_deferred(driver_id, moment)
+	_me._say.call_deferred(driver_id, moment, prio)
 
 
 ## (Nov 9) A line is playing (or about to: say() starts it next frame).
@@ -86,8 +88,8 @@ func _ready() -> void:
 			AudioServer.add_bus_effect(mi, _duck)
 
 
-func _say(driver_id: String, moment: String) -> void:
-	var prio := int(PRIO.get(moment, 0))
+func _say(driver_id: String, moment: String, prio_in := -1) -> void:
+	var prio := int(PRIO.get(moment, 0)) if prio_in < 0 else prio_in
 	var now := Time.get_ticks_msec() / 1000.0
 	if _player.playing:
 		if prio < 2 or prio <= _prio:

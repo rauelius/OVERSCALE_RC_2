@@ -965,6 +965,12 @@ func _goal(team: int, points := 1) -> void:
 		# (Nov 11, Rauel: teammates were mute) A computer teammate's goal:
 		# they cheer too.
 		DriverVoice.say(scorer.driver_id, "overtake")
+	elif scorer and not _autoplay:
+		# (Nov 21, Rauel) An opponent's goal: their victory line, under the
+		# usual rules (one voice, a line every 3 s at most). Story-mode
+		# opponents who aren't drivers use "wb_<name>" (lines requested:
+		# claude/story-request-wheelball-goal-lines-nov21.md).
+		DriverVoice.say(voice_id(scorer), "win", 0)
 	# (Nov 1) The scorer celebrating, and your face. (Nov 5) In the story,
 	# the other team's goal: all three of them in one picture, once it's in.
 	var team_pic := SocStory.team_art(SocStory.current()) if SocStory.active and not practice and human and team != int(teams.get(human, 0)) else ""
@@ -1486,6 +1492,21 @@ func _team_of_humans(team: int) -> bool:
 		if is_instance_valid(h) and int(teams.get(h, -1)) == team:
 			return true
 	return false
+
+
+## (Nov 21) Whose recordings a car speaks with: its driver's, or for a
+## story opponent who isn't a driver "wb_" + their name ("wb_mr_scrumbles").
+static func voice_id(c: RCCar) -> String:
+	if c.driver_id != "":
+		return c.driver_id
+	var n := str(c.get_meta("driver_name", "")).to_lower()
+	var out := ""
+	for ch in n:
+		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
+	while out.contains("__"):
+		out = out.replace("__", "_")
+	out = out.strip_edges().trim_prefix("_").trim_suffix("_")
+	return "wb_" + out if out != "" else ""
 
 
 ## (Nov 6) Your driver says a line (DriverVoice; not in the menu's demo).

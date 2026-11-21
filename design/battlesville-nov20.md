@@ -28,3 +28,9 @@
   materials. TEST NEEDED on the phone.
 - Test: `tools/tests/battle_tricks_test.gd`; `tour_test.gd` checks the boss
   music and size.
+
+## Nov 21 follow-ups (Rauel's 40 answers)
+- Camera 5.6 m / 2.1 m (split screen too). Rev-up: the camera shakes 8x
+  racing's (4 cm) and tilts left-right up to 2 degrees, rocking faster as
+  the charge builds (`LaunchFx.cam_k`, `tilt_deg`, `cam_tilt`); the car's
+  own rocking unchanged. BattlesVille only.
