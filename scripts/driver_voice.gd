@@ -6,6 +6,7 @@ extends Node
 ##   start     GO (a race, a BattlesVille match, a Wheel-Ball kickoff)
 ##   overtake  passing someone in a race; wrecking someone or scoring (a taunt)
 ##   hit       getting hit
+##   attack    (Nov 20, BattlesVille) your attack landing on someone
 ##   special   firing their BattlesVille special
 ##   win, lose the end of a race or a match
 ## Only the players' drivers speak (split screen: anyone's), never two at
@@ -20,7 +21,7 @@ extends Node
 const DIR := "res://assets/sfx/voice/chr/"
 const GAP := 3.0
 const DUCK_DB := -4.0
-const PRIO := {"select": 2, "win": 2, "lose": 2, "special": 1, "start": 1, "overtake": 0, "hit": 0}
+const PRIO := {"select": 2, "win": 2, "lose": 2, "special": 1, "start": 1, "overtake": 0, "hit": 0, "attack": 0}
 
 static var _me: DriverVoice
 static var _files := {}   # "<id>_<moment>" -> Array of paths
@@ -59,7 +60,7 @@ static func lines_of(driver_id: String, moment: String) -> Array:
 	var key := driver_id + "_" + moment
 	if not _files.has(key):
 		var out := []
-		for n in range(1, 10):
+		for n in range(1, 13):   # (up to 12 a moment)
 			var p := DIR + "chr_%s_%s_%02d.ogg" % [driver_id, moment, n]
 			if not ResourceLoader.exists(p):
 				break

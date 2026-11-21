@@ -102,7 +102,7 @@ const LEVELS := [
 ]
 
 ## The bosses, in their own cars (Oct 29; until then solid-black Noah and
-## Snakes cars stood in). As bosses their cars are twice the normal size
+## Snakes cars stood in). As bosses their cars are 3x the normal size (Nov 20; 2x before)
 ## (TourBoss.SIZE; Rauel: normal size when a player drives them or they're
 ## just in the field). Shen's boss car was called the Overlord; it's his
 ## Blood Hornet (Rauel, Oct 29: "Overlord = Blood Hornet. The name

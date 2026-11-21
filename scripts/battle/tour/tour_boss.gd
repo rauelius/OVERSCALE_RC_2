@@ -60,9 +60,9 @@ const BIG_HIT := 12.0
 const TAUNT_HIT := 5.0
 const TALK_GAP := 6.0
 const LOW := 0.15
-## (Oct 29, Rauel) A boss's car is twice the normal size (their own car,
+## (Oct 29, Rauel) A boss's car is bigger than normal (their own car,
 ## normal size, everywhere else).
-const SIZE := 2.0
+const SIZE := 3.0   # (Nov 20, Rauel: 3x, was 2x: more intimidating, easier to hit)
 const BLACK := Color(0.03, 0.03, 0.035)
 
 var kind := "eliza"

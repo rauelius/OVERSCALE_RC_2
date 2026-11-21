@@ -56,13 +56,27 @@ func _physics_process(_d: float) -> bool:
 			if c == mgr.player and OS.get_environment("TOUGH") == "1":
 				r.armor = 0.1
 			r.wrecked_by.connect(func(by, src): print("  %6.1fs  WRECK %s by %s (%s)%s" % [f / 60.0, str(c.get_meta("driver_name")), str(by.get_meta("driver_name")) if by and by != c and by.has_meta("driver_name") else "-", src, "  OUT" if r.out else ""]))
+	# (Nov 20, Rauel) The level's own song until the boss shows up, then the
+	# boss's; and the boss is 3x.
+	var mus := root.get_node_or_null("Music")
+	if mus and str(lvl.boss) != "" and f % 30 == 0:
+		var boss_song := str(mus.current).begins_with("boss_")
+		if tr.boss_state == "" and boss_song:
+			fails.append("the boss song before the boss (%s)" % mus.current)
+		elif tr.boss_state == "fighting" and tr.boss and is_instance_valid(tr.boss) and not seen.has("boss_checked"):
+			seen["boss_checked"] = true
+			print("  %6.1fs  boss music %s, size %.1f" % [t, mus.current, (tr.boss.battle as BattleRig).size_scale])
+			if str(mus.current) != "boss_" + str(lvl.boss):
+				fails.append("no boss song with the boss out (%s)" % mus.current)
+			if absf((tr.boss.battle as BattleRig).size_scale - 3.0) > 0.01:
+				fails.append("the boss isn't 3x")
 	var active := tr._active()
 	most_at_once = maxi(most_at_once, active)
 	if active > int(lvl.max_active) and str(lvl.boss) == "" :
 		fails.append("%d enemies at once (max %d)" % [active, int(lvl.max_active)])
 	if f % 600 == 0:
 		print("  %6.1fs  active %d, to come %d, out %d, left %d, you %d hp %d lives%s" % [t, active, tr.to_spawn, tr.killed, tr.enemies_left(), int((mgr.player.battle as BattleRig).health), (mgr.player.battle as BattleRig).lives,
-			("  boss %d hp phase %d" % [int((tr.boss.battle as BattleRig).health), int(tr.boss.get_node("TourBoss").get("phase"))]) if tr.boss and is_instance_valid(tr.boss) else ""])
+			("  boss %d hp phase %d at %s" % [int((tr.boss.battle as BattleRig).health), int(tr.boss.get_node("TourBoss").get("phase")), tr.boss.global_position.round()]) if tr.boss and is_instance_valid(tr.boss) else ""])
 	# FINISH=<seconds>: after that, every enemy still out there is wrecked
 	# by you each 3 s (to see the end of a level, the boss, the results).
 	if OS.has_environment("FINISH") and t > float(OS.get_environment("FINISH")) and f % 180 == 0 and mgr.running:

@@ -129,11 +129,9 @@ func _spawn() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		# The arena's own song (Rauel's Battlesville list) when there is one.
-		# (Nov 3) Or its boss's song: in the tour's boss level only (Nov 13).
-		var boss := ""
-		if CTTour.active and CTTour.level >= 0 and CTTour.level < CTTour.LEVELS.size() and str(CTTour.LEVELS[CTTour.level].id) == arena_id:
-			boss = str(CTTour.LEVELS[CTTour.level].get("boss", ""))
-		music.play_level("bv_" + arena_id if music.TRACKS.has("bv_" + arena_id) else music_track, "bv_" + arena_id, boss)
+		# (Nov 20, Rauel: in the tour's boss levels too; the boss's song
+		# starts when the boss shows up: TourDirector._boss_arrives.)
+		music.play_level("bv_" + arena_id if music.TRACKS.has("bv_" + arena_id) else music_track, "bv_" + arena_id)
 	if arena_id == "daffodil":
 		_see_through_flowers()
 	if arena_id == "powder_ridge":

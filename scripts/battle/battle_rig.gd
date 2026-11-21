@@ -345,6 +345,9 @@ func is_jammed() -> bool:
 
 
 ## Take a hit. `push` is a shove (knockback). True if it landed.
+## (Nov 20) The least damage one hit does for the attacker's "attack" line.
+const ATTACK_LINE_HIT := 6.0
+
 func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") -> bool:
 	if car.net_puppet:
 		return false   # (online, part 1: its own computer decides what hurts it)
@@ -388,6 +391,11 @@ func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") ->
 	damaged.emit(real, by)
 	if by != car and not car.bot and not car.net_puppet:
 		DriverVoice.say(car.driver_id, "hit")
+	# (Nov 20, Rauel) A player's attack landing (not a wreck: that's a taunt):
+	# their "attack" line, once the story session's recordings are in.
+	var att := by as RCCar
+	if att and att != car and is_instance_valid(att) and not att.bot and not att.net_puppet and real >= ATTACK_LINE_HIT and health > 0.0:
+		DriverVoice.say(att.driver_id, "attack")
 	if health <= 0.0:
 		health = 0.0
 		wreck(by, source)

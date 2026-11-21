@@ -291,6 +291,10 @@ func _boss_arrives() -> void:
 	speech(str(b.name).to_upper(), b.intro, 9.0)
 	mgr.hud.message(str(b.name).to_upper(), str(b.vehicle), Color(1, 0.35, 0.25), 2.6)
 	mgr._update_left()
+	# (Nov 20, Rauel) The boss's own song, now they're here.
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_level("", "", str(lvl.boss))
 
 
 # ------------------------------------------------------------ the voices
