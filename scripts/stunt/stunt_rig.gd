@@ -216,6 +216,10 @@ func _ready() -> void:
 	car.trick_by_rig = true
 	car.air_trick_boost = 0.0
 	car.air_trick_chain_bonus = 0.0
+	# (Nov 21, Rauel: "way too strict", 1 in 20 clean) Quicker tricks here,
+	# and one 60% round when the wheels come down counts as done (full points).
+	car.air_trick_time = 0.45
+	car.air_trick_land_ok = 0.6
 	car.air_trick_done.connect(_on_air_trick)
 	car.air_trick_cut.connect(func():
 		_cut = true
@@ -664,25 +668,28 @@ func _track_air() -> void:
 		_add_trick("big_air", "BIG AIR", 250)
 
 
+const FLIP_SLOPPY_FROM := 135.0
+
 func _land() -> void:
 	_air = false
 	# Down in the middle of a special: judged like a flip. Too far round
 	# (more than 110 degrees off your wheels) is sloppy; nearly done counts.
 	if _special_air():
 		var n := car.get_floor_normal() if car.is_on_floor() else Vector3.UP
-		if rad_to_deg(car.global_basis.y.angle_to(n)) > 110.0:
+		if rad_to_deg(car.global_basis.y.angle_to(n)) > FLIP_SLOPPY_FROM:   # (Nov 21: 135, was 110)
 			_sp_void = true
 			_end_special(false)
 			_lose("SLOPPY LANDING")
 			return
 		_end_special(true)
 	# A flip that's only half round when you hit the ground: sloppy.
+	# (Nov 21, Rauel: 135-225 degrees; it was 110-250.)
 	var rem := rad_to_deg(fposmod(absf(_last_pitch), TAU))
-	if rem > 110.0 and rem < 250.0:
+	if rem > FLIP_SLOPPY_FROM and rem < 360.0 - FLIP_SLOPPY_FROM:
 		_lose("SLOPPY LANDING")
 		return
 	# Nearly round counts.
-	if rem >= 250.0:
+	if rem >= 360.0 - FLIP_SLOPPY_FROM:
 		_count_flip("frontflip" if _last_pitch < 0.0 else "backflip")
 	# Back down from vert air onto a steep ramp: nose down it, rolling.
 	if _vert:

@@ -426,6 +426,11 @@ var reset_respawns := true
 ## a wall) or touching down on a wall just cancels the trick: no sloppy
 ## landing. Only coming down on the floor mid-trick is one.
 var trick_hit_cancels := false
+## (Nov 21, Rauel: Basher Park's landings were too strict) How long one air
+## trick takes here, and how far round a trick must be when the wheels come
+## down for it to count as done (1.0 = racing's: anything short is cut).
+var air_trick_time := AIR_TRICK_TIME
+var air_trick_land_ok := 1.0
 ## (Nov 20, Basher Park's context Y, design/basher-big-combo-nov20.md) The
 ## stunt rig runs the trick's look, score and landing (no boost or landing
 ## burst here), and blocks a trick while a rail is in reach (Y grinds).
@@ -994,13 +999,13 @@ func _update_air_trick(delta: float) -> void:
 		if (flying and get_slide_collision_count() > 0) or (not flying and not (is_on_floor() and get_floor_normal().y > 0.7)):
 			cancel_air_trick()
 	if air_trick != "":
-		if not flying:
+		if not flying and _trick_k < air_trick_land_ok:
 			air_trick = ""   # landed mid-trick: no harm, it straightens out
 			air_trick_cut.emit()
 		else:
 			_trick_t += delta
-			_trick_k = clampf(_trick_t / AIR_TRICK_TIME, 0.0, 1.0)
-			if _trick_k >= 1.0:
+			_trick_k = clampf(_trick_t / air_trick_time, 0.0, 1.0)
+			if _trick_k >= 1.0 or not flying:
 				air_trick_chain += 1
 				var gain := air_trick_boost + air_trick_chain_bonus * (air_trick_chain - 1)
 				_set_boost(minf(boost + gain, 100.0))

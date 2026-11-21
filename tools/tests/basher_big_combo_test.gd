@@ -115,7 +115,43 @@ func _physics_process(_d: float) -> bool:
 				car.velocity = Vector3.DOWN * 8.0
 			if t - int(seen.press) > 6 and not rig._air and not seen.has("landed"):
 				seen["landed"] = t
-				_ok(not rig.in_combo(), "landing mid-trick lost the combo (sloppy)")
+				_ok(not rig.in_combo(), "landing early in a trick lost the combo (sloppy)")
+				_ok(is_equal_approx(car.air_trick_time, 0.45) and is_equal_approx(car.air_trick_land_ok, 0.6), "(Nov 21) Basher's tricks take 0.45 s; 60% round counts")
+				phase = "late_lift"
+		# (Nov 21, Rauel: landings too strict) Down with the trick 70% round:
+		# it counts (full points) and the combo stays.
+		"late_lift":
+			if rig._air:
+				return false
+			rig._clear_combo()
+			car.global_position += Vector3.UP * 16.0
+			car.velocity = Vector3.ZERO
+			seen.erase("press")
+			seen.erase("landed")
+			phase = "late"
+		"late":
+			if not seen.has("press"):
+				if not rig._air:
+					return false
+				seen["press"] = t
+				rig._add_trick("keep", "KEEP", 100.0)
+				Input.action_press(car.input_prefix + "stunt_lock")
+				return false
+			if t - int(seen.press) == 2:
+				Input.action_release(car.input_prefix + "stunt_lock")
+			if t - int(seen.press) == 6:
+				_ok(car.air_trick != "", "a trick is turning")
+				car._trick_t = car.air_trick_time * 0.7
+				var space := car.get_world_3d().direct_space_state
+				var q := PhysicsRayQueryParameters3D.create(car.global_position, car.global_position + Vector3.DOWN * 60.0)
+				q.exclude = [car.get_rid()]
+				var hit := space.intersect_ray(q)
+				if hit:
+					car.global_position = (hit.position as Vector3) + Vector3.UP * 0.5
+				car.velocity = Vector3.DOWN * 8.0
+			if t - int(seen.press) > 6 and not rig._air and not seen.has("landed"):
+				seen["landed"] = t
+				_ok(rig.combo_names.size() >= 2, "landing 70%% round: the trick counts and the combo stays (%s)" % str(rig.combo_names))
 				phase = "show"
 		"show":
 			if not seen.has("arm"):
