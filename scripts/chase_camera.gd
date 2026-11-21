@@ -214,6 +214,8 @@ func _physics_process(delta: float) -> void:
 		cam += global_basis.y * lfx.cam_shake + global_basis.z * lfx.cam_kick
 	global_position = cam
 	_look(focus)
+	if lfx and lfx.cam_tilt != 0.0:
+		rotate_object_local(Vector3.FORWARD, lfx.cam_tilt)   # (Nov 21: BattlesVille's rev-up)
 
 	_tick += 1
 	if _grid_ready:

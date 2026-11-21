@@ -30,6 +30,12 @@ var cam_kick := 0.0
 ## (Nov 20, Rauel: BattlesVille's rev-up shakes harder) How strong the charge's
 ## tremble and camera shake are: 1 = racing's.
 var intensity := 1.0
+## (Nov 21, Rauel: BattlesVille) The camera's shake on its own (x racing's),
+## and a left-right tilt (degrees at full charge) rocking with the engine,
+## faster as the charge builds. 0 = none (the other modes).
+var cam_k := 1.0
+var tilt_deg := 0.0
+var cam_tilt := 0.0         ## radians this frame (the chase camera rolls by it)
 
 var car: RCCar
 ## The car's height (for the squat and tremble, which are a share of it).
@@ -192,10 +198,12 @@ func _process(delta: float) -> void:
 	# --- the camera (the car's own player only)
 	cam_shake = 0.0
 	cam_kick = 0.0
+	cam_tilt = 0.0
 	if _local:
 		# None early; up to ~5 mm (about 0.5-1 px at 1080p) at full charge,
 		# vertical, at the tremble's speed.
-		cam_shake = sin(_t * TAU * hz) * 0.005 * smoothstep(0.6, 1.0, _trem) * intensity * intensity
+		cam_shake = sin(_t * TAU * hz) * 0.005 * smoothstep(0.6, 1.0, _trem) * cam_k
+		cam_tilt = sin(_t * TAU * (1.5 + 2.5 * _trem)) * tilt_deg * DEG * _trem
 		if _go_t < 0.3 and _go_kind != "":
 			var amt := 0.07 if _go_kind == "charged" else 0.035
 			cam_kick = amt * (smoothstep(0.0, 0.05, _go_t) if _go_t < 0.05 else 1.0 - smoothstep(0.05, 0.23, _go_t))

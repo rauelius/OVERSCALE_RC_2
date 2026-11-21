@@ -27,8 +27,8 @@ var cars: Array[RCCar] = []
 var player: RCCar
 var hud: BattleHUD
 var camera: Camera3D
-const CAM_DISTANCE := 5.95
-const CAM_HEIGHT := 2.2
+const CAM_DISTANCE := 5.6    # (Nov 21, Rauel: closer again; was 5.95, first 7)
+const CAM_HEIGHT := 2.1
 var running := false
 var over := false
 var result := ""          # "win" / "lose" / "draw"
@@ -465,6 +465,8 @@ func _draw_bar(t: Array, health: float, ally: bool) -> void:
 ## the look (LaunchFx, its tremble and camera shake REV_SHAKE x racing's)
 ## with a small burst forward; no boost. Bots rev by skill.
 const REV_SHAKE := 2.0
+const REV_CAM_SHAKE := 8.0
+const REV_TILT := 2.0
 const REV_CHARGED := 0.4    ## of top speed
 const REV_PERFECT := 0.25
 var _rev_gas := {}          ## a player's car: countdown time gas was pressed
@@ -481,7 +483,11 @@ func _rev_setup() -> void:
 	for c in cars:
 		var local := not c.bot and not c.net_puppet and not autopilot
 		var fx := LaunchFx.attach(c, local)
+		# (Nov 21, Rauel) The car rocks as it did (2x racing's); the camera
+		# shakes 8x racing's (4 cm) and tilts up to REV_TILT degrees.
 		fx.intensity = REV_SHAKE
+		fx.cam_k = REV_CAM_SHAKE
+		fx.tilt_deg = REV_TILT
 		if local:
 			_rev_gas[c] = 3.0 if Input.is_action_pressed(c.input_prefix + "accelerate") else INF
 		elif c.bot and not c.net_puppet:

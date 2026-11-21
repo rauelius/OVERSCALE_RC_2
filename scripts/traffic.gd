@@ -34,6 +34,14 @@ var _d := 0.0
 var _len := 1.0
 var _hit := {}
 var _wheels: Array = []              ## [[Node3D, radius], ...] (they turn)
+## (Nov 21, Rauel: on I-84 the traffic shoved the field about at the start)
+## Ghosts: from the countdown until GHOST_TIME seconds after GO the racers
+## drive through traffic (it looks the same; the AI still steers round it).
+## A racer inside it when it turns solid stays a ghost to it until clear.
+const GHOST_TIME := 10.0
+var ghost := false
+var _rm: Node
+var _ghost_for := {}                 ## car -> true: still passing through
 
 
 func _ready() -> void:
@@ -57,6 +65,45 @@ func _ready() -> void:
 		_len = _p.curve.get_baked_length()
 	_d = start_at
 	_place()
+	_rm = _find_rm()
+	_set_ghost(_rm != null)
+
+
+func _find_rm() -> Node:
+	var n: Node = get_parent()
+	while n:
+		var rm := n.get_node_or_null("RaceManager")
+		if rm:
+			return rm
+		n = n.get_parent()
+	return null
+
+
+func _set_ghost(on: bool) -> void:
+	ghost = on
+	collision_layer = 0 if on else 1
+
+
+## Ghost time's up: solid, except to a racer still inside it.
+func _ghost_check() -> void:
+	if not ghost:
+		return
+	if _rm == null or not is_instance_valid(_rm):
+		_set_ghost(false)
+		return
+	var st := int(_rm.get("state"))
+	if st == RaceManager.State.COUNTDOWN or st == RaceManager.State.INTRO or float(_rm.get("race_time")) < GHOST_TIME:
+		return
+	for c in Weapons.cars(get_tree()):
+		if _inside(c as RCCar):
+			_ghost_for[c] = true
+			(c as RCCar).add_collision_exception_with(self)
+	_set_ghost(false)
+
+
+func _inside(car: RCCar) -> bool:
+	var lp := to_local(car.global_position)
+	return absf(lp.x) < size.x * 0.5 + 1.0 and absf(lp.z) < size.z * 0.5 + 1.2 and lp.y > -1.0 and lp.y < size.y + 1.0
 
 
 func danger_at(_pos: Vector3, _ahead: float) -> bool:
@@ -99,10 +146,19 @@ func _physics_process(delta: float) -> void:
 		_d -= _len
 		_hit.clear()
 	_place()
+	_ghost_check()
+	if ghost:
+		return
 	# Bumping into it: you lose speed and slide off it.
 	for c in Weapons.cars(get_tree()):
 		var car := c as RCCar
 		var lp := to_local(car.global_position)
+		if _ghost_for.has(car):
+			if _inside(car):
+				continue
+			_ghost_for.erase(car)
+			if is_instance_valid(car):
+				car.remove_collision_exception_with(self)
 		if absf(lp.x) < size.x * 0.5 + 1.0 and absf(lp.z) < size.z * 0.5 + 1.2 and lp.y > -1.0 and lp.y < size.y + 1.0:
 			if _hit.has(car) and float(_hit[car]) > 0.0:
 				continue

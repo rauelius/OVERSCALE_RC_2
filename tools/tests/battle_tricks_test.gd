@@ -53,11 +53,14 @@ func _run() -> void:
 	await _frames(20)
 	_ok(car.launch_charge > 0.1, "gas at \"3\" and held: the car revs (%.2f)" % car.launch_charge)
 	var shake := 0.0
+	var tilt := 0.0
 	for i in 40:
 		await physics_frame
 		if car.launch_fx:
 			shake = maxf(shake, absf(car.launch_fx.cam_shake))
-	_ok(car.launch_fx and car.launch_fx.intensity == BattleManager.REV_SHAKE and shake > 0.005, "...shaking harder than racing (camera %.3f m; racing's tops out at 0.005)" % shake)
+			tilt = maxf(tilt, absf(car.launch_fx.cam_tilt))
+	_ok(car.launch_fx and shake > 0.03 and shake <= 0.041, "...the camera shakes 4 cm (%.3f m; racing's tops out at 0.005)" % shake)
+	_ok(rad_to_deg(tilt) > 1.0 and rad_to_deg(tilt) <= 2.01, "...and tilts left and right up to 2 degrees (%.2f)" % rad_to_deg(tilt))
 	var b0 := car.boost
 	for i in 600:
 		if mgr.running:
@@ -72,7 +75,7 @@ func _run() -> void:
 	_ok(absf(car.boost - b0) < 0.5, "...no boost from it (%.0f -> %.0f)" % [b0, car.boost])
 	Input.action_release(ip)
 	# The camera.
-	_ok(is_equal_approx(float(mgr.camera.get("distance")), BattleManager.CAM_DISTANCE), "the camera sits %.2f m back (was 7)" % float(mgr.camera.get("distance")))
+	_ok(is_equal_approx(float(mgr.camera.get("distance")), BattleManager.CAM_DISTANCE), "the camera sits %.2f m back (was 7, then 5.95)" % float(mgr.camera.get("distance")))
 	# The HUD.
 	var hud := mgr.hud
 	_ok(hud._health_g != null and hud._turbo_g != null and hud._special_g != null and hud._target_g != null, "health, boost, special and target use the racing gauge")
