@@ -205,7 +205,7 @@ func _setup() -> void:
 	if practice:
 		hud.set_clock(0.0)
 		hud.set_names("PRACTICE  ·  %s" % arena_name.to_upper())
-		hud.set_hint("D-pad up: set up a shot   X boost (unlimited)   A jump, again + stick: dodge   Y in the air: trick   LB powerslide, in the air + stick: roll   SELECT ball cam")
+		hud.set_hint("D-pad up: set up a shot   X boost (unlimited)   A jump, again + stick: dodge   Y in the air: trick   LB powerslide   SELECT ball cam")
 		(rigs[human] as SocRig).infinite_boost = true
 	else:
 		for hd in huds:

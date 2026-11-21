@@ -18,6 +18,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Exception (Rauel, Nov 18): a simple move of something on screen doesn't need the 40 questions.
 - No guessing what a term means (e.g. "titan jump"). Ask instead of running tests to find out.
 - Builds while a change is being tested: **only the Windows Early Access build**. The other five come only after Rauel agrees the Windows EA build is good.
+- (Rauel, Nov 20) **No builds on GitHub** (Actions costs him money): never dispatch `android.yml` or any workflow. Android builds are made on Rauel's PC; Windows and Linux in the cloud workspace or on his PC.
 - (Rauel, Nov 20) **Never make separate "test" builds or folders.** The EA builds are internal only, so every change goes straight into the normal EA builds (`OverscaleRC_<Platform>_EA`). Only the demos are public.
 
 ## New voice lines (Rauel, Nov 7: an absolute rule)

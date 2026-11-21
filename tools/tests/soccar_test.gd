@@ -8,7 +8,7 @@ extends SceneTree
 ##      practice has unlimited boost, so the test turns that off)
 ##   5. at the side wall fast: drives up it
 ##   6. the ball rolled into the orange goal: GOAL
-##   7. hold X in the air with the stick right: rolls
+##   7. hold the powerslide button in the air with the stick right: no roll (Nov 20)
 ## PART=match: a 1v1 (or SIZE=2/3) of AI against AI for SECS seconds:
 ##   touches, goals, kickoffs, demolitions, the ball never leaves.
 var main: Node
@@ -278,7 +278,7 @@ func _moves() -> bool:
 				y0 = car.global_basis.x.y
 			elif t == 50:
 				var roll := absf(car.global_basis.x.y - y0)
-				_ok(roll > 0.5, "X + stick in the air rolls the car (%.2f)" % roll)
+				_ok(roll < 0.15, "(Nov 20) the powerslide button + stick in the air doesn't roll the car (%.2f)" % roll)
 				car.bot_input = {}
 				return _done()
 	return false

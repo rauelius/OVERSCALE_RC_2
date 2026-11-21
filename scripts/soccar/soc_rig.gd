@@ -9,7 +9,8 @@ extends Node
 ##     jump, or just driving off something) you have DODGE_WINDOW to press A
 ##     again: a second jump, or with the stick pushed a DODGE that way
 ##   X boost along the nose, on the ground and in the air (100 lasts ~3 s)
-##   LB / RB powerslide on the ground; held in the air, the stick rolls the car
+##   LB / RB powerslide on the ground; nothing in the air (Nov 20, Rauel: it
+##     used to roll the car)
 ##   Select (R) ball camera on / off (Nov 20, Rauel: was Y); right stick looks round
 ##   Y in the air: Racing's air tricks; they fill the orange meter (see
 ##     TRICK_FILL; design/wheelball-tricks-nov20.md)
@@ -457,7 +458,7 @@ func steering_step(steer: float, on: bool, delta: float) -> void:
 			if car.is_drifting:
 				rate = POWERSLIDE_TURN
 			target = steer * rate * clampf(absf(car.speed) / 6.0, 0.0, 1.0) * signf(car.speed)
-		elif not _dodging and not car._pressed("drift") and not _on_body and _righting <= 0.0:
+		elif not _dodging and not _on_body and _righting <= 0.0:
 			target = steer * AIR_YAW_RATE
 	car._yaw_rate = lerpf(car._yaw_rate, target, 1.0 - exp(-ROTATION_RESPONSE * delta))
 	car.rotate(car.global_basis.y, car._yaw_rate * delta)
@@ -829,11 +830,10 @@ func _physics_process(delta: float) -> void:
 		car.air_steer_speed = _air_steer
 		car._trick_pitch = 0.0
 	elif airborne and not _dodging:
-		if car._pressed("drift"):
-			roll = car._axis("steer_left", "steer_right")
-			car.air_steer_speed = 0.0
-		else:
-			car.air_steer_speed = _air_steer
+		# (Nov 20, Rauel) The powerslide button does nothing in the air (it
+		# used to roll the car, which tipped it onto its side for landing):
+		# the stick steers as usual; it slides once the wheels are down.
+		car.air_steer_speed = _air_steer
 		# No racing auto-level: the car keeps the attitude you give it. Just
 		# before touching down with the stick let go, it eases its wheels
 		# toward the floor (so a casual landing lands).

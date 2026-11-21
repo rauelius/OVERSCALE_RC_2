@@ -409,7 +409,9 @@ func _report() -> void:
 	_ok(nums.landing[0] >= 0.0 and nums.landing[0] <= 0.25 and nums.landing[1] < 0.3, "landing grips within 0.25 s, no bounce (%.2f s, %.2f m)" % [nums.landing[0], nums.landing[1]])
 	_ok(nums.turn_slip <= 8.0, "full-lock turn slip <= 8 deg (%.1f)" % nums.turn_slip)
 	_ok(nums.roof[0] > 0.0 and nums.roof[0] <= 0.9 and nums.roof[1] < 4.0, "off the roof: back on wheels within 0.9 s, sliding under 4 m (%.2f s, %.1f m)" % [nums.roof[0], nums.roof[1]])
-	_ok(nums.air_roll[0] >= 0.05 and nums.air_roll[1] >= 0.05 and nums.air_roll[1] < 0.35, "air roll eases up and stops like pitch (%.2f / %.2f s)" % [nums.air_roll[0], nums.air_roll[1]])
-	_ok(nums.half_flip[0] > 0.2 and nums.half_flip[1] > 0.0 and nums.half_flip[2] < -0.9, "half flip: a back flip cancelled upside down and rolled over lands facing back (%.2f s in, facing x %.2f)" % [nums.half_flip[0], nums.half_flip[2]])
+	_ok(nums.air_roll[0] < 0.0, "(Nov 20) the powerslide button in the air doesn't roll the car (never reached roll speed)")
+	# (Nov 20, Rauel: no air roll on the powerslide button, so no half flip
+	# turn-round any more; the cancelled back flip still comes down on its wheels.)
+	_ok(nums.half_flip[0] > 0.2 and nums.half_flip[1] > 0.0, "a back flip cancelled upside down still lands on its wheels (%.2f s in, down at %.2f s)" % [nums.half_flip[0], nums.half_flip[1]])
 	print("SOCCAR handling: %d failed" % fails)
 	quit(1 if fails else 0)
