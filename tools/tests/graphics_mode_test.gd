@@ -27,11 +27,40 @@ func _initialize() -> void:
 		RaceSetup.mode = "race"
 		change_scene_to_file("res://scenes/tracks/backyard_canyon.tscn")
 	elif mode == "" or mode == "prep":
+		_safety_net()
 		phase = "prep"
 		t0 = Time.get_ticks_msec()
 		change_scene_to_file("res://scenes/graphics_prep.tscn")
 	else:
 		_end()
+
+## (Nov 20) Android: a prep started for this build that never finished is
+## skipped (and marked done); a new build (another key) runs it again.
+func _safety_net() -> void:
+	var P := GraphicsPrep
+	var keep := FileAccess.get_file_as_string(P.STATE) if FileAccess.file_exists(P.STATE) else ""
+	OS.set_environment("PREP_AS_ANDROID", "1")
+	var cfg := ConfigFile.new()
+	cfg.set_value("prep", "started", P.key())
+	cfg.save(P.STATE)
+	if DisplayServer.get_name() != "headless":
+		ok(not P.needed(), "Android: last prep never finished: skipped this build")
+		cfg.load(P.STATE)
+		ok(str(cfg.get_value("prep", "key", "")) == P.key(), "...and marked done")
+		cfg = ConfigFile.new()
+		cfg.set_value("prep", "started", "an older build")
+		cfg.save(P.STATE)
+		ok(P.needed(), "a new build tries once")
+	OS.unset_environment("PREP_AS_ANDROID")
+	if keep == "":
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(P.STATE))
+	else:
+		var f2 := FileAccess.open(P.STATE, FileAccess.WRITE)
+		f2.store_string(keep)
+		f2.close()
+	# The prep itself runs from scratch below.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(P.STATE))
+
 
 func _parse() -> void:
 	var v := GM.freeze_in(FileAccess.get_file_as_string("res://tools/tests/data/freeze_vulkan.log"))

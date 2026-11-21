@@ -19,6 +19,16 @@ const SLIDE := 2.5            # seconds per driver
 const VIEW := Vector2i(960, 540)
 const SPOTS := 10             # camera spots along each track
 const SETTLE_MAX := 3.0       # longest wait for the chip to finish a track
+## (Nov 20, Rauel: the Galaxy A16 froze near the end, on the cars) Limits:
+## a step (a track, a group of cars, the items) gets STEP_MAX, the whole
+## screen TOTAL_MAX; a step over NOTE_AFTER shows a small note under the bar.
+## The cars go in groups of CAR_GROUP, loaded in the background, each group
+## removed before the next. On Android a prep that didn't finish last time
+## (froze or closed) is skipped once for this build (see needed()).
+const STEP_MAX := 20.0
+const TOTAL_MAX := 300.0
+const NOTE_AFTER := 8.0
+const CAR_GROUP := 4
 ## Music while it works: Rauel's loop when it's in the game, else the menu's.
 const SONG := "all_roads_back_home"
 
@@ -45,6 +55,12 @@ var _cast: Array = []
 var _slide_i := -1
 var _slide_t := 0.0
 var _done := false
+var _step_t := 0.0
+var _step_t0 := 0
+var _total_t := 0.0
+var _note: Label
+var _gap := 0                 # frames to wait after freeing a world
+var _car_paths: Array = []    # this car group's models, loading
 
 
 ## Whether the screen should run now (Q24).
@@ -53,7 +69,16 @@ static func needed() -> bool:
 		return false
 	var cfg := ConfigFile.new()
 	cfg.load(STATE)
-	return str(cfg.get_value("prep", "key", "")) != key()
+	var k := key()
+	if str(cfg.get_value("prep", "key", "")) == k:
+		return false
+	# (Nov 20, Android only) Started for this build last time and never
+	# finished (it froze, or the app closed): skip it this build.
+	if (OS.get_name() == "Android" or OS.has_environment("PREP_AS_ANDROID")) and str(cfg.get_value("prep", "started", "")) == k:
+		print("Overscale RC: graphics prep didn't finish last time; skipped for this build")
+		_save_key()
+		return false
+	return true
 
 
 ## What the saved shaders depend on: this build (its file's time), the
@@ -62,8 +87,16 @@ static func key() -> String:
 	var exe := OS.get_executable_path()
 	var built := FileAccess.get_modified_time(exe) if FileAccess.file_exists(exe) else 0
 	var drv := OS.get_video_adapter_driver_info()
-	return "%s|%s|%d|%s|%s|%s" % [Edition.version(), "demo" if Edition.is_demo() else "ea", built,
-		RenderingServer.get_video_adapter_name(), " ".join(drv), GraphicsMode.running()]
+	var stamp := str(ProjectSettings.get_setting("application/config/build_stamp", ""))   # (Android builds)
+	return "%s|%s|%d|%s|%s|%s|%s" % [Edition.version(), "demo" if Edition.is_demo() else "ea", built,
+		RenderingServer.get_video_adapter_name(), " ".join(drv), GraphicsMode.running(), stamp]
+
+
+static func _mark_started() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(STATE)
+	cfg.set_value("prep", "started", key())
+	cfg.save(STATE)
 
 
 static func _save_key() -> void:
@@ -76,12 +109,19 @@ static func _save_key() -> void:
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_t0 = Time.get_ticks_msec()
+	_mark_started()
 	_build_ui()
 	_build_view()
 	for t in TrackCatalog.TRACKS:
 		if TrackCatalog.is_built(t) and Edition.track_allowed(str(t.id)):
 			_steps.append({"kind": "track", "id": str(t.id)})
-	_steps.append({"kind": "cars", "id": ""})
+	var models: Array = []
+	for c: Dictionary in Garage.CARS:
+		if ResourceLoader.exists(str(c.model)):
+			models.append(str(c.model))
+	for i in range(0, models.size(), CAR_GROUP):
+		_steps.append({"kind": "cars", "id": "cars %d-%d" % [i + 1, mini(i + CAR_GROUP, models.size())] if i + 1 < models.size() else "car %d" % models.size(), "models": models.slice(i, i + CAR_GROUP)})
+	_steps.append({"kind": "items", "id": "items"})
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.play_track(SONG if Music.TRACKS.has(SONG) else "menu")
@@ -123,6 +163,10 @@ func _build_ui() -> void:
 	_bar.position = _bar_back.position
 	_bar.size = Vector2(0, 4)
 	add_child(_bar)
+	_note = PRUI.label(self, "This device needs a little longer...", 18, "medium", Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_CENTER)
+	_note.position = Vector2(0, 856)
+	_note.size = Vector2(1600, 26)
+	_note.visible = false
 	for d in Roster.DRIVERS:
 		# (Nov 20, Rauel) The screen's own pictures (assets/ui/prep), the
 		# victory art if one's missing.
@@ -194,9 +238,29 @@ func _process(delta: float) -> void:
 	_mute()
 	if _done:
 		return
+	# (Real time, not frames: a phone that stalls for a while in one frame
+	# still counts it.)
+	var now := Time.get_ticks_msec()
+	_total_t = (now - _t0) / 1000.0
+	_step_t = (now - _step_t0) / 1000.0
+	if _total_t >= TOTAL_MAX:
+		print("Overscale RC: graphics prep hit its %d s limit at step %d/%d" % [int(TOTAL_MAX), _step + 1, _steps.size()])
+		_finish()
+		return
+	_note.visible = _step_t >= NOTE_AFTER
+	if _step_t >= STEP_MAX and _phase != "gap":
+		print("Overscale RC: prep step %d/%d (%s) over %d s, moving on" % [_step + 1, _steps.size(), _step_name(), int(STEP_MAX)])
+		_next_step()
+		return
 	match _phase:
+		"gap":
+			_gap -= 1
+			if _gap <= 0:
+				_begin_step()
 		"load":
 			_poll_load()
+		"cars_load":
+			_poll_cars()
 		"spots":
 			_frames += 1
 			if _frames >= 2:
@@ -227,24 +291,53 @@ func _compiles() -> int:
 	return n
 
 
+func _step_name() -> String:
+	return str(_steps[_step].id) if _step >= 0 and _step < _steps.size() else ""
+
+
 func _next_step() -> void:
+	if _step >= 0 and _step < _steps.size():
+		print("Overscale RC: prep step %d/%d (%s) %.1f s" % [_step + 1, _steps.size(), _step_name(), _step_t])
+	_step += 1
+	_step_t = 0.0
+	_step_t0 = Time.get_ticks_msec()
+	_note.visible = false
+	_bar.size.x = _bar_back.size.x * float(_step) / float(maxi(_steps.size(), 1))
+	if _step >= _steps.size():
+		if _world:
+			_world.queue_free()
+			_world = null
+		_finish()
+		return
+	# The last world's gone before the next one loads (a frame between).
 	if _world:
 		_world.queue_free()
 		_world = null
-	_step += 1
-	_bar.size.x = _bar_back.size.x * float(_step) / float(maxi(_steps.size(), 1))
-	if _step >= _steps.size():
-		_finish()
+		_phase = "gap"
+		_gap = 2
 		return
+	_begin_step()
+
+
+func _begin_step() -> void:
+	_step_t = 0.0
+	_step_t0 = Time.get_ticks_msec()
 	var s: Dictionary = _steps[_step]
 	if s.kind == "track":
 		_loading = "res://scenes/tracks/%s.tscn" % s.id
 		if ResourceLoader.load_threaded_request(_loading, "PackedScene", true) != OK:
+			_phase = ""
 			_next_step.call_deferred()
 			return
 		_phase = "load"
+	elif s.kind == "cars":
+		_car_paths = []
+		for m in s.models:
+			if ResourceLoader.load_threaded_request(str(m), "PackedScene", true) == OK:
+				_car_paths.append(str(m))
+		_phase = "cars_load"
 	else:
-		_build_cars()
+		_build_items()
 		_start_spots()
 
 
@@ -295,9 +388,9 @@ func _aim(s: Array) -> void:
 		_cam.look_at(s[1], Vector3.UP)
 
 
-## Every car in the game, lit by a sun and a lamp (both with shadows), plus
-## the item looks (RaceWarmup), in a little world of their own.
-func _build_cars() -> void:
+## A little lit stage of its own: a sun and a lamp (both with shadows) and
+## a floor, as the cars and the items are drawn in a race.
+func _stage() -> void:
 	_world = Node3D.new()
 	_vp.add_child(_world)
 	var env := WorldEnvironment.new()
@@ -319,20 +412,35 @@ func _build_cars() -> void:
 	plane.size = Vector2(60, 60)
 	ground.mesh = plane
 	_world.add_child(ground)
+
+
+## This group's cars, once they're loaded in the background.
+func _poll_cars() -> void:
+	for m in _car_paths:
+		if ResourceLoader.load_threaded_get_status(str(m)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+	_phase = ""
+	_stage()
 	var i := 0
-	for c: Dictionary in Garage.CARS:
-		if not ResourceLoader.exists(str(c.model)):
+	for m in _car_paths:
+		if ResourceLoader.load_threaded_get_status(str(m)) != ResourceLoader.THREAD_LOAD_LOADED:
 			continue
-		var scene := load(str(c.model)) as PackedScene
-		if scene == null:
+		var scene := ResourceLoader.load_threaded_get(str(m)) as PackedScene
+		var car := scene.instantiate() as Node3D if scene else null
+		if car == null:
 			continue
-		var m := scene.instantiate() as Node3D
-		if m == null:
-			continue
-		_world.add_child(m)
-		m.position = Vector3(float(i % 8) * 1.2 - 4.2, 0.0, -float(i / 8) * 1.4)
+		_world.add_child(car)
+		car.position = Vector3(float(i) * 1.4 - 2.1, 0.0, 0.0)
 		i += 1
-	_spots = [[Vector3(0, 2.5, 5), Vector3(0, 0, -2)], [Vector3(-5, 1.5, 1), Vector3(0, 0, -2)], [Vector3(5, 1.5, -6), Vector3(0, 0, -1)]]
+	_car_paths = []
+	_spots = [[Vector3(0, 2.5, 5), Vector3(0, 0, -1)], [Vector3(-5, 1.5, 1), Vector3(0, 0, 0)], [Vector3(5, 1.5, -3), Vector3(0, 0, 0)]]
+	_start_spots()
+
+
+## The item looks (RaceWarmup) on the stage.
+func _build_items() -> void:
+	_stage()
+	_spots = [[Vector3(0, 2.5, 5), Vector3(0, 0, -2)]]
 	_cam.global_position = _spots[0][0]
 	_world.add_child(RaceWarmup.new())
 

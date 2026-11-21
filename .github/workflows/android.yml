@@ -68,6 +68,10 @@ jobs:
           fi
           # Each build a higher version code, so it installs over the last one.
           sed -i "s/^version\/code=1$/version\/code=${GITHUB_RUN_NUMBER}/" export_presets.cfg
+          # (Nov 20) The build's stamp, so a new APK prepares graphics once
+          # (GraphicsPrep.key: a phone has no game file time to go by).
+          sed -i "/^\[application\]/a config/build_stamp=\"android-${GITHUB_RUN_NUMBER}\"" project.godot
+          grep -n 'build_stamp' project.godot
           grep -n 'import_etc2_astc' project.godot
           grep -n '^version/code' export_presets.cfg
 

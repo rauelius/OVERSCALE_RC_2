@@ -43,3 +43,18 @@ Why: on Meru (5700X3D + RX 7900 GRE) the graphics card froze (TDR, event 141) ev
 - Q32: Quality and Graphics Mode are independent; Low and Phone-Class use Vulkan too.
 - Q39: the small memory growth is a separate job later.
 - Q40: Windows EA build only while testing; the other five after Rauel's OK.
+
+## Android freeze fix (Nov 20, evening)
+Rauel's Galaxy A16 stopped dead near the end of "Preparing graphics" (music
+still playing, bar nearly full): SUSPECTED the cars step, all 22 car models
+loaded at once on the main thread and drawn with two shadow lights.
+- The cars now go in groups of 4, loaded in the background, each group
+  removed before the next; the item looks are their own last step.
+- Each step has 20 s, the whole screen 5 min (real time). After 8 s in a
+  step: "This device needs a little longer..." under the bar.
+- A frame between freeing one world and loading the next.
+- Each step's time goes to the log ("prep step n/N (id) x s").
+- Android only: a prep that started for this build and never finished
+  (froze, or the app closed) is skipped on the next launch (marked done).
+  Android builds carry `application/config/build_stamp` (the workflow's run
+  number) in the key, so each new APK tries once.
