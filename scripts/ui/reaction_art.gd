@@ -26,7 +26,16 @@ const SHEETS := {
 	"worried": "worried.jpg",
 	"angry": "angry.jpg",
 	"laughing": "laughing.jpg",
+	# (Nov 21, Rauel) Basher Park's trick poses: dramatic hero poses, one
+	# sheet each (art session; until they're in, BasherFace uses happy and
+	# laughing).
+	"pose_1": "pose_1.jpg",
+	"pose_2": "pose_2.jpg",
+	"pose_3": "pose_3.jpg",
+	"pose_4": "pose_4.jpg",
+	"pose_5": "pose_5.jpg",
 }
+const POSES := ["pose_1", "pose_2", "pose_3", "pose_4", "pose_5"]
 ## Crop size (same shape as the frame window, 883 x 612) and where it sits
 ## in the cell for each state (characters stand at different heights).
 const PORTRAIT := Vector2(270, 187)
@@ -102,6 +111,11 @@ const WINDOW := Rect2(193, 186, 883, 612)
 const MASK := "portrait_mask.png"
 
 static var _cache := {}
+
+
+## (Nov 21) A sheet that's actually in the game (the poses may not be yet).
+static func has_sheet(state: String) -> bool:
+	return SHEETS.has(state) and ResourceLoader.exists(DIR + str(SHEETS[state]))
 
 
 static func sheet(state: String) -> Texture2D:

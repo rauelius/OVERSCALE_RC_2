@@ -33,6 +33,7 @@ var _flash := Color(1, 0.2, 0.1, 0.0)
 var _pop := 0.0                 # extra scale, decays
 var _glow := Color(1, 0.55, 0.15, 0.0)
 var _t := 0.0
+var _custom := ""               # (Nov 21) a sheet shown for a moment (show_custom)
 
 var effect_layer: Control
 var portrait_container: Control
@@ -184,8 +185,26 @@ func show_happy() -> void:
 	if _temp == State.HIT and _temp_left > 0.0:
 		return   # a hit outranks being happy
 	_temp = State.HAPPY
+	_custom = ""
 	_temp_left = 0.85
 	_refresh()
+
+
+## (Nov 21, Basher Park) Any ReactionArt sheet for `seconds` (a trick pose,
+## laughing, worried), then back to normal. Outranked like happy.
+func show_custom(key: String, seconds := 1.5, glow := true) -> void:
+	if not ReactionArt.has_sheet(key):
+		return
+	if glow:
+		_glow = Color(1.0, 0.7, 0.2, 0.9)
+		_pop = maxf(_pop, 0.1)
+	if _persistent():
+		return
+	_custom = key
+	_temp = State.HAPPY
+	_temp_left = seconds
+	state = State.HAPPY
+	_apply_texture()
 
 
 func show_hit() -> void:
@@ -194,6 +213,7 @@ func show_hit() -> void:
 	if _persistent():
 		return   # keep the boost / invincibility portrait, just flash
 	_temp = State.HIT
+	_custom = ""
 	_temp_left = 0.65
 	_pop = -0.04
 	_refresh()
@@ -247,7 +267,7 @@ func _refresh() -> void:
 
 func _state_key() -> String:
 	match state:
-		State.HAPPY: return "happy"
+		State.HAPPY: return _custom if _custom != "" else "happy"
 		State.HIT: return "hit"
 		State.TRIPLE_BOOST: return "triple"
 		State.INVINCIBILITY: return "invincible"
@@ -270,6 +290,7 @@ func _process(delta: float) -> void:
 	if _temp_left > 0.0:
 		_temp_left -= delta
 		if _temp_left <= 0.0:
+			_custom = ""
 			_refresh()
 	_shake_left = maxf(_shake_left - delta, 0.0)
 	_flash.a = move_toward(_flash.a, 0.0, delta * 5.0)
@@ -291,7 +312,7 @@ func _process(delta: float) -> void:
 			want_glow = Color(1.0, 0.85, 0.45, 0.75 + 0.25 * sin(_t * 6.0))
 			bright = 1.08 + 0.06 * sin(_t * 6.0)
 		State.HAPPY:
-			offset = Vector2(0, -3.0 * clampf(_temp_left / 0.85, 0.0, 1.0))
+			offset = Vector2(0, -3.0 * clampf(_temp_left / 0.85, 0.0, 1.0)) if _custom == "" else Vector2.ZERO
 	if _shake_left > 0.0:
 		var k := _shake_left / 0.25
 		offset += Vector2(randf_range(-5.0, 5.0) * k, randf_range(-1.2, 1.2) * k)

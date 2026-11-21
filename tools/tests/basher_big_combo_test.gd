@@ -50,6 +50,15 @@ func _physics_process(_d: float) -> bool:
 		return false
 	match phase:
 		"combs":
+			# (Nov 21) The portrait: a pose (happy / laughing until the pose
+			# art is in) on a clean landing, worried on a sloppy one.
+			mgr.hud.face_pose()
+			var k1: String = mgr.hud.face._custom
+			mgr.hud.face_pose()
+			var k2: String = mgr.hud.face._custom
+			_ok(mgr.hud.face.visible and k1 != "" and k2 != "" and k1 != k2, "a clean landing shows a pose, a different one each time (%s, %s)" % [k1, k2])
+			mgr.hud.face_lost("SLOPPY LANDING")
+			_ok(mgr.hud.face._custom == "worried", "a sloppy landing: worried")
 			var holder := main.get_node_or_null("BasherCombs")
 			var n := holder.get_child_count() if holder else 0
 			_ok(n >= 20 and n <= 40, "honeycombs laid in rows: %d" % n)

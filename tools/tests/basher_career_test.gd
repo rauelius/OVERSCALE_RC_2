@@ -174,7 +174,8 @@ func _physics_process(_d: float) -> bool:
 				return false
 			_ok(mgr.mode == "", "Free Play: the airport runs as Free Play")
 			_ok(mgr.laptop_total == 5, "Free Play: the laptops are counted from the park (%d)" % mgr.laptop_total)
-			_ok(mgr.hud._laptops.text == "LAPTOPS %d / 5" % mgr.laptops.size(), "Free Play: the HUD shows n / 5 (%s)" % mgr.hud._laptops.text)
+			# (Nov 21: the count is racing's digit art now: "n/5")
+			_ok(mgr.hud._laptop_key == "%d/5" % mgr.laptops.size(), "Free Play: the HUD shows n / 5 (%s)" % mgr.hud._laptop_key)
 			var hd := _deck("HardDrive") as StuntPickup
 			_ok(not hd.visible and not hd.monitoring, "Free Play: the hard drive isn't there")
 			var cop := _deck("TestCop") as StaticBody3D

@@ -270,6 +270,7 @@ func _spawn_car() -> void:
 	hud.name = "StuntHUD"
 	hud.car = car
 	get_parent().add_child(hud)
+	hud.set_driver(car.driver_id)
 	hud.set_score(0, target_score)
 	hud.set_letters(letters)
 	hud.set_laptops(laptops.size(), laptop_total)
@@ -555,6 +556,7 @@ func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 		_show.landed()
 	if not running:
 		return
+	hud.face_pose()   # (Nov 21, Rauel: a trick pose in the portrait)
 	if hang_out:
 		score += points
 		hud.set_score(score, 0)
@@ -586,6 +588,7 @@ func _on_lost(reason: String) -> void:
 	_combo_pts.clear()
 	if not running:
 		return
+	hud.face_lost(reason)
 	if mode == BasherCareer.COMPETITION and reason in BasherCareer.BAIL_REASONS:
 		_bail_penalty(reason)
 		return

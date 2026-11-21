@@ -26,6 +26,17 @@ var _lrow: HBoxContainer
 var _goals: VBoxContainer
 ## The car (for the boost meter).
 var car: RCCar
+## (Nov 21, Rauel: Basher Park's HUD in racing's style) Racing's boost gauge,
+## the driver's portrait bottom left (trick poses on a clean landing), the
+## letters bigger on a panel, the laptops count in racing's digits.
+var boost_meter: BoostHUD
+var face: CharacterReactionHUD
+var _letters_panel: Control
+var _laptop_row: HBoxContainer
+var _laptop_key := ""
+var _last_pose := ""
+const POSE_TIME := 1.5
+const LAPTOP_H := 34.0
 const WORD := "SCALE"   # (Oct 24, Rauel: was P-O-C-K-E-T)
 
 
@@ -42,15 +53,24 @@ func _ready() -> void:
 	_score.position = Vector2(190, 26)
 	_target = PRUI.label(root, "", 20, "medium", PRUI.DIM)
 	_target.position = Vector2(190, 76)
+	_letters_panel = Control.new()
+	_letters_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_letters_panel)
+	PRUI.panel(_letters_panel, Rect2(1160, 20, 340, 120), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
 	_lrow = HBoxContainer.new()
-	_lrow.position = Vector2(1180, 24)
-	_lrow.add_theme_constant_override("separation", 8)
+	_lrow.position = Vector2(1186, 18)
+	_lrow.add_theme_constant_override("separation", 10)
 	root.add_child(_lrow)
 	for ch in WORD:
-		var l := PRUI.label(_lrow, ch, 46, "display", Color(1, 1, 1, 0.22))
+		var l := PRUI.label(_lrow, ch, 58, "display", Color(1, 1, 1, 0.22))
 		_letters.append(l)
-	_laptops = PRUI.label(root, "LAPTOPS 0", 22, "heavy", Color(0.5, 0.85, 1.0, 0.9))
-	_laptops.position = Vector2(1186, 86)
+	_laptops = PRUI.label(root, "LAPTOPS", 20, "heavy", Color(0.5, 0.85, 1.0, 0.9))
+	_laptops.position = Vector2(1190, 96)
+	_laptop_row = HBoxContainer.new()
+	_laptop_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_laptop_row.add_theme_constant_override("separation", -2)
+	_laptop_row.position = Vector2(1290, 90)
+	root.add_child(_laptop_row)
 	# The career goals checklist (empty and hidden outside a career run).
 	_goals = VBoxContainer.new()
 	_goals.position = Vector2(1186, 122)
@@ -87,12 +107,15 @@ func _ready() -> void:
 	var bp := Control.new()
 	bp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bp.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bp.offset_left = -380
-	bp.offset_top = -130
+	bp.offset_left = -410
+	bp.offset_top = -152
 	root.add_child(bp)
-	PRUI.panel(bp, Rect2(0, 0, 350, 70), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
 	_boost_txt = PRUI.label(bp, "BOOST", 18, "heavy", PRUI.DIM)
-	_boost_txt.position = Vector2(20, 6)
+	_boost_txt.position = Vector2(20, 0)
+	boost_meter = BoostHUD.new()
+	boost_meter.width = 380.0
+	boost_meter.position = Vector2(0, 24)
+	bp.add_child(boost_meter)
 	_boost = ProgressBar.new()
 	_boost.position = Vector2(20, 34)
 	_boost.size = Vector2(310, 22)
@@ -107,6 +130,7 @@ func _ready() -> void:
 	_boost.add_theme_stylebox_override("background", bg)
 	_boost.add_theme_stylebox_override("fill", fg)
 	bp.add_child(_boost)
+	_boost.visible = false
 	# The manual's balance meter, over the combo.
 	_man = Control.new()
 	_man.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -142,10 +166,17 @@ func _ready() -> void:
 	ml.size = Vector2(340, 20)
 	_hint = PRUI.label(root, "", 20, "medium", Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
 	_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.offset_left = -760
-	_hint.offset_right = 760
-	_hint.offset_top = -70   # (two lines: the Oct 14 controls)
-	_hint.offset_bottom = -14
+	# (Nov 21) Between the portrait (left) and the boost gauge (right).
+	_hint.offset_left = -450   # (the HUD is 1600 wide: x 350..1180)
+	_hint.offset_right = 380
+	_hint.offset_top = -84   # (three lines: the Oct 14 controls)
+	_hint.offset_bottom = -8
+	_hint.add_theme_font_size_override("font_size", 17)
+	# The driver's portrait, bottom left (racing's frame).
+	face = CharacterReactionHUD.new()
+	face.name = "CharacterReactionHUD"
+	root.add_child(face)
+	face.visible = false
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
@@ -174,11 +205,65 @@ func set_letters(found: Array) -> void:
 	for i in _letters.size():
 		var on: bool = WORD[i] in found
 		_letters[i].add_theme_color_override("font_color", PRUI.ORANGE if on else Color(1, 1, 1, 0.22))
+		# (Nov 21) A found letter glows.
+		_letters[i].add_theme_color_override("font_outline_color", Color(1.0, 0.55, 0.1, 0.55) if on else Color(0, 0, 0, 0.5))
+		_letters[i].add_theme_constant_override("outline_size", 12 if on else 6)
 
 
 ## Laptops found, of the park's `total` (counted from the park).
 func set_laptops(n: int, total := -1) -> void:
-	_laptops.text = "LAPTOPS %d / %d" % [n, total] if total > 0 else "LAPTOPS %d" % n
+	var key := "%d/%d" % [n, total] if total > 0 else str(n)
+	_laptops.text = "LAPTOPS"
+	if key == _laptop_key:
+		return
+	_laptop_key = key
+	for c in _laptop_row.get_children():
+		_laptop_row.remove_child(c)
+		c.queue_free()
+	for ch in key:
+		var p := "res://assets/ui/hud/digits/%s.png" % ("slash" if ch == "/" else ch)
+		if not ResourceLoader.exists(p):
+			continue
+		var tex := load(p) as Texture2D
+		var r := TextureRect.new()
+		r.texture = tex
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.custom_minimum_size = Vector2(LAPTOP_H * float(tex.get_width()) / float(tex.get_height()), LAPTOP_H)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_laptop_row.add_child(r)
+
+
+## (Nov 21) The portrait follows this driver (call once the car's in).
+func set_driver(id: String) -> void:
+	face.set_character(id)
+
+
+## A clean landing with tricks: a pose (a different one each time), or
+## racing's happy / laughing faces until the pose art is in.
+func face_pose() -> void:
+	if face == null or not face.visible:
+		return
+	var keys: Array = []
+	for k in ReactionArt.POSES:
+		if ReactionArt.has_sheet(k):
+			keys.append(k)
+	if keys.is_empty():
+		keys = ["happy", "laughing"]
+	if keys.size() > 1:
+		keys.erase(_last_pose)
+	_last_pose = str(keys.pick_random())
+	face.show_custom(_last_pose, POSE_TIME)
+
+
+## A combo lost: worried for a sloppy landing, hit for a bail or crash.
+func face_lost(reason: String) -> void:
+	if face == null or not face.visible:
+		return
+	if reason.contains("LANDING"):
+		face.show_custom("worried", 1.2, false)
+	elif reason != "RESET":
+		face.show_hit()
 
 
 ## The target line under the score, as given (a competition's medal lines).
@@ -190,6 +275,8 @@ func set_target_text(text: String) -> void:
 func set_collectibles(on: bool) -> void:
 	_lrow.visible = on
 	_laptops.visible = on
+	_laptop_row.visible = on
+	_letters_panel.visible = on
 
 
 ## The career checklist, or a competition's medal lines: [[text, done],
@@ -200,7 +287,8 @@ func set_goals(lines: Array) -> void:
 	_goals.visible = not lines.is_empty()
 	# (The checklist has the laptops line: the separate one makes way.)
 	_laptops.visible = lines.is_empty() and _lrow.visible
-	_goals.position.y = (86.0 if _lrow.visible else 24.0) if _goals.visible else 122.0
+	_laptop_row.visible = _laptops.visible
+	_goals.position.y = (148.0 if _lrow.visible else 24.0) if _goals.visible else 148.0
 	for ln in lines:
 		var done := bool(ln[1])
 		var row := HBoxContainer.new()
@@ -237,6 +325,8 @@ func message(text: String, sub := "", color := Color.WHITE, seconds := 1.6) -> v
 func _process(delta: float) -> void:
 	if car and is_instance_valid(car):
 		_boost.value = car.boost
+		boost_meter.set_boost(car.boost)
+		boost_meter.boosting = car.is_boosting
 		var full := car.boost >= 99.9
 		(_boost.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(0.5, 0.85, 1.0) if full else Color(0.35, 0.65, 1.0)
 		_boost_txt.text = "BOOST  %d" % int(car.boost) if not car.is_boosting else "BOOSTING"
