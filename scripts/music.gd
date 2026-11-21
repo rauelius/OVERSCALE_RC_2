@@ -89,6 +89,22 @@ const TRACKS := {
 	"theme_wheelball": "res://assets/music/scoring_jams.mp3",
 	"theme_battlesville": "res://assets/music/wreckage_run.mp3",
 	"theme_lounge": "res://assets/music/amped_up.mp3",   # (Nov 20, Rauel: the "Preparing graphics" screen's loop)
+	# (Nov 21, Rauel) The story scenes' songs: each character (or crew) has
+	# one (StoryPlayer.CINE_SONGS), played CINE_DB under the game's music.
+	"cine_almost": "res://assets/music/almost_got_this.mp3",
+	"cine_crowns": "res://assets/music/grand_prix_of_crowns.mp3",
+	"cine_grounds": "res://assets/music/grounds_for_trouble.mp3",
+	"cine_house": "res://assets/music/the_house_of_viento.mp3",
+	"cine_noah": "res://assets/music/nothing_to_see_here.mp3",
+	"cine_olivia": "res://assets/music/unauthorized_experiment.mp3",
+	"cine_reality": "res://assets/music/reality_has_left_the_building.mp3",
+	"cine_showing_up": "res://assets/music/showing_up_anyway.mp3",
+	"cine_sin": "res://assets/music/sin_in_the_pines.mp3",
+	"cine_skill": "res://assets/music/skill_issue.mp3",
+	"cine_study": "res://assets/music/save_me_a_seat.mp3",
+	"cine_supersonic": "res://assets/music/crowns_at_supersonic_speed.mp3",
+	"cine_wisdom": "res://assets/music/the_wisdom_between_worlds.mp3",
+	"cine_wreckage": "res://assets/music/wreckage_protocol.mp3",
 }
 ## Shown on the main menu.
 const CREDITS := {
@@ -163,6 +179,20 @@ const CREDITS := {
 	"theme_wheelball": "Music: \"Scoring Jams\" by Rauel Crespo",
 	"theme_battlesville": "Music: \"Wreckage Run\" by Rauel Crespo",
 	"theme_lounge": "Music: \"Amped Up\" by Rauel Crespo",
+	"cine_almost": "Music: \"Almost Got This\" by Rauel Crespo",
+	"cine_crowns": "Music: \"Grand Prix of Crowns\" by Rauel Crespo",
+	"cine_grounds": "Music: \"Grounds for Trouble\" by Rauel Crespo",
+	"cine_house": "Music: \"The House of Viento\" by Rauel Crespo",
+	"cine_noah": "Music: \"Nothing to See Here\" by Rauel Crespo",
+	"cine_olivia": "Music: \"Unauthorized Experiment\" by Rauel Crespo",
+	"cine_reality": "Music: \"Reality Has Left the Building\" by Rauel Crespo",
+	"cine_showing_up": "Music: \"Showing Up Anyway\" by Rauel Crespo",
+	"cine_sin": "Music: \"Sin in the Pines\" by Rauel Crespo",
+	"cine_skill": "Music: \"Skill Issue\" by Rauel Crespo",
+	"cine_study": "Music: \"Save Me a Seat\" by Rauel Crespo",
+	"cine_supersonic": "Music: \"Crowns at Supersonic Speed\" by Rauel Crespo",
+	"cine_wisdom": "Music: \"The Wisdom Between Worlds\" by Rauel Crespo",
+	"cine_wreckage": "Music: \"Wreckage Protocol\" by Rauel Crespo",
 	"boss_eliza": "Music: \"Car Orphanage\" by Rauel Crespo",
 	"boss_shen": "Music: \"Pinky Finger Genius\" by Rauel Crespo",
 	"boss_thenny": "Music: \"No Cap 2 Brakes\" by Rauel Crespo",
@@ -242,6 +272,20 @@ const LUFS := {
 	"scoring_jams.mp3": -15.1,
 	"wreckage_run.mp3": -15.3,
 	"amped_up.mp3": -15.8,
+	"almost_got_this.mp3": -15.5,
+	"grand_prix_of_crowns.mp3": -16.8,
+	"grounds_for_trouble.mp3": -15.6,
+	"the_house_of_viento.mp3": -15.1,
+	"nothing_to_see_here.mp3": -16.1,
+	"unauthorized_experiment.mp3": -16.2,
+	"reality_has_left_the_building.mp3": -16.3,
+	"showing_up_anyway.mp3": -16.0,
+	"sin_in_the_pines.mp3": -15.6,
+	"skill_issue.mp3": -11.7,
+	"save_me_a_seat.mp3": -16.3,
+	"crowns_at_supersonic_speed.mp3": -16.6,
+	"the_wisdom_between_worlds.mp3": -15.5,
+	"wreckage_protocol.mp3": -16.4,
 	"they_didnt_come_with_me.mp3": -14.1,
 	"tidying_the_narrative.mp3": -16.3,
 	"tricks_are_for_kids.mp3": -13.7,
@@ -259,7 +303,11 @@ const FADE_TIME := 2.0   # (Nov 21, Rauel: 2 s; was 1.2)
 const MODE_SONGS := {"racing": "theme_racing", "basher": "theme_basher", "soccar": "theme_wheelball",
 	"battle": "theme_battlesville", "music": "theme_lounge", "music_battles": "theme_lounge"}
 var mode_song := "menu"
-## A menu song left less than RESUME_WITHIN seconds ago picks up where it was.
+## (Nov 21, Rauel: "the music is to add flavor, not dominate the
+## cinematics") The story scenes' songs sit this far under the game's music.
+const CINE_DB := -10.0
+## A menu song (or a story scene's song) left less than RESUME_WITHIN seconds
+## ago picks up where it was.
 const RESUME_WITHIN := 120.0
 var _left_at := {}        # track -> [position, time left]
 
@@ -375,7 +423,7 @@ func play_track(name: String) -> void:
 	elif stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = true
 	var now := Time.get_ticks_msec() / 1000.0
-	if current != "" and player.playing and (current == "menu" or MODE_SONGS.values().has(current)):
+	if current != "" and player.playing and (current == "menu" or MODE_SONGS.values().has(current) or current.begins_with("cine_")):
 		_left_at[current] = [player.get_playback_position(), now]
 	var from := 0.0
 	if _left_at.has(name) and now - float(_left_at[name][1]) < RESUME_WITHIN:
@@ -394,7 +442,7 @@ func play_track(name: String) -> void:
 	player.volume_db = -40.0
 	player.play(from)
 	_fade_tween = create_tween().set_parallel()
-	_gain = song_gain(str(TRACKS[name]))
+	_gain = song_gain(str(TRACKS[name])) + (CINE_DB if name.begins_with("cine_") else 0.0)
 	_fade_tween.tween_property(player, "volume_db", BASE_DB + _gain, FADE_TIME)
 	if _old.playing:
 		_fade_tween.tween_property(_old, "volume_db", -60.0, FADE_TIME)

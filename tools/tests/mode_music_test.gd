@@ -83,5 +83,19 @@ func _run() -> void:
 	_ok(SP.mode_song(SocStory, []) == "theme_wheelball", "Wheel-Ball story: theme_wheelball")
 	_ok(SP.mode_song(Cinematics, [{"scene": "bv_open_01"}]) == "theme_battlesville", "a BattlesVille cinematic: theme_battlesville")
 	_ok(SP.mode_song(Cinematics, [{"scene": "wb_open"}]) == "theme_wheelball", "a Wheel-Ball cinematic: theme_wheelball")
+	# (Nov 21) Each scene's characters' song.
+	var expect := {"r_opening_01": "cine_crowns", "r_opening_02": "cine_crowns", "r_opening_04": "cine_wreckage",
+		"r_opening_05": "cine_wreckage", "r_opening_06": "cine_crowns", "r_vincenzo_01": "cine_crowns",
+		"r_end_chase_amelia_03": "cine_study", "r_boss_stgermain_01": "cine_wisdom", "r_thenny_01": "cine_skill",
+		"bv_open_02": "cine_wreckage", "bv_end_grey_02": "cine_study", "wb_open": "cine_supersonic",
+		"wb_middletown": "cine_olivia", "wb_farm": "cine_grounds", "wb_temple": "cine_house",
+		"wb_cresponia_won": "", "fin_open_01": "cine_house", "r_mr_e_02": "cine_reality", "r_tabitha_03": "cine_grounds"}
+	for sid in expect:
+		var lines: Array = Cinematics.scene(sid).get("lines", [])
+		var got: String = SP.scene_song(sid, lines, "cine_crowns" if sid == "r_opening_02" else "")
+		_ok(got == expect[sid], "%s plays %s (%s)" % [sid, expect[sid], got])
+	var mu2 = root.get_node("Music")
+	for song in SP.CINE_SONGS.values():
+		_ok(mu2.TRACKS.has(song) and ResourceLoader.exists(mu2.TRACKS[song]) and mu2.LUFS.has(str(mu2.TRACKS[song]).get_file()), "%s is in, measured" % song)
 	print("MODE MUSIC: %d failed" % fails)
 	quit(1 if fails > 0 else 0)

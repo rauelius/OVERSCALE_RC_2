@@ -29,7 +29,8 @@ func _initialize() -> void:
 	var gains := []
 	for k in music.TRACKS:
 		gains.append(music.song_gain(str(music.TRACKS[k])))
-	_ok(gains.max() - gains.min() < 5.0 and gains.max() <= 3.0, "the evening-out stays within a few dB (%.1f to %.1f)" % [gains.min(), gains.max()])
+	_ok(gains.max() - gains.min() < 6.0 and gains.max() <= 3.0,   # (Nov 21: 6; "Skill Issue" is mastered 5 dB hot)
+		 "the evening-out stays within a few dB (%.1f to %.1f)" % [gains.min(), gains.max()])
 	level = (load(TRACK) as PackedScene).instantiate()
 	root.add_child(level)
 

@@ -94,10 +94,82 @@ func _ready() -> void:
 			track = Cinematics.music()
 		elif Finale.story:
 			track = Finale.music()
-		# (Nov 21, Rauel) Not the main menu's song: each mode's story plays
-		# that mode's menu song.
-		music.play_track(track if track != "" else mode_song(_story(), _items))
+		# (Nov 21, Rauel) Not the main menu's song: the scenes play their
+		# characters' songs (scene_song, as each scene comes up); before the
+		# first one, its song (or the mode's menu song).
+		_fixed_track = track
+		var first := ""
+		for it in _items:
+			if (it as Dictionary).has("scene"):
+				var sid := str(it.scene)
+				first = scene_song(sid, _story().call("scene", sid).get("lines", []))
+				if first != "":
+					break
+		music.play_track(track if track != "" else (first if first != "" else mode_song(_story(), _items)))
 	_next_item()
+
+
+## (Nov 21, Rauel) Each character's (or crew's) song for their scenes, by the
+## speaker's name. Chase and Vincenzo are also Samantha's Orangeside High
+## crew: a scene with Samantha plays that crew's song.
+const CINE_SONGS := {
+	"ANTHONY": "cine_crowns", "VINCENZO": "cine_crowns",
+	"LUCIUS": "cine_supersonic", "JOZI": "cine_supersonic",
+	"SHEN": "cine_wreckage", "LORD SHEN": "cine_wreckage", "ELIZA": "cine_wreckage",
+	"ERNESTO": "cine_house",
+	"SAMANTHA": "cine_showing_up",
+	"CHASE": "cine_study", "AMELIA": "cine_study", "TYRONE": "cine_study",
+	"VICE DEAN": "cine_study", "WILSON": "cine_study", "GREY": "cine_study",
+	"OLIVIA": "cine_olivia", "MR. E": "cine_reality", "ROB-E": "cine_reality",
+	"NOAH": "cine_noah", "ST. GERMAIN": "cine_wisdom",
+	"WINONA": "cine_grounds", "TABITHA": "cine_grounds",
+	"T-HENNY": "cine_skill", "SNAKES": "cine_almost", "CASANDRA": "cine_sin",
+}
+## A driver's own scenes (r_<id>_.., r_end_<id>_.., r_boss_<id>_.., bv_ the
+## same) play that driver's song, whoever else speaks.
+const CINE_OWNERS := {
+	"anthony": "cine_crowns", "vincenzo": "cine_crowns", "lucius_jozi": "cine_supersonic",
+	"shen": "cine_wreckage", "eliza": "cine_wreckage", "samantha": "cine_showing_up",
+	"chase_amelia": "cine_study", "chase": "cine_study", "amelia": "cine_study", "tyrone": "cine_study",
+	"vice_dean": "cine_study", "wilson": "cine_study", "grey": "cine_study",
+	"olivia": "cine_olivia", "mr_e": "cine_reality", "noah": "cine_noah",
+	"stgermain": "cine_wisdom", "saint_germain": "cine_wisdom",
+	"winona": "cine_grounds", "tabitha": "cine_grounds", "thenny": "cine_skill",
+	"snakes": "cine_almost", "casandra": "cine_sin",
+}
+var _fixed_track := ""
+
+
+## The song for a scene ("" = keep what's playing: no one with a song speaks).
+## A tie keeps `playing` (the song already on).
+static func scene_song(id: String, lines: Array, playing := "") -> String:
+	for pre in ["r_end_", "r_boss_", "bv_end_", "bv_", "r_"]:
+		if id.begins_with(pre):
+			var rest := id.trim_prefix(pre)
+			var best := ""
+			for who in CINE_OWNERS:
+				if rest.begins_with(str(who) + "_") and str(who).length() > best.length():
+					best = str(who)
+			if best != "":
+				return str(CINE_OWNERS[best])
+			break
+	var count := {}
+	var order: Array = []
+	for l in lines:
+		var who := str((l as Array)[0])
+		if who == "SAMANTHA":
+			return "cine_showing_up"
+		var song := str(CINE_SONGS.get(who, ""))
+		if song == "":
+			continue
+		if not count.has(song):
+			order.append(song)
+		count[song] = int(count.get(song, 0)) + 1
+	var pick := ""
+	for song in order:
+		if pick == "" or int(count[song]) > int(count[pick]) or (int(count[song]) == int(count[pick]) and song == playing):
+			pick = song
+	return pick
 
 
 ## (Nov 21) The mode's menu song for a story (a cinematic goes by its
@@ -187,6 +259,13 @@ func _play_scene(id: String) -> void:
 	_old.visible = true
 	_lines = s.get("lines", [])
 	_scene_id = id
+	# (Nov 21, Rauel) The characters on screen: their song (a 2 s crossfade;
+	# back to a song within 2 minutes picks up where it was).
+	if _fixed_track == "":
+		var music := get_node_or_null("/root/Music")
+		var song := scene_song(id, _lines, str(music.current) if music else "")
+		if song != "" and music:
+			music.play_track(song)
 	_li = -1
 	_lock = FADE
 	_next_line()

@@ -173,6 +173,7 @@ def main():
     keep_keys = {"menu", "race", "bv_menu"} | {track_music[t] for t in demo_tracks if t in track_music}
     # (Nov 20-21, Rauel) The Preparing graphics loop and the modes' menu songs.
     keep_keys |= {"all_roads_back_home", "theme_racing", "theme_basher", "theme_wheelball", "theme_battlesville", "theme_lounge"}
+    keep_keys |= {k for k in tracks if k.startswith("cine_")}   # (Nov 21: the story scenes' songs)
     keep_keys |= {"bp_" + i for i in demo_levels.get("basher", ())}
     keep_keys |= {"bv_" + i for i in demo_levels.get("battle", ())}
     keep_keys |= {"sc_" + i for i in demo_levels.get("soccar", ())}
