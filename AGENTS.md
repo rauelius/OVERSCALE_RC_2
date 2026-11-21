@@ -2,6 +2,11 @@
 
 Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` before changing gameplay. Consult `MARKETING_BRIEF.md` when changes touch public names, advertised features, or the release roadmap.
 
+## FIRST, EVERY TIME: 40 questions (Rauel, Nov 21: top priority)
+- **Before ANY change, however small (even a mild misspelling), ask Rauel 40 pick-one questions about it**, 4 at a time, and wait for his answers. This comes before everything else when working with him. Only Rauel can waive it, and he says so after the questions are asked. Never assume a waiver from an earlier batch ("I'm going with your recommendation" covered that batch only).
+- Verify what he means before acting: when a request could mean two things (e.g. "move that info" = the text over a box, not the box), ask; don't pick one.
+- Ground every question in facts checked first (read the code, take a still), so the choices are real.
+
 ## Project and goals
 - Godot 4.7, GDScript, 3D Forward+ project; main scene `res://scenes/menu.tscn`.
 - Four gameplay modes: Racing (Grand Prix and Arcade), Basher Park, Battlesville, Soc-Car.
@@ -15,7 +20,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 
 ## 40 questions before ANY game change (Rauel, Nov 18: an absolute rule)
 - Before making ANY change to the game, ask Rauel **40 questions** about the change you are about to make, to verify you fully understand it. Ask them as pick-one options (2-3 choices, he can type his own as the last option), a few at a time — never as one long list. Wait for his answers. Only then start work.
-- Exception (Rauel, Nov 18): a simple move of something on screen doesn't need the 40 questions.
+- (Nov 21: the Nov 18 exception for simple on-screen moves is gone; see the top of this file.)
 - No guessing what a term means (e.g. "titan jump"). Ask instead of running tests to find out.
 - Builds while a change is being tested: **only the Windows Early Access build**. The other five come only after Rauel agrees the Windows EA build is good.
 - (Rauel, Nov 20) **Avoid builds on GitHub** (Actions costs him money). Android builds go on Rauel's PC (Neo-Eden has Godot 4.7.2, the Android SDK and Java 17) whenever this session can run commands there; GitHub (`android.yml`) only when there is no other way, once per release. Windows and Linux in the cloud workspace.
