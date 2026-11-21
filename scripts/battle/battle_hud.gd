@@ -50,6 +50,24 @@ var _target_hp: Label
 const FACE := preload("res://scripts/battle/battle_face_hud.gd")
 const FACE_WIDTH := 300.0
 var face: FACE
+## (Nov 20, Rauel: "racing HUD style") The racing gauge for health, boost,
+## the special and the target, tinted; opponents left in the racing digits.
+var _health_g: BoostHUD
+var _turbo_g: BoostHUD
+var _special_g: BoostHUD
+var _target_g: BoostHUD
+var _left_box: HBoxContainer
+var _left_key := ""
+const HEALTH_TINT := Color(0.35, 1.0, 0.4, 0.85)
+const SPECIAL_TINT := Color(1.0, 0.85, 0.2, 0.85)
+## (Nov 20, Rauel) A light fisheye at the screen's edges while boosting
+## (racing's lens, without its colour fringe). One player only; not on
+## Phone-Class (a full-screen pass).
+const FISH_BOOST := 0.32
+var _fish: ColorRect
+var _fish_mat: ShaderMaterial
+const TARGET_TINT := Color(1.0, 0.3, 0.25, 0.85)
+const LEFT_H := 58.0
 var _bl: Control
 
 
@@ -63,6 +81,19 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
+	var S := get_node_or_null("/root/Settings")
+	if role == "full" and not (S and S.has_method("phoneish") and S.phoneish()):
+		_fish = ColorRect.new()
+		_fish.name = "Fisheye"
+		_fish.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fish.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_fish_mat = ShaderMaterial.new()
+		_fish_mat.shader = load("res://shaders/fisheye.gdshader")
+		_fish_mat.set_shader_parameter("amount", 0.0)
+		_fish_mat.set_shader_parameter("tint", 0.0)
+		_fish.material = _fish_mat
+		_fish.visible = false
+		_root.add_child(_fish)
 	_flash = ColorRect.new()
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flash.color = Color(1, 0.1, 0.05, 0.0)
@@ -82,18 +113,20 @@ func _ready() -> void:
 	_target.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_target.position = Vector2(24, 222)
 	_meters.add_child(_target)
-	PRUI.panel(_target, Rect2(0, 0, 300, 62), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
 	_target_name = PRUI.label(_target, "", 20, "heavy", Color(1, 0.55, 0.5))
-	_target_name.position = Vector2(16, 4)
+	_target_name.position = Vector2(6, 0)
 	_target_bar = _bar(_target, Rect2(16, 34, 220, 14), Color(1, 0.3, 0.25))
-	_target_hp = PRUI.label(_target, "", 18, "heavy", Color.WHITE)
-	_target_hp.position = Vector2(246, 28)
+	_target_bar.visible = false
+	_target_g = _gauge(_target, Vector2(0, 26), 280.0, TARGET_TINT)
+	_target_hp = PRUI.label(_target, "", 20, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_target_hp.position = Vector2(200, -2)
+	_target_hp.size = Vector2(76, 26)
 	_target.visible = false
 	# Lives and health, bottom left.
 	var bl := Control.new()
 	bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	bl.offset_top = -150
+	bl.offset_top = -222
 	bl.offset_left = 24
 	_meters.add_child(bl)
 	_bl = bl
@@ -103,44 +136,54 @@ func _ready() -> void:
 	face.width = FACE_WIDTH
 	_meters.add_child(face)
 	face.visible = false
-	_lives = PRUI.label(bl, "", 24, "display", Color(1, 0.6, 0.55))
-	_lives.position = Vector2(4, 0)
-	PRUI.panel(bl, Rect2(0, 36, 460, 64), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
-	PRUI.label(bl, "HEALTH", 16, "heavy", PRUI.DIM).position = Vector2(18, 40)
+	_lives = PRUI.label(bl, "", 26, "display", Color(1, 0.6, 0.55))
+	_lives.position = Vector2(8, 0)
+	PRUI.label(bl, "HEALTH", 16, "heavy", PRUI.DIM).position = Vector2(250, 8)
 	_health = _bar(bl, Rect2(18, 62, 350, 24), Color(0.3, 0.9, 0.35))
-	_health_txt = PRUI.label(bl, "100", 30, "display", Color.WHITE)
-	_health_txt.position = Vector2(382, 52)
+	_health.visible = false
+	_health_txt = PRUI.label(bl, "100", 30, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_health_txt.position = Vector2(330, -4)
+	_health_txt.size = Vector2(90, 36)
+	_health_g = _gauge(bl, Vector2(0, 34), 430.0, HEALTH_TINT)
 	# Boost, bottom middle-right.
 	var bm := Control.new()
 	bm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bm.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bm.offset_top = -114
-	bm.offset_left = -730
+	bm.offset_top = -160
+	bm.offset_left = -810
 	_meters.add_child(bm)
-	PRUI.panel(bm, Rect2(0, 0, 300, 64), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
-	PRUI.label(bm, "BOOST", 16, "heavy", PRUI.DIM).position = Vector2(18, 4)
+	PRUI.label(bm, "BOOST", 16, "heavy", PRUI.DIM).position = Vector2(18, 0)
 	_turbo = _bar(bm, Rect2(18, 28, 264, 22), Color(0.35, 0.65, 1.0))
+	_turbo.visible = false
+	_turbo_g = _gauge(bm, Vector2(0, 22), 300.0, Color(1, 1, 1, 0))
 	# Special and weapons, bottom right.
 	_weapons = Control.new()
 	_weapons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_weapons.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_weapons.offset_left = -404
-	_weapons.offset_top = -196
+	_weapons.offset_top = -156
 	_meters.add_child(_weapons)
-	PRUI.panel(_weapons, Rect2(0, 0, 380, 146), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
-	_special_txt = PRUI.label(_weapons, "", 22, "display", PRUI.AMBER)
-	_special_txt.position = Vector2(18, 4)
-	_special = _bar(_weapons, Rect2(18, 34, 344, 10), PRUI.AMBER)
+	PRUI.panel(_weapons, Rect2(0, 0, 380, 106), PRUI.PANEL, PRUI.LINE, PRUI.SKEW)
+	# The special: its name and the racing gauge (amber), above the weapons.
+	var sp := Control.new()
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp.position = Vector2(0, -150)
+	_weapons.add_child(sp)
+	_special_txt = PRUI.label(sp, "", 22, "display", PRUI.AMBER)
+	_special_txt.position = Vector2(18, 0)
+	_special = _bar(sp, Rect2(18, 34, 344, 10), PRUI.AMBER)
+	_special.visible = false
+	_special_g = _gauge(sp, Vector2(0, 26), 380.0, SPECIAL_TINT)
 	_weapon = PRUI.label(_weapons, "GUN ONLY", 24, "display", Color.WHITE)
-	_weapon.position = Vector2(18, 50)
+	_weapon.position = Vector2(18, 10)
 	_ammo = PRUI.label(_weapons, "", 16, "heavy", PRUI.DIM)
-	_ammo.position = Vector2(18, 82)
+	_ammo.position = Vector2(18, 42)
 	_jam = PRUI.label(_weapons, "", 16, "heavy", Color(1, 0.4, 0.3), HORIZONTAL_ALIGNMENT_RIGHT)
-	_jam.position = Vector2(200, 56)
+	_jam.position = Vector2(200, 16)
 	_jam.size = Vector2(162, 22)
 	_heat_txt = PRUI.label(_weapons, "GUN", 16, "heavy", PRUI.DIM)
-	_heat_txt.position = Vector2(18, 110)
-	_heat = _bar(_weapons, Rect2(150, 116, 212, 12), Color(1.0, 0.6, 0.15))
+	_heat_txt.position = Vector2(18, 70)
+	_heat = _bar(_weapons, Rect2(150, 76, 212, 12), Color(1.0, 0.6, 0.15))
 	# Rauel's item art (Oct 11): the selected weapon (or the gun) beside the
 	# panel, and the special orb by the special's name.
 	for k in ["missile", "homing", "mine", "rear", "gun", "special"]:
@@ -150,7 +193,7 @@ func _ready() -> void:
 	_weapon_icon = TextureRect.new()
 	_weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_weapon_icon.position = Vector2(-100, 30)
+	_weapon_icon.position = Vector2(-100, 6)
 	_weapon_icon.size = Vector2(96, 96)
 	_weapon_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_weapons.add_child(_weapon_icon)
@@ -160,7 +203,7 @@ func _ready() -> void:
 		orb.texture = _icons["special"]
 		orb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		orb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		orb.position = Vector2(334, 2)
+		orb.position = Vector2(334, -150)
 		orb.size = Vector2(30, 30)
 		orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_weapons.add_child(orb)
@@ -171,6 +214,18 @@ func _ready() -> void:
 	_left.offset_right = 300
 	_left.offset_top = 20
 	_left.offset_bottom = 60
+	_left.visible = false
+	# (Nov 20) Racing's digits + the words in the HUD's display font.
+	_left_box = HBoxContainer.new()
+	_left_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_left_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_left_box.add_theme_constant_override("separation", 10)
+	_left_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_left_box.offset_left = -400
+	_left_box.offset_right = 400
+	_left_box.offset_top = 14
+	_left_box.offset_bottom = 14 + LEFT_H
+	_root.add_child(_left_box)
 	# Kill feed down the right.
 	_feed = VBoxContainer.new()
 	_feed.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -205,6 +260,15 @@ func _ready() -> void:
 		_hint.visible = false
 	if rig:
 		watch(rig)   # (watched before the HUD was in the tree)
+
+
+func _gauge(parent: Control, at: Vector2, w: float, tint: Color) -> BoostHUD:
+	var g := BoostHUD.new()
+	g.width = w
+	g.tint = tint
+	g.position = at
+	parent.add_child(g)
+	return g
 
 
 func _bar(parent: Control, r: Rect2, col: Color) -> ProgressBar:
@@ -243,13 +307,13 @@ func watch(r: BattleRig) -> void:
 		var sp_p := "res://assets/ui/battle/specials/%s.png" % sp_name
 		if sp_name != "" and ResourceLoader.exists(sp_p):
 			_special_orb.texture = load(sp_p)
-			_special_orb.position = Vector2(326, -6)
+			_special_orb.position = Vector2(326, -158)
 			_special_orb.size = Vector2(44, 44)
 	if face and rig and rig.car:
 		face.set_character(rig.car.driver_id)
 		if rig.wrecked:
 			face.lost_life()
-		_bl.offset_left = FACE_WIDTH - 6.0 if face.has_face() else 24.0
+		_bl.offset_left = FACE_WIDTH + 8.0 if face.has_face() else 24.0   # (Nov 20: the gauge clear of the portrait)
 
 
 func _on_damaged(amount: float, _by: Node) -> void:
@@ -291,11 +355,46 @@ func face_back_in() -> void:
 
 
 func set_left(n: int) -> void:
-	_left.text = ("%d OPPONENT%s LEFT" % [n, "" if n == 1 else "S"]) if n > 0 else ""
+	set_left_text(("%d OPPONENT%s LEFT" % [n, "" if n == 1 else "S"]) if n > 0 else "")
 
 
+## "12 CARS LEFT": the number in racing's digit art, the words beside it.
 func set_left_text(t: String) -> void:
 	_left.text = t
+	if t == _left_key or _left_box == null:
+		return
+	_left_key = t
+	for c in _left_box.get_children():
+		_left_box.remove_child(c)
+		c.queue_free()
+	var num := ""
+	var i := 0
+	while i < t.length() and t[i] >= "0" and t[i] <= "9":
+		num += t[i]
+		i += 1
+	var digits := HBoxContainer.new()
+	digits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	digits.add_theme_constant_override("separation", -2)
+	if num != "":
+		_left_box.add_child(digits)
+	for ch in num:
+		var p := "res://assets/ui/hud/digits/%s.png" % ch
+		if not ResourceLoader.exists(p):
+			continue
+		var tex := load(p) as Texture2D
+		var r := TextureRect.new()
+		r.texture = tex
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.custom_minimum_size = Vector2(LEFT_H * float(tex.get_width()) / float(tex.get_height()), LEFT_H)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		digits.add_child(r)
+	var words := t.substr(i).strip_edges()
+	if words != "":
+		var l := PRUI.label(_left_box, words, 34, "display", Color.WHITE)
+		l.add_theme_color_override("font_outline_color", Color(0.22, 0.12, 0.06))
+		l.add_theme_constant_override("outline_size", 10)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func set_hint(text: String) -> void:
@@ -336,10 +435,20 @@ func _process(delta: float) -> void:
 	_health_txt.text = str(int(ceil(rig.health)))
 	var hc := Color(0.3, 0.9, 0.35) if rig.health > 50.0 else (PRUI.AMBER if rig.health > 25.0 else Color(1, 0.3, 0.2))
 	(_health.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = hc
+	_health_g.set_boost(rig.health)
+	_health_g.set_tint(Color(hc.r, hc.g, hc.b, HEALTH_TINT.a))
 	_turbo.value = rig.car.boost
+	_turbo_g.set_boost(rig.car.boost)
+	_turbo_g.boosting = rig.car.is_turbo()
+	if _fish:
+		var fa := move_toward(float(_fish_mat.get_shader_parameter("amount")), FISH_BOOST if rig.car.is_turbo() else 0.0, delta * 1.6)
+		_fish_mat.set_shader_parameter("amount", fa)
+		_fish_mat.set_shader_parameter("aspect", _fish.size.x / maxf(_fish.size.y, 1.0))
+		_fish.visible = fa > 0.005
 	_radar.me = rig.car
 	_update_target()
 	_special.value = rig.special
+	_special_g.set_boost(rig.special)
 	var sp := BattleSpecials.name_of(rig.car.driver_id)
 	if rig.special >= 100.0:
 		_special_txt.text = "%s READY  (Y)" % sp
@@ -408,4 +517,6 @@ func _update_target() -> void:
 		var r := best.battle as BattleRig
 		_target_name.text = Roster.full_name(Roster.driver(best.driver_id)).to_upper() if best.driver_id != "" else str(best.name)
 		_target_bar.value = r.health
+		if _target_g.value != r.health:
+			_target_g.set_boost(r.health)
 		_target_hp.text = str(int(ceil(r.health)))

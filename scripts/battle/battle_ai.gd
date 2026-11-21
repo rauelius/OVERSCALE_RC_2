@@ -78,6 +78,32 @@ func rebuild_nav() -> void:
 				_links[j].append(i)
 
 
+## (Nov 20, Rauel's BattlesVille tricks) In the air with no enemy within
+## TRICK_CLEAR and room for a whole trick: a trick now and then (better
+## bots more), for the ammo, boost and special it gives.
+const TRICK_CLEAR := 25.0
+var _tap_next := false
+
+func _think_trick(input: Dictionary, pos: Vector3) -> void:
+	if car.is_on_floor() or car.on_magnetic or car.air_trick != "" or car._air_time < 0.04:
+		return
+	if _rng.randf() > skill * 0.5:
+		return
+	for c in get_tree().get_nodes_in_group("battle_cars"):
+		var o := c as RCCar
+		if o and o != car and BattleFX.is_alive(o) and BattleFX.is_enemy(car, o) and o.global_position.distance_to(pos) < TRICK_CLEAR:
+			return
+	var from := pos + Vector3.UP * 0.3
+	var reach := maxf(1.2, -car.velocity.y * RCCar.AIR_TRICK_TIME + 1.0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * reach, 1)
+	q.exclude = [car.get_rid()]
+	# Room: still rising fast enough to stay up a whole trick, or high up.
+	var room := car.velocity.y > car.gravity * RCCar.AIR_TRICK_TIME * 0.5 or car.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	_tap_next = not _tap_next
+	if room and _tap_next:
+		input["stunt_lock"] = 1.0
+
+
 func _physics_process(delta: float) -> void:
 	if half_rate and Engine.physics_ticks_per_second >= 50:
 		_held_dt += delta
@@ -198,6 +224,7 @@ func _physics_process(delta: float) -> void:
 		_jump_t = 2.5
 		if _rng.randf() < skill * 0.6:
 			input["jump"] = 1.0
+	_think_trick(input, pos)
 	if _trace_on:
 		trace.append("%.2f p%s v%s ang%.2f drop%d(%s) edgy%s via%s goal%s in%s" % [Time.get_ticks_msec() / 1000.0, pos.round(), car.velocity.round(), ang, drop, probe_note, edgy, _via.round() if _via != Vector3.INF else "-", goal.round(), input])
 		if trace.size() > 40:

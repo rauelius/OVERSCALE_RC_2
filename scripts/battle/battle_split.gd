@@ -51,6 +51,8 @@ func build(arena_root: Node, cars: Array[RCCar]) -> void:
 		cam.set_script(load("res://scripts/chase_camera.gd"))
 		cam.set("target", cars[i])
 		cam.far = 2500.0
+		cam.set("distance", BattleManager.CAM_DISTANCE)
+		cam.set("height", BattleManager.CAM_HEIGHT)
 		vp.add_child(cam)
 		cam.owner = arena_root
 		cam.make_current()

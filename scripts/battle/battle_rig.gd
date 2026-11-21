@@ -163,6 +163,15 @@ func _ready() -> void:
 	car.wall_slam = false
 	car.rammed.connect(_on_rammed)
 	car.landed.connect(_on_landed)
+	# (Nov 20, Rauel) Racing's air tricks on Y in the air (Y on the ground
+	# is still the special). Each finished trick: TRICK_REWARD.
+	car.air_tricks = true
+	car.trick_by_rig = true
+	car.trick_hit_cancels = true
+	car.air_trick_boost = TRICK_BOOST
+	car.air_trick_chain_bonus = 0.0
+	car.air_trick_done.connect(_on_air_trick)
+	car.air_trick_cut.connect(func(): _trick_chain = 0)
 	_base_jump = car.jump_velocity
 	_base_mass = car.mass
 	_col = car.get_node_or_null("Collision") as CollisionShape3D
@@ -185,6 +194,7 @@ func _physics_process(delta: float) -> void:
 		_puppet_status(delta)
 		return   # (online: another computer drives it and decides its wrecks)
 	_update_status(delta)
+	_tick_tricks(delta)
 	if car.global_position.y < (kill_height_override if kill_height_override != INF else car.kill_height + 2.0):
 		fell()
 		return
@@ -227,7 +237,8 @@ func _physics_process(delta: float) -> void:
 		_cycle(-1)
 	if car._just_pressed("battle_fire") and not jammed:
 		fire_weapon()
-	if car._just_pressed("battle_special") and not jammed:
+	# (Nov 20, Rauel) Y in the air is the tricks (the car does them).
+	if car._just_pressed("battle_special") and not jammed and not _in_air():
 		use_special()
 
 
@@ -244,6 +255,40 @@ func current_weapon() -> String:
 		_cycle(1)
 		w = WEAPONS[selected]
 	return w if int(ammo[w]) > 0 else ""
+
+
+## (Nov 20, Rauel) A finished air trick: +1 missile, +1 homing rocket,
+## +12.5% boost (the car adds it: air_trick_boost) and +10% special.
+const TRICK_BOOST := 12.5
+const TRICK_SPECIAL := 10.0
+var tricks_done := 0          ## (for the tests)
+var _trick_chain := 0
+
+
+func _on_air_trick(_trick_name: String, chain: int, _boost: float) -> void:
+	tricks_done += 1
+	_trick_chain = chain
+	give_ammo("missile", 1)
+	give_ammo("homing", 1)
+	add_special(TRICK_SPECIAL)
+
+
+func _in_air() -> bool:
+	return not car.is_on_floor() and not car.on_magnetic and not car.is_grinding
+
+
+## Racing's trick glow (the car leaves it to us), and its landing flash.
+func _tick_tricks(delta: float) -> void:
+	car.air_trick_blocked = is_jammed() or stun_kind != "" or not car.controls_enabled
+	if car.air_trick != "" and car.air_trick_blocked:
+		car.cancel_air_trick()
+	var flying := _in_air()
+	var want := 1.0 if car.air_trick != "" or (flying and car.air_trick_chain > 0) else 0.0
+	car.air_trick_glow = move_toward(car.air_trick_glow, want, delta * (8.0 if want > 0.0 else 2.0))
+	if not flying and _trick_chain > 0:
+		if car._fx:
+			car._fx.trick_landing_flash(_trick_chain)
+		_trick_chain = 0
 
 
 func give_ammo(w: String, n: int) -> void:

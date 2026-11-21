@@ -17,6 +17,9 @@ extends Control
 
 ## On-screen width (the art is 724 x 230).
 @export var width := 420.0
+## (Nov 20, BattlesVille) The gauge in another colour (health green, special
+## amber, the target red): its alpha is how much. Clear = the racing orange.
+@export var tint := Color(1, 1, 1, 0)
 
 const DIR := "res://assets/ui/boost/"
 const ART := Vector2(724, 230)
@@ -67,6 +70,15 @@ func _ready() -> void:
 	_fill_mat.shader = preload("res://shaders/boost_fill.gdshader")
 	_fill_mat.set_shader_parameter("track", Vector4(TRACK_X.x / ART.x, TRACK_X.y / ART.x, TRACK_Y / ART.y, SLANT * ART.y / ART.x))
 	fill.material = _fill_mat
+	set_tint(tint)
+
+
+func set_tint(c: Color) -> void:
+	tint = c
+	if _fill_mat:
+		_fill_mat.set_shader_parameter("tint", Vector4(c.r, c.g, c.b, c.a))
+	if glow:
+		glow.self_modulate = Color(1, 1, 1).lerp(Color(c.r * 1.4, c.g * 1.4, c.b * 1.4), c.a)
 
 
 func _layer(n: String, file: String, parent: Control) -> TextureRect:

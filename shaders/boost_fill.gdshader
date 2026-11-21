@@ -7,6 +7,9 @@ uniform float bright = 1.0;
 uniform float flow = 0.0;           // 1 = sheen moving through the lit part
 uniform float sweep = -1.0;         // 0..1.3 streak position, < 0 = none
 uniform vec4 track = vec4(0.177, 0.895, 0.557, 0.105);  // x0, x1, y centre, slant (all in UV)
+// (Nov 20) Another colour for the same gauge (BattlesVille's health, special,
+// target): rgb the colour, a how much (0 = the racing orange).
+uniform vec4 tint = vec4(1.0, 1.0, 1.0, 0.0);
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
@@ -24,6 +27,10 @@ void fragment() {
 	if (sweep >= 0.0) {
 		float s = 1.0 - smoothstep(0.0, 0.07, abs(t - (sweep * 1.2 - 0.1)));
 		rgb += vec3(1.0, 0.95, 0.8) * s * 0.9;
+	}
+	if (tint.a > 0.0) {
+		float lum = dot(rgb, vec3(0.3, 0.55, 0.15));
+		rgb = mix(rgb, tint.rgb * lum * 1.7, tint.a);
 	}
 	COLOR = vec4(rgb, c.a * lit);
 }

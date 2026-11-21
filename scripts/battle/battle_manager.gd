@@ -27,6 +27,8 @@ var cars: Array[RCCar] = []
 var player: RCCar
 var hud: BattleHUD
 var camera: Camera3D
+const CAM_DISTANCE := 5.95
+const CAM_HEIGHT := 2.2
 var running := false
 var over := false
 var result := ""          # "win" / "lose" / "draw"
@@ -106,6 +108,9 @@ func _spawn() -> void:
 		camera.set_script(load("res://scripts/chase_camera.gd"))
 		camera.set("target", player)
 		camera.far = 2500.0
+		# (Nov 20, Rauel) About 15% closer than the chase camera's 7 m / 2.6 m.
+		camera.set("distance", CAM_DISTANCE)
+		camera.set("height", CAM_HEIGHT)
 		get_parent().add_child(camera)
 		camera.make_current()
 		if camera.has_method("snap_to_target"):
@@ -168,7 +173,7 @@ func _spawn() -> void:
 
 
 static func hud_hint() -> String:
-	return "RB gun   B weapon (d-pad: switch)   Y special   X turbo   A hop   LB drift   stick: gas / brake   Back: back on your wheels"
+	return "RB gun   B weapon (d-pad: switch)   Y special (in the air: trick)   X turbo   A hop   LB drift   stick: gas / brake   Back: back on your wheels"
 
 
 # ------------------------------------------------------------ online (Nov 7)
@@ -453,12 +458,114 @@ func _draw_bar(t: Array, health: float, ally: bool) -> void:
 	(t[3] as ImageTexture).update(img)
 
 
+# ------------------------------------------------------------ the rev-up
+## (Nov 20, Rauel) Racing's charged start at FIGHT: gas pressed while "3" is
+## up (or already down as it comes up) and held = a charged launch; just
+## before FIGHT (or just after) a perfect start; otherwise nothing. Mostly
+## the look (LaunchFx, its tremble and camera shake REV_SHAKE x racing's)
+## with a small burst forward; no boost. Bots rev by skill.
+const REV_SHAKE := 2.0
+const REV_CHARGED := 0.4    ## of top speed
+const REV_PERFECT := 0.25
+var _rev_gas := {}          ## a player's car: countdown time gas was pressed
+var _rev_bot := {}          ## a bot's car: [role, charge_at]
+var _rev_done := {}
+var _rev_go_t := 99.0
+var _rev_ready := false
+var launches := []          ## (for the tests) [car, kind]
+
+
+func _rev_setup() -> void:
+	_rev_ready = true
+	launches.clear()
+	for c in cars:
+		var local := not c.bot and not c.net_puppet and not autopilot
+		var fx := LaunchFx.attach(c, local)
+		fx.intensity = REV_SHAKE
+		if local:
+			_rev_gas[c] = 3.0 if Input.is_action_pressed(c.input_prefix + "accelerate") else INF
+		elif c.bot and not c.net_puppet:
+			var ai := c.get_node_or_null("BattleAI")
+			var sk := float(ai.get("skill")) if ai and ai.get("skill") != null else 0.6
+			var x := randf()
+			var share := clampf(sk, 0.15, 0.9)
+			_rev_bot[c] = ["charge" if x < share else ("perfect" if x < share + 0.2 else ""), randf_range(2.3, 2.95)]
+
+
+func _rev_tick(delta: float) -> void:
+	if _countdown > 900.0:
+		return   # (online: waiting for the host)
+	if not _rev_ready:
+		_rev_setup()
+	for c in _rev_gas:
+		if not is_instance_valid(c):
+			continue
+		var ip: String = c.input_prefix + "accelerate"
+		if Input.is_action_just_pressed(ip):
+			_rev_gas[c] = minf(_countdown, 3.0)
+		var t := float(_rev_gas[c])
+		var charging := t > 2.0 and t <= 3.0 and Input.is_action_pressed(ip) and _countdown <= 3.0
+		c.launch_charge = move_toward(c.launch_charge, 1.0, delta * 1.5) if charging else 0.0
+		c.launch_rev = 1.0 if not charging and Input.is_action_pressed(ip) else 0.0
+	for c in _rev_bot:
+		var st: Array = _rev_bot[c]
+		if is_instance_valid(c) and str(st[0]) == "charge" and _countdown <= float(st[1]):
+			c.launch_charge = move_toward(c.launch_charge, 1.0, delta * 1.5)
+
+
+func _rev_launch(c: RCCar, kind: String) -> void:
+	_rev_done[c] = true
+	if kind == "charged":
+		c.charged_start(c.boost, REV_CHARGED, 0.0)
+	else:
+		c.start_boost(c.boost, REV_PERFECT, 0.0)
+	launches.append([c, kind])
+
+
+func _rev_go() -> void:
+	_rev_go_t = 0.0
+	for c in _rev_gas:
+		if not is_instance_valid(c):
+			continue
+		var ip: String = c.input_prefix + "accelerate"
+		var t := float(_rev_gas[c])
+		_rev_done[c] = false
+		if t > 2.0 and t <= 3.0 and Input.is_action_pressed(ip):
+			_rev_launch(c, "charged")
+		elif t <= RaceManager.START_EARLY and Input.is_action_pressed(ip):
+			_rev_launch(c, "perfect")
+		elif Input.is_action_pressed(ip):
+			_rev_done[c] = true
+		c.launch_charge = 0.0
+		c.launch_rev = 0.0
+	for c in _rev_bot:
+		if not is_instance_valid(c):
+			continue
+		c.launch_charge = 0.0
+		var role := str((_rev_bot[c] as Array)[0])
+		if role != "":
+			_rev_launch(c, "charged" if role == "charge" else "perfect")
+
+
+func _rev_late(delta: float) -> void:
+	if _rev_go_t > RaceManager.START_LATE:
+		return
+	_rev_go_t += delta
+	for c in _rev_done:
+		if not bool(_rev_done[c]) and is_instance_valid(c):
+			if _rev_go_t > RaceManager.START_LATE:
+				_rev_done[c] = true
+			elif Input.is_action_just_pressed(c.input_prefix + "accelerate"):
+				_rev_launch(c, "perfect")
+
+
 func _physics_process(delta: float) -> void:
 	if cars.is_empty():
 		return
 	if _countdown > 0.0:
 		for c in cars:
 			c.freeze()
+		_rev_tick(delta)
 		_countdown -= delta
 		var n := int(ceil(_countdown))
 		if n != _count_shown and n <= 3 and n >= 1:
@@ -478,9 +585,11 @@ func _physics_process(delta: float) -> void:
 			for c in cars:
 				c.controls_enabled = not c.net_puppet
 				(c.battle as BattleRig).invulnerable = false
+			_rev_go()
 			if tour:
 				tour.on_start()
 		return
+	_rev_late(delta)
 	for c in _tags:
 		var t: Array = _tags[c]
 		var r := (c as RCCar).battle as BattleRig

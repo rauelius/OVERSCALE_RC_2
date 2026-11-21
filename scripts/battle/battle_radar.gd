@@ -17,6 +17,8 @@ func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.5
 	draw_circle(c, r, Color(0.05, 0.06, 0.08, 0.62))
 	draw_arc(c, r, 0.0, TAU, 48, Color(1, 1, 1, 0.35), 2.0, true)
+	# (Nov 20, Rauel) A thin orange border, the HUD's frame colour.
+	draw_arc(c, r - 1.0, 0.0, TAU, 64, Color(1.0, 0.5, 0.1, 0.9), 3.0, true)
 	draw_arc(c, r * 0.5, 0.0, TAU, 32, Color(1, 1, 1, 0.12), 1.0, true)
 	draw_line(c - Vector2(r, 0), c + Vector2(r, 0), Color(1, 1, 1, 0.08), 1.0)
 	draw_line(c - Vector2(0, r), c + Vector2(0, r), Color(1, 1, 1, 0.08), 1.0)

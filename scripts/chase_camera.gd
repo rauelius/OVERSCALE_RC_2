@@ -500,7 +500,10 @@ func _apply_fade(g: GeometryInstance3D, v: float) -> void:
 		g.set_meta("_fade_custom", cc if cc != null else false)
 	var c = g.get_meta("_fade_custom")
 	if not c is Color:
-		g.transparency = v
+		if MAT_FADE and g is MeshInstance3D:
+			_mat_fade(g as MeshInstance3D, v)
+		else:
+			g.transparency = v
 		return
 	if v <= 0.0:
 		if g.has_meta("_fade_prev"):
@@ -520,6 +523,40 @@ func _apply_fade(g: GeometryInstance3D, v: float) -> void:
 		var col: Color = c
 		col.a = 1.0 - v
 		m.albedo_color = col
+
+
+## (Nov 20, Rauel: on Android the wall behind the car at a BattlesVille
+## start stayed solid; SUSPECTED the instance transparency not drawing on
+## the phone's renderer.) On phones a mesh fades through see-through copies
+## of its own materials instead (same textures), put back when it's clear.
+## FADE_BY_MATERIAL=1 does it on a computer too (the tests).
+static var MAT_FADE := OS.has_feature("mobile") or OS.has_environment("FADE_BY_MATERIAL")
+
+func _mat_fade(mi: MeshInstance3D, v: float) -> void:
+	if mi.mesh == null:
+		return
+	var n := mi.mesh.get_surface_count()
+	if v <= 0.0:
+		if mi.has_meta("_fade_mats"):
+			var prev: Array = mi.get_meta("_fade_mats")
+			for i in mini(n, prev.size()):
+				mi.set_surface_override_material(i, prev[i])
+			mi.remove_meta("_fade_mats")
+		return
+	if not mi.has_meta("_fade_mats"):
+		var prev: Array = []
+		for i in n:
+			prev.append(mi.get_surface_override_material(i))
+			var src := mi.get_active_material(i)
+			var m: BaseMaterial3D = (src as BaseMaterial3D).duplicate() if src is BaseMaterial3D else StandardMaterial3D.new()
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.set_meta("_a", m.albedo_color.a)
+			mi.set_surface_override_material(i, m)
+		mi.set_meta("_fade_mats", prev)
+	for i in n:
+		var m := mi.get_surface_override_material(i) as BaseMaterial3D
+		if m and m.has_meta("_a"):
+			m.albedo_color.a = float(m.get_meta("_a")) * (1.0 - v)
 
 
 ## null for ordinary materials; for a custom shader, a colour to stand in.

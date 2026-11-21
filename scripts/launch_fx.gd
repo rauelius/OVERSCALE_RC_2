@@ -27,6 +27,9 @@ var lod_fx := 1.0
 ## the GO kick backward (metres).
 var cam_shake := 0.0
 var cam_kick := 0.0
+## (Nov 20, Rauel: BattlesVille's rev-up shakes harder) How strong the charge's
+## tremble and camera shake are: 1 = racing's.
+var intensity := 1.0
 
 var car: RCCar
 ## The car's height (for the squat and tremble, which are a share of it).
@@ -155,9 +158,9 @@ func _process(delta: float) -> void:
 	var rock := sin(_t * TAU * 2.5)
 	var buzz := sin(_t * TAU * hz) * 0.7 + sin(_t * TAU * hz * 1.37 + 1.3) * 0.3
 	var squat_pitch := lerpf(0.5, 1.0, _trem) * DEG * _squat * pose_lod
-	pitch = squat_pitch + rock * lerpf(1.0, 2.0, a) * DEG * a + buzz * 0.25 * DEG * lv
-	lift = -lerpf(0.01, 0.02, _trem) * _h * _squat * pose_lod + buzz * lerpf(0.0025, 0.005, a) * _h * maxf(a, lv)
-	roll = (sin(_t * TAU * 1.7 + 0.4) * 0.6 + sin(_t * TAU * 3.1 + 2.0) * 0.4) * lerpf(0.3, 0.7, a) * DEG * maxf(a, lv * 0.5)
+	pitch = squat_pitch + (rock * lerpf(1.0, 2.0, a) * DEG * a + buzz * 0.25 * DEG * lv) * intensity
+	lift = -lerpf(0.01, 0.02, _trem) * _h * _squat * pose_lod + buzz * lerpf(0.0025, 0.005, a) * _h * maxf(a, lv) * intensity
+	roll = (sin(_t * TAU * 1.7 + 0.4) * 0.6 + sin(_t * TAU * 3.1 + 2.0) * 0.4) * lerpf(0.3, 0.7, a) * DEG * maxf(a, lv * 0.5) * intensity
 	yaw = sin(_t * TAU * 2.1 + 0.9) * 0.2 * DEG * a
 
 	# --- the GO pose: a quick weight transfer, no hold at the peak
@@ -192,7 +195,7 @@ func _process(delta: float) -> void:
 	if _local:
 		# None early; up to ~5 mm (about 0.5-1 px at 1080p) at full charge,
 		# vertical, at the tremble's speed.
-		cam_shake = sin(_t * TAU * hz) * 0.005 * smoothstep(0.6, 1.0, _trem)
+		cam_shake = sin(_t * TAU * hz) * 0.005 * smoothstep(0.6, 1.0, _trem) * intensity * intensity
 		if _go_t < 0.3 and _go_kind != "":
 			var amt := 0.07 if _go_kind == "charged" else 0.035
 			cam_kick = amt * (smoothstep(0.0, 0.05, _go_t) if _go_t < 0.05 else 1.0 - smoothstep(0.05, 0.23, _go_t))
