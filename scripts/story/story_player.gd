@@ -94,8 +94,34 @@ func _ready() -> void:
 			track = Cinematics.music()
 		elif Finale.story:
 			track = Finale.music()
-		music.play_track(track if track != "" else "menu")
+		# (Nov 21, Rauel) Not the main menu's song: each mode's story plays
+		# that mode's menu song.
+		music.play_track(track if track != "" else mode_song(_story(), _items))
 	_next_item()
+
+
+## (Nov 21) The mode's menu song for a story (a cinematic goes by its
+## first scene's id: r_ Racing, bv_ BattlesVille, wb_ Wheel-Ball).
+static func mode_song(story: Object, items: Array) -> String:
+	if story == StoryBattle:
+		return "theme_battlesville"
+	if story == SocStory:
+		return "theme_wheelball"
+	if story == WinonaJoin:
+		return "theme_lounge"
+	if story == StoryRacing:
+		return "theme_racing"
+	for it in items:
+		var id := str((it as Dictionary).get("scene", ""))
+		if id.begins_with("bv_"):
+			return "theme_battlesville"
+		if id.begins_with("wb_"):
+			return "theme_wheelball"
+		if id.begins_with("winona"):
+			return "theme_lounge"
+		if id.begins_with("r_"):
+			return "theme_racing"
+	return "menu"
 
 
 ## Whose story is playing: BattlesVille's or Racing's (the same calls).

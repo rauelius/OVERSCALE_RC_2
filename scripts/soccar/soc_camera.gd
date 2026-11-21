@@ -105,6 +105,8 @@ func _physics_process(delta: float) -> void:
 		if lfx:
 			at += global_basis.y * lfx.cam_shake + global_basis.z * lfx.cam_kick
 		look_at_from_position(at, _look, _up)
+		if lfx and lfx.cam_tilt != 0.0:
+			rotate_object_local(Vector3.FORWARD, lfx.cam_tilt)   # (Nov 21: the rev-up tilt)
 
 
 ## A rectangular clamp is insufficient at rounded corners and the goal lip.

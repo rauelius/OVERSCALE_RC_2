@@ -1017,6 +1017,10 @@ func _goal(team: int, points := 1) -> void:
 ## and sound (LaunchFx). Bots charge by skill.
 const LAUNCH_CHARGED := 0.5       ## of top speed (Racing's: 0.85)
 const LAUNCH_PERFECT := 0.3       ## (Racing's: 0.6)
+## (Nov 21) The rev-up shake: BattlesVille's (2.0 / 8.0 / 2.0), toned down a little.
+const REV_SHAKE := 1.8
+const REV_CAM_SHAKE := 7.0
+const REV_TILT := 1.7
 var _gas_t := {}                  ## a player's car: countdown time gas was first pressed
 var _bot_start := {}              ## a bot's car: [role, charge_at, charge_max]
 var _start_done := {}
@@ -1036,7 +1040,10 @@ func _launch_setup() -> void:
 	for c in cars:
 		if not is_instance_valid(c):
 			continue
-		LaunchFx.attach(c, _local_player(c))
+		var fx := LaunchFx.attach(c, _local_player(c))
+		fx.intensity = REV_SHAKE
+		fx.cam_k = REV_CAM_SHAKE
+		fx.tilt_deg = REV_TILT
 		c.launch_charge = 0.0
 		c.launch_rev = 0.0
 		if _local_player(c):

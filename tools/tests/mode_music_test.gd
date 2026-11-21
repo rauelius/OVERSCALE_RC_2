@@ -76,5 +76,12 @@ func _run() -> void:
 	for id in RhythmUnlocks.THEMES:
 		_ok(ResourceLoader.exists("res://assets/rhythm/charts/%s.json" % id) and RhythmUnlocks.in_build(id), "%s is in the Lounge with a chart" % id)
 		_ok(RhythmUnlocks.how(id) == RhythmUnlocks.how("menu"), "%s opens like the menu song" % id)
+	# (Nov 21) Story scenes play their mode's menu song, not the main menu's.
+	var SP = load("res://scripts/story/story_player.gd")
+	_ok(SP.mode_song(StoryRacing, []) == "theme_racing", "Racing story: theme_racing")
+	_ok(SP.mode_song(StoryBattle, []) == "theme_battlesville", "BattlesVille story: theme_battlesville")
+	_ok(SP.mode_song(SocStory, []) == "theme_wheelball", "Wheel-Ball story: theme_wheelball")
+	_ok(SP.mode_song(Cinematics, [{"scene": "bv_open_01"}]) == "theme_battlesville", "a BattlesVille cinematic: theme_battlesville")
+	_ok(SP.mode_song(Cinematics, [{"scene": "wb_open"}]) == "theme_wheelball", "a Wheel-Ball cinematic: theme_wheelball")
 	print("MODE MUSIC: %d failed" % fails)
 	quit(1 if fails > 0 else 0)

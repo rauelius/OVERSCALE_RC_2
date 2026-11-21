@@ -61,6 +61,7 @@ func _run() -> void:
 		if c != car:
 			enemy = c
 	await _launch_checks()
+	await _fireworks_check()
 	_bot_share_check()
 	_quiet_enemy()
 	await _button_checks()
@@ -113,6 +114,22 @@ func _launch_of(c: RCCar) -> String:
 	return ""
 
 
+## (Nov 21) The goal fireworks play on the HUD (they go with the match) and
+## fade out with the picture, not 26.8 s on the Music autoload.
+func _fireworks_check() -> void:
+	var mu := root.get_node_or_null("Music")
+	var before := mu.get_child_count() if mu else 0
+	mgr.hud.celebrate("amelia", 1.0)
+	await _frames(2)
+	var fw := mgr.hud.get_node_or_null("Fireworks") as AudioStreamPlayer
+	_ok(fw != null and fw.playing, "goal fireworks play on the HUD")
+	_ok(mu == null or mu.get_child_count() == before, "nothing new on the Music autoload")
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 3500:
+		await process_frame
+	_ok(fw != null and not fw.playing, "they fade out and stop after the celebration")
+
+
 func _launch_checks() -> void:
 	var ip := car.input_prefix + "accelerate"
 	# The first kickoff: gas down at "3", held.
@@ -120,6 +137,10 @@ func _launch_checks() -> void:
 	Input.action_press(ip)
 	await _frames(20)
 	_ok(car.launch_charge > 0.1, "gas at \"3\" and held: the car charges (%.2f)" % car.launch_charge)
+	# (Nov 21) BattlesVille's rev-up shake, a little softer.
+	var lfx: LaunchFx = car.launch_fx
+	_ok(lfx != null and lfx.cam_k == SocManager.REV_CAM_SHAKE and lfx.tilt_deg == SocManager.REV_TILT and lfx.intensity == SocManager.REV_SHAKE, "the rev-up shakes and tilts")
+	_ok(SocManager.REV_CAM_SHAKE < BattleManager.REV_CAM_SHAKE and SocManager.REV_CAM_SHAKE >= BattleManager.REV_CAM_SHAKE * 0.8, "a little softer than BattlesVille's")
 	await _until_play()
 	await _frames(2)
 	_ok(_launch_of(car) == "charged", "held to GO: a charged launch (%s)" % _launch_of(car))

@@ -50,6 +50,8 @@ var _mat: ShaderMaterial
 var _glow_mat: ShaderMaterial
 var _streak_mat: ShaderMaterial
 var _base_pos := Vector2.ZERO
+## Where the portrait window sits in the frame (set in _ready; wide or full-body frame).
+var _win_pos := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -68,6 +70,7 @@ func _ready() -> void:
 	var win := Rect2(ReactionArt.WINDOW.position * k, ReactionArt.WINDOW.size * k)
 	if full_body:
 		win = Rect2(ReactionArt.FULL_WINDOW.position * k, ReactionArt.FULL_WINDOW.size * k)
+	_win_pos = win.position
 
 	effect_layer = Control.new()
 	effect_layer.name = "EffectLayer"
@@ -325,7 +328,7 @@ func _process(delta: float) -> void:
 	if _shake_left > 0.0:
 		var k := _shake_left / 0.25
 		offset += Vector2(randf_range(-5.0, 5.0) * k, randf_range(-1.2, 1.2) * k)
-	portrait_container.position = ReactionArt.WINDOW.position * (width / ReactionArt.FRAME_SIZE.x) + offset
+	portrait_container.position = _win_pos + offset
 	portrait_container.rotation = tilt
 	scale = Vector2.ONE * (breathe + _pop)
 	_glow = _glow.lerp(want_glow, 1.0 - exp(-6.0 * delta))

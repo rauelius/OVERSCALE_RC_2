@@ -45,7 +45,7 @@ func _process(_d: float) -> bool:
 			mgr.ball.last_touch = rival
 			mgr._goal(1 - me_team)
 		45:
-			_ok(not _voice_playing(), "the other team's goal: no line from their computer player")
+			_ok(_voice_playing(), "the other team's goal: their computer player says their victory line (Nov 21)")
 			mgr.ball.last_touch = mate
 			mgr._goal(int(mgr.teams.get(mgr.human, 0)))
 		50:

@@ -29,6 +29,7 @@ its license or terms.
 | finish_win.wav | Synthesized (`tools/make_finish_sfx.py`): a rising brass arpeggio into a held major chord. | Plays when you finish on the podium (or in a time trial); finish.wav plays further back. |
 | pad.wav, shield_up.wav | Kenney *Sci-fi Sounds*: *thrusterFire_001* (first 0.7 s), *forceField_000* | CC0. |
 | ring.wav, surge_start.wav, zap.wav | Kenney *Digital Audio*: *highUp*, *zapThreeToneUp*, *zap1* | CC0. |
+| voice/chr/chr_wb_shadow_thought_win_01..03.ogg | Made from the game's own ring.wav, shield_up.wav and item_pickup.wav (echo, fades, -17 LUFS) | Nov 21: Shadow Thought's wordless Wheel-Ball goal sounds (a rising chime, a warm hum, a bell-like shimmer). |
 | glass_shatter.wav | Kenney *Impact Sounds*: *impactGlass_heavy_000* | CC0. |
 | ui_move.wav | Kenney *Interface Sounds*: *tick_002* | CC0. |
 | voice/male/\*, voice/female/\* | Kenney *Voiceover Pack*: 1, 2, 3, go, you_win, new_highscore | CC0. The race announcer. |

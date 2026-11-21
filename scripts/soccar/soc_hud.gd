@@ -307,15 +307,41 @@ func celebrate_art(p: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
 	tw.tween_property(_celebrate, "scale", Vector2.ONE * 1.8, 0.5).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(_celebrate, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(func(): _celebrate.visible = false)
-	var music := get_node_or_null("/root/Music")
-	if music:
-		music.play_sfx("fireworks_rauel", -6.0)
+	_fireworks_sound(seconds)
 	# The fireworks: bursts off the picture's edges, more as it grows.
 	var bursts := 12
 	for i in bursts:
 		var at := 0.35 + float(i) * (seconds - 0.2) / float(bursts)
 		get_tree().create_timer(at).timeout.connect(_firework)
 	return true
+
+
+## (Nov 21, Rauel: fireworks kept going after leaving Wheel-Ball) The
+## recording is 26.8 s and played whole on the Music autoload, which outlives
+## the match, one more copy per goal. Now one player on this HUD (it goes
+## with the match), faded out with the picture.
+var _fw_player: AudioStreamPlayer
+var _fw_tween: Tween
+const FIREWORKS := "res://assets/sfx/fireworks_rauel.wav"
+
+
+func _fireworks_sound(seconds: float) -> void:
+	if not ResourceLoader.exists(FIREWORKS):
+		return
+	if _fw_player == null:
+		_fw_player = AudioStreamPlayer.new()
+		_fw_player.name = "Fireworks"
+		_fw_player.bus = "SFX"
+		_fw_player.stream = load(FIREWORKS)
+		add_child(_fw_player)
+	if _fw_tween and _fw_tween.is_valid():
+		_fw_tween.kill()
+	_fw_player.volume_db = -6.0
+	_fw_player.play()
+	_fw_tween = create_tween()
+	_fw_tween.tween_interval(maxf(seconds, 0.5))
+	_fw_tween.tween_property(_fw_player, "volume_db", -60.0, 1.5)
+	_fw_tween.tween_callback(_fw_player.stop)
 
 
 static var _spark: Texture2D
