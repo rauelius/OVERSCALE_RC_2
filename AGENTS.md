@@ -19,6 +19,7 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - No guessing what a term means (e.g. "titan jump"). Ask instead of running tests to find out.
 - Builds while a change is being tested: **only the Windows Early Access build**. The other five come only after Rauel agrees the Windows EA build is good.
 - (Rauel, Nov 20) **Avoid builds on GitHub** (Actions costs him money). Android builds go on Rauel's PC (Neo-Eden has Godot 4.7.2, the Android SDK and Java 17) whenever this session can run commands there; GitHub (`android.yml`) only when there is no other way, once per release. Windows and Linux in the cloud workspace.
+- (Rauel, Nov 21) **Every build split into pieces gets both `join.bat` (Windows) and `join.sh` (Linux)**, whatever platform the build is for: Rauel joins any build on either OS. Both rebuild the original file and check its SHA-256; neither unpacks it.
 - (Rauel, Nov 20) **Never make separate "test" builds or folders.** The EA builds are internal only, so every change goes straight into the normal EA builds (`OverscaleRC_<Platform>_EA`). Only the demos are public.
 
 ## New voice lines (Rauel, Nov 7: an absolute rule)
