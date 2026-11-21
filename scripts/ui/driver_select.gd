@@ -187,7 +187,7 @@ func _ready() -> void:
 	_show(start)
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		music.play_track(music.mode_song)   # (Nov 21: the mode you came from)
 		music.add_menu_sounds(self)
 
 

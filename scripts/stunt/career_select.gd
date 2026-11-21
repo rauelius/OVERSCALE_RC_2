@@ -17,6 +17,7 @@ var _chooser_index := -1
 func setup() -> void:
 	BasherCareer.stop()
 	title = "BASHER PARK CAREER"
+	music_key = "theme_basher"
 	tagline = "NINE PARKS. THREE COMPETITIONS. ONE DRIVER'S CAREER."
 	art = "basher"
 	hints = [PRUI.A + ["Go"], PRUI.B + ["Back"]]

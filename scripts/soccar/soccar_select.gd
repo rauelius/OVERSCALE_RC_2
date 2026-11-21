@@ -24,6 +24,7 @@ var _skill_i := 1
 
 func setup() -> void:
 	title = "WHEELBALL"
+	music_key = "theme_wheelball"   # (Nov 21, Rauel: Scoring Jams)
 	tagline = "RC CAR SOCCER. FIVE MINUTES. HIT THE BALL INTO THEIR GOAL; THE ONE ABOVE IT IS WORTH 3."
 	art = "soccar"                 # (the arena logos and thumbnails' folder)
 	title_art = "wheelball"        # (Rauel's WHEEL-BALL logo, Oct 20; soccar.png says SOC-CAR)

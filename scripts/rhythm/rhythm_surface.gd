@@ -20,6 +20,11 @@ const OTHER := {
 	"menu": {"style": 35},                       # indoor raceway
 	"bv_menu": {"style": 35},
 	"all_roads_back_home": {"style": 35},        # (Nov 20: the Preparing graphics loop)
+	"theme_racing": {"style": 35},               # (Nov 21: the modes' menu songs)
+	"theme_basher": {"style": 35},
+	"theme_wheelball": {"style": 35},
+	"theme_battlesville": {"style": 35},
+	"theme_lounge": {"style": 35},
 	# Battlesville arenas
 	"bv_rooftop": {"style": 24, "kerb": [1.0, 0.78, 0.1]},     # steel deck, hazard edges
 	"bv_missile_site": {"style": 6, "asphalt_tint": [0.85, 0.85, 0.8]},

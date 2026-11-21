@@ -53,7 +53,7 @@ func _ready() -> void:
 	_refresh()
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		music.play_track(music.mode_song)   # (Nov 21: the mode you came from)
 
 
 func _refresh() -> void:

@@ -52,7 +52,7 @@ func setup() -> void:
 	title = "CONNECTICUT TOUR"
 	tagline = "CONNECTICUT TOUR  ·  EIGHT BATTLEGROUNDS. ONE CHAMPION. THE KEYS TO THE KINGDOM."
 	art = "battle"
-	music_key = "bv_menu"
+	music_key = "theme_battlesville"
 	hints = [PRUI.A + ["Fight"], PRUI.X + ["Difficulty"], PRUI.B + ["Back"]]
 	CTTour.stop()
 	for i in CTTour.LEVELS.size():
@@ -170,6 +170,7 @@ func _ready() -> void:
 	refresh_extra()
 	var music := get_node_or_null("/root/Music")
 	if music:
+		music.mode_song = music_key
 		music.play_track(music_key)
 		music.add_menu_sounds(self)
 	# The opening: the view sweeps down the map from the north, then

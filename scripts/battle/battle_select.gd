@@ -21,7 +21,7 @@ func setup() -> void:
 	title = "BATTLESVILLE"
 	tagline = "FOUR CARS. NO RESPAWNS. LAST ONE RUNNING WINS."
 	art = "battle"
-	music_key = "bv_menu"
+	music_key = "theme_battlesville"   # (Nov 21: Wreckage Run; Snap / Push stays in the Lounge)
 	hints = [PRUI.A + ["Fight"], PRUI.X + ["Free for all / team battle"], PRUI.B + ["Back"]]
 	for a: Dictionary in ARENAS:
 		var rec := BattleManager.progress(a.id)

@@ -58,6 +58,8 @@ var _playlist_label: Label
 var _preview: AudioStreamPlayer
 var _preview_from := 0.0
 var _preview_t := 0.0
+var _theme_vol := 1.0
+var _theme_t := 0.0
 var _wait := 0.0
 var _t := 0.0
 var _lounge: RhythmStage3D
@@ -115,6 +117,7 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(self)
+		music.play_mode("music")   # (Nov 21, Rauel: Amped Up while you pick)
 	# Open on the page with the last song played, else the first page with
 	# an unlocked song.
 	var first := ""
@@ -434,6 +437,13 @@ func _process(delta: float) -> void:
 	var open := _selected != "" and RhythmUnlocks.playable(_selected)
 	if open and not _preview.playing and _wait >= PREVIEW_WAIT and _wait - delta < PREVIEW_WAIT:
 		_start_preview()
+	# (Nov 21) The Lounge's theme dips away while a preview plays.
+	var mu := get_node_or_null("/root/Music")
+	if mu and mu.current == "theme_lounge":
+		_theme_vol = move_toward(_theme_vol, 0.0 if _preview.playing else 1.0, delta * 1.5)
+		if _theme_t > RhythmSession.MUSIC.FADE_TIME + 0.1:
+			mu.set_volume(_theme_vol)
+		_theme_t += delta
 	if _preview.playing:
 		_preview_t = _preview.get_playback_position()
 		var into := _preview_t - _preview_from
@@ -694,6 +704,9 @@ func _charting_tool() -> void:
 
 
 func _leave(scene: String) -> void:
+	var mu := get_node_or_null("/root/Music")
+	if mu and mu.current == "theme_lounge":
+		mu.set_volume(1.0)   # (the theme back up if a preview had it down)
 	_preview.stop()
 	get_tree().change_scene_to_file(scene)
 
@@ -708,11 +721,11 @@ static func _group_of(id: String) -> String:
 	if id.begins_with("boss_"):
 		var lvl: String = RhythmSession.MUSIC.level_of(id.trim_prefix("boss_"))
 		return "Battlesville" if lvl.begins_with("bv_") else ("Basher Park" if lvl.begins_with("bp_") else "Racing")
-	if id.begins_with("bv_"):
+	if id.begins_with("bv_") or id == "theme_battlesville":
 		return "Battlesville"
-	if id.begins_with("sc_"):
+	if id.begins_with("sc_") or id == "theme_wheelball":
 		return "WheelBall"
-	if id.begins_with("bp_"):
+	if id.begins_with("bp_") or id == "theme_basher":
 		return "Basher Park"
 	if str(RhythmSurface.for_song(id).get("from", "")) != "":
 		return "Racing"
@@ -727,7 +740,7 @@ static func _place_name(id: String) -> String:
 		var place := _place_name(lvl) if lvl.begins_with("bv_") or lvl.begins_with("bp_") else str(TrackCatalog.find(lvl).get("name", lvl))
 		return "Boss: %s  ·  %s" % [Roster.full_name(Roster.driver(boss)), place]
 	if id == "bv_menu":
-		return "Battlesville menu"
+		return "Battlesville (the old menu song)"
 	if id.begins_with("bv_"):
 		for a in BattleSelect.ARENAS:
 			if "bv_" + str(a.id) == id:
@@ -744,7 +757,8 @@ static func _place_name(id: String) -> String:
 			if str(t.id) == from:
 				return str(t.name)
 		return from.replace("_", " ").capitalize()
-	return {"menu": "Main menu"}.get(id, id.replace("_", " ").capitalize())
+	return {"menu": "Main menu", "all_roads_back_home": "Preparing graphics", "theme_racing": "Racing menu", "theme_basher": "Basher Park menu",
+		"theme_wheelball": "WheelBall menu", "theme_battlesville": "Battlesville menu", "theme_lounge": "Music Lounge menu"}.get(id, id.replace("_", " ").capitalize())
 
 
 static func _any_gold(id: String) -> bool:

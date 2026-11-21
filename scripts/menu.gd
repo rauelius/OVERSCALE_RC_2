@@ -142,7 +142,8 @@ func _ready() -> void:
 
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		# (Nov 21) A mode's page reopened (back from its screens): its song.
+		music.play_mode(_open_sub if _open_sub != "" else "")
 		music.add_menu_sounds(self)
 	_freeze_tip()
 	# Testing hook for exported builds: `-- --race=<track id>` starts a race.
@@ -226,6 +227,9 @@ func _show_host(mode: String) -> void:
 ## The main menu: each mode opens its own little menu (Rauel, Oct 9).
 func _main() -> void:
 	_clear()
+	var mu := get_node_or_null("/root/Music")
+	if mu and is_node_ready():   # (_ready picks the song itself)
+		mu.play_mode("")   # (Nov 21: the main menu's own song)
 	_sub_art = ""
 	_in_sub = ""
 	_open_sub = ""
@@ -315,6 +319,11 @@ func _sub(which: String, main_index: int) -> void:
 	_clear()
 	_in_sub = which
 	_open_sub = which
+	# (Nov 21, Rauel) Each mode's page plays its own song (garage and the
+	# rest: the main menu's), fading in.
+	var mu := get_node_or_null("/root/Music")
+	if mu and is_node_ready():
+		mu.play_mode(which)
 	_sub_art = {"garage": "", "soccar": "wheelball", "music": "music_lounge", "music_battles": "music_lounge"}.get(which, which)
 	_show_host(str(HOSTS.get(which, "")))
 	match which:

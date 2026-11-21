@@ -75,7 +75,7 @@ func _ready() -> void:
 	PRUI.hint_bar(self, [PRUI.A + ["Play as them"], PRUI.B + ["Back"]])
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		music.play_track(music.mode_song)   # (Nov 21: the mode you came from)
 		music.add_menu_sounds(self)
 	if _ids.is_empty():
 		return

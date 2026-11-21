@@ -37,6 +37,9 @@ const BASHER_SELECT := "res://scripts/stunt/basher_select.gd"
 const FINALE_SONGS := ["finale", "true_shift"]
 ## (Nov 20, Rauel Q35) The "Preparing graphics" loop: in the Lounge, opening like the menu song.
 const PREP_SONG := "all_roads_back_home"
+## (Nov 21, Rauel) The modes' menu songs: in the Lounge, opening like the
+## menu song, in every build.
+const THEMES := ["theme_racing", "theme_basher", "theme_wheelball", "theme_battlesville", "theme_lounge"]
 
 
 static func mode_open() -> bool:
@@ -55,7 +58,7 @@ static func unlocked(song_id: String) -> bool:
 	# Ernesto is beaten.
 	if song_id in FINALE_SONGS:
 		return Finale.beaten()
-	if song_id == "menu" or song_id == PREP_SONG:
+	if song_id == "menu" or song_id == PREP_SONG or song_id in THEMES:
 		return mode_open_without_menu()
 	if song_id == "bv_menu":
 		for a in load(BATTLE_SELECT).ARENAS:
@@ -99,7 +102,7 @@ static func in_build(song_id: String) -> bool:
 	# (Nov 3) A boss's song: when the build has it (the Demo leaves some out).
 	if song_id.begins_with("boss_"):
 		return ResourceLoader.exists(RhythmSession.audio_path(song_id))
-	if song_id == "menu" or song_id == "bv_menu" or song_id == PREP_SONG:
+	if song_id == "menu" or song_id == "bv_menu" or song_id == PREP_SONG or song_id in THEMES:
 		return true
 	if song_id.begins_with("bv_"):
 		var id := song_id.trim_prefix("bv_")
@@ -129,7 +132,7 @@ static func how(song_id: String) -> String:
 		return "Beat %s in Racing's Story Mode" % who
 	if song_id in FINALE_SONGS:
 		return "Beat Ernesto in the Finale"
-	if song_id == "menu" or song_id == PREP_SONG:
+	if song_id == "menu" or song_id == PREP_SONG or song_id in THEMES:
 		return "Unlock any other song"
 	if song_id == "bv_menu":
 		return "Win any Battlesville battle"
@@ -163,7 +166,7 @@ static func cup_of(song_id: String) -> int:
 ## opens the same way) is unlocked.
 static func mode_open_without_menu() -> bool:
 	for id in RhythmSession.song_ids():
-		if id != "menu" and id != PREP_SONG and unlocked(str(id)):
+		if id != "menu" and id != PREP_SONG and not (id in THEMES) and unlocked(str(id)):
 			return true
 	return false
 

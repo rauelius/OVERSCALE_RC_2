@@ -24,6 +24,7 @@ func setup() -> void:
 	# Free Play (Oct 15: Basher Park -> Free Play / Career): not a career run.
 	BasherCareer.stop()
 	title = "BASHER PARK"
+	music_key = "theme_basher"   # (Nov 21, Rauel: Concrete Combo)
 	tagline = "FIVE MINUTES. FLIPS, SPINS, RAILS AND LIPS. LAND IT TO BANK IT."
 	if StuntManager.hanging():
 		# (Nov 8) Hang-Out Mode: everyone in the park picked here.

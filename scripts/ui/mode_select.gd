@@ -160,6 +160,7 @@ func _ready() -> void:
 	refresh_extra()
 	var music := get_node_or_null("/root/Music")
 	if music:
+		music.mode_song = music_key
 		music.play_track(music_key)
 		music.add_menu_sounds(self)
 

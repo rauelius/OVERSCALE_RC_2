@@ -81,7 +81,14 @@ const TRACKS := {
 	"boss_thenny": "res://assets/music/no_cap_2_brakes.mp3",
 	"boss_vice_dean": "res://assets/music/remote_control.mp3",
 	"boss_saint_germain": "res://assets/music/the_seat_of_earth.mp3",   # (Nov 19, Rauel: his secret race)
-	"all_roads_back_home": "res://assets/music/all_roads_back_home.mp3",   # (Nov 20, Rauel: the "Preparing graphics" screen's loop)
+	"all_roads_back_home": "res://assets/music/all_roads_back_home.mp3",
+	# (Nov 21, Rauel) Each mode's menu song (the main menu keeps "menu"):
+	# its page on the main menu and its setup screens (MODE_SONGS).
+	"theme_racing": "res://assets/music/the_viento_circuit.mp3",
+	"theme_basher": "res://assets/music/concrete_combo.mp3",
+	"theme_wheelball": "res://assets/music/scoring_jams.mp3",
+	"theme_battlesville": "res://assets/music/wreckage_run.mp3",
+	"theme_lounge": "res://assets/music/amped_up.mp3",   # (Nov 20, Rauel: the "Preparing graphics" screen's loop)
 }
 ## Shown on the main menu.
 const CREDITS := {
@@ -151,6 +158,11 @@ const CREDITS := {
 	"boss_snakes": "Music: \"Tidying the Narrative\" by Rauel Crespo",
 	"boss_saint_germain": "Music: \"The Seat of Earth\" by Rauel Crespo",
 	"all_roads_back_home": "Music: \"All Roads Back Home\" by Rauel Crespo",
+	"theme_racing": "Music: \"The Viento Circuit\" by Rauel Crespo",
+	"theme_basher": "Music: \"Concrete Combo\" by Rauel Crespo",
+	"theme_wheelball": "Music: \"Scoring Jams\" by Rauel Crespo",
+	"theme_battlesville": "Music: \"Wreckage Run\" by Rauel Crespo",
+	"theme_lounge": "Music: \"Amped Up\" by Rauel Crespo",
 	"boss_eliza": "Music: \"Car Orphanage\" by Rauel Crespo",
 	"boss_shen": "Music: \"Pinky Finger Genius\" by Rauel Crespo",
 	"boss_thenny": "Music: \"No Cap 2 Brakes\" by Rauel Crespo",
@@ -225,6 +237,11 @@ const LUFS := {
 	"the_mask_fits_heavy.mp3": -13.6,
 	"the_seat_of_earth.mp3": -15.0,
 	"all_roads_back_home.mp3": -16.8,
+	"the_viento_circuit.mp3": -16.3,
+	"concrete_combo.mp3": -15.8,
+	"scoring_jams.mp3": -15.1,
+	"wreckage_run.mp3": -15.3,
+	"amped_up.mp3": -15.8,
 	"they_didnt_come_with_me.mp3": -14.1,
 	"tidying_the_narrative.mp3": -16.3,
 	"tricks_are_for_kids.mp3": -13.7,
@@ -235,7 +252,16 @@ const LUFS := {
 	"you_gotta_believe.mp3": -12.9,
 	"you_had_to_ask.mp3": -16.0,
 }
-const FADE_TIME := 1.2
+const FADE_TIME := 2.0   # (Nov 21, Rauel: 2 s; was 1.2)
+## (Nov 21) The menu songs, and which one a mode's screens play: the main
+## menu's page for a mode, and the screens it shares with the others
+## (driver select, difficulty, the join screen) play `mode_song`.
+const MODE_SONGS := {"racing": "theme_racing", "basher": "theme_basher", "soccar": "theme_wheelball",
+	"battle": "theme_battlesville", "music": "theme_lounge", "music_battles": "theme_lounge"}
+var mode_song := "menu"
+## A menu song left less than RESUME_WITHIN seconds ago picks up where it was.
+const RESUME_WITHIN := 120.0
+var _left_at := {}        # track -> [position, time left]
 
 ## The track that's playing ("menu", "race" or "").
 var current := ""
@@ -348,6 +374,12 @@ func play_track(name: String) -> void:
 		(stream as AudioStreamMP3).loop = true
 	elif stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = true
+	var now := Time.get_ticks_msec() / 1000.0
+	if current != "" and player.playing and (current == "menu" or MODE_SONGS.values().has(current)):
+		_left_at[current] = [player.get_playback_position(), now]
+	var from := 0.0
+	if _left_at.has(name) and now - float(_left_at[name][1]) < RESUME_WITHIN:
+		from = float(_left_at[name][0])
 	current = name
 	if _fade_tween:
 		_fade_tween.kill()
@@ -360,13 +392,21 @@ func play_track(name: String) -> void:
 		_old.play(player.get_playback_position())
 	player.stream = stream
 	player.volume_db = -40.0
-	player.play()
+	player.play(from)
 	_fade_tween = create_tween().set_parallel()
 	_gain = song_gain(str(TRACKS[name]))
 	_fade_tween.tween_property(player, "volume_db", BASE_DB + _gain, FADE_TIME)
 	if _old.playing:
 		_fade_tween.tween_property(_old, "volume_db", -60.0, FADE_TIME)
 		_fade_tween.chain().tween_callback(_old.stop)
+
+
+## (Nov 21) The menu song for a mode ("racing", "basher", "soccar",
+## "battle", "music"; anything else: the main menu's), remembered for the
+## screens the modes share.
+func play_mode(mode: String) -> void:
+	mode_song = str(MODE_SONGS.get(mode, "menu"))
+	play_track(mode_song)
 
 
 ## The level that evens out the song at `path` (dB; 0 if not measured).

@@ -107,7 +107,7 @@ func _ready() -> void:
 	_scroll_to.call_deferred(_selected)
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		music.play_mode("racing")   # (Nov 21: racing's menu song)
 		music.add_menu_sounds(self)
 	# (Nov 18) The difficulty step first; B goes back to the driver select.
 	_open_picker.call_deferred()

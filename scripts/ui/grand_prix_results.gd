@@ -116,7 +116,7 @@ func _ready() -> void:
 	_buttons[0 if StoryRacing.active else 1].grab_focus()
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track("menu")
+		music.play_mode("racing")   # (Nov 21, Rauel: racing's menu song)
 		music.add_menu_sounds(self)
 		if rank <= 3:
 			music.play_sfx("finish")
