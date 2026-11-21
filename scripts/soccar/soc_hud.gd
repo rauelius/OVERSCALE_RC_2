@@ -184,6 +184,7 @@ func _ready() -> void:
 	_hint.offset_right = 640
 	_hint.offset_top = -40
 	_hint.offset_bottom = -12
+	_hint.visible = false   # (Nov 21, Rauel: no tip line at the bottom any more, in every mode)
 
 
 func _draw_dial() -> void:

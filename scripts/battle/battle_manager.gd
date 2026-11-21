@@ -29,6 +29,9 @@ var hud: BattleHUD
 var camera: Camera3D
 const CAM_DISTANCE := 5.6    # (Nov 21, Rauel: closer again; was 5.95, first 7)
 const CAM_HEIGHT := 2.1
+## (Nov 21) The shake when a player's car takes a 25-point hit (metres;
+## smaller hits less, at least half).
+const HIT_SHAKE := 0.22
 var running := false
 var over := false
 var result := ""          # "win" / "lose" / "draw"
@@ -700,6 +703,12 @@ func _on_wrecked(by: Node, source: String, c: RCCar) -> void:
 
 ## A hit landed: the attacker's face reacts (their HUD, if they're a player).
 func _on_damaged(amount: float, by: Node, c: RCCar) -> void:
+	# (Nov 21, Rauel) A player's screen shakes a bit when their car takes
+	# damage, more for a bigger hit.
+	if not over and c.is_in_group("human_cars") and amount > 0.0:
+		var cam := _camera_of(c)
+		if cam and cam.has_method("shake"):
+			cam.call("shake", clampf(HIT_SHAKE * (0.5 + amount / 25.0), HIT_SHAKE * 0.5, HIT_SHAKE * 1.6))
 	if over or by == null or by == c or not (by is RCCar):
 		return
 	var h := _hud_of(by as RCCar)
@@ -708,6 +717,16 @@ func _on_damaged(amount: float, by: Node, c: RCCar) -> void:
 
 
 ## The match is over: every player's face shows the win or the loss.
+## The camera following `c` (one player: `camera`; split screen: its own).
+func _camera_of(c: RCCar) -> Camera3D:
+	if camera and is_instance_valid(camera) and camera.get("target") == c:
+		return camera
+	for cam in RCRig.cameras:
+		if is_instance_valid(cam) and cam.get("target") == c:
+			return cam
+	return null
+
+
 func _faces_result(won_by: Callable) -> void:
 	for c in cars:
 		if not c.is_in_group("human_cars"):

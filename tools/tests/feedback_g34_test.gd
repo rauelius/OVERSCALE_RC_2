@@ -81,7 +81,7 @@ func _battle_checks() -> void:
 	ar.heal(25)
 	ar.health = 10
 	ai._think()
-	_ok(ai.mode == "hunt" and ai._health_seek_cooldown == 18, "healing starts an 18-second break from late-match health hunting")
+	_ok(ai.mode == "hunt" and ai._health_seek_cooldown == BattleAI.HEALTH_BREAK_LATE, "healing starts a %d-second break from late-match health hunting (Nov 21: was 18)" % BattleAI.HEALTH_BREAK_LATE)
 	ai._health_seek_cooldown = 0
 	pack.global_position.x = 200
 	ai._think()

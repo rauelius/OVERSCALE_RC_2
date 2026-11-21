@@ -62,6 +62,9 @@ extends Node
 @export var giant_snake_hop_every := 4.0
 @export var giant_snake_hop_eggs := 3
 
+## (Nov 21, Rauel) Each air trick adds this much to the boost meter (of 100;
+## the next in the same jump 2 more each, as before).
+const TRICK_BOOST := 15.75
 ## The AI racers: name, car (index into Garage.CARS), paint, route plan,
 ## skill (throttle, 1 = flat out) and preferred lane.
 const BOTS := [
@@ -200,6 +203,9 @@ func _ready() -> void:
 		_place_combs()   # (Nov 17; Nov 19: online too, the same rows everywhere)
 	for r in racers:
 		(r.car as RCCar).air_tricks = true   # (Nov 17: Y in the air does tricks)
+		(r.car as RCCar).air_trick_boost = TRICK_BOOST   # (Nov 21, Rauel: was 8)
+	for h in humans:
+		(h.car as RCCar).kill_rescue = true   # (Nov 21: the drone, not a sudden put-back)
 	for h in humans:
 		# (Nov 18, Rauel) The crowd cheers a player landing after tricks
 		# (the big cheer for 3 or more).
@@ -2031,6 +2037,8 @@ const OFF_TRACK_GROUND := 0.5
 const OFF_TRACK_FALLING := 0.2
 const OFF_TRACK_AIR := 3.5
 const OFF_TRACK_FELL := 0.4
+## (Nov 21) Falling this close above the kill height: fetched at once.
+const KILL_WARN := 4.0
 ## How far past a road's edge counts as off it.
 const OFF_TRACK_MARGIN := 4.0
 ## This far below the nearest road and still going down: falling away.
@@ -2083,7 +2091,15 @@ func _check_off_track(h: Dictionary, delta: float) -> void:
 		(h.hud as RaceHUD).set_off_track(-1.0)
 		return
 	var limit := 0.0   # (0: on the track)
-	if h.off_far:
+	# (Nov 21) Falling and close to the kill height (only a few metres under
+	# the road on some tracks): the drone now, before the car drops past it.
+	if not on_floor and c.velocity.y < 0.0 and c.global_position.y < c.kill_height + KILL_WARN:
+		if _drops == null:
+			_drops = RescueDrone.drop_resets(get_parent())
+		if not RescueDrone.over_drop(_drops, c.global_position):
+			h.off_time = 1.0
+			limit = OFF_TRACK_FALLING
+	if limit == 0.0 and h.off_far:
 		if on_floor:
 			limit = OFF_TRACK_GROUND
 		elif float(h.get("off_dy", 0.0)) < -OFF_TRACK_BELOW and c.velocity.y < 0.0:

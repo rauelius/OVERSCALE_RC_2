@@ -40,6 +40,7 @@ var _drivers: Array = []
 var _layer: CanvasLayer
 var _ui: Control
 var _tx: Panel
+const TX_RECT := Rect2(786, 200, 790, 196)
 var _tx_title: Label
 var _tx_text: Label
 var _tx_face: TextureRect      # Shen's face beside his line (ShenFaces)
@@ -347,8 +348,10 @@ func _build_ui() -> void:
 	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_ui)
-	# Shen's transmissions: a panel low in the middle.
-	_tx = PRUI.panel(_ui, Rect2(372, 560, 790, 196), Color(0.05, 0.03, 0.06, 0.9), Color(0.75, 0.35, 1.0, 0.7), PRUI.SKEW)
+	# Shen's transmissions: a panel at the upper right (Nov 21, Rauel: low in
+	# the middle the HUD's labels ran over it), under the boss bar and the
+	# secret / unlock line.
+	_tx = PRUI.panel(_ui, TX_RECT, Color(0.05, 0.03, 0.06, 0.9), Color(0.75, 0.35, 1.0, 0.7), PRUI.SKEW)
 	_tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# (Shen's face, left, when it's him talking: ShenFaces picks it per line.)
 	_tx_face_frame = Panel.new()

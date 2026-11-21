@@ -40,7 +40,7 @@ var _portrait_look := 0
 
 
 func _ready() -> void:
-	$ControlsLabel.visible = show_controls and not (_P() != null and _P().multi())
+	$ControlsLabel.visible = false   # (Nov 21, Rauel: no tip line at the bottom any more, in every mode)
 	# Speed lines when boosting (under everything else on the HUD).
 	_lines = ColorRect.new()
 	_lines.name = "SpeedLines"

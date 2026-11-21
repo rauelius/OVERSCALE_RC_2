@@ -158,8 +158,12 @@ const STATIC_FADE := 0.3          ## a part charge drains this fast a second off
 ## Powersliding on top keeps the old rule (full boost, circling), and once
 ## you do, the whole meter drains when you stop (Rauel, Q17: "fill it or
 ## lose it"). An A dodge, the ball, a car or a wall cancels a trick (no
-## penalty). No tricks while tackled or carrying the ball. No boost.
+## penalty). No tricks while tackled or carrying the ball. (Nov 21) Each
+## landed trick also adds TRICK_BOOST to the boost meter.
 const TRICK_FILL := 0.20
+## (Nov 21, Rauel) Each trick landed on the wheels also adds this much boost
+## (of 100).
+const TRICK_BOOST := 15.75
 const TRICK_CHAIN := 0.05
 var trick_pending := 0.0             ## this jump's finished tricks, not banked yet
 var tricks_banked := 0               ## (for the tests) tricks that reached the meter
@@ -978,6 +982,7 @@ func _bank_tricks() -> void:
 	if trick_pending <= 0.0:
 		return
 	tricks_banked += _pending_count
+	car._set_boost(minf(car.boost + TRICK_BOOST * _pending_count, 100.0))
 	if car._fx:
 		car._fx.trick_landing_flash(_pending_count)
 	trick_landed.emit(_pending_count)

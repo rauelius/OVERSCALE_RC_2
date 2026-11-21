@@ -25,6 +25,15 @@ var _lethal: Array[Node] = []
 var _via := Vector3.INF
 var _think_t := 0.0
 var _health_seek_cooldown := 0.0
+## (Nov 21) When the AI goes for health: under this much (late: 2 or fewer
+## enemies left), a pack this near (m), and not again for this long after
+## one (s). Was 40 / 18, 110 / 35 m, 8 / 18 s.
+const HEALTH_LOW := 25.0
+const HEALTH_LATE := 15.0
+const HEALTH_REACH := 60.0
+const HEALTH_REACH_LATE := 30.0
+const HEALTH_BREAK := 20.0
+const HEALTH_BREAK_LATE := 30.0
 var _stuck_t := 0.0
 var _reverse_t := 0.0
 var _reverse_steer := 0.0
@@ -251,14 +260,20 @@ func _think() -> void:
 			empty = false
 	var want := ""
 	var late := _enemy_count() <= 2
-	if rig.health < (18.0 if late else 40.0) and _health_seek_cooldown <= 0.0:
+	# (Nov 21, Rauel: "the enemy goes for the health way too often, it's
+	# making battles take forever") Only when badly hurt (was under 40, late
+	# under 18), not with a weaker enemy right there to finish, nearer (was
+	# 110 m, late 35) and less often (HEALTH_BREAK).
+	var finishing: bool = target != null and pos.distance_to(target.global_position) < 25.0 \
+			and target.get("battle") != null and float(target.battle.health) < rig.health
+	if rig.health < (HEALTH_LATE if late else HEALTH_LOW) and _health_seek_cooldown <= 0.0 and not finishing:
 		want = "health"
 	elif empty and (target == null or pos.distance_to(target.global_position) > 30.0):
 		want = "weapon"
 	elif rig.special < 70.0 and target == null:
 		want = "special"
 	if want != "":
-		var pk := _nearest_pickup(want, (35.0 if late else 110.0) if want == "health" else 70.0)
+		var pk := _nearest_pickup(want, (HEALTH_REACH_LATE if late else HEALTH_REACH) if want == "health" else 70.0)
 		if pk:
 			mode = want
 			goal = pk.global_position
@@ -316,7 +331,7 @@ func _enemies_near(p: Vector3, r: float) -> int:
 
 
 func health_picked_up() -> void:
-	_health_seek_cooldown = 18.0 if _enemy_count() <= 2 else 8.0
+	_health_seek_cooldown = HEALTH_BREAK_LATE if _enemy_count() <= 2 else HEALTH_BREAK
 	_think_t = 0.0
 
 

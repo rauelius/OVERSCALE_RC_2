@@ -182,6 +182,7 @@ func _ready() -> void:
 	face.visible = false
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_hint.visible = false   # (Nov 21, Rauel: no tip line at the bottom any more, in every mode)
 
 
 func set_clock(seconds: float) -> void:

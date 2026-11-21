@@ -235,6 +235,11 @@ var engine_voice := ""
 @export var air_flip_guard := 3.5
 ## If the car falls below this height, it respawns.
 @export var kill_height := -40.0
+## (Nov 21, Rauel: "on a few tracks the player just appears back on the
+## track instead of being rescued by the drone") Racing turns this on for
+## the players: falling past kill_height calls the rescue drone (it stops
+## the car where it is and flies it back) instead of putting it back at once.
+var kill_rescue := false
 ## Speed the car is given when it respawns (0 = start from a standstill).
 @export var respawn_speed := 0.0
 
@@ -912,6 +917,10 @@ func _physics_process(delta: float) -> void:
 	_update_weapons(delta)
 
 	if global_position.y < kill_height:
+		if kill_rescue and not bot:
+			var rd := load("res://scripts/rescue_drone.gd") as GDScript
+			if bool(rd.call("busy", self)) or rd.call("rescue", self) != null:
+				return
 		respawn()
 		return
 

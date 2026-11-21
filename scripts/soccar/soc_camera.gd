@@ -23,6 +23,11 @@ var _last_back := Vector3.BACK
 var _last_car_pos := Vector3.ZERO
 ## The sonic boom's kick (1 at the boom, easing to 0): the view punches
 ## wider and the camera's knocked back a little.
+## (Nov 21) Carrying the ball: the shake (metres, at full speed) and the
+## extra field of view (degrees).
+const CARRY_SHAKE := 0.035
+const CARRY_FOV := 6.0
+var _carry_k := 0.0
 var _kick := 0.0
 ## The victory roll: follow the car, not the (dead) ball.
 var celebrate := false
@@ -91,6 +96,11 @@ func _physics_process(delta: float) -> void:
 	_pos = _clip_camera(_pos, cp)
 	_look = _look.lerp(look, 1.0 - exp(-10.0 * delta))
 	var ss := 2.0 if rig and rig.is_supersonic() else 0.0
+	# (Nov 21, Rauel) Carrying the ball in the static grip: a subtler shake
+	# than the kickoff's, and the fish-eye comes in a little.
+	var carrying: bool = ball != null and is_instance_valid(ball) and ball.get("carrier") == car and not celebrate
+	_carry_k = move_toward(_carry_k, 1.0 if carrying else 0.0, delta * (2.5 if carrying else 1.5))
+	ss += CARRY_FOV * _carry_k
 	fov = lerpf(fov, 74.0 + speed_f * 10.0 + ss, 1.0 - exp(-3.0 * delta))
 	if kick > 0.0:
 		fov = maxf(fov, 74.0 + speed_f * 10.0 + ss + kick * 8.0)
@@ -104,6 +114,10 @@ func _physics_process(delta: float) -> void:
 		var lfx: LaunchFx = car.launch_fx if car.launch_fx and is_instance_valid(car.launch_fx) else null
 		if lfx:
 			at += global_basis.y * lfx.cam_shake + global_basis.z * lfx.cam_kick
+		if _carry_k > 0.0:
+			var t := Time.get_ticks_msec() / 1000.0
+			var amp := CARRY_SHAKE * _carry_k * (0.4 + 0.6 * speed_f)
+			at += (global_basis.x * (sin(t * 31.0) + 0.5 * sin(t * 53.0)) + global_basis.y * (sin(t * 37.0 + 1.3) + 0.5 * sin(t * 61.0))) * amp
 		look_at_from_position(at, _look, _up)
 		if lfx and lfx.cam_tilt != 0.0:
 			rotate_object_local(Vector3.FORWARD, lfx.cam_tilt)   # (Nov 21: the rev-up tilt)

@@ -41,6 +41,11 @@ extends Node3D
 ## out, so grass and verges inside the fence are in.)
 @export var bounds_polygon := PackedVector2Array()
 
+## (Nov 21) A landing worth this much gets a victory line, not a taunt.
+const BIG_TRICK_LINE := 2000
+## (Nov 21) The chase camera, much closer (racing's: 7 / 2.6).
+const CAM_DISTANCE := 4.6
+const CAM_HEIGHT := 1.9
 const SAVE := "user://basher_park.json"
 const RescueDrone := preload("res://scripts/rescue_drone.gd")
 const BOUNDS_MARGIN := 20.0
@@ -79,6 +84,15 @@ var _crumbs: Array[Transform3D] = []   # the last few spots on the ground in the
 var _crumb_t := 0.0
 var _out_floor := 0.0
 var _out_air := 0.0
+## (Nov 21, Rauel: "I've landed outside the play area with no way of getting
+## back in") On the ground past the fence line (the EDGE_GRACE strip just
+## outside it counts as in, so a car hugging the fence isn't fetched) for
+## FENCE_STUCK seconds: fetched too. And BACK held RESET_HOLD seconds always
+## calls the drone (a tap still just rights the car where it is).
+const FENCE_STUCK := 2.5
+const RESET_HOLD := 1.0
+var _past_fence := 0.0
+var _reset_held := 0.0
 var _drops: Array = []   # DropReset areas (East Haven's water): falls there are theirs
 ## The run kind: "" Free Play, "career", "competition" (BasherCareer).
 var mode := ""
@@ -261,6 +275,10 @@ func _spawn_car() -> void:
 	camera.name = "ChaseCamera"
 	camera.set_script(load("res://scripts/chase_camera.gd"))
 	camera.set("target", car)
+	# (Nov 21, Rauel: "the car looks tiny compared to the other modes") Much
+	# closer than racing's 7 / 2.6 (BattlesVille: 5.6 / 2.1).
+	camera.set("distance", CAM_DISTANCE)
+	camera.set("height", CAM_HEIGHT)
 	camera.far = 2500.0
 	get_parent().add_child(camera)
 	camera.make_current()
@@ -356,6 +374,13 @@ func _physics_process(delta: float) -> void:
 	# or at the start if it's fallen out of the level.
 	if Input.is_action_just_pressed(car.input_prefix + "reset") and not RescueDrone.busy(car):
 		_reset_car()
+	if Input.is_action_pressed(car.input_prefix + "reset") and not RescueDrone.busy(car):
+		_reset_held += delta
+		if _reset_held >= RESET_HOLD:
+			_reset_held = 0.0
+			_fetch_back()
+	else:
+		_reset_held = 0.0
 	_watch_bounds(delta)
 	_late_start()
 	time_left -= delta
@@ -464,8 +489,17 @@ func _watch_bounds(delta: float) -> void:
 	if in_bounds(p):
 		_out_floor = 0.0
 		_out_air = 0.0
+		# Past the fence line itself, on the ground: stuck behind it?
+		if grounded and inset(p) < EDGE_GRACE:
+			_past_fence += delta
+			if _past_fence >= FENCE_STUCK:
+				_past_fence = 0.0
+				_fetch_back()
+				return
+		else:
+			_past_fence = 0.0
 		_crumb_t -= delta
-		if grounded and _crumb_t <= 0.0 and car.since_respawn() > 0.5 and car.global_basis.y.y > 0.85:
+		if grounded and _crumb_t <= 0.0 and car.since_respawn() > 0.5 and car.global_basis.y.y > 0.85 and inset(p) >= EDGE_GRACE:
 			_crumb_t = 0.25
 			_drop_crumb(p)
 		return
@@ -484,10 +518,19 @@ func _watch_bounds(delta: float) -> void:
 	if _out_floor >= OUT_FLOOR or _out_air >= OUT_AIR or falling:
 		_out_floor = 0.0
 		_out_air = 0.0
-		var xf := _safe_spot()
-		# (Hang-Out's split screen: no full-screen fade, it'd black out everyone.)
-		if RescueDrone.rescue(car, {"fade": not (hang_out and seat_count() > 1), "to": xf}) != null:
-			hud.message("OUT OF BOUNDS", "", Color(1.0, 0.85, 0.3), 1.4)
+		_fetch_back()
+
+
+## The drone takes the car back to the latest safe spot in the park.
+func _fetch_back() -> void:
+	if RescueDrone.busy(car):
+		return
+	_out_floor = 0.0
+	_out_air = 0.0
+	var xf := _safe_spot()
+	# (Hang-Out's split screen: no full-screen fade, it'd black out everyone.)
+	if RescueDrone.rescue(car, {"fade": not (hang_out and seat_count() > 1), "to": xf}) != null:
+		hud.message("OUT OF BOUNDS", "", Color(1.0, 0.85, 0.3), 1.4)
 
 
 func _drop_crumb(p: Vector3) -> void:
@@ -557,6 +600,11 @@ func _on_banked(points: int, base: int, mult: int, _names: Array) -> void:
 	if not running:
 		return
 	hud.face_pose()   # (Nov 21, Rauel: a trick pose in the portrait)
+	# (Nov 21, Rauel: "they really should say something good when they get a
+	# trick done well") A taunt, a victory line for a big one (DriverVoice:
+	# one voice, a line every 3 s at most).
+	if car and car.driver_id != "":
+		DriverVoice.say(car.driver_id, "win" if points >= BIG_TRICK_LINE else "overtake")
 	if hang_out:
 		score += points
 		hud.set_score(score, 0)

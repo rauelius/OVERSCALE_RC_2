@@ -1017,10 +1017,11 @@ func _goal(team: int, points := 1) -> void:
 ## and sound (LaunchFx). Bots charge by skill.
 const LAUNCH_CHARGED := 0.5       ## of top speed (Racing's: 0.85)
 const LAUNCH_PERFECT := 0.3       ## (Racing's: 0.6)
-## (Nov 21) The rev-up shake: BattlesVille's (2.0 / 8.0 / 2.0), toned down a little.
-const REV_SHAKE := 1.8
-const REV_CAM_SHAKE := 7.0
-const REV_TILT := 1.7
+## (Nov 21) The rev-up shake: BattlesVille's (2.0 / 8.0 / 2.0), toned down
+## (Rauel, Nov 21: 1.8 / 7.0 / 1.7 was "a bit much").
+const REV_SHAKE := 1.4
+const REV_CAM_SHAKE := 5.0
+const REV_TILT := 1.2
 var _gas_t := {}                  ## a player's car: countdown time gas was first pressed
 var _bot_start := {}              ## a bot's car: [role, charge_at, charge_max]
 var _start_done := {}

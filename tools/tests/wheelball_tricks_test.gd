@@ -62,6 +62,7 @@ func _run() -> void:
 			enemy = c
 	await _launch_checks()
 	await _fireworks_check()
+	await _carry_cam_check()
 	_bot_share_check()
 	_quiet_enemy()
 	await _button_checks()
@@ -114,6 +115,31 @@ func _launch_of(c: RCCar) -> String:
 	return ""
 
 
+## (Nov 21) Carrying the ball: the camera shakes a little and widens.
+func _carry_cam_check() -> void:
+	var cam: SocCamera = null
+	for c in mgr.cameras:
+		if c.car == car:
+			cam = c
+	if cam == null:
+		_ok(false, "the player's camera")
+		return
+	var f0 := cam.fov
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 1500:
+		rig.carrying = true
+		ball.carrier = car
+		ball.global_position = car.global_transform * SocBall.CARRY
+		await process_frame
+	_ok(cam._carry_k > 0.9 and cam.fov > f0 + 3.0, "carrying: the fish-eye comes in (%.0f -> %.0f) and the shake is on (%.2f)" % [f0, cam.fov, cam._carry_k])
+	rig.carrying = false
+	ball.release(false)
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 1500:
+		await process_frame
+	_ok(cam._carry_k < 0.01, "...and it eases off when the ball's gone")
+
+
 ## (Nov 21) The goal fireworks play on the HUD (they go with the match) and
 ## fade out with the picture, not 26.8 s on the Music autoload.
 func _fireworks_check() -> void:
@@ -140,7 +166,7 @@ func _launch_checks() -> void:
 	# (Nov 21) BattlesVille's rev-up shake, a little softer.
 	var lfx: LaunchFx = car.launch_fx
 	_ok(lfx != null and lfx.cam_k == SocManager.REV_CAM_SHAKE and lfx.tilt_deg == SocManager.REV_TILT and lfx.intensity == SocManager.REV_SHAKE, "the rev-up shakes and tilts")
-	_ok(SocManager.REV_CAM_SHAKE < BattleManager.REV_CAM_SHAKE and SocManager.REV_CAM_SHAKE >= BattleManager.REV_CAM_SHAKE * 0.8, "a little softer than BattlesVille's")
+	_ok(SocManager.REV_CAM_SHAKE < BattleManager.REV_CAM_SHAKE , "softer than BattlesVille's")
 	await _until_play()
 	await _frames(2)
 	_ok(_launch_of(car) == "charged", "held to GO: a charged launch (%s)" % _launch_of(car))
@@ -315,13 +341,14 @@ func _trick_checks() -> void:
 	car.controls_enabled = true
 	await _fresh()
 	# One trick.
+	car._set_boost(10.0)
 	var b0 := car.boost
 	await _hop(14.0)
 	await _tap_y()
 	_ok(car.air_trick != "", "Y in the air starts a trick (%s)" % car.air_trick)
 	await _land()
 	_ok(rig.tricks_banked == 1 and absf(rig.static_charge - 0.20) < 0.01, "a finished trick fills 20%% on landing (%d, %.2f)" % [rig.tricks_banked, rig.static_charge])
-	_ok(car.boost <= b0 + 0.5, "...and gives no boost (%.0f -> %.0f)" % [b0, car.boost])
+	_ok(absf(car.boost - (b0 + SocRig.TRICK_BOOST)) < 1.0, "...and %.2f boost on landing (Nov 21: %.1f -> %.1f)" % [SocRig.TRICK_BOOST, b0, car.boost])
 	await _secs(3.0)
 	_ok(absf(rig.static_charge - 0.20) < 0.01, "...and stays there (no drain, 3 s later: %.2f)" % rig.static_charge)
 	# A chain of two in one jump: +20% then +25%.

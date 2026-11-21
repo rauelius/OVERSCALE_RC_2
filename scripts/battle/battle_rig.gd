@@ -76,6 +76,23 @@ const COOL_OVERHEATED := 0.32
 ## it back at one of these.
 var _safe: Array = []
 var _safe_t := 0.0
+## (Nov 21, Rauel: "I've landed outside the play area with no way of getting
+## back in") The arena is where its nav points, spawns and pickups are: a
+## spot on the ground within AREA_NEAR of one is surely in it (only those
+## are kept as safe spots); on the ground farther than AREA_FAR from all of
+## them for AREA_OUT seconds, the car is put back at the latest safe spot
+## (no damage: it was thrown there). And the reset button held RESET_HOLD
+## seconds always puts it back (a tap still just rights it where it is).
+## (AI matches, Nov 21: the cars got at most 14-36 m from one; Powder Ridge 36.)
+const AREA_NEAR := 12.0
+const AREA_FAR := 48.0
+const AREA_OUT := 1.0
+const RESET_HOLD := 1.0
+var _area_out := 0.0
+var _reset_held := 0.0
+static var _area_pts: PackedVector3Array = PackedVector3Array()
+static var _area_at := -100.0
+static var _area_of := 0   # (the BattleManager they're from: a new arena reads afresh)
 signal fell_off
 var invulnerable := true        # (the countdown: no damage)
 var _gun_t := 0.0
@@ -201,9 +218,26 @@ func _physics_process(delta: float) -> void:
 	_safe_t -= delta
 	if _safe_t <= 0.0 and car.is_on_floor() and car.controls_enabled and not _near_lethal(car.global_position, 4.0):
 		_safe_t = 0.25
-		_safe.append([Time.get_ticks_msec() / 1000.0, car.global_transform])
-		if _safe.size() > 14:
-			_safe.pop_front()
+		var near := area_distance(car.global_position)
+		if near <= AREA_NEAR:
+			_safe.append([Time.get_ticks_msec() / 1000.0, car.global_transform])
+			if _safe.size() > 14:
+				_safe.pop_front()
+		# Thrown out of the arena: back in.
+		_area_out = _area_out + 0.25 if near > AREA_FAR else 0.0
+		if _area_out >= AREA_OUT:
+			_area_out = 0.0
+			put_back()
+			return
+	if not car.bot and car.controls_enabled:
+		if Input.is_action_pressed(car.input_prefix + "reset"):
+			_reset_held += delta
+			if _reset_held >= RESET_HOLD:
+				_reset_held = 0.0
+				put_back()
+				return
+		else:
+			_reset_held = 0.0
 	if not car.controls_enabled:
 		return
 	# Turbo refills after a moment off it.
@@ -555,8 +589,17 @@ func fell() -> void:
 			return
 		health -= 10.0
 		damaged.emit(10.0, null)
+	put_back()
+
+
+## (Nov 21) Back at the latest safe spot in the arena (a fall, thrown out of
+## it, or the reset button held), no damage here.
+func put_back() -> void:
+	if wrecked or car.net_puppet:
+		return
 	if stun_kind != "":
 		_end_stun()   # (back on solid ground, free)
+	_area_out = 0.0
 	var now := Time.get_ticks_msec() / 1000.0
 	var xf := Transform3D()
 	var found := false
@@ -592,6 +635,32 @@ func _near_lethal(p: Vector3, margin: float) -> bool:
 		if absf(l.x) < ex.x + margin and absf(l.y) < ex.y + margin and absf(l.z) < ex.z + margin:
 			return true
 	return false
+
+
+## (Nov 21) How far (across the ground) `p` is from the arena: its nearest
+## nav point, spawn or pickup. The list is read again every 2 s (a
+## Connecticut Tour level can open a new way through).
+func area_distance(p: Vector3) -> float:
+	var now := Time.get_ticks_msec() / 1000.0
+	var bm := get_tree().get_first_node_in_group("battle_manager")
+	var of := bm.get_instance_id() if bm else 0
+	if now - _area_at > 2.0 or _area_pts.is_empty() or of != _area_of:
+		_area_at = now
+		_area_of = of
+		_area_pts = PackedVector3Array()
+		var tree := get_tree()
+		for g in ["battle_nav", "battle_spawn"]:
+			for n in tree.get_nodes_in_group(g):
+				_area_pts.append((n as Node3D).global_position)
+		for holder in tree.get_nodes_in_group("battle_pickups"):
+			for n in (holder as Node).find_children("*", "Node3D", false, false):
+				_area_pts.append((n as Node3D).global_position)
+	if _area_pts.is_empty():
+		return 0.0
+	var best := INF
+	for q in _area_pts:
+		best = minf(best, Vector2(p.x - q.x, p.z - q.z).length_squared())
+	return sqrt(best)
 
 
 ## The reset button in this mode: no respawn, just back on its wheels

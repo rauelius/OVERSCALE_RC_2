@@ -252,6 +252,7 @@ func _ready() -> void:
 	_hint.offset_right = 760
 	_hint.offset_top = -34
 	_hint.offset_bottom = -8
+	_hint.visible = false   # (Nov 21, Rauel: no tip line at the bottom any more, in every mode)
 	if role == "shared":
 		_meters.visible = false
 		_flash.visible = false
