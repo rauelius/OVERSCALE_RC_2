@@ -98,6 +98,11 @@ func _ready() -> void:
 	add_child(shade)
 
 	PRUI.logo(self, Vector2(40, 16), 1.0)
+	# (Nov 21, Rauel) Attract mode: 30 s with no input, the replays (PC).
+	if AttractMode.wanted():
+		var am := AttractMode.new()
+		am.name = "AttractMode"
+		add_child(am)
 	_col = VBoxContainer.new()
 	_col.position = Vector2(30, 222)
 	_col.add_theme_constant_override("separation", 2)
