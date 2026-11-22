@@ -15,3 +15,4 @@ Cause: placing the boss (and any put-back) runs RCCar.respawn(), whose squish(0.
 - Test: every story's opening, levels (full between lines, 8 dB under a voice, 0.4 s hold) and the fade into the race.
 - Then: measure the gameplay music against the game's sounds (Rauel: music should be dominant during gameplay) and come back with facts and questions.
 - One build with both fixes after the Eliza still: Windows and Linux EA.
+- Rauel, Nov 22: gameplay music is fine as it is; don't touch it.
