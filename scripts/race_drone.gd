@@ -50,6 +50,38 @@ const ART := "res://assets/ui/race_drone/grey_%s.png"
 ## (Nov 20) Extra height: Basher Park flies Grey higher so his tablet sits
 ## above the park's big messages (they share the top middle of the screen).
 var lift := 0.0
+## (Nov 22, Rauel: design/nov22-grey-drone-basher.md) Basher Park flies Grey
+## much farther out in front of the view, so the whole drone and tablet are
+## on screen with the close Basher camera (he was cut off at the top). Set
+## right after the drone is made: `d.basher = true`.
+var basher := false:
+	set(v):
+		basher = v
+		if v and is_inside_tree():
+			_far = FAR_AHEAD
+			_far_t = FAR_AHEAD
+			_from = _spot() + Vector3.UP * 9.0 + _fwd() * 6.0
+			global_position = _from
+			reset_physics_interpolation()
+## In front of the camera's view (Q1/Q4/Q8): 14 m ahead of the car, 8.5 m
+## up. Closer (never under 9 m, Q24) when a wall is in the way (Q10), and
+## lower with it so he keeps the same spot on screen (Q25); lower still
+## under a ceiling (Q9). Glides between spots (Q23).
+const FAR_AHEAD := 14.0
+const FAR_MIN := 9.0
+const FAR_UP := 8.5
+const FAR_SIDE := 4.0     # the big-combo watch, off to the right (Q5)
+const FAR_CAM_D := 4.6    # Basher's chase camera (StuntManager.CAM_DISTANCE)
+const FAR_CAM_H := 1.9    # (StuntManager.CAM_HEIGHT)
+const FAR_TABLET := 2.7   # the tablet's bottom, below the drone
+const FAR_ROTORS := 0.6
+var _far := FAR_AHEAD     # glides toward _far_t
+var _far_t := FAR_AHEAD
+var _drop := 0.0          # under a ceiling: how much lower (glides too)
+var _drop_t := 0.0
+var _far_check := 0.0
+var _far_first := true
+var _cam: Camera3D = null
 var _frame_mat: StandardMaterial3D
 var _screen_w := 4.5
 var _screen_h := 3.0
@@ -225,12 +257,106 @@ func _fwd() -> Vector3:
 		var lf := _line_fwd
 		lf.y = 0.0
 		return lf.normalized()
+	if basher:   # (Nov 22, Q8) the camera's view: steady while the car spins
+		var cam := _view_cam()
+		if cam:
+			var cf := -cam.global_basis.z
+			cf.y = 0.0
+			if cf.length() > 0.01:
+				return cf.normalized()
 	var f := -car.global_basis.z
 	f.y = 0.0
 	return f.normalized() if f.length() > 0.01 else Vector3.FORWARD
 
 
+## (Nov 22) This player's chase camera (the one following our car).
+func _shared_line() -> bool:
+	return _shared and _line != Vector3.INF
+
+
+func _view_cam() -> Camera3D:
+	if _cam and is_instance_valid(_cam):
+		return _cam
+	_cam = null
+	for c in get_tree().root.find_children("*", "Camera3D", true, false):
+		if c.get("target") == car:
+			_cam = c as Camera3D
+			break
+	return _cam
+
+
+## (Nov 22) Basher: the height that keeps Grey at the same spot on screen
+## at `ahead` metres out (the line from the camera through the 14 m spot).
+static func _far_height(ahead: float) -> float:
+	return FAR_CAM_H + (ahead + FAR_CAM_D) * (FAR_UP - FAR_CAM_H) / (FAR_AHEAD + FAR_CAM_D)
+
+
+func _far_spot(ahead: float, drop: float) -> Vector3:
+	var f := _fwd()
+	var p := car.global_position + f * ahead + Vector3.UP * (_far_height(ahead) - drop)
+	if _mode == "watch":
+		# (Same height as the others: +1 m, as in races, put his rotors off
+		# the top of the screen.)
+		p += f.cross(Vector3.UP).normalized() * FAR_SIDE
+	elif _mode == "cheer":   # (Q6: drops a little to cheer)
+		p += Vector3.DOWN * 0.5
+	return p
+
+
+## (Nov 22, Q9/Q10/Q24/Q26) Finds where Grey can be seen: the farthest
+## distance from 14 m down to 9 m where nothing stands between the camera
+## and him, after first dropping him under any ceiling there. Ten times a
+## second; the spot glides to the answer.
+func _far_find() -> void:
+	var cam := _view_cam()
+	var space := get_world_3d().direct_space_state
+	var ex: Array[RID] = []
+	for c in get_tree().get_nodes_in_group("cars"):
+		if c is CollisionObject3D:
+			ex.append((c as CollisionObject3D).get_rid())
+	var best_a := FAR_MIN
+	var best_d := 0.0
+	var found := false
+	for k in 5:
+		var a := lerpf(FAR_AHEAD, FAR_MIN, float(k) / 4.0)
+		var p := _far_spot(a, 0.0)
+		# A ceiling over the spot: drop under it (rotors clear by a little).
+		var drop := 0.0
+		var low := car.global_position + _fwd() * a + Vector3.UP * 0.6
+		var q := PhysicsRayQueryParameters3D.create(low, p + Vector3.UP * FAR_ROTORS)
+		q.exclude = ex
+		var hit := space.intersect_ray(q)
+		if not hit.is_empty():
+			drop = maxf(0.0, p.y + FAR_ROTORS + 0.3 - float((hit.position as Vector3).y))
+		if k == 0 or not found:
+			best_a = a
+			best_d = drop
+		if cam == null:
+			found = true
+			break
+		# Clear from the camera to the drone and to the tablet's bottom?
+		var top := p + Vector3.DOWN * drop
+		var clear := true
+		for t in [top, top + Vector3.DOWN * FAR_TABLET]:
+			var r := PhysicsRayQueryParameters3D.create(cam.global_position, t)
+			r.exclude = ex
+			if not space.intersect_ray(r).is_empty():
+				clear = false
+				break
+		if clear:
+			best_a = a
+			best_d = drop
+			found = true
+			break
+	if not found:   # (Q26) blocked even at 9 m: stay there, hidden a moment
+		best_a = FAR_MIN
+	_far_t = best_a
+	_drop_t = best_d
+
+
 func _spot() -> Vector3:
+	if basher and not _shared_line():
+		return _far_spot(_far, _drop)
 	if _shared and _line != Vector3.INF:
 		# (Nov 18) A little back toward the grid, in front of the start sign.
 		return _line + Vector3.UP * LINE_UP - _fwd() * LINE_BACK
@@ -254,6 +380,18 @@ func _process(delta: float) -> void:
 		_flash -= delta
 	var glow := 1.0 + 2.5 * maxf(_flash, 0.0) * 4.0
 	_screen_mat.emission_energy_multiplier = glow
+	if basher:
+		_far_check -= delta
+		if _far_check <= 0.0:
+			_far_check = 0.1
+			_far_find()
+			if _far_first:   # (first look: start there, no glide)
+				_far_first = false
+				_far = _far_t
+				_drop = _drop_t
+		var g := 1.0 - exp(-4.0 * delta)
+		_far = lerpf(_far, _far_t, g)
+		_drop = lerpf(_drop, _drop_t, g)
 	var spot := _spot()
 	match _phase:
 		0:   # arriving

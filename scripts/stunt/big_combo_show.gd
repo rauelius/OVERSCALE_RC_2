@@ -76,6 +76,7 @@ func _arm() -> void:
 	if d == null or d._mode != "final":
 		d = RaceDrone.show_watch(car, StuntHUD._commas(_total))
 		d.lift = StuntManager.DRONE_LIFT
+		d.basher = true   # (Nov 22: farther out, in view)
 	_hum.pitch_scale = 1.0
 	_hum.play()
 

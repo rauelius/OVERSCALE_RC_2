@@ -326,6 +326,7 @@ func _spawn_car() -> void:
 		StuntCombs.place(get_parent())   # (Nov 20: honeycombs, once per park)
 		_count_drone = RaceDrone.start_countdown(car)
 		_count_drone.lift = DRONE_LIFT
+		_count_drone.basher = true   # (Nov 22: farther out, in view)
 	if hang_out:
 		hud.message(level_name.to_upper(), "HANG-OUT  ·  %s  ·  top score wins" % _duration(run_seconds), PRUI.AMBER, 2.4)
 		if hang:
@@ -1272,6 +1273,7 @@ func _final_ten() -> void:
 	if not is_instance_valid(_final_drone):
 		_final_drone = RaceDrone.show_final(car, n)
 		_final_drone.lift = DRONE_LIFT
+		_final_drone.basher = true
 	else:
 		_final_drone.set_final(n)
 	_play("countdown", -10.0)
