@@ -411,4 +411,4 @@ func _to_menu() -> void:
 	if OS.has_environment("INTRO_STAY"):
 		return   # (the render test keeps it on screen)
 	# (Nov 20) The "Preparing graphics" screen first when shaders need it.
-	get_tree().change_scene_to_file.call_deferred(GraphicsPrep.SCENE if GraphicsPrep.needed() else MENU)
+	get_tree().change_scene_to_file.call_deferred(GraphicsPrep.SCENE if GraphicsPrep.needed() else SaveScreen.after_boot())   # (Nov 22: the save screen when no save is loaded)

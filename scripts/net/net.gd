@@ -1,4 +1,5 @@
 extends Node
+const Slots := preload("res://scripts/save_slots.gd")   # (Nov 22: the save slots)
 ## Online play (Oct 16, Rauel): racing against other people, each on their
 ## own computer with their own screen. For now over a home network (LAN):
 ## one computer HOSTS, the others JOIN it. Steam can replace the connection
@@ -159,12 +160,18 @@ func version() -> String:
 func my_info() -> Dictionary:
 	var d := Roster.current()
 	var ci := maxi(Garage.selected, 0)
-	return {"name": str(d.first) if str(d.first) != "" else str(d.last), "driver": str(d.id), "car": ci,
+	# (Nov 22, Rauel, Q31) The loaded save's name, when there is one.
+	var nm := Slots.name_of(Slots.current()) if Slots.enabled() and Slots.used(Slots.current()) else ""
+	if nm == "":
+		nm = str(d.first) if str(d.first) != "" else str(d.last)
+	return {"name": nm, "driver": str(d.id), "car": ci,
 		"paint": Garage.paint, "version": version(), "protocol": PROTOCOL}
 
 
 ## A name for this computer's game in the list ("RAUEL'S RACE").
 func _host_name() -> String:
+	if Slots.enabled() and Slots.used(Slots.current()):
+		return Slots.name_of(Slots.current())   # (Nov 22, Q31)
 	var n := OS.get_environment("USERNAME")
 	if n == "":
 		n = OS.get_environment("USER")

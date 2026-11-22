@@ -40,7 +40,7 @@ func _cfg_set(file: String, sec: String, key: String, v: Variant) -> void:
 
 
 func _initialize() -> void:
-	var real := ProjectSettings.globalize_path("user://")
+	var real := ProjectSettings.globalize_path("user://").trim_suffix("/")
 	var aside := real.get_base_dir().path_join("_save_slots_test_aside")
 	DirAccess.make_dir_recursive_absolute(aside)
 	for f in DirAccess.get_files_at(real):
@@ -73,6 +73,9 @@ func _run() -> void:
 	_check(SS.needs_screen(), "the save screen is due (Save 1 needs a name)")
 	_check(SS.current() == 1 and SS.used(1), "Save 1 is loaded")
 	_check(bool(SS.meta(1).get("needs_name", false)), "Save 1 asks for a name")
+	var ss: GDScript = load("res://scripts/ui/save_screen.gd")
+	_check(ss.must_name(), "the save screen opens the name keyboard for it")
+	_check(ss.after_boot() == "res://scenes/save_screen.tscn", "startup goes to the save screen")
 	SS.rename(1, "rauel!!x")
 	_check(SS.name_of(1) == "RAUELX", "name cleaned to capitals: %s" % SS.name_of(1))
 	_check(not SS.needs_screen(), "named: straight to the menu next time")

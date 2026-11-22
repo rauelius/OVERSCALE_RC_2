@@ -1,5 +1,6 @@
 class_name MainMenu
 extends Control
+const Slots := preload("res://scripts/save_slots.gd")   # (Nov 22: the save slots)
 ## Main menu (Rauel's concept): the logo and the menu on the left, your car
 ## in the garage behind, and along the bottom the next track and your
 ## current driver and car. Race and Time Trial go driver -> car -> track.
@@ -12,6 +13,10 @@ static func is_demo() -> bool:
 
 var _buttons: Array[Button] = []
 var _col: VBoxContainer
+## (Nov 22, Rauel: design/nov22-save-slots.md, Q8/Q9/Q10) The saves button,
+## upper right, away from the list: SAVES · NAME. Reached by moving right
+## from the main list (controller) or a click.
+var _saves: Button
 var _sub_title: Label
 ## Rauel's menu art (Oct 11): the highlighted mode's picture, top middle.
 var _showcase: TextureRect
@@ -122,6 +127,8 @@ func _ready() -> void:
 	_host_pic = PRUI.picture(_host, null, Rect2(Vector2(3, 3), HOST_RECT.size - Vector2(6, 6)))
 	_host.pivot_offset = HOST_RECT.size * 0.5
 	_host.visible = false
+	if Slots.enabled():
+		_saves_button()
 	var reopen := _open_sub if back_to_sub else ""
 	back_to_sub = false
 	_main()
@@ -303,6 +310,11 @@ func _main() -> void:
 	_add("Quit", func(): get_tree().quit(), _col)
 	_fit_rows()
 	_link_focus(_last_main)
+	if _saves:
+		_saves.focus_mode = Control.FOCUS_ALL
+		for b in _buttons:
+			b.focus_neighbor_right = b.get_path_to(_saves)
+			b.focus_entered.connect(func(): if is_instance_valid(_saves): _saves.focus_neighbor_left = _saves.get_path_to(b))
 
 
 ## The main menu grew (Story Mode, Online, Music Mode): squeeze the rows so
@@ -322,6 +334,8 @@ func _fit_rows() -> void:
 func _sub(which: String, main_index: int) -> void:
 	_last_main = main_index
 	_clear()
+	if _saves:
+		_saves.focus_mode = Control.FOCUS_NONE   # (the main list's only; a click still works)
 	_in_sub = which
 	_open_sub = which
 	# (Nov 21, Rauel) Each mode's page plays its own song (garage and the
@@ -599,3 +613,26 @@ func _freeze_tip() -> void:
 	tw.tween_interval(12.0)
 	tw.tween_property(box, "modulate:a", 0.0, 0.8)
 	tw.tween_callback(box.queue_free)
+
+
+## (Nov 22, Rauel: design/nov22-save-slots.md) The saves button in the upper
+## right (SAVES · NAME, Q6/Q8), and the "Loaded NAME" flash after a load (Q12).
+func _saves_button() -> void:
+	var cur := Slots.current()
+	var nm := Slots.name_of(cur) if Slots.used(cur) else ""
+	_saves = PRUI.menu_button(self, "Saves" + ("  ·  " + nm if nm != "" else ""), 360.0)
+	_saves.custom_minimum_size = Vector2(360, 54)
+	_saves.add_theme_font_size_override("font_size", 30)
+	_saves.position = Vector2(1600 - 360 - 28, 22)
+	_saves.pressed.connect(func(): get_tree().change_scene_to_file(SaveScreen.SCENE))
+	for side in ["focus_neighbor_right", "focus_neighbor_top", "focus_neighbor_bottom"]:
+		_saves.set(side, NodePath("."))
+	if Slots.just_loaded != "":
+		var flash := PRUI.label(self, "LOADED  %s" % Slots.just_loaded, 30, "display", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+		flash.position = Vector2(1600 - 28 - 500, 84)
+		flash.size = Vector2(500, 40)
+		Slots.just_loaded = ""
+		var tw := create_tween()
+		tw.tween_interval(1.6)
+		tw.tween_property(flash, "modulate:a", 0.0, 0.6)
+		tw.tween_callback(flash.queue_free)

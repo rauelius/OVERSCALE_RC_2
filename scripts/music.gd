@@ -6,6 +6,9 @@ extends Node
 
 const TRACKS := {
 	"menu": "res://assets/music/clipped_riff.mp3",
+	# (Nov 22, Rauel: design/nov22-save-slots.md, Q34/Q37) The save screen's
+	# song ("SAVE_ATTEMPT_22", 0:51), looping. Not in the Music Lounge (Q35).
+	"saves": "res://assets/music/save_screen.ogg",
 	# (Nov 10) The Finale race against Ernesto, and the True Credits' song
 	# (in Music Lounge once he's beaten: RhythmUnlocks; always in Godot).
 	"finale": "res://assets/music/una_vox_finale.mp3",
@@ -208,6 +211,7 @@ const BASE_DB := 0.0
 ## The files are untouched; the player's level makes up the difference.
 const TARGET_LUFS := -15.0
 const LUFS := {
+	"save_screen.ogg": -14.9,
 	"aquarium_hell.mp3": -13.8,
 	"hard_won_friendship.mp3": -16.0,
 	"basic_little_apocalypse.mp3": -13.0,

@@ -465,4 +465,4 @@ func _finish() -> void:
 	add_child(fade)
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 1.0, 0.6)
-	tw.tween_callback(func(): get_tree().change_scene_to_file(MENU))
+	tw.tween_callback(func(): get_tree().change_scene_to_file(SaveScreen.after_boot()))   # (Nov 22: the save screen when no save is loaded, Q5)
