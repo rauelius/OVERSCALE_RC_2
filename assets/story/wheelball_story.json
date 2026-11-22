@@ -450,6 +450,68 @@
     ]
    ]
   },
+  "wb_observatory_02_lost": {
+   "title": "The old way",
+   "status": "draft",
+   "lines": [
+    [
+     "PINQIN",
+     "laughing",
+     "Ha! Just like the fields back home! Did you see that last goal?"
+    ],
+    [
+     "KRESHRA",
+     "smug",
+     "The fates have spoken. The DX comes home with us. Tonight."
+    ],
+    [
+     "JOZI",
+     "worried",
+     "...Lucius."
+    ],
+    [
+     "LUCIUS",
+     "angry",
+     "Touch her, and you'll find out what \"whatever I have to\" means."
+    ],
+    [
+     "KRESHRA",
+     "angry",
+     "You gave your word, Earth-man. One game."
+    ],
+    [
+     "NUHKS",
+     "normal",
+     "Peace, Kreshra. In PahVahl, a field match was never just one game."
+    ],
+    [
+     "NUHKS",
+     "talking",
+     "The children played until the sun went down. Best of three. That is the old way."
+    ],
+    [
+     "PINQIN",
+     "happy",
+     "Yes! Again! I haven't had this much fun in years."
+    ],
+    [
+     "KRESHRA",
+     "defeat",
+     "...Fine. One more. PahVahl does not lose twice."
+    ],
+    [
+     "JOZI",
+     "angry",
+     "Neither do we. Again."
+    ],
+    [
+     "LUCIUS",
+     "talking",
+     "We know how they play now. This time, we take her home."
+    ]
+   ],
+   "still": "wb_observatory_02"
+  },
   "wb_observatory_after": {
    "title": "Can't be all bad",
    "status": "draft",

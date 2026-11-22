@@ -1083,6 +1083,24 @@ their part in a scene (comforting Jozi, calming Lucius) shows in how the others 
   - JOZI (happy): Thank you. ...Both of you.
 - **Note:** New still (not in the art list). The player comforts Jozi and calms Lucius; the hand on her shoulder and Lucius's "You're right" show it without naming the driver.
 
+### wb_observatory_02 (lost): The old way
+- **When it plays:** after the player loses to the PahVahl Squad; then the match card again (KICK OFF / CHANGE TEAMMATES).
+- **The still:** Night on the observatory field after the match: Pinqin cheering with the ball held high, Kreshra reaching a gloved hand toward Jozi, Lucius stepping between them with a faint glow of held-back power, and Nuhks raising a calm hand to stop Kreshra.
+- **Status:** draft (requested Nov 22; new still: `wb_observatory_02_lost.jpg`)
+- **Lines:**
+  - PINQIN (laughing): Ha! Just like the fields back home! Did you see that last goal?
+  - KRESHRA (smug): The fates have spoken. The DX comes home with us. Tonight.
+  - JOZI (worried): ...Lucius.
+  - LUCIUS (angry): Touch her, and you'll find out what "whatever I have to" means.
+  - KRESHRA (angry): You gave your word, Earth-man. One game.
+  - NUHKS (normal): Peace, Kreshra. In PahVahl, a field match was never just one game.
+  - NUHKS (talking): The children played until the sun went down. Best of three. That is the old way.
+  - PINQIN (happy): Yes! Again! I haven't had this much fun in years.
+  - KRESHRA (defeat): ...Fine. One more. PahVahl does not lose twice.
+  - JOZI (angry): Neither do we. Again.
+  - LUCIUS (talking): We know how they play now. This time, we take her home.
+- **Note:** Tense but hopeful, as asked. Nuhks's "the old way" is a (suggestion): it gives the squad an honest reason to allow a rematch. Lucius's last line is said to "you" without naming the driver.
+
 ### wb_observatory_after: Can't be all bad
 - **When it plays:** after the match (win)
 - **The still:** The PahVahl squad lowering their heads in respect before boarding their ship; Jozi smiling through tears beside Lucius.
