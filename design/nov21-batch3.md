@@ -21,3 +21,8 @@
 
 ## Then
 - Stills of the quake, the Falcon Field spot and road, and the HUD to Rauel first; then Windows and Linux EA. Manuals note updated.
+
+## After the stills (Rauel)
+- Shen's box: 14 px up (10 px left it touching the meter), a 4 px gap. The amber step (50-25) stays; under 25 pulsing red.
+- Jump report (AI from a standstill at the checkpoint before each gap): every jump made except Falcon Field's launch from the airliner tail (1,384 m) and Wadsworth Museum's gaps at 464 m (fell) and 4,738 m (not reached in 30 s). Rauel: leave them.
+- Built: Windows and Linux EA.
