@@ -24,6 +24,7 @@ config/windows_native_icon="res://assets/icon/overscale_rc_icon.ico"
 [autoload]
 
 SaveHome="*res://scripts/save_home.gd"
+SaveSlots="*res://scripts/save_slots.gd"
 Music="*res://scripts/music.gd"
 Settings="*res://scripts/settings.gd"
 Players="*res://scripts/players.gd"
