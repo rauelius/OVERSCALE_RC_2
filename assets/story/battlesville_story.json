@@ -1632,6 +1632,380 @@
      "Fine. I'm smiling. Don't tell anyone."
     ]
    ]
+  },
+  "bv_interlude_1_01": {
+   "title": "Where are my donuts",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "One level down, Shen. Where are my donuts?"
+    ],
+    [
+     "SHEN",
+     "talking",
+     "Your donuts, dear sister, are \"in transit.\""
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "In transit from WHERE? I can see the bakery from here!"
+    ],
+    [
+     "SHEN",
+     "smug",
+     "Logistics, Eliza. Four hundred pounds of donuts doesn't fly itself."
+    ]
+   ]
+  },
+  "bv_interlude_1_02": {
+   "title": "Mostly",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "happy",
+     "Next stop: an old missile site. Abandoned. Mostly."
+    ],
+    [
+     "ELIZA",
+     "worried",
+     "\"Mostly\"?"
+    ],
+    [
+     "SHEN",
+     "laughing",
+     "The military always leaves something behind. That's what makes it fun."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "Fine. But the lattes come first. Eighteen barrels. I'm counting."
+    ],
+    [
+     "SHEN",
+     "defeat",
+     "...Of course you are."
+    ]
+   ]
+  },
+  "bv_interlude_2_01": {
+   "title": "The down payment",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "happy",
+     "As promised. Your first payment."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "That's one donut. ONE."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "A down payment. Three hundred and ninety-nine pounds to go. And some ounces."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "It's not even glazed, Shen. Are you trying to start a war?"
+    ]
+   ]
+  },
+  "bv_interlude_2_02": {
+   "title": "A little culture",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "smug",
+     "Next, a little culture. A park with a lovely tower. A gift from overseas."
+    ],
+    [
+     "ELIZA",
+     "worried",
+     "Shen. Father will be furious if anything happens to that tower."
+    ],
+    [
+     "SHEN",
+     "laughing",
+     "Then Father had better not watch my stream."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "Oh, I'll make sure he watches. Unless my lattes show up."
+    ]
+   ]
+  },
+  "bv_interlude_3_01": {
+   "title": "Your turn",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "laughing",
+     "The tower's in pieces! Father is going to have kittens."
+    ],
+    [
+     "SHEN",
+     "smug",
+     "Which is why you're up next, sister. Groton. A family barbecue."
+    ],
+    [
+     "ELIZA",
+     "happy",
+     "Finally. Mr. Lumpy's been SO bored."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "Beat them, and you get all four hundred pounds. Every donut. That's a promise."
+    ]
+   ]
+  },
+  "bv_interlude_3_02": {
+   "title": "Just a feeling",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "And when I win, you're paying. Every pound. Every barrel."
+    ],
+    [
+     "SHEN",
+     "happy",
+     "Of course. Go get them, Eliza."
+    ],
+    [
+     "SHEN",
+     "talking",
+     "Bakery? Yes, about that order. Hold it. ...Just a feeling."
+    ]
+   ]
+  },
+  "bv_interlude_4_01": {
+   "title": "Your fault",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "hit",
+     "My hair. My suit. MR. LUMPY."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "This is your fault, Shen!"
+    ],
+    [
+     "SHEN",
+     "talking",
+     "I bought the trailer park a new barbecue. Wasn't that nice of me?"
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "Buy ME something! Four hundred pounds of something!"
+    ]
+   ]
+  },
+  "bv_interlude_4_02": {
+   "title": "The fine print",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "smug",
+     "The deal was donuts if you beat them. You didn't."
+    ],
+    [
+     "ELIZA",
+     "defeat",
+     "...You wrote that down?"
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "Fine. Then I'm staying. And I'm going to make you MISERABLE."
+    ],
+    [
+     "SHEN",
+     "worried",
+     "You were already doing that."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "Watch me get better at it."
+    ]
+   ]
+  },
+  "bv_interlude_5_01": {
+   "title": "Payment collected",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "smug",
+     "Hello, bakery? Four hundred pounds. Put it on Shen's company card."
+    ],
+    [
+     "SHEN",
+     "worried",
+     "Eliza. Why is there a truck full of donuts outside my tower?"
+    ],
+    [
+     "ELIZA",
+     "happy",
+     "Payment. Collected."
+    ],
+    [
+     "SHEN",
+     "smug",
+     "I cancelled that card the day I hired you. I know you, sister."
+    ]
+   ]
+  },
+  "bv_interlude_5_02": {
+   "title": "Thin ice",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "talking",
+     "Next, Flurry Ridge. Snow. Ice. Very thin patience."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "I hope the ice breaks under YOU."
+    ],
+    [
+     "SHEN",
+     "laughing",
+     "I don't go out on the ice, Eliza. I'm the host."
+    ],
+    [
+     "ELIZA",
+     "normal",
+     "...For now."
+    ]
+   ]
+  },
+  "bv_interlude_6_01": {
+   "title": "Personally",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "worried",
+     "You're racing them yourself? Since when do you get your hands dirty?"
+    ],
+    [
+     "SHEN",
+     "smug",
+     "Since they turned out to be worth it."
+    ],
+    [
+     "ELIZA",
+     "smug",
+     "Great. When they wreck you too, I'm taking your donut budget."
+    ],
+    [
+     "SHEN",
+     "laughing",
+     "I don't have a donut budget."
+    ],
+    [
+     "ELIZA",
+     "angry",
+     "THAT'S THE PROBLEM!"
+    ]
+   ]
+  },
+  "bv_interlude_6_02": {
+   "title": "It's chewing",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "worried",
+     "Shen. Your shadow just took my donut."
+    ],
+    [
+     "SHEN",
+     "normal",
+     "Don't be ridiculous. Shadows don't eat."
+    ],
+    [
+     "ELIZA",
+     "worried",
+     "It's chewing, Shen."
+    ],
+    [
+     "SHEN",
+     "worried",
+     "...Get some sleep, Eliza."
+    ]
+   ]
+  },
+  "bv_interlude_7_01": {
+   "title": "Paid in full",
+   "status": "draft",
+   "lines": [
+    [
+     "ELIZA",
+     "happy",
+     "Four hundred pounds! Eighteen barrels! Shen, you actually paid!"
+    ],
+    [
+     "SHEN",
+     "worried",
+     "I didn't order these."
+    ],
+    [
+     "ELIZA",
+     "laughing",
+     "Then who did? ...Never mind. Don't care. MINE."
+    ],
+    [
+     "SHEN",
+     "worried",
+     "The receipt's signed... Lord Shen?"
+    ]
+   ]
+  },
+  "bv_interlude_7_02": {
+   "title": "Lord Shen",
+   "status": "draft",
+   "lines": [
+    [
+     "SHEN",
+     "worried",
+     "Who is Lord Shen?"
+    ],
+    [
+     "LORD SHEN",
+     "smug",
+     "Lord Shen keeps what he likes. And Lord Shen pays his debts."
+    ],
+    [
+     "ELIZA",
+     "worried",
+     "Shen... your reflection is talking."
+    ],
+    [
+     "SHEN",
+     "smug",
+     "The museum is ready. Go home, Eliza. The rest of this is personal."
+    ]
+   ]
   }
  }
 }

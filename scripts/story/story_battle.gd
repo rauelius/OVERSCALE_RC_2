@@ -216,8 +216,20 @@ static func won(i: int) -> void:
 	write()
 
 
-## The results screen's "STORY" button after a win: the next level, or after
-## Level 8 the epilogue.
+## (Nov 22, Rauel) Eliza and Shen's interlude after level `n` (1 to 7): two
+## scenes, bv_interlude_<n>_01 and _02 (claude/story-done-bv-interludes-nov22.md).
+## Story Mode only (not the Connecticut Tour); the same for every driver.
+static func interlude_of(n: int) -> Array:
+	var out: Array = []
+	for k in ["01", "02"]:
+		var id := "bv_interlude_%d_%s" % [n, k]
+		if not (scene(id).get("lines", []) as Array).is_empty():
+			out.append(id)
+	return out
+
+
+## The results screen's "STORY" button after a win: the interlude and the
+## next level, or after Level 8 the epilogue.
 static func carry_on() -> void:
 	var n := int(run().level)
 	if Edition.is_demo() and n >= demo_levels():
@@ -225,7 +237,16 @@ static func carry_on() -> void:
 		_demo_end()
 		return
 	if n < CTTour.LEVELS.size():
-		start_level()
+		var between := interlude_of(n)
+		if between.is_empty():
+			start_level()
+			return
+		queue = []
+		for s in between:
+			queue.append({"scene": s, "part": "interlude"})
+		queue.append(_level_card(n))
+		then = "level"
+		_show()
 		return
 	queue = []
 	_queue_epilogue()

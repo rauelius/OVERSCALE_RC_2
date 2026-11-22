@@ -59,6 +59,155 @@ added before and after it. The tour's own voiced lines and boss lines stay as th
 
 ---
 
+---
+
+## Interludes
+
+Eliza and Shen between the levels of BattlesVille **Story Mode** (requested Nov 22). One interlude after each of Levels 1 to 7, two scenes each (copied from the project's `claude/orc-story-script-battlesville.md`).
+
+### bv_interlude_1_01: Where are my donuts
+- **When it plays:** Story Mode, after Level 1, scene 1
+- **The still:** Shen in the BattlesVille control room with his feet up, the smoking mall rooftop on his monitors, as Eliza holds out an empty donut box and taps her foot.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (smug): One level down, Shen. Where are my donuts?
+  - SHEN (talking): Your donuts, dear sister, are "in transit."
+  - ELIZA (angry): In transit from WHERE? I can see the bakery from here!
+  - SHEN (smug): Logistics, Eliza. Four hundred pounds of donuts doesn't fly itself.
+
+### bv_interlude_1_02: Mostly
+- **When it plays:** Story Mode, after Level 1, scene 2
+- **The still:** Shen pointing at a big wall map of Connecticut with a missile marker on it, as Eliza sips a giant iced latte and squints at him.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - SHEN (happy): Next stop: an old missile site. Abandoned. Mostly.
+  - ELIZA (worried): "Mostly"?
+  - SHEN (laughing): The military always leaves something behind. That's what makes it fun.
+  - ELIZA (smug): Fine. But the lattes come first. Eighteen barrels. I'm counting.
+  - SHEN (defeat): ...Of course you are.
+
+### bv_interlude_2_01: The down payment
+- **When it plays:** Story Mode, after Level 2, scene 1
+- **The still:** Shen proudly presenting a single plain donut on a silver tray, as Eliza stares at it with one eye twitching.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - SHEN (happy): As promised. Your first payment.
+  - ELIZA (angry): That's one donut. ONE.
+  - SHEN (talking): A down payment. Three hundred and ninety-nine pounds to go. And some ounces.
+  - ELIZA (angry): It's not even glazed, Shen. Are you trying to start a war?
+
+### bv_interlude_2_02: A little culture
+- **When it plays:** Story Mode, after Level 2, scene 2
+- **The still:** Shen holding up a postcard of a park with a tall red-and-white tower, as Eliza leans in, nervous, still holding the plain donut.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - SHEN (smug): Next, a little culture. A park with a lovely tower. A gift from overseas.
+  - ELIZA (worried): Shen. Father will be furious if anything happens to that tower.
+  - SHEN (laughing): Then Father had better not watch my stream.
+  - ELIZA (smug): Oh, I'll make sure he watches. Unless my lattes show up.
+
+### bv_interlude_3_01: Your turn
+- **When it plays:** Story Mode, after Level 3, scene 1
+- **The still:** The wrecked tower on the control-room monitors, Eliza cackling and hugging her RC car Mr. Lumpy, Shen calm with his hands folded.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (laughing): The tower's in pieces! Father is going to have kittens.
+  - SHEN (smug): Which is why you're up next, sister. Groton. A family barbecue.
+  - ELIZA (happy): Finally. Mr. Lumpy's been SO bored.
+  - SHEN (talking): Beat them, and you get all four hundred pounds. Every donut. That's a promise.
+
+### bv_interlude_3_02: Just a feeling
+- **When it plays:** Story Mode, after Level 3, scene 2
+- **The still:** Eliza marching out of the control room with Mr. Lumpy under her arm, while Shen, behind her back, whispers into his phone.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (smug): And when I win, you're paying. Every pound. Every barrel.
+  - SHEN (happy): Of course. Go get them, Eliza.
+  - SHEN (talking): Bakery? Yes, about that order. Hold it. ...Just a feeling.
+
+### bv_interlude_4_01: Your fault
+- **When it plays:** Story Mode, after Level 4, scene 1
+- **The still:** Eliza in the control room covered in bandages and soot, her hair singed, holding the wrecked Mr. Lumpy, as Shen holds up a tiny new barbecue grill.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (hit): My hair. My suit. MR. LUMPY.
+  - ELIZA (angry): This is your fault, Shen!
+  - SHEN (talking): I bought the trailer park a new barbecue. Wasn't that nice of me?
+  - ELIZA (angry): Buy ME something! Four hundred pounds of something!
+
+### bv_interlude_4_02: The fine print
+- **When it plays:** Story Mode, after Level 4, scene 2
+- **The still:** Shen calmly unrolling a long contract with a pen, as bandaged Eliza stares at it, her mouth hanging open.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - SHEN (smug): The deal was donuts if you beat them. You didn't.
+  - ELIZA (defeat): ...You wrote that down?
+  - ELIZA (angry): Fine. Then I'm staying. And I'm going to make you MISERABLE.
+  - SHEN (worried): You were already doing that.
+  - ELIZA (smug): Watch me get better at it.
+
+### bv_interlude_5_01: Payment collected
+- **When it plays:** Story Mode, after Level 5, scene 1
+- **The still:** Bandaged Eliza grinning on her phone at the control-room window, as Shen looks down in horror at a delivery truck stuffed with donut boxes parked outside his tower.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (smug): Hello, bakery? Four hundred pounds. Put it on Shen's company card.
+  - SHEN (worried): Eliza. Why is there a truck full of donuts outside my tower?
+  - ELIZA (happy): Payment. Collected.
+  - SHEN (smug): I cancelled that card the day I hired you. I know you, sister.
+
+### bv_interlude_5_02: Thin ice
+- **When it plays:** Story Mode, after Level 5, scene 2
+- **The still:** The donut truck driving away outside, Shen smirking at a frozen lake on his monitors, and Eliza chewing one stale donut, glaring at him.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - SHEN (talking): Next, Flurry Ridge. Snow. Ice. Very thin patience.
+  - ELIZA (smug): I hope the ice breaks under YOU.
+  - SHEN (laughing): I don't go out on the ice, Eliza. I'm the host.
+  - ELIZA (normal): ...For now.
+
+### bv_interlude_6_01: Personally
+- **When it plays:** Story Mode, after Level 6, scene 1
+- **The still:** Shen at night in the control room polishing a dark, spiked RC car of his own, as bandaged Eliza leans in the doorway with a donut.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (worried): You're racing them yourself? Since when do you get your hands dirty?
+  - SHEN (smug): Since they turned out to be worth it.
+  - ELIZA (smug): Great. When they wreck you too, I'm taking your donut budget.
+  - SHEN (laughing): I don't have a donut budget.
+  - ELIZA (angry): THAT'S THE PROBLEM!
+
+### bv_interlude_6_02: It's chewing
+- **When it plays:** Story Mode, after Level 6, scene 2
+- **The still:** Shen walking out of the control room while his shadow stays behind on the wall, grinning, and takes the donut right out of Eliza's hand; Eliza frozen.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (worried): Shen. Your shadow just took my donut.
+  - SHEN (normal): Don't be ridiculous. Shadows don't eat.
+  - ELIZA (worried): It's chewing, Shen.
+  - SHEN (worried): ...Get some sleep, Eliza.
+
+### bv_interlude_7_01: Paid in full
+- **When it plays:** Story Mode, after Level 7, scene 1
+- **The still:** A mountain of donut boxes and eighteen huge latte barrels filling the control room, bandaged Eliza on top of the pile, overjoyed, and Shen beside it, baffled.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - ELIZA (happy): Four hundred pounds! Eighteen barrels! Shen, you actually paid!
+  - SHEN (worried): I didn't order these.
+  - ELIZA (laughing): Then who did? ...Never mind. Don't care. MINE.
+  - SHEN (worried): The receipt's signed... Lord Shen?
+
+### bv_interlude_7_02: Lord Shen
+- **When it plays:** Story Mode, after Level 7, scene 2
+- **The still:** Shen facing the dark control-room window, where his reflection, darker and smirking, holds up the receipt; Eliza behind him mid-bite, staring.
+- **Status:** draft (Rauel's choices, Nov 22)
+- **Lines:**
+  - SHEN (worried): Who is Lord Shen?
+  - LORD SHEN (smug): Lord Shen keeps what he likes. And Lord Shen pays his debts.
+  - ELIZA (worried): Shen... your reflection is talking.
+  - SHEN (smug): The museum is ready. Go home, Eliza. The rest of this is personal.
+
+---
 ## Shared keys still
 
 ### bv_shen_final: The keys

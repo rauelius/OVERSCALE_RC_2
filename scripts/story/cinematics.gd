@@ -86,6 +86,8 @@ static func _from_saves() -> void:
 		var r: Dictionary = bs.runs[id]
 		add.call(StoryBattle.OPENING)
 		add.call(StoryBattle.intro_of(str(id)))
+		for k in range(1, mini(int(r.get("level", 0)), CTTour.LEVELS.size() - 1) + 1):
+			add.call(StoryBattle.interlude_of(k))   # (Nov 22: the levels beaten)
 		if bool(r.get("done", false)):
 			add.call(StoryBattle.ending_of(str(id)))
 	var ws: Dictionary = SocStory.save_data()
@@ -118,7 +120,10 @@ static func groups(all := false) -> Array:
 		]
 	_group(out, "Finale", fin, all)
 	_group(out, "Racing Story", [{"name": "Opening", "scenes": StoryRacing.OPENING}], all)
-	_group(out, "BattlesVille Story", [{"name": "Opening", "scenes": StoryBattle.OPENING}], all)
+	var bv: Array = [{"name": "Opening", "scenes": StoryBattle.OPENING}]
+	for k in range(1, CTTour.LEVELS.size()):   # (Nov 22) Eliza and Shen's interludes
+		bv.append({"name": "After Level %d" % k, "scenes": StoryBattle.interlude_of(k)})
+	_group(out, "BattlesVille Story", bv, all)
 	var wb: Array = [{"name": "Opening", "scenes": ["wb_open"]}]
 	for k in SocStory.MATCHES.size():
 		var m: Dictionary = SocStory.MATCHES[k]
