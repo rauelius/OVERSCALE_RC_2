@@ -1,5 +1,5 @@
 extends Node
-## Connecticut Tour, Level 2: Meshomasic Missile Site, "Suicide Slide"
+## Connecticut Tour, Level 2: Meshomasic Missile Site, "Riverside Slide"
 ## (scene scenes/battle/tour/missile_site.tscn, built by
 ## tools/build_tour_missile_site.gd). The level's secrets and events; the
 ## TourDirector runs the fight and calls setup / on_start / checklist /

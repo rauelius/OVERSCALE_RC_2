@@ -29,7 +29,7 @@
 - “Soc-Car” mode naming could cause confusion with existing genre branding.
 - Some track names reference real companies/institutions: review trademark, real-world signage and representations.
 - Some planned environments include casino/cannabis imagery; consider ratings and audiences.
-- Rename potentially inappropriate planned arena title “Suicide Slide” before public release.
+- The Meshomasic Missile Site's arena title is now “Riverside Slide” (renamed Nov 22, Rauel's request).
 - Driver surnames resembling historic car/tire brands merit review.
 - Track music generation rights, streaming Content ID, asset license terms, game credits, and AI disclosure.
 

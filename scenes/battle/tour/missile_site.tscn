@@ -14547,488 +14547,488 @@ shape = SubResource("ConcavePolygonShape3D_0jt4r")
 material_override = SubResource("StandardMaterial3D_elgem")
 mesh = SubResource("ArrayMesh_dmfb3")
 
-[node name="SuicideSlide" type="Node3D" parent="MissileSite" unique_id=1517646873]
+[node name="RiversideSlide" type="Node3D" parent="MissileSite" unique_id=1517646873]
 
-[node name="Slide" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1294730285]
+[node name="Slide" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1294730285]
 metadata/surface = "ice"
 
-[node name="@CollisionShape3D@132" type="CollisionShape3D" parent="MissileSite/SuicideSlide/Slide" unique_id=1620391345]
+[node name="@CollisionShape3D@132" type="CollisionShape3D" parent="MissileSite/RiversideSlide/Slide" unique_id=1620391345]
 shape = SubResource("ConcavePolygonShape3D_dwo7o")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/Slide" unique_id=1588058353]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/Slide" unique_id=1588058353]
 material_override = SubResource("ShaderMaterial_r3lxl")
 mesh = SubResource("ArrayMesh_0e2cs")
 
-[node name="BrakeBars" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1486311420]
+[node name="BrakeBars" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1486311420]
 material_override = SubResource("StandardMaterial3D_tk3ep")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_7ke5m")
 data = PackedFloat32Array(13.6, 0, 0, 0, 0, 0.028460499, -0.18973666, -0.38666666, 0, 0.009486833, 0.56921, 14.5, 13.6, 0, 0, 0, 0, 0.027185492, -0.25373128, -0.7866667, 0, 0.012686563, 0.5437099, 15.5, 13.6, 0, 0, 0, 0, 0.024961507, -0.33282012, -4.3033333, 0, 0.016641006, 0.49923018, 21, 13.6, 0, 0, 0, 0, 0.024961507, -0.33282012, -8.97, 0, 0.016641006, 0.49923018, 28, 13.6, 0, 0, 0, 0, 0.027854301, -0.22283441, -13.37, 0, 0.01114172, 0.55708605, 35)
 
-[node name="ChuteWall" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=2096292719]
+[node name="ChuteWall" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=2096292719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -6.9, 25)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@133" type="CollisionShape3D" parent="MissileSite/SuicideSlide/ChuteWall" unique_id=1640705202]
+[node name="@CollisionShape3D@133" type="CollisionShape3D" parent="MissileSite/RiversideSlide/ChuteWall" unique_id=1640705202]
 shape = SubResource("BoxShape3D_a2wob")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/ChuteWall" unique_id=805537307]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/ChuteWall" unique_id=805537307]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_tgp3j")
 
-[node name="WallMarks" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1849188340]
+[node name="WallMarks" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1849188340]
 material_override = SubResource("StandardMaterial3D_itbq1")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_63l5h")
 data = PackedFloat32Array(0.05, 0, 0, -6.98, 0, 0.6, 0, 1.3333334, 0, 0, 1.4, 14, 0.05, 0, 0, -6.98, 0, 0.6, 0, -1, 0, 0, 1.4, 18.4, 0.05, 0, 0, -6.98, 0, 0.6, 0, -3.9333334, 0, 0, 1.4, 22.8, 0.05, 0, 0, -6.98, 0, 0.6, 0, -6.866667, 0, 0, 1.4, 27.2, 0.05, 0, 0, -6.98, 0, 0.6, 0, -9.8, 0, 0, 1.4, 31.6, 0.05, 0, 0, -6.98, 0, 0.6, 0, -12.133333, 0, 0, 1.4, 36)
 
-[node name="WallTopY" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=615624011]
+[node name="WallTopY" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=615624011]
 material_override = SubResource("StandardMaterial3D_4voxw")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_j77vb")
 data = PackedFloat32Array(1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 13, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 15, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 17, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 19, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 21, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 23, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 25, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 27, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 29, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 31, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 33, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 35, 1.04, 0, 0, -7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 37)
 
-[node name="@StaticBody3D@135" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1176422477]
+[node name="@StaticBody3D@135" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1176422477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -6.9, 25)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@134" type="CollisionShape3D" parent="MissileSite/SuicideSlide/@StaticBody3D@135" unique_id=1641244039]
+[node name="@CollisionShape3D@134" type="CollisionShape3D" parent="MissileSite/RiversideSlide/@StaticBody3D@135" unique_id=1641244039]
 shape = SubResource("BoxShape3D_7rm4f")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/@StaticBody3D@135" unique_id=2102353047]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/@StaticBody3D@135" unique_id=2102353047]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_7iqwd")
 
-[node name="@MultiMeshInstance3D@136" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1628778140]
+[node name="@MultiMeshInstance3D@136" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1628778140]
 material_override = SubResource("StandardMaterial3D_itbq1")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_cn1er")
 data = PackedFloat32Array(0.05, 0, 0, 6.98, 0, 0.6, 0, 1.3333334, 0, 0, 1.4, 14, 0.05, 0, 0, 6.98, 0, 0.6, 0, -1, 0, 0, 1.4, 18.4, 0.05, 0, 0, 6.98, 0, 0.6, 0, -3.9333334, 0, 0, 1.4, 22.8, 0.05, 0, 0, 6.98, 0, 0.6, 0, -6.866667, 0, 0, 1.4, 27.2, 0.05, 0, 0, 6.98, 0, 0.6, 0, -9.8, 0, 0, 1.4, 31.6, 0.05, 0, 0, 6.98, 0, 0.6, 0, -12.133333, 0, 0, 1.4, 36)
 
-[node name="@MultiMeshInstance3D@137" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=66746007]
+[node name="@MultiMeshInstance3D@137" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=66746007]
 material_override = SubResource("StandardMaterial3D_4voxw")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_a4m7p")
 data = PackedFloat32Array(1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 13, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 15, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 17, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 19, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 21, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 23, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 25, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 27, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 29, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 31, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 33, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 35, 1.04, 0, 0, 7.5, 0, 0.06, 0, 1.23, 0, 0, 1, 37)
 
-[node name="PitWallW" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1919151206]
+[node name="PitWallW" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1919151206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, -6.9, 48)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@138" type="CollisionShape3D" parent="MissileSite/SuicideSlide/PitWallW" unique_id=464898863]
+[node name="@CollisionShape3D@138" type="CollisionShape3D" parent="MissileSite/RiversideSlide/PitWallW" unique_id=464898863]
 shape = SubResource("BoxShape3D_6dgxa")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/PitWallW" unique_id=1927846524]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/PitWallW" unique_id=1927846524]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_pd6db")
 
-[node name="@StaticBody3D@140" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1351402103]
+[node name="@StaticBody3D@140" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1351402103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, -0.4, 62.5)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@139" type="CollisionShape3D" parent="MissileSite/SuicideSlide/@StaticBody3D@140" unique_id=274037124]
+[node name="@CollisionShape3D@139" type="CollisionShape3D" parent="MissileSite/RiversideSlide/@StaticBody3D@140" unique_id=274037124]
 shape = SubResource("BoxShape3D_qcuim")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/@StaticBody3D@140" unique_id=812427889]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/@StaticBody3D@140" unique_id=812427889]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_whnig")
 
-[node name="@StaticBody3D@142" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=580305881]
+[node name="@StaticBody3D@142" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=580305881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, -6.9, 66.5)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@141" type="CollisionShape3D" parent="MissileSite/SuicideSlide/@StaticBody3D@142" unique_id=663453202]
+[node name="@CollisionShape3D@141" type="CollisionShape3D" parent="MissileSite/RiversideSlide/@StaticBody3D@142" unique_id=663453202]
 shape = SubResource("BoxShape3D_a5qh4")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/@StaticBody3D@142" unique_id=904668393]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/@StaticBody3D@142" unique_id=904668393]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_c3dvm")
 
-[node name="PitWallE" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=212681783]
+[node name="PitWallE" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=212681783]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -6.9, 52)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@143" type="CollisionShape3D" parent="MissileSite/SuicideSlide/PitWallE" unique_id=228408903]
+[node name="@CollisionShape3D@143" type="CollisionShape3D" parent="MissileSite/RiversideSlide/PitWallE" unique_id=228408903]
 shape = SubResource("BoxShape3D_st4kh")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/PitWallE" unique_id=1181830758]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/PitWallE" unique_id=1181830758]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_fuspm")
 
-[node name="PitWallS" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1135216003]
+[node name="PitWallS" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1135216003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.9, 66.5)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@144" type="CollisionShape3D" parent="MissileSite/SuicideSlide/PitWallS" unique_id=90465390]
+[node name="@CollisionShape3D@144" type="CollisionShape3D" parent="MissileSite/RiversideSlide/PitWallS" unique_id=90465390]
 shape = SubResource("BoxShape3D_2e8d4")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/PitWallS" unique_id=419275940]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/PitWallS" unique_id=419275940]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_krmkr")
 
-[node name="PitWallN" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=2011327838]
+[node name="PitWallN" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=2011327838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -6.9, 37.5)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@145" type="CollisionShape3D" parent="MissileSite/SuicideSlide/PitWallN" unique_id=99546170]
+[node name="@CollisionShape3D@145" type="CollisionShape3D" parent="MissileSite/RiversideSlide/PitWallN" unique_id=99546170]
 shape = SubResource("BoxShape3D_jdaxy")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/PitWallN" unique_id=811455626]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/PitWallN" unique_id=811455626]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_meff7")
 
-[node name="@StaticBody3D@147" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1385358809]
+[node name="@StaticBody3D@147" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1385358809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -6.9, 37.5)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@146" type="CollisionShape3D" parent="MissileSite/SuicideSlide/@StaticBody3D@147" unique_id=1907205386]
+[node name="@CollisionShape3D@146" type="CollisionShape3D" parent="MissileSite/RiversideSlide/@StaticBody3D@147" unique_id=1907205386]
 shape = SubResource("BoxShape3D_dd635")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/@StaticBody3D@147" unique_id=1978067273]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/@StaticBody3D@147" unique_id=1978067273]
 material_override = SubResource("StandardMaterial3D_2eo7b")
 mesh = SubResource("BoxMesh_cn4ht")
 
-[node name="PitCapY" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1284775817]
+[node name="PitCapY" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1284775817]
 material_override = SubResource("StandardMaterial3D_4voxw")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_m7621")
 data = PackedFloat32Array(1, 0, 0, -15, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 38.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 38.5, 1, 0, 0, -13, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 40.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 40.5, 1, 0, 0, -11, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 42.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 42.5, 1, 0, 0, -9, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 44.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 44.5, 1, 0, 0, -7, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 46.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 46.5, 1, 0, 0, -5, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 48.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 48.5, 1, 0, 0, -3, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 50.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 50.5, 1, 0, 0, -1, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 52.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 52.5, 1, 0, 0, 1, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 54.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 54.5, 1, 0, 0, 3, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 56.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 56.5, 1, 0, 0, 5, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 58.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 58.5, 1, 0, 0, 7, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 60.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 60.5, 1, 0, 0, 9, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 62.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 62.5, 1, 0, 0, 11, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 64.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 64.5, 1, 0, 0, 13, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5, 1.04, 0, 0, -15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 66.5, 1.04, 0, 0, 15.5, 0, 0.06, 0, 1.23, 0, 0, 1, 66.5, 1, 0, 0, 15, 0, 0.06, 0, 1.23, 0, 0, 1.04, 66.5)
 
-[node name="PitFloor" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1734133896]
+[node name="PitFloor" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1734133896]
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@148" type="CollisionShape3D" parent="MissileSite/SuicideSlide/PitFloor" unique_id=1153318577]
+[node name="@CollisionShape3D@148" type="CollisionShape3D" parent="MissileSite/RiversideSlide/PitFloor" unique_id=1153318577]
 shape = SubResource("ConcavePolygonShape3D_xhl5i")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/PitFloor" unique_id=694293963]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/PitFloor" unique_id=694293963]
 material_override = SubResource("StandardMaterial3D_gh4yr")
 mesh = SubResource("ArrayMesh_7m6bj")
 
-[node name="LaunchShaft" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=673786882]
+[node name="LaunchShaft" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=673786882]
 
-[node name="@CollisionShape3D@149" type="CollisionShape3D" parent="MissileSite/SuicideSlide/LaunchShaft" unique_id=1336232739]
+[node name="@CollisionShape3D@149" type="CollisionShape3D" parent="MissileSite/RiversideSlide/LaunchShaft" unique_id=1336232739]
 shape = SubResource("ConcavePolygonShape3D_jyqlf")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/LaunchShaft" unique_id=585024134]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/LaunchShaft" unique_id=585024134]
 material_override = SubResource("StandardMaterial3D_axbjg")
 mesh = SubResource("ArrayMesh_usek8")
 
-[node name="LipY" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=292906286]
+[node name="LipY" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=292906286]
 material_override = SubResource("StandardMaterial3D_khxor")
 mesh = SubResource("ArrayMesh_bt6de")
 
-[node name="LipK" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1709273838]
+[node name="LipK" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1709273838]
 material_override = SubResource("StandardMaterial3D_0c0uu")
 mesh = SubResource("ArrayMesh_udmst")
 
-[node name="LipPaintY" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1218132868]
+[node name="LipPaintY" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1218132868]
 material_override = SubResource("StandardMaterial3D_4voxw")
 mesh = SubResource("ArrayMesh_d6kjq")
 
-[node name="LipPaintK" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=236540255]
+[node name="LipPaintK" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=236540255]
 material_override = SubResource("StandardMaterial3D_0c0uu")
 mesh = SubResource("ArrayMesh_3a557")
 
-[node name="ShaftBottom" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=711315300]
+[node name="ShaftBottom" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=711315300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -40, 49)
 material_override = SubResource("StandardMaterial3D_0630a")
 mesh = SubResource("CylinderMesh_5jd1b")
 
-[node name="LaunchShaft0" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=97803199]
+[node name="LaunchShaft0" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=97803199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.825, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 8.703107)
 
-[node name="LaunchShaft1" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=26383208]
+[node name="LaunchShaft1" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=26383208]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.475, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 7.6159515)
 
-[node name="LaunchShaft2" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=945740763]
+[node name="LaunchShaft2" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=945740763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.125, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 5.9160943)
 
-[node name="LaunchShaft3" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=1639796841]
+[node name="LaunchShaft3" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=1639796841]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.775, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 2.65)
 
-[node name="@Area3D@150" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=1801002708]
+[node name="@Area3D@150" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=1801002708]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.825, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 8.703107)
 
-[node name="@Area3D@151" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=49586757]
+[node name="@Area3D@151" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=49586757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.475, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 7.6159515)
 
-[node name="@Area3D@152" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=29690667]
+[node name="@Area3D@152" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=29690667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.125, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 5.9160943)
 
-[node name="@Area3D@153" type="Area3D" parent="MissileSite/SuicideSlide" unique_id=1936511066]
+[node name="@Area3D@153" type="Area3D" parent="MissileSite/RiversideSlide" unique_id=1936511066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.775, -25.75, 49)
 script = ExtResource("6_6lt6d")
 extent = Vector3(0.825, 14.25, 2.65)
 
-[node name="ShaftGlow" type="OmniLight3D" parent="MissileSite/SuicideSlide" unique_id=753738356]
+[node name="ShaftGlow" type="OmniLight3D" parent="MissileSite/RiversideSlide" unique_id=753738356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -24, 49)
 light_color = Color(1, 0.4, 0.12, 1)
 light_energy = 5.0
 omni_range = 20.0
 
-[node name="CatchCatwalk" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=124617251]
+[node name="CatchCatwalk" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=124617251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.18, 49)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@154" type="CollisionShape3D" parent="MissileSite/SuicideSlide/CatchCatwalk" unique_id=1803027175]
+[node name="@CollisionShape3D@154" type="CollisionShape3D" parent="MissileSite/RiversideSlide/CatchCatwalk" unique_id=1803027175]
 shape = SubResource("BoxShape3D_5wpkb")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/CatchCatwalk" unique_id=781007335]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/CatchCatwalk" unique_id=781007335]
 material_override = SubResource("StandardMaterial3D_racei")
 mesh = SubResource("BoxMesh_sylr4")
 
-[node name="CatchRail" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=113945772]
+[node name="CatchRail" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=113945772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, -13.58, 49)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@155" type="CollisionShape3D" parent="MissileSite/SuicideSlide/CatchRail" unique_id=1943809578]
+[node name="@CollisionShape3D@155" type="CollisionShape3D" parent="MissileSite/RiversideSlide/CatchRail" unique_id=1943809578]
 shape = SubResource("BoxShape3D_fhibg")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/CatchRail" unique_id=1858484209]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/CatchRail" unique_id=1858484209]
 material_override = SubResource("StandardMaterial3D_35od8")
 mesh = SubResource("BoxMesh_pac8r")
 
-[node name="CatchPosts" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1052617541]
+[node name="CatchPosts" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1052617541]
 material_override = SubResource("StandardMaterial3D_35od8")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("CylinderMesh_lmldp")
 data = PackedFloat32Array(0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 40, 0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 42.57, 0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 45.14, 0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 47.71, 0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 50.28, 0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 52.85, 0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 55.42, 0.12, 0, 0, -2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 57.99)
 
-[node name="@StaticBody3D@157" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=967004316]
+[node name="@StaticBody3D@157" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=967004316]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, -13.58, 49)
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@156" type="CollisionShape3D" parent="MissileSite/SuicideSlide/@StaticBody3D@157" unique_id=1542592491]
+[node name="@CollisionShape3D@156" type="CollisionShape3D" parent="MissileSite/RiversideSlide/@StaticBody3D@157" unique_id=1542592491]
 shape = SubResource("BoxShape3D_61uuu")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/@StaticBody3D@157" unique_id=913214427]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/@StaticBody3D@157" unique_id=913214427]
 material_override = SubResource("StandardMaterial3D_35od8")
 mesh = SubResource("BoxMesh_v7umw")
 
-[node name="@MultiMeshInstance3D@158" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=740542091]
+[node name="@MultiMeshInstance3D@158" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=740542091]
 material_override = SubResource("StandardMaterial3D_35od8")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("CylinderMesh_843n3")
 data = PackedFloat32Array(0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 40, 0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 42.57, 0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 45.14, 0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 47.71, 0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 50.28, 0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 52.85, 0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 55.42, 0.12, 0, 0, 2.6, 0, 0.9, 0, -13.55, 0, 0, 0.12, 57.99)
 
-[node name="CatchStripes" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=2019171049]
+[node name="CatchStripes" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=2019171049]
 material_override = SubResource("StandardMaterial3D_4voxw")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_desn1")
 data = PackedFloat32Array(5.02, 0, 0, 0, 0, 0.06, 0, -13.96, 0, 0, 0.6, 40.6, 5.02, 0, 0, 0, 0, 0.06, 0, -13.96, 0, 0, 0.6, 43.4, 5.02, 0, 0, 0, 0, 0.06, 0, -13.96, 0, 0, 0.6, 46.2, 5.02, 0, 0, 0, 0, 0.06, 0, -13.96, 0, 0, 0.6, 49, 5.02, 0, 0, 0, 0, 0.06, 0, -13.96, 0, 0, 0.6, 51.8, 5.02, 0, 0, 0, 0, 0.06, 0, -13.96, 0, 0, 0.6, 54.6, 5.02, 0, 0, 0, 0, 0.06, 0, -13.96, 0, 0, 0.6, 57.4)
 
-[node name="PitPipe" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1677650925]
+[node name="PitPipe" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1677650925]
 material_override = SubResource("StandardMaterial3D_ajykr")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("CylinderMesh_gd7e6")
 data = PackedFloat32Array(0.35, 0, 0, -14.6, 0, 0, -0.35, -6, 0, 20, 0, 49)
 
-[node name="@MultiMeshInstance3D@159" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1985671893]
+[node name="@MultiMeshInstance3D@159" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1985671893]
 material_override = SubResource("StandardMaterial3D_35od8")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("CylinderMesh_ehlju")
 data = PackedFloat32Array(0.22, 0, 0, -14.7, 0, 0, -0.22, -7.2, 0, 20, 0, 49)
 
-[node name="PitBandY" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1509874509]
+[node name="PitBandY" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1509874509]
 material_override = SubResource("StandardMaterial3D_4voxw")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_eqxcu")
 data = PackedFloat32Array(0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 39, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 41, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 43, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 45, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 47, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 49, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 51, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 53, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 55, 0.05, 0, 0, -14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 57)
 
-[node name="@MultiMeshInstance3D@160" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=40062002]
+[node name="@MultiMeshInstance3D@160" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=40062002]
 material_override = SubResource("StandardMaterial3D_hyu83")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("CylinderMesh_5v548")
 data = PackedFloat32Array(0.35, 0, 0, 14.6, 0, 0, -0.35, -6, 0, 26, 0, 52)
 
-[node name="@MultiMeshInstance3D@161" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=2129470280]
+[node name="@MultiMeshInstance3D@161" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=2129470280]
 material_override = SubResource("StandardMaterial3D_35od8")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("CylinderMesh_dxcna")
 data = PackedFloat32Array(0.22, 0, 0, 14.7, 0, 0, -0.22, -7.2, 0, 26, 0, 52)
 
-[node name="@MultiMeshInstance3D@162" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1226517495]
+[node name="@MultiMeshInstance3D@162" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1226517495]
 material_override = SubResource("StandardMaterial3D_4voxw")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_a2ml2")
 data = PackedFloat32Array(0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 39, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 41, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 43, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 45, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 47, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 49, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 51, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 53, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 55, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 57, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 59, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 61, 0.05, 0, 0, 14.98, 0, 0.7, 0, -13.4, 0, 0, 1, 63)
 
-[node name="LadderRungs" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=425647694]
+[node name="LadderRungs" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=425647694]
 material_override = SubResource("StandardMaterial3D_35od8")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_1qfm0")
 data = PackedFloat32Array(1, 0, 0, 10, 0, 0.08, 0, -13.4, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -12.65, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -11.9, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -11.15, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -10.4, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -9.65, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -8.9, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -8.15, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -7.4, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -6.65, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -5.9, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -5.15, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -4.4, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -3.65, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -2.9, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -2.15, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -1.4, 0, 0, 0.08, 65.85, 1, 0, 0, 10, 0, 0.08, 0, -0.65, 0, 0, 0.08, 65.85)
 
-[node name="LadderRail" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=628877262]
+[node name="LadderRail" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=628877262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -7, 65.85)
 material_override = SubResource("StandardMaterial3D_35od8")
 mesh = SubResource("BoxMesh_43c5g")
 
-[node name="@MeshInstance3D@163" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1906806257]
+[node name="@MeshInstance3D@163" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1906806257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, -7, 65.85)
 material_override = SubResource("StandardMaterial3D_35od8")
 mesh = SubResource("BoxMesh_dvsl5")
 
-[node name="Tyres" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1533609497]
+[node name="Tyres" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1533609497]
 material_override = SubResource("StandardMaterial3D_cc8th")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("CylinderMesh_fk2bt")
 data = PackedFloat32Array(1, 0, 0, -13, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, -11, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, -9, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, -7, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, -5, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, -3, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, -1, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, 1, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, 3, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, 5, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, 7, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, 9, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, 11, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, 13, 0, 0.45, 0, -13.75, 0, 0, 1, 65, 1, 0, 0, -12, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, -10, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, -8, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, -6, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, -4, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, -2, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 0, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 2, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 4, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 6, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 8, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 10, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 12, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, 14, 0, 0.45, 0, -13.25, 0, 0, 1, 65, 1, 0, 0, -13, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, -11, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, -9, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, -7, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, -5, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, -3, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, -1, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, 1, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, 3, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, 5, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, 7, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, 9, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, 11, 0, 0.45, 0, -12.75, 0, 0, 1, 65, 1, 0, 0, 13, 0, 0.45, 0, -12.75, 0, 0, 1, 65)
 
-[node name="TyreWall" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1926873937]
+[node name="TyreWall" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1926873937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -13.25, 65)
 metadata/surface = "concrete"
 
-[node name="@CollisionShape3D@164" type="CollisionShape3D" parent="MissileSite/SuicideSlide/TyreWall" unique_id=1688044430]
+[node name="@CollisionShape3D@164" type="CollisionShape3D" parent="MissileSite/RiversideSlide/TyreWall" unique_id=1688044430]
 shape = SubResource("BoxShape3D_731u4")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/TyreWall" unique_id=306050285]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/TyreWall" unique_id=306050285]
 visible = false
 material_override = SubResource("StandardMaterial3D_8741w")
 mesh = SubResource("BoxMesh_8jpgv")
 
-[node name="PitLight" type="OmniLight3D" parent="MissileSite/SuicideSlide" unique_id=1489519628]
+[node name="PitLight" type="OmniLight3D" parent="MissileSite/RiversideSlide" unique_id=1489519628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -5, 44)
 light_color = Color(0.85, 0.9, 1, 1)
 light_energy = 1.6
 omni_range = 20.0
 
-[node name="@OmniLight3D@165" type="OmniLight3D" parent="MissileSite/SuicideSlide" unique_id=803783866]
+[node name="@OmniLight3D@165" type="OmniLight3D" parent="MissileSite/RiversideSlide" unique_id=803783866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -5, 54)
 light_color = Color(0.85, 0.9, 1, 1)
 light_energy = 1.6
 omni_range = 20.0
 
-[node name="@OmniLight3D@166" type="OmniLight3D" parent="MissileSite/SuicideSlide" unique_id=285158806]
+[node name="@OmniLight3D@166" type="OmniLight3D" parent="MissileSite/RiversideSlide" unique_id=285158806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, 62)
 light_color = Color(0.85, 0.9, 1, 1)
 light_energy = 1.6
 omni_range = 20.0
 
-[node name="@OmniLight3D@167" type="OmniLight3D" parent="MissileSite/SuicideSlide" unique_id=892035355]
+[node name="@OmniLight3D@167" type="OmniLight3D" parent="MissileSite/RiversideSlide" unique_id=892035355]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -6, 62)
 light_color = Color(0.85, 0.9, 1, 1)
 light_energy = 1.6
 omni_range = 20.0
 
-[node name="PitLamp" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1285645650]
+[node name="PitLamp" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1285645650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4, -5, 44)
 material_override = SubResource("StandardMaterial3D_n6sqk")
 mesh = SubResource("BoxMesh_wkoxp")
 
-[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1968840063]
+[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1968840063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, -5, 54)
 material_override = SubResource("StandardMaterial3D_n6sqk")
 mesh = SubResource("BoxMesh_aibhh")
 
-[node name="GatePost" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1205062575]
+[node name="GatePost" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1205062575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 3, 11.4)
 
-[node name="@CollisionShape3D@169" type="CollisionShape3D" parent="MissileSite/SuicideSlide/GatePost" unique_id=1993566883]
+[node name="@CollisionShape3D@169" type="CollisionShape3D" parent="MissileSite/RiversideSlide/GatePost" unique_id=1993566883]
 shape = SubResource("CylinderShape3D_drx5f")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/GatePost" unique_id=535112837]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/GatePost" unique_id=535112837]
 material_override = SubResource("StandardMaterial3D_nlcj0")
 mesh = SubResource("CylinderMesh_ipo1w")
 
-[node name="@StaticBody3D@171" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1538125373]
+[node name="@StaticBody3D@171" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1538125373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 3, 11.4)
 
-[node name="@CollisionShape3D@170" type="CollisionShape3D" parent="MissileSite/SuicideSlide/@StaticBody3D@171" unique_id=1165525221]
+[node name="@CollisionShape3D@170" type="CollisionShape3D" parent="MissileSite/RiversideSlide/@StaticBody3D@171" unique_id=1165525221]
 shape = SubResource("CylinderShape3D_1m5k7")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/@StaticBody3D@171" unique_id=1784712704]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/@StaticBody3D@171" unique_id=1784712704]
 material_override = SubResource("StandardMaterial3D_nlcj0")
 mesh = SubResource("CylinderMesh_lp0ae")
 
-[node name="GateY" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=808619801]
+[node name="GateY" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=808619801]
 material_override = SubResource("StandardMaterial3D_4voxw")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_sig8v")
 data = PackedFloat32Array(1.6, 0, 0, -8, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, -4.8, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, -1.6, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, 1.6, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, 4.8, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, 8, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4)
 
-[node name="GateK" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1290227904]
+[node name="GateK" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1290227904]
 material_override = SubResource("StandardMaterial3D_0c0uu")
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_thlym")
 data = PackedFloat32Array(1.6, 0, 0, -6.4, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, -3.2, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, 0, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, 3.2, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4, 1.6, 0, 0, 6.4, 0, 0.9, 0, 5.6, 0, 0, 0.5, 11.4)
 
-[node name="SlideChevrons" type="MultiMeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=548483708]
+[node name="SlideChevrons" type="MultiMeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=548483708]
 material_override = SubResource("StandardMaterial3D_otqf7")
 cast_shadow = 0
 script = ExtResource("5_l4nk8")
 mesh_res = SubResource("BoxMesh_4a24s")
 data = PackedFloat32Array(3.8242111, 0, -0.5153741, -1.8, 0, 0.02, 0, 0.018, 3.2210884, 0, 0.6118738, 0, 3.8242111, 0, 0.5153741, 1.8, 0, 0.02, 0, 0.018, -3.2210884, 0, 0.6118738, 0, 3.8242111, 0, -0.5153741, -1.8, 0, 0.02, 0, 0.018, 3.2210884, 0, 0.6118738, 3.5, 3.8242111, 0, 0.5153741, 1.8, 0, 0.02, 0, 0.018, -3.2210884, 0, 0.6118738, 3.5, 3.8242111, 0, -0.5153741, -1.8, 0, 0.02, 0, 0.018, 3.2210884, 0, 0.6118738, 7, 3.8242111, 0, 0.5153741, 1.8, 0, 0.02, 0, 0.018, -3.2210884, 0, 0.6118738, 7)
 
-[node name="SlideSignPost" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=1515113762]
+[node name="SlideSignPost" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=1515113762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.3, 9.5)
 
-[node name="@CollisionShape3D@172" type="CollisionShape3D" parent="MissileSite/SuicideSlide/SlideSignPost" unique_id=745499201]
+[node name="@CollisionShape3D@172" type="CollisionShape3D" parent="MissileSite/RiversideSlide/SlideSignPost" unique_id=745499201]
 shape = SubResource("CylinderShape3D_dxvuh")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/SlideSignPost" unique_id=544218816]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/SlideSignPost" unique_id=544218816]
 material_override = SubResource("StandardMaterial3D_35od8")
 mesh = SubResource("CylinderMesh_fplf7")
 
-[node name="SlideSignPlate" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=683517430]
+[node name="SlideSignPlate" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=683517430]
 transform = Transform3D(4.3711385e-08, -8.742278e-08, -1, 1, -4.371139e-08, 4.371139e-08, -4.3711392e-08, -1, 8.742278e-08, -10.5, 3.1, 9.38)
 material_override = SubResource("StandardMaterial3D_4voxw")
 mesh = SubResource("CylinderMesh_a21h4")
 
-[node name="SlideSignCar" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=1938474831]
+[node name="SlideSignCar" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=1938474831]
 transform = Transform3D(-0.8253356, -0.5646425, -8.742278e-08, -0.5646425, 0.8253356, 0, 7.2153135e-08, 4.9362615e-08, -1, -10.5, 3.15, 9.3)
 material_override = SubResource("StandardMaterial3D_0c0uu")
 mesh = SubResource("BoxMesh_pq0ts")
 
-[node name="SlideSignEdge" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=68931509]
+[node name="SlideSignEdge" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=68931509]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -10.2, 2.75, 9.3)
 material_override = SubResource("StandardMaterial3D_0c0uu")
 mesh = SubResource("BoxMesh_ebahj")
 
-[node name="SlideSign2Post" type="StaticBody3D" parent="MissileSite/SuicideSlide" unique_id=2105214572]
+[node name="SlideSign2Post" type="StaticBody3D" parent="MissileSite/RiversideSlide" unique_id=2105214572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.3, 9.5)
 
-[node name="@CollisionShape3D@173" type="CollisionShape3D" parent="MissileSite/SuicideSlide/SlideSign2Post" unique_id=1097769956]
+[node name="@CollisionShape3D@173" type="CollisionShape3D" parent="MissileSite/RiversideSlide/SlideSign2Post" unique_id=1097769956]
 shape = SubResource("CylinderShape3D_apftb")
 
-[node name="Mesh" type="MeshInstance3D" parent="MissileSite/SuicideSlide/SlideSign2Post" unique_id=1048897758]
+[node name="Mesh" type="MeshInstance3D" parent="MissileSite/RiversideSlide/SlideSign2Post" unique_id=1048897758]
 material_override = SubResource("StandardMaterial3D_35od8")
 mesh = SubResource("CylinderMesh_7kob6")
 
-[node name="SlideSign2Plate" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=511391188]
+[node name="SlideSign2Plate" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=511391188]
 transform = Transform3D(4.3711385e-08, -8.742278e-08, -1, 1, -4.371139e-08, 4.371139e-08, -4.3711392e-08, -1, 8.742278e-08, 10.5, 3.1, 9.38)
 material_override = SubResource("StandardMaterial3D_4voxw")
 mesh = SubResource("CylinderMesh_57ldn")
 
-[node name="SlideSign2Car" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=794486482]
+[node name="SlideSign2Car" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=794486482]
 transform = Transform3D(-0.8253356, -0.5646425, -8.742278e-08, -0.5646425, 0.8253356, 0, 7.2153135e-08, 4.9362615e-08, -1, 10.5, 3.15, 9.3)
 material_override = SubResource("StandardMaterial3D_0c0uu")
 mesh = SubResource("BoxMesh_db55y")
 
-[node name="SlideSign2Edge" type="MeshInstance3D" parent="MissileSite/SuicideSlide" unique_id=894842056]
+[node name="SlideSign2Edge" type="MeshInstance3D" parent="MissileSite/RiversideSlide" unique_id=894842056]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.8, 2.75, 9.3)
 material_override = SubResource("StandardMaterial3D_0c0uu")
 mesh = SubResource("BoxMesh_7mdo0")
@@ -27596,7 +27596,7 @@ kind = "full_health"
 script = ExtResource("20_1n8d5")
 arena_id = "missile_site"
 arena_name = "Meshomasic Missile Site"
-arena_title = "Suicide Slide"
+arena_title = "Riverside Slide"
 music_track = "dudleytown"
 kill_height = -22.0
 

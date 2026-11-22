@@ -6,7 +6,7 @@ extends ModeSelect
 
 const ARENAS := [
 	{"id": "rooftop", "name": "Merry Den Mall Rooftop", "title": "Condemned", "scene": "res://scenes/battle/rooftop.tscn"},
-	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Suicide Slide", "scene": "res://scenes/battle/missile_site.tscn"},
+	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Riverside Slide", "scene": "res://scenes/battle/missile_site.tscn"},
 	{"id": "washington_park", "name": "Washington Park", "title": "Monumental Disaster", "scene": "res://scenes/battle/washington_park.tscn"},
 	{"id": "trailer_park", "name": "Groton Trailer Park", "title": "Fire Walk", "scene": "res://scenes/battle/trailer_park.tscn"},
 	{"id": "hartford", "name": "Hartford", "title": "The Big Leap", "scene": "res://scenes/battle/hartford.tscn"},

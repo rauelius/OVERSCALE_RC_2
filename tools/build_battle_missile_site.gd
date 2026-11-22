@@ -1,5 +1,5 @@
 extends "res://tools/arena_kit.gd"
-## Battlesville arena 2: Meshomasic Missile Site, "Suicide Slide" (Rauel's
+## Battlesville arena 2: Meshomasic Missile Site, "Riverside Slide" (Rauel's
 ## Battlesville doc). A decommissioned missile base in a state forest, late
 ## autumn afternoon, black ice on old concrete:
 ##   the surface compound: pale concrete pads, red-and-white barriers,
@@ -14,7 +14,7 @@ extends "res://tools/arena_kit.gd"
 ##   the radar platform (north east): the special charge, two ways up
 ##     (the bunker roof bridge, the long descent ramp to the east compound)
 ##   two watchtowers (north west, south east) up collapsed-wall ramps
-##   the Suicide Slide (south centre): a steep chute of black ice down into
+##   the Riverside Slide (south centre): a steep chute of black ice down into
 ##     the launch pit, a narrow catwalk over its shaft (misses are wrecks),
 ##     a landing and the service tunnel back to the junction
 ##   the tunnels: the junction hall under the centre (weapons, a spawn
@@ -130,7 +130,7 @@ func _features() -> void:
 	_pickups(g)
 	_navs(g)
 	_manager("BattleManager", "res://scripts/battle/battle_manager.gd", {
-		"arena_id": "missile_site", "arena_name": "Meshomasic Missile Site", "arena_title": "Suicide Slide",
+		"arena_id": "missile_site", "arena_name": "Meshomasic Missile Site", "arena_title": "Riverside Slide",
 		"music_track": "dudleytown", "kill_height": -22.0})
 
 
@@ -710,7 +710,7 @@ func _silo(node_name: String, c: Vector2, m: float, g0: Node) -> void:
 
 # ================================================================ the slide
 func _launch_pit(g0: Node) -> void:
-	var g := _group("SuicideSlide", g0)
+	var g := _group("RiversideSlide", g0)
 	# The slide: black ice on concrete, 14 m down in 26 m.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)

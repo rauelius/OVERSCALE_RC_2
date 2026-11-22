@@ -37,7 +37,7 @@ const LEVELS := [
 		"tour_scene": "res://scenes/battle/tour/rooftop.tscn", "scene": "res://scenes/battle/rooftop.tscn",
 		"intro": [["shen_rooftop_intro_01", "Welcome to Meriden, Connecticut. Where the stores are abandoned, the parking is empty, and the bargains are to die for. Multiple contestants. One rooftop. No returns, no refunds. Let the Connecticut Tour begin!"]],
 		"outro": [["shen_rooftop_outro_01", "Congratulations. You've survived a shopping trip to Meriden. Next: something with a little more explosive history."]]},
-	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Suicide Slide", "place": "Portland",
+	{"id": "missile_site", "name": "Meshomasic Missile Site", "title": "Riverside Slide", "place": "Portland",
 		"difficulty": "Easy-Moderate", "total": 7, "start": 4, "max_active": 4, "skill": 0.56,
 		"paint": "missile_red", "boss": "",
 		"tour_scene": "res://scenes/battle/tour/missile_site.tscn", "scene": "res://scenes/battle/missile_site.tscn",

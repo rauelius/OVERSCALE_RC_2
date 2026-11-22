@@ -1,5 +1,5 @@
 extends "res://tools/build_battle_missile_site.gd"
-## Connecticut Tour, Level 2: Meshomasic Missile Site, "Suicide Slide"
+## Connecticut Tour, Level 2: Meshomasic Missile Site, "Riverside Slide"
 ## (Rauel's CT Tour doc, Oct 14). The Battlesville arena
 ## (build_battle_missile_site.gd: everything there is here too) plus:
 ##   Launch Pad / Ground Zero: more black ice, the missile loading tracks
