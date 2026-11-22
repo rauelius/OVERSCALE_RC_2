@@ -614,6 +614,17 @@ func put_back() -> void:
 		found = true
 	if not found:
 		xf = car.respawn_point()
+	put_back_to(xf)
+
+
+## (Nov 22) Put down at `xf` (its position, facing level along it), no
+## damage: a put-back to a chosen spot (a wedged Tour boss).
+func put_back_to(xf: Transform3D) -> void:
+	if wrecked or car.net_puppet:
+		return
+	if stun_kind != "":
+		_end_stun()
+	_area_out = 0.0
 	var fwd := -xf.basis.z
 	fwd.y = 0.0
 	if fwd.length() < 0.1:

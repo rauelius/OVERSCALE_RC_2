@@ -63,6 +63,13 @@ const LOW := 0.15
 ## (Oct 29, Rauel) A boss's car is bigger than normal (their own car,
 ## normal size, everywhere else).
 const SIZE := 3.0   # (Nov 20, Rauel: 3x, was 2x: more intimidating, easier to hit)
+## (Nov 22, Rauel) Top speed against a normal car's; the engine's pitch.
+const SPEED_MUL := 0.9
+const ENGINE_PITCH := 0.7
+## Barely moving this long while driving (wedged at 3x): put back at a safe
+## spot, no damage.
+const STUCK_TIME := 4.0
+const STUCK_MOVE := 2.0   # (metres across the ground in STUCK_TIME: barely moving)
 const BLACK := Color(0.03, 0.03, 0.035)
 
 var kind := "eliza"
@@ -91,8 +98,21 @@ func _ready() -> void:
 	_base_armor = rig.armor
 	rig.base_size = SIZE
 	rig.set_size(SIZE)
+	# (Nov 22, Rauel: "Eliza is supposed to be 3x her size, but is her normal
+	# size") Placing a car (and every put-back) runs RCCar.respawn(), which
+	# sets the body's scale back to 1.0: the rig said 3x (hit size, mass),
+	# the car was drawn normal. The boss puts its size back at once, the
+	# whole fight (Noah's GIANT special is left as it is).
+	car.respawned.connect(_keep_size)
+	_raise_tags.call_deferred()
+	_route_round_low.call_deferred()
 	# (Oct 29: their own cars in their own colours; the stand-ins were black.)
-	car.max_speed *= 1.05
+	# (Nov 22, Rauel: 10% under a normal car's top speed at 3x; was 5% over.)
+	car.set_meta("normal_max_speed", car.max_speed)
+	car.max_speed *= SPEED_MUL
+	var audio := car.get_node_or_null("CarAudio")
+	if audio and "pitch_mul" in audio:
+		audio.set("pitch_mul", ENGINE_PITCH)   # (a deeper engine, engine only)
 	_lines = LINES.get(kind, {})
 	rig.damaged.connect(_on_hurt)
 	if director and director.mgr.player:
@@ -115,9 +135,122 @@ func _blacken(n: Node) -> void:
 		(mi as MeshInstance3D).material_override = m
 
 
+## The 3x body, back after anything set it to 1.0.
+func _keep_size() -> void:
+	if rig == null:
+		return
+	_tag_t -= get_physics_process_delta_time()
+	if _tag_t <= 0.0:
+		_tag_t = 1.0
+		_raise_tags()
+	if not is_equal_approx(rig.size_scale, SIZE):
+		rig.set_size(SIZE)
+	var body := car.get_node_or_null("Body") as Node3D
+	if body and not body.scale.is_equal_approx(Vector3.ONE * SIZE):
+		body.scale = Vector3.ONE * SIZE
+
+
+## The name tag and health bar just above the 3x roof (they sit at 2.4 m
+## over a normal car).
+func _raise_tags() -> void:
+	var body := car.get_node_or_null("Body") as Node3D
+	if body == null:
+		return
+	var box := AABB()
+	var first := true
+	var inv := car.global_transform.affine_inverse()
+	for m in body.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var b := inv * mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		return
+	for ch in car.get_children():
+		if ch is Label3D or ch is Sprite3D:
+			var y := (ch as Node3D).position.y
+			if is_equal_approx(y, 2.4) or ch.has_meta("boss_tag"):
+				ch.set_meta("boss_tag", true)
+				(ch as Node3D).position.y = box.end.y + TAG_ABOVE
+
+
+## The boss's AI leaves out routes too low for the 3x car.
+func _route_round_low() -> void:
+	var ai := car.get_node_or_null("BattleAI")
+	var col := car.get_node_or_null("Collision") as CollisionShape3D
+	if ai and ai.has_method("set_clear_height") and col and col.shape is CapsuleShape3D:
+		ai.call("set_clear_height", col.position.y + (col.shape as CapsuleShape3D).height * 0.5 + 0.3)
+
+
+const TAG_ABOVE := 0.5
+var _tag_t := 0.0
+var _stuck_t := 0.0
+var _stuck_from := Vector3.ZERO
+
+
+## Wedged somewhere at 3x: back to a safe spot after STUCK_TIME.
+func _watch_stuck(delta: float) -> void:
+	if rig.stun_kind != "" or _drone_busy():
+		_stuck_t = 0.0
+		return
+	if _stuck_t == 0.0:
+		_stuck_from = car.global_position
+	_stuck_t += delta
+	var moved := car.global_position - _stuck_from
+	if Vector2(moved.x, moved.z).length() > STUCK_MOVE:   # (across the ground: a wedged car bobs)
+		_stuck_t = 0.0
+	elif _stuck_t >= STUCK_TIME:
+		_stuck_t = 0.0
+		_unwedge()
+
+
+## Wedged: down at the nearest open route point 8-40 m away (one its 3x
+## size fits), facing on along the route; else the latest safe spot.
+var unwedged := 0
+
+
+func _unwedge() -> void:
+	unwedged += 1
+	var ai := car.get_node_or_null("BattleAI")
+	var pos := car.global_position
+	var best := -1
+	var bd := INF
+	if ai:
+		var nav: Array = ai.get("_nav")
+		for i in nav.size():
+			if ai.call("_is_blocked", i):
+				continue
+			var d := (nav[i] as Vector3).distance_to(pos)
+			if d >= 8.0 and d <= 40.0 and d < bd:
+				bd = d
+				best = i
+	if best < 0:
+		rig.put_back()
+		return
+	var nav2: Array = ai.get("_nav")
+	var links: Array = ai.get("_links")
+	var at: Vector3 = nav2[best]
+	var to := at + (at - pos).normalized() * 5.0
+	if not (links[best] as Array).is_empty():
+		to = nav2[(links[best] as Array)[0]]
+	var fwd := to - at
+	fwd.y = 0.0
+	if fwd.length() < 0.1:
+		fwd = Vector3.FORWARD
+	rig.put_back_to(Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), at))
+
+
+func _drone_busy() -> bool:
+	return car.has_meta("rescue_drone")
+
+
 func _physics_process(delta: float) -> void:
 	if rig == null or rig.wrecked or not car.controls_enabled:
 		return
+	_keep_size()
+	_watch_stuck(delta)
 	rig.special = 0.0
 	_now += delta
 	_hurt_acc = maxf(_hurt_acc - delta * 2.0, 0.0)

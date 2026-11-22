@@ -85,6 +85,55 @@ func rebuild_nav() -> void:
 		for j in _links[i]:
 			if not i in _links[j]:
 				_links[j].append(i)
+	if clear_height > 0.0:
+		_prune_low()
+
+
+## (Nov 22, Rauel: a 3x Tour boss "skips that route") The headroom this car
+## needs (0: any). Route points and links with less overhead are left out:
+## the AI goes another way round. The arena itself is unchanged.
+var clear_height := 0.0
+var _blocked: Array[bool] = []
+
+
+func set_clear_height(h: float) -> void:
+	clear_height = h
+	rebuild_nav()
+
+
+func _prune_low() -> void:
+	var space := car.get_world_3d().direct_space_state
+	var excl: Array[RID] = []
+	for c in get_tree().get_nodes_in_group("battle_cars"):
+		excl.append((c as CollisionObject3D).get_rid())
+	var low := func(g: Vector3) -> bool:
+		var q := PhysicsRayQueryParameters3D.create(g + Vector3.UP * 0.5, g + Vector3.UP * clear_height, 1, excl)
+		return not space.intersect_ray(q).is_empty()
+	var ground := func(s: Vector3) -> Vector3:
+		var q := PhysicsRayQueryParameters3D.create(s + Vector3.UP * 2.0, s + Vector3.DOWN * 4.0, 1, excl)
+		var hit := space.intersect_ray(q)
+		return (hit.position as Vector3) if not hit.is_empty() else s
+	_blocked.resize(_nav.size())
+	for i in _nav.size():
+		_blocked[i] = low.call(_nav[i])
+	for i in _links.size():
+		var keep: Array[int] = []
+		for j in _links[i]:
+			if _blocked[i] or _blocked[j]:
+				continue
+			var a := _nav[i]
+			var b := _nav[j]
+			var L := a.distance_to(b)
+			var ok := true
+			var k := 1.0
+			while k < L:
+				if low.call(ground.call(a.lerp(b, k / L))):
+					ok = false
+					break
+				k += 2.0
+			if ok:
+				keep.append(j)
+		_links[i] = keep
 
 
 ## (Nov 20, Rauel's BattlesVille tricks) In the air with no enemy within
@@ -383,6 +432,8 @@ func _route(pos: Vector3) -> void:
 	dist.resize(n)
 	dist.fill(INF)
 	for i in n:
+		if _is_blocked(i):
+			continue
 		if _nav[i].distance_to(goal) < 90.0 and _clear(_nav[i], goal):
 			dist[i] = _nav[i].distance_to(goal)
 	var any := false
@@ -413,7 +464,7 @@ func _route(pos: Vector3) -> void:
 	var best := -1
 	var bs := INF
 	for i in n:
-		if dist[i] == INF or _nav[i].distance_to(pos) > 100.0:
+		if dist[i] == INF or _nav[i].distance_to(pos) > 100.0 or _is_blocked(i):
 			continue
 		var s := pos.distance_to(_nav[i]) + dist[i]
 		if s < bs and _clear(pos, _nav[i]):
@@ -432,6 +483,10 @@ func _route(pos: Vector3) -> void:
 		_via = _nav[nb]
 	else:
 		_via = _nav[best]
+
+
+func _is_blocked(i: int) -> bool:
+	return i < _blocked.size() and _blocked[i]
 
 
 func _clear(a: Vector3, b: Vector3) -> bool:

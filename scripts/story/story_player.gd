@@ -42,6 +42,8 @@ var _lock := 0.0
 ## On the "Voice" bus (the Settings slider); the music dips while it plays.
 const VOICE_DIR := "res://assets/sfx/voice/story/"
 const VOICE_DUCK_DB := -8.0
+const DUCK_HOLD := 0.4
+var _duck_hold := 0.0
 var _scene_id := ""
 var _voice: AudioStreamPlayer
 var _duck: AudioEffectAmplify
@@ -321,7 +323,14 @@ static func voice_path(id: String, index: int) -> String:
 func _process(delta: float) -> void:
 	_lock = maxf(_lock - delta, 0.0)
 	if _duck:
-		_duck.volume_db = move_toward(_duck.volume_db, VOICE_DUCK_DB if _voice.playing else 0.0, delta * 30.0)
+		# (Nov 22, Rauel) Held down DUCK_HOLD after a line, so quick lines
+		# don't pump the music up and down.
+		if _voice.playing:
+			_duck_hold = DUCK_HOLD
+		else:
+			_duck_hold = maxf(_duck_hold - delta, 0.0)
+		var down := _voice.playing or _duck_hold > 0.0
+		_duck.volume_db = move_toward(_duck.volume_db, VOICE_DUCK_DB if down else 0.0, delta * 30.0)
 	if _typing:
 		_shown += TYPE_SPEED * delta
 		var n := _text.text.length()

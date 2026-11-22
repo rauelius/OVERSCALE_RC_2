@@ -36,6 +36,8 @@ extends Node3D
 @export var backfire_chance := 0.35
 ## Engine loudness (dB) at full throttle; off the gas is quieter.
 @export var engine_db := -12.0
+## (Nov 22) The engine's pitch, times this (a 3x Tour boss: 0.7, deeper).
+var pitch_mul := 1.0
 
 ## Engine voices: file prefix -> the RPMs of its idle/low/mid/high loops.
 ## "engine" is the Mustang V8 (SoundBits); the others are cut from Rauel's
@@ -239,12 +241,12 @@ func _update_engine(speed: float, throttle: float, grounded: bool, delta: float)
 		var p := _layers[i]
 		var w: float = weights[i]
 		_set_vol(p, (base + linear_to_db(w)) if w > 0.01 else -80.0, delta, 20.0)
-		p.pitch_scale = clampf(rpm / _layer_rpms[i], 0.4, 3.0)
+		p.pitch_scale = clampf(rpm / _layer_rpms[i], 0.4, 3.0) * pitch_mul
 	# Off the gas: engine-braking burble, above idle only.
 	if _off_layer:
 		var off := (1.0 - _load) * clampf((rpm - idle_rpm * 1.4) / 1500.0, 0.0, 1.0)
 		_set_vol(_off_layer, (engine_db - 4.0 + linear_to_db(off)) if off > 0.02 else -80.0, delta, 12.0)
-		_off_layer.pitch_scale = clampf(rpm / off_layer_rpm, 0.4, 3.0)
+		_off_layer.pitch_scale = clampf(rpm / off_layer_rpm, 0.4, 3.0) * pitch_mul
 
 
 func _build_engine() -> void:

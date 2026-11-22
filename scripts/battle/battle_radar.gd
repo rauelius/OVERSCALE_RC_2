@@ -38,7 +38,9 @@ func _draw() -> void:
 		if rim:
 			p = p.normalized() * (r - 7.0)
 		var col := Color(1.0, 0.22, 0.18) if BattleFX.is_enemy(me, o) else Color(0.35, 0.65, 1.0)
-		draw_circle(c + p, 4.5 if rim else 6.5, col)
+		# (Nov 22, Rauel) A Tour boss: twice the dot.
+		var dot := (4.5 if rim else 6.5) * (2.0 if o.has_meta("boss") else 1.0)
+		draw_circle(c + p, dot, col)
 	# You, in the middle.
 	var tri := PackedVector2Array([c + Vector2(0, -10), c + Vector2(7, 7), c + Vector2(-7, 7)])
 	draw_colored_polygon(tri, Color(0.3, 1.0, 0.4))

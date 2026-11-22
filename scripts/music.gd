@@ -90,7 +90,7 @@ const TRACKS := {
 	"theme_battlesville": "res://assets/music/wreckage_run.mp3",
 	"theme_lounge": "res://assets/music/amped_up.mp3",   # (Nov 20, Rauel: the "Preparing graphics" screen's loop)
 	# (Nov 21, Rauel) The story scenes' songs: each character (or crew) has
-	# one (StoryPlayer.CINE_SONGS), played CINE_DB under the game's music.
+	# one (StoryPlayer.CINE_SONGS), at the game's music level (CINE_DB).
 	"cine_almost": "res://assets/music/almost_got_this.mp3",
 	"cine_crowns": "res://assets/music/grand_prix_of_crowns.mp3",
 	"cine_grounds": "res://assets/music/grounds_for_trouble.mp3",
@@ -303,9 +303,10 @@ const FADE_TIME := 2.0   # (Nov 21, Rauel: 2 s; was 1.2)
 const MODE_SONGS := {"racing": "theme_racing", "basher": "theme_basher", "soccar": "theme_wheelball",
 	"battle": "theme_battlesville", "music": "theme_lounge", "music_battles": "theme_lounge"}
 var mode_song := "menu"
-## (Nov 21, Rauel: "the music is to add flavor, not dominate the
-## cinematics") The story scenes' songs sit this far under the game's music.
-const CINE_DB := -10.0
+## The story scenes' songs against the game's music. (Nov 21: -10 dB, "to
+## add flavor"; Nov 22, Rauel: "barely there", back to the level the old
+## story song had: the full music level, dipping 8 dB under a voice.)
+const CINE_DB := 0.0
 ## A menu song (or a story scene's song) left less than RESUME_WITHIN seconds
 ## ago picks up where it was.
 const RESUME_WITHIN := 120.0
