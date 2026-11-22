@@ -47,6 +47,8 @@ var _ring: MeshInstance3D
 var _cubes: Array[Node3D] = []
 var _title: Label
 var _title_vp: SubViewport
+var _info_vp: SubViewport
+var _quads: Array[MeshInstance3D] = []
 var _info_name: Label
 var _info_line: Label
 var _info_small: Label
@@ -182,6 +184,7 @@ func _build_world() -> void:
 	info_vp.size = Vector2i(1260, 320)
 	info_vp.transparent_bg = true
 	add_child(info_vp)
+	_info_vp = info_vp
 	_info_name = _px(info_vp, 52, INFO_YELLOW, Vector2(0, 38))
 	_info_line = _px(info_vp, 34, Color(0.6, 1.0, 0.75), Vector2(0, 140))
 	_info_small = _px(info_vp, 22, Color(0.6, 0.85, 1.0), Vector2(0, 222))
@@ -286,7 +289,7 @@ func _screen_quad(vp: SubViewport, size: Vector2, pos: Vector3) -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_texture = vp.get_texture()
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_mesh(q, m, pos)
+	_quads.append(_mesh(q, m, pos))
 
 
 func _grid_shader() -> Shader:
@@ -422,6 +425,8 @@ func _select(i: int) -> void:
 
 # ------------------------------------------------------------ input
 func _unhandled_input(event: InputEvent) -> void:
+	if mode == "leaving":
+		return
 	if mode == "keyboard" or mode == "actions" or mode == "confirm":
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
@@ -438,9 +443,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_down"):
 		_select(posmod(r + 1, 3) * 3 + c)
 	elif event.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
 		_accept()
+		return
 	elif event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		_back()
+		return
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -490,7 +499,7 @@ func _back() -> void:
 		_:
 			var cur := Slots.current()
 			if Slots.used(cur) and not bool(Slots.meta(cur).get("needs_name", false)):
-				get_tree().change_scene_to_file(MENU)   # (Q11)
+				_go(MENU)   # (Q11)
 
 
 func _load(n: int) -> void:
@@ -501,7 +510,27 @@ func _load(n: int) -> void:
 
 func _leave(n: int) -> void:
 	Slots.just_loaded = Slots.name_of(n)   # (Q12: the menu flashes it)
-	get_tree().change_scene_to_file(MENU)
+	_go(MENU)
+
+
+## (Nov 22 fix: Rauel's game crashed on Linux backing out of this screen)
+## Leaves calmly: no more input, the two screens' live pictures (title and
+## info, drawn by SubViewports) taken off their quads and stopped, mouse
+## picking off, then the next scene a frame later.
+func _go(path: String) -> void:
+	if mode == "leaving":
+		return
+	mode = "leaving"
+	_close_popup()
+	for q in _quads:
+		(q.material_override as StandardMaterial3D).albedo_texture = null
+	for vp in [_title_vp, _info_vp]:
+		if vp:
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	get_viewport().physics_object_picking = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().change_scene_to_file(path)
 
 
 func _start_copy(n: int) -> void:
