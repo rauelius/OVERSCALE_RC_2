@@ -111,7 +111,8 @@ static func sections() -> Array:
 		"The Finale's heaven: \"Angels\" by Simonciganda, \"Moroni with Trumpet\" by XCIXdesignllc (from JP1's model), \"Fantasy Throne\" by bendansie (Thingiverse)",
 		"Music Lounge 3D stage instruments (Nov 1): \"Guitar\" by burunduk, \"Bass Guitar\" by Zsky, \"Full Drum Kit\" by Batoski, \"Microphone\" by Poly by Google (poly.pizza, CC BY 3.0)",
 		"Driver bodies, clothes and hair: MakeHuman Community (CC0)",
-		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)"]])
+		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)",
+		"Pixel font: Press Start 2P by the Press Start 2P Project Authors (SIL Open Font License)"]])
 	out.append(["3D models", [
 		"From Thingiverse, adapted for the game (reduced, recoloured, reassembled):",
 		"Bee by Infalivia (CC BY)",
