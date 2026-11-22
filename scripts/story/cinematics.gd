@@ -72,7 +72,7 @@ static func _from_saves() -> void:
 	for id in (rs.get("runs", {}) as Dictionary):
 		var r: Dictionary = rs.runs[id]
 		add.call(StoryRacing.OPENING)
-		add.call(StoryRacing.INTROS.get(id, []))
+		add.call(StoryRacing.intro_of(id))
 		var cups := int(r.get("cup", 0))
 		for c in StoryRacing.BOSSES.size():
 			if c < cups or (c == cups and str(r.get("stage", "")) == "boss"):
@@ -133,8 +133,17 @@ static func groups(all := false) -> Array:
 		var id := str(d.id)
 		var list: Array = []
 		var boss := StoryRacing.BOSSES.any(func(b): return str(b.id) == id)
-		list.append({"name": "Racing: Boss Race" if boss else "Racing: Intro", "scenes": StoryRacing.INTROS.get(id, [])})
+		# (Nov 22) A cup boss with their own opening lists it as their intro,
+		# and their boss scenes as the boss race.
+		var intro := StoryRacing.intro_of(id)
+		var boss_scenes: Array = []
+		for b in StoryRacing.BOSSES:
+			if str(b.id) == id:
+				boss_scenes = b.scenes
+		if not boss or intro != boss_scenes:
+			list.append({"name": "Racing: Intro", "scenes": intro})
 		if boss:
+			list.append({"name": "Racing: Boss Race", "scenes": boss_scenes})
 			list.append({"name": "Racing: Beaten", "scenes": ["r_boss_%s_02_won" % id]})
 			list.append({"name": "Racing: Not Beaten", "scenes": ["r_boss_%s_02_lost" % id]})
 		list.append({"name": "Racing: Ending", "scenes": StoryRacing.ending_of(id)})

@@ -1924,6 +1924,391 @@
     ]
    ]
   },
+  "r_samantha_01": {
+   "title": "Every birthday",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "happy",
+     "Milford's fun center. Every birthday I ever had was right here."
+    ],
+    [
+     "SAMANTHA",
+     "worried",
+     "Batting cages, mini golf, the soccer dome... and next month, all of it's gone."
+    ],
+    [
+     "SAMANTHA",
+     "talking",
+     "The owners can't fix the roof. Or the cages. Or anything, really."
+    ],
+    [
+     "SAMANTHA",
+     "defeat",
+     "So where are these kids supposed to play? The mall parking lot?"
+    ]
+   ]
+  },
+  "r_samantha_02": {
+   "title": "Five hundred thousand",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "talking",
+     "Five cups across the state. Win all five, and the $500,000 prize is yours."
+    ],
+    [
+     "SAMANTHA",
+     "worried",
+     "Five hundred thousand dollars..."
+    ],
+    [
+     "SAMANTHA",
+     "happy",
+     "That's a new roof. New cages. A soccer dome that doesn't leak!"
+    ],
+    [
+     "SAMANTHA",
+     "smug",
+     "An RC race, though? ...Hold on. I still have my car from high school."
+    ]
+   ]
+  },
+  "r_samantha_03": {
+   "title": "The fifth sport",
+   "status": "draft",
+   "lines": [
+    [
+     "SAMANTHA",
+     "laughing",
+     "There you are. The four-sport captain's secret fifth sport."
+    ],
+    [
+     "SAMANTHA",
+     "talking",
+     "Still runs like the day we won State."
+    ],
+    [
+     "SAMANTHA",
+     "happy",
+     "Hang on, Milford. Everybody plays. That's a promise."
+    ]
+   ]
+  },
+  "r_olivia_01": {
+   "title": "Controlled boredom",
+   "status": "draft",
+   "lines": [
+    [
+     "OLIVIA",
+     "normal",
+     "Test four hundred and twelve. Cresponium cell, steady output. Again."
+    ],
+    [
+     "OLIVIA",
+     "defeat",
+     "Controlled conditions. Controlled results. Controlled boredom."
+    ],
+    [
+     "OLIVIA",
+     "talking",
+     "A lab tells me how it runs. Not how it runs when someone is trying to beat it."
+    ]
+   ]
+  },
+  "r_olivia_02": {
+   "title": "Variables",
+   "status": "draft",
+   "lines": [
+    [
+     "VINCENZO",
+     "happy",
+     "Connecticut! VIM presents a brand new RC car race, streamed live."
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "Five tracks. Snow, mud, mall floors. Twenty rivals trying to beat me. Variables, everywhere."
+    ],
+    [
+     "OLIVIA",
+     "happy",
+     "Real data. Finally."
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "The prize is irrelevant. Paper. ...But the test conditions are perfect."
+    ]
+   ]
+  },
+  "r_olivia_03": {
+   "title": "Field testing",
+   "status": "draft",
+   "lines": [
+    [
+     "ERNESTO",
+     "normal",
+     "Olivia. Where is the Cresponium prototype going?"
+    ],
+    [
+     "OLIVIA",
+     "normal",
+     "Field testing, sir."
+    ],
+    [
+     "ERNESTO",
+     "worried",
+     "In my sons' toy race?"
+    ],
+    [
+     "OLIVIA",
+     "smug",
+     "The best data comes from people who are trying to win."
+    ]
+   ]
+  },
+  "r_casandra_01": {
+   "title": "Toy cars",
+   "status": "draft",
+   "lines": [
+    [
+     "JEFF",
+     "happy",
+     "Boss! Look! An RC car race all over Connecticut. On VIM!"
+    ],
+    [
+     "CASANDRA",
+     "normal",
+     "Toy cars. Humans racing toy cars."
+    ],
+    [
+     "JEFF",
+     "laughing",
+     "Half a million bucks for whoever wins!"
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "Then some human will win it. How dull."
+    ]
+   ]
+  },
+  "r_casandra_02": {
+   "title": "Built this afternoon",
+   "status": "draft",
+   "lines": [
+    [
+     "MR. E",
+     "smug",
+     "Wrong. I built you a car. This afternoon. Out of boredom."
+    ],
+    [
+     "ROB-E",
+     "angry",
+     "\"He\" built it. I held the flashlight for six hours, meatbag. Nobody thanks the flashlight."
+    ],
+    [
+     "MR. E",
+     "talking",
+     "The Shot Caller. Ether drive. It'll embarrass every human on that grid."
+    ],
+    [
+     "CASANDRA",
+     "worried",
+     "You want me to race toys? On VIM? In public?"
+    ],
+    [
+     "ROB-E",
+     "laughing",
+     "Ha! Look at her face. Ten bucks says she chickens out."
+    ],
+    [
+     "MR. E",
+     "smug",
+     "Unless you're scared. Bing Bang Wahzoom."
+    ]
+   ]
+  },
+  "r_casandra_03": {
+   "title": "Bring up my car",
+   "status": "draft",
+   "lines": [
+    [
+     "CASANDRA",
+     "angry",
+     "Scared? ...Fine."
+    ],
+    [
+     "ROB-E",
+     "defeat",
+     "...There goes my ten bucks."
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "I'll win your little race, E. And when I do, you'll admit the driver did it."
+    ],
+    [
+     "MR. E",
+     "laughing",
+     "Cars win races. Drivers just hold the remote."
+    ],
+    [
+     "ROB-E",
+     "smug",
+     "And robots do all the real work. Write that down, meatbag."
+    ],
+    [
+     "CASANDRA",
+     "smug",
+     "We'll see. Jeff. Bring up my car."
+    ]
+   ]
+  },
+  "r_wilson_01": {
+   "title": "The old crew",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "normal",
+     "VIM's sign-ups. Let's see who's foolish enough to race for Vincenzo."
+    ],
+    [
+     "WILSON",
+     "worried",
+     "Tyrone Barrens. First on the list. ...And Chase and Amelia are telling their streams they're in."
+    ],
+    [
+     "WILSON",
+     "happy",
+     "The Orangeside Study Crew. All three of them, on one track."
+    ],
+    [
+     "WILSON",
+     "defeat",
+     "And me, in a van, watching on a phone with a cracked screen."
+    ]
+   ]
+  },
+  "r_wilson_02": {
+   "title": "The Wilson Fund",
+   "status": "draft",
+   "lines": [
+    [
+     "TYRONE",
+     "talking",
+     "If I win, every cent goes to the Wilson Fund. For kids who can't do math good. He'd love that."
+    ],
+    [
+     "WILSON",
+     "worried",
+     "Tyrone... you sweet, mathematically challenged man."
+    ],
+    [
+     "WILSON",
+     "talking",
+     "I left so none of them would have to carry me. And they're carrying me anyway."
+    ]
+   ]
+  },
+  "r_wilson_03": {
+   "title": "Wilson F.",
+   "status": "draft",
+   "lines": [
+    [
+     "WILSON",
+     "smug",
+     "One entry. Name: Wilson F. Nobody reads past the first initial."
+    ],
+    [
+     "WILSON",
+     "talking",
+     "I won't tell them. Not yet. I'll just race beside them. One more time."
+    ],
+    [
+     "WILSON",
+     "happy",
+     "And if I happen to win... well. Old men are allowed a little drama."
+    ]
+   ]
+  },
+  "r_snakes_01": {
+   "title": "The quiet one",
+   "status": "draft",
+   "lines": [
+    [
+     "TABITHA",
+     "normal",
+     "Chase and Amelia entered that RC race. So I'm entering too."
+    ],
+    [
+     "TABITHA",
+     "normal",
+     "Fine. Somebody has to keep an eye on them."
+    ],
+    [
+     "SNAKES",
+     "normal",
+     "Are you, now."
+    ],
+    [
+     "TABITHA",
+     "smug",
+     "Don't make it weird, Snakes. Mop."
+    ]
+   ]
+  },
+  "r_snakes_02": {
+   "title": "Lovely beetle",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "talking",
+     "A beetle once lived among wasps. Never stung anybody. Never needed to."
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "Everybody thought she was small. Lovely beetle. She carried the whole nest."
+    ],
+    [
+     "SNAKES",
+     "normal",
+     "Potential, that one. I've always seen it. She hasn't. Yet."
+    ]
+   ]
+  },
+  "r_snakes_03": {
+   "title": "Old girl",
+   "status": "draft",
+   "lines": [
+    [
+     "SNAKES",
+     "happy",
+     "Hello, old girl. Fancy a race?"
+    ],
+    [
+     "SNAKES",
+     "smug",
+     "Still running on gas and spite, I see. Mostly spite."
+    ],
+    [
+     "SNAKES",
+     "talking",
+     "We'll race beside her. See what she's got. Up close."
+    ],
+    [
+     "SNAKES",
+     "normal",
+     "I'm not a janitor. ...But I do know every shortcut in Connecticut."
+    ]
+   ]
+  },
   "r_boss_samantha_02_won": {
    "title": "Actually fast",
    "status": "draft",

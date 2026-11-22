@@ -913,6 +913,161 @@ Why each one enters Vincenzo and Anthony's race (requested Oct 31).
 
 ---
 
+## Racing intros: the cup bosses
+
+Their own openings (requested Nov 22), replacing the boss scenes they used to borrow. The boss scenes (`r_boss_<name>_*`) still play when another driver meets them as a cup's boss; these openings don't contradict them, and they lead into each boss's existing ending. Their own boss race isn't mentioned (Rauel, Nov 22).
+
+### r_samantha_01: Every birthday
+- **When it plays:** driver intro (Samantha), scene 1
+- **The still:** Samantha in Milford's old family fun center, nearly empty: faded mini-golf, rusty batting cages and a leaky soccer dome, a few kids playing, a blank closing-down notice taped to the door.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - SAMANTHA (happy): Milford's fun center. Every birthday I ever had was right here.
+  - SAMANTHA (worried): Batting cages, mini golf, the soccer dome... and next month, all of it's gone.
+  - SAMANTHA (talking): The owners can't fix the roof. Or the cages. Or anything, really.
+  - SAMANTHA (defeat): So where are these kids supposed to play? The mall parking lot?
+
+### r_samantha_02: Five hundred thousand
+- **When it plays:** driver intro (Samantha), scene 2
+- **The still:** Samantha on her couch among sports bags and trophies, watching Vincenzo's VIM announcement on her phone, eyes going wide.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - VINCENZO (talking): Five cups across the state. Win all five, and the $500,000 prize is yours.
+  - SAMANTHA (worried): Five hundred thousand dollars...
+  - SAMANTHA (happy): That's a new roof. New cages. A soccer dome that doesn't leak!
+  - SAMANTHA (smug): An RC race, though? ...Hold on. I still have my car from high school.
+
+### r_samantha_03: The fifth sport
+- **When it plays:** driver intro (Samantha), scene 3 (last)
+- **The still:** Samantha pulling her old high-school RC car out of a closet packed with trophies and team jerseys, blowing the dust off it with a grin.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - SAMANTHA (laughing): There you are. The four-sport captain's secret fifth sport.
+  - SAMANTHA (talking): Still runs like the day we won State.
+  - SAMANTHA (happy): Hang on, Milford. Everybody plays. That's a promise.
+
+### r_olivia_01: Controlled boredom
+- **When it plays:** driver intro (Olivia), scene 1
+- **The still:** Olivia in her spotless lab, clipboard in hand and chin on her fist, watching her glowing teal Cresponium RC car circle a small test track for the hundredth time.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - OLIVIA (normal): Test four hundred and twelve. Cresponium cell, steady output. Again.
+  - OLIVIA (defeat): Controlled conditions. Controlled results. Controlled boredom.
+  - OLIVIA (talking): A lab tells me how it runs. Not how it runs when someone is trying to beat it.
+
+### r_olivia_02: Variables
+- **When it plays:** driver intro (Olivia), scene 2
+- **The still:** Olivia pushing her glasses up as Vincenzo's VIM announcement plays on a lab monitor, a slow smile spreading.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - VINCENZO (happy): Connecticut! VIM presents a brand new RC car race, streamed live.
+  - OLIVIA (smug): Five tracks. Snow, mud, mall floors. Twenty rivals trying to beat me. Variables, everywhere.
+  - OLIVIA (happy): Real data. Finally.
+  - OLIVIA (normal): The prize is irrelevant. Paper. ...But the test conditions are perfect.
+
+### r_olivia_03: Field testing
+- **When it plays:** driver intro (Olivia), scene 3 (last)
+- **The still:** Olivia at the lab door at night with the glowing car in a padded case, as Ernesto watches her from a large wall screen, one eyebrow raised.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - ERNESTO (normal): Olivia. Where is the Cresponium prototype going?
+  - OLIVIA (normal): Field testing, sir.
+  - ERNESTO (worried): In my sons' toy race?
+  - OLIVIA (smug): The best data comes from people who are trying to win.
+
+### r_casandra_01: Toy cars
+- **When it plays:** driver intro (Casandra), scene 1
+- **The still:** Casandra on her throne in her underground mansion among dogmen, a bigfoot and other cryptids, as Jeff eagerly shows her Vincenzo's announcement on his phone.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - JEFF (happy): Boss! Look! An RC car race all over Connecticut. On VIM!
+  - CASANDRA (normal): Toy cars. Humans racing toy cars.
+  - JEFF (laughing): Half a million bucks for whoever wins!
+  - CASANDRA (smug): Then some human will win it. How dull.
+
+### r_casandra_02: Built this afternoon
+- **When it plays:** driver intro (Casandra), scene 2
+- **The still:** Mr. E in a cloud of vape smoke unveiling a new RC car on his workbench (the Shot Caller: a magenta-crimson wedge with a rear wing and a purple orb), Rob-E slouched beside it, Casandra frowning.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - MR. E (smug): Wrong. I built you a car. This afternoon. Out of boredom.
+  - ROB-E (angry): "He" built it. I held the flashlight for six hours, meatbag. Nobody thanks the flashlight.
+  - MR. E (talking): The Shot Caller. Ether drive. It'll embarrass every human on that grid.
+  - CASANDRA (worried): You want me to race toys? On VIM? In public?
+  - ROB-E (laughing): Ha! Look at her face. Ten bucks says she chickens out.
+  - MR. E (smug): Unless you're scared. Bing Bang Wahzoom.
+
+### r_casandra_03: Bring up my car
+- **When it plays:** driver intro (Casandra), scene 3 (last)
+- **The still:** Casandra holding the Shot Caller up with her eyes flashing red, Jeff cheering behind her, Mr. E smirking with his arms crossed, and Rob-E on the workbench, sulking as he hands Jeff a crumpled bill.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - CASANDRA (angry): Scared? ...Fine.
+  - ROB-E (defeat): ...There goes my ten bucks.
+  - CASANDRA (smug): I'll win your little race, E. And when I do, you'll admit the driver did it.
+  - MR. E (laughing): Cars win races. Drivers just hold the remote.
+  - ROB-E (smug): And robots do all the real work. Write that down, meatbag.
+  - CASANDRA (smug): We'll see. Jeff. Bring up my car.
+
+### r_wilson_01: The old crew
+- **When it plays:** driver intro (Wilson), scene 1
+- **The still:** Wilson in his old van by the Connecticut River at night, holding a phone with a cracked screen: on one side Tyrone's entrant card, on the other Chase's and Amelia's streams.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - WILSON (normal): VIM's sign-ups. Let's see who's foolish enough to race for Vincenzo.
+  - WILSON (worried): Tyrone Barrens. First on the list. ...And Chase and Amelia are telling their streams they're in.
+  - WILSON (happy): The Orangeside Study Crew. All three of them, on one track.
+  - WILSON (defeat): And me, in a van, watching on a phone with a cracked screen.
+
+### r_wilson_02: The Wilson Fund
+- **When it plays:** driver intro (Wilson), scene 2
+- **The still:** Wilson in the van watching Tyrone's tearful promise on the phone, a single tear rolling out from behind his sunglasses.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - TYRONE (talking): If I win, every cent goes to the Wilson Fund. For kids who can't do math good. He'd love that.
+  - WILSON (worried): Tyrone... you sweet, mathematically challenged man.
+  - WILSON (talking): I left so none of them would have to carry me. And they're carrying me anyway.
+
+### r_wilson_03: Wilson F.
+- **When it plays:** driver intro (Wilson), scene 3 (last)
+- **The still:** Wilson in a floppy hat and sunglasses at a public library computer, typing his race entry, his old college RC car on the desk beside him.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - WILSON (smug): One entry. Name: Wilson F. Nobody reads past the first initial.
+  - WILSON (talking): I won't tell them. Not yet. I'll just race beside them. One more time.
+  - WILSON (happy): And if I happen to win... well. Old men are allowed a little drama.
+
+### r_snakes_01: The quiet one
+- **When it plays:** driver intro (Snakes), scene 1
+- **The still:** Summers Brew after closing, chairs up on the tables: Snakes mopping the floor while Tabitha, at the counter, scrolls the race flyer on her phone.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - TABITHA (normal): Chase and Amelia entered that RC race. So I'm entering too.
+  - TABITHA (normal): Fine. Somebody has to keep an eye on them.
+  - SNAKES (normal): Are you, now.
+  - TABITHA (smug): Don't make it weird, Snakes. Mop.
+
+### r_snakes_02: Lovely beetle
+- **When it plays:** driver intro (Snakes), scene 2
+- **The still:** Snakes leaning on his mop in the empty café, watching Tabitha walk out into the night, a slow, knowing grin.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - SNAKES (talking): A beetle once lived among wasps. Never stung anybody. Never needed to.
+  - SNAKES (smug): Everybody thought she was small. Lovely beetle. She carried the whole nest.
+  - SNAKES (normal): Potential, that one. I've always seen it. She hasn't. Yet.
+
+### r_snakes_03: Old girl
+- **When it plays:** driver intro (Snakes), scene 3 (last)
+- **The still:** Snakes in a dim janitor's closet pulling a tarp off a dirty, gas-powered RC truck, a puff of smoke rising from it.
+- **Status:** draft (Rauel's direction, Nov 22)
+- **Lines:**
+  - SNAKES (happy): Hello, old girl. Fancy a race?
+  - SNAKES (smug): Still running on gas and spite, I see. Mostly spite.
+  - SNAKES (talking): We'll race beside her. See what she's got. Up close.
+  - SNAKES (normal): I'm not a janitor. ...But I do know every shortcut in Connecticut.
+
+---
+
 ## Wheel-Ball
 
 Lucius & Jozi's story, with the player along for the ride (Rauel: one of the more story-heavy

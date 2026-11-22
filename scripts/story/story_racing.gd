@@ -67,6 +67,27 @@ const INTROS := {
 	"wilson": ["r_boss_wilson_01", "r_boss_wilson_02"],
 	"snakes": ["r_boss_snakes_01", "r_boss_snakes_02"],
 }
+## (Nov 22, Rauel) The five cup bosses' own openings, 3 scenes each
+## (claude/story-done-racing-openings-nov22.md). Until all three of a boss's
+## pictures are in, their boss scenes (INTROS above) still stand in.
+const OWN_INTROS := {
+	"samantha": ["r_samantha_01", "r_samantha_02", "r_samantha_03"],
+	"olivia": ["r_olivia_01", "r_olivia_02", "r_olivia_03"],
+	"casandra": ["r_casandra_01", "r_casandra_02", "r_casandra_03"],
+	"wilson": ["r_wilson_01", "r_wilson_02", "r_wilson_03"],
+	"snakes": ["r_snakes_01", "r_snakes_02", "r_snakes_03"],
+}
+
+
+## A driver's intro: their own scenes (the cup bosses' openings once their
+## pictures are in), else INTROS.
+static func intro_of(id: String) -> Array:
+	var own: Array = OWN_INTROS.get(id, [])
+	if not own.is_empty() and own.all(func(s): return ResourceLoader.exists(STILLS % str(s))):
+		return own
+	return INTROS.get(id, [])
+
+
 ## One boss per cup (Rauel, Oct 28), raced at the cup's last track.
 const BOSSES := [
 	{"id": "samantha", "scenes": ["r_boss_samantha_01", "r_boss_samantha_02"]},
@@ -330,7 +351,7 @@ static func _start_run(fresh: bool) -> void:
 		# driver's intro comes next (its own skip).
 		for s in OPENING:
 			queue.append({"scene": s, "part": "opening"})
-		for s in INTROS.get(driver, []):
+		for s in intro_of(driver):
 			queue.append({"scene": s, "part": "intro"})
 		save_data()["opening_seen"] = true
 		r.intro_seen = true
