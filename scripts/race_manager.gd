@@ -2033,14 +2033,14 @@ func _check_wrong_way(h: Dictionary, delta: float) -> void:
 ## long you get, as you are: on the ground; falling away below the road; in
 ## the air otherwise (a jump over a gap); and landed back on an earlier part
 ## of the main road (fallen off a spiral or a ramp onto the road below).
-const OFF_TRACK_GROUND := 0.5
-const OFF_TRACK_FALLING := 0.2
-const OFF_TRACK_AIR := 3.5
+const OFF_TRACK_GROUND := 1.5   # (Nov 21, Rauel: was 0.5, "it CAN'T be this strict")
+const OFF_TRACK_FALLING := 0.5   # (Nov 21: was 0.2)
+const OFF_TRACK_AIR := 5.0   # (Nov 21: was 3.5)
 const OFF_TRACK_FELL := 0.4
 ## (Nov 21) Falling this close above the kill height: fetched at once.
 const KILL_WARN := 4.0
 ## How far past a road's edge counts as off it.
-const OFF_TRACK_MARGIN := 4.0
+const OFF_TRACK_MARGIN := 8.0   # (Nov 21: was 4)
 ## This far below the nearest road and still going down: falling away.
 const OFF_TRACK_BELOW := 3.0
 ## Landed this far back along the main road from the furthest you'd got
@@ -2093,7 +2093,10 @@ func _check_off_track(h: Dictionary, delta: float) -> void:
 	var limit := 0.0   # (0: on the track)
 	# (Nov 21) Falling and close to the kill height (only a few metres under
 	# the road on some tracks): the drone now, before the car drops past it.
-	if not on_floor and c.velocity.y < 0.0 and c.global_position.y < c.kill_height + KILL_WARN:
+	# (Nov 21, Rauel: on Backyard Canyon the road dips to 2.4 m over the kill
+	# height and this grabbed cars on the road, looping the drone) Only off
+	# the road.
+	if h.off_far and not on_floor and c.velocity.y < 0.0 and c.global_position.y < c.kill_height + KILL_WARN:
 		if _drops == null:
 			_drops = RescueDrone.drop_resets(get_parent())
 		if not RescueDrone.over_drop(_drops, c.global_position):
@@ -2110,6 +2113,7 @@ func _check_off_track(h: Dictionary, delta: float) -> void:
 			limit = OFF_TRACK_AIR
 	var t := float(h.off_time)
 	t = t + delta / limit if limit > 0.0 else maxf(t - delta, 0.0)
+
 	var fell := float(h.get("fell_t", 0.0)) + delta if bool(h.get("fell_back", false)) and on_floor else 0.0
 	h["fell_t"] = fell
 	if t >= 1.0 or fell >= OFF_TRACK_FELL:
@@ -2133,7 +2137,10 @@ func before_rescue(c: RCCar) -> void:
 	var r := _racer_of(c)
 	if not r.is_empty():
 		_missed_checkpoint(r)
+		if _loop_guard(r):
+			return
 		_rescue_nearer(r)
+		_rescue_section(r)
 
 
 ## (Oct 23, Rauel: "Sometimes the retrieval drone brings the player way too
@@ -2180,6 +2187,57 @@ func _rescue_nearer(r: Dictionary) -> void:
 	if fwd.length() < 0.5:
 		return
 	c.set_respawn_point(Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), a + Vector3.UP * 0.6))
+
+
+## (Nov 21, Rauel) A safety net: fetched LOOP_COUNT times within LOOP_TIME
+## seconds, the car is put back at the checkpoint before its last one.
+const LOOP_COUNT := 3
+const LOOP_TIME := 20.0
+
+
+func _loop_guard(r: Dictionary) -> bool:
+	var c := r.car as RCCar
+	var now := Time.get_ticks_msec() / 1000.0
+	var times: Array = c.get_meta("rescue_times", [])
+	times = times.filter(func(t): return now - float(t) < LOOP_TIME)
+	times.append(now)
+	c.set_meta("rescue_times", times)
+	if times.size() < LOOP_COUNT or _checkpoints.is_empty():
+		return false
+	c.set_meta("rescue_times", [])
+	var n: int = r.next
+	var prev := posmod(n - 2, _checkpoints.size())
+	c.set_respawn_point(_checkpoints[prev].global_transform)
+	return true
+
+
+## (Nov 21, Rauel) Track sections with their own put-back spot: a car that
+## goes off from `from` to `to` metres along the main road is put back at
+## `at` metres, facing along it (Falcon Field: falls off the climb or the
+## final jump go back to the bottom of the climb, a run-up to the ramp).
+## Each Vector3 is (from, to, at).
+@export var rescue_sections := PackedVector3Array()
+
+
+func _rescue_section(r: Dictionary) -> void:
+	if rescue_sections.is_empty() or main_route == null:
+		return
+	var c := r.car as RCCar
+	var along := -1.0
+	for hh in humans:
+		if hh.car == c and hh.has("prog_best") and not bool(hh.get("prog_reset", true)):
+			along = float(hh.prog_best)
+	if along < 0.0:
+		along = main_route.curve.get_closest_offset(main_route.to_local(c.global_position))
+	for sec in rescue_sections:
+		if along >= sec.x and along <= sec.y:
+			var a := main_route.to_global(main_route.curve.sample_baked(sec.z))
+			var b := main_route.to_global(main_route.curve.sample_baked(sec.z + 3.0))
+			var fwd := b - a
+			fwd.y = 0.0
+			if fwd.length() > 0.5:
+				c.set_respawn_point(Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), a + Vector3.UP * 0.6))
+			return
 
 
 ## How far along the main road you are (every few ticks, from _check_off_track):

@@ -148,26 +148,29 @@ func _route() -> void:
 	_pt(-232, d5_top, -296, 18, 24, "d5_fast", 0, 0, 3)
 	_pt(-238, d5_top, -272, 18, 24, "", 0, 0, 3)
 	_pt(-250, d5_top, -258, 16, 24, "d5_end", 0, 0, 3)
-	_pt(-246, 117, -236, 9, 25, "c4", 0, 0, 3)
-	_pt(-232, 115.5, -220, 9, 25, "", 0, 0, 3)
+	_pt(-246, 117, -236, 11, 25, "c4", 0, 0, 3)
+	_pt(-232, 115.5, -220, 11, 25, "", 0, 0, 3)
 	# The medical drone: tight, bright, angular corridors.
-	_pt(-218, 114.02, -198, 8, 24, "d6_in", 0, 0, 3)
-	_pt(-217, 114.02, -186, 8, 24, "", 0, 0, 3)
-	_pt(-196, 114.02, -183, 8, 24, "d6_zig", 0, 0, 3)
-	_pt(-190, 114.02, -172, 8, 24, "", 0, 0, 3)
-	_pt(-212, 114.02, -166, 8, 24, "d6_zag", 0, 0, 3)
-	_pt(-213, 114.02, -153, 8, 24, "", 0, 0, 3)
-	_pt(-191, 114.02, -146, 8, 24, "", 0, 0, 3)
-	_pt(-184, 114.02, -128, 8, 24, "d6_exit", 0, 0, 3)
-	_pt(-170, 118, -110, 8, 25, "c5", 0, 0, 3)
-	_pt(-155, 123, -95, 8, 25, "", 0, 0, 3)
+	_pt(-218, 114.02, -198, 11, 24, "d6_in", 0, 0, 3)
+	_pt(-217, 114.02, -186, 11, 24, "", 0, 0, 3)
+	_pt(-196, 114.02, -183, 11, 24, "d6_zig", 0, 0, 3)
+	_pt(-190, 114.02, -172, 11, 24, "", 0, 0, 3)
+	_pt(-212, 114.02, -166, 11, 24, "d6_zag", 0, 0, 3)
+	_pt(-213, 114.02, -153, 11, 24, "", 0, 0, 3)
+	_pt(-191, 114.02, -146, 11, 24, "", 0, 0, 3)
+	_pt(-184, 114.02, -128, 11, 24, "d6_exit", 0, 0, 3)
+	_pt(-170, 118, -110, 11, 25, "c5", 0, 0, 3)
+	_pt(-155, 123, -95, 11, 25, "", 0, 0, 3)
+	# (Nov 21, Rauel: "almost impossible to finish that part") From the end
+	# of the racing drone's deck to the last launch: at least 11 m wide (was
+	# 7-10 m).
 	# Sector 5b: the open-frame drone: bare girders, the strongest wind.
-	_pt(-140, 127, -82, 7, 25, "d7", 0, 0, 0)
-	_pt(-125, 131, -70, 7, 25, "", 0, 0, 0)
-	_pt(-112, 134, -56, 7, 25, "d7_frame", 0, 0, 0)
-	_pt(-108, 137, -42, 7, 25, "", 0, 0, 0)
-	_pt(-100, 139, -31, 9, 24, "d7_lip", 0, 0, 3)
-	_pt(-92, 140, -23, 10, 24, "launch3", 1, 0, 0)
+	_pt(-140, 127, -82, 11, 25, "d7", 0, 0, 0)
+	_pt(-125, 131, -70, 11, 25, "", 0, 0, 0)
+	_pt(-112, 134, -56, 11, 25, "d7_frame", 0, 0, 0)
+	_pt(-108, 137, -42, 11, 25, "", 0, 0, 0)
+	_pt(-100, 139, -31, 11, 24, "d7_lip", 0, 0, 3)
+	_pt(-92, 140, -23, 11, 24, "launch3", 1, 0, 0)
 	# Sector 6: the descent onto the hangar roof.
 	_arc("launch3", Vector3(-92, 140, -23), Vector3(-34, ROOF + 0.62, 30), 3.0, 20.0, 12)
 	_close()
@@ -193,6 +196,10 @@ func _edge_y(_x: float, _z: float) -> float:
 
 # ---------------------------------------------------------------- features
 func _features() -> void:
+	# (Nov 21, Rauel) A fall off the climb or the last jump: back to the
+	# bottom of the climb (the medical drone's exit), a run-up to the ramp.
+	RACE_EXTRA["rescue_sections"] = PackedVector3Array([Vector3(_nd("d6_exit"), road_len + 10.0, _nd("d6_exit"))])
+	print("FALCON rescue section from %.0f, road %.0f" % [_nd("d6_exit"), road_len])
 	_airfield()
 	_hangar()
 	_launch_ramp()

@@ -4,8 +4,8 @@ extends Node3D
 ## combo whose running total passes 25,000: Grey's drone flies in (high,
 ## ahead, to one side) with a whir and a rising hum, and a glowing ring
 ## pulses on the ground under the car. Landed clean: Grey cheers, 3-5
-## firework shells burst from the drone, the ring rolls out as a shockwave
-## (~15 m), fireworks + the big crowd cheer. A bail: Grey flies off, the ring
+## firework shells burst from the drone, the ground quakes out from the car
+## (~15 m; QuakeRipple, Nov 21), fireworks + the big crowd cheer. A bail: Grey flies off, the ring
 ## fizzles. Every 25,000+ combo, each player their own (one per manager).
 ## In the last 10 s the counting drone does it and goes back to counting.
 
@@ -144,8 +144,16 @@ func _ground_below(p: Vector3) -> Vector3:
 	return hit.position if hit else p
 
 
-## The ring rolls out as a shockwave (Q10).
+## The ring rolls out as a shockwave (Q10). (Nov 21, Rauel: "just a yellow
+## circle, not very intense") Now the ground itself quakes: QuakeRipple.
 func _wave(at: Vector3) -> void:
+	_ring.visible = false
+	var cam := get_viewport().get_camera_3d()
+	QuakeRipple.spawn(car.get_parent(), at, cam, _entry)
+
+
+## (The old ring shockwave, kept for reference; not used since Nov 21.)
+func _ring_wave(at: Vector3) -> void:
 	var w := MeshInstance3D.new()
 	var tor := TorusMesh.new()
 	tor.inner_radius = 0.92

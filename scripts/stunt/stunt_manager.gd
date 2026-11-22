@@ -279,6 +279,7 @@ func _spawn_car() -> void:
 	# closer than racing's 7 / 2.6 (BattlesVille: 5.6 / 2.1).
 	camera.set("distance", CAM_DISTANCE)
 	camera.set("height", CAM_HEIGHT)
+	camera.set("ground_boost_pull", true)   # (Nov 21: racing's pull-back on ground boost)
 	camera.far = 2500.0
 	get_parent().add_child(camera)
 	camera.make_current()

@@ -40,7 +40,7 @@ var _drivers: Array = []
 var _layer: CanvasLayer
 var _ui: Control
 var _tx: Panel
-const TX_RECT := Rect2(372, 560, 790, 196)
+const TX_RECT := Rect2(372, 546, 790, 196)   # (Nov 21: 14 px up, clear of the health meter)
 var _tx_title: Label
 var _tx_text: Label
 var _tx_face: TextureRect      # Shen's face beside his line (ShenFaces)
@@ -349,7 +349,7 @@ func _build_ui() -> void:
 	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_ui)
 	# Shen's transmissions: a panel low in the middle (it stays here: Rauel,
-	# Nov 21).
+	# Nov 21), nudged up just clear of the health meter's frame.
 	_tx = PRUI.panel(_ui, TX_RECT, Color(0.05, 0.03, 0.06, 0.9), Color(0.75, 0.35, 1.0, 0.7), PRUI.SKEW)
 	_tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# (Shen's face, left, when it's him talking: ShenFaces picks it per line.)

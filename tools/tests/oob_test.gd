@@ -5,7 +5,8 @@ extends SceneTree
 ## "daffodil,airport"); "none" for either skips it.
 ## Racing, on each track (a race against the AI):
 ##   1. off the road: the car is put down on open ground well beside the
-##      main road, moving -> the drone is on its way within 0.8 s, the car is
+##      main road, moving -> the drone is on its way within 2 s (Nov 21: it
+##      waits 1.5 s on the ground off the road), the car is
 ##      put back (2.0 - 3.4 s later) at its respawn point, on the road
 ##   2. fell onto an earlier part: after driving 200 m on the main road
 ##      (no rescue meanwhile), the car is dropped onto the road 100 m back
@@ -154,7 +155,7 @@ func _off_road_spot() -> Variant:
 		var side := (q - p).cross(Vector3.UP).normalized()
 		var half := float(route.call("width_at", d)) * 0.5 if route.has_method("width_at") else 6.0
 		for sgn in [1.0, -1.0]:
-			var at: Vector3 = p + side * sgn * (half + 12.0)
+			var at: Vector3 = p + side * sgn * (half + 16.0)   # (Nov 21: the off-road margin is 8 m)
 			var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 6.0, at + Vector3.DOWN * 6.0)
 			var hit := space.intersect_ray(ray)
 			if hit.is_empty() or (hit.normal as Vector3).y < 0.9:
@@ -214,8 +215,8 @@ func _physics_process(_d: float) -> bool:
 				release_f = -1
 				drone_f = -1
 				car.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), at)
-				car.velocity = dir * 20.0
-				car.speed = 20.0
+				car.velocity = dir * 4.0   # (Nov 21: was 20; it bounced off barriers back into the 8 m margin)
+				car.speed = 4.0
 				car.reset_physics_interpolation()
 				print("  put off the road at %s" % at.round())
 				_go("off_wait")
@@ -223,7 +224,7 @@ func _physics_process(_d: float) -> bool:
 			if drone_f < 0 and RescueDrone.busy(car):
 				drone_f = f
 			if release_f >= 0 and e > release_f - t0 + 30:
-				_ok(drone_f >= 0 and drone_f - t0 <= 48, "off the road: drone sent after %.2f s" % ((drone_f - t0) / 60.0))
+				_ok(drone_f >= 0 and drone_f - t0 <= 120, "off the road: drone sent after %.2f s" % ((drone_f - t0) / 60.0))
 				var took := (release_f - drone_f) / 60.0
 				_ok(took >= 2.0 and took <= 3.4, "off the road: car put back %.2f s after the drone came" % took)
 				var near := car.global_position.distance_to(car.respawn_point().origin)

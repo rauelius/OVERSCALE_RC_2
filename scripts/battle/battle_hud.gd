@@ -49,6 +49,14 @@ var _target_hp: Label
 ## The driver's face portrait, bottom left (Oct 17; scripts/battle/battle_face_hud.gd).
 const FACE := preload("res://scripts/battle/battle_face_hud.gd")
 const FACE_WIDTH := 300.0
+## (Nov 21) The meters' names: this far under the frame, this far in from
+## its left end (px, 1600 x 900); LIVES this far above the portrait.
+const LABEL_GAP := 4.0
+const LABEL_IN := 10.0
+const LIVES_GAP := 4.0
+## (Nov 21, Rauel) Health under LOW_HEALTH: the meter's fill pulses red.
+const LOW_HEALTH := 25.0
+const LOW_PULSE_HZ := 2.0
 var face: FACE
 ## (Nov 20, Rauel: "racing HUD style") The racing gauge for health, boost,
 ## the special and the target, tinted; opponents left in the racing digits.
@@ -136,15 +144,18 @@ func _ready() -> void:
 	face.width = FACE_WIDTH
 	_meters.add_child(face)
 	face.visible = false
-	_lives = PRUI.label(bl, "", 26, "display", Color(1, 0.6, 0.55))
-	_lives.position = Vector2(8, 0)
-	PRUI.label(bl, "HEALTH", 16, "heavy", PRUI.DIM).position = Vector2(250, 8)
+	# (Nov 21, Rauel, design/nov21-battle-hud-questions.md) LIVES sits just
+	# above the portrait (lined up with its frame's left edge); the health
+	# number is gone (the meter says it); HEALTH and BOOST sit 4 px under
+	# their meters' left ends. Nothing runs under Shen's box any more.
+	_lives = PRUI.label(_meters, "", 26, "display", Color(1, 0.6, 0.55))
+	_lives.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_health = _bar(bl, Rect2(18, 62, 350, 24), Color(0.3, 0.9, 0.35))
 	_health.visible = false
-	_health_txt = PRUI.label(bl, "100", 30, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
-	_health_txt.position = Vector2(330, -4)
-	_health_txt.size = Vector2(90, 36)
+	_health_txt = PRUI.label(bl, "", 30, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_health_txt.visible = false
 	_health_g = _gauge(bl, Vector2(0, 34), 430.0, HEALTH_TINT)
+	_under(bl, "HEALTH", Vector2(0, 34), 430.0)
 	# Boost, bottom middle-right.
 	var bm := Control.new()
 	bm.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -152,10 +163,10 @@ func _ready() -> void:
 	bm.offset_top = -160
 	bm.offset_left = -810
 	_meters.add_child(bm)
-	PRUI.label(bm, "BOOST", 16, "heavy", PRUI.DIM).position = Vector2(18, 0)
 	_turbo = _bar(bm, Rect2(18, 28, 264, 22), Color(0.35, 0.65, 1.0))
 	_turbo.visible = false
 	_turbo_g = _gauge(bm, Vector2(0, 22), 300.0, Color(1, 1, 1, 0))
+	_under(bm, "BOOST", Vector2(0, 22), 300.0)
 	# Special and weapons, bottom right.
 	_weapons = Control.new()
 	_weapons.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -263,6 +274,15 @@ func _ready() -> void:
 		watch(rig)   # (watched before the HUD was in the tree)
 
 
+## (Nov 21) A meter's name, 4 px under the left end of its frame (the
+## gauge art's frame: x 15-717, y 58-196 of 724 x 230).
+func _under(parent: Control, text: String, at: Vector2, w: float) -> Label:
+	var k := w / BoostHUD.ART.x
+	var l := PRUI.label(parent, text, 16, "heavy", PRUI.DIM)
+	l.position = at + Vector2(15.0 * k + LABEL_IN, 196.0 * k + LABEL_GAP)
+	return l
+
+
 func _gauge(parent: Control, at: Vector2, w: float, tint: Color) -> BoostHUD:
 	var g := BoostHUD.new()
 	g.width = w
@@ -315,6 +335,21 @@ func watch(r: BattleRig) -> void:
 		if rig.wrecked:
 			face.lost_life()
 		_bl.offset_left = FACE_WIDTH + 8.0 if face.has_face() else 24.0   # (Nov 20: the gauge clear of the portrait)
+		_place_lives()
+
+
+## LIVES just above the portrait's frame (or where the portrait would be).
+func _place_lives() -> void:
+	var lh := 34.0
+	if face and face.has_face():
+		var fh := face.size.y if face.size.y > 1.0 else FACE_WIDTH * ReactionArt.FRAME_SIZE.y / ReactionArt.FRAME_SIZE.x
+		_lives.offset_left = face.offset_left + LABEL_IN
+		_lives.offset_bottom = face.offset_bottom - fh - LIVES_GAP
+	else:
+		_lives.offset_left = 24.0 + LABEL_IN
+		_lives.offset_bottom = -232.0
+	_lives.offset_top = _lives.offset_bottom - lh
+	_lives.offset_right = _lives.offset_left + 300.0
 
 
 func _on_damaged(amount: float, _by: Node) -> void:
@@ -434,7 +469,11 @@ func _process(delta: float) -> void:
 		return
 	_health.value = rig.health
 	_health_txt.text = str(int(ceil(rig.health)))
-	var hc := Color(0.3, 0.9, 0.35) if rig.health > 50.0 else (PRUI.AMBER if rig.health > 25.0 else Color(1, 0.3, 0.2))
+	var hc := Color(0.3, 0.9, 0.35) if rig.health > 50.0 else (PRUI.AMBER if rig.health > LOW_HEALTH else Color(1, 0.3, 0.2))
+	if rig.health < LOW_HEALTH and rig.health > 0.0:
+		# (Nov 21) Low: bright red, pulsing.
+		var k := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU * LOW_PULSE_HZ)
+		hc = Color(1.0, 0.12, 0.08).lerp(Color(0.45, 0.04, 0.03), k)
 	(_health.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = hc
 	_health_g.set_boost(rig.health)
 	_health_g.set_tint(Color(hc.r, hc.g, hc.b, HEALTH_TINT.a))

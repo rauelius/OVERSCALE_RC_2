@@ -87,6 +87,8 @@ var _race_cam := ""
 ## the camera a little (metres); it eases back in after.
 const BOOST_PULL := 1.4
 var _boost_pull := 0.0
+## (Nov 21) Basher Park: the boost pull-back on the ground (not a race).
+var ground_boost_pull := false
 ## (Nov 17) How much of the fisheye the HUD keeps on all the time (the close
 ## race camera: a little; otherwise none). Hyper boost adds the rest.
 var fisheye_base := 0.0
@@ -133,6 +135,11 @@ func _physics_process(delta: float) -> void:
 		if target:
 			var on := target.is_turbo()
 			_boost_pull = move_toward(_boost_pull, BOOST_PULL if on else 0.0, delta * (1.6 if on else 1.1))
+	elif ground_boost_pull and target:
+		# (Nov 21, Rauel) Basher Park: the same pull-back, boosting on the
+		# ground only (the jet in the air eases it back in).
+		var on := target.is_turbo() and target.is_on_floor()
+		_boost_pull = move_toward(_boost_pull, BOOST_PULL if on else 0.0, delta * (1.6 if on else 1.1))
 	if not target:
 		return
 	if (target.held_left > 0.0 and target.bee == null) or target.in_beam():
