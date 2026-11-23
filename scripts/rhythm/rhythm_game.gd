@@ -282,10 +282,11 @@ func clock_stop() -> void:
 
 # --- Backdrop and UI -------------------------------------------------------------
 
-## The Summers Brew stage: the cafe and the band in 3D behind the highway.
+## The band in 3D behind the highway, on the picked stage (Nov 22).
 func _build_stage_3d() -> void:
 	var s := RhythmStage3D.new()
 	s.name = "Stage3D"
+	s.venue_id = RhythmSession.stage_id   # (Nov 22: the picked stage)
 	add_child(s)
 	var mine := RhythmSession.lead_id
 	if mine == "" and Roster.selected >= 0 and Roster.selected < Roster.DRIVERS.size():

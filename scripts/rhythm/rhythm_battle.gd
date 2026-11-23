@@ -169,6 +169,7 @@ func _ready() -> void:
 	_build_pause()
 	if RhythmStage3D.is_available():
 		var st := RhythmStage3D.new()
+		st.venue_id = RhythmSession.stage_id   # (Nov 22: the picked stage)
 		add_child(st)
 		st.setup(base, _main.driver, seats.map(func(x: Seat): return x.driver))
 		band = st

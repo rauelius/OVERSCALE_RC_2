@@ -83,6 +83,7 @@ func _ready() -> void:
 
 	if RhythmStage3D.is_available():
 		_lounge = RhythmStage3D.new()
+		_lounge.venue_id = "summers_brew"   # (the song list stays in the cafe)
 		_lounge.name = "Lounge"
 		add_child(_lounge)
 		_lounge.setup_idle()
@@ -708,6 +709,10 @@ func _leave(scene: String) -> void:
 	if mu and mu.current == "theme_lounge":
 		mu.set_volume(1.0)   # (the theme back up if a preview had it down)
 	_preview.stop()
+	# (Nov 22, Rauel) Songs and Music Battles pick their stage first.
+	if scene == RhythmSession.GAME_SCENE or scene == RhythmSession.BATTLE_SCENE:
+		RhythmSession.after_stage = scene
+		scene = RhythmSession.STAGE_SCENE
 	get_tree().change_scene_to_file(scene)
 
 

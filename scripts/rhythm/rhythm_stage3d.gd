@@ -67,6 +67,10 @@ var hold_camera := false:
 		if show:
 			show.hold_camera = v
 var show: RhythmShow3D
+## (Nov 22, Rauel: design/nov22-lounge-stages.md) Which stage: RhythmVenue.LIST
+## id. Set before setup(); defaults to the one picked last on this save.
+var venue_id := ""
+var venue: RhythmVenue
 
 
 static func is_available() -> bool:
@@ -95,8 +99,7 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 	rest.shuffle()
 	while band.size() < ROLES.size() and not rest.is_empty():
 		band.append(rest.pop_front())
-	_build_room()
-	_build_lights()
+	_build_venue()
 	for i in band.size():
 		_add_player(str(band[i]), ROLES[i])
 	_cam = Camera3D.new()
@@ -114,8 +117,7 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 ## stage, a few customers wandering (RhythmShow3D.idle), a slow camera.
 ## Drive it with update(t, delta, false).
 func setup_idle() -> void:
-	_build_room()
-	_build_lights()
+	_build_venue()
 	_cam = Camera3D.new()
 	_cam.fov = 55.0
 	add_child(_cam)
@@ -141,7 +143,8 @@ func lineup() -> Dictionary:
 
 # ------------------------------------------------------------ the band
 func _add_player(id: String, role: String) -> void:
-	var at: Vector3 = SLOT[role] + Vector3(0, FLOOR_Y + (RISER if role == "drums" else 0.0), 0)
+	var slot: Vector3 = venue.slots.get(role, SLOT[role]) if venue else SLOT[role]
+	var at: Vector3 = slot + Vector3(0, FLOOR_Y + (RISER if role == "drums" else 0.0), 0)
 	var node := TripoDancer.make(id, 1.0)
 	if node == null:
 		return
@@ -381,6 +384,8 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	var beat := 0.0
 	if chart and chart.bpm > 0.0:
 		beat = exp(-fposmod(song_t * chart.bpm / 60.0, 1.0) * 6.0)
+	if venue:
+		venue.update(delta, beat, show.mood if show else 0.0, show._hype if show else 0.0, show.started if show else false)
 	for bl in _bulbs:
 		(bl.material_override as StandardMaterial3D).emission_energy_multiplier = 2.2 + beat * 1.2
 
@@ -427,7 +432,17 @@ func _cyl(r: float, h: float, at: Vector3, mat: Material, r_top := -1.0) -> Mesh
 	return m
 
 
-func _build_room() -> void:
+## (Nov 22) Builds the picked stage (RhythmVenue), then the four front spots.
+func _build_venue() -> void:
+	if venue_id == "":
+		venue_id = RhythmVenue.last_pick()
+	venue = RhythmVenue.make(venue_id)
+	venue.st = self
+	venue.build(self)
+	_build_spots()
+
+
+func _build_cafe() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
@@ -522,7 +537,7 @@ func _build_room() -> void:
 		add_child(ball)
 
 
-func _build_lights() -> void:
+func _build_cafe_lamps() -> void:
 	# Warm pendant lamps over the room.
 	var shade := _mat("lamp", Color(1.0, 0.75, 0.4), 0.5, 0.0, 1.4)
 	for p in [Vector3(-4.0, 0, 1.5), Vector3(0.0, 0, 2.5), Vector3(4.0, 0, 1.5), Vector3(-2.0, 0, 5.0), Vector3(2.5, 0, 5.0)]:
@@ -533,21 +548,25 @@ func _build_lights() -> void:
 		o.omni_range = 5.5
 		o.position = p + Vector3(0, ROOM_H - 0.55, 0)
 		add_child(o)
-	# Stage spots from the front, on the band.
-	for i in 4:
-		var s := SpotLight3D.new()
-		var x := -3.0 + i * 2.0
-		s.position = Vector3(x, ROOM_H - 0.3, -1.6)
-		add_child(s)
-		s.basis = Basis.looking_at(Vector3(x * 0.8, FLOOR_Y + 1.0, -4.2) - s.position)
-		s.spot_range = 7.0
-		s.spot_angle = 26.0
-		s.light_energy = 3.2
-		s.light_color = Color(1.0, 0.82, 0.6)
-		s.shadow_enabled = i == 1
-		_spots.append(s)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-35, 20, 0)
 	fill.light_energy = 0.25
 	fill.light_color = Color(1.0, 0.85, 0.7)
 	add_child(fill)
+
+
+## Stage spots from the front, on the band (every stage).
+func _build_spots() -> void:
+	var h := venue.spot_height if venue else ROOM_H - 0.3
+	for i in 4:
+		var s := SpotLight3D.new()
+		var x := -3.0 + i * 2.0
+		s.position = Vector3(x, h, -1.6)
+		add_child(s)
+		s.basis = Basis.looking_at(Vector3(x * 0.8, FLOOR_Y + 1.0, -4.2) - s.position)
+		s.spot_range = 7.0 + maxf(h - 3.5, 0.0) * 1.5
+		s.spot_angle = 26.0
+		s.light_energy = 3.2
+		s.light_color = Color(1.0, 0.82, 0.6)
+		s.shadow_enabled = i == 1
+		_spots.append(s)

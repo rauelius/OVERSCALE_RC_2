@@ -59,6 +59,8 @@ var _murmur: AudioStreamPlayer
 var _players := {}
 var _featured := ""           # the role in a close-up (its spotlight goes up)
 var _rng := RandomNumberGenerator.new()
+## (Nov 22) The stage's wishes (RhythmVenue); a plain one is the cafe's.
+var _venue: RhythmVenue = load("res://scripts/rhythm/venues/summers_brew.gd").new()
 
 
 func setup(st: Node3D, c: RhythmChart, camera: Camera3D) -> void:
@@ -70,11 +72,16 @@ func setup(st: Node3D, c: RhythmChart, camera: Camera3D) -> void:
 		for n in chart.notes:
 			_note_t.append(float(n.t))
 		_note_t.sort()
+	var v: RhythmVenue = stage.get("venue")
+	if v:
+		_venue = v
 	_build_haze()
 	_build_beams()
 	_build_backlights()
-	_build_screen()
-	_build_strips()
+	if _venue.video_wall:
+		_build_screen()
+	if _venue.strips:
+		_build_strips()
 	_build_crowd()
 	_build_fx()
 	_flash_light = OmniLight3D.new()
@@ -91,7 +98,10 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	_t += delta
 	var beat := _beat_phase(song_t)
 	if _murmur == null and is_inside_tree():
-		_murmur = _sound("murmur", "res://assets/sfx/crowd_murmur_loop.wav", -12.0, true)
+		if _venue.cheers:
+			_murmur = _sound("murmur", "res://assets/sfx/crowd_murmur_loop.wav", -12.0, true)
+		if _venue.ambience != "":
+			_sound("ambience", _venue.ambience, _venue.ambience_db, true)
 	if not started and not idle and song_t >= RhythmSession.start_time - 0.05 and not ending:
 		_start()
 	mood = lerpf(mood, _busy(song_t) if started else 0.12, 1.0 - exp(-1.2 * delta))
@@ -106,7 +116,7 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 		_motes.emitting = boost_on
 	if not hold_camera:
 		_update_camera(song_t, delta)
-	if _murmur:
+	if _murmur and _venue.cheers:
 		_murmur.volume_db = lerpf(_murmur.volume_db, -26.0 if idle else (-22.0 if started and not ending else -10.0), 1.0 - exp(-0.8 * delta))
 
 
@@ -131,7 +141,8 @@ func _start() -> void:
 	started = true
 	_flash = 1.0
 	_hype = 0.6
-	_sound("cheer", "res://assets/sfx/crowd_cheer.wav", -6.0)
+	if _venue.cheers:
+		_sound("cheer", "res://assets/sfx/crowd_cheer.wav", -6.0)
 	_cut("sweep")
 
 
@@ -140,7 +151,8 @@ func milestone(big := false) -> void:
 	_hype = 1.0 if big else 0.7
 	_shake = 0.5
 	_sparks()
-	_sound("cheer", "res://assets/sfx/crowd_cheer_big.wav" if big else "res://assets/sfx/crowd_cheer.wav", -4.0 if big else -7.0)
+	if _venue.cheers:
+		_sound("cheer", "res://assets/sfx/crowd_cheer_big.wav" if big else "res://assets/sfx/crowd_cheer.wav", -4.0 if big else -7.0)
 
 
 func boost() -> void:
@@ -158,7 +170,8 @@ func finish(won: bool) -> void:
 	_hype = 1.0 if won else 0.0
 	if won:
 		_sparks()
-	_sound("end", "res://assets/sfx/crowd_cheer_big.wav", -2.0 if won else -10.0)
+	if _venue.cheers:
+		_sound("end", "res://assets/sfx/crowd_cheer_big.wav", -2.0 if won else -10.0)
 	_cut("close_wide")
 
 
@@ -346,18 +359,23 @@ func _build_haze() -> void:
 		return
 	var e := env.environment
 	# A little haze so the beams show (Forward+; the beam cones show them anyway).
+	if _venue.haze <= 0.0:
+		return
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.012
+	e.volumetric_fog_density = _venue.haze
 	e.volumetric_fog_albedo = Color(0.9, 0.85, 0.8)
 	e.volumetric_fog_length = 20.0
 
 
 func _build_beams() -> void:
 	var mat_src := load("res://shaders/light_beam.gdshader") as Shader
-	for i in 6:
-		var x := -3.75 + i * 1.5
+	var at: Array = _venue.beam_spots
+	if at.is_empty():
+		for i in 6:
+			at.append(Vector3(-3.75 + i * 1.5, 3.45, -2.9))
+	for i in at.size():
 		var l := SpotLight3D.new()
-		l.position = Vector3(x, 3.45, -2.9)
+		l.position = at[i]
 		l.spot_range = 9.0
 		l.spot_angle = 9.0
 		l.light_energy = 2.0
@@ -392,13 +410,18 @@ func _build_beams() -> void:
 		l.add_child(lamp)
 		_beams.append({"light": l, "cone": cone, "phase": float(i) * 1.3})
 	# The truss they hang from.
-	stage.call("_box", Vector3(9.4, 0.18, 0.18), Vector3(0, 3.62, -2.9), stage.call("_mat", "truss", Color(0.15, 0.15, 0.17), 0.4, 0.8))
+	if _venue.truss:
+		stage.call("_box", Vector3(9.4, 0.18, 0.18), Vector3(0, 3.62, -2.9), stage.call("_mat", "truss", Color(0.15, 0.15, 0.17), 0.4, 0.8))
 
 
 func _build_backlights() -> void:
-	for x in [-2.8, 0.0, 2.8]:
+	var at: Array = _venue.back_spots
+	if at.is_empty():
+		at = [Vector3(-2.8, 3.2, -6.2), Vector3(0.0, 3.2, -6.2), Vector3(2.8, 3.2, -6.2)]
+	for p: Vector3 in at:
+		var x := p.x
 		var l := SpotLight3D.new()
-		l.position = Vector3(x, 3.2, -6.2)
+		l.position = p
 		add_child(l)
 		l.basis = Basis.looking_at(Vector3(x * 0.5, 1.2, -1.5) - l.position)
 		l.spot_range = 9.0
@@ -470,17 +493,23 @@ func _build_crowd() -> void:
 	mm.use_colors = true
 	mm.use_custom_data = true
 	mm.mesh = _person_mesh()
-	var watch := 0 if idle else CROWD_WATCH.size()
-	mm.instance_count = watch + (IDLE_WALKERS if idle else 5)
+	var watch_at: Array = _venue.crowd_watch
+	var watch := 0 if idle else watch_at.size()
+	var walk_n := mini(IDLE_WALKERS, _venue.walkers) if idle else _venue.walkers
+	if _venue.crowd_spots.is_empty():
+		walk_n = 0
+	if watch + walk_n == 0:
+		return
+	mm.instance_count = watch + walk_n
 	for i in mm.instance_count:
 		var h := _rng.randf_range(0.88, 1.05)
 		mm.set_instance_color(i, CROWD_CLOTHES[_rng.randi() % CROWD_CLOTHES.size()])
 		mm.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf(), _rng.randf(), 0.0))
 		if i < watch:
-			var at: Vector3 = CROWD_WATCH[i] + Vector3(_rng.randf_range(-0.15, 0.15), 0, _rng.randf_range(-0.15, 0.15))
+			var at: Vector3 = watch_at[i] + Vector3(_rng.randf_range(-0.15, 0.15), 0, _rng.randf_range(-0.15, 0.15))
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.3, 0.3)).scaled(Vector3.ONE * h), at))
 		else:
-			var w := {"i": i, "at": CROWD_SPOTS[_rng.randi() % CROWD_SPOTS.size()], "to": Vector3.ZERO, "wait": _rng.randf_range(0.5, 6.0), "h": h, "yaw": 0.0}
+			var w := {"i": i, "at": _venue.crowd_spots[_rng.randi() % _venue.crowd_spots.size()], "to": Vector3.ZERO, "wait": _rng.randf_range(0.5, 6.0), "h": h, "yaw": 0.0}
 			w.to = w.at
 			_walkers.append(w)
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * h), w.at))
@@ -493,7 +522,7 @@ func _build_crowd() -> void:
 
 
 func _update_crowd(beat: float, delta: float) -> void:
-	if _crowd_mat == null:
+	if _crowd_mat == null or _crowd == null:
 		return
 	_crowd_mat.set_shader_parameter("beat", beat)
 	_crowd_mat.set_shader_parameter("energy", (0.15 + mood * 0.85) if started else 0.08)
@@ -510,7 +539,7 @@ func _update_crowd(beat: float, delta: float) -> void:
 		else:
 			w.wait = float(w.wait) - delta
 			if float(w.wait) <= 0.0:
-				w.to = CROWD_SPOTS[_rng.randi() % CROWD_SPOTS.size()]
+				w.to = _venue.crowd_spots[_rng.randi() % _venue.crowd_spots.size()]
 				w.wait = _rng.randf_range(3.0, 9.0)
 			# (Stopped: turn to face the stage.)
 			w.yaw = lerp_angle(float(w.yaw), atan2(-at.x * 0.3, -4.0 - at.z), 1.0 - exp(-2.0 * delta))

@@ -16,6 +16,7 @@ func _initialize() -> void:
 	RhythmSession.song_id = a[1] if a.size() > 1 else "race"
 	RhythmSession.lead_id = a[2] if a.size() > 2 else "chase"
 	RhythmSession.start_time = 20.0
+	RhythmSession.stage_id = OS.get_environment("STAGE")   # (Nov 22: which stage)
 	change_scene_to_file(RhythmSession.GAME_SCENE)
 
 

@@ -18,6 +18,12 @@ const BAND_SELECT_SCENE := "res://scenes/rhythm/rhythm_band_select.tscn"
 ## (Nov 6) Music Battles: the split-screen battle, and who sits where
 ## ([{driver, cpu, device}]; device -2 = any controller or the keyboard).
 const BATTLE_SCENE := "res://scenes/rhythm/rhythm_battle.tscn"
+## (Nov 22, Rauel) The stage picker, before each song and each Music Battle.
+const STAGE_SCENE := "res://scenes/rhythm/rhythm_stage_select.tscn"
+## The stage the next song plays on (RhythmVenue.LIST id; "" = the last pick).
+static var stage_id := ""
+## Where the stage picker goes on to (GAME_SCENE or BATTLE_SCENE).
+static var after_stage := GAME_SCENE
 static var battle_mode := false
 static var battle_seats: Array = []
 ## (Nov 6, Rauel) Music Battles: how many play in all (2-4); the seats nobody
