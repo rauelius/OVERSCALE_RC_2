@@ -259,6 +259,11 @@ func _cut(kind: String) -> void:
 		_:
 			_cut("group_in")
 			return
+	# (Nov 22) A stage can swap in its own version of a shot (the convoy's
+	# helicopter and chase car).
+	var own: Dictionary = _venue.shot(kind, s)
+	if not own.is_empty():
+		s.merge(own, true)
 	_shot = s
 	if cam and (_shot.has("from")):
 		cam.look_at_from_position(_shot.from, _shot.at_from)

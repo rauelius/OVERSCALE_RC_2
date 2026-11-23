@@ -82,6 +82,13 @@ func update(_delta: float, _beat: float, _mood: float, _hype: float, _playing: b
 	pass
 
 
+## The show's camera: return keys to change in a shot of `kind` ("sweep",
+## "track", "high", "behind", "group_in", "pull_out", "solo", ...): from, to,
+## at_from, at_to, fov. Empty: the shot as it is.
+func shot(_kind: String, _s: Dictionary) -> Dictionary:
+	return {}
+
+
 # ------------------------------------------------------------ helpers
 func box(size: Vector3, at: Vector3, mat: Material, rot_y := 0.0) -> MeshInstance3D:
 	return st.call("_box", size, at, mat, rot_y)

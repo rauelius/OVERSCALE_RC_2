@@ -71,6 +71,10 @@ var show: RhythmShow3D
 ## id. Set before setup(); defaults to the one picked last on this save.
 var venue_id := ""
 var venue: RhythmVenue
+var song_time := 0.0   # (the song's clock, for the stages: update())
+## Who plays what, set before the stage is built (role -> driver id), so a
+## stage can build things for each player (the convoy's cars).
+var lineup_plan := {}
 
 
 static func is_available() -> bool:
@@ -99,6 +103,8 @@ func setup(c: RhythmChart, lead_id := "", picks: Array = []) -> void:
 	rest.shuffle()
 	while band.size() < ROLES.size() and not rest.is_empty():
 		band.append(rest.pop_front())
+	for i in band.size():
+		lineup_plan[ROLES[i]] = str(band[i])
 	_build_venue()
 	for i in band.size():
 		_add_player(str(band[i]), ROLES[i])
@@ -384,6 +390,7 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	var beat := 0.0
 	if chart and chart.bpm > 0.0:
 		beat = exp(-fposmod(song_t * chart.bpm / 60.0, 1.0) * 6.0)
+	song_time = song_t
 	if venue:
 		venue.update(delta, beat, show.mood if show else 0.0, show._hype if show else 0.0, show.started if show else false)
 	for bl in _bulbs:
