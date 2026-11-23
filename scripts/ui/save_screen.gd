@@ -38,6 +38,13 @@ const POP_LIFT := 0.26
 const POP_SCALE := 1.2
 ## (Q26) The cube faces change pose every few seconds.
 const POSE_EVERY := 3.0
+## (Nov 23, Rauel Q9-Q12, Q34) The orbs' soft shadows on the dish: 45% dark
+## at rest, smaller and lighter as an orb lifts.
+const SHADOW_ALPHA := 0.45
+## (Q37-Q38) The selected orb hovers: a slow bob, a quarter of its lift.
+const BOB := 0.25
+const BOB_TIME := 1.5
+const SHADOW_SHADER := preload("res://shaders/soft_shadow.gdshader")
 const KEYS := ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
 	"N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
 	"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "SPACE", "DEL", "OK"]
@@ -59,6 +66,9 @@ var _orb_base: Array[Vector3] = []
 var _orb_lift: Array[float] = []
 var _orb_vel: Array[float] = []
 var _cube_mats: Array[StandardMaterial3D] = []
+var _panel: MeshInstance3D
+var _shadows: Array[MeshInstance3D] = []
+var _shadow_mats: Array[ShaderMaterial] = []
 var _cube_plain: StandardMaterial3D
 var _pose_t := 0.0
 var _pose_rng := RandomNumberGenerator.new()
@@ -193,7 +203,12 @@ void fragment() {
 """
 		pm.shader = sh
 		pm.set_shader_parameter("art", load(PANEL))
-		_mesh(q, pm, Vector3(0, -0.05, -0.78))
+		_panel = _mesh(q, pm, Vector3(0, 0, -0.78))
+		# (Nov 23, Rauel Q2-Q4) The panel covers the whole view, edge to edge
+		# (kept in proportion; a sliver of its frame may go past the edges):
+		# space shows only through its windows.
+		_fit_panel()
+		get_viewport().size_changed.connect(_fit_panel)
 	else:
 		_mesh(plate, dark_chrome, Vector3(0, -0.05, -0.9))
 	var dish := CylinderMesh.new()
@@ -306,6 +321,19 @@ void fragment() {
 		hd.visible = false
 		add_child(hd)
 		_orb_heads.append(hd)
+		# (Nov 23, Rauel Q9-Q12) A soft shadow on the dish under the orb.
+		var sq := QuadMesh.new()
+		sq.size = Vector2(0.8, 0.8)
+		var smat := ShaderMaterial.new()
+		smat.shader = SHADOW_SHADER
+		smat.set_shader_parameter("alpha", SHADOW_ALPHA)
+		var sh_mi := MeshInstance3D.new()
+		sh_mi.mesh = sq
+		sh_mi.material_override = smat
+		sh_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sh_mi)
+		_shadows.append(sh_mi)
+		_shadow_mats.append(smat)
 		var area := Area3D.new()
 		var cs := CollisionShape3D.new()
 		var sph := SphereShape3D.new()
@@ -333,6 +361,35 @@ void fragment() {
 		s.pixel_size = 1.1 / maxf(1.0, float(s.texture.get_width()))
 		s.position = Vector3(5.15, -2.75, 0.1)
 		add_child(s)
+
+
+## (Nov 23, Q2) Scale the painted panel to cover the camera's whole view at
+## its distance, whatever the window's shape.
+## Orb `i`'s shadow: straight below it on the dish, nudged toward the
+## viewer, shrinking and fading as the orb rises `up`.
+func _place_shadow(i: int, up: float) -> void:
+	var a := deg_to_rad(TILT)
+	var n := Vector3(0, cos(a), sin(a))            # the dish's face
+	var down_slope := Vector3(0, -sin(a), cos(a))  # along it, toward you
+	var p0 := GRID_CENTRE + Vector3(0, -0.22, -0.3) + n * 0.115
+	var c := _orb_base[i]
+	var t := n.dot(c - p0) / n.y
+	var spot := c - Vector3.UP * t + down_slope * 0.3 + n * 0.006
+	var k := clampf(up / POP_LIFT, 0.0, 1.4)
+	var sc := lerpf(1.0, 0.62, clampf(k, 0.0, 1.0))
+	var sm := _shadows[i]
+	sm.global_transform = Transform3D(Basis(Vector3.RIGHT, -down_slope, n).scaled(Vector3.ONE * sc), spot)
+	_shadow_mats[i].set_shader_parameter("alpha", SHADOW_ALPHA * lerpf(1.0, 0.55, clampf(k, 0.0, 1.0)))
+
+
+func _fit_panel() -> void:
+	if _panel == null or not is_instance_valid(_panel):
+		return
+	var vs := get_viewport().get_visible_rect().size
+	var dist := 10.0 + 0.78
+	var h := 2.0 * dist * tan(deg_to_rad(40.0) * 0.5)
+	var w := h * vs.x / maxf(vs.y, 1.0)
+	_panel.scale = Vector3.ONE * maxf(w / 11.6, h / 6.6) * 1.03
 
 
 ## Where orb `i` sits on the tilted tabletop (Q27).
@@ -404,13 +461,13 @@ void fragment() {
 		vec2 cell = floor(p);
 		vec2 f = fract(p) - 0.5;
 		float h = hash(cell + float(i) * 3.1);
-		if (h > 0.86) {
+		if (h > 0.8) {
 			vec2 o = vec2(hash(cell + 1.7), hash(cell + 9.2)) - 0.5;
 			float d = length(f - o * 0.6);
 			float size = mix(0.03, 0.07, depth);
 			float star = smoothstep(size, 0.0, d);
 			vec3 tint = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.92, 0.8), fract(h * 37.0));
-			col += tint * star * fade * 1.6;
+			col += tint * star * fade * 2.1;
 		}
 	}
 	ALBEDO = col;
@@ -528,6 +585,14 @@ func _select(i: int) -> void:
 
 
 # ------------------------------------------------------------ input
+## (Nov 23, Rauel Q6-Q7: "insanely sensitive") One step per push of the
+## stick everywhere on the save screen, as in the other menus (StickGate):
+## the orbs, the menus, the keyboard and the head picker.
+func _input(event: InputEvent) -> void:
+	if StickGate.repeat(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if mode == "leaving":
 		return
@@ -910,7 +975,11 @@ func _process(delta: float) -> void:
 			left -= h
 		var target := POP_SCALE if i == sel else 1.0
 		var sc := lerpf(_orbs[i].scale.x, target, 1.0 - exp(-12.0 * delta))
-		var at := _orb_base[i] + Vector3(0, _orb_lift[i], _orb_lift[i] * 0.6)
+		var up := _orb_lift[i]
+		if i == sel:
+			up += sin(_t * TAU / BOB_TIME) * POP_LIFT * BOB * clampf(_orb_lift[i] / POP_LIFT, 0.0, 1.0)
+		var at := _orb_base[i] + Vector3(0, up, up * 0.6)
+		_place_shadow(i, up)
 		_orbs[i].scale = Vector3.ONE * sc
 		_orbs[i].position = at
 		_orb_nums[i].scale = Vector3.ONE * sc
