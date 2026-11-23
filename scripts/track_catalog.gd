@@ -99,6 +99,15 @@ static func thumbnail(t: Dictionary) -> Texture2D:
 	return load(p) if ResourceLoader.exists(p) else null
 
 
+## (Nov 23, Rauel Q5-Q12) The track's big painted picture (1920 x 1080,
+## assets/ui/tracks/big/<id>.jpg) for full-screen backgrounds; the small card
+## picture is cut from the same painting by tools/ui/make_track_cards.py.
+## Until a track has its painting, the small picture.
+static func background(t: Dictionary) -> Texture2D:
+	var p := "res://assets/ui/tracks/big/%s.jpg" % t.get("id", "")
+	return load(p) if ResourceLoader.exists(p) else thumbnail(t)
+
+
 static func find(id: String) -> Dictionary:
 	for t in TRACKS:
 		if t.id == id:

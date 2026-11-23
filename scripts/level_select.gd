@@ -186,7 +186,7 @@ func _show(index: int) -> void:
 	_selected = index
 	var t: Dictionary = TrackCatalog.TRACKS[index]
 	var built := TrackCatalog.is_built(t) and Edition.track_allowed(t.id)
-	_bg.texture = TrackCatalog.thumbnail(t)
+	_bg.texture = TrackCatalog.background(t)
 	_bg.modulate = Color.WHITE if built else Color(0.4, 0.4, 0.45)
 	_detail_name.text = str(t.name).to_upper()
 	var lp := "res://assets/ui/logos/%s.png" % t.id

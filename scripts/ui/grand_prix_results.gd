@@ -21,7 +21,7 @@ func _ready() -> void:
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.texture = TrackCatalog.thumbnail(TrackCatalog.find(str(cup.tracks[4])))
+	bg.texture = TrackCatalog.background(TrackCatalog.find(str(cup.tracks[4])))
 	bg.modulate = Color(0.35, 0.35, 0.4)
 	add_child(bg)
 

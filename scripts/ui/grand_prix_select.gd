@@ -29,7 +29,7 @@ func _ready() -> void:
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bg.modulate = Color(0.55, 0.55, 0.6)
+	_bg.modulate = Color(0.7, 0.7, 0.74)   # (Nov 23, Rauel Q11: was 55%)
 	add_child(_bg)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -147,7 +147,7 @@ func _show(i: int) -> void:
 		place.size = Vector2(TRACK_CARD.x - 16, 50)
 		place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if k == 0:
-			_bg.texture = TrackCatalog.thumbnail(t)
+			_bg.texture = TrackCatalog.background(t)
 
 
 func _start(i: int) -> void:
