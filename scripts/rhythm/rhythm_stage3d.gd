@@ -438,6 +438,7 @@ func _build_venue() -> void:
 		venue_id = RhythmVenue.last_pick()
 	venue = RhythmVenue.make(venue_id)
 	venue.st = self
+	_mat("stage_edge", Color(0.95, 0.75, 0.45), 0.4, 0.0, 1.2)   # (the drum riser's edge too)
 	venue.build(self)
 	_build_spots()
 
@@ -561,7 +562,7 @@ func _build_spots() -> void:
 	for i in 4:
 		var s := SpotLight3D.new()
 		var x := -3.0 + i * 2.0
-		s.position = Vector3(x, h, -1.6)
+		s.position = Vector3(x, h, venue.spot_z if venue else -1.6)
 		add_child(s)
 		s.basis = Basis.looking_at(Vector3(x * 0.8, FLOOR_Y + 1.0, -4.2) - s.position)
 		s.spot_range = 7.0 + maxf(h - 3.5, 0.0) * 1.5

@@ -35,6 +35,7 @@ var beam_spots: Array = []           # empty: the cafe's six, over the stage fro
 var back_spots: Array = []           # empty: the cafe's three
 var haze := 0.012                    # volumetric fog density (0: none)
 var spot_height := 3.5               # the four front spots' height
+var spot_z := -1.6                   # and how far forward
 ## Band slots (empty: RhythmStage3D.SLOT).
 var slots := {}
 ## Where the stage picker's picture is taken from: [camera, looking at]
@@ -108,6 +109,44 @@ func sphere(r: float, at: Vector3, material: Material, parent: Node = null) -> M
 	s.radius = r
 	s.height = r * 2.0
 	return mesh(s, at, material, parent)
+
+
+## The open-air sky (Nov 22): a procedural sky with these colours, the
+## ambient light from it.
+func sky_environment(top: Color, horizon: Color, ground: Color, ambient: Color, energy: float) -> Environment:
+	var e := environment(Color.BLACK, ambient, energy)
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = top
+	sm.sky_horizon_color = horizon
+	sm.ground_horizon_color = horizon.darkened(0.3)
+	sm.ground_bottom_color = ground
+	sm.sun_angle_max = 8.0
+	sm.sun_curve = 0.08
+	var sky := Sky.new()
+	sky.sky_material = sm
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	return e
+
+
+## A mesh made in code with its colours in the vertices, lit.
+func vc_mat(key: String, rough := 0.85) -> StandardMaterial3D:
+	var m := mat(key, Color.WHITE, rough)
+	m.vertex_color_use_as_albedo = true
+	return m
+
+
+## A shader material (cached per key on the stage).
+func shader_mat(key: String, path: String, params := {}) -> ShaderMaterial:
+	var cache: Dictionary = st.get("_mats")
+	if cache.has(key):
+		return cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load(path)
+	for k in params:
+		m.set_shader_parameter(k, params[k])
+	cache[key] = m
+	return m
 
 
 func environment(bg: Color, ambient: Color, energy: float) -> Environment:
