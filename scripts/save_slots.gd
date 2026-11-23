@@ -92,6 +92,30 @@ static func name_of(n: int) -> String:
 	return str(meta(n).get("name", ""))
 
 
+## (Nov 23, Rauel Q22-Q24) The character head that stands for save `n`:
+## the one picked for it, else the driver that save last drove as.
+static func head_of(n: int) -> String:
+	var m := meta(n)
+	if m.has("head") and str(m.head) != "":
+		return str(m.head)
+	var cfg := ConfigFile.new()
+	if n == current():
+		if cfg.load("user://" + SETTINGS) == OK:
+			return str(cfg.get_value("garage", "driver", "amelia"))
+	elif cfg.load(slot_dir(n).path_join(SLOT_PART)) == OK:
+		return str(cfg.get_value("settings.garage", "driver", "amelia"))
+	return "amelia"
+
+
+static func set_head(n: int, id: String) -> bool:
+	if not used(n):
+		return false
+	var m := meta(n)
+	m.head = id
+	_write_meta(n, m)
+	return true
+
+
 ## The loaded save's play time in seconds, this session included.
 static func play_time(n: int) -> float:
 	var t := float(meta(n).get("play_time", 0.0))

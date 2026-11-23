@@ -21,12 +21,23 @@ const Slots := preload("res://scripts/save_slots.gd")   # (Nov 22: the save slot
 const MENU := "res://scenes/menu.tscn"
 const PIXEL := preload("res://assets/fonts/pixel/PressStart2P-Regular.ttf")
 const LOGO := "res://assets/ui/logos/cresponia_story_works.png"
+const PANEL := "res://assets/ui/save/panel.png"   # (Nov 23: the art session's panel, when it comes)
 const BABY_BLUE := Color(0.62, 0.86, 1.0)
 const DARK_BLUE := Color(0.05, 0.12, 0.42)
 const ORB_ON := Color(0.25, 0.95, 0.75)
 const ORB_LOADED := Color(1.0, 0.72, 0.2)
 const INFO_YELLOW := Color(1.0, 0.86, 0.25)
 const SPACING := 1.0
+## (Nov 23, Rauel Q27) The orbs lie on a tabletop seen at 3/4 from 35
+## degrees above it: back row (1 2 3) farthest, front row (7 8 9) nearest.
+const TILT := 35.0
+const ROW := 1.6
+const GRID_CENTRE := Vector3(0, -1.35, 0.85)
+## (Q28) The selected orb rises a little and grows 20%.
+const POP_LIFT := 0.26
+const POP_SCALE := 1.2
+## (Q26) The cube faces change pose every few seconds.
+const POSE_EVERY := 3.0
 const KEYS := ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
 	"N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
 	"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "SPACE", "DEL", "OK"]
@@ -43,6 +54,20 @@ var _t := 0.0
 var _orbs: Array[MeshInstance3D] = []
 var _orb_mats: Array[StandardMaterial3D] = []
 var _orb_nums: Array[Label3D] = []
+var _orb_heads: Array[Sprite3D] = []
+var _orb_base: Array[Vector3] = []
+var _orb_lift: Array[float] = []
+var _orb_vel: Array[float] = []
+var _cube_mats: Array[StandardMaterial3D] = []
+var _cube_plain: StandardMaterial3D
+var _pose_t := 0.0
+var _pose_rng := RandomNumberGenerator.new()
+var _shown_head := ""
+var _picker: Control
+var _picker_name: Label
+var _pick_slot := 0
+var _pick_new_name := ""
+var _pick_purpose := ""     # new, forced, change
 var _ring: MeshInstance3D
 var _cubes: Array[Node3D] = []
 var _title: Label
@@ -141,13 +166,38 @@ func _build_world() -> void:
 	# The housing: a chrome plate behind everything and a dish under the orbs.
 	var plate := BoxMesh.new()
 	plate.size = Vector3(11.6, 6.6, 0.25)
-	_mesh(plate, dark_chrome, Vector3(0, -0.05, -0.9))
+	if ResourceLoader.exists(PANEL):
+		# (Nov 23, Rauel Q33-Q34) The painted panel, its two windows (pure
+		# magenta in the picture) cut out so the moving stars show through.
+		var q := QuadMesh.new()
+		q.size = Vector2(11.6, 6.6)
+		var pm := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D art : source_color, filter_linear_mipmap;
+void fragment() {
+	vec3 c = texture(art, UV).rgb;
+	float key = step(0.75, c.r) * step(c.g, 0.3) * step(0.75, c.b);
+	if (key > 0.5) { discard; }
+	ALBEDO = c;
+	ROUGHNESS = 0.45;
+	METALLIC = 0.3;
+}
+"""
+		pm.shader = sh
+		pm.set_shader_parameter("art", load(PANEL))
+		_mesh(q, pm, Vector3(0, -0.05, -0.78))
+	else:
+		_mesh(plate, dark_chrome, Vector3(0, -0.05, -0.9))
 	var dish := CylinderMesh.new()
 	dish.top_radius = 2.05
 	dish.bottom_radius = 2.2
 	dish.height = 0.22
-	var d := _mesh(dish, chrome, Vector3(0, -1.25, -0.55))
-	d.rotation_degrees.x = 90
+	var d := _mesh(dish, chrome, GRID_CENTRE + Vector3(0, -0.22, -0.3))
+	d.rotation_degrees.x = TILT   # (Nov 23, Q27: the tabletop under the orbs)
+	d.scale = Vector3(1.25, 1.0, 1.32)
 	# The title bar: a baby-blue capsule lying on its side (Q16).
 	var bar := CapsuleMesh.new()
 	bar.radius = 0.42
@@ -159,18 +209,20 @@ func _build_world() -> void:
 	rim.height = 8.4
 	var r := _mesh(rim, chrome, Vector3(0, 2.92, -0.48))
 	r.rotation_degrees.z = 90
+	# (Nov 23, Rauel Q30-Q32) The title fills about 80% of the capsule's
+	# height (the straight part of it), still scrolling.
 	_title_vp = SubViewport.new()
-	_title_vp.size = Vector2i(1500, 80)
+	_title_vp.size = Vector2i(1460, 136)
 	_title_vp.transparent_bg = true
 	add_child(_title_vp)
 	_title = Label.new()
 	_title.add_theme_font_override("font", PIXEL)
-	_title.add_theme_font_size_override("font_size", 44)
+	_title.add_theme_font_size_override("font_size", 100)
 	_title.add_theme_color_override("font_color", DARK_BLUE)
 	_title.text = "OVERSCALE RC - %s" % _platform()
-	_title.position = Vector2(1500, 16)
+	_title.position = Vector2(1460, 18)
 	_title_vp.add_child(_title)
-	_screen_quad(_title_vp, Vector2(7.5, 0.4), Vector3(0, 2.92, 0.14))
+	_screen_quad(_title_vp, Vector2(7.3, 0.68), Vector3(0, 2.92, 0.14))
 	# The info box (Q17): a dark grid screen in a chrome frame.
 	var frame := BoxMesh.new()
 	frame.size = Vector3(6.7, 1.95, 0.2)
@@ -209,7 +261,10 @@ func _build_world() -> void:
 		for k in 2:
 			var cube := BoxMesh.new()
 			cube.size = Vector3.ONE * (0.55 if k == 0 else 0.34)
-			var c := _mesh(cube, _mat(Color(0.86, 0.8, 0.62), 0.0, 0.55), Vector3(4.15 * side + (0.18 if k else -0.1), -1.1 + (0.45 if k else -0.15), -0.2))
+			var cm := _mat(Color(0.86, 0.8, 0.62), 0.0, 0.55)
+			cm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			_cube_mats.append(cm)
+			var c := _mesh(cube, cm, Vector3(4.15 * side + (0.18 if k else -0.1), -1.1 + (0.45 if k else -0.15), -0.2))
 			c.set_meta("base", c.position)
 			c.set_meta("seed", float(k) * 1.7 + side)
 			_cubes.append(c)
@@ -222,8 +277,11 @@ func _build_world() -> void:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.rim_enabled = true
 		m.rim = 0.5
-		var pos := Vector3((i % 3 - 1) * SPACING, -0.25 - int(i / 3) * SPACING, -0.15)
+		var pos := _grid_pos(i)
 		var o := _mesh(orb, m, pos)
+		_orb_base.append(pos)
+		_orb_lift.append(0.0)
+		_orb_vel.append(0.0)
 		_orbs.append(o)
 		_orb_mats.append(m)
 		var num := Label3D.new()
@@ -236,6 +294,13 @@ func _build_world() -> void:
 		num.outline_modulate = Color(0, 0, 0, 0.6)
 		add_child(num)
 		_orb_nums.append(num)
+		# (Nov 23, Q29) The save's character head, on every used orb.
+		var hd := Sprite3D.new()
+		hd.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		hd.position = pos + Vector3(0, 0.02, 0.4)
+		hd.visible = false
+		add_child(hd)
+		_orb_heads.append(hd)
 		var area := Area3D.new()
 		var cs := CollisionShape3D.new()
 		var sph := SphereShape3D.new()
@@ -263,6 +328,13 @@ func _build_world() -> void:
 		s.pixel_size = 1.1 / maxf(1.0, float(s.texture.get_width()))
 		s.position = Vector3(5.15, -2.75, 0.1)
 		add_child(s)
+
+
+## Where orb `i` sits on the tilted tabletop (Q27).
+func _grid_pos(i: int) -> Vector3:
+	var a := deg_to_rad(90.0 - TILT)   # (the table's lean back from upright)
+	var rr := float(i / 3) - 1.0   # -1 back row, +1 front row
+	return GRID_CENTRE + Vector3((i % 3 - 1) * SPACING * 1.1, -rr * cos(a) * ROW, rr * sin(a) * ROW)
 
 
 func _platform() -> String:
@@ -307,19 +379,36 @@ void fragment() {
 	return s
 
 
+## (Nov 23, Rauel Q35-Q36) Space streaming toward the viewer, a slow cruise:
+## layers of stars coming out of the middle and drifting past.
 func _build_stars() -> void:
 	var s := Shader.new()
 	s.code = """
 shader_type spatial;
 render_mode unshaded;
+uniform float speed = 0.035;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
-	vec2 cell = floor(UV * 140.0);
-	vec2 f = fract(UV * 140.0) - 0.5;
-	float h = hash(cell);
-	float star = step(0.985, h) * smoothstep(0.18, 0.0, length(f));
-	float tw = 0.6 + 0.4 * sin(TIME * (1.0 + h * 3.0) + h * 40.0);
-	ALBEDO = vec3(0.0, 0.0, 0.02) + vec3(star * tw);
+	vec2 uv = (UV - 0.5) * vec2(60.0 / 34.0, 1.0);
+	vec3 col = vec3(0.0, 0.0, 0.02);
+	for (int i = 0; i < 6; i++) {
+		float depth = fract(TIME * speed + float(i) / 6.0);
+		float scale = mix(34.0, 4.0, depth);
+		float fade = smoothstep(0.0, 0.35, depth) * smoothstep(1.0, 0.8, depth);
+		vec2 p = uv * scale + float(i) * 17.3;
+		vec2 cell = floor(p);
+		vec2 f = fract(p) - 0.5;
+		float h = hash(cell + float(i) * 3.1);
+		if (h > 0.86) {
+			vec2 o = vec2(hash(cell + 1.7), hash(cell + 9.2)) - 0.5;
+			float d = length(f - o * 0.6);
+			float size = mix(0.03, 0.07, depth);
+			float star = smoothstep(size, 0.0, d);
+			vec3 tint = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.92, 0.8), fract(h * 37.0));
+			col += tint * star * fade * 1.6;
+		}
+	}
+	ALBEDO = col;
 }
 """
 	var m := ShaderMaterial.new()
@@ -387,14 +476,23 @@ func _refresh() -> void:
 			m.emission = col
 			m.emission_energy_multiplier = 1.4
 			_orb_nums[i].modulate = Color(1, 1, 1, 1)
+			# (Q29) The head in front, the number small at its lower right.
+			var tex := PixelHeads.head(Slots.head_of(n))
+			_orb_heads[i].texture = tex
+			_orb_heads[i].visible = tex != null
+			if tex:
+				_orb_heads[i].pixel_size = 0.46 / float(tex.get_width())
+			_orb_nums[i].font_size = 36 if tex else 64
 		else:
 			m.albedo_color = Color(0.3, 0.36, 0.42, 0.45)
 			m.emission_enabled = false
 			_orb_nums[i].modulate = Color(1, 1, 1, 0.3)
+			_orb_heads[i].visible = false
+			_orb_nums[i].font_size = 64
 	_ring.visible = Slots.used(cur)
-	if _ring.visible:
-		_ring.position = _orbs[cur - 1].position + Vector3(0, 0, 0.02)
 	_show_info()
+	_shown_head = ""
+	_update_cubes(true)
 
 
 func _show_info() -> void:
@@ -421,13 +519,14 @@ func _select(i: int) -> void:
 	sel = i
 	Music._click(Music._ui_move)
 	_show_info()
+	_update_cubes(true)
 
 
 # ------------------------------------------------------------ input
 func _unhandled_input(event: InputEvent) -> void:
 	if mode == "leaving":
 		return
-	if mode == "keyboard" or mode == "actions" or mode == "confirm":
+	if mode == "keyboard" or mode == "actions" or mode == "confirm" or mode == "heads":
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			_back()
@@ -477,8 +576,9 @@ func _accept() -> void:
 		["Copy", func(): _start_copy(n)],
 		["Delete", func(): _ask_delete(n)],
 		["Rename", func(): _open_keyboard(n, true, false)],
+		["Change head", func(): _open_picker(n, "change", "")],   # (Nov 23, Q22)
 		["Cancel", func(): _back()],
-	], 0, Vector2(1080, y))
+	], 0, Vector2(1080, minf(y, 900.0 - 70.0 - 6 * 64.0 - 70.0)))
 
 
 func _back() -> void:
@@ -491,6 +591,17 @@ func _back() -> void:
 			mode = "orbs"
 			_set_hints([PRUI.A + ["Select"], PRUI.B + ["Back"]])
 			_show_info()
+		"heads":
+			_close_picker()
+			if _pick_purpose == "change":
+				mode = "orbs"
+				_set_hints([PRUI.A + ["Select"], PRUI.B + ["Back"]])
+				_show_info()
+			else:
+				# (back to the name, to change it or pick again)
+				_open_keyboard(_pick_slot, _pick_purpose == "forced", _pick_purpose == "forced")
+				_kb_text = _pick_new_name
+				_kb_show()
 		"keyboard":
 			if _kb_text != "" or _kb_forced:
 				_kb_key("DEL")
@@ -624,15 +735,142 @@ func _kb_key(k: String) -> void:
 
 func _kb_done() -> void:
 	var n := _kb_slot
-	if _kb_rename or _kb_forced:
+	if _kb_forced:
+		# (Nov 23, Q22) Save 1's first name: then its head.
+		var nm := _kb_text
+		_close_keyboard()
+		_open_picker(n, "forced", nm)
+		return
+	if _kb_rename:
 		Slots.rename(n, _kb_text)
 		_close_keyboard()
-		if _kb_forced:
-			_leave(n)
 		return
+	# (Nov 23, Q22) A new save: the name, then the head, then it's made.
+	var nm2 := _kb_text
 	_close_keyboard()
-	if Slots.create(n, _kb_text):
-		_leave(n)
+	_open_picker(n, "new", nm2)
+
+
+# ------------------------------------------------------------ the head picker
+## (Nov 23, Rauel Q22-Q23) Pick the character head for save `n`: all 22
+## pixel characters. "new" and "forced" come after typing the name (B goes
+## back to it); "change" is from the save's menu (B cancels).
+func _open_picker(n: int, purpose: String, new_name: String) -> void:
+	_close_popup()
+	mode = "heads"
+	_pick_slot = n
+	_pick_purpose = purpose
+	_pick_new_name = new_name
+	_picker = PRUI.panel(_ui, Rect2(330, 170, 940, 470), Color(0.03, 0.05, 0.1, 0.96), Color(0.6, 0.85, 1.0, 0.5))
+	var t := PRUI.label(_picker, "PICK YOUR HEAD", 30, "heavy", PRUI.AMBER)
+	t.position = Vector2(28, 18)
+	_picker_name = Label.new()
+	_picker_name.add_theme_font_override("font", PIXEL)
+	_picker_name.add_theme_font_size_override("font_size", 28)
+	_picker_name.add_theme_color_override("font_color", INFO_YELLOW)
+	_picker_name.position = Vector2(28, 72)
+	_picker.add_child(_picker_name)
+	var grid := GridContainer.new()
+	grid.columns = 8
+	grid.position = Vector2(30, 130)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_picker.add_child(grid)
+	var now: String = Slots.head_of(n) if Slots.used(n) else str(Roster.current().id)
+	var focus: Button = null
+	var first: Button = null
+	for id in PixelHeads.ids():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(98, 132)
+		b.add_theme_stylebox_override("normal", PRUI.box(Color(0.1, 0.14, 0.22), Color(1, 1, 1, 0.12), 2))
+		b.add_theme_stylebox_override("focus", PRUI.box(Color(0.25, 0.3, 0.45), PRUI.ORANGE, 4))
+		b.add_theme_stylebox_override("hover", PRUI.box(Color(0.25, 0.3, 0.45), PRUI.ORANGE, 4))
+		b.add_theme_stylebox_override("pressed", PRUI.box(PRUI.AMBER, Color(1, 0.85, 0.5), 2))
+		var tr := TextureRect.new()
+		tr.texture = PixelHeads.head(id)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.position = Vector2(5, 8)
+		tr.size = Vector2(88, 88)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(tr)
+		var who: String = id
+		b.focus_entered.connect(func(): if is_instance_valid(_picker_name): _picker_name.text = PixelHeads.name_of(who).to_upper())
+		b.mouse_entered.connect(func(): b.grab_focus())
+		b.pressed.connect(func(): _picked(who))
+		grid.add_child(b)
+		if first == null:
+			first = b
+		if who == now:
+			focus = b
+	if focus == null:
+		focus = first
+	Music.add_menu_sounds(_picker)
+	_set_hints([PRUI.A + ["Pick"], PRUI.B + ["Cancel" if purpose == "change" else "Back to the name"]])
+	focus.grab_focus.call_deferred()
+
+
+func _picked(id: String) -> void:
+	var n := _pick_slot
+	_close_picker()
+	match _pick_purpose:
+		"new":
+			if Slots.create(n, _pick_new_name):
+				Slots.set_head(n, id)
+				_leave(n)
+				return
+		"forced":
+			Slots.rename(n, _pick_new_name)
+			Slots.set_head(n, id)
+			_leave(n)
+			return
+		_:
+			Slots.set_head(n, id)
+	mode = "orbs"
+	_set_hints([PRUI.A + ["Select"], PRUI.B + ["Back"]])
+	_refresh()
+
+
+func _close_picker() -> void:
+	if _picker:
+		_picker.queue_free()
+		_picker = null
+
+
+# ------------------------------------------------------------ the cubes
+## (Nov 23, Rauel Q25-Q26) The selected save's character on the floating
+## cubes: a different pixel pose on every face, new poses every few seconds.
+## An empty slot: plain cubes.
+func _update_cubes(force := false) -> void:
+	var n := sel + 1
+	var id := Slots.head_of(n) if Slots.used(n) and mode != "copy" else ""
+	if not force and id == _shown_head:
+		return
+	_shown_head = id
+	_pose_t = 0.0
+	for m in _cube_mats:
+		if id == "":
+			m.albedo_texture = null
+			m.albedo_color = Color(0.86, 0.8, 0.62)
+			continue
+		# BoxMesh faces sit in a 3 x 2 grid of its texture: one pose per cell.
+		var cell := 96
+		var atlas := Image.create(cell * 3, cell * 2, false, Image.FORMAT_RGBA8)
+		atlas.fill(Color(0.9, 0.85, 0.7))
+		for f in 6:
+			var pf := PixelHeads.pose(id, _pose_rng)
+			if pf == null:
+				continue
+			var bb := pf.get_used_rect()
+			var side := maxi(bb.size.x, bb.size.y) + 6
+			var sq := Rect2i(bb.get_center().x - side / 2, bb.get_center().y - side / 2, side, side)
+			var cut := Image.create(side, side, false, Image.FORMAT_RGBA8)
+			cut.blit_rect(pf, sq, Vector2i.ZERO)
+			cut.resize(cell, cell, Image.INTERPOLATE_NEAREST)
+			atlas.blend_rect(cut, Rect2i(0, 0, cell, cell), Vector2i((f % 3) * cell, (f / 3) * cell))
+		m.albedo_texture = ImageTexture.create_from_image(atlas)
+		m.albedo_color = Color.WHITE
 
 
 func _close_keyboard() -> void:
@@ -656,8 +894,29 @@ func _process(delta: float) -> void:
 		var s: float = c.get_meta("seed")
 		c.position = base + Vector3(sin(_t * 0.7 + s) * 0.12, sin(_t * 0.9 + s * 2.0) * 0.16, cos(_t * 0.6 + s) * 0.1)
 		c.rotation = Vector3(_t * 0.4 + s, _t * 0.55 + s * 0.5, _t * 0.3)
+	# (Nov 23, Q28) The selected orb springs up a little and grows 20%.
 	for i in _orbs.size():
-		var target := 1.18 + sin(_t * 5.0) * 0.04 if i == sel else 1.0
-		var sc := lerpf(_orbs[i].scale.x, target, 1.0 - exp(-10.0 * delta))
+		var want := POP_LIFT if i == sel else 0.0
+		var left := delta
+		while left > 0.0:   # (small steps, so a slow frame can't throw it)
+			var h := minf(left, 1.0 / 120.0)
+			_orb_vel[i] += ((want - _orb_lift[i]) * 140.0 - _orb_vel[i] * 14.0) * h
+			_orb_lift[i] += _orb_vel[i] * h
+			left -= h
+		var target := POP_SCALE if i == sel else 1.0
+		var sc := lerpf(_orbs[i].scale.x, target, 1.0 - exp(-12.0 * delta))
+		var at := _orb_base[i] + Vector3(0, _orb_lift[i], _orb_lift[i] * 0.6)
 		_orbs[i].scale = Vector3.ONE * sc
+		_orbs[i].position = at
 		_orb_nums[i].scale = Vector3.ONE * sc
+		var has_head := _orb_heads[i].visible
+		_orb_nums[i].position = at + (Vector3(0.2, -0.19, 0.42) * sc if has_head else Vector3(0, 0, 0.38 * sc))
+		_orb_heads[i].scale = Vector3.ONE * sc
+		_orb_heads[i].position = at + Vector3(0, 0.03, 0.4 * sc)
+	var cur := Slots.current()
+	if _ring.visible and cur >= 1:
+		_ring.position = _orbs[cur - 1].position + Vector3(0, 0.05, 0.3)   # (in front of the tilted dish)
+		_ring.scale = _orbs[cur - 1].scale
+	_pose_t += delta
+	if _shown_head != "" and _pose_t >= POSE_EVERY:
+		_update_cubes(true)
