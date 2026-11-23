@@ -4,22 +4,30 @@ extends Control
 ## Battlesville special and their bio (BIOS, scrolling). A makes them your
 ## driver.
 
-## Bios, by driver id: Rauel's stories for each driver (Oct 18 write-up,
-## "Racing Mode - Story Idea"), cleaned up, without the story mode endings.
-## (Olivia S. and Wilson F., as in the game.) They scroll when long.
+## Bios, by driver id: the story session's rewrite for all 21 (Nov 23,
+## claude/story-done-bios-cars-nov23.md), word for word. They scroll when long.
 const BIOS := {
-	"anthony": "Anthony wants to do a coast-to-coast cannonball run. His father, owner of El Viento Heavy Industries, said yes, but first Anthony has to prove he can hold a smaller competition. So he built RC car tracks all over Connecticut and invited everyone who works for El Viento, the best of the best, and let them invite their friends. Whoever wins the Elite Cup gets $1 Billion.",
-	"vincenzo": "Vincenzo runs VIM, Viento Influencer Media. When he heard his brother Anthony got the go-ahead from their dad to run a race, he wanted to see what's what, and he saw a way to boost views by streaming the races on his platform. He even lent Anthony the drones that film the replays and rescue stuck cars. He bought the best RC parts he could find and hired a local RC expert kid to build his car.",
-	"olivia": "Olivia was relaxing at Flurry Ridge (Ernesto gave her the week off) when an RC car race came tearing through. Infuriated, she entered Anthony's stupid little competition with her Cresponium-powered RC truck. A heavy, precise driver, she saves her attacks for the most opportune moment.",
-	"casandra": "Casandra is a 5,000-year-old Tartarian Synthezoid who runs an underground mansion beneath the abandoned Grand Horizon amusement park. Her invite came from Jeff (Dogman), who found it while chasing a mailman. She could use $1 Billion to upgrade her mansion and the living quarters of those who serve her. She is at war with the Vientos, though she doesn't know why.",
-	"snakes": "Snakes is a janitor. He was cleaning up at the hospital when a pack of RC cars burst through and messed up his work. So he got out his custom-built RC truck to get some revenge. He just wants to do his thing.",
-	"chase": "Chase and his girlfriend Amelia stream for VIM, Vincenzo's platform. They're friends with Vincenzo, but working for your friends is weird, and they want to be more than streamers. With a billion dollars they could start their own streaming service. He helped Amelia and Tabitha build their cars, too.",
-	"amelia": "Amelia and her boyfriend Chase stream for VIM, Vincenzo's platform. They're friends, but working for your friends is weird, and they want to be more than streamers: with a billion dollars they could start their own streaming service. Her car started as a little toy RC car that Chase helped her turn into a racer. Her big brother Noah joined too, to keep an eye on her.",
-	"noah": "Noah joined the race after his little sister Amelia did. He's sorry for playing paintball with his friends instead of being a good big brother growing up. To make it up to her, he's here to keep an eye on Amelia and make sure she's safe.",
-	"tabitha": "Tabitha never cared about the race or RC cars, but her friends Amelia and Chase pressured her into joining. She's a barista at Summer's Brew, working for Winona White.",
-	"samantha": "Samantha is a low-key RC mastermind. She and Chase raced RC cars in high school; she mostly does RC rally, usually on the beach. She wants the $1 Billion to build a sports center with every kind of sport.",
-	"tyrone": "Tyrone is a college friend of Amelia and Chase from Orangeside Community College, and already a multi-millionaire after inheriting $300 Million from Wilson F. He came to Connecticut to see his friends, found out they were in the race, and joined.",
-	"wilson": "Wilson secretly faked his death, with Tyrone listed as an inheritor. Now he needs to become rich again. He still has his old RC car from racing Chase and Tyrone back in the Orangeside days, and he's joining to win the money and to show his friends he's still alive.",
+	"anthony": "Anthony Viento dreams of a coast-to-coast cannonball run, but Father wants proof first. So he and his brother Vincenzo set up something smaller: an RC race across Connecticut, five cups, streamed live on VIM. Anthony isn't just hosting. He's driving, in a replica of the battle wagon he won in the Concordance realm.",
+	"olivia": "Olivia is El Viento's sharpest scientist and the inventor of Cresponium, a glowing new element. Lab tests bored her, so she took her Cresponium truck out to test it against rivals who are actually trying to win. The $500,000? Paper. A heavy, precise driver, she saves her attacks for the perfect moment.",
+	"samantha": "Samantha Springer was a four-sport captain at Orangeside High, and she beat Chase and Vincenzo at RC racing back then. Now Milford's old family fun center, where she had every birthday, is closing. With the $500,000 she'd give it a new roof, new batting cages and a soccer dome. Everybody plays.",
+	"tyrone": "Tyrone Barrens is part of the old Orangeside Study Crew with Chase and Amelia, and a multi-millionaire since Wilson left him his fortune. He bought the most expensive RC car online, built it himself (with parts left over) and entered to see his friends. Every cent he wins goes to the Wilson Fund for kids who can't do math good.",
+	"tabitha": "Tabitha Summers is the deadpan barista at Summers Brew, working for Winona. She never cared about RC cars, but Chase and Amelia entered, and somebody has to keep an eye on those two dummies. Half a million would help the café, too. Her car is her dad's cast-iron model, powered by her sister's hair dryer.",
+	"casandra": "Casandra Estlewood is a 5,000-year-old Tartarian Synthezoid who rules an underground mansion of dogmen, a bigfoot and other cryptids. She thought a toy-car race sounded dull, until Mr. E built her the Shot Caller and dared her to race. Now she'll prove that drivers win races, not cars. Nobody hurts one of hers.",
+	"chase": "Chase Wright streams as SilverTongue on VIM, ranting about twenty-dollar hats through a thin wall from his girlfriend, Amelia. Vincenzo invited them both, and if they win, half the money goes to Summers Brew. Chase built his own rally car and made Amelia's Bee Mobile race-ready, though he still says it runs on hope.",
+	"amelia": "Amelia Winters streams as ABeeWin on VIM, and the race rules say the bee costume stays on at every event. She races in the Bee Mobile, her childhood toy car, which Chase made race-ready. If they win, half goes to Summers Brew for Tabitha. Her big brother Noah entered too, hoping to win and share it with her.",
+	"vincenzo": "Vincenzo Viento, the Goldenboy, runs VIM, Viento Influencer Media. He and Anthony set up the race, and VIM streams every second of it. He isn't just hosting, he's driving: a top-of-the-line car with a new motor and new tires by morning, thanks to his assistant Grey. The Goldenboy doesn't come in second.",
+	"snakes": "Snakes is not a janitor, yet he mops floors all over Connecticut, from a New Haven hospital to Summers Brew. When racers tracked mud across his polished floor, he wheeled out his old gas truck. He has always seen potential in Tabitha and wants to see what she's got. He tells fables, too. Lovely ones. Mostly about beetles.",
+	"wilson": "Wilson F. faked his death, left his fortune to Tyrone and went looking for real life. He found a van by the Connecticut River. When the old Orangeside Study Crew entered the race, he signed up as \"Wilson F.\" to race beside them one more time, in his old college car. Nobody reads past the first initial.",
+	"noah": "Noah Winters is Amelia's big brother, a cable repairman at DIX who dreams of acting. He spent his teens playing paintball instead of watching Saturday cartoons with her, and he's sorry. Now he's racing for the $500,000, and if he wins, she gets half. Big brother's back, baby!",
+	"thenny": "T-Henny is a college student with infinite aura and zero chill. He skipped the Vice Dean's 9 a.m. class to sign up, and if he wins, his girl Erica gets ten new hair dryers (hers got yoinked). He speaks fluent Gen Alpha, poses constantly and is always LOCKED IN. Six-seven!",
+	"eliza": "Eliza Viento runs El Viento Financial and runs on donuts and iced cappuccinos. Shen pays her in donuts to help with BattlesVille, and she entered the race to make Anthony look stupid. Vindictive, loud and never full, she'd buy any café that won't sweeten her coffee. Mr. Lumpy, her baby, goes everywhere with her.",
+	"shen": "Shen Viento runs El Viento Technics and BattlesVille, a car-combat tournament with missiles and very few rules. He finds his brothers' toy race adorable, so he entered to win their cups and lure their viewers to the real fun. Theatrical and superior, he has a darker side who keeps what he likes: Lord Shen.",
+	"lucius_jozi": "Lucius Viento runs El Viento Power, and his wife, Jozi, comes from the realm of PahVahl. Racing RC cars was Jozi's idea, and Wheel-Ball is their own sport. Her banded hands can't work a remote, so Lucius drives and she navigates. She's never wrong. He finds it very annoying. Left in three, babe.",
+	"saint_germain": "St. Germain has studied with masters, dueled champions and raced chariots over a very, very long life. He watches from the shadows, curious how humans grow when they're pushed. A tiny car and a whole state to race across may be the one thing left that can still surprise him.",
+	"vice_dean": "Vice Dean James Starmer carries a cane he doesn't need and a top hat he absolutely does. His college theater has one working spotlight and a curtain held up with tape, so he entered to fix it, and to fund his cover band, Lincoln Perk. Waste his time on the track and you'll take Icelandic Folk Music Theory.",
+	"winona": "Winona White has run Summers Brew since the late 1980s, and she's far older than she looks. Warm, unhurried and a little bit magic, she calls everyone \"dear.\" When Eliza threatened to buy the café and turn it into a car orphanage, Winona entered to buy the land outright. Everything happens for a reason, dear.",
+	"mr_e": "Mr. E is Casandra's partner and the genius who built her car, the Shot Caller, in one bored afternoon. He vapes, he sulks and he insists that cars win races, not drivers. When Casandra teased that he had no car of his own, he offered his rude robot sidekick, Rob-E, half the winnings to race. Bing Bang Wahzoom.",
+	"grey": "Grey Elwin is Vincenzo's quiet, loyal assistant. Nobody knows he was once Elvis Santiago of the Orangeside Study Crew, or that he slipped a tracking chip into each of his friends back in college. With Chase, Amelia, Tyrone and Wilson all on one track, he entered to see how they're doing. Up close.",
 }
 
 var _i := 0
@@ -74,8 +82,10 @@ func _ready() -> void:
 	_stats.position = Vector2(26, 134)
 	_stats.add_theme_constant_override("separation", 2)
 	info.add_child(_stats)
-	PRUI.label(info, "BIO", 18, "heavy", PRUI.AMBER).position = Vector2(420, 130)
-	_bio = ScrollText.make(info, Rect2(420, 156, 520, 118), 19, "medium", Color(1, 1, 1, 0.88))
+	# (Nov 23) The bios are longer now (up to 329 characters): the box takes
+	# the panel's whole right side above the special, so they fit unscrolled.
+	PRUI.label(info, "BIO", 18, "heavy", PRUI.AMBER).position = Vector2(420, 60)
+	_bio = ScrollText.make(info, Rect2(420, 86, 520, 190), 19, "medium", Color(1, 1, 1, 0.88))
 	_special = PRUI.label(info, "", 19, "heavy", Color(0.85, 0.6, 1.0))
 	_special.position = Vector2(420, 282)
 	_cars = PRUI.label(info, "", 18, "medium", Color(1, 1, 1, 0.75))

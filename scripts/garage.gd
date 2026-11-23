@@ -194,19 +194,29 @@ static func apply(rc: Node, index: int) -> void:
 	rc.set("engine_voice", "" if c.get("classic", false) else str(ENGINE_BY_CLASS.get(c.get("class", "medium"), "")))
 
 
-## Each car's story (Rauel's Oct 18 write-up, cleaned up): shown on the
-## garage's car card, scrolling when long.
+## Each car's story (the story session's Nov 23 rewrite, word for word,
+## claude/story-done-bios-cars-nov23.md): shown on the garage's car card,
+## scrolling when long.
 const STORIES := {
-	"amelia_car": "A little toy RC car that Chase helped Amelia modify into something she could race with.",
-	"anthony_car": "Anthony's custom-built RC truck, with dual 390 motors and a magnetic suspension.",
-	"casandra_car": "A custom-built Pinewood Derby car, made by Mr. E as a gift for Casandra. It uses ancient technology and runs on ether energy.",
+	"amelia_car": "Amelia's childhood toy car, worn and much loved. Chase made it race-ready with a brushless motor. He says it runs on hope. She says vintage is fast.",
+	"anthony_car": "A mini replica of the battle wagon Anthony won in the Concordance realm, built bolt for bolt in his garage. Dual 390 motors, a magnetic suspension, and it eats mud, snow and mall floors.",
+	"casandra_car": "Mr. E built it in one bored afternoon out of ancient technology, and it runs on ether energy. Ask him and the car wins every race. Ask Casandra and it's the driver.",
 	"chase_car": "Chase upgraded this hobby-grade rally RC car to perfection. A single 540 motor in a smallish body is a winning combination.",
-	"noah_car": "Noah took one of the model vans from a display at his cable company, Dix Communications, and slapped the body on an old RC monster truck he picked up at a thrift store.",
-	"olivia_car": "Olivia custom-built this RC truck to run on Cresponium, the experimental element she's creating. This truck is the first step to proving it as a power source.",
-	"samantha_car": "The first RC car Samantha ever built, now upgraded with four 180 motors (one for each wheel) and a 240 booster motor in the middle that sends power to all four wheels when needed. Built for rally, usually on the beach.",
-	"snakes_car": "Snakes' custom-built RC truck runs on a gasoline motor that takes up most of the body. The heaviest truck in the race.",
-	"tabitha_car": "One of her father's model cars, which Tabitha turned into an RC car with Chase and Amelia's help. The cast-iron body makes it tough and the 390 + 180 motor makes it fast.",
-	"tyrone_car": "Tyrone went looking for the most expensive RC car he could find. Little did he know he had to assemble it himself. He did the best he could. It has a special 390 motor with 50% more output and an overcharge.",
+	"noah_car": "Noah took a model van from a display at DIX, his cable company, and slapped the body on an old RC monster truck he found at a thrift store.",
+	"olivia_car": "Olivia built this RC truck to run on Cresponium, the glowing new element she discovered. It's her field test: real data from rivals who are trying to win.",
+	"samantha_car": "Samantha's high-school RC car, the one she beat Chase and Vincenzo with: four 180 motors, one per wheel, and a 240 booster in the middle. No upgrades since. Never needed any.",
+	"snakes_car": "Snakes' old RC truck runs on a gas motor that fills most of the body, and on spite. Mostly spite. The heaviest truck in the race.",
+	"tabitha_car": "Her dad's old cast-iron model of a boxy 1980s station wagon. Tabitha gave it fast motors from her sister Erica's professional hair dryer. Tough, heavy and fast.",
+	"tyrone_car": "Tyrone bought the most expensive RC car he could find, then learned he had to build it himself. It's FAST: a special 390 motor with 50% more output and an overcharge. Some parts left over.",
 	"vincenzo_car": "Vincenzo spent an untold amount of money copying Chase's car, but goofed on the motor: a tri-180 setup, to stay light. He took the top off to make it look cooler. He thinks money buys speed.",
-	"wilson_car": "Wilson's secret RC car from his Orangeside days. It still works. It runs on D-cell batteries.",
+	"wilson_car": "Wilson's old college RC car, which won races back in the day. It still works. It runs on D-cell batteries, and the remote takes fourteen watch batteries.",
+	"thenny_car": "A family minivan turned RC racer, with a loud paint job and a roof wing. T-Henny says it's skibidi-fueled and running on pure sigma energy. It's a minivan.",
+	"eliza_car": "A six-wheeled armored coffee tank with a giant coffee cup on top and a cannon. Eliza calls him her baby. Heavier than heavy, and always caffeinated.",
+	"shen_car": "Shen's red-and-black hypercar, with jet fins and rocket pods, built for BattlesVille. Light and vicious. When Lord Shen drives it as a boss, it's twice the size.",
+	"lucius_jozi_car": "Lucius and Jozi's shared car, a sleek silver wedge powered by thorium, El Viento Power's pride. Lucius drives. Jozi tells him where.",
+	"saint_germain_car": "An angular, steel-plated truck that's good at everything: speed, grip and armor. St. Germain has had a very long time to perfect it.",
+	"vice_dean_car": "A lime-green sedan with a scooped hood, as loud as its owner. The name is spelled S-L-I-V-E-R on purpose. Don't ask the Vice Dean why unless you have an afternoon.",
+	"winona_car": "Winona's little Summers Brew shop on wheels, made with a dash of magic and a lot of love. Don't let the size fool you. He just hasn't had a chance to show what he can do.",
+	"mr_e_car": "Rob-E himself: Mr. E's small, rude robot sidekick, racing for half the winnings and a solid-gold body. Loyal to Mr. E. Calls everyone else meatbag.",
+	"grey_car": "A bright red pickup with white racing stripes, kept spotless. Quiet, reliable and faster than it looks, a lot like its owner.",
 }

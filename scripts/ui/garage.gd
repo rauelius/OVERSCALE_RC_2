@@ -67,7 +67,7 @@ func _ready() -> void:
 	h.position = Vector2(44, 150)
 
 	# The car's card.
-	var card := PRUI.panel(self, Rect2(1140, 70, 430, 250), PRUI.PANEL, Color(1, 0.5, 0.1, 0.45))
+	var card := PRUI.panel(self, Rect2(1140, 70, 430, 254), PRUI.PANEL, Color(1, 0.5, 0.1, 0.45))
 	_name = PRUI.label(card, "", 40, "display")
 	_name.position = Vector2(22, 12)
 	_kind = PRUI.label(card, "", 18, "heavy", PRUI.DIM)
@@ -76,16 +76,17 @@ func _ready() -> void:
 	_who.position = Vector2(24, 90)
 	_who.size = Vector2(390, 24)
 	_who.clip_text = true
-	# The car's story (Oct 18, Rauel's write-up; Garage.STORIES), scrolling.
-	_story = ScrollText.make(card, Rect2(24, 116, 390, 74), 17, "medium", Color(1, 1, 1, 0.8))
+	# The car's story (Garage.STORIES; Nov 23: the story session's rewrite,
+	# a little taller and smaller so the longest, 190 characters, fits).
+	_story = ScrollText.make(card, Rect2(24, 114, 390, 94), 16, "medium", Color(1, 1, 1, 0.8))
 	_paint_label = PRUI.label(card, "", 20, "heavy", PRUI.AMBER)
-	_paint_label.position = Vector2(64, 196)
+	_paint_label.position = Vector2(64, 212)
 	_swatch = ColorRect.new()
-	_swatch.position = Vector2(24, 198)
+	_swatch.position = Vector2(24, 214)
 	_swatch.size = Vector2(28, 28)
 	card.add_child(_swatch)
 	_taken = PRUI.label(card, "", 18, "heavy", Color(0.5, 1.0, 0.55), HORIZONTAL_ALIGNMENT_RIGHT)
-	_taken.position = Vector2(220, 200)
+	_taken.position = Vector2(220, 216)
 	_taken.size = Vector2(190, 24)
 
 	# The driver of the car on show (Oct 11, Rauel: not just the last one
