@@ -470,6 +470,24 @@ static func song_gain(path: String) -> float:
 	return clampf(TARGET_LUFS - float(LUFS[f]), -6.0, 3.0)
 
 
+## (Nov 23, Rauel) Fade the menu song away to silence and stop it (it picks
+## up where it left off if it's started again within RESUME_WITHIN).
+func fade_away(seconds := 1.0) -> void:
+	if current == "" or not player.playing:
+		current = ""
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	_left_at[current] = [player.get_playback_position(), now]
+	current = ""
+	if _fade_tween:
+		_fade_tween.kill()
+	if _duck_tween:
+		_duck_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(player, "volume_db", -60.0, seconds)
+	_fade_tween.tween_callback(player.stop)
+
+
 ## 0.0 = silent, 1.0 = normal.
 func set_volume(amount: float) -> void:
 	player.volume_db = linear_to_db(maxf(amount, 0.0001)) + BASE_DB + _gain

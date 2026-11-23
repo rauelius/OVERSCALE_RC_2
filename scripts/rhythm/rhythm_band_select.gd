@@ -75,7 +75,7 @@ func _ready() -> void:
 	PRUI.hint_bar(self, [PRUI.A + ["Play as them"], PRUI.B + ["Back"]])
 	var music := get_node_or_null("/root/Music")
 	if music:
-		music.play_track(music.mode_song)   # (Nov 21: the mode you came from)
+		music.play_track(music.mode_song)   # (Nov 21: the mode you came from; Nov 23: back after the song list)
 		music.add_menu_sounds(self)
 	if _ids.is_empty():
 		return
@@ -126,6 +126,7 @@ func _pick(id: String) -> void:
 		if _turn == 0:
 			RhythmSession.lead_id = id
 		Music.play_sfx("car_select")
+		DriverVoice.say(id, "select")   # (Nov 23, Rauel Q13-14: as in racing)
 		Players.picking = _turn + 1
 		if Players.picking < Players.count():
 			get_tree().reload_current_scene()
@@ -136,6 +137,7 @@ func _pick(id: String) -> void:
 	RhythmSession.people = []
 	RhythmSession.lead_id = id
 	Music.play_sfx("car_select")
+	DriverVoice.say(id, "select")   # (Nov 23, Rauel Q13-14: as in racing)
 	get_tree().change_scene_to_file(RhythmSession.DEV_SCENE)
 
 

@@ -58,8 +58,6 @@ var _playlist_label: Label
 var _preview: AudioStreamPlayer
 var _preview_from := 0.0
 var _preview_t := 0.0
-var _theme_vol := 1.0
-var _theme_t := 0.0
 var _wait := 0.0
 var _t := 0.0
 var _lounge: RhythmStage3D
@@ -118,7 +116,9 @@ func _ready() -> void:
 	var music := get_node_or_null("/root/Music")
 	if music:
 		music.add_menu_sounds(self)
-		music.play_mode("music")   # (Nov 21, Rauel: Amped Up while you pick)
+		# (Nov 23, Rauel Q15) The song list plays only the previews: the
+		# Lounge theme fades away here and comes back on the band select.
+		music.fade_away(1.0)
 	# Open on the page with the last song played, else the first page with
 	# an unlocked song.
 	var first := ""
@@ -438,13 +438,6 @@ func _process(delta: float) -> void:
 	var open := _selected != "" and RhythmUnlocks.playable(_selected)
 	if open and not _preview.playing and _wait >= PREVIEW_WAIT and _wait - delta < PREVIEW_WAIT:
 		_start_preview()
-	# (Nov 21) The Lounge's theme dips away while a preview plays.
-	var mu := get_node_or_null("/root/Music")
-	if mu and mu.current == "theme_lounge":
-		_theme_vol = move_toward(_theme_vol, 0.0 if _preview.playing else 1.0, delta * 1.5)
-		if _theme_t > RhythmSession.MUSIC.FADE_TIME + 0.1:
-			mu.set_volume(_theme_vol)
-		_theme_t += delta
 	if _preview.playing:
 		_preview_t = _preview.get_playback_position()
 		var into := _preview_t - _preview_from
@@ -705,9 +698,6 @@ func _charting_tool() -> void:
 
 
 func _leave(scene: String) -> void:
-	var mu := get_node_or_null("/root/Music")
-	if mu and mu.current == "theme_lounge":
-		mu.set_volume(1.0)   # (the theme back up if a preview had it down)
 	_preview.stop()
 	# (Nov 22, Rauel) Songs and Music Battles pick their stage first.
 	if scene == RhythmSession.GAME_SCENE or scene == RhythmSession.BATTLE_SCENE:
