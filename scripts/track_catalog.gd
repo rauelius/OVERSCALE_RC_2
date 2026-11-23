@@ -95,8 +95,12 @@ static func is_built(t: Dictionary) -> bool:
 
 
 static func thumbnail(t: Dictionary) -> Texture2D:
-	var p := "res://assets/ui/tracks/%s.png" % t.id
-	return load(p) if ResourceLoader.exists(p) else null
+	# (Nov 23) The card picture cut from the painting is a .jpg; older ones .png.
+	for ext in ["jpg", "png"]:
+		var p := "res://assets/ui/tracks/%s.%s" % [t.id, ext]
+		if ResourceLoader.exists(p):
+			return load(p)
+	return null
 
 
 ## (Nov 23, Rauel Q5-Q12) The track's big painted picture (1920 x 1080,

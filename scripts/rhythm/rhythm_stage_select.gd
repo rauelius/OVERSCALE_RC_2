@@ -24,6 +24,7 @@ func _ready() -> void:
 	bg.color = Color(0.045, 0.035, 0.07)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	RhythmSession.backdrop(self, "res://assets/ui/rhythm/bg_stage_select.jpg")   # (Nov 23)
 	RhythmSession.lounge_header(self, "PICK A STAGE")
 
 	# The highlighted stage, big.
@@ -71,9 +72,13 @@ func _ready() -> void:
 	_show(str(RhythmVenue.LIST[start].id))
 
 
+## (Nov 23) The art session's painting of the stage (Rauel Q17); before it
+## came, a picture rendered from the game (tools/rhythm/render_stage_cards.gd).
 static func picture_of(id: String) -> Texture2D:
-	var p := "res://assets/ui/rhythm/stages/%s.jpg" % id
-	return load(p) if ResourceLoader.exists(p) else null
+	for p in ["res://assets/ui/rhythm/stages/art/%s.jpg" % id, "res://assets/ui/rhythm/stages/%s.jpg" % id]:
+		if ResourceLoader.exists(p):
+			return load(p)
+	return null
 
 
 func _card(parent: Node, v: Dictionary) -> Button:

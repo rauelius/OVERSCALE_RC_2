@@ -25,15 +25,9 @@ func _ready() -> void:
 	bg.color = Color(0.045, 0.035, 0.07)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	# The stage curtain behind, dimmed.
-	var curtain := TextureRect.new()
-	curtain.texture = load("res://assets/rhythm/stage/backdrop.webp")
-	curtain.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	curtain.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	curtain.modulate = Color(0.45, 0.4, 0.5)
-	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(curtain)
+	# (Nov 23) The art session's backstage painting behind, dimmed (it was
+	# the stage curtain).
+	RhythmSession.backdrop(self, "res://assets/ui/rhythm/bg_band_select.jpg")
 
 	# (Nov 6, Rauel) With 2-4 people (the join screen), each picks in turn,
 	# P1 first; only their controller works the cards meanwhile.

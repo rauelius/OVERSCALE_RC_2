@@ -51,3 +51,15 @@ arena and park ids (the game finds logos by id), so they replace the old art.
 ## Amelia's bee costume (Oct 26, 2026)
 
 Her portraits, victory picture, race reactions (her cell in `reactions/*.jpg`) and Battlesville faces, redrawn in her ABeeWin bee costume (Rauel, Oct 26). Made with ChatGPT by the art studio chat; raw pictures in Assets3 `overscale-rc/raw/amelia-bee/`, game files from `overscale-rc/game/` (handoff: project doc `claude/orc-amelia-bee-delivered.md`). Her old pictures are kept in `drivers/plain/`, `battle/faces/plain/` and `reactions/plain/amelia/`.
+
+## Menu art (Nov 23, 2026)
+
+Made with ChatGPT by the art studio chat (Rauel's real track logos laid over the painted ones); raws in Assets3 `overscale-rc/raw/menus-nov23/` with their `SOURCES.md` rows, prompts and contact sheets in `overscale-rc/prompts/menus-nov23/` (handoff: project doc `claude/orc-art-delivered-nov23-menus.md`).
+
+| Files | What | Made with |
+|---|---|---|
+| `tracks/big/<id>.jpg` (25) | Track paintings, full-screen backgrounds (as delivered) | ChatGPT + Rauel's logos |
+| `tracks/<id>.jpg` (25) | Track card pictures, 640x360, cut from the paintings by `tools/ui/make_track_cards.py` (they replace the old screenshots) | same |
+| `rhythm/stages/art/<id>.jpg` (6) | Music Lounge stage pictures (they replace the renders from the game) | ChatGPT |
+| `rhythm/bg_band_select.jpg`, `rhythm/bg_stage_select.jpg` | Music Lounge band select and stage picker backgrounds | same |
+| `save/panel.png` | The save screen's panel; its #FF00FF windows made see-through for the game | same |

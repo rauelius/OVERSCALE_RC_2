@@ -144,6 +144,22 @@ static func clock_text(t: float, millis := true) -> String:
 
 ## Music Lounge's logo (Rauel's art, Oct 20) at the top left of its screens,
 ## with the screen's subtitle beside it; the name in text without the picture.
+## (Nov 23) A full-screen painted background for a Lounge menu, dimmed so
+## the panels read over it.
+static func backdrop(parent: Control, path: String, dim := 0.55) -> TextureRect:
+	if not ResourceLoader.exists(path):
+		return null
+	var t := TextureRect.new()
+	t.texture = load(path)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	t.modulate = Color(dim, dim, dim * 1.05)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(t)
+	return t
+
+
 static func lounge_header(parent: Control, subtitle: String) -> void:
 	var p := "res://assets/ui/logos/music_lounge_logo_320.png"
 	if ResourceLoader.exists(p):

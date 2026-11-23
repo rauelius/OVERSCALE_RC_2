@@ -167,8 +167,9 @@ func _build_world() -> void:
 	var plate := BoxMesh.new()
 	plate.size = Vector3(11.6, 6.6, 0.25)
 	if ResourceLoader.exists(PANEL):
-		# (Nov 23, Rauel Q33-Q34) The painted panel, its two windows (pure
-		# magenta in the picture) cut out so the moving stars show through.
+		# (Nov 23, Rauel Q33-Q34) The art session's painted panel, its two
+		# windows (pure magenta, made see-through on import) cut out so the
+		# moving stars show through.
 		var q := QuadMesh.new()
 		q.size = Vector2(11.6, 6.6)
 		var pm := ShaderMaterial.new()
@@ -176,11 +177,15 @@ func _build_world() -> void:
 		sh.code = """
 shader_type spatial;
 render_mode cull_disabled;
-uniform sampler2D art : source_color, filter_linear_mipmap;
+uniform sampler2D art : source_color, filter_linear;
 void fragment() {
-	vec3 c = texture(art, UV).rgb;
+	// (Nov 23) The windows are see-through in the picture (its #FF00FF
+	// glass turned to alpha, the pink edge taken out); the magenta test
+	// stays as a backstop.
+	vec4 t = texture(art, UV);
+	vec3 c = t.rgb;
 	float key = step(0.75, c.r) * step(c.g, 0.3) * step(0.75, c.b);
-	if (key > 0.5) { discard; }
+	if (t.a < 0.5 || key > 0.5) { discard; }
 	ALBEDO = c;
 	ROUGHNESS = 0.45;
 	METALLIC = 0.3;
