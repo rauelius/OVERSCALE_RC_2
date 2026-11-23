@@ -209,9 +209,12 @@ func on_start() -> void:
 		l.light_energy = 2.0
 		l.omni_range = 12.0
 		(m as Node3D).add_child(l)
-		get_tree().create_timer(40.0, false).timeout.connect(func():
-			if is_instance_valid(fire): fire.emitting = false
-			if is_instance_valid(l): l.queue_free())
+		# (Nov 23, Q25) The nodes' own methods, not a lambda holding them: a
+		# lambda kept the nodes after a scene change freed them ("Lambda capture
+		# ... was freed" in the log); a method's hookup goes with its node.
+		var out := get_tree().create_timer(40.0, false)
+		out.timeout.connect(fire.set.bind("emitting", false))
+		out.timeout.connect(l.queue_free)
 	var banner := _first("tour_banner")
 	if banner:
 		var cloth := banner.get_node_or_null("Cloth") as MeshInstance3D
@@ -841,9 +844,12 @@ func _burning_debris(at: Vector3) -> void:
 	world.add_child(h)
 	h.global_position = at + Vector3.UP * 0.8
 	BattleFX.boom(world, at + Vector3.UP, 4.0)
-	get_tree().create_timer(18.0, false).timeout.connect(func():
-		if is_instance_valid(sb): sb.queue_free()
-		if is_instance_valid(h): h.queue_free())
+	# (Nov 23, Q25) The nodes' own methods, not a lambda holding them: a
+	# lambda kept the nodes after a scene change freed them ("Lambda capture
+	# ... was freed" in the log); a method's hookup goes with its node.
+	var gone := get_tree().create_timer(18.0, false)
+	gone.timeout.connect(sb.queue_free)
+	gone.timeout.connect(h.queue_free)
 
 
 # ------------------------------------------------------------ Pop Goes the Weasel

@@ -26,7 +26,6 @@ var _bars: Array = []
 var _blurb: Label
 var _step_hint: Label
 var _current := 0
-var _picking_car := false
 var _car_view: GarageBackdrop
 var _car_name: Label
 var _roamer: PixelRoamer
@@ -209,9 +208,7 @@ func _driver_card(parent: Node, i: int) -> Button:
 	var last_text := str(d.last).to_upper()
 	var last := PRUI.label(b, last_text, _fit(last_text, "display", 24 if str(d.first) != "" else 28, room), "display", PRUI.ORANGE)
 	last.position = Vector2(11, CARD.y - (34 if str(d.first) != "" else 38))
-	b.focus_entered.connect(func():
-		if not _picking_car:
-			_show(i))
+	b.focus_entered.connect(func(): _show(i))
 	b.pressed.connect(func(): _to_cars(i))
 	# Story Mode (Oct 31): how far this driver's story has got.
 	if RaceSetup.mode in ["story", "battle_story", "wb_story"] and Edition.driver_allowed(str(d.id)):
@@ -250,7 +247,7 @@ func _show(i: int) -> void:
 	var own := _own_car(d)
 	if _car_view and own >= 0:
 		var car: Dictionary = Garage.CARS[own]
-		_car_view.show_car(own, Garage.paint if own == Garage.selected else Color(0, 0, 0, 0))
+		_car_view.show_car(own, Garage.car_paint(own))   # (Nov 23, Q32: its saved paint)
 		_car_name.text = str(car.name).to_upper()
 
 
@@ -260,7 +257,7 @@ func _fill_cars(d: Dictionary) -> void:
 	_car_cards.clear()
 	for c in _car_strip.get_children():
 		c.queue_free()
-	var pool := Garage.pool_for(d) + Garage.dev_extras()
+	var pool := Garage.pool_for(d)
 	var own := 0
 	for idx in pool:
 		var car: Dictionary = Garage.CARS[idx]
@@ -271,20 +268,20 @@ func _fill_cars(d: Dictionary) -> void:
 		elif own >= 0:
 			own += 1
 		var b := PRUI.card(_car_strip, CAR_CARD)
-		b.focus_mode = Control.FOCUS_NONE if not _picking_car else Control.FOCUS_ALL
+		# (Nov 23, Q24) The driver's car, just for show: not selectable.
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		PRUI.picture(b, PRUI.car_picture(car.id), Rect2(4, 6, CAR_CARD.x - 8, 104), false)
 		var n := PRUI.label(b, car.name, 17, "heavy", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 		n.position = Vector2(0, 116)
 		n.size = Vector2(CAR_CARD.x, 24)
-		b.pressed.connect(func(): _pick_car(idx))
 		_car_cards.append(b)
-	_car_count.text = "1 CAR" if d.cars.size() == 1 else "%d CARS" % d.cars.size()
+	_car_count.text = ""   # (Nov 23: no count of cars, one each)
 
 
-## The car a driver drives: their own (the first in their pool).
+## The car a driver drives: their own (Garage.own_car).
 func _own_car(d: Dictionary) -> int:
-	var pool := Garage.pool_for(d)
-	return pool[0] if not pool.is_empty() else -1
+	return Garage.own_car(d)
 
 
 ## Picking a driver goes straight on with their car (Oct 18, Rauel: no car
@@ -298,24 +295,10 @@ func _to_cars(i: int) -> void:
 		return
 	_show(i)
 	DriverVoice.say(str(Roster.DRIVERS[i].id), "select")
-	var own := _own_car(Roster.DRIVERS[i])
-	# (Oct 29) In the developer build (run from Godot) every driver gets the
-	# car pick, with the new drivers' cars after their own.
-	if own >= 0 and Garage.dev_extras().is_empty():
-		_pick_car(own)
-		return
-	_picking_car = true
-	for c in _car_cards:
-		c.focus_mode = Control.FOCUS_ALL
-	for c in _cards:
-		c.focus_mode = Control.FOCUS_NONE
-	_cards[i].add_theme_stylebox_override("normal", (_cards[i].get_theme_stylebox("focus") as StyleBox))
-	# Start on the car you had, if this driver can take it.
-	var pool := Garage.pool_for(Roster.DRIVERS[i]) + Garage.dev_extras()
-	var had := Garage.selected if Players.picking == 0 or not Players.multi() else int(Players.slots[Players.picking].get("car", -1))
-	var at := maxi(pool.find(had), 0)
-	_focus_car.call_deferred(at)
-	_step_hint.text = "PICK A CAR FOR %s" % Roster.full_name(Roster.DRIVERS[i]).to_upper()
+	# (Nov 23, Rauel Q10: "At no point should the player be even given the
+	# hint that they can swap cars") The driver's one car comes with them, in
+	# every mode; there's no car step.
+	_pick_car(maxi(Garage.own_car(Roster.DRIVERS[i]), 0))
 
 
 ## (Nov 9, Rauel) Into a story: a short fade to black while the driver's
@@ -346,37 +329,16 @@ func _to_story() -> void:
 		SocStory.begin(id)
 
 
-func _focus_car(at: int) -> void:
-	await get_tree().process_frame
-	_car_scroll.scroll_horizontal = 0
-	_car_cards[at].grab_focus()
-	_car_scroll.ensure_control_visible(_car_cards[at])
-
-
-func _back_to_drivers() -> void:
-	_picking_car = false
-	for c in _car_cards:
-		c.focus_mode = Control.FOCUS_NONE
-	for c in _cards:
-		c.focus_mode = Control.FOCUS_ALL
-		c.remove_theme_stylebox_override("normal")
-		c.add_theme_stylebox_override("normal", PRUI.box(Color(0.08, 0.08, 0.09, 0.9), Color(1, 1, 1, 0.1), 2, 0.0, 6))
-	_cards[_current].grab_focus()
-	_step_hint.text = ""
-
-
 func _pick_car(index: int) -> void:
 	if not Players.multi() or Players.picking == 0:
 		Roster.choose(_current)
-		if Garage.selected != index:
-			Garage.choose(index)
-			Garage.set_paint(Color(0, 0, 0, 0))   # a new car comes in its own paint
+		Garage.choose(index)   # (with the paint saved for it, Nov 23)
 	Music.play_sfx("car_select")
 	if Players.multi():
 		var slot: Dictionary = Players.slots[Players.picking]
 		slot.driver = _current
 		slot.car = index
-		slot.paint = Garage.paint if Players.picking == 0 else Color(0, 0, 0, 0)
+		slot.paint = Garage.car_paint(index)   # (Nov 23, Q22: each car's own paint)
 		if Players.picking + 1 < Players.slots.size():
 			Players.picking += 1   # next player's turn
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
@@ -405,9 +367,7 @@ func _pick_car(index: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if _picking_car:
-			_back_to_drivers()
-		elif Players.multi() and Players.picking > 0:
+		if Players.multi() and Players.picking > 0:
 			Players.picking -= 1   # back to the previous player's pick
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 		elif RaceSetup.mode == "online":

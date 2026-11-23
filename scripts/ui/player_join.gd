@@ -41,7 +41,7 @@ func _ready() -> void:
 
 	# Player 1: whoever opened this screen (or kept from last time).
 	if Players.slots.is_empty():
-		Players.slots.append({"device": Players.last_device, "driver": maxi(Roster.selected, 0), "car": maxi(Garage.selected, 0), "paint": Garage.paint})
+		Players.slots.append({"device": Players.last_device, "driver": maxi(Roster.selected, 0), "car": maxi(Garage.selected, 0), "paint": Garage.car_paint(maxi(Garage.selected, 0))})
 	for i in Players.MAX:
 		var x := 80.0 + i * (CARD.x + 30.0)
 		var p := PRUI.panel(self, Rect2(x, 190, CARD.x, CARD.y), Color(0.07, 0.07, 0.08, 0.95), Color(1, 1, 1, 0.12))

@@ -77,10 +77,10 @@ func _ready() -> void:
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
 	var d := Roster.current()
-	# Your saved car may not be one this driver drives any more.
-	var pool := Garage.pool_for(d)
-	if not Garage.selected in pool:
-		Garage.choose(pool[0])
+	# (Nov 23, Rauel) One car per driver: the car always follows the driver.
+	var own := Garage.own_car(d)
+	if own >= 0 and Garage.selected != own:
+		Garage.choose(own)
 
 	# Behind everything, the race footage Music Lounge uses, cycling (Oct 18,
 	# Rauel). No car on show any more (Oct 18, Rauel: "get rid of the

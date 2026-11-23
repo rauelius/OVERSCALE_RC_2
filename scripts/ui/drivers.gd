@@ -157,10 +157,7 @@ func _show(k: int) -> void:
 
 func _pick(k: int) -> void:
 	Roster.choose(k)
-	var pool := Garage.pool_for(Roster.DRIVERS[k])
-	if Garage.selected < 0 or not Garage.selected in pool:
-		Garage.choose(pool[0])
-		Garage.set_paint(Color(0, 0, 0, 0))
+	Garage.choose(maxi(Garage.own_car(Roster.DRIVERS[k]), 0))   # (their one car, in its saved paint)
 	Music.play_sfx("car_select")
 	_show(k)
 

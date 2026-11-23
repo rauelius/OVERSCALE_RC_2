@@ -428,6 +428,11 @@ func _apply(t: float, dt: float) -> void:
 ## and its moments (tricks, landings, hits) when they happened. The effects
 ## run at the replay's speed.
 func _effects(i: int, c: RCCar, t: float, dt: float, s: Array) -> void:
+	# (Nov 23, Rauel Q2: the attract mode crashed) Recorded footage (the
+	# attract mode's races, matches and games) has no effect data: it plays
+	# exactly as before, no effects step.
+	if i >= _fx_was.size() or i >= _ev_next.size() or i >= _events.size():
+		return
 	var f := int(s[6])
 	c.replay_show(f, float(s[7]), int(s[8]), dt)
 	var fx: CarEffects = null

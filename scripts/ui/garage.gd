@@ -31,7 +31,6 @@ var _taken: Label
 ## back to that list, not the main menu (Oct 20, Rauel).
 static var back_to_list := false
 static var view := "all"   # (Oct 11, Rauel: "My Car & Paint" is gone; All Cars paints too)
-var _mine: Array[int] = []
 var _prof_pic: TextureRect
 var _prof_name: Label
 var _prof_arch: Label
@@ -44,14 +43,11 @@ func _ready() -> void:
 		Garage.selected = Garage.load_choice()
 	var d := Roster.current()
 	_pool = Garage.pool_for(d)
-	# (Oct 29) The developer build: the new drivers' cars too, for anyone.
-	_pool += Garage.dev_extras()
-	if not Garage.selected in _pool:
-		Garage.choose(_pool[0])
-	_mine = _pool.duplicate()
+	if Garage.own_car(d) >= 0 and Garage.selected != Garage.own_car(d):
+		Garage.choose(Garage.own_car(d))   # (one car per driver, Nov 23)
 	if view == "all":
 		_pool = Garage.in_game()
-	_paint_i = _paint_index(Garage.CARS[Garage.selected], Garage.paint)
+	_paint_i = _paint_index(Garage.CARS[Garage.selected], Garage.car_paint(Garage.selected))
 
 	_backdrop = GarageBackdrop.new()
 	add_child(_backdrop)
@@ -133,12 +129,13 @@ func _ready() -> void:
 		var tag := Garage.kind_label(c)
 		PRUI.label(b, tag, 14, "heavy", PRUI.DIM).position = Vector2(CARD.x - 12 - 9 * tag.length(), 8)
 		b.focus_entered.connect(func(): _show(idx))
-		b.pressed.connect(func(): _take(idx))
 		_cards.append(b)
+	# (Nov 23, Rauel Q11-Q14, Q34) One car per driver: this screen is to
+	# look and paint. No taking cars, nothing about whose car you can take.
 	if view == "mine":
-		PRUI.hint_bar(self, [PRUI.A + ["Take this car"], PRUI.X + ["Paint"], PRUI.B + ["Back"]])
+		PRUI.hint_bar(self, [PRUI.X + ["Paint"], PRUI.B + ["Back"]])
 	else:
-		PRUI.hint_bar(self, [PRUI.A + ["Take this car (if your driver can)"], PRUI.X + ["Paint (your cars)"], ["RS", Color(0.85, 0.85, 0.9), "Turn the car"], PRUI.B + ["Back"]])
+		PRUI.hint_bar(self, [PRUI.X + ["Paint"], ["RS", Color(0.85, 0.85, 0.9), "Turn the car"], PRUI.B + ["Back"]])
 	# (Nov 9, Rauel) All Cars starts on Amelia's car, not the last one picked.
 	var start := Garage.selected
 	if view == "all":
@@ -181,8 +178,9 @@ func _paint_index(c: Dictionary, col: Color) -> int:
 func _show(idx: int) -> void:
 	_shown = idx
 	var c: Dictionary = Garage.CARS[idx]
-	var mine := idx == Garage.selected
-	var paint: Color = _paints_for(c)[_paint_i] if mine else Color(0, 0, 0, 0)
+	# (Nov 23, Q13, Q17) Every car in the paint saved for it.
+	_paint_i = _paint_index(c, Garage.car_paint(idx))
+	var paint: Color = _paints_for(c)[_paint_i]
 	_backdrop.show_car(idx, paint)
 	_name.text = str(c.name).to_upper()
 	_kind.text = Garage.kind_label(c)
@@ -201,15 +199,14 @@ func _show(idx: int) -> void:
 	_show_driver(owner_d)
 	# Their 3D model stands by the car (Oct 13, Rauel).
 	_backdrop.show_driver(str(owner_d.get("id", "")))
-	_taken.text = "YOUR CAR" if mine else ("" if idx in _mine else "NOT %s'S" % str(Roster.current().get("first", "YOUR DRIVER")).to_upper())
+	_taken.text = ""   # (Nov 23, Q14: no "yours" / "not theirs" tag)
 	_update_paint()
 
 
 func _update_paint() -> void:
 	var c: Dictionary = Garage.CARS[_shown]
-	var mine := _shown == Garage.selected
 	var list := _paints_for(c)
-	var i := _paint_i if mine else 0
+	var i := _paint_i
 	var col: Color = list[i] if i > 0 else c.paint
 	_swatch.color = col
 	var factory := Garage.paints_of(c).size()
@@ -219,28 +216,15 @@ func _update_paint() -> void:
 	var tour := CTTour.paint_named(col) if i > 0 else ""
 	if tour != "":
 		what = "CONNECTICUT TOUR: " + tour.to_upper()
-	_paint_label.text = "PAINT: " + what + ("   (X TO CHANGE)" if _shown in _mine else "")
+	_paint_label.text = "PAINT: " + what + "   (X TO CHANGE)"
 
 
-func _take(idx: int) -> void:
-	if not idx in _mine:
-		Music.play_sfx("deny")
-		return
-	if idx != Garage.selected:
-		Garage.choose(idx)
-		_paint_i = 0
-		Garage.set_paint(Color(0, 0, 0, 0))
-		Music.play_sfx("car_select")
-	_show(idx)
-
-
+## (Nov 23, Q13) X paints the car on show; it keeps that paint (per car).
 func _cycle_paint() -> void:
-	if _shown != Garage.selected:
-		_take(_shown)
 	var c: Dictionary = Garage.CARS[_shown]
 	var list := _paints_for(c)
 	_paint_i = (_paint_i + 1) % list.size()
-	Garage.set_paint(list[_paint_i])
+	Garage.set_car_paint(_shown, list[_paint_i])
 	_backdrop.set_paint(list[_paint_i] if _paint_i > 0 else c.paint)
 	_update_paint()
 
@@ -249,7 +233,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")
-	elif (event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X)) and _shown in _mine:
+	elif (event.is_action_pressed("dump_item") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X)):
 		get_viewport().set_input_as_handled()
 		_cycle_paint()
 

@@ -82,9 +82,12 @@ static func boom(parent: Node, pos: Vector3, size: float, color := Color(1.0, 0.
 	var tw := l.create_tween()
 	tw.tween_property(l, "light_energy", 0.0, 0.35)
 	tw.tween_callback(l.queue_free)
-	parent.get_tree().create_timer(2.0).timeout.connect(func():
-		if is_instance_valid(p): p.queue_free()
-		if is_instance_valid(smoke): smoke.queue_free())
+	# (Nov 23, Q25) The nodes' own methods, not a lambda holding them: a
+	# lambda kept the nodes after a scene change freed them ("Lambda capture
+	# ... was freed" in the log); a method's hookup goes with its node.
+	var gone := parent.get_tree().create_timer(2.0)
+	gone.timeout.connect(p.queue_free)
+	gone.timeout.connect(smoke.queue_free)
 	# Rauel's explosions (Oct 15), sized by the blast: a pop (rockets,
 	# props), a bang (missiles, mines, wrecks) or a boom with a rolling tail
 	# (set pieces); a random take of each.

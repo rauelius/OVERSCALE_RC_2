@@ -43,7 +43,7 @@ func _ready() -> void:
 		for i in n:
 			var d := (maxi(Roster.selected, 0) + i * 3) % Roster.DRIVERS.size() if i > 0 else maxi(Roster.selected, 0)
 			var pool := Garage.pool_for(Roster.DRIVERS[d])
-			slots.append({"device": KEYBOARD if i == 0 else i - 1, "driver": d, "car": pool[0], "paint": Color(0, 0, 0, 0)})
+			slots.append({"device": KEYBOARD if i == 0 else i - 1, "driver": d, "car": pool[0], "paint": Garage.car_paint(pool[0])})   # (Nov 23, Q22)
 		build_actions()
 
 

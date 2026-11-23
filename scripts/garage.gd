@@ -103,37 +103,12 @@ static func pool_for(driver: Dictionary) -> Array[int]:
 	return out
 
 
-## Every car in the game right now: the ones some driver drives (retired
-## bonus cars stay out unless a driver still has one as a stand-in).
-## (Oct 29) The new drivers' cars whose driver isn't in the game, in the
-## developer build only: any driver can take them there. (Since their
-## drivers came in, the same day, this is empty: every driver drives their
-## own car again, and driver select skips the car pick as before.)
-static func dev_extras() -> Array[int]:
-	var out: Array[int] = []
-	if not Edition.is_dev():
-		return out
-	for i in CARS.size():
-		if not CARS[i].get("new_cast", false):
-			continue
-		var owned := false
-		for d in Roster.DRIVERS:
-			if CARS[i].id in d.get("cars", []):
-				owned = true
-		if not owned:
-			out.append(i)
-	return out
-
-
 static func in_game() -> Array[int]:
 	var out: Array[int] = []
 	for d in Roster.DRIVERS:
 		for i in pool_for(d):
 			if not i in out:
 				out.append(i)
-	for i in dev_extras():
-		if not i in out:
-			out.append(i)
 	out.sort()
 	# The new Car / Truck pairs first, then the old cars still used as stand-ins.
 	var pairs := out.filter(func(i: int) -> bool: return not CARS[i].get("bonus", false))
@@ -149,34 +124,81 @@ static func kind_label(c: Dictionary) -> String:
 	return "STAND-IN" if c.get("bonus", false) else "ROSTER CAR"
 
 
+## (Nov 23, Rauel Q16, Q35) One car per driver, always: the car is the
+## current driver's own, whatever a save said (an old save's car that
+## isn't theirs switches quietly). Its paint is the one saved for it.
 static func load_choice() -> int:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
-	var i := index_of(cfg.get_value("garage", "car", CARS[0].id))
-	paint = cfg.get_value("garage", "paint", Color(0, 0, 0, 0))
-	# A saved car nobody drives any more (a driver's old truck, since Oct 13's
-	# one car per driver): start on your driver's car instead. The save itself
-	# is only rewritten when you next pick a car.
-	if i < 0 or not i in in_game():
-		var pool := pool_for(Roster.current())
-		return pool[0] if not pool.is_empty() else 0
+	var i := own_car(Roster.current())
+	if i < 0:
+		i = maxi(index_of(cfg.get_value("garage", "car", CARS[0].id)), 0)
+	_migrate_paint(cfg, i)
+	paint = car_paint(i)
 	return i
+
+
+## The driver's one car (-1 if none).
+static func own_car(driver: Dictionary) -> int:
+	for id in driver.get("cars", []):
+		var i := index_of(id)
+		if i >= 0:
+			return i
+	return -1
+
+
+## (Nov 23, Rauel Q17, Q21) Each car keeps its own paint (saved with the
+## save, in settings.cfg's "garage" section as "paint.<car id>"); clear =
+## factory.
+static func car_paint(index: int) -> Color:
+	var cfg := ConfigFile.new()
+	cfg.load(FILE)
+	return cfg.get_value("garage", "paint." + str(CARS[posmod(index, CARS.size())].id), Color(0, 0, 0, 0))
+
+
+static func set_car_paint(index: int, c: Color) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(FILE)
+	cfg.set_value("garage", "paint." + str(CARS[posmod(index, CARS.size())].id), c)
+	cfg.save(FILE)
+	if index == selected:
+		paint = c
+
+
+## (Q23) The old single paint goes on the car it was on (the saved car).
+static func _migrate_paint(cfg: ConfigFile, now: int) -> void:
+	if not cfg.has_section_key("garage", "paint"):
+		return
+	var old: Color = cfg.get_value("garage", "paint", Color(0, 0, 0, 0))
+	var was := index_of(cfg.get_value("garage", "car", CARS[now].id))
+	if was < 0:
+		was = now
+	var key := "paint." + str(CARS[was].id)
+	if old.a > 0.0 and not cfg.has_section_key("garage", key):
+		cfg.set_value("garage", key, old)
+	cfg.erase_section_key("garage", "paint")
+	cfg.save(FILE)
 
 
 static func choose(index: int) -> void:
 	selected = posmod(index, CARS.size())
+	# (Nov 23, Rauel Q31) One car per driver: anything choosing another
+	# driver's car says so in the log (screen and driver), to be found.
+	var own := own_car(Roster.current())
+	if own >= 0 and own != selected:
+		var tree := Engine.get_main_loop() as SceneTree
+		var scene := str(tree.current_scene.scene_file_path) if tree and tree.current_scene else "?"
+		print("Overscale RC: car %s chosen for %s on %s (not their car)" % [CARS[selected].id, Roster.current().get("id", "?"), scene])
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
 	cfg.set_value("garage", "car", CARS[selected].id)
 	cfg.save(FILE)
+	paint = car_paint(selected)   # (Nov 23: the car comes in its own saved paint)
 
 
+## The current car's paint.
 static func set_paint(c: Color) -> void:
-	paint = c
-	var cfg := ConfigFile.new()
-	cfg.load(FILE)
-	cfg.set_value("garage", "paint", c)
-	cfg.save(FILE)
+	set_car_paint(selected, c)
 
 
 ## The factory colours of a car (just "paint" for the classics).

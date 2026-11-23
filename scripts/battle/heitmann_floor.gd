@@ -119,9 +119,12 @@ func _give_way() -> void:
 	cloud.emission_box_extents = Vector3(size.x * 0.4, 0.3, size.y * 0.4)
 	add_child(cloud)
 	cloud.emitting = true
-	get_tree().create_timer(2.5).timeout.connect(func():
-		if is_instance_valid(planks): planks.queue_free()
-		if is_instance_valid(cloud): cloud.queue_free())
+	# (Nov 23, Q25) The nodes' own methods, not a lambda holding them: a
+	# lambda kept the nodes after a scene change freed them ("Lambda capture
+	# ... was freed" in the log); a method's hookup goes with its node.
+	var gone := get_tree().create_timer(2.5)
+	gone.timeout.connect(planks.queue_free)
+	gone.timeout.connect(cloud.queue_free)
 	Weapons.play_at(self, global_position, "wall_hit", 4.0)
 
 
