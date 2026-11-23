@@ -114,6 +114,18 @@ func _process(_d: float) -> bool:
 			if bool(rep.get("playing")) and not bool(rep.get("_ending")) and cam and cam.get_parent().name != "ReplayCamera" and not stolen:
 				stolen = true
 				fails.append("camera %s took over the replay at %.1f s" % [cam.get_parent().name, t])
+			# (Nov 23) LOW_SHOT=1: straight to the low camera beside the wheels
+			# (pictures 0.5, 1.7 and 3.0 s into it), then end.
+			if OS.get_environment("LOW_SHOT") != "":
+				if absf(t - 2.0) < 0.5 / FPS:
+					rep.set("_cycle", 3)
+					rep.call("_next_shot")
+				for at in [2.5, 3.7, 5.0]:
+					if absf(t - at) < 0.5 / FPS:
+						_shot("replay_%s" % str(rep.get("_shot")))
+				if t > 5.2:
+					print("LOW_SHOT done: %s" % [rep.get("shots_used")])
+					quit()
 			for at in [1.0, 4.5, 9.0, 14.0, 20.0, 26.0, 33.0, 40.0]:
 				if absf(t - at) < 0.5 / FPS:
 					_shot("replay_%s" % str(rep.get("_shot")))
