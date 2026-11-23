@@ -2985,26 +2985,31 @@ func toss_up(up_speed: float) -> void:
 func golden_shot() -> bool:
 	if gold_left <= 0.0:
 		gold_left = GOLD_TIME
-		if _gold_mug == null:
-			_gold_mug = Weapons.mug_model(0.55)
-			var glow := StandardMaterial3D.new()
-			glow.albedo_color = Color(1.0, 0.8, 0.2)
-			glow.metallic = 1.0
-			glow.roughness = 0.2
-			glow.emission_enabled = true
-			glow.emission = Color(1.0, 0.75, 0.2)
-			glow.emission_energy_multiplier = 1.4
-			for mi in _gold_mug.find_children("*", "MeshInstance3D", true, false):
-				(mi as MeshInstance3D).material_override = glow
-			var l := OmniLight3D.new()
-			l.light_color = Color(1.0, 0.8, 0.3)
-			l.light_energy = 1.2
-			l.omni_range = 4.0
-			_gold_mug.add_child(l)
-			add_child(_gold_mug)
-			_gold_mug.position = Vector3(0, 1.05, 0.1)
+		_show_gold_mug()
 	Weapons.espresso_shot(self)
 	return true
+
+
+## The gold mug spinning on the roof (the Golden Espresso Shot).
+func _show_gold_mug() -> void:
+	if _gold_mug == null:
+		_gold_mug = Weapons.mug_model(0.55)
+		var glow := StandardMaterial3D.new()
+		glow.albedo_color = Color(1.0, 0.8, 0.2)
+		glow.metallic = 1.0
+		glow.roughness = 0.2
+		glow.emission_enabled = true
+		glow.emission = Color(1.0, 0.75, 0.2)
+		glow.emission_energy_multiplier = 1.4
+		for mi in _gold_mug.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = glow
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.8, 0.3)
+		l.light_energy = 1.2
+		l.omni_range = 4.0
+		_gold_mug.add_child(l)
+		add_child(_gold_mug)
+		_gold_mug.position = Vector3(0, 1.05, 0.1)
 
 
 func _end_gold() -> void:
@@ -3282,6 +3287,78 @@ func _set_boost(value: float) -> void:
 		boost_changed.emit(boost)
 
 
+# ------------------------------------------------------------ replays
+
+## (Nov 23, Rauel Q17-Q27) The after-race replay shows each car's effects as
+## they were: looks only (no hits, no timers, nothing touching other cars).
+## `f` is net_flags() plus REPLAY_GOLD / REPLAY_TRICK; `glow` and `chain`
+## are the air-trick glow and the tricks chained this jump.
+const REPLAY_GOLD := 1 << 17
+const REPLAY_TRICK := 1 << 18
+
+
+func replay_show(f: int, glow: float, chain: int, dt: float) -> void:
+	air_trick_glow = glow
+	air_trick = "replay" if f & REPLAY_TRICK != 0 else ""
+	air_trick_chain = chain
+	launch_charge = move_toward(launch_charge, 1.0 if f & 16384 != 0 else 0.0, dt * 1.5)
+	launch_rev = 1.0 if f & 32768 != 0 else 0.0
+	# Cold Shot's ice.
+	if f & 4096 != 0:
+		_ice_box()
+		_ice.visible = true
+	elif _ice:
+		_ice.visible = false
+	# Spotlight Shy: small, growing back smoothly.
+	if _body:
+		var want := SHRINK if f & 8192 != 0 else 1.0
+		_body.scale = Vector3.ONE * move_toward(_body.scale.x, want, dt * 2.5)
+	# The shield bubble.
+	if f & 4 != 0:
+		if _bubble == null:
+			raise_shield()
+		shield_left = maxf(shield_left, 1.0)
+	elif _bubble != null:
+		_drop_shield()
+	# Battery Surge (CarEffects draws its arcs and sparks from this).
+	_surge_left = 1.0 if f & 8 != 0 else 0.0
+	# Track-Sus: the fedora and the glow.
+	if f & 16 != 0:
+		_ensure_fedora()
+		_fedora.visible = true
+		if sus_left <= 0.0:
+			_set_sus_overlay(true)
+		sus_left = 1.0
+	elif sus_left > 0.0:
+		sus_left = 0.0
+		if _fedora:
+			_fedora.visible = false
+		_set_sus_overlay(false)
+	# Stuck in gum.
+	if f & 32 != 0:
+		if _goo == null or not _goo.visible:
+			_show_goo(GumDrop.COLORS[0])
+		_goo.visible = true
+	elif _goo:
+		_goo.visible = false
+	# The gold mug.
+	if f & REPLAY_GOLD != 0:
+		if _gold_mug == null:
+			_show_gold_mug()
+		_gold_mug.rotation.y += dt * 3.0
+	elif _gold_mug:
+		_end_gold()
+
+
+## Back to plain after a replay (nothing it showed carries on).
+func replay_clear() -> void:
+	replay_show(0, 0.0, 0, 100.0)
+	air_trick_glow = 0.0
+	launch_charge = 0.0
+	if _body:
+		_body.scale = Vector3.ONE
+
+
 # ------------------------------------------------------------ online
 
 ## Online: what the computer driving this car says it's doing (NetRace's
@@ -3373,6 +3450,15 @@ func net_flags() -> int:
 	if shrink_left > 0.0 or squashed: f |= 8192   # (Nov 19: Spotlight Shy)
 	if launch_charge > 0.05: f |= 16384   # (Nov 19: charging at the start)
 	if launch_rev > 0.05: f |= 32768      # (gas too late to charge)
+	return f
+
+
+## (Nov 23) The flags the replay records: online's, plus the gold mug and
+## an air trick playing (replay_show).
+func replay_flags() -> int:
+	var f := net_flags()
+	if gold_left > 0.0: f |= REPLAY_GOLD
+	if air_trick != "": f |= REPLAY_TRICK
 	return f
 
 

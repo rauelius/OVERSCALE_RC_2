@@ -20,7 +20,7 @@ signal done
 
 const RATE := 30.0
 ## pos 3, rotation 4, body rotation 4, speed 1, flags 1, steering 1
-const STRIDE := 14
+const STRIDE := 17   # (Nov 23: + the car's effect flags, trick glow and chain)
 ## Flags: 1 turbo, 2 drifting, 4 in the air, 8 on a rail, 16 spinning out.
 const F_TURBO := 1
 const F_DRIFT := 2
@@ -64,17 +64,57 @@ var _rate := 1.0
 var _lost_t := 0.0
 ## (Tests) each camera used: "kind@replay seconds".
 var shots_used: Array[String] = []
+## (Nov 23, Rauel Q17-Q27) Moments to show again, per car: [time, kind, n]
+## (kind: "trick" with its chain, "land" with the tricks, "hit").
+var _events: Array = []
+var _ev_next: Array[int] = []
+var _fx_was: Array[int] = []
+var _route_t := 0.0
+## (Q29-Q31) How long the low camera has been unable to see the car.
+var _low_lost_t := 0.0
 
 
 func start_recording(race_cars: Array) -> void:
 	cars.clear()
 	_data.clear()
+	_events.clear()
 	for c in race_cars:
 		cars.append(c as RCCar)
 		_data.append(PackedFloat32Array())
+		_events.append([])
+		var car := c as RCCar
+		# (Nov 23) Tricks and hits, to show again in the replay.
+		if not car.air_trick_done.is_connected(_rec_trick):
+			car.air_trick_done.connect(_rec_trick.bind(car))
+			car.air_trick_landed.connect(_rec_land.bind(car))
+			car.hit_taken.connect(_rec_hit.bind(car))
 	recording = true
 	_tick = 0
 	_stop_tick = -1
+
+
+func _rec_now() -> float:
+	return _tick / float(Engine.physics_ticks_per_second)
+
+
+func _rec(car: RCCar, kind: String, n: int) -> void:
+	if not recording or playing:
+		return
+	var i := cars.find(car)
+	if i >= 0 and i < _events.size():
+		(_events[i] as Array).append([_rec_now(), kind, n])
+
+
+func _rec_trick(_name: String, chain: int, _gain: float, car: RCCar) -> void:
+	_rec(car, "trick", chain)
+
+
+func _rec_land(tricks: int, car: RCCar) -> void:
+	_rec(car, "land", tricks)
+
+
+func _rec_hit(car: RCCar) -> void:
+	_rec(car, "hit", 0)
 
 
 ## You crossed the line: keep recording a few seconds more (the finish shot),
@@ -108,7 +148,8 @@ func _physics_process(_delta: float) -> void:
 		if not c.is_on_floor() and not c.is_grinding: flags |= F_AIR
 		if c.is_grinding: flags |= F_RAIL
 		if c.is_spinning(): flags |= F_SPIN
-		_data[i].append_array([p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w, c.speed, flags, c.net_steer()])
+		_data[i].append_array([p.x, p.y, p.z, q.x, q.y, q.z, q.w, bq.x, bq.y, bq.z, bq.w, c.speed, flags, c.net_steer(),
+			c.replay_flags(), c.air_trick_glow, c.air_trick_chain])
 
 
 func frames() -> int:
@@ -129,6 +170,13 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 	shots_used.clear()
 	_hidden.clear()
 	_focus = maxi(cars.find(focus_car), 0)
+	_ev_next.clear()
+	_fx_was.clear()
+	for i in cars.size():
+		_ev_next.append(0)
+		_fx_was.append(0)
+	while _events.size() < cars.size():
+		_events.append([])
 	_prefix = focus_car.input_prefix
 	_len = (frames() - 1) / RATE
 	_t = 0.0
@@ -342,7 +390,8 @@ func _sample(i: int, t: float) -> Array:
 	var p := Vector3(d[o0], d[o0 + 1], d[o0 + 2]).lerp(Vector3(d[o1], d[o1 + 1], d[o1 + 2]), k)
 	var q := Quaternion(d[o0 + 3], d[o0 + 4], d[o0 + 5], d[o0 + 6]).slerp(Quaternion(d[o1 + 3], d[o1 + 4], d[o1 + 5], d[o1 + 6]), k)
 	var bq := Quaternion(d[o0 + 7], d[o0 + 8], d[o0 + 9], d[o0 + 10]).slerp(Quaternion(d[o1 + 7], d[o1 + 8], d[o1 + 9], d[o1 + 10]), k)
-	return [p, q, bq, lerpf(d[o0 + 11], d[o1 + 11], k), int(d[o0 + 12]), lerpf(d[o0 + 13], d[o1 + 13], k)]
+	return [p, q, bq, lerpf(d[o0 + 11], d[o1 + 11], k), int(d[o0 + 12]), lerpf(d[o0 + 13], d[o1 + 13], k),
+		int(d[o0 + 14]), lerpf(d[o0 + 15], d[o1 + 15], k), int(d[o0 + 16])]
 
 
 func _apply(t: float, dt: float) -> void:
@@ -366,6 +415,76 @@ func _apply(t: float, dt: float) -> void:
 		var body := c.get_node_or_null("Body") as Node3D
 		if body:
 			body.quaternion = s[2]
+		_effects(i, c, t, dt, s)
+	_route_t -= dt
+	if _route_t <= 0.0:
+		_route_t = 0.3
+		for c in cars:
+			if is_instance_valid(c):
+				_route(c, BUS_REPLAY)
+
+
+## (Nov 23, Rauel Q17-Q27) The car's shine and status effects as they were,
+## and its moments (tricks, landings, hits) when they happened. The effects
+## run at the replay's speed.
+func _effects(i: int, c: RCCar, t: float, dt: float, s: Array) -> void:
+	var f := int(s[6])
+	c.replay_show(f, float(s[7]), int(s[8]), dt)
+	var fx: CarEffects = null
+	for ch in c.get_children():
+		if ch is CarEffects:
+			fx = ch
+	if fx:
+		fx.set_time_k(_rate)
+	var was: int = _fx_was[i]
+	_fx_was[i] = f
+	if f & 8 != 0 and was & 8 == 0 and dt > 0.0:
+		_sound(c, "surge_start", -1.0)
+		VFX.ring(c.get_parent(), c.global_position, "electric", 9.0, 0.6)
+	if f & 16 != 0 and was & 16 == 0 and dt > 0.0:
+		_sound(c, "sus_start", 0.0)
+	var evs: Array = _events[i]
+	while _ev_next[i] < evs.size() and float(evs[_ev_next[i]][0]) <= t:
+		var e: Array = evs[_ev_next[i]]
+		_ev_next[i] += 1
+		if t - float(e[0]) > 0.5:
+			continue   # (long past: skipped over, not shown late)
+		match str(e[1]):
+			"trick":
+				if fx:
+					fx.trick_flash(int(e[2]))
+			"land":
+				if fx:
+					fx.trick_landing_flash(int(e[2]))
+			"hit":
+				VFX.flash(c.get_parent(), c.global_position + c.global_basis.y * 0.6, 2.4, Color(1.0, 0.75, 0.4), 0.3)
+				_sound(c, "spin_out", 0.0)
+
+
+## A sound at the car, heard with the replayed cars.
+func _sound(c: RCCar, sound: String, db: float) -> void:
+	var path := "res://assets/sfx/%s.wav" % sound
+	if not ResourceLoader.exists(path):
+		return
+	var pl := AudioStreamPlayer3D.new()
+	pl.stream = load(path)
+	pl.bus = BUS_REPLAY
+	pl.volume_db = db
+	pl.unit_size = 25.0
+	pl.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+	c.get_parent().add_child(pl)
+	pl.global_position = c.global_position
+	pl.finished.connect(pl.queue_free)
+	pl.play()
+
+
+## Every sound on the car (its effects' too, made after the replay began)
+## on `bus`.
+static func _route(c: RCCar, bus: String) -> void:
+	for pl in c.find_children("*", "AudioStreamPlayer3D", true, false):
+		var a := pl as AudioStreamPlayer3D
+		if a.bus == "SFX" or a.bus == BUS_REPLAY:
+			a.bus = bus
 
 
 func _flags_at(t: float) -> int:
@@ -550,12 +669,15 @@ func _next_shot(opening := false) -> void:
 				s.start_fov = 62.0
 				blend = 0.0 if _shot == "" else 0.35
 			"low":
+				# (Nov 23, Rauel Q29-Q30: it lost the car) 40% farther out, a
+				# touch higher (just over the roof line), and it stays a little
+				# behind the car, always looking forward at it.
 				s = _shot_base("Low beside", 3.5)
 				s.follow_target = true
-				s.start_offset = Vector3(3.0 * _side, 0.35, 2.0)
-				s.end_offset = Vector3(2.4 * _side, 0.45, -1.0)
+				s.start_offset = Vector3(4.2 * _side, 0.8, 2.8)
+				s.end_offset = Vector3(3.4 * _side, 0.85, 1.0)
 				s.motion = CinematicShot.Motion.TRANSLATE
-				s.aim_offset = Vector3(0, 0.45, -1.0)
+				s.aim_offset = Vector3(0, 0.45, -0.6)
 				s.start_fov = 60.0
 			"leading":
 				s = _shot_base("Leading", 3.5)
@@ -589,6 +711,9 @@ func _next_shot(opening := false) -> void:
 	_shot_len = s.duration
 	shots_used.append("%s@%.1f" % [kind, _t])
 	_rig.playback_speed = _rate
+	# (Nov 23, Q16) The low camera turns faster to keep the car in frame.
+	_rig.follow_response = 16.0 if kind == "low" else 7.0
+	_low_lost_t = 0.0
 	_rig.play(s, blend)
 
 
@@ -628,6 +753,15 @@ func _direct(dt: float, real_dt: float) -> void:
 		_lost_t = _lost_t + real_dt if lost else 0.0
 		if _shot_t > 0.8 and _lost_t > 0.5 and _shot != "finish":
 			_shot_t = _shot_len
+	if _shot == "low" and _rig.camera:
+		# (Nov 23, Q31-Q32) Can't see the car (off screen or behind a wall)
+		# for half a second: a new shot.
+		var cp := cars[_focus].global_position + cars[_focus].global_basis.y * 0.4
+		var cam := _rig.camera
+		var seen := cam.is_position_in_frustum(cp) and _clear(cam.global_position, cp)
+		_low_lost_t = 0.0 if seen else _low_lost_t + real_dt
+		if _shot_t > 0.3 and _low_lost_t > 0.5:
+			_shot_t = _shot_len
 	# A jump coming up interrupts a running chase; the finish coming up
 	# interrupts anything.
 	var to_finish := _finish_t - _t
@@ -662,6 +796,11 @@ func _finish() -> void:
 		for c in cars:
 			if is_instance_valid(c):
 				_restore_car(c)
+				c.replay_clear()   # (Nov 23, Q27: nothing from the replay stays on)
+				for ch in c.get_children():
+					if ch is CarEffects:
+						(ch as CarEffects).set_time_k(1.0)
+				_route(c, "SFX")
 				set_car_bus(c, "SFX" if not c in _shown_cars else BUS_HIDDEN)
 				c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 				c.reset_physics_interpolation()

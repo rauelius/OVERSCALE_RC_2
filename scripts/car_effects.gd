@@ -786,9 +786,26 @@ func _make_flame(size: float, hot: Color, edge: Color, life: float) -> CPUPartic
 	return p
 
 
+## (Nov 23, Rauel Q26) The replay's speed: the effects run with it (held
+## fast-forward makes them faster too).
+var time_k := 1.0
+
+
+func set_time_k(k: float) -> void:
+	if is_equal_approx(k, time_k):
+		return
+	time_k = k
+	for p in find_children("*", "CPUParticles3D", true, false):
+		(p as CPUParticles3D).speed_scale = k
+	if _holder and _holder != self:
+		for p in _holder.find_children("*", "CPUParticles3D", true, false):
+			(p as CPUParticles3D).speed_scale = k
+
+
 func _process(delta: float) -> void:
 	if _car == null:
 		return
+	delta *= time_k
 	_t += delta
 	var surge := _car.is_surging()
 	var drifting := _car.is_drifting and _car.is_on_floor() and _car.speed > 8.0
