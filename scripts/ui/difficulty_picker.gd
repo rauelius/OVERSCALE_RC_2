@@ -24,11 +24,15 @@ static func open(parent: Node, pick: Callable, back := Callable()) -> Difficulty
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# (Nov 23, Rauel: "the difficulty select is the only thing on the
+	# screen") Anchors AND offsets: with anchors alone the picker stayed 0 x 0,
+	# so the dark layer never showed. Now it covers the whole screen behind.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.02, 0.02, 0.03, 0.86)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.color = Color(0.015, 0.015, 0.025, 0.97)
 	add_child(dim)
 	var title := PRUI.label(self, "DIFFICULTY", 66, "display")
 	title.position = Vector2(92, 12)
