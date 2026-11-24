@@ -1115,6 +1115,7 @@ func _label(parent: Node, text: String, size: int) -> Label:
 
 func _panel() -> PanelContainer:
 	var panel := PanelContainer.new()
+	panel.set_meta("text_floor_menu", true)   # (Nov 24: its text grows on phones; TextFloor)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.06, 0.05, 0.08, 0.85)
 	style.set_corner_radius_all(16)

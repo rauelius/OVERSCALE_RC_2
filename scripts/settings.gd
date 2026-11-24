@@ -132,6 +132,7 @@ func _ready() -> void:
 		var i := AudioServer.get_bus_index(VOLUMES[key])
 		_bus_base_db[key] = AudioServer.get_bus_volume_db(i) if i >= 0 else 0.0
 	load_settings()
+	TextFloor.install(get_tree())   # (Nov 24: readable menu text on phones)
 	GraphicsMode.startup()   # (Nov 20: the mode, why, and last session's freeze)
 	if "--perf" in OS.get_cmdline_user_args():
 		perf_info = true

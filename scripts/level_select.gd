@@ -7,6 +7,8 @@ extends Control
 ## back to the driver select.
 
 const CARD_SIZE := Vector2(176, 138)
+## (Nov 24) Phones: room for a two-line name at the phone text size.
+const PHONE_CARD_GROW := Vector2(0, 58)
 const COLUMNS := 4
 const VISIBLE_ROWS := 4   # more rows scroll
 
@@ -127,6 +129,19 @@ func _make_card(t: Dictionary, index: int) -> Button:
 	name_l.clip_text = true
 	var stars := PRUI.label(b, TrackCatalog.stars_text(t), 15, "body", PRUI.AMBER if built else Color(0.6, 0.55, 0.5))
 	stars.position = Vector2(11, 114)
+	if TextFloor.wanted():
+		# (Nov 24, Rauel) On phones: the name at the phone size on up to two
+		# lines, the stars below it, the card taller (PHONE_CARD_GROW).
+		name_l.add_theme_font_size_override("font_size", TextFloor.MIN)
+		name_l.set_meta("tf_size", TextFloor.MIN)
+		name_l.clip_text = false
+		name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_l.max_lines_visible = 2
+		name_l.size = Vector2(CARD_SIZE.x - 16, 70)
+		name_l.position = Vector2(10, 88)
+		stars.position = Vector2(11, 88 + 70)
+		b.custom_minimum_size = CARD_SIZE + PHONE_CARD_GROW
+		b.size = b.custom_minimum_size
 	b.pressed.connect(func(): _start(index))
 	b.focus_entered.connect(func(): _show(index))
 	return b
