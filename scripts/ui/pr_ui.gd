@@ -187,12 +187,18 @@ static func menu_button(parent: Node, text: String, width := 380.0) -> Button:
 	var hot := box(ORANGE, Color(1, 0.8, 0.5, 0.7), 1, SKEW, 3)
 	hot.shadow_color = Color(1, 0.4, 0.05, 0.35)
 	hot.shadow_size = 10
+	# (Nov 23) Room for the » at the right end, so a long label (PENULTIMATE
+	# CHALLENGE) widens the button instead of running under it; labels that
+	# fit keep the same width.
+	idle.content_margin_right = 88.0
+	hot.content_margin_right = 88.0
 	for st in ["normal", "disabled"]:
 		b.add_theme_stylebox_override(st, idle)
 	for st in ["hover", "focus", "pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(st, hot)
 	var chev := label(b, "»", 46, "display", Color.WHITE)
 	chev.position = Vector2(width - 64, -2)
+	b.resized.connect(func(): chev.position.x = b.size.x - 64)
 	chev.visible = false
 	b.focus_entered.connect(func(): chev.visible = true)
 	b.focus_exited.connect(func(): chev.visible = false)

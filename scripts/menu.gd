@@ -43,6 +43,8 @@ static var _last_main := 0
 ## those screens set back_to_sub before coming back.
 static var _open_sub := ""
 static var back_to_sub := false
+## (Nov 23) The button to land on when a submenu opens again ("" = the first).
+static var focus_label := ""
 
 
 ## (Nov 9, Rauel) "Main menu" anywhere: the game's main menu, never a mode's.
@@ -69,6 +71,14 @@ func _ready() -> void:
 	# (Nov 3) Winona joins once the Wheel-Ball story is won and a song has
 	# 5 stars (WinonaJoin), then back here.
 	if WinonaJoin.check("res://scenes/menu.tscn"):
+		set_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		return
+	# (Nov 23, Rauel Q22-Q30) Then, once per save, the card saying the
+	# Penultimate Challenge is open in the Racing menu.
+	RaceDifficulty.forced = -1
+	if StoryRacing.news_check():
 		set_process(false)
 		set_process_input(false)
 		set_process_unhandled_input(false)
@@ -355,6 +365,14 @@ func _sub(which: String, main_index: int) -> void:
 				RaceSetup.mode = "story"
 				Players.solo()
 				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "story_mode")
+			# (Nov 23, Rauel) The Penultimate Challenge: St. Germain's race,
+			# once it's open (StoryRacing.challenge_open). Pick a driver,
+			# then his scenes and the race. One player; no picture (Q17).
+			if StoryRacing.challenge_open():
+				_add("Penultimate Challenge", func():
+					RaceSetup.mode = "penultimate"
+					Players.solo()
+					get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col, true, "penultimate")
 			_add("Grand Prix", func(): _go_drivers("grand_prix"), _col, true, "grand_prix")
 			_add("Arcade Mode", func(): _go_drivers("race"), _col, true, "arcade")
 			# Online (Oct 16; inside Racing since Oct 18, Rauel: every mode
@@ -463,7 +481,13 @@ func _sub(which: String, main_index: int) -> void:
 				GarageScreen.back_to_list = true
 				get_tree().change_scene_to_file("res://scenes/drivers.tscn"), _col)
 	_add("Back", _main, _col)
-	_link_focus(0)
+	var first := 0
+	if focus_label != "":
+		for k in _buttons.size():
+			if _buttons[k].text.strip_edges().to_upper() == focus_label.to_upper():   # (buttons show their text in capitals)
+				first = k
+		focus_label = ""
+	_link_focus(first)
 
 
 ## (Nov 6) A Music Lounge mode: the join screen (up to `seats` people), then

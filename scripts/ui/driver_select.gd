@@ -57,7 +57,7 @@ func _ready() -> void:
 		var who := PRUI.label(self, "P%d" % (Players.picking + 1), 70, "display", Players.COLORS[Players.picking], HORIZONTAL_ALIGNMENT_RIGHT)
 		who.position = Vector2(1180, 52)
 		who.size = Vector2(380, 80)
-	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "wb_story": "WHEEL-BALL STORY", "finale": "FINALE", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "basher_hangout": "BASHER PARK HANG-OUT", "soccar": "WHEELBALL", "online": "ONLINE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "wb_story": "WHEEL-BALL STORY", "finale": "FINALE", "penultimate": "PENULTIMATE CHALLENGE", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "basher_hangout": "BASHER PARK HANG-OUT", "soccar": "WHEELBALL", "online": "ONLINE"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
 	mode.position = Vector2(1280, 30)
 	mode.size = Vector2(280, 30)
 
@@ -158,6 +158,11 @@ func _ready() -> void:
 
 	PRUI.hint_bar(self, [PRUI.A + ["Select"], PRUI.B + ["Back"]])
 	var start := Roster.selected if Roster.selected >= 0 else Roster.load_choice()
+	# (Nov 23, Q20) The Penultimate Challenge: St. Germain greyed out.
+	if RaceSetup.mode == "penultimate":
+		var sg := Roster.index_of(StoryRacing.SECRET_BOSS)
+		if sg >= 0 and sg < _pics.size():
+			_pics[sg].modulate = Color(0.4, 0.4, 0.45)
 	if Players.multi():
 		# Drivers the players before you took are greyed out.
 		for k in _cards.size():
@@ -290,6 +295,9 @@ func _to_cars(i: int) -> void:
 	if not Edition.driver_allowed(str(Roster.DRIVERS[i].id)):
 		Music.play_sfx("deny")   # (in the full game)
 		return
+	if RaceSetup.mode == "penultimate" and str(Roster.DRIVERS[i].id) == StoryRacing.SECRET_BOSS:
+		Music.play_sfx("deny")   # (Nov 23, Q6/Q20: he can't race himself)
+		return
 	if Players.multi() and Players.taken_by(i, Players.picking) >= 0 and Players.taken_by(i, Players.picking) < Players.picking:
 		Music.play_sfx("deny")   # someone already has them
 		return
@@ -325,6 +333,8 @@ func _to_story() -> void:
 		StoryBattle.begin(id)
 	elif RaceSetup.mode == "finale":
 		Finale.begin(get_tree())   # (Nov 10: Ernesto's challenge, then the race)
+	elif RaceSetup.mode == "penultimate":
+		StoryRacing.begin_challenge(id)   # (Nov 23: St. Germain's scenes, then his race)
 	else:
 		SocStory.begin(id)
 
@@ -344,7 +354,7 @@ func _pick_car(index: int) -> void:
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 			return
 		Players.lock_menus_to(int(Players.slots[0].device))   # P1 picks the track
-	if RaceSetup.mode in ["story", "battle_story", "wb_story", "finale"]:
+	if RaceSetup.mode in ["story", "battle_story", "wb_story", "finale", "penultimate"]:
 		_to_story()
 	elif RaceSetup.mode == "grand_prix":
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
@@ -372,9 +382,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 		elif RaceSetup.mode == "online":
 			get_tree().change_scene_to_file("res://scenes/net_lobby.tscn")
-		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "battle_tour" and RaceSetup.mode != "story" and RaceSetup.mode != "battle_story" and RaceSetup.mode != "wb_story" and RaceSetup.mode != "finale" and Players.local_multiplayer() and (Players.multi() or Input.get_connected_joypads().size() > 0):
+		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "battle_tour" and RaceSetup.mode != "story" and RaceSetup.mode != "battle_story" and RaceSetup.mode != "wb_story" and RaceSetup.mode != "finale" and RaceSetup.mode != "penultimate" and Players.local_multiplayer() and (Players.multi() or Input.get_connected_joypads().size() > 0):
 			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 		else:
+			if RaceSetup.mode == "penultimate":
+				load("res://scripts/menu.gd").set("focus_label", "Penultimate Challenge")   # (Q31)
 			load("res://scripts/menu.gd").set("back_to_sub", true)   # (Nov 6: loaded when needed, so this script doesn't need the menu to compile: the Demo build check)   # (Oct 29: back to the mode's list)
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 

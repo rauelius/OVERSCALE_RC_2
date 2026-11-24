@@ -29,6 +29,15 @@ extends RefCounted
 ## quicker than Snakes. Win: he's playable in every mode (and his song in the
 ## Music Lounge); lose: race again. The card stays. Fully secret until then;
 ## never in the Demo.
+## (Nov 23, Rauel) The Penultimate Challenge: his race has its own button in
+## Racing's menu (after Story Mode; hidden until it opens, always there in
+## the developer build, never in the Demo) instead of the card at the start
+## of Racing Story Mode. Driver screen (anyone but him), his two scenes
+## every time, the card "THE PENULTIMATE CHALLENGE", then the race, always
+## FREAKIN HARD (your saved difficulty untouched). Win: r_boss_stgermain_02_won
+## if it exists, the BEATEN card, back to Racing's menu; lose:
+## r_boss_stgermain_02_lost if it exists, RACE AGAIN or RACING MENU. A save
+## that opens it sees a one-time card on the main menu (news_check).
 ##
 ## The scenes play in StoryPlayer (scenes/story.tscn): StoryRacing.queue holds
 ## what to show, then StoryPlayer calls StoryRacing.next() for what comes after.
@@ -245,12 +254,46 @@ static func begin(id: String) -> void:
 	boss_race = false
 	secret_race = false
 	driver = id
-	if secret_open() and id != SECRET_BOSS:
-		queue = [{"card": "TIME TO FACE THE COUNT", "sub": "A mysterious man will race only someone who has proven themselves in every kind of RC driving. You have.",
-			"choices": [["FACE ST. GERMAIN", "count"], ["%s'S STORY" % _name(id).to_upper(), "story"]]}]
-		_show()
-		return
+	# (Nov 23, Rauel Q14, Q32) No St. Germain card here any more: his race
+	# is the Penultimate Challenge, in Racing's menu.
 	_begin_story()
+
+
+## (Nov 23, Rauel) The Penultimate Challenge's button, after the driver
+## screen: his two scenes, the card, then his race.
+static func begin_challenge(id: String) -> void:
+	active = true
+	StoryBattle.active = false
+	SocStory.active = false
+	boss_race = false
+	secret_race = false
+	driver = id
+	_queue_secret()
+	_show()
+
+
+## The button shows once his race is open; the developer build always has
+## it; never the Demo (Q18).
+static func challenge_open() -> bool:
+	if Edition.is_demo():
+		return false
+	return Edition.is_dev() or secret_open()
+
+
+## (Q22-Q30) Once per save, on reaching the main menu after his race opens
+## (old saves that already had it open too): a card saying where it is.
+## True if it's showing (the menu stops building).
+static func news_check() -> bool:
+	if not secret_open() or bool(save_data().get("challenge_told", false)):
+		return false
+	save_data()["challenge_told"] = true
+	write()
+	active = true
+	driver = ""
+	queue = [{"card": "THE PENULTIMATE CHALLENGE", "sub": "A mysterious man waits in the Racing menu. Only someone proven in every kind of RC driving may face him."}]
+	then = "menu"
+	(Engine.get_main_loop() as SceneTree).change_scene_to_file.call_deferred("res://scenes/story.tscn")
+	return true
 
 
 ## (Nov 19) Every story finished (Racing, BattlesVille, Wheel-Ball: any
@@ -276,7 +319,7 @@ static func _queue_secret() -> void:
 	queue = []
 	for s in SECRET_SCENES:
 		queue.append({"scene": s})
-	queue.append({"card": "BOSS RACE", "sub": "%s  ·  one on one at %s" % [_name(SECRET_BOSS), TrackCatalog.card_name(TrackCatalog.find(SECRET_TRACK))]})
+	queue.append({"card": "THE PENULTIMATE CHALLENGE", "sub": "%s  ·  one on one at %s" % [_name(SECRET_BOSS), TrackCatalog.card_name(TrackCatalog.find(SECRET_TRACK))]})
 	then = "count_race"
 
 
@@ -295,6 +338,7 @@ static func start_secret() -> void:
 	GrandPrix.field = [{"id": SECRET_BOSS, "rival": true, "nemesis": true, "car": ci, "paint": Garage.CARS[ci].paint, "pace": SECRET_PACE}]
 	GrandPrix.nemesis = SECRET_BOSS
 	GrandPrix.last_results = []
+	RaceDifficulty.forced = RaceDifficulty.FREAKIN   # (Nov 23, Q9/Q13/Q21: always, not saved)
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(SECRET_TRACK)))
 
@@ -302,10 +346,11 @@ static func start_secret() -> void:
 ## St. Germain's race is over.
 static func _after_secret(won: bool) -> void:
 	secret_race = false
+	RaceDifficulty.forced = -1
 	if not won:
 		var lost := "%s_lost" % str(SECRET_SCENES[-1])
-		queue = ([{"scene": lost}] if not (scene(lost).get("lines", []) as Array).is_empty() else []) + [{"card": "%s WINS" % _name(SECRET_BOSS).to_upper(), "sub": "Race him again, or come back later: the card waits for you.",
-			"choices": [["RACE AGAIN", "count_race"], ["MAIN MENU", "menu"]]}]
+		queue = ([{"scene": lost}] if not (scene(lost).get("lines", []) as Array).is_empty() else []) + [{"card": "%s WINS" % _name(SECRET_BOSS).to_upper(), "sub": "Race him again, or come back later: he waits in the Racing menu.",
+			"choices": [["RACE AGAIN", "count_race"], ["RACING MENU", "racing_menu"]]}]
 		_show()
 		return
 	var cfg := ConfigFile.new()
@@ -316,8 +361,10 @@ static func _after_secret(won: bool) -> void:
 	save_data().beaten[SECRET_BOSS] = true
 	write()
 	Roster.unlock(SECRET_BOSS)
-	queue = [{"card": "%s BEATEN" % _name(SECRET_BOSS).to_upper(), "sub": ("%s is now playable in every mode." % _name(SECRET_BOSS)) if newly else "You beat the Count again."}]
-	then = "story_screen"
+	# (Nov 23, Q38) His win scene, once the story chat's delivered it.
+	var won_id := "%s_won" % str(SECRET_SCENES[-1])
+	queue = ([{"scene": won_id}] if not (scene(won_id).get("lines", []) as Array).is_empty() else []) + [{"card": "%s BEATEN" % _name(SECRET_BOSS).to_upper(), "sub": ("%s is now playable in every mode." % _name(SECRET_BOSS)) if newly else "You beat the Count again."}]
+	then = "racing_menu"
 	_show()
 
 
@@ -421,7 +468,11 @@ static func next(pick := "") -> void:
 			_queue_secret()
 			_show()
 		"count_race":
-			RaceDifficulty.pick_then(Engine.get_main_loop() as SceneTree, func(): start_secret())
+			start_secret()   # (Nov 23, Q9: no difficulty pick, always FREAKIN HARD)
+		"racing_menu":
+			# (Q10, Q11) Back to Racing's menu, on the Penultimate Challenge.
+			load("res://scripts/menu.gd").set("focus_label", "Penultimate Challenge")
+			quit()
 		"story":
 			_begin_story()
 		"story_screen":
@@ -563,6 +614,7 @@ const JOIN_LINES := {"mr_e": "Mr. E and the Rob-E RC join the race.", "grey": "G
 static func quit(to_main := false) -> void:
 	active = false
 	boss_race = false
+	RaceDifficulty.forced = -1
 	GrandPrix.active = false
 	var mm = load("res://scripts/menu.gd")
 	mm.set("_open_sub", "" if to_main else "racing")

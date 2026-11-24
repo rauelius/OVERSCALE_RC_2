@@ -151,6 +151,13 @@ static func groups(all := false) -> Array:
 			list.append({"name": "Racing: Boss Race", "scenes": boss_scenes})
 			list.append({"name": "Racing: Beaten", "scenes": ["r_boss_%s_02_won" % id]})
 			list.append({"name": "Racing: Not Beaten", "scenes": ["r_boss_%s_02_lost" % id]})
+		# (Nov 23, Rauel Q33) St. Germain's race, the Penultimate Challenge
+		# (and its win and loss scenes once they're in).
+		if id == StoryRacing.SECRET_BOSS:
+			var last := str(StoryRacing.SECRET_SCENES[-1])
+			list.append({"name": "The Penultimate Challenge", "scenes": StoryRacing.SECRET_SCENES})
+			list.append({"name": "Penultimate Challenge: Beaten", "scenes": [last + "_won"]})
+			list.append({"name": "Penultimate Challenge: Not Beaten", "scenes": [last + "_lost"]})
 		list.append({"name": "Racing: Ending", "scenes": StoryRacing.ending_of(id)})
 		list.append({"name": "BattlesVille: Intro", "scenes": StoryBattle.intro_of(id)})
 		list.append({"name": "BattlesVille: Ending", "scenes": StoryBattle.ending_of(id)})

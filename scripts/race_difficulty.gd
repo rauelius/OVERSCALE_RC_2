@@ -28,7 +28,14 @@ static var _level := -1
 static var pending := Callable()
 
 
+## (Nov 23) A level for one race that isn't saved (-1: none): the
+## Penultimate Challenge is always FREAKIN HARD.
+static var forced := -1
+
+
 static func level() -> int:
+	if forced >= 0:
+		return forced
 	if _level < 0:
 		var cfg := ConfigFile.new()
 		cfg.load(FILE)

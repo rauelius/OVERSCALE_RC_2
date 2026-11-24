@@ -3,7 +3,7 @@ extends SceneTree
 ## - Basher Career: T-Henny on Meriden Skatepark's leaderboard (just under
 ##   gold), joins with gold; the Vice Dean on Cheshire Circuit's, joins when
 ##   you finish above him; old saves count; their boss songs in the run;
-## - St. Germain: "TIME TO FACE THE COUNT" once Racing's, BattlesVille's and
+## - St. Germain: his race (since Nov 23 the Penultimate Challenge) once Racing's, BattlesVille's and
 ##   Wheel-Ball's stories and the Basher Career are done; his race at
 ##   Wadsworth Museum to "The Seat of Earth"; win: he joins;
 ## - the Finale: the Basher Career instead of the dropped Basher Park Story.
@@ -67,7 +67,7 @@ func _process(_d: float) -> bool:
 		StoryRacing.secret_race = true
 		StoryRacing.after_boss(true)
 		check(_unlocked("saint_germain") and Roster.is_available("saint_germain"), "beating him: St. Germain joins")
-		check(str(StoryRacing.queue[0].card).contains("BEATEN") and StoryRacing.then == "story_screen", "his unlock card, then back to the story screen")
+		check(str(StoryRacing.queue[-1].card).contains("BEATEN") and StoryRacing.then == "racing_menu", "his unlock card, then back to Racing's menu (Nov 23: the Penultimate Challenge)")
 		check(RhythmUnlocks.unlocked("boss_saint_germain"), "'The Seat of Earth' unlocks in the Music Lounge")
 		return _end()
 	return false
