@@ -46,10 +46,13 @@ open(p, "w").write(s)
 p = "export_presets.cfg"
 s = open(p).read()
 i = s.index('name="Android Early Access"')
-j = s.find("\n[preset.", i)
-j = len(s) if j < 0 else j
+# (to the next preset: its own [preset.N.options] part, where the version is, comes first)
+m = re.compile(r"\n\[preset\.\d+\]\n").search(s, i)
+j = m.start() if m else len(s)
 block = re.sub(r"^version/code=\d+", "version/code=%s" % code, s[i:j], flags=re.M)
 open(p, "w").write(s[:i] + block + s[j:])
+if "version/code=%s" % code not in block:
+    sys.exit("android_build: couldn't set the version code")
 PY
 
 echo "== 3. textures, JPGs, music"
