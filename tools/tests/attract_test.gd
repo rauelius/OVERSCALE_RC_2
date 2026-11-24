@@ -22,6 +22,8 @@ func _initialize() -> void:
 
 func _process(_d: float) -> bool:
 	f += 1
+	if f == 1:
+		_one_of_each()
 	if kinds.size() >= 3 and f > 60:
 		print("ATTRACT TEST DONE: ", kinds.keys())
 		quit()
@@ -29,3 +31,16 @@ func _process(_d: float) -> bool:
 		print("ATTRACT TEST: only saw ", kinds.keys())
 		quit()
 	return false
+
+
+## One of each kind first (the order is shuffled; Wheel-Ball has only a few
+## matches among dozens of clips). After the footage's _ready (which shuffles).
+func _one_of_each() -> void:
+	var first := {}
+	var rest := []
+	for p in MenuFootage.places(true):
+		if not first.has(p.kind):
+			first[p.kind] = p
+		else:
+			rest.append(p)
+	mf._order = [mf._order[0]] + first.values() + rest
