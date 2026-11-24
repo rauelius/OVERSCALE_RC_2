@@ -300,6 +300,11 @@ def main():
         print("  %7.1f MB  %s" % (b / 1e6, g))
 
     phone = "--phone" in sys.argv
+    # (Nov 24, Rauel: Android for 3 GB phones) `--limit N` sets the 3D
+    # texture cap (android_build.sh passes 512).
+    global TEXTURE_LIMIT
+    if "--limit" in sys.argv:
+        TEXTURE_LIMIT = int(sys.argv[sys.argv.index("--limit") + 1])
     if phone:
         out = set()   # (the whole game: nothing left out)
         print("--phone: the whole game, only smaller textures and music")
