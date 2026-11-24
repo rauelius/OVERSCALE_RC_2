@@ -18,7 +18,24 @@ const TINTS := {"LORD SHEN": Color(0.8, 0.62, 1.0)}
 ## from a story still (one picture for every mood). Rob-E: from r_mr_e_02.
 ## (Nov 10) Ernesto: from his approved head turnaround (Assets3
 ## overscale-rc/raw/story/new-faces/ernesto_viento/).
-const STORY_FACES := {"ROB-E": "res://assets/story/faces/rob_e.jpg", "ERNESTO": "res://assets/story/faces/ernesto.jpg"}
+const STORY_FACES := {"ROB-E": "res://assets/story/faces/rob_e.jpg", "ERNESTO": "res://assets/story/faces/ernesto.jpg",
+	# (Nov 24, Rauel Q16/Q21) The vignettes' OLD MAN: a crop of him from
+	# pc_study_1 panel 3 (hat to newspaper), never Wilson's own face.
+	"OLD MAN": "res://assets/story/faces/old_man.jpg"}
+## (Nov 24, Rauel Q13/Q17-Q20) The pre-cup vignettes are 4-panel comic pages
+## (3840 x 2160): only one panel ever shows, filling the screen (its art, no
+## border), 3 lines each. At lines 4, 7 and 10: fade to black, switch panel,
+## swipe back in (up, down, left, right or a star; random, never the same
+## twice running). The page is never shown whole.
+const PANEL_ART := [Rect2(32, 18, 1856, 1044), Rect2(1952, 18, 1856, 1044), Rect2(32, 1098, 1856, 1044), Rect2(1952, 1098, 1856, 1044)]
+const PANEL_LINES := 3
+const PANEL_FADE := 0.25
+const PANEL_SWIPE := 0.45
+var _page: Texture2D   # the comic page while a vignette plays (else null)
+var _panel := 0
+var _swipe: ColorRect
+var _swipe_mode := -1
+var _swipe_tween: Tween
 
 var _items: Array = []
 var _i := -1
@@ -57,6 +74,14 @@ func _ready() -> void:
 	add_child(black)
 	_old = _picture()
 	_still = _picture()
+	_swipe = ColorRect.new()
+	_swipe.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_swipe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/panel_swipe.gdshader")
+	_swipe.material = sm
+	_swipe.visible = false
+	add_child(_swipe)
 	_box = PRUI.panel(self, BOX, Color(0.04, 0.04, 0.05, 0.9), Color(1, 0.55, 0.15, 0.35))
 	_text = PRUI.label(_box, "", 31, "medium", Color.WHITE)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -246,6 +271,14 @@ func _play_scene(id: String) -> void:
 	Cinematics.saw(id)   # (Nov 11: to watch again in Cinematics)
 	var s: Dictionary = _story().call("scene", id)
 	var tex: Texture2D = _story().call("still", id)
+	_page = null
+	_panel = 0
+	if _swipe_tween:
+		_swipe_tween.kill()
+	_swipe.visible = false
+	if StoryRacing.is_comic(id) and tex != null:
+		_page = tex
+		tex = _panel_tex(0)   # (Q19: panel 1 fades in like any scene)
 	# (Nov 1 fix: a title card dims the picture behind it; a scene after a
 	# card stayed dimmed. Every scene shows at full brightness.)
 	_still.modulate = Color(1, 1, 1, _still.modulate.a)
@@ -279,6 +312,58 @@ func _next_line() -> void:
 	if _li >= _lines.size():
 		_next_item()
 		return
+	if _page != null and _li > 0 and _li % PANEL_LINES == 0 and _li / PANEL_LINES < PANEL_ART.size():
+		_to_panel(_li / PANEL_LINES)
+		return
+	_show_line()
+
+
+## The comic page's panel `k` (its art only) as the still.
+func _panel_tex(k: int) -> Texture2D:
+	var at := AtlasTexture.new()
+	at.atlas = _page
+	at.region = PANEL_ART[k]
+	return at
+
+
+## Fade to black, switch to panel `k` behind it, swipe it back in; the line
+## starts as the swipe does.
+func _to_panel(k: int) -> void:
+	_panel = k
+	_box.visible = false
+	_face_frame.visible = false
+	if _name:
+		_name.visible = false
+	var modes := [0, 1, 2, 3, 4]
+	modes.erase(_swipe_mode)
+	_swipe_mode = int(modes[randi() % modes.size()])
+	var sm := _swipe.material as ShaderMaterial
+	sm.set_shader_parameter("mode", _swipe_mode)
+	sm.set_shader_parameter("aspect", size.x / maxf(size.y, 1.0))
+	sm.set_shader_parameter("progress", 0.0)
+	_swipe.modulate.a = 0.0
+	_swipe.visible = true
+	_lock = PANEL_FADE + 0.1
+	if _swipe_tween:
+		_swipe_tween.kill()
+	_swipe_tween = create_tween()
+	_swipe_tween.tween_property(_swipe, "modulate:a", 1.0, PANEL_FADE)
+	_swipe_tween.tween_callback(func():
+		_still.texture = _panel_tex(k)
+		_old.texture = null
+		_show_line())
+	_swipe_tween.tween_method(func(v: float): sm.set_shader_parameter("progress", v), 0.0, 1.0, PANEL_SWIPE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_swipe_tween.tween_callback(func(): _swipe.visible = false)
+
+
+## For stills and tests: the swipe's mode and progress right now.
+func swipe_state() -> Array:
+	return [_swipe.visible, _swipe_mode, (_swipe.material as ShaderMaterial).get_shader_parameter("progress"), _panel]
+
+
+func _show_line() -> void:
+	if _name:
+		_name.visible = true
 	var vp := voice_path(_scene_id, _li)
 	if ResourceLoader.exists(vp):
 		_voice.stream = load(vp)

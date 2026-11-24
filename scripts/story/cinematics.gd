@@ -134,6 +134,12 @@ static func groups(all := false) -> Array:
 		wb.append({"name": "Match %d: Lost" % (k + 1), "scenes": ["%s_lost" % last]})
 	wb.append({"name": "Ending", "scenes": ["wb_ending"]})
 	_group(out, "Wheel-Ball Story", wb, all)
+	# (Nov 24, Rauel Q24-Q26) The Racing story's pre-cup vignettes: a group
+	# per set, an entry per cup, once seen. St. Germain's set goes in his own
+	# group below (a second "St. Germain" group would be confusing).
+	for st in StoryRacing.PRECUP_SETS:
+		if str(st) != "stgermain":
+			_group(out, str(StoryRacing.PRECUP_SET_NAMES[st]), _precup_entries(str(st)), all)
 	for d in Roster.ALL:
 		var id := str(d.id)
 		var list: Array = []
@@ -158,6 +164,8 @@ static func groups(all := false) -> Array:
 			list.append({"name": "The Penultimate Challenge", "scenes": StoryRacing.SECRET_SCENES})
 			list.append({"name": "Penultimate Challenge: Beaten", "scenes": [last + "_won"]})
 			list.append({"name": "Penultimate Challenge: Not Beaten", "scenes": [last + "_lost"]})
+		if id == "saint_germain":
+			list.append_array(_precup_entries("stgermain"))
 		list.append({"name": "Racing: Ending", "scenes": StoryRacing.ending_of(id)})
 		list.append({"name": "BattlesVille: Intro", "scenes": StoryBattle.intro_of(id)})
 		list.append({"name": "BattlesVille: Ending", "scenes": StoryBattle.ending_of(id)})
@@ -168,6 +176,14 @@ static func groups(all := false) -> Array:
 
 
 ## Adds a group with the entries that exist (and were seen, unless `all`).
+## A set's five vignettes, named by cup (Initiate Cup ... Elite Cup).
+static func _precup_entries(st: String) -> Array:
+	var list: Array = []
+	for c in GrandPrix.CUPS.size():
+		list.append({"name": str(GrandPrix.CUPS[c].name), "scenes": ["pc_%s_%d" % [st, c + 1]]})
+	return list
+
+
 static func _group(out: Array, name: String, entries: Array, all: bool) -> void:
 	var keep: Array = []
 	for e in entries:

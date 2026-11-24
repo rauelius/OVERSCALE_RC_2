@@ -7,7 +7,7 @@ const CUP_CARD := Vector2(360, 92)
 const TRACK_CARD := Vector2(196, 168)
 
 var _cups: Array[Button] = []
-var _bg: TextureRect
+var _bg: PanBackground
 var _name: Label
 var _blurb: Label
 var _best: Label
@@ -24,11 +24,7 @@ func _ready() -> void:
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	black.color = Color(0.03, 0.03, 0.035)
 	add_child(black)
-	_bg = TextureRect.new()
-	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg = PanBackground.new()   # (Nov 24: panned, no logo)
 	_bg.modulate = Color(0.7, 0.7, 0.74)   # (Nov 23, Rauel Q11: was 55%)
 	add_child(_bg)
 	var shade := ColorRect.new()
@@ -147,7 +143,7 @@ func _show(i: int) -> void:
 		place.size = Vector2(TRACK_CARD.x - 16, 50)
 		place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if k == 0:
-			_bg.texture = TrackCatalog.background(t)
+			_bg.show_picture(TrackCatalog.background(t))
 
 
 func _start(i: int) -> void:

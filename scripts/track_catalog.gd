@@ -108,8 +108,13 @@ static func thumbnail(t: Dictionary) -> Texture2D:
 ## picture is cut from the same painting by tools/ui/make_track_cards.py.
 ## Until a track has its painting, the small picture.
 static func background(t: Dictionary) -> Texture2D:
-	var p := "res://assets/ui/tracks/big/%s.jpg" % t.get("id", "")
-	return load(p) if ResourceLoader.exists(p) else thumbnail(t)
+	# (Nov 24, Rauel) The full-screen background: the no-logo picture
+	# (bg/<id>.jpg, bigger than the screen, panned by PanBackground). The
+	# logo picture (big/<id>.jpg) is only for the small cards now.
+	for p in ["res://assets/ui/tracks/bg/%s.jpg" % t.get("id", ""), "res://assets/ui/tracks/big/%s.jpg" % t.get("id", "")]:
+		if ResourceLoader.exists(p):
+			return load(p)
+	return thumbnail(t)
 
 
 static func find(id: String) -> Dictionary:

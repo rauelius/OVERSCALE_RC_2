@@ -2379,6 +2379,9 @@ func _gp_record() -> void:
 func _gp_next() -> void:
 	get_tree().paused = false
 	if GrandPrix.advance():
+		# (Nov 24) The Racing story's pre-cup vignette after race 4, then race 5.
+		if StoryRacing.play_late():
+			return
 		var t := TrackCatalog.find(GrandPrix.track_id())
 		get_tree().change_scene_to_file(TrackCatalog.scene_path(t))
 	else:

@@ -17,13 +17,10 @@ func _ready() -> void:
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	black.color = Color(0.03, 0.03, 0.035)
 	add_child(black)
-	var bg := TextureRect.new()
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.texture = TrackCatalog.background(TrackCatalog.find(str(cup.tracks[4])))
+	var bg := PanBackground.new()   # (Nov 24: panned, no logo)
 	bg.modulate = Color(0.35, 0.35, 0.4)
 	add_child(bg)
+	bg.show_picture(TrackCatalog.background(TrackCatalog.find(str(cup.tracks[4]))))
 
 	var title := PRUI.label(self, str(cup.name).to_upper() + "  ·  FINAL STANDINGS  ·  " + RaceDifficulty.label(), 52, "display", PRUI.ORANGE)
 	title.position = Vector2(40, 20)

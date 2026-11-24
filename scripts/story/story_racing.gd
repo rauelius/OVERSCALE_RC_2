@@ -127,6 +127,9 @@ const ROLES := {
 	"MR. E": "Mr. E", "ERNESTO": "Ernesto Viento",
 	# (Nov 8) Mr. E's robot (his face: StoryPlayer.STORY_FACES) and a TV voice.
 	"ROB-E": "Rob-E", "REPORTER": "Reporter",
+	# (Nov 24) The pre-cup vignettes' old man (Wilson in disguise: his own
+	# face and name never show for him; StoryPlayer.STORY_FACES).
+	"OLD MAN": "Old Man",
 }
 
 static var active := false
@@ -409,6 +412,7 @@ static func _start_run(fresh: bool) -> void:
 	if str(r.stage) == "boss":
 		_queue_boss(c)
 	else:
+		queue.append_array(_cup_start(c))
 		queue.append(_cup_card(c))
 		then = "cup"
 	_show()
@@ -442,6 +446,72 @@ static func _cup_card(c: int) -> Dictionary:
 	return {"card": str(cup.name).to_upper(), "sub": "CUP %d OF 5  ·  Finish in the top %d to face %s." % [c + 1, PASS_RANK, _name(str(BOSSES[c].id))]}
 
 
+# ------------------------------------------------------------ pre-cup vignettes
+## (Nov 24, Rauel) One comic-page vignette per cup, picked by the driver's
+## group ("set"): pc_<set>_<cup 1..5>. Five play when their cup starts
+## (before the cup card, then the difficulty and race 1); the rest after race
+## 4, before race 5. Playing as the cup's boss: the vignette and race 5 still
+## play, then no boss race (as before). Racing a cup again plays its vignette
+## again. Each page is 4 panels, 3 lines each (StoryPlayer's comic mode).
+const PRECUP_SETS := {
+	"study": ["chase", "amelia", "tyrone", "wilson", "grey", "vice_dean", "noah", "thenny"],
+	"high": ["samantha", "vincenzo"],
+	"vientos": ["anthony", "lucius_jozi", "olivia"],
+	"goofy": ["shen", "eliza"],
+	"uncanny": ["casandra", "mr_e", "winona", "snakes", "tabitha"],
+	"stgermain": ["saint_germain"],
+}
+const PRECUP_START := ["pc_high_1", "pc_vientos_1", "pc_uncanny_2", "pc_stgermain_2", "pc_high_4"]
+## Cinematics' names for the sets (Rauel, Nov 24: Q25).
+const PRECUP_SET_NAMES := {
+	"study": "Orangeside Study Crew", "high": "Orangeside High Crew", "vientos": "Good/Cool Vientos",
+	"goofy": "Goofy Vientos", "uncanny": "The Uncanny Crew", "stgermain": "St. Germain",
+}
+
+
+static func precup_set(id: String) -> String:
+	for k in PRECUP_SETS:
+		if id in PRECUP_SETS[k]:
+			return str(k)
+	return ""
+
+
+## The driver's vignette for cup `c` (0..4), "" if none (or it isn't in this
+## build: the Demo has only some).
+static func vignette(id: String, c: int) -> String:
+	var st := precup_set(id)
+	if st == "":
+		return ""
+	var v := "pc_%s_%d" % [st, c + 1]
+	if (scene(v).get("lines", []) as Array).is_empty() or not ResourceLoader.exists(STILLS % v):
+		return ""
+	return v
+
+
+static func is_comic(id: String) -> bool:
+	return id.begins_with("pc_")
+
+
+## The items before cup `c`'s card: its START vignette, if it has one.
+static func _cup_start(c: int) -> Array:
+	var v := vignette(driver, c)
+	return [{"scene": v}] if v != "" and v in PRECUP_START else []
+
+
+## RaceManager, after race 4's results (NEXT): the cup's LATE vignette, then
+## race 5. False if there's none (race 5 loads as usual).
+static func play_late() -> bool:
+	if not active or boss_race or secret_race or not GrandPrix.active or GrandPrix.race != 4:
+		return false
+	var v := vignette(driver, GrandPrix.cup)
+	if v == "" or v in PRECUP_START:
+		return false
+	queue = [{"scene": v}]
+	then = "race5"
+	_show()
+	return true
+
+
 static func _name(id: String) -> String:
 	var d := Roster.driver(id)
 	return str(d.first) if str(d.get("first", "")) != "" else str(d.last)
@@ -459,6 +529,20 @@ static func next(pick := "") -> void:
 			_start_run(false)
 		"new":
 			_start_run(true)
+		"cup_again":
+			# (Nov 24, Rauel Q8) Racing a cup again plays its START vignette
+			# again (skippable), then the difficulty and race 1.
+			var again := _cup_start(int(run().cup))
+			if again.is_empty():
+				next("cup")
+			else:
+				queue = again
+				then = "cup"
+				_show()
+		"race5":
+			# (Nov 24) After a LATE vignette: on to the cup's last race.
+			var tree5 := Engine.get_main_loop() as SceneTree
+			tree5.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id())))
 		"cup":
 			# (Nov 18) The difficulty first, before each cup and boss race.
 			RaceDifficulty.pick_then(Engine.get_main_loop() as SceneTree, func(): start_cup())
@@ -499,7 +583,7 @@ static func after_cup(rank: int) -> void:
 	queue = []
 	if rank > PASS_RANK:
 		queue.append({"card": "%s FINISHED %s" % [_name(driver).to_upper(), RaceHUD.ordinal(rank).to_upper()], "sub": "Finish in the top %d to face %s." % [PASS_RANK, _name(boss)],
-			"choices": [["RACE THE CUP AGAIN", "cup"], ["MAIN MENU", "menu"]]})
+			"choices": [["RACE THE CUP AGAIN", "cup_again"], ["MAIN MENU", "menu"]]})
 		_show()
 		return
 	if Edition.is_demo() and c >= 1:
@@ -584,6 +668,7 @@ static func _boss_beaten(c: int) -> void:
 		if Edition.demo_all_unlocked():
 			queue.append({"card": "ASPIRANT CUP OPEN", "sub": "All eight drivers are unlocked: the Aspirant Cup is open, here and in Grand Prix and Arcade."})
 		if not _demo_stop(int(r.cup)):
+			queue.append_array(_cup_start(int(r.cup)))
 			queue.append(_cup_card(int(r.cup)))
 			then = "cup"
 			_show()
@@ -599,6 +684,7 @@ static func _boss_beaten(c: int) -> void:
 		queue.append({"card": "STORY COMPLETE", "sub": "%s won all five cups. Thanks for playing!" % _name(driver)})
 		then = "menu"
 	else:
+		queue.append_array(_cup_start(int(r.cup)))
 		queue.append(_cup_card(int(r.cup)))
 		then = "cup"
 	write()

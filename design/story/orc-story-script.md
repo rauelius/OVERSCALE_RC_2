@@ -1068,6 +1068,549 @@ Their own openings (requested Nov 22), replacing the boss scenes they used to bo
 
 ---
 
+## Pre-cup vignettes
+
+Short comic-page scenes, **one per cup** in a Racing story run (most after race 4; five before race 1) (requested by Rauel, Nov 23). Copied from the project doc `claude/orc-story-script.md` (Nov 24) for the converter: ids, titles and lines word for word; the panel descriptions ("The still") are in the project doc.
+
+- **When:** after race 4, before race 5 of each cup. Five play at the start of their cup, before race 1: `pc_high_1`, `pc_vientos_1`, `pc_uncanny_2`, `pc_stgermain_2` and `pc_high_4`.
+- **12 lines per vignette, 3 per panel** (panels 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right).
+- **OLD MAN** is Wilson in disguise (Wilson's voice; never his face or name).
+
+### Set: Orangeside Study Crew
+
+Seen by: Chase, Amelia, Tyrone, Wilson, Grey, Vice Dean, Noah, T-Henny.
+
+### pc_study_1: Study group
+- **When it plays:** Initiate Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - TYRONE (happy): Wilson's old flash cards! I kept every one. "Track strategy, card one."
+  - CHASE (talking): Card one says "Don't crash." Wilson was not a complicated man.
+  - AMELIA (laughing): He made us flash cards for EVERYTHING. Even for ordering pizza.
+  - T-HENNY (happy): Yo, the study group is BACK?! Chat, we're cooking up a strategy, no cap!
+  - NOAH (worried): Ames, careful on the fountain turn. It's slippery. I checked. Twice.
+  - AMELIA (smug): Noah. I'm a grown woman in a bee costume. I'll be fine.
+  - OLD MAN (smug): Card two: "Brake before the turn, not in it." ...Amateurs.
+  - GREY (normal): Four coffees for Mr. Viento. ...And whatever the gentleman with the newspaper is having.
+  - TYRONE (worried): That old guy kinda sounds like... Nah. Can't be.
+  - CHASE (talking): Okay, crew. Initiate Cup. We race hard, and nobody gets left behind.
+  - AMELIA (happy): Hands in! Study Crew on three!
+  - OLD MAN (happy): ...Study Crew.
+
+### pc_study_2: Office hours
+- **When it plays:** Aspirant Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - VICE DEAN (happy): Wright! Winters! Barrens! My favorite students, all in one ski lodge!
+  - CHASE (worried): Dean Starmer? You're racing too?
+  - VICE DEAN (smug): Our theater has one working spotlight. I'm here for the money. And the cocoa.
+  - T-HENNY (laughing): DEAN! Watch this drift! SIX-SEVEEEEN!
+  - VICE DEAN (angry): Henderson! That is a FIREPLACE!
+  - T-HENNY (hit): ...It's a warm fireplace, fr.
+  - NOAH (worried): Ames, scarf. Another scarf. Mittens. Do you have backup mittens?
+  - AMELIA (defeat): Noah, I can't feel the remote through four mittens.
+  - TYRONE (happy): Wilson always said cocoa is brain fuel. ...Wait, I think that was me.
+  - VICE DEAN (normal): Wilson. A fine student. Couldn't sit still. Never once wasted my time.
+  - OLD MAN (smug): Wasted it twice. You just never caught me. ...Him. Never caught him.
+  - GREY (normal): Pretty good cocoa, though.
+
+### pc_study_3: Can't do math good
+- **When it plays:** Contender Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - TYRONE (worried): Okay. Ten chips plus fourteen chips is... a lot of chips?
+  - CHASE (laughing): Tyrone, you started a fund for kids who can't do math. You ARE the kid.
+  - AMELIA (happy): It's twenty-four, Ty.
+  - T-HENNY (happy): Chat, these slot machine lights are GIVING. Main character casino!
+  - NOAH (angry): Ames. Away from the slots. Big brother's rule.
+  - VICE DEAN (smug): Red. Always red. ...Black. Someone is taking Icelandic Folk Music Theory for this.
+  - TYRONE (worried): So if I bet half of twenty-four... that's... sixteen?
+  - OLD MAN (angry): TWELVE, Tyrone. It's twelve. We did this every Tuesday.
+  - TYRONE (worried): ...Every Tuesday? Sir, how do you know my name?
+  - OLD MAN (worried): Lucky guess. ...Big fan of your stream?
+  - TYRONE (normal): I don't have a stream.
+  - GREY (normal): Sir. This way. Quickly, please.
+
+### pc_study_4: To Wilson
+- **When it plays:** Champion Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - CHASE (talking): Gillette Castle. Wilson would've loved this. He always liked a dramatic setting.
+  - AMELIA (happy): To Wilson. Who made us flash cards for everything.
+  - TYRONE (happy): To Wilson. Who left me everything... and I still can't do math good.
+  - TYRONE (worried): Man. I just wish I could tell him thanks. One more time.
+  - AMELIA (normal): He knows, Ty. Somehow, he knows.
+  - NOAH (normal): I never met him. But I think I'd have liked him.
+  - OLD MAN (defeat): ...You told me every single day, Tyrone.
+  - OLD MAN (worried): Pull yourself together, old man. Two more cups.
+  - T-HENNY (normal): ...Respect. No jokes. That's a W friend right there.
+  - GREY (normal): Handkerchief, sir?
+  - OLD MAN (worried): ...Do I know you, young man?
+  - GREY (smug): Nobody watches the assistant.
+
+### pc_study_5: Pretty good years
+- **When it plays:** Elite Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - CHASE (talking): Last cup. Win or lose, this has been the best month we've had in years.
+  - AMELIA (happy): Promise me something. Whatever happens, the crew doesn't split up again.
+  - TYRONE (happy): Promise. And I found Wilson's last flash card. "Finish the race."
+  - NOAH (happy): Count me in, sis. I'm not leaving you behind again.
+  - T-HENNY (happy): Lowkey, this crew has the most aura in Connecticut. Highkey, actually.
+  - VICE DEAN (smug): Win it, any of you. Then karaoke. Attendance is mandatory.
+  - CHASE (worried): Hey... did anybody else think that old guy at the castle looked familiar?
+  - AMELIA (normal): Lots of old guys wear sunglasses, Chase.
+  - TYRONE (worried): Yeah. ...Yeah, probably.
+  - OLD MAN (happy): Pretty good years, eh?
+  - GREY (happy): Pretty good years.
+  - OLD MAN (smug): Finish the race, kids.
+
+### Set: Orangeside High Crew
+
+Seen by: Samantha, Vincenzo.
+
+### pc_high_1: Home turf
+- **When it plays:** Initiate Cup, before race 1
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SAMANTHA (happy): The Merry Den Mall. I've won every mall-walking contest in Milford. Unofficially.
+  - SAMANTHA (talking): The fun center needs a roof. The mall needs a champion. Today, I'm both.
+  - SAMANTHA (smug): Wonder if any of the old Orangeside show-offs signed up.
+  - VINCENZO (happy): Grey. Drones on the mall. Every angle. Especially my good angle.
+  - GREY (normal): That's every angle, sir. You've told me.
+  - VINCENZO (smug): Correct. And make the Initiate Cup look huge. Father watches the numbers.
+  - SAMANTHA (talking): Stretch. Breathe. Hydrate. Four sports taught me that.
+  - VINCENZO (smug): Smile. Wave. Win. The Goldenboy taught me that.
+  - GREY (worried): Sir, you're talking to a mirror.
+  - SAMANTHA (happy): Okay, mall. Let's play.
+  - VINCENZO (happy): Okay, mall. Let's stream.
+  - GREY (defeat): ...Neither of them saw the other. This is going to be a long month.
+
+### pc_high_2: Ski trip
+- **When it plays:** Aspirant Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SAMANTHA (laughing): Flurry Ridge. The senior ski trip. Remember, Goldenboy?
+  - VINCENZO (smug): Vividly. I won the downhill race. Everyone cheered.
+  - SAMANTHA (laughing): You hit a tree. Face first. Chase had to dig you out.
+  - SAMANTHA (smug): And you cried. Into the snow. It froze.
+  - VINCENZO (angry): I did not cry. My eyes were sweating. From the speed.
+  - VINCENZO (smug): In MY version, you hit the tree. And I carried you down the mountain.
+  - SAMANTHA (angry): You couldn't carry your own ski boots! I carried those too!
+  - VINCENZO (talking): Fine. Let's ask the witness.
+  - CHASE (defeat): I'm not getting in the middle of this. Again.
+  - SAMANTHA (smug): Aspirant Cup. The loser admits who hit the tree.
+  - VINCENZO (smug): Deal. Grey's recording.
+  - CHASE (laughing): He hit the tree, and you both cried laughing. Everybody lost that trip.
+
+### pc_high_3: All in
+- **When it plays:** Contender Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - VINCENZO (smug): The Wolf Forest Casino. I'm putting a thousand dollars on myself.
+  - SAMANTHA (smug): Cute. I'm putting my whole paycheck on me.
+  - GREY (worried): Sir, the house doesn't take bets on the race.
+  - VINCENZO (happy): Then we bet each other. Whoever finishes higher in the Contender Cup takes it all.
+  - SAMANTHA (talking): If I win, the money goes to the fun center. New batting cages.
+  - VINCENZO (talking): If I win, you say it on my stream. Live. "Vincenzo is faster than me."
+  - SAMANTHA (laughing): Faster than me? You couldn't beat me at dodgeball.
+  - VINCENZO (angry): Dodgeball isn't a sport. It's an ambush with rules.
+  - SAMANTHA (smug): Four sports. All of them ambushes. Deal?
+  - VINCENZO (smug): Deal. Grey, hold the pot.
+  - GREY (normal): Holding the pot. As always.
+  - GREY (defeat): ...Nobody ever bets on the assistant.
+
+### pc_high_4: Three show-offs
+- **When it plays:** Champion Cup, before race 1
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - CHASE (talking): Thought I'd find you two here. Arguing.
+  - VINCENZO (smug): Chase. We're settling something. Who's the fastest Orangeside ever had.
+  - SAMANTHA (smug): It's me. It's been me since sophomore year.
+  - CHASE (laughing): Courtyard. Three laps. Like the parking lot after school.
+  - VINCENZO (happy): Grey, start the clock!
+  - GREY (normal): Three... two... one...
+  - SAMANTHA (worried): Left! Chase, LEFT!
+  - VINCENZO (hit): My car! You T-boned the Goldenboy!
+  - CHASE (laughing): All three of us, in one pile. Just like old times.
+  - SAMANTHA (laughing): All these years, and it's still a tie.
+  - VINCENZO (talking): We should do this more. ...Minus the losing.
+  - CHASE (happy): Champion Cup's tomorrow. Settle it there.
+
+### pc_high_5: Yearbook
+- **When it plays:** Elite Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - VINCENZO (happy): Grey found this. Orangeside High, the parking-lot races.
+  - SAMANTHA (laughing): Look at your hair! You had frosted tips!
+  - VINCENZO (worried): We agreed never to speak of the tips.
+  - SAMANTHA (normal): You know why I'm racing? Milford's fun center. Every birthday I had was there.
+  - SAMANTHA (talking): If I win, it gets a new roof. Courts. A soccer dome. Everybody plays.
+  - VINCENZO (normal): ...That's a better reason than mine.
+  - VINCENZO (talking): Mine's Father. I host, I win, and maybe he finally notices.
+  - SAMANTHA (normal): He'd be crazy not to. You're annoying. But you're good.
+  - VINCENZO (smug): Annoyingly good. I'll take it.
+  - SAMANTHA (smug): Elite Cup. Last one. No more ties.
+  - VINCENZO (smug): No more ties. And whoever wins...
+  - SAMANTHA (happy): ...buys the other a slice at the fun center. Deal.
+
+### Set: Good/Cool Vientos
+
+Seen by: Anthony, Lucius & Jozi, Olivia.
+
+### pc_vientos_1: Race HQ
+- **When it plays:** Initiate Cup, before race 1
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - ANTHONY (happy): Five cups, five places. Mall, mountain, casino, castle, museum. It's actually happening!
+  - LUCIUS (smug): Our race, our sport and our names on the grid. Father will have to notice.
+  - JOZI (talking): So will Shen and Eliza. They signed up too.
+  - ANTHONY (worried): ...They WHAT?
+  - JOZI (smug): Don't worry. I've seen the mall track. Left, left, fountain, left.
+  - LUCIUS (laughing): She's memorized it. She's never even been to a mall.
+  - OLIVIA (normal): Mr. Viento. I'm entering. The Cresponium needs real-world testing.
+  - ANTHONY (worried): Does Father know you brought his prototype to a toy race?
+  - OLIVIA (smug): He knows now. He was thrilled. That's sarcasm.
+  - LUCIUS (laughing): Welcome to the family business, Olivia.
+  - ANTHONY (happy): Okay, team! Initiate Cup. We make Father proud.
+  - JOZI (smug): And we make Shen and Eliza cry. A little.
+
+### pc_vientos_2: Barefoot
+- **When it plays:** Aspirant Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - LUCIUS (worried): Jozi, you're barefoot. In the snow. Please, at least wear socks.
+  - JOZI (happy): PahVahl winters were worse. This is a spring day.
+  - JOZI (smug): Besides, I can feel the track through my toes.
+  - OLIVIA (happy): Hot tub. Steam. Silence. Between races, this is my vacation. Nobody disturb me.
+  - ANTHONY (worried): Olivia, the Aspirant course runs right past this hot tub.
+  - OLIVIA (angry): ...Then the racers had better mind their spray.
+  - ANTHONY (hit): Who put a ski slope on a ski mountain?!
+  - LUCIUS (laughing): Brother, those are beginner skis. And you're facing backward.
+  - ANTHONY (defeat): I'm a garage guy, Lucius. Not a mountain guy.
+  - JOZI (laughing): Lucius! Think fast!
+  - LUCIUS (hit): ...Cold. That was very cold.
+  - OLIVIA (smug): Children, all of you. ...Throw the next one at Anthony.
+
+### pc_vientos_3: Enemy ground
+- **When it plays:** Contender Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - LUCIUS (worried): I don't like this place. The casino sits on someone else's ground.
+  - JOZI (normal): Casandra Estlewood. She doesn't like Vientos. Nobody knows why.
+  - ANTHONY (happy): Relax! It's a casino! Lights, music, free shrimp!
+  - OLIVIA (normal): Hmm. My sensor's picking up a huge energy source. Directly below us.
+  - ANTHONY (worried): Below? Like a basement?
+  - OLIVIA (talking): Like a city. Ancient tech. Ether energy, unless I'm wrong. I'm not wrong.
+  - JOZI (worried): Lucius. Someone's watching us. By the elevators.
+  - LUCIUS (angry): I see her. Red eyes. Very rude.
+  - ANTHONY (worried): Maybe we skip the free shrimp.
+  - OLIVIA (smug): We race, we win and we leave. Don't touch anything glowing.
+  - JOZI (smug): Except your truck.
+  - OLIVIA (smug): Except my truck.
+
+### pc_vientos_4: Father's watching
+- **When it plays:** Champion Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - ANTHONY (worried): It's Father. Everybody act natural. NATURAL!
+  - ERNESTO (normal): Anthony. Lucius. Jozi. Olivia. I've been watching the stream.
+  - ERNESTO (smug): Olivia. My Cresponium prototype appears to be in fourth place.
+  - OLIVIA (worried): Third, sir. Field testing is going... dynamically.
+  - ERNESTO (normal): The ratings are good. Vincenzo is thrilled. The property damage is... modest.
+  - ANTHONY (happy): Modest! Did you hear that? MODEST!
+  - ERNESTO (normal): Anthony. Why a race? Why this?
+  - ANTHONY (talking): To prove I can run something small, Father. Before I ask you for something big.
+  - LUCIUS (talking): He built every track himself. All five. Just so you know.
+  - ERNESTO (normal): ...Finish strong. All of you.
+  - JOZI (happy): He almost smiled. Did you see? He almost smiled.
+  - ANTHONY (laughing): Champion Cup! For Father's almost-smile!
+
+### pc_vientos_5: Olena
+- **When it plays:** Elite Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - JOZI (worried): Olena. This painting. It looks like the square back home.
+  - OLIVIA (normal): ...It does. Same rooftops. Same bell tower. Someone here has been there.
+  - JOZI (normal): Do you miss it?
+  - OLIVIA (normal): I miss who I was before they made me useful. Not the place.
+  - OLIVIA (angry): And don't call me Olena where people can hear. Speak too much, and they find us.
+  - JOZI (normal): Sorry. ...Olivia. Thank you for racing with us.
+  - ANTHONY (normal): Sophia would have loved this. A race across the whole state.
+  - LUCIUS (normal): Win tomorrow, and you knock on Father's door. Ask him to open the realm again.
+  - ANTHONY (worried): And if he says no?
+  - LUCIUS (smug): Then you knock again. Vientos don't stop at one no.
+  - JOZI (happy): Last cup. Elite. Left in three, everybody.
+  - OLIVIA (smug): For the data. ...And maybe a little for you lot.
+
+### Set: Goofy Vientos
+
+Seen by: Shen, Eliza.
+
+### pc_goofy_1: Plan A
+- **When it plays:** Initiate Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SHEN (smug): Plan A. We grease the fountain turn. Anthony's racers spin out. Live on stream.
+  - ELIZA (happy): And I get my first hundred pounds of donuts. You promised. Installments.
+  - SHEN (talking): After the plan works, Eliza. Results first, donuts second.
+  - ELIZA (talking): Fine. I'll just have a small one. For strength.
+  - SHEN (worried): That's a dozen.
+  - ELIZA (smug): It's a small dozen.
+  - SHEN (angry): Eliza, the bucket! Watch the bucket!
+  - ELIZA (hit): WAAAH! The floor is a liar!
+  - SHEN (hit): ...We've greased ourselves.
+  - ELIZA (angry): Is that a drone? A VIM drone? Is it LIVE?
+  - SHEN (smug): Smile, Eliza. We meant to do this. It's... performance art.
+  - ELIZA (defeat): I want my donuts. And a towel. Mostly donuts.
+
+### pc_goofy_2: Plan B
+- **When it plays:** Aspirant Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SHEN (smug): Plan B. A small, tasteful avalanche. Just enough to bury the Aspirant course.
+  - ELIZA (worried): Shen, avalanches aren't small. That's the whole point of avalanches.
+  - SHEN (talking): This one is. I rented the snow cannon by the hour.
+  - ELIZA (smug): Hurry up. My cocoa's getting cold. And it was on your card.
+  - SHEN (angry): My card is for SCHEMES, Eliza.
+  - ELIZA (happy): Cocoa is a scheme. A delicious one.
+  - SHEN (smug): Aim... and... FIRE!
+  - ELIZA (worried): Why is it pointing at us? Why is the snow coming at US?
+  - SHEN (hit): The wind changed! Nobody told me the wind could change!
+  - ELIZA (angry): I'm a snowman, Shen. I'm a snowman holding a cocoa.
+  - SHEN (defeat): ...Plan C is indoors.
+  - ELIZA (angry): Plan C had better have a buffet.
+
+### pc_goofy_3: Plan C
+- **When it plays:** Contender Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SHEN (smug): Plan C. I'm the dealer now. Every racer who sits at my table loses their tires.
+  - ELIZA (smug): And I'm your lookout. In my clever disguise.
+  - SHEN (worried): It's a mustache, Eliza. Just a mustache. On your normal face.
+  - ELIZA (happy): Is that an all-you-can-eat buffet? Shen. They said ALL I can eat.
+  - SHEN (angry): You're the lookout! LOOK OUT!
+  - ELIZA (talking): I am looking. At shrimp.
+  - JEFF (angry): Hey! Vientos! The boss doesn't allow Vientos in here!
+  - SHEN (worried): We're not Vientos. We're... the Ventos. Totally different family.
+  - JEFF (smug): Nice mustache, lady. Out.
+  - ELIZA (hit): Not the parking lot! I have shrimp in my pockets!
+  - SHEN (defeat): Three plans. Three failures. And a mustache.
+  - ELIZA (angry): You owe me four hundred pounds of donuts AND a buffet.
+
+### pc_goofy_4: Plan D
+- **When it plays:** Champion Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SHEN (smug): Plan D. A real castle deserves a real catapult. We fire on the Champion Cup.
+  - ELIZA (worried): Fire what?
+  - SHEN (happy): Donuts. Four hundred pounds of them. Sticky, heavy, perfect ammunition.
+  - ELIZA (happy): Donuts?! You finally bought my donuts!
+  - SHEN (smug): Rubber donuts. Ammunition, Eliza. Not dinner.
+  - ELIZA (angry): RUBBER?! Four hundred pounds of donuts and NONE of them are food?!
+  - SHEN (smug): Aim for the leader... and... FIRE!
+  - ELIZA (worried): Shen. Rubber bounces.
+  - SHEN (worried): Rubber does what?
+  - SHEN (hit): ...Rubber bounces.
+  - ELIZA (laughing): Right off the wall and into your face! I'd pay to see that again!
+  - ELIZA (smug): Actually, you'd pay. You owe me. Real ones.
+
+### pc_goofy_5: Plan E
+- **When it plays:** Elite Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SHEN (smug): Plan E. We hide in the museum as a painting. When the racers pass, we strike.
+  - ELIZA (worried): Strike with what?
+  - SHEN (talking): I'm still working on that part. Get in the frame.
+  - ELIZA (angry): This frame is too small for my genius.
+  - SHEN (smug): Hold still. Look classical. Look... old.
+  - ELIZA (angry): Say "old" again, Shen. I dare you.
+  - SNAKES (normal): Lovely painting. Very lifelike. Bit sweaty.
+  - SHEN (worried): ...Don't move. He'll think we're art.
+  - SNAKES (smug): I'm not a janitor. ...But I know a Viento when I mop around one.
+  - ELIZA (defeat): Five plans. Five failures. We're bad at being bad, Shen.
+  - SHEN (normal): ...Here. A box of donuts. Real ones. A dozen. Don't make it weird.
+  - ELIZA (happy): Only three hundred ninety-nine pounds to go. ...Thanks, Shen.
+
+### Set: The Uncanny Crew
+
+Seen by: Casandra, Mr. E, Winona, Snakes, Tabitha.
+
+### pc_uncanny_1: After hours
+- **When it plays:** Initiate Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - WINONA (happy): Tea for Casandra, black coffee for E, and a little oil for Rob-E. On the house, dears.
+  - CASANDRA (happy): Winona, your café is the only place above ground I can stand.
+  - MR. E (normal): Coffee's fine. Company's tolerable. Bing Bang Wahzoom.
+  - ROB-E (smug): Oil's cold, lady. Just saying.
+  - SNAKES (normal): A beetle once had tea with a witch and a queen. Best evening of his life.
+  - TABITHA (worried): Snakes. Did you just call Winona a witch?
+  - WINONA (smug): He said it nicely, dear.
+  - TABITHA (worried): ...Winona. Your mug is floating.
+  - WINONA (normal): Is it? Must be the steam.
+  - CASANDRA (smug): So. We're all in this toy race. And the Vientos are running it.
+  - TABITHA (angry): The Vientos run everything. That's why somebody has to watch them.
+  - MR. E (smug): Then we win it right under their noses. To strange company.
+
+### pc_uncanny_2: Shortcuts
+- **When it plays:** Aspirant Cup, before race 1
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - TABITHA (worried): It's ten degrees. Winona, why is there no snow on you?
+  - WINONA (happy): Good circulation, dear. And a nice thick sweater.
+  - TABITHA (normal): You're wearing an apron.
+  - MR. E (worried): My gadget's going crazy. Something up here isn't natural.
+  - ROB-E (hit): It's ME! I'm stuck in a snowbank! Somebody dig, meatbags!
+  - CASANDRA (laughing): Leave him. He needed to cool off.
+  - MR. E (worried): The readings are coming from the lodge. From... the janitor?
+  - TABITHA (worried): Snakes was mopping the mall two hours ago. It's two hours away. By car.
+  - TABITHA (worried): How is he already up here? Mopping. AGAIN.
+  - SNAKES (smug): Shortcuts, love. I know every one in Connecticut.
+  - TABITHA (hit): GAH! Don't DO that!
+  - SNAKES (normal): A beetle once asked the wind how it got around so fast. The wind just smiled.
+
+### pc_uncanny_3: Home ground
+- **When it plays:** Contender Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - CASANDRA (smug): Welcome to the Wolf Forest Casino. And to what's under it.
+  - JEFF (happy): Watch your step, folks! Elevator's a little old. Like, five thousand years old.
+  - TABITHA (worried): Under the casino. There's a whole... under the casino.
+  - WINONA (happy): Gerald! You've gotten so big! Have you been eating your greens?
+  - MR. E (normal): Don't feed the bigfoot, Winona. He gets clingy.
+  - ROB-E (smug): Hey, dogman. Fetch me an oil can. Chop chop.
+  - TABITHA (smug): I knew it. I KNEW Connecticut was weird. Nobody ever believed me.
+  - SNAKES (normal): Your Majesty. Lovely place. You could see your soul in these floors.
+  - CASANDRA (happy): Snakes. Always a gentleman. You may mop anything you like.
+  - CASANDRA (talking): The Contender Cup is on my ground. Whoever races here races by MY rules.
+  - TABITHA (worried): ...Which are?
+  - CASANDRA (smug): Nobody hurts one of mine. Everything else is fair.
+
+### pc_uncanny_4: The old ones
+- **When it plays:** Champion Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - TABITHA (worried): Winona. That painting. That woman looks exactly like you.
+  - WINONA (happy): My great-grandmother, dear. Strong family resemblance.
+  - TABITHA (normal): She's holding your mug. The cream one. With the chip.
+  - CASANDRA (laughing): And that's me beside her. The castle's opening party. Lovely night.
+  - WINONA (smug): You wore the red dress. You set the curtains on fire.
+  - CASANDRA (smug): The curtains started it.
+  - TABITHA (worried): ...How old are you two?
+  - WINONA (normal): Old enough to know better. Young enough not to care.
+  - TABITHA (smug): That's not a number.
+  - MR. E (smug): Never ask a lady her age. Ask her what she's survived.
+  - ROB-E (smug): I'm three. And I'd survive all of you.
+  - SNAKES (normal): A beetle once asked a mountain its age. The mountain just let him live on it.
+
+### pc_uncanny_5: Every painting has a secret
+- **When it plays:** Elite Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - SNAKES (smug): Every painting in this museum has a secret. So does this wall.
+  - TABITHA (worried): A secret door. Of course there's a secret door.
+  - MR. E (smug): Hidden hinges. Pressure plate. Nice work. Who built it?
+  - SNAKES (normal): Nobody remembers. I just keep it clean.
+  - TABITHA (worried): Snakes. That painting just blinked.
+  - WINONA (happy): They do that, dear. They're shy. Wave hello.
+  - CASANDRA (smug): Snakes. You're no janitor.
+  - SNAKES (smug): I'm not a janitor. ...But I do keep the floors nice.
+  - ROB-E (laughing): Okay, the gas truck's kinda awesome. Tell anybody I said that, you're scrap.
+  - TABITHA (normal): Last cup. Whatever happens tomorrow... I'm glad I ran with you weirdos.
+  - WINONA (happy): Oh, Tabitha. You've always been one of us, dear.
+  - SNAKES (normal): Potential. I always saw it. ...Now she does too.
+
+### Set: St. Germain
+
+Seen by: St. Germain.
+
+### pc_stgermain_1: Cathedral of pretzels
+- **When it plays:** Initiate Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - ST. GERMAIN (normal): A shopping mall. Humanity's cathedral to pretzels.
+  - ST. GERMAIN (talking): I remember this ground as a cow pasture. The cows were friendlier.
+  - ST. GERMAIN (smug): The pretzels are better, though.
+  - SAMANTHA (happy): Morning! Nice coat! Very... historical!
+  - ST. GERMAIN (happy): Thank you. It was very fashionable. Once.
+  - SAMANTHA (talking): You racing? You look like a guy who's seen a lot of finish lines.
+  - ST. GERMAIN (smug): A few thousand. Chariots, mostly.
+  - SAMANTHA (laughing): Ha! Chariots. Good one. See you on the grid!
+  - ST. GERMAIN (normal): She thinks I'm joking. They always do.
+  - ST. GERMAIN (talking): Five cups. Five places I've watched change a hundred times.
+  - ST. GERMAIN (smug): Let's see if they've changed enough to surprise me.
+  - ST. GERMAIN (happy): Little car. Shall we?
+
+### pc_stgermain_2: Lovely bell towers
+- **When it plays:** Aspirant Cup, before race 1
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - ST. GERMAIN (normal): Snow never changes. It falls the same on kings and on ski rentals.
+  - ST. GERMAIN (smug): Though I don't remember lift tickets costing this much.
+  - JOZI (normal): You're not cold either.
+  - ST. GERMAIN (happy): Mrs. Viento. Barefoot in the snow. You're a long way from home.
+  - JOZI (worried): ...How do you know where my home is?
+  - ST. GERMAIN (talking): I've walked through a few realms. Yours had lovely bell towers.
+  - JOZI (worried): Who are you?
+  - ST. GERMAIN (smug): Someone who watches. Don't worry. I'm a fan of your Wheel-Ball.
+  - LUCIUS (worried): Jozi! The Aspirant Cup's starting! Who are you talking to?
+  - JOZI (normal): ...No one. A man with a nice coat.
+  - ST. GERMAIN (normal): She'll be fine. She's stronger than she knows.
+  - ST. GERMAIN (happy): Now. Let's see how fast snow can be.
+
+### pc_stgermain_3: A friend of the house
+- **When it plays:** Contender Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - ST. GERMAIN (normal): Red. ...Red again. ...And red again.
+  - TYRONE (worried): Mister, you've won eleven times in a row. How?
+  - ST. GERMAIN (smug): I've had a long time to learn how wheels spin.
+  - TYRONE (happy): Teach me! I can't even count my chips. I started a whole fund about it.
+  - ST. GERMAIN (happy): The Wilson Fund. Yes, I've heard. A good cause.
+  - ST. GERMAIN (talking): Here. All of it. For the kids who can't do math good.
+  - TYRONE (worried): All of it? Sir, that's... a lot of chips. I think. I can't count it.
+  - ST. GERMAIN (smug): That's rather the point.
+  - TYRONE (laughing): Bless you, man! Who ARE you?
+  - ST. GERMAIN (normal): A friend of the house. ...Good evening, Casandra.
+  - CASANDRA (smug): Germain. Don't break my casino.
+  - ST. GERMAIN (happy): Wouldn't dream of it. I'm only here for the cup.
+
+### pc_stgermain_4: Soup and voices
+- **When it plays:** Champion Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - VICE DEAN (happy): Magnificent! Built by an actor, you know. A man after my own heart.
+  - ST. GERMAIN (smug): I know. I came to dinner here once. He did a different voice for every course.
+  - VICE DEAN (worried): ...That was over a hundred years ago.
+  - ST. GERMAIN (normal): Was it? Time flies when you're eating soup.
+  - VICE DEAN (smug): A performer! You never break character. I respect that.
+  - ST. GERMAIN (happy): Thank you. And you're the man with the band. Lincoln Perk.
+  - VICE DEAN (laughing): You've HEARD of us?!
+  - ST. GERMAIN (smug): I've heard everything. You're better than most.
+  - VICE DEAN (happy): Sir, you just made my year. Front row at our next show. My treat.
+  - ST. GERMAIN (normal): I'll be there. I'm always there.
+  - VICE DEAN (worried): That's slightly ominous.
+  - ST. GERMAIN (smug): It's slightly meant to be. Good luck in the Champion Cup, Dean Starmer.
+
+### pc_stgermain_5: The beetle's favorite part
+- **When it plays:** Elite Cup, after race 4
+- **Status:** draft (Rauel's groups, Nov 23)
+- **Lines:** (3 per panel, in panel order)
+  - ST. GERMAIN (normal): I sat for this portrait once. He made my nose bigger. I've never forgiven him.
+  - SNAKES (normal): Lovely nose. Very... noble.
+  - ST. GERMAIN (smug): Snakes. Still mopping floors that don't need it.
+  - SNAKES (smug): I'm not a janitor. ...And you're not a tourist.
+  - ST. GERMAIN (happy): Fair.
+  - SNAKES (talking): A beetle once watched a whole forest grow. Never said a word. Just kept the path clean.
+  - ST. GERMAIN (normal): And what did the forest think of the beetle?
+  - SNAKES (smug): Forest never noticed. That was the beetle's favorite part.
+  - ST. GERMAIN (laughing): Ha! I like that one.
+  - ST. GERMAIN (talking): Four cups, each full of people who surprised me a little.
+  - ST. GERMAIN (normal): The Elite Cup. Let's see if the last one surprises me a lot.
+  - SNAKES (smug): Mind the floor on your way out.
+
+---
 ## Wheel-Ball
 
 Lucius & Jozi's story, with the player along for the ride (Rauel: one of the more story-heavy

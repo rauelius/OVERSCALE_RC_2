@@ -12,7 +12,7 @@ const VISIBLE_ROWS := 4   # more rows scroll
 
 var _cards: Array[Button] = []
 var _mode_button: Button
-var _bg: TextureRect
+var _bg: PanBackground
 var _grid: GridContainer
 var _detail_name: Label
 var _detail_place: Label
@@ -33,11 +33,7 @@ func _ready() -> void:
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	black.color = Color(0.03, 0.03, 0.035)
 	add_child(black)
-	_bg = TextureRect.new()
-	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg = PanBackground.new()   # (Nov 24: panned, no logo)
 	add_child(_bg)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -186,8 +182,7 @@ func _show(index: int) -> void:
 	_selected = index
 	var t: Dictionary = TrackCatalog.TRACKS[index]
 	var built := TrackCatalog.is_built(t) and Edition.track_allowed(t.id)
-	_bg.texture = TrackCatalog.background(t)
-	_bg.modulate = Color.WHITE if built else Color(0.4, 0.4, 0.45)
+	_bg.show_picture(TrackCatalog.background(t), Color.WHITE if built else Color(0.4, 0.4, 0.45))
 	_detail_name.text = str(t.name).to_upper()
 	var lp := "res://assets/ui/logos/%s.png" % t.id
 	_detail_logo.texture = load(lp) if ResourceLoader.exists(lp) else null

@@ -46,7 +46,7 @@ func _initialize() -> void:
 				faces += 1
 			elif not StoryRacing.ROLES.has(who):
 				missing.append("%s (speaker %s)" % [id, who])
-	_ok(all.size() == 102 and missing.is_empty(), "102 scenes (Nov 8: + Grey's 7, Mr. E's 5, Winona's 7), each with a picture, lines and known speakers (missing: %s)" % [missing])
+	_ok(all.size() == 147 and missing.is_empty(), "147 scenes (Nov 8: + Grey's 7, Mr. E's 5, Winona's 7; Nov 22 the bosses' openings; Nov 24 the 30 pre-cup vignettes), each with a picture, lines and known speakers (%d; missing: %s)" % [all.size(), missing])
 	for d in Roster.ALL:
 		if not StoryRacing.ending_of(str(d.id)).size() > 0:
 			missing.append("ending " + str(d.id))
@@ -109,7 +109,7 @@ func _process(_d: float) -> bool:
 		3:
 			if _player() and wait > 5:
 				var q: Array = StoryRacing.queue
-				_ok(q.size() == 1 and (q[0].choices as Array).size() == 2 and str(q[0].choices[0][1]) == "cup", "4th place: race the cup again, or the menu")
+				_ok(q.size() == 1 and (q[0].choices as Array).size() == 2 and str(q[0].choices[0][1]) == "cup_again", "4th place: race the cup again (its START vignette, if any, again), or the menu")
 				StoryRacing.after_cup(2)
 				step = 4
 				wait = 0

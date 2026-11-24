@@ -38,6 +38,10 @@ in_lines = False
 for raw in open(SRC, encoding="utf-8"):
     line = raw.rstrip("\n")
     m = re.match(r"^### (" + PREFIX + r"_\w+)(?: \((after|won|lost)\))?:\s*(.+)$", line)
+    if not m and KIND == "racing":
+        # (Nov 24) The pre-cup comic vignettes ("### pc_<set>_<n>: ...") are
+        # Racing scenes too; "### Set: ..." headings between them aren't scenes.
+        m = re.match(r"^### (pc_\w+)(?: \((after|won|lost)\))?:\s*(.+)$", line)
     if m:
         cur = {"title": m.group(3).strip(), "status": "draft", "lines": []}
         if m.group(2):
