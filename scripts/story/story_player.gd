@@ -322,7 +322,11 @@ func _next_line() -> void:
 func _panel_tex(k: int) -> Texture2D:
 	var at := AtlasTexture.new()
 	at.atlas = _page
-	at.region = PANEL_ART[k]
+	# (Nov 24) The panels are measured on the 3840-wide page; the Android
+	# build's pages are smaller (1920 x 1080).
+	var k_scale := _page.get_width() / 3840.0
+	var r: Rect2 = PANEL_ART[k]
+	at.region = Rect2(r.position * k_scale, r.size * k_scale)
 	return at
 
 
