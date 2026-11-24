@@ -33,7 +33,9 @@ If your file manager asks whether to run it, choose Run (or Execute).
 The game uses Vulkan, and OpenGL if Vulkan cannot start.
 TXT
 chmod 755 "$root/$dir/OverscaleRC.x86_64"; chmod 644 "$root/$dir/README.txt"
+# (Nov 24) The tuning numbers in plain words, next to the game.
+cp "$root/tuning.cfg" "$root/$dir/tuning.cfg"; chmod 644 "$root/$dir/tuning.cfg"
 # (gzip -1: the game's data is already packed, so a slower setting saves nothing.)
-tar --owner=0 --group=0 --numeric-owner -C "$root/$dir" --transform "s,^,$folder/," -cf - OverscaleRC.x86_64 README.txt | gzip -1 > "$out/$name.tar.gz"
+tar --owner=0 --group=0 --numeric-owner -C "$root/$dir" --transform "s,^,$folder/," -cf - OverscaleRC.x86_64 README.txt tuning.cfg | gzip -1 > "$out/$name.tar.gz"
 ls -la "$out/$name.tar.gz"
 sha256sum "$out/$name.tar.gz"
