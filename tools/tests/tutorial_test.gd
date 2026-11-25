@@ -94,6 +94,8 @@ func _physics_process(_d: float) -> bool:
 			return _run()
 		"menu":
 			return _menu()
+		"restart":
+			return _restart_tick()
 	return false
 
 
@@ -163,6 +165,25 @@ func _real_checks(m: String, id: String, a: TutorialMode) -> void:
 		["racing", "slam"]:
 			c.slammed.emit(false)
 			check(a.check(id, 0.016), "racing slam: a slam counts")
+		["racing", "espresso"]:
+			check(c.item == "espresso3" and c.item2 == "espresso3" and c.orbit != null and is_instance_valid(c.orbit), "racing espresso: x3 in both slots, the mugs circling (%s / %s)" % [c.item, c.item2])
+			c.give_item("dart")   # (an item box: into the small slot)
+			a.check(id, 0.016)
+			check(c.item2 == "espresso3" and c.item == "espresso3" and c.orbit._models.size() == 3, "racing espresso: a box item turns back into x3 (full 3)")
+			c.set_item("")        # (a spin-out drops the circling three)
+			a.check(id, 0.016)
+			check(c.item == "espresso3" and c.item2 == "espresso3" and is_instance_valid(c.orbit) and c.orbit._models.size() == 3, "racing espresso: after a spin-out, a full 3 back")
+			c.item_used.emit("espresso3")
+			c.item_used.emit("espresso3_back")
+			check(not a.check(id, 0.016), "racing espresso: 2 shots aren't enough")
+			c.item_used.emit("espresso3")
+			check(a.check(id, 0.016), "racing espresso: done after 3 shots")
+		["racing", "dart"]:
+			check(c.item == "dart" and c.item2 == "", "racing dart: the dart, small slot empty")
+			c.give_item("bomb")
+			c.set_item("coffee")
+			a.check(id, 0.016)
+			check(c.item == "dart" and c.item2 == "", "racing dart: box items turn back into the dart (%s / %s)" % [c.item, c.item2])
 		["racing", "combs"]:
 			c.add_combs(4)
 			check(a.check(id, 0.016), "racing combs: 4 picked up count")
@@ -221,7 +242,48 @@ func _menu() -> bool:
 			var names: Array = bs.map(func(b): return str((b as Button).text).strip_edges().to_upper())
 			var want := "TUTORIAL" if sub == "battle" else "TUTORIAL ✓"
 			check(names.size() >= 2 and names[-2] == want and names[-1] == "BACK", "%s menu: %s last before Back %s" % [sub, want, names])
-		return _end()
+		phase = "restart"
+		t = 0
+		_restart_next()
+	return false
+
+
+# ------------------------------------------------------------ Restart this step
+var restarts := [["racing", "hover"], ["battle", "pickup"], ["wheelball", "release"]]
+var ri := -1
+
+
+func _restart_next() -> void:
+	ri += 1
+	if ri >= restarts.size():
+		_end()
+		return
+	runner = null
+	t = 0
+	Tutorial.mode = str(restarts[ri][0])
+	Tutorial.resume = str(restarts[ri][1])
+	Tutorial.launch(self)
+
+
+func _restart_tick() -> bool:
+	var m: String = restarts[ri][0]
+	var id: String = restarts[ri][1]
+	if runner == null or not is_instance_valid(runner):
+		runner = _find_runner()
+		return false
+	if t == 400:
+		check(runner.step_id() == id and runner.lines_played.size() > 0 and runner.lines_played[0] != str(Tutorial.data(m).intro[0][3]), "%s: restarted straight into %s, no intro (%s)" % [m, id, runner.lines_played])
+		check(not runner.lines_played.any(func(f): return TutorialRunner.REACTIONS.has(f)), "%s %s: reaction lines skipped %s" % [m, id, runner.lines_played])
+		var c := runner.adapter.car()
+		match m:
+			"racing":
+				var rm: RaceManager = runner.adapter.get("rm")
+				check(rm.state == RaceManager.State.RACING and not Tutorial.hold_start, "racing: the countdown wasn't held on a restart")
+			"wheelball":
+				var sm: SocManager = runner.adapter.get("sm")
+				check(sm.ball.carrier == c, "wheelball release: restarted with the ball on your nose")
+		Tutorial.leave(self, false)
+		_restart_next.call_deferred()
 	return false
 
 

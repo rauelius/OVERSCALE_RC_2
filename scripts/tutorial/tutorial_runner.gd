@@ -17,6 +17,10 @@ extends Node
 ## (Tests) Lines take a moment, not their voice's length.
 static var test_fast := false
 
+## (Rauel, Nov 25) Lines that only react to the step before: skipped when a
+## step is restarted (Q33/Q37).
+const REACTIONS := ["tut_racing_21", "tut_racing_22", "tut_racing_39", "tut_racing_40", "tut_battle_26", "tut_battle_27"]
+
 const REMIND_FIRST := 12.0
 const REMIND_EVERY := 25.0
 const BOX := Rect2(400, 12, 750, 126)   # (between the HUDs' top-left and top-right panels, at 1600 x 900)
@@ -81,7 +85,11 @@ func _exit_tree() -> void:
 
 
 func _begin() -> void:
-	# (Racing's final lap is a fresh race: straight back into that step.)
+	# (The mode makes its cars a frame or two after the level loads.)
+	while adapter.car() == null and is_inside_tree():
+		await get_tree().physics_frame
+	# (Racing's final lap is a fresh race, and "Restart this step": straight
+	# back into that step.)
 	if Tutorial.resume != "":
 		var at := step_index(Tutorial.resume)
 		Tutorial.resume = ""
@@ -139,7 +147,10 @@ func _start_step(i: int, resumed := false) -> void:
 	_next_reminder = REMIND_FIRST
 	var s: Dictionary = steps[i]
 	_screen.text = str(s.screen)
-	queue.append_array(adapter.step_lines(str(s.id), s.lines, resumed))
+	var ls := adapter.step_lines(str(s.id), s.lines, resumed)
+	if resumed:
+		ls = ls.filter(func(l): return not REACTIONS.has(str(l[3])))
+	queue.append_array(ls)
 	adapter.begin_step(str(s.id), resumed)
 
 

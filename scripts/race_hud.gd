@@ -318,7 +318,10 @@ func _ready() -> void:
 	_button(pbox, "Reset to checkpoint", func():
 		_set_paused(false)
 		reset_pressed.emit())
-	_button(pbox, "Restart", func(): retry_pressed.emit())
+	if Tutorial.active():
+		_button(pbox, "Restart this step", func(): Tutorial.restart_step(get_tree()))   # (Nov 25, Rauel Q25-Q31)
+	else:
+		_button(pbox, "Restart", func(): retry_pressed.emit())
 	var settings_button := _button(pbox, "Settings", func(): pass)
 	settings_button.pressed.connect(func():
 		_pause.visible = false

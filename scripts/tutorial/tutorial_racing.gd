@@ -98,6 +98,8 @@ func step_lines(id: String, lines: Array, resumed: bool) -> Array:
 func begin_step(id: String, resumed: bool) -> void:
 	_acc = 0.0
 	_flag = false
+	if resumed and id != "final":
+		Tutorial.hold_start = false   # (Restart this step: no intro, straight to GO)
 	match id:
 		"drive":
 			var a := _ahead(GATE_AHEAD)
@@ -111,10 +113,15 @@ func begin_step(id: String, resumed: bool) -> void:
 			car().combs_changed.emit(0)
 			_combs0 = 0
 		"espresso":
+			# (Rauel, Nov 25) Both slots x3 (6 shots); the meter emptied so the
+			# first shot visibly fills it. Kept there till 3 are used (_keep).
 			_shots = 0
+			car()._set_boost(0.0)
 			_give("espresso3")
+			_give2("espresso3")
 		"dart":
 			_give("dart")
+			_give2("")
 			_spawn_dummy()
 		"final":
 			if resumed:
@@ -129,10 +136,44 @@ func lines_over(id: String) -> void:
 		Tutorial.hold_start = false   # (go on green)
 
 
+## An item straight into the big slot (no roll); a circling three starts
+## circling, as when an item box's roll ends (that was missing: Rauel, Nov 25,
+## the Espresso x3 was used up on the first press).
 func _give(it: String) -> void:
 	car().set_item(it)
 	car().item_roll_left = 0.0
+	if OrbitItems.KINDS.has(it):
+		OrbitItems.deploy(car(), it)
 	car().item_revealed.emit(it)
+
+
+func _give2(it: String) -> void:
+	car().set_item2(it)
+	car().item2_roll_left = 0.0
+	if it != "":
+		car().item2_revealed.emit(it)
+
+
+## (Rauel, Nov 25: tutorial only) The step's item stays: an item box, a
+## spin-out, anything that changes the slots puts it back at once (Q2, Q9,
+## Q10, Q16): Espresso x3 in both slots, a full 3 again (Q3, Q4); the dart
+## in the big slot, the small one empty. A thrown dart that missed: another
+## 3 s after the slot empties (Q17).
+func _keep(id: String) -> void:
+	var c := car()
+	match id:
+		"espresso":
+			if c.item != "espresso3" or c.orbit == null or not is_instance_valid(c.orbit):
+				_give("espresso3")
+			if c.item2 != "espresso3":
+				# (An item box: Q4, a full 3 again in both.)
+				_give2("espresso3")
+				_give("espresso3")
+		"dart":
+			if c.item != "" and c.item != "dart":
+				_give("dart")
+			if c.item2 != "":
+				_give2("")
 
 
 func _spawn_dummy() -> void:
@@ -178,11 +219,14 @@ func check(id: String, delta: float) -> bool:
 		"trick", "slam":
 			return _flag
 		"espresso":
-			# All three used (an item box after doesn't count).
-			return _shots >= 3 or (_shots >= 1 and not c.item.begins_with("espresso") and not c.item2.begins_with("espresso"))
+			if _shots >= 3:
+				return true   # (Q6: 3 shots, wherever they came from)
+			_keep(id)
+			return false
 		"dart":
 			if _dummy and is_instance_valid(_dummy) and _dummy._spin_left > 0.0:
 				return true
+			_keep(id)
 			# (Q6) Missed: another dart.
 			if c.item == "" and c.item2 == "":
 				_dart_gone += delta

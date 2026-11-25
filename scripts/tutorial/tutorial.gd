@@ -130,6 +130,17 @@ static func attach(manager: Node) -> void:
 	manager.add_child(r)
 
 
+## (Rauel, Nov 25) Pause > "Restart this step": the level again, straight
+## into the step on show (in the intro: from the start, Q38).
+static func restart_step(tree: SceneTree) -> void:
+	tree.paused = false
+	var r := tree.current_scene.find_child("TutorialRunner", true, false) as TutorialRunner if tree.current_scene else null
+	resume = r.step_id() if r and r.phase == "step" else ""
+	if resume == "final" and mode == "racing":
+		load("res://scripts/tutorial/tutorial_racing.gd").set("retry_lap", true)   # (Q32: like losing it, no reminder)
+	launch(tree)
+
+
 ## Done (the goodbye lines played) or skipped: back to the mode's menu.
 static func leave(tree: SceneTree, completed: bool) -> void:
 	var m := mode

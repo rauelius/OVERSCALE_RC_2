@@ -47,7 +47,10 @@ func _build(restart_text: String, select_text: String, select_scene: String, ext
 		_add(str(e[0]), func():
 			close()
 			act.call())
-	_add(restart_text, func(): _leave(""))
+	if Tutorial.active():
+		_add("Restart this step", func(): Tutorial.restart_step(get_tree()))   # (Nov 25, Rauel Q25-Q31)
+	else:
+		_add(restart_text, func(): _leave(""))
 	var settings := _add("Settings", func(): pass)
 	settings.pressed.connect(func():
 		_col.visible = false

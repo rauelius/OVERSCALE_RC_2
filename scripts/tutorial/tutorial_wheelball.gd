@@ -72,7 +72,7 @@ func _on_touch(c: RCCar) -> void:
 				_flag = true
 
 
-func begin_step(id: String, _resumed: bool) -> void:
+func begin_step(id: String, resumed: bool) -> void:
 	_flag = false
 	_acc = 0.0
 	_had_ball = false
@@ -83,10 +83,25 @@ func begin_step(id: String, _resumed: bool) -> void:
 				_rig().ball_cam_toggled.emit(false)
 		"boost":
 			car()._set_boost(100.0)
+		"catch", "release":
+			if resumed:
+				# (Restart this step, Q34) What the step before left you: a full
+				# orange meter; for the release, the ball on your nose too.
+				_charge.call_deferred(id == "release")
 		"jumphit":
 			_pop_ball()
 		"goalie":
 			_add_goalie()
+
+
+func _charge(with_ball: bool) -> void:
+	# (After the kickoff countdown: the car's free and the ball's in play.)
+	while sm.state != "play":
+		await get_tree().physics_frame
+	_rig().static_charge = 1.0
+	_rig().static_left = SocRig.STATIC_TIME
+	if with_ball:
+		sm.ball.reset_to(car().global_transform * SocBall.CARRY)
 
 
 ## (The jump step) The ball up in the air in front of you.
