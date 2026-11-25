@@ -567,6 +567,8 @@ var is_hovering := false
 var wall_ride_left := 0.0
 var _slam_normal := Vector3.ZERO   # slamming sideways: the wall we're heading for
 var _slam_left := 0.0
+## (Nov 25, Basher Park) Bounce up off the ground next frame (slam-bounce).
+var bounce_request := false
 var _on_ride_wall := false        # stuck to an ordinary wall by a wall ride
 var _launch_left := 0.0           # just popped off a crest: no floor snapping
 ## Fired by a Launcher: seconds of cannon flight left (boost and hover don't
@@ -1903,6 +1905,14 @@ func _update_jump(on_floor: bool) -> void:
 			springing = false
 	if on_floor and away_speed <= 0.5:
 		_jumps_left = max_jumps
+	# (Nov 25, Basher Park) A slam-bounce: straight back up like a jump off
+	# the ground (the second jump is left). See StuntRig._slam_landed().
+	if bounce_request and on_floor:
+		bounce_request = false
+		velocity += up * (jump_velocity - away_speed)
+		_jumps_left = max_jumps - 1
+		jumped.emit()
+		return
 	if _just_pressed("jump") and _jumps_left > 0 and not air_locked:
 		# Jump away from whatever we're on: up from the floor, out from a wall,
 		# down from a ceiling.

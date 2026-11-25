@@ -229,8 +229,12 @@ func _physics_process(_d: float) -> bool:
 			if t == 33: _press("jump", false)
 			if t == 46: _press("jump")
 			if t == 49: _press("jump", false)
-			if t >= 50 and t < 140: _press("stunt_spin_right")
-			if t == 140: _press("stunt_spin_right", false)
+			if t >= 50 and t < 140:   # (Nov 25: RB held + the stick rolls)
+				_press("stunt_spin_right")
+				_press("steer_right")
+			if t == 140:
+				_press("stunt_spin_right", false)
+				_press("steer_right", false)
 			if t == 141:
 				lines.append("12. air roll: combo %s" % [rig.get("combo_names")])
 			if t == 260:

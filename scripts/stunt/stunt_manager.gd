@@ -304,7 +304,7 @@ func _spawn_car() -> void:
 		hud.set_target_text(_medal_line())
 		hud.set_goals(_medal_lines())
 		car.bailed.connect(_on_car_bailed)
-	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, held: hover (the stick flies it), at a wall: wall jump   stick in the air: spins and flips   LB/RB: roll   Y: grind, again on a rail: transfer   X: boost (fly)   2 taps + B (air) / + Y (rail): specials   stick back on the ground: manual   BACK: reset the car")
+	hud.set_hint("RT gas   LT brake   A jump, again + stick: dodge, held: hover (the stick flies it), at a wall: wall jump   stick in the air: spins and flips   LB (air): tap slam-bounce, hold slam-drift   RB + stick: roll   Y: grind, again on a rail: transfer   X: boost (fly)   2 taps + B (air) / + Y (rail): specials   stick back on the ground: manual   BACK: reset the car")
 	var music := get_node_or_null("/root/Music") if seat == 0 else null
 	if music:
 		# The level's own song (Rauel's Basher Park list) when there is one.

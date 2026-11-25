@@ -8,7 +8,11 @@ extends Node
 ## This rig only watches what the car does and scores it, plus a few
 ## mode-only settings:
 ##   - faster air spins and flips (and spinning doesn't bend your path)
-##   - no slam at all (the drift button in the air does nothing here)
+##   - no racing slam (the drift button in the air does nothing here); (Nov 25,
+##     Rauel) LB in the air SLAMS instead: tapped, a SLAM BOUNCE (down to the
+##     ground and straight back up, the combo going on); held (0.25 s), a SLAM
+##     DRIFT (down into a drift: let go for a clean finish that banks it). The
+##     car levels out on the way down. RB + the stick rolls (LB no longer does).
 ##   - rails catch you from further away (more so holding Y)
 ##   - Y grabs the nearest rail, lip (a ramp's top edge) or edge (a
 ##     kicker's sides, a container's top edges) and grinds it, left or
@@ -21,7 +25,7 @@ extends Node
 ##   - the camera stays upright while you flip (Settings: or flips with you)
 ##   - (Oct 9, from Rauel's Soc-Car controls) the second jump with the stick
 ##     pushed is a DODGE: a flip that way with a burst of speed; LB/RB in
-##     the air roll the car
+##     the air roll the car (Nov 25: RB held + the stick left/right)
 ##   - jump at a wall (touching it, or just off it): WALL JUMP away from it
 ##   - landing sideways or backwards is fine: the car swings round
 ##   - (Oct 9, Rauel's physics notes) MANUAL: pull the stick back on the
@@ -69,6 +73,7 @@ const RAIL_PAY := 50.0            # per second
 const LIP_PAY := 50.0
 const LIP_PAY_MAX := 5.0
 const SLIDE_PAY := 30.0
+const SLAM_HOLD := 0.25          # (Nov 25) LB held this long in a slam = slam-drift
 const SLIDE_LINK := 0.6           # start drifting this soon after landing to keep the combo
 const LOCK_REACH := 4.5
 const JET := 1.08                 # boost thrust, x gravity, along the nose
@@ -154,6 +159,10 @@ var _last_jump_n := Vector3.ZERO
 var _base_y := 0.0
 var _hover_drain0 := 30.0
 var _steer0 := 7.0
+## (Nov 25) The slam: 0 none, 1 falling, 2 landed (telling tap from hold).
+var _slam := 0
+var _slam_hold := 0.0
+var _slam_let_go := false
 var _hovering := false
 var _ref_nose_up := false
 # Driver specials (see StuntSpecials).
@@ -342,6 +351,7 @@ func _physics_process(delta: float) -> void:
 		elif car._just_pressed("stunt_lock") and car.is_grinding and _grinding:
 			special_now = _try_special("Y")
 	_tick_special(delta)
+	_tick_slam(delta)
 	if car._just_pressed("stunt_lock") and _lock_cool <= 0.0 and not special_now:
 		if car.is_grinding:
 			if _special_slide():
@@ -386,8 +396,11 @@ func _physics_process(delta: float) -> void:
 		_dodge_left -= delta
 	elif car.is_on_floor():
 		_dodge_left = 0.0
-	if not car.is_on_floor() and not car.is_grinding and _dodge_left <= 0.0 and _sp.is_empty():
-		var roll := car._strength("stunt_spin_right") - car._strength("stunt_spin_left")
+	# (Nov 25, Rauel) RB held: the stick left/right rolls (not spins); LB slams.
+	var rolling := not car.is_on_floor() and not car.is_grinding and car._pressed("stunt_spin_right") and _slam == 0
+	car.air_steer_speed = 0.0 if rolling else (HOVER_TURN if _hovering else _steer0)
+	if rolling and _dodge_left <= 0.0 and _sp.is_empty():
+		var roll := car._strength("steer_right") - car._strength("steer_left")
 		if absf(roll) > 0.2:
 			var axis := -car.global_basis.z
 			car.global_basis = (Basis(axis, -roll * ROLL_SPEED * delta) * car.global_basis).orthonormalized()
@@ -466,6 +479,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				car._fx.basher_trick_landing(_air_tricks)
 		_air_tricks = 0
+	if _slam > 0:
+		_slam_landed()
 	_ground_t += delta
 	_air_t = 0.0
 	# --- manuals ---
@@ -1018,7 +1033,9 @@ func _jet(delta: float) -> void:
 	var flying := car._pressed("boost") and car.boost > 0.0 and not car.is_on_floor() and not car.is_grinding and not _special_air()
 	if not flying:
 		_flying = false
-		if not car.is_boosting and car.boost < 100.0:
+		# (Nov 25, Rauel: hovering was endless: this refill kept the meter
+		# just above empty) No refill while hovering.
+		if not car.is_boosting and not car.is_hovering and car.boost < 100.0:
 			car._set_boost(minf(car.boost + BOOST_REFILL * delta, 100.0))
 		return
 	car._set_boost(maxf(car.boost - car.boost_drain_rate * _alt_factor() * delta, 0.0))
@@ -1171,6 +1188,71 @@ func _hover(delta: float) -> void:
 	car.velocity.z = h.z
 	car.speed = h.dot(fwd)
 	car.body_pitch_extra = lerpf(car.body_pitch_extra, -0.18 * go, 1.0 - exp(-8.0 * delta))
+
+
+## (Nov 25, Rauel) LB in the air: slam straight down, the car levelling out on
+## the way (a trick half done doesn't count, and isn't sloppy either). What
+## happens on landing is _slam_landed()'s. Not in a driver special.
+func _tick_slam(delta: float) -> void:
+	if _slam == 0:
+		if car._just_pressed("stunt_slam") and _air and not car.is_on_floor() and not car.is_grinding \
+				and _sp.is_empty() and not car.air_locked:
+			_slam = 1
+			_slam_hold = 0.0
+			_slam_let_go = false
+			car.is_hovering = false
+			_dodge_left = 0.0
+			car.velocity.y = minf(car.velocity.y, -car.slam_speed)
+			car.slammed.emit(false)   # (racing's slam look and sound)
+		return
+	if car._pressed("stunt_slam") and not _slam_let_go:
+		_slam_hold += delta
+	else:
+		_slam_let_go = true
+	if _slam == 2:
+		_slam_landed()
+		return
+	if car.is_grinding:
+		_slam = 0   # (a rail caught you: grind it)
+		return
+	if not car.is_on_floor():
+		car.velocity.y = minf(car.velocity.y, -car.slam_speed)
+		var fwd := _flat(-car.global_basis.z)
+		if fwd == Vector3.ZERO:
+			fwd = _flat(car.velocity)
+		if fwd != Vector3.ZERO:
+			var level := Basis.looking_at(fwd, Vector3.UP)
+			car.global_basis = car.global_basis.slerp(level, 1.0 - exp(-25.0 * delta)).orthonormalized()
+		_last_pitch = 0.0
+		car._trick_pitch = 0.0
+
+
+## Down from a slam: let go already (a tap) = SLAM BOUNCE, straight back up;
+## held 0.25 s = SLAM DRIFT into a drift (the stick's way, else the way
+## you're turning, else straight). Still held but not long enough yet: wait.
+func _slam_landed() -> void:
+	if _slam == 1:
+		# Down: wheels flat on the ground, whatever was left of the levelling.
+		var n := car.get_floor_normal() if car.is_on_floor() else Vector3.UP
+		var fwd := _flat(-car.global_basis.z)
+		if fwd == Vector3.ZERO:
+			fwd = _flat(car.velocity)
+		if fwd != Vector3.ZERO:
+			fwd = (fwd - n * fwd.dot(n)).normalized()
+			car.global_basis = Basis.looking_at(fwd, n).orthonormalized()
+	_slam = 2
+	if _slam_let_go:
+		_slam = 0
+		car.bounce_request = true
+		_add_trick("slam_bounce", "SLAM BOUNCE", 100)
+	elif _slam_hold >= SLAM_HOLD:
+		_slam = 0
+		var stick := car._strength("steer_left") - car._strength("steer_right")
+		var dir := signf(stick) if absf(stick) > 0.3 else (signf(car._yaw_rate) if absf(car._yaw_rate) > 0.2 else 0.0)
+		car.is_drifting = true
+		car._drift_direction = dir
+		car._drift_time = 0.0
+		_add_trick("slam_drift", "SLAM DRIFT", 150)
 
 
 ## Y while grinding: hop across to the best rail within TRANSFER_REACH (the

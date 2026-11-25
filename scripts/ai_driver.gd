@@ -17,6 +17,8 @@ extends Node
 ## Preferred distance from the road's center line (negative = left).
 @export var lane := 0.0
 
+## (Nov 25) Rob-E is about to steal our item: use it now (rob_e.gd).
+var panic_fire := false
 var car: RCCar
 var main_route: Path3D
 var high_route: Path3D
@@ -430,6 +432,10 @@ func _think_item(delta: float, input: Dictionary, clear_straight := false) -> vo
 		"sus":
 			# Huge speed: only where there's room for it (or it's been held a while).
 			fire = (clear_straight or _item_hold > 10.0) and car.is_on_floor() and not car.is_grinding
+	# (Nov 25) Rob-E is hovering in our face: use it before he takes it.
+	if panic_fire:
+		panic_fire = false
+		fire = true
 	if fire:
 		input["use_item"] = 1.0
 		if back:
