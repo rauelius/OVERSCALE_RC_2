@@ -469,12 +469,12 @@ func take_damage(amount: float, by: Node, push := Vector3.ZERO, source := "") ->
 			car.set("_launch_left", 0.25)
 	damaged.emit(real, by)
 	if by != car and not car.bot and not car.net_puppet:
-		DriverVoice.say(car.driver_id, "hit")
+		DriverVoice.say(car.driver_id, "hit", -1, by)   # (Nov 25: about who hit you)
 	# (Nov 20, Rauel) A player's attack landing (not a wreck: that's a taunt):
 	# their "attack" line, once the story session's recordings are in.
 	var att := by as RCCar
 	if att and att != car and is_instance_valid(att) and not att.bot and not att.net_puppet and real >= ATTACK_LINE_HIT and health > 0.0:
-		DriverVoice.say(att.driver_id, "attack")
+		DriverVoice.say(att.driver_id, "attack", -1, car)   # (Nov 25: about who you hit)
 	if health <= 0.0:
 		health = 0.0
 		wreck(by, source)
@@ -506,7 +506,7 @@ func wreck(by: Node, source := "") -> void:
 		# (Nov 6) A player who wrecks someone gets a taunt in.
 		var kc := by as RCCar
 		if kc and not kc.bot and not kc.net_puppet:
-			DriverVoice.say(kc.driver_id, "overtake")
+			DriverVoice.say(kc.driver_id, "overtake", -1, car)   # (Nov 25: about the wreck)
 	car.controls_enabled = false
 	car.bot_input = {}
 	BattleFX.boom(car.get_parent(), car.global_position + Vector3.UP * 0.5, 6.0)
@@ -540,7 +540,7 @@ func net_wreck(by: Node, source: String, lives_left: int, is_out: bool) -> void:
 			br.set("kills", int(br.get("kills")) + 1)
 		var kc := by as RCCar
 		if kc and not kc.bot and not kc.net_puppet:
-			DriverVoice.say(kc.driver_id, "overtake")
+			DriverVoice.say(kc.driver_id, "overtake", -1, car)   # (Nov 25: about the wreck)
 	BattleFX.boom(car.get_parent(), car.global_position + Vector3.UP * 0.5, 6.0)
 	Weapons.play_at(car.get_parent(), car.global_position, BattleFX.take("bv_wreck", 2), -3.0)
 	car.collision_layer = 0

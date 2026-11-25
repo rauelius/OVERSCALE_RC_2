@@ -124,7 +124,7 @@ func _physics_process(delta: float) -> void:
 
 ## What a hit does (subclasses: freeze, coffee). True if it landed.
 func _strike(car: RCCar) -> bool:
-	return car.take_hit(-1.0, true)
+	return car.take_hit(-1.0, true, false, _owner_car if is_instance_valid(_owner_car) else null)
 
 
 func _pop() -> void:

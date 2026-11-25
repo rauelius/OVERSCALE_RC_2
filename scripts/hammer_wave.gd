@@ -286,7 +286,7 @@ func _hit_cars(amp: float) -> void:
 			if was > _front - 1.5 and o != owner_car and not _hit.has(o) and not _bumped.has(o):
 				# The front rolled into it: up the hump, thrown, spun.
 				_hit[o] = true
-				if o.take_hit(-1.0, true):
+				if o.take_hit(-1.0, true, false, owner_car if is_instance_valid(owner_car) else null):
 					o.toss_up(10.0)
 					if is_instance_valid(owner_car):
 						owner_car.scored_hit.emit()

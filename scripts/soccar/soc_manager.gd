@@ -959,18 +959,24 @@ func _goal(team: int, points := 1) -> void:
 	if points > 1:
 		sub = ("%s  ·  +%d" % [sub, points]) if sub != "" else "+%d" % points
 	_msg("3-POINTER!" if points > 1 else "GOAL!", sub, col, 2.6)
-	if scorer and humans.has(scorer):
-		_bark("overtake", scorer)   # (Nov 6: a goal of yours, a taunt)
+	# (Nov 25, Rauel) Relationship lines: a goal is about the other team (a
+	# related driver on it); a related teammate may cheer instead (Q6/Q34:
+	# a coin flip); an opponent's goal line is about the players it beat.
+	var beaten: Array = cars.filter(func(c): return int(teams.get(c, -1)) != team)
+	if scorer and not _autoplay and _team_of_humans(team) and _cheer(scorer, team):
+		pass
+	elif scorer and humans.has(scorer):
+		_bark("overtake", scorer, beaten)   # (Nov 6: a goal of yours, a taunt)
 	elif scorer and not _autoplay and _team_of_humans(team):
 		# (Nov 11, Rauel: teammates were mute) A computer teammate's goal:
 		# they cheer too.
-		DriverVoice.say(scorer.driver_id, "overtake")
+		DriverVoice.say(scorer.driver_id, "overtake", -1, beaten)
 	elif scorer and not _autoplay:
 		# (Nov 21, Rauel) An opponent's goal: their victory line, under the
 		# usual rules (one voice, a line every 3 s at most). Story-mode
 		# opponents who aren't drivers use "wb_<name>" (lines requested:
 		# claude/story-request-wheelball-goal-lines-nov21.md).
-		DriverVoice.say(voice_id(scorer), "win", 0)
+		DriverVoice.say(voice_id(scorer), "win", 0, humans.filter(func(h): return int(teams.get(h, -1)) != team))
 	# (Nov 1) The scorer celebrating, and your face. (Nov 5) In the story,
 	# the other team's goal: all three of them in one picture, once it's in.
 	var team_pic := SocStory.team_art(SocStory.current()) if SocStory.active and not practice and human and team != int(teams.get(human, 0)) else ""
@@ -1519,10 +1525,24 @@ static func voice_id(c: RCCar) -> String:
 
 ## (Nov 6) Your driver says a line (DriverVoice; not in the menu's demo).
 ## (Nov 8) `who`: a player's car (default Player 1).
-func _bark(moment: String, who: RCCar = null) -> void:
+## (Nov 25) `about`: who it's about (relationship lines); a win is about
+## anyone related in the match.
+func _bark(moment: String, who: RCCar = null, about: Variant = null) -> void:
 	var c := who if who else human
 	if c and is_instance_valid(c) and not _autoplay and not c.bot:
-		DriverVoice.say(c.driver_id, moment)
+		DriverVoice.say(c.driver_id, moment, -1, cars if moment == "win" and about == null else about)
+
+
+## (Nov 25, Rauel Q6/Q34) A teammate (computer or player) scored: half the
+## time a player on that team whose driver has "cheer" lines for the scorer
+## cheers them instead of the scorer's own line. True if they did.
+func _cheer(scorer: RCCar, team: int) -> bool:
+	var fans := humans.filter(func(h): return h != scorer and is_instance_valid(h) and int(teams.get(h, -1)) == team \
+			and not DriverVoice.related(h.driver_id, "cheer", scorer).is_empty())
+	if fans.is_empty() or randf() >= DriverVoice.ABOUT_CHANCE:
+		return false
+	DriverVoice.say((fans.pick_random() as RCCar).driver_id, "cheer", -1, scorer, 1.0)
+	return true
 
 
 func _play(sound: String, db := 0.0) -> void:

@@ -17,6 +17,18 @@ extends Node
 ## dipping DUCK_DB while a line plays (music stays the priority).
 ## Lines: project docs claude/orc-voice-lines-new-drivers.md and
 ## claude/orc-voice-lines-first-12-refresh.md.
+##
+## (Nov 25, Rauel) Relationship lines: when a line is about another driver
+## the speaker has a relationship with (the `about` argument: who hit you,
+## who you passed / wrecked / scored on, who was in the race you won, the
+## teammate who scored), half the time (a coin flip) the line is one written
+## for that pair: chr_<driver id>_<moment>_to_<other id>_<NN>.ogg (from 01).
+## Which pairs and moments exist is read from the files; only the 21 drivers
+## have them. Moments: hit, attack, overtake, win, and "cheer" (your
+## teammate scored; it has only relationship lines). Same priorities and
+## gaps as the normal lines; the same take never twice in a row per
+## speaker + moment + target. Pairs: claude/story-relationships-table-nov24.md;
+## lines: claude/orc-voice-lines-relationships-nov24.md.
 
 const DIR := "res://assets/sfx/voice/chr/"
 const GAP := 3.0
@@ -24,7 +36,9 @@ const GAP := 3.0
 ## chatter in a fight).
 const ATTACK_GAP := 5.0
 const DUCK_DB := -4.0
-const PRIO := {"select": 2, "win": 2, "lose": 2, "special": 1, "start": 1, "overtake": 0, "hit": 0, "attack": 0}
+const PRIO := {"select": 2, "win": 2, "lose": 2, "special": 1, "start": 1, "overtake": 0, "hit": 0, "attack": 0, "cheer": 0}
+## (Nov 25, Rauel Q4) How often a fitting relationship line is used.
+const ABOUT_CHANCE := 0.5
 
 static var _me: DriverVoice
 static var _files := {}   # "<id>_<moment>" -> Array of paths
@@ -41,8 +55,14 @@ var _ducking := false
 ## `driver_id` says a `moment` line, if they have one and the rules allow.
 ## (`prio` >= 0: that priority instead of the moment's; Nov 21: an
 ## opponent's goal line is "win" said at the lowest priority.)
-static func say(driver_id: String, moment: String, prio := -1) -> void:
-	if driver_id == "" or lines_of(driver_id, moment).is_empty():
+## (Nov 25) `about`: the other driver(s) the line is about: a driver id, a
+## car (its driver_id), or an Array of them; one with lines for this pair is
+## picked at random, and used ABOUT_CHANCE of the time (`chance`).
+static func say(driver_id: String, moment: String, prio := -1, about: Variant = null, chance := ABOUT_CHANCE) -> void:
+	if driver_id == "":
+		return
+	var target := pick_target(driver_id, moment, about, chance)
+	if target == "" and lines_of(driver_id, moment).is_empty():
 		return
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
@@ -51,7 +71,7 @@ static func say(driver_id: String, moment: String, prio := -1) -> void:
 		_me = DriverVoice.new()
 		_me.name = "DriverVoice"
 		tree.root.add_child.call_deferred(_me)
-	_me._say.call_deferred(driver_id, moment, prio)
+	_me._say.call_deferred(driver_id, moment, prio, target)
 
 
 ## (Nov 9) A line is playing (or about to: say() starts it next frame).
@@ -75,6 +95,48 @@ static func lines_of(driver_id: String, moment: String) -> Array:
 	return _files[key]
 
 
+## (Nov 25) Who the line will be about: one of `about` with lines for this
+## pair (random), `chance` of the time; "" = a normal line.
+static func pick_target(driver_id: String, moment: String, about: Variant, chance := ABOUT_CHANCE) -> String:
+	var options := related(driver_id, moment, about)
+	if options.is_empty() or randf() >= chance:
+		return ""
+	return str(options.pick_random())
+
+
+## (Nov 25) `driver_id`'s relationship lines about `other` for a moment.
+static func lines_about(driver_id: String, moment: String, other: String) -> Array:
+	var key := "%s_%s_to_%s" % [driver_id, moment, other]
+	if not _files.has(key):
+		var out := []
+		if other != "" and other != driver_id:
+			for n in range(1, 13):
+				var p := DIR + "chr_%s_%02d.ogg" % [key, n]
+				if not ResourceLoader.exists(p):
+					break
+				out.append(p)
+		_files[key] = out
+	return _files[key]
+
+
+## (Nov 25) The driver ids in `about` (an id, a car, or an Array of them;
+## freed cars and non-drivers skipped) that `driver_id` has `moment` lines for.
+static func related(driver_id: String, moment: String, about: Variant) -> Array:
+	var out := []
+	if about == null:
+		return out
+	var list: Array = about if about is Array else [about]
+	for x in list:
+		var id := ""
+		if x is String or x is StringName:
+			id = str(x)
+		elif typeof(x) == TYPE_OBJECT and is_instance_valid(x):
+			id = str((x as Object).get("driver_id")) if (x as Object).get("driver_id") != null else ""
+		if id != "" and not out.has(id) and not lines_about(driver_id, moment, id).is_empty():
+			out.append(id)
+	return out
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	TourVoice.ensure_buses()
@@ -92,7 +154,7 @@ func _ready() -> void:
 			AudioServer.add_bus_effect(mi, _duck)
 
 
-func _say(driver_id: String, moment: String, prio_in := -1) -> void:
+func _say(driver_id: String, moment: String, prio_in := -1, about := "") -> void:
 	var prio := int(PRIO.get(moment, 0)) if prio_in < 0 else prio_in
 	var now := Time.get_ticks_msec() / 1000.0
 	if _player.playing:
@@ -102,8 +164,10 @@ func _say(driver_id: String, moment: String, prio_in := -1) -> void:
 		return
 	if moment == "attack" and now < _said_at + ATTACK_GAP:
 		return
-	var files := lines_of(driver_id, moment)
-	var key := driver_id + "_" + moment
+	var files := lines_about(driver_id, moment, about) if about != "" else lines_of(driver_id, moment)
+	var key := driver_id + "_" + moment + ("_to_" + about if about != "" else "")
+	if files.is_empty():
+		return
 	var pick := str(files[randi() % files.size()])
 	if files.size() > 1 and pick == str(_last.get(key, "")):
 		pick = str(files[(files.find(pick) + 1) % files.size()])

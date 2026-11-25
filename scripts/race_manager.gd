@@ -1696,7 +1696,9 @@ func _human_finished(h: Dictionary) -> void:
 		# (Nov 6) First: a win line; off the podium: a losing one (the same
 		# split as the victory and defeat screens).
 		if int(h.place) == 1:
-			DriverVoice.say((h.car as RCCar).driver_id, "win")
+			# (Nov 25, Rauel Q3) About a related driver in the field.
+			var field: Array = racers.map(func(r): return r.get("car"))
+			DriverVoice.say((h.car as RCCar).driver_id, "win", -1, field)
 		elif int(h.place) > 3:
 			DriverVoice.say((h.car as RCCar).driver_id, "lose")
 	_play("finish_win" if not _is_race or int(h.place) <= 3 else "finish")
@@ -1918,7 +1920,10 @@ func _update_positions(delta: float) -> void:
 		(h.hud as RaceHUD).set_place(int(h.place), racers.size())
 		# (Nov 6) Passing someone: the driver says so (now and then).
 		if _is_race and state == State.RACING and was > 0 and int(h.place) < was and not h.get("done", false):
-			DriverVoice.say((h.car as RCCar).driver_id, "overtake")
+			# (Nov 25, Rauel Q2) About whoever dropped behind you (a related
+			# one, if you passed several at once).
+			var passed: Array = order.slice(int(h.place), was).map(func(r): return r.get("car"))
+			DriverVoice.say((h.car as RCCar).driver_id, "overtake", -1, passed)
 	place = humans[0].place
 
 	# Ease off AI racers that run away from you (a little). Split screen:

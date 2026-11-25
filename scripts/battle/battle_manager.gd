@@ -900,9 +900,10 @@ func _people() -> Array:
 
 
 ## A player's driver says a line (DriverVoice; not in the menu's demo match).
+## (Nov 25, Rauel Q9) A win is about any related driver in the match.
 func _bark(c: RCCar, moment: String) -> void:
 	if c and not autopilot and not c.bot:
-		DriverVoice.say(c.driver_id, moment)
+		DriverVoice.say(c.driver_id, moment, -1, cars if moment == "win" else null)
 
 
 func _play(sound: String, db := 0.0) -> void:

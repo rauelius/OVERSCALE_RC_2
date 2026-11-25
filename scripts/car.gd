@@ -2574,7 +2574,8 @@ func in_cannon_flight() -> bool:
 ## (track hazards don't).
 ## `force` (Nov 18: Da Bomb, the wrenches): shields, Battery Surge and
 ## Track-Sus don't stop it.
-func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
+## (Nov 25) `by`: the car whose weapon it was, if known (relationship lines).
+func take_hit(seconds := -1.0, by_item := false, force := false, by: RCCar = null) -> bool:
 	if bee != null:
 		return false   # (a Bees Knees bee: untouchable)
 	if net_puppet:
@@ -2614,7 +2615,7 @@ func take_hit(seconds := -1.0, by_item := false, force := false) -> bool:
 	hit_taken.emit()
 	Weapons.play_at(get_parent(), global_position, "spin_out", 0.0)
 	if not bot:
-		DriverVoice.say(driver_id, "hit")   # (Nov 6: the players' drivers)
+		DriverVoice.say(driver_id, "hit", -1, by)   # (Nov 6: the players' drivers; Nov 25: about `by`)
 	return true
 
 
@@ -2717,7 +2718,7 @@ func spring_jump(height := 20.0) -> bool:
 ## (Nov 18) Hit by a Cold Shot: frozen in an ice cube for `seconds`, sliding
 ## on with no control, then it shatters. Drops 3 honeycombs. Stopped like a
 ## dart hit (shield, Surge, Track-Sus). True if it froze us.
-func ice_up(seconds := 1.2) -> bool:
+func ice_up(seconds := 1.2, by: RCCar = null) -> bool:
 	if bee != null:
 		return false   # (a Bees Knees bee: untouchable)
 	if net_puppet or has_meta("finale_boss") or in_cannon_flight() or beam_left > 0.0:
@@ -2744,7 +2745,7 @@ func ice_up(seconds := 1.2) -> bool:
 	hit_taken.emit()
 	Weapons.play_at(get_parent(), global_position, "glass_crack", -2.0)
 	if not bot:
-		DriverVoice.say(driver_id, "hit")
+		DriverVoice.say(driver_id, "hit", -1, by)   # (Nov 25: about `by`)
 	return true
 
 
@@ -3154,7 +3155,7 @@ func _zap_nearby() -> void:
 		if (other.global_position + other.global_basis.y * 0.5).distance_to(me) < model_length * 1.25:
 			_zapped[other] = true
 			Weapons.play_at(get_parent(), other.global_position, "zap", 0.0)
-			if other.take_hit(-1.0, true):
+			if other.take_hit(-1.0, true, false, self):
 				scored_hit.emit()
 
 
@@ -3220,7 +3221,7 @@ func _update_sus(delta: float) -> void:
 		if d < model_length * 1.3 and int(_sus_hits.get(other, 0)) < now:
 			_sus_hits[other] = now + 1500
 			other.velocity += (-flat.normalized() + Vector3.UP * 0.4) * 9.0   # knocked away (one shove, not a push that keeps adding up)
-			if other.take_hit(1.4, true):
+			if other.take_hit(1.4, true, false, self):
 				sus_left += sus_bonus_time
 				scored_hit.emit()
 				Weapons.play_at(get_parent(), other.global_position, "zap", 0.0)

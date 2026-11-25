@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _strike(car: RCCar) -> bool:
-	return car.ice_up(1.2)
+	return car.ice_up(1.2, _owner_car if is_instance_valid(_owner_car) else null)
 
 
 func _pop() -> void:

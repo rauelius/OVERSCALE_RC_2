@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 		var oc := other.global_position + other.global_basis.y * 0.5
 		for m in _models:
 			if m.global_position.distance_to(oc) < BUMP + 0.5:
-				if other.take_hit(-1.0, true) and is_instance_valid(owner_car):
+				if other.take_hit(-1.0, true, false, owner_car if is_instance_valid(owner_car) else null) and is_instance_valid(owner_car):
 					owner_car.scored_hit.emit()
 				_spend(m, true)
 				return

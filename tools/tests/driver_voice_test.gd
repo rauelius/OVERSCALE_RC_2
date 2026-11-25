@@ -36,8 +36,8 @@ func _init() -> void:
 	var bad := []
 	var n := 0
 	for f in DirAccess.get_files_at(dv.DIR):
-		if not f.ends_with(".ogg"):
-			continue
+		if not f.ends_with(".ogg") or f.contains("_to_"):
+			continue   # (Nov 25: relationship lines: relationship_lines_test)
 		n += 1
 		var stem := f.get_basename()
 		var m := RegEx.create_from_string("^chr_(.+)_(%s)_(\\d\\d)$" % "|".join(MOMENTS)).search(stem)
