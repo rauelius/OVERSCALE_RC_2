@@ -16,3 +16,8 @@ Clips: A_TPose, Crouch_Fwd, Crouch_Idle, Dance, Death01, Driving, Fixing_Kneelin
 | File | What | License |
 |---|---|---|
 | `dances_mixamo.res` | The garage dancers' moves (`scripts/tripo_dancer.gd`): 19 Mixamo dances Rauel picked (Assets3 `mixamo-animations/dance-and-music/`, taken from `3d-models/chase/chase_dances.glb`) and Mixamo's `Idle` (from `3d-models/jozi/jozi_animated.glb`). Built by `tools/dance/extract_mixamo_dances.gd`. Replaces the dance-studio sets (`dances_female.res`, `dances_male.res`), which looked too stiff. | Adobe Mixamo: free in Rauel's games, commercial OK; don't share the raw files. |
+
+## Basher Park story clips (Nov 25, 2026)
+| File | What | License |
+|---|---|---|
+| `story/<set>.res` | Clips from Rauel's animation library (`G:\Claude-Code\3D Animations 2026`), one small set per park, only the clips the story uses (lists: `design/story/basher_clips_<set>.tsv`). Built by `tools/story/build_story_clips.gd`; played on the cast's models by `scripts/story/story_actor.gd`. `test.res` holds the 10 test clips. The raw files go in `story_src/` by hand and are never committed. | Same as the garage dances: free in Rauel's games, commercial OK; don't share the raw files. |
