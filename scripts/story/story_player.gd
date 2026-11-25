@@ -212,7 +212,7 @@ static func mode_song(story: Object, items: Array) -> String:
 		return "theme_racing"
 	for it in items:
 		var id := str((it as Dictionary).get("scene", ""))
-		if id.begins_with("bv_"):
+		if id.begins_with("bv"):   # (bv_, bvg_)
 			return "theme_battlesville"
 		if id.begins_with("wb_"):
 			return "theme_wheelball"

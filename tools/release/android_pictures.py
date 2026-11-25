@@ -5,7 +5,7 @@ re-saves the pictures in place, smaller, same names and formats.
 
 - Story and cinematic stills (Racing, BattlesVille, Wheel-Ball, Finale) and
   the credits' pictures: to fit 1280 x 720.
-- The pre-cup vignettes' comic pages (pc_*): 1920 x 1080 (StoryPlayer finds
+- The pre-cup vignettes' comic pages (pc_*, and Nov 24's BattlesVille bvg_*): 1920 x 1080 (StoryPlayer finds
   the panels on any page size).
 - The level-select backgrounds (assets/ui/tracks/bg): 1600 wide (the pan
   still has room).
@@ -29,7 +29,7 @@ SHEETS = ("assets/ui/reactions/", "assets/ui/boost/")
 def target(rel, w, h):
     """The size to save `rel` at, or None to leave it."""
     name = os.path.basename(rel)
-    if rel.startswith("assets/story/") and name.startswith("pc_"):
+    if rel.startswith("assets/story/") and (name.startswith("pc_") or name.startswith("bvg_")):
         box = (1920, 1080)
     elif rel.startswith(STILLS):
         box = (1280, 720)

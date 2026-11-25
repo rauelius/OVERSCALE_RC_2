@@ -135,11 +135,12 @@ static func groups(all := false) -> Array:
 	wb.append({"name": "Ending", "scenes": ["wb_ending"]})
 	_group(out, "Wheel-Ball Story", wb, all)
 	# (Nov 24, Rauel Q24-Q26) The Racing story's pre-cup vignettes: a group
-	# per set, an entry per cup, once seen. St. Germain's set goes in his own
+	# per set, an entry per cup, once seen; then (Nov 24, the BattlesVille
+	# job) the set's BattlesVille vignettes. St. Germain's set goes in his own
 	# group below (a second "St. Germain" group would be confusing).
 	for st in StoryRacing.PRECUP_SETS:
 		if str(st) != "stgermain":
-			_group(out, str(StoryRacing.PRECUP_SET_NAMES[st]), _precup_entries(str(st)), all)
+			_group(out, str(StoryRacing.PRECUP_SET_NAMES[st]), _precup_entries(str(st)) + _bvg_entries(str(st)), all)
 	for d in Roster.ALL:
 		var id := str(d.id)
 		var list: Array = []
@@ -168,6 +169,8 @@ static func groups(all := false) -> Array:
 			list.append_array(_precup_entries("stgermain"))
 		list.append({"name": "Racing: Ending", "scenes": StoryRacing.ending_of(id)})
 		list.append({"name": "BattlesVille: Intro", "scenes": StoryBattle.intro_of(id)})
+		if id == "saint_germain":   # (Nov 24, Rauel Q28: in story order)
+			list.append_array(_bvg_entries("stgermain"))
 		list.append({"name": "BattlesVille: Ending", "scenes": StoryBattle.ending_of(id)})
 		if id == "winona":
 			list.append({"name": "Joining the Race", "scenes": ["winona_join"]})
@@ -181,6 +184,16 @@ static func _precup_entries(st: String) -> Array:
 	var list: Array = []
 	for c in GrandPrix.CUPS.size():
 		list.append({"name": str(GrandPrix.CUPS[c].name), "scenes": ["pc_%s_%d" % [st, c + 1]]})
+	return list
+
+
+## (Nov 24, Rauel Q10/Q11) A set's four BattlesVille group vignettes, after
+## its Racing ones: "BattlesVille: Level 1/3/5/7".
+static func _bvg_entries(st: String) -> Array:
+	var list: Array = []
+	for k in StoryBattle.VIGNETTE_LEVELS.size():
+		var lvl := int(StoryBattle.VIGNETTE_LEVELS[k]) + 1
+		list.append({"name": "BattlesVille: Level %d" % lvl, "scenes": ["bvg_%s_%d" % [st, k + 1]]})
 	return list
 
 
@@ -255,7 +268,7 @@ static func next(_pick := "") -> void:
 static func scene(id: String) -> Dictionary:
 	if id.begins_with("fin_"):
 		return Finale.scene(id)
-	if id.begins_with("bv_"):
+	if id.begins_with("bv"):   # (bv_ and Nov 24's bvg_)
 		return StoryBattle.scene(id)
 	if id.begins_with("wb_"):
 		return SocStory.scene(id)
@@ -267,7 +280,7 @@ static func scene(id: String) -> Dictionary:
 static func still(id: String) -> Texture2D:
 	if id.begins_with("fin_"):
 		return Finale.still(id)
-	if id.begins_with("bv_"):
+	if id.begins_with("bv"):   # (bv_ and Nov 24's bvg_)
 		return StoryBattle.still(id)
 	if id.begins_with("wb_"):
 		return SocStory.still(id)

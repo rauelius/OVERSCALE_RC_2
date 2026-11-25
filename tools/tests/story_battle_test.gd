@@ -136,7 +136,7 @@ func _process(_d: float) -> bool:
 			if _player() and wait > 5:
 				var q: Array = StoryBattle.queue
 				var ids := q.filter(func(x): return x.has("scene")).map(func(x): return str(x.scene))
-				_ok(ids == ["bv_open_01", "bv_open_02", "bv_open_03", "bv_chase_01"] and str(q[-1].card) == "LEVEL 1 OF 8", "the shared opening, Chase's opening, then the Level 1 card (%s)" % [ids])
+				_ok(ids == ["bv_open_01", "bv_open_02", "bv_open_03", "bv_chase_01", "bvg_study_1"] and str(q[-1].card) == "LEVEL 1 OF 8", "the shared opening, Chase's opening, his group's vignette (Nov 24), then the Level 1 card (%s)" % [ids])
 				step = 1
 				wait = 0
 		1:

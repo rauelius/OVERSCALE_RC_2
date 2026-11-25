@@ -72,6 +72,15 @@ func _press() -> void:
 	root.push_input(u)
 
 
+## (Nov 18 step; test fixed Nov 24, Rauel Q30) Story cups and boss races
+## show Difficulty Select first: take the saved difficulty and go on.
+func _difficulty() -> bool:
+	if current_scene and current_scene.name == "DifficultySelect":
+		current_scene.call("_go")
+		return true
+	return false
+
+
 ## Steps through the queue with A until the player leaves (or a choice card).
 func _through(max_frames := 4000) -> bool:
 	var sp := _player()
@@ -97,7 +106,9 @@ func _process(_d: float) -> bool:
 				wait = 0
 		1:
 			if _through():
-				if current_scene and current_scene.name != "StoryPlayer":
+				if _difficulty():
+					pass
+				elif current_scene and current_scene.name != "StoryPlayer":
 					_ok(GrandPrix.active and GrandPrix.cup == 0 and RaceSetup.mode == "grand_prix", "A through it all: the Initiate Cup's first race (%s)" % current_scene.name)
 					step = 2
 					wait = 0
@@ -121,7 +132,9 @@ func _process(_d: float) -> bool:
 				wait = 0
 		5:
 			if _through():
-				if current_scene and current_scene.name != "StoryPlayer" and wait > 20:
+				if _difficulty():
+					wait = 0
+				elif current_scene and current_scene.name != "StoryPlayer" and wait > 20:
 					var rm := get_first_node_in_group("race_manager")
 					var bots := 0
 					var sam := false

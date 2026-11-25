@@ -167,6 +167,10 @@ static func _start_run(fresh: bool) -> void:
 	if n >= CTTour.LEVELS.size():
 		_queue_epilogue()
 	else:
+		# (Nov 24, Rauel Q5/Q6) The group vignette before Levels 1, 3, 5 and 7:
+		# after the intro at Level 1 (every time until it's beaten); CONTINUE
+		# at Level 3/5/7 plays it again (no interlude replay).
+		queue.append_array(_vignette_items(n))
 		queue.append(_level_card(n))
 		then = "level"
 	_show()
@@ -238,12 +242,13 @@ static func carry_on() -> void:
 		return
 	if n < CTTour.LEVELS.size():
 		var between := interlude_of(n)
-		if between.is_empty():
+		if between.is_empty() and _vignette_items(n).is_empty():
 			start_level()
 			return
 		queue = []
 		for s in between:
 			queue.append({"scene": s, "part": "interlude"})
+		queue.append_array(_vignette_items(n))   # (Nov 24: after the interlude)
 		queue.append(_level_card(n))
 		then = "level"
 		_show()
@@ -251,6 +256,33 @@ static func carry_on() -> void:
 	queue = []
 	_queue_epilogue()
 	_show()
+
+
+## (Nov 24, Rauel) The group vignettes: one comic page before Levels 1, 3, 5
+## and 7 (level index 0, 2, 4, 6), picked by the driver's group, the same
+## groups as Racing's pre-cup vignettes (StoryRacing.PRECUP_SETS):
+## bvg_<set>_<1..4>. Story Mode only; a retry after a loss doesn't play it
+## (TourDirector restarts the level itself). claude/game-handoff-bv-group-vignettes-nov24.md
+const VIGNETTE_LEVELS := [0, 2, 4, 6]
+
+
+## The driver's vignette before level index `n`, "" if none (not a vignette
+## level, or not in this build: the Demo has only _1 and _2 of four groups).
+static func group_vignette(id: String, n: int) -> String:
+	var k := VIGNETTE_LEVELS.find(n)
+	var st := StoryRacing.precup_set(id)
+	if k < 0 or st == "":
+		return ""
+	var v := "bvg_%s_%d" % [st, k + 1]
+	if (scene(v).get("lines", []) as Array).is_empty() or not ResourceLoader.exists(STILLS % v):
+		return ""
+	return v
+
+
+## The queue items for level `n`'s vignette (its own part, so B skips just it).
+static func _vignette_items(n: int) -> Array:
+	var v := group_vignette(driver, n)
+	return [{"scene": v, "part": "vignette"}] if v != "" else []
 
 
 ## (Nov 9) The Demo's levels: its story stops after them.

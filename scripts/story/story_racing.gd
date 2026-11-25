@@ -489,7 +489,7 @@ static func vignette(id: String, c: int) -> String:
 
 
 static func is_comic(id: String) -> bool:
-	return id.begins_with("pc_")
+	return id.begins_with("pc_") or id.begins_with("bvg_")   # (Nov 24: BattlesVille's too)
 
 
 ## The items before cup `c`'s card: its START vignette, if it has one.
