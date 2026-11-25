@@ -57,6 +57,10 @@ static func go_main(tree: SceneTree) -> void:
 
 func _ready() -> void:
 	Finale.active = false   # (Nov 10: back from the Finale race)
+	if Tutorial.active():
+		Tutorial.mode = ""   # (Nov 25: left a tutorial some other way)
+		Tutorial.hold_start = false
+		DriverVoice.muted = false
 	# (Nov 19) Gold at Meriden Skatepark / beating the Vice Dean's score at
 	# Cheshire before this update: they join now.
 	preload("res://scripts/stunt/basher_career.gd").unlock_from_old_saves()
@@ -480,6 +484,13 @@ func _sub(which: String, main_index: int) -> void:
 			_add("Drivers", func():
 				GarageScreen.back_to_list = true
 				get_tree().change_scene_to_file("res://scenes/drivers.tscn"), _col)
+	# (Nov 25, Rauel) Amelia & Jozi's tutorial: last in the mode's list (Q1),
+	# with a checkmark once done; the first visit offers it once (Q36).
+	var tut := {"racing": "racing", "battle": "battle", "basher": "basher", "soccar": "wheelball"}.get(which, "") as String
+	if tut != "":
+		_add(Tutorial.button_text(tut), func(): Tutorial.start(get_tree(), tut), _col)
+		if not Tutorial.offered(tut):
+			Tutorial.offer.call_deferred(self, tut)
 	_add("Back", _main, _col)
 	var first := 0
 	if focus_label != "":

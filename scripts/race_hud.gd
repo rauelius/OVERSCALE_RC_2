@@ -313,6 +313,8 @@ func _ready() -> void:
 	var ptitle := _label(pbox, "PAUSED", 48)
 	ptitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(pbox, "Resume", func(): _set_paused(false))
+	if Tutorial.active():
+		_button(pbox, "Skip tutorial", func(): Tutorial.leave(get_tree(), false))   # (Nov 25: no checkmark)
 	_button(pbox, "Reset to checkpoint", func():
 		_set_paused(false)
 		reset_pressed.emit())

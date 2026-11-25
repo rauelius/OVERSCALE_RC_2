@@ -23,6 +23,7 @@ const FILES := [
 	"cinematics.cfg", "story_racing.json", "story_battle.json", "story_wheelball.json",
 	"ct_tour.json", "battlesville.json", "wheelball.json", "basher_park.json",
 	"basher_park_counts.json", "basher_career.json",
+	"tutorials.cfg",   # (Nov 25: the tutorials' checkmarks)
 ]
 const FOLDERS := ["rhythm_recordings"]
 ## Files shared with the computer's settings: these sections are the save's.
@@ -275,6 +276,7 @@ static func reset_memory() -> void:
 	CTTour._data = {}
 	CTTour._loaded = false
 	BasherCareer.reload_save()
+	Tutorial.reload_save()
 	Garage.selected = -1
 	Garage.paint = Color(0, 0, 0, 0)
 	Roster.DRIVERS = Roster._available()

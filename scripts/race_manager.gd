@@ -129,6 +129,7 @@ var _split: SplitScreen
 func _ready() -> void:
 	ItemOdds.reset()   # (Nov 18: the item limits' clocks)
 	add_to_group("race_manager")
+	Tutorial.attach(self)   # (Nov 25: Amelia & Jozi's tutorial, when it's on)
 	print("Overscale RC: %s, %s" % [track_name, RaceSetup.mode])
 	var music := get_node_or_null("/root/Music")
 	if music:
@@ -1063,6 +1064,9 @@ func _start_intro() -> void:
 
 
 func _after_intro() -> void:
+	# (Nov 25) A tutorial's intro lines first: the countdown waits.
+	while Tutorial.hold_start and is_inside_tree():
+		await get_tree().process_frame
 	if _split:
 		_split.set_rendering(true)
 	if _gp() and not StoryRacing.boss_race:

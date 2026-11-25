@@ -40,6 +40,8 @@ func _build(restart_text: String, select_text: String, select_scene: String, ext
 	var t := PRUI.label(_col, "PAUSED", 60, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	t.custom_minimum_size = Vector2(400, 70)
 	var resume := _add("Resume", close)
+	if Tutorial.active():
+		_add("Skip tutorial", func(): Tutorial.leave(get_tree(), false))   # (Nov 25: no checkmark)
 	for e: Array in extras:
 		var act: Callable = e[1]
 		_add(str(e[0]), func():

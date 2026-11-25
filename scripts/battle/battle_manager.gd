@@ -48,6 +48,7 @@ var _tags := {}
 
 func _ready() -> void:
 	add_to_group("battle_manager")
+	Tutorial.attach(self)   # (Nov 25: Amelia & Jozi's tutorial, when it's on)
 	SpecialModels.warm()   # (Nov 16) no stall on the first missile or special
 	if not NetBattle.online():
 		hazards_hold = false
@@ -93,6 +94,8 @@ func _spawn() -> void:
 		tour.mgr = self
 		add_child(tour)
 		count = 1 + int(CTTour.info().start)
+	if Tutorial.active():
+		count = 1   # (Nov 25: just you; the steps bring their dummies)
 	for i in count:
 		var xf: Transform3D = spawns[i].global_transform if i < spawns.size() else (tour.spawn_spot(i) if tour else Transform3D.IDENTITY)
 		var is_human := i < people
@@ -303,6 +306,8 @@ func net_car_left(c: RCCar) -> void:
 func _check_over() -> void:
 	if net and not _N().is_host():
 		return
+	if Tutorial.active():
+		return   # (Nov 25: the tutorial ends with its goodbye, not a winner)
 	var left := _in_round()
 	var teams_left := {}
 	for a in left:

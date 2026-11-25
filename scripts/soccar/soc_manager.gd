@@ -106,6 +106,7 @@ var goals_log: Array = []
 
 func _ready() -> void:
 	add_to_group("soc_manager")
+	Tutorial.attach(self)   # (Nov 25: Amelia & Jozi's tutorial, when it's on)
 	fumble_rng.randomize()
 	time_left = match_seconds
 	_setup.call_deferred()

@@ -58,8 +58,12 @@ var _ducking := false
 ## (Nov 25) `about`: the other driver(s) the line is about: a driver id, a
 ## car (its driver_id), or an Array of them; one with lines for this pair is
 ## picked at random, and used ABOUT_CHANCE of the time (`chance`).
+## (Nov 25) Quiet while Amelia & Jozi's tutorial talks (Q24).
+static var muted := false
+
+
 static func say(driver_id: String, moment: String, prio := -1, about: Variant = null, chance := ABOUT_CHANCE) -> void:
-	if driver_id == "":
+	if driver_id == "" or muted:
 		return
 	var target := pick_target(driver_id, moment, about, chance)
 	if target == "" and lines_of(driver_id, moment).is_empty():

@@ -150,6 +150,7 @@ static func for_car(tree: SceneTree, c: Node) -> Node:
 
 func _ready() -> void:
 	add_to_group("stunt_manager")
+	Tutorial.attach(self)   # (Nov 25: Amelia & Jozi's tutorial, when it's on)
 	# (Oct 31, Rauel: text seen backwards through the Clemens house's porch.)
 	# The parks' signs read from the front only; the builders do this too now.
 	for l in get_parent().find_children("*", "Label3D", true, false):
