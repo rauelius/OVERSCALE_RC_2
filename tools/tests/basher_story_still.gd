@@ -8,6 +8,9 @@ extends SceneTree
 ## --far the car starts 120 m off, facing away (the NEXT line, arrow, beam).
 ## --pause: the pause menu with its help (after the mission's lines).
 ## --spark: Spark Powers on, once the mission is running.
+## (Nov 26) --who=ID: drive up to that cast member (a cameo, a bonus giver);
+## --from=X,Y,Z: the car's start relative to them; --ms=N: the shot N ms
+## into the talking (default 1500).
 var args := OS.get_cmdline_user_args()
 var t := 0
 var park: BasherStoryPark
@@ -46,11 +49,17 @@ func _process(_d: float) -> bool:
 		return false
 	if shot_at < 0:
 		var m := park._next_mission()
-		var a: StoryActor = park.actors.get(str((m.cast[0] as Array)[0]))
+		var a: Node3D = park.actors.get(str((m.cast[0] as Array)[0]))
+		var who := _arg("--who")
+		if who != "":
+			a = park.actors.get(who)
 		var c := park.car()
 		var from := Vector3(9, 0.6, 3) if not args.has("--free") else Vector3(-18, 0.8, 4)
 		if args.has("--far"):
 			from = Vector3(-120, 0.8, 30)
+		if _arg("--from") != "":
+			var v := _arg("--from").split(",")
+			from = Vector3(float(v[0]), float(v[1]), float(v[2]))
 		c.global_position = a.global_position + from
 		c.look_at(a.global_position + Vector3(0, 0.6, 0), Vector3.UP)
 		if args.has("--away"):
@@ -63,7 +72,8 @@ func _process(_d: float) -> bool:
 	# The shot: 1.5 s into the talking (or 1 s after arriving with --free).
 	if not args.has("--free") and park.state == "talk" and talk_ms < 0:
 		talk_ms = Time.get_ticks_msec()
-	var ready := (talk_ms > 0 and Time.get_ticks_msec() - talk_ms > 1500) if not args.has("--free") else (shot_at > 0 and t >= shot_at)
+	var ms := int(_arg("--ms")) if _arg("--ms") != "" else 1500
+	var ready := (talk_ms > 0 and Time.get_ticks_msec() - talk_ms > ms) if not args.has("--free") else (shot_at > 0 and t >= shot_at)
 	if (args.has("--pause") or args.has("--spark")) and not args.has("--free"):
 		# Wait for the mission to run (the lines skipped), then pause / spark.
 		if park.state == "talk":
@@ -87,3 +97,10 @@ func _process(_d: float) -> bool:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(BasherStory.save_path))
 		return true
 	return false
+
+
+func _arg(k: String) -> String:
+	for x in args:
+		if str(x).begins_with(k + "="):
+			return str(x).get_slice("=", 1)
+	return ""

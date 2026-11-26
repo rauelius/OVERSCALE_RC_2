@@ -12,4 +12,11 @@ Threatening (Being Threatening While Standing)	Threatening_Being_Threatening_Whi
 Charge (Pointing Onward Charge)	Charge_Pointing_Onward_Charge	stand	0
 Defeat (Covering Face In Shame After Defeat)	Defeat_Covering_Face_In_Shame_After_Defeat	stand	0
 Quick Formal Bow	Quick_Formal_Bow	stand	0
-Acknowledging (Acknowledging Gesture)	Acknowledging_Acknowledging_Gesture	stand	0
+Victory (Celebrating After A Win)	Victory_Celebrating_After_A_Win	stand	0
+Neutral Idle	Neutral_Idle	stand	1
+Male Standing Pose (Arms Behind Back)	Male_Standing_Pose_Arms_Behind_Back	stand	0
+Look Around (Look Around Nervously)	Look_Around_Look_Around_Nervously	stand	1
+Terrified (Being Terrified While Standing)	Terrified_Being_Terrified_While_Standing	stand	0
+Telling A Secret	Telling_A_Secret	stand	0
+Male Standing Pose (Left Hand On Hip)	Male_Standing_Pose_Left_Hand_On_Hip	stand	0
+Male Dynamic Pose (Floating, Left Leg Bent, Hands Spread)	Male_Dynamic_Pose_Floating_Left_Leg_Bent_Hands_Spread	stand	0

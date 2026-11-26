@@ -17,4 +17,7 @@ Arm Gesture (Gesturing With Arm To The Side)	Arm_Gesture_Gesturing_With_Arm_To_T
 Pointing (Pointing With Arm Bent)	Pointing_Pointing_With_Arm_Bent	stand	0
 Nervously Look Around (Nervously Looking Around Left To Right -  Loop)	Nervously_Look_Around_Nervously_Looking_Around_Left_To_Right_Loop	stand	1
 Bashful (Being Bashful While Standing)	Bashful_Being_Bashful_While_Standing	stand	0
+Hiding (Crouched Hiding To Ducking)	Hiding_Crouched_Hiding_To_Ducking	stand	0
+Crouch Idle	Crouch_Idle	stand	1
+Standing Thumbs Up (Giving Thumbs Up While Standing)	Standing_Thumbs_Up_Giving_Thumbs_Up_While_Standing	stand	0
 Victory Idle (Big Vegas Victory Idle)	Victory_Idle_Big_Vegas_Victory_Idle	stand	1

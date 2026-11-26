@@ -14,6 +14,13 @@ extends Node
 ## its giver isn't busy with the current one.
 ## Free roam: no run clock (only during a score attempt), nothing goes into
 ## Free Play's or Career's saves (StuntManager's STORY mode).
+## (Nov 26, the new faces) Six bonuses have new givers who aren't busy with
+## the main missions (so they open on the first run), under a blue beam;
+## they say a miss line when you bail near the gap and stay, once it's done,
+## for one "done" line a visit. Every park has a chatter cameo (5 lines, no
+## marker, saved as heard). Givers and cameos have their RC cars parked by
+## them; Snakes' mop, Vincenzo's phone and Tyrone's flyers are simple shapes
+## in the hand.
 
 ## Each park: its clip set, its missions in order, the optional and the
 ## ending. A cast entry: [driver id, spot (ground found below it)]. Clips by
@@ -38,9 +45,12 @@ const PARKS := {
 			{"id": "m4", "goal": {"letters": true}, "cast": [["thenny", Vector3(-14, 0, 40)]],
 				"before": {"thenny": ["Talking (General Conversation)", "Pointing (Pointing With Arm Bent)"]}},
 		],
-		"opt": {"opens_after": "m3", "goal": {"gap": "Jet Fuel Jump"}, "cast": [["thenny", Vector3(104, 0, -20)]],
-			"before": {"thenny": ["Pointing (Pointing With Arm Bent)"]},
-			"after": {"thenny": ["Hip Hop Dancing (Female Hip Hop 'Raise The Roof' Dancing)"]}},
+		"opt": {"opens_after": "m3", "goal": {"gap": "Jet Fuel Jump"}, "cast": [["noah", Vector3(104, 0, -20)]], "cars": true,
+			"before": {"noah": ["Excited (Super Excited)", "Pointing (Pointing With Arm Bent)", "Being Cocky (Cocky Lean Back)"]},
+			"after": {"noah": ["Cheering (Male Cheering With Two Fists Pump)", "Taunt (Flexing Muscles)"]},
+			"miss": ["Disappointed (Disappointed \"Awe-Shucks\")", "Standing Thumbs Up (Giving Thumbs Up While Standing)"], "done": {"noah": ["Waving (Waving With Both Hands)"]}},
+		"cameo": {"cast": [["snakes", Vector3(-60, 0, -20)]], "face": Vector3(-60, 0, -8), "props": {"snakes": "mop"},
+			"clips": {"snakes": ["Digging (Digging Hole With Shovel)", "Shrugging (Shoulder Shrug)", "Pointing Forward (Looking Down Then Pointing Forward)", "Telling A Secret", "Digging (Digging Hole With Shovel)"]}},
 		"end": {"cast": [["thenny", Vector3(-14, 0, 40)]],
 			"clips": {"thenny": ["Cheering (Male Cheering With Two Fists Pump)", "Talking (General Conversation)", "Hip Hop Dancing (Female Hip Hop 'Raise The Roof' Dancing)"]}},
 	},
@@ -63,6 +73,8 @@ const PARKS := {
 		"opt": {"opens_after": "m3", "goal": {"gap": "Field Goal"}, "cast": [["thenny", Vector3(36, 0, 134)]],
 			"before": {"thenny": ["Pointing Forward (Looking Down Then Pointing Forward)"]},
 			"after": {"thenny": ["Cheering (Male Cheering With Two Fists Pump)", "Silly Dancing (Silly Dancing The Cabbage Patch)"]}},
+		"cameo": {"cast": [["tyrone", Vector3(151, 0, -16)]], "face": Vector3(160, 0, -16), "props": {"tyrone": "flyers@high_school_cameo_05"},
+			"clips": {"tyrone": ["Waving (Waving With Both Hands)", "Hiding (Crouched Hiding To Ducking)", "Talking (General Conversation)", "Being Cocky (Cocky Lean Back)", "Happy (Standing Happily)"]}},
 		"end": {"cast": [["vice_dean", Vector3(-43, 6, -108)], ["thenny", Vector3(-35, 6, -108)]],
 			"clips": {"vice_dean": ["Acknowledging (Acknowledging Gesture)", "Annoyed Head Shake (Shaking Head No Annoyed)", "Thinking (Thinking While Standing)"],
 				"thenny": ["Catwalk Sequence 01 (Male Sequence - Turn Left, Turn Right)"]}},
@@ -85,6 +97,8 @@ const PARKS := {
 		"opt": {"opens_after": "m1", "goal": {"gap": "Pretzel Stand Drop"}, "cast": [["chase", Vector3(-28, 14.6, -35)], ["amelia", Vector3(-23, 14.6, -35)]],
 			"before": {"amelia": ["Happy (Standing Happily)"], "chase": ["Nervously Look Around (Nervously Looking Around Left To Right -  Loop)"]},
 			"after": {"chase": ["Bashful (Being Bashful While Standing)"], "amelia": ["Laughing (Laughing Standing)"]}},
+		"cameo": {"cast": [["noah", Vector3(-17.6, 14.6, -41.5)]], "face": Vector3(-28, 14, -35),
+			"clips": {"noah": ["Hiding (Crouched Hiding To Ducking)", "Crouch Idle", "Crouch Idle", "Nervously Look Around (Nervously Looking Around Left To Right -  Loop)", "Standing Thumbs Up (Giving Thumbs Up While Standing)"]}},
 		"end": {"cast": [["vincenzo", Vector3(20, 0.6, -2)], ["samantha", Vector3(25, 0.6, 2)]],
 			"clips": {"vincenzo": ["Victory Idle (Big Vegas Victory Idle)"], "samantha": ["Laughing (Laughing Standing)"]}},
 	},
@@ -106,9 +120,12 @@ const PARKS := {
 				"after": {"thenny": ["Defeat (Covering Face In Shame After Defeat)", "Standing Thumbs Up (Giving Thumbs Up While Standing)"]},
 				"lost": {"thenny": ["Victory (Celebrating After A Win)"]}},
 		],
-		"opt": {"opens_after": "m1", "goal": {"gap": "Office Hours"}, "cast": [["thenny", Vector3(-26, 0, -46)]],
-			"before": {"thenny": ["Pointing Gesture (Big Vegas Pointing Gesture)"]},
-			"after": {"thenny": ["Silly Dancing (Silly Dancing The Twist)"]}},
+		"opt": {"opens_after": "m1", "goal": {"gap": "Office Hours"}, "cast": [["shen", Vector3(-26, 0, -46)], ["eliza", Vector3(-22, 0, -46)]], "cars": true,
+			"before": {"shen": ["Being Cocky (Cocky Lean Back)", "Pointing (Pointing With Arm Bent)"], "eliza": ["Annoyed Head Shake (Shaking Head No Annoyed)", "Female Standing Pose (Hands On Hips Looking Over Shoulder)"]},
+			"after": {"shen": ["Clapping (Clap While Standing)", "Thinking (Thinking While Standing)"], "eliza": ["Happy (Standing Happily)", "Look Away Gesture (Sarcastically Looking Away)"]},
+			"miss": ["Laughing (Laughing Standing)", "Dismissing Gesture (Dismissing With Hand Forward)"], "done": {"shen": ["Dismissing Gesture (Dismissing With Hand Forward)"]}},
+		"cameo": {"cast": [["vincenzo", Vector3(-33, 0, 36)]], "face": Vector3(-18, 0, 36), "props": {"vincenzo": "phone"},
+			"clips": {"vincenzo": ["Texting (Standing Texting On Phone)", "Being Cocky (Cocky Lean Back)", "Look Around (Look Around Nervously)", "Shrugging (Shoulder Shrug)", "Pointing (Pointing With Arm Bent)"]}},
 		"end": {"cast": [["thenny", Vector3(73, 4.5, -74)]],
 			"clips": {"thenny": ["Shrugging (Shoulder Shrug)", "Pointing (Pointing Behind With Thumb)"]}},
 	},
@@ -127,7 +144,12 @@ const PARKS := {
 			{"id": "m4", "goal": {"letters": true}, "cast": [["mr_e", Vector3(-92, 0, 28)], ["rob_e", Vector3(-88, 0, 30)]],
 				"before": {"mr_e": ["Talking (General Conversation)"]}},
 		],
-		"opt": {"opens_after": "m1", "goal": {"gap": "Seafood Alley Gap"}, "cast": [["rob_e", Vector3(70, 0, 66)]], "before": {}, "after": {}},
+		"opt": {"opens_after": "m1", "goal": {"gap": "Seafood Alley Gap"}, "cast": [["wilson", Vector3(70, 0, 66)]], "cars": true,
+			"before": {"wilson": ["Standing Greeting (Greeting While Standing)", "Shrugging (Shoulder Shrug)", "Pointing Forward (Looking Down Then Pointing Forward)"]},
+			"after": {"wilson": ["Thoughtful Head Nod (Thoughtfully Nodding Head Yes)", "Telling A Secret"]},
+			"miss": ["Thinking (Thinking While Standing)", "Shrugging (Shoulder Shrug)"], "done": {"wilson": ["Neutral Idle"]}},
+		"cameo": {"cast": [["casandra", Vector3(-102.6, 0, 17.4)]], "face": Vector3(-100, 0, 24.6),
+			"clips": {"casandra": ["Female Standing Pose (Hands On Hips Looking Over Shoulder)", "Cocky Head Turn (Turning Head To The Side In A Cocky Manner)", "Talking (General Conversation)", "Happy (Standing Happily)", "Dismissing Gesture (Dismissing With Hand Forward)"]}},
 		"end": {"cast": [["mr_e", Vector3(-45, 0, -58)], ["rob_e", Vector3(-41, 0, -61)]],
 			"clips": {"mr_e": ["Shrugging (Shoulder Shrug)", "Waving"]}},
 	},
@@ -149,6 +171,8 @@ const PARKS := {
 		"opt": {"opens_after": "m1", "goal": {"gap": "Mirror Lake Dock Gap"}, "cast": [["thenny", Vector3(-30, 0.6, 176)]],
 			"before": {"thenny": ["Angry Point (Quickly Pointing Angrily Forward)", "Male Standing Pose (Left Hand On Hip)"]},
 			"after": {"thenny": ["Male Dynamic Pose (Floating, Left Leg Bent, Hands Spread)"]}},
+		"cameo": {"cast": [["amelia", Vector3(-59.9, 5, 106.3)]], "face": Vector3(-62, 5, 91),
+			"clips": {"amelia": ["Joyful Jump (Ecstatic Jumping With Both Legs And Arms)", "Laughing (Laughing Standing)", "Telling A Secret", "Look Around (Look Around Nervously)", "Waving (Waving With Both Hands)"]}},
 		"end": {"cast": [["winona", Vector3(-14, 12, -80)], ["tabitha", Vector3(-10, 12, -78)]],
 			"clips": {"winona": ["Waving (Waving With Both Hands)"], "tabitha": ["Thinking (Thinking While Standing)"]}},
 	},
@@ -175,9 +199,12 @@ const PARKS := {
 				"after": {"anthony": ["Cheering (Male Cheering With Two Fists Pump)"], "jozi": ["Bored (Standing Around Bored Idle)"], "grey": ["Thoughtful Head Nod (Thoughtfully Nodding Head Yes)"]},
 				"lost": {"grey": ["Texting (Standing Texting On Phone)"]}},
 		],
-		"opt": {"opens_after": "m2", "goal": {"gap": "Corner Bowl Launch Wall"}, "cast": [["anthony", Vector3(-60, 0, -80)]],
-			"before": {"anthony": ["Pointing (Pointing With Arm Bent)"]},
-			"after": {"anthony": ["Clapping (Clap While Standing)"]}},
+		"opt": {"opens_after": "m2", "goal": {"gap": "Corner Bowl Launch Wall"}, "cast": [["snakes", Vector3(-60, 0, -80)]], "cars": true, "props": {"snakes": "mop"},
+			"before": {"snakes": ["Bored (Standing Around Bored Idle)", "Pointing (Pointing With Arm Bent)", "Telling A Secret"]},
+			"after": {"snakes": ["Laughing (Laughing Standing)", "Being Cocky (Cocky Lean Back)"]},
+			"miss": ["Shrugging (Shoulder Shrug)", "Pointing Forward (Looking Down Then Pointing Forward)"], "done": {"snakes": ["Digging (Digging Hole With Shovel)"]}},
+		"cameo": {"cast": [["samantha", Vector3(23, 1.2, 41)]], "face": Vector3(48, 0, -6),
+			"clips": {"samantha": ["Taunt Gesture (Sporty Granny Taunting Gesture)", "Female Standing Pose (Hands On Hips Looking Over Shoulder)", "Strong Gesture (Sporty Granny Strong Gesture)", "Laughing (Laughing Standing)", "Pointing (Pointing With Arm Bent)"]}},
 		"end": {"cast": [["lucius", Vector3(-96, 7, -40)], ["jozi", Vector3(-92, 7, -40)], ["anthony", Vector3(-88, 7, -40)]],
 			"clips": {"lucius": ["Talking (General Conversation)"], "jozi": ["Being Cocky (Cocky Lean Back)"], "anthony": ["Waving (Waving With Both Hands)"]}},
 	},
@@ -196,9 +223,12 @@ const PARKS := {
 			{"id": "m4", "goal": {"letters": true}, "cast": [["grey", Vector3(24, 0.1, -12)], ["olivia", Vector3(24, 0, -6)]],
 				"before": {"grey": ["Neutral Idle"], "olivia": ["Talking (General Conversation)"]}},
 		],
-		"opt": {"opens_after": "m1", "goal": {"objects": 5}, "cast": [["olivia", Vector3(-28, 0, -64)], ["grey", Vector3(-20, 0, -64)]],
-			"before": {"olivia": ["Standing Using Touchscreen Tablet (Female Using Touchscreen Tablet)"], "grey": ["Look Away Gesture (Sarcastically Looking Away)"]},
-			"after": {"olivia": ["Happy (Standing Happily)"]}},
+		"opt": {"opens_after": "m1", "goal": {"objects": 5}, "cast": [["tyrone", Vector3(-24, 0, -64)]], "cars": true,
+			"before": {"tyrone": ["Excited (Super Excited)", "Hands Forward Gesture (Two Handed Forward Gesture)", "Being Cocky (Cocky Lean Back)"]},
+			"after": {"tyrone": ["Counting (Counting To Five On One Hand)", "Joyful Jump (Ecstatic Jumping With Both Legs And Arms)"]},
+			"miss": ["Reacting (Being Surprised And Looking Right)", "Counting (Counting To Five On One Hand)"], "done": {"tyrone": ["Counting (Counting To Five On One Hand)"]}},
+		"cameo": {"cast": [["rob_e", Vector3(-149, 19, -9)]], "face": Vector3(-130, 19, -9),
+			"clips": {"rob_e": ["car:rock", "car:spin", "car:roll", "car:bounce", "car:turn"]}},
 		"end": {"cast": [["olivia", Vector3(24, 0, -6)], ["grey", Vector3(24, 0.1, -12)]],
 			"clips": {"olivia": ["Talking (Asking A Question With One Hand)"], "grey": ["Texting (Standing Texting On Phone)"]}},
 	},
@@ -221,9 +251,12 @@ const PARKS := {
 				"after": {"vice_dean": ["Defeat (Covering Face In Shame After Defeat)", "Quick Formal Bow"]},
 				"lost": {"vice_dean": ["Victory (Celebrating After A Win)"]}},
 		],
-		"opt": {"opens_after": "m1", "goal": {"gap": "MTMouse Rail"}, "cast": [["vice_dean", Vector3(68, 0, -30)]],
-			"before": {"vice_dean": ["Pointing (Pointing With Arm Bent)"]},
-			"after": {"vice_dean": ["Acknowledging (Acknowledging Gesture)"]}},
+		"opt": {"opens_after": "m1", "goal": {"gap": "MTMouse Rail"}, "cast": [["saint_germain", Vector3(68, 0, -30)]], "cars": true,
+			"before": {"saint_germain": ["Quick Formal Bow", "Arm Gesture (Gesturing With Arm To The Side)", "Thoughtful Head Nod (Thoughtfully Nodding Head Yes)"]},
+			"after": {"saint_germain": ["Clapping (Clap While Standing)", "Arm Gesture (Gesturing With Arm To The Side)"]},
+			"miss": ["Male Standing Pose (Arms Behind Back)", "Thoughtful Head Nod (Thoughtfully Nodding Head Yes)"], "done": {"saint_germain": ["Neutral Idle"]}},
+		"cameo": {"cast": [["thenny", Vector3(19.7, 0, 52.3)]], "face": Vector3(17.8, 0, 56.9),
+			"clips": {"thenny": ["Look Around (Look Around Nervously)", "Terrified (Being Terrified While Standing)", "Telling A Secret", "Male Standing Pose (Left Hand On Hip)", "Male Dynamic Pose (Floating, Left Leg Bent, Hands Spread)"]}},
 	},
 }
 ## (Rauel Q23) Where each giver stands, shortened from the script's tables,
@@ -258,15 +291,25 @@ const WHERE := {
 }
 const NAMES := {"thenny": "T-HENNY", "vice_dean": "THE VICE DEAN", "vincenzo": "VINCENZO", "samantha": "SAMANTHA",
 	"chase": "CHASE", "amelia": "AMELIA", "mr_e": "MR. E", "rob_e": "ROB-E", "winona": "WINONA", "tabitha": "TABITHA",
-	"lucius": "LUCIUS", "jozi": "JOZI", "anthony": "ANTHONY", "grey": "GREY", "olivia": "OLIVIA"}
-const NICE := {"thenny": "T-Henny", "vice_dean": "the Vice Dean", "mr_e": "Mr. E", "rob_e": "Rob-E"}
+	"lucius": "LUCIUS", "jozi": "JOZI", "anthony": "ANTHONY", "grey": "GREY", "olivia": "OLIVIA",
+	"noah": "NOAH", "shen": "SHEN", "eliza": "ELIZA", "wilson": "WILSON", "snakes": "SNAKES", "tyrone": "TYRONE",
+	"saint_germain": "ST. GERMAIN", "casandra": "CASANDRA"}
+const NICE := {"thenny": "T-Henny", "vice_dean": "the Vice Dean", "mr_e": "Mr. E", "rob_e": "Rob-E", "saint_germain": "St. Germain"}
+## (Nov 26, Rauel Q33) The talk box's names that capitalize() gets wrong.
+const SAY_NAME := {"T-HENNY": "T-Henny", "ROB-E": "Rob-E"}
 ## Lines' speaker names -> cast ids.
 const WHO := {"ROB-E": "rob_e", "T-HENNY": "thenny", "VICE DEAN": "vice_dean", "VINCENZO": "vincenzo", "SAMANTHA": "samantha",
 	"CHASE": "chase", "AMELIA": "amelia", "MR. E": "mr_e", "GREY": "grey", "OLIVIA": "olivia", "WINONA": "winona",
-	"TABITHA": "tabitha", "ANTHONY": "anthony", "LUCIUS": "lucius", "JOZI": "jozi"}
+	"TABITHA": "tabitha", "ANTHONY": "anthony", "LUCIUS": "lucius", "JOZI": "jozi",
+	"NOAH": "noah", "SHEN": "shen", "ELIZA": "eliza", "WILSON": "wilson", "SNAKES": "snakes", "TYRONE": "tyrone",
+	"ST. GERMAIN": "saint_germain", "CASANDRA": "casandra"}
 ## Speakers with no reaction art (StoryPlayer's own faces).
 const FACES := {"ROB-E": "res://assets/story/faces/rob_e.jpg"}
 const TALK_RADIUS := 11.0
+## (Nov 26) Bonus miss lines: a bail this near the gap (Rauel Q21), one line
+## per 20 s at most (Q23).
+const MISS_NEAR := 25.0
+const MISS_COOLDOWN := 20.0
 const ATTEMPT := 120.0
 const LINE_GAP := 0.35
 const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
@@ -314,7 +357,15 @@ var _arrow_poly: Polygon2D
 var _arrow_root: Control
 var _away_needed := false  # after a failed attempt: leave the giver first
 var _tried := {}
-var in_comp := false           # score missions already explained (retries skip the lines)
+var in_comp := false
+var _beam2: MeshInstance3D       # (Nov 26, Rauel Q17-19) the blue bonus beam
+var _cars := {}                  # owner id -> their parked RC car (Q12-14)
+var _prop_kind := {}             # id -> "mop" / "phone" / "flyers@<line id>" (Q6-10)
+var _faces_to := {}              # id -> the spot they look at from afar (Q36)
+var _done_said := false          # the bonus giver's "done" line, once a visit (Q25)
+var _bark_t := 0.0               # a miss line showing (no talk, no stop: Q24)
+var _miss_i := 0
+var _miss_cool := 0.0           # score missions already explained (retries skip the lines)
 
 
 func _ready() -> void:
@@ -399,6 +450,21 @@ func _opt_open() -> bool:
 	return true
 
 
+## (Nov 26, Rauel Q26) A done bonus's giver stays, for their "done" line.
+func _opt_stays() -> bool:
+	return bool(BasherStory.park_rec(park).get("opt", false)) and not BasherStory.lines("%s_opt_done" % park).is_empty()
+
+
+## The bonus's givers, for the park list (Rauel Q28): "Noah", "Eliza & Shen".
+static func opt_givers(park_id: String) -> String:
+	var o: Dictionary = PARKS.get(park_id, {}).get("opt", {})
+	var ids: Array = []
+	for c: Array in o.get("cast", []):
+		ids.append(str(c[0]))
+	ids.sort_custom(func(a, b): return a == "eliza" and b == "shen")   # (Eliza & Shen)
+	return " & ".join(ids.map(func(x): return str(NICE.get(x, str(x).capitalize()))))
+
+
 func _cast_ids(m: Dictionary) -> Array:
 	var out: Array = []
 	for c: Array in m.get("cast", []):
@@ -416,15 +482,34 @@ func _refresh() -> void:
 		return
 	for c: Array in nm.cast:
 		want[str(c[0])] = c[1]
-	if _opt_open():
+	if _opt_open() or _opt_stays():
 		for c: Array in (data.opt as Dictionary).cast:
 			want[str(c[0])] = c[1]
+	# (Nov 26, Rauel Q26/Q35) The cameo stands there all the time.
+	var cam: Dictionary = data.get("cameo", {})
+	for c: Array in cam.get("cast", []):
+		if not want.has(str(c[0])):
+			want[str(c[0])] = c[1]
+			_faces_to[str(c[0])] = cam.get("face", Vector3.INF)
+	_prop_kind = {}
+	for g: Dictionary in [data.get("opt", {}), cam]:
+		var pk: Dictionary = g.get("props", {})
+		for id in pk:
+			_prop_kind[str(id)] = str(pk[id])
+	var car_for := {}
+	for g: Dictionary in [data.get("opt", {}) if bool(data.get("opt", {}).get("cars", false)) else {}, cam]:
+		for c: Array in g.get("cast", []):
+			if str(c[0]) != "rob_e":
+				car_for[str(c[0])] = true
 	for id in actors.keys():
 		if not want.has(id):
 			(actors[id] as Node).queue_free()
 			actors.erase(id)
+			_drop_car(str(id))
 	for id in want:
-		_actor_at(str(id), want[id])
+		var a := _actor_at(str(id), want[id])
+		if a and car_for.has(str(id)) and not _cars.has(str(id)):
+			_park_car(str(id), a)
 	state = "idle"
 
 
@@ -439,6 +524,7 @@ func _actor_at(id: String, spot: Vector3) -> Node3D:
 			a.name = "RobE"
 			actors[id] = a
 			a.global_position = _ground(spot)
+			_look_far(id, a)
 			return a
 		a = StoryActor.make(id)
 		if a == null:
@@ -446,6 +532,8 @@ func _actor_at(id: String, spot: Vector3) -> Node3D:
 		sm.get_parent().add_child(a)
 		(a as StoryActor).use(str(data.clips))
 		actors[id] = a
+		if _prop_kind.has(id):
+			_hold_prop(a as StoryActor, str(_prop_kind[id]))
 		# (Rauel Q36) Solid: the car bumps off them.
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
@@ -456,8 +544,22 @@ func _actor_at(id: String, spot: Vector3) -> Node3D:
 		cs.position.y = 1.8
 		body.add_child(cs)
 		a.add_child(body)
+		a.global_position = _ground(spot)
+		_look_far(id, a)
+		return a
 	a.global_position = _ground(spot)
 	return a
+
+
+## (Rauel Q36) A cameo looks at their landmark's action until you're close.
+func _look_far(id: String, a: Node3D) -> void:
+	var f: Vector3 = _faces_to.get(id, Vector3.INF)
+	if f == Vector3.INF:
+		return
+	var to := f - a.global_position
+	to.y = 0.0
+	if to.length() > 0.1:
+		a.rotation.y = atan2(to.x, to.z)
 
 
 ## The ground under (or just over) `p`: dropped from a little above it.
@@ -492,7 +594,13 @@ func _physics_process(delta: float) -> void:
 	if state == "active" and mission.get("goal", {}).has("letters"):
 		if (sm.get("letters") as Array).size() >= 5:
 			_complete()
+	_miss_cool = maxf(_miss_cool - delta, 0.0)
+	if _bark_t > 0.0:
+		_bark_t -= delta
+		if _bark_t <= 0.0 and state != "talk":
+			_box.visible = false
 	if state == "talk":
+		_bark_t = 0.0
 		car().freeze()
 		car().controls_enabled = false
 		_tick_lines(delta)
@@ -512,6 +620,16 @@ func _face_car(delta: float) -> void:
 			continue
 		var want := atan2(to.x, to.z)
 		a.rotation.y = lerp_angle(a.rotation.y, want, minf(1.0, delta * 2.5))
+	# (Rauel Q14) Their cars turn their noses to you too.
+	for id in _cars:
+		var c: Node3D = _cars[id]
+		if not is_instance_valid(c):
+			continue
+		var to := cp - c.global_position
+		to.y = 0.0
+		if to.length() < 0.5 or to.length() > 60.0:
+			continue
+		c.rotation.y = lerp_angle(c.rotation.y, atan2(to.x, to.z), minf(1.0, delta * 2.5))
 
 
 ## Driving up to the next giver (or the optional's) starts their lines.
@@ -525,10 +643,18 @@ func _check_approach() -> void:
 			return
 		_away_needed = false
 	var nm := _next_mission()
+	var cam: Dictionary = data.get("cameo", {})
+	# (Rauel Q2) Givers first; then the bonus; then the cameo; then a done
+	# bonus giver's line.
 	if not nm.is_empty() and _near(nm, cp):
 		_start(nm, str(nm.id))
 	elif _opt_open() and _near(data.opt, cp):
 		_start(data.opt, "opt")
+	elif not cam.is_empty() and not BasherStory.cameo_heard(park) and _near(cam, cp):
+		_talk("%s_cameo" % park, cam.get("clips", {}), _cast_ids(cam), func(): BasherStory.set_cameo(park))
+	elif _opt_stays() and not _done_said and _near(data.opt, cp):
+		_done_said = true
+		_talk("%s_opt_done" % park, data.opt.get("done", {}), _cast_ids(data.opt), Callable())
 
 
 func _near(m: Dictionary, cp: Vector3) -> bool:
@@ -603,6 +729,38 @@ func _hook() -> void:
 	for g in get_tree().get_nodes_in_group("stunt_gaps"):
 		if sm.get_parent().is_ancestor_of(g):
 			g.connect("gap_made", _on_gap)
+	if car() and not car().bailed.is_connected(_on_bail):
+		car().bailed.connect(_on_bail)
+
+
+## (Nov 26, Rauel Q21-24) A bail during a taken bonus, near its gap (any
+## bail for the police cars): the giver's miss line, in turn, no stop.
+func _on_bail() -> void:
+	if state != "active" or mission_id != "opt" or _miss_cool > 0.0:
+		return
+	var ls := BasherStory.lines("%s_opt_miss" % park)
+	if ls.is_empty():
+		return
+	if mission.get("goal", {}).has("gap"):
+		var cp := car().global_position
+		var near := false
+		for gp in mission_gaps():
+			for w in ["takeoff", "landing"]:
+				if BasherHelp.zone_center(gp, w).distance_to(cp) <= MISS_NEAR:
+					near = true
+		if not near:
+			return
+	var i := _miss_i % ls.size()
+	_miss_i += 1
+	_miss_cool = MISS_COOLDOWN
+	var l: Array = ls[i]
+	var clips: Array = mission.get("miss", [])
+	var id := str(WHO.get(str(l[0]), ""))
+	var a = actors.get(id)
+	if i < clips.size() and a is StoryActor:
+		(a as StoryActor).play(str(clips[i]))
+	_show_line(l)
+	_bark_t = _line_len + 0.4
 
 
 func _on_gap(by: Node, gap: Node) -> void:
@@ -652,6 +810,7 @@ func _play_ending() -> void:
 		return
 	for id in actors.keys():
 		(actors[id] as Node).queue_free()
+		_drop_car(str(id))
 	actors.clear()
 	for c: Array in e.get("cast", []):
 		_actor_at(str(c[0]), c[1])
@@ -703,7 +862,9 @@ func _next_clip(id: String) -> void:
 	if a is StoryActor and not list.is_empty():
 		(a as StoryActor).play(str(list.pop_front()))
 	elif a is Node3D and id == "rob_e":
-		_rock(a as Node3D)   # (Rob-E revs and rocks on his wheels)
+		# (Rob-E revs and rocks on his wheels; Nov 26, Rauel Q11: the cameo's
+		# own moves, one a line.)
+		_car_move(a as Node3D, str(list.pop_front()) if not list.is_empty() else "car:rock")
 
 
 func _tick_lines(delta: float) -> void:
@@ -734,6 +895,26 @@ func _tick_lines(delta: float) -> void:
 func _say(l: Array) -> void:
 	_line = l
 	_line_t = 0.0
+	_show_line(l)
+	var who := str(l[0])
+	# The speaker's next clip (their first already started).
+	var id := str(WHO.get(who, ""))
+	if id != "" and (_spoken.has(id) or id == "rob_e"):
+		_next_clip(id)
+	_spoken[id] = true
+	# (Rauel Q10) Tyrone's flyers show on "take a flyer".
+	for pid in _prop_kind:
+		var k := str(_prop_kind[pid])
+		if k.begins_with("flyers@") and k.trim_prefix("flyers@") == str(l[3]).get_file():
+			var a = actors.get(str(pid))
+			if a:
+				var p := (a as Node).find_child("StoryProp", true, false) as Node3D
+				if p:
+					p.visible = true
+
+
+## A line in the box with its face and voice (talks and miss lines).
+func _show_line(l: Array) -> void:
 	lines_played.append(str(l[3]))
 	var who := str(l[0])
 	var did := str(StoryRacing.SPEAKERS.get(who, ""))
@@ -744,7 +925,7 @@ func _say(l: Array) -> void:
 		_face.texture = at
 	elif FACES.has(who):
 		_face.texture = load(str(FACES[who]))
-	_text.text = "%s: %s" % [who.capitalize() if who != "T-HENNY" else "T-Henny", str(l[2])]
+	_text.text = "%s: %s" % [str(SAY_NAME.get(who, who.capitalize())), str(l[2])]
 	_box.visible = true
 	var path := VOICE % str(l[3])
 	_voice.stream = load(path) if ResourceLoader.exists(path) and not test_fast else null
@@ -754,11 +935,6 @@ func _say(l: Array) -> void:
 	var music := get_node_or_null("/root/Music")
 	if music and music.has_method("duck"):
 		music.duck(_line_len + 0.3, -8.0)
-	# The speaker's next clip (their first already started).
-	var id := str(WHO.get(who, ""))
-	if id != "" and (_spoken.has(id) or id == "rob_e"):
-		_next_clip(id)
-	_spoken[id] = true
 
 
 var _spoken := {}
@@ -850,6 +1026,18 @@ func _marker_tick() -> void:
 	_beam.visible = target != Vector3.INF and not talking
 	if _beam.visible:
 		_beam.global_position = target + Vector3(0, 30.0, 0)
+	# The bonus: between its givers, while no mission runs (no arrow, Q17).
+	var bt := Vector3.ZERO
+	var bn := 0
+	if state == "idle" and _opt_open():
+		for c: Array in (data.opt as Dictionary).cast:
+			var a: Node3D = actors.get(str(c[0]))
+			if a:
+				bt += a.global_position
+				bn += 1
+	_beam2.visible = bn > 0 and not talking
+	if _beam2.visible:
+		_beam2.global_position = bt / bn + Vector3(0, 20.0, 0)
 	if target != Vector3.INF and text.begins_with("NEXT"):
 		text += "  ·  %d m" % int(cp.distance_to(target))
 	_next_panel.visible = text != "" and not talking
@@ -973,6 +1161,9 @@ func help() -> Dictionary:
 	elif g.has("duel"):
 		lines.append("The goal: outscore the Vice Dean in two minutes, while Sliver drives too.")
 		lines.append("• He'll come at you every so often. A hard bump ends your combo, so bank often.")
+	if state != "active" and id != "opt" and _opt_open():
+		# (Rauel Q20/Q30) The open bonus, under the main mission.
+		lines.append("Bonus: %s, %s. Drive up close to take it." % [opt_givers(park), str(WHERE.get("%s:opt" % park, ""))])
 	return {"title": str(m.get("title", "MISSION")) if m.has("title") else ("BONUS MISSION" if id == "opt" else "MISSION " + id.trim_prefix("m").to_upper()), "lines": lines}
 
 
@@ -1115,8 +1306,123 @@ func _car_prop(car_id: String) -> Node3D:
 			want = bl
 	if len > 0.01:
 		m.scale = Vector3.ONE * (want / len)
+	# (Nov 26, Rauel: Rob-E faced away the whole time; CONFIRMED) Car models
+	# face -Z and people +Z: turned round, the holder's +Z is the nose, so
+	# the turn-to-you code (and a set rotation) points the nose.
+	m.rotation.y = PI
 	_props.append(holder)
 	return holder
+
+
+## (Nov 26, Rauel Q12-14) A giver's or cameo's RC car, ~3 m to their right.
+func _park_car(id: String, a: Node3D) -> void:
+	var c := _car_prop("%s_car" % id)
+	if c == null:
+		return
+	var right := a.global_transform.basis.x
+	right.y = 0.0
+	if right.length() < 0.1:
+		right = Vector3.RIGHT
+	c.global_position = _ground(a.global_position + right.normalized() * 3.0 + Vector3(0, 0.5, 0))
+	c.rotation.y = a.rotation.y
+	c.name = "StoryCar_" + id
+	_cars[id] = c
+
+
+func _drop_car(id: String) -> void:
+	var c = _cars.get(id)
+	if c and is_instance_valid(c):
+		(c as Node).queue_free()
+		_props.erase(c)
+	_cars.erase(id)
+
+
+## (Nov 26, Rauel Q6-11) Rob-E's cameo moves, on the car model inside his
+## holder (it ends back where it started).
+func _car_move(n: Node3D, kind: String) -> void:
+	var m := n.get_child(0) as Node3D if n.get_child_count() > 0 else n
+	var base := m.position
+	var tw := m.create_tween()
+	match kind:
+		"car:spin":
+			tw.tween_property(m, "rotation:y", PI + TAU, 0.9).set_trans(Tween.TRANS_SINE)
+			tw.tween_callback(func(): m.rotation.y = PI)
+		"car:roll":
+			for k in 2:
+				tw.tween_property(m, "position:z", base.z + 1.4, 0.35).set_trans(Tween.TRANS_SINE)
+				tw.tween_property(m, "position:z", base.z - 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(m, "position:z", base.z, 0.3)
+		"car:bounce":
+			for k in 3:
+				tw.tween_property(m, "position:y", base.y + 0.5, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				tw.tween_property(m, "position:y", base.y, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		"car:turn":
+			tw.tween_property(m, "rotation:y", TAU, 0.5).set_trans(Tween.TRANS_SINE)
+			tw.tween_interval(0.8)
+			tw.tween_property(m, "rotation:y", PI, 0.5).set_trans(Tween.TRANS_SINE)
+		_:
+			tw.kill()
+			_rock(n)
+
+
+## (Rauel Q6-10) Simple held props in the right hand, at park scale: Snakes'
+## mop, Vincenzo's phone, Tyrone's flyers (hidden until their line).
+func _hold_prop(a: StoryActor, kind: String) -> void:
+	var skel := a.get("_skel") as Skeleton3D
+	var b := a.bone("RightHand")
+	if skel == null or b < 0:
+		return
+	var at := BoneAttachment3D.new()
+	at.bone_name = skel.get_bone_name(b)
+	skel.add_child(at)
+	var p := Node3D.new()
+	p.name = "StoryProp"
+	at.add_child(p)
+	var gs := at.global_transform.basis.get_scale().x
+	p.scale = Vector3.ONE * (StoryActor.PARK_SCALE / maxf(gs, 1e-4))
+	var k := kind.get_slice("@", 0)
+	match k:
+		"mop":
+			# A pole down through the fist, the mop head at its end.
+			p.rotation = PROP_TUNE.mop_rot
+			_prop_mesh(p, _cyl(0.018, 1.25), Vector3(0, -0.45, 0), Color(0.55, 0.38, 0.2))
+			_prop_mesh(p, _box3(Vector3(0.28, 0.09, 0.12)), Vector3(0, -1.1, 0), Color(0.82, 0.8, 0.72))
+		"phone":
+			p.rotation = PROP_TUNE.phone_rot
+			_prop_mesh(p, _box3(Vector3(0.075, 0.15, 0.01)), Vector3(0, 0.09, 0.03), Color(0.08, 0.08, 0.1))
+		"flyers":
+			p.rotation = PROP_TUNE.flyers_rot
+			for i in 4:
+				_prop_mesh(p, _box3(Vector3(0.21, 0.004, 0.28)), Vector3(0.002 * i, 0.08 + 0.005 * i, 0.06), Color(1.0, 0.97 - 0.05 * i, 0.85))
+			p.visible = false
+## Hand-space turns for the props (found from stills).
+const PROP_TUNE := {"mop_rot": Vector3(PI, 0, 0), "phone_rot": Vector3(0, 0, 0), "flyers_rot": Vector3(0, 0, 0)}
+
+
+func _prop_mesh(parent: Node3D, mesh: Mesh, at: Vector3, col: Color) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.roughness = 0.8
+	mi.material_override = mat
+	mi.position = at
+	parent.add_child(mi)
+
+
+func _cyl(r: float, h: float) -> Mesh:
+	var c := CylinderMesh.new()
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = h
+	c.radial_segments = 8
+	return c
+
+
+func _box3(sz: Vector3) -> Mesh:
+	var b := BoxMesh.new()
+	b.size = sz
+	return b
 
 
 ## Rob-E revs and rocks on his wheels when he speaks.
@@ -1193,6 +1499,23 @@ func _build_ui() -> void:
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam.visible = false
 	add_child(_beam)
+	# (Nov 26, Rauel Q17-19) The bonus's beam: blue, thinner and shorter.
+	_beam2 = MeshInstance3D.new()
+	var cyl2 := CylinderMesh.new()
+	cyl2.top_radius = 1.05
+	cyl2.bottom_radius = 1.45
+	cyl2.height = 40.0
+	cyl2.radial_segments = 12
+	cyl2.rings = 1
+	cyl2.cap_top = false
+	cyl2.cap_bottom = false
+	_beam2.mesh = cyl2
+	var bm2 := bm.duplicate() as StandardMaterial3D
+	bm2.albedo_color = Color(0.15, 0.5, 1.0, 0.55)
+	_beam2.material_override = bm2
+	_beam2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam2.visible = false
+	add_child(_beam2)
 	_marker = Label3D.new()
 	_marker.text = "!"
 	_marker.font_size = 240

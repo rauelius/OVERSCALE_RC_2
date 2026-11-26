@@ -9,5 +9,12 @@ Pointing Forward (Looking Down Then Pointing Forward)	Pointing_Forward_Looking_D
 Reacting (Being Surprised And Looking Right)	Reacting_Being_Surprised_And_Looking_Right	stand	0
 Defeated (Showing Frustration After A Loss)	Defeated_Showing_Frustration_After_A_Loss	stand	0
 Talking (General Conversation)	Talking_General_Conversation	stand	1
+Standing Greeting (Greeting While Standing)	Standing_Greeting_Greeting_While_Standing	stand	0
 Shrugging (Shoulder Shrug)	Shrugging_Shoulder_Shrug	stand	0
+Thoughtful Head Nod (Thoughtfully Nodding Head Yes)	Thoughtful_Head_Nod_Thoughtfully_Nodding_Head_Yes	stand	0
+Telling A Secret	Telling_A_Secret	stand	0
+Neutral Idle	Neutral_Idle	stand	1
+Female Standing Pose (Hands On Hips Looking Over Shoulder)	Female_Standing_Pose_Hands_On_Hips_Looking_Over_Shoulder	stand	0
+Cocky Head Turn (Turning Head To The Side In A Cocky Manner)	Cocky_Head_Turn_Turning_Head_To_The_Side_In_A_Cocky_Manner	stand	0
+Happy (Standing Happily)	Happy_Standing_Happily	stand	0
 Waving	Waving	stand	0

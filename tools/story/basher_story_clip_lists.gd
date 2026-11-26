@@ -5,7 +5,7 @@ extends SceneTree
 ## argument). Then copy those files into assets/animations/story_src/ and run
 ## tools/story/build_story_clips.gd for each park.
 ##   godot --headless --path . -s res://tools/story/basher_story_clip_lists.gd -- <index.csv>
-const LOOPS := ["Idle", "Talking", "Dancing", "Dance", "Walk", "Sitting", "Look Around", "Texting", "Bartending"]
+const LOOPS := ["Idle", "Digging", "Talking", "Dancing", "Dance", "Walk", "Sitting", "Look Around", "Texting", "Bartending"]
 const ONCE_EXCEPT := []
 
 
@@ -29,10 +29,17 @@ func _initialize() -> void:
 		if p.has("opt"):
 			groups.append(p.opt)
 		for m: Dictionary in groups:
-			for k in ["before", "after"]:
+			for k in ["before", "after", "lost", "done"]:
 				for id in m.get(k, {}):
 					for c in m[k][id]:
 						want[str(c)] = true
+			for c in m.get("miss", []):
+				want[str(c)] = true
+		# (Nov 26) The cameo's clips. Rob-E's "car:" moves aren't clips.
+		for id in (p.get("cameo", {}) as Dictionary).get("clips", {}):
+			for c in p.cameo.clips[id]:
+				if not str(c).begins_with("car:"):
+					want[str(c)] = true
 		for id in (p.get("end", {}) as Dictionary).get("clips", {}):
 			for c in p.end.clips[id]:
 				want[str(c)] = true

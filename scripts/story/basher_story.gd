@@ -8,7 +8,8 @@ extends RefCounted
 ## Estate. Its own mode next to Career, first on Basher Park's menu (Rauel Q2).
 ## Progress is per driver, like Career (Q3), saved after every mission (Q27):
 ## user://basher_story.json {driver: {"opening": bool, "parks": {park:
-## {"done": [mission ids], "opt": bool, "finished": bool}}}}.
+## {"done": [mission ids], "opt": bool, "finished": bool, "cameo": bool}}}}
+## ("cameo", Nov 26, Rauel Q29: the park's cameo was heard; old saves read false).
 ## After a park's ending and page, the next park loads (Q25); the park list
 ## (scenes/basher_story.tscn) replays finished ones (Q26). The Demo plays up
 ## to the mall and page bpv_02, then "To be continued" (Q32).
@@ -155,6 +156,16 @@ static func is_open(park: String, who := "") -> bool:
 	return i == 0 or (i > 0 and finished(str(ORDER[i - 1]), who))
 
 
+## (Nov 26) The park's chatter cameo: heard (Rauel Q4, Q29).
+static func cameo_heard(park: String) -> bool:
+	return bool(park_rec(park).get("cameo", false))
+
+
+static func set_cameo(park: String) -> void:
+	park_rec(park)["cameo"] = true
+	write()
+
+
 static func mission_done(park: String, mission: String) -> void:
 	var r := park_rec(park)
 	if mission == "opt":
@@ -211,6 +222,7 @@ static func play_park(id: String) -> void:
 	replay = finished(id)
 	if replay:
 		park_rec(id)["done"] = []
+		park_rec(id)["cameo"] = false   # (Rauel Q27: the cameo talks again)
 		write()
 	RaceSetup.mode = "basher"
 	BasherCareer.stop()

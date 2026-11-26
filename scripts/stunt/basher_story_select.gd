@@ -37,7 +37,8 @@ func _park_info(id: String, built: bool) -> String:
 	var r := BasherStory.park_rec(id)
 	var out: Array[String] = []
 	out.append("Missions done: %d / %d" % [(r.done as Array).size(), (BasherStory.load_missions(id) as Array).size()])
-	out.append("Bonus mission: %s" % ("done" if bool(r.get("opt", false)) else "not yet"))
+	# (Nov 26, Rauel Q28) With the giver's name: "Bonus (Noah): done".
+	out.append("Bonus (%s): %s" % [BasherStoryPark.opt_givers(id), "done" if bool(r.get("opt", false)) else "not yet"])
 	if bool(r.get("finished", false)):
 		out.append("Finished. Play it again any time.")
 	return "\n".join(out)

@@ -1,6 +1,6 @@
 extends SceneTree
 ## (Nov 25, 2026) The Basher Park Story, stage 1, run headless (--no-dev):
-## - the data: 369 lines, every voice there, every page's panel split inside
+## - the data: 469 lines (Nov 26: the new faces), every voice there, every page's panel split inside
 ##   its lines, every park's clips in its clip set, the comic pages and the
 ##   opening stills there;
 ## - Career's three bosses (T-Henny, Grey, the Vice Dean);
@@ -57,7 +57,7 @@ func _data_checks() -> void:
 			n += 1
 			if not ResourceLoader.exists(BasherStoryPark.VOICE % str(l[3])):
 				missing += 1
-	check(n == 387, "387 lines (%d)" % n)
+	check(n == 469, "469 lines (%d)" % n)
 	check(missing == 0, "every line has its voice (%d missing)" % missing)
 	for pg in BasherStory.PANEL_STARTS:
 		var lines: int = (m.get(pg, []) as Array).size()
@@ -83,6 +83,25 @@ func _data_checks() -> void:
 				if k2 == "before" or g.has("after"):
 					if BasherStory.lines(mo).is_empty():
 						bad.append(mo)
+		# (Nov 26) The bonus's miss / done clips and lines, and the cameo's.
+		for c in d.opt.get("miss", []):
+			if not lib.has_animation(StoryActor.key(str(c))):
+				bad.append(c)
+		for id in d.opt.get("done", {}):
+			for c in d.opt.done[id]:
+				if not lib.has_animation(StoryActor.key(str(c))):
+					bad.append(c)
+		if d.opt.has("miss") and (BasherStory.lines("%s_opt_miss" % p).size() != (d.opt.miss as Array).size() or BasherStory.lines("%s_opt_done" % p).is_empty()):
+			bad.append("%s_opt_miss/done" % p)
+		var cam: Dictionary = d.get("cameo", {})
+		var n_cam := 0
+		for id in cam.get("clips", {}):
+			for c in cam.clips[id]:
+				n_cam += 1
+				if not str(c).begins_with("car:") and not lib.has_animation(StoryActor.key(str(c))):
+					bad.append(c)
+		if cam.is_empty() or BasherStory.lines("%s_cameo" % p).size() != n_cam:
+			bad.append("%s_cameo (%d clips)" % [p, n_cam])
 		check(bad.is_empty() and lib.has_animation(StoryActor.key(StoryActor.IDLE)), "%s: every clip in its set, every moment voiced %s" % [p, bad])
 	# Career's three bosses (Rauel, Nov 25).
 	check(BC.BOSS_PARKS == {"meriden_skatepark": "thenny", "cheshire_skatepark": "grey", "twain": "vice_dean"}, "Career's bosses: T-Henny, Grey, the Vice Dean")
@@ -136,7 +155,7 @@ func _airport() -> bool:
 	match step:
 		0:
 			check(park._doors.size() == 2, "airport: the hangar doors are shut")
-			check(park.actors.has("thenny") and park.actors.size() == 1, "airport: T-Henny is there, alone")
+			check(park.actors.has("thenny") and park.actors.has("snakes") and park.actors.size() == 2, "airport: T-Henny is there, and Snakes (the cameo)")
 			check(park._marker.visible, "airport: his marker is up")
 			_drive_to_giver()
 			step = 1

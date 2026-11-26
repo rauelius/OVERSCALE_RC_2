@@ -1,5 +1,5 @@
 {
- "source": "Recording scripts/lines.tsv, ORC_Basher_Story_Full_Nov25.zip (387 clips, with the Grey boss and T-Henny re-record of Nov 25)",
+ "source": "Recording scripts/lines.tsv, ORC_Basher_Story_Full_Nov25.zip",
  "moments": {
   "bp_opening_01": [
    [
@@ -203,22 +203,6 @@
     "smug",
     "Let's go crash that. Respectfully.",
     "basher/airport_end_03"
-   ]
-  ],
-  "airport_opt_before": [
-   [
-    "T-HENNY",
-    "talking",
-    "See the fuel truck? Ramp off the back. They call it the Jet Fuel Jump. I call it Tuesday.",
-    "basher/airport_opt_before_01"
-   ]
-  ],
-  "airport_opt_after": [
-   [
-    "T-HENNY",
-    "happy",
-    "Jet Fuel Jump! Absolute cinema!",
-    "basher/airport_opt_after_01"
    ]
   ],
   "high_school_m1_before": [
@@ -957,22 +941,6 @@
     "basher/meriden_skatepark_end_02"
    ]
   ],
-  "meriden_skatepark_opt_before": [
-   [
-    "T-HENNY",
-    "smug",
-    "Office Hours. Deck kicker to the park office's roof. Named after the Dean. He hates office hours.",
-    "basher/meriden_skatepark_opt_before_01"
-   ]
-  ],
-  "meriden_skatepark_opt_after": [
-   [
-    "T-HENNY",
-    "laughing",
-    "OFFICE HOURS! The door's open, Dean! Spiritually!",
-    "basher/meriden_skatepark_opt_after_01"
-   ]
-  ],
   "bpv_03": [
    [
     "T-HENNY",
@@ -1217,22 +1185,6 @@
     "smug",
     "Tell Winona her oil's cold. She'll know what it means.",
     "basher/east_haven_end_04"
-   ]
-  ],
-  "east_haven_opt_before": [
-   [
-    "ROB-E",
-    "smug",
-    "Bonus round, meatbag. The Seafood Alley Gap. Fly over the fish smell. I can't smell. Lucky me.",
-    "basher/east_haven_opt_before_01"
-   ]
-  ],
-  "east_haven_opt_after": [
-   [
-    "ROB-E",
-    "normal",
-    "Fine. That was... adequate. Don't tell Mr. E I said that.",
-    "basher/east_haven_opt_after_01"
    ]
   ],
   "bpv_04": [
@@ -1745,22 +1697,6 @@
     "basher/cheshire_skatepark_end_03"
    ]
   ],
-  "cheshire_skatepark_opt_before": [
-   [
-    "ANTHONY",
-    "smug",
-    "The mega ramp. Roll in off the tower, hit the kicker, fly the whole gap. The Corner Bowl Launch Wall.",
-    "basher/cheshire_skatepark_opt_before_01"
-   ]
-  ],
-  "cheshire_skatepark_opt_after": [
-   [
-    "ANTHONY",
-    "happy",
-    "Look at that air! Now THAT'S a family-sized jump!",
-    "basher/cheshire_skatepark_opt_after_01"
-   ]
-  ],
   "bpv_06": [
    [
     "VICE DEAN",
@@ -2037,34 +1973,6 @@
     "basher/orange_end_04"
    ]
   ],
-  "orange_opt_before": [
-   [
-    "OLIVIA",
-    "talking",
-    "Five empty police cars are parked around town. I need crash data. Ram them.",
-    "basher/orange_opt_before_01"
-   ],
-   [
-    "GREY",
-    "worried",
-    "VIM will blur this part.",
-    "basher/orange_opt_before_02"
-   ]
-  ],
-  "orange_opt_after": [
-   [
-    "OLIVIA",
-    "happy",
-    "Five crumpled cars. Wonderful data. Nobody even looked up.",
-    "basher/orange_opt_after_01"
-   ],
-   [
-    "GREY",
-    "normal",
-    "One officer is still asleep.",
-    "basher/orange_opt_after_02"
-   ]
-  ],
   "bpv_07": [
    [
     "T-HENNY",
@@ -2287,22 +2195,6 @@
     "smug",
     "Or try again. I'll wait. I do enjoy an encore.",
     "basher/twain_boss_lost_02"
-   ]
-  ],
-  "twain_opt_before": [
-   [
-    "VICE DEAN",
-    "talking",
-    "Extra credit. The hay loft rail in the carriage house, out the hay door onto the shed roof.",
-    "basher/twain_opt_before_01"
-   ]
-  ],
-  "twain_opt_after": [
-   [
-    "VICE DEAN",
-    "smug",
-    "Extra credit granted. Don't let it go to your head. Let it go to your landings.",
-    "basher/twain_opt_after_01"
    ]
   ],
   "bpv_08": [
@@ -2545,6 +2437,648 @@
     "talking",
     "Again? I'll wait.",
     "career/cheshire_grey_lost_03"
+   ]
+  ],
+  "airport_opt_before": [
+   [
+    "NOAH",
+    "happy",
+    "Whoa, THE car? Big fan! Noah Winters, cable guy. I'm here fixing the tower's wires. Kind of.",
+    "basher/airport_opt_before_01"
+   ],
+   [
+    "NOAH",
+    "talking",
+    "See the fuel truck? Ramp off the back, onto the wing. The Jet Fuel Jump. I'd do it, but I'm on the clock.",
+    "basher/airport_opt_before_02"
+   ],
+   [
+    "NOAH",
+    "smug",
+    "My little sister would do it with her eyes closed. She'd crash. But with style.",
+    "basher/airport_opt_before_03"
+   ]
+  ],
+  "airport_opt_after": [
+   [
+    "NOAH",
+    "laughing",
+    "JET FUEL JUMP! That's going in my acting reel. I'll say it was me.",
+    "basher/airport_opt_after_01"
+   ],
+   [
+    "NOAH",
+    "happy",
+    "Big brother's back, baby! ...I'm not your big brother. But I could be. Spiritually.",
+    "basher/airport_opt_after_02"
+   ]
+  ],
+  "airport_opt_miss": [
+   [
+    "NOAH",
+    "worried",
+    "Ooh. That's okay! I've bailed harder. Ask my knees.",
+    "basher/airport_opt_miss_01"
+   ],
+   [
+    "NOAH",
+    "talking",
+    "Off the back of the truck, up onto the wing. You got this!",
+    "basher/airport_opt_miss_02"
+   ]
+  ],
+  "airport_opt_done": [
+   [
+    "NOAH",
+    "happy",
+    "Still thinking about that jump. If you see Amelia, tell her I said hi!",
+    "basher/airport_opt_done_01"
+   ]
+  ],
+  "meriden_skatepark_opt_before": [
+   [
+    "SHEN",
+    "smug",
+    "Well, well. THE car, at a toy competition. How quaint. I'm scouting. For something with missiles.",
+    "basher/meriden_skatepark_opt_before_01"
+   ],
+   [
+    "ELIZA",
+    "angry",
+    "They named a gap after our family, and nobody asked ME. I want royalties. In donuts.",
+    "basher/meriden_skatepark_opt_before_02"
+   ],
+   [
+    "SHEN",
+    "talking",
+    "Office Hours. Deck kicker, onto the park office's roof. Land it, and I may remember your name.",
+    "basher/meriden_skatepark_opt_before_03"
+   ],
+   [
+    "ELIZA",
+    "smug",
+    "I'll remember it if you bring me a donut.",
+    "basher/meriden_skatepark_opt_before_04"
+   ]
+  ],
+  "meriden_skatepark_opt_after": [
+   [
+    "SHEN",
+    "laughing",
+    "Office Hours! Delightful. You're wasted here. Come to BattlesVille. Bring armor.",
+    "basher/meriden_skatepark_opt_after_01"
+   ],
+   [
+    "ELIZA",
+    "happy",
+    "Fine, that was good. I'm still not sharing my donut.",
+    "basher/meriden_skatepark_opt_after_02"
+   ],
+   [
+    "SHEN",
+    "worried",
+    "You've eaten four, Eliza.",
+    "basher/meriden_skatepark_opt_after_03"
+   ],
+   [
+    "ELIZA",
+    "smug",
+    "Five. You weren't watching.",
+    "basher/meriden_skatepark_opt_after_04"
+   ]
+  ],
+  "meriden_skatepark_opt_miss": [
+   [
+    "ELIZA",
+    "laughing",
+    "Ha! Mr. Lumpy jumps better than that. Mr. Lumpy can't jump.",
+    "basher/meriden_skatepark_opt_miss_01"
+   ],
+   [
+    "SHEN",
+    "smug",
+    "Again. With drama this time.",
+    "basher/meriden_skatepark_opt_miss_02"
+   ]
+  ],
+  "meriden_skatepark_opt_done": [
+   [
+    "SHEN",
+    "smug",
+    "Still here? Go win something. We're busy. Eliza's on donut six.",
+    "basher/meriden_skatepark_opt_done_01"
+   ]
+  ],
+  "east_haven_opt_before": [
+   [
+    "WILSON",
+    "normal",
+    "Evening. Wilson F. Just the F. Nobody reads past it.",
+    "basher/east_haven_opt_before_01"
+   ],
+   [
+    "WILSON",
+    "talking",
+    "Mr. E says cars win races. My car runs on D batteries, so I'd better hope he's wrong.",
+    "basher/east_haven_opt_before_02"
+   ],
+   [
+    "WILSON",
+    "smug",
+    "Seafood Alley Gap. Over the alley, roof to roof. Don't think about the fish. Think about momentum.",
+    "basher/east_haven_opt_before_03"
+   ]
+  ],
+  "east_haven_opt_after": [
+   [
+    "WILSON",
+    "happy",
+    "There it is. Momentum. Cars don't win races. Carried speed does.",
+    "basher/east_haven_opt_after_01"
+   ],
+   [
+    "WILSON",
+    "talking",
+    "Don't tell Mr. E. He'll want to put a battery in it.",
+    "basher/east_haven_opt_after_02"
+   ]
+  ],
+  "east_haven_opt_miss": [
+   [
+    "WILSON",
+    "normal",
+    "You lost your speed before the kicker. Carry it in. The gap does the rest.",
+    "basher/east_haven_opt_miss_01"
+   ],
+   [
+    "WILSON",
+    "smug",
+    "Happens to everyone. Happened to me once. Junior year.",
+    "basher/east_haven_opt_miss_02"
+   ]
+  ],
+  "east_haven_opt_done": [
+   [
+    "WILSON",
+    "normal",
+    "Go on. I'm enjoying the sunset. Nobody looks up here. That's the best part.",
+    "basher/east_haven_opt_done_01"
+   ]
+  ],
+  "cheshire_skatepark_opt_before": [
+   [
+    "SNAKES",
+    "normal",
+    "Mind the wet spots. I just mopped the mega ramp. Yes, the whole thing. Don't ask how.",
+    "basher/cheshire_skatepark_opt_before_01"
+   ],
+   [
+    "SNAKES",
+    "talking",
+    "Roll in off the tower, hit the kicker, fly the gap. The Corner Bowl Launch Wall.",
+    "basher/cheshire_skatepark_opt_before_02"
+   ],
+   [
+    "SNAKES",
+    "smug",
+    "A beetle climbed this tower once. He jumped. Lovely fable. Ends badly. Don't be the beetle.",
+    "basher/cheshire_skatepark_opt_before_03"
+   ]
+  ],
+  "cheshire_skatepark_opt_after": [
+   [
+    "SNAKES",
+    "laughing",
+    "Ha! Not the beetle! The beetle would be proud.",
+    "basher/cheshire_skatepark_opt_after_01"
+   ],
+   [
+    "SNAKES",
+    "smug",
+    "Tell Chase I'll see him at the karaoke bar. Loser buys.",
+    "basher/cheshire_skatepark_opt_after_02"
+   ]
+  ],
+  "cheshire_skatepark_opt_miss": [
+   [
+    "SNAKES",
+    "normal",
+    "The beetle did that too. Try again. Faster than the beetle.",
+    "basher/cheshire_skatepark_opt_miss_01"
+   ],
+   [
+    "SNAKES",
+    "talking",
+    "Commit off the kicker. Hesitate and the floor gets you. I just mopped the floor.",
+    "basher/cheshire_skatepark_opt_miss_02"
+   ]
+  ],
+  "cheshire_skatepark_opt_done": [
+   [
+    "SNAKES",
+    "normal",
+    "I'm not a janitor. I just like a clean floor. And a clean landing.",
+    "basher/cheshire_skatepark_opt_done_01"
+   ]
+  ],
+  "orange_opt_before": [
+   [
+    "TYRONE",
+    "happy",
+    "Hey! THE car! I'm Tyrone. I just bought this town five new police cars. Long story. Math was involved.",
+    "basher/orange_opt_before_01"
+   ],
+   [
+    "TYRONE",
+    "talking",
+    "So the old ones are scrap. Empty. The town said wreck 'em before the junkyard comes. All five.",
+    "basher/orange_opt_before_02"
+   ],
+   [
+    "TYRONE",
+    "smug",
+    "Pro tip: drift into them. The car rotates on its own. I don't know why. I don't ask.",
+    "basher/orange_opt_before_03"
+   ]
+  ],
+  "orange_opt_after": [
+   [
+    "TYRONE",
+    "laughing",
+    "All five! That's... carry the one... five! I got it right!",
+    "basher/orange_opt_after_01"
+   ],
+   [
+    "TYRONE",
+    "happy",
+    "Wilson always said I can't count. Look at me now, buddy.",
+    "basher/orange_opt_after_02"
+   ]
+  ],
+  "orange_opt_miss": [
+   [
+    "TYRONE",
+    "worried",
+    "Whoa, you spun out! That's okay. The car rotates on its own. Sometimes too much.",
+    "basher/orange_opt_miss_01"
+   ],
+   [
+    "TYRONE",
+    "talking",
+    "Keep going! There's more parked around town. I counted. Twice.",
+    "basher/orange_opt_miss_02"
+   ]
+  ],
+  "orange_opt_done": [
+   [
+    "TYRONE",
+    "happy",
+    "New police cars in, old ones wrecked. Best day ever. I'm going to count them again.",
+    "basher/orange_opt_done_01"
+   ]
+  ],
+  "twain_opt_before": [
+   [
+    "ST. GERMAIN",
+    "normal",
+    "Good evening. I visited this house when it was new. The parties were... memorable.",
+    "basher/twain_opt_before_01"
+   ],
+   [
+    "ST. GERMAIN",
+    "talking",
+    "The hay loft rail. Ride it through the carriage house, then out the hay door onto the shed roof.",
+    "basher/twain_opt_before_02"
+   ],
+   [
+    "ST. GERMAIN",
+    "smug",
+    "Horses slept under that loft once. Now toy cars fly over it. I do love this century.",
+    "basher/twain_opt_before_03"
+   ]
+  ],
+  "twain_opt_after": [
+   [
+    "ST. GERMAIN",
+    "happy",
+    "Beautifully done. I have watched chariots, steam engines and rockets. That was just as good.",
+    "basher/twain_opt_after_01"
+   ],
+   [
+    "ST. GERMAIN",
+    "normal",
+    "Go. Your Vice Dean is waiting. He has practiced. Badly, but with great passion.",
+    "basher/twain_opt_after_02"
+   ]
+  ],
+  "twain_opt_miss": [
+   [
+    "ST. GERMAIN",
+    "normal",
+    "Patience. I once waited three hundred years for a decent cup of coffee.",
+    "basher/twain_opt_miss_01"
+   ],
+   [
+    "ST. GERMAIN",
+    "talking",
+    "Again. The rail is very old. It has seen worse.",
+    "basher/twain_opt_miss_02"
+   ]
+  ],
+  "twain_opt_done": [
+   [
+    "ST. GERMAIN",
+    "normal",
+    "I'll stay a while. It isn't every century a house gets this much excitement.",
+    "basher/twain_opt_done_01"
+   ]
+  ],
+  "airport_cameo": [
+   [
+    "SNAKES",
+    "normal",
+    "Careful. Wet floor. I mop airports now. And schools. And hospitals. Everywhere, really.",
+    "basher/airport_cameo_01"
+   ],
+   [
+    "SNAKES",
+    "talking",
+    "I'm not a janitor. People keep saying that. I just like my floors clean.",
+    "basher/airport_cameo_02"
+   ],
+   [
+    "SNAKES",
+    "smug",
+    "The cargo plane out there hasn't flown in years. Some things just wait for the right driver.",
+    "basher/airport_cameo_03"
+   ],
+   [
+    "SNAKES",
+    "talking",
+    "Here's a fable. A beetle found a hangar. He thought it was the whole world.",
+    "basher/airport_cameo_04"
+   ],
+   [
+    "SNAKES",
+    "smug",
+    "It wasn't. ...That's the fable. Short one. Go see the rest of the world.",
+    "basher/airport_cameo_05"
+   ]
+  ],
+  "high_school_cameo": [
+   [
+    "TYRONE",
+    "happy",
+    "Hey! THE car! I'm Tyrone. I'm handing out flyers. The Wilson Fund, for kids who can't do math good.",
+    "basher/high_school_cameo_01"
+   ],
+   [
+    "TYRONE",
+    "worried",
+    "Wait. Is the Vice Dean here? Our old dean? From Orangeside? ...Hide me.",
+    "basher/high_school_cameo_02"
+   ],
+   [
+    "TYRONE",
+    "talking",
+    "I love him. He's just loud. He made me retake a quiz because my handwriting \"wasted his time.\"",
+    "basher/high_school_cameo_03"
+   ],
+   [
+    "TYRONE",
+    "smug",
+    "I got a seventy-one. Out of a hundred. That's... most of it.",
+    "basher/high_school_cameo_04"
+   ],
+   [
+    "TYRONE",
+    "happy",
+    "Here, take a flyer. Oh. You're a car. I'll put it on your hood.",
+    "basher/high_school_cameo_05"
+   ]
+  ],
+  "mall_cameo": [
+   [
+    "NOAH",
+    "worried",
+    "Shh! Get down! ...You're a car. You're already down. Good.",
+    "basher/mall_cameo_01"
+   ],
+   [
+    "NOAH",
+    "talking",
+    "My little sister's on a date. With Chase. I'm not spying. I'm supervising. From behind a plant.",
+    "basher/mall_cameo_02"
+   ],
+   [
+    "NOAH",
+    "smug",
+    "I spent my teens playing paintball. I know cover. This plant is excellent cover.",
+    "basher/mall_cameo_03"
+   ],
+   [
+    "NOAH",
+    "worried",
+    "Is he holding her hand? He's holding her bee hand. That's allowed. That's... fine. I'm fine.",
+    "basher/mall_cameo_04"
+   ],
+   [
+    "NOAH",
+    "happy",
+    "Okay. He's good to her. Don't tell her I was here. Big brother's back, baby. Quietly.",
+    "basher/mall_cameo_05"
+   ]
+  ],
+  "meriden_skatepark_cameo": [
+   [
+    "VINCENZO",
+    "happy",
+    "THE car! VIM's streaming the whole competition. Two cameras, one drone, zero Grey. He's on a coffee run.",
+    "basher/meriden_skatepark_cameo_01"
+   ],
+   [
+    "VINCENZO",
+    "smug",
+    "See the El Viento Gap? Named after my family. I made sure the sign is very large.",
+    "basher/meriden_skatepark_cameo_02"
+   ],
+   [
+    "VINCENZO",
+    "worried",
+    "Shen and Eliza are here too. Uninvited. If they ask, I'm not here. I'm a very handsome tree.",
+    "basher/meriden_skatepark_cameo_03"
+   ],
+   [
+    "VINCENZO",
+    "talking",
+    "Fun fact: Samantha beat me at this park in high school. Second fun fact: we don't talk about it.",
+    "basher/meriden_skatepark_cameo_04"
+   ],
+   [
+    "VINCENZO",
+    "happy",
+    "Go. Win. Make me content. Golden content.",
+    "basher/meriden_skatepark_cameo_05"
+   ]
+  ],
+  "east_haven_cameo": [
+   [
+    "CASANDRA",
+    "normal",
+    "The surface. Too bright. Too many seagulls. I came up for one sunset.",
+    "basher/east_haven_cameo_01"
+   ],
+   [
+    "CASANDRA",
+    "smug",
+    "E says cars win races. I say drivers do. We've had this argument for a very long time.",
+    "basher/east_haven_cameo_02"
+   ],
+   [
+    "CASANDRA",
+    "talking",
+    "He built my car in one bored afternoon. He'll never admit the driver is the hard part.",
+    "basher/east_haven_cameo_03"
+   ],
+   [
+    "CASANDRA",
+    "happy",
+    "I'm proud of him, though. Don't tell him. He'd be insufferable.",
+    "basher/east_haven_cameo_04"
+   ],
+   [
+    "CASANDRA",
+    "smug",
+    "Now go, before a seagull steals your antenna.",
+    "basher/east_haven_cameo_05"
+   ]
+  ],
+  "daffodil_cameo": [
+   [
+    "AMELIA",
+    "happy",
+    "Hi! Yes, it's the bee costume again. At a FLOWER festival. Honestly? Best day of my life.",
+    "basher/daffodil_cameo_01"
+   ],
+   [
+    "AMELIA",
+    "laughing",
+    "A kid asked if I sting. I said, \"That's gotta sting!\" He didn't get it. Tough crowd.",
+    "basher/daffodil_cameo_02"
+   ],
+   [
+    "AMELIA",
+    "talking",
+    "Tabitha pretends she hates the festival. She made me a daffodil crown. Don't tell her I told you.",
+    "basher/daffodil_cameo_03"
+   ],
+   [
+    "AMELIA",
+    "worried",
+    "Winona looked at the flowers and they all turned toward her. Tabitha says that's normal. It's not normal.",
+    "basher/daffodil_cameo_04"
+   ],
+   [
+    "AMELIA",
+    "happy",
+    "Okay, go! And tell T-Henny the dryer thing was a misunderstanding. Mostly.",
+    "basher/daffodil_cameo_05"
+   ]
+  ],
+  "cheshire_skatepark_cameo": [
+   [
+    "SAMANTHA",
+    "happy",
+    "Hey! I'm training. Somebody put forty-eight thousand on the board. Grey. Vincenzo's GREY.",
+    "basher/cheshire_skatepark_cameo_01"
+   ],
+   [
+    "SAMANTHA",
+    "smug",
+    "He says three words a day, and he can do THAT? I'm impressed. And a little mad.",
+    "basher/cheshire_skatepark_cameo_02"
+   ],
+   [
+    "SAMANTHA",
+    "talking",
+    "The fun center back home needs a new roof. I'm getting my form back to win it one.",
+    "basher/cheshire_skatepark_cameo_03"
+   ],
+   [
+    "SAMANTHA",
+    "laughing",
+    "Vincenzo tried the mega ramp once. He called it \"a strategic retreat.\" He slid down the tower.",
+    "basher/cheshire_skatepark_cameo_04"
+   ],
+   [
+    "SAMANTHA",
+    "happy",
+    "Go beat Grey. Then come back and tell me how. In detail.",
+    "basher/cheshire_skatepark_cameo_05"
+   ]
+  ],
+  "orange_cameo": [
+   [
+    "ROB-E",
+    "smug",
+    "Don't tell Mr. E. He thinks I'm charging. I'm on vacation. Robots get vacations. I decided.",
+    "basher/orange_cameo_01"
+   ],
+   [
+    "ROB-E",
+    "angry",
+    "That scientist is here. Olivia. With her \"sensors.\" My sensors are better. Mine insult people.",
+    "basher/orange_cameo_02"
+   ],
+   [
+    "ROB-E",
+    "talking",
+    "I've rolled around this town for an hour. Nobody's looked up once. Meatbags never look up.",
+    "basher/orange_cameo_03"
+   ],
+   [
+    "ROB-E",
+    "laughing",
+    "I measured that church. It's tall. That's my data. Better than hers.",
+    "basher/orange_cameo_04"
+   ],
+   [
+    "ROB-E",
+    "normal",
+    "Okay. Vacation over. If Mr. E asks, you never saw me. Bing Bang Wahzoom.",
+    "basher/orange_cameo_05"
+   ]
+  ],
+  "twain_cameo": [
+   [
+    "T-HENNY",
+    "worried",
+    "Psst. Superstar. I'm not supposed to be here. The Dean said no coaching. It \"taints the exam.\"",
+    "basher/twain_cameo_01"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "If he wins, I take Icelandic Folk Music Theory. Eight a.m. Chat, I've never SEEN eight a.m.",
+    "basher/twain_cameo_02"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Okay. No coaching. But hypothetically? Hypothetically, he leans too far into his turns.",
+    "basher/twain_cameo_03"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "And hypothetically, he practiced the greenhouse jump forty times. Landed it twice.",
+    "basher/twain_cameo_04"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Go cook, superstar. My eight a.m.s are in your hands. Six-seven!",
+    "basher/twain_cameo_05"
    ]
   ]
  }
