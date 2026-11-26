@@ -1,0 +1,17 @@
+name	file	kind	loop
+Breathing Idle	Breathing_Idle	stand	1
+Texting (Standing Texting On Phone)	Texting_Standing_Texting_On_Phone	stand	1
+Standing Greeting (Greeting While Standing)	Standing_Greeting_Greeting_While_Standing	stand	0
+Standing Using Touchscreen Tablet (Female Using Touchscreen Tablet)	Standing_Using_Touchscreen_Tablet_Female_Using_Touchscreen_Tablet	stand	0
+Thoughtful Head Nod (Thoughtfully Nodding Head Yes)	Thoughtful_Head_Nod_Thoughtfully_Nodding_Head_Yes	stand	0
+Hands Forward Gesture (Two Handed Forward Gesture)	Hands_Forward_Gesture_Two_Handed_Forward_Gesture	stand	0
+Excited (Super Excited)	Excited_Super_Excited	stand	0
+Sarcastic Head Nod (Sarcastically Nodding Head Yes)	Sarcastic_Head_Nod_Sarcastically_Nodding_Head_Yes	stand	0
+Pointing (Pointing With Arm Bent)	Pointing_Pointing_With_Arm_Bent	stand	0
+Look Around (Look Around Nervously)	Look_Around_Look_Around_Nervously	stand	1
+Clapping (Clap While Standing)	Clapping_Clap_While_Standing	stand	0
+Neutral Idle	Neutral_Idle	stand	1
+Talking (General Conversation)	Talking_General_Conversation	stand	1
+Look Away Gesture (Sarcastically Looking Away)	Look_Away_Gesture_Sarcastically_Looking_Away	stand	0
+Happy (Standing Happily)	Happy_Standing_Happily	stand	0
+Talking (Asking A Question With One Hand)	Talking_Asking_A_Question_With_One_Hand	stand	1

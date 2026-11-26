@@ -1,5 +1,5 @@
 {
- "source": "Recording scripts/lines.tsv, ORC_Basher_Story_Full_Nov25.zip",
+ "source": "Recording scripts/lines.tsv, ORC_Basher_Story_Full_Nov25.zip (387 clips, with the Grey boss and T-Henny re-record of Nov 25)",
  "moments": {
   "bp_opening_01": [
    [
@@ -1881,7 +1881,7 @@
    [
     "OLIVIA",
     "talking",
-    "That's Grey. He films for VIM. I'm Olivia. I measure things. You are a thing.",
+    "You've met Grey. You beat him. I'm Olivia. I measure things. You are a thing.",
     "basher/orange_m1_before_02"
    ],
    [
@@ -2425,6 +2425,126 @@
     "smug",
     "...Six-seven.",
     "story/bpv_08_20"
+   ]
+  ],
+  "cheshire_skatepark_boss_before": [
+   [
+    "GREY",
+    "normal",
+    "Sir entered me. For content.",
+    "basher/cheshire_skatepark_boss_before_01"
+   ],
+   [
+    "GREY",
+    "talking",
+    "My run is on the board. Forty-eight thousand. I checked it twice. The data is clean.",
+    "basher/cheshire_skatepark_boss_before_02"
+   ],
+   [
+    "JOZI",
+    "smug",
+    "That's the most words he's said all year.",
+    "basher/cheshire_skatepark_boss_before_03"
+   ],
+   [
+    "GREY",
+    "smug",
+    "Beat it. Sir would find that... interesting.",
+    "basher/cheshire_skatepark_boss_before_04"
+   ]
+  ],
+  "cheshire_skatepark_boss_after": [
+   [
+    "GREY",
+    "normal",
+    "Over fifty thousand. I rechecked it. The data is clean.",
+    "basher/cheshire_skatepark_boss_after_01"
+   ],
+   [
+    "GREY",
+    "talking",
+    "Sir will be... informed.",
+    "basher/cheshire_skatepark_boss_after_02"
+   ],
+   [
+    "GREY",
+    "smug",
+    "Good run. ...I mean that.",
+    "basher/cheshire_skatepark_boss_after_03"
+   ]
+  ],
+  "cheshire_skatepark_boss_lost": [
+   [
+    "GREY",
+    "normal",
+    "Forty-eight thousand stands. The data is clean.",
+    "basher/cheshire_skatepark_boss_lost_01"
+   ],
+   [
+    "GREY",
+    "talking",
+    "Again. I'll wait. I have a tablet.",
+    "basher/cheshire_skatepark_boss_lost_02"
+   ]
+  ],
+  "cheshire_grey_before": [
+   [
+    "GREY",
+    "normal",
+    "Forty-eight thousand. The data is clean. Good luck.",
+    "career/cheshire_grey_before_01"
+   ],
+   [
+    "GREY",
+    "talking",
+    "My score is on the board. Two minutes. Go.",
+    "career/cheshire_grey_before_02"
+   ],
+   [
+    "GREY",
+    "smug",
+    "I ran it once. Once was enough.",
+    "career/cheshire_grey_before_03"
+   ]
+  ],
+  "cheshire_grey_win": [
+   [
+    "GREY",
+    "normal",
+    "Recounted. Twice. ...You win.",
+    "career/cheshire_grey_win_01"
+   ],
+   [
+    "GREY",
+    "talking",
+    "Clean run. Cleaner than mine. Hm.",
+    "career/cheshire_grey_win_02"
+   ],
+   [
+    "GREY",
+    "smug",
+    "Noted. Sir will hate this. I don't.",
+    "career/cheshire_grey_win_03"
+   ]
+  ],
+  "cheshire_grey_lost": [
+   [
+    "GREY",
+    "normal",
+    "Forty-eight thousand stands. The data is clean.",
+    "career/cheshire_grey_lost_01"
+   ],
+   [
+    "GREY",
+    "smug",
+    "Close. Close isn't data.",
+    "career/cheshire_grey_lost_02"
+   ],
+   [
+    "GREY",
+    "talking",
+    "Again? I'll wait.",
+    "career/cheshire_grey_lost_03"
    ]
   ]
  }

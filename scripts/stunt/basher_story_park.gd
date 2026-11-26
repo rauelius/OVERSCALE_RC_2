@@ -88,9 +88,180 @@ const PARKS := {
 		"end": {"cast": [["vincenzo", Vector3(20, 0.6, -2)], ["samantha", Vector3(25, 0.6, 2)]],
 			"clips": {"vincenzo": ["Victory Idle (Big Vegas Victory Idle)"], "samantha": ["Laughing (Laughing Standing)"]}},
 	},
+	# ---------------------------------------------------- stage 2 (Nov 25)
+	"meriden_skatepark": {
+		"clips": "res://assets/animations/story/meriden_skatepark.res",
+		"missions": [
+			{"id": "m1", "goal": {"gap": "Meriden Five-Stair"}, "cast": [["thenny", Vector3(80, 2.4, 70)]],
+				"before": {"thenny": ["Look Around (Look Around Nervously)", "Being Cocky (Cocky Lean Back)"]},
+				"after": {"thenny": ["Wiping Sweat (Wiping Sweat Idle)"]}},
+			{"id": "m2", "goal": {"gap": "Love Seat Leap"}, "cast": [["thenny", Vector3(-18, 0, 36)]],
+				"before": {"thenny": ["Male Dance Pose (Legs Spread Leaning Left)"]},
+				"after": {"thenny": ["Wiping Sweat (Wiping Sweat Idle)"]}},
+			{"id": "m3", "goal": {"gap": "El Viento Gap"}, "cast": [["thenny", Vector3(-24, 0, 4)]],
+				"before": {"thenny": ["Male Standing Pose (Left Leg On Object, Left Hand On Knee, Right Hand On Hip)"]},
+				"after": {"thenny": ["Terrified (Being Terrified While Standing)", "Pointing (Pointing With Arm Bent)"]}},
+			{"id": "boss", "goal": {"comp": true}, "cast": [["thenny", Vector3(73, 4.5, -74)]],
+				"before": {"thenny": ["Rallying (Rallying The Crowd To Make Them Cheer)", "Male Dynamic Pose (Floating, Legs Raised, Arms Extended Upwards)"]},
+				"after": {"thenny": ["Defeat (Covering Face In Shame After Defeat)", "Standing Thumbs Up (Giving Thumbs Up While Standing)"]},
+				"lost": {"thenny": ["Victory (Celebrating After A Win)"]}},
+		],
+		"opt": {"opens_after": "m1", "goal": {"gap": "Office Hours"}, "cast": [["thenny", Vector3(-26, 0, -46)]],
+			"before": {"thenny": ["Pointing Gesture (Big Vegas Pointing Gesture)"]},
+			"after": {"thenny": ["Silly Dancing (Silly Dancing The Twist)"]}},
+		"end": {"cast": [["thenny", Vector3(73, 4.5, -74)]],
+			"clips": {"thenny": ["Shrugging (Shoulder Shrug)", "Pointing (Pointing Behind With Thumb)"]}},
+	},
+	"east_haven": {
+		"clips": "res://assets/animations/story/east_haven.res",
+		"missions": [
+			{"id": "m1", "goal": {"gap": "Diner Hop"}, "cast": [["mr_e", Vector3(-45, 0, -58)], ["rob_e", Vector3(-41, 0, -61)]],
+				"before": {"mr_e": ["Bored (Standing Around Bored Idle)", "Pointing (Pointing With Arm Bent)"]},
+				"after": {"mr_e": ["Dismissing Gesture (Dismissing With Hand Forward)"]}},
+			{"id": "m2", "goal": {"objects": 5}, "cast": [["mr_e", Vector3(-45, 0, -58)], ["rob_e", Vector3(-41, 0, -61)]],
+				"before": {"mr_e": ["Annoyed Head Shake (Shaking Head No Annoyed)"]},
+				"after": {"mr_e": ["Thinking (Thinking While Standing)"]}},
+			{"id": "m3", "goal": {"gap": "East Haven Gap"}, "cast": [["mr_e", Vector3(-92, 0, 28)], ["rob_e", Vector3(-88, 0, 30)]],
+				"before": {"mr_e": ["Pointing Forward (Looking Down Then Pointing Forward)"]},
+				"after": {"mr_e": ["Reacting (Being Surprised And Looking Right)", "Defeated (Showing Frustration After A Loss)"]}},
+			{"id": "m4", "goal": {"letters": true}, "cast": [["mr_e", Vector3(-92, 0, 28)], ["rob_e", Vector3(-88, 0, 30)]],
+				"before": {"mr_e": ["Talking (General Conversation)"]}},
+		],
+		"opt": {"opens_after": "m1", "goal": {"gap": "Seafood Alley Gap"}, "cast": [["rob_e", Vector3(70, 0, 66)]], "before": {}, "after": {}},
+		"end": {"cast": [["mr_e", Vector3(-45, 0, -58)], ["rob_e", Vector3(-41, 0, -61)]],
+			"clips": {"mr_e": ["Shrugging (Shoulder Shrug)", "Waving"]}},
+	},
+	"daffodil": {
+		"clips": "res://assets/animations/story/daffodil.res",
+		"missions": [
+			{"id": "m1", "goal": {"objects": 5}, "cast": [["winona", Vector3(-14, 12, -80)], ["tabitha", Vector3(-10, 12, -78)]],
+				"before": {"winona": ["Bartending (Pouring And Serving Drinks)", "Happy Idle (Happy Idle Variation 2)"], "tabitha": ["Bored (Standing Around Bored Idle)"]},
+				"after": {"tabitha": ["Look Around (Look Around Nervously)"], "winona": ["Happy Idle (Happy Idle Variation 2)"]}},
+			{"id": "m2", "goal": {"gap": "Ring Toss Drop"}, "cast": [["tabitha", Vector3(-34, 5, 124)]],
+				"before": {"tabitha": ["Pointing (Pointing With Arm Bent)"]},
+				"after": {"tabitha": ["Happy (Standing Happily)", "Look Away Gesture (Sarcastically Looking Away)"]}},
+			{"id": "m3", "goal": {"gap": "Ferris Fling"}, "cast": [["winona", Vector3(-46, 5, 112)], ["tabitha", Vector3(-42, 5, 112)]],
+				"before": {"winona": ["Arm Gesture (Gesturing With Arm To The Side)"], "tabitha": ["Look Around (Look Around Nervously)"]},
+				"after": {"winona": ["Clapping (Clap While Standing)"], "tabitha": ["Reacting (Being Surprised And Looking Right)"]}},
+			{"id": "m4", "goal": {"letters": true}, "cast": [["tabitha", Vector3(-10, 12, -78)], ["winona", Vector3(-14, 12, -80)]],
+				"before": {"tabitha": ["Shrugging (Shoulder Shrug)"], "winona": ["Bartending (Pouring And Serving Drinks)"]}},
+		],
+		"opt": {"opens_after": "m1", "goal": {"gap": "Mirror Lake Dock Gap"}, "cast": [["thenny", Vector3(-30, 0.6, 176)]],
+			"before": {"thenny": ["Angry Point (Quickly Pointing Angrily Forward)", "Male Standing Pose (Left Hand On Hip)"]},
+			"after": {"thenny": ["Male Dynamic Pose (Floating, Left Leg Bent, Hands Spread)"]}},
+		"end": {"cast": [["winona", Vector3(-14, 12, -80)], ["tabitha", Vector3(-10, 12, -78)]],
+			"clips": {"winona": ["Waving (Waving With Both Hands)"], "tabitha": ["Thinking (Thinking While Standing)"]}},
+	},
+	"cheshire_skatepark": {
+		"clips": "res://assets/animations/story/cheshire_skatepark.res",
+		"missions": [
+			{"id": "m1", "goal": {"gap": "Spine Transfer"}, "cast": [["lucius", Vector3(-96, 7, -40)], ["jozi", Vector3(-92, 7, -40)]],
+				"before": {"lucius": ["Talking (Asking A Question With One Hand)"], "jozi": ["Pointing Gesture (Aj Pointing Gesture)"]},
+				"after": {"jozi": ["Happy (Standing Happily)"], "lucius": ["Shrugging (Shoulder Shrug)"]}},
+			{"id": "m2", "goal": {"gap": "Mind the Gap"}, "cast": [["anthony", Vector3(76, 0, 40)]],
+				"before": {"anthony": ["Excited (Super Excited)", "Pointing (Pointing With Arm Bent)"]},
+				"after": {"anthony": ["Joyful Jump (Ecstatic Jumping With Both Legs And Arms)"]}},
+			{"id": "m3", "goal": {"gap": "Bridge Skid Slide"}, "cast": [["lucius", Vector3(66, 9.5, -20)], ["jozi", Vector3(70, 9.5, -22)]],
+				"before": {"lucius": ["Pointing Forward (Looking Down Then Pointing Forward)"], "jozi": ["Thoughtful Head Nod (Thoughtfully Nodding Head Yes)"]},
+				"after": {"jozi": ["Laughing (Laughing Standing)"], "lucius": ["Happy (Standing Happily)"]}},
+			# (Nov 25, Rauel: Grey is the second boss) Anthony's mission 4 is
+			# the competition with Grey on the board: Anthony's lines, then
+			# Grey's; won: Grey's, then Anthony's; lost: Grey's, then retry.
+			{"id": "m4", "goal": {"comp": true}, "cast": [["anthony", Vector3(-88, 7, -40)], ["lucius", Vector3(-96, 7, -40)], ["jozi", Vector3(-92, 7, -40)], ["grey", Vector3(-108, 7, -40)]],
+				"before_moments": ["cheshire_skatepark_m4_before", "cheshire_skatepark_boss_before"],
+				"after_moments": ["cheshire_skatepark_boss_after", "cheshire_skatepark_m4_after"],
+				"lost_moment": "cheshire_skatepark_boss_lost",
+				"before": {"anthony": ["Rallying (Rallying The Crowd To Make Them Cheer)"], "grey": ["Texting (Standing Texting On Phone)", "Talking (General Conversation)"]},
+				"after": {"anthony": ["Cheering (Male Cheering With Two Fists Pump)"], "jozi": ["Bored (Standing Around Bored Idle)"], "grey": ["Thoughtful Head Nod (Thoughtfully Nodding Head Yes)"]},
+				"lost": {"grey": ["Texting (Standing Texting On Phone)"]}},
+		],
+		"opt": {"opens_after": "m2", "goal": {"gap": "Corner Bowl Launch Wall"}, "cast": [["anthony", Vector3(-60, 0, -80)]],
+			"before": {"anthony": ["Pointing (Pointing With Arm Bent)"]},
+			"after": {"anthony": ["Clapping (Clap While Standing)"]}},
+		"end": {"cast": [["lucius", Vector3(-96, 7, -40)], ["jozi", Vector3(-92, 7, -40)], ["anthony", Vector3(-88, 7, -40)]],
+			"clips": {"lucius": ["Talking (General Conversation)"], "jozi": ["Being Cocky (Cocky Lean Back)"], "anthony": ["Waving (Waving With Both Hands)"]}},
+	},
+	"orange": {
+		"clips": "res://assets/animations/story/orange.res",
+		"missions": [
+			{"id": "m1", "goal": {"gap": "Church Steps"}, "cast": [["grey", Vector3(-138, 16.1, -26)], ["olivia", Vector3(-134, 16.1, -26)]],
+				"before": {"grey": ["Texting (Standing Texting On Phone)", "Standing Greeting (Greeting While Standing)"], "olivia": ["Standing Using Touchscreen Tablet (Female Using Touchscreen Tablet)"]},
+				"after": {"olivia": ["Thoughtful Head Nod (Thoughtfully Nodding Head Yes)"]}},
+			{"id": "m2", "goal": {"gap": "Planter to Gazebo"}, "cast": [["olivia", Vector3(-44, 0.1, 28)], ["grey", Vector3(-40, 0, 30)]],
+				"before": {"olivia": ["Hands Forward Gesture (Two Handed Forward Gesture)"], "grey": ["Texting (Standing Texting On Phone)"]},
+				"after": {"olivia": ["Excited (Super Excited)"], "grey": ["Sarcastic Head Nod (Sarcastically Nodding Head Yes)"]}},
+			{"id": "m3", "goal": {"gap": "Roof to Roof"}, "cast": [["grey", Vector3(110, 0, 80)], ["olivia", Vector3(114, 0, 80)]],
+				"before": {"grey": ["Pointing (Pointing With Arm Bent)"], "olivia": ["Look Around (Look Around Nervously)"]},
+				"after": {"olivia": ["Clapping (Clap While Standing)"], "grey": ["Texting (Standing Texting On Phone)"]}},
+			{"id": "m4", "goal": {"letters": true}, "cast": [["grey", Vector3(24, 0.1, -12)], ["olivia", Vector3(24, 0, -6)]],
+				"before": {"grey": ["Neutral Idle"], "olivia": ["Talking (General Conversation)"]}},
+		],
+		"opt": {"opens_after": "m1", "goal": {"objects": 5}, "cast": [["olivia", Vector3(-28, 0, -64)], ["grey", Vector3(-20, 0, -64)]],
+			"before": {"olivia": ["Standing Using Touchscreen Tablet (Female Using Touchscreen Tablet)"], "grey": ["Look Away Gesture (Sarcastically Looking Away)"]},
+			"after": {"olivia": ["Happy (Standing Happily)"]}},
+		"end": {"cast": [["olivia", Vector3(24, 0, -6)], ["grey", Vector3(24, 0.1, -12)]],
+			"clips": {"olivia": ["Talking (Asking A Question With One Hand)"], "grey": ["Texting (Standing Texting On Phone)"]}},
+	},
+	"twain": {
+		"clips": "res://assets/animations/story/twain.res",
+		"missions": [
+			{"id": "m1", "goal": {"gap": "Turret to Rooftop"}, "cast": [["vice_dean", Vector3(-86, 0, 4)]],
+				"before": {"vice_dean": ["Standing Arguing (Standing And Arguing With Another Person)", "Pointing (Pointing With Arm Bent)"]},
+				"after": {"vice_dean": ["Thoughtful Head Nod (Thoughtfully Nodding Head Yes)", "Look Away Gesture (Sarcastically Looking Away)"]}},
+			{"id": "m2", "goal": {"gap": "Greenhouse Grab"}, "cast": [["vice_dean", Vector3(64, 0, 38)]],
+				"before": {"vice_dean": ["Talking (General Conversation)"]},
+				"after": {"vice_dean": ["Clapping (Clap While Standing)"]}},
+			{"id": "m3", "goal": {"gap": "Cresponia Skid Slide"}, "cast": [["vice_dean", Vector3(56, 0, -46)]],
+				"before": {"vice_dean": ["Arm Gesture (Gesturing With Arm To The Side)"]},
+				"after": {"vice_dean": ["Reacting (Being Surprised And Looking Right)", "Threatening (Being Threatening While Standing)"]}},
+			# (Rauel Q20-Q24) The final performance: Sliver drives at the same
+			# time, chasing in bursts; outscore his 50,000 in 2 minutes.
+			{"id": "boss", "goal": {"duel": 50000}, "cast": [["vice_dean", Vector3(-86, 0, -2)]],
+				"before": {"vice_dean": ["Threatening (Being Threatening While Standing)", "Charge (Pointing Onward Charge)"]},
+				"after": {"vice_dean": ["Defeat (Covering Face In Shame After Defeat)", "Quick Formal Bow"]},
+				"lost": {"vice_dean": ["Victory (Celebrating After A Win)"]}},
+		],
+		"opt": {"opens_after": "m1", "goal": {"gap": "MTMouse Rail"}, "cast": [["vice_dean", Vector3(68, 0, -30)]],
+			"before": {"vice_dean": ["Pointing (Pointing With Arm Bent)"]},
+			"after": {"vice_dean": ["Acknowledging (Acknowledging Gesture)"]}},
+	},
 }
+## (Rauel Q23) Where each giver stands, shortened from the script's tables,
+## for the NEXT line and the pause help.
+const WHERE := {
+	"airport:m1": "inside the hangar, by the big doors", "airport:m2": "inside the hangar, by the big doors",
+	"airport:m3": "inside the hangar, by the big doors", "airport:m4": "on the apron, by the hangar doors",
+	"airport:opt": "by the fuel truck on the apron",
+	"high_school:m1": "in the courtyard, by the dry fountain", "high_school:m2": "at the bus line behind the cafeteria",
+	"high_school:m3": "at the gym's double doors", "high_school:m4": "at the gym's double doors",
+	"high_school:opt": "on the running track, by the east goalpost",
+	"mall:m1": "on the lower concourse, by the planter launch", "mall:m2": "upstairs on the south side, by the fallen balcony",
+	"mall:m3": "in Center Court, by the fountain", "mall:m4": "in Center Court, by the fountain",
+	"mall:opt": "upstairs on the north ring, by the pretzel kiosk",
+	"meriden_skatepark:m1": "on the raised terrace above the five-stair", "meriden_skatepark:m2": "on the deck between the small and medium bowls",
+	"meriden_skatepark:m3": "on the deck by the spine", "meriden_skatepark:boss": "on the roll-in platform",
+	"meriden_skatepark:opt": "on the half-pipe's deck, by the kicker",
+	"east_haven:m1": "on the Town Green, by the dry fountain", "east_haven:m2": "on the Town Green, by the dry fountain",
+	"east_haven:m3": "on Main Street, by the construction site gate", "east_haven:m4": "on Main Street, by the construction site gate",
+	"east_haven:opt": "in the alley behind the bakery",
+	"daffodil:m1": "at Winona's coffee stand, top of the midway", "daffodil:m2": "by the game booths in the carnival",
+	"daffodil:m3": "at the foot of the Ferris wheel", "daffodil:m4": "at Winona's coffee stand, top of the midway",
+	"daffodil:opt": "on the Mirror Lake boardwalk, by the dock",
+	"cheshire_skatepark:m1": "on the parking terrace, by the drop-in", "cheshire_skatepark:m2": "in the east lane, by the gap decks",
+	"cheshire_skatepark:m3": "on the steel half-pipe's deck", "cheshire_skatepark:m4": "on the parking terrace",
+	"cheshire_skatepark:opt": "at the foot of the mega ramp's tower",
+	"orange:m1": "on the church porch at the top of the hill", "orange:m2": "on the green, by the planter launch",
+	"orange:m3": "in the back lane behind the diner", "orange:m4": "on the Orange Oval, by the gazebo",
+	"orange:opt": "in the civic plaza, by Town Hall",
+	"twain:m1": "on the front lawn, by the porch steps", "twain:m2": "in the back gardens, by the garden cart launch",
+	"twain:m3": "in the carriage yard", "twain:boss": "on the front lawn", "twain:opt": "at the carriage house's arched doorway",
+}
+const NAMES := {"thenny": "T-HENNY", "vice_dean": "THE VICE DEAN", "vincenzo": "VINCENZO", "samantha": "SAMANTHA",
+	"chase": "CHASE", "amelia": "AMELIA", "mr_e": "MR. E", "rob_e": "ROB-E", "winona": "WINONA", "tabitha": "TABITHA",
+	"lucius": "LUCIUS", "jozi": "JOZI", "anthony": "ANTHONY", "grey": "GREY", "olivia": "OLIVIA"}
+const NICE := {"thenny": "T-Henny", "vice_dean": "the Vice Dean", "mr_e": "Mr. E", "rob_e": "Rob-E"}
 ## Lines' speaker names -> cast ids.
-const WHO := {"T-HENNY": "thenny", "VICE DEAN": "vice_dean", "VINCENZO": "vincenzo", "SAMANTHA": "samantha",
+const WHO := {"ROB-E": "rob_e", "T-HENNY": "thenny", "VICE DEAN": "vice_dean", "VINCENZO": "vincenzo", "SAMANTHA": "samantha",
 	"CHASE": "chase", "AMELIA": "amelia", "MR. E": "mr_e", "GREY": "grey", "OLIVIA": "olivia", "WINONA": "winona",
 	"TABITHA": "tabitha", "ANTHONY": "anthony", "LUCIUS": "lucius", "JOZI": "jozi"}
 ## Speakers with no reaction art (StoryPlayer's own faces).
@@ -98,6 +269,7 @@ const FACES := {"ROB-E": "res://assets/story/faces/rob_e.jpg"}
 const TALK_RADIUS := 11.0
 const ATTEMPT := 120.0
 const LINE_GAP := 0.35
+const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
 const BOX := Rect2(400, 12, 750, 126)
 const FACE := 100.0
 const VOICE := "res://assets/sfx/voice/%s.ogg"
@@ -125,15 +297,24 @@ var _layer: CanvasLayer
 var _box: Panel
 var _face: TextureRect
 var _text: Label
-var _arrow: Label
 var _marker: Label3D
 var _voice: AudioStreamPlayer
 var _cam: Camera3D
 var _doors: Array = []
 var _props: Array = []
 var _hooked := false
+var objects_done: Array = []
+var rival_score := 0.0       # the Estate duel: the Vice Dean's score
+var _sliver: RCCar
+var _sliver_ai: Node
+var _beam: MeshInstance3D
+var _next: Label
+var _next_panel: Panel
+var _arrow_poly: Polygon2D
+var _arrow_root: Control
 var _away_needed := false  # after a failed attempt: leave the giver first
-var _tried := {}           # score missions already explained (retries skip the lines)
+var _tried := {}
+var in_comp := false           # score missions already explained (retries skip the lines)
 
 
 func _ready() -> void:
@@ -159,6 +340,11 @@ func car() -> RCCar:
 
 
 func _begin() -> void:
+	# (A boss's competition run: the story waits; the run ends with
+	# StuntManager's results and BasherStory.comp_done.)
+	if BasherStory.comp_mission != "":
+		in_comp = true
+		return
 	while car() == null or not bool(sm.get("running")):
 		await get_tree().process_frame
 	_hook()
@@ -167,6 +353,7 @@ func _begin() -> void:
 	for p: Array in data.get("props", []):
 		_place_prop(str(p[0]), p[1])
 	_letters(false)
+	_objects(false)
 	var hud = sm.get("hud")
 	if hud:
 		var lap = hud.get("_laptops")
@@ -176,6 +363,14 @@ func _begin() -> void:
 		if lr:
 			(lr as Control).visible = false
 		hud.call("set_target_text", "BASHER PARK STORY")
+	# Back from a boss's competition run: its result.
+	if not BasherStory.comp_result.is_empty():
+		var res: Dictionary = BasherStory.comp_result
+		BasherStory.comp_result = {}
+		for m: Dictionary in data.missions:
+			if str(m.id) == str(res.mission):
+				_comp_back(m, bool(res.won))
+				return
 	_refresh()
 
 
@@ -233,14 +428,23 @@ func _refresh() -> void:
 	state = "idle"
 
 
-func _actor_at(id: String, spot: Vector3) -> StoryActor:
-	var a: StoryActor = actors.get(id)
+func _actor_at(id: String, spot: Vector3) -> Node3D:
+	var a: Node3D = actors.get(id)
 	if a == null:
+		if id == "rob_e":
+			# (Rauel Q9) Rob-E is his RC car (Mr. E's), his lines over it.
+			a = _car_prop("mr_e_car")
+			if a == null:
+				return null
+			a.name = "RobE"
+			actors[id] = a
+			a.global_position = _ground(spot)
+			return a
 		a = StoryActor.make(id)
 		if a == null:
 			return null
 		sm.get_parent().add_child(a)
-		a.use(str(data.clips))
+		(a as StoryActor).use(str(data.clips))
 		actors[id] = a
 		# (Rauel Q36) Solid: the car bumps off them.
 		var body := StaticBody3D.new()
@@ -267,7 +471,7 @@ func _ground(p: Vector3) -> Vector3:
 
 # ------------------------------------------------------------ each frame
 func _physics_process(delta: float) -> void:
-	if car() == null:
+	if car() == null or in_comp:
 		return
 	# No run clock in the story (only a score attempt's).
 	sm.set("time_left", 300.0)
@@ -283,6 +487,8 @@ func _physics_process(delta: float) -> void:
 			_attempt_failed()
 	elif clock:
 		(clock as Label).visible = false
+	if state == "active" and mission.get("goal", {}).has("duel"):
+		_duel_tick(delta)
 	if state == "active" and mission.get("goal", {}).has("letters"):
 		if (sm.get("letters") as Array).size() >= 5:
 			_complete()
@@ -299,7 +505,7 @@ func _physics_process(delta: float) -> void:
 func _face_car(delta: float) -> void:
 	var cp := car().global_position
 	for id in actors:
-		var a: StoryActor = actors[id]
+		var a: Node3D = actors[id]
 		var to := cp - a.global_position
 		to.y = 0.0
 		if to.length() < 0.5 or to.length() > 60.0:
@@ -327,7 +533,7 @@ func _check_approach() -> void:
 
 func _near(m: Dictionary, cp: Vector3) -> bool:
 	for c: Array in m.cast:
-		var a: StoryActor = actors.get(str(c[0]))
+		var a: Node3D = actors.get(str(c[0]))
 		if a and a.global_position.distance_to(cp) < TALK_RADIUS:
 			return true
 	return false
@@ -337,11 +543,23 @@ func _near(m: Dictionary, cp: Vector3) -> bool:
 func _start(m: Dictionary, id: String) -> void:
 	mission = m
 	mission_id = id
-	var moment := "%s_%s_before" % [park, id]
 	if _tried.has(id):
 		_go()   # (a retry: straight into the attempt)
 		return
-	_talk(moment, m.get("before", {}), _cast_ids(m), _go)
+	_talk(_moments(m, "before"), m.get("before", {}), _cast_ids(m), _go)
+
+
+## A mission's lines for "before", "after" or "lost": its own moment, or the
+## moments it lists (park 7's mission 4 mixes Anthony's and Grey's).
+func _moments(m: Dictionary, kind: String) -> Array:
+	var id := str(m.get("id", "opt"))
+	match kind:
+		"before":
+			return m.get("before_moments", ["%s_%s_before" % [park, id]])
+		"after":
+			return m.get("after_moments", ["%s_%s_after" % [park, id]])
+	var boss := "%s_boss_lost" % park if id in ["boss"] else "%s_%s_lost" % [park, id]
+	return [str(m.get("lost_moment", boss))]
 
 
 func _go() -> void:
@@ -359,6 +577,14 @@ func _go() -> void:
 		sm.get("hud").call("message", "S-C-A-L-E", "find all five letters", PRUI.ORANGE, 2.0)
 	elif g.has("gap"):
 		sm.get("hud").call("message", str(g.gap).to_upper(), "land the gap", PRUI.ORANGE, 2.0)
+	elif g.has("objects"):
+		_objects(true)
+		sm.get("hud").call("message", _objects_label().to_upper(), "break all five", PRUI.ORANGE, 2.0)
+	elif g.has("comp"):
+		# (Rauel Q18) The park's judged competition, the boss on its board.
+		BasherStory.start_comp(park, mission_id)
+	elif g.has("duel"):
+		_duel_start()
 
 
 func _attempt_failed() -> void:
@@ -400,11 +626,16 @@ func _complete() -> void:
 	sm.get("hud").call("message", "MISSION DONE!", "", PRUI.ORANGE, 2.0)
 	if bool(mission.get("opens_doors", false)):
 		_open_doors()
-	var moment := "%s_%s_after" % [park, id]
-	if BasherStory.lines(moment).is_empty():
+	if mission.get("goal", {}).has("duel"):
+		_duel_stop()
+		var line := BasherCareer.unlock_boss(park)
+		if line != "":
+			sm.get("hud").call("message", "THE VICE DEAN UNLOCKED", "playable in every mode", PRUI.ORANGE, 3.0)
+	var ms := _moments(mission, "after")
+	if ms.all(func(x): return BasherStory.lines(str(x)).is_empty()):
 		_after_done()
 		return
-	_talk(moment, mission.get("after", {}), _cast_ids(mission), _after_done)
+	_talk(ms, mission.get("after", {}), _cast_ids(mission), _after_done)
 
 
 func _after_done() -> void:
@@ -416,6 +647,9 @@ func _after_done() -> void:
 func _play_ending() -> void:
 	state = "done"
 	var e: Dictionary = data.get("end", {})
+	if e.is_empty():
+		BasherStory.finish_park(park)   # (the Estate: straight to the ending page)
+		return
 	for id in actors.keys():
 		(actors[id] as Node).queue_free()
 	actors.clear()
@@ -439,8 +673,10 @@ func _letters(on: bool) -> void:
 
 # ------------------------------------------------------------ talking
 ## Plays a moment's lines: the car stops, the camera on the speakers (Q8).
-func _talk(moment: String, clips: Dictionary, cast: Array, then: Callable) -> void:
-	_queue = BasherStory.lines(moment).duplicate()
+func _talk(moment, clips: Dictionary, cast: Array, then: Callable) -> void:
+	_queue = []
+	for mo in (moment if moment is Array else [moment]):
+		_queue.append_array(BasherStory.lines(str(mo)))
 	if _queue.is_empty():
 		then.call()
 		return
@@ -462,10 +698,12 @@ func _talk(moment: String, clips: Dictionary, cast: Array, then: Callable) -> vo
 
 
 func _next_clip(id: String) -> void:
-	var a: StoryActor = actors.get(id)
+	var a = actors.get(id)
 	var list: Array = _clips.get(id, [])
-	if a and not list.is_empty():
-		a.play(str(list.pop_front()))
+	if a is StoryActor and not list.is_empty():
+		(a as StoryActor).play(str(list.pop_front()))
+	elif a is Node3D and id == "rob_e":
+		_rock(a as Node3D)   # (Rob-E revs and rocks on his wheels)
 
 
 func _tick_lines(delta: float) -> void:
@@ -518,7 +756,7 @@ func _say(l: Array) -> void:
 		music.duck(_line_len + 0.3, -8.0)
 	# The speaker's next clip (their first already started).
 	var id := str(WHO.get(who, ""))
-	if id != "" and _spoken.has(id):
+	if id != "" and (_spoken.has(id) or id == "rob_e"):
 		_next_clip(id)
 	_spoken[id] = true
 
@@ -531,7 +769,8 @@ func _end_talk() -> void:
 	# A looping clip from the scene (bored, nervous) eases back to the idle;
 	# a gesture still playing finishes first (StoryActor does that).
 	for id in actors:
-		(actors[id] as StoryActor).settle()
+		if actors[id] is StoryActor:
+			(actors[id] as StoryActor).settle()
 	state = "idle"
 	var cam := sm.get("camera") as Camera3D
 	if cam:
@@ -549,7 +788,7 @@ func _end_talk() -> void:
 func _cut_camera() -> void:
 	var pts: Array = []
 	for id in _talk_focus:
-		var a: StoryActor = actors.get(str(id))
+		var a: Node3D = actors.get(str(id))
 		if a:
 			pts.append(a.global_position)
 	if pts.is_empty():
@@ -569,7 +808,7 @@ func _cut_camera() -> void:
 	if away.length() < 30.0:
 		pos = cp + away.normalized() * 6.5 + side * 2.5 + Vector3(0, 2.4, 0)
 	else:
-		var a0: StoryActor = actors.get(str(_talk_focus[0]))
+		var a0: Node3D = actors.get(str(_talk_focus[0]))
 		var fwd := a0.global_transform.basis.z if a0 else Vector3.FORWARD
 		pos = f + fwd * 11.0 + Vector3(0, 3.2, 0)
 	_cam.global_position = pos
@@ -579,42 +818,315 @@ func _cut_camera() -> void:
 
 
 # ------------------------------------------------------------ markers
+## (Nov 25, Rauel: "It needs to be HUGE and obvious") The guidance: a tall
+## orange beam over the next giver, a big drawn arrow at the screen's edge
+## when they're off screen, and the NEXT line at the top with the distance.
+## While a goal runs, the NEXT line says it in short; with Spark Powers on,
+## the beam and arrow lead to the nearest thing the goal needs.
 func _marker_tick() -> void:
-	var target: StoryActor = null
+	var target := Vector3.INF
+	var name_ := ""
+	var text := ""
+	var cp := car().global_position if car() else Vector3.ZERO
 	if state == "idle":
 		var nm := _next_mission()
 		if not nm.is_empty():
-			target = actors.get(str((nm.cast[0] as Array)[0]))
-	if target == null or state == "talk":
-		_marker.visible = false
-		_arrow.visible = false
+			var a: Node3D = actors.get(str((nm.cast[0] as Array)[0]))
+			if a:
+				target = a.global_position
+			var ids := _cast_ids(nm).filter(func(x): return x != "grey" or park != "cheshire_skatepark")
+			var who := " AND ".join(ids.slice(0, 2).map(func(x): return str(NAMES.get(x, x))))
+			name_ = who
+			text = "NEXT: %s, %s" % [who, str(WHERE.get("%s:%s" % [park, nm.id], "")).to_upper()]
+	elif state == "active":
+		text = goal_line()
+		if BasherHelp.spark_on:
+			target = _goal_target(cp)
+	var talking := state == "talk" or in_comp
+	_marker.visible = target != Vector3.INF and not talking
+	if _marker.visible:
+		_marker.global_position = target + Vector3(0, 6.5, 0)
+		_marker.pixel_size = clampf(cp.distance_to(target) * 0.0006, 0.012, 0.06)
+	_beam.visible = target != Vector3.INF and not talking
+	if _beam.visible:
+		_beam.global_position = target + Vector3(0, 30.0, 0)
+	if target != Vector3.INF and text.begins_with("NEXT"):
+		text += "  ·  %d m" % int(cp.distance_to(target))
+	_next_panel.visible = text != "" and not talking
+	_next.text = text
+	# The arrow, only when the target's off screen.
+	_arrow_root.visible = false
+	if target == Vector3.INF or talking:
 		return
-	_marker.visible = true
-	_marker.global_position = target.global_position + Vector3(0, 4.8, 0)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
-		_arrow.visible = false
 		return
-	var p := target.global_position + Vector3(0, 2.5, 0)
+	var p := target + Vector3(0, 2.5, 0)
 	var vr := get_viewport().get_visible_rect().size
 	var on := not cam.is_position_behind(p)
-	var sp := cam.unproject_position(p)
-	var scale := Vector2(1600, 900) / vr
-	sp *= scale
-	if on and sp.x > 40 and sp.x < 1560 and sp.y > 40 and sp.y < 860:
-		_arrow.visible = false
+	var sp := cam.unproject_position(p) * (Vector2(1600, 900) / vr)
+	if on and sp.x > 60 and sp.x < 1540 and sp.y > 60 and sp.y < 840:
 		return
-	# Off screen: an arrow at the edge, pointing at them.
 	var c := Vector2(800, 450)
 	var d := (sp - c) if on else (c - sp)
 	if d.length() < 1.0:
 		d = Vector2.RIGHT
 	d = d.normalized()
-	var edge := c + d * minf(740.0 / maxf(absf(d.x), 0.001), 400.0 / maxf(absf(d.y), 0.001))
-	_arrow.visible = true
-	_arrow.position = edge - _arrow.size * 0.5
-	_arrow.rotation = d.angle()
-	_arrow.pivot_offset = _arrow.size * 0.5
+	var edge := c + d * minf(700.0 / maxf(absf(d.x), 0.001), 360.0 / maxf(absf(d.y), 0.001))
+	_arrow_root.visible = true
+	_arrow_root.position = edge
+	_arrow_root.rotation = d.angle()
+	var _n := name_
+
+
+## The running goal in short (the NEXT line; the pause help).
+func goal_line() -> String:
+	var g: Dictionary = mission.get("goal", {})
+	if g.has("gap"):
+		return "LAND THE %s" % str(g.gap).to_upper()
+	if g.has("score"):
+		return "SCORE %s  ·  %s  ·  %d:%02d" % [StuntHUD._commas(int(g.score)), StuntHUD._commas(int(sm.get("score"))), int(attempt_left) / 60, int(attempt_left) % 60]
+	if g.has("letters"):
+		return "S-C-A-L-E: %d OF 5" % (sm.get("letters") as Array).size()
+	if g.has("objects"):
+		return "%s: %d OF 5" % [_objects_label().to_upper(), objects_done.size()]
+	if g.has("duel"):
+		return "YOU %s  ·  THE VICE DEAN %s  ·  %d:%02d" % [StuntHUD._commas(int(sm.get("score"))), StuntHUD._commas(int(rival_score)), int(attempt_left) / 60, int(attempt_left) % 60]
+	return ""
+
+
+## With Spark Powers on: the nearest thing the running goal needs.
+func _goal_target(cp: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for p: Vector3 in goal_points():
+		if best == Vector3.INF or p.distance_to(cp) < best.distance_to(cp):
+			best = p
+	return best
+
+
+## The running goal's things (Spark Powers lights them; BasherHelp asks).
+func goal_points() -> Array:
+	var out: Array = []
+	var g: Dictionary = mission.get("goal", {}) if state == "active" else {}
+	if g.has("letters"):
+		for n in sm.get_parent().find_children("*", "StuntPickup", true, false):
+			if (n as StuntPickup).kind == "letter" and n.visible:
+				out.append((n as Node3D).global_position)
+	elif g.has("objects"):
+		for n in get_tree().get_nodes_in_group("career_object"):
+			if sm.get_parent().is_ancestor_of(n) and not str(n.get("object_id")) in objects_done:
+				out.append((n as Node3D).global_position)
+	elif g.has("gap"):
+		for gp in mission_gaps():
+			out.append(BasherHelp.zone_center(gp, "takeoff"))
+	return out
+
+
+func mission_gaps() -> Array:
+	var out: Array = []
+	var want := str(mission.get("goal", {}).get("gap", "")).to_lower()
+	if want == "" or state != "active":
+		return out
+	for g in get_tree().get_nodes_in_group("stunt_gaps"):
+		if sm.get_parent().is_ancestor_of(g) and str(g.get("gap_name")).to_lower() == want:
+			out.append(g)
+	return out
+
+
+## The pause help's Story text: who to find and where, or the goal and its
+## how-to (Rauel Q7, Q8).
+func help() -> Dictionary:
+	var nm := _next_mission()
+	var m: Dictionary = mission if state == "active" else nm
+	if m.is_empty():
+		return {"title": "THE PARK'S ENDING", "lines": ["The park is done. Its ending is playing."]}
+	var id := str(m.get("id", "opt"))
+	var g: Dictionary = m.get("goal", {})
+	var lines: Array = []
+	if state != "active":
+		var who := " and ".join(_cast_ids(m).filter(func(x): return x != "grey" or park != "cheshire_skatepark").slice(0, 2).map(func(x): return str(NICE.get(x, str(x).capitalize()))))
+		lines.append("Next: find %s %s. Drive up close to talk." % [who, str(WHERE.get("%s:%s" % [park, id], ""))])
+	if g.has("gap"):
+		var h: Dictionary = BasherHelp.gap_info(str(g.gap))
+		lines.append("The goal: land the %s." % str(g.gap))
+		for st in h.get("how", []):
+			lines.append("• " + str(st))
+	elif g.has("score"):
+		lines.append("The goal: score %s in one 2-minute run." % StuntHUD._commas(int(g.score)))
+		if state == "active":
+			lines.append("Time left: %d:%02d. Score so far: %s." % [int(attempt_left) / 60, int(attempt_left) % 60, StuntHUD._commas(int(sm.get("score")))])
+		lines.append("• Chain tricks, grinds, manuals and the park's named gaps into long combos.")
+		lines.append("• Points only count once you land and the combo banks. A bail loses that combo.")
+		lines.append("• Specials and gaps are worth the most. Run out of time? Drive back to try again.")
+	elif g.has("letters"):
+		lines.append("The goal: find the five letters S, C, A, L and E around the park.")
+		lines.append("• They show only during this mission. Found: %d of 5." % (sm.get("letters") as Array).size())
+		lines.append("• They're often up high or tucked away: roofs, ledges, inside things.")
+		lines.append("• Stuck? Turn on Spark Powers (here, in the pause menu) to see them through walls.")
+	elif g.has("objects"):
+		lines.append("The goal: break all five %s." % _objects_label())
+		lines.append("• Drive into each one hard. Broken: %d of 5." % objects_done.size())
+		lines.append("• Spark Powers (in this menu) shows where they are.")
+	elif g.has("comp"):
+		lines.append("The goal: the park's judged competition. Win Gold and beat the boss's score.")
+		lines.append("• Two minutes. Repeating a trick scores less each time, and bails cost points.")
+	elif g.has("duel"):
+		lines.append("The goal: outscore the Vice Dean in two minutes, while Sliver drives too.")
+		lines.append("• He'll come at you every so often. A hard bump ends your combo, so bank often.")
+	return {"title": str(m.get("title", "MISSION")) if m.has("title") else ("BONUS MISSION" if id == "opt" else "MISSION " + id.trim_prefix("m").to_upper()), "lines": lines}
+
+
+# ------------------------------------------------------------ objects
+func _objects_label() -> String:
+	return str(BasherCareer.park(park).get("objects", "objects")).to_lower()
+
+
+## The park's five objects (signs, valves, cop cars): only during that
+## mission (they start over each time).
+func _objects(on: bool) -> void:
+	objects_done.clear()
+	for n in get_tree().get_nodes_in_group("career_object"):
+		if sm.get_parent().is_ancestor_of(n):
+			n.call("set_active", on)
+
+
+## StuntManager hands the Story its broken objects.
+func object_done(id: String) -> void:
+	if state != "active" or not mission.get("goal", {}).has("objects") or id in objects_done:
+		return
+	objects_done.append(id)
+	sm.get("hud").call("message", _objects_label().to_upper(), "%d of 5" % objects_done.size(), PRUI.ORANGE, 1.6)
+	if objects_done.size() >= int(mission.goal.objects):
+		_complete()
+
+
+# ------------------------------------------------------------ the bosses
+## Back from the competition run: the boss's won or lost lines (Rauel Q24:
+## lost, then straight into the run again).
+func _comp_back(m: Dictionary, won: bool) -> void:
+	for c: Array in m.cast:
+		_actor_at(str(c[0]), c[1])
+	mission = m
+	mission_id = str(m.id)
+	if won:
+		state = "active"
+		_complete()
+		return
+	_talk(_moments(m, "lost"), m.get("lost", {}), _cast_ids(m), func(): BasherStory.start_comp(park, mission_id))
+
+
+## (Rauel Q20-Q23) The Estate duel: Sliver drives at the same time, chasing
+## in bursts every 15-20 s; his score climbs to 50,000 over the 2 minutes.
+const DUEL_TIME := 120.0
+
+
+func _duel_start() -> void:
+	_tried[mission_id] = true
+	attempt_left = DUEL_TIME
+	rival_score = 0.0
+	sm.set("score", 0)
+	sm.get("hud").call("set_score", 0, int(mission.goal.duel))
+	sm.get("hud").call("message", "THE FINAL PERFORMANCE", "outscore the Vice Dean", PRUI.ORANGE, 2.4)
+	if _sliver == null or not is_instance_valid(_sliver):
+		_sliver = (load("res://scenes/car.tscn") as PackedScene).instantiate() as RCCar
+		_sliver.name = "Sliver"
+		_sliver.use_garage = false
+		_sliver.player_index = -1
+		_sliver.bot = true
+		sm.get_parent().add_child(_sliver)
+		var gi := Garage.index_of("vice_dean_car")
+		if gi >= 0:
+			Garage.apply(_sliver, gi)
+		_sliver_ai = load("res://scripts/stunt/basher_story_sliver.gd").new()
+		_sliver_ai.set("car", _sliver)
+		_sliver_ai.set("target", car())
+		_sliver_ai.set("rig", sm.get("rig"))
+		add_child(_sliver_ai)
+	var a: Node3D = actors.get("vice_dean")
+	var at := (a.global_position if a else car().global_position) + Vector3(0, 0.6, 6)
+	_sliver.global_transform = Transform3D(car().global_transform.basis, at)
+	_sliver.velocity = Vector3.ZERO
+
+
+func _duel_tick(delta: float) -> void:
+	attempt_left -= delta
+	var target := float(mission.goal.duel)
+	# A steady climb with a little life in it (his tricks land in bunches).
+	var t := 1.0 - attempt_left / DUEL_TIME
+	var want := target * t
+	if want - rival_score > 600.0:
+		rival_score = want - randf_range(0.0, 300.0)
+	sm.get("hud").call("set_clock", maxf(attempt_left, 0.0))
+	var clock = sm.get("hud").get("_clock")
+	if clock:
+		(clock as Label).visible = true
+	if attempt_left <= 0.0:
+		rival_score = target
+		if int(sm.get("score")) > int(target):
+			_complete()
+		else:
+			_duel_lost()
+
+
+func _duel_lost() -> void:
+	state = "done"
+	_duel_stop()
+	_talk(_moments(mission, "lost"), mission.get("lost", {}), _cast_ids(mission), _duel_start_again)
+
+
+func _duel_start_again() -> void:
+	state = "active"
+	_duel_start()
+
+
+func _duel_stop() -> void:
+	if _sliver_ai and is_instance_valid(_sliver_ai):
+		_sliver_ai.queue_free()
+	_sliver_ai = null
+	if _sliver and is_instance_valid(_sliver):
+		_sliver.queue_free()
+	_sliver = null
+
+
+# ------------------------------------------------------------ props
+## A car model standing still (Rob-E's, T-Henny's parked car), the size of
+## the player's car.
+func _car_prop(car_id: String) -> Node3D:
+	var path := ""
+	for c in Garage.CARS:
+		if str(c.id) == car_id:
+			path = str(c.model)
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var holder := Node3D.new()
+	sm.get_parent().add_child(holder)
+	var m := (load(path) as PackedScene).instantiate() as Node3D
+	holder.add_child(m)
+	var len := 0.0
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		len = maxf(len, mi.get_aabb().size.z)
+	var body := car().get_node_or_null("Body") as Node3D if car() else null
+	var want := 2.0
+	if body:
+		var bl := 0.0
+		for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			bl = maxf(bl, mi.get_aabb().size.z * mi.global_transform.basis.get_scale().z)
+		if bl > 0.1:
+			want = bl
+	if len > 0.01:
+		m.scale = Vector3.ONE * (want / len)
+	_props.append(holder)
+	return holder
+
+
+## Rob-E revs and rocks on his wheels when he speaks.
+func _rock(n: Node3D) -> void:
+	var m := n.get_child(0) as Node3D if n.get_child_count() > 0 else n
+	var tw := m.create_tween()
+	for k in 3:
+		tw.tween_property(m, "rotation:z", 0.12, 0.08)
+		tw.tween_property(m, "rotation:z", -0.12, 0.08)
+	tw.tween_property(m, "rotation:z", 0.0, 0.08)
 
 
 func _build_ui() -> void:
@@ -639,10 +1151,48 @@ func _build_ui() -> void:
 	_text.size = Vector2(BOX.size.x - 140, BOX.size.y - 16)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_arrow = PRUI.label(root, "➤", 54, "display", PRUI.ORANGE, HORIZONTAL_ALIGNMENT_CENTER)
-	_arrow.size = Vector2(70, 70)
-	_arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_arrow.visible = false
+	# (Nov 25: the "➤" glyph isn't in the font) A drawn arrow, 90 px.
+	_arrow_root = Control.new()
+	_arrow_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrow_root.visible = false
+	root.add_child(_arrow_root)
+	var outline := Polygon2D.new()
+	outline.polygon = PackedVector2Array([Vector2(52, 0), Vector2(-34, -44), Vector2(-16, 0), Vector2(-34, 44)])
+	outline.color = Color(0.15, 0.05, 0.0, 0.85)
+	_arrow_root.add_child(outline)
+	_arrow_poly = Polygon2D.new()
+	_arrow_poly.polygon = PackedVector2Array([Vector2(44, 0), Vector2(-28, -36), Vector2(-12, 0), Vector2(-28, 36)])
+	_arrow_poly.color = PRUI.ORANGE
+	_arrow_root.add_child(_arrow_poly)
+	# The NEXT line: top centre, under the talking box's spot.
+	_next_panel = PRUI.panel(root, Rect2(440, 150, 720, 58), Color(0.03, 0.03, 0.06, 0.82), PRUI.ORANGE)
+	_next_panel.visible = false
+	_next = PRUI.label(_next_panel, "", 26, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	_next.position = Vector2(10, 6)
+	_next.size = Vector2(700, 46)
+	_next.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_next.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_next.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# The beam over the next giver: tall, orange, seen across the park.
+	_beam = MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 1.6
+	cyl.bottom_radius = 2.2
+	cyl.height = 60.0
+	cyl.radial_segments = 12
+	cyl.rings = 1
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	_beam.mesh = cyl
+	var bm := StandardMaterial3D.new()
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	bm.albedo_color = Color(1.0, 0.42, 0.02, 0.55)
+	_beam.material_override = bm
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.visible = false
+	add_child(_beam)
 	_marker = Label3D.new()
 	_marker.text = "!"
 	_marker.font_size = 240
@@ -716,27 +1266,7 @@ func _play_sfx(n: String) -> void:
 
 ## A character's RC car parked by them (T-Henny's Six-Seven Xpress).
 func _place_prop(car_id: String, spot: Vector3) -> void:
-	var path := ""
-	for c in Garage.CARS:
-		if str(c.id) == car_id:
-			path = str(c.model)
-	if path == "" or not ResourceLoader.exists(path):
-		return
-	var m := (load(path) as PackedScene).instantiate() as Node3D
-	sm.get_parent().add_child(m)
-	var len := 0.0
-	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-		len = maxf(len, mi.get_aabb().size.z)
-	var body := car().get_node_or_null("Body") as Node3D
-	var want := 2.0
-	if body:
-		var bl := 0.0
-		for mi: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-			bl = maxf(bl, mi.get_aabb().size.z * mi.global_transform.basis.get_scale().z)
-		if bl > 0.1:
-			want = bl
-	if len > 0.01:
-		m.scale = Vector3.ONE * (want / len)
-	m.global_position = _ground(spot)
-	m.rotation.y = PI * 0.5
-	_props.append(m)
+	var m := _car_prop(car_id)
+	if m:
+		m.global_position = _ground(spot)
+		m.rotation.y = PI * 0.5

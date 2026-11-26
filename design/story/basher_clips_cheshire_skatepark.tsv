@@ -1,0 +1,20 @@
+name	file	kind	loop
+Breathing Idle	Breathing_Idle	stand	1
+Talking (Asking A Question With One Hand)	Talking_Asking_A_Question_With_One_Hand	stand	1
+Pointing Gesture (Aj Pointing Gesture)	Pointing_Gesture_Aj_Pointing_Gesture	stand	0
+Happy (Standing Happily)	Happy_Standing_Happily	stand	0
+Shrugging (Shoulder Shrug)	Shrugging_Shoulder_Shrug	stand	0
+Excited (Super Excited)	Excited_Super_Excited	stand	0
+Pointing (Pointing With Arm Bent)	Pointing_Pointing_With_Arm_Bent	stand	0
+Joyful Jump (Ecstatic Jumping With Both Legs And Arms)	Joyful_Jump_Ecstatic_Jumping_With_Both_Legs_And_Arms	stand	0
+Pointing Forward (Looking Down Then Pointing Forward)	Pointing_Forward_Looking_Down_Then_Pointing_Forward	stand	0
+Thoughtful Head Nod (Thoughtfully Nodding Head Yes)	Thoughtful_Head_Nod_Thoughtfully_Nodding_Head_Yes	stand	0
+Laughing (Laughing Standing)	Laughing_Laughing_Standing	stand	0
+Rallying (Rallying The Crowd To Make Them Cheer)	Rallying_Rallying_The_Crowd_To_Make_Them_Cheer	stand	0
+Texting (Standing Texting On Phone)	Texting_Standing_Texting_On_Phone	stand	1
+Talking (General Conversation)	Talking_General_Conversation	stand	1
+Cheering (Male Cheering With Two Fists Pump)	Cheering_Male_Cheering_With_Two_Fists_Pump	stand	0
+Bored (Standing Around Bored Idle)	Bored_Standing_Around_Bored_Idle	stand	1
+Clapping (Clap While Standing)	Clapping_Clap_While_Standing	stand	0
+Being Cocky (Cocky Lean Back)	Being_Cocky_Cocky_Lean_Back	stand	0
+Waving (Waving With Both Hands)	Waving_Waving_With_Both_Hands	stand	0

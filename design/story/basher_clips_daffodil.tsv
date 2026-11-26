@@ -1,0 +1,18 @@
+name	file	kind	loop
+Breathing Idle	Breathing_Idle	stand	1
+Bartending (Pouring And Serving Drinks)	Bartending_Pouring_And_Serving_Drinks	stand	1
+Happy Idle (Happy Idle Variation 2)	Happy_Idle_Happy_Idle_Variation_2	stand	1
+Bored (Standing Around Bored Idle)	Bored_Standing_Around_Bored_Idle	stand	1
+Look Around (Look Around Nervously)	Look_Around_Look_Around_Nervously	stand	1
+Pointing (Pointing With Arm Bent)	Pointing_Pointing_With_Arm_Bent	stand	0
+Happy (Standing Happily)	Happy_Standing_Happily	stand	0
+Look Away Gesture (Sarcastically Looking Away)	Look_Away_Gesture_Sarcastically_Looking_Away	stand	0
+Arm Gesture (Gesturing With Arm To The Side)	Arm_Gesture_Gesturing_With_Arm_To_The_Side	stand	0
+Clapping (Clap While Standing)	Clapping_Clap_While_Standing	stand	0
+Reacting (Being Surprised And Looking Right)	Reacting_Being_Surprised_And_Looking_Right	stand	0
+Shrugging (Shoulder Shrug)	Shrugging_Shoulder_Shrug	stand	0
+Angry Point (Quickly Pointing Angrily Forward)	Angry_Point_Quickly_Pointing_Angrily_Forward	stand	0
+Male Standing Pose (Left Hand On Hip)	Male_Standing_Pose_Left_Hand_On_Hip	stand	0
+Male Dynamic Pose (Floating, Left Leg Bent, Hands Spread)	Male_Dynamic_Pose_Floating_Left_Leg_Bent_Hands_Spread	stand	0
+Waving (Waving With Both Hands)	Waving_Waving_With_Both_Hands	stand	0
+Thinking (Thinking While Standing)	Thinking_Thinking_While_Standing	stand	0

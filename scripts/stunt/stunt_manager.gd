@@ -98,6 +98,7 @@ var _drops: Array = []   # DropReset areas (East Haven's water): falls there are
 var mode := ""
 ## (Nov 25) The Basher Park Story is running in this park (BasherStoryPark).
 var story := false
+var help: BasherHelp
 ## The park's laptops (counted from the park when the car goes in).
 var laptop_total := 0
 ## Career: the hard drive and the five objects found (ids), kept per driver.
@@ -202,6 +203,13 @@ func _ready() -> void:
 			laptops.append(str(l))
 	_spawn_car.call_deferred()
 	BasherStory.attach(self, level_id)
+	# (Nov 25) The pause help and Spark Powers (not in Hang-Out or the
+	# tutorial).
+	if not hang_out and not Tutorial.active() and seat == 0:
+		help = BasherHelp.new()
+		help.name = "BasherHelp"
+		help.sm = self
+		add_child(help)
 
 
 func _spawn_car() -> void:
@@ -376,6 +384,7 @@ func _physics_process(delta: float) -> void:
 			car.controls_enabled = true
 			running = true
 			_launch()
+			_boss_say("before")
 		return
 	if not running:
 		return
@@ -870,15 +879,22 @@ func _summary(best_before: int) -> void:
 func _pause_menu() -> void:
 	if hang and hang.has_method("pause_menu") and bool(hang.call("pause_menu")):
 		return   # (Hang-Out online: its own menu)
+	var extras: Array = [["Reset the car", _reset_car]]
+	if help:
+		extras.push_front(help.pause_extra())   # (Rauel Q17: right under Resume)
 	if story:
 		# (Nov 25) The Story: restart where the story is (saved after every
 		# mission); the park list.
-		var ms := ModePause.open(self, "Restart this mission", "Story parks", BasherStory.LIST, [["Reset the car", _reset_car]])
+		var ms := ModePause.open(self, "Restart this mission", "Story parks", BasherStory.LIST, extras)
 		_overlay = ms.get_child(0) as Control
 		ms.closed.connect(func(): _overlay = null)
+		if help:
+			help.add_panel(ms)
 		return
 	var back := FREE_SCENE if mode == BasherCareer.FREE else CAREER_SCENE
-	var m := ModePause.open(self, "Restart the run", "Basher Park" if mode == BasherCareer.FREE else "Career", back, [["Reset the car", _reset_car]])
+	var m := ModePause.open(self, "Restart the run", "Basher Park" if mode == BasherCareer.FREE else "Career", back, extras)
+	if help:
+		help.add_panel(m)
 	_overlay = m.get_child(0) as Control
 	m.closed.connect(func(): _overlay = null)
 
@@ -909,6 +925,11 @@ func gap_made(gap: Node, by: Node) -> void:
 # ------------------------------------------------------------ career
 ## A career object (career_prop.gd / career_trigger.gd) done.
 func object_done(id: String, _node: Node = null) -> void:
+	if story:
+		var sp := get_node_or_null("BasherStoryPark")
+		if sp:
+			sp.call("object_done", id)   # (the Story's objects missions)
+		return
 	if mode != BasherCareer.CAREER or id == "" or id in objects:
 		return
 	objects.append(id)
@@ -1106,13 +1127,61 @@ func _end_competition() -> void:
 	var judges := BasherCareer.judges(level_id, score)
 	var board := BasherCareer.leaderboard(level_id, score)
 	var medal := BasherCareer.medal_for(level_id, score)
+	if story:
+		# (Nov 25) A Story boss's competition: nothing into Career's save;
+		# Gold and above the boss wins (and unlocks them); "Continue" takes
+		# you back to the park for their lines.
+		var line := BasherStory.comp_done(level_id, score, medal)
+		var extra: Array[String] = []
+		if line != "":
+			extra.append(line)
+		_play("finish_win" if medal != "" else "finish", -2.0)
+		_medal_screen(judges, board, medal, extra)
+		return
 	var lines := BasherCareer.record_competition(level_id, score, int(board.place))
+	_boss_say("win" if BasherCareer.beats_boss(level_id, score, medal) else "lost")
 	if medal != "":
 		_demo_earn(lines)
 	end_lines = lines
 	_record = BasherCareer.record(level_id)
 	_play("finish_win" if medal != "" else "finish", -2.0)
 	_medal_screen(judges, board, medal, lines)
+
+
+## (Nov 25, the story session's Grey lines) Career's Cheshire competition:
+## Grey says one of three lines as the run starts, and on the results
+## (beaten or not); never the same take twice running.
+static var _boss_last := {}
+
+
+func _boss_say(moment: String) -> void:
+	if mode != BasherCareer.COMPETITION or story or BasherCareer.boss_of(level_id) != "grey":
+		return
+	var takes: Array = []
+	for k in [1, 2, 3]:
+		if k != int(_boss_last.get(moment, 0)):
+			takes.append(k)
+	var k: int = takes[randi() % takes.size()]
+	_boss_last[moment] = k
+	var id := "cheshire_grey_%s_%02d" % [moment, k]
+	var path := "res://assets/sfx/voice/career/%s.ogg" % id
+	if not ResourceLoader.exists(path):
+		return
+	TourVoice.ensure_buses()
+	var p := AudioStreamPlayer.new()
+	p.bus = TourVoice.BUS
+	p.stream = load(path)
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+	var lines := BasherStory.lines("cheshire_grey_" + moment)
+	var text := ""
+	for l in lines:
+		if str(l[3]).ends_with(id):
+			text = str(l[2])
+	if text != "" and hud:
+		hud.message("GREY", text, Color(0.75, 0.85, 1.0), 3.5)
 
 
 func _medal_screen(judges: Array[float], board: Dictionary, medal: String, extra: Array[String]) -> void:
@@ -1194,6 +1263,11 @@ func _end_buttons(p: Control, at: Vector2) -> void:
 	row.position = at
 	row.add_theme_constant_override("separation", 30)
 	p.add_child(row)
+	if story:
+		var go := PRUI.menu_button(row, "Continue", 260.0)
+		go.pressed.connect(func(): BasherStory.back_to_park())
+		go.grab_focus()
+		return
 	var again := PRUI.menu_button(row, "Run it again", 220.0)
 	again.pressed.connect(func(): get_tree().reload_current_scene())
 	var out := PRUI.menu_button(row, "Career", 220.0)

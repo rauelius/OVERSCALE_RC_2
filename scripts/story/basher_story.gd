@@ -49,6 +49,10 @@ static var park_id := ""
 ## Playing a finished park again (from the list): its missions start over,
 ## and after its ending (and page) it's back to the list.
 static var replay := false
+## (A boss's competition) The mission whose competition run is loading or
+## running ("" none), and the result to bring back to the park.
+static var comp_mission := ""
+static var comp_result := {}
 static var queue: Array = []
 static var then := ""
 static var save_path := SAVE
@@ -202,6 +206,8 @@ static func next(_pick := "") -> void:
 static func play_park(id: String) -> void:
 	active = true
 	park_id = id
+	comp_mission = ""
+	comp_result = {}
 	replay = finished(id)
 	if replay:
 		park_rec(id)["done"] = []
@@ -209,6 +215,32 @@ static func play_park(id: String) -> void:
 	RaceSetup.mode = "basher"
 	BasherCareer.stop()
 	(Engine.get_main_loop() as SceneTree).change_scene_to_file(str(SCENES[id]))
+
+
+## (Rauel Q18) A boss mission's judged competition: the park again as a
+## competition run, the boss on its board.
+static func start_comp(park: String, mission: String) -> void:
+	comp_mission = mission
+	comp_result = {}
+	active = true
+	park_id = park
+	BasherCareer.begin(park, BasherCareer.COMPETITION)
+	(Engine.get_main_loop() as SceneTree).change_scene_to_file(str(SCENES[park]))
+
+
+## StuntManager's competition results in the Story: won = Gold and above the
+## boss. The boss joins (BasherCareer.unlock_boss); returns its line.
+static func comp_done(park: String, score: int, medal: String) -> String:
+	var won := medal == "gold" and score > BasherCareer.boss_score(park)
+	comp_result = {"mission": comp_mission, "won": won}
+	return BasherCareer.unlock_boss(park) if won else ""
+
+
+## Back to the park from the results: the boss's lines, then on.
+static func back_to_park() -> void:
+	comp_mission = ""
+	BasherCareer.stop()
+	(Engine.get_main_loop() as SceneTree).change_scene_to_file(str(SCENES[park_id]))
 
 
 ## Is the story running in this park? (StuntManager asks.)
@@ -267,5 +299,7 @@ static func name_of(id: String) -> String:
 ## Leaves the story (pause menu, list's Back).
 static func quit() -> void:
 	active = false
+	comp_mission = ""
+	comp_result = {}
 	park_id = ""
 	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/menu.tscn")

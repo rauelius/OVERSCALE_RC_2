@@ -4,12 +4,16 @@ extends SceneTree
 ## taken while their first line plays (the talking box and the camera cut),
 ## for overlap checks.
 ##   xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 --rendering-driver opengl3 -s res://tools/tests/basher_story_still.gd -- PARK MISSION OUT.png [--free]
-## --free: the driving view near the giver instead (no talking).
+## --free: the driving view near the giver instead (no talking); with
+## --far the car starts 120 m off, facing away (the NEXT line, arrow, beam).
+## --pause: the pause menu with its help (after the mission's lines).
+## --spark: Spark Powers on, once the mission is running.
 var args := OS.get_cmdline_user_args()
 var t := 0
 var park: BasherStoryPark
 var shot_at := -1
 var talk_ms := -1
+var paused_at := -1
 
 
 func _initialize() -> void:
@@ -45,8 +49,12 @@ func _process(_d: float) -> bool:
 		var a: StoryActor = park.actors.get(str((m.cast[0] as Array)[0]))
 		var c := park.car()
 		var from := Vector3(9, 0.6, 3) if not args.has("--free") else Vector3(-18, 0.8, 4)
+		if args.has("--far"):
+			from = Vector3(-120, 0.8, 30)
 		c.global_position = a.global_position + from
 		c.look_at(a.global_position + Vector3(0, 0.6, 0), Vector3.UP)
+		if args.has("--away"):
+			c.rotate_y(PI * 0.6)
 		c.velocity = Vector3.ZERO
 		if args.has("--free"):
 			BasherStoryPark.test_fast = false
@@ -56,6 +64,21 @@ func _process(_d: float) -> bool:
 	if not args.has("--free") and park.state == "talk" and talk_ms < 0:
 		talk_ms = Time.get_ticks_msec()
 	var ready := (talk_ms > 0 and Time.get_ticks_msec() - talk_ms > 1500) if not args.has("--free") else (shot_at > 0 and t >= shot_at)
+	if (args.has("--pause") or args.has("--spark")) and not args.has("--free"):
+		# Wait for the mission to run (the lines skipped), then pause / spark.
+		if park.state == "talk":
+			park._queue.clear()
+			park._line = []
+			park._voice.stop()
+		ready = false
+		if park.state == "active" and talk_ms > 0:
+			if args.has("--spark") and not BasherHelp.spark_on:
+				BasherHelp.spark_on = true
+				talk_ms = Time.get_ticks_msec()
+			elif args.has("--pause") and paused_at < 0:
+				park.sm.call("_pause_menu")
+				paused_at = Time.get_ticks_msec()
+			ready = Time.get_ticks_msec() - (paused_at if paused_at > 0 else talk_ms) > 1200
 	if ready:
 		var img := root.get_texture().get_image()
 		img.resize(960, 540, Image.INTERPOLATE_LANCZOS)

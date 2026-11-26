@@ -57,7 +57,7 @@ func _data_checks() -> void:
 			n += 1
 			if not ResourceLoader.exists(BasherStoryPark.VOICE % str(l[3])):
 				missing += 1
-	check(n == 369, "369 lines (%d)" % n)
+	check(n == 387, "387 lines (%d)" % n)
 	check(missing == 0, "every line has its voice (%d missing)" % missing)
 	for pg in BasherStory.PANEL_STARTS:
 		var lines: int = (m.get(pg, []) as Array).size()
