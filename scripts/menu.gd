@@ -142,8 +142,7 @@ func _ready() -> void:
 	_host_pic = PRUI.picture(_host, null, Rect2(Vector2(3, 3), HOST_RECT.size - Vector2(6, 6)))
 	_host.pivot_offset = HOST_RECT.size * 0.5
 	_host.visible = false
-	if Slots.enabled():
-		_saves_button()
+	_saves_button()
 	var reopen := _open_sub if back_to_sub else ""
 	back_to_sub = false
 	_main()

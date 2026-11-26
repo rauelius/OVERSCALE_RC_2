@@ -43,11 +43,6 @@ static var _cur := -1           # (the loaded slot, read once from index.cfg)
 
 
 # ------------------------------------------------------------ where
-## Android is on the back burner (Rauel, Nov 22, Q33/Q38): no slots there yet.
-static func enabled() -> bool:
-	return not OS.has_feature("android")
-
-
 static func slot_dir(n: int) -> String:
 	return "%s/slot_%d" % [DIR, n]
 
@@ -134,9 +129,9 @@ static func clock(seconds: float) -> String:
 # ------------------------------------------------------------ boot
 ## (Q5) The save screen is due after startup: no save loaded, or Save 1 made
 ## from the old progress still needs its name (Q3).
+## (Nov 26, Rauel: the save menu on Android too; the Nov 22 "back burner"
+## switch is gone. A phone's old progress becomes Save 1 like the PC's did.)
 static func needs_screen() -> bool:
-	if not enabled():
-		return false
 	_migrate()
 	var n := current()
 	return n == 0 or not used(n) or bool(meta(n).get("needs_name", false))
@@ -407,7 +402,7 @@ static func _lounge() -> float:
 
 # ------------------------------------------------------------ play time
 func _process(delta: float) -> void:
-	if not enabled() or current() == 0 or not DisplayServer.window_is_focused():
+	if current() == 0 or not DisplayServer.window_is_focused():
 		return
 	_session += delta
 	_since_write += delta
@@ -422,6 +417,8 @@ func _process(delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
-		if enabled() and used(current()):
+	# (Nov 26) Phones: Android often stops a paused app without a close, so
+	# the play time is written when it's paused too.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE or what == NOTIFICATION_APPLICATION_PAUSED:
+		if used(current()):
 			flush()

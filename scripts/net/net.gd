@@ -161,7 +161,7 @@ func my_info() -> Dictionary:
 	var d := Roster.current()
 	var ci := maxi(Garage.selected, 0)
 	# (Nov 22, Rauel, Q31) The loaded save's name, when there is one.
-	var nm := Slots.name_of(Slots.current()) if Slots.enabled() and Slots.used(Slots.current()) else ""
+	var nm := Slots.name_of(Slots.current()) if Slots.used(Slots.current()) else ""
 	if nm == "":
 		nm = str(d.first) if str(d.first) != "" else str(d.last)
 	return {"name": nm, "driver": str(d.id), "car": ci,
@@ -170,7 +170,7 @@ func my_info() -> Dictionary:
 
 ## A name for this computer's game in the list ("RAUEL'S RACE").
 func _host_name() -> String:
-	if Slots.enabled() and Slots.used(Slots.current()):
+	if Slots.used(Slots.current()):
 		return Slots.name_of(Slots.current())   # (Nov 22, Q31)
 	var n := OS.get_environment("USERNAME")
 	if n == "":

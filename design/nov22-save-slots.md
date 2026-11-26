@@ -43,7 +43,7 @@ The screen is our own design, not a copy of the reference.
 | Q29 | A blank name becomes PLAYER and the slot number. |
 | Q30 | Split screen and Hang-Out progress goes to the **loaded save** only. |
 | Q31 | LAN uses the save's name. |
-| Q32, Q33, Q38 | **Android is on the back burner.** The save system is for Windows and Linux. Android keeps working the old way. |
+| Q32, Q33, Q38 | ~~**Android is on the back burner.**~~ **Nov 26 (Rauel): Android has the save slots too**, the same as PC (the SAVES button, the save screen, the startup screen; a phone's old progress becomes Save 1 and asks for its name). First in Android EA version 45. |
 | Q34, Q37 | Music: Rauel's `SAVE_ATTEMPT_22.wav` (0:51), **looping**. The first 3:37 MP3 is dropped. |
 | Q35 | The song is not in the Music Lounge. |
 | Q36 | The menu's own move and select sounds. |

@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 func _process(_d: float) -> bool:
 	f += 1
-	var a := OS.get_cmdline_user_args()
+	var a := Array(OS.get_cmdline_user_args()).filter(func(x): return not str(x).begins_with("--"))   # (Nov 26: --phone-text passes through)
 	if f == 20 and a.size() > 1:
 		current_scene.call("_select", int(a[1]))
 	if f == 25 and a.size() > 2:
