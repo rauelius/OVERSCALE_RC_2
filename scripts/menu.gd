@@ -71,6 +71,7 @@ func _ready() -> void:
 	StoryRacing.active = false
 	StoryBattle.active = false
 	SocStory.active = false
+	BasherStory.active = false   # (Nov 25: the Basher Park Story)
 	SocManager.lineup = {}
 	# (Nov 3) Winona joins once the Wheel-Ball story is won and a song has
 	# 5 stars (WinonaJoin), then back here.
@@ -395,6 +396,12 @@ func _sub(which: String, main_index: int) -> void:
 			# (scripts/stunt/basher_career.gd). Career is Early Access only,
 			# like the Connecticut Tour. (Nov 9, Rauel: Career first, then
 			# Free Play, Hang-Out, Online Hang-Out.)
+			# (Nov 25, Rauel Q2) Story first: the Basher Park Story
+			# (scripts/story/basher_story.gd), in the Demo up to the mall.
+			_add("Story Mode", func():
+				RaceSetup.mode = "basher_story"
+				Players.solo()
+				get_tree().change_scene_to_file("res://scenes/driver_select.tscn"), _col)
 			_add("Career", func():   # (Nov 9: in the Demo too, its three parks)
 				RaceSetup.mode = "basher_career"
 				Players.solo()

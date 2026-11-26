@@ -1,0 +1,2431 @@
+{
+ "source": "Recording scripts/lines.tsv, ORC_Basher_Story_Full_Nov25.zip",
+ "moments": {
+  "bp_opening_01": [
+   [
+    "T-HENNY",
+    "happy",
+    "GOOD MORNING, ORANGESIDE! Your boy has ARRIVED! Aura levels: MAXIMUM!",
+    "story/bp_opening_01_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "No class can contain me, chat. I'm free-range. Organic. Main character certified.",
+    "story/bp_opening_01_02"
+   ]
+  ],
+  "bp_opening_02": [
+   [
+    "VICE DEAN",
+    "angry",
+    "HENDERSON! No RC cars in the quad!",
+    "story/bp_opening_02_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Nah, Dean. You can't clothesline the main character. It's in the rules.",
+    "story/bp_opening_02_02"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "There are no such rules.",
+    "story/bp_opening_02_03"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "There are now!",
+    "story/bp_opening_02_04"
+   ]
+  ],
+  "bp_opening_03": [
+   [
+    "VICE DEAN",
+    "angry",
+    "Hold. STILL.",
+    "story/bp_opening_03_01"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "Too slow, Dean! Too much rizz in these hips!",
+    "story/bp_opening_03_02"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "How is he bending like that? The human spine does not do that.",
+    "story/bp_opening_03_03"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "Icelandic Folk Music Theory, Henderson! Eight a.m.! Every day!",
+    "story/bp_opening_03_04"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Can't hear you, Dean! I'm already GONE! Skrrrt!",
+    "story/bp_opening_03_05"
+   ]
+  ],
+  "bp_opening_04": [
+   [
+    "T-HENNY",
+    "worried",
+    "Okay. Okay. Lost him. Nobody follows the main character to an airport.",
+    "story/bp_opening_04_01"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "...Wait. What's that?",
+    "story/bp_opening_04_02"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Hold up. Isn't that THE car? From the big RC race? On VIM?!",
+    "story/bp_opening_04_03"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "No cap. Okay, superstar. Show me what that thing can do.",
+    "story/bp_opening_04_04"
+   ]
+  ],
+  "airport_m1_before": [
+   [
+    "T-HENNY",
+    "happy",
+    "Welcome to my secret spot, superstar! The whole hangar's ours.",
+    "basher/airport_m1_before_01"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "See that loading dock? Big gap right in the middle. Jump it. Clean.",
+    "basher/airport_m1_before_02"
+   ]
+  ],
+  "airport_m1_after": [
+   [
+    "T-HENNY",
+    "laughing",
+    "YOOO! The Loading Dock Gap! That's a W!",
+    "basher/airport_m1_after_01"
+   ]
+  ],
+  "airport_m2_before": [
+   [
+    "T-HENNY",
+    "smug",
+    "Now chain it all together. Five thousand points in one run.",
+    "basher/airport_m2_before_01"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "That's my record, by the way. Set it with the Six-Seven Xpress.",
+    "basher/airport_m2_before_02"
+   ]
+  ],
+  "airport_m2_after": [
+   [
+    "T-HENNY",
+    "happy",
+    "NEW RECORD! Okay, you're officially HIM. Or her. Or it. No judgment.",
+    "basher/airport_m2_after_01"
+   ]
+  ],
+  "airport_m3_before": [
+   [
+    "T-HENNY",
+    "smug",
+    "Fifteen thousand in one run? Nobody's done that. Not even me. Yet.",
+    "basher/airport_m3_before_01"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Do it, and I'll open the big doors. The whole airport's yours.",
+    "basher/airport_m3_before_02"
+   ]
+  ],
+  "airport_m3_after": [
+   [
+    "T-HENNY",
+    "laughing",
+    "FIFTEEN THOUSAND?! Chat, I'm sweating. I'm genuinely sweating.",
+    "basher/airport_m3_after_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "A deal's a deal. The code for the doors is... six-seven. Obviously.",
+    "basher/airport_m3_after_02"
+   ]
+  ],
+  "airport_m4_before": [
+   [
+    "T-HENNY",
+    "talking",
+    "Five letters out there. S, C, A, L, E. Grab every one.",
+    "basher/airport_m4_before_01"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Runway, cargo plane, control tower. Go wild. The airport's ours till sunset.",
+    "basher/airport_m4_before_02"
+   ]
+  ],
+  "airport_end": [
+   [
+    "T-HENNY",
+    "laughing",
+    "S-C-A-L-E! All five! You're COOKING!",
+    "basher/airport_end_01"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Yo, word is the Vice Dean's at Meriden Spartans High. Trying to recruit the theater club.",
+    "basher/airport_end_02"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Let's go crash that. Respectfully.",
+    "basher/airport_end_03"
+   ]
+  ],
+  "airport_opt_before": [
+   [
+    "T-HENNY",
+    "talking",
+    "See the fuel truck? Ramp off the back. They call it the Jet Fuel Jump. I call it Tuesday.",
+    "basher/airport_opt_before_01"
+   ]
+  ],
+  "airport_opt_after": [
+   [
+    "T-HENNY",
+    "happy",
+    "Jet Fuel Jump! Absolute cinema!",
+    "basher/airport_opt_after_01"
+   ]
+  ],
+  "high_school_m1_before": [
+   [
+    "VICE DEAN",
+    "angry",
+    "HENDERSON. This is a high school. You are a college student. Explain yourself.",
+    "basher/high_school_m1_before_01"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Dean! We heard you're recruiting the theater kids. We're here for moral support.",
+    "basher/high_school_m1_before_02"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "RC stunts. A waste of my time. ...Fine. Pop quiz. Jump that fountain, rim to rim.",
+    "basher/high_school_m1_before_03"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "He said pop quiz! Chat, the Dean is GRADING us!",
+    "basher/high_school_m1_before_04"
+   ]
+  ],
+  "high_school_m1_after": [
+   [
+    "VICE DEAN",
+    "normal",
+    "The Fountain Gap. C-minus. Your landing lacked conviction.",
+    "basher/high_school_m1_after_01"
+   ],
+   [
+    "T-HENNY",
+    "angry",
+    "C-MINUS?! That was a ten! A twelve, even!",
+    "basher/high_school_m1_after_02"
+   ]
+  ],
+  "high_school_m2_before": [
+   [
+    "VICE DEAN",
+    "talking",
+    "Question two. Two school buses. Roof to roof. Without denting public property.",
+    "basher/high_school_m2_before_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Pro tip: hit the dumpster ramp first. The Dean doesn't know about the dumpster ramp.",
+    "basher/high_school_m2_before_02"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "I know about EVERY dumpster, Henderson.",
+    "basher/high_school_m2_before_03"
+   ]
+  ],
+  "high_school_m2_after": [
+   [
+    "VICE DEAN",
+    "worried",
+    "Bus Roof Transfer. ...C. A solid, unremarkable C.",
+    "basher/high_school_m2_after_01"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "He hesitated, chat! He HESITATED! Bro was impressed!",
+    "basher/high_school_m2_after_02"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "I was blinking.",
+    "basher/high_school_m2_after_03"
+   ]
+  ],
+  "high_school_m3_before": [
+   [
+    "VICE DEAN",
+    "smug",
+    "Final exam. Fifteen thousand points, one run. Fail, and Henderson takes Icelandic Folk Music Theory.",
+    "basher/high_school_m3_before_01"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Wait, why ME? I'm the moral support!",
+    "basher/high_school_m3_before_02"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Okay, superstar, lock in. Slam bounce off the bus roofs. Keep that combo alive!",
+    "basher/high_school_m3_before_03"
+   ]
+  ],
+  "high_school_m3_after": [
+   [
+    "VICE DEAN",
+    "worried",
+    "Fifteen thousand. ...That's. Hm.",
+    "basher/high_school_m3_after_01"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Say it, Dean. Say \"absolute cinema.\"",
+    "basher/high_school_m3_after_02"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "C-plus. And I will never say that.",
+    "basher/high_school_m3_after_03"
+   ]
+  ],
+  "high_school_m4_before": [
+   [
+    "VICE DEAN",
+    "talking",
+    "Extra credit. Five letters, hidden around this campus. Find them all.",
+    "basher/high_school_m4_before_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "I'll be in the gym, recruiting the theater kids. Quietly. Without Henderson.",
+    "basher/high_school_m4_before_02"
+   ]
+  ],
+  "high_school_end": [
+   [
+    "VICE DEAN",
+    "normal",
+    "All five. Hm. Your report card will be mailed to you.",
+    "basher/high_school_end_01"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Yo, VIM's filming at the Merry Den Mall tomorrow. Chase and Amelia are there. On a DATE, chat!",
+    "basher/high_school_end_02"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Superstar, we're crashing that too. Respectfully.",
+    "basher/high_school_end_03"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "Henderson. Leave those two alone. ...What time?",
+    "basher/high_school_end_04"
+   ]
+  ],
+  "high_school_opt_before": [
+   [
+    "T-HENNY",
+    "happy",
+    "Field Goal! Over the crossbar from the field. The Spartans haven't scored in years. Be the Spartans.",
+    "basher/high_school_opt_before_01"
+   ]
+  ],
+  "high_school_opt_after": [
+   [
+    "T-HENNY",
+    "laughing",
+    "IT'S GOOD! The scoreboard's still dark, but in my HEART it's lit!",
+    "basher/high_school_opt_after_01"
+   ]
+  ],
+  "bpv_01": [
+   [
+    "VICE DEAN",
+    "normal",
+    "Fountain Gap: C-minus. Bus roofs: C. Fifteen thousand points: C-plus.",
+    "story/bpv_01_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Average. Thoroughly average. A waste of my time.",
+    "story/bpv_01_02"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "...Then why have I watched the replay eleven times?",
+    "story/bpv_01_03"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "DEAN! Your door was open! Spiritually!",
+    "story/bpv_01_04"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "It was locked, Henderson. It was physically locked.",
+    "story/bpv_01_05"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Locks are a suggestion when you've got this much aura.",
+    "story/bpv_01_06"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "Get out. And turn that phone off.",
+    "story/bpv_01_07"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Can't, Dean. Chat wants to say hi. Chat, say hi to the Dean.",
+    "story/bpv_01_08"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "Yo, is that the superstar's report card? Let me see! Let me SEE!",
+    "story/bpv_01_09"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "That is a confidential academic document.",
+    "story/bpv_01_10"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Overall grade... C-plus?! Dean, that run was absolute cinema!",
+    "story/bpv_01_11"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Cinema is not a grade.",
+    "story/bpv_01_12"
+   ],
+   [
+    "T-HENNY",
+    "angry",
+    "It should be! I'm writing a letter! To the Board of Cinema!",
+    "story/bpv_01_13"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "There is no Board of Cinema.",
+    "story/bpv_01_14"
+   ],
+   [
+    "VICE DEAN",
+    "normal",
+    "Finally. Peace.",
+    "story/bpv_01_15"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "...The landing on the bus roof was rather clean, though.",
+    "story/bpv_01_16"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Fine. B-minus. And nobody will ever know.",
+    "story/bpv_01_17"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "CHAT SAW THAT!",
+    "story/bpv_01_18"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "HENDERSON!",
+    "story/bpv_01_19"
+   ]
+  ],
+  "mall_m1_before": [
+   [
+    "VINCENZO",
+    "happy",
+    "THE car, at my mall shoot! Grey, are you filming? ...Grey's not here. Fine. I'll hold the phone.",
+    "basher/mall_m1_before_01"
+   ],
+   [
+    "VINCENZO",
+    "talking",
+    "See the glass elevator? Launch off the planter and land on its ledge. That's the money shot.",
+    "basher/mall_m1_before_02"
+   ],
+   [
+    "SAMANTHA",
+    "smug",
+    "He tried that jump in high school. On a skateboard. It went poorly.",
+    "basher/mall_m1_before_03"
+   ],
+   [
+    "VINCENZO",
+    "angry",
+    "The ledge MOVED, Samantha.",
+    "basher/mall_m1_before_04"
+   ]
+  ],
+  "mall_m1_after": [
+   [
+    "VINCENZO",
+    "laughing",
+    "Glass Elevator Leap! Golden! That's going in the promo!",
+    "basher/mall_m1_after_01"
+   ],
+   [
+    "SAMANTHA",
+    "happy",
+    "Not bad. Goldenboy's got a new favorite car.",
+    "basher/mall_m1_after_02"
+   ]
+  ],
+  "mall_m2_before": [
+   [
+    "SAMANTHA",
+    "happy",
+    "My turn. Upper level, south side. Half the balcony fell in. Jump the gap.",
+    "basher/mall_m2_before_01"
+   ],
+   [
+    "SAMANTHA",
+    "smug",
+    "Vincenzo bet it can't be done. Vincenzo also said the ski-trip tree \"came out of nowhere.\"",
+    "basher/mall_m2_before_02"
+   ],
+   [
+    "VINCENZO",
+    "angry",
+    "It DID come out of nowhere!",
+    "basher/mall_m2_before_03"
+   ]
+  ],
+  "mall_m2_after": [
+   [
+    "SAMANTHA",
+    "laughing",
+    "South Balcony Gap! Told you! Pay up, Goldenboy.",
+    "basher/mall_m2_after_01"
+   ],
+   [
+    "VINCENZO",
+    "defeat",
+    "Put it on my tab.",
+    "basher/mall_m2_after_02"
+   ]
+  ],
+  "mall_m3_before": [
+   [
+    "VINCENZO",
+    "talking",
+    "The promo needs a highlight reel. Twenty thousand points, one run. Make it shine.",
+    "basher/mall_m3_before_01"
+   ],
+   [
+    "SAMANTHA",
+    "smug",
+    "That's more than he scored in all of high school. Combined.",
+    "basher/mall_m3_before_02"
+   ],
+   [
+    "VINCENZO",
+    "smug",
+    "And who owns a streaming company now, Samantha?",
+    "basher/mall_m3_before_03"
+   ],
+   [
+    "SAMANTHA",
+    "happy",
+    "And who beat you anyway, Vincenzo?",
+    "basher/mall_m3_before_04"
+   ]
+  ],
+  "mall_m3_after": [
+   [
+    "VINCENZO",
+    "happy",
+    "Twenty thousand! The viewers are climbing! The chat is a waterfall!",
+    "basher/mall_m3_after_01"
+   ],
+   [
+    "SAMANTHA",
+    "happy",
+    "Okay, that was actually amazing. Don't tell him I said that.",
+    "basher/mall_m3_after_02"
+   ],
+   [
+    "VINCENZO",
+    "smug",
+    "I heard that.",
+    "basher/mall_m3_after_03"
+   ]
+  ],
+  "mall_m4_before": [
+   [
+    "VINCENZO",
+    "talking",
+    "Last thing for the end card. Five letters, all over the mall. S-C-A-L-E.",
+    "basher/mall_m4_before_01"
+   ],
+   [
+    "SAMANTHA",
+    "talking",
+    "Every floor, top to bottom. Go get 'em.",
+    "basher/mall_m4_before_02"
+   ]
+  ],
+  "mall_end": [
+   [
+    "VINCENZO",
+    "happy",
+    "That's a wrap! VIM's most-watched mall promo ever. Also our only mall promo.",
+    "basher/mall_end_01"
+   ],
+   [
+    "SAMANTHA",
+    "talking",
+    "Hey. Meriden Skatepark is running its big competition this weekend. Judges and everything.",
+    "basher/mall_end_02"
+   ],
+   [
+    "VINCENZO",
+    "smug",
+    "VIM's streaming it. The reigning champ already signed up. Some kid in a minivan.",
+    "basher/mall_end_03"
+   ],
+   [
+    "SAMANTHA",
+    "laughing",
+    "He wrote \"six-seven\" under Name. And under Age. And under Address.",
+    "basher/mall_end_04"
+   ]
+  ],
+  "mall_opt_before": [
+   [
+    "AMELIA",
+    "happy",
+    "Hi! Yes, I'm wearing the bee costume. On a date. VIM's rule: it stays on \"at every event.\"",
+    "basher/mall_opt_before_01"
+   ],
+   [
+    "CHASE",
+    "talking",
+    "It's a DATE, Ames. Not an event.",
+    "basher/mall_opt_before_02"
+   ],
+   [
+    "AMELIA",
+    "smug",
+    "Vincenzo says everything's an event.",
+    "basher/mall_opt_before_03"
+   ],
+   [
+    "CHASE",
+    "worried",
+    "Hey. Could you land the Pretzel Stand Drop? I need one smooth moment tonight. Just one.",
+    "basher/mall_opt_before_04"
+   ]
+  ],
+  "mall_opt_after": [
+   [
+    "CHASE",
+    "happy",
+    "Pretzel Stand Drop! See, Ames? Smooth. Totally planned.",
+    "basher/mall_opt_after_01"
+   ],
+   [
+    "AMELIA",
+    "laughing",
+    "Babe, you're shaking.",
+    "basher/mall_opt_after_02"
+   ],
+   [
+    "CHASE",
+    "worried",
+    "I'm vibrating. With smoothness. Can I hold your hand? Your... glove? Your bee hand?",
+    "basher/mall_opt_after_03"
+   ],
+   [
+    "AMELIA",
+    "happy",
+    "Yes, you dork. Hold the bee hand.",
+    "basher/mall_opt_after_04"
+   ]
+  ],
+  "bpv_02": [
+   [
+    "VICE DEAN",
+    "worried",
+    "The Glass Elevator Leap. Off a planter. At that speed. Hm.",
+    "story/bpv_02_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "I am merely monitoring. For safety reasons.",
+    "story/bpv_02_02"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "The pizza here is terrible.",
+    "story/bpv_02_03"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "DEAN! At the MALL! At NIGHT! In the HAT!",
+    "story/bpv_02_04"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "Henderson. Why are you everywhere?",
+    "story/bpv_02_05"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Main characters spawn where the plot is, Dean. Basic science.",
+    "story/bpv_02_06"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "That is not science.",
+    "story/bpv_02_07"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "Yo, is that the VIM stream? Of the superstar? Are you WATCHING?",
+    "story/bpv_02_08"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "I was... monitoring.",
+    "story/bpv_02_09"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Monitoring. With the volume up. And notifications on.",
+    "story/bpv_02_10"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "The notifications were on by ACCIDENT.",
+    "story/bpv_02_11"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "Chat, the Dean's in the comments. Username: \"Four Score and Seven Replays.\"",
+    "story/bpv_02_12"
+   ],
+   [
+    "VICE DEAN",
+    "defeat",
+    "...It was the only name left.",
+    "story/bpv_02_13"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "This weekend, Meriden Skatepark. The big competition. I'm the champ. Come watch.",
+    "story/bpv_02_14"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "I'll come. To watch you lose.",
+    "story/bpv_02_15"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Lose? To who?",
+    "story/bpv_02_16"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Your superstar signed up an hour ago. I checked the sign-up sheet. For safety reasons.",
+    "story/bpv_02_17"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "...Wait. WHAT?",
+    "story/bpv_02_18"
+   ]
+  ],
+  "meriden_skatepark_m1_before": [
+   [
+    "T-HENNY",
+    "worried",
+    "Superstar. You signed up. For MY competition. Against ME. ...Respect. Also, why?",
+    "basher/meriden_skatepark_m1_before_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Fine. Warm-up. Fly off the terrace over the five-stair. Let's see those nerves.",
+    "basher/meriden_skatepark_m1_before_02"
+   ]
+  ],
+  "meriden_skatepark_m1_after": [
+   [
+    "T-HENNY",
+    "worried",
+    "Meriden Five-Stair. Clean. Too clean. Chat, I'm not scared. You're scared.",
+    "basher/meriden_skatepark_m1_after_01"
+   ]
+  ],
+  "meriden_skatepark_m2_before": [
+   [
+    "T-HENNY",
+    "talking",
+    "Small bowl, big launch, land in the medium bowl. The Love Seat Leap. Named after my love of winning.",
+    "basher/meriden_skatepark_m2_before_01"
+   ]
+  ],
+  "meriden_skatepark_m2_after": [
+   [
+    "T-HENNY",
+    "happy",
+    "Love Seat Leap! Okay, okay. Your boy is sweating. Respectfully.",
+    "basher/meriden_skatepark_m2_after_01"
+   ]
+  ],
+  "meriden_skatepark_m3_before": [
+   [
+    "T-HENNY",
+    "smug",
+    "The El Viento Gap. Medium bowl, over the spine, into the kidney. Nobody lands it first try.",
+    "basher/meriden_skatepark_m3_before_01"
+   ]
+  ],
+  "meriden_skatepark_m3_after": [
+   [
+    "T-HENNY",
+    "worried",
+    "You landed it first try. Chat, delete that. Clip it, then delete it.",
+    "basher/meriden_skatepark_m3_after_01"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Okay. The competition's open. Two minutes, three judges. Beat my score and you're the champ.",
+    "basher/meriden_skatepark_m3_after_02"
+   ]
+  ],
+  "meriden_skatepark_boss_before": [
+   [
+    "T-HENNY",
+    "happy",
+    "Ladies, gentlemen, chat! The reigning champ of Meriden Skatepark! Aura: undefeated!",
+    "basher/meriden_skatepark_boss_before_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "I already did my run. My score's on the board. Two minutes. Beat it. If you can.",
+    "basher/meriden_skatepark_boss_before_02"
+   ]
+  ],
+  "meriden_skatepark_boss_after": [
+   [
+    "T-HENNY",
+    "defeat",
+    "The judges gave you... more. Than me. I'm not the champ anymore.",
+    "basher/meriden_skatepark_boss_after_01"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Chat, is my aura okay? Somebody check my aura.",
+    "basher/meriden_skatepark_boss_after_02"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "...Nah. That was absolute cinema. GG, superstar. For real.",
+    "basher/meriden_skatepark_boss_after_03"
+   ]
+  ],
+  "meriden_skatepark_boss_lost": [
+   [
+    "T-HENNY",
+    "laughing",
+    "STILL THE CHAMP! Run it back, superstar. I'll wait. Posing.",
+    "basher/meriden_skatepark_boss_lost_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Pro tip: the judges hate repeats. Every trick different.",
+    "basher/meriden_skatepark_boss_lost_02"
+   ]
+  ],
+  "meriden_skatepark_end": [
+   [
+    "T-HENNY",
+    "talking",
+    "Yo. The Dean watched the whole thing from the parking lot. In the hat. He thinks I didn't see.",
+    "basher/meriden_skatepark_end_01"
+   ],
+   [
+    "T-HENNY",
+    "normal",
+    "Next stop, East Haven. Some genius called Mr. E wants to \"test the car.\" His robot already hates you.",
+    "basher/meriden_skatepark_end_02"
+   ]
+  ],
+  "meriden_skatepark_opt_before": [
+   [
+    "T-HENNY",
+    "smug",
+    "Office Hours. Deck kicker to the park office's roof. Named after the Dean. He hates office hours.",
+    "basher/meriden_skatepark_opt_before_01"
+   ]
+  ],
+  "meriden_skatepark_opt_after": [
+   [
+    "T-HENNY",
+    "laughing",
+    "OFFICE HOURS! The door's open, Dean! Spiritually!",
+    "basher/meriden_skatepark_opt_after_01"
+   ]
+  ],
+  "bpv_03": [
+   [
+    "T-HENNY",
+    "defeat",
+    "Lost my crown. In my own park. On stream.",
+    "story/bpv_03_01"
+   ],
+   [
+    "T-HENNY",
+    "defeat",
+    "Chat's being nice about it. That's how I know it's bad.",
+    "story/bpv_03_02"
+   ],
+   [
+    "VICE DEAN",
+    "normal",
+    "Henderson.",
+    "story/bpv_03_03"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Dean? Did you come to laugh? Go ahead. I deserve it.",
+    "story/bpv_03_04"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "I came because the competition ran forty minutes over. Somebody wasted my time.",
+    "story/bpv_03_05"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "...Icelandic Folk Music Theory?",
+    "story/bpv_03_06"
+   ],
+   [
+    "VICE DEAN",
+    "normal",
+    "Not today.",
+    "story/bpv_03_07"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "Your form was... adequate.",
+    "story/bpv_03_08"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Adequate?",
+    "story/bpv_03_09"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "From me, that is a standing ovation. Ask anyone.",
+    "story/bpv_03_10"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Dean... was that a compliment? Chat, CLIP IT.",
+    "story/bpv_03_11"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "Turn. That. Off.",
+    "story/bpv_03_12"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "You know what? I'll be back. The main character always gets a comeback arc.",
+    "story/bpv_03_13"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "Then work on your landings. You lean back too far.",
+    "story/bpv_03_14"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "Dean. You WATCHED my landings?",
+    "story/bpv_03_15"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "...I'm leaving.",
+    "story/bpv_03_16"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Drink your soda, Henderson.",
+    "story/bpv_03_17"
+   ]
+  ],
+  "east_haven_m1_before": [
+   [
+    "MR. E",
+    "talking",
+    "So you're THE car. Hm. Nice chassis. Shame about the driver.",
+    "basher/east_haven_m1_before_01"
+   ],
+   [
+    "ROB-E",
+    "smug",
+    "Bing Bang Wahzoom, meatbag. I'm the better car. Mr. E built me.",
+    "basher/east_haven_m1_before_02"
+   ],
+   [
+    "MR. E",
+    "normal",
+    "Cars win races, not drivers. Let's test it. Diner roof to bakery roof. The Diner Hop.",
+    "basher/east_haven_m1_before_03"
+   ]
+  ],
+  "east_haven_m1_after": [
+   [
+    "MR. E",
+    "smug",
+    "Diner Hop. See? The car did that. You just held on.",
+    "basher/east_haven_m1_after_01"
+   ],
+   [
+    "ROB-E",
+    "angry",
+    "Lucky landing. My sensors say lucky. My sensors are never wrong.",
+    "basher/east_haven_m1_after_02"
+   ]
+  ],
+  "east_haven_m2_before": [
+   [
+    "ROB-E",
+    "angry",
+    "See those signs? \"NO RC DRIVING.\" Rude. Discriminatory. Smash all five.",
+    "basher/east_haven_m2_before_01"
+   ],
+   [
+    "MR. E",
+    "worried",
+    "Rob-E. We talked about vandalism.",
+    "basher/east_haven_m2_before_02"
+   ],
+   [
+    "ROB-E",
+    "smug",
+    "We talked. I didn't listen. Go, meatbag.",
+    "basher/east_haven_m2_before_03"
+   ]
+  ],
+  "east_haven_m2_after": [
+   [
+    "ROB-E",
+    "laughing",
+    "All five! Plastic everywhere! I've never liked you more. I still don't like you.",
+    "basher/east_haven_m2_after_01"
+   ],
+   [
+    "MR. E",
+    "talking",
+    "Casandra's going to ask why the town council called me.",
+    "basher/east_haven_m2_after_02"
+   ]
+  ],
+  "east_haven_m3_before": [
+   [
+    "MR. E",
+    "talking",
+    "The big one. Third roof to fourth, over the alley. The East Haven Gap. Maximum speed.",
+    "basher/east_haven_m3_before_01"
+   ],
+   [
+    "ROB-E",
+    "smug",
+    "I calculated your odds. I'm not telling you. It would only upset you.",
+    "basher/east_haven_m3_before_02"
+   ]
+  ],
+  "east_haven_m3_after": [
+   [
+    "MR. E",
+    "worried",
+    "The East Haven Gap. ...Huh. That needed a driver.",
+    "basher/east_haven_m3_after_01"
+   ],
+   [
+    "ROB-E",
+    "angry",
+    "Don't say that out loud! Casandra will hear about it!",
+    "basher/east_haven_m3_after_02"
+   ],
+   [
+    "MR. E",
+    "defeat",
+    "She's going to be unbearable.",
+    "basher/east_haven_m3_after_03"
+   ]
+  ],
+  "east_haven_m4_before": [
+   [
+    "MR. E",
+    "talking",
+    "Last test. Five letters. S-C-A-L-E. All over town.",
+    "basher/east_haven_m4_before_01"
+   ],
+   [
+    "ROB-E",
+    "smug",
+    "Pick them up. I'd do it myself, but I have no arms. And I'm above it.",
+    "basher/east_haven_m4_before_02"
+   ]
+  ],
+  "east_haven_end": [
+   [
+    "MR. E",
+    "normal",
+    "All five. Fine. Cars AND drivers win races. Don't quote me.",
+    "basher/east_haven_end_01"
+   ],
+   [
+    "ROB-E",
+    "smug",
+    "I'm quoting you. I record everything. Bing Bang Wahzoom.",
+    "basher/east_haven_end_02"
+   ],
+   [
+    "MR. E",
+    "talking",
+    "Next is the Daffodil Festival. Winona has a coffee stand there.",
+    "basher/east_haven_end_03"
+   ],
+   [
+    "ROB-E",
+    "smug",
+    "Tell Winona her oil's cold. She'll know what it means.",
+    "basher/east_haven_end_04"
+   ]
+  ],
+  "east_haven_opt_before": [
+   [
+    "ROB-E",
+    "smug",
+    "Bonus round, meatbag. The Seafood Alley Gap. Fly over the fish smell. I can't smell. Lucky me.",
+    "basher/east_haven_opt_before_01"
+   ]
+  ],
+  "east_haven_opt_after": [
+   [
+    "ROB-E",
+    "normal",
+    "Fine. That was... adequate. Don't tell Mr. E I said that.",
+    "basher/east_haven_opt_after_01"
+   ]
+  ],
+  "bpv_04": [
+   [
+    "VICE DEAN",
+    "normal",
+    "Nobody here. Good. One working spotlight. Even better.",
+    "story/bpv_04_01"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "A ramp. A car. Air. The superstar makes it look simple. How hard can it be?",
+    "story/bpv_04_02"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "I have a doctorate. I can jump a textbook.",
+    "story/bpv_04_03"
+   ],
+   [
+    "VICE DEAN",
+    "happy",
+    "AIR! I have AIR!",
+    "story/bpv_04_04"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "I do not have a landing.",
+    "story/bpv_04_05"
+   ],
+   [
+    "VICE DEAN",
+    "hit",
+    "The curtain! Not the curtain! It's held up with TAPE!",
+    "story/bpv_04_06"
+   ],
+   [
+    "VICE DEAN",
+    "hit",
+    "Oof.",
+    "story/bpv_04_07"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "DEAN! That was the hardest thing I've ever seen! Respectfully!",
+    "story/bpv_04_08"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "HENDERSON. How long have you been sitting there?",
+    "story/bpv_04_09"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Since \"I have a doctorate.\" Chat loved that part.",
+    "story/bpv_04_10"
+   ],
+   [
+    "VICE DEAN",
+    "defeat",
+    "Delete it.",
+    "story/bpv_04_11"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Nah. But I'll teach you to land. Tomorrow. Daffodil Festival. Be there.",
+    "story/bpv_04_12"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "...What time?",
+    "story/bpv_04_13"
+   ]
+  ],
+  "daffodil_m1_before": [
+   [
+    "WINONA",
+    "happy",
+    "Oh, there you are, dear. I had a feeling you'd come by. Coffee? It's on the house.",
+    "basher/daffodil_m1_before_01"
+   ],
+   [
+    "TABITHA",
+    "normal",
+    "She says that to everyone. Then I do the math at closing.",
+    "basher/daffodil_m1_before_02"
+   ],
+   [
+    "WINONA",
+    "talking",
+    "The daffodils are thirsty, dear. There are five red valves around the park. Would you open them?",
+    "basher/daffodil_m1_before_03"
+   ]
+  ],
+  "daffodil_m1_after": [
+   [
+    "WINONA",
+    "happy",
+    "Listen. The fountains are running again. The flowers will be so pleased.",
+    "basher/daffodil_m1_after_01"
+   ],
+   [
+    "TABITHA",
+    "worried",
+    "The flowers just turned toward her. All of them. Did you see that? I saw that.",
+    "basher/daffodil_m1_after_02"
+   ],
+   [
+    "WINONA",
+    "normal",
+    "It's the sun, dear.",
+    "basher/daffodil_m1_after_03"
+   ],
+   [
+    "TABITHA",
+    "normal",
+    "The sun is behind us.",
+    "basher/daffodil_m1_after_04"
+   ]
+  ],
+  "daffodil_m2_before": [
+   [
+    "TABITHA",
+    "normal",
+    "The ring toss is rigged. The rings don't fit. I measured.",
+    "basher/daffodil_m2_before_01"
+   ],
+   [
+    "TABITHA",
+    "smug",
+    "So fly off the counter instead. The Ring Toss Drop. Beat the booth.",
+    "basher/daffodil_m2_before_02"
+   ]
+  ],
+  "daffodil_m2_after": [
+   [
+    "TABITHA",
+    "happy",
+    "Ring Toss Drop. Ha. Take that, booth.",
+    "basher/daffodil_m2_after_01"
+   ],
+   [
+    "TABITHA",
+    "normal",
+    "That was a smile. Don't make it weird.",
+    "basher/daffodil_m2_after_02"
+   ]
+  ],
+  "daffodil_m3_before": [
+   [
+    "WINONA",
+    "talking",
+    "Up the platform, onto the wheel's rim, all the way to the top. Then let go, dear. Fly.",
+    "basher/daffodil_m3_before_01"
+   ],
+   [
+    "TABITHA",
+    "worried",
+    "That's a lot of sky, Winona.",
+    "basher/daffodil_m3_before_02"
+   ],
+   [
+    "WINONA",
+    "smug",
+    "Everything happens for a reason, dear. Even falling.",
+    "basher/daffodil_m3_before_03"
+   ]
+  ],
+  "daffodil_m3_after": [
+   [
+    "WINONA",
+    "happy",
+    "The Ferris Fling! Oh, what a lovely view you must have had.",
+    "basher/daffodil_m3_after_01"
+   ],
+   [
+    "TABITHA",
+    "worried",
+    "How did you know it would land? You didn't even look.",
+    "basher/daffodil_m3_after_02"
+   ],
+   [
+    "WINONA",
+    "smug",
+    "I never look, dear.",
+    "basher/daffodil_m3_after_03"
+   ]
+  ],
+  "daffodil_m4_before": [
+   [
+    "TABITHA",
+    "talking",
+    "Five letters. S-C-A-L-E. All the way down the hill. You know the drill.",
+    "basher/daffodil_m4_before_01"
+   ],
+   [
+    "TABITHA",
+    "normal",
+    "I'd help, but I'm on the clock. Winona pays me in muffins and mystery.",
+    "basher/daffodil_m4_before_02"
+   ]
+  ],
+  "daffodil_end": [
+   [
+    "WINONA",
+    "happy",
+    "All five. You're a wonderful driver, dear. Your car thinks so too.",
+    "basher/daffodil_end_01"
+   ],
+   [
+    "TABITHA",
+    "worried",
+    "...The car thinks?",
+    "basher/daffodil_end_02"
+   ],
+   [
+    "WINONA",
+    "talking",
+    "Cheshire Circuit is next. Lucius and Jozi will be there. Listen to Jozi, dear. She's never wrong.",
+    "basher/daffodil_end_03"
+   ]
+  ],
+  "daffodil_opt_before": [
+   [
+    "T-HENNY",
+    "angry",
+    "Superstar! Is that TABITHA?! The DRYER THIEF?! Erica's hair dryer is in her CAR right now!",
+    "basher/daffodil_opt_before_01"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Okay. Focus. I'm here to meet the Dean. Do the Mirror Lake Dock Gap while I glare at her.",
+    "basher/daffodil_opt_before_02"
+   ]
+  ],
+  "daffodil_opt_after": [
+   [
+    "T-HENNY",
+    "happy",
+    "Dock Gap! Clean! ...Still glaring, Tabitha! With my whole aura!",
+    "basher/daffodil_opt_after_01"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "She waved. Chat, she WAVED. That's psychological warfare.",
+    "basher/daffodil_opt_after_02"
+   ]
+  ],
+  "bpv_05": [
+   [
+    "T-HENNY",
+    "happy",
+    "Lesson one, Dean. Stunts aren't about the car. They're about the PERFORMANCE.",
+    "story/bpv_05_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "I have performed in eleven productions and one bar mitzvah. Proceed.",
+    "story/bpv_05_02"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Watch the car. Then watch me. Then watch both.",
+    "story/bpv_05_03"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "Flip! Pose! Spin! Pose! Land! BIGGEST pose!",
+    "story/bpv_05_04"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "You're... matching it. Your body is matching the car.",
+    "story/bpv_05_05"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Every trick's a scene, Dean. Every landing's a curtain call.",
+    "story/bpv_05_06"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "Timing. Blocking. Rising action. A climax. A bow.",
+    "story/bpv_05_07"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "Henderson. That isn't a stunt.",
+    "story/bpv_05_08"
+   ],
+   [
+    "VICE DEAN",
+    "happy",
+    "That's THEATER.",
+    "story/bpv_05_09"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "DEAN! You GET it!",
+    "story/bpv_05_10"
+   ],
+   [
+    "VICE DEAN",
+    "happy",
+    "I have spent years calling these toy cars a waste of time!",
+    "story/bpv_05_11"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Do you know what that means, Henderson?",
+    "story/bpv_05_12"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "...Icelandic Folk Music Theory? For YOU?",
+    "story/bpv_05_13"
+   ],
+   [
+    "VICE DEAN",
+    "laughing",
+    "It means I am IN. From the top! Sliver, take your mark!",
+    "story/bpv_05_14"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "LET HIM COOK!",
+    "story/bpv_05_15"
+   ]
+  ],
+  "cheshire_skatepark_m1_before": [
+   [
+    "LUCIUS",
+    "happy",
+    "So this is the famous car. Jozi's been watching your runs all week.",
+    "basher/cheshire_skatepark_m1_before_01"
+   ],
+   [
+    "JOZI",
+    "smug",
+    "I've been grading them. Harder than the Vice Dean.",
+    "basher/cheshire_skatepark_m1_before_02"
+   ],
+   [
+    "JOZI",
+    "talking",
+    "Spine Transfer. Drop in, up the far wall, over the spine. I'll call it. Left in three.",
+    "basher/cheshire_skatepark_m1_before_03"
+   ]
+  ],
+  "cheshire_skatepark_m1_after": [
+   [
+    "JOZI",
+    "happy",
+    "Spine Transfer. Exactly where I said. You listen better than Lucius.",
+    "basher/cheshire_skatepark_m1_after_01"
+   ],
+   [
+    "LUCIUS",
+    "worried",
+    "I listen. I just listen... later.",
+    "basher/cheshire_skatepark_m1_after_02"
+   ]
+  ],
+  "cheshire_skatepark_m2_before": [
+   [
+    "ANTHONY",
+    "happy",
+    "Lucius! Jozi! And THE car! This is the best day of my week!",
+    "basher/cheshire_skatepark_m2_before_01"
+   ],
+   [
+    "ANTHONY",
+    "talking",
+    "East lane, two decks, a big gap. Mind the Gap. Short on speed? Hold the jump and hover.",
+    "basher/cheshire_skatepark_m2_before_02"
+   ],
+   [
+    "ANTHONY",
+    "smug",
+    "Hover eats your boost, though. My battle wagon never had that problem. It ate mud.",
+    "basher/cheshire_skatepark_m2_before_03"
+   ]
+  ],
+  "cheshire_skatepark_m2_after": [
+   [
+    "ANTHONY",
+    "laughing",
+    "Mind the Gap! You minded it! Beautifully!",
+    "basher/cheshire_skatepark_m2_after_01"
+   ],
+   [
+    "LUCIUS",
+    "smug",
+    "He says that about everything. He said it about my parking.",
+    "basher/cheshire_skatepark_m2_after_02"
+   ]
+  ],
+  "cheshire_skatepark_m3_before": [
+   [
+    "LUCIUS",
+    "talking",
+    "The Bridge Skid Slide. Off the yellow kicker, catch the beam under the bridge, ride it to the pillar.",
+    "basher/cheshire_skatepark_m3_before_01"
+   ],
+   [
+    "JOZI",
+    "talking",
+    "Full speed off the kicker. Grab the beam. Don't look down. I'll look down for you.",
+    "basher/cheshire_skatepark_m3_before_02"
+   ],
+   [
+    "LUCIUS",
+    "worried",
+    "Every time I try it, I look down.",
+    "basher/cheshire_skatepark_m3_before_03"
+   ],
+   [
+    "JOZI",
+    "smug",
+    "I know, babe. I was there.",
+    "basher/cheshire_skatepark_m3_before_04"
+   ]
+  ],
+  "cheshire_skatepark_m3_after": [
+   [
+    "JOZI",
+    "laughing",
+    "The whole beam, all the way to the pillar! I didn't even have to yell!",
+    "basher/cheshire_skatepark_m3_after_01"
+   ],
+   [
+    "LUCIUS",
+    "happy",
+    "She yells beautifully, for the record.",
+    "basher/cheshire_skatepark_m3_after_02"
+   ],
+   [
+    "JOZI",
+    "smug",
+    "Left in three, babe.",
+    "basher/cheshire_skatepark_m3_after_03"
+   ]
+  ],
+  "cheshire_skatepark_m4_before": [
+   [
+    "ANTHONY",
+    "talking",
+    "The Cheshire competition. Two minutes, three judges. Gold is fifty thousand.",
+    "basher/cheshire_skatepark_m4_before_01"
+   ],
+   [
+    "ANTHONY",
+    "happy",
+    "Slam bounce to keep the combo going. Slam drift to bank it. Win Gold, and I'll cheer SO loud.",
+    "basher/cheshire_skatepark_m4_before_02"
+   ]
+  ],
+  "cheshire_skatepark_m4_after": [
+   [
+    "ANTHONY",
+    "laughing",
+    "GOLD! That's GOLD! Lucius, did you see that? Jozi, did you see that?",
+    "basher/cheshire_skatepark_m4_after_01"
+   ],
+   [
+    "JOZI",
+    "normal",
+    "We saw it, Anthony. We're standing right here.",
+    "basher/cheshire_skatepark_m4_after_02"
+   ]
+  ],
+  "cheshire_skatepark_end": [
+   [
+    "LUCIUS",
+    "talking",
+    "Grey and Olivia are filming at Orange Oval next. Vincenzo wants footage. Olivia wants data.",
+    "basher/cheshire_skatepark_end_01"
+   ],
+   [
+    "JOZI",
+    "smug",
+    "Grey will say three words. Olivia will say one. Bring snacks.",
+    "basher/cheshire_skatepark_end_02"
+   ],
+   [
+    "ANTHONY",
+    "happy",
+    "Go get 'em! I'll be watching! On VIM! With snacks!",
+    "basher/cheshire_skatepark_end_03"
+   ]
+  ],
+  "cheshire_skatepark_opt_before": [
+   [
+    "ANTHONY",
+    "smug",
+    "The mega ramp. Roll in off the tower, hit the kicker, fly the whole gap. The Corner Bowl Launch Wall.",
+    "basher/cheshire_skatepark_opt_before_01"
+   ]
+  ],
+  "cheshire_skatepark_opt_after": [
+   [
+    "ANTHONY",
+    "happy",
+    "Look at that air! Now THAT'S a family-sized jump!",
+    "basher/cheshire_skatepark_opt_after_01"
+   ]
+  ],
+  "bpv_06": [
+   [
+    "VICE DEAN",
+    "angry",
+    "Henderson. Training began at six a.m. It is now six forty-seven.",
+    "story/bpv_06_01"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Six-seven, Dean! That's not late. That's on brand.",
+    "story/bpv_06_02"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "That is not a unit of time.",
+    "story/bpv_06_03"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Also, RC cars in the quad? Dean, that's against the rules.",
+    "story/bpv_06_04"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "...I'm aware. It's for training. It's an exception.",
+    "story/bpv_06_05"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "There are no such exceptions! ...There are now!",
+    "story/bpv_06_06"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Okay. The lean-back. Knees soft. Your spine says no. You say yes.",
+    "story/bpv_06_07"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "My spine is saying a great many things, Henderson.",
+    "story/bpv_06_08"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Further! FURTHER! Main character angle!",
+    "story/bpv_06_09"
+   ],
+   [
+    "VICE DEAN",
+    "hit",
+    "I'm stuck. I am physically stuck in this pose.",
+    "story/bpv_06_10"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "Your turn. Sit through one full lecture. Fifty minutes. No posing.",
+    "story/bpv_06_11"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Fifty?! Dean, my body wasn't built for chairs.",
+    "story/bpv_06_12"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Icelandic Folk Music Theory, lesson one. The drone.",
+    "story/bpv_06_13"
+   ],
+   [
+    "T-HENNY",
+    "defeat",
+    "Bro, the drone is one note. It's just ONE NOTE, Dean.",
+    "story/bpv_06_14"
+   ],
+   [
+    "T-HENNY",
+    "defeat",
+    "We both failed.",
+    "story/bpv_06_15"
+   ],
+   [
+    "VICE DEAN",
+    "defeat",
+    "Spectacularly.",
+    "story/bpv_06_16"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Same time tomorrow?",
+    "story/bpv_06_17"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "SIX. A.M.",
+    "story/bpv_06_18"
+   ]
+  ],
+  "orange_m1_before": [
+   [
+    "GREY",
+    "normal",
+    "Hello.",
+    "basher/orange_m1_before_01"
+   ],
+   [
+    "OLIVIA",
+    "talking",
+    "That's Grey. He films for VIM. I'm Olivia. I measure things. You are a thing.",
+    "basher/orange_m1_before_02"
+   ],
+   [
+    "GREY",
+    "talking",
+    "Opening shot. Off the porch. Over every step.",
+    "basher/orange_m1_before_03"
+   ],
+   [
+    "OLIVIA",
+    "smug",
+    "The Church Steps. Seven hundred fifty points. Trivial. Do it anyway.",
+    "basher/orange_m1_before_04"
+   ]
+  ],
+  "orange_m1_after": [
+   [
+    "GREY",
+    "normal",
+    "Got it.",
+    "basher/orange_m1_after_01"
+   ],
+   [
+    "OLIVIA",
+    "normal",
+    "Airtime: one point two seconds. Landing: acceptable. Grey, write \"acceptable.\"",
+    "basher/orange_m1_after_02"
+   ],
+   [
+    "GREY",
+    "normal",
+    "Written.",
+    "basher/orange_m1_after_03"
+   ]
+  ],
+  "orange_m2_before": [
+   [
+    "OLIVIA",
+    "talking",
+    "Planter launch, onto the gazebo roof. I need impact data. Land it hard. But not too hard.",
+    "basher/orange_m2_before_01"
+   ],
+   [
+    "GREY",
+    "normal",
+    "Sir says make it pretty.",
+    "basher/orange_m2_before_02"
+   ],
+   [
+    "OLIVIA",
+    "smug",
+    "Data is pretty, Grey.",
+    "basher/orange_m2_before_03"
+   ]
+  ],
+  "orange_m2_after": [
+   [
+    "OLIVIA",
+    "happy",
+    "Planter to Gazebo. Magnificent numbers. I may frame them.",
+    "basher/orange_m2_after_01"
+   ],
+   [
+    "GREY",
+    "smug",
+    "She frames numbers. She has a wall.",
+    "basher/orange_m2_after_02"
+   ]
+  ],
+  "orange_m3_before": [
+   [
+    "GREY",
+    "talking",
+    "Rooftops. Behind the diner. First block to the service bays. Roof to Roof.",
+    "basher/orange_m3_before_01"
+   ],
+   [
+    "OLIVIA",
+    "worried",
+    "Two thousand points and a significant chance of becoming a statistic.",
+    "basher/orange_m3_before_02"
+   ],
+   [
+    "GREY",
+    "normal",
+    "Sir wants it in slow motion.",
+    "basher/orange_m3_before_03"
+   ]
+  ],
+  "orange_m3_after": [
+   [
+    "OLIVIA",
+    "laughing",
+    "Roof to Roof! Grey, did you get it?",
+    "basher/orange_m3_after_01"
+   ],
+   [
+    "GREY",
+    "smug",
+    "Slow motion. Three angles. ...And a fourth.",
+    "basher/orange_m3_after_02"
+   ],
+   [
+    "OLIVIA",
+    "worried",
+    "We only brought three cameras.",
+    "basher/orange_m3_after_03"
+   ],
+   [
+    "GREY",
+    "normal",
+    "Yes.",
+    "basher/orange_m3_after_04"
+   ]
+  ],
+  "orange_m4_before": [
+   [
+    "GREY",
+    "talking",
+    "Last shot. Five letters. S-C-A-L-E. All over town.",
+    "basher/orange_m4_before_01"
+   ],
+   [
+    "OLIVIA",
+    "smug",
+    "I could calculate the fastest route. I won't. Science needs struggle.",
+    "basher/orange_m4_before_02"
+   ]
+  ],
+  "orange_end": [
+   [
+    "OLIVIA",
+    "normal",
+    "All five. Yours is now the most measured car in Connecticut. Congratulations.",
+    "basher/orange_end_01"
+   ],
+   [
+    "GREY",
+    "talking",
+    "Sir's posting it tonight. ...The Vice Dean already commented.",
+    "basher/orange_end_02"
+   ],
+   [
+    "OLIVIA",
+    "worried",
+    "What did he say?",
+    "basher/orange_end_03"
+   ],
+   [
+    "GREY",
+    "normal",
+    "See you at the Estate.",
+    "basher/orange_end_04"
+   ]
+  ],
+  "orange_opt_before": [
+   [
+    "OLIVIA",
+    "talking",
+    "Five empty police cars are parked around town. I need crash data. Ram them.",
+    "basher/orange_opt_before_01"
+   ],
+   [
+    "GREY",
+    "worried",
+    "VIM will blur this part.",
+    "basher/orange_opt_before_02"
+   ]
+  ],
+  "orange_opt_after": [
+   [
+    "OLIVIA",
+    "happy",
+    "Five crumpled cars. Wonderful data. Nobody even looked up.",
+    "basher/orange_opt_after_01"
+   ],
+   [
+    "GREY",
+    "normal",
+    "One officer is still asleep.",
+    "basher/orange_opt_after_02"
+   ]
+  ],
+  "bpv_07": [
+   [
+    "T-HENNY",
+    "talking",
+    "We're live, Dean. Forty thousand people. Say something dramatic.",
+    "story/bpv_07_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Henderson. I was born dramatic.",
+    "story/bpv_07_02"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "To the driver of THE car. You have impressed me. That has happened four times in my career.",
+    "story/bpv_07_03"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "The Sam L. Clemens Estate. Sunset. Tomorrow. You and I.",
+    "story/bpv_07_04"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "We drive at the same time. Same course, same clock. Highest score wins.",
+    "story/bpv_07_05"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "And I do not drive politely.",
+    "story/bpv_07_06"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "He really doesn't, chat. He clotheslined a vending machine once.",
+    "story/bpv_07_07"
+   ],
+   [
+    "VICE DEAN",
+    "happy",
+    "Behold. Sliver. A new wing. New tires. A remote I have practiced with for eleven nights.",
+    "story/bpv_07_08"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "S-L-I-V-E-R. On purpose. Don't ask him why.",
+    "story/bpv_07_09"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "It is a long and beautiful story.",
+    "story/bpv_07_10"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "It's three hours, chat. I asked once.",
+    "story/bpv_07_11"
+   ],
+   [
+    "VICE DEAN",
+    "normal",
+    "The stakes. If I win, Henderson takes Icelandic Folk Music Theory. Every day. Eight a.m.",
+    "story/bpv_07_12"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Why is it always ME?!",
+    "story/bpv_07_13"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "If the superstar wins... RC cars are allowed in the quad. Forever.",
+    "story/bpv_07_14"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Dean. DEAL. Shake on it!",
+    "story/bpv_07_15"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "See you at sunset.",
+    "story/bpv_07_16"
+   ]
+  ],
+  "twain_m1_before": [
+   [
+    "VICE DEAN",
+    "smug",
+    "Welcome to your final exam. Three questions. Then you face me.",
+    "basher/twain_m1_before_01"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "Question one. Up the turret's spiral, launch onto the slate roof. Turret to Rooftop.",
+    "basher/twain_m1_before_02"
+   ]
+  ],
+  "twain_m1_after": [
+   [
+    "VICE DEAN",
+    "normal",
+    "Turret to Rooftop. A-minus. Your spiral was lovely.",
+    "basher/twain_m1_after_01"
+   ],
+   [
+    "VICE DEAN",
+    "worried",
+    "I said \"lovely.\" Strike that from the record.",
+    "basher/twain_m1_after_02"
+   ]
+  ],
+  "twain_m2_before": [
+   [
+    "VICE DEAN",
+    "talking",
+    "Question two. The garden cart, out back. Launch onto the greenhouse roof. Greenhouse Grab.",
+    "basher/twain_m2_before_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "I practiced that one forty times last night. I landed it twice.",
+    "basher/twain_m2_before_02"
+   ]
+  ],
+  "twain_m2_after": [
+   [
+    "VICE DEAN",
+    "happy",
+    "Greenhouse Grab! An A! A full A! ...I am making my own exam far too easy.",
+    "basher/twain_m2_after_01"
+   ]
+  ],
+  "twain_m3_before": [
+   [
+    "VICE DEAN",
+    "talking",
+    "Question three. The hard one. The coach shed roof, over the yard, onto the conservatory's ridge.",
+    "basher/twain_m3_before_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "The Cresponia Skid Slide. Boost in the air to hold your height. I'm told it helps.",
+    "basher/twain_m3_before_02"
+   ]
+  ],
+  "twain_m3_after": [
+   [
+    "VICE DEAN",
+    "worried",
+    "The Cresponia Skid Slide. ...A-plus. I have never given an A-plus.",
+    "basher/twain_m3_after_01"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "Enough! The exam is over. Now we perform.",
+    "basher/twain_m3_after_02"
+   ]
+  ],
+  "twain_boss_before": [
+   [
+    "VICE DEAN",
+    "smug",
+    "Same course. Same clock. Both of us at once. The highest score takes the curtain call.",
+    "basher/twain_boss_before_01"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "And I will NOT drive politely. Sliver! Places!",
+    "basher/twain_boss_before_02"
+   ]
+  ],
+  "twain_boss_after": [
+   [
+    "VICE DEAN",
+    "defeat",
+    "Outscored. By a student. Of someone else's.",
+    "basher/twain_boss_after_01"
+   ],
+   [
+    "VICE DEAN",
+    "normal",
+    "...No. That was a performance. A proper one. Bravo.",
+    "basher/twain_boss_after_02"
+   ],
+   [
+    "VICE DEAN",
+    "happy",
+    "RC cars are allowed in the quad. I'll have the sign made. In gold.",
+    "basher/twain_boss_after_03"
+   ]
+  ],
+  "twain_boss_lost": [
+   [
+    "VICE DEAN",
+    "laughing",
+    "Curtain! Henderson, sharpen your pencils! Icelandic Folk Music Theory awaits!",
+    "basher/twain_boss_lost_01"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Or try again. I'll wait. I do enjoy an encore.",
+    "basher/twain_boss_lost_02"
+   ]
+  ],
+  "twain_opt_before": [
+   [
+    "VICE DEAN",
+    "talking",
+    "Extra credit. The hay loft rail in the carriage house, out the hay door onto the shed roof.",
+    "basher/twain_opt_before_01"
+   ]
+  ],
+  "twain_opt_after": [
+   [
+    "VICE DEAN",
+    "smug",
+    "Extra credit granted. Don't let it go to your head. Let it go to your landings.",
+    "basher/twain_opt_after_01"
+   ]
+  ],
+  "bpv_08": [
+   [
+    "T-HENNY",
+    "happy",
+    "GOOD MORNING, ORANGESIDE! RC cars in the quad! Legally! Chat, we did it!",
+    "story/bpv_08_01"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "Look at 'em all! Ramps on the steps! Somebody's grinding the fountain!",
+    "story/bpv_08_02"
+   ],
+   [
+    "VICE DEAN",
+    "normal",
+    "Henderson. Walk with me. You're late for class.",
+    "story/bpv_08_03"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "What class? I'm not even signed up for a class.",
+    "story/bpv_08_04"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "You are now.",
+    "story/bpv_08_05"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "Welcome to RC Stunt Theory. Lesson one: every trick is a scene.",
+    "story/bpv_08_06"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Lesson two: every landing is a curtain call.",
+    "story/bpv_08_07"
+   ],
+   [
+    "VICE DEAN",
+    "angry",
+    "Lesson three: anyone who wastes my time takes Icelandic Folk Music Theory.",
+    "story/bpv_08_08"
+   ],
+   [
+    "VICE DEAN",
+    "happy",
+    "Lesson four: that one was a joke. Mostly.",
+    "story/bpv_08_09"
+   ],
+   [
+    "T-HENNY",
+    "smug",
+    "Teaching assistant, reporting! Today's pose: the main character lean-back.",
+    "story/bpv_08_10"
+   ],
+   [
+    "VICE DEAN",
+    "talking",
+    "Form, Henderson.",
+    "story/bpv_08_11"
+   ],
+   [
+    "T-HENNY",
+    "worried",
+    "Grade me, Dean. Be honest.",
+    "story/bpv_08_12"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "B-minus.",
+    "story/bpv_08_13"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "That's basically an A, Dean!",
+    "story/bpv_08_14"
+   ],
+   [
+    "VICE DEAN",
+    "normal",
+    "It is not. ...It's close.",
+    "story/bpv_08_15"
+   ],
+   [
+    "T-HENNY",
+    "talking",
+    "Hey, Dean. The superstar. Think we'll see 'em again?",
+    "story/bpv_08_16"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "Students like that always come back. Usually to show off.",
+    "story/bpv_08_17"
+   ],
+   [
+    "T-HENNY",
+    "happy",
+    "Then we'll be ready. On three. One, two...",
+    "story/bpv_08_18"
+   ],
+   [
+    "T-HENNY",
+    "laughing",
+    "SIX-SEVEN!",
+    "story/bpv_08_19"
+   ],
+   [
+    "VICE DEAN",
+    "smug",
+    "...Six-seven.",
+    "story/bpv_08_20"
+   ]
+  ]
+ }
+}

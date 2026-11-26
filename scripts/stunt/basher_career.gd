@@ -76,14 +76,16 @@ const PARKS := [
 		"competition": true, "medals": [30000, 50000, 70000]},
 ]
 
-## (Nov 19, Rauel) The two competition bosses: on their park's leaderboard
+## (Nov 19, Rauel) The competition bosses: on their park's leaderboard
 ## (just under gold) as the one to beat, with their boss song in the run.
-## T-Henny joins with any driver's first GOLD at Meriden Skatepark; the
-## Vice Dean when you finish above him at Cheshire Circuit. Not in the Demo,
-## and not when you're playing as them (a random rival instead).
-const BOSS_PARKS := {"meriden_skatepark": "thenny", "cheshire_skatepark": "vice_dean"}
+## T-Henny joins with any driver's first GOLD at Meriden Skatepark.
+## (Nov 25, Rauel: "3 bosses. T-Henny then Grey and lastly Vice Dean.")
+## Grey when you finish above him at Cheshire Circuit (the Vice Dean's old
+## spot), the Vice Dean when you finish above him at the Estate. Not in the
+## Demo, and not when you're playing as them (a random rival instead).
+const BOSS_PARKS := {"meriden_skatepark": "thenny", "cheshire_skatepark": "grey", "twain": "vice_dean"}
 ## The boss's score: this share of the park's gold line (Meriden 33,600,
-## Cheshire 48,000).
+## Cheshire 48,000, the Estate 67,200).
 const BOSS_SHARE := 0.96
 
 
@@ -106,7 +108,7 @@ static func beats_boss(id: String, score: int, medal: String) -> bool:
 	match str(BOSS_PARKS.get(id, "")):
 		"thenny":
 			return medal == "gold"
-		"vice_dean":
+		"grey", "vice_dean":
 			return score > boss_score(id)
 	return false
 
@@ -130,7 +132,9 @@ static func _boss_saved(who: String) -> bool:
 
 
 ## (Nov 19) Old saves: anyone who already won gold at Meriden Skatepark, or
-## beat the Vice Dean's score at Cheshire, before this update gets them now.
+## beat the boss score at Cheshire or the Estate, before this update gets them
+## now. (Nov 25: Cheshire's boss is Grey now; a Vice Dean already unlocked
+## there stays unlocked, Rauel Q37.)
 ## Called once per launch, from the main menu.
 static var _old_checked := false
 

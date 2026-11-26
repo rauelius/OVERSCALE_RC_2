@@ -134,6 +134,13 @@ static func groups(all := false) -> Array:
 		wb.append({"name": "Match %d: Lost" % (k + 1), "scenes": ["%s_lost" % last]})
 	wb.append({"name": "Ending", "scenes": ["wb_ending"]})
 	_group(out, "Wheel-Ball Story", wb, all)
+	# (Nov 25, Rauel Q16) The Basher Park Story: the opening and its pages.
+	var bp: Array = [{"name": "Opening", "scenes": BasherStory.OPENING}]
+	for park in BasherStory.ORDER:
+		if BasherStory.PAGES.has(park):
+			var pg := str(BasherStory.PAGES[park])
+			bp.append({"name": "The Ending" if pg == "bpv_08" else "After %s" % BasherStory.name_of(str(park)), "scenes": [pg]})
+	_group(out, "Basher Park Story", bp, all)
 	# (Nov 24, Rauel Q24-Q26) The Racing story's pre-cup vignettes: a group
 	# per set, an entry per cup, once seen; then (Nov 24, the BattlesVille
 	# job) the set's BattlesVille vignettes. St. Germain's set goes in his own
@@ -268,6 +275,8 @@ static func next(_pick := "") -> void:
 static func scene(id: String) -> Dictionary:
 	if id.begins_with("fin_"):
 		return Finale.scene(id)
+	if id.begins_with("bp_") or id.begins_with("bpv_"):   # (Nov 25: the Basher Park Story)
+		return BasherStory.scene(id)
 	if id.begins_with("bv"):   # (bv_ and Nov 24's bvg_)
 		return StoryBattle.scene(id)
 	if id.begins_with("wb_"):
@@ -280,6 +289,8 @@ static func scene(id: String) -> Dictionary:
 static func still(id: String) -> Texture2D:
 	if id.begins_with("fin_"):
 		return Finale.still(id)
+	if id.begins_with("bp_") or id.begins_with("bpv_"):   # (Nov 25: the Basher Park Story)
+		return BasherStory.still(id)
 	if id.begins_with("bv"):   # (bv_ and Nov 24's bvg_)
 		return StoryBattle.still(id)
 	if id.begins_with("wb_"):

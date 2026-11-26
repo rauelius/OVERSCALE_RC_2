@@ -73,15 +73,17 @@ func _process(_d: float) -> bool:
 	return false
 
 func _unit_checks() -> void:
-	_forget(["thenny", "vice_dean", "saint_germain"])
+	_forget(["thenny", "vice_dean", "grey", "saint_germain"])
 	BC.reset("user://unlocks_test_career.json", "user://unlocks_test_counts.json")
 	Roster.selected = Roster.index_of("chase")
 	# --- the leaderboards
 	var r: Array = BC.rivals("meriden_skatepark", "chase")
 	check(str(r[0].id) == "thenny" and int(r[0].score) == 33600, "Meriden: T-Henny on top, just under gold (%s %d)" % [r[0].id, int(r[0].score)])
 	var r2: Array = BC.rivals("cheshire_skatepark", "chase")
-	check(str(r2[0].id) == "vice_dean" and int(r2[0].score) == 48000, "Cheshire: the Vice Dean on top at 48,000 (%s %d)" % [r2[0].id, int(r2[0].score)])
-	check(r.size() == 5 and r2.size() == 5, "still five rivals")
+	check(str(r2[0].id) == "grey" and int(r2[0].score) == 48000, "Cheshire (Nov 25): Grey on top at 48,000 (%s %d)" % [r2[0].id, int(r2[0].score)])
+	var r4: Array = BC.rivals("twain", "chase")
+	check(str(r4[0].id) == "vice_dean" and int(r4[0].score) == 67200, "the Estate (Nov 25): the Vice Dean on top at 67,200 (%s %d)" % [r4[0].id, int(r4[0].score)])
+	check(r.size() == 5 and r2.size() == 5 and r4.size() == 5, "still five rivals")
 	var r3: Array = BC.rivals("meriden_skatepark", "thenny")
 	check(not r3.any(func(e): return str(e.id) == "thenny"), "playing as T-Henny: a random rival instead")
 	check(BC.rivals("airport", "chase").all(func(e): return not e.has("boss")), "no boss at other parks")
@@ -92,17 +94,22 @@ func _unit_checks() -> void:
 	check(_unlocked("thenny") and Roster.is_available("thenny"), "gold at Meriden: T-Henny joins")
 	check(lines.any(func(l): return str(l).begins_with("NEW DRIVER: T-HENNY")), "the medal screen says so (%s)" % [lines])
 	BC.record_competition("cheshire_skatepark", 47500, 2, "chase")
-	check(not _unlocked("vice_dean"), "below the Vice Dean: not yet")
+	check(not _unlocked("grey"), "below Grey: not yet")
 	lines = BC.record_competition("cheshire_skatepark", 48500, 1, "chase")
-	check(_unlocked("vice_dean"), "above the Vice Dean at Cheshire: he joins")
+	check(_unlocked("grey") and not _unlocked("vice_dean"), "above Grey at Cheshire: Grey joins (not the Vice Dean)")
+	BC.record_competition("twain", 67000, 2, "chase")
+	check(not _unlocked("vice_dean"), "below the Vice Dean at the Estate: not yet")
+	lines = BC.record_competition("twain", 68000, 1, "chase")
+	check(_unlocked("vice_dean"), "above the Vice Dean at the Estate: he joins")
+	check(MUSIC.BOSS_LEVELS.get("bp_cheshire_skatepark") == "grey" and MUSIC.TRACKS.has("boss_grey"), "Grey's boss song at Cheshire")
 	# --- old saves
-	_forget(["thenny", "vice_dean"])
+	_forget(["thenny", "vice_dean", "grey"])
 	BC.reset("user://unlocks_test_career2.json", "user://unlocks_test_counts.json")
 	BC.data()["amelia"] = {"parks": {"meriden_skatepark": {"comp": {"best": 35500, "medal": "gold", "runs": 3, "place": 1}},
 		"cheshire_skatepark": {"comp": {"best": 49000, "medal": "silver", "runs": 2, "place": 1}}}}
 	BC._old_checked = false
 	BC.unlock_from_old_saves()
-	check(_unlocked("thenny") and _unlocked("vice_dean"), "old saves: both join")
+	check(_unlocked("thenny") and _unlocked("grey"), "old saves: T-Henny and (Nov 25) Grey join")
 	# --- St. Germain's gate
 	StoryRacing.reset("user://unlocks_test_racing.json")
 	check(not StoryRacing.secret_open(), "nothing done: his race is secret")
@@ -133,7 +140,7 @@ func _end() -> bool:
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(BACKUP), ProjectSettings.globalize_path(Roster.UNLOCKS))
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(BACKUP))
 	else:
-		_forget(["thenny", "vice_dean", "saint_germain"])
+		_forget(["thenny", "vice_dean", "grey", "saint_germain"])
 	for p in ["user://unlocks_test_career.json", "user://unlocks_test_career2.json", "user://unlocks_test_racing.json"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

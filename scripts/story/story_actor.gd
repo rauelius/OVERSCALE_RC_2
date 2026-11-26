@@ -158,6 +158,16 @@ func hold(title: String, time: float) -> void:
 	_ap.pause()
 
 
+## (The Basher Park Story) Back to the idle if a looping clip is playing.
+func settle() -> void:
+	if _idle == "" or _ap == null or not _ap.is_playing():
+		return
+	var cur := str(_ap.current_animation)
+	var a := _ap.get_animation(cur) if _ap.has_animation(cur) else null
+	if cur != "story/" + _idle and a and a.loop_mode != Animation.LOOP_NONE:
+		_ap.play("story/" + _idle, BLEND)
+
+
 func _on_finished(anim: StringName) -> void:
 	if _idle != "" and str(anim) != "story/" + _idle:
 		_ap.play("story/" + _idle, BLEND)

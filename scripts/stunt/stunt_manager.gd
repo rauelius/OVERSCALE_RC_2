@@ -96,6 +96,8 @@ var _reset_held := 0.0
 var _drops: Array = []   # DropReset areas (East Haven's water): falls there are theirs
 ## The run kind: "" Free Play, "career", "competition" (BasherCareer).
 var mode := ""
+## (Nov 25) The Basher Park Story is running in this park (BasherStoryPark).
+var story := false
 ## The park's laptops (counted from the park when the car goes in).
 var laptop_total := 0
 ## Career: the hard drive and the five objects found (ids), kept per driver.
@@ -151,6 +153,7 @@ static func for_car(tree: SceneTree, c: Node) -> Node:
 func _ready() -> void:
 	add_to_group("stunt_manager")
 	Tutorial.attach(self)   # (Nov 25: Amelia & Jozi's tutorial, when it's on)
+	story = BasherStory.here(level_id)   # (Nov 25: the Basher Park Story)
 	# (Oct 31, Rauel: text seen backwards through the Clemens house's porch.)
 	# The parks' signs read from the front only; the builders do this too now.
 	for l in get_parent().find_children("*", "Label3D", true, false):
@@ -176,6 +179,8 @@ func _ready() -> void:
 			hang.name = "StuntHang"
 			get_parent().add_child.call_deferred(hang)
 			hang.call("setup", self)
+	elif mode == BasherCareer.FREE and story:
+		_record = {}   # (the Story: nothing from or into Free Play's save)
 	elif mode == BasherCareer.FREE:
 		_record = _load_level()
 	elif mode == BasherCareer.CAREER:
@@ -196,6 +201,7 @@ func _ready() -> void:
 		for l in _record.get("laptops", []):
 			laptops.append(str(l))
 	_spawn_car.call_deferred()
+	BasherStory.attach(self, level_id)
 
 
 func _spawn_car() -> void:
@@ -210,7 +216,7 @@ func _spawn_car() -> void:
 		var have: bool = (pk.kind == "letter" and pk.value in letters) or (pk.kind == "laptop" and pk.value in laptops)
 		if pk.kind == "hard_drive":
 			have = mode != BasherCareer.CAREER or hard_drive
-		if mode == BasherCareer.COMPETITION or hang_out:
+		if mode == BasherCareer.COMPETITION or hang_out or (story and pk.kind != "letter"):
 			have = true
 		if have:
 			pk.taken = true
@@ -780,6 +786,8 @@ func _demo_earn(lines: Array) -> void:
 
 
 func _save_progress(end_of_run: bool) -> void:
+	if story:
+		return
 	if end_of_run and score >= target_score:
 		_demo_earn(end_lines)
 	var data := _load_all()
@@ -862,6 +870,13 @@ func _summary(best_before: int) -> void:
 func _pause_menu() -> void:
 	if hang and hang.has_method("pause_menu") and bool(hang.call("pause_menu")):
 		return   # (Hang-Out online: its own menu)
+	if story:
+		# (Nov 25) The Story: restart where the story is (saved after every
+		# mission); the park list.
+		var ms := ModePause.open(self, "Restart this mission", "Story parks", BasherStory.LIST, [["Reset the car", _reset_car]])
+		_overlay = ms.get_child(0) as Control
+		ms.closed.connect(func(): _overlay = null)
+		return
 	var back := FREE_SCENE if mode == BasherCareer.FREE else CAREER_SCENE
 	var m := ModePause.open(self, "Restart the run", "Basher Park" if mode == BasherCareer.FREE else "Career", back, [["Reset the car", _reset_car]])
 	_overlay = m.get_child(0) as Control

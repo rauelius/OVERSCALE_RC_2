@@ -83,6 +83,7 @@ const TRACKS := {
 	"boss_shen": "res://assets/music/pinky_finger_genius.mp3",
 	"boss_thenny": "res://assets/music/no_cap_2_brakes.mp3",
 	"boss_vice_dean": "res://assets/music/remote_control.mp3",
+	"boss_grey": "res://assets/music/the_data_is_clean.mp3",   # (Nov 25, Rauel: Grey, Cheshire's boss)
 	"boss_saint_germain": "res://assets/music/the_seat_of_earth.mp3",   # (Nov 19, Rauel: his secret race)
 	"all_roads_back_home": "res://assets/music/all_roads_back_home.mp3",
 	# (Nov 21, Rauel) Each mode's menu song (the main menu keeps "menu"):
@@ -200,6 +201,7 @@ const CREDITS := {
 	"boss_shen": "Music: \"Pinky Finger Genius\" by Rauel Crespo",
 	"boss_thenny": "Music: \"No Cap 2 Brakes\" by Rauel Crespo",
 	"boss_vice_dean": "Music: \"Remote Control\" by Rauel Crespo",
+	"boss_grey": "Music: \"The Data Is Clean\" by Rauel Crespo",
 }
 ## (Nov 4, Rauel: "Music is priority") was -4: the music sits on top of the
 ## effects at 100%; the Settings sliders still change the balance.
@@ -356,7 +358,8 @@ func _ready() -> void:
 ## banking the park's target score: Meriden Skatepark and Cheshire Circuit.
 ## (Nov 19) Their boss songs also play in those parks' Career competitions
 ## (StuntManager), where they're on the leaderboard.
-const BOSS_LEVELS := {"bp_meriden_skatepark": "thenny", "bp_cheshire_skatepark": "vice_dean"}
+## (Nov 25, Rauel: "3 bosses. T-Henny then Grey and lastly Vice Dean.")
+const BOSS_LEVELS := {"bp_meriden_skatepark": "thenny", "bp_cheshire_skatepark": "grey", "bp_twain": "vice_dean"}
 
 
 func play_level(own: String, _level: String, boss_fight := "") -> void:

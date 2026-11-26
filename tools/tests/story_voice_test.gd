@@ -28,18 +28,16 @@ func _init() -> void:
 	for f in DirAccess.get_files_at(DIR):
 		if not f.ends_with(".ogg"):
 			continue
-		# (Nov 10) T-Henny's lines for the Basher Park Story's opening came
-		# before its scenes: they land once that story is built.
-		if f.begins_with("bp_opening_"):
-			continue
+		# (Nov 25) The Basher Park Story's opening and pages are built now:
+		# BasherStory's scenes.
 		n += 1
 		var base := f.get_basename()
 		var id := base.substr(0, base.rfind("_"))
 		var box := int(base.substr(base.rfind("_") + 1)) - 1
 		var s := {}
-		for st in [StoryRacing, StoryBattle, SocStory, Finale]:
+		for st in [StoryRacing, StoryBattle, SocStory, Finale, WinonaJoin, BasherStory]:
 			var got: Dictionary = st.scene(id)
-			if not got.is_empty():
+			if not (got.get("lines", []) as Array).is_empty():
 				s = got
 		var lines: Array = s.get("lines", [])
 		if box < 0 or box >= lines.size():

@@ -170,6 +170,10 @@ var _fixed_track := ""
 ## The song for a scene ("" = keep what's playing: no one with a song speaks).
 ## A tie keeps `playing` (the song already on).
 static func scene_song(id: String, lines: Array, playing := "") -> String:
+	# (Nov 25, Rauel Q17) The Basher Park Story's opening and pages: Basher
+	# Park's theme, Concrete Combo.
+	if id.begins_with("bp_") or id.begins_with("bpv_"):
+		return "theme_basher"
 	for pre in ["r_end_", "r_boss_", "bv_end_", "bv_", "r_"]:
 		if id.begins_with(pre):
 			var rest := id.trim_prefix(pre)
@@ -210,6 +214,8 @@ static func mode_song(story: Object, items: Array) -> String:
 		return "theme_lounge"
 	if story == StoryRacing:
 		return "theme_racing"
+	if story == BasherStory:
+		return "theme_basher"
 	for it in items:
 		var id := str((it as Dictionary).get("scene", ""))
 		if id.begins_with("bv"):   # (bv_, bvg_)
@@ -235,6 +241,8 @@ func _story() -> Object:
 		return StoryBattle
 	if SocStory.active:
 		return SocStory
+	if BasherStory.active:
+		return BasherStory   # (Nov 25: the Basher Park Story)
 	return StoryRacing
 
 
@@ -276,7 +284,7 @@ func _play_scene(id: String) -> void:
 	if _swipe_tween:
 		_swipe_tween.kill()
 	_swipe.visible = false
-	if StoryRacing.is_comic(id) and tex != null:
+	if (StoryRacing.is_comic(id) or BasherStory.is_page(id)) and tex != null:
 		_page = tex
 		tex = _panel_tex(0)   # (Q19: panel 1 fades in like any scene)
 	# (Nov 1 fix: a title card dims the picture behind it; a scene after a
@@ -312,7 +320,14 @@ func _next_line() -> void:
 	if _li >= _lines.size():
 		_next_item()
 		return
-	if _page != null and _li > 0 and _li % PANEL_LINES == 0 and _li / PANEL_LINES < PANEL_ART.size():
+	# (Nov 25, Rauel Q13/Q14) The Basher pages split their lines their own
+	# way (BasherStory.PANEL_STARTS); the others 3 a panel.
+	if _page != null and BasherStory.PANEL_STARTS.has(_scene_id):
+		var starts: Array = BasherStory.PANEL_STARTS[_scene_id]
+		if starts.has(_li):
+			_to_panel(starts.find(_li) + 1)
+			return
+	elif _page != null and _li > 0 and _li % PANEL_LINES == 0 and _li / PANEL_LINES < PANEL_ART.size():
 		_to_panel(_li / PANEL_LINES)
 		return
 	_show_line()
@@ -402,6 +417,43 @@ func _show_line() -> void:
 	if StoryRacing.ROLES.has(who):
 		nm = str(StoryRacing.ROLES[who]).to_upper()
 	_name = PRUI.tab(self, nm, Vector2(BOX.position.x + left - 6, BOX.position.y - 30), 24)
+	_name_card(_scene_id == str(BasherStory.NAME_CARD[0]) and _li == int(BasherStory.NAME_CARD[1]))
+
+
+## (Nov 25, Rauel Q15) "Isn't that THE car?": a card with the player's driver
+## (portrait and name) slides in at the top right for that line.
+var _ncard: Control
+
+
+func _name_card(on: bool) -> void:
+	if _ncard:
+		_ncard.queue_free()
+		_ncard = null
+	if not on:
+		return
+	var d := Roster.current()
+	var id := str(d.id)
+	_ncard = PRUI.panel(self, Rect2(1600, 60, 470, 150), Color(0.03, 0.03, 0.05, 0.92), PRUI.ORANGE)
+	var frame := PRUI.panel(_ncard, Rect2(12, 12, 126, 126), Color(0, 0, 0, 0.5), PRUI.AMBER)
+	var face := TextureRect.new()
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.position = Vector2(3, 3)
+	face.size = Vector2(120, 120)
+	var at := AtlasTexture.new()
+	at.atlas = ReactionArt.sheet("happy")
+	at.region = ReactionArt.portrait(id, "happy")
+	face.texture = at
+	frame.add_child(face)
+	var top := PRUI.label(_ncard, "THE CAR FROM THE BIG RACE", 18, "heavy", PRUI.AMBER)
+	top.position = Vector2(156, 22)
+	top.size = Vector2(300, 26)
+	var nm := PRUI.label(_ncard, Roster.full_name(d).to_upper(), 34, "display", Color.WHITE)
+	nm.position = Vector2(156, 52)
+	nm.size = Vector2(300, 80)
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	create_tween().tween_property(_ncard, "position:x", 1100.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## The recording for text box `index` (from 0) of scene `id`.

@@ -57,7 +57,7 @@ func _ready() -> void:
 		var who := PRUI.label(self, "P%d" % (Players.picking + 1), 70, "display", Players.COLORS[Players.picking], HORIZONTAL_ALIGNMENT_RIGHT)
 		who.position = Vector2(1180, 52)
 		who.size = Vector2(380, 80)
-	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "wb_story": "WHEEL-BALL STORY", "finale": "FINALE", "penultimate": "PENULTIMATE CHALLENGE", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "basher_hangout": "BASHER PARK HANG-OUT", "soccar": "WHEELBALL", "online": "ONLINE", "tutorial": "TUTORIAL"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
+	var mode := PRUI.label(self, {"story": "STORY MODE", "battle_story": "BATTLESVILLE STORY", "wb_story": "WHEEL-BALL STORY", "finale": "FINALE", "penultimate": "PENULTIMATE CHALLENGE", "grand_prix": "GRAND PRIX", "basher": "BASHER PARK", "battle": "BATTLESVILLE", "battle_tour": "CONNECTICUT TOUR", "basher_career": "BASHER PARK CAREER", "basher_story": "BASHER PARK STORY", "basher_hangout": "BASHER PARK HANG-OUT", "soccar": "WHEELBALL", "online": "ONLINE", "tutorial": "TUTORIAL"}.get(RaceSetup.mode, "ARCADE MODE"), 22, "heavy", PRUI.AMBER, HORIZONTAL_ALIGNMENT_RIGHT)
 	mode.position = Vector2(1280, 30)
 	mode.size = Vector2(280, 30)
 
@@ -335,6 +335,8 @@ func _to_story() -> void:
 		Finale.begin(get_tree())   # (Nov 10: Ernesto's challenge, then the race)
 	elif RaceSetup.mode == "penultimate":
 		StoryRacing.begin_challenge(id)   # (Nov 23: St. Germain's scenes, then his race)
+	elif RaceSetup.mode == "basher_story":
+		BasherStory.begin(id)   # (Nov 25: the Basher Park Story)
 	else:
 		SocStory.begin(id)
 
@@ -356,7 +358,7 @@ func _pick_car(index: int) -> void:
 		Players.lock_menus_to(int(Players.slots[0].device))   # P1 picks the track
 	if RaceSetup.mode == "tutorial":
 		Tutorial.launch(get_tree())   # (Nov 25: Amelia & Jozi's tutorial)
-	elif RaceSetup.mode in ["story", "battle_story", "wb_story", "finale", "penultimate"]:
+	elif RaceSetup.mode in ["story", "battle_story", "wb_story", "finale", "penultimate", "basher_story"]:
 		_to_story()
 	elif RaceSetup.mode == "grand_prix":
 		get_tree().change_scene_to_file("res://scenes/grand_prix_select.tscn")
@@ -384,7 +386,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().change_scene_to_file("res://scenes/driver_select.tscn")
 		elif RaceSetup.mode == "online":
 			get_tree().change_scene_to_file("res://scenes/net_lobby.tscn")
-		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "battle_tour" and RaceSetup.mode != "story" and RaceSetup.mode != "battle_story" and RaceSetup.mode != "wb_story" and RaceSetup.mode != "finale" and RaceSetup.mode != "penultimate" and RaceSetup.mode != "tutorial" and Players.local_multiplayer() and (Players.multi() or Input.get_connected_joypads().size() > 0):
+		elif RaceSetup.mode != "basher" and RaceSetup.mode != "basher_career" and RaceSetup.mode != "battle_tour" and RaceSetup.mode != "story" and RaceSetup.mode != "battle_story" and RaceSetup.mode != "wb_story" and RaceSetup.mode != "finale" and RaceSetup.mode != "penultimate" and RaceSetup.mode != "tutorial" and RaceSetup.mode != "basher_story" and Players.local_multiplayer() and (Players.multi() or Input.get_connected_joypads().size() > 0):
 			get_tree().change_scene_to_file("res://scenes/player_join.tscn")
 		else:
 			if RaceSetup.mode == "penultimate":
