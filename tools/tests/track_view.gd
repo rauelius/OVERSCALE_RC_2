@@ -78,6 +78,20 @@ func _plan() -> void:
 
 
 func _hide() -> void:
+	# (Speed: these stills are for checking what's where, not the look. The
+	# software renderer here is slow with the screen-space effects.)
+	if OS.get_environment("FULL") == "":
+		for we in main.find_children("*", "WorldEnvironment", true, false):
+			var env := (we as WorldEnvironment).environment
+			if env:
+				env.ssr_enabled = false
+				env.ssao_enabled = false
+				env.ssil_enabled = false
+				env.sdfgi_enabled = false
+				env.glow_enabled = false
+				env.volumetric_fog_enabled = false
+		for l in main.find_children("*", "Light3D", true, false):
+			(l as Light3D).shadow_enabled = false
 	for c in main.find_children("*", "Camera3D", true, false):
 		c.process_mode = Node.PROCESS_MODE_DISABLED
 		(c as Camera3D).clear_current(false)
@@ -109,7 +123,7 @@ func _process(_d: float) -> bool:
 	var target := ahead + Vector3(0, 1.2, 0) if aims.is_empty() else aims[i] as Vector3
 	if target.distance_to(cam.global_position) > 0.5:
 		cam.look_at(target, Vector3.UP)
-	if f % 12 == 0:
+	if f % (12 if OS.get_environment("FULL") != "" else 4) == 0:
 		var img := root.get_viewport().get_texture().get_image()
 		var out := OS.get_environment("OUT_DIR") + ("%s%05d.jpg" % [OS.get_environment("PREFIX"), int(d)] if names.is_empty() else "%s%03d_%s.jpg" % [OS.get_environment("PREFIX"), i, names[i]])
 		img.save_jpg(out, 0.8)

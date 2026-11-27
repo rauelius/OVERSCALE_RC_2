@@ -1,0 +1,10 @@
+{
+ "Lot/@Label3D@100": {
+  "remove": true
+ },
+ "@geometry": {
+  "remove": [
+   "TableHazards/@Label3D@572"
+  ]
+ }
+}

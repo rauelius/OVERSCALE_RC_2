@@ -32,8 +32,13 @@ func _boards(inst: Node, sc: String) -> void:
 		had[s] = [s.width, s.center, s.depth]
 	SignBoards.fit(inst)
 	var changed: Array = []
+	# (Nov 27) Signs with their own fix (SignOverrides) aren't the fit's.
+	var ov := SignOverrides.for_level(sc.get_file())
 	for s in had:
 		var v: Array = had[s]
+		if ov.has(str(inst.get_path_to(s))):
+			SignBoards.why.erase(s)
+			continue
 		if absf(s.width - float(v[0])) > 0.002 or s.center.distance_to(v[1]) > 0.002 or absf(s.depth - float(v[2])) > 0.002:
 			changed.append(s.sign_id)
 	var boxes := SignBoards._boxes(inst)

@@ -1,0 +1,27 @@
+extends SceneTree
+## (Nov 27) Applies tools/signs/overrides/*.json (SignOverrides) to the
+## saved levels it names (or only the ones given), and saves them.
+##   godot --headless --path . -s tools/signs/apply_overrides.gd [-- level.tscn ...]
+
+
+func _initialize() -> void:
+	var only := OS.get_cmdline_user_args()
+	var dirs := ["res://scenes/tracks", "res://scenes/basher", "res://scenes/battle", "res://scenes/battle/tour", "res://scenes/soccar"]
+	for level in SignOverrides.data():
+		if not only.is_empty() and not level in only:
+			continue
+		var path := ""
+		for d in dirs:
+			if FileAccess.file_exists("%s/%s" % [d, level]):
+				path = "%s/%s" % [d, level]
+		if path == "":
+			print("no level %s" % level)
+			continue
+		var root := (load(path) as PackedScene).instantiate()
+		var n := SignOverrides.apply(root, level)
+		var ps := PackedScene.new()
+		ps.pack(root)
+		ResourceSaver.save(ps, path)
+		print("%s: %d changes" % [path, n])
+		root.free()
+	quit(0)

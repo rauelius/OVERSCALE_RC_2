@@ -45,7 +45,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="43_aikos"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="44_ntakm"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="45_2ms6o"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ybekw"]
 shader = ExtResource("1_b2fsj")
@@ -13825,15 +13825,6 @@ transform = Transform3D(-0.07533444, 0, -0.99715835, 0, 1, 0, 0.99715835, 0, -0.
 material_override = SubResource("StandardMaterial3D_24omh")
 mesh = SubResource("BoxMesh_sqoag")
 
-[node name="@Label3D@100" type="Node3D" parent="Lot" unique_id=1210266877]
-transform = Transform3D(-0.07533444, 0, -0.99715835, 0, 1, 0, 0.99715835, 0, -0.07533444, 44.790817, 8, 27.984386)
-script = ExtResource("sign_art")
-sign_id = "jesters_courtyard"
-width = 3.4712
-depth = -0.02
-words = Rect2(0, 0, 15.06, 2.4)
-two_sided = false
-
 [node name="BannerPole" type="MeshInstance3D" parent="Lot" unique_id=592645149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.044933, 4.5, 14.039236)
 material_override = SubResource("StandardMaterial3D_wqh5s")
@@ -24110,14 +24101,6 @@ side = -1.0
 phase = 0.5
 target = Vector3(-185.79884, 16.863907, -272.8645)
 
-[node name="@Label3D@572" type="Label3D" parent="TableHazards" unique_id=1022471136]
-transform = Transform3D(0.31754097, 0.071056955, 0.9455785, 0, 0.99718845, -0.074935265, -0.9482446, 0.023795016, 0.3166482, -82.69755, 18.025496, -227.54887)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "FLIPPERS · TIME IT!"
-font_size = 40
-outline_size = 18
-
 [node name="Bumper" type="StaticBody3D" parent="TableHazards" unique_id=661000871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -146.30403, 12.953442, -255.43018)
 script = ExtResource("20_4e52p")
@@ -26624,3 +26607,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [3, 4, 0.2], [5, 6, 0.55], [8, 0, 0.5]]
+rescue_sections = PackedVector3Array()

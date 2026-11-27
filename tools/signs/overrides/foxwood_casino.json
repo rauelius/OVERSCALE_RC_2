@@ -1,0 +1,10 @@
+{
+ "Approach/@Label3D@6": {
+  "remove": true
+ },
+ "@geometry": {
+  "remove": [
+   "CasinoFloor/@Label3D@226"
+  ]
+ }
+}

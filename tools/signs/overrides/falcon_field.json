@@ -1,0 +1,11 @@
+{
+ "Hangar/@Label3D@125": {
+  "remove": true
+ },
+ "@geometry": {
+  "remove": [
+   "Drone7OpenFrame/@Label3D@887",
+   "MaintenanceBeam/@Label3D@296"
+  ]
+ }
+}

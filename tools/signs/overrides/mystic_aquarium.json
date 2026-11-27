@@ -1,0 +1,10 @@
+{
+ "Coast/@Label3D@15": {
+  "remove": true
+ },
+ "@geometry": {
+  "remove": [
+   "Drawbridge/@Label3D@583"
+  ]
+ }
+}
