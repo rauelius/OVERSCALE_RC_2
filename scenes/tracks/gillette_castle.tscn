@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="28_ar5ye"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="29_2cxr0"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="30_gcy4m"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_3jbfk"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -6499,13 +6500,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.4, 4)
 material_override = SubResource("StandardMaterial3D_rqjbt")
 mesh = SubResource("BoxMesh_2d1vm")
 
-[node name="@Label3D@6" type="Label3D" parent="River" unique_id=548751548]
+[node name="@Label3D@6" type="Node3D" parent="River" unique_id=548751548]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -62, 3, 30)
-pixel_size = 0.02
-modulate = Color(1, 1, 0.9, 1)
-text = "CHESTER–HADLYME FERRY"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "chester_hadlyme_ferry"
+width = 12.78
+words = Rect2(0, 0, 12.78, 1.68)
 
 [node name="Landing" type="StaticBody3D" parent="River" unique_id=2144665431]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, -0.2, 32)
@@ -8060,13 +8060,12 @@ shape = SubResource("BoxShape3D_gg3tj")
 material_override = SubResource("ShaderMaterial_d0fov")
 mesh = SubResource("BoxMesh_7h17r")
 
-[node name="@Label3D@157" type="Label3D" parent="RiverRoad" unique_id=1940301979]
+[node name="@Label3D@157" type="Node3D" parent="RiverRoad" unique_id=1940301979]
 transform = Transform3D(0.9814156, -0.0026031306, -0.19187637, 0, 0.99990803, -0.01356546, 0.19189401, 0.013313355, 0.9813254, -18.581024, 5.362748, -142.6593)
-pixel_size = 0.02
-modulate = Color(0.95, 0.9, 0.7, 1)
-text = "GILLETTE CASTLE STATE PARK ↑"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gillette_castle_state_park_up"
+width = 18.44
+words = Rect2(0, 0, 18.44, 2.04)
 
 [node name="@Label3D@158" type="Label3D" parent="RiverRoad" unique_id=1504051980]
 transform = Transform3D(0.9964179, 2.5213673e-09, 0.08456645, 0, 1.0000001, -2.981522e-08, -0.08456645, 2.9708417e-08, 0.9964179, -35.40058, 7.05, 140.05728)
@@ -8246,12 +8245,12 @@ shape = SubResource("CylinderShape3D_r4uve")
 material_override = SubResource("StandardMaterial3D_r2sw8")
 mesh = SubResource("CylinderMesh_yqa1t")
 
-[node name="@Label3D@174" type="Label3D" parent="Woods" unique_id=596087804]
+[node name="@Label3D@174" type="Node3D" parent="Woods" unique_id=596087804]
 transform = Transform3D(-0.054217003, -0.1119736, -0.9922311, 0, 0.9936926, -0.11213854, 0.99852914, -0.006079816, -0.053875037, 55.630238, 34.585587, -98.44223)
-pixel_size = 0.02
-text = "✕ RAILROAD CROSSING"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "x_railroad_crossing"
+width = 8.1
+words = Rect2(0, 0, 8.1, 1.24)
 
 [node name="LocoFrame" type="StaticBody3D" parent="Woods" unique_id=1883453274]
 transform = Transform3D(-0.36244628, 0, -0.9320047, 0, 1, 0, 0.9320047, 0, -0.36244628, 118, 43.430737, -76)
@@ -8542,14 +8541,13 @@ script = ExtResource("11_owfv5")
 mesh_res = SubResource("BoxMesh_ve5ly")
 data = PackedFloat32Array(1, 0, 0, 86, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 86, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 86, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 86, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 93, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 93, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 93, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 93, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 100, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 100, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 100, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 100, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 107, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 107, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 107, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 107, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 114, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 114, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 114, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 114, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 121, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 121, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 121, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 121, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 128, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 128, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 128, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 128, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 135, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 135, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 135, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 135, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 142, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 142, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 142, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 142, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 149, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 149, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 149, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 149, 0, 1, 0, 59, 0, 0, 1, 21.05)
 
-[node name="@Label3D@207" type="Label3D" parent="Castle" unique_id=589464332]
+[node name="@Label3D@207" type="Node3D" parent="Castle" unique_id=589464332]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 110, 73.5, -42)
-pixel_size = 0.02
+script = ExtResource("sign_art")
+sign_id = "gillette_castle"
+width = 31.68
+words = Rect2(0, 0, 31.68, 6.24)
 billboard = 2
-modulate = Color(1, 0.95, 0.8, 1)
-text = "GILLETTE CASTLE"
-font_size = 260
-outline_size = 18
 
 [node name="Person300" type="Node3D" parent="Castle" unique_id=1491702632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.29381, 46.8804, -62.63695)
@@ -9569,13 +9567,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.50033, 54, -21.756912)
 script = ExtResource("17_1phmg")
 size = Vector3(80, 14, 30)
 
-[node name="@Label3D@289" type="Label3D" parent="GrandHall" unique_id=824706129]
+[node name="@Label3D@289" type="Node3D" parent="GrandHall" unique_id=824706129]
 transform = Transform3D(-0.3211189, 0, -0.9470389, 0, 1, 0, 0.9470389, 0, -0.3211189, 82.7921, 57.5, -17.726606)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.5, 1)
-text = "THE GRAND HALL"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_grand_hall"
+width = 10.6
+words = Rect2(0, 0, 10.6, 2.16)
 
 [node name="Tower" type="Node3D" parent="." unique_id=390337345]
 
@@ -10204,13 +10201,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.72251, 65.29167, -3.90271
 material_override = SubResource("StandardMaterial3D_77enf")
 mesh = SubResource("SphereMesh_015h2")
 
-[node name="@Label3D@354" type="Label3D" parent="Terrace" unique_id=1636636404]
+[node name="@Label3D@354" type="Node3D" parent="Terrace" unique_id=1636636404]
 transform = Transform3D(-0.26053646, 0, 0.965464, 0, 1, 0, -0.965464, 0, -0.26053646, 128.08069, 69, -0.0065867836)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "THE TERRACE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_terrace"
+width = 7.54
+words = Rect2(0, 0, 7.54, 1.92)
 
 [node name="Conservatory" type="Node3D" parent="." unique_id=1183835894]
 
@@ -11474,13 +11470,12 @@ length = 4.6
 turns_per_sec = 0.16
 phase = 0.25
 
-[node name="@Label3D@514" type="Label3D" parent="Conservatory" unique_id=45522689]
+[node name="@Label3D@514" type="Node3D" parent="Conservatory" unique_id=45522689]
 transform = Transform3D(-0.07761521, 0.036199473, -0.996326, 0, 0.99934065, 0.036309004, 0.9969834, 0.002818131, -0.07756403, 89.1184, 54.528816, 57.937634)
-pixel_size = 0.02
-modulate = Color(0.85, 1, 0.85, 1)
-text = "THE CONSERVATORY"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_conservatory"
+width = 9.66
+words = Rect2(0, 0, 9.66, 1.68)
 
 [node name="ConsLight" type="OmniLight3D" parent="Conservatory" unique_id=2146581497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 125, 54, 58)
@@ -13459,13 +13454,12 @@ transform = Transform3D(-0.30626214, 0, 0.9519472, 0, 1, 0, -0.9519472, 0, -0.30
 material_override = SubResource("ShaderMaterial_d0fov")
 mesh = SubResource("BoxMesh_e7wvu")
 
-[node name="@Label3D@668" type="Label3D" parent="Tunnel" unique_id=267145624]
+[node name="@Label3D@668" type="Node3D" parent="Tunnel" unique_id=267145624]
 transform = Transform3D(-0.9891777, 0.009517114, -0.14641368, 0, 0.99789417, 0.06486465, 0.14672266, 0.064162664, -0.9870946, 198.03293, 49.337196, 108.94106)
-pixel_size = 0.02
-modulate = Color(0.6, 0.9, 0.8, 1)
-text = "DRAIN ↘"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "drain_down_right"
+width = 3.16
+words = Rect2(0, 0, 3.16, 1.28)
 
 [node name="Cliff" type="Node3D" parent="." unique_id=818458286]
 
@@ -14679,29 +14673,26 @@ script = ExtResource("11_owfv5")
 mesh_res = SubResource("CylinderMesh_0gyi8")
 data = PackedFloat32Array(1, 0, 0, 120.44823, 0, 1, 0, 8.071001, 0, 0, 1, 298.79007, 1, 0, 0, 111.25861, 0, 1, 0, 7.4780974, 0, 0, 1, 299.7805, 1, 0, 0, 102.18512, 0, 1, 0, 6.892242, 0, 0, 1, 300.4523, 1, 0, 0, 93.18139, 0, 1, 0, 6.330181, 0, 0, 1, 300.99396, 1, 0, 0, 84.24736, 0, 1, 0, 5.8096857, 0, 0, 1, 301.52686, 1, 0, 0, 75.35201, 0, 1, 0, 5.3571997, 0, 0, 1, 302.10876, 1, 0, 0, 66.386604, 0, 1, 0, 4.9735074, 0, 0, 1, 302.70886, 1, 0, 0, 57.36254, 0, 1, 0, 4.6304836, 0, 0, 1, 303.2748, 1, 0, 0, 48.27245, 0, 1, 0, 4.3042755, 0, 0, 1, 303.72137, 1, 0, 0, 39.098835, 0, 1, 0, 3.9714446, 0, 0, 1, 303.9461, 1, 0, 0, 29.816961, 0, 1, 0, 3.6032343, 0, 0, 1, 303.8039, 1, 0, 0, 20.680511, 0, 1, 0, 3.1787386, 0, 0, 1, 303.39203, 1, 0, 0, 11.481368, 0, 1, 0, 2.718565, 0, 0, 1, 302.69757)
 
-[node name="@Label3D@773" type="Label3D" parent="Cliff" unique_id=723355383]
+[node name="@Label3D@773" type="Node3D" parent="Cliff" unique_id=723355383]
 transform = Transform3D(-0.13967629, -0.09400445, 0.985725, 0, 0.99548346, 0.09493508, -0.9901972, 0.01326018, -0.13904545, 125.0804, 31.3084, 200.16238)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.2, 1)
-text = "CAUTION · STEEP GRADE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "caution_steep_grade"
+width = 10
+words = Rect2(0, 0, 10, 1.44)
 
-[node name="@Label3D@774" type="Label3D" parent="Cliff" unique_id=1911248762]
+[node name="@Label3D@774" type="Node3D" parent="Cliff" unique_id=1911248762]
 transform = Transform3D(-0.9090529, -0.021899886, 0.41610488, 0, 0.998618, 0.052557945, -0.41668078, 0.047777954, -0.9077965, 14.754788, 23.495928, 224.3785)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.2, 1)
-text = "↶"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "turn_left"
+width = 3.36
+words = Rect2(0, 0, 3.36, 4.68)
 
-[node name="@Label3D@775" type="Label3D" parent="Cliff" unique_id=2067956451]
+[node name="@Label3D@775" type="Node3D" parent="Cliff" unique_id=2067956451]
 transform = Transform3D(-0.88326484, 0.02342371, -0.468289, 0, 0.9987514, 0.049957324, 0.46887442, 0.044125546, -0.882162, 143.90167, 13.329865, 266.47983)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.2, 1)
-text = "↷"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "turn_right"
+width = 3.36
+words = Rect2(0, 0, 3.36, 4.68)
 
 [node name="Roadside" type="Node3D" parent="." unique_id=410475400]
 

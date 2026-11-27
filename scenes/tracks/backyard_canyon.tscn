@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="20_o0unh"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="21_03g8a"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="22_x3r30"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_i3yip"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5853,14 +5854,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 54.8, -4.3301272)
 material_override = SubResource("StandardMaterial3D_s0e58")
 mesh = SubResource("SphereMesh_0a1fm")
 
-[node name="PartyBanner" type="Label3D" parent="Scenery/PartyZone" unique_id=1670005492]
+[node name="PartyBanner" type="Node3D" parent="Scenery/PartyZone" unique_id=1670005492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -335.13068, 50, -177.93518)
-pixel_size = 0.03
+script = ExtResource("sign_art")
+sign_id = "race_day_party"
+width = 36.21
+words = Rect2(0, 0, 36.21, 7.2)
 billboard = 2
-modulate = Color(1, 0.85, 0.3, 1)
-text = "RACE DAY PARTY!"
-font_size = 200
-outline_size = 30
 
 [node name="Landmarks" type="Node3D" parent="Scenery" unique_id=1969141830]
 
@@ -6045,21 +6045,19 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -20,
 material_override = SubResource("StandardMaterial3D_qh7bg")
 mesh = SubResource("BoxMesh_yq6op")
 
-[node name="@Label3D@109" type="Label3D" parent="Scenery/Landmarks/Blimp" unique_id=456992097]
+[node name="@Label3D@109" type="Node3D" parent="Scenery/Landmarks/Blimp" unique_id=456992097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.3)
-pixel_size = 0.04
-modulate = Color(0.95, 0.3, 0.2, 1)
-text = "OVERSCALE RC"
-font_size = 220
-outline_size = 20
+script = ExtResource("sign_art")
+sign_id = "overscale_rc"
+width = 45.28
+words = Rect2(0, 0, 45.28, 10.56)
 
-[node name="_Label3D_109" type="Label3D" parent="Scenery/Landmarks/Blimp" unique_id=2084270650]
+[node name="_Label3D_109" type="Node3D" parent="Scenery/Landmarks/Blimp" unique_id=2084270650]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -9.3)
-pixel_size = 0.04
-modulate = Color(0.95, 0.3, 0.2, 1)
-text = "OVERSCALE RC"
-font_size = 220
-outline_size = 20
+script = ExtResource("sign_art")
+sign_id = "overscale_rc"
+width = 45.28
+words = Rect2(0, 0, 45.28, 10.56)
 
 [node name="KiddiePool" type="Node3D" parent="Scenery/Landmarks" unique_id=2105692822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -199.71786, -12, 37.350174)

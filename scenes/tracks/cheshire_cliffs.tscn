@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="30_1ysgo"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="31_w1xa1"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="32_dg7hy"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_yp52u"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -7816,14 +7817,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -141.53099, 5.226856, 305.231
 material_override = SubResource("StandardMaterial3D_b7vew")
 mesh = SubResource("CylinderMesh_ms7b2")
 
-[node name="@Label3D@118" type="Label3D" parent="Suburbs" unique_id=364142111]
-transform = Transform3D(-0.019845325, 0, 0.99980307, 0, 1, 0, -0.99980307, 0, -0.019845325, -29.052065, 5.8433666, 319.39783)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "CHESHIRE"
-font_size = 260
-outline_size = 18
-
 [node name="BartlemPark" type="Node3D" parent="." unique_id=366021589]
 
 [node name="Outfield" type="MeshInstance3D" parent="BartlemPark" unique_id=994036116]
@@ -8232,13 +8225,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_ewr3d")
 mesh = SubResource("SphereMesh_agnb6")
 
-[node name="@Label3D@119" type="Label3D" parent="BartlemPark" unique_id=2099379639]
+[node name="@Label3D@119" type="Node3D" parent="BartlemPark" unique_id=2099379639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 9, 255)
-pixel_size = 0.02
-modulate = Color(1, 1, 0.85, 1)
-text = "BARTLEM PARK"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bartlem_park"
+width = 20.86
+words = Rect2(0, 0, 20.86, 4.8)
 
 [node name="Orchard" type="Node3D" parent="." unique_id=1466555960]
 
@@ -9555,13 +9547,12 @@ script = ExtResource("5_q20js")
 size = Vector3(1.2, 0.9, 1.2)
 color = Color(0.6, 0.45, 0.25, 1)
 
-[node name="@Label3D@242" type="Label3D" parent="Orchard" unique_id=531161911]
+[node name="@Label3D@242" type="Node3D" parent="Orchard" unique_id=531161911]
 transform = Transform3D(0.03952152, 0, -0.99921876, 0, 1.0000001, 0, 0.99921876, 0, 0.03952152, -215.0094, 9.2640915, 59.50398)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.4, 1)
-text = "FARM STAND · CIDER · PUMPKINS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "farm_stand_cider_pumpkins"
+width = 20.04
+words = Rect2(0, 0, 20.04, 2.16)
 
 [node name="Grazer0" type="Node3D" parent="Orchard" unique_id=185462027 instance=ExtResource("8_vpwhg")]
 transform = Transform3D(0.73317266, 0, -0.68004256, 0, 1, 0, 0.68004256, 0, 0.73317266, -186.03787, 1.8603323, 94.383545)
@@ -9822,13 +9813,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_6rink")
 mesh = SubResource("SphereMesh_gy34l")
 
-[node name="@Label3D@264" type="Label3D" parent="CanalTrail" unique_id=892554802]
+[node name="@Label3D@264" type="Node3D" parent="CanalTrail" unique_id=892554802]
 transform = Transform3D(0.9917711, -0.0030887523, -0.12798649, 0, 0.99970895, -0.0241264, 0.12802376, 0.023927866, 0.99148244, -231.00449, 13.599556, -11.980086)
-pixel_size = 0.02
-modulate = Color(0.95, 1, 0.9, 1)
-text = "FARMINGTON CANAL TRAIL"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "farmington_canal_trail"
+width = 20.08
+words = Rect2(0, 0, 20.08, 2.64)
 
 [node name="SleepingGiant" type="Node3D" parent="." unique_id=458589160]
 
@@ -10004,13 +9994,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.73689, 96.5581, -203.6014
 material_override = SubResource("ShaderMaterial_bo16x")
 mesh = SubResource("BoxMesh_m10xy")
 
-[node name="@Label3D@286" type="Label3D" parent="Summit" unique_id=1160912403]
+[node name="@Label3D@286" type="Node3D" parent="Summit" unique_id=1160912403]
 transform = Transform3D(0.7886331, 0, 0.6148641, 0, 1, 0, -0.6148641, 0, 0.7886331, -91.56435, 100.6581, -206.27637)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "SLEEPING GIANT"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sleeping_giant"
+width = 22.68
+words = Rect2(0, 0, 22.68, 4.8)
 
 [node name="Rail" type="StaticBody3D" parent="Summit" unique_id=1894482775]
 transform = Transform3D(0.6586214, -0.16284744, -0.73464185, -7.450581e-09, 0.9763013, -0.21641588, 0.75247455, 0.14253612, 0.6430129, -73.87048, 82.572334, -168.67946)
@@ -12155,13 +12144,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.65023, 15.482925, -209.061
 material_override = SubResource("StandardMaterial3D_e5wso")
 mesh = SubResource("BoxMesh_qfhoi")
 
-[node name="@Label3D@516" type="Label3D" parent="Cliffs" unique_id=530867860]
+[node name="@Label3D@516" type="Node3D" parent="Cliffs" unique_id=530867860]
 transform = Transform3D(0.93875295, 0.01597911, -0.34422025, 0, 0.99892426, 0.046371244, 0.34459093, -0.043531142, 0.9377431, -30.373905, 89.14371, -224.1518)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.2, 1)
-text = "CAUTION · CLIFF ROAD"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "caution_cliff_road"
+width = 12.2
+words = Rect2(0, 0, 12.2, 1.92)
 
 [node name="Quarry" type="Node3D" parent="." unique_id=490723116]
 
@@ -12875,13 +12863,12 @@ scale_amount_curve = SubResource("Curve_dxyd3")
 color_ramp = SubResource("Gradient_iv36i")
 script = ExtResource("17_tipmb")
 
-[node name="@Label3D@597" type="Label3D" parent="Quarry" unique_id=1216526935]
+[node name="@Label3D@597" type="Node3D" parent="Quarry" unique_id=1216526935]
 transform = Transform3D(-0.7402866, 0.0037212698, -0.67228115, 0, 0.99998474, 0.005535203, 0.67229146, 0.004097637, -0.74027526, 144.1706, -0.14139318, -195.68764)
-pixel_size = 0.02
-modulate = Color(0.6, 0.9, 1, 1)
-text = "SHORTCUT →"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shortcut_right"
+width = 6.66
+words = Rect2(0, 0, 6.66, 1.78)
 
 [node name="QuarryEcho" type="Area3D" parent="Quarry" unique_id=1798049617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 6, -135)
@@ -13395,20 +13382,19 @@ shape = SubResource("BoxShape3D_8xj36")
 material_override = SubResource("StandardMaterial3D_l5y7h")
 mesh = SubResource("BoxMesh_tt0ae")
 
-[node name="@Label3D@623" type="Label3D" parent="Town" unique_id=880433410]
+[node name="@Label3D@623" type="Node3D" parent="Town" unique_id=880433410]
 transform = Transform3D(-0.12336628, 0, -0.99236125, 0, 1.0000001, 0, 0.99236125, 0, -0.12336628, 153.56912, 12.108372, 219.16385)
-pixel_size = 0.02
-text = "CHESHIRE HIGH SCHOOL"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cheshire_high_school"
+width = 19.58
+words = Rect2(0, 0, 19.58, 2.88)
 
-[node name="@Label3D@624" type="Label3D" parent="Town" unique_id=2094570289]
+[node name="@Label3D@624" type="Node3D" parent="Town" unique_id=2094570289]
 transform = Transform3D(-0.9866503, 0.0027788184, 0.16282946, 0, 0.9998544, -0.017063336, -0.16285317, -0.016835546, -0.9865067, 149.91078, 13.14895, 0.5441236)
-pixel_size = 0.02
-modulate = Color(0.9, 1, 0.8, 1)
-text = "WELCOME TO CHESHIRE · BEDDING PLANT CAPITAL OF CONNECTICUT"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "welcome_to_cheshire_bedding_plant_capital_of_connecticut"
+width = 42.28
+words = Rect2(0, 0, 42.28, 2.16)
 
 [node name="StartBanner" type="MeshInstance3D" parent="Town" unique_id=1747409676]
 transform = Transform3D(-0.019845325, 0, 0.99980307, 0, 1, 0, -0.99980307, 0, -0.019845325, 0.0012639436, 8, 300.00037)

@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="32_bpclj"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="33_ubklr"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="34_d6y43"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_rtb1o"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -8467,14 +8468,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 41, -140)
 material_override = SubResource("StandardMaterial3D_rftsg")
 mesh = SubResource("SphereMesh_0ait5")
 
-[node name="@Label3D@93" type="Label3D" parent="Airfield" unique_id=1594094180]
+[node name="@Label3D@93" type="Node3D" parent="Airfield" unique_id=1594094180]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.4, 33, -140)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.2, 0.25, 0.35, 1)
-text = "FALCON FIELD"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "falcon_field"
+width = 11.6
+words = Rect2(0, 0, 11.6, 2.88)
+two_sided = false
 
 [node name="Hangar0" type="StaticBody3D" parent="Airfield" unique_id=824435626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 7, -60)
@@ -8852,14 +8852,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 11, -2.25)
 material_override = SubResource("StandardMaterial3D_puks5")
 mesh = SubResource("BoxMesh_pfiim")
 
-[node name="@Label3D@119" type="Label3D" parent="Hangar" unique_id=1278957823]
+[node name="@Label3D@119" type="Node3D" parent="Hangar" unique_id=1278957823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 62.5)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.25, 0.45, 1)
-text = "FALCON FIELD"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "falcon_field"
+width = 25.16
+words = Rect2(0, 0, 25.16, 6.24)
+two_sided = false
 
 [node name="LandingH" type="MeshInstance3D" parent="Hangar" unique_id=914877524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 22.05, 30)
@@ -8941,14 +8940,13 @@ transform = Transform3D(0.0034647323, -0.001051991, -0.99999344, 0, 0.99999946, 
 material_override = SubResource("StandardMaterial3D_beadm")
 mesh = SubResource("BoxMesh_0spoe")
 
-[node name="@Label3D@125" type="Label3D" parent="Hangar" unique_id=466579665]
+[node name="@Label3D@125" type="Node3D" parent="Hangar" unique_id=466579665]
 transform = Transform3D(0.0034647323, -0.001051991, -0.99999344, 0, 0.99999946, -0.0010519973, 0.99999404, 3.6448891e-06, 0.0034647302, -5.256197, 30.019737, 30.000877)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.8, 0.2, 1)
-text = "FALCON FIELD"
-font_size = 100
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "falcon_field"
+width = 9.68
+words = Rect2(0, 0, 9.68, 2.4)
+two_sided = false
 
 [node name="GantryPole" type="MeshInstance3D" parent="Hangar" unique_id=697940110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0581694, 26.220001, 15.000101)
@@ -8962,14 +8960,13 @@ mesh = SubResource("CylinderMesh_janfj")
 
 [node name="LaunchRamp" type="Node3D" parent="." unique_id=155795418]
 
-[node name="@Label3D@127" type="Label3D" parent="LaunchRamp" unique_id=843016281]
+[node name="@Label3D@127" type="Node3D" parent="LaunchRamp" unique_id=843016281]
 transform = Transform3D(0.99999833, 0.0010970078, 0.0014196583, 0, 0.7912852, -0.6114472, -0.0017941169, 0.6114462, 0.79128397, 136.00018, 12.429441, -299.9086)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.6, 0.15, 1)
-text = "▲ LAUNCH ▲"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "up_launch_up"
+width = 11.38
+words = Rect2(0, 0, 11.38, 2.98)
+two_sided = false
 
 [node name="RampPylon" type="MeshInstance3D" parent="LaunchRamp" unique_id=1657322154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 124.000206, 7.4294415, -299.8871)
@@ -9329,23 +9326,21 @@ shape = SubResource("BoxShape3D_sq2fw")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -1, 21)
 shape = SubResource("BoxShape3D_ngnk5")
 
-[node name="@Label3D@129" type="Label3D" parent="Drone1" unique_id=869025612]
+[node name="@Label3D@129" type="Node3D" parent="Drone1" unique_id=869025612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123, 116.4, -489.6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.55, 0.15, 1)
-text = "FALCON-1"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "falcon_1"
+width = 9.84
+words = Rect2(0, 0, 9.84, 3.6)
+two_sided = false
 
-[node name="@Label3D@130" type="Label3D" parent="Drone1" unique_id=1792681897]
+[node name="@Label3D@130" type="Node3D" parent="Drone1" unique_id=1792681897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147, 116.4, -489.6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.55, 0.15, 1)
-text = "FALCON-1"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "falcon_1"
+width = 9.84
+words = Rect2(0, 0, 9.84, 3.6)
+two_sided = false
 
 [node name="DeckWash" type="Area3D" parent="Drone1" unique_id=1255771539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, 124.019936, -505.82346)
@@ -9355,13 +9350,13 @@ direction = Vector3(-1, 0, 0)
 strength = 26.0
 gust = 0.5
 
-[node name="@Label3D@131" type="Label3D" parent="Drone1" unique_id=1735624707]
+[node name="@Label3D@131" type="Node3D" parent="Drone1" unique_id=1735624707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135.00056, 126.01535, -485.82803)
-pixel_size = 0.02
-double_sided = false
-text = "◀ ROTOR WASH"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "left_rotor_wash"
+width = 6.48
+words = Rect2(0, 0, 6.48, 1.5)
+two_sided = false
 
 [node name="D1InsideEcho" type="Area3D" parent="Drone1" unique_id=616880396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, 125.02, -529.8178)
@@ -9927,14 +9922,13 @@ autoplay = true
 max_distance = 180.0
 bus = &"Ambience"
 
-[node name="@Label3D@215" type="Label3D" parent="Drone2Cargo" unique_id=1676689810]
+[node name="@Label3D@215" type="Node3D" parent="Drone2Cargo" unique_id=1676689810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 105, -559.4)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.1, 1)
-text = "CARGO"
-font_size = 360
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cargo"
+width = 16.52
+words = Rect2(0, 0, 16.52, 8.64)
+two_sided = false
 
 [node name="D2WallsL" type="Node3D" parent="Drone2Cargo" unique_id=1559520321]
 
@@ -11675,14 +11669,13 @@ light_color = Color(1, 0.92, 0.75, 1)
 light_energy = 1.6
 omni_range = 14.0
 
-[node name="@Label3D@389" type="Label3D" parent="Drone3Maintenance" unique_id=1695299072]
+[node name="@Label3D@389" type="Node3D" parent="Drone3Maintenance" unique_id=1695299072]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -119.4, 106, -662)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.85, 0.3, 1)
-text = "MAINTENANCE"
-font_size = 220
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance"
+width = 21.88
+words = Rect2(0, 0, 21.88, 5.28)
+two_sided = false
 
 [node name="HangingBridge" type="Node3D" parent="Drone3Maintenance" unique_id=170120206]
 script = ExtResource("17_2qm4p")
@@ -11754,14 +11747,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -248.31122, 114.02027, -642.1
 material_override = SubResource("StandardMaterial3D_8bb80")
 mesh = SubResource("BoxMesh_lmyqa")
 
-[node name="@Label3D@396" type="Label3D" parent="Drone3Maintenance" unique_id=1088451192]
+[node name="@Label3D@396" type="Node3D" parent="Drone3Maintenance" unique_id=1088451192]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -253.81122, 113.02027, -646.1737)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "DOCK ▼"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "dock_down"
+width = 3.98
+words = Rect2(0, 0, 3.98, 1.74)
+two_sided = false
 
 [node name="Airliner" type="Node3D" parent="." unique_id=1779151916]
 script = ExtResource("18_u3k03")
@@ -12299,23 +12291,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -249.05275, 113.5, -536.5)
 material_override = SubResource("StandardMaterial3D_7jlwm")
 mesh = SubResource("BoxMesh_rbf5o")
 
-[node name="@Label3D@508" type="Label3D" parent="Airliner/Bob" unique_id=649879921]
+[node name="@Label3D@508" type="Node3D" parent="Airliner/Bob" unique_id=649879921]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -271.3, 119.5, -566.5)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.12, 0.28, 0.6, 1)
-text = "NUTMEG AIR"
-font_size = 500
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "chestnut_air"
+width = 42.14
+words = Rect2(0, 0, 42.14, 12)
+two_sided = false
 
-[node name="@Label3D@509" type="Label3D" parent="Airliner/Bob" unique_id=502075316]
+[node name="@Label3D@509" type="Node3D" parent="Airliner/Bob" unique_id=502075316]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -248.7, 119.5, -566.5)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.12, 0.28, 0.6, 1)
-text = "NUTMEG AIR"
-font_size = 500
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "chestnut_air"
+width = 42.14
+words = Rect2(0, 0, 42.14, 12)
+two_sided = false
 
 [node name="Fans" type="Node3D" parent="Airliner" unique_id=1416979702]
 
@@ -14502,13 +14492,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -226, 118.03, -300)
 material_override = SubResource("StandardMaterial3D_464ns")
 mesh = SubResource("BoxMesh_jj57t")
 
-[node name="@Label3D@735" type="Label3D" parent="Drone5Racing" unique_id=831102318]
+[node name="@Label3D@735" type="Node3D" parent="Drone5Racing" unique_id=831102318]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -287.6, 110, -300)
-pixel_size = 0.02
-double_sided = false
-text = "RACE-5"
-font_size = 400
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "race_5"
+width = 20.4
+words = Rect2(0, 0, 20.4, 9.6)
+two_sided = false
 
 [node name="Crosswind" type="Area3D" parent="Drone5Racing" unique_id=433998777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -252, 122, -300)
@@ -14878,14 +14868,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 121.06, -170)
 material_override = SubResource("StandardMaterial3D_26vk3")
 mesh = SubResource("BoxMesh_y2p00")
 
-[node name="@Label3D@785" type="Label3D" parent="Drone6Medical" unique_id=1193255770]
+[node name="@Label3D@785" type="Node3D" parent="Drone6Medical" unique_id=1193255770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 115, -134.4)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.1, 0.1, 1)
-text = "MED-6"
-font_size = 380
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "med_6"
+width = 16.72
+words = Rect2(0, 0, 16.72, 9.12)
+two_sided = false
 
 [node name="D6WallsL" type="Node3D" parent="Drone6Medical" unique_id=645653028]
 
@@ -16511,14 +16500,13 @@ autoplay = true
 max_distance = 180.0
 bus = &"Ambience"
 
-[node name="@Label3D@888" type="Label3D" parent="Drone7OpenFrame" unique_id=822903001]
+[node name="@Label3D@888" type="Node3D" parent="Drone7OpenFrame" unique_id=822903001]
 transform = Transform3D(-0.7619236, -0.07749134, -0.6430144, 0, 0.99281645, -0.119646914, 0.6476669, -0.09116181, -0.75645036, -100.15767, 145.97157, -31.17849)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "▼ HANGAR ROOF ▼"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "down_hangar_roof_down"
+width = 9.48
+words = Rect2(0, 0, 9.48, 1.74)
+two_sided = false
 
 [node name="Sky" type="Node3D" parent="." unique_id=1840232829]
 
@@ -16569,14 +16557,13 @@ shape = SubResource("BoxShape3D_jmkis")
 material_override = SubResource("StandardMaterial3D_5e8pk")
 mesh = SubResource("BoxMesh_03im4")
 
-[node name="@Label3D@890" type="Label3D" parent="Concept" unique_id=906866645]
+[node name="@Label3D@890" type="Node3D" parent="Concept" unique_id=906866645]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 211.8, 10.5, -130)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.2, 0.3, 0.5, 1)
-text = "FALCON FIELD · TERMINAL"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "falcon_field_terminal"
+width = 35.78
+words = Rect2(0, 0, 35.78, 4.8)
+two_sided = false
 
 [node name="Parts0" type="MultiMeshInstance3D" parent="Concept" unique_id=30334105]
 material_override = SubResource("StandardMaterial3D_vi2g6")

@@ -39,6 +39,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="37_2k12q"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="38_sxmaw"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="39_o4ffa"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_yp1fq"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -16795,12 +16796,12 @@ transform = Transform3D(1, 0, 0, 0, -0.3954583, -0.9184839, 0, 0.9184839, -0.395
 material_override = SubResource("StandardMaterial3D_6fvu0")
 mesh = SubResource("CylinderMesh_hu7gx")
 
-[node name="@Label3D@47" type="Label3D" parent="Harbor" unique_id=1560843717]
+[node name="@Label3D@47" type="Node3D" parent="Harbor" unique_id=1560843717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 10, 205)
-pixel_size = 0.02
-text = "LONG WHARF"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "long_wharf"
+width = 18.1
+words = Rect2(0, 0, 18.1, 4.8)
 
 [node name="StartBanner" type="MeshInstance3D" parent="Harbor" unique_id=863988578]
 transform = Transform3D(-0.044779677, 0.00010646132, -0.9989969, 0, 1, 0.000106568215, 0.9989969, 4.77209e-06, -0.044779677, -280.0027, 7.9999995, 229.99997)
@@ -18105,13 +18106,12 @@ visibility_range_end = 170.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("9_tgapu")
 
-[node name="@Label3D@96" type="Label3D" parent="TheGreen" unique_id=1611799541]
+[node name="@Label3D@96" type="Node3D" parent="TheGreen" unique_id=1611799541]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 260, 6, -60)
-pixel_size = 0.02
-modulate = Color(1, 1, 0.9, 1)
-text = "THE GREEN"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_green"
+width = 12.36
+words = Rect2(0, 0, 12.36, 3.84)
 
 [node name="FoodDistrict" type="Node3D" parent="." unique_id=335164375]
 
@@ -18130,13 +18130,12 @@ transform = Transform3D(-0.16024952, 0, 0.9870765, 0, 1, 0, -0.9870765, 0, -0.16
 material_override = SubResource("StandardMaterial3D_yuem8")
 mesh = SubResource("BoxMesh_d0wsm")
 
-[node name="@Label3D@98" type="Label3D" parent="FoodDistrict" unique_id=2044327988]
+[node name="@Label3D@98" type="Node3D" parent="FoodDistrict" unique_id=2044327988]
 transform = Transform3D(-0.1602495, 0, 0.9870766, 0, 1.0000001, 0, -0.9870766, 0, -0.1602495, 314.86658, 7.5441866, 3.0351257)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BAKERY"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 4.86
+words = Rect2(0, 0, 4.86, 2.16)
 
 [node name="Person105" type="Node3D" parent="FoodDistrict" unique_id=468376940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.24835, 0.044186708, -0.39082718)
@@ -18213,13 +18212,12 @@ transform = Transform3D(-0.9436354, 0, 0.33098677, 0, 1, 0, -0.33098677, 0, -0.9
 material_override = SubResource("StandardMaterial3D_78vvh")
 mesh = SubResource("BoxMesh_vsk0a")
 
-[node name="@Label3D@100" type="Label3D" parent="FoodDistrict" unique_id=586055538]
+[node name="@Label3D@100" type="Node3D" parent="FoodDistrict" unique_id=586055538]
 transform = Transform3D(-0.94363546, 0, 0.3309868, 0, 1.0000001, 0, -0.3309868, 0, -0.94363546, 336.44815, 7.4755254, 26.223787)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BAKERY"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 4.86
+words = Rect2(0, 0, 4.86, 2.16)
 
 [node name="Person115" type="Node3D" parent="FoodDistrict" unique_id=98352331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 334.57712, -0.024474386, 22.494284)
@@ -18296,13 +18294,12 @@ transform = Transform3D(0.99096686, 0, -0.13410695, 0, 1, 0, 0.13410695, 0, 0.99
 material_override = SubResource("StandardMaterial3D_y40p7")
 mesh = SubResource("BoxMesh_m4g7r")
 
-[node name="@Label3D@102" type="Label3D" parent="FoodDistrict" unique_id=905459926]
+[node name="@Label3D@102" type="Node3D" parent="FoodDistrict" unique_id=905459926]
 transform = Transform3D(0.99096686, 0, -0.13410695, 0, 1, 0, 0.13410695, 0, 0.99096686, 361.67163, 7.5058556, 6.7857804)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "APIZZA"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "apizza"
+width = 4.32
+words = Rect2(0, 0, 4.32, 2.16)
 
 [node name="Person120" type="Node3D" parent="FoodDistrict" unique_id=942895046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 358.3098, 0.0058555356, 9.257264)
@@ -18394,13 +18391,12 @@ transform = Transform3D(-0.99096686, 0, 0.13410683, 0, 1, 0, -0.13410683, 0, -0.
 material_override = SubResource("StandardMaterial3D_jre8x")
 mesh = SubResource("BoxMesh_uqygx")
 
-[node name="@Label3D@104" type="Label3D" parent="FoodDistrict" unique_id=1161983075]
+[node name="@Label3D@104" type="Node3D" parent="FoodDistrict" unique_id=1161983075]
 transform = Transform3D(-0.99096686, 0, 0.13410695, 0, 1, 0, -0.13410695, 0, -0.99096686, 358.44983, 7.503186, 30.592722)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BAKERY"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 4.86
+words = Rect2(0, 0, 4.86, 2.16)
 
 [node name="Person125" type="Node3D" parent="FoodDistrict" unique_id=979059239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 355.86584, 0.0031862077, 27.316597)
@@ -18477,13 +18473,12 @@ transform = Transform3D(0.9961542, 0, -0.087617196, 0, 1, 0, 0.087617196, 0, 0.9
 material_override = SubResource("StandardMaterial3D_sy0kd")
 mesh = SubResource("BoxMesh_ynwgb")
 
-[node name="@Label3D@106" type="Label3D" parent="FoodDistrict" unique_id=906336335]
+[node name="@Label3D@106" type="Node3D" parent="FoodDistrict" unique_id=906336335]
 transform = Transform3D(0.99615425, 0, -0.087617196, 0, 1, 0, 0.087617196, 0, 0.99615425, 380.95712, 7.4131165, 9.233526)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "APIZZA"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "apizza"
+width = 4.32
+words = Rect2(0, 0, 4.32, 2.16)
 
 [node name="Person130" type="Node3D" parent="FoodDistrict" unique_id=572728925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 377.71457, -0.08688363, 11.859522)
@@ -18575,13 +18570,12 @@ transform = Transform3D(-0.99615425, 0, 0.087617114, 0, 1, 0, -0.087617114, 0, -
 material_override = SubResource("StandardMaterial3D_uw8jc")
 mesh = SubResource("BoxMesh_4k21b")
 
-[node name="@Label3D@108" type="Label3D" parent="FoodDistrict" unique_id=891908682]
+[node name="@Label3D@108" type="Node3D" parent="FoodDistrict" unique_id=891908682]
 transform = Transform3D(-0.99615425, 0, 0.087617196, 0, 1, 0, -0.087617196, 0, -0.99615425, 378.8718, 7.488324, 32.941998)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BAKERY"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 4.86
+words = Rect2(0, 0, 4.86, 2.16)
 
 [node name="Person135" type="Node3D" parent="FoodDistrict" unique_id=993408298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 376.13742, -0.011675826, 29.7903)
@@ -18658,13 +18652,12 @@ transform = Transform3D(0.99964607, 0, -0.0266041, 0, 1, 0, 0.0266041, 0, 0.9996
 material_override = SubResource("StandardMaterial3D_6j5l3")
 mesh = SubResource("BoxMesh_7p227")
 
-[node name="@Label3D@110" type="Label3D" parent="FoodDistrict" unique_id=705799610]
+[node name="@Label3D@110" type="Node3D" parent="FoodDistrict" unique_id=705799610]
 transform = Transform3D(0.99964607, 0, -0.0266041, 0, 1, 0, 0.0266041, 0, 0.99964607, 400.1961, 7.5763235, 10.311047)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "APIZZA"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "apizza"
+width = 4.32
+words = Rect2(0, 0, 4.32, 2.16)
 
 [node name="Person140" type="Node3D" parent="FoodDistrict" unique_id=1758439897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 397.12003, 0.07632342, 13.130209)
@@ -18756,13 +18749,12 @@ transform = Transform3D(-0.99964607, 0, 0.026604049, 0, 1, 0, -0.026604049, 0, -
 material_override = SubResource("StandardMaterial3D_c771u")
 mesh = SubResource("BoxMesh_jvp18")
 
-[node name="@Label3D@112" type="Label3D" parent="FoodDistrict" unique_id=1928090928]
+[node name="@Label3D@112" type="Node3D" parent="FoodDistrict" unique_id=1928090928]
 transform = Transform3D(-0.99964607, 0, 0.0266041, 0, 1, 0, -0.0266041, 0, -0.99964607, 399.56293, 7.396688, 34.102623)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BAKERY"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 4.86
+words = Rect2(0, 0, 4.86, 2.16)
 
 [node name="Person145" type="Node3D" parent="FoodDistrict" unique_id=1265404895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 396.64114, -0.103311956, 31.123838)
@@ -18839,13 +18831,12 @@ transform = Transform3D(0.9981562, 0, 0.060698066, 0, 1, 0, -0.060698066, 0, 0.9
 material_override = SubResource("StandardMaterial3D_syesf")
 mesh = SubResource("BoxMesh_qje22")
 
-[node name="@Label3D@114" type="Label3D" parent="FoodDistrict" unique_id=398141373]
+[node name="@Label3D@114" type="Node3D" parent="FoodDistrict" unique_id=398141373]
 transform = Transform3D(0.9981562, 0, 0.06069807, 0, 1, 0, -0.06069807, 0, 0.9981562, 419.15054, 7.833313, 10.128834)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "APIZZA"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "apizza"
+width = 4.32
+words = Rect2(0, 0, 4.32, 2.16)
 
 [node name="Person150" type="Node3D" parent="FoodDistrict" unique_id=1413254904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 416.3321, 0.33355534, 13.205582)
@@ -18937,13 +18928,12 @@ transform = Transform3D(-0.9981562, 0, -0.060698044, 0, 1, 0, 0.060698044, 0, -0
 material_override = SubResource("StandardMaterial3D_dmpmv")
 mesh = SubResource("BoxMesh_vwo10")
 
-[node name="@Label3D@116" type="Label3D" parent="FoodDistrict" unique_id=1934211302]
+[node name="@Label3D@116" type="Node3D" parent="FoodDistrict" unique_id=1934211302]
 transform = Transform3D(-0.9981562, 0, -0.06069807, 0, 1, 0, 0.06069807, 0, -0.9981562, 420.59512, 7.685382, 33.884953)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BAKERY"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 4.86
+words = Rect2(0, 0, 4.86, 2.16)
 
 [node name="Person155" type="Node3D" parent="FoodDistrict" unique_id=1890428325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 417.42462, 0.18562397, 31.172396)
@@ -19407,13 +19397,12 @@ shape = SubResource("BoxShape3D_h7rui")
 material_override = SubResource("StandardMaterial3D_iv4bm")
 mesh = SubResource("BoxMesh_ayyw3")
 
-[node name="@Label3D@154" type="Label3D" parent="Campus" unique_id=689277698]
+[node name="@Label3D@154" type="Node3D" parent="Campus" unique_id=689277698]
 transform = Transform3D(0.9979082, 0.010195458, 0.063838944, 0, 0.987486, -0.15770735, -0.06464796, 0.15737745, 0.9854202, 471.80127, 20.521894, -55.82269)
-pixel_size = 0.02
-modulate = Color(1, 1, 0.9, 1)
-text = "UNIVERSITY"
-font_size = 140
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "university"
+width = 11.58
+words = Rect2(0, 0, 11.58, 3.36)
 
 [node name="Person200" type="Node3D" parent="Campus" unique_id=996139952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 463.34033, 3.9008052, -36.24802)
@@ -20156,13 +20145,12 @@ script = ExtResource("10_c2s3m")
 size = Vector3(1.4, 1, 1.4)
 color = Color(0.6, 0.45, 0.25, 1)
 
-[node name="@Label3D@206" type="Label3D" parent="Complex" unique_id=575970862]
+[node name="@Label3D@206" type="Node3D" parent="Complex" unique_id=575970862]
 transform = Transform3D(0.9867242, -0.0009870789, 0.16240215, 0, 0.9999816, 0.006077879, -0.16240515, -0.0059971903, 0.98670596, 472.5996, 42.696095, -217.27507)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.2, 1)
-text = "LOADING DOCK 3"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "loading_dock_3"
+width = 10.24
+words = Rect2(0, 0, 10.24, 2.16)
 
 [node name="SpiralWall" type="Node3D" parent="Complex" unique_id=550754998]
 
@@ -26365,12 +26353,12 @@ script = ExtResource("11_mrel1")
 mesh_res = ExtResource("20_ispqx")
 data = PackedFloat32Array(-0.8861156, 0.015121443, 0.18677047, 234.43967, -1.6972765e-09, 0.9477214, -0.054842006, 71.450554, -0.21241064, -0.06308228, -0.7791523, -333.32092, -0.36397538, 0.05919474, -0.7345471, 207.0006, -3.7174794e-09, 0.9477418, 0.05458851, 74.78548, 0.8353688, 0.025791522, -0.32004672, -319.67532, 0.62897986, -0.04696092, 0.5797323, 228.81169, -5.442696e-09, 0.9477191, 0.05487019, 81.45592, -0.65932053, -0.04479988, 0.55305415, -352.45795, -0.8179412, 0.028412137, -0.3531426, 197.06264, -7.1032322e-09, 0.947749, 0.054499794, 88.12665, 0.40161088, 0.057865627, -0.7192282, -329.15854, 0.9060198, -0.0068915645, 0.08546595, 234.88002, -5.418002e-09, 0.94773924, 0.054621235, 94.79611, -0.097197026, -0.064239606, 0.7966688, -340.1252)
 
-[node name="@Label3D@744" type="Label3D" parent="ParkingGarage" unique_id=2126797299]
+[node name="@Label3D@744" type="Node3D" parent="ParkingGarage" unique_id=2126797299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 215, 70, -302)
-pixel_size = 0.02
-text = "PARK"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "park"
+width = 9.46
+words = Rect2(0, 0, 9.46, 6.24)
 
 [node name="GarageEcho" type="Area3D" parent="ParkingGarage" unique_id=605547981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 215, 80, -338)

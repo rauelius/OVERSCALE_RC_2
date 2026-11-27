@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="43_enrtp"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="44_q0rrf"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="45_gkf3f"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_rg5nf"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5281,13 +5282,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, 300)
 material_override = SubResource("StandardMaterial3D_vmju7")
 mesh = SubResource("BoxMesh_r35vw")
 
-[node name="@Label3D@43" type="Label3D" parent="Mainland" unique_id=1485918349]
+[node name="@Label3D@43" type="Node3D" parent="Mainland" unique_id=1485918349]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, 4, 284)
-pixel_size = 0.02
-modulate = Color(0.95, 0.9, 0.7, 1)
-text = "CHARLES ISLAND  -  CROSS AT LOW TIDE ONLY"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "charles_island_cross_at_low_tide_only"
+width = 9.5458
+depth = -0.02
+words = Rect2(0, 0, 19.02, 1.44)
 
 [node name="WarnBoard" type="MeshInstance3D" parent="Mainland" unique_id=1843202279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 4, 284.15)
@@ -6894,13 +6895,12 @@ grab_after = 4.0
 reach = 30.0
 areas = Array[Rect2]([Rect2(-130, -372, 90, 90)])
 
-[node name="@Label3D@219" type="Label3D" parent="LandingMud" unique_id=1708757893]
+[node name="@Label3D@219" type="Node3D" parent="LandingMud" unique_id=1708757893]
 transform = Transform3D(-0.91320443, 0, 0.40750176, 0, 1, 0, -0.40750176, 0, -0.91320443, -77.68463, 3.779034, -319.22797)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "▶ ▶ ▶"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "right_right_right"
+width = 4.86
+words = Rect2(0, 0, 4.86, 2.24)
 
 [node name="UFO" type="Node3D" parent="." unique_id=606568715]
 script = ExtResource("26_11xhe")

@@ -40,6 +40,7 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="38_3xdkn"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="39_ovlxr"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/dudleytown_dressing.scn" id="40_54luv"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_r3f22"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -13106,13 +13107,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.82334, 3.6132975, -8.75923
 material_override = SubResource("StandardMaterial3D_txtvn")
 mesh = SubResource("CylinderMesh_8l61d")
 
-[node name="@Label3D@483" type="Label3D" parent="Village" unique_id=190617802]
+[node name="@Label3D@483" type="Node3D" parent="Village" unique_id=190617802]
 transform = Transform3D(-0.34405965, 0.015195539, -0.93882483, 0, 0.99986905, 0.016183583, 0.9389478, 0.005568118, -0.34401459, 3.5905793, 5.141, 3.2050962)
-pixel_size = 0.02
-modulate = Color(0.75, 0.75, 0.7, 1)
-text = "DUDLEYTOWN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "dudleytown"
+width = 6.7
+words = Rect2(0, 0, 6.7, 1.68)
 
 [node name="Marsh" type="Node3D" parent="." unique_id=1146957520]
 
@@ -15011,13 +15011,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 315, -2.7, 215)
 script = ExtResource("10_6emqw")
 size = Vector3(10, 5, 10)
 
-[node name="@Label3D@579" type="Label3D" parent="Marsh" unique_id=863327463]
+[node name="@Label3D@579" type="Node3D" parent="Marsh" unique_id=863327463]
 transform = Transform3D(-0.73153836, 0, -0.68180037, 0, 1.0000001, 0, 0.68180037, 0, -0.73153836, 229.68275, 4.2999997, 130.1698)
-pixel_size = 0.02
-modulate = Color(0.7, 0.65, 0.5, 1)
-text = "↓ MUD"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "down_mud"
+width = 2.58
+words = Rect2(0, 0, 2.58, 1.28)
 
 [node name="BlackDog" type="Node3D" parent="Marsh" unique_id=2025212487]
 transform = Transform3D(-0.15920596, 0, -1.5920595, 0, 1.6, 0, 1.5920595, 0, -0.15920596, 176, -0.28740016, 100)
@@ -21732,13 +21731,13 @@ transform = Transform3D(-0.5784601, 0, 0.81571066, 0, 1, 0, -0.81571066, 0, -0.5
 material_override = SubResource("StandardMaterial3D_vpkl6")
 mesh = SubResource("BoxMesh_nt4er")
 
-[node name="@Label3D@1303" type="Label3D" parent="VillageTurn" unique_id=361572829]
+[node name="@Label3D@1303" type="Node3D" parent="VillageTurn" unique_id=361572829]
 transform = Transform3D(0.5784601, 0, -0.81571066, 0, 1, 0, 0.81571066, 0, 0.5784601, 28.482937, 4.2014184, 19.372097)
-pixel_size = 0.02
-modulate = Color(0.95, 0.8, 0.3, 1)
-text = "◀ ◀ ◀"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "left_left_left"
+width = 3.5739
+depth = -0.015
+words = Rect2(0, 0, 4.36, 1.98)
 
 [node name="ChevronPost" type="MeshInstance3D" parent="VillageTurn" unique_id=1986401300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.423903, 3.001418, 17.671259)

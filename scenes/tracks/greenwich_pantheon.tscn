@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="25_ydkc0"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="26_62g4q"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/greenwich_pantheon_dressing.scn" id="26_ycpma"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_pnw1y"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5873,13 +5874,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -249.82687, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_jmb2x")
 mesh = SubResource("BoxMesh_45wq1")
 
-[node name="@Label3D@7" type="Label3D" parent="Avenue" unique_id=1654421085]
+[node name="@Label3D@7" type="Node3D" parent="Avenue" unique_id=1654421085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -249.82687, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "BOUTIQUE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "boutique"
+width = 3.44
+words = Rect2(0, 0, 3.44, 1.2)
 
 [node name="Facade1" type="StaticBody3D" parent="Avenue" unique_id=990178875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228.9237, 4.830494, -33)
@@ -5896,13 +5896,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228.9237, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_8x1li")
 mesh = SubResource("BoxMesh_ox5yh")
 
-[node name="@Label3D@10" type="Label3D" parent="Avenue" unique_id=1595684400]
+[node name="@Label3D@10" type="Node3D" parent="Avenue" unique_id=1595684400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228.9237, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "JEWELERS"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jewelers"
+width = 3.72
+words = Rect2(0, 0, 3.72, 1.2)
 
 [node name="Facade2" type="StaticBody3D" parent="Avenue" unique_id=780641847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208.7529, 5.4984674, -33)
@@ -5919,13 +5918,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208.7529, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_wkr2o")
 mesh = SubResource("BoxMesh_0hshh")
 
-[node name="@Label3D@13" type="Label3D" parent="Avenue" unique_id=650255263]
+[node name="@Label3D@13" type="Node3D" parent="Avenue" unique_id=650255263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208.7529, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "GALLERY"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gallery"
+width = 3.06
+words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Facade3" type="StaticBody3D" parent="Avenue" unique_id=1443206366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189.20445, 4.3015947, -33)
@@ -5942,13 +5940,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189.20445, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_eb4uj")
 mesh = SubResource("BoxMesh_1ejbk")
 
-[node name="@Label3D@16" type="Label3D" parent="Avenue" unique_id=936293860]
+[node name="@Label3D@16" type="Node3D" parent="Avenue" unique_id=936293860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189.20445, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "BESPOKE TAILOR"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bespoke_tailor"
+width = 5.78
+words = Rect2(0, 0, 5.78, 1.2)
 
 [node name="Facade4" type="StaticBody3D" parent="Avenue" unique_id=1237019200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.07518, 4.6816206, -33)
@@ -5965,13 +5962,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.07518, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_nj2uw")
 mesh = SubResource("BoxMesh_frpyw")
 
-[node name="@Label3D@19" type="Label3D" parent="Avenue" unique_id=1757555401]
+[node name="@Label3D@19" type="Node3D" parent="Avenue" unique_id=1757555401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -172.07518, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "FINE WINES"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fine_wines"
+width = 4.04
+words = Rect2(0, 0, 4.04, 1.2)
 
 [node name="Facade5" type="StaticBody3D" parent="Avenue" unique_id=561277534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -156.91214, 5.5520716, -33)
@@ -5988,13 +5984,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -156.91214, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_aa38c")
 mesh = SubResource("BoxMesh_t8wra")
 
-[node name="@Label3D@22" type="Label3D" parent="Avenue" unique_id=1462473669]
+[node name="@Label3D@22" type="Node3D" parent="Avenue" unique_id=1462473669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -156.91214, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "PATISSERIE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "patisserie"
+width = 3.92
+words = Rect2(0, 0, 3.92, 1.2)
 
 [node name="Facade6" type="StaticBody3D" parent="Avenue" unique_id=1766615388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -137.88663, 6.0372877, -33)
@@ -6011,13 +6006,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -137.88663, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_eikbo")
 mesh = SubResource("BoxMesh_gu4jc")
 
-[node name="@Label3D@25" type="Label3D" parent="Avenue" unique_id=110685268]
+[node name="@Label3D@25" type="Node3D" parent="Avenue" unique_id=110685268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -137.88663, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "ANTIQUES"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "antiques"
+width = 3.44
+words = Rect2(0, 0, 3.44, 1.2)
 
 [node name="Facade7" type="StaticBody3D" parent="Avenue" unique_id=1914443061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.544846, 6.154157, -33)
@@ -6034,13 +6028,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.544846, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_bwlsq")
 mesh = SubResource("BoxMesh_38mle")
 
-[node name="@Label3D@28" type="Label3D" parent="Avenue" unique_id=690630592]
+[node name="@Label3D@28" type="Node3D" parent="Avenue" unique_id=690630592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.544846, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "FLORIST"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "florist"
+width = 2.86
+words = Rect2(0, 0, 2.86, 1.2)
 
 [node name="Facade8" type="StaticBody3D" parent="Avenue" unique_id=517853568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.35413, 5.414049, -33)
@@ -6057,13 +6050,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.35413, 3.8, -25)
 material_override = SubResource("StandardMaterial3D_aubuo")
 mesh = SubResource("BoxMesh_yf7l8")
 
-[node name="@Label3D@31" type="Label3D" parent="Avenue" unique_id=1284281589]
+[node name="@Label3D@31" type="Node3D" parent="Avenue" unique_id=1284281589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.35413, 5.4, -25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "BANK"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bank"
+width = 1.88
+words = Rect2(0, 0, 1.88, 1.2)
 
 [node name="Lamp" type="MeshInstance3D" parent="Avenue" unique_id=329419706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 2.7, -13.5)
@@ -6260,13 +6252,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -249.18327, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_mlvhg")
 mesh = SubResource("BoxMesh_3opcf")
 
-[node name="@Label3D@66" type="Label3D" parent="Avenue" unique_id=881570331]
+[node name="@Label3D@66" type="Node3D" parent="Avenue" unique_id=881570331]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -249.18327, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "BOOKSHOP"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bookshop"
+width = 3.7
+words = Rect2(0, 0, 3.7, 1.2)
 
 [node name="Facade10" type="StaticBody3D" parent="Avenue" unique_id=1915732432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -229.14581, 4.348168, 33)
@@ -6283,13 +6274,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -229.14581, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_2lvps")
 mesh = SubResource("BoxMesh_3mra0")
 
-[node name="@Label3D@69" type="Label3D" parent="Avenue" unique_id=1575360669]
+[node name="@Label3D@69" type="Node3D" parent="Avenue" unique_id=1575360669]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -229.14581, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "BOUTIQUE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "boutique"
+width = 3.44
+words = Rect2(0, 0, 3.44, 1.2)
 
 [node name="Facade11" type="StaticBody3D" parent="Avenue" unique_id=225548683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.47366, 5.2638683, 33)
@@ -6306,13 +6296,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.47366, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_ldr17")
 mesh = SubResource("BoxMesh_wvu5p")
 
-[node name="@Label3D@72" type="Label3D" parent="Avenue" unique_id=240139672]
+[node name="@Label3D@72" type="Node3D" parent="Avenue" unique_id=240139672]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -211.47366, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "JEWELERS"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jewelers"
+width = 3.72
+words = Rect2(0, 0, 3.72, 1.2)
 
 [node name="Facade12" type="StaticBody3D" parent="Avenue" unique_id=1133711833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192.773, 4.2721786, 33)
@@ -6329,13 +6318,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192.773, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_eb2in")
 mesh = SubResource("BoxMesh_ekuq3")
 
-[node name="@Label3D@75" type="Label3D" parent="Avenue" unique_id=470628026]
+[node name="@Label3D@75" type="Node3D" parent="Avenue" unique_id=470628026]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -192.773, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "GALLERY"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gallery"
+width = 3.06
+words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Facade13" type="StaticBody3D" parent="Avenue" unique_id=1409616559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -174.28093, 6.5606365, 33)
@@ -6352,13 +6340,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -174.28093, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_xmofb")
 mesh = SubResource("BoxMesh_anwfp")
 
-[node name="@Label3D@78" type="Label3D" parent="Avenue" unique_id=848576368]
+[node name="@Label3D@78" type="Node3D" parent="Avenue" unique_id=848576368]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -174.28093, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "BESPOKE TAILOR"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bespoke_tailor"
+width = 5.78
+words = Rect2(0, 0, 5.78, 1.2)
 
 [node name="Facade14" type="StaticBody3D" parent="Avenue" unique_id=1932687280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -156.98784, 4.9428473, 33)
@@ -6375,13 +6362,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -156.98784, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_jmr5l")
 mesh = SubResource("BoxMesh_cdnbk")
 
-[node name="@Label3D@81" type="Label3D" parent="Avenue" unique_id=1042355888]
+[node name="@Label3D@81" type="Node3D" parent="Avenue" unique_id=1042355888]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -156.98784, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "FINE WINES"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fine_wines"
+width = 4.04
+words = Rect2(0, 0, 4.04, 1.2)
 
 [node name="Facade15" type="StaticBody3D" parent="Avenue" unique_id=1196591682]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138.8264, 4.9627957, 33)
@@ -6398,13 +6384,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138.8264, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_xoc62")
 mesh = SubResource("BoxMesh_caa8v")
 
-[node name="@Label3D@84" type="Label3D" parent="Avenue" unique_id=1491931975]
+[node name="@Label3D@84" type="Node3D" parent="Avenue" unique_id=1491931975]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -138.8264, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "PATISSERIE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "patisserie"
+width = 3.92
+words = Rect2(0, 0, 3.92, 1.2)
 
 [node name="Facade16" type="StaticBody3D" parent="Avenue" unique_id=1023776187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.39199, 5.869148, 33)
@@ -6421,13 +6406,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119.39199, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_kyfnp")
 mesh = SubResource("BoxMesh_l3m22")
 
-[node name="@Label3D@87" type="Label3D" parent="Avenue" unique_id=701160640]
+[node name="@Label3D@87" type="Node3D" parent="Avenue" unique_id=701160640]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -119.39199, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "ANTIQUES"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "antiques"
+width = 3.44
+words = Rect2(0, 0, 3.44, 1.2)
 
 [node name="Facade17" type="StaticBody3D" parent="Avenue" unique_id=548266001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98.273026, 5.1944237, 33)
@@ -6444,13 +6428,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98.273026, 3.8, 25)
 material_override = SubResource("StandardMaterial3D_p0oa6")
 mesh = SubResource("BoxMesh_s6nsy")
 
-[node name="@Label3D@90" type="Label3D" parent="Avenue" unique_id=147602996]
+[node name="@Label3D@90" type="Node3D" parent="Avenue" unique_id=147602996]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -98.273026, 5.4, 25.95)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "FLORIST"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "florist"
+width = 2.86
+words = Rect2(0, 0, 2.86, 1.2)
 
 [node name="@MeshInstance3D@91" type="MeshInstance3D" parent="Avenue" unique_id=1165055035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 2.7, 13.5)
@@ -6672,13 +6655,12 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -119
 material_override = SubResource("StandardMaterial3D_fgpf3")
 mesh = SubResource("BoxMesh_ge7jf")
 
-[node name="@Label3D@134" type="Label3D" parent="Avenue" unique_id=1215387016]
+[node name="@Label3D@134" type="Node3D" parent="Avenue" unique_id=1215387016]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -150, 9, 19)
-pixel_size = 0.02
-modulate = Color(0.9, 0.88, 0.8, 1)
-text = "GREENWICH AVENUE"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "greenwich_avenue"
+width = 16.86
+words = Rect2(0, 0, 16.86, 2.88)
 
 [node name="Backcountry" type="Node3D" parent="." unique_id=423663498]
 
@@ -9590,13 +9572,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232, 4.2, -80)
 material_override = SubResource("StandardMaterial3D_o8tog")
 mesh = SubResource("CylinderMesh_d3vin")
 
-[node name="@Label3D@455" type="Label3D" parent="CountryClub" unique_id=442964032]
+[node name="@Label3D@455" type="Node3D" parent="CountryClub" unique_id=442964032]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 229.4, 9.2, -90)
-pixel_size = 0.02
-modulate = Color(0.15, 0.3, 0.2, 1)
-text = "ROUND HILL CLUB"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "square_hill_club"
+width = 11
+words = Rect2(0, 0, 11, 2.16)
 
 [node name="Court" type="MeshInstance3D" parent="CountryClub" unique_id=2032503856]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0.25, -80)
@@ -10534,13 +10515,12 @@ shape = SubResource("BoxShape3D_hrqde")
 material_override = SubResource("StandardMaterial3D_830ey")
 mesh = SubResource("BoxMesh_sir4d")
 
-[node name="@Label3D@587" type="Label3D" parent="Marina" unique_id=467418647]
+[node name="@Label3D@587" type="Node3D" parent="Marina" unique_id=467418647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214, 5.7, 177.1)
-pixel_size = 0.02
-modulate = Color(0.1, 0.2, 0.45, 1)
-text = "YACHT CLUB"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "yacht_club"
+width = 5.9
+words = Rect2(0, 0, 5.9, 1.68)
 
 [node name="@AudioStreamPlayer3D@588" type="AudioStreamPlayer3D" parent="Marina" unique_id=293300970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 270, 0, 190)
@@ -11533,13 +11513,12 @@ transform = Transform3D(-0.9779343, 6.2291905e-09, 0.2089129, 0, 1.0000001, -2.9
 material_override = SubResource("StandardMaterial3D_abrob")
 mesh = SubResource("BoxMesh_jev61")
 
-[node name="@Label3D@762" type="Label3D" parent="Pantheon" unique_id=1957755194]
+[node name="@Label3D@762" type="Node3D" parent="Pantheon" unique_id=1957755194]
 transform = Transform3D(-0.9779343, 6.2291905e-09, 0.2089129, 0, 1.0000001, -2.9817166e-08, -0.2089129, -2.915923e-08, -0.9779343, 90.66313, 17.9, 258.9146)
-pixel_size = 0.02
-modulate = Color(0.3, 0.28, 0.22, 1)
-text = "PANTHEON"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pantheon"
+width = 14.9
+words = Rect2(0, 0, 14.9, 4.8)
 
 [node name="RotundaEchoEcho" type="Area3D" parent="Pantheon" unique_id=942880171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 20, 320)
