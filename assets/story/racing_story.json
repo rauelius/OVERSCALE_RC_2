@@ -1425,6 +1425,27 @@
     ]
    ]
   },
+  "r_stgermain_true_lost": {
+   "title": "Still watching",
+   "status": "approved",
+   "lines": [
+    [
+     "ST. GERMAIN",
+     "normal",
+     "Not today. But you came closer than most. Much closer."
+    ],
+    [
+     "ST. GERMAIN",
+     "talking",
+     "I'll keep watching. From the shadows, as always."
+    ],
+    [
+     "ST. GERMAIN",
+     "smug",
+     "Perhaps another racer will surprise me one day. Someone always does, eventually."
+    ]
+   ]
+  },
   "r_end_stgermain_01": {
    "title": "Ernesto's office",
    "status": "approved",
@@ -3042,7 +3063,7 @@
     [
      "LUCIUS",
      "worried",
-     "Jozi, you're barefoot. In the snow. Please, at least wear socks."
+     "Jozi, it's freezing out here. Come wait inside with me."
     ],
     [
      "JOZI",
