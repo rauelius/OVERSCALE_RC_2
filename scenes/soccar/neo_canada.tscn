@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/asphalt_02_detail.png" id="6_hwat6"]
 [ext_resource type="Texture2D" path="res://assets/textures/asphalt_02_nrm.png" id="7_xynio"]
 [ext_resource type="Script" path="res://scripts/soccar/soc_manager.gd" id="8_pej5g"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_0dssf"]
 shader = ExtResource("1_tbu02")
@@ -746,13 +747,12 @@ omni_range = 110.0
 
 [node name="City" type="Node3D" parent="Arena" unique_id=1819024296]
 
-[node name="@Label3D@18" type="Label3D" parent="Arena/City" unique_id=1323199689]
+[node name="@Label3D@18" type="Node3D" parent="Arena/City" unique_id=1323199689]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -60, 52, 92.4)
-pixel_size = 0.02
-modulate = Color(0.6, 0.95, 1, 1)
-text = "NEO CANADA"
-font_size = 700
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "neo_canada"
+width = 61.38
+words = Rect2(0, 0, 61.38, 16.8)
 
 [node name="Parts0" type="MultiMeshInstance3D" parent="Arena" unique_id=2126181430]
 material_override = SubResource("StandardMaterial3D_fwic7")

@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/stone_wall_04_detail.png" id="6_ro70p"]
 [ext_resource type="Texture2D" path="res://assets/textures/stone_wall_04_nrm.png" id="7_e1hxl"]
 [ext_resource type="Script" path="res://scripts/soccar/soc_manager.gd" id="8_sknkh"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ufk54"]
 shader = ExtResource("1_ap4vg")
@@ -976,13 +977,12 @@ omni_range = 160.0
 
 [node name="Tanks" type="Node3D" parent="Arena" unique_id=1767727028]
 
-[node name="@Label3D@18" type="Label3D" parent="Arena/Tanks" unique_id=1494161348]
+[node name="@Label3D@18" type="Node3D" parent="Arena/Tanks" unique_id=1494161348]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 132, -224)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.5, 1)
-text = "MYTHIC BAY AQUARIUM"
-font_size = 800
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mythic_bay_aquarium"
+width = 125.26
+words = Rect2(0, 0, 125.26, 19.2)
 
 [node name="Parts0" type="MultiMeshInstance3D" parent="Arena" unique_id=2144490902]
 material_override = SubResource("StandardMaterial3D_0fsr7")

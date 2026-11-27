@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_detail.png" id="8_sxkgc"]
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_nrm.png" id="9_xnott"]
 [ext_resource type="Script" path="res://scripts/soccar/soc_manager.gd" id="10_l3ck4"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_cr3gv"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -1236,13 +1237,12 @@ omni_range = 16.0
 
 [node name="Shore" type="Node3D" parent="Arena" unique_id=2026617064]
 
-[node name="@Label3D@18" type="Label3D" parent="Arena/Shore" unique_id=683862786]
+[node name="@Label3D@18" type="Node3D" parent="Arena/Shore" unique_id=683862786]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 40, 111)
-pixel_size = 0.02
-modulate = Color(0.15, 0.4, 0.75, 1)
-text = "EAST HAVEN BEACHES"
-font_size = 700
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven_beaches"
+width = 106.3
+words = Rect2(0, 0, 106.3, 16.8)
 
 [node name="Parts0" type="MultiMeshInstance3D" parent="Arena" unique_id=1239424067]
 material_override = SubResource("StandardMaterial3D_4ydmf")

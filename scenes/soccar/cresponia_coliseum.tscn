@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/stone_wall_04_detail.png" id="8_362mu"]
 [ext_resource type="Texture2D" path="res://assets/textures/stone_wall_04_nrm.png" id="9_rd8o0"]
 [ext_resource type="Script" path="res://scripts/soccar/soc_manager.gd" id="10_oxc5l"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_a3jpo"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -686,13 +687,12 @@ omni_range = 140.0
 
 [node name="Coliseum" type="Node3D" parent="Arena" unique_id=2018142053]
 
-[node name="@Label3D@18" type="Label3D" parent="Arena/Coliseum" unique_id=1096572501]
+[node name="@Label3D@18" type="Node3D" parent="Arena/Coliseum" unique_id=1096572501]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 126, -328.8)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.45, 1)
-text = "CRESPONIA COLISEUM"
-font_size = 900
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cresponia_coliseum"
+width = 135.7
+words = Rect2(0, 0, 135.7, 21.6)
 
 [node name="Parts0" type="MultiMeshInstance3D" parent="Arena" unique_id=1690714286]
 material_override = SubResource("StandardMaterial3D_gbaev")

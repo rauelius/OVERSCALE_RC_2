@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_detail.png" id="8_7217q"]
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_nrm.png" id="9_anf8w"]
 [ext_resource type="Script" path="res://scripts/soccar/soc_manager.gd" id="10_06efb"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_sgeyg"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -759,21 +760,20 @@ omni_range = 16.0
 
 [node name="Stadium" type="Node3D" parent="Arena" unique_id=1122263582]
 
-[node name="@Label3D@18" type="Label3D" parent="Arena/Stadium" unique_id=71982808]
+[node name="@Label3D@18" type="Node3D" parent="Arena/Stadium" unique_id=71982808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, -297.4)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.3, 1)
-text = "WHEELBALL"
-font_size = 1400
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "wheelball"
+width = 116.22
+words = Rect2(0, 0, 116.22, 33.6)
 
-[node name="@Label3D@19" type="Label3D" parent="Arena/Stadium" unique_id=1916059649]
+[node name="@Label3D@19" type="Node3D" parent="Arena/Stadium" unique_id=1916059649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 86, -297.4)
-pixel_size = 0.02
-modulate = Color(0.9, 0.95, 1, 1)
-text = "VIM STADIUM"
-font_size = 520
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "vim_stadium"
+width = 46.06
+center = Vector2(0, -11.428)
+words = Rect2(0, 0, 46.06, 12.48)
 
 [node name="Parts0" type="MultiMeshInstance3D" parent="Arena" unique_id=2070782697]
 material_override = SubResource("StandardMaterial3D_lpnrw")

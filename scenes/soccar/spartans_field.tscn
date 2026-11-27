@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_detail.png" id="8_8brep"]
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_nrm.png" id="9_2qyvv"]
 [ext_resource type="Script" path="res://scripts/soccar/soc_manager.gd" id="10_0jmjw"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ov2gh"]
 shader = ExtResource("1_a6fe0")
@@ -1002,21 +1003,20 @@ omni_range = 16.0
 
 [node name="Stadium" type="Node3D" parent="Arena" unique_id=1705395901]
 
-[node name="@Label3D@18" type="Label3D" parent="Arena/Stadium" unique_id=1619720918]
+[node name="@Label3D@18" type="Node3D" parent="Arena/Stadium" unique_id=1619720918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, -297.4)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.3, 1)
-text = "WHEELBALL"
-font_size = 1400
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "wheelball"
+width = 116.22
+words = Rect2(0, 0, 116.22, 33.6)
 
-[node name="@Label3D@19" type="Label3D" parent="Arena/Stadium" unique_id=21452525]
+[node name="@Label3D@19" type="Node3D" parent="Arena/Stadium" unique_id=21452525]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 86, -297.4)
-pixel_size = 0.02
-modulate = Color(0.9, 0.95, 1, 1)
-text = "SPARTAN'S FIELD"
-font_size = 520
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "spartans_field"
+width = 61.24
+center = Vector2(0, -14.47)
+words = Rect2(0, 0, 61.24, 12.48)
 
 [node name="Finals" type="Node3D" parent="Arena" unique_id=953283041]
 
