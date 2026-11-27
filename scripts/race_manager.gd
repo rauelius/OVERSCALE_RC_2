@@ -1486,6 +1486,12 @@ func _missed_checkpoint(r: Dictionary) -> void:
 	if n < 0 or n >= _checkpoints.size():
 		return
 	var c := r.car as RCCar
+	# (Nov 27, Rauel) While the HUD says you missed one, Select (or a tap)
+	# puts you right back at the checkpoint you missed, however far on.
+	var h := _human_of(c)
+	if not h.is_empty() and bool(h.get("missed_shown", false)):
+		c.set_respawn_point(_checkpoints[n].global_transform)
+		return
 	var cp_d := _offset_of(_checkpoints[n].global_position)
 	var after_d := _offset_of(_checkpoints[(n + 1) % _checkpoints.size()].global_position)
 	var seg := fposmod(after_d - cp_d, _route_len)

@@ -56,6 +56,16 @@ func _physics_process(_d: float) -> bool:
 		1:
 			if f == 60:
 				check(hud.get("_missed").visible, "120 m past checkpoint 2 without it: MISSED A CHECKPOINT shows")
+				# (Nov 27) Select: straight back to the missed checkpoint.
+				car.respawn()
+				var cp: Node3D = rm.get("_checkpoints")[2]
+				check(car.global_position.distance_to(cp.global_position) < 3.0, "Select puts the car back at checkpoint 2 (%.1f m away)" % car.global_position.distance_to(cp.global_position))
+				step = 3
+				f = 0
+		3:
+			if f == 30:
+				var r: Dictionary = rm.call("_racer_of", car)
+				check(int(r.next) != 2, "and it counts once it's there (next checkpoint now %d)" % int(r.next))
 				_put(float(rm.get("_cp_rel")[2]) - 40.0)
 				step = 2
 				f = 0

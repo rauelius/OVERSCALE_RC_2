@@ -220,7 +220,9 @@ func _ready() -> void:
 
 	# (Nov 27, Rauel: "I've magically found myself going from 1st place to
 	# 6th place ... I missed a checkpoint but wasn't told.")
-	_missed = _label(self, "MISSED A CHECKPOINT  -  GO BACK", 48)
+	# (Nov 27, Rauel) The warning says how to go straight back to the
+	# checkpoint: Select (Backspace on a keyboard, R too), or a tap on a phone.
+	_missed = _label(self, "MISSED A CHECKPOINT\n" + ("TAP HERE TO GO BACK" if OS.has_feature("mobile") else "PRESS SELECT (BACKSPACE) TO GO BACK"), 48)
 	_missed.modulate = BAD
 	_missed.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_missed.offset_left = -600
@@ -228,7 +230,12 @@ func _ready() -> void:
 	_missed.offset_top = 120
 	_missed.offset_bottom = 180
 	_missed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_missed.offset_bottom = 240
 	_missed.visible = false
+	_missed.mouse_filter = Control.MOUSE_FILTER_STOP if OS.has_feature("mobile") else Control.MOUSE_FILTER_IGNORE
+	_missed.gui_input.connect(func(e: InputEvent):
+		if _missed.visible and (e is InputEventScreenTouch or e is InputEventMouseButton) and e.is_pressed():
+			reset_pressed.emit())
 
 	_offtrack = _label(self, "", 44)
 	_offtrack.modulate = GOLD
