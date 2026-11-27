@@ -1104,8 +1104,9 @@ func _mud() -> void:
 	# puts you back on the boards.
 	var ex: Array[Rect2] = [MARSH.grow(4.0)]
 	field.set("exclude_areas", ex)
-	# The fog along the edges (Oct 8): fly off the road and it drags you back.
-	field.set("air_drag", 2.4)
+	# (Nov 27, Rauel: no special off-road effect here either; the fog stays
+	# as scenery, off the road the drone fetches you like every other level.)
+	field.set("air_drag", 0.0)
 	var marsh := MARSH.grow(6.0)
 	# (Oct 23, Rauel: the curtains looked like translucent sheets: banks of
 	# soft puffs now.)

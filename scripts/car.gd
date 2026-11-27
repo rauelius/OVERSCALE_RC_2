@@ -529,6 +529,7 @@ var bee: Node = null
 ## shrink_left seconds (steer and drift only, no items); run over by a
 ## full-size car: squashed flat and stopped until it grows back.
 var shrink_left := 0.0
+var _shrink_seen := false   # (Nov 27: a shrink happened; check the body's back to full size after)
 var squashed := false
 var _squash_left := 0.0
 ## (Rauel, Nov 18 evening) Growing back comes in three little steps.
@@ -2432,6 +2433,15 @@ func _update_weapons(delta: float) -> void:
 	_spin_left = maxf(_spin_left - delta, 0.0)
 	_slip_left = maxf(_slip_left - delta, 0.0)
 	coffee_left = maxf(coffee_left - delta, 0.0)
+	if shrink_left <= 0.0 and _shrink_seen and _body and held_left <= 0.0 and not net_puppet:
+		# (Nov 27, Rauel: "I've had the 'spotlight' shrink effect stick on my
+		# character. The car drove like it was normal size but the car
+		# itself was still tiny.") The shrink is over: whatever left the
+		# body evenly small (the shrink's look, not a squash), it's full
+		# size again.
+		var s := _body.scale
+		if s.x < 0.99 and absf(s.x - s.y) < 0.01 and absf(s.x - s.z) < 0.01:
+			_body.scale = Vector3.ONE
 	if shrink_left > 0.0:
 		shrink_left = maxf(shrink_left - delta, 0.0)
 		if squashed:
@@ -2644,6 +2654,7 @@ func shrink_down(seconds := 5.0) -> bool:
 		bailed.emit()
 	is_hovering = false
 	shrink_left = seconds
+	_shrink_seen = true
 	squashed = false
 	_grow_step = 0
 	if _body:

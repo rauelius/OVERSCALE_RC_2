@@ -188,7 +188,11 @@ func _swamp_mud() -> void:
 	# the dry forest too, and a wall of fog along the edges that drags a car
 	# flying off the road back down like mud.)
 	var mf := _mud_field("MudField", "head", 4.5, g, [], 40.0)
-	mf.set("air_drag", 2.4)
+	# (Nov 27, Rauel: the alligator eating a car in the water too long, and
+	# the fog's drag, got in the way of falling off and the drone; off the
+	# road works like every other level now: the drone fetches you.)
+	mf.set("bog", false)
+	mf.set("air_drag", 0.0)
 	# (Oct 9: low, warm morning mist rather than tall grey walls.)
 	# (Oct 24, Rauel: all the fog, like Dudleytown's: soft banks, not
 	# sheets. The dry pass keeps the rest of the layout as it was.)

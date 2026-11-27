@@ -88,6 +88,23 @@ func _hit(car: RCCar, at: Vector3) -> void:
 		_cracks.append(crack)
 
 
+## (Nov 27, Rauel: "In battlesville, the glass should be able to be
+## shattered with gun-fire, not just by crashing into it.") A BattlesVille
+## shot that hits it (BattleShot): each round cracks it like a knock (the
+## fifth breaks it); a rocket or a missile (12+ damage) breaks it at once.
+func battle_hit_at(damage: float, _by: Node, at: Vector3) -> void:
+	if _broken_left > 0.0:
+		return
+	if damage >= 12.0:
+		_shatter(null, at)
+	else:
+		_hit(null, at)
+
+
+func battle_hit(damage: float, by: Node) -> void:
+	battle_hit_at(damage, by, global_position)
+
+
 func _shatter(car: RCCar, at: Vector3) -> void:
 	Weapons.play_at(get_parent(), at, "glass_shatter", 3.0)
 	for p in _panels:
@@ -118,7 +135,9 @@ func _shatter(car: RCCar, at: Vector3) -> void:
 	get_tree().create_timer(2.0).timeout.connect(shards.queue_free)
 	# Through you go.
 	# The car's already been stopped by the glass: give it back most of the
-	# speed it hit with, on through the gap.
+	# speed it hit with, on through the gap. (Shot out: no car to push.)
+	if car == null:
+		return
 	var o := Vector3(outward.x, 0, outward.z).normalized()
 	var keep := maxf(car.impact_speed * 0.7, 10.0)
 	car.speed = maxf(car.speed, keep)

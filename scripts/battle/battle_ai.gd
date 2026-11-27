@@ -38,6 +38,13 @@ var _stuck_t := 0.0
 var _reverse_t := 0.0
 var _reverse_steer := 0.0
 var _stuck_from := Vector3.ZERO
+## (Nov 27, Rauel: "I had an enemy (Wilson) trapped inside of a car (one of
+## the ones in the background) and I couldn't get to him ... if an enemy is
+## at a static location for more than 7 seconds it has to be respawned.")
+const STILL_LIMIT := 7.0
+const STILL_MOVE := 2.5
+var _still_t := 0.0
+var _still_from := Vector3.INF
 var _fire_t := 0.0
 var _strafe := 1.0
 var _strafe_t := 0.0
@@ -174,7 +181,9 @@ func _physics_process(delta: float) -> void:
 	var input := {}
 	if rig == null or rig.wrecked or not car.controls_enabled:
 		car.bot_input = input
+		_still_t = 0.0
 		return
+	_watch_still(delta)
 	_health_seek_cooldown = maxf(_health_seek_cooldown - delta, 0.0)
 	_think_t -= delta
 	_fire_t -= delta
@@ -689,3 +698,21 @@ func _special_ready(d: float, dot: float, sees: bool) -> bool:
 			return d < 80.0 and (_enemies_near(target.global_position, 15.0) >= 2 or _enemy_count() == 1)
 		_:
 			return d < 90.0 and (sees or car.driver_id == "tabitha")
+
+
+## Stuck in one spot (inside a parked car, wedged in scenery) for 7 s:
+## back in at the spawn furthest from trouble (BattleManager.unstick).
+func _watch_still(delta: float) -> void:
+	var pos := car.global_position
+	if _still_from == Vector3.INF or pos.distance_to(_still_from) > STILL_MOVE:
+		_still_from = pos
+		_still_t = 0.0
+		return
+	_still_t += delta
+	if _still_t < STILL_LIMIT:
+		return
+	_still_t = 0.0
+	_still_from = Vector3.INF
+	var bm := get_tree().get_first_node_in_group("battle_manager")
+	if bm and bm.has_method("unstick"):
+		bm.call("unstick", car)

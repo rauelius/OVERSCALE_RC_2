@@ -1,0 +1,86 @@
+extends SceneTree
+## (Nov 27) A driver's-eye walk along a track: a still every STEP metres of
+## the racing road (the RoadPath the AI follows, else the longest), seen from
+## a chase-camera spot (3 m up, looking 30 m ahead), for checking what a
+## racer sees: signs, boxes, holes. TRACK (scene path under scenes/), STEP
+## (default 40), FROM / TO (metres along the road), H (camera height),
+## LOOK (metres ahead), OUT_DIR, PREFIX, W x H of the stills by --resolution.
+##   xvfb-run -a godot --path . --resolution 800x450 --rendering-driver opengl3 -s res://tools/tests/track_view.gd
+var main: Node
+var cam: Camera3D
+var road: Path3D
+var spots: Array = []
+var i := 0
+var f := 0
+
+
+func _initialize() -> void:
+	var path := OS.get_environment("TRACK")
+	RaceSetup.mode = "battle" if path.contains("battle/") else "basher" if path.contains("basher/") \
+		else "soccar" if path.contains("soccar/") else "time_trial"
+	OS.set_environment("INTRO", "0")
+	main = load(path if path.begins_with("res://") else "res://scenes/%s.tscn" % path).instantiate()
+	root.add_child(main)
+	cam = Camera3D.new()
+	cam.fov = 70.0
+	cam.far = 1500.0
+	root.add_child(cam)
+
+
+func _plan() -> void:
+	# The race's main route (RaceManager.main_route), else the longest road.
+	var rm := main.find_child("RaceManager", true, false)
+	if rm and rm.get("main_route") is Path3D:
+		road = rm.get("main_route")
+	if road == null:
+		var best_len := 0.0
+		for n in main.find_children("*", "Path3D", true, false):
+			var p := n as Path3D
+			if p.curve and p.curve.point_count > 1 and p.curve.get_baked_length() > best_len:
+				road = p
+				best_len = p.curve.get_baked_length()
+	if road == null:
+		return
+	var step := float(OS.get_environment("STEP")) if OS.get_environment("STEP") != "" else 40.0
+	var from := float(OS.get_environment("FROM")) if OS.get_environment("FROM") != "" else 0.0
+	var to := float(OS.get_environment("TO")) if OS.get_environment("TO") != "" else road.curve.get_baked_length()
+	var d := from
+	while d <= to:
+		spots.append(d)
+		d += step
+	for c in main.find_children("*", "Camera3D", true, false):
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+		(c as Camera3D).clear_current(false)
+	for h in main.find_children("*", "CanvasLayer", true, false):
+		(h as CanvasLayer).visible = false
+	for c in main.find_children("*", "VehicleBody3D", true, false) + main.find_children("*", "RigidBody3D", true, false):
+		if c.is_in_group("cars") or c.name.begins_with("Car") or c.get("is_player") != null:
+			(c as Node3D).visible = false
+
+
+func _process(_d: float) -> bool:
+	f += 1
+	if f < 40:
+		return false
+	if f == 40:
+		_plan()
+		print("road %s, %d stills" % [road.get_path() if road else "none", spots.size()])
+	cam.make_current()
+	if i >= spots.size():
+		quit()
+		return true
+	var d: float = spots[i]
+	var L := road.curve.get_baked_length()
+	var h := float(OS.get_environment("H")) if OS.get_environment("H") != "" else 3.0
+	var look := float(OS.get_environment("LOOK")) if OS.get_environment("LOOK") != "" else 30.0
+	var at := road.global_transform * road.curve.sample_baked(fmod(d, L), true)
+	var ahead := road.global_transform * road.curve.sample_baked(fmod(d + look, L), true)
+	cam.global_position = at + Vector3(0, h, 0)
+	if ahead.distance_to(cam.global_position) > 0.5:
+		cam.look_at(ahead + Vector3(0, 1.2, 0), Vector3.UP)
+	if f % 12 == 0:
+		var img := root.get_viewport().get_texture().get_image()
+		var out := OS.get_environment("OUT_DIR") + "%s%05d.jpg" % [OS.get_environment("PREFIX"), int(d)]
+		img.save_jpg(out, 0.8)
+		i += 1
+	return false

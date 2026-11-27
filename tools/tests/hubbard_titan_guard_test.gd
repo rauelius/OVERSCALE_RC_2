@@ -7,6 +7,11 @@ extends SceneTree
 ## where it always did, about (229, 4.5, -190)) and never drop under 1 m.
 ## NOGUARD=1 shows the old behaviour (some land at (180, 9.5, -341) by the
 ## water or on Castle Craig's slope).
+## (Nov 27) Other titan jumps too: TRACK (a scene under scenes/tracks/),
+## LPATH (the launcher's node path), DRIVER (whose car): every flight must
+## touch down within 6 m of the launcher's target and not drop 5 m under it
+## in the 2.5 s after. Flurry Ridge's barrel with Vincenzo (Rauel, Nov 27):
+##   TRACK=powder_ridge LPATH=Barrel/BarrelLauncher DRIVER=vincenzo godot ...
 ##   godot --headless --fixed-fps 60 --path . -s res://tools/tests/hubbard_titan_guard_test.gd
 var main: Node
 var car: RCCar
@@ -20,6 +25,10 @@ var min_y := 999.0
 var landed_at := Vector3.ZERO
 var land_f := -1
 var LNAME := "SummitLauncher"
+var LAND := Vector3(229.5, 4.5, -190.5)
+var MIN_Y := 1.0
+var after_min := 999.0
+var settled := Vector3.ZERO
 var fired := false
 var fire_p := Vector3.ZERO
 var fire_v := Vector3.ZERO
@@ -30,10 +39,17 @@ func _initialize() -> void:
 	if OS.get_environment("LAUNCHER") != "":
 		LNAME = OS.get_environment("LAUNCHER")
 	RaceSetup.mode = "time_trial"
-	main = load("res://scenes/tracks/hubbard_park.tscn").instantiate()
+	if OS.get_environment("DRIVER") != "":
+		Roster.choose(Roster.index_of(OS.get_environment("DRIVER")))
+		Garage.choose(Garage.own_car(Roster.current()))   # (their own car)
+	var track := OS.get_environment("TRACK") if OS.get_environment("TRACK") != "" else "hubbard_park"
+	main = load("res://scenes/tracks/%s.tscn" % track).instantiate()
 	root.add_child(main)
 	car = main.get_node("Car")
-	la = main.get_node("Launchers/" + LNAME)
+	la = main.get_node(OS.get_environment("LPATH") if OS.get_environment("LPATH") != "" else "Launchers/" + LNAME)
+	if track != "hubbard_park":
+		LAND = la.target
+		MIN_Y = la.target.y - 5.0
 	if OS.get_environment("NOGUARD") != "": la.guard = false
 	car.respawned.connect(func(): respawned = true)
 	car.pad_boosted.connect(func():
@@ -49,6 +65,21 @@ func _initialize() -> void:
 	for spd in [15.0, 60.0]:
 		trials.append({"off": 0.0, "inp": "boost", "ang": 0.0, "spd": spd})
 	_next()
+
+## Touched down off the landing: more than 6 m beside it, or not between 10 m
+## short of it and 40 m past it (a car runs on past the arc's end).
+func _missed(at: Vector3) -> bool:
+	var d := Vector2(at.x - LAND.x, at.z - LAND.z)
+	var dir := Vector2(fire_v.x, fire_v.z).normalized()
+	var along := d.dot(dir)
+	return absf(d.cross(dir)) > 6.0 or along < -10.0 or along > 40.0
+
+
+## How far `at` is to the side of the flight's line (from the fire point).
+func _aside(at: Vector3) -> float:
+	var dir := Vector2(fire_v.x, fire_v.z).normalized()
+	return absf(Vector2(at.x - fire_p.x, at.z - fire_p.z).cross(dir))
+
 
 func _release() -> void:
 	for a in ["steer_left", "steer_right", "boost", "trick", "brake", "accelerate"]:
@@ -88,6 +119,7 @@ func _next() -> void:
 	max_dev = 0.0
 	min_y = 999.0
 	land_f = -1
+	settled = Vector3.ZERO
 	f = 0
 
 func _physics_process(_d: float) -> bool:
@@ -112,15 +144,23 @@ func _physics_process(_d: float) -> bool:
 		var exp_p := fire_p + fire_v * e + 0.5 * Vector3.DOWN * car.gravity * e * e
 		if not Input.is_action_pressed("boost"):
 			max_dev = maxf(max_dev, car.global_position.distance_to(exp_p))
-	if not respawned:
+	if not respawned and (LAND.y < 20.0 or land_f > 0):
 		min_y = minf(min_y, car.global_position.y)
-	if land_f < 0 and f > 30 and car.cannon_left <= 0.0 and car.is_on_floor():
+	if land_f < 0 and fired and f > fire_f + 10 and car.cannon_left <= 0.0 and car.is_on_floor():
 		land_f = f
 		landed_at = car.global_position
-	if f > 60 * 9 or respawned:
+	if land_f > 0 and f - land_f == 36:
+		settled = car.global_position
+	# (Other tracks: judged 2.5 s after the flight's end.)
+	if LAND.y >= 20.0 and fired and f >= fire_f + int((la.flight_time + 2.5) * 60.0) and f <= 60 * 12:
+		settled = car.global_position
+		f = 60 * 12
+	elif LAND.y < 20.0 and land_f > 0 and f - land_f > 150 and f <= 60 * 9 and not respawned:
+		f = 60 * 9   # (watched 2.5 s after touching down: enough)
+	if f > 60 * (12 if LAND.y >= 20.0 else 9) or respawned:
 		var end := car.global_position
-		var bad := fired and (min_y < 1.0 or landed_at.distance_to(Vector3(229.5, 4.5, -190.5)) > 6.0)
+		var bad := fired and ((min_y < MIN_Y or _missed(landed_at)) if LAND.y < 20.0 else (respawned or settled.y < LAND.y - 40.0 or _aside(settled) > 8.0))
 		res.append({"bad": bad, "fired": fired})
-		print("%s off=%+.0f %-10s ang=%+.0f spd=%.0f  fired=%s land=%s end=%s miny=%.1f %s" % ["BAD " if bad else "ok  ", t.off, t.inp, t.ang, t.spd, str(fired) + " dev=%.1f" % max_dev, landed_at.snapped(Vector3.ONE * 0.5), end.snapped(Vector3.ONE * 0.5), min_y, "RESPAWNED" if respawned else ""])
+		print("%s off=%+.0f %-10s ang=%+.0f spd=%.0f  fired=%s land=%s end=%s miny=%.1f %s" % ["BAD " if bad else "ok  ", t.off, t.inp, t.ang, t.spd, str(fired) + " dev=%.1f" % max_dev, landed_at.snapped(Vector3.ONE * 0.5), end.snapped(Vector3.ONE * 0.5), min_y, ("RESPAWNED " if respawned else "") + "settled=%s" % settled.snapped(Vector3.ONE * 0.5)])
 		_next()
 	return false

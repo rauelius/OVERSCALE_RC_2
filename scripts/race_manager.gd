@@ -1416,10 +1416,14 @@ const CHARGE_SHARE := [0.2, 0.4, 0.6]
 func _start_role(r: Dictionary) -> void:
 	var c := r.car as RCCar
 	r["start_role"] = ""
-	if not _is_race or c.has_meta("finale_boss"):
+	if c.has_meta("finale_boss"):
 		return
+	# (Nov 27, Rauel: "During Time-Trials the car does NOT do the animations
+	# it does for the other racing modes when it charges to start.") The
+	# start's look for every racer, Time Trial too; the bots' start roles
+	# only in races.
 	LaunchFx.attach(c, humans.any(func(h): return h.car == c))
-	if int(r.get("human", -1)) >= 0 or c.net_puppet:
+	if not _is_race or int(r.get("human", -1)) >= 0 or c.net_puppet:
 		return
 	var role := ""
 	var x := randf()
@@ -2296,6 +2300,7 @@ func _track_progress(h: Dictionary, c: RCCar, on_floor: bool) -> void:
 		return
 	if not on_main:
 		return
+	_missed_warning(h, c, off)
 	var behind := _along_gap(float(h.prog_best), off)
 	if behind < 0.0:
 		h.prog_best = off
@@ -2308,6 +2313,29 @@ func _track_progress(h: Dictionary, c: RCCar, on_floor: bool) -> void:
 		h["fell_back"] = false
 	h["air_seen"] = false
 	h.prog_take = off
+
+
+## (Nov 27, Rauel: "I missed a checkpoint but wasn't told.") On the main
+## road well past the next checkpoint without having taken it: the HUD says
+## so until it's taken (the lap won't count without it).
+const MISSED_PAST := 60.0
+
+func _missed_warning(h: Dictionary, c: RCCar, off: float) -> void:
+	var r := _racer_of(c)
+	var hud := h.hud as RaceHUD
+	if r.is_empty() or hud == null:
+		return
+	var n: int = r.next
+	var missed := false
+	if state == State.RACING and r.finish_time < 0.0 and n > 0 and n < _cp_rel.size() and bool(r.get("crossed", true)):
+		var rel := fposmod(off - _start_offset, _route_len)
+		var past := rel - _cp_rel[n]
+		missed = past > MISSED_PAST and past < _route_len * 0.5
+	if missed != bool(h.get("missed_shown", false)):
+		h["missed_shown"] = missed
+		if missed and OS.has_environment("OOB_TRACE"):
+			print("MISSED_CHECKPOINT %s next %d at %.0f m along" % [c.name, n, fposmod(off - _start_offset, _route_len)])
+		hud.set_missed_checkpoint(missed)
 
 
 ## How far `b` is behind `a` along the main road (negative: ahead), across

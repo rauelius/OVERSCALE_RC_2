@@ -296,7 +296,7 @@ func _physics_process(delta: float) -> void:
 	if first_car != null:
 		_hit_car(first_car, from + seg * first_t)
 		return
-	if not hit.is_empty() and bounces > 0 and not (hit.collider as Object).has_method("battle_hit"):
+	if not hit.is_empty() and bounces > 0 and not (hit.collider as Object).has_method("battle_hit") and not (hit.collider as Object).has_method("battle_hit_at"):
 		# Off the wall: mirrored about its face, on from where it hit.
 		bounces -= 1
 		var n: Vector3 = hit.normal
@@ -311,7 +311,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			_spark(at)
 		var col: Object = hit.collider
-		if col and col.has_method("battle_hit"):
+		if col and col.has_method("battle_hit_at"):
+			col.call("battle_hit_at", damage, owner_car, at)   # (Nov 27: glass, where it was hit)
+		elif col and col.has_method("battle_hit"):
 			col.call("battle_hit", damage, owner_car)
 		queue_free()
 		return

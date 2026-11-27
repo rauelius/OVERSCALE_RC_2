@@ -21557,7 +21557,6 @@ mesh = SubResource("ArrayMesh_xlcdl")
 script = ExtResource("27_k4m0u")
 reach = 24.0
 exclude_areas = Array[Rect2]([Rect2(176, 56, 148, 163)])
-air_drag = 2.4
 bog = false
 
 [node name="FogBanks" type="Node3D" parent="Mud" unique_id=1279724810]

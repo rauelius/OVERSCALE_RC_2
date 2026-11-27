@@ -23,6 +23,7 @@ var _best_label: Label
 var _center: Label
 var _split: Label
 var _wrong: Label
+var _missed: Label
 var _offtrack: Label
 var _finish: PanelContainer
 var _finish_text: Label
@@ -216,6 +217,18 @@ func _ready() -> void:
 	_wrong.offset_bottom = 120
 	_wrong.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wrong.visible = false
+
+	# (Nov 27, Rauel: "I've magically found myself going from 1st place to
+	# 6th place ... I missed a checkpoint but wasn't told.")
+	_missed = _label(self, "MISSED A CHECKPOINT  -  GO BACK", 48)
+	_missed.modulate = BAD
+	_missed.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_missed.offset_left = -600
+	_missed.offset_right = 600
+	_missed.offset_top = 120
+	_missed.offset_bottom = 180
+	_missed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_missed.visible = false
 
 	_offtrack = _label(self, "", 44)
 	_offtrack.modulate = GOLD
@@ -997,6 +1010,12 @@ func _no_buttons() -> void:
 
 func set_wrong_way(on: bool) -> void:
 	_wrong.visible = on and role != "shared"
+
+
+## (Nov 27) Past the next checkpoint without taking it.
+func set_missed_checkpoint(on: bool) -> void:
+	if _missed:
+		_missed.visible = on
 
 
 ## Off the track: "BACK TO THE TRACK" with the seconds left ("" hides it).

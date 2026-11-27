@@ -233,6 +233,8 @@ func _barrel() -> void:
 	l.set("land_speed", 34.0)
 	l.set("size", Vector3(14.0, 4.0, 6.0))
 	l.set("color", Color(1.0, 0.6, 0.2))
+	l.set("guard", true)   # (Nov 27, Rauel: every titan jump lands, like Hubbard Park's)
+	l.set("lock_line", true)   # (and no steering out of it)
 	_own(l, g)
 	_label("FLURRY RIDGE  SUMMIT EXPRESS", p + Vector3(0, 15.5, 0) - dir * 2.0, -dir, 120, Color(1.0, 0.9, 0.5), g)
 	_sfx_loop("BarrelHum", "res://assets/sfx/hum_loop.wav", p, -14.0, 20.0, g)

@@ -10947,9 +10947,9 @@ size = Vector3(400, 10, 400)
 [node name="MudField" type="Node3D" parent="SwampMud" unique_id=2020562683]
 script = ExtResource("24_g2vqa")
 grabber = "head"
+bog = false
 grab_after = 4.5
 reach = 40.0
-air_drag = 2.4
 
 [node name="FogBanks" type="Node3D" parent="SwampMud" unique_id=219457323]
 

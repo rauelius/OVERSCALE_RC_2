@@ -21,6 +21,10 @@ extends Area3D
 ## touching down it can't drop off the landing either. The flight itself is
 ## untouched: a car already on the arc never notices.
 @export var guard := false
+## (Nov 27, Rauel, Flurry Ridge: "100% chance ... will land. The player should
+## NOT be able to come out of that titan jump") With the guard: no steering
+## off the arc's line in the air either; the car stays over its path.
+@export var lock_line := false
 @export var size := Vector3(10.0, 3.0, 8.0)
 @export var color := Color(1.0, 0.45, 0.1)
 
@@ -28,6 +32,7 @@ var _recent := {}
 var _flights := {}      # (guard) car -> {from, v, t, landed (s since touching down, -1 in the air)}
 const GUARD_SLACK := 4.0          # m/s of sudden change in one frame: a knock
 const GUARD_AFTER := 2.5          # seconds the landing is watched
+const GUARD_WIDE := 8.0           # m beside the landing (sideways to the flight), touching down: missed it
 
 
 func _ready() -> void:
@@ -91,12 +96,26 @@ func _physics_process(delta: float) -> void:
 				if along < -GUARD_SLACK or aside > GUARD_SLACK:
 					car.global_position = fl.good + fl.prev_v * k * delta
 					car.velocity = want_v
+			if lock_line:
+				var dir := Vector3(fl.v.x, 0.0, fl.v.z).normalized()
+				var side := Vector3(-dir.z, 0.0, dir.x)
+				var drift := (car.global_position - (fl.from as Vector3)).dot(side)
+				if absf(drift) > 0.02:
+					car.global_position -= side * drift
+				car.velocity -= side * car.velocity.dot(side)
 			fl.good = car.global_position
 			fl.prev_v = car.velocity
 			continue
 		# Down: watch the landing for a moment.
 		fl.landed = maxf(float(fl.landed), 0.0) + delta
-		if car.global_position.y < target.y - 2.5:
+		# (Nov 27, Rauel, Flurry Ridge: "this ledge that the player sometimes
+		# [lands on]" - with lock_line, down beside the landing, on a ledge
+		# or a roof near it, counts as missing it too. Not Hubbard Park's:
+		# its feel stays as it was.)
+		# (Sideways to the flight: a car runs on past the arc's end.)
+		var d := Vector2(car.global_position.x - target.x, car.global_position.z - target.z)
+		var off := absf(d.cross(Vector2(fl.v.x, fl.v.z).normalized()))
+		if car.global_position.y < target.y - 2.5 or lock_line and car.is_on_floor() and off > GUARD_WIDE:
 			var flat := Vector3(fl.v.x, 0.0, fl.v.z).normalized()
 			car.global_transform = Transform3D(Basis.looking_at(flat, Vector3.UP), target + Vector3.UP * 0.6)
 			car.velocity = flat * land_speed

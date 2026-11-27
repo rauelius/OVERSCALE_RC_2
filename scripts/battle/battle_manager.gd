@@ -745,6 +745,34 @@ func _faces_result(won_by: Callable) -> void:
 			h.face_lost_match()
 
 
+## (Nov 27, Rauel) An enemy stuck in one spot for 7 s (BattleAI): put back
+## in at the spawn furthest from its enemies, as it is (no life lost).
+func unstick(c: RCCar) -> void:
+	var rig := c.battle as BattleRig
+	if over or rig == null or rig.out or rig.wrecked or c.net_puppet:
+		return
+	var best: Node3D = null
+	var bs := -INF
+	for sp in _spawns:
+		var nearest := INF
+		for o in cars:
+			if o == c or (o.battle as BattleRig).wrecked or not BattleFX.is_enemy(c, o):
+				continue
+			nearest = minf(nearest, o.global_position.distance_to(sp.global_position))
+		if nearest > bs:
+			bs = nearest
+			best = sp
+	var xf: Transform3D = best.global_transform if best else c.respawn_point()
+	if best == null and tour and tour.has_method("spawn_spot"):
+		xf = tour.spawn_spot(randi() % 4)
+	c.global_transform = xf
+	c.velocity = Vector3.ZERO
+	c.speed = 0.0
+	c.reset_physics_interpolation()
+	if OS.has_environment("BAI_TRACE"):
+		print("UNSTUCK %s -> %s" % [c.name, xf.origin.round()])
+
+
 ## Back in for the next life at the spawn furthest from trouble.
 func _revive(c: RCCar) -> void:
 	var rig := c.battle as BattleRig

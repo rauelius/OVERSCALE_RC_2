@@ -4447,6 +4447,8 @@ script = ExtResource("8_mew47")
 target = Vector3(0, 110.6, -36)
 flight_time = 4.6
 land_speed = 34.0
+guard = true
+lock_line = true
 size = Vector3(14, 4, 6)
 color = Color(1, 0.6, 0.2, 1)
 
