@@ -10,6 +10,7 @@
 # 2. Phone texture formats (ETC2/ASTC), the version code, a build stamp.
 # 3. demo_trim.py --phone --limit 512: 3D textures capped at 512 px, JPG
 #    pictures stored lossy, the music at 96 kbps (stereo).
+# 3b. (Nov 26) The painted signs at 256 px, the museum's paintings at 512.
 # 4. android_pictures.py: stills 1280x720, comic pages 1920x1080, level
 #    backgrounds 1600 wide, other menu art 1280 wide.
 # 5. glb_shrink.py 512: pictures packed inside models capped at 512 px.
@@ -57,6 +58,21 @@ PY
 
 echo "== 3. textures, JPGs, music"
 python3 -I tools/release/demo_trim.py --phone --limit 512 --write | tail -4
+echo "== 3b. painted signs 256 px, museum paintings 512 px (Nov 26, Rauel: no more than +25 MB)"
+python3 - <<'PY'
+import glob, re
+for pat, cap in (("assets/signs/*.webp.import", 256), ("assets/textures/paintings/*.jpg.import", 512)):
+    n = 0
+    for imp in glob.glob(pat):
+        t = open(imp).read()
+        if re.search(r"^process/size_limit=", t, re.M):
+            t = re.sub(r"^process/size_limit=\d+", "process/size_limit=%d" % cap, t, flags=re.M)
+        else:
+            t = t.replace("[params]\n", "[params]\n\nprocess/size_limit=%d\n" % cap, 1)
+        open(imp, "w").write(t)
+        n += 1
+    print("%s: %d capped at %d px" % (pat, n, cap))
+PY
 echo "== 4. pictures"
 python3 -I tools/release/android_pictures.py "$tree"
 echo "== 5. models"
