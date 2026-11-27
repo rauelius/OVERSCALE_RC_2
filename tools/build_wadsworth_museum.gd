@@ -270,7 +270,7 @@ func _grand_hall() -> void:
 	for i in 6:
 		var p := Vector3(c.x - s.x * 0.5 + 0.7, 7.0, 10.0 - i * 12.0)
 		_own(_mi("Frame%d" % i, _box(Vector3(0.3, 5.0, 7.0)), frames, Transform3D(Basis.IDENTITY, p)), g)
-		_own(_mi("Canvas%d" % i, _canvas_quad(Vector2(6.2, 4.2)), _painting(i), Transform3D(Basis(Vector3.UP, PI * 0.5), p + Vector3(0.17, 0, 0))), g)
+		_own(_mi("Canvas%d" % i, _canvas_quad(Vector2(6.2, 4.2)), _art("grand_hall_%d" % (i + 1)), Transform3D(Basis(Vector3.UP, PI * 0.5), p + Vector3(0.17, 0, 0))), g)
 	# Lap 2: one painting now shows a shape from the void.
 	var p2 := Vector3(c.x - s.x * 0.5 + 0.9, 7.0, -26.0)
 	var swap := Node3D.new()
@@ -337,7 +337,7 @@ func _euro_wing() -> void:
 		for side: float in [-1.0, 1.0]:
 			var p := Vector3(-140.0 + i * 15.0, 4.5, c.z + side * (s.z * 0.5 - 0.6))
 			_own(_mi("Frame%d" % k, _box(Vector3(5.0, 3.6, 0.3)), gold, Transform3D(Basis.IDENTITY, p)), g)
-			_own(_mi("Canvas%d" % k, _canvas_quad(Vector2(4.4, 3.0)), _painting(20 + k), Transform3D(Basis(Vector3.UP, 0.0 if side < 0.0 else PI), p - Vector3(0, 0, side * 0.17))), g)
+			_own(_mi("Canvas%d" % k, _canvas_quad(Vector2(4.4, 3.0)), _art("european_wing_%d" % (k + 1)), Transform3D(Basis(Vector3.UP, 0.0 if side < 0.0 else PI), p - Vector3(0, 0, side * 0.17))), g)
 			k += 1
 	for spec in [Vector3(-52, 0.5, -60), Vector3(-82, 0.5, -36), Vector3(-112, 0.5, -60), Vector3(-130, 0.5, -36)]:
 		if _road_clear(spec.x, spec.z) > 2.0:
@@ -600,6 +600,15 @@ func _the_void() -> void:
 				n.add_child(_mi("Shoulders", _box(Vector3(5.0, 1.6, 2.4) * sc), marble))
 			_:
 				n.add_child(_mi("Painting", _box(Vector3(7.0, 5.0, 0.3) * sc), _mat(Color.from_hsv(rng.randf(), 0.5, 0.6), 0.6, 0.0, 0.3)))
+				# (Nov 26, Rauel) The first three carry real paintings (spares
+				# 1, 4 and 5 of the list), softly lit on the slab's front.
+				if void_art < VOID_ART.size():
+					var am := _art(VOID_ART[void_art])
+					am.emission_enabled = true
+					am.emission_texture = am.albedo_texture
+					am.emission_energy_multiplier = 0.35
+					n.add_child(_mi("Canvas", _canvas_quad(Vector2(7.0, 5.0) * sc * 0.98), am, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.15 * sc + 0.012))))
+					void_art += 1
 				n.add_child(_mi("PFrame", _box(Vector3(7.8, 5.8, 0.25) * sc), gold, Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.05 * sc))))
 		_own(n, g)
 	# Debris everywhere; electrical storms in the nebula.
@@ -747,6 +756,20 @@ func _canvas_quad(size: Vector2) -> QuadMesh:
 	return q
 
 
+## (Nov 26, Rauel) The real paintings (public domain; assets/textures/
+## paintings/CREDITS.md): lit like the rest of the hall.
+const VOID_ART := ["spare_1", "spare_4", "spare_5"]
+var void_art := 0
+
+
+func _art(file: String) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://assets/textures/paintings/%s.jpg" % file)
+	m.roughness = 0.8
+	return m
+
+
+## (Before Nov 26: a landscape painted by the shader, every canvas its own.)
 func _painting(i: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/painting.gdshader")

@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://scripts/road_path.gd" id="3_456he"]
 [ext_resource type="Shader" path="res://shaders/terrain.gdshader" id="4_5kauw"]
 [ext_resource type="Shader" path="res://shaders/stone_blocks.gdshader" id="5_qnpmp"]
-[ext_resource type="Shader" path="res://shaders/painting.gdshader" id="6_lebni"]
 [ext_resource type="Script" path="res://scripts/lap_glow.gd" id="7_w8pn3"]
 [ext_resource type="Script" path="res://scripts/audio_zone.gd" id="8_4ldhv"]
 [ext_resource type="Script" path="res://scripts/mover.gd" id="9_cuuvx"]
@@ -32,6 +31,149 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="30_52lib"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="31_nnkib"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="32_gxayy"]
+[ext_resource type="Texture2D" uid="uid://biu8dnkr8x5iv" path="res://assets/textures/paintings/grand_hall_1.jpg" id="pt_grand_hall_1"]
+[ext_resource type="Texture2D" uid="uid://dhc26vlpjghd" path="res://assets/textures/paintings/grand_hall_2.jpg" id="pt_grand_hall_2"]
+[ext_resource type="Texture2D" uid="uid://bvyomcrnsg6mo" path="res://assets/textures/paintings/grand_hall_3.jpg" id="pt_grand_hall_3"]
+[ext_resource type="Texture2D" uid="uid://cnkqsvjyfg10m" path="res://assets/textures/paintings/grand_hall_4.jpg" id="pt_grand_hall_4"]
+[ext_resource type="Texture2D" uid="uid://dcomwec8qdbj4" path="res://assets/textures/paintings/grand_hall_5.jpg" id="pt_grand_hall_5"]
+[ext_resource type="Texture2D" uid="uid://dgq84rqjejo5y" path="res://assets/textures/paintings/grand_hall_6.jpg" id="pt_grand_hall_6"]
+[ext_resource type="Texture2D" uid="uid://cfqfigpu5b7sn" path="res://assets/textures/paintings/european_wing_1.jpg" id="pt_european_wing_1"]
+[ext_resource type="Texture2D" uid="uid://bpte888op8mgg" path="res://assets/textures/paintings/european_wing_2.jpg" id="pt_european_wing_2"]
+[ext_resource type="Texture2D" uid="uid://bb1ey3nsqiht3" path="res://assets/textures/paintings/european_wing_3.jpg" id="pt_european_wing_3"]
+[ext_resource type="Texture2D" uid="uid://blltlj1mxihtx" path="res://assets/textures/paintings/european_wing_4.jpg" id="pt_european_wing_4"]
+[ext_resource type="Texture2D" uid="uid://c7pxlce8n18ej" path="res://assets/textures/paintings/european_wing_5.jpg" id="pt_european_wing_5"]
+[ext_resource type="Texture2D" uid="uid://cw0eeomdgncci" path="res://assets/textures/paintings/european_wing_6.jpg" id="pt_european_wing_6"]
+[ext_resource type="Texture2D" uid="uid://tkk26jpn6yb0" path="res://assets/textures/paintings/european_wing_7.jpg" id="pt_european_wing_7"]
+[ext_resource type="Texture2D" uid="uid://dmfdtest8j7sh" path="res://assets/textures/paintings/european_wing_8.jpg" id="pt_european_wing_8"]
+[ext_resource type="Texture2D" uid="uid://kg3axytj4p3i" path="res://assets/textures/paintings/european_wing_9.jpg" id="pt_european_wing_9"]
+[ext_resource type="Texture2D" uid="uid://bmke1uqqjkyh8" path="res://assets/textures/paintings/european_wing_10.jpg" id="pt_european_wing_10"]
+[ext_resource type="Texture2D" uid="uid://daldad5v7noh" path="res://assets/textures/paintings/european_wing_11.jpg" id="pt_european_wing_11"]
+[ext_resource type="Texture2D" uid="uid://2ihga8us66g6" path="res://assets/textures/paintings/european_wing_12.jpg" id="pt_european_wing_12"]
+[ext_resource type="Texture2D" uid="uid://pacf4h4l6nar" path="res://assets/textures/paintings/european_wing_13.jpg" id="pt_european_wing_13"]
+[ext_resource type="Texture2D" uid="uid://g6vf6kgn1jci" path="res://assets/textures/paintings/european_wing_14.jpg" id="pt_european_wing_14"]
+[ext_resource type="Texture2D" uid="uid://c6n0gekvb6eiy" path="res://assets/textures/paintings/european_wing_15.jpg" id="pt_european_wing_15"]
+[ext_resource type="Texture2D" uid="uid://cjtuhnb53el0m" path="res://assets/textures/paintings/european_wing_16.jpg" id="pt_european_wing_16"]
+[ext_resource type="Texture2D" uid="uid://bcrcwtwufensd" path="res://assets/textures/paintings/spare_1.jpg" id="pt_spare_1"]
+[ext_resource type="Texture2D" uid="uid://bbcdju7tef6bb" path="res://assets/textures/paintings/spare_4.jpg" id="pt_spare_4"]
+[ext_resource type="Texture2D" uid="uid://bb1k6i1iv4d1t" path="res://assets/textures/paintings/spare_5.jpg" id="pt_spare_5"]
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_1"]
+albedo_texture = ExtResource("pt_grand_hall_1")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_2"]
+albedo_texture = ExtResource("pt_grand_hall_2")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_3"]
+albedo_texture = ExtResource("pt_grand_hall_3")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_4"]
+albedo_texture = ExtResource("pt_grand_hall_4")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_5"]
+albedo_texture = ExtResource("pt_grand_hall_5")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_6"]
+albedo_texture = ExtResource("pt_grand_hall_6")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_1"]
+albedo_texture = ExtResource("pt_european_wing_1")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_2"]
+albedo_texture = ExtResource("pt_european_wing_2")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_3"]
+albedo_texture = ExtResource("pt_european_wing_3")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_4"]
+albedo_texture = ExtResource("pt_european_wing_4")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_5"]
+albedo_texture = ExtResource("pt_european_wing_5")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_6"]
+albedo_texture = ExtResource("pt_european_wing_6")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_7"]
+albedo_texture = ExtResource("pt_european_wing_7")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_8"]
+albedo_texture = ExtResource("pt_european_wing_8")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_9"]
+albedo_texture = ExtResource("pt_european_wing_9")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_10"]
+albedo_texture = ExtResource("pt_european_wing_10")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_11"]
+albedo_texture = ExtResource("pt_european_wing_11")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_12"]
+albedo_texture = ExtResource("pt_european_wing_12")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_13"]
+albedo_texture = ExtResource("pt_european_wing_13")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_14"]
+albedo_texture = ExtResource("pt_european_wing_14")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_15"]
+albedo_texture = ExtResource("pt_european_wing_15")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_16"]
+albedo_texture = ExtResource("pt_european_wing_16")
+roughness = 0.8
+
+[sub_resource type="QuadMesh" id="QuadMesh_void_spare_1"]
+size = Vector2(7.4578, 5.327)
+
+[sub_resource type="StandardMaterial3D" id="pm_spare_1"]
+albedo_texture = ExtResource("pt_spare_1")
+roughness = 0.8
+emission_enabled = true
+emission_energy_multiplier = 0.35
+emission_texture = ExtResource("pt_spare_1")
+
+[sub_resource type="QuadMesh" id="QuadMesh_void_spare_4"]
+size = Vector2(8.6872, 6.2051)
+
+[sub_resource type="StandardMaterial3D" id="pm_spare_4"]
+albedo_texture = ExtResource("pt_spare_4")
+roughness = 0.8
+emission_enabled = true
+emission_energy_multiplier = 0.35
+emission_texture = ExtResource("pt_spare_4")
+
+[sub_resource type="QuadMesh" id="QuadMesh_void_spare_5"]
+size = Vector2(6.8268, 4.8763)
+
+[sub_resource type="StandardMaterial3D" id="pm_spare_5"]
+albedo_texture = ExtResource("pt_spare_5")
+roughness = 0.8
+emission_enabled = true
+emission_energy_multiplier = 0.35
+emission_texture = ExtResource("pt_spare_5")
 
 [sub_resource type="Gradient" id="Gradient_4lh12"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -601,25 +743,11 @@ roughness = 0.4
 [sub_resource type="BoxMesh" id="BoxMesh_avspe"]
 size = Vector3(0.3, 5, 7)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hpjuv"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 0.5
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_reda5"]
 size = Vector2(6.2, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_kloob"]
 size = Vector3(0.3, 5, 7)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yyn8r"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 1.87
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_20ogv"]
 size = Vector2(6.2, 4.2)
@@ -627,25 +755,11 @@ size = Vector2(6.2, 4.2)
 [sub_resource type="BoxMesh" id="BoxMesh_7ovhl"]
 size = Vector3(0.3, 5, 7)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_a5shm"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 3.24
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_xkbjm"]
 size = Vector2(6.2, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_t3ucf"]
 size = Vector3(0.3, 5, 7)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_7intw"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 4.61
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_i8d27"]
 size = Vector2(6.2, 4.2)
@@ -653,25 +767,11 @@ size = Vector2(6.2, 4.2)
 [sub_resource type="BoxMesh" id="BoxMesh_gpwjo"]
 size = Vector3(0.3, 5, 7)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hqg3y"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 5.98
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_ap17m"]
 size = Vector2(6.2, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_yug56"]
 size = Vector3(0.3, 5, 7)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5sxjd"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 7.3500000000000005
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_4dfry"]
 size = Vector2(6.2, 4.2)
@@ -925,25 +1025,11 @@ roughness = 0.4
 [sub_resource type="BoxMesh" id="BoxMesh_ls1fj"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ok6rm"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 27.900000000000002
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_aciuh"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_11hfg"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_08h63"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 29.270000000000003
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_077t2"]
 size = Vector2(4.4, 3)
@@ -951,25 +1037,11 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_ds6ic"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_villf"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 30.64
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_x6c36"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_t2yxx"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6n3xm"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 32.010000000000005
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_e2hwx"]
 size = Vector2(4.4, 3)
@@ -977,25 +1049,11 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_0g7qn"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lfg1c"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 33.38
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_65m51"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vmbbc"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_atpmt"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 34.75
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_en2y8"]
 size = Vector2(4.4, 3)
@@ -1003,25 +1061,11 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_upchh"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yt3qo"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 36.120000000000005
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_0qd6f"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_1eg8n"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_t4qav"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 37.49
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_jndbw"]
 size = Vector2(4.4, 3)
@@ -1029,25 +1073,11 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_kfokn"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5c3lt"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 38.86
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_v3qrq"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_extff"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3vecm"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 40.230000000000004
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_gt0my"]
 size = Vector2(4.4, 3)
@@ -1055,25 +1085,11 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_0hnty"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ifksy"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 41.6
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_uodgn"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7bdp6"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_y06md"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 42.970000000000006
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_33b8s"]
 size = Vector2(4.4, 3)
@@ -1081,25 +1097,11 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_pb3wj"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2sxfr"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 44.34
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_4jryw"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bag5t"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_miybd"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 45.71
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_ucp1t"]
 size = Vector2(4.4, 3)
@@ -1107,25 +1109,11 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_rrfrn"]
 size = Vector3(5, 3.6, 0.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5kbru"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 47.080000000000005
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
-
 [sub_resource type="QuadMesh" id="QuadMesh_ww3sl"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hvckp"]
 size = Vector3(5, 3.6, 0.3)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mumrj"]
-render_priority = 0
-shader = ExtResource("6_lebni")
-shader_parameter/seed = 48.45
-shader_parameter/sky_a = null
-shader_parameter/sky_b = null
 
 [sub_resource type="QuadMesh" id="QuadMesh_6lcnj"]
 size = Vector2(4.4, 3)
@@ -5167,7 +5155,7 @@ mesh = SubResource("BoxMesh_avspe")
 
 [node name="Canvas0" type="MeshInstance3D" parent="GrandHall" unique_id=5708908]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.13, 7, 10)
-material_override = SubResource("ShaderMaterial_hpjuv")
+material_override = SubResource("pm_grand_hall_1")
 mesh = SubResource("QuadMesh_reda5")
 
 [node name="Frame1" type="MeshInstance3D" parent="GrandHall" unique_id=642670358]
@@ -5177,7 +5165,7 @@ mesh = SubResource("BoxMesh_kloob")
 
 [node name="Canvas1" type="MeshInstance3D" parent="GrandHall" unique_id=1550969670]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.13, 7, -2)
-material_override = SubResource("ShaderMaterial_yyn8r")
+material_override = SubResource("pm_grand_hall_2")
 mesh = SubResource("QuadMesh_20ogv")
 
 [node name="Frame2" type="MeshInstance3D" parent="GrandHall" unique_id=2012858906]
@@ -5187,7 +5175,7 @@ mesh = SubResource("BoxMesh_7ovhl")
 
 [node name="Canvas2" type="MeshInstance3D" parent="GrandHall" unique_id=1185403341]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.13, 7, -14)
-material_override = SubResource("ShaderMaterial_a5shm")
+material_override = SubResource("pm_grand_hall_3")
 mesh = SubResource("QuadMesh_xkbjm")
 
 [node name="Frame3" type="MeshInstance3D" parent="GrandHall" unique_id=501872526]
@@ -5197,7 +5185,7 @@ mesh = SubResource("BoxMesh_t3ucf")
 
 [node name="Canvas3" type="MeshInstance3D" parent="GrandHall" unique_id=648340107]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.13, 7, -26)
-material_override = SubResource("ShaderMaterial_7intw")
+material_override = SubResource("pm_grand_hall_4")
 mesh = SubResource("QuadMesh_i8d27")
 
 [node name="Frame4" type="MeshInstance3D" parent="GrandHall" unique_id=129754097]
@@ -5207,7 +5195,7 @@ mesh = SubResource("BoxMesh_gpwjo")
 
 [node name="Canvas4" type="MeshInstance3D" parent="GrandHall" unique_id=2009579417]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.13, 7, -38)
-material_override = SubResource("ShaderMaterial_hqg3y")
+material_override = SubResource("pm_grand_hall_5")
 mesh = SubResource("QuadMesh_ap17m")
 
 [node name="Frame5" type="MeshInstance3D" parent="GrandHall" unique_id=1127656861]
@@ -5217,7 +5205,7 @@ mesh = SubResource("BoxMesh_yug56")
 
 [node name="Canvas5" type="MeshInstance3D" parent="GrandHall" unique_id=310573153]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -29.13, 7, -50)
-material_override = SubResource("ShaderMaterial_5sxjd")
+material_override = SubResource("pm_grand_hall_6")
 mesh = SubResource("QuadMesh_4dfry")
 
 [node name="VoidPainting" type="Node3D" parent="GrandHall" unique_id=843855843]
@@ -5540,7 +5528,7 @@ mesh = SubResource("BoxMesh_ls1fj")
 
 [node name="Canvas0" type="MeshInstance3D" parent="EuropeanWing" unique_id=1860869775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_ok6rm")
+material_override = SubResource("pm_european_wing_1")
 mesh = SubResource("QuadMesh_aciuh")
 
 [node name="Frame1" type="MeshInstance3D" parent="EuropeanWing" unique_id=1100071759]
@@ -5550,7 +5538,7 @@ mesh = SubResource("BoxMesh_11hfg")
 
 [node name="Canvas1" type="MeshInstance3D" parent="EuropeanWing" unique_id=1280242062]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -140, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_08h63")
+material_override = SubResource("pm_european_wing_2")
 mesh = SubResource("QuadMesh_077t2")
 
 [node name="Frame2" type="MeshInstance3D" parent="EuropeanWing" unique_id=1834423554]
@@ -5560,7 +5548,7 @@ mesh = SubResource("BoxMesh_ds6ic")
 
 [node name="Canvas2" type="MeshInstance3D" parent="EuropeanWing" unique_id=881991718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_villf")
+material_override = SubResource("pm_european_wing_3")
 mesh = SubResource("QuadMesh_x6c36")
 
 [node name="Frame3" type="MeshInstance3D" parent="EuropeanWing" unique_id=1583144466]
@@ -5570,7 +5558,7 @@ mesh = SubResource("BoxMesh_t2yxx")
 
 [node name="Canvas3" type="MeshInstance3D" parent="EuropeanWing" unique_id=1193008274]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -125, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_6n3xm")
+material_override = SubResource("pm_european_wing_4")
 mesh = SubResource("QuadMesh_e2hwx")
 
 [node name="Frame4" type="MeshInstance3D" parent="EuropeanWing" unique_id=908551801]
@@ -5580,7 +5568,7 @@ mesh = SubResource("BoxMesh_0g7qn")
 
 [node name="Canvas4" type="MeshInstance3D" parent="EuropeanWing" unique_id=1882319608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_lfg1c")
+material_override = SubResource("pm_european_wing_5")
 mesh = SubResource("QuadMesh_65m51")
 
 [node name="Frame5" type="MeshInstance3D" parent="EuropeanWing" unique_id=910788874]
@@ -5590,7 +5578,7 @@ mesh = SubResource("BoxMesh_vmbbc")
 
 [node name="Canvas5" type="MeshInstance3D" parent="EuropeanWing" unique_id=594078350]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -110, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_atpmt")
+material_override = SubResource("pm_european_wing_6")
 mesh = SubResource("QuadMesh_en2y8")
 
 [node name="Frame6" type="MeshInstance3D" parent="EuropeanWing" unique_id=2066676491]
@@ -5600,7 +5588,7 @@ mesh = SubResource("BoxMesh_upchh")
 
 [node name="Canvas6" type="MeshInstance3D" parent="EuropeanWing" unique_id=721567787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_yt3qo")
+material_override = SubResource("pm_european_wing_7")
 mesh = SubResource("QuadMesh_0qd6f")
 
 [node name="Frame7" type="MeshInstance3D" parent="EuropeanWing" unique_id=252393560]
@@ -5610,7 +5598,7 @@ mesh = SubResource("BoxMesh_1eg8n")
 
 [node name="Canvas7" type="MeshInstance3D" parent="EuropeanWing" unique_id=843480667]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -95, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_t4qav")
+material_override = SubResource("pm_european_wing_8")
 mesh = SubResource("QuadMesh_jndbw")
 
 [node name="Frame8" type="MeshInstance3D" parent="EuropeanWing" unique_id=394611249]
@@ -5620,7 +5608,7 @@ mesh = SubResource("BoxMesh_kfokn")
 
 [node name="Canvas8" type="MeshInstance3D" parent="EuropeanWing" unique_id=1492676760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_5c3lt")
+material_override = SubResource("pm_european_wing_9")
 mesh = SubResource("QuadMesh_v3qrq")
 
 [node name="Frame9" type="MeshInstance3D" parent="EuropeanWing" unique_id=1763141832]
@@ -5630,7 +5618,7 @@ mesh = SubResource("BoxMesh_extff")
 
 [node name="Canvas9" type="MeshInstance3D" parent="EuropeanWing" unique_id=558094619]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -80, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_3vecm")
+material_override = SubResource("pm_european_wing_10")
 mesh = SubResource("QuadMesh_gt0my")
 
 [node name="Frame10" type="MeshInstance3D" parent="EuropeanWing" unique_id=1677836096]
@@ -5640,7 +5628,7 @@ mesh = SubResource("BoxMesh_0hnty")
 
 [node name="Canvas10" type="MeshInstance3D" parent="EuropeanWing" unique_id=870034169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_ifksy")
+material_override = SubResource("pm_european_wing_11")
 mesh = SubResource("QuadMesh_uodgn")
 
 [node name="Frame11" type="MeshInstance3D" parent="EuropeanWing" unique_id=647969233]
@@ -5650,7 +5638,7 @@ mesh = SubResource("BoxMesh_7bdp6")
 
 [node name="Canvas11" type="MeshInstance3D" parent="EuropeanWing" unique_id=335194483]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -65, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_y06md")
+material_override = SubResource("pm_european_wing_12")
 mesh = SubResource("QuadMesh_33b8s")
 
 [node name="Frame12" type="MeshInstance3D" parent="EuropeanWing" unique_id=468869700]
@@ -5660,7 +5648,7 @@ mesh = SubResource("BoxMesh_pb3wj")
 
 [node name="Canvas12" type="MeshInstance3D" parent="EuropeanWing" unique_id=1562391440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_2sxfr")
+material_override = SubResource("pm_european_wing_13")
 mesh = SubResource("QuadMesh_4jryw")
 
 [node name="Frame13" type="MeshInstance3D" parent="EuropeanWing" unique_id=2103880691]
@@ -5670,7 +5658,7 @@ mesh = SubResource("BoxMesh_bag5t")
 
 [node name="Canvas13" type="MeshInstance3D" parent="EuropeanWing" unique_id=2071382368]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -50, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_miybd")
+material_override = SubResource("pm_european_wing_14")
 mesh = SubResource("QuadMesh_ucp1t")
 
 [node name="Frame14" type="MeshInstance3D" parent="EuropeanWing" unique_id=840385414]
@@ -5680,7 +5668,7 @@ mesh = SubResource("BoxMesh_rrfrn")
 
 [node name="Canvas14" type="MeshInstance3D" parent="EuropeanWing" unique_id=1577014385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 4.5, -62.63)
-material_override = SubResource("ShaderMaterial_5kbru")
+material_override = SubResource("pm_european_wing_15")
 mesh = SubResource("QuadMesh_ww3sl")
 
 [node name="Frame15" type="MeshInstance3D" parent="EuropeanWing" unique_id=1413854336]
@@ -5690,7 +5678,7 @@ mesh = SubResource("BoxMesh_hvckp")
 
 [node name="Canvas15" type="MeshInstance3D" parent="EuropeanWing" unique_id=1337401576]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -35, 4.5, -33.37)
-material_override = SubResource("ShaderMaterial_mumrj")
+material_override = SubResource("pm_european_wing_16")
 mesh = SubResource("QuadMesh_6lcnj")
 
 [node name="Plinth" type="StaticBody3D" parent="EuropeanWing" unique_id=59643969]
@@ -7351,6 +7339,11 @@ speed = 0.047942173
 material_override = SubResource("StandardMaterial3D_jqums")
 mesh = SubResource("BoxMesh_74deo")
 
+[node name="Canvas" type="MeshInstance3D" parent="TheVoid/Drift3" unique_id=222424026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1751)
+material_override = SubResource("pm_spare_1")
+mesh = SubResource("QuadMesh_void_spare_1")
+
 [node name="PFrame" type="MeshInstance3D" parent="TheVoid/Drift3" unique_id=1980843777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.054356933)
 material_override = SubResource("StandardMaterial3D_41akj")
@@ -7422,6 +7415,11 @@ speed = 0.027868517
 material_override = SubResource("StandardMaterial3D_ecca3")
 mesh = SubResource("BoxMesh_feuhg")
 
+[node name="Canvas" type="MeshInstance3D" parent="TheVoid/Drift7" unique_id=1652552591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.202)
+material_override = SubResource("pm_spare_4")
+mesh = SubResource("QuadMesh_void_spare_4")
+
 [node name="PFrame" type="MeshInstance3D" parent="TheVoid/Drift7" unique_id=1477289119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.06331769)
 material_override = SubResource("StandardMaterial3D_41akj")
@@ -7492,6 +7490,11 @@ speed = 0.052289587
 [node name="Painting" type="MeshInstance3D" parent="TheVoid/Drift11" unique_id=1283274584]
 material_override = SubResource("StandardMaterial3D_hhnqa")
 mesh = SubResource("BoxMesh_rx11s")
+
+[node name="Canvas" type="MeshInstance3D" parent="TheVoid/Drift11" unique_id=580099390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1613)
+material_override = SubResource("pm_spare_5")
+mesh = SubResource("QuadMesh_void_spare_5")
 
 [node name="PFrame" type="MeshInstance3D" parent="TheVoid/Drift11" unique_id=629339820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04975814)
