@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="29_qbdiw"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="30_u4mwt"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="31_a4qcj"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_u1108"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5571,13 +5572,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 133, -440)
 material_override = SubResource("StandardMaterial3D_fv17j")
 mesh = SubResource("CylinderMesh_ngaon")
 
-[node name="@Label3D@49" type="Label3D" parent="CastleCraig" unique_id=1921594588]
+[node name="@Label3D@49" type="Node3D" parent="CastleCraig" unique_id=1921594588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 132, -412.5)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "CASTLE CRAIG"
-font_size = 220
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "castle_craig"
+width = 21.44
+words = Rect2(0, 0, 21.44, 5.28)
 
 [node name="Torch0" type="OmniLight3D" parent="CastleCraig" unique_id=631575602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 98, -440)
@@ -5912,342 +5912,341 @@ size = Vector3(136.4, 30, 136.4)
 
 [node name="Park" type="Node3D" parent="." unique_id=1013621272]
 
-[node name="LesIceCream" type="Node3D" parent="Park" unique_id=1959466744]
+[node name="MoarsIceCream" type="Node3D" parent="Park" unique_id=1959466744]
 
-[node name="Stand" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1824208745]
+[node name="Stand" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1824208745]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 2.4881227, 401.99695)
 material_override = SubResource("StandardMaterial3D_ml8vn")
 mesh = SubResource("BoxMesh_j7sde")
 
-[node name="Stripes" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=182956334]
+[node name="Stripes" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=182956334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 4.5881224, 401.99695)
 material_override = SubResource("StandardMaterial3D_kqp1j")
 mesh = SubResource("BoxMesh_prdpl")
 
-[node name="Window" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1828695819]
+[node name="Window" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1828695819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 2.5881226, 405.54694)
 material_override = SubResource("StandardMaterial3D_ky50k")
 mesh = SubResource("BoxMesh_kpkf3")
 
-[node name="Cone" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1825671309]
+[node name="Cone" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1825671309]
 transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, -29.566027, 7.9881225, 401.99695)
 material_override = SubResource("StandardMaterial3D_k5ub7")
 mesh = SubResource("CylinderMesh_xocox")
 
-[node name="Scoop" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1321646733]
+[node name="Scoop" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1321646733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 10.988123, 401.99695)
 material_override = SubResource("StandardMaterial3D_snqxw")
 mesh = SubResource("SphereMesh_2cjnd")
 
-[node name="@Label3D@58" type="Label3D" parent="Park/LesIceCream" unique_id=737686914]
+[node name="@Label3D@58" type="Node3D" parent="Park/MoarsIceCream" unique_id=737686914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 6.1881223, 405.69696)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.4, 1)
-text = "LES' ICE CREAM"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "moars_ice_cream"
+width = 15.94
+words = Rect2(0, 0, 15.94, 3.6)
 
-[node name="@Label3D@59" type="Label3D" parent="Park/LesIceCream" unique_id=1337945114]
+[node name="@Label3D@59" type="Node3D" parent="Park/MoarsIceCream" unique_id=1337945114]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 0.98812264, 405.69696)
-pixel_size = 0.02
-text = "CONES · SUNDAES · SHAKES"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cones_sundaes_shakes"
+width = 13.2
+center = Vector2(0, -5.443)
+words = Rect2(0, 0, 13.2, 1.68)
 
-[node name="Umbrella0" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=823910535]
+[node name="Umbrella0" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=823910535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.566025, 1.5881226, 410.49695)
 material_override = SubResource("StandardMaterial3D_2gbhf")
 mesh = SubResource("CylinderMesh_bjjgj")
 
-[node name="Canopy0" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=879150206]
+[node name="Canopy0" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=879150206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.566025, 3.2881227, 410.49695)
 material_override = SubResource("StandardMaterial3D_f1hfs")
 mesh = SubResource("CylinderMesh_ajfo8")
 
-[node name="Prop" type="RigidBody3D" parent="Park/LesIceCream" unique_id=223739900]
+[node name="Prop" type="RigidBody3D" parent="Park/MoarsIceCream" unique_id=223739900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.185381, -0.32306823, 394.57672)
 script = ExtResource("18_rwvs7")
 size = Vector3(2.4, 0.9, 1.4)
 color = Color(0.55, 0.38, 0.22, 1)
 
-[node name="Umbrella1" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=969746375]
+[node name="Umbrella1" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=969746375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.566025, 1.5881226, 410.49695)
 material_override = SubResource("StandardMaterial3D_iihl7")
 mesh = SubResource("CylinderMesh_w4mc8")
 
-[node name="Canopy1" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=842052466]
+[node name="Canopy1" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=842052466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.566025, 3.2881227, 410.49695)
 material_override = SubResource("StandardMaterial3D_yr7r3")
 mesh = SubResource("CylinderMesh_xyrpf")
 
-[node name="@RigidBody3D@60" type="RigidBody3D" parent="Park/LesIceCream" unique_id=1867275103]
+[node name="@RigidBody3D@60" type="RigidBody3D" parent="Park/MoarsIceCream" unique_id=1867275103]
 transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, -23.995794, -0.3149182, 394.45337)
 script = ExtResource("18_rwvs7")
 size = Vector3(2.4, 0.9, 1.4)
 color = Color(0.55, 0.38, 0.22, 1)
 
-[node name="Umbrella2" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=345533187]
+[node name="Umbrella2" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=345533187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.566027, 1.5881226, 410.49695)
 material_override = SubResource("StandardMaterial3D_1shvx")
 mesh = SubResource("CylinderMesh_2deno")
 
-[node name="Canopy2" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1252103733]
+[node name="Canopy2" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1252103733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.566027, 3.2881227, 410.49695)
 material_override = SubResource("StandardMaterial3D_sk38r")
 mesh = SubResource("CylinderMesh_uwqtc")
 
-[node name="@RigidBody3D@61" type="RigidBody3D" parent="Park/LesIceCream" unique_id=2057109905]
+[node name="@RigidBody3D@61" type="RigidBody3D" parent="Park/MoarsIceCream" unique_id=2057109905]
 transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, -35.619606, -0.3142423, 394.61597)
 script = ExtResource("18_rwvs7")
 size = Vector3(2.4, 0.9, 1.4)
 color = Color(0.55, 0.38, 0.22, 1)
 
-[node name="Umbrella3" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=114773770]
+[node name="Umbrella3" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=114773770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.566027, 1.5881226, 410.49695)
 material_override = SubResource("StandardMaterial3D_wliak")
 mesh = SubResource("CylinderMesh_g7o7u")
 
-[node name="Canopy3" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=24779595]
+[node name="Canopy3" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=24779595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.566027, 3.2881227, 410.49695)
 material_override = SubResource("StandardMaterial3D_sv0gh")
 mesh = SubResource("CylinderMesh_6dvqm")
 
-[node name="@RigidBody3D@62" type="RigidBody3D" parent="Park/LesIceCream" unique_id=1641945878]
+[node name="@RigidBody3D@62" type="RigidBody3D" parent="Park/MoarsIceCream" unique_id=1641945878]
 transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -47.642567, -0.3213638, 394.87207)
 script = ExtResource("18_rwvs7")
 size = Vector3(2.4, 0.9, 1.4)
 color = Color(0.55, 0.38, 0.22, 1)
 
-[node name="Person0" type="Node3D" parent="Park/LesIceCream" unique_id=1949260449]
+[node name="Person0" type="Node3D" parent="Park/MoarsIceCream" unique_id=1949260449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.566025, -0.011877363, 406.99695)
 
-[node name="Body" type="MeshInstance3D" parent="Park/LesIceCream/Person0" unique_id=1452176894]
+[node name="Body" type="MeshInstance3D" parent="Park/MoarsIceCream/Person0" unique_id=1452176894]
 material_override = SubResource("StandardMaterial3D_rl63e")
 mesh = SubResource("CylinderMesh_lgrpx")
 
-[node name="Head" type="MeshInstance3D" parent="Park/LesIceCream/Person0" unique_id=847173774]
+[node name="Head" type="MeshInstance3D" parent="Park/MoarsIceCream/Person0" unique_id=847173774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_svg50")
 mesh = SubResource("SphereMesh_ddj3b")
 
-[node name="Person1" type="Node3D" parent="Park/LesIceCream" unique_id=1780812225]
+[node name="Person1" type="Node3D" parent="Park/MoarsIceCream" unique_id=1780812225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.266026, -0.011877363, 407.59695)
 
-[node name="Body" type="MeshInstance3D" parent="Park/LesIceCream/Person1" unique_id=1160469681]
+[node name="Body" type="MeshInstance3D" parent="Park/MoarsIceCream/Person1" unique_id=1160469681]
 material_override = SubResource("StandardMaterial3D_gn0w5")
 mesh = SubResource("CylinderMesh_h2q8u")
 
-[node name="Head" type="MeshInstance3D" parent="Park/LesIceCream/Person1" unique_id=506490756]
+[node name="Head" type="MeshInstance3D" parent="Park/MoarsIceCream/Person1" unique_id=506490756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_2vcq2")
 mesh = SubResource("SphereMesh_slfm1")
 
-[node name="Person2" type="Node3D" parent="Park/LesIceCream" unique_id=1486074478]
+[node name="Person2" type="Node3D" parent="Park/MoarsIceCream" unique_id=1486074478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.966026, -0.011877363, 406.99695)
 
-[node name="Body" type="MeshInstance3D" parent="Park/LesIceCream/Person2" unique_id=2091757466]
+[node name="Body" type="MeshInstance3D" parent="Park/MoarsIceCream/Person2" unique_id=2091757466]
 material_override = SubResource("StandardMaterial3D_xdy7s")
 mesh = SubResource("CylinderMesh_ygnsi")
 
-[node name="Head" type="MeshInstance3D" parent="Park/LesIceCream/Person2" unique_id=320453521]
+[node name="Head" type="MeshInstance3D" parent="Park/MoarsIceCream/Person2" unique_id=320453521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_fr6ji")
 mesh = SubResource("SphereMesh_kfwou")
 
-[node name="Person3" type="Node3D" parent="Park/LesIceCream" unique_id=1009637954]
+[node name="Person3" type="Node3D" parent="Park/MoarsIceCream" unique_id=1009637954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.666027, -0.011877363, 407.59695)
 
-[node name="Body" type="MeshInstance3D" parent="Park/LesIceCream/Person3" unique_id=1345055449]
+[node name="Body" type="MeshInstance3D" parent="Park/MoarsIceCream/Person3" unique_id=1345055449]
 material_override = SubResource("StandardMaterial3D_qelgh")
 mesh = SubResource("CylinderMesh_3omeo")
 
-[node name="Head" type="MeshInstance3D" parent="Park/LesIceCream/Person3" unique_id=1207383292]
+[node name="Head" type="MeshInstance3D" parent="Park/MoarsIceCream/Person3" unique_id=1207383292]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_odbh5")
 mesh = SubResource("SphereMesh_a8v7v")
 
-[node name="Person4" type="Node3D" parent="Park/LesIceCream" unique_id=1838630156]
+[node name="Person4" type="Node3D" parent="Park/MoarsIceCream" unique_id=1838630156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.366026, -0.011877363, 406.99695)
 
-[node name="Body" type="MeshInstance3D" parent="Park/LesIceCream/Person4" unique_id=311005704]
+[node name="Body" type="MeshInstance3D" parent="Park/MoarsIceCream/Person4" unique_id=311005704]
 material_override = SubResource("StandardMaterial3D_d6sft")
 mesh = SubResource("CylinderMesh_s707h")
 
-[node name="Head" type="MeshInstance3D" parent="Park/LesIceCream/Person4" unique_id=1997220241]
+[node name="Head" type="MeshInstance3D" parent="Park/MoarsIceCream/Person4" unique_id=1997220241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_klfxq")
 mesh = SubResource("SphereMesh_vl8yk")
 
-[node name="Person5" type="Node3D" parent="Park/LesIceCream" unique_id=1295461662]
+[node name="Person5" type="Node3D" parent="Park/MoarsIceCream" unique_id=1295461662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.066027, -0.011877363, 407.59695)
 
-[node name="Body" type="MeshInstance3D" parent="Park/LesIceCream/Person5" unique_id=740822714]
+[node name="Body" type="MeshInstance3D" parent="Park/MoarsIceCream/Person5" unique_id=740822714]
 material_override = SubResource("StandardMaterial3D_lcufs")
 mesh = SubResource("CylinderMesh_dxtka")
 
-[node name="Head" type="MeshInstance3D" parent="Park/LesIceCream/Person5" unique_id=944739569]
+[node name="Head" type="MeshInstance3D" parent="Park/MoarsIceCream/Person5" unique_id=944739569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_xypa6")
 mesh = SubResource("SphereMesh_6g8qo")
 
-[node name="@RigidBody3D@63" type="RigidBody3D" parent="Park/LesIceCream" unique_id=690814577]
+[node name="@RigidBody3D@63" type="RigidBody3D" parent="Park/MoarsIceCream" unique_id=690814577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.74079, -0.34542426, 394.51178)
 script = ExtResource("18_rwvs7")
 size = Vector3(0.9, 1.3, 0.9)
 color = Color(0.2, 0.45, 0.25, 1)
 shape_kind = "can"
 
-[node name="@RigidBody3D@64" type="RigidBody3D" parent="Park/LesIceCream" unique_id=1836840016]
+[node name="@RigidBody3D@64" type="RigidBody3D" parent="Park/MoarsIceCream" unique_id=1836840016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.789875, -0.34601894, 394.55048)
 script = ExtResource("18_rwvs7")
 size = Vector3(0.9, 1.3, 0.9)
 color = Color(0.2, 0.45, 0.25, 1)
 shape_kind = "can"
 
-[node name="@RigidBody3D@65" type="RigidBody3D" parent="Park/LesIceCream" unique_id=2126893705]
+[node name="@RigidBody3D@65" type="RigidBody3D" parent="Park/MoarsIceCream" unique_id=2126893705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.846394, -0.34618193, 394.57925)
 script = ExtResource("18_rwvs7")
 size = Vector3(0.9, 1.3, 0.9)
 color = Color(0.2, 0.45, 0.25, 1)
 shape_kind = "can"
 
-[node name="Bulb0" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=865511749]
+[node name="Bulb0" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=865511749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.566025, 3.9881227, 410.99695)
 material_override = SubResource("StandardMaterial3D_1dck1")
 mesh = SubResource("SphereMesh_avi6u")
 
-[node name="Bulb1" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=2136632777]
+[node name="Bulb1" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=2136632777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.566025, 3.8190832, 410.99695)
 material_override = SubResource("StandardMaterial3D_1h3hu")
 mesh = SubResource("SphereMesh_g6k6f")
 
-[node name="Bulb2" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1439834188]
+[node name="Bulb2" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1439834188]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.566025, 3.6637383, 410.99695)
 material_override = SubResource("StandardMaterial3D_vvayr")
 mesh = SubResource("SphereMesh_m5v3m")
 
-[node name="Bulb3" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1175526010]
+[node name="Bulb3" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1175526010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.566025, 3.534673, 410.99695)
 material_override = SubResource("StandardMaterial3D_joccc")
 mesh = SubResource("SphereMesh_gbbg0")
 
-[node name="Bulb4" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1321996967]
+[node name="Bulb4" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1321996967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.566025, 3.4423435, 410.99695)
 material_override = SubResource("StandardMaterial3D_450fs")
 mesh = SubResource("SphereMesh_x0li6")
 
-[node name="Bulb5" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1265870573]
+[node name="Bulb5" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1265870573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.566027, 3.39423, 410.99695)
 material_override = SubResource("StandardMaterial3D_gupvo")
 mesh = SubResource("SphereMesh_10spq")
 
-[node name="Bulb6" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1774166594]
+[node name="Bulb6" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1774166594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.566027, 3.39423, 410.99695)
 material_override = SubResource("StandardMaterial3D_agu3y")
 mesh = SubResource("SphereMesh_er3e2")
 
-[node name="Bulb7" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1764661628]
+[node name="Bulb7" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1764661628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.566027, 3.4423435, 410.99695)
 material_override = SubResource("StandardMaterial3D_fry21")
 mesh = SubResource("SphereMesh_4t563")
 
-[node name="Bulb8" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=1308151037]
+[node name="Bulb8" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=1308151037]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.566027, 3.534673, 410.99695)
 material_override = SubResource("StandardMaterial3D_x84k1")
 mesh = SubResource("SphereMesh_mt5ew")
 
-[node name="Bulb9" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=225131541]
+[node name="Bulb9" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=225131541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.566027, 3.6637383, 410.99695)
 material_override = SubResource("StandardMaterial3D_76one")
 mesh = SubResource("SphereMesh_sdhiq")
 
-[node name="Bulb10" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=769389509]
+[node name="Bulb10" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=769389509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.566027, 3.8190832, 410.99695)
 material_override = SubResource("StandardMaterial3D_p2cqa")
 mesh = SubResource("SphereMesh_a6xta")
 
-[node name="Bulb11" type="MeshInstance3D" parent="Park/LesIceCream" unique_id=35389386]
+[node name="Bulb11" type="MeshInstance3D" parent="Park/MoarsIceCream" unique_id=35389386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.566027, 3.9881227, 410.99695)
 material_override = SubResource("StandardMaterial3D_llx7n")
 mesh = SubResource("SphereMesh_x3yp2")
 
-[node name="BellaLunaPizza" type="Node3D" parent="Park" unique_id=2122320394]
+[node name="TonysLunarPizza" type="Node3D" parent="Park" unique_id=2122320394]
 
-[node name="Building" type="MeshInstance3D" parent="Park/BellaLunaPizza" unique_id=1414728176]
+[node name="Building" type="MeshInstance3D" parent="Park/TonysLunarPizza" unique_id=1414728176]
 transform = Transform3D(0.56751007, 0, -0.82336646, 0, 1, 0, 0.82336646, 0, 0.56751007, -147.27713, 4.5132656, 332.00217)
 material_override = SubResource("StandardMaterial3D_tmnb8")
 mesh = SubResource("BoxMesh_ysb4c")
 
-[node name="Roof" type="MeshInstance3D" parent="Park/BellaLunaPizza" unique_id=776657480]
+[node name="Roof" type="MeshInstance3D" parent="Park/TonysLunarPizza" unique_id=776657480]
 transform = Transform3D(0.56751007, 0, -0.82336646, 0, 1, 0, 0.82336646, 0, 0.56751007, -147.27713, 8.813266, 332.00217)
 material_override = SubResource("StandardMaterial3D_lmkt5")
 mesh = SubResource("BoxMesh_hq67j")
 
-[node name="Awning" type="MeshInstance3D" parent="Park/BellaLunaPizza" unique_id=1020827661]
+[node name="Awning" type="MeshInstance3D" parent="Park/TonysLunarPizza" unique_id=1020827661]
 transform = Transform3D(0.56751, -0.28233054, -0.773448, -1.4901161e-08, 0.9393727, -0.3428978, 0.8233664, 0.19459796, 0.53310347, -153.45238, 5.5132656, 336.25848)
 material_override = SubResource("StandardMaterial3D_05nn5")
 mesh = SubResource("BoxMesh_81fj7")
 
-[node name="@Label3D@66" type="Label3D" parent="Park/BellaLunaPizza" unique_id=1644807289]
+[node name="@Label3D@66" type="Node3D" parent="Park/TonysLunarPizza" unique_id=1644807289]
 transform = Transform3D(0.56751007, 0, -0.82336646, 0, 1, 0, 0.82336646, 0, 0.56751007, -152.382, 7.5132656, 335.52072)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "BELLA LUNA PIZZA"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tonys_lunar_pizza"
+width = 19.2
+words = Rect2(0, 0, 19.2, 3.6)
 
-[node name="Prop" type="RigidBody3D" parent="Park/BellaLunaPizza" unique_id=424593175]
+[node name="Prop" type="RigidBody3D" parent="Park/TonysLunarPizza" unique_id=424593175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -159.32755, 0.23649938, 333.02084)
 script = ExtResource("18_rwvs7")
 size = Vector3(1.6, 0.9, 1.6)
 color = Color(0.9, 0.9, 0.92, 1)
 
-[node name="@RigidBody3D@67" type="RigidBody3D" parent="Park/BellaLunaPizza" unique_id=614128617]
+[node name="@RigidBody3D@67" type="RigidBody3D" parent="Park/TonysLunarPizza" unique_id=614128617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -157.05751, 0.18470834, 336.3143)
 script = ExtResource("18_rwvs7")
 size = Vector3(1.6, 0.9, 1.6)
 color = Color(0.9, 0.9, 0.92, 1)
 
-[node name="@RigidBody3D@68" type="RigidBody3D" parent="Park/BellaLunaPizza" unique_id=1482147131]
+[node name="@RigidBody3D@68" type="RigidBody3D" parent="Park/TonysLunarPizza" unique_id=1482147131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -154.78746, 0.15288037, 339.60776)
 script = ExtResource("18_rwvs7")
 size = Vector3(1.6, 0.9, 1.6)
 color = Color(0.9, 0.9, 0.92, 1)
 
-[node name="@RigidBody3D@69" type="RigidBody3D" parent="Park/BellaLunaPizza" unique_id=422088323]
+[node name="@RigidBody3D@69" type="RigidBody3D" parent="Park/TonysLunarPizza" unique_id=422088323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -152.51743, -0.015131682, 342.9012)
 script = ExtResource("18_rwvs7")
 size = Vector3(1.6, 0.9, 1.6)
 color = Color(0.9, 0.9, 0.92, 1)
 
-[node name="Van" type="MeshInstance3D" parent="Park/BellaLunaPizza" unique_id=505387269]
+[node name="Van" type="MeshInstance3D" parent="Park/TonysLunarPizza" unique_id=505387269]
 transform = Transform3D(0.56751007, 0, -0.82336646, 0, 1, 0, 0.82336646, 0, 0.56751007, -157.94823, 2.3132653, 323.56845)
 material_override = SubResource("StandardMaterial3D_y8fmn")
 mesh = SubResource("BoxMesh_v3yvy")
 
-[node name="@RigidBody3D@70" type="RigidBody3D" parent="Park/BellaLunaPizza" unique_id=590054473]
+[node name="@RigidBody3D@70" type="RigidBody3D" parent="Park/TonysLunarPizza" unique_id=590054473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -147.8773, -0.07534071, 346.99014)
 script = ExtResource("18_rwvs7")
 size = Vector3(0.8, 1.2, 2)
 color = Color(0.3, 0.6, 0.9, 1)
 
-[node name="@RigidBody3D@71" type="RigidBody3D" parent="Park/BellaLunaPizza" unique_id=112977701]
+[node name="@RigidBody3D@71" type="RigidBody3D" parent="Park/TonysLunarPizza" unique_id=112977701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -146.45853, -0.19394225, 349.04858)
 script = ExtResource("18_rwvs7")
 size = Vector3(0.8, 1.2, 2)
 color = Color(0.3, 0.6, 0.9, 1)
 
-[node name="PizzaBox0" type="MeshInstance3D" parent="Park/BellaLunaPizza" unique_id=1791785543]
+[node name="PizzaBox0" type="MeshInstance3D" parent="Park/TonysLunarPizza" unique_id=1791785543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.60773, 0.29996738, 342.7175)
 material_override = SubResource("StandardMaterial3D_7y0u2")
 mesh = SubResource("BoxMesh_byrfw")
 
-[node name="PizzaBox1" type="MeshInstance3D" parent="Park/BellaLunaPizza" unique_id=962703306]
+[node name="PizzaBox1" type="MeshInstance3D" parent="Park/TonysLunarPizza" unique_id=962703306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.60773, 0.5999674, 342.7175)
 material_override = SubResource("StandardMaterial3D_shl3p")
 mesh = SubResource("BoxMesh_5qc1v")
 
-[node name="PizzaBox2" type="MeshInstance3D" parent="Park/BellaLunaPizza" unique_id=205387984]
+[node name="PizzaBox2" type="MeshInstance3D" parent="Park/TonysLunarPizza" unique_id=205387984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.60773, 0.8999674, 342.7175)
 material_override = SubResource("StandardMaterial3D_vdfvr")
 mesh = SubResource("BoxMesh_paqv7")
@@ -6887,13 +6886,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 1.0820074, 405)
 material_override = SubResource("StandardMaterial3D_hlbk6")
 mesh = SubResource("BoxMesh_0hmvu")
 
-[node name="@Label3D@72" type="Label3D" parent="Park" unique_id=968869898]
-transform = Transform3D(-0.20792271, 5.5512053e-05, 0.9781453, 0, 1.0000001, -5.675236e-05, -0.9781453, -1.1800104e-05, -0.20792271, 7.331828, 4.7645617, 396.78622)
-pixel_size = 0.02
-text = "HUBBARD PARK"
-font_size = 260
-outline_size = 18
-
 [node name="Festival" type="Node3D" parent="." unique_id=1856789036]
 
 [node name="Tent0" type="MeshInstance3D" parent="Festival" unique_id=306012734]
@@ -6956,13 +6948,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -206.93492, 5.849925, 234.718
 material_override = SubResource("StandardMaterial3D_syly6")
 mesh = SubResource("BoxMesh_4chft")
 
-[node name="@Label3D@73" type="Label3D" parent="Festival" unique_id=156364374]
+[node name="@Label3D@73" type="Node3D" parent="Festival" unique_id=156364374]
 transform = Transform3D(0.9988979, 0.0020914823, 0.04688885, 0, 0.9990067, -0.044560805, -0.04693547, 0.044511694, 0.99790573, -170.00215, 13.638136, 265.03937)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.2, 1)
-text = "HUBBARD PARK DAFFODIL FESTIVAL"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hubbard_park_daffodil_festival"
+width = 48.78
+words = Rect2(0, 0, 48.78, 4.8)
 
 [node name="BannerPole-1" type="MeshInstance3D" parent="Festival" unique_id=1177055620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -182.98782, 8.6935835, 265.64954)
@@ -7083,13 +7074,14 @@ transform = Transform3D(1, 0, 0, 0, 0.6967067, -0.7173561, 0, 0.7173561, 0.69670
 material_override = SubResource("StandardMaterial3D_8omtw")
 mesh = SubResource("CylinderMesh_ngrba")
 
-[node name="@Label3D@74" type="Label3D" parent="Festival/Broadcast" unique_id=2144230011]
+[node name="@Label3D@74" type="Node3D" parent="Festival/Broadcast" unique_id=2144230011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -142.0855, 9.223082, 181.2281)
-pixel_size = 0.02
-modulate = Color(0.9, 0.2, 0.2, 1)
-text = "NEWS 18 · LIVE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "news_18_live"
+width = 3.4
+center = Vector2(0, -0.6)
+depth = -0.07
+words = Rect2(0, 0, 8.16, 1.92)
 
 [node name="Light0" type="MeshInstance3D" parent="Festival/Broadcast" unique_id=2061821551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -151.0855, 13.323081, 180.1281)

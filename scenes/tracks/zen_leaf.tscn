@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="31_wm7th"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="32_c8eqb"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="33_2viu8"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_xhvsg"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -7772,32 +7773,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 9.2, 20.6)
 material_override = SubResource("StandardMaterial3D_q8fkd")
 mesh = SubResource("BoxMesh_jcvhc")
 
-[node name="@Label3D@74" type="Label3D" parent="Store" unique_id=1527571121]
+[node name="@Label3D@74" type="Node3D" parent="Store" unique_id=1527571121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 13.2, 20.7)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.9, 1, 0.9, 1)
-text = "INDA-ZONE"
-font_size = 360
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "inda_zone"
+width = 27.2
+words = Rect2(0, 0, 27.2, 8.64)
+two_sided = false
 
-[node name="@Label3D@75" type="Label3D" parent="Store" unique_id=1531684189]
+[node name="@Label3D@75" type="Node3D" parent="Store" unique_id=1531684189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 10.8, 20.7)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.75, 0.9, 0.78, 1)
-text = "MERIDEN"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "meriden"
+width = 5.52
+center = Vector2(0, -6.2725)
+words = Rect2(0, 0, 5.52, 2.16)
+two_sided = false
 
-[node name="@Label3D@76" type="Label3D" parent="Store" unique_id=849318334]
+[node name="@Label3D@76" type="Node3D" parent="Store" unique_id=849318334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 8.8, 20.7)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.9, 0.9, 0.9, 1)
-text = "STAFF ONLY"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "staff_only"
+width = 4.96
+words = Rect2(0, 0, 4.96, 1.44)
+two_sided = false
 
 [node name="RetailWest" type="StaticBody3D" parent="Store" unique_id=378895339]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 12.95, -30)
@@ -9597,23 +9596,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 6.2, 150)
 material_override = SubResource("StandardMaterial3D_kgbje")
 mesh = SubResource("BoxMesh_iemb4")
 
-[node name="@Label3D@405" type="Label3D" parent="Lot" unique_id=289854169]
+[node name="@Label3D@405" type="Node3D" parent="Lot" unique_id=289854169]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30, 6.2, 149.78)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.92, 1, 0.92, 1)
-text = "INDA-ZONE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "inda_zone"
+width = 4.0014
+depth = 0.01
+words = Rect2(0, 0, 6.8, 2.16)
+two_sided = false
 
-[node name="@Label3D@406" type="Label3D" parent="Lot" unique_id=1287678823]
+[node name="@Label3D@406" type="Node3D" parent="Lot" unique_id=1287678823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 6.2, 150.22)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.92, 1, 0.92, 1)
-text = "INDA-ZONE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "inda_zone"
+width = 4.0014
+depth = 0.01
+words = Rect2(0, 0, 6.8, 2.16)
+two_sided = false
 
 [node name="WaitingRoom" type="Node3D" parent="." unique_id=1639746983]
 
@@ -10036,56 +10035,52 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 15.7, -60)
 material_override = SubResource("StandardMaterial3D_rypm7")
 mesh = SubResource("BoxMesh_cobo1")
 
-[node name="@Label3D@465" type="Label3D" parent="Retail" unique_id=1170570108]
+[node name="@Label3D@465" type="Node3D" parent="Retail" unique_id=1170570108]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -60)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.75, 1, 0.7, 1)
-text = "MENU"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "menu"
+width = 1.96
+words = Rect2(0, 0, 1.96, 1.2)
+two_sided = false
 
 [node name="@MeshInstance3D@466" type="MeshInstance3D" parent="Retail" unique_id=1100511475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 15.7, -42)
 material_override = SubResource("StandardMaterial3D_4evro")
 mesh = SubResource("BoxMesh_rov6l")
 
-[node name="@Label3D@467" type="Label3D" parent="Retail" unique_id=2093886003]
+[node name="@Label3D@467" type="Node3D" parent="Retail" unique_id=2093886003]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.75, 1, 0.7, 1)
-text = "MENU"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "menu"
+width = 1.96
+words = Rect2(0, 0, 1.96, 1.2)
+two_sided = false
 
 [node name="@MeshInstance3D@468" type="MeshInstance3D" parent="Retail" unique_id=1932269696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 15.7, -24)
 material_override = SubResource("StandardMaterial3D_us3y2")
 mesh = SubResource("BoxMesh_n3x8u")
 
-[node name="@Label3D@469" type="Label3D" parent="Retail" unique_id=1856403125]
+[node name="@Label3D@469" type="Node3D" parent="Retail" unique_id=1856403125]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -24)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.75, 1, 0.7, 1)
-text = "MENU"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "menu"
+width = 1.96
+words = Rect2(0, 0, 1.96, 1.2)
+two_sided = false
 
 [node name="@MeshInstance3D@470" type="MeshInstance3D" parent="Retail" unique_id=581533883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 15.7, -6)
 material_override = SubResource("StandardMaterial3D_ydmpa")
 mesh = SubResource("BoxMesh_axxix")
 
-[node name="@Label3D@471" type="Label3D" parent="Retail" unique_id=1546198181]
+[node name="@Label3D@471" type="Node3D" parent="Retail" unique_id=1546198181]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.75, 1, 0.7, 1)
-text = "MENU"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "menu"
+width = 1.96
+words = Rect2(0, 0, 1.96, 1.2)
+two_sided = false
 
 [node name="RetailLight" type="OmniLight3D" parent="Retail" unique_id=1051014978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 12, -68)
@@ -13932,112 +13927,104 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.4, 2.3, -200)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_f1onf")
 
-[node name="@Label3D@996" type="Label3D" parent="BackHallway" unique_id=1063426111]
+[node name="@Label3D@996" type="Node3D" parent="BackHallway" unique_id=1063426111]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 134.5, 5.1, -200)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "BREAK ROOM"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "break_room"
+width = 2.66
+words = Rect2(0, 0, 2.66, 0.72)
+two_sided = false
 
 [node name="@MeshInstance3D@997" type="MeshInstance3D" parent="BackHallway" unique_id=2025633997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.6, 2.3, -174)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_ovtkh")
 
-[node name="@Label3D@998" type="Label3D" parent="BackHallway" unique_id=883154853]
+[node name="@Label3D@998" type="Node3D" parent="BackHallway" unique_id=883154853]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 159.5, 5.1, -174)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "OFFICE"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "office"
+width = 1.44
+words = Rect2(0, 0, 1.44, 0.72)
+two_sided = false
 
 [node name="@MeshInstance3D@999" type="MeshInstance3D" parent="BackHallway" unique_id=1527222790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.4, 2.3, -148)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_5ymhr")
 
-[node name="@Label3D@1000" type="Label3D" parent="BackHallway" unique_id=1746785928]
+[node name="@Label3D@1000" type="Node3D" parent="BackHallway" unique_id=1746785928]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 134.5, 5.1, -148)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "STORAGE"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "storage"
+width = 1.88
+words = Rect2(0, 0, 1.88, 0.72)
+two_sided = false
 
 [node name="@MeshInstance3D@1001" type="MeshInstance3D" parent="BackHallway" unique_id=414113587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.6, 2.3, -122)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_jfr5r")
 
-[node name="@Label3D@1002" type="Label3D" parent="BackHallway" unique_id=419923194]
+[node name="@Label3D@1002" type="Node3D" parent="BackHallway" unique_id=419923194]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 159.5, 5.1, -122)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "STAFF"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "staff"
+width = 1.26
+words = Rect2(0, 0, 1.26, 0.72)
+two_sided = false
 
 [node name="@MeshInstance3D@1003" type="MeshInstance3D" parent="BackHallway" unique_id=757313078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.4, 2.3, -96)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_k2mim")
 
-[node name="@Label3D@1004" type="Label3D" parent="BackHallway" unique_id=1966468837]
+[node name="@Label3D@1004" type="Node3D" parent="BackHallway" unique_id=1966468837]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 134.5, 5.1, -96)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "OFFICE"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "office"
+width = 1.44
+words = Rect2(0, 0, 1.44, 0.72)
+two_sided = false
 
 [node name="@MeshInstance3D@1005" type="MeshInstance3D" parent="BackHallway" unique_id=1844136058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.6, 2.3, -70)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_bo20k")
 
-[node name="@Label3D@1006" type="Label3D" parent="BackHallway" unique_id=826698054]
+[node name="@Label3D@1006" type="Node3D" parent="BackHallway" unique_id=826698054]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 159.5, 5.1, -70)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "JANITOR"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "janitor"
+width = 1.78
+words = Rect2(0, 0, 1.78, 0.72)
+two_sided = false
 
 [node name="@MeshInstance3D@1007" type="MeshInstance3D" parent="BackHallway" unique_id=801503298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.4, 2.3, -44)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_pqwlq")
 
-[node name="@Label3D@1008" type="Label3D" parent="BackHallway" unique_id=1342504685]
+[node name="@Label3D@1008" type="Node3D" parent="BackHallway" unique_id=1342504685]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 134.5, 5.1, -44)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "ELECTRICAL"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "electrical"
+width = 2.52
+words = Rect2(0, 0, 2.52, 0.72)
+two_sided = false
 
 [node name="@MeshInstance3D@1009" type="MeshInstance3D" parent="BackHallway" unique_id=117358570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.6, 2.3, -18)
 material_override = SubResource("StandardMaterial3D_g737m")
 mesh = SubResource("BoxMesh_qdgdw")
 
-[node name="@Label3D@1010" type="Label3D" parent="BackHallway" unique_id=1681296317]
+[node name="@Label3D@1010" type="Node3D" parent="BackHallway" unique_id=1681296317]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 159.5, 5.1, -18)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.15, 0.15, 1)
-text = "RESTROOM"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "restroom"
+width = 2.22
+words = Rect2(0, 0, 2.22, 0.72)
+two_sided = false
 
 [node name="FluorescentHum" type="AudioStreamPlayer3D" parent="BackHallway" unique_id=445843168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147, 5, -110)

@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="29_rjmf0"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="30_y48t1"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="31_libif"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_rc07c"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -11381,12 +11382,14 @@ transform = Transform3D(0.058920395, -5.3794658e-05, 0.9982627, 0, 1, 5.3888278e
 material_override = SubResource("StandardMaterial3D_n1hoa")
 mesh = SubResource("BoxMesh_2jvhe")
 
-[node name="@Label3D@15" type="Label3D" parent="Coast" unique_id=486720929]
+[node name="@Label3D@15" type="Node3D" parent="Coast" unique_id=486720929]
 transform = Transform3D(0.058920395, -5.3794658e-05, 0.9982627, 0, 1, 5.3888278e-05, -0.9982627, -3.1751185e-06, 0.058920395, -59.79883, 9.500045, 230.01146)
-pixel_size = 0.02
-text = "MYTHIC BAY AQUARIUM"
-font_size = 100
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mythic_bay_aquarium"
+width = 2.5151
+depth = -0.02
+words = Rect2(0, 0, 15.66, 2.4)
+two_sided = false
 
 [node name="BannerPost" type="MeshInstance3D" parent="Coast" unique_id=236653615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.70553, 6.200035, 241.97884)
@@ -11533,13 +11536,12 @@ shape = SubResource("BoxShape3D_4rsap")
 material_override = SubResource("StandardMaterial3D_t611g")
 mesh = SubResource("BoxMesh_vkofv")
 
-[node name="@Label3D@38" type="Label3D" parent="Aquarium" unique_id=160288565]
+[node name="@Label3D@38" type="Node3D" parent="Aquarium" unique_id=160288565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -220, 19.5, 20.6)
-pixel_size = 0.02
-modulate = Color(0.1, 0.35, 0.6, 1)
-text = "MYTHIC BAY AQUARIUM"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mythic_bay_aquarium"
+width = 40.72
+words = Rect2(0, 0, 40.72, 6.24)
 
 [node name="Mural0" type="MeshInstance3D" parent="Aquarium" unique_id=905463568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265, 9.5, 20.15)
@@ -11591,12 +11593,13 @@ shape = SubResource("BoxShape3D_wq4kl")
 material_override = SubResource("StandardMaterial3D_h5utv")
 mesh = SubResource("BoxMesh_u3bvf")
 
-[node name="@Label3D@42" type="Label3D" parent="Aquarium" unique_id=2133653550]
+[node name="@Label3D@42" type="Node3D" parent="Aquarium" unique_id=2133653550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -246, 9.5, 20.7)
-pixel_size = 0.02
-text = "STAFF ONLY"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "staff_only"
+width = 6.2822
+depth = -0.07
+words = Rect2(0, 0, 4.96, 1.44)
 
 [node name="AquariumDim" type="Area3D" parent="Aquarium" unique_id=832099897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -220, 11, -55)
@@ -15548,12 +15551,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.8)
 material_override = SubResource("StandardMaterial3D_lkcoc")
 mesh = SubResource("BoxMesh_pqeyt")
 
-[node name="@Label3D@273" type="Label3D" parent="Belugas" unique_id=1207154542]
+[node name="@Label3D@273" type="Node3D" parent="Belugas" unique_id=1207154542]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -185, 7.5, -169)
-pixel_size = 0.02
-text = "BELUGA WHALES"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "beluga_whales"
+width = 8.08
+words = Rect2(0, 0, 8.08, 1.68)
 
 [node name="BelugaPoolCatch" type="Area3D" parent="Belugas" unique_id=1709180915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, -2, -175)
@@ -17476,13 +17479,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.85)
 material_override = SubResource("StandardMaterial3D_gf3ke")
 mesh = SubResource("SphereMesh_knjfn")
 
-[node name="@Label3D@451" type="Label3D" parent="SeaLionStadium" unique_id=702612444]
+[node name="@Label3D@451" type="Node3D" parent="SeaLionStadium" unique_id=702612444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 13, -289)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.4, 1)
-text = "SEA LION SHOW · 2PM"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sea_lion_show_2pm"
+width = 11.88
+words = Rect2(0, 0, 11.88, 1.92)
 
 [node name="Barks" type="AudioStreamPlayer3D" parent="SeaLionStadium" unique_id=235880432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 7, -270)
@@ -17614,13 +17616,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_cgwss")
 mesh = SubResource("BoxMesh_73xaa")
 
-[node name="@Label3D@462" type="Label3D" parent="RiverWalk" unique_id=643766191]
+[node name="@Label3D@462" type="Node3D" parent="RiverWalk" unique_id=643766191]
 transform = Transform3D(0.04969778, 0, 0.9987643, 0, 1, 0, -0.9987643, 0, 0.04969778, -47.94097, 11.571492, -246.46431)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "ICE CREAM"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ice_cream"
+width = 5.16
+words = Rect2(0, 0, 5.16, 1.68)
 
 [node name="@MeshInstance3D@463" type="MeshInstance3D" parent="RiverWalk" unique_id=521036402]
 transform = Transform3D(-0.9987643, 0, 0.04969778, 0, 1, 0, -0.04969778, 0, -0.9987643, -47.042084, 1.7906395, -246.41957)
@@ -17782,13 +17783,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_f7pe5")
 mesh = SubResource("BoxMesh_imrua")
 
-[node name="@Label3D@475" type="Label3D" parent="RiverWalk" unique_id=8682773]
+[node name="@Label3D@475" type="Node3D" parent="RiverWalk" unique_id=8682773]
 transform = Transform3D(0.0640534, 0, 0.9979465, 0, 1.0000001, 0, -0.9979465, 0, 0.0640534, -49.90765, 11.39524, -218.65752)
-pixel_size = 0.02
-modulate = Color(0.9, 0.2, 0.15, 1)
-text = "MYSTIC PIZZA"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mythic_pizza"
+width = 6.54
+words = Rect2(0, 0, 6.54, 1.68)
 
 [node name="@MeshInstance3D@476" type="MeshInstance3D" parent="RiverWalk" unique_id=1291693206]
 transform = Transform3D(-0.9979465, 0, 0.0640534, 0, 1.0000001, 0, -0.0640534, 0, -0.9979465, -49.0095, 1.8729247, -218.59987)
@@ -17910,13 +17910,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_g4fgf")
 mesh = SubResource("BoxMesh_50nkw")
 
-[node name="@Label3D@488" type="Label3D" parent="RiverWalk" unique_id=653296494]
+[node name="@Label3D@488" type="Node3D" parent="RiverWalk" unique_id=653296494]
 transform = Transform3D(-0.049488153, 0, 0.99877477, 0, 1.0000001, 0, -0.99877477, 0, -0.049488153, -50.160088, 11.0747385, -189.71199)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "SAILS & ROPE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sails_and_rope"
+width = 6.66
+words = Rect2(0, 0, 6.66, 1.68)
 
 [node name="@MeshInstance3D@489" type="MeshInstance3D" parent="RiverWalk" unique_id=1831303410]
 transform = Transform3D(-0.99877477, 0, -0.049488153, 0, 1.0000001, 0, 0.049488153, 0, -0.99877477, -49.261192, 1.9391959, -189.75653)
@@ -18038,13 +18037,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_b40fc")
 mesh = SubResource("BoxMesh_swo14")
 
-[node name="@Label3D@501" type="Label3D" parent="RiverWalk" unique_id=87043728]
+[node name="@Label3D@501" type="Node3D" parent="RiverWalk" unique_id=87043728]
 transform = Transform3D(-0.079952285, 0, 0.9967987, 0, 1, 0, -0.9967987, 0, -0.079952285, -48.112144, 11.036224, -161.52809)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "OYSTER BAR"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "oyster_bar"
+width = 5.9
+words = Rect2(0, 0, 5.9, 1.68)
 
 [node name="@MeshInstance3D@502" type="MeshInstance3D" parent="RiverWalk" unique_id=1310548371]
 transform = Transform3D(-0.9967987, 0, -0.079952285, 0, 1, 0, 0.079952285, 0, -0.9967987, -47.215023, 1.9248378, -161.60005)
@@ -18194,13 +18192,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_lawod")
 mesh = SubResource("BoxMesh_fvmfc")
 
-[node name="@Label3D@515" type="Label3D" parent="RiverWalk" unique_id=406408826]
+[node name="@Label3D@515" type="Node3D" parent="RiverWalk" unique_id=406408826]
 transform = Transform3D(-0.01830414, 0, 0.9998325, 0, 1.0000001, 0, -0.9998325, 0, -0.01830414, -46.538887, 11.057758, -134.10266)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "ICE CREAM"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ice_cream"
+width = 5.16
+words = Rect2(0, 0, 5.16, 1.68)
 
 [node name="@MeshInstance3D@516" type="MeshInstance3D" parent="RiverWalk" unique_id=661455211]
 transform = Transform3D(-0.9998325, 0, -0.01830414, 0, 1.0000001, 0, 0.01830414, 0, -0.9998325, -45.639038, 1.9511064, -134.11913)
@@ -18352,13 +18349,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_esueh")
 mesh = SubResource("BoxMesh_v8rbk")
 
-[node name="@Label3D@528" type="Label3D" parent="RiverWalk" unique_id=110243923]
+[node name="@Label3D@528" type="Node3D" parent="RiverWalk" unique_id=110243923]
 transform = Transform3D(0.07241719, 0, 0.9973744, 0, 1, 0, -0.9973744, 0, 0.07241719, -47.49951, 11.020891, -106.90107)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "CHOWDER HOUSE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "chowder_house"
+width = 8.28
+words = Rect2(0, 0, 8.28, 1.68)
 
 [node name="@MeshInstance3D@529" type="MeshInstance3D" parent="RiverWalk" unique_id=348111290]
 transform = Transform3D(-0.9973744, 0, 0.07241719, 0, 1, 0, -0.07241719, 0, -0.9973744, -46.601875, 1.9218832, -106.83589)
@@ -18498,13 +18494,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_p1cmd")
 mesh = SubResource("BoxMesh_lhxbi")
 
-[node name="@Label3D@541" type="Label3D" parent="RiverWalk" unique_id=1385063853]
+[node name="@Label3D@541" type="Node3D" parent="RiverWalk" unique_id=1385063853]
 transform = Transform3D(0.07246425, 0, 0.997371, 0, 1, 0, -0.997371, 0, 0.07246425, -49.743675, 11.066494, -78.99164)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "SAILS & ROPE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sails_and_rope"
+width = 6.66
+words = Rect2(0, 0, 6.66, 1.68)
 
 [node name="@MeshInstance3D@542" type="MeshInstance3D" parent="RiverWalk" unique_id=631091992]
 transform = Transform3D(-0.997371, 0, 0.07246425, 0, 1, 0, -0.07246425, 0, -0.997371, -48.846043, 1.9021137, -78.92642)
@@ -18626,13 +18621,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_mckjv")
 mesh = SubResource("BoxMesh_qxjaw")
 
-[node name="@Label3D@554" type="Label3D" parent="RiverWalk" unique_id=484729220]
+[node name="@Label3D@554" type="Node3D" parent="RiverWalk" unique_id=484729220]
 transform = Transform3D(-0.056763, 0, 0.9983877, 0, 1, 0, -0.9983877, 0, -0.056763, -50.648506, 11.150619, -49.89235)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "OYSTER BAR"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "oyster_bar"
+width = 5.9
+words = Rect2(0, 0, 5.9, 1.68)
 
 [node name="@MeshInstance3D@555" type="MeshInstance3D" parent="RiverWalk" unique_id=1835172346]
 transform = Transform3D(-0.9983877, 0, -0.056763, 0, 1, 0, 0.056763, 0, -0.9983877, -49.749958, 2.0210822, -49.943436)
@@ -18754,13 +18748,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6, 4.55)
 material_override = SubResource("StandardMaterial3D_bkllb")
 mesh = SubResource("BoxMesh_od68a")
 
-[node name="@Label3D@568" type="Label3D" parent="RiverWalk" unique_id=176621093]
+[node name="@Label3D@568" type="Node3D" parent="RiverWalk" unique_id=176621093]
 transform = Transform3D(-0.21789712, 0, 0.97597176, 0, 1, 0, -0.97597176, 0, -0.21789712, -47.92193, 11.354997, -20.442074)
-pixel_size = 0.02
-modulate = Color(0.15, 0.2, 0.3, 1)
-text = "ICE CREAM"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ice_cream"
+width = 5.16
+words = Rect2(0, 0, 5.16, 1.68)
 
 [node name="@MeshInstance3D@569" type="MeshInstance3D" parent="RiverWalk" unique_id=1213137879]
 transform = Transform3D(-0.97597176, 0, -0.21789712, 0, 1, 0, 0.21789712, 0, -0.97597176, -47.043556, 2.2185369, -20.63818)
@@ -19445,13 +19438,12 @@ transform = Transform3D(1, 0, 0, 0, 0.9393727, -0.3428978, 0, 0.3428978, 0.93937
 material_override = SubResource("StandardMaterial3D_j005u")
 mesh = SubResource("BoxMesh_pn502")
 
-[node name="@Label3D@634" type="Label3D" parent="Seaport" unique_id=1090275872]
+[node name="@Label3D@634" type="Node3D" parent="Seaport" unique_id=1090275872]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 60, 9, 130)
-pixel_size = 0.02
-modulate = Color(0.3, 0.25, 0.2, 1)
-text = "MYSTIC SEAPORT"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mythic_bay_seaport"
+width = 14.18
+words = Rect2(0, 0, 14.18, 2.88)
 
 [node name="Rigging" type="AudioStreamPlayer3D" parent="Seaport" unique_id=1867824528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 6, 134)

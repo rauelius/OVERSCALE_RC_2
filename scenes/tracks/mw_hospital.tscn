@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="29_ae3wp"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="30_l8xs4"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="31_ovc8i"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_k8hdi"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -6939,21 +6940,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 10.7, 15.4)
 material_override = SubResource("StandardMaterial3D_e7tn8")
 mesh = SubResource("BoxMesh_4nawu")
 
-[node name="@Label3D@261" type="Label3D" parent="Hospital" unique_id=1573617543]
+[node name="@Label3D@261" type="Node3D" parent="Hospital" unique_id=1573617543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 10.7, 15.75)
-pixel_size = 0.02
-modulate = Color(0.8, 0.1, 0.1, 1)
-text = "EMERGEN Y"
-font_size = 170
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "emergen_y"
+width = 6.3819
+depth = -0.02
+words = Rect2(0, 0, 13.36, 4.08)
 
-[node name="@Label3D@262" type="Label3D" parent="Hospital" unique_id=1074677520]
+[node name="@Label3D@262" type="Node3D" parent="Hospital" unique_id=1074677520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 24.4, 0.95)
-pixel_size = 0.02
-modulate = Color(0.85, 0.85, 0.82, 1)
-text = "MERRY WALL HOSPITAL"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "merry_wall_hospital"
+width = 31.78
+words = Rect2(0, 0, 31.78, 4.8)
 
 [node name="CeilingTile" type="MeshInstance3D" parent="Hospital" unique_id=386161397]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 8.2, -30)
@@ -8958,21 +8958,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 3.6000001, 2.5)
 material_override = SubResource("StandardMaterial3D_6hsnl")
 mesh = SubResource("BoxMesh_o4w7i")
 
-[node name="@Label3D@637" type="Label3D" parent="Emergency" unique_id=1689576821]
+[node name="@Label3D@637" type="Node3D" parent="Emergency" unique_id=1689576821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 3.6000001, 2.58)
-pixel_size = 0.02
-modulate = Color(0.05, 0.05, 0.05, 1)
-text = "DETOUR  >"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "detour_right"
+width = 4.2372
+depth = 0.07
+words = Rect2(0, 0, 4.28, 1.44)
 
-[node name="@Label3D@638" type="Label3D" parent="Emergency" unique_id=1901671240]
+[node name="@Label3D@638" type="Node3D" parent="Emergency" unique_id=1901671240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 6.2, -73.5)
-pixel_size = 0.02
-modulate = Color(0.2, 0.35, 0.6, 1)
-text = "TRIAGE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "triage"
+width = 3.96
+words = Rect2(0, 0, 3.96, 1.92)
 
 [node name="Curtain" type="MeshInstance3D" parent="Emergency" unique_id=643250143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.6000001, -36)
@@ -9488,13 +9487,12 @@ transform = Transform3D(0.81673986, 0.5770061, 0, -0.5770061, 0.81673986, 0, 0, 
 material_override = SubResource("StandardMaterial3D_cwuat")
 mesh = SubResource("CylinderMesh_6o20t")
 
-[node name="@Label3D@711" type="Label3D" parent="Wards" unique_id=1952268189]
+[node name="@Label3D@711" type="Node3D" parent="Wards" unique_id=1952268189]
 transform = Transform3D(0.9999999, 0, 0.000503636, 0, 1, 0, -0.000503636, 0, 0.9999999, -31.116335, 3.2040267, -157.39793)
-pixel_size = 0.02
-modulate = Color(1, 0.5, 0.1, 1)
-text = "UNSAFE - DO NOT ENTER"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "unsafe_do_not_enter"
+width = 6.82
+words = Rect2(0, 0, 6.82, 0.96)
 
 [node name="Operating" type="Node3D" parent="." unique_id=643692281]
 
@@ -9585,48 +9583,52 @@ transform = Transform3D(0.6592037, -2.2421483e-08, 0.7519644, 0, 1, 2.9817215e-0
 material_override = SubResource("StandardMaterial3D_i0fgm")
 mesh = SubResource("BoxMesh_nxl3v")
 
-[node name="@Label3D@719" type="Label3D" parent="Operating" unique_id=1233556729]
+[node name="@Label3D@719" type="Node3D" parent="Operating" unique_id=1233556729]
 transform = Transform3D(-0.6592037, -2.2421483e-08, -0.7519644, 0, 1, -2.9817215e-08, 0.7519644, -1.965562e-08, -0.6592037, 27.008734, 7, -162.44025)
-pixel_size = 0.02
-text = "EXIT"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "exit"
+width = 1.9466
+depth = -0.02
+words = Rect2(0, 0, 1.26, 0.96)
 
 [node name="@MeshInstance3D@720" type="MeshInstance3D" parent="Operating" unique_id=625305760]
 transform = Transform3D(0.63478565, -2.3031955e-08, 0.7726883, 0, 1.0000001, 2.9807563e-08, -0.7726883, -1.8921414e-08, 0.63478565, 61.25256, 7, -163.63216)
 material_override = SubResource("StandardMaterial3D_rwrc0")
 mesh = SubResource("BoxMesh_pktjj")
 
-[node name="@Label3D@721" type="Label3D" parent="Operating" unique_id=680445323]
+[node name="@Label3D@721" type="Node3D" parent="Operating" unique_id=680445323]
 transform = Transform3D(-0.63478565, -2.3031955e-08, -0.7726883, 0, 1.0000001, -2.9807563e-08, 0.7726883, -1.8921414e-08, -0.63478565, 61.136658, 7, -163.72737)
-pixel_size = 0.02
-text = "EXIT"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "exit"
+width = 1.9466
+depth = -0.02
+words = Rect2(0, 0, 1.26, 0.96)
 
 [node name="@MeshInstance3D@722" type="MeshInstance3D" parent="Operating" unique_id=2055677341]
 transform = Transform3D(-0.99904734, -0.0010511202, 0.04362689, 0, 0.9997099, 0.024086414, -0.043639548, 0.024063468, -0.99875754, 83.80862, 7.092254, -179.88753)
 material_override = SubResource("StandardMaterial3D_kw2mo")
 mesh = SubResource("BoxMesh_hnr6s")
 
-[node name="@Label3D@723" type="Label3D" parent="Operating" unique_id=1601004031]
+[node name="@Label3D@723" type="Node3D" parent="Operating" unique_id=1601004031]
 transform = Transform3D(0.99904734, -0.0010511202, -0.04362689, 0, 0.9997099, -0.024086414, 0.043639548, 0.024063468, 0.99875754, 83.80207, 7.088641, -179.73772)
-pixel_size = 0.02
-text = "EXIT"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "exit"
+width = 1.9466
+depth = -0.02
+words = Rect2(0, 0, 1.26, 0.96)
 
 [node name="@MeshInstance3D@724" type="MeshInstance3D" parent="Operating" unique_id=1526878541]
 transform = Transform3D(-0.9998302, -0.0023262787, -0.018281111, 0, 0.9920007, -0.12623249, 0.018428527, -0.12621105, -0.99183226, 82.892296, 6.39149, -203.9122)
 material_override = SubResource("StandardMaterial3D_2dofc")
 mesh = SubResource("BoxMesh_5h2jw")
 
-[node name="@Label3D@725" type="Label3D" parent="Operating" unique_id=2102471383]
+[node name="@Label3D@725" type="Node3D" parent="Operating" unique_id=2102471383]
 transform = Transform3D(0.9998302, -0.0023262787, 0.018281111, 0, 0.9920007, 0.12623249, -0.018428527, -0.12621105, 0.99183226, 82.895035, 6.4104247, -203.76343)
-pixel_size = 0.02
-text = "EXIT"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "exit"
+width = 1.9466
+depth = -0.02
+words = Rect2(0, 0, 1.26, 0.96)
 
 [node name="Puddle" type="MeshInstance3D" parent="Operating" unique_id=1274439583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.86889, 0.46000004, -164.95937)

@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="21_q2d1n"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="22_y5mao"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/meriden_city_hall_dressing.scn" id="23_j7a5l"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_t4lw4"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -6317,13 +6318,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, -16)
 material_override = SubResource("ShaderMaterial_pk8xy")
 mesh = SubResource("PrismMesh_bj7es")
 
-[node name="@Label3D@25" type="Label3D" parent="CityHall" unique_id=1107822794]
+[node name="@Label3D@25" type="Node3D" parent="CityHall" unique_id=1107822794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -14.8)
-pixel_size = 0.02
-modulate = Color(0.25, 0.22, 0.2, 1)
-text = "CITY HALL"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "city_hall"
+width = 16
+center = Vector2(0, -3)
+depth = 0.08
+words = Rect2(0, 0, 11.36, 3.84)
 
 [node name="LobbyL" type="Node3D" parent="CityHall" unique_id=383794144]
 
@@ -7418,13 +7420,12 @@ light_color = Color(0.7, 0.85, 1, 1)
 light_energy = 2.0
 omni_range = 16.0
 
-[node name="@Label3D@118" type="Label3D" parent="Tower" unique_id=689337514]
+[node name="@Label3D@118" type="Node3D" parent="Tower" unique_id=689337514]
 transform = Transform3D(-0.8272752, 0.08641778, 0.5551105, 0, 0.98809826, -0.1538239, -0.56179684, -0.1272547, -0.81742924, 31.347612, 14.02905, -84.259285)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.2, 1)
-text = "← CATWALK"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "left_catwalk"
+width = 4.34
+words = Rect2(0, 0, 4.34, 1.28)
 
 [node name="TowerEcho" type="Area3D" parent="Tower" unique_id=1504446553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 15, -75)
@@ -8290,13 +8291,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236, 24.5, -45)
 material_override = SubResource("StandardMaterial3D_he0qj")
 mesh = SubResource("BoxMesh_vg87j")
 
-[node name="@Label3D@189" type="Label3D" parent="Library" unique_id=915339512]
+[node name="@Label3D@189" type="Node3D" parent="Library" unique_id=915339512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236, 20, 5.2)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "PUBLIC LIBRARY"
-font_size = 140
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "public_library"
+width = 15.7
+words = Rect2(0, 0, 15.7, 3.36)
 
 [node name="Shelf0" type="StaticBody3D" parent="Library" unique_id=1375027727]
 transform = Transform3D(0.5052077, 0, -0.86299783, 0, 1.0000001, 0, 0.86299783, 0, 0.5052077, 212.93535, 12.479395, -51.009624)
@@ -10463,13 +10463,12 @@ light_color = Color(1, 0.8, 0.55, 1)
 light_energy = 1.4
 omni_range = 10.0
 
-[node name="@Label3D@379" type="Label3D" parent="AlleyAndShop" unique_id=1182765780]
+[node name="@Label3D@379" type="Node3D" parent="AlleyAndShop" unique_id=1182765780]
 transform = Transform3D(-0.8985703, 0, 0.43882972, 0, 1.0000001, 0, -0.43882972, 0, -0.8985703, 187.33826, 7, 73.1266)
-pixel_size = 0.02
-modulate = Color(1, 0.6, 0.75, 1)
-text = "DONUTS · COFFEE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "donuts_coffee"
+width = 10.88
+words = Rect2(0, 0, 10.88, 2.16)
 
 [node name="ShopHush" type="Area3D" parent="AlleyAndShop" unique_id=479716111]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.93231, 3, 82.989655)

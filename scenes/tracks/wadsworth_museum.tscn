@@ -56,6 +56,7 @@
 [ext_resource type="Texture2D" uid="uid://bcrcwtwufensd" path="res://assets/textures/paintings/spare_1.jpg" id="pt_spare_1"]
 [ext_resource type="Texture2D" uid="uid://bbcdju7tef6bb" path="res://assets/textures/paintings/spare_4.jpg" id="pt_spare_4"]
 [ext_resource type="Texture2D" uid="uid://bb1k6i1iv4d1t" path="res://assets/textures/paintings/spare_5.jpg" id="pt_spare_5"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="StandardMaterial3D" id="pm_grand_hall_1"]
 albedo_texture = ExtResource("pt_grand_hall_1")
@@ -4792,13 +4793,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7.5, 21)
 material_override = SubResource("StandardMaterial3D_baes4")
 mesh = SubResource("BoxMesh_ub7kj")
 
-[node name="@Label3D@17" type="Label3D" parent="Facade" unique_id=1583515367]
+[node name="@Label3D@17" type="Node3D" parent="Facade" unique_id=1583515367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 17.5, 21.2)
-pixel_size = 0.02
-modulate = Color(0.25, 0.22, 0.2, 1)
-text = "GUMSWORTH MUSEUM OF ART"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gumsworth_museum_of_art"
+width = 40.62
+words = Rect2(0, 0, 40.62, 4.8)
 
 [node name="Banner" type="MeshInstance3D" parent="Facade" unique_id=1071458791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 10, 21.3)
@@ -7091,13 +7091,12 @@ transform = Transform3D(0.25043294, 0, -0.968134, 0, 1, 0, 0.968134, 0, 0.250432
 material_override = SubResource("StandardMaterial3D_y6n7h")
 mesh = SubResource("BoxMesh_kwjbw")
 
-[node name="@Label3D@209" type="Label3D" parent="ModernWing" unique_id=981687618]
+[node name="@Label3D@209" type="Node3D" parent="ModernWing" unique_id=981687618]
 transform = Transform3D(0.41722468, 0, -0.9088034, 0, 1, 0, 0.9088034, 0, 0.41722468, -70.82859, 8.1, -129.76569)
-pixel_size = 0.02
-modulate = Color(0.2, 0.2, 0.25, 1)
-text = "MIRROR ROOM"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mirror_room"
+width = 4.76
+words = Rect2(0, 0, 4.76, 1.2)
 
 [node name="ModernEchoEcho" type="Area3D" parent="ModernWing" unique_id=1103430233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.7, 5, -135)

@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="43_aikos"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="44_ntakm"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="45_2ms6o"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ybekw"]
 shader = ExtResource("1_b2fsj")
@@ -13824,13 +13825,14 @@ transform = Transform3D(-0.07533444, 0, -0.99715835, 0, 1, 0, 0.99715835, 0, -0.
 material_override = SubResource("StandardMaterial3D_24omh")
 mesh = SubResource("BoxMesh_sqoag")
 
-[node name="@Label3D@100" type="Label3D" parent="Lot" unique_id=1210266877]
+[node name="@Label3D@100" type="Node3D" parent="Lot" unique_id=1210266877]
 transform = Transform3D(-0.07533444, 0, -0.99715835, 0, 1, 0, 0.99715835, 0, -0.07533444, 44.790817, 8, 27.984386)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.2, 1)
-text = "JESTER'S COURTYARD"
-font_size = 100
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jesters_courtyard"
+width = 3.4712
+depth = -0.02
+words = Rect2(0, 0, 15.06, 2.4)
+two_sided = false
 
 [node name="BannerPole" type="MeshInstance3D" parent="Lot" unique_id=592645149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.044933, 4.5, 14.039236)
@@ -13889,13 +13891,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59, 3.2, -13.9)
 material_override = SubResource("StandardMaterial3D_s5xqk")
 mesh = SubResource("BoxMesh_4bl44")
 
-[node name="@Label3D@103" type="Label3D" parent="Restaurant" unique_id=164103237]
+[node name="@Label3D@103" type="Node3D" parent="Restaurant" unique_id=164103237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 7.5, -13.4)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.6, 1)
-text = "BURGERS · FRIES · SHAKES"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "burgers_fries_shakes"
+width = 20.06
+words = Rect2(0, 0, 20.06, 2.64)
 
 [node name="DriveThruWindow" type="MeshInstance3D" parent="Restaurant" unique_id=1500448242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.1, 2.5, -38)
@@ -13982,21 +13983,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 22, 22)
 material_override = SubResource("StandardMaterial3D_dwomm")
 mesh = SubResource("BoxMesh_hrt1y")
 
-[node name="@Label3D@107" type="Label3D" parent="Restaurant" unique_id=598918003]
+[node name="@Label3D@107" type="Node3D" parent="Restaurant" unique_id=598918003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 22.6, 22.8)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "JESTER'S"
-font_size = 220
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jesters"
+width = 12.9052
+center = Vector2(0, -0.6)
+depth = 0.03
+words = Rect2(0, 0, 14.2, 5.28)
 
-[node name="@Label3D@108" type="Label3D" parent="Restaurant" unique_id=461912358]
+[node name="@Label3D@108" type="Node3D" parent="Restaurant" unique_id=461912358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 20.6, 22.8)
-pixel_size = 0.02
-modulate = Color(1, 1, 0.9, 1)
-text = "BURGERS"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "burgers"
+width = 7.04
+center = Vector2(3.48, -3.1764)
+depth = 0.03
+words = Rect2(0, 0, 7.04, 2.64)
 
 [node name="HatPoint0" type="MeshInstance3D" parent="Restaurant" unique_id=441520154]
 transform = Transform3D(0.7648422, -0.64421767, 0, 0.64421767, 0.7648422, 0, 0, 0, 1, -57.267647, 28.519184, 22)
@@ -14130,21 +14133,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, 8.25, -14)
 material_override = SubResource("StandardMaterial3D_ftvr7")
 mesh = SubResource("BoxMesh_hoq55")
 
-[node name="@Label3D@118" type="Label3D" parent="ArcadeShell" unique_id=1452237564]
+[node name="@Label3D@118" type="Node3D" parent="ArcadeShell" unique_id=1452237564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 8.4, -13.2)
-pixel_size = 0.02
-modulate = Color(0.85, 0.55, 0.75, 1)
-text = "JESTER'S COURTYARD"
-font_size = 170
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jesters_courtyard"
+width = 25.6
+words = Rect2(0, 0, 25.6, 4.08)
 
-[node name="@Label3D@119" type="Label3D" parent="ArcadeShell" unique_id=110963400]
+[node name="@Label3D@119" type="Node3D" parent="ArcadeShell" unique_id=110963400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 6.2, -13.2)
-pixel_size = 0.02
-modulate = Color(0.75, 0.7, 0.6, 1)
-text = "FAMILY FUN CENTER · EST. 2001"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "family_fun_center_est_2001"
+width = 15.22
+center = Vector2(0, -8.3071)
+words = Rect2(0, 0, 15.22, 1.68)
 
 [node name="Flicker3" type="Node3D" parent="ArcadeShell" unique_id=877634704]
 script = ExtResource("7_he5rc")
@@ -14529,21 +14531,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.997086, 2.9, -91.4)
 material_override = SubResource("StandardMaterial3D_y7fkd")
 mesh = SubResource("SphereMesh_vewhl")
 
-[node name="@Label3D@136" type="Label3D" parent="ArcadeShell" unique_id=849848676]
+[node name="@Label3D@136" type="Node3D" parent="ArcadeShell" unique_id=849848676]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 5.5, -60)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.3, 1)
-text = "PRIZES"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "prizes"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.92)
+two_sided = false
 
-[node name="@Label3D@137" type="Label3D" parent="ArcadeShell" unique_id=494626845]
+[node name="@Label3D@137" type="Node3D" parent="ArcadeShell" unique_id=494626845]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36, 5.5, -60)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.3, 1)
-text = "PRIZES"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "prizes"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.92)
+two_sided = false
 
 [node name="Neon0" type="OmniLight3D" parent="ArcadeShell" unique_id=1190521981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.2603, 7, -21.89809)
@@ -19841,13 +19843,12 @@ seed_val = 3
 material_override = SubResource("StandardMaterial3D_seg5x")
 mesh = SubResource("BoxMesh_uhywk")
 
-[node name="@Label3D@334" type="Label3D" parent="ArcadeLandmarks" unique_id=374054375]
+[node name="@Label3D@334" type="Node3D" parent="ArcadeLandmarks" unique_id=374054375]
 transform = Transform3D(-0.08366433, 0, -0.996494, 0, 1, 0, 0.996494, 0, -0.08366433, 114.05865, 5.2, -66.8024)
-pixel_size = 0.02
-modulate = Color(1, 0.3, 0.8, 1)
-text = "DANCE!"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "dance"
+width = 3.6
+words = Rect2(0, 0, 3.6, 1.68)
 
 [node name="JesterStatue" type="Node3D" parent="ArcadeLandmarks" unique_id=414606282]
 transform = Transform3D(0.57544035, 0, -0.8178438, 0, 1.0000001, 0, 0.8178438, 0, 0.57544035, 59.450867, 0, -91.9603)
@@ -19995,13 +19996,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.5, -80)
 material_override = SubResource("StandardMaterial3D_yei05")
 mesh = SubResource("BoxMesh_33lx1")
 
-[node name="@Label3D@337" type="Label3D" parent="ArcadeLandmarks" unique_id=1993770878]
+[node name="@Label3D@337" type="Node3D" parent="ArcadeLandmarks" unique_id=1993770878]
 transform = Transform3D(0.19866933, 0, 0.9800666, 0, 1, 0, -0.9800666, 0, 0.19866933, -30, 6.5, -89)
-pixel_size = 0.02
-modulate = Color(0.85, 0.65, 0.75, 1)
-text = "HAPPY BIRTHDAY!"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "happy_birthday"
+width = 8.6
+words = Rect2(0, 0, 8.6, 1.68)
 
 [node name="PartyTable0" type="StaticBody3D" parent="ArcadeLandmarks" unique_id=212373943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0.55, -88)
@@ -20095,13 +20095,12 @@ script = ExtResource("7_he5rc")
 flicker = 0.2
 seed_val = 61
 
-[node name="@Label3D@342" type="Label3D" parent="ArcadeLandmarks/Flicker61" unique_id=608678049]
+[node name="@Label3D@342" type="Node3D" parent="ArcadeLandmarks/Flicker61" unique_id=608678049]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 129.3, 6, -80)
-pixel_size = 0.02
-modulate = Color(0.2, 0.9, 1, 1)
-text = "★ HIGH SCORE ★"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "star_high_score_star"
+width = 10.06
+words = Rect2(0, 0, 10.06, 1.98)
 
 [node name="Flicker62" type="Node3D" parent="ArcadeLandmarks" unique_id=434999716]
 script = ExtResource("7_he5rc")
@@ -20120,25 +20119,23 @@ script = ExtResource("7_he5rc")
 flicker = 0.2
 seed_val = 63
 
-[node name="@Label3D@344" type="Label3D" parent="ArcadeLandmarks/Flicker63" unique_id=272747155]
+[node name="@Label3D@344" type="Node3D" parent="ArcadeLandmarks/Flicker63" unique_id=272747155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 6, -111.3)
-pixel_size = 0.02
-modulate = Color(1, 0.3, 0.8, 1)
-text = "GAME OVER?"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "game_over"
+width = 6.94
+words = Rect2(0, 0, 6.94, 1.92)
 
 [node name="Flicker64" type="Node3D" parent="ArcadeLandmarks" unique_id=1390754518]
 script = ExtResource("7_he5rc")
 seed_val = 64
 
-[node name="@Label3D@345" type="Label3D" parent="ArcadeLandmarks/Flicker64" unique_id=1697185451]
+[node name="@Label3D@345" type="Node3D" parent="ArcadeLandmarks/Flicker64" unique_id=1697185451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 6, -111.3)
-pixel_size = 0.02
-modulate = Color(0.2, 0.9, 1, 1)
-text = "PLAY!"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "play"
+width = 3.24
+words = Rect2(0, 0, 3.24, 1.92)
 
 [node name="BallPit" type="Node3D" parent="." unique_id=340807660]
 
@@ -22476,29 +22473,26 @@ light_color = Color(0.85, 0.95, 1, 1)
 light_energy = 2.2
 omni_range = 30.0
 
-[node name="@Label3D@473" type="Label3D" parent="BallPit" unique_id=1322224218]
+[node name="@Label3D@473" type="Node3D" parent="BallPit" unique_id=1322224218]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.7, 7, -140)
-pixel_size = 0.02
-modulate = Color(0.95, 0.3, 0.3, 1)
-text = "★ BALL PIT ★"
-font_size = 130
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "star_ball_pit_star"
+width = 13.68
+words = Rect2(0, 0, 13.68, 3.22)
 
-[node name="@Label3D@474" type="Label3D" parent="BallPit" unique_id=1419348328]
+[node name="@Label3D@474" type="Node3D" parent="BallPit" unique_id=1419348328]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.7, 7, -175)
-pixel_size = 0.02
-modulate = Color(0.25, 0.55, 0.95, 1)
-text = "NO SHOES!"
-font_size = 130
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "no_shoes"
+width = 9.6
+words = Rect2(0, 0, 9.6, 3.12)
 
-[node name="@Label3D@475" type="Label3D" parent="BallPit" unique_id=1110292701]
+[node name="@Label3D@475" type="Node3D" parent="BallPit" unique_id=1110292701]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 107.3, 7, -150)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.2, 1)
-text = "FUN ZONE"
-font_size = 130
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fun_zone"
+width = 8.86
+words = Rect2(0, 0, 8.86, 3.12)
 
 [node name="Slide0" type="MeshInstance3D" parent="BallPit" unique_id=398894635]
 transform = Transform3D(0.9553365, 0.29552022, 0, -0.13404681, 0.4333369, -0.8912074, -0.2633698, 0.85140294, 0.4535961, 98, 9, -180)
@@ -22576,21 +22570,19 @@ transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 1.5,
 material_override = SubResource("StandardMaterial3D_nnmyh")
 mesh = SubResource("CylinderMesh_immqd")
 
-[node name="@Label3D@482" type="Label3D" parent="BackLot" unique_id=1127516293]
+[node name="@Label3D@482" type="Node3D" parent="BackLot" unique_id=1127516293]
 transform = Transform3D(-0.9989384, -3.351748e-13, 0.04606608, 0, 1, 7.2759567e-12, -0.04606608, 7.2682325e-12, -0.9989384, 5.127294, 2.999113, -242.89404)
-pixel_size = 0.02
-modulate = Color(0.75, 0.15, 0.12, 1)
-text = "JESTER'S · FRESH DAILY"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jesters_fresh_daily"
+width = 9.88
+words = Rect2(0, 0, 9.88, 1.44)
 
-[node name="@Label3D@483" type="Label3D" parent="BackLot" unique_id=2096046895]
+[node name="@Label3D@483" type="Node3D" parent="BackLot" unique_id=2096046895]
 transform = Transform3D(0.9989384, -3.351748e-13, -0.04606608, 0, 1, -7.2759567e-12, 0.04606608, 7.2682325e-12, 0.9989384, 4.9522433, 2.999113, -239.09808)
-pixel_size = 0.02
-modulate = Color(0.75, 0.15, 0.12, 1)
-text = "JESTER'S · FRESH DAILY"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jesters_fresh_daily"
+width = 9.88
+words = Rect2(0, 0, 9.88, 1.44)
 
 [node name="TrailerPost0" type="Node3D" parent="BackLot" unique_id=590829492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.032385, 0, -240.69853)
@@ -23047,13 +23039,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.9, 4, -280)
 material_override = SubResource("StandardMaterial3D_77yy7")
 mesh = SubResource("BoxMesh_y0d5b")
 
-[node name="@Label3D@531" type="Label3D" parent="PinballMachine" unique_id=114760915]
+[node name="@Label3D@531" type="Node3D" parent="PinballMachine" unique_id=114760915]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -67.6, 6, -280)
-pixel_size = 0.02
-modulate = Color(1, 0.4, 0.3, 1)
-text = "INSERT COIN"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "insert_coin"
+width = 5.24
+words = Rect2(0, 0, 5.24, 1.44)
 
 [node name="Leg" type="StaticBody3D" parent="PinballMachine" unique_id=1625253447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 0.66, -166)
@@ -23135,21 +23126,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -259.5, 48.04, -232)
 material_override = SubResource("StandardMaterial3D_8belm")
 mesh = SubResource("BoxMesh_5juft")
 
-[node name="@Label3D@543" type="Label3D" parent="PinballMachine" unique_id=1919777915]
+[node name="@Label3D@543" type="Node3D" parent="PinballMachine" unique_id=1919777915]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -259.1, 58.04, -232)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.2, 1)
-text = "JESTER'S"
-font_size = 650
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jesters"
+width = 41.96
+words = Rect2(0, 0, 41.96, 15.6)
 
-[node name="@Label3D@544" type="Label3D" parent="PinballMachine" unique_id=202976203]
+[node name="@Label3D@544" type="Node3D" parent="PinballMachine" unique_id=202976203]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -259.1, 48.04, -232)
-pixel_size = 0.02
-modulate = Color(1, 0.35, 0.75, 1)
-text = "WILD COURT"
-font_size = 350
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "wild_court"
+width = 30.04
+center = Vector2(0, -10.3183)
+words = Rect2(0, 0, 30.04, 8.4)
 
 [node name="HatPoint0" type="MeshInstance3D" parent="PinballMachine" unique_id=1633163316]
 transform = Transform3D(0.7648422, -0.64421767, 0, 0.64421767, 0.7648422, 0, 0, 0, 1, -270.123, 78.71124, -232)
@@ -24097,13 +24087,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -164, 22.52, -232)
 script = ExtResource("9_6dvpu")
 size = Vector3(188, 24, 140)
 
-[node name="@Label3D@571" type="Label3D" parent="PinballMachine" unique_id=186255863]
+[node name="@Label3D@571" type="Node3D" parent="PinballMachine" unique_id=186255863]
 transform = Transform3D(-0.1511698, 0.10895735, 0.98248464, 0, 0.9939068, -0.11022407, -0.9885078, -0.016662551, -0.15024869, -30.468557, 5.9726644, -239.32071)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "▲ TABLE ▲"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "up_table_up"
+width = 6.6
+words = Rect2(0, 0, 6.6, 1.98)
 
 [node name="TableHazards" type="Node3D" parent="." unique_id=1309930923]
 
@@ -24205,13 +24194,12 @@ mesh = SubResource("ArrayMesh_4840p")
 [node name="SurfaceCol" type="CollisionShape3D" parent="TableHazards/Loop1" unique_id=1625917820]
 shape = SubResource("ConcavePolygonShape3D_gpk13")
 
-[node name="@Label3D@580" type="Label3D" parent="TableHazards" unique_id=1411682128]
+[node name="@Label3D@580" type="Node3D" parent="TableHazards" unique_id=1411682128]
 transform = Transform3D(-0.23605742, 0.0753144, -0.9688161, 0, 0.996992, 0.077504754, 0.9717391, 0.018295571, -0.23534736, -122.0039, 16.160313, -182.82303)
-pixel_size = 0.02
-modulate = Color(1, 0.4, 0.8, 1)
-text = "LOOP!"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "loop"
+width = 2.9
+words = Rect2(0, 0, 2.9, 1.68)
 
 [node name="Loop2" type="StaticBody3D" parent="TableHazards" unique_id=1980939724 groups=["magnetic"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -58, 0.4, -148)
@@ -24228,13 +24216,12 @@ mesh = SubResource("ArrayMesh_g8wg3")
 [node name="SurfaceCol" type="CollisionShape3D" parent="TableHazards/Loop2" unique_id=1924456592]
 shape = SubResource("ConcavePolygonShape3D_ld17l")
 
-[node name="@Label3D@581" type="Label3D" parent="TableHazards" unique_id=2114913437]
+[node name="@Label3D@581" type="Node3D" parent="TableHazards" unique_id=2114913437]
 transform = Transform3D(-0.9176507, 0.1140779, -0.3806619, 0, 0.95790994, 0.28706932, 0.397388, 0.26342937, -0.87902665, -59.343178, 6.7444887, -163.75154)
-pixel_size = 0.02
-modulate = Color(1, 0.4, 0.8, 1)
-text = "LOOP!"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "loop"
+width = 2.9
+words = Rect2(0, 0, 2.9, 1.68)
 
 [node name="Loop3" type="StaticBody3D" parent="TableHazards" unique_id=102962562 groups=["magnetic"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0.4, -130)
@@ -24251,13 +24238,12 @@ mesh = SubResource("ArrayMesh_fmyor")
 [node name="SurfaceCol" type="CollisionShape3D" parent="TableHazards/Loop3" unique_id=1730141772]
 shape = SubResource("ConcavePolygonShape3D_hlfl0")
 
-[node name="@Label3D@582" type="Label3D" parent="TableHazards" unique_id=566817660]
+[node name="@Label3D@582" type="Node3D" parent="TableHazards" unique_id=566817660]
 transform = Transform3D(0, 2.9802266e-08, -1, 0, 1, 2.9802266e-08, 1, 0, 0, -26.051817, 5.4, -130)
-pixel_size = 0.02
-modulate = Color(1, 0.4, 0.8, 1)
-text = "LOOP!"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "loop"
+width = 2.9
+words = Rect2(0, 0, 2.9, 1.68)
 
 [node name="BoardInsert0" type="Node3D" parent="TableHazards" unique_id=701474549]
 transform = Transform3D(-0.3568489, 0, -0.93416214, 0, 1, 0, 0.93416214, 0, -0.3568489, -60.960255, 0.43000004, -133.83266)
@@ -24621,13 +24607,12 @@ shape = SubResource("BoxShape3D_mwutf")
 material_override = SubResource("StandardMaterial3D_d2hma")
 mesh = SubResource("BoxMesh_ol74g")
 
-[node name="@Label3D@604" type="Label3D" parent="Stage" unique_id=707918703]
+[node name="@Label3D@604" type="Node3D" parent="Stage" unique_id=707918703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 14.6, -153.1)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "SHOWTIME!"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "showtime"
+width = 11.88
+words = Rect2(0, 0, 11.88, 3.6)
 
 [node name="BearDrummer" type="Node3D" parent="Stage" unique_id=1549326995]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -37, 2, -163)
@@ -25176,13 +25161,12 @@ shape = SubResource("BoxShape3D_ysov5")
 material_override = SubResource("StandardMaterial3D_sq61i")
 mesh = SubResource("BoxMesh_2glvr")
 
-[node name="@Label3D@615" type="Label3D" parent="Strip" unique_id=903674138]
+[node name="@Label3D@615" type="Node3D" parent="Strip" unique_id=903674138]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 157.8, 8.302895, 20)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "TIRE & LUBE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tire_and_lube"
+width = 7.78
+words = Rect2(0, 0, 7.78, 2.16)
 
 [node name="Shop1" type="StaticBody3D" parent="Strip" unique_id=2037923110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 4.626219, 30)
@@ -25194,13 +25178,12 @@ shape = SubResource("BoxShape3D_amt6s")
 material_override = SubResource("StandardMaterial3D_wjgwn")
 mesh = SubResource("BoxMesh_3y3b5")
 
-[node name="@Label3D@617" type="Label3D" parent="Strip" unique_id=1086304323]
+[node name="@Label3D@617" type="Node3D" parent="Strip" unique_id=1086304323]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -147.8, 7.7524376, 30)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "DISCOUNT LIQUORS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "discount_liquors"
+width = 11.9
+words = Rect2(0, 0, 11.9, 2.16)
 
 [node name="Shop2" type="StaticBody3D" parent="Strip" unique_id=2019506462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 3.7391295, -40)
@@ -25212,13 +25195,12 @@ shape = SubResource("BoxShape3D_wt2u6")
 material_override = SubResource("StandardMaterial3D_aqb5f")
 mesh = SubResource("BoxMesh_w7oha")
 
-[node name="@Label3D@619" type="Label3D" parent="Strip" unique_id=1092075515]
+[node name="@Label3D@619" type="Node3D" parent="Strip" unique_id=1092075515]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -147.8, 5.978259, -40)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "NAIL SALON"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "nail_salon"
+width = 7.34
+words = Rect2(0, 0, 7.34, 2.16)
 
 [node name="Shop3" type="StaticBody3D" parent="Strip" unique_id=2001068082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 175, 5.2147346, -60)
@@ -25230,13 +25212,12 @@ shape = SubResource("BoxShape3D_srd2m")
 material_override = SubResource("StandardMaterial3D_2yvfk")
 mesh = SubResource("BoxMesh_2c1l1")
 
-[node name="@Label3D@621" type="Label3D" parent="Strip" unique_id=971184496]
+[node name="@Label3D@621" type="Node3D" parent="Strip" unique_id=971184496]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 162.8, 8.929469, -60)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "VIDEO RENTAL"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "video_rental"
+width = 8.9
+words = Rect2(0, 0, 8.9, 2.16)
 
 [node name="Shop4" type="StaticBody3D" parent="Strip" unique_id=1531618422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 5.3328815, -110)

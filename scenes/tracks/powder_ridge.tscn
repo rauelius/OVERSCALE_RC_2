@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="30_hxrf2"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/powder_ridge_dressing.scn" id="30_t8iym"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="31_ancnr"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_0tklj"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -3690,13 +3691,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 4.2, 456.9)
 material_override = SubResource("StandardMaterial3D_oe2s3")
 mesh = SubResource("BoxMesh_2vny8")
 
-[node name="@Label3D@13" type="Label3D" parent="Base" unique_id=1677300288]
+[node name="@Label3D@13" type="Node3D" parent="Base" unique_id=1677300288]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 11.2, 456.8)
-pixel_size = 0.02
-modulate = Color(0.95, 0.3, 0.2, 1)
-text = "FLURRY RIDGE"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "flurry_ridge"
+width = 25.58
+words = Rect2(0, 0, 25.58, 6.24)
 
 [node name="Person0" type="Node3D" parent="Base" unique_id=168008276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.92505, 0.2, 441.94653)
@@ -4368,12 +4368,12 @@ shape = SubResource("BoxShape3D_04y3k")
 material_override = SubResource("StandardMaterial3D_pslce")
 mesh = SubResource("BoxMesh_sv4oo")
 
-[node name="@Label3D@59" type="Label3D" parent="Base" unique_id=1652402858]
+[node name="@Label3D@59" type="Node3D" parent="Base" unique_id=1652402858]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, 4.8, 466.9)
-pixel_size = 0.02
-text = "SKI PATROL"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ski_patrol"
+width = 4.74
+words = Rect2(0, 0, 4.74, 1.44)
 
 [node name="Rentals" type="StaticBody3D" parent="Base" unique_id=396405614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130, 2.7, 455)
@@ -4385,13 +4385,12 @@ shape = SubResource("BoxShape3D_fe8e4")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_15wd8")
 
-[node name="@Label3D@61" type="Label3D" parent="Base" unique_id=2010864176]
+[node name="@Label3D@61" type="Node3D" parent="Base" unique_id=2010864176]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 130, 5.8, 450.9)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "RENTALS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "rentals"
+width = 4.36
+words = Rect2(0, 0, 4.36, 1.68)
 
 [node name="LodgeCrowd" type="AudioStreamPlayer3D" parent="Base" unique_id=1223176540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2, 440)
@@ -4412,12 +4411,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.007947, 3.2147248, 365.363
 material_override = SubResource("StandardMaterial3D_8s506")
 mesh = SubResource("BoxMesh_tveid")
 
-[node name="@Label3D@62" type="Label3D" parent="Base" unique_id=1756922453]
+[node name="@Label3D@62" type="Node3D" parent="Base" unique_id=1756922453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.007947, 3.2147248, 365.4636)
-pixel_size = 0.02
-text = "THIS WAY UP"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "this_way_up"
+width = 3.3391
+depth = 0.08
+words = Rect2(0, 0, 5.26, 1.44)
 
 [node name="Barrel" type="Node3D" parent="." unique_id=1019820877]
 
@@ -4450,13 +4450,12 @@ land_speed = 34.0
 size = Vector3(14, 4, 6)
 color = Color(1, 0.6, 0.2, 1)
 
-[node name="@Label3D@65" type="Label3D" parent="Barrel" unique_id=617327047]
+[node name="@Label3D@65" type="Node3D" parent="Barrel" unique_id=617327047]
 transform = Transform3D(0.999635, 0, -0.027017258, 0, 1, 0, 0.027017258, 0, 0.999635, -10.0540285, 16.304037, 335.99774)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.5, 1)
-text = "FLURRY RIDGE  SUMMIT EXPRESS"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "flurry_ridge_summit_express"
+width = 27.12
+words = Rect2(0, 0, 27.12, 2.88)
 
 [node name="BarrelHum" type="AudioStreamPlayer3D" parent="Barrel" unique_id=892717746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.999994, 0.8040363, 333.99847)
@@ -4479,12 +4478,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.998944, 113.200066, -66.00
 material_override = SubResource("StandardMaterial3D_h84y6")
 mesh = SubResource("BoxMesh_k8ufd")
 
-[node name="@Label3D@66" type="Label3D" parent="Summit" unique_id=1978515858]
+[node name="@Label3D@66" type="Node3D" parent="Summit" unique_id=1978515858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.998944, 113.200066, -65.90172)
-pixel_size = 0.02
-text = "SUMMIT"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "summit"
+width = 3.1066
+depth = 0.08
+words = Rect2(0, 0, 3.72, 1.68)
 
 [node name="@MeshInstance3D@67" type="MeshInstance3D" parent="Summit" unique_id=914320742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.616709, 110.45753, -78.31381)
@@ -4496,12 +4496,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.616709, 112.157524, -78.3
 material_override = SubResource("StandardMaterial3D_seand")
 mesh = SubResource("BoxMesh_75vkb")
 
-[node name="@Label3D@69" type="Label3D" parent="Summit" unique_id=1306581194]
+[node name="@Label3D@69" type="Node3D" parent="Summit" unique_id=1306581194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.616709, 112.157524, -78.21381)
-pixel_size = 0.02
-text = "EXPERTS ONLY"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "experts_only"
+width = 2.3625
+depth = 0.08
+words = Rect2(0, 0, 6.18, 1.44)
 
 [node name="Mast" type="MeshInstance3D" parent="Summit" unique_id=865958181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.998945, 125.00007, -56.001717)
@@ -5682,13 +5683,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 material_override = SubResource("StandardMaterial3D_72q8w")
 mesh = SubResource("SphereMesh_125qs")
 
-[node name="@Label3D@185" type="Label3D" parent="HalfPipe" unique_id=645852225]
+[node name="@Label3D@185" type="Node3D" parent="HalfPipe" unique_id=645852225]
 transform = Transform3D(-0.98715204, -0.019040901, 0.15864493, 0, 0.99287426, 0.11916688, -0.1597835, 0.11763583, -0.9801179, -144.00003, 98.9999, 4.000728)
-pixel_size = 0.02
-modulate = Color(0.2, 0.4, 0.9, 1)
-text = "HALF-PIPE"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "half_pipe"
+width = 11.62
+words = Rect2(0, 0, 11.62, 3.84)
 
 [node name="TerrainPark" type="Node3D" parent="." unique_id=241220029]
 
@@ -5811,12 +5811,13 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -130.79184, 67.39096, 177.4
 material_override = SubResource("StandardMaterial3D_6ruff")
 mesh = SubResource("BoxMesh_gi1fj")
 
-[node name="@Label3D@201" type="Label3D" parent="TerrainPark" unique_id=193319267]
+[node name="@Label3D@201" type="Node3D" parent="TerrainPark" unique_id=193319267]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -130.79184, 67.39096, 177.37422)
-pixel_size = 0.02
-text = "TERRAIN PARK"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "terrain_park"
+width = 3.1846
+depth = 0.08
+words = Rect2(0, 0, 6.02, 1.44)
 
 [node name="Trails" type="Node3D" parent="." unique_id=2004207900]
 
@@ -5830,12 +5831,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.343149, 54.80615, 234.748
 material_override = SubResource("StandardMaterial3D_th10a")
 mesh = SubResource("BoxMesh_lwwns")
 
-[node name="@Label3D@202" type="Label3D" parent="Trails" unique_id=596789995]
+[node name="@Label3D@202" type="Node3D" parent="Trails" unique_id=596789995]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.243149, 54.80615, 234.74846)
-pixel_size = 0.02
-text = "BLUE SQUARE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "blue_square"
+width = 2.4946
+depth = 0.0599
+words = Rect2(0, 0, 5.62, 1.44)
 
 [node name="@MeshInstance3D@203" type="MeshInstance3D" parent="Trails" unique_id=2116417102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 128.78726, 42.30493, 186.43648)
@@ -5847,12 +5849,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 128.78726, 44.004932, 186.43
 material_override = SubResource("StandardMaterial3D_dxs1b")
 mesh = SubResource("BoxMesh_0hrj5")
 
-[node name="@Label3D@205" type="Label3D" parent="Trails" unique_id=434531463]
+[node name="@Label3D@205" type="Node3D" parent="Trails" unique_id=434531463]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 128.68726, 44.004932, 186.43648)
-pixel_size = 0.02
-text = "GREEN CIRCLE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "green_circle"
+width = 2.4689
+depth = 0.0599
+words = Rect2(0, 0, 5.94, 1.44)
 
 [node name="@MeshInstance3D@206" type="MeshInstance3D" parent="Trails" unique_id=1929167062]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 219.06665, 28.115828, -57.381622)
@@ -5864,12 +5867,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 219.06665, 29.815828, -57.381
 material_override = SubResource("StandardMaterial3D_gaujm")
 mesh = SubResource("BoxMesh_l1x2p")
 
-[node name="@Label3D@208" type="Label3D" parent="Trails" unique_id=473955657]
+[node name="@Label3D@208" type="Node3D" parent="Trails" unique_id=473955657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 219.06665, 29.815828, -57.281624)
-pixel_size = 0.02
-text = "BLACK DIAMOND"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "black_diamond"
+width = 2.3668
+depth = 0.08
+words = Rect2(0, 0, 6.74, 1.44)
 
 [node name="GunPole" type="MeshInstance3D" parent="Trails" unique_id=29645021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.319756, 52.91825, 220.50351)
@@ -5985,13 +5989,12 @@ shape = SubResource("BoxShape3D_3q8vx")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_bpxgu")
 
-[node name="@Label3D@218" type="Label3D" parent="Village" unique_id=1642480866]
+[node name="@Label3D@218" type="Node3D" parent="Village" unique_id=1642480866]
 transform = Transform3D(0.29846025, 0, 0.95442206, 0, 1, 0, -0.95442206, 0, 0.29846025, 151.27808, 40.58337, 149.33746)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "PATROL"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "patrol"
+width = 2.62
+words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet1" type="StaticBody3D" parent="Village" unique_id=1797783964]
 transform = Transform3D(-0.95442206, 0, 0.29846033, 0, 1, 0, -0.29846033, 0, -0.95442206, 178.89276, 36.8524, 157.97295)
@@ -6003,13 +6006,12 @@ shape = SubResource("BoxShape3D_7qdv2")
 material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_da0jy")
 
-[node name="@Label3D@220" type="Label3D" parent="Village" unique_id=62538347]
+[node name="@Label3D@220" type="Node3D" parent="Village" unique_id=62538347]
 transform = Transform3D(-0.29846025, 0, -0.95442206, 0, 1, 0, 0.95442206, 0, -0.29846025, 173.53186, 37.807423, 156.29652)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "WARMING HUT"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "warming_hut"
+width = 4.84
+words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="Chalet2" type="StaticBody3D" parent="Village" unique_id=554616072]
 transform = Transform3D(-0.9737621, 0, 0.2275684, 0, 1, 0, -0.2275684, 0, -0.9737621, 151.12813, 38.199383, 127.60898)
@@ -6021,13 +6023,12 @@ shape = SubResource("BoxShape3D_ltmph")
 material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_fu0jc")
 
-[node name="@Label3D@222" type="Label3D" parent="Village" unique_id=1641708237]
+[node name="@Label3D@222" type="Node3D" parent="Village" unique_id=1641708237]
 transform = Transform3D(0.22756845, 0, 0.9737621, 0, 1, 0, -0.9737621, 0, 0.22756845, 156.58588, 39.05065, 128.88446)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "SHOP"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shop"
+width = 1.84
+words = Rect2(0, 0, 1.84, 1.2)
 
 [node name="Chalet3" type="StaticBody3D" parent="Village" unique_id=789137765]
 transform = Transform3D(-0.9737621, 0, 0.2275684, 0, 1, 0, -0.2275684, 0, -0.9737621, 184.56084, 35.861717, 135.42221)
@@ -6039,13 +6040,12 @@ shape = SubResource("BoxShape3D_c5lic")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_y3m6b")
 
-[node name="@Label3D@224" type="Label3D" parent="Village" unique_id=2013421747]
+[node name="@Label3D@224" type="Node3D" parent="Village" unique_id=2013421747]
 transform = Transform3D(-0.22756845, 0, -0.9737621, 0, 1, 0, 0.9737621, 0, -0.22756845, 179.13786, 36.73061, 134.15486)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "MAINTENANCE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance"
+width = 4.98
+words = Rect2(0, 0, 4.98, 1.2)
 
 [node name="Chalet4" type="StaticBody3D" parent="Village" unique_id=1678010594]
 transform = Transform3D(-0.9862481, 0, 0.16527162, 0, 1, 0, -0.16527162, 0, -0.9862481, 156.01001, 37.61841, 107.2804)
@@ -6057,13 +6057,12 @@ shape = SubResource("BoxShape3D_t2xxs")
 material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_sci4c")
 
-[node name="@Label3D@226" type="Label3D" parent="Village" unique_id=311109860]
+[node name="@Label3D@226" type="Node3D" parent="Village" unique_id=311109860]
 transform = Transform3D(0.1652717, 0, 0.9862481, 0, 1, 0, -0.9862481, 0, 0.1652717, 160.59659, 38.658543, 108.049)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "COCOA"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cocoa"
+width = 2.3
+words = Rect2(0, 0, 2.3, 1.2)
 
 [node name="Chalet5" type="StaticBody3D" parent="Village" unique_id=115903229]
 transform = Transform3D(-0.9862481, 0, 0.16527162, 0, 1, 0, -0.16527162, 0, -0.9862481, 188.66922, 35.325912, 112.75332)
@@ -6075,13 +6074,12 @@ shape = SubResource("BoxShape3D_76hii")
 material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_a0rov")
 
-[node name="@Label3D@228" type="Label3D" parent="Village" unique_id=1266496472]
+[node name="@Label3D@228" type="Node3D" parent="Village" unique_id=1266496472]
 transform = Transform3D(-0.1652717, 0, -0.9862481, 0, 1, 0, 0.9862481, 0, -0.1652717, 183.27718, 36.40545, 111.84974)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "LIFT OPS"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lift_ops"
+width = 3.06
+words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Chalet6" type="StaticBody3D" parent="Village" unique_id=1460404725]
 transform = Transform3D(-0.9992912, 0, 0.037645414, 0, 1, 0, -0.037645414, 0, -0.9992912, 158.98822, 36.77183, 87.60966)
@@ -6093,13 +6091,12 @@ shape = SubResource("BoxShape3D_xyega")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_gdmjl")
 
-[node name="@Label3D@230" type="Label3D" parent="Village" unique_id=1668614415]
+[node name="@Label3D@230" type="Node3D" parent="Village" unique_id=1668614415]
 transform = Transform3D(0.037645344, 0, 0.9992912, 0, 1, 0, -0.9992912, 0, 0.037645344, 163.74599, 37.845226, 87.788895)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "PATROL"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "patrol"
+width = 2.62
+words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet7" type="StaticBody3D" parent="Village" unique_id=1903149300]
 transform = Transform3D(-0.9992912, 0, 0.037645414, 0, 1, 0, -0.037645414, 0, -0.9992912, 190.40598, 34.001583, 88.793236)
@@ -6111,13 +6108,12 @@ shape = SubResource("BoxShape3D_x5eq1")
 material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_ac82p")
 
-[node name="@Label3D@232" type="Label3D" parent="Village" unique_id=875068236]
+[node name="@Label3D@232" type="Node3D" parent="Village" unique_id=875068236]
 transform = Transform3D(-0.037645344, 0, -0.9992912, 0, 1, 0, 0.9992912, 0, -0.037645344, 185.13057, 34.86276, 88.5945)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "WARMING HUT"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "warming_hut"
+width = 4.84
+words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="Chalet8" type="StaticBody3D" parent="Village" unique_id=1012276629]
 transform = Transform3D(-0.9153229, 0, -0.40272066, 0, 1, 0, 0.40272066, 0, -0.9153229, 158.71858, 36.564445, 72.533875)
@@ -6129,13 +6125,12 @@ shape = SubResource("BoxShape3D_8usfx")
 material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_cb27p")
 
-[node name="@Label3D@234" type="Label3D" parent="Village" unique_id=224488812]
+[node name="@Label3D@234" type="Node3D" parent="Village" unique_id=224488812]
 transform = Transform3D(-0.40272072, 0, 0.91532296, 0, 1.0000001, 0, -0.91532296, 0, -0.40272072, 164.0485, 37.731403, 70.188835)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "SHOP"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shop"
+width = 1.84
+words = Rect2(0, 0, 1.84, 1.2)
 
 [node name="Chalet9" type="StaticBody3D" parent="Village" unique_id=1122328494]
 transform = Transform3D(-0.9153229, 0, -0.40272066, 0, 1, 0, 0.40272066, 0, -0.9153229, 186.04366, 33.426502, 60.511486)
@@ -6147,13 +6142,12 @@ shape = SubResource("BoxShape3D_lxtmc")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_jeyvp")
 
-[node name="@Label3D@236" type="Label3D" parent="Village" unique_id=1751882804]
+[node name="@Label3D@236" type="Node3D" parent="Village" unique_id=1751882804]
 transform = Transform3D(0.40272072, 0, -0.91532296, 0, 1.0000001, 0, 0.91532296, 0, 0.40272072, 181.18918, 34.246296, 62.647346)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "MAINTENANCE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance"
+width = 4.98
+words = Rect2(0, 0, 4.98, 1.2)
 
 [node name="Chalet10" type="StaticBody3D" parent="Village" unique_id=1703936334]
 transform = Transform3D(-0.87097424, 0, -0.49132866, 0, 1, 0, 0.49132866, 0, -0.87097424, 146.97768, 36.142006, 55.807186)
@@ -6165,13 +6159,12 @@ shape = SubResource("BoxShape3D_tgghk")
 material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_oxexu")
 
-[node name="@Label3D@238" type="Label3D" parent="Village" unique_id=1263866006]
+[node name="@Label3D@238" type="Node3D" parent="Village" unique_id=1263866006]
 transform = Transform3D(-0.49132875, 0, 0.87097424, 0, 1, 0, -0.87097424, 0, -0.49132875, 151.848, 37.237125, 53.05976)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "COCOA"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cocoa"
+width = 2.3
+words = Rect2(0, 0, 2.3, 1.2)
 
 [node name="Chalet11" type="StaticBody3D" parent="Village" unique_id=1963519583]
 transform = Transform3D(-0.87097424, 0, -0.49132866, 0, 1, 0, 0.49132866, 0, -0.87097424, 172.43987, 34.088184, 41.443607)
@@ -6183,13 +6176,12 @@ shape = SubResource("BoxShape3D_hus4w")
 material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_20f77")
 
-[node name="@Label3D@240" type="Label3D" parent="Village" unique_id=719640549]
+[node name="@Label3D@240" type="Node3D" parent="Village" unique_id=719640549]
 transform = Transform3D(0.49132875, 0, -0.87097424, 0, 1, 0, 0.87097424, 0, 0.49132875, 167.20187, 34.88975, 44.39843)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "LIFT OPS"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lift_ops"
+width = 3.06
+words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Chalet12" type="StaticBody3D" parent="Village" unique_id=1547714598]
 transform = Transform3D(-0.792243, 0, 0.6102057, 0, 1, 0, -0.6102057, 0, -0.792243, 152.883, 35.07209, 19.74353)
@@ -6201,13 +6193,12 @@ shape = SubResource("BoxShape3D_ixuyu")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_hqhy8")
 
-[node name="@Label3D@242" type="Label3D" parent="Village" unique_id=2093236606]
+[node name="@Label3D@242" type="Node3D" parent="Village" unique_id=2093236606]
 transform = Transform3D(0.61020577, 0, 0.79224294, 0, 1, 0, -0.79224294, 0, 0.61020577, 156.19992, 36.13467, 22.29831)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "PATROL"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "patrol"
+width = 2.62
+words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet13" type="StaticBody3D" parent="Village" unique_id=49170033]
 transform = Transform3D(-0.792243, 0, 0.6102057, 0, 1, 0, -0.6102057, 0, -0.792243, 175.85803, 34.248493, 37.4395)
@@ -6219,13 +6210,12 @@ shape = SubResource("BoxShape3D_33ol4")
 material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_c4odi")
 
-[node name="@Label3D@244" type="Label3D" parent="Village" unique_id=1706143205]
+[node name="@Label3D@244" type="Node3D" parent="Village" unique_id=1706143205]
 transform = Transform3D(-0.61020577, 0, -0.79224294, 0, 1, 0, 0.79224294, 0, -0.61020577, 172.40488, 35.32148, 34.779785)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "WARMING HUT"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "warming_hut"
+width = 4.84
+words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="Chalet14" type="StaticBody3D" parent="Village" unique_id=103093551]
 transform = Transform3D(-0.80607766, 0, 0.59180975, 0, 1, 0, -0.59180975, 0, -0.80607766, 166.60847, 33.898975, 3.001112)
@@ -6237,13 +6227,12 @@ shape = SubResource("BoxShape3D_gfgrs")
 material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_2jyy7")
 
-[node name="@Label3D@246" type="Label3D" parent="Village" unique_id=685771219]
+[node name="@Label3D@246" type="Node3D" parent="Village" unique_id=685771219]
 transform = Transform3D(0.5918097, 0, 0.8060777, 0, 1, 0, -0.8060777, 0, 0.5918097, 170.60051, 34.831844, 5.931999)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "SHOP"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shop"
+width = 1.84
+words = Rect2(0, 0, 1.84, 1.2)
 
 [node name="Chalet15" type="StaticBody3D" parent="Village" unique_id=1244442264]
 transform = Transform3D(-0.80607766, 0, 0.59180975, 0, 1, 0, -0.59180975, 0, -0.80607766, 189.99608, 32.296402, 20.171923)
@@ -6255,13 +6244,12 @@ shape = SubResource("BoxShape3D_xvg8o")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_3x08e")
 
-[node name="@Label3D@248" type="Label3D" parent="Village" unique_id=2130713642]
+[node name="@Label3D@248" type="Node3D" parent="Village" unique_id=2130713642]
 transform = Transform3D(-0.5918097, 0, -0.8060777, 0, 1, 0, 0.8060777, 0, -0.5918097, 185.1143, 33.22923, 16.5878)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "MAINTENANCE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance"
+width = 4.98
+words = Rect2(0, 0, 4.98, 1.2)
 
 [node name="Chalet16" type="StaticBody3D" parent="Village" unique_id=270234454]
 transform = Transform3D(-0.78706646, 0, 0.6168682, 0, 1, 0, -0.6168682, 0, -0.78706646, 180.81174, 31.889063, -14.33165)
@@ -6273,13 +6261,12 @@ shape = SubResource("BoxShape3D_8ilc8")
 material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_mkxua")
 
-[node name="@Label3D@250" type="Label3D" parent="Village" unique_id=842079488]
+[node name="@Label3D@250" type="Node3D" parent="Village" unique_id=842079488]
 transform = Transform3D(0.6168682, 0, 0.7870665, 0, 1, 0, -0.7870665, 0, 0.6168682, 184.84798, 32.85939, -11.168227)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "COCOA"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cocoa"
+width = 2.3
+words = Rect2(0, 0, 2.3, 1.2)
 
 [node name="Chalet17" type="StaticBody3D" parent="Village" unique_id=47319402]
 transform = Transform3D(-0.78706646, 0, 0.6168682, 0, 1, 0, -0.6168682, 0, -0.78706646, 204.12598, 30.513536, 3.94104)
@@ -6291,13 +6278,12 @@ shape = SubResource("BoxShape3D_tmrqi")
 material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_itxmr")
 
-[node name="@Label3D@252" type="Label3D" parent="Village" unique_id=788577765]
+[node name="@Label3D@252" type="Node3D" parent="Village" unique_id=788577765]
 transform = Transform3D(-0.6168682, 0, -0.7870665, 0, 1, 0, 0.7870665, 0, -0.6168682, 200.39594, 31.402262, 1.0175974)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "LIFT OPS"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lift_ops"
+width = 3.06
+words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Chalet18" type="StaticBody3D" parent="Village" unique_id=308100121]
 transform = Transform3D(-0.9439675, 0, 0.3300383, 0, 1, 0, -0.3300383, 0, -0.9439675, 188.45415, 30.642164, -29.508972)
@@ -6309,13 +6295,12 @@ shape = SubResource("BoxShape3D_lcn37")
 material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_qnfdx")
 
-[node name="@Label3D@254" type="Label3D" parent="Village" unique_id=70867990]
+[node name="@Label3D@254" type="Node3D" parent="Village" unique_id=70867990]
 transform = Transform3D(0.33003843, 0, 0.9439675, 0, 1, 0, -0.9439675, 0, 0.33003843, 192.69397, 31.60214, -28.026608)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "PATROL"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "patrol"
+width = 2.62
+words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet19" type="StaticBody3D" parent="Village" unique_id=1839699852]
 transform = Transform3D(-0.9439675, 0, 0.3300383, 0, 1, 0, -0.3300383, 0, -0.9439675, 216.48653, 29.110641, -19.708042)
@@ -6327,13 +6312,12 @@ shape = SubResource("BoxShape3D_sukcl")
 material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_uiuiy")
 
-[node name="@Label3D@256" type="Label3D" parent="Village" unique_id=243888947]
+[node name="@Label3D@256" type="Node3D" parent="Village" unique_id=243888947]
 transform = Transform3D(-0.33003843, 0, -0.9439675, 0, 1, 0, 0.9439675, 0, -0.33003843, 211.5104, 30.065674, -21.44784)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "WARMING HUT"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "warming_hut"
+width = 4.84
+words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="SnowcatCrossing" type="Node3D" parent="Village" unique_id=585982397]
 script = ExtResource("15_fjrcn")

@@ -35,6 +35,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="33_imuk5"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="34_1qcef"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="35_jjiir"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_1ls82"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -7170,21 +7171,20 @@ shape = SubResource("BoxShape3D_f0dfj")
 material_override = SubResource("ShaderMaterial_xrrtn")
 mesh = SubResource("BoxMesh_v34wf")
 
-[node name="@Label3D@33" type="Label3D" parent="Factory" unique_id=1644336873]
+[node name="@Label3D@33" type="Node3D" parent="Factory" unique_id=1644336873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 20.2, 1.3)
-pixel_size = 0.02
-modulate = Color(0.95, 0.9, 0.78, 1)
-text = "THE CONTINENTAL SILVER COMPANY"
-font_size = 300
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_continental_silver_company"
+width = 75.22
+words = Rect2(0, 0, 75.22, 7.2)
 
-[node name="@Label3D@34" type="Label3D" parent="Factory" unique_id=962937535]
+[node name="@Label3D@34" type="Node3D" parent="Factory" unique_id=962937535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 18.9, 1.3)
-pixel_size = 0.02
-modulate = Color(0.9, 0.84, 0.7, 1)
-text = "EST. 1898  -  MERIDEN, CONN."
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "est_1898_meriden_conn"
+width = 17.96
+center = Vector2(0, -33.1817)
+words = Rect2(0, 0, 17.96, 2.16)
 
 [node name="Stack" type="MeshInstance3D" parent="Factory" unique_id=934961634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 35, -150)
@@ -7797,13 +7797,12 @@ transform = Transform3D(0.99680173, 0.07991469, 0, -0.07991469, 0.99680173, 0, 0
 material_override = SubResource("StandardMaterial3D_lu173")
 mesh = SubResource("BoxMesh_7u1vh")
 
-[node name="@Label3D@121" type="Label3D" parent="Yard" unique_id=348465038]
+[node name="@Label3D@121" type="Node3D" parent="Yard" unique_id=348465038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 4.2, 46.2)
-pixel_size = 0.02
-modulate = Color(0.4, 0.15, 0.1, 1)
-text = "SHIPPING & RECEIVING"
-font_size = 46
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shipping_and_receiving"
+width = 7.26
+words = Rect2(0, 0, 7.26, 1.12)
 
 [node name="MainBay" type="Node3D" parent="." unique_id=604627862]
 
@@ -9917,13 +9916,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200.4, 8.5, -72)
 material_override = SubResource("StandardMaterial3D_5rnfy")
 mesh = SubResource("BoxMesh_lthme")
 
-[node name="@Label3D@314" type="Label3D" parent="Dock" unique_id=1039490807]
+[node name="@Label3D@314" type="Node3D" parent="Dock" unique_id=1039490807]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 200.6, 12, -72)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.2, 1)
-text = "DOCK 4"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "dock_4"
+width = 4.06
+words = Rect2(0, 0, 4.06, 1.92)
 
 [node name="Post" type="MeshInstance3D" parent="Dock" unique_id=1179953824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 205.4058, 1.7, -40.010754)
@@ -9935,13 +9933,13 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 205.4058, 3.4, -40.010754)
 material_override = SubResource("StandardMaterial3D_pabp2")
 mesh = SubResource("BoxMesh_d8lxq")
 
-[node name="@Label3D@315" type="Label3D" parent="Dock" unique_id=2144747317]
+[node name="@Label3D@315" type="Node3D" parent="Dock" unique_id=2144747317]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 205.4058, 3.4, -40.090755)
-pixel_size = 0.02
-modulate = Color(0.05, 0.05, 0.05, 1)
-text = "SLOW - RAMP"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "slow_ramp"
+width = 1.7239
+depth = 0.07
+words = Rect2(0, 0, 4.06, 1.06)
 
 [node name="Trees" type="Node3D" parent="." unique_id=2121807843]
 
