@@ -795,6 +795,7 @@ func _launchers() -> void:
 		l.set("flight_time", spec[3])
 		l.set("land_speed", spec[4])
 		l.set("size", Vector3(_width_at(_nd(spec[1])) + 2.0, 4.0, 7.0))
+		l.set("guard", spec[0] == "SummitLauncher")   # (Nov 26: never into the lake)
 		_own(l, g)
 
 

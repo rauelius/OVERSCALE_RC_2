@@ -235,6 +235,9 @@ static func progress_text(id: String) -> String:
 	var c := int(r.get("cup", 0))
 	if str(r.get("stage", "cup")) == "boss" and c < BOSSES.size():
 		return "BOSS: %s" % _name(str(BOSSES[c].id)).to_upper()
+	var g = r.get("gp", {})
+	if g is Dictionary and not g.is_empty() and int(g.get("cup", -1)) == c and int(g.get("race", 0)) in range(1, 5):
+		return "CUP %d · RACE %d" % [c + 1, int(g.race) + 1]
 	return "CUPS %d/5" % c if c > 0 else ""
 
 
@@ -389,6 +392,7 @@ static func _begin_story() -> void:
 static func _start_run(fresh: bool) -> void:
 	var r := run()
 	if fresh:
+		r.erase("gp")
 		r.cup = 0
 		r.stage = "cup"
 		r.done = false
@@ -411,6 +415,13 @@ static func _start_run(fresh: bool) -> void:
 		return
 	if str(r.stage) == "boss":
 		_queue_boss(c)
+	elif not mid_cup().is_empty():
+		# (Nov 26) Back mid-cup: no START vignette, straight to the race.
+		var card := _cup_card(c)
+		var nr := int(mid_cup().race)
+		card["sub"] = ("CUP %d OF 5  ·  RACE %d OF 5" % [c + 1, nr + 1]) if nr < 5 else ("CUP %d OF 5  ·  RESULTS" % (c + 1))
+		queue.append(card)
+		then = "cup"
 	else:
 		queue.append_array(_cup_start(c))
 		queue.append(_cup_card(c))
@@ -530,6 +541,7 @@ static func next(pick := "") -> void:
 		"new":
 			_start_run(true)
 		"cup_again":
+			_clear_mid_cup()
 			# (Nov 24, Rauel Q8) Racing a cup again plays its START vignette
 			# again (skippable), then the difficulty and race 1.
 			var again := _cup_start(int(run().cup))
@@ -571,13 +583,71 @@ static func next(pick := "") -> void:
 static func start_cup() -> void:
 	boss_race = false
 	RaceSetup.mode = "grand_prix"
-	GrandPrix.start(int(run().cup))
 	var tree := Engine.get_main_loop() as SceneTree
+	if _restore_mid_cup():
+		# (Nov 26) Back mid-cup: the cup's LATE vignette before race 5 again
+		# (skippable); the results screen if all five were raced.
+		if GrandPrix.race >= 5:
+			GrandPrix.race = 4
+			tree.change_scene_to_file("res://scenes/grand_prix_results.tscn")
+			return
+		if play_late():
+			return
+	else:
+		GrandPrix.start(int(run().cup))
 	tree.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(GrandPrix.track_id())))
+
+
+# ------------------------------------------------------------ mid-cup saves
+## (Nov 26, Rauel Q35/Q36) Racing Story saves after every race, not only per
+## cup: quit after Cup 2 Race 3 and CONTINUE starts Cup 2 Race 4, with the
+## points, the standings, the same eleven rivals and the nemesis as you left
+## them. Saved as the run's "gp" ({cup, race (the next one, 5 = all raced),
+## points, field, nemesis}); cleared when the cup's over (after_cup) or the
+## story starts again. Story only: the Grand Prix itself starts every cup
+## from race 1.
+static func save_mid_cup() -> void:
+	if not active or boss_race or secret_race or not GrandPrix.active:
+		return
+	run()["gp"] = {"cup": GrandPrix.cup, "race": GrandPrix.race + 1, "points": GrandPrix.points.duplicate(),
+		"field": GrandPrix.field.duplicate(true), "nemesis": GrandPrix.nemesis}
+	write()
+
+
+static func mid_cup() -> Dictionary:
+	var g = run().get("gp", {})
+	if not (g is Dictionary) or g.is_empty() or int(g.get("cup", -1)) != int(run().cup) or str(run().stage) != "cup":
+		return {}
+	return g
+
+
+static func _clear_mid_cup() -> void:
+	if run().has("gp"):
+		run().erase("gp")
+		write()
+
+
+static func _restore_mid_cup() -> bool:
+	var g := mid_cup()
+	if g.is_empty() or int(g.get("race", 0)) < 1:
+		return false
+	GrandPrix.active = true
+	GrandPrix.cup = int(g.cup)
+	GrandPrix.race = clampi(int(g.race), 0, 5)
+	GrandPrix.points = {}
+	for k in (g.points as Dictionary):
+		GrandPrix.points[str(k)] = int(g.points[k])
+	GrandPrix.field = []
+	for f in (g.field as Array):
+		GrandPrix.field.append({"id": str(f.id), "rival": bool(f.rival), "nemesis": bool(f.nemesis), "car": int(f.car), "paint": f.paint})
+	GrandPrix.nemesis = str(g.nemesis)
+	GrandPrix.last_results = []
+	return true
 
 
 ## The cup is over (the results screen): `rank` your final place.
 static func after_cup(rank: int) -> void:
+	_clear_mid_cup()
 	var c := int(run().cup)
 	var boss := str(BOSSES[c].id)
 	queue = []

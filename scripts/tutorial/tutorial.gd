@@ -68,7 +68,22 @@ static func mark_done(m: String) -> void:
 	_save().save(SAVE)
 
 
-## The first visit to a mode's menu offers its tutorial once.
+## (Nov 26, Rauel) Started at least once (the level loaded; finishing isn't
+## needed): until then the mode menu's "Tutorial" shines in rainbow colours.
+## Saves from before this count a finished tutorial as started.
+static func started(m: String) -> bool:
+	return done(m) or bool(_save().get_value("started", m, false))
+
+
+static func mark_started(m: String) -> void:
+	if bool(_save().get_value("started", m, false)):
+		return
+	_save().set_value("started", m, true)
+	_save().save(SAVE)
+
+
+## (Old: the first visit to a mode's menu offered its tutorial once; the
+## pop-up is gone since Nov 26, the key is only read by old saves' tools.)
 static func offered(m: String) -> bool:
 	return bool(_save().get_value("offered", m, false))
 
@@ -107,6 +122,7 @@ static func launch(tree: SceneTree) -> void:
 			SocManager.practice = true
 			SocManager.team_size = 1
 			SocManager.lineup = {}
+	mark_started(mode)
 	tree.change_scene_to_file(str(LEVELS[mode]))
 
 
@@ -165,39 +181,5 @@ static func button_text(m: String) -> String:
 	return "Tutorial ✓" if done(m) else "Tutorial"
 
 
-## (Q36) The first visit to a mode's menu: "Try the tutorial?" once.
-static func offer(parent: Control, m: String) -> void:
-	if offered(m) or not data(m).has("steps"):
-		return
-	mark_offered(m)
-	var layer := CanvasLayer.new()
-	layer.layer = 20
-	parent.add_child(layer)
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	layer.add_child(dim)
-	var box := PRUI.panel(dim, Rect2(500, 290, 600, 300), Color(0.05, 0.05, 0.08, 0.95), PRUI.ORANGE)
-	var t := PRUI.label(box, "TRY THE TUTORIAL?", 40, "display", PRUI.AMBER, HORIZONTAL_ALIGNMENT_CENTER)
-	t.position = Vector2(20, 26)
-	t.size = Vector2(560, 50)
-	var sub := PRUI.label(box, "Amelia and Jozi show you how it all works.", 22, "medium", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	sub.position = Vector2(20, 88)
-	sub.size = Vector2(560, 30)
-	var col := VBoxContainer.new()
-	col.position = Vector2(100, 140)
-	col.add_theme_constant_override("separation", 8)
-	box.add_child(col)
-	var yes := PRUI.menu_button(col, "Yes", 400.0)
-	var no := PRUI.menu_button(col, "Not now", 400.0)
-	yes.pressed.connect(func():
-		layer.queue_free()
-		start(parent.get_tree(), m))
-	no.pressed.connect(func(): layer.queue_free())
-	yes.focus_neighbor_bottom = yes.get_path_to(no)
-	no.focus_neighbor_top = no.get_path_to(yes)
-	yes.grab_focus.call_deferred()
-	var music := parent.get_node_or_null("/root/Music")
-	if music:
-		music.add_menu_sounds(dim)
+## (Nov 26, Rauel) The "Try the tutorial?" pop-up (Q36) is gone: its "Not now"
+## left the menu without focus. The button shines instead (menu.gd).

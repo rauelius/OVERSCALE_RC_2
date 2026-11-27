@@ -491,12 +491,13 @@ func _sub(which: String, main_index: int) -> void:
 				GarageScreen.back_to_list = true
 				get_tree().change_scene_to_file("res://scenes/drivers.tscn"), _col)
 	# (Nov 25, Rauel) Amelia & Jozi's tutorial: last in the mode's list (Q1),
-	# with a checkmark once done; the first visit offers it once (Q36).
+	# with a checkmark once done. (Nov 26) No "Try the tutorial?" pop-up any
+	# more: the button shines in rainbow colours until it's been started.
 	var tut := {"racing": "racing", "battle": "battle", "basher": "basher", "soccar": "wheelball"}.get(which, "") as String
 	if tut != "":
-		_add(Tutorial.button_text(tut), func(): Tutorial.start(get_tree(), tut), _col)
-		if not Tutorial.offered(tut):
-			Tutorial.offer.call_deferred(self, tut)
+		var tb := _add(Tutorial.button_text(tut), func(): Tutorial.start(get_tree(), tut), _col)
+		if not Tutorial.started(tut):
+			tb.add_child(preload("res://scripts/ui/rainbow_text.gd").new())
 	_add("Back", _main, _col)
 	var first := 0
 	if focus_label != "":

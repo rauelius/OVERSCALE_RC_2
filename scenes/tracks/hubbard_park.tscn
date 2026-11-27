@@ -5699,6 +5699,7 @@ script = ExtResource("9_7i80r")
 target = Vector3(212, 5.2, -206)
 flight_time = 4.5
 land_speed = 38.0
+guard = true
 size = Vector3(12.978962, 4, 7)
 
 [node name="IslandLauncher" type="Area3D" parent="Launchers" unique_id=1776472092]

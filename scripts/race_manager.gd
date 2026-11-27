@@ -2160,6 +2160,24 @@ func before_rescue(c: RCCar) -> void:
 ## a broken bridge) the checkpoint, as before. Never past the next
 ## checkpoint: you still drive through it.
 const RESCUE_BACK := 35.0
+## (Nov 26) The spots tried, metres behind the furthest you got: the usual
+## one, then nearer, then further (never more than 150 m back, Q40).
+const RESCUE_TRY := [35.0, 25.0, 15.0, 8.0, 50.0, 70.0, 95.0, 120.0, 150.0]
+
+
+## Solid road along the main route from `from_d` to `to_d` metres (every 5 m,
+## the ground right under it, not steep).
+func _solid_from(c: RCCar, from_d: float, to_d: float) -> bool:
+	var space := c.get_world_3d().direct_space_state
+	var span := _along_gap(fposmod(to_d, _route_len), from_d)
+	var k := 0.0
+	while k <= span:
+		var p := main_route.to_global(main_route.curve.sample_baked(fposmod(from_d + k, _route_len)))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 3.0, 1, [c.get_rid()]))
+		if hit.is_empty() or absf((hit.position as Vector3).y - p.y) > 1.5 or (hit.normal as Vector3).y < 0.7:
+			return false
+		k += 5.0
+	return true
 
 func _rescue_nearer(r: Dictionary) -> void:
 	if main_route == null or state != State.RACING or r.finish_time >= 0.0:
@@ -2175,20 +2193,24 @@ func _rescue_nearer(r: Dictionary) -> void:
 	if n < 0 or n >= _checkpoints.size():
 		return
 	var best := float(h.prog_best)
-	var spot_d := fposmod(best - RESCUE_BACK, _route_len)
-	var from_cp := _along_gap(spot_d, _offset_of(c.respawn_point().origin))
-	var to_next := _along_gap(_offset_of(_checkpoints[n].global_position), spot_d)
-	if from_cp < 20.0 or to_next < 6.0:
-		return   # (the checkpoint's close enough, or it's the next one's turn)
-	# Solid road from the spot to a little past where you went off.
-	var space := c.get_world_3d().direct_space_state
-	var k := 0.0
-	while k <= RESCUE_BACK + 15.0:
-		var p := main_route.to_global(main_route.curve.sample_baked(fposmod(spot_d + k, _route_len)))
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 3.0, 1, [c.get_rid()]))
-		if hit.is_empty() or absf((hit.position as Vector3).y - p.y) > 1.5 or (hit.normal as Vector3).y < 0.7:
-			return
-		k += 5.0
+	# (Nov 26, Rauel: Falcon Field put him back near the start after a fall
+	# just past its drone lift, where the road 35 m back is thin air.) When
+	# RESCUE_BACK lands somewhere unsafe, try nearer spots, then further
+	# ones, up to RESCUE_MAX back, before falling back on the checkpoint.
+	var spot_d := -1.0
+	for back in RESCUE_TRY:
+		var d := fposmod(best - float(back), _route_len)
+		var from_cp := _along_gap(d, _offset_of(c.respawn_point().origin))
+		var to_next := _along_gap(_offset_of(_checkpoints[n].global_position), d)
+		if from_cp < 20.0 or to_next < 6.0:
+			if back == RESCUE_TRY[0]:
+				return   # (the checkpoint's close enough, or it's the next one's turn)
+			continue
+		if _solid_from(c, d, best + 15.0):
+			spot_d = d
+			break
+	if spot_d < 0.0:
+		return
 	var a := main_route.to_global(main_route.curve.sample_baked(spot_d))
 	var b := main_route.to_global(main_route.curve.sample_baked(fposmod(spot_d + 3.0, _route_len)))
 	var fwd := b - a
@@ -2380,6 +2402,7 @@ func _gp_record() -> void:
 		var c := r.car as RCCar
 		rows.append({"id": GrandPrix.human_id(int(r.human)) if r.player else c.driver_id, "name": str(r.name)})
 	GrandPrix.record_race(rows)
+	StoryRacing.save_mid_cup()   # (Nov 26) Racing Story: saved after every race
 	hud.show_gp_results(GrandPrix.current_cup(), GrandPrix.race, GrandPrix.last_results, GrandPrix.standings(), GrandPrix.is_last_race(), GrandPrix.nemesis)
 	if not hud.gp_next_pressed.is_connected(_gp_next):
 		hud.gp_next_pressed.connect(_gp_next)
