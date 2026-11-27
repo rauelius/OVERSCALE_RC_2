@@ -113,6 +113,9 @@ func _process(_d: float) -> bool:
 		return _comp_tick()
 	if not park._hooked or park.state == "talk":
 		return false
+	if park.state == "choose":
+		park._choose_stay(false)   # (Nov 27: "hang out or move on?": move on)
+		return false
 	match str(cases[ci]):
 		"airport:m1":
 			_airport()

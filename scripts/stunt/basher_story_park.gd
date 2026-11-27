@@ -365,6 +365,10 @@ var _faces_to := {}              # id -> the spot they look at from afar (Q36)
 var _done_said := false          # the bonus giver's "done" line, once a visit (Q25)
 var _bark_t := 0.0               # a miss line showing (no talk, no stop: Q24)
 var _miss_i := 0
+var _hanging := false             # (Nov 27) staying on after the park's ending
+var _stay_giver := ""             # who asks "hang out or move on?"
+var _stay_away := false           # just said "hang out": drive off before they ask again
+var _choice_row: HBoxContainer
 var _miss_cool := 0.0           # score missions already explained (retries skip the lines)
 
 
@@ -477,11 +481,16 @@ func _cast_ids(m: Dictionary) -> Array:
 func _refresh() -> void:
 	var want := {}
 	var nm := _next_mission()
-	if nm.is_empty():
+	if nm.is_empty() and not _hanging:
 		_play_ending()
 		return
-	for c: Array in nm.cast:
+	for c: Array in nm.get("cast", []):
 		want[str(c[0])] = c[1]
+	if _hanging:
+		# (Nov 27) Hanging out: the giver stays where they are to ask again.
+		var g: Node3D = actors.get(_stay_giver)
+		if g:
+			want[_stay_giver] = g.global_position
 	if _opt_open() or _opt_stays():
 		for c: Array in (data.opt as Dictionary).cast:
 			want[str(c[0])] = c[1]
@@ -605,6 +614,10 @@ func _physics_process(delta: float) -> void:
 		car().controls_enabled = false
 		_tick_lines(delta)
 		return
+	if state == "choose":
+		car().freeze()
+		car().controls_enabled = false
+		return
 	_face_car(delta)
 	_check_approach()
 	_marker_tick()
@@ -655,6 +668,12 @@ func _check_approach() -> void:
 	elif _opt_stays() and not _done_said and _near(data.opt, cp):
 		_done_said = true
 		_talk("%s_opt_done" % park, data.opt.get("done", {}), _cast_ids(data.opt), Callable())
+	elif _hanging and _stay_giver != "":
+		var close := _near({"cast": [[_stay_giver]]}, cp)
+		if _stay_away:
+			_stay_away = close
+		elif close:
+			_offer_stay(false)
 
 
 func _near(m: Dictionary, cp: Vector3) -> bool:
@@ -806,7 +825,10 @@ func _play_ending() -> void:
 	state = "done"
 	var e: Dictionary = data.get("end", {})
 	if e.is_empty():
-		BasherStory.finish_park(park)   # (the Estate: straight to the ending page)
+		# (the Estate: no ending scene here; its giver asks, then the ending page)
+		var ms: Array = data.get("missions", [])
+		_stay_giver = str((ms[-1].cast[0] as Array)[0]) if not ms.is_empty() else ""
+		_offer_stay(true)
 		return
 	for id in actors.keys():
 		(actors[id] as Node).queue_free()
@@ -814,7 +836,55 @@ func _play_ending() -> void:
 	actors.clear()
 	for c: Array in e.get("cast", []):
 		_actor_at(str(c[0]), c[1])
-	_talk("%s_end" % park, e.get("clips", {}), _cast_ids(e), func(): BasherStory.finish_park(park))
+	_stay_giver = str((e.cast[0] as Array)[0])
+	_talk("%s_end" % park, e.get("clips", {}), _cast_ids(e), func(): _offer_stay(true))
+
+
+## (Nov 27, Rauel) After the park's ending, its giver asks: hang out here (to
+## look around and talk to everyone) or move on to the next spot. Driving back
+## to them asks again.
+func _offer_stay(first: bool) -> void:
+	var moment := "%s_stay_%s" % [park, "ask" if first else "again"]
+	if BasherStory.lines(moment).is_empty():
+		BasherStory.finish_park(park)
+		return
+	_talk(moment, {}, [_stay_giver] if _stay_giver != "" else [], _show_choice)
+
+
+func _show_choice() -> void:
+	state = "choose"
+	if car():
+		car().controls_enabled = false
+	_box.visible = true
+	if _choice_row == null:
+		_choice_row = HBoxContainer.new()
+		_choice_row.add_theme_constant_override("separation", 24)
+		_box.get_parent().add_child(_choice_row)
+		_choice_row.position = Vector2(BOX.position.x + 40, BOX.end.y + 12)
+		var hang := PRUI.menu_button(_choice_row, "HANG OUT HERE", 320.0)
+		hang.pressed.connect(func(): _choose_stay(true))
+		var go := PRUI.menu_button(_choice_row, "NEXT SPOT" if park != BasherStory.ORDER[-1] else "TAKE A BOW", 320.0)
+		go.pressed.connect(func(): _choose_stay(false))
+	_choice_row.visible = true
+	(_choice_row.get_child(0) as Control).grab_focus.call_deferred()
+
+
+func _choose_stay(hang: bool) -> void:
+	if state != "choose":
+		return
+	_choice_row.visible = false
+	_box.visible = false
+	var who := [_stay_giver] if _stay_giver != "" else []
+	if hang:
+		_hanging = true
+		_stay_away = true
+		# The park counts as done (the next one opens in the list).
+		BasherStory.park_rec(park)["finished"] = true
+		BasherStory.write()
+		_talk("%s_stay_hang" % park, {}, who, _refresh)
+	else:
+		_hanging = false
+		_talk("%s_stay_next" % park, {}, who, func(): BasherStory.finish_park(park))
 
 
 ## S-C-A-L-E: the letters show only during that mission (and start over).
@@ -1014,11 +1084,21 @@ func _marker_tick() -> void:
 			var who := " AND ".join(ids.slice(0, 2).map(func(x): return str(NAMES.get(x, x))))
 			name_ = who
 			text = "NEXT: %s, %s" % [who, str(WHERE.get("%s:%s" % [park, nm.id], "")).to_upper()]
+		elif _hanging:
+			# (Nov 27) The giver keeps a marker, in blue: talk to move on.
+			var g: Node3D = actors.get(_stay_giver)
+			if g:
+				target = g.global_position
+			name_ = str(NAMES.get(_stay_giver, _stay_giver))
+			text = "NEXT SPOT: TALK TO %s" % name_
 	elif state == "active":
 		text = goal_line()
 		if BasherHelp.spark_on:
 			target = _goal_target(cp)
-	var talking := state == "talk" or in_comp
+	var talking := state == "talk" or state == "choose" or in_comp
+	var tint: Color = Color(0.35, 0.75, 1.0) if _hanging and state == "idle" else PRUI.ORANGE
+	_marker.modulate = tint
+	_arrow_poly.color = tint
 	_marker.visible = target != Vector3.INF and not talking
 	if _marker.visible:
 		_marker.global_position = target + Vector3(0, 6.5, 0)
@@ -1284,18 +1364,29 @@ func _duel_stop() -> void:
 ## the player's car.
 func _car_prop(car_id: String) -> Node3D:
 	var path := ""
+	var entry: Dictionary = {}
 	for c in Garage.CARS:
 		if str(c.id) == car_id:
 			path = str(c.model)
+			entry = c
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	var holder := Node3D.new()
 	sm.get_parent().add_child(holder)
 	var m := (load(path) as PackedScene).instantiate() as Node3D
 	holder.add_child(m)
+	# (Nov 27, Rauel: "The cars in basher park seem to be missing wheels")
+	# The shells have no wheels of their own: the RC rig (wheels, arms,
+	# shocks) goes on like on the cars you drive, standing still.
+	var rig := RCRig.attach(m, str(entry.get("class", "medium")), entry.get("paint", Color.WHITE))
 	var len := 0.0
-	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-		len = maxf(len, mi.get_aabb().size.z)
+	var box := AABB()
+	if rig:
+		box = RCRig.bounds(m)
+		len = maxf(box.size.x, box.size.z)
+	else:
+		for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+			len = maxf(len, mi.get_aabb().size.z)
 	var body := car().get_node_or_null("Body") as Node3D if car() else null
 	var want := 2.0
 	if body:
@@ -1306,6 +1397,11 @@ func _car_prop(car_id: String) -> Node3D:
 			want = bl
 	if len > 0.01:
 		m.scale = Vector3.ONE * (want / len)
+		if rig:
+			# Tires on the ground, centred on the holder.
+			var k := want / len
+			var c := box.get_center() * k
+			m.position = Vector3(-c.x, -box.position.y * k, -c.z).rotated(Vector3.UP, PI)
 	# (Nov 26, Rauel: Rob-E faced away the whole time; CONFIRMED) Car models
 	# face -Z and people +Z: turned round, the holder's +Z is the nose, so
 	# the turn-to-you code (and a set rotation) points the nose.

@@ -1,6 +1,6 @@
 extends SceneTree
 ## (Nov 25, 2026) The Basher Park Story, stage 1, run headless (--no-dev):
-## - the data: 469 lines (Nov 26: the new faces), every voice there, every page's panel split inside
+## - the data: 505 lines (Nov 26: the new faces; Nov 27: 36 hang-out lines), every voice there, every page's panel split inside
 ##   its lines, every park's clips in its clip set, the comic pages and the
 ##   opening stills there;
 ## - Career's three bosses (T-Henny, Grey, the Vice Dean);
@@ -57,7 +57,7 @@ func _data_checks() -> void:
 			n += 1
 			if not ResourceLoader.exists(BasherStoryPark.VOICE % str(l[3])):
 				missing += 1
-	check(n == 469, "469 lines (%d)" % n)
+	check(n == 505, "505 lines (%d)" % n)
 	check(missing == 0, "every line has its voice (%d missing)" % missing)
 	for pg in BasherStory.PANEL_STARTS:
 		var lines: int = (m.get(pg, []) as Array).size()
@@ -124,6 +124,36 @@ func _process(_d: float) -> bool:
 		return false   # (the countdown first)
 	if park.state == "talk":
 		held_ok = held_ok and not park.car().controls_enabled
+		return false
+	# (Nov 27, Rauel) After a park's ending its giver asks: hang out here or
+	# move on. The airport tries hanging out first, then moves on.
+	if park.state == "choose":
+		if park.park == "airport" and not has_meta("hung"):
+			check(park.lines_played.has("basher/airport_stay_ask_01") and not park.car().controls_enabled, "airport: after the ending T-Henny asks: hang out or move on (car held)")
+			set_meta("hung", true)
+			park._choose_stay(true)
+			return false
+		if park.park == "airport":
+			check(park.lines_played.has("basher/airport_stay_again_01"), "airport: back at T-Henny, he asks again")
+		park._choose_stay(false)
+		return false
+	if park.park == "airport" and park._hanging and park.state == "idle":
+		var g: Node3D = park.actors.get(park._stay_giver)
+		var c := park.car()
+		if not has_meta("idle_seen"):
+			set_meta("idle_seen", true)
+			wait = 5   # (the marker line updates on the next physics frame)
+			return false
+		if not has_meta("back"):
+			set_meta("back", true)
+			check(BasherStory.finished("airport") and park.lines_played.has("basher/airport_stay_hang_01"), "airport: hanging out: the park counts as done (saved)")
+			check(park._next.text.begins_with("NEXT SPOT") and park.car().controls_enabled, "airport: hanging out: free to drive, 'NEXT SPOT: TALK TO T-HENNY' (%s)" % park._next.text)
+			c.global_position = g.global_position + Vector3(40, 0.6, 0)
+			c.velocity = Vector3.ZERO
+			wait = 10
+		else:
+			c.global_position = g.global_position + Vector3(4, 0.6, 0)
+			c.velocity = Vector3.ZERO
 		return false
 	match park.park:
 		"airport":

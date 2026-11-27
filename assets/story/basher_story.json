@@ -3080,6 +3080,294 @@
     "Go cook, superstar. My eight a.m.s are in your hands. Six-seven!",
     "basher/twain_cameo_05"
    ]
+  ],
+  "airport_stay_ask": [
+   [
+    "T-HENNY",
+    "talking",
+    "So, superstar. Keep shredding the airport, or roll out to the high school?",
+    "basher/airport_stay_ask_01"
+   ]
+  ],
+  "airport_stay_hang": [
+   [
+    "T-HENNY",
+    "happy",
+    "Say less. The airport's ours. I'll be right here, posing.",
+    "basher/airport_stay_hang_01"
+   ]
+  ],
+  "airport_stay_again": [
+   [
+    "T-HENNY",
+    "smug",
+    "Back already? Ready to crash the Dean's party, or more airport?",
+    "basher/airport_stay_again_01"
+   ]
+  ],
+  "airport_stay_next": [
+   [
+    "T-HENNY",
+    "laughing",
+    "LET'S GO! Meriden Spartans High, here we come. Respectfully.",
+    "basher/airport_stay_next_01"
+   ]
+  ],
+  "high_school_stay_ask": [
+   [
+    "VICE DEAN",
+    "talking",
+    "Class dismissed. Stay and practice, or move on to the mall? Choose wisely.",
+    "basher/high_school_stay_ask_01"
+   ]
+  ],
+  "high_school_stay_hang": [
+   [
+    "VICE DEAN",
+    "smug",
+    "Extra practice. Finally, a student who does homework.",
+    "basher/high_school_stay_hang_01"
+   ]
+  ],
+  "high_school_stay_again": [
+   [
+    "VICE DEAN",
+    "normal",
+    "You again. Have you finished practicing, or shall I wait another semester?",
+    "basher/high_school_stay_again_01"
+   ]
+  ],
+  "high_school_stay_next": [
+   [
+    "VICE DEAN",
+    "angry",
+    "The mall. Go. And make sure Henderson behaves. He won't.",
+    "basher/high_school_stay_next_01"
+   ]
+  ],
+  "mall_stay_ask": [
+   [
+    "VINCENZO",
+    "talking",
+    "That's a wrap on the promo. Keep shredding the mall, or head to the skatepark?",
+    "basher/mall_stay_ask_01"
+   ]
+  ],
+  "mall_stay_hang": [
+   [
+    "VINCENZO",
+    "happy",
+    "Stay! More footage. The viewers love a mall. Nobody knows why.",
+    "basher/mall_stay_hang_01"
+   ]
+  ],
+  "mall_stay_again": [
+   [
+    "VINCENZO",
+    "smug",
+    "Back for more? The skatepark's waiting. So is the champ in the minivan.",
+    "basher/mall_stay_again_01"
+   ]
+  ],
+  "mall_stay_next": [
+   [
+    "VINCENZO",
+    "laughing",
+    "To the skatepark! VIM's cameras are already there. Golden.",
+    "basher/mall_stay_next_01"
+   ]
+  ],
+  "meriden_skatepark_stay_ask": [
+   [
+    "T-HENNY",
+    "talking",
+    "Yo. You took my crown. Stay and flex in my park, or hit East Haven?",
+    "basher/meriden_skatepark_stay_ask_01"
+   ]
+  ],
+  "meriden_skatepark_stay_hang": [
+   [
+    "T-HENNY",
+    "smug",
+    "Respect. Flex away. It's your park now. ...For now.",
+    "basher/meriden_skatepark_stay_hang_01"
+   ]
+  ],
+  "meriden_skatepark_stay_again": [
+   [
+    "T-HENNY",
+    "happy",
+    "The superstar's back! East Haven, or another victory lap?",
+    "basher/meriden_skatepark_stay_again_01"
+   ]
+  ],
+  "meriden_skatepark_stay_next": [
+   [
+    "T-HENNY",
+    "laughing",
+    "East Haven! Tell Mr. E's robot I said hi. He'll hate that.",
+    "basher/meriden_skatepark_stay_next_01"
+   ]
+  ],
+  "east_haven_stay_ask": [
+   [
+    "MR. E",
+    "talking",
+    "Test's over. Keep driving around town, or go on to the Daffodil Festival?",
+    "basher/east_haven_stay_ask_01"
+   ]
+  ],
+  "east_haven_stay_hang": [
+   [
+    "MR. E",
+    "normal",
+    "Fine. More data for me. Don't scratch the car.",
+    "basher/east_haven_stay_hang_01"
+   ]
+  ],
+  "east_haven_stay_again": [
+   [
+    "MR. E",
+    "smug",
+    "Done? The festival's still on. Or keep driving. The car doesn't care.",
+    "basher/east_haven_stay_again_01"
+   ]
+  ],
+  "east_haven_stay_next": [
+   [
+    "MR. E",
+    "talking",
+    "Go. Say hi to Winona. And don't repeat anything Rob-E says.",
+    "basher/east_haven_stay_next_01"
+   ]
+  ],
+  "daffodil_stay_ask": [
+   [
+    "WINONA",
+    "happy",
+    "Would you like to stay a while, dear? Or are you off to Cheshire?",
+    "basher/daffodil_stay_ask_01"
+   ]
+  ],
+  "daffodil_stay_hang": [
+   [
+    "WINONA",
+    "happy",
+    "Stay as long as you like, dear. The flowers enjoy the company.",
+    "basher/daffodil_stay_hang_01"
+   ]
+  ],
+  "daffodil_stay_again": [
+   [
+    "WINONA",
+    "talking",
+    "There you are, dear. Ready for Cheshire? Or one more trip down the hill?",
+    "basher/daffodil_stay_again_01"
+   ]
+  ],
+  "daffodil_stay_next": [
+   [
+    "WINONA",
+    "smug",
+    "Off you go, dear. Listen to Jozi. Everything happens for a reason.",
+    "basher/daffodil_stay_next_01"
+   ]
+  ],
+  "cheshire_skatepark_stay_ask": [
+   [
+    "LUCIUS",
+    "talking",
+    "Well driven. Stay and play in the bowls, or head to Orange Oval?",
+    "basher/cheshire_skatepark_stay_ask_01"
+   ]
+  ],
+  "cheshire_skatepark_stay_hang": [
+   [
+    "LUCIUS",
+    "happy",
+    "Stay. Jozi's still grading your runs. She hasn't stopped.",
+    "basher/cheshire_skatepark_stay_hang_01"
+   ]
+  ],
+  "cheshire_skatepark_stay_again": [
+   [
+    "LUCIUS",
+    "smug",
+    "Back again? Orange Oval, or should Jozi call a few more turns?",
+    "basher/cheshire_skatepark_stay_again_01"
+   ]
+  ],
+  "cheshire_skatepark_stay_next": [
+   [
+    "LUCIUS",
+    "talking",
+    "Orange Oval it is. Grey and Olivia are waiting. Bring snacks. Jozi insists.",
+    "basher/cheshire_skatepark_stay_next_01"
+   ]
+  ],
+  "orange_stay_ask": [
+   [
+    "OLIVIA",
+    "talking",
+    "Data collected. Keep driving around town, or go to the Estate? The Vice Dean is waiting.",
+    "basher/orange_stay_ask_01"
+   ]
+  ],
+  "orange_stay_hang": [
+   [
+    "OLIVIA",
+    "normal",
+    "Excellent. More samples. I'll keep measuring.",
+    "basher/orange_stay_hang_01"
+   ]
+  ],
+  "orange_stay_again": [
+   [
+    "OLIVIA",
+    "smug",
+    "You've returned. The Estate, or more data? I'm fine with either. I prefer data.",
+    "basher/orange_stay_again_01"
+   ]
+  ],
+  "orange_stay_next": [
+   [
+    "OLIVIA",
+    "talking",
+    "The Estate. Statistically, you'll win. Don't let that go to your head.",
+    "basher/orange_stay_next_01"
+   ]
+  ],
+  "twain_stay_ask": [
+   [
+    "VICE DEAN",
+    "talking",
+    "The exam is over. Stay and enjoy the Estate, or take your curtain call?",
+    "basher/twain_stay_ask_01"
+   ]
+  ],
+  "twain_stay_hang": [
+   [
+    "VICE DEAN",
+    "smug",
+    "An encore. Take your time. The house has seen worse.",
+    "basher/twain_stay_hang_01"
+   ]
+  ],
+  "twain_stay_again": [
+   [
+    "VICE DEAN",
+    "normal",
+    "Back for your bow? The quad awaits. So does Henderson. Loudly.",
+    "basher/twain_stay_again_01"
+   ]
+  ],
+  "twain_stay_next": [
+   [
+    "VICE DEAN",
+    "happy",
+    "Then let's take our bows. To the quad!",
+    "basher/twain_stay_next_01"
+   ]
   ]
  }
 }
