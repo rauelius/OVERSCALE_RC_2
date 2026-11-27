@@ -472,7 +472,10 @@ const PRECUP_SETS := {
 	"uncanny": ["casandra", "mr_e", "winona", "snakes", "tabitha"],
 	"stgermain": ["saint_germain"],
 }
-const PRECUP_START := ["pc_high_1", "pc_vientos_1", "pc_uncanny_2", "pc_stgermain_2", "pc_high_4"]
+## (Nov 27, Rauel: the Orangeside High Crew's Cup 1 and Cup 4 vignettes play
+## before race 5, not race 1, like the rest. pc_high_1 and pc_high_4 are LATE
+## now; these three stay START because their lines are set before the cup.)
+const PRECUP_START := ["pc_vientos_1", "pc_uncanny_2", "pc_stgermain_2"]
 ## Cinematics' names for the sets (Rauel, Nov 24: Q25).
 const PRECUP_SET_NAMES := {
 	"study": "Orangeside Study Crew", "high": "Orangeside High Crew", "vientos": "Good/Cool Vientos",

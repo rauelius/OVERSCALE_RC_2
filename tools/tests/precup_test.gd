@@ -19,7 +19,7 @@ const SETS := {
 	"stgermain": ["saint_germain"],
 }
 const SP := preload("res://scripts/story/story_player.gd")
-const START := ["pc_high_1", "pc_vientos_1", "pc_uncanny_2", "pc_stgermain_2", "pc_high_4"]
+const START := ["pc_vientos_1", "pc_uncanny_2", "pc_stgermain_2"]   # (Nov 27: pc_high_1 and pc_high_4 moved to before race 5, Rauel)
 var fails := 0
 
 
@@ -111,11 +111,11 @@ func _spots() -> void:
 			check(not StoryRacing.play_late(), "%s cup %d: nothing after race 3" % [id, c + 1])
 	ok("START vignettes right before the cup card; the rest after race 4, then race 5; one per driver per cup")
 	# Racing the cup again: its START vignette again.
-	StoryRacing.driver = "samantha"
+	StoryRacing.driver = "anthony"
 	StoryRacing.run().cup = 0
 	StoryRacing.queue = []
 	StoryRacing.next("cup_again")
-	check(StoryRacing.queue.size() == 1 and str(StoryRacing.queue[0].scene) == "pc_high_1" and StoryRacing.then == "cup", "racing the Initiate Cup again: pc_high_1 again")
+	check(StoryRacing.queue.size() == 1 and str(StoryRacing.queue[0].scene) == "pc_vientos_1" and StoryRacing.then == "cup", "racing the Initiate Cup again: pc_vientos_1 again")
 	ok("racing a cup again plays its START vignette again")
 
 

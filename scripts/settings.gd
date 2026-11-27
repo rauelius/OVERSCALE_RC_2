@@ -142,6 +142,43 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+## (Nov 27, Rauel: "the mouse cursor is still on the screen when I'm using a
+## controller ... if it's in an area that could highlight stuff it's still
+## there") A controller or the keyboard hides the cursor and parks it in the
+## window's top-right corner, so it can't sit over a button and light it up;
+## moving or clicking the mouse brings it back where it was.
+var _mouse_parked := false
+var _mouse_was := Vector2.ZERO
+var _parked_frame := 0
+
+
+func _input(event: InputEvent) -> void:
+	if OS.has_feature("mobile"):
+		return
+	var pad_or_key := event is InputEventJoypadButton and event.is_pressed() \
+		or event is InputEventKey and event.is_pressed() \
+		or event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5
+	if pad_or_key:
+		if not _mouse_parked:
+			_mouse_parked = true
+			_parked_frame = Engine.get_process_frames()
+			var vp := get_viewport()
+			_mouse_was = vp.get_mouse_position()
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+			vp.warp_mouse(Vector2(vp.get_visible_rect().size.x - 1.0, 0.0))
+		return
+	if not _mouse_parked:
+		return
+	# (The park itself sends a mouse move: ignore the next few frames.)
+	if Engine.get_process_frames() - _parked_frame < 3:
+		return
+	var moved := event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 2.0
+	if moved or event is InputEventMouseButton and event.is_pressed():
+		_mouse_parked = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_viewport().warp_mouse(_mouse_was + ((event as InputEventMouseMotion).relative if moved else Vector2.ZERO))
+
+
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)

@@ -20,8 +20,12 @@ static var _heads := {}
 
 static func ids() -> Array:
 	var out := []
-	for d in Roster.DRIVERS:
-		if DATA.DATA.has(str(d.id)):
+	# (Nov 27, Rauel: "the entire cast should be available as pixel-art heads"
+	# on a new machine too: everyone, unlocked or not, not just the drivers
+	# this save has.)
+	for d in Roster.ALL:
+		# (The Demo leaves some art out: only heads it has.)
+		if DATA.DATA.has(str(d.id)) and ResourceLoader.exists("res://assets/pixel/%s.png" % d.id):
 			out.append(str(d.id))
 	for e in EXTRA:
 		if DATA.DATA.has(e):
