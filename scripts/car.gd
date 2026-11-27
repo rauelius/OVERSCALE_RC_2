@@ -1555,6 +1555,7 @@ func _setup_effects() -> void:
 	_fx.name = "Effects"
 	add_child(_fx)
 	_fx.setup(self, rl, rr, exhaust, _body)
+	_fx.use_exhausts(BoostExhausts.car_id_for(model))
 
 
 func _surface_of(collider: Node) -> String:

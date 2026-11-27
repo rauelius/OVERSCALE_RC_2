@@ -83,9 +83,11 @@ const OVERRIDES := {
 	# low in his defeat cell with his head at the very top: that crop starts
 	# at the top and zooms out a little.
 	"snakes": {"defeat": Vector3(40, 0, 310)},
+	# (Nov 27, Rauel: Lucius's head out of the frame when they boost) The
+	# triple crop starts at the top of the cell and takes its full width.
 	"lucius_jozi": {
 		"normal": Vector3(11, 10, 340), "happy": Vector3(11, 0, 340), "hit": Vector3(11, 20, 340),
-		"triple": Vector3(11, 30, 340), "invincible": Vector3(11, 0, 340),
+		"triple": Vector3(16, 0, 346), "invincible": Vector3(11, 0, 340),
 		"talking": Vector3(11, 10, 340), "smug": Vector3(11, 10, 340), "worried": Vector3(11, 10, 340),
 		"angry": Vector3(11, 10, 340), "laughing": Vector3(11, 10, 340),
 	},

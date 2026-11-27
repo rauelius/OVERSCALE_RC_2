@@ -1,15 +1,17 @@
 extends SceneTree
 ## Screenshots of the boost meter at several values and states (bottom-left
 ## corner). Env: DRIVER. Saves views/boostm_<n>.png.
-const DIR := "/tmp/claude-0/-home-claude-pocket-racing/768a8394-1089-594f-88a4-fff29b66b574/scratchpad/views/"
+const DIR := "/tmp/views/"
 var main: Node
 var car: RCCar
 var f := 0
 var stage := 0
 var t0 := 0
-const STAGES := [[0.0, ""], [15.0, ""], [45.0, ""], [75.0, ""], [100.0, ""], [70.0, "boost"], [100.0, "triple"], [50.0, "gain"]]
+var STAGES: Array = []
+const ALL_STAGES := [[0.0, ""], [15.0, ""], [45.0, ""], [75.0, ""], [100.0, ""], [70.0, "boost"], [100.0, "triple"], [50.0, "gain"]]
 
 func _initialize() -> void:
+	STAGES = [[100.0, "triple"]] if OS.get_environment("ONLY") == "triple" else ALL_STAGES
 	RaceSetup.mode = "race"
 	Roster.selected = Roster.index_of(OS.get_environment("DRIVER") if OS.get_environment("DRIVER") != "" else "tyrone")
 	Garage.selected = Garage.pool_for(Roster.current())[0]
@@ -22,7 +24,7 @@ func _physics_process(_d: float) -> bool:
 	var rm := main.get_node_or_null("RaceManager")
 	if f == 4:
 		rm.call("_go")
-	if f < 20:
+	if f < (int(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 20):
 		return false
 	if t0 == 0:
 		t0 = f

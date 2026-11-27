@@ -15,6 +15,7 @@ var _jet_outer: MeshInstance3D
 var _jet_inner: MeshInstance3D
 var _jet_mats: Array[StandardMaterial3D] = []
 var _jet_on := 0.0                # 0..1, eases in and out
+var _exhausts: BoostExhausts      # (Nov 27) the car's own exhausts, if it has them
 var _hover_jets: Array[MeshInstance3D] = []   # small downward jets while hovering
 var _hover_on := 0.0
 var _t := 0.0
@@ -841,14 +842,29 @@ func _process(delta: float) -> void:
 		_glow.light_energy = 1.6 + 0.8 * sin(Time.get_ticks_msec() * 0.05)
 	else:
 		_glow.light_energy = _arc_on * (0.5 + 0.9 * randf()) * (1.6 if _car.is_hyper else 1.0)
-	_flame.emitting = turbo
-	_update_jet(turbo, delta)
+	if _exhausts:
+		_exhausts.tick(turbo, surge, delta)
+	else:
+		_flame.emitting = turbo
+		_update_jet(turbo, delta)
 	_hover_on = move_toward(_hover_on, 1.0 if _car.is_hovering else 0.0, delta * 8.0)
 	for m in _hover_jets:
 		m.get_parent().visible = _hover_on > 0.01
 		var k := _hover_on * (0.8 + 0.2 * sin(_t * 60.0 + m.get_index()))
 		m.scale = Vector3(1.0, k, 1.0)
 		m.position.y = -0.16 * k
+
+
+## (Nov 27, Rauel) Boost out of this car's own exhausts (BoostExhausts)
+## instead of the one flame in the middle of the back, if it has them.
+func use_exhausts(car_id: String) -> void:
+	if not BoostExhausts.has_spots(car_id) or _holder == null:
+		return
+	_exhausts = BoostExhausts.new()
+	_holder.add_child(_exhausts)
+	_exhausts.build(self, _car, car_id)
+	_jet.visible = false
+	_flame.emitting = false
 
 
 ## The steady flame: grows in when boosting, stays centered on the exhaust,
