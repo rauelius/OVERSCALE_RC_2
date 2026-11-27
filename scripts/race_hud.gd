@@ -24,6 +24,7 @@ var _center: Label
 var _split: Label
 var _wrong: Label
 var _missed: Label
+var _combs_cap := RCCar.MAX_COMBS
 var _offtrack: Label
 var _finish: PanelContainer
 var _finish_text: Label
@@ -919,6 +920,8 @@ func show_gp_results(cup: Dictionary, race_index: int, results: Array, standings
 func watch_player(car: RCCar) -> void:
 	if not car.combs_changed.is_connected(set_combs):
 		car.combs_changed.connect(set_combs)
+	_combs_cap = car.max_combs
+	_combs_n = -1
 	set_combs(car.combs)
 	if ReactionArt.index_of(car.driver_id) < 0:
 		reaction.visible = false
@@ -948,8 +951,9 @@ func set_combs(n: int) -> void:
 		return
 	var up := n > _combs_n and _combs_n >= 0
 	_combs_n = n
-	_combs_label.text = "MAX" if n >= RCCar.MAX_COMBS else "x%d" % n
-	_combs_label.modulate = GOLD if n >= RCCar.MAX_COMBS else Color.WHITE
+	# (Nov 27) "x12 / 25": held and the most you can hold (by difficulty).
+	_combs_label.text = "MAX" if n >= _combs_cap else "x%d / %d" % [n, _combs_cap]
+	_combs_label.modulate = GOLD if n >= _combs_cap else Color.WHITE
 	_combs_box.pivot_offset = Vector2(26, 26)
 	_combs_box.scale = Vector2(1.25, 1.25) if up else Vector2(0.85, 0.85)
 	create_tween().tween_property(_combs_box, "scale", Vector2.ONE, 0.18)

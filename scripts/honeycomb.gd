@@ -2,7 +2,7 @@ class_name Honeycomb
 extends Area3D
 ## (Nov 17, Rauel) A golden honeycomb: polygonal, standing up and spinning
 ## above the road. Drive through it to collect it: each comb a car holds
-## raises its top speed 1% (RCCar.MAX_COMBS = 10, so up to +10%). Rows of
+## raises its top speed 1% (up to RaceDifficulty.COMB_CAPS: 10 / 25 / 50). Rows of
 ## them are laid along the track (RaceManager._place_combs) and grow back
 ## after a while. Combs knocked out of a car when it's hit by an item drop
 ## on the road for anyone to grab (they don't grow back; they fade after a

@@ -22,6 +22,10 @@ const NAMES := ["EZPZ", "TUFF-E", "FREAKIN HARD"]
 const BLURBS := ["Chill race", "They fight back", "A rival is out for you"]
 const COLORS := [Color(0.25, 0.6, 1.0), Color(1.0, 0.55, 0.12), Color(0.95, 0.18, 0.15)]
 const FILE := "user://difficulty.cfg"
+## (Nov 27, Rauel) The most honeycombs a car can hold, by difficulty: each
+## is still +1% top speed (EZPZ +10%, TUFF-E +25%, FREAKIN HARD +50%), for
+## everyone in the race, the AI included. Online: the host's pick.
+const COMB_CAPS := [10, 25, 50]
 
 static var _level := -1
 ## Set before a scene change to the picker scene: what to do once picked.

@@ -386,8 +386,10 @@ func _build_lobby() -> void:
 		else:
 			_selector("TRACK", str(t.get("name", "?")).to_upper(), _step_track, "track")
 			_selector("AI RACERS", str(int(Net.settings.ai)), _step_ai, "ai")
-			# (Nov 19, Rauel) The AI racers' difficulty: the host picks it.
-			_selector("AI DIFFICULTY", RaceDifficulty.NAMES[_race_diff()], _step_race_diff, "race_diff")
+			# (Nov 19, Rauel) The difficulty: the host picks it. (Nov 27: it
+			# also sets how many honeycombs everyone can hold, so it's simply
+			# DIFFICULTY now, AI racers or not.)
+			_selector("DIFFICULTY", RaceDifficulty.NAMES[_race_diff()], _step_race_diff, "race_diff")
 	if host:
 		_firewall_button()
 	if wheel:

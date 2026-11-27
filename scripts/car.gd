@@ -475,11 +475,12 @@ var air_trick_glow := 0.0          # 0..1: the car's glow (CarEffects)
 const MAX_COMBS := 10
 const COMB_SPEED := 0.01
 var combs := 0
+var max_combs := MAX_COMBS   # (Nov 27: by difficulty, RaceDifficulty.COMB_CAPS)
 
 
 func add_combs(n: int) -> void:
 	var was := combs
-	combs = clampi(combs + n, 0, MAX_COMBS)
+	combs = clampi(combs + n, 0, max_combs)
 	if combs != was:
 		combs_changed.emit(combs)
 

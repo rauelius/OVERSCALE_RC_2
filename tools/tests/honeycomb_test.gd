@@ -67,14 +67,14 @@ func _physics_process(_d: float) -> bool:
 			check(car.combs == 1, "a comb picked up (%d)" % car.combs)
 			check(not comb.monitoring or comb.get("_gone") > 0.0, "it's gone for now (grows back)")
 			var hud: Node = rm.get("hud")
-			check(str((hud.get("_combs_label") as Label).text) == "x1", "HUD shows x1")
+			check(str((hud.get("_combs_label") as Label).text) == "x1 / %d" % car.max_combs, "HUD shows x1 / %d" % car.max_combs)
 			# The item: five more, capped at 10.
 			car.set_item("combs")
 			car.item_roll_left = 0.0
 			Weapons.use(car)
 			check(car.combs == 6, "the combs item gives 5 (%d)" % car.combs)
 			car.add_combs(9)
-			check(car.combs == RCCar.MAX_COMBS, "no more than 10 (%d)" % car.combs)
+			check(car.combs == car.max_combs, "no more than the cap %d (%d)" % [car.max_combs, car.combs])
 			check(str((hud.get("_combs_label") as Label).text) == "MAX", "HUD shows MAX")
 			# A hazard: no combs lost.
 			car.take_hit()

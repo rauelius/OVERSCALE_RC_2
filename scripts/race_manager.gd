@@ -343,8 +343,21 @@ func _laps_needed() -> int:
 
 
 func _new_racer(c: RCCar, racer_name: String, is_player: bool) -> Dictionary:
+	c.max_combs = _comb_cap()
 	return {"car": c, "name": racer_name, "player": is_player, "next": 0, "crossed": false,
 		"laps_done": 0, "progress": 0.0, "rel": 0.0, "finish_time": -1.0, "lap_start": 0.0}
+
+
+## (Nov 27, Rauel) How many honeycombs everyone can hold: by the race's
+## difficulty (online: the host's pick). The Finale keeps the old 10.
+func _comb_cap() -> int:
+	if Finale.active:
+		return RCCar.MAX_COMBS
+	var lvl := RaceDifficulty.level()
+	if _online():
+		var net := get_node_or_null("/root/Net")
+		lvl = clampi(int(net.settings.get("race_diff", lvl)), 0, 2) if net else lvl
+	return int(RaceDifficulty.COMB_CAPS[clampi(lvl, 0, 2)])
 
 
 # ------------------------------------------------------------ grid and bots
