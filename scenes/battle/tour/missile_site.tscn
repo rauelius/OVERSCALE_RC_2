@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/battle/tour/missile_site_item.gd" id="19_qqtpa"]
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="20_1n8d5"]
 [ext_resource type="Script" path="res://scripts/battle/tour/missile_site_tour.gd" id="21_hd4ar"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_sqpwq"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -22096,28 +22097,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 1.6, -17)
 material_override = SubResource("StandardMaterial3D_d11sn")
 mesh = SubResource("BoxMesh_s2x3a")
 
-[node name="@Label3D@1106" type="Label3D" parent="MissileSite/Crater/Cordon" unique_id=428177282]
+[node name="@Label3D@1106" type="Node3D" parent="MissileSite/Crater/Cordon" unique_id=428177282]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.75, 1.6, -17)
-pixel_size = 0.02
-modulate = Color(0.75, 0.1, 0.08, 1)
-text = "RESTRICTED
-LAUNCH AREA"
-font_size = 34
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "restricted_launch_area"
+width = 3.1812
+depth = 0.8907
+words = Rect2(0, 0, 3.28, 1.64)
 
 [node name="@MeshInstance3D@1107" type="MeshInstance3D" parent="MissileSite/Crater/Cordon" unique_id=2137497350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.2, 1.6, -17)
 material_override = SubResource("StandardMaterial3D_acmgv")
 mesh = SubResource("BoxMesh_bxago")
 
-[node name="@Label3D@1108" type="Label3D" parent="MissileSite/Crater/Cordon" unique_id=497196410]
+[node name="@Label3D@1108" type="Node3D" parent="MissileSite/Crater/Cordon" unique_id=497196410]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.25, 1.6, -17)
-pixel_size = 0.02
-modulate = Color(0.75, 0.1, 0.08, 1)
-text = "RESTRICTED
-LAUNCH AREA"
-font_size = 34
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "restricted_launch_area"
+width = 3.1812
+depth = 0.78
+words = Rect2(0, 0, 3.28, 1.64)
 
 [node name="CraterRamp" type="StaticBody3D" parent="MissileSite/Crater" unique_id=620187373 groups=["ms_crater_after"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -8, -4)
@@ -22525,13 +22524,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.25, 3.2, -52.84)
 material_override = SubResource("StandardMaterial3D_4voxw")
 mesh = SubResource("BoxMesh_r026e")
 
-[node name="@Label3D@1169" type="Label3D" parent="MissileSite/MouseHole" unique_id=654973522]
+[node name="@Label3D@1169" type="Node3D" parent="MissileSite/MouseHole" unique_id=654973522]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27.25, 3.2, -52.88)
-pixel_size = 0.02
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "VENT 7"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "vent_7"
+width = 1.2153
+depth = 0.02
+words = Rect2(0, 0, 1.28, 0.64)
 
 [node name="Overlook" type="StaticBody3D" parent="MissileSite/MouseHole" unique_id=789862508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.75, 3.25, -39.75)
@@ -23232,14 +23231,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.22)
 material_override = SubResource("StandardMaterial3D_4voxw")
 mesh = SubResource("BoxMesh_i435y")
 
-[node name="@Label3D@1222" type="Label3D" parent="MissileSite/BunkerTour" unique_id=1202184415]
+[node name="@Label3D@1222" type="Node3D" parent="MissileSite/BunkerTour" unique_id=1202184415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.3, -70.4)
-pixel_size = 0.02
-modulate = Color(1, 0.3, 0.2, 1)
-text = "EMERGENCY
-LAUNCH CONTROL"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "emergency_launch_control"
+width = 3.24
+words = Rect2(0, 0, 3.24, 1.28)
 
 [node name="PanelCover" type="StaticBody3D" parent="MissileSite/BunkerTour" unique_id=862417885 groups=["ms_panel_cover"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.35, -69.9)
@@ -23456,13 +23453,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.85, 7, -31)
 material_override = SubResource("StandardMaterial3D_pc7pl")
 mesh = SubResource("BoxMesh_5sr1y")
 
-[node name="@Label3D@1250" type="Label3D" parent="MissileSite/EquipmentDepot" unique_id=825625961]
+[node name="@Label3D@1250" type="Node3D" parent="MissileSite/EquipmentDepot" unique_id=825625961]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 77.78, 7, -31)
-pixel_size = 0.02
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "EQUIPMENT DEPOT"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "equipment_depot"
+width = 3.6663
+depth = 0.01
+words = Rect2(0, 0, 5.68, 1.06)
 
 [node name="DepotFloor" type="MeshInstance3D" parent="MissileSite/EquipmentDepot" unique_id=2107745493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, 0.012, -31)
@@ -24523,13 +24520,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.4, 1.31, -43.2)
 material_override = SubResource("StandardMaterial3D_wdp73")
 mesh = SubResource("BoxMesh_3jr8r")
 
-[node name="@Label3D@1358" type="Label3D" parent="MissileSite/EquipmentDepot/B16Prototype" unique_id=1193444336]
+[node name="@Label3D@1358" type="Node3D" parent="MissileSite/EquipmentDepot/B16Prototype" unique_id=1193444336]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 3.2, -44.55)
-pixel_size = 0.02
-modulate = Color(0.9, 0.95, 0.85, 1)
-text = "PROJECT B16"
-font_size = 34
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "project_b16"
+width = 3.08
+words = Rect2(0, 0, 3.08, 0.82)
 
 [node name="AlcoveLight" type="OmniLight3D" parent="MissileSite/EquipmentDepot/B16Prototype" unique_id=1094548608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 3.6, -43.4)
@@ -24744,14 +24740,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.610275, -11.7, 60.88)
 material_override = SubResource("StandardMaterial3D_uvopd")
 mesh = SubResource("BoxMesh_jmgc5")
 
-[node name="@Label3D@1384" type="Label3D" parent="MissileSite/LowerSilo" unique_id=1687198092]
+[node name="@Label3D@1384" type="Node3D" parent="MissileSite/LowerSilo" unique_id=1687198092]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -76.610275, -7.5, 63.9)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "SILO MAINTENANCE
-LOWER LEVEL"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "silo_maintenance_lower_level"
+width = 5.92
+words = Rect2(0, 0, 5.92, 2.12)
 
 [node name="LowerLight" type="OmniLight3D" parent="MissileSite/LowerSilo" unique_id=1260965350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80.610275, -4, 54)
@@ -24863,13 +24857,12 @@ transform = Transform3D(0.7648422, -0.64421767, 0, 0.64421767, 0.7648422, 0, 0, 
 material_override = SubResource("StandardMaterial3D_4voxw")
 mesh = SubResource("BoxMesh_fom7s")
 
-[node name="@Label3D@1396" type="Label3D" parent="MissileSite/LowerSilo/SiloBlastDoor" unique_id=617660930]
+[node name="@Label3D@1396" type="Node3D" parent="MissileSite/LowerSilo/SiloBlastDoor" unique_id=617660930]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -0.45)
-pixel_size = 0.02
-modulate = Color(0.95, 0.9, 0.8, 1)
-text = "LOWER SILO"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lower_silo"
+width = 4.18
+words = Rect2(0, 0, 4.18, 1.2)
 
 [node name="Maintenance" type="Node3D" parent="MissileSite" unique_id=1308631383]
 
@@ -25273,13 +25266,14 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0
 material_override = SubResource("StandardMaterial3D_n28vc")
 mesh = SubResource("CylinderMesh_cdglr")
 
-[node name="@Label3D@1432" type="Label3D" parent="MissileSite/Maintenance" unique_id=138641145]
+[node name="@Label3D@1432" type="Node3D" parent="MissileSite/Maintenance" unique_id=138641145]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 76.610275, -2.7, 56.95)
-pixel_size = 0.02
-modulate = Color(0.4, 0.75, 1, 1)
-text = "COLD STORAGE"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cold_storage"
+width = 4
+center = Vector2(0, -0.05)
+depth = -0.02
+words = Rect2(0, 0, 4.1, 0.96)
 
 [node name="Frost" type="MeshInstance3D" parent="MissileSite/Maintenance" unique_id=673295686]
 transform = Transform3D(-0.99177074, 0, 0.12802644, 0, 1, 0, -0.12802644, 0, -0.99177074, 80.593414, -7.97, 61.377377)
@@ -26931,13 +26925,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.3, -3.6, 26.5)
 material_override = SubResource("StandardMaterial3D_6ya3x")
 mesh = SubResource("BoxMesh_73hib")
 
-[node name="@Label3D@1550" type="Label3D" parent="MissileSite/Drainage" unique_id=1235225710]
+[node name="@Label3D@1550" type="Node3D" parent="MissileSite/Drainage" unique_id=1235225710]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.45, -4.5, 22)
-pixel_size = 0.02
-modulate = Color(0.95, 0.9, 0.7, 1)
-text = "DRAINAGE  ·  NO WADING"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "drainage_no_wading"
+width = 4.36
+words = Rect2(0, 0, 4.36, 0.64)
 
 [node name="SteamPipe3" type="StaticBody3D" parent="MissileSite/Drainage" unique_id=1638801954 groups=["ms_pipe"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8, -29.6)

@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://scripts/battle/tour/daffodil_item.gd" id="30_71r2d"]
 [ext_resource type="Script" path="res://scripts/battle/tour/daffodil_tour.gd" id="31_qym3y"]
 [ext_resource type="PackedScene" path="res://scenes/battle/tour/daffodil_dressing.scn" id="32_ohubv"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wbj7n"]
 shader = ExtResource("1_bc0ts")
@@ -15961,23 +15962,21 @@ shape = SubResource("BoxShape3D_q3q7l")
 material_override = SubResource("ShaderMaterial_5w60n")
 mesh = SubResource("BoxMesh_qplhr")
 
-[node name="@Label3D@43" type="Label3D" parent="Festival/Summit" unique_id=855955751]
+[node name="@Label3D@43" type="Node3D" parent="Festival/Summit" unique_id=855955751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95, 5.6, -55.95)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.88, 0.7, 1)
-text = "STORAGE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "storage"
+width = 5.62
+words = Rect2(0, 0, 5.62, 2.16)
+two_sided = false
 
-[node name="@Label3D@44" type="Label3D" parent="Festival/Summit" unique_id=2012832959]
+[node name="@Label3D@44" type="Node3D" parent="Festival/Summit" unique_id=2012832959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57, 5.6, -55.95)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.88, 0.7, 1)
-text = "STORAGE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "storage"
+width = 5.62
+words = Rect2(0, 0, 5.62, 2.16)
+two_sided = false
 
 [node name="TowerTerrace" type="MeshInstance3D" parent="Festival/Summit" unique_id=1976086134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122, 10.03, -82)
@@ -16065,14 +16064,13 @@ shape = SubResource("CylinderShape3D_yv4gl")
 
 [node name="CastleCraig" type="Node3D" parent="Festival" unique_id=1919109768]
 
-[node name="@Label3D@66" type="Label3D" parent="Festival/CastleCraig" unique_id=1678924168]
+[node name="@Label3D@66" type="Node3D" parent="Festival/CastleCraig" unique_id=1678924168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122, 16.6, -73.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.7, 1)
-text = "CASTLE CRAIG"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "castle_craig"
+width = 14.62
+words = Rect2(0, 0, 14.62, 3.6)
+two_sided = false
 
 [node name="AccessRoad" type="Node3D" parent="Festival" unique_id=337293884]
 
@@ -16086,14 +16084,13 @@ shape = SubResource("ConvexPolygonShape3D_wj6t4")
 material_override = SubResource("StandardMaterial3D_i0jjj")
 mesh = SubResource("ArrayMesh_tvj7b")
 
-[node name="@Label3D@71" type="Label3D" parent="Festival/AccessRoad" unique_id=255058125]
+[node name="@Label3D@71" type="Node3D" parent="Festival/AccessRoad" unique_id=255058125]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.8, 5, -20)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.9, 0.7, 1)
-text = "CASTLE CRAIG  >"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "castle_craig_right"
+width = 12.56
+words = Rect2(0, 0, 12.56, 2.64)
+two_sided = false
 
 [node name="DaffodilHill" type="Node3D" parent="Festival" unique_id=933182027]
 
@@ -16351,14 +16348,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 3.5394738, -88.6)
 [node name="@CollisionShape3D@111" type="CollisionShape3D" parent="Festival/DaffodilHill/@StaticBody3D@112" unique_id=550970665]
 shape = SubResource("CylinderShape3D_k726g")
 
-[node name="@Label3D@113" type="Label3D" parent="Festival/DaffodilHill" unique_id=1469943502]
+[node name="@Label3D@113" type="Node3D" parent="Festival/DaffodilHill" unique_id=1469943502]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.2, 14.6, -86)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.2, 1)
-text = "FIELD OF SCREAMS"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "field_of_screams"
+width = 19.42
+words = Rect2(0, 0, 19.42, 3.6)
+two_sided = false
 
 [node name="EastField" type="Node3D" parent="Festival" unique_id=415223193]
 
@@ -16620,14 +16616,13 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@160" type="CollisionShape3D" parent="Festival/WestVendors/CornDogs/CornDogsBody" unique_id=1632130132]
 shape = SubResource("BoxShape3D_ktwok")
 
-[node name="@Label3D@161" type="Label3D" parent="Festival/WestVendors/CornDogs" unique_id=1780488263]
+[node name="@Label3D@161" type="Node3D" parent="Festival/WestVendors/CornDogs" unique_id=1780488263]
 transform = Transform3D(1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, 1, -118.5, 6.4, -22.75)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.92, 0.6, 1)
-text = "CORN DOGS"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "corn_dogs"
+width = 8.64
+words = Rect2(0, 0, 8.64, 2.64)
+two_sided = false
 
 [node name="BoothW1" type="StaticBody3D" parent="Festival/WestVendors" unique_id=1534313038]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -96, 2.6, -27)
@@ -16636,14 +16631,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@162" type="CollisionShape3D" parent="Festival/WestVendors/BoothW1" unique_id=1262727469]
 shape = SubResource("BoxShape3D_mh1d7")
 
-[node name="@Label3D@163" type="Label3D" parent="Festival/WestVendors" unique_id=1387737939]
+[node name="@Label3D@163" type="Node3D" parent="Festival/WestVendors" unique_id=1387737939]
 transform = Transform3D(1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, 1, -96, 3.7, -22.3)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.55, 1)
-text = "CRAFTS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "crafts"
+width = 4.82
+words = Rect2(0, 0, 4.82, 2.16)
+two_sided = false
 
 [node name="ToppledW" type="Node3D" parent="Festival/WestVendors" unique_id=491095035]
 
@@ -16708,14 +16702,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@175" type="CollisionShape3D" parent="Festival/WestVendors/BoothW2" unique_id=225548747]
 shape = SubResource("BoxShape3D_mupjh")
 
-[node name="@Label3D@176" type="Label3D" parent="Festival/WestVendors" unique_id=1914655175]
+[node name="@Label3D@176" type="Node3D" parent="Festival/WestVendors" unique_id=1914655175]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -92, 3.7, -0.19999981)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.55, 1)
-text = "DAFFODIL BULBS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "daffodil_bulbs"
+width = 10.38
+words = Rect2(0, 0, 10.38, 2.16)
+two_sided = false
 
 [node name="FriedDough" type="Node3D" parent="Festival/WestVendors" unique_id=277012490]
 
@@ -16726,14 +16719,13 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@177" type="CollisionShape3D" parent="Festival/WestVendors/FriedDough/FriedDoughBody" unique_id=2142457448]
 shape = SubResource("BoxShape3D_bq06y")
 
-[node name="@Label3D@178" type="Label3D" parent="Festival/WestVendors/FriedDough" unique_id=1432049774]
+[node name="@Label3D@178" type="Node3D" parent="Festival/WestVendors/FriedDough" unique_id=1432049774]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -67.5, 6.4, 0.75)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.92, 0.6, 1)
-text = "FRIED DOUGH"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fried_dough"
+width = 10.04
+words = Rect2(0, 0, 10.04, 2.64)
+two_sided = false
 
 [node name="FryerSteam" type="Area3D" parent="Festival/WestVendors" unique_id=1187225530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.5, 1.2, -0.6)
@@ -16793,14 +16785,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54, 2.75, -2)
 [node name="@CollisionShape3D@192" type="CollisionShape3D" parent="Festival/WestVendors/@StaticBody3D@193" unique_id=1912153673]
 shape = SubResource("CylinderShape3D_7xyrd")
 
-[node name="@Label3D@194" type="Label3D" parent="Festival/WestVendors" unique_id=113171882]
+[node name="@Label3D@194" type="Node3D" parent="Festival/WestVendors" unique_id=113171882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 8.6, -18)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.25, 1)
-text = "DAFFODIL FESTIVAL"
-font_size = 130
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "daffodil_festival"
+width = 17.54
+words = Rect2(0, 0, 17.54, 3.12)
+two_sided = false
 
 [node name="Pumpkin" type="StaticBody3D" parent="Festival/WestVendors" unique_id=582417240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132, 0.99, -32)
@@ -16834,14 +16825,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 4.5, 4)
 [node name="@CollisionShape3D@200" type="CollisionShape3D" parent="Festival/Carnival/@StaticBody3D@201" unique_id=1643239493]
 shape = SubResource("CylinderShape3D_tog0e")
 
-[node name="@Label3D@202" type="Label3D" parent="Festival/Carnival" unique_id=925171570]
+[node name="@Label3D@202" type="Node3D" parent="Festival/Carnival" unique_id=925171570]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50.65, 10, -8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "CARNIVAL"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carnival"
+width = 10.8
+words = Rect2(0, 0, 10.8, 3.84)
+two_sided = false
 
 [node name="@StaticBody3D@204" type="StaticBody3D" parent="Festival/Carnival" unique_id=419412310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 4.5, -20)
@@ -16855,14 +16845,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 4.5, 4)
 [node name="@CollisionShape3D@205" type="CollisionShape3D" parent="Festival/Carnival/@StaticBody3D@206" unique_id=1585177993]
 shape = SubResource("CylinderShape3D_obh0j")
 
-[node name="@Label3D@207" type="Label3D" parent="Festival/Carnival" unique_id=910048486]
+[node name="@Label3D@207" type="Node3D" parent="Festival/Carnival" unique_id=910048486]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 56.65, 10, -8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "CARNIVAL"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carnival"
+width = 10.8
+words = Rect2(0, 0, 10.8, 3.84)
+two_sided = false
 
 [node name="Kiosk" type="StaticBody3D" parent="Festival/Carnival" unique_id=1309410890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 2, -31)
@@ -16871,14 +16860,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@208" type="CollisionShape3D" parent="Festival/Carnival/Kiosk" unique_id=1499584637]
 shape = SubResource("BoxShape3D_18q22")
 
-[node name="@Label3D@209" type="Label3D" parent="Festival/Carnival" unique_id=2085526544]
+[node name="@Label3D@209" type="Node3D" parent="Festival/Carnival" unique_id=2085526544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 4.4, -29.3)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.75, 1)
-text = "TICKETS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tickets"
+width = 4.1
+words = Rect2(0, 0, 4.1, 1.68)
+two_sided = false
 
 [node name="LanternPost" type="StaticBody3D" parent="Festival/Carnival" unique_id=1340694721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 2.75, -20)
@@ -16960,14 +16948,13 @@ shape = SubResource("ConvexPolygonShape3D_yktai")
 material_override = SubResource("StandardMaterial3D_jop6e")
 mesh = SubResource("ArrayMesh_ceb65")
 
-[node name="@Label3D@219" type="Label3D" parent="Festival/FerrisWheel" unique_id=1457447998]
+[node name="@Label3D@219" type="Node3D" parent="Festival/FerrisWheel" unique_id=1457447998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.6, -21.95)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.4, 1)
-text = "FERRIS WHEEL"
-font_size = 100
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ferris_wheel"
+width = 10.1
+words = Rect2(0, 0, 10.1, 2.4)
+two_sided = false
 
 [node name="TunnelDoor" type="StaticBody3D" parent="Festival/FerrisWheel" unique_id=291411811 groups=["tour_tunnel_door"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.4, -22.15)
@@ -17969,15 +17956,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 28.55, -31.15)
 material_override = SubResource("StandardMaterial3D_k4j31")
 mesh = SubResource("BoxMesh_qka4j")
 
-[node name="Words" type="Label3D" parent="Festival/FerrisWheel/WelcomeBanner" unique_id=642010154]
+[node name="Words" type="Node3D" parent="Festival/FerrisWheel/WelcomeBanner" unique_id=642010154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 31.2, -31.08)
-pixel_size = 0.014
-double_sided = false
-modulate = Color(0.4, 0.1, 0.5, 1)
-text = "WELCOME TO THE
-DAFFODIL FESTIVAL!"
-font_size = 160
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "welcome_to_the_daffodil_festival"
+width = 17.0667
+depth = 0.03
+words = Rect2(0, 0, 15.708, 5.376)
+two_sided = false
 
 [node name="BannerPole" type="StaticBody3D" parent="Festival/FerrisWheel" unique_id=177301687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 21.502632, -36)
@@ -18449,14 +18435,13 @@ autoplay = true
 max_distance = 30.0
 bus = &"Ambience"
 
-[node name="@Label3D@333" type="Label3D" parent="Festival/Carousel" unique_id=1717702879]
+[node name="@Label3D@333" type="Node3D" parent="Festival/Carousel" unique_id=1717702879]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -43.3, 2.6, -10)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.4, 1)
-text = "CAROUSEL"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carousel"
+width = 6.46
+words = Rect2(0, 0, 6.46, 2.16)
+two_sided = false
 
 [node name="Teacups" type="Node3D" parent="Festival" unique_id=2086654644]
 
@@ -18760,23 +18745,21 @@ light_color = Color(1, 0.5, 0.8, 1)
 light_energy = 2.0
 omni_range = 18.0
 
-[node name="@Label3D@341" type="Label3D" parent="Festival/Teacups" unique_id=1539663929]
+[node name="@Label3D@341" type="Node3D" parent="Festival/Teacups" unique_id=1539663929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 6.8, -6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.7, 0.9, 1)
-text = "TEA CUPS"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tea_cups"
+width = 8.1
+words = Rect2(0, 0, 8.1, 2.88)
+two_sided = false
 
-[node name="@Label3D@342" type="Label3D" parent="Festival/Teacups" unique_id=646140724]
+[node name="@Label3D@342" type="Node3D" parent="Festival/Teacups" unique_id=646140724]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 38, 6.8, -6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.7, 0.9, 1)
-text = "TEA CUPS"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tea_cups"
+width = 8.1
+words = Rect2(0, 0, 8.1, 2.88)
+two_sided = false
 
 [node name="HayHolder" type="Node3D" parent="Festival" unique_id=880236712 groups=["tour_hay"]]
 
@@ -18804,14 +18787,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.105, -2.6)
 [node name="@CollisionShape3D@345" type="CollisionShape3D" parent="Festival/HayHolder/HayPyramid/Pumpkin" unique_id=1258471448]
 shape = SubResource("CylinderShape3D_3v3ge")
 
-[node name="@Label3D@346" type="Label3D" parent="Festival/HayHolder/HayPyramid" unique_id=1563208352]
+[node name="@Label3D@346" type="Node3D" parent="Festival/HayHolder/HayPyramid" unique_id=1563208352]
 transform = Transform3D(1, 0, 0, 0, 0.9119215, 0.41036466, 0, -0.41036466, 0.9119215, 0, 1.6, 3.4)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.6, 1)
-text = "HAY MOUNTAIN"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hay_mountain"
+width = 8.18
+words = Rect2(0, 0, 8.18, 1.92)
+two_sided = false
 
 [node name="Parts0" type="MultiMeshInstance3D" parent="Festival/HayHolder" unique_id=1631008030]
 material_override = SubResource("StandardMaterial3D_abrio")
@@ -18916,23 +18898,21 @@ shape = SubResource("BoxShape3D_j3tk5")
 material_override = SubResource("ShaderMaterial_gs2ia")
 mesh = SubResource("BoxMesh_nu8j6")
 
-[node name="@Label3D@351" type="Label3D" parent="Festival/FunHouse" unique_id=1325058456]
+[node name="@Label3D@351" type="Node3D" parent="Festival/FunHouse" unique_id=1325058456]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.5, 14.5, 17)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.25, 1)
-text = "FUNH HOUSE"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fu_house"
+width = 13.06
+words = Rect2(0, 0, 13.06, 3.6)
+two_sided = false
 
-[node name="@Label3D@352" type="Label3D" parent="Festival/FunHouse" unique_id=1797284059]
+[node name="@Label3D@352" type="Node3D" parent="Festival/FunHouse" unique_id=1797284059]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.4, 7.5, 17)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.3, 0.3, 1)
-text = "EXIT"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "exit"
+width = 3.78
+words = Rect2(0, 0, 3.78, 2.88)
+two_sided = false
 
 [node name="EastVendors" type="Node3D" parent="Festival" unique_id=538793848]
 
@@ -18943,14 +18923,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@353" type="CollisionShape3D" parent="Festival/EastVendors/CandyApples" unique_id=967771253]
 shape = SubResource("BoxShape3D_q50hp")
 
-[node name="@Label3D@354" type="Label3D" parent="Festival/EastVendors" unique_id=1003638024]
+[node name="@Label3D@354" type="Node3D" parent="Festival/EastVendors" unique_id=1003638024]
 transform = Transform3D(1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, 1, 72, 3.7, -21.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.55, 1)
-text = "CANDY APPLES"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "candy_apples"
+width = 9.3
+words = Rect2(0, 0, 9.3, 2.16)
+two_sided = false
 
 [node name="Caramel" type="MeshInstance3D" parent="Festival/EastVendors" unique_id=2015827512]
 material_override = SubResource("StandardMaterial3D_83pyf")
@@ -18963,14 +18942,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@355" type="CollisionShape3D" parent="Festival/EastVendors/BoothE1" unique_id=2051066098]
 shape = SubResource("BoxShape3D_rcoaj")
 
-[node name="@Label3D@356" type="Label3D" parent="Festival/EastVendors" unique_id=1603299783]
+[node name="@Label3D@356" type="Node3D" parent="Festival/EastVendors" unique_id=1603299783]
 transform = Transform3D(1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, 1, 92, 3.7, -22.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.55, 1)
-text = "PRIZES"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "prizes"
+width = 4.36
+words = Rect2(0, 0, 4.36, 2.16)
+two_sided = false
 
 [node name="ToppledE" type="Node3D" parent="Festival/EastVendors" unique_id=765031997]
 
@@ -19023,14 +19001,13 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@365" type="CollisionShape3D" parent="Festival/EastVendors/Lemonade/LemonadeBody" unique_id=1834177731]
 shape = SubResource("BoxShape3D_6m8gr")
 
-[node name="@Label3D@366" type="Label3D" parent="Festival/EastVendors/Lemonade" unique_id=1287065906]
+[node name="@Label3D@366" type="Node3D" parent="Festival/EastVendors/Lemonade" unique_id=1287065906]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 74.5, 6.4, 0.75)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.92, 0.6, 1)
-text = "LEMONADE"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 8.18
+words = Rect2(0, 0, 8.18, 2.64)
+two_sided = false
 
 [node name="LemonadeSteam" type="Area3D" parent="Festival/EastVendors" unique_id=2139130525]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.5, 1.2, -0.6)
@@ -19055,14 +19032,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@368" type="CollisionShape3D" parent="Festival/EastVendors/BoothE2" unique_id=867554653]
 shape = SubResource("BoxShape3D_neppw")
 
-[node name="@Label3D@369" type="Label3D" parent="Festival/EastVendors" unique_id=70306440]
+[node name="@Label3D@369" type="Node3D" parent="Festival/EastVendors" unique_id=70306440]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 116, 3.7, -0.19999981)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.55, 1)
-text = "FORTUNES"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fortunes"
+width = 6.56
+words = Rect2(0, 0, 6.56, 2.16)
+two_sided = false
 
 [node name="LightPole" type="StaticBody3D" parent="Festival/EastVendors" unique_id=1598676550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 4.5, -16)
@@ -19270,14 +19246,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@398" type="CollisionShape3D" parent="Festival/Promenade/RingToss" unique_id=920200218]
 shape = SubResource("BoxShape3D_vuwv6")
 
-[node name="@Label3D@399" type="Label3D" parent="Festival/Promenade" unique_id=662526616]
+[node name="@Label3D@399" type="Node3D" parent="Festival/Promenade" unique_id=662526616]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 3.7, 15.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.55, 1)
-text = "RING TOSS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ring_toss"
+width = 6.52
+words = Rect2(0, 0, 6.52, 2.16)
+two_sided = false
 
 [node name="Darts" type="StaticBody3D" parent="Festival/Promenade" unique_id=748284841]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 2.6, 18.5)
@@ -19286,14 +19261,13 @@ metadata/surface = "wood"
 [node name="@CollisionShape3D@400" type="CollisionShape3D" parent="Festival/Promenade/Darts" unique_id=1596791572]
 shape = SubResource("BoxShape3D_4dv4g")
 
-[node name="@Label3D@401" type="Label3D" parent="Festival/Promenade" unique_id=883881202]
+[node name="@Label3D@401" type="Node3D" parent="Festival/Promenade" unique_id=883881202]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 96, 3.7, 15.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.55, 1)
-text = "BALLOON DARTS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "balloon_darts"
+width = 10.12
+words = Rect2(0, 0, 10.12, 2.16)
+two_sided = false
 
 [node name="LanternPost" type="StaticBody3D" parent="Festival/Promenade" unique_id=1805268199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.75, 25.8)
@@ -19520,23 +19494,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 2.75, 74.6)
 [node name="@CollisionShape3D@448" type="CollisionShape3D" parent="Festival/Boardwalk/@StaticBody3D@449" unique_id=1127053065]
 shape = SubResource("CylinderShape3D_w8mhm")
 
-[node name="@Label3D@450" type="Label3D" parent="Festival/Boardwalk" unique_id=119977588]
+[node name="@Label3D@450" type="Node3D" parent="Festival/Boardwalk" unique_id=119977588]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49, 3.6, 58.2)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.8, 0.85, 1, 1)
-text = "MIRROR LAKE"
-font_size = 140
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mirror_lake"
+width = 12.94
+words = Rect2(0, 0, 12.94, 3.36)
+two_sided = false
 
-[node name="@Label3D@451" type="Label3D" parent="Festival/Boardwalk" unique_id=53143647]
+[node name="@Label3D@451" type="Node3D" parent="Festival/Boardwalk" unique_id=53143647]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 1.8, 58.1)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.2, 1)
-text = "NO SWIMMING"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "no_swimming"
+width = 5.7
+words = Rect2(0, 0, 5.7, 1.44)
+two_sided = false
 
 [node name="Dockhead" type="Node3D" parent="Festival" unique_id=36725116]
 
@@ -19545,14 +19517,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141, 11, 48)
 material_override = SubResource("StandardMaterial3D_dae31")
 mesh = SubResource("PrismMesh_r5m54")
 
-[node name="@Label3D@453" type="Label3D" parent="Festival/Dockhead" unique_id=1062242262]
+[node name="@Label3D@453" type="Node3D" parent="Festival/Dockhead" unique_id=1062242262]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 140, 8, 37.9)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BOATS"
-font_size = 140
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "boats"
+width = 6.18
+words = Rect2(0, 0, 6.18, 3.36)
+two_sided = false
 
 [node name="BaitCrates" type="StaticBody3D" parent="Festival/Dockhead" unique_id=926026115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 128, 1.3, 52)
@@ -19594,23 +19565,21 @@ shape = SubResource("BoxShape3D_7fq1n")
 material_override = SubResource("StandardMaterial3D_27je7")
 mesh = SubResource("BoxMesh_ka20j")
 
-[node name="@Label3D@464" type="Label3D" parent="Festival/Parking/Shuttle1" unique_id=1932421527]
+[node name="@Label3D@464" type="Node3D" parent="Festival/Parking/Shuttle1" unique_id=1932421527]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -112, 2, 24.74)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.12, 1)
-text = "FESTIVAL SHUTTLE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_shuttle"
+width = 10.5
+words = Rect2(0, 0, 10.5, 1.92)
+two_sided = false
 
-[node name="@Label3D@465" type="Label3D" parent="Festival/Parking/Shuttle1" unique_id=226778129]
+[node name="@Label3D@465" type="Node3D" parent="Festival/Parking/Shuttle1" unique_id=226778129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112, 2, 31.26)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.12, 1)
-text = "FESTIVAL SHUTTLE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_shuttle"
+width = 10.5
+words = Rect2(0, 0, 10.5, 1.92)
+two_sided = false
 
 [node name="Shuttle1Ramp" type="StaticBody3D" parent="Festival/Parking/Shuttle1" unique_id=877873235]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -141, 0, 28)
@@ -19636,23 +19605,21 @@ shape = SubResource("BoxShape3D_32xve")
 material_override = SubResource("StandardMaterial3D_410og")
 mesh = SubResource("BoxMesh_82s3y")
 
-[node name="@Label3D@468" type="Label3D" parent="Festival/Parking/Shuttle2" unique_id=329358085]
+[node name="@Label3D@468" type="Node3D" parent="Festival/Parking/Shuttle2" unique_id=329358085]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -62, 2, 30.74)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.12, 1)
-text = "FESTIVAL SHUTTLE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_shuttle"
+width = 10.5
+words = Rect2(0, 0, 10.5, 1.92)
+two_sided = false
 
-[node name="@Label3D@469" type="Label3D" parent="Festival/Parking/Shuttle2" unique_id=623754597]
+[node name="@Label3D@469" type="Node3D" parent="Festival/Parking/Shuttle2" unique_id=623754597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 2, 37.26)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.12, 1)
-text = "FESTIVAL SHUTTLE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_shuttle"
+width = 10.5
+words = Rect2(0, 0, 10.5, 1.92)
+two_sided = false
 
 [node name="Shuttle2Ramp" type="StaticBody3D" parent="Festival/Parking/Shuttle2" unique_id=1409772904]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -33, 0, 34)
@@ -19876,23 +19843,22 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@501" type="CollisionShape3D" parent="Festival/Stage/@StaticBody3D@502" unique_id=1484763348]
 shape = SubResource("BoxShape3D_3f8b5")
 
-[node name="@Label3D@503" type="Label3D" parent="Festival/Stage" unique_id=373318819]
+[node name="@Label3D@503" type="Node3D" parent="Festival/Stage" unique_id=373318819]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -108, 9.9, 73.5)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.35, 0.15, 0.45, 1)
-text = "DAFFODIL FESTIVAL"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "daffodil_festival"
+width = 26.96
+words = Rect2(0, 0, 26.96, 4.8)
+two_sided = false
 
-[node name="@Label3D@504" type="Label3D" parent="Festival/Stage" unique_id=619487350]
+[node name="@Label3D@504" type="Node3D" parent="Festival/Stage" unique_id=619487350]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -108, 7.3, 73.5)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.75, 0.1, 0.2, 1)
-text = "LIVE TONIGHT"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "live_tonight"
+width = 11.42
+center = Vector2(0, -4.2569)
+words = Rect2(0, 0, 11.42, 2.88)
+two_sided = false
 
 [node name="Speakers" type="StaticBody3D" parent="Festival/Stage" unique_id=914453985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121, 5, 64.5)
@@ -22976,14 +22942,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_gbhlj")
 mesh = SubResource("BoxMesh_1lkfc")
 
-[node name="@Label3D@800" type="Label3D" parent="Tour/FoodStalls/FoodStall1" unique_id=476503564]
+[node name="@Label3D@800" type="Node3D" parent="Tour/FoodStalls/FoodStall1" unique_id=476503564]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "CORN"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "corn"
+width = 1.14
+words = Rect2(0, 0, 1.14, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall1" unique_id=649542933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23088,14 +23053,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_c8tig")
 mesh = SubResource("BoxMesh_cs83r")
 
-[node name="@Label3D@802" type="Label3D" parent="Tour/FoodStalls/FoodStall2" unique_id=1187784248]
+[node name="@Label3D@802" type="Node3D" parent="Tour/FoodStalls/FoodStall2" unique_id=1187784248]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BBQ"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "bbq"
+width = 0.82
+words = Rect2(0, 0, 0.82, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall2" unique_id=925686737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23201,14 +23165,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_uc7yu")
 mesh = SubResource("BoxMesh_63g64")
 
-[node name="@Label3D@804" type="Label3D" parent="Tour/FoodStalls/FoodStall3" unique_id=1622218198]
+[node name="@Label3D@804" type="Node3D" parent="Tour/FoodStalls/FoodStall3" unique_id=1622218198]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "FRIES"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "fries"
+width = 1.18
+words = Rect2(0, 0, 1.18, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall3" unique_id=876829575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23313,14 +23276,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_y121x")
 mesh = SubResource("BoxMesh_oqx01")
 
-[node name="@Label3D@806" type="Label3D" parent="Tour/FoodStalls/FoodStall4" unique_id=4884440]
+[node name="@Label3D@806" type="Node3D" parent="Tour/FoodStalls/FoodStall4" unique_id=4884440]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "SNO-CONES"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "sno_cones"
+width = 1.3853
+depth = 0.1969
+words = Rect2(0, 0, 2.42, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall4" unique_id=11544485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23425,14 +23388,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_1np7g")
 mesh = SubResource("BoxMesh_jnhxa")
 
-[node name="@Label3D@808" type="Label3D" parent="Tour/FoodStalls/FoodStall5" unique_id=875733611]
+[node name="@Label3D@808" type="Node3D" parent="Tour/FoodStalls/FoodStall5" unique_id=875733611]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "PIEROGI"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "pierogi"
+width = 1.5166
+depth = 0.1969
+words = Rect2(0, 0, 1.64, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall5" unique_id=1471897059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23537,14 +23500,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_mjfip")
 mesh = SubResource("BoxMesh_ede4j")
 
-[node name="@Label3D@810" type="Label3D" parent="Tour/FoodStalls/FoodStall6" unique_id=388731247]
+[node name="@Label3D@810" type="Node3D" parent="Tour/FoodStalls/FoodStall6" unique_id=388731247]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "TACOS"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "tacos"
+width = 1.32
+words = Rect2(0, 0, 1.32, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall6" unique_id=503065159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23649,14 +23611,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_ud5le")
 mesh = SubResource("BoxMesh_l3xy5")
 
-[node name="@Label3D@812" type="Label3D" parent="Tour/FoodStalls/FoodStall7" unique_id=1303191813]
+[node name="@Label3D@812" type="Node3D" parent="Tour/FoodStalls/FoodStall7" unique_id=1303191813]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "COTTON CANDY"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "cotton_candy"
+width = 1.5503
+depth = 0.1969
+words = Rect2(0, 0, 3.16, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall7" unique_id=1883316213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23762,14 +23724,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_n56m0")
 mesh = SubResource("BoxMesh_3u3cu")
 
-[node name="@Label3D@814" type="Label3D" parent="Tour/FoodStalls/FoodStall8" unique_id=671182258]
+[node name="@Label3D@814" type="Node3D" parent="Tour/FoodStalls/FoodStall8" unique_id=671182258]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "FUNNEL CAKE"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "funnel_cake"
+width = 1.4462
+depth = 0.1969
+words = Rect2(0, 0, 2.86, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall8" unique_id=1014892271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23874,14 +23836,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_66p1m")
 mesh = SubResource("BoxMesh_i11b3")
 
-[node name="@Label3D@816" type="Label3D" parent="Tour/FoodStalls/FoodStall9" unique_id=1347037192]
+[node name="@Label3D@816" type="Node3D" parent="Tour/FoodStalls/FoodStall9" unique_id=1347037192]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "KETTLE CORN"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "kettle_corn"
+width = 1.7088
+depth = 0.1969
+words = Rect2(0, 0, 2.86, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall9" unique_id=814863590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -23986,14 +23948,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.42)
 material_override = SubResource("StandardMaterial3D_5krro")
 mesh = SubResource("BoxMesh_20gj1")
 
-[node name="@Label3D@818" type="Label3D" parent="Tour/FoodStalls/FoodStall10" unique_id=549277573]
+[node name="@Label3D@818" type="Node3D" parent="Tour/FoodStalls/FoodStall10" unique_id=549277573]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.6, -1.47)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.95, 0.8, 1)
-text = "CLAM CAKES"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "clam_cakes"
+width = 1.6428
+depth = 0.1969
+words = Rect2(0, 0, 2.62, 0.72)
+two_sided = false
 
 [node name="M15" type="MeshInstance3D" parent="Tour/FoodStalls/FoodStall10" unique_id=1524967243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.74, 0.3)
@@ -29064,14 +29026,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, -0.3)
 material_override = SubResource("StandardMaterial3D_go8ue")
 mesh = SubResource("SphereMesh_fylnp")
 
-[node name="@Label3D@913" type="Label3D" parent="Tour/RidePanels/RidePanel1" unique_id=1729921192]
+[node name="@Label3D@913" type="Node3D" parent="Tour/RidePanels/RidePanel1" unique_id=1729921192]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.75, -0.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "CAROUSEL"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "carousel"
+width = 1.2
+center = Vector2(0, -0.15)
+depth = 0.01
+words = Rect2(0, 0, 1.3, 0.44)
+two_sided = false
 
 [node name="RidePanel2" type="StaticBody3D" parent="Tour/RidePanels" unique_id=939515083 groups=["tour_ride_panel"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, 8)
@@ -29114,14 +29077,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, -0.3)
 material_override = SubResource("StandardMaterial3D_go8ue")
 mesh = SubResource("SphereMesh_nlfqi")
 
-[node name="@Label3D@915" type="Label3D" parent="Tour/RidePanels/RidePanel2" unique_id=1481381895]
+[node name="@Label3D@915" type="Node3D" parent="Tour/RidePanels/RidePanel2" unique_id=1481381895]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.75, -0.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "TEACUPS"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "teacups"
+width = 1.2
+center = Vector2(0, -0.15)
+depth = 0.01
+words = Rect2(0, 0, 1.14, 0.44)
+two_sided = false
 
 [node name="RidePanel3" type="StaticBody3D" parent="Tour/RidePanels" unique_id=1726911644 groups=["tour_ride_panel"]]
 transform = Transform3D(0.3623577, 0, -0.9320391, 0, 1, 0, 0.9320391, 0, 0.3623577, 24.5, 0, -9)
@@ -29164,14 +29128,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, -0.3)
 material_override = SubResource("StandardMaterial3D_go8ue")
 mesh = SubResource("SphereMesh_2gand")
 
-[node name="@Label3D@917" type="Label3D" parent="Tour/RidePanels/RidePanel3" unique_id=1647374020]
+[node name="@Label3D@917" type="Node3D" parent="Tour/RidePanels/RidePanel3" unique_id=1647374020]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.75, -0.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "TEACUPS"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "teacups"
+width = 1.2
+center = Vector2(0, -0.15)
+depth = 0.01
+words = Rect2(0, 0, 1.14, 0.44)
+two_sided = false
 
 [node name="RidePanel4" type="StaticBody3D" parent="Tour/RidePanels" unique_id=2028287282 groups=["tour_ride_panel"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 14)
@@ -29214,14 +29179,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, -0.3)
 material_override = SubResource("StandardMaterial3D_go8ue")
 mesh = SubResource("SphereMesh_0d676")
 
-[node name="@Label3D@919" type="Label3D" parent="Tour/RidePanels/RidePanel4" unique_id=823874842]
+[node name="@Label3D@919" type="Node3D" parent="Tour/RidePanels/RidePanel4" unique_id=823874842]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.75, -0.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "TRAIN"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "train"
+width = 1.2
+center = Vector2(0, -0.15)
+depth = 0.01
+words = Rect2(0, 0, 0.76, 0.44)
+two_sided = false
 
 [node name="RidePanel5" type="StaticBody3D" parent="Tour/RidePanels" unique_id=1786682105 groups=["tour_ride_panel"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 4, -23.2)
@@ -29264,14 +29230,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, -0.3)
 material_override = SubResource("StandardMaterial3D_go8ue")
 mesh = SubResource("SphereMesh_w877u")
 
-[node name="@Label3D@921" type="Label3D" parent="Tour/RidePanels/RidePanel5" unique_id=199178024]
+[node name="@Label3D@921" type="Node3D" parent="Tour/RidePanels/RidePanel5" unique_id=199178024]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.75, -0.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "FERRIS"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "ferris"
+width = 1.2
+center = Vector2(0, -0.15)
+depth = 0.1218
+words = Rect2(0, 0, 0.88, 0.44)
+two_sided = false
 
 [node name="RidePanel6" type="StaticBody3D" parent="Tour/RidePanels" unique_id=1256912365 groups=["tour_ride_panel"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 4, -23.2)
@@ -29314,14 +29281,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, -0.3)
 material_override = SubResource("StandardMaterial3D_go8ue")
 mesh = SubResource("SphereMesh_bjts6")
 
-[node name="@Label3D@923" type="Label3D" parent="Tour/RidePanels/RidePanel6" unique_id=1642343780]
+[node name="@Label3D@923" type="Node3D" parent="Tour/RidePanels/RidePanel6" unique_id=1642343780]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.75, -0.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "FERRIS"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "ferris"
+width = 1.2
+center = Vector2(0, -0.15)
+depth = 0.1218
+words = Rect2(0, 0, 0.88, 0.44)
+two_sided = false
 
 [node name="CraftCases" type="Node3D" parent="Tour" unique_id=78237231]
 
@@ -29758,14 +29726,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.75)
 material_override = SubResource("StandardMaterial3D_fv4fe")
 mesh = SubResource("BoxMesh_b585l")
 
-[node name="@Label3D@933" type="Label3D" parent="Tour/LemonadeDispensers/Lemonade1" unique_id=1603992975]
+[node name="@Label3D@933" type="Node3D" parent="Tour/LemonadeDispensers/Lemonade1" unique_id=1603992975]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.55, -0.72)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.05, 1)
-text = "LEMONADE"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 1.4
+center = Vector2(0, -0.1)
+depth = 0.01
+words = Rect2(0, 0, 1.64, 0.54)
+two_sided = false
 
 [node name="Lemonade2" type="StaticBody3D" parent="Tour/LemonadeDispensers" unique_id=2029046244 groups=["tour_lemonade"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.5, 0, -2.6)
@@ -29806,14 +29775,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.75)
 material_override = SubResource("StandardMaterial3D_fv4fe")
 mesh = SubResource("BoxMesh_as8ir")
 
-[node name="@Label3D@935" type="Label3D" parent="Tour/LemonadeDispensers/Lemonade2" unique_id=1950155175]
+[node name="@Label3D@935" type="Node3D" parent="Tour/LemonadeDispensers/Lemonade2" unique_id=1950155175]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.55, -0.72)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.05, 1)
-text = "LEMONADE"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 1.4
+center = Vector2(0, -0.1)
+depth = 0.01
+words = Rect2(0, 0, 1.64, 0.54)
+two_sided = false
 
 [node name="Lemonade3" type="StaticBody3D" parent="Tour/LemonadeDispensers" unique_id=1274926954 groups=["tour_lemonade"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 0, -1.5)
@@ -29854,14 +29824,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.75)
 material_override = SubResource("StandardMaterial3D_fv4fe")
 mesh = SubResource("BoxMesh_17ign")
 
-[node name="@Label3D@937" type="Label3D" parent="Tour/LemonadeDispensers/Lemonade3" unique_id=871245312]
+[node name="@Label3D@937" type="Node3D" parent="Tour/LemonadeDispensers/Lemonade3" unique_id=871245312]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.55, -0.72)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.05, 1)
-text = "LEMONADE"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 1.4
+center = Vector2(0, -0.1)
+depth = 0.01
+words = Rect2(0, 0, 1.64, 0.54)
+two_sided = false
 
 [node name="Lemonade4" type="StaticBody3D" parent="Tour/LemonadeDispensers" unique_id=1613831043 groups=["tour_lemonade"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59, 0, 0)
@@ -29902,14 +29873,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.75)
 material_override = SubResource("StandardMaterial3D_fv4fe")
 mesh = SubResource("BoxMesh_x8x0e")
 
-[node name="@Label3D@939" type="Label3D" parent="Tour/LemonadeDispensers/Lemonade4" unique_id=596822271]
+[node name="@Label3D@939" type="Node3D" parent="Tour/LemonadeDispensers/Lemonade4" unique_id=596822271]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.55, -0.72)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.05, 1)
-text = "LEMONADE"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 1.4
+center = Vector2(0, -0.1)
+depth = 0.01
+words = Rect2(0, 0, 1.64, 0.54)
+two_sided = false
 
 [node name="Fireworks" type="Node3D" parent="Tour" unique_id=1224362945]
 
@@ -30248,14 +30220,13 @@ transform = Transform3D(1, 0, 0, 0, 0.9887711, 0.14943814, 0, -0.14943814, 0.988
 material_override = SubResource("StandardMaterial3D_h1d70")
 mesh = SubResource("CylinderMesh_m3fgn")
 
-[node name="@Label3D@968" type="Label3D" parent="Tour/Fireworks/FireworksStation" unique_id=2138983938]
+[node name="@Label3D@968" type="Node3D" parent="Tour/Fireworks/FireworksStation" unique_id=2138983938]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.2, -0.55)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "FIREWORKS CONTROL"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "fireworks_control"
+width = 3.86
+words = Rect2(0, 0, 3.86, 0.64)
+two_sided = false
 
 [node name="ActivationSwitch" type="StaticBody3D" parent="Tour/Fireworks/FireworksStation" unique_id=1609710768 groups=["tour_fw_switch"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.2)
@@ -30740,13 +30711,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 3.5, 1.65)
 material_override = SubResource("StandardMaterial3D_mntmi")
 mesh = SubResource("BoxMesh_ny5bc")
 
-[node name="@Label3D@1030" type="Label3D" parent="Tour/PopcornMachine" unique_id=1258437731]
+[node name="@Label3D@1030" type="Node3D" parent="Tour/PopcornMachine" unique_id=1258437731]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.35, -1.72)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.4, 1)
-text = "POPCORN"
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "popcorn"
+width = 2.1
+words = Rect2(0, 0, 2.1, 0.78)
+two_sided = false
 
 [node name="@Label3D@1031" type="Label3D" parent="Tour/PopcornMachine" unique_id=299121685]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.7, 0.5, -1.72)
@@ -31431,22 +31402,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
 material_override = SubResource("StandardMaterial3D_kmjj1")
 mesh = SubResource("BoxMesh_3bmui")
 
-[node name="@Label3D@1061" type="Label3D" parent="Tour/BestInShow/Shutter" unique_id=395068077]
+[node name="@Label3D@1061" type="Node3D" parent="Tour/BestInShow/Shutter" unique_id=395068077]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.7, -0.15)
-pixel_size = 0.02
-double_sided = false
-text = "LOCKED"
-font_size = 30
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "locked"
+width = 1.64
+words = Rect2(0, 0, 1.64, 0.72)
+two_sided = false
 
-[node name="@Label3D@1062" type="Label3D" parent="Tour/BestInShow" unique_id=532366833]
+[node name="@Label3D@1062" type="Node3D" parent="Tour/BestInShow" unique_id=532366833]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 4.9, -3.35)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "BEST IN SHOW"
-font_size = 60
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "best_in_show"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.44)
+two_sided = false
 
 [node name="@Label3D@1063" type="Label3D" parent="Tour/BestInShow" unique_id=1614233256]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.4, -3.1)
@@ -32848,14 +32818,13 @@ transform = Transform3D(1, 0, 0, 0, 0.99280864, -0.119712204, 0, 0.119712204, 0.
 material_override = SubResource("StandardMaterial3D_ih6pd")
 mesh = SubResource("BoxMesh_ruk3k")
 
-[node name="@Label3D@1308" type="Label3D" parent="Tour/MiniTrain" unique_id=1332097712]
+[node name="@Label3D@1308" type="Node3D" parent="Tour/MiniTrain" unique_id=1332097712]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 5.8, 11.6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.5, 1)
-text = "MINI EXPRESS"
-font_size = 50
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "mini_express"
+width = 4.82
+words = Rect2(0, 0, 4.82, 1.2)
+two_sided = false
 
 [node name="StationShadow" type="MeshInstance3D" parent="Tour/MiniTrain" unique_id=92936745]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 13.5)

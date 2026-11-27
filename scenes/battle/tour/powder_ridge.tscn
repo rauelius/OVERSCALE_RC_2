@@ -35,6 +35,7 @@
 [ext_resource type="Script" path="res://scripts/battle/tour/powder_ridge_find.gd" id="33_1en4f"]
 [ext_resource type="Script" path="res://scripts/battle/tour/tour_item.gd" id="34_2mge7"]
 [ext_resource type="Script" path="res://scripts/battle/tour/powder_ridge_tour.gd" id="35_d3evr"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_ie3bt"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -13320,12 +13321,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -151, 29.888952, -81)
 material_override = SubResource("StandardMaterial3D_vabet")
 mesh = SubResource("BoxMesh_nfrca")
 
-[node name="@Label3D@30" type="Label3D" parent="PowderRidge/DropZone" unique_id=1370017906]
+[node name="@Label3D@30" type="Node3D" parent="PowderRidge/DropZone" unique_id=1370017906]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -151.1, 29.888952, -81)
-pixel_size = 0.016
-text = "THE DROP ZONE"
-font_size = 64
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "the_drop_zone"
+width = 5.568
+words = Rect2(0, 0, 5.568, 1.232)
 
 [node name="ChevPost" type="StaticBody3D" parent="PowderRidge/DropZone" unique_id=804621981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 22.01076, -89.2)
@@ -15083,12 +15084,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82, 17.17279, 25)
 material_override = SubResource("StandardMaterial3D_gnoib")
 mesh = SubResource("BoxMesh_3gt2i")
 
-[node name="@Label3D@237" type="Label3D" parent="PowderRidge/TerrainPark" unique_id=975232753]
+[node name="@Label3D@237" type="Node3D" parent="PowderRidge/TerrainPark" unique_id=975232753]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -82.2, 17.17279, 25)
-pixel_size = 0.018
-text = "TERRAIN PARK"
-font_size = 64
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "terrain_park"
+width = 5.778
+words = Rect2(0, 0, 5.778, 1.386)
 
 [node name="Kicker1" type="StaticBody3D" parent="PowderRidge/TerrainPark" unique_id=449132697]
 metadata/surface = "wood"
@@ -15867,12 +15868,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.04, 3.9, -66)
 material_override = SubResource("StandardMaterial3D_tw6qx")
 mesh = SubResource("BoxMesh_4ba17")
 
-[node name="@Label3D@334" type="Label3D" parent="PowderRidge/Lodge" unique_id=1985731224]
+[node name="@Label3D@334" type="Node3D" parent="PowderRidge/Lodge" unique_id=1985731224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 6.4, -59.9)
-pixel_size = 0.016
-modulate = Color(1, 0.9, 0.7, 1)
-text = "FLURRY RIDGE LODGE"
-font_size = 70
+script = ExtResource("sign_art")
+sign_id = "flurry_ridge_lodge"
+width = 2.1395
+depth = 0.43
+words = Rect2(0, 0, 8.24, 1.344)
 
 [node name="FrontDeck" type="StaticBody3D" parent="PowderRidge/Lodge" unique_id=820205931]
 metadata/surface = "wood"
@@ -22091,13 +22093,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_ioioj")
 mesh = SubResource("CylinderMesh_xqc3e")
 
-[node name="@Label3D@1024" type="Label3D" parent="PowderRidge/Pond/BigThaw" unique_id=142037018]
+[node name="@Label3D@1024" type="Node3D" parent="PowderRidge/Pond/BigThaw" unique_id=142037018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 3.4, 4)
-pixel_size = 0.02
-modulate = Color(0.75, 0.9, 1, 1)
-text = "CENTRAL VALVE"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "central_valve"
+width = 4.46
+words = Rect2(0, 0, 4.46, 0.96)
 
 [node name="HeaterCabinet1" type="StaticBody3D" parent="PowderRidge/Pond/BigThaw" unique_id=254827175]
 transform = Transform3D(0.9028605, 0, -0.42993358, 0, 1, 0, 0.42993358, 0, 0.9028605, 113.193474, 1.5287104, -27.906288)
@@ -22115,13 +22116,12 @@ transform = Transform3D(0.9028605, 0, -0.42993358, 0, 1, 0, 0.42993358, 0, 0.902
 material_override = SubResource("StandardMaterial3D_32eyf")
 mesh = SubResource("BoxMesh_jgb0l")
 
-[node name="@Label3D@1026" type="Label3D" parent="PowderRidge/Pond/BigThaw" unique_id=459792321]
+[node name="@Label3D@1026" type="Node3D" parent="PowderRidge/Pond/BigThaw" unique_id=459792321]
 transform = Transform3D(0.9028605, 0, -0.42993358, 0, 1, 0, 0.42993358, 0, 0.9028605, 112.9785, 3.0787103, -27.454857)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "HEATER 1"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "heater_1"
+width = 1.62
+words = Rect2(0, 0, 1.62, 0.64)
 
 [node name="HeaterSwitch1" type="StaticBody3D" parent="PowderRidge/Pond/BigThaw" unique_id=1460828736 groups=["pr_heater_switch"]]
 transform = Transform3D(0.9028605, 0, -0.42993358, 0, 1, 0, 0.42993358, 0, 0.9028605, 112.87102, 0.62871027, -27.229141)
@@ -22208,13 +22208,12 @@ transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.
 material_override = SubResource("StandardMaterial3D_32eyf")
 mesh = SubResource("BoxMesh_tonj0")
 
-[node name="@Label3D@1033" type="Label3D" parent="PowderRidge/Pond/BigThaw" unique_id=1161175865]
+[node name="@Label3D@1033" type="Node3D" parent="PowderRidge/Pond/BigThaw" unique_id=1161175865]
 transform = Transform3D(-0.7071068, 0, 0.7071068, 0, 1.0000001, 0, -0.7071068, 0, -0.7071068, 72.035355, 3.15, 29.964645)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "HEATER 2"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "heater_2"
+width = 1.7
+words = Rect2(0, 0, 1.7, 0.64)
 
 [node name="HeaterSwitch2" type="StaticBody3D" parent="PowderRidge/Pond/BigThaw" unique_id=1970188031 groups=["pr_heater_switch"]]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 72.212135, 0.70000005, 29.787868)
@@ -22301,13 +22300,12 @@ transform = Transform3D(0.22404134, 0, -0.97457963, 0, 1, 0, 0.97457963, 0, 0.22
 material_override = SubResource("StandardMaterial3D_32eyf")
 mesh = SubResource("BoxMesh_in5mv")
 
-[node name="@Label3D@1040" type="Label3D" parent="PowderRidge/Pond/BigThaw" unique_id=1655429650]
+[node name="@Label3D@1040" type="Node3D" parent="PowderRidge/Pond/BigThaw" unique_id=1655429650]
 transform = Transform3D(0.22404131, 0, -0.9745797, 0, 1.0000001, 0, 0.9745797, 0, 0.22404131, 141.45126, 3.15, -5.988798)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "HEATER 3"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "heater_3"
+width = 1.7
+words = Rect2(0, 0, 1.7, 0.64)
 
 [node name="HeaterSwitch3" type="StaticBody3D" parent="PowderRidge/Pond/BigThaw" unique_id=635349255 groups=["pr_heater_switch"]]
 transform = Transform3D(0.22404134, 0, -0.97457963, 0, 1, 0, 0.97457963, 0, 0.22404134, 141.20763, 0.70000005, -5.9327874)
@@ -27381,13 +27379,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 material_override = SubResource("StandardMaterial3D_hy72u")
 mesh = SubResource("BoxMesh_u4rc4")
 
-[node name="@Label3D@1628" type="Label3D" parent="DropZoneTour/LodgeTerrace" unique_id=130712825]
+[node name="@Label3D@1628" type="Node3D" parent="DropZoneTour/LodgeTerrace" unique_id=130712825]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 64.2, 4.8, -45)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.7, 1)
-text = "LODGE TERRACE"
-font_size = 48
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "lodge_terrace"
+width = 5.38
+words = Rect2(0, 0, 5.38, 1.16)
 
 [node name="TerraceLamp" type="OmniLight3D" parent="DropZoneTour/LodgeTerrace" unique_id=632585329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 6.7, -45)
@@ -27482,13 +27479,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 6.35, -44.98)
 material_override = SubResource("StandardMaterial3D_32eyf")
 mesh = SubResource("BoxMesh_8q4rt")
 
-[node name="@Label3D@1637" type="Label3D" parent="DropZoneTour/LodgeTerrace" unique_id=1166075633]
+[node name="@Label3D@1637" type="Node3D" parent="DropZoneTour/LodgeTerrace" unique_id=1166075633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 6.35, -44.92)
-pixel_size = 0.02
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "MAINTENANCE WORKSHOP"
-font_size = 20
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance_workshop"
+width = 1.6084
+depth = 0.35
+words = Rect2(0, 0, 3.64, 0.48)
 
 [node name="WorkshopDoor" type="StaticBody3D" parent="DropZoneTour/LodgeTerrace" unique_id=1660402014 groups=["pr_workshop_door"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 3.2, -45.2)
@@ -28019,12 +28016,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 0)
 material_override = SubResource("StandardMaterial3D_boa6b")
 mesh = SubResource("BoxMesh_tqrrx")
 
-[node name="@Label3D@1671" type="Label3D" parent="DropZoneTour/TubeTown" unique_id=1631902808]
+[node name="@Label3D@1671" type="Node3D" parent="DropZoneTour/TubeTown" unique_id=1631902808]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -156.5, 28.144136, -50)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "TUBE TOWN"
-font_size = 64
+script = ExtResource("sign_art")
+sign_id = "tube_town"
+width = 5.22
+words = Rect2(0, 0, 5.22, 1.54)
 
 [node name="TubeArchPost" type="StaticBody3D" parent="DropZoneTour/TubeTown" unique_id=2040184160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -156.5, 25.744137, -56.5)
@@ -29296,14 +29293,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.08, 2.9, 2)
 material_override = SubResource("StandardMaterial3D_l5jn1")
 mesh = SubResource("BoxMesh_jkpf7")
 
-[node name="@Label3D@1745" type="Label3D" parent="DropZoneTour/SnowCannonAlley/SnowGenerator" unique_id=97254621]
+[node name="@Label3D@1745" type="Node3D" parent="DropZoneTour/SnowCannonAlley/SnowGenerator" unique_id=97254621]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.08, 2, -1)
-pixel_size = 0.016
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "SNOWMAKING
-GENERATOR"
-font_size = 44
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "snowmaking_generator"
+width = 3.328
+words = Rect2(0, 0, 3.328, 1.696)
 
 [node name="GenHum" type="AudioStreamPlayer3D" parent="DropZoneTour/SnowCannonAlley" unique_id=890885095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 2.4, 44)
@@ -29314,12 +29309,12 @@ autoplay = true
 max_distance = 72.0
 bus = &"Ambience"
 
-[node name="@Label3D@1746" type="Label3D" parent="DropZoneTour/SnowCannonAlley" unique_id=781879578]
+[node name="@Label3D@1746" type="Node3D" parent="DropZoneTour/SnowCannonAlley" unique_id=781879578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 7, 37.6)
-pixel_size = 0.02
-modulate = Color(0.7, 0.9, 1, 1)
-text = "SNOW CANNON ALLEY"
-font_size = 60
+script = ExtResource("sign_art")
+sign_id = "snow_cannon_alley"
+width = 9.06
+words = Rect2(0, 0, 9.06, 1.44)
 
 [node name="AlleySignPost" type="StaticBody3D" parent="DropZoneTour/SnowCannonAlley" unique_id=1880568172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 3.75, 37.6)
@@ -29539,13 +29534,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 125.95, 5.9, 42.5)
 material_override = SubResource("StandardMaterial3D_32eyf")
 mesh = SubResource("BoxMesh_mbp62")
 
-[node name="@Label3D@1764" type="Label3D" parent="DropZoneTour/ServiceTunnel" unique_id=609553356]
+[node name="@Label3D@1764" type="Node3D" parent="DropZoneTour/ServiceTunnel" unique_id=609553356]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 125.88, 5.9, 42.5)
-pixel_size = 0.02
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "SERVICE TUNNEL"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "service_tunnel"
+width = 1.7712
+depth = 0.11
+words = Rect2(0, 0, 3.54, 0.72)
 
 [node name="TunnelWater" type="MeshInstance3D" parent="DropZoneTour/ServiceTunnel" unique_id=800092471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132, 1.5, 42.5)
@@ -29712,13 +29707,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142.95, 2.95, -24)
 material_override = SubResource("StandardMaterial3D_32eyf")
 mesh = SubResource("BoxMesh_effwa")
 
-[node name="@Label3D@1774" type="Label3D" parent="DropZoneTour/LiftCrossing" unique_id=464001188]
+[node name="@Label3D@1774" type="Node3D" parent="DropZoneTour/LiftCrossing" unique_id=464001188]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 142.9, 2.95, -24)
-pixel_size = 0.02
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "LIFT CONTROL"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lift_control"
+width = 1.7569
+depth = 0.02
+words = Rect2(0, 0, 2.96, 0.72)
 
 [node name="HutLamp" type="OmniLight3D" parent="DropZoneTour/LiftCrossing" unique_id=1044562509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146, 3.2, -24)
@@ -29968,13 +29963,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.6, 1.6)
 material_override = SubResource("StandardMaterial3D_gsf60")
 mesh = SubResource("BoxMesh_frr4m")
 
-[node name="@Label3D@1793" type="Label3D" parent="DropZoneTour/LiftCrossing" unique_id=1408375522]
+[node name="@Label3D@1793" type="Node3D" parent="DropZoneTour/LiftCrossing" unique_id=1408375522]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 139.1, 2.75, -13)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "MAINTENANCE BASKET"
-font_size = 24
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance_basket"
+width = 3.76
+words = Rect2(0, 0, 3.76, 0.58)
 
 [node name="LiftTowerE" type="StaticBody3D" parent="DropZoneTour/LiftCrossing" unique_id=2090941243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142, 7.45, -13)

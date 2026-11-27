@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://scripts/battle/tour/tour_item.gd" id="26_cyi47"]
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="27_5fyry"]
 [ext_resource type="Script" path="res://scripts/battle/tour/washington_park_tour.gd" id="28_hvk4h"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_ctbm8"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -12879,13 +12880,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
 material_override = SubResource("StandardMaterial3D_nfyr2")
 mesh = SubResource("BoxMesh_a8lee")
 
-[node name="@Label3D@484" type="Label3D" parent="Park/TowerFoundation/ArchShutter" unique_id=1104726471]
+[node name="@Label3D@484" type="Node3D" parent="Park/TowerFoundation/ArchShutter" unique_id=1104726471]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.22, 0.6, 0)
-modulate = Color(1, 0.85, 0.2, 1)
-text = "TOWER FOUNDATION
-NO ENTRY"
-font_size = 64
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "tower_foundation_no_entry"
+width = 2.245
+words = Rect2(0, 0, 2.245, 0.77)
 
 [node name="@StaticBody3D@486" type="StaticBody3D" parent="Park/TowerFoundation" unique_id=1152805875 groups=["tour_arch_shutter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.45, 2.1, 0)
@@ -12918,13 +12918,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
 material_override = SubResource("StandardMaterial3D_mj807")
 mesh = SubResource("BoxMesh_46lhu")
 
-[node name="@Label3D@490" type="Label3D" parent="Park/TowerFoundation/@StaticBody3D@486" unique_id=1793804698]
+[node name="@Label3D@490" type="Node3D" parent="Park/TowerFoundation/@StaticBody3D@486" unique_id=1793804698]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.22, 0.6, 0)
-modulate = Color(1, 0.85, 0.2, 1)
-text = "TOWER FOUNDATION
-NO ENTRY"
-font_size = 64
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "tower_foundation_no_entry"
+width = 2.245
+words = Rect2(0, 0, 2.245, 0.77)
 
 [node name="OverloadPanel" type="StaticBody3D" parent="Park/TowerFoundation" unique_id=1553102576 groups=["tour_overload_panel"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5300002, 6.2, 0)
@@ -12947,13 +12946,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.5, 0)
 material_override = SubResource("StandardMaterial3D_cbys8")
 mesh = SubResource("BoxMesh_weaju")
 
-[node name="@Label3D@492" type="Label3D" parent="Park/TowerFoundation/OverloadPanel" unique_id=238167074]
+[node name="@Label3D@492" type="Node3D" parent="Park/TowerFoundation/OverloadPanel" unique_id=238167074]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.17, -0.4, 0)
-modulate = Color(1, 0.85, 0.15, 1)
-text = "DANGER
-HIGH VOLTAGE"
-font_size = 22
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "danger_high_voltage"
+width = 0.53
+words = Rect2(0, 0, 0.53, 0.27)
 
 [node name="ServiceBeam" type="StaticBody3D" parent="Park/TowerFoundation" unique_id=460481529 groups=["tour_service_beam"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 4.35, 0)
@@ -13592,13 +13590,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 5, -44.3)
 material_override = SubResource("StandardMaterial3D_wncv4")
 mesh = SubResource("BoxMesh_wh464")
 
-[node name="@Label3D@561" type="Label3D" parent="Park/LittleMeriden" unique_id=1561558599]
+[node name="@Label3D@561" type="Node3D" parent="Park/LittleMeriden" unique_id=1561558599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 5, -44.18)
-pixel_size = 0.02
-modulate = Color(1, 0.92, 0.6, 1)
-text = "LITTLE MERIDEN  ·  THE MODEL DISTRICT"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "little_meriden_the_model_district"
+width = 3.8189
+depth = 0.01
+words = Rect2(0, 0, 12.26, 1.06)
 
 [node name="SignPost" type="MultiMeshInstance3D" parent="Park/LittleMeriden" unique_id=488178130]
 material_override = SubResource("StandardMaterial3D_um66m")
@@ -13674,14 +13672,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.15, 0)
 material_override = SubResource("StandardMaterial3D_mrxkh")
 mesh = SubResource("BoxMesh_qglxd")
 
-[node name="@Label3D@569" type="Label3D" parent="Park/LittleMeriden/Model1" unique_id=161098969]
+[node name="@Label3D@569" type="Node3D" parent="Park/LittleMeriden/Model1" unique_id=161098969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "the_mill"
+width = 0.984
+words = Rect2(0, 0, 0.984, 0.984)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "THE MILL"
-font_size = 26
-outline_size = 6
 
 [node name="Model2" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=2020366754 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -63)
@@ -13740,14 +13737,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2000003, 1.5)
 material_override = SubResource("StandardMaterial3D_gf3r0")
 mesh = SubResource("CylinderMesh_ctey1")
 
-[node name="@Label3D@574" type="Label3D" parent="Park/LittleMeriden/Model2" unique_id=2078835169]
+[node name="@Label3D@574" type="Node3D" parent="Park/LittleMeriden/Model2" unique_id=2078835169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "model_church"
+width = 1.656
+words = Rect2(0, 0, 1.656, 1.656)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "MODEL CHURCH"
-font_size = 26
-outline_size = 6
 
 [node name="Model3" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=592589712 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.25, 0, -62.8)
@@ -13821,14 +13817,13 @@ transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70
 material_override = SubResource("StandardMaterial3D_hshv0")
 mesh = SubResource("CylinderMesh_ofcsj")
 
-[node name="@Label3D@583" type="Label3D" parent="Park/LittleMeriden/Model3" unique_id=176536044]
+[node name="@Label3D@583" type="Node3D" parent="Park/LittleMeriden/Model3" unique_id=176536044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "clock_tower"
+width = 1.536
+words = Rect2(0, 0, 1.536, 1.536)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "CLOCK TOWER"
-font_size = 26
-outline_size = 6
 
 [node name="Model4" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=100774434 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -63)
@@ -13877,14 +13872,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)
 material_override = SubResource("StandardMaterial3D_p7byq")
 mesh = SubResource("PrismMesh_5bydy")
 
-[node name="@Label3D@588" type="Label3D" parent="Park/LittleMeriden/Model4" unique_id=764852000]
+[node name="@Label3D@588" type="Node3D" parent="Park/LittleMeriden/Model4" unique_id=764852000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "firehouse"
+width = 1.188
+words = Rect2(0, 0, 1.188, 1.188)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "FIREHOUSE"
-font_size = 26
-outline_size = 6
 
 [node name="Model5" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=1926561446 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 0, -63)
@@ -13933,14 +13927,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
 material_override = SubResource("StandardMaterial3D_oysy7")
 mesh = SubResource("PrismMesh_ckgqk")
 
-[node name="@Label3D@593" type="Label3D" parent="Park/LittleMeriden/Model5" unique_id=1188858291]
+[node name="@Label3D@593" type="Node3D" parent="Park/LittleMeriden/Model5" unique_id=1188858291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "depot"
+width = 0.708
+words = Rect2(0, 0, 0.708, 0.708)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "DEPOT"
-font_size = 26
-outline_size = 6
 
 [node name="Model6" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=1291625061 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.3, 0, -53)
@@ -13989,14 +13982,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
 material_override = SubResource("StandardMaterial3D_x4ak6")
 mesh = SubResource("PrismMesh_tb6vn")
 
-[node name="@Label3D@598" type="Label3D" parent="Park/LittleMeriden/Model6" unique_id=363114764]
+[node name="@Label3D@598" type="Node3D" parent="Park/LittleMeriden/Model6" unique_id=363114764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "corner_store"
+width = 1.62
+words = Rect2(0, 0, 1.62, 1.62)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "CORNER STORE"
-font_size = 26
-outline_size = 6
 
 [node name="Model7" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=207220141 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 0, -53)
@@ -14045,14 +14037,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
 material_override = SubResource("StandardMaterial3D_jru1f")
 mesh = SubResource("PrismMesh_tc21s")
 
-[node name="@Label3D@603" type="Label3D" parent="Park/LittleMeriden/Model7" unique_id=1065706615]
+[node name="@Label3D@603" type="Node3D" parent="Park/LittleMeriden/Model7" unique_id=1065706615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "row_house"
+width = 1.272
+words = Rect2(0, 0, 1.272, 1.272)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "ROW HOUSE"
-font_size = 26
-outline_size = 6
 
 [node name="Model8" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=657050185 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.6, 0, -56)
@@ -14091,14 +14082,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 material_override = SubResource("StandardMaterial3D_ohnw6")
 mesh = SubResource("PrismMesh_c8v30")
 
-[node name="@Label3D@606" type="Label3D" parent="Park/LittleMeriden/Model8" unique_id=866023441]
+[node name="@Label3D@606" type="Node3D" parent="Park/LittleMeriden/Model8" unique_id=866023441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "library"
+width = 0.912
+words = Rect2(0, 0, 0.912, 0.912)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "LIBRARY"
-font_size = 26
-outline_size = 6
 
 [node name="Model9" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=848149694 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.6, 0, -61.5)
@@ -14157,14 +14147,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 0)
 material_override = SubResource("StandardMaterial3D_ncd2w")
 mesh = SubResource("CylinderMesh_4spcf")
 
-[node name="@Label3D@613" type="Label3D" parent="Park/LittleMeriden/Model9" unique_id=927773420]
+[node name="@Label3D@613" type="Node3D" parent="Park/LittleMeriden/Model9" unique_id=927773420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "water_tower"
+width = 1.56
+words = Rect2(0, 0, 1.56, 1.56)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "WATER TOWER"
-font_size = 26
-outline_size = 6
 
 [node name="Model10" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=1082869975 groups=["tour_model"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.6, 0, -66.3)
@@ -14203,14 +14192,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
 material_override = SubResource("StandardMaterial3D_5ii4i")
 mesh = SubResource("PrismMesh_3jxo3")
 
-[node name="@Label3D@616" type="Label3D" parent="Park/LittleMeriden/Model10" unique_id=1921183417]
+[node name="@Label3D@616" type="Node3D" parent="Park/LittleMeriden/Model10" unique_id=1921183417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8000002, 0)
-pixel_size = 0.012
+script = ExtResource("sign_art")
+sign_id = "bandstand_model"
+width = 2.088
+words = Rect2(0, 0, 2.088, 2.088)
 billboard = 1
-modulate = Color(1, 1, 1, 0.9)
-text = "BANDSTAND MODEL"
-font_size = 26
-outline_size = 6
 
 [node name="CityHallN" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=852875926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2.5, -54)
@@ -14291,13 +14279,14 @@ transform = Transform3D(-2.7538175e-07, 0, 1, 0, 1.2, 0, -6.3, 0, -4.371139e-08,
 material_override = SubResource("StandardMaterial3D_ok4pv")
 mesh = SubResource("PrismMesh_uxqn4")
 
-[node name="@Label3D@624" type="Label3D" parent="Park/LittleMeriden" unique_id=840179136]
+[node name="@Label3D@624" type="Node3D" parent="Park/LittleMeriden" unique_id=840179136]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.08, 4.7, -51.65)
-pixel_size = 0.02
-modulate = Color(0.2, 0.18, 0.15, 1)
-text = "CITY HALL"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "city_hall"
+width = 3.7572
+center = Vector2(-0.15, -0.5)
+depth = -0.89
+words = Rect2(0, 0, 2.86, 0.96)
 
 [node name="CityHallDoor" type="StaticBody3D" parent="Park/LittleMeriden" unique_id=911489802 groups=["tour_cityhall_door"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0, -51.5)
@@ -14470,12 +14459,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 script = ExtResource("21_d37fd")
 number = 2
 
-[node name="@Label3D@634" type="Label3D" parent="Park/LittleMeriden" unique_id=1015526546]
+[node name="@Label3D@634" type="Node3D" parent="Park/LittleMeriden" unique_id=1015526546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.6, -60.4)
-pixel_size = 0.02
-text = "LITTLE MERIDEN STN"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "little_meriden_stn"
+width = 3.76
+words = Rect2(0, 0, 3.76, 0.64)
 
 [node name="Raceway" type="Node3D" parent="Park" unique_id=1746990381]
 
@@ -14569,12 +14558,12 @@ mesh_res = SubResource("BoxMesh_6e63g")
 with_colors = true
 data = PackedFloat32Array(0.5, 0, 0, -40.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -40.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -39.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -39.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1, 0.5, 0, 0, -39.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -39.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -38.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -38.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1, 0.5, 0, 0, -38.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -38.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -37.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -37.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1, 0.5, 0, 0, -37.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -37.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -36.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -36.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1, 0.5, 0, 0, -36.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -36.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -35.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -35.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1, 0.5, 0, 0, -35.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -35.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -34.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -34.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1, 0.5, 0, 0, -34.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -34.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -33.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -33.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1, 0.5, 0, 0, -33.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 1, 1, 1, 1, 0.5, 0, 0, -33.25, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -32.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -60.25, 0.05, 0.05, 0.05, 1, 0.5, 0, 0, -32.75, 0, 0.01, 0, -3.588, 0, 0, 0.5, -59.75, 1, 1, 1, 1)
 
-[node name="@Label3D@642" type="Label3D" parent="Park/Raceway" unique_id=1974152611]
+[node name="@Label3D@642" type="Node3D" parent="Park/Raceway" unique_id=1974152611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.2, -1, -60)
-pixel_size = 0.02
-text = "START / FINISH"
-font_size = 34
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "start_finish"
+width = 3.58
+words = Rect2(0, 0, 3.58, 0.82)
 
 [node name="@Label3D@643" type="Label3D" parent="Park/Raceway" unique_id=241669093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.75, -1.2, -57.95)
@@ -15428,13 +15417,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3.9, -45.7)
 material_override = SubResource("StandardMaterial3D_x0n4h")
 mesh = SubResource("BoxMesh_6cop4")
 
-[node name="@Label3D@755" type="Label3D" parent="Park/Bandstand" unique_id=1019388039]
+[node name="@Label3D@755" type="Node3D" parent="Park/Bandstand" unique_id=1019388039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 3.9, -45.63)
-pixel_size = 0.02
-modulate = Color(1, 0.92, 0.6, 1)
-text = "THE BANDSTAND  ·  SHOWTIME"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_bandstand_showtime"
+width = 5.034
+depth = 0.01
+words = Rect2(0, 0, 9.16, 1.06)
 
 [node name="Planter1" type="StaticBody3D" parent="Park/Bandstand" unique_id=853440434 groups=["tour_planter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -46)
@@ -15568,13 +15557,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.5, 2.6, -61.7)
 material_override = SubResource("StandardMaterial3D_rugyd")
 mesh = SubResource("BoxMesh_jukyj")
 
-[node name="@Label3D@770" type="Label3D" parent="Park/GroundskeepersYard" unique_id=1564449097]
+[node name="@Label3D@770" type="Node3D" parent="Park/GroundskeepersYard" unique_id=1564449097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.5, 2.6, -61.63)
-pixel_size = 0.02
-modulate = Color(0.7, 0.1, 0.08, 1)
-text = "GROUNDSKEEPER  ·  EMPLOYEES ONLY"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "groundskeeper_employees_only"
+width = 3.1801
+depth = 0.01
+words = Rect2(0, 0, 6.76, 0.64)
 
 [node name="YardSignPost" type="MultiMeshInstance3D" parent="Park/GroundskeepersYard" unique_id=918703849]
 material_override = SubResource("StandardMaterial3D_um66m")
@@ -16871,13 +16860,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.5, 2.4, -37.2)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("BoxMesh_cltgy")
 
-[node name="@Label3D@925" type="Label3D" parent="Park/MemorialWalk" unique_id=453926009]
+[node name="@Label3D@925" type="Node3D" parent="Park/MemorialWalk" unique_id=453926009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.5, 2.4, -37.1)
-pixel_size = 0.02
-modulate = Color(1, 0.92, 0.7, 1)
-text = "MEMORIAL WALK  ·  HEROES' PASSAGE"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "memorial_walk_heroes_passage"
+width = 2.5222
+depth = 0.005
+words = Rect2(0, 0, 7.68, 0.72)
 
 [node name="SignPost" type="MultiMeshInstance3D" parent="Park/MemorialWalk" unique_id=1069062153]
 material_override = SubResource("StandardMaterial3D_um66m")
@@ -16925,13 +16914,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_iollv")
 
-[node name="@Label3D@927" type="Label3D" parent="Park/MemorialWalk/Pedestal1" unique_id=170410109]
+[node name="@Label3D@927" type="Node3D" parent="Park/MemorialWalk/Pedestal1" unique_id=170410109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "E. CLOCKWORTH"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "e_clockworth"
+width = 1.02
+words = Rect2(0, 0, 1.02, 0.22)
 
 [node name="Pedestal2" type="StaticBody3D" parent="Park/MemorialWalk" unique_id=720015128 groups=["tour_pedestal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.8, 0, -46.8)
@@ -16968,13 +16956,12 @@ transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, 0, 2.75, 0)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_3o36q")
 
-[node name="@Label3D@929" type="Label3D" parent="Park/MemorialWalk/Pedestal2" unique_id=928459051]
+[node name="@Label3D@929" type="Node3D" parent="Park/MemorialWalk/Pedestal2" unique_id=928459051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "THE TINSMITHS"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "the_tinsmiths"
+width = 0.96
+words = Rect2(0, 0, 0.96, 0.22)
 
 [node name="Pedestal3" type="StaticBody3D" parent="Park/MemorialWalk" unique_id=1395953316 groups=["tour_pedestal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 0, -48.5)
@@ -17016,13 +17003,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_2em7b")
 
-[node name="@Label3D@931" type="Label3D" parent="Park/MemorialWalk/Pedestal3" unique_id=1371387251]
+[node name="@Label3D@931" type="Node3D" parent="Park/MemorialWalk/Pedestal3" unique_id=1371387251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "M. SILVERTON"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "m_silverton"
+width = 0.87
+words = Rect2(0, 0, 0.87, 0.22)
 
 [node name="Pedestal4" type="StaticBody3D" parent="Park/MemorialWalk" unique_id=929446922 groups=["tour_pedestal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, -38.9)
@@ -17064,13 +17050,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_nrwuf")
 
-[node name="@Label3D@933" type="Label3D" parent="Park/MemorialWalk/Pedestal4" unique_id=270558932]
+[node name="@Label3D@933" type="Node3D" parent="Park/MemorialWalk/Pedestal4" unique_id=270558932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "J. HUBBARD-ISH"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "j_hubbard_ish"
+width = 1
+words = Rect2(0, 0, 1, 0.22)
 
 [node name="Pedestal5" type="StaticBody3D" parent="Park/MemorialWalk" unique_id=764682718 groups=["tour_pedestal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 0, -40)
@@ -17107,13 +17092,12 @@ transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, 0, 2.75, 0)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_5u3xg")
 
-[node name="@Label3D@935" type="Label3D" parent="Park/MemorialWalk/Pedestal5" unique_id=714641674]
+[node name="@Label3D@935" type="Node3D" parent="Park/MemorialWalk/Pedestal5" unique_id=714641674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "THE BRITANNIA BAND"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "the_britannia_band"
+width = 1.33
+words = Rect2(0, 0, 1.33, 0.22)
 
 [node name="Pedestal6" type="StaticBody3D" parent="Park/MemorialWalk" unique_id=1933234321 groups=["tour_pedestal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, -38.9)
@@ -17155,13 +17139,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_e8cwc")
 
-[node name="@Label3D@937" type="Label3D" parent="Park/MemorialWalk/Pedestal6" unique_id=2023130541]
+[node name="@Label3D@937" type="Node3D" parent="Park/MemorialWalk/Pedestal6" unique_id=2023130541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "A. PEWTERMAN"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "a_pewterman"
+width = 0.95
+words = Rect2(0, 0, 0.95, 0.22)
 
 [node name="Pedestal7" type="StaticBody3D" parent="Park/MemorialWalk" unique_id=290571177 groups=["tour_pedestal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.5, 0, -38.9)
@@ -17203,13 +17186,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_nrk0w")
 
-[node name="@Label3D@939" type="Label3D" parent="Park/MemorialWalk/Pedestal7" unique_id=1572774475]
+[node name="@Label3D@939" type="Node3D" parent="Park/MemorialWalk/Pedestal7" unique_id=1572774475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "THE TROLLEY MEN"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "the_trolley_men"
+width = 1.15
+words = Rect2(0, 0, 1.15, 0.22)
 
 [node name="Pedestal8" type="StaticBody3D" parent="Park/MemorialWalk" unique_id=892554723 groups=["tour_pedestal"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.5, 0, -33)
@@ -17246,13 +17228,12 @@ transform = Transform3D(0.9800666, -0.19866933, 0, 0.19866933, 0.9800666, 0, 0, 
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("BoxMesh_pbpn2")
 
-[node name="@Label3D@941" type="Label3D" parent="Park/MemorialWalk/Pedestal8" unique_id=1526258286]
+[node name="@Label3D@941" type="Node3D" parent="Park/MemorialWalk/Pedestal8" unique_id=1526258286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.86)
-pixel_size = 0.01
-modulate = Color(0.25, 0.18, 0.1, 1)
-text = "THE CRESCENT"
-font_size = 18
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "the_crescent"
+width = 0.94
+words = Rect2(0, 0, 0.94, 0.22)
 
 [node name="Parking" type="Node3D" parent="Park" unique_id=665446066]
 
@@ -17762,13 +17743,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 5.4, 71.8)
 material_override = SubResource("StandardMaterial3D_um66m")
 mesh = SubResource("BoxMesh_qskvi")
 
-[node name="@Label3D@984" type="Label3D" parent="Park/Parking" unique_id=579688461]
+[node name="@Label3D@984" type="Node3D" parent="Park/Parking" unique_id=579688461]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 5.4, 71.4)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.5, 1)
-text = "WASHINGTON PARK"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "washington_park"
+width = 3.5093
+depth = -0.07
+words = Rect2(0, 0, 14.42, 2.64)
 
 [node name="SouthPaths" type="Node3D" parent="Park" unique_id=1365620277]
 
@@ -18140,13 +18121,12 @@ transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1, -13.6, 8.6, 57.3)
 material_override = SubResource("StandardMaterial3D_qi1um")
 mesh = SubResource("SphereMesh_jqxn7")
 
-[node name="@Label3D@1016" type="Label3D" parent="Park/SouthPaths" unique_id=1445700269]
+[node name="@Label3D@1016" type="Node3D" parent="Park/SouthPaths" unique_id=1445700269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, 64.9)
-pixel_size = 0.02
-modulate = Color(0.85, 0.95, 1, 1)
-text = "REFLECTION FOUNTAIN  ·  DEEP WATER"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "reflection_fountain_deep_water"
+width = 7.94
+words = Rect2(0, 0, 7.94, 0.72)
 
 [node name="FountainFixture1" type="StaticBody3D" parent="Park/SouthPaths" unique_id=1368945258 groups=["tour_fountain_fixture"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.6, 0.7, 57)
@@ -19946,132 +19926,132 @@ kill_height = -7.0
 
 [node name="TourWashington" type="Node3D" parent="." unique_id=1557571052]
 
-[node name="TokyoTowerPlaza" type="Node3D" parent="TourWashington" unique_id=647804403]
+[node name="TokyoTowerIshPlaza" type="Node3D" parent="TourWashington" unique_id=647804403]
 
-[node name="TokyoTower" type="Node3D" parent="TourWashington/TokyoTowerPlaza" unique_id=101467487 groups=["tour_tower"]]
+[node name="TokyoTowerIsh" type="Node3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=101467487 groups=["tour_tower"]]
 
-[node name="TowerOrange" type="MultiMeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=572992276]
+[node name="TowerOrange" type="MultiMeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=572992276]
 material_override = SubResource("StandardMaterial3D_2jlvu")
 script = ExtResource("5_6unu4")
 mesh_res = SubResource("CylinderMesh_n4nki")
 data = PackedFloat32Array(0.703507, 2.1410713, -0.04649301, -11.09375, -0.25576612, 5.5, -0.25576612, 8.75, -0.04649301, 2.1410713, 0.703507, -11.09375, 0.703507, 2.1410718, -0.046493016, -6.8116074, -0.25576615, 5.500001, -0.25576615, 19.75, -0.046493016, 2.1410718, 0.703507, -6.8116074, 0.4975369, 0.5, -0.0024631144, -3.35, -0.04950738, 4.9999995, -0.04950738, 34.5, -0.0024631144, 0.5, 0.4975369, -3.35, 0.4975369, 0.5, -0.0024631144, -2.35, -0.04950738, 4.9999995, -0.04950738, 44.5, -0.0024631144, 0.5, 0.4975369, -2.35, 0.703507, -2.1410713, 0.04649301, 11.09375, 0.25576612, 5.5, -0.25576612, 8.75, 0.04649301, 2.1410713, 0.703507, -11.09375, 0.703507, -2.1410718, 0.046493016, 6.8116074, 0.25576615, 5.500001, -0.25576615, 19.75, 0.046493016, 2.1410718, 0.703507, -6.8116074, 0.4975369, -0.5, 0.0024631144, 3.35, 0.04950738, 4.9999995, -0.04950738, 34.5, 0.0024631144, 0.5, 0.4975369, -3.35, 0.4975369, -0.5, 0.0024631144, 2.35, 0.04950738, 4.9999995, -0.04950738, 44.5, 0.0024631144, 0.5, 0.4975369, -2.35, 0.703507, -2.1410713, -0.04649301, 11.09375, 0.25576612, 5.5, 0.25576612, 8.75, -0.04649301, -2.1410713, 0.703507, 11.09375, 0.703507, -2.1410718, -0.046493016, 6.8116074, 0.25576615, 5.500001, 0.25576615, 19.75, -0.046493016, -2.1410718, 0.703507, 6.8116074, 0.4975369, -0.5, -0.0024631144, 3.35, 0.04950738, 4.9999995, 0.04950738, 34.5, -0.0024631144, -0.5, 0.4975369, 3.35, 0.4975369, -0.5, -0.0024631144, 2.35, 0.04950738, 4.9999995, 0.04950738, 44.5, -0.0024631144, -0.5, 0.4975369, 2.35, 0.703507, 2.1410713, 0.04649301, -11.09375, -0.25576612, 5.5, 0.25576612, 8.75, 0.04649301, -2.1410713, 0.703507, 11.09375, 0.703507, 2.1410718, 0.046493016, -6.8116074, -0.25576615, 5.500001, 0.25576615, 19.75, 0.046493016, -2.1410718, 0.703507, 6.8116074, 0.4975369, 0.5, 0.0024631144, -3.35, -0.04950738, 4.9999995, 0.04950738, 34.5, 0.0024631144, -0.5, 0.4975369, 3.35, 0.4975369, 0.5, 0.0024631144, -2.35, -0.04950738, 4.9999995, 0.04950738, 44.5, 0.0024631144, -0.5, 0.4975369, 2.35, 0.05430875, 17.90536, -0.0150298, -1.0705357, -0.17095225, 5.5000024, -0.020441977, 14.25, -0.0150298, 2.1410713, 0.1782028, -8.952679, 0.05430875, -17.90536, 0.0150298, 1.0705357, 0.17095225, 5.5000024, -0.020441977, 14.25, 0.0150298, 2.1410713, 0.1782028, -8.952679, 0.1782028, -2.1410713, 0.0150298, 8.952679, 0.020441977, 5.5000024, -0.17095225, 14.25, 0.0150298, 17.90536, 0.05430875, -1.0705357, 0.1782028, -2.1410713, -0.0150298, 8.952679, 0.020441977, 5.5000024, 0.17095225, 14.25, -0.0150298, -17.90536, 0.05430875, 1.0705357, 0.05430875, -17.90536, -0.0150298, 1.0705357, 0.17095225, 5.5000024, 0.020441977, 14.25, -0.0150298, -2.1410713, 0.1782028, 8.952679, 0.05430875, 17.90536, 0.0150298, -1.0705357, -0.17095225, 5.5000024, 0.020441977, 14.25, 0.0150298, -2.1410713, 0.1782028, 8.952679, 0.1782028, 2.1410713, 0.0150298, -8.952679, -0.020441977, 5.5000024, 0.17095225, 14.25, 0.0150298, -17.90536, 0.05430875, 1.0705357, 0.1782028, 2.1410713, -0.0150298, -8.952679, -0.020441977, 5.5000024, -0.17095225, 14.25, -0.0150298, 17.90536, 0.05430875, -1.0705357, 0.06941278, 13.623215, -0.017380273, -1.0705359, -0.16516596, 5.5000005, -0.025958057, 19.75, -0.017380273, 2.1410718, 0.17726846, -6.8116074, 0.06941278, -13.623215, 0.017380273, 1.0705359, 0.16516596, 5.5000005, -0.025958057, 19.75, 0.017380273, 2.1410718, 0.17726846, -6.8116074, 0.17726846, -2.141072, 0.017380273, 6.8116074, 0.025958057, 5.500001, -0.16516596, 19.75, 0.017380273, 13.623216, 0.06941278, -1.0705359, 0.17726846, -2.141072, -0.017380273, 6.8116074, 0.025958057, 5.500001, 0.16516596, 19.75, -0.017380273, -13.623216, 0.06941278, 1.0705359, 0.06941278, -13.623215, -0.017380273, 1.0705359, 0.16516596, 5.5000005, 0.025958057, 19.75, -0.017380273, -2.1410718, 0.17726846, 6.8116074, 0.06941278, 13.623215, 0.017380273, -1.0705359, -0.16516596, 5.5000005, 0.025958057, 19.75, 0.017380273, -2.1410718, 0.17726846, 6.8116074, 0.17726846, 2.141072, 0.017380273, -6.8116074, -0.025958057, 5.500001, 0.16516596, 19.75, 0.017380273, -13.623216, 0.06941278, 1.0705359, 0.17726846, 2.141072, -0.017380273, -6.8116074, -0.025958057, 5.500001, -0.16516596, 19.75, -0.017380273, 13.623216, 0.06941278, -1.0705359, 0.09410987, 9.341071, -0.01968692, -1.0705357, -0.15217017, 5.4999995, -0.034878995, 25.25, -0.01968692, 2.1410713, 0.17548755, -4.6705356, 0.09410987, -9.341071, 0.01968692, 1.0705357, 0.15217017, 5.4999995, -0.034878995, 25.25, 0.01968692, 2.1410713, 0.17548755, -4.6705356, 0.17548755, -2.1410713, 0.01968692, 4.6705356, 0.034878995, 5.4999995, -0.15217017, 25.25, 0.01968692, 9.341071, 0.09410987, -1.0705357, 0.17548755, -2.1410713, -0.01968692, 4.6705356, 0.034878995, 5.4999995, 0.15217017, 25.25, -0.01968692, -9.341071, 0.09410987, 1.0705357, 0.09410987, -9.341071, -0.01968692, 1.0705357, 0.15217017, 5.4999995, 0.034878995, 25.25, -0.01968692, -2.1410713, 0.17548755, 4.6705356, 0.09410987, 9.341071, 0.01968692, -1.0705357, -0.15217017, 5.4999995, 0.034878995, 25.25, 0.01968692, -2.1410713, 0.17548755, 4.6705356, 0.17548755, 2.1410713, 0.01968692, -4.6705356, -0.034878995, 5.4999995, 0.15217017, 25.25, 0.01968692, -9.341071, 0.09410987, 1.0705357, 0.17548755, 2.1410713, -0.01968692, -4.6705356, -0.034878995, 5.4999995, -0.15217017, 25.25, -0.01968692, 9.341071, 0.09410987, -1.0705357, 0.10786489, 6.7000003, -0.0053832177, -0.25, -0.14400065, 4.9999995, -0.010746318, 34.5, -0.0053832177, 0.50000006, 0.17959827, -3.35, 0.10786489, -6.7000003, 0.0053832177, 0.25, 0.14400065, 4.9999995, -0.010746318, 34.5, 0.0053832177, 0.50000006, 0.17959827, -3.35, 0.17959827, -0.50000006, 0.0053832177, 3.35, 0.010746318, 4.9999995, -0.14400065, 34.5, 0.0053832177, 6.7000003, 0.10786489, -0.25, 0.17959827, -0.50000006, -0.0053832177, 3.35, 0.010746318, 4.9999995, 0.14400065, 34.5, -0.0053832177, -6.7000003, 0.10786489, 0.25, 0.10786489, -6.7000003, -0.0053832177, 0.25, 0.14400065, 4.9999995, 0.010746318, 34.5, -0.0053832177, -0.50000006, 0.17959827, 3.35, 0.10786489, 6.7000003, 0.0053832177, -0.25, -0.14400065, 4.9999995, 0.010746318, 34.5, 0.0053832177, -0.50000006, 0.17959827, 3.35, 0.17959827, 0.50000006, 0.0053832177, -3.35, -0.010746318, 4.9999995, 0.14400065, 34.5, 0.0053832177, -6.7000003, 0.10786489, 0.25, 0.17959827, 0.50000006, -0.0053832177, -3.35, -0.010746318, 4.9999995, -0.14400065, 34.5, -0.0053832177, 6.7000003, 0.10786489, -0.25, 0.118911624, 5.7, -0.0053586303, -0.25, -0.13502339, 5, -0.011844156, 39.5, -0.0053586303, 0.5, 0.17952995, -2.85, 0.118911624, -5.7, 0.0053586303, 0.25, 0.13502339, 5, -0.011844156, 39.5, 0.0053586303, 0.5, 0.17952995, -2.85, 0.17952995, -0.5, 0.0053586303, 2.85, 0.011844156, 5, -0.13502339, 39.5, 0.0053586303, 5.7, 0.118911624, -0.25, 0.17952995, -0.5, -0.0053586303, 2.85, 0.011844156, 5, 0.13502339, 39.5, -0.0053586303, -5.7, 0.118911624, 0.25, 0.118911624, -5.7, -0.0053586303, 0.25, 0.13502339, 5, 0.011844156, 39.5, -0.0053586303, -0.5, 0.17952995, 2.85, 0.118911624, 5.7, 0.0053586303, -0.25, -0.13502339, 5, 0.011844156, 39.5, 0.0053586303, -0.5, 0.17952995, 2.85, 0.17952995, 0.5, 0.0053586303, -2.85, -0.011844156, 5, 0.13502339, 39.5, 0.0053586303, -5.7, 0.118911624, 0.25, 0.17952995, 0.5, -0.0053586303, -2.85, -0.011844156, 5, -0.13502339, 39.5, -0.0053586303, 5.7, 0.118911624, -0.25, 0.13135675, 4.6999993, -0.005174816, -0.25, -0.12295783, 5.0000005, -0.013080621, 44.5, -0.005174816, 0.49999997, 0.1794495, -2.35, 0.13135675, -4.6999993, 0.005174816, 0.25, 0.12295783, 5.0000005, -0.013080621, 44.5, 0.005174816, 0.49999997, 0.1794495, -2.35, 0.1794495, -0.49999997, 0.005174816, 2.35, 0.013080621, 5.0000005, -0.12295783, 44.5, 0.005174816, 4.6999993, 0.13135675, -0.25, 0.1794495, -0.49999997, -0.005174816, 2.35, 0.013080621, 5.0000005, 0.12295783, 44.5, -0.005174816, -4.6999993, 0.13135675, 0.25, 0.13135675, -4.6999993, -0.005174816, 0.25, 0.12295783, 5.0000005, 0.013080621, 44.5, -0.005174816, -0.49999997, 0.1794495, 2.35, 0.13135675, 4.6999993, 0.005174816, -0.25, -0.12295783, 5.0000005, 0.013080621, 44.5, 0.005174816, -0.49999997, 0.1794495, 2.35, 0.1794495, 0.49999997, 0.005174816, -2.35, -0.013080621, 5.0000005, 0.12295783, 44.5, 0.005174816, -4.6999993, 0.13135675, 0.25, 0.1794495, 0.49999997, -0.005174816, -2.35, -0.013080621, 5.0000005, -0.12295783, 44.5, -0.005174816, 4.6999993, 0.13135675, -0.25, 0.1448679, 3.7, -0.004747581, -0.24999994, -0.10672748, 5, -0.014422629, 49.5, -0.004747581, 0.49999985, 0.17935844, -1.8499999, 0.1448679, -3.7, 0.004747581, 0.24999994, 0.10672748, 5, -0.014422629, 49.5, 0.004747581, 0.49999985, 0.17935844, -1.8499999, 0.17935844, -0.49999985, 0.004747581, 1.8499999, 0.014422629, 5, -0.10672748, 49.5, 0.004747581, 3.7, 0.1448679, -0.24999994, 0.17935844, -0.49999985, -0.004747581, 1.8499999, 0.014422629, 5, 0.10672748, 49.5, -0.004747581, -3.7, 0.1448679, 0.24999994, 0.1448679, -3.7, -0.004747581, 0.24999994, 0.10672748, 5, 0.014422629, 49.5, -0.004747581, -0.49999985, 0.17935844, 1.8499999, 0.1448679, 3.7, 0.004747581, -0.24999994, -0.10672748, 5, 0.014422629, 49.5, 0.004747581, -0.49999985, 0.17935844, 1.8499999, 0.17935844, 0.49999985, 0.004747581, -1.8499999, -0.014422629, 5, 0.10672748, 49.5, 0.004747581, -3.7, 0.1448679, 0.24999994, 0.17935844, 0.49999985, -0.004747581, -1.8499999, -0.014422629, 5, -0.10672748, 49.5, -0.004747581, 3.7, 0.1448679, -0.24999994, 0.15427597, 5.4982142, 0, -8.247321, -0.31416386, 2.6999998, 0, 10.35, 0, 0, 0.35, -10.9964285, 0.019068714, 5.4982142, 0, -2.7491071, -0.34948015, 0.2999995, 0, 11.85, 0, 0, 0.35, -10.9964285, -0.019068735, 5.4982142, 0, 2.7491071, -0.34948015, -0.29999983, 0, 11.85, 0, 0, 0.35, -10.9964285, -0.15427597, 5.498214, 0, 8.247321, -0.31416383, -2.6999998, 0, 10.35, 0, 0, 0.35, -10.9964285, 0.35, 0, 0, 10.9964285, 0, 2.6999998, -0.31416386, 10.35, 0, 5.4982142, 0.15427597, -8.247321, 0.35, 0, 0, 10.9964285, 0, 0.2999995, -0.34948015, 11.85, 0, 5.4982142, 0.019068714, -2.7491071, 0.35, 0, 0, 10.9964285, 0, -0.29999983, -0.34948015, 11.85, 0, 5.4982142, -0.019068735, 2.7491071, 0.35, 0, 0, 10.9964285, 0, -2.6999998, -0.31416383, 10.35, 0, 5.498214, -0.15427597, 8.247321, 0.15427597, -5.4982142, 0, 8.247321, 0.31416386, 2.6999998, 0, 10.35, 0, 0, 0.35, 10.9964285, 0.019068714, -5.4982142, 0, 2.7491071, 0.34948015, 0.2999995, 0, 11.85, 0, 0, 0.35, 10.9964285, -0.019068735, -5.4982142, 0, -2.7491071, 0.34948015, -0.29999983, 0, 11.85, 0, 0, 0.35, 10.9964285, -0.15427597, -5.498214, 0, -8.247321, 0.31416383, -2.6999998, 0, 10.35, 0, 0, 0.35, 10.9964285, 0.35, 0, 0, -10.9964285, 0, 2.6999998, 0.31416386, 10.35, 0, -5.4982142, 0.15427597, 8.247321, 0.35, 0, 0, -10.9964285, 0, 0.2999995, 0.34948015, 11.85, 0, -5.4982142, 0.019068714, 2.7491071, 0.35, 0, 0, -10.9964285, 0, -0.29999983, 0.34948015, 11.85, 0, -5.4982142, -0.019068735, -2.7491071, 0.35, 0, 0, -10.9964285, 0, -2.6999998, 0.31416383, 10.35, 0, -5.498214, -0.15427597, -8.247321)
 
-[node name="TowerWhite" type="MultiMeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=457040776]
+[node name="TowerWhite" type="MultiMeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=457040776]
 material_override = SubResource("StandardMaterial3D_xs40h")
 script = ExtResource("5_6unu4")
 mesh_res = SubResource("CylinderMesh_k0adq")
 data = PackedFloat32Array(0.703507, 2.1410713, -0.04649301, -8.952679, -0.25576612, 5.5, -0.25576612, 14.25, -0.04649301, 2.1410713, 0.703507, -8.952679, 0.703507, 2.1410713, -0.04649301, -4.6705356, -0.25576612, 5.5, -0.25576612, 25.25, -0.04649301, 2.1410713, 0.703507, -4.6705356, 0.4975369, 0.5, -0.0024631144, -2.85, -0.04950738, 4.9999995, -0.04950738, 39.5, -0.0024631144, 0.5, 0.4975369, -2.85, 0.4975369, 0.49999988, -0.0024631133, -1.8499999, -0.04950737, 4.9999995, -0.04950737, 49.5, -0.0024631133, 0.49999988, 0.4975369, -1.8499999, 0.703507, -2.1410713, 0.04649301, 8.952679, 0.25576612, 5.5, -0.25576612, 14.25, 0.04649301, 2.1410713, 0.703507, -8.952679, 0.703507, -2.1410713, 0.04649301, 4.6705356, 0.25576612, 5.5, -0.25576612, 25.25, 0.04649301, 2.1410713, 0.703507, -4.6705356, 0.4975369, -0.5, 0.0024631144, 2.85, 0.04950738, 4.9999995, -0.04950738, 39.5, 0.0024631144, 0.5, 0.4975369, -2.85, 0.4975369, -0.49999988, 0.0024631133, 1.8499999, 0.04950737, 4.9999995, -0.04950737, 49.5, 0.0024631133, 0.49999988, 0.4975369, -1.8499999, 0.703507, -2.1410713, -0.04649301, 8.952679, 0.25576612, 5.5, 0.25576612, 14.25, -0.04649301, -2.1410713, 0.703507, 8.952679, 0.703507, -2.1410713, -0.04649301, 4.6705356, 0.25576612, 5.5, 0.25576612, 25.25, -0.04649301, -2.1410713, 0.703507, 4.6705356, 0.4975369, -0.5, -0.0024631144, 2.85, 0.04950738, 4.9999995, 0.04950738, 39.5, -0.0024631144, -0.5, 0.4975369, 2.85, 0.4975369, -0.49999988, -0.0024631133, 1.8499999, 0.04950737, 4.9999995, 0.04950737, 49.5, -0.0024631133, -0.49999988, 0.4975369, 1.8499999, 0.703507, 2.1410713, 0.04649301, -8.952679, -0.25576612, 5.5, 0.25576612, 14.25, 0.04649301, -2.1410713, 0.703507, 8.952679, 0.703507, 2.1410713, 0.04649301, -4.6705356, -0.25576612, 5.5, 0.25576612, 25.25, 0.04649301, -2.1410713, 0.703507, 4.6705356, 0.4975369, 0.5, 0.0024631144, -2.85, -0.04950738, 4.9999995, 0.04950738, 39.5, 0.0024631144, -0.5, 0.4975369, 2.85, 0.4975369, 0.49999988, 0.0024631133, -1.8499999, -0.04950737, 4.9999995, 0.04950737, 49.5, 0.0024631133, -0.49999988, 0.4975369, 1.8499999, 0, 20.046429, 0, 0, -0.3, 0, 0, 11.5, 0, 0, 0.3, -10.023214, 0.3, 0, 0, 10.023214, 0, 0, -0.3, 11.5, 0, 20.046429, 0, 0, 0, -20.046429, 0, 0, 0.3, 0, 0, 11.5, 0, 0, 0.3, 10.023214, 0.3, 0, 0, -10.023214, 0, 0, 0.3, 11.5, 0, -20.046429, 0, 0, 0, 15.764286, 0, 0, -0.3, 0, 0, 17, 0, 0, 0.3, -7.882143, 0.3, 0, 0, 7.882143, 0, 0, -0.3, 17, 0, 15.764286, 0, 0, 0, -15.764286, 0, 0, 0.3, 0, 0, 17, 0, 0, 0.3, 7.882143, 0.3, 0, 0, -7.882143, 0, 0, 0.3, 17, 0, -15.764286, 0, 0, 0, 11.482142, 0, 0, -0.3, 0, 0, 22.5, 0, 0, 0.3, -5.741071, 0.3, 0, 0, 5.741071, 0, 0, -0.3, 22.5, 0, 11.482142, 0, 0, 0, -11.482142, 0, 0, 0.3, 0, 0, 22.5, 0, 0, 0.3, 5.741071, 0.3, 0, 0, -5.741071, 0, 0, 0.3, 22.5, 0, -11.482142, 0, 0, 0, 7.2, 0, 0, -0.3, 0, 0, 28, 0, 0, 0.3, -3.6, 0.3, 0, 0, 3.6, 0, 0, -0.3, 28, 0, 7.2, 0, 0, 0, -7.2, 0, 0, 0.3, 0, 0, 28, 0, 0, 0.3, 3.6, 0.3, 0, 0, -3.6, 0, 0, 0.3, 28, 0, -7.2, 0, 0, 0, 7.2, 0, 0, -0.3, 0, 0, 32, 0, 0, 0.3, -3.6, 0.3, 0, 0, 3.6, 0, 0, -0.3, 32, 0, 7.2, 0, 0, 0, -7.2, 0, 0, 0.3, 0, 0, 32, 0, 0, 0.3, 3.6, 0.3, 0, 0, -3.6, 0, 0, 0.3, 32, 0, -7.2, 0, 0, 0, 6.2, 0, 0, -0.3, 0, 0, 37, 0, 0, 0.3, -3.1, 0.3, 0, 0, 3.1, 0, 0, -0.3, 37, 0, 6.2, 0, 0, 0, -6.2, 0, 0, 0.3, 0, 0, 37, 0, 0, 0.3, 3.1, 0.3, 0, 0, -3.1, 0, 0, 0.3, 37, 0, -6.2, 0, 0, 0, 5.2, 0, 0, -0.3, 0, 0, 42, 0, 0, 0.3, -2.6, 0.3, 0, 0, 2.6, 0, 0, -0.3, 42, 0, 5.2, 0, 0, 0, -5.2, 0, 0, 0.3, 0, 0, 42, 0, 0, 0.3, 2.6, 0.3, 0, 0, -2.6, 0, 0, 0.3, 42, 0, -5.2, 0, 0, 0, 4.2, 0, 0, -0.3, 0, 0, 47, 0, 0, 0.3, -2.1, 0.3, 0, 0, 2.1, 0, 0, -0.3, 47, 0, 4.2, 0, 0, 0, -4.2, 0, 0, 0.3, 0, 0, 47, 0, 0, 0.3, 2.1, 0.3, 0, 0, -2.1, 0, 0, 0.3, 47, 0, -4.2, 0, 0, 0, 3.2, 0, 0, -0.3, 0, 0, 52, 0, 0, 0.3, -1.6, 0.3, 0, 0, 1.6, 0, 0, -0.3, 52, 0, 3.2, 0, 0, 0, -3.2, 0, 0, 0.3, 0, 0, 52, 0, 0, 0.3, 1.6, 0.3, 0, 0, -1.6, 0, 0, 0.3, 52, 0, -3.2, 0, 0)
 
-[node name="MainDeck" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=969617805]
+[node name="MainDeck" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=969617805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.8, 0)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("BoxMesh_nmigo")
 
-[node name="MainDeckGlass" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=1375971537]
+[node name="MainDeckGlass" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=1375971537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30.4, 0)
 material_override = SubResource("StandardMaterial3D_o32g3")
 mesh = SubResource("BoxMesh_taoi6")
 
-[node name="MainDeckRoof" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=1852646328]
+[node name="MainDeckRoof" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=1852646328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 31.5, 0)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_ar7a7")
 
-[node name="TopDeck" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=2075144505]
+[node name="TopDeck" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=2075144505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 52.6, 0)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("BoxMesh_1rry2")
 
-[node name="TopDeckGlass" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=1179104105]
+[node name="TopDeckGlass" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=1179104105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 53.7, 0)
 material_override = SubResource("StandardMaterial3D_o32g3")
 mesh = SubResource("BoxMesh_ixt4p")
 
-[node name="AntennaBase" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=1914347437]
+[node name="AntennaBase" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=1914347437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 57.2, 0)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("CylinderMesh_3v3sd")
 
-[node name="Antenna" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=2107736222]
+[node name="Antenna" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=2107736222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 61.7, 0)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("CylinderMesh_e7ito")
 
-[node name="@MeshInstance3D@1194" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=1190773454]
+[node name="@MeshInstance3D@1194" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=1190773454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 64.7, 0)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("CylinderMesh_uyv7l")
 
-[node name="@MeshInstance3D@1195" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=617968088]
+[node name="@MeshInstance3D@1195" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=617968088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 67.7, 0)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("CylinderMesh_rso65")
 
-[node name="@MeshInstance3D@1196" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=87158076]
+[node name="@MeshInstance3D@1196" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=87158076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 70.7, 0)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("CylinderMesh_5hw8h")
 
-[node name="TowerLights" type="Node3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower" unique_id=2110694278 groups=["tour_tower_lights"]]
+[node name="TowerLights" type="Node3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh" unique_id=2110694278 groups=["tour_tower_lights"]]
 
-[node name="Beacon" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=1497766389]
+[node name="Beacon" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=1497766389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 32.1, -5.8)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_6rkhr")
 
-[node name="@MeshInstance3D@1197" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=1681590899]
+[node name="@MeshInstance3D@1197" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=1681590899]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 54.4, -2.6)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_1ut3j")
 
-[node name="@MeshInstance3D@1198" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=2125654358]
+[node name="@MeshInstance3D@1198" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=2125654358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 32.1, 5.8)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_q831f")
 
-[node name="@MeshInstance3D@1199" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=1757686979]
+[node name="@MeshInstance3D@1199" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=1757686979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 54.4, 2.6)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_ahucc")
 
-[node name="@MeshInstance3D@1200" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=1074012042]
+[node name="@MeshInstance3D@1200" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=1074012042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 32.1, -5.8)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_ece8y")
 
-[node name="@MeshInstance3D@1201" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=880977019]
+[node name="@MeshInstance3D@1201" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=880977019]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 54.4, -2.6)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_a8riv")
 
-[node name="@MeshInstance3D@1202" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=532032254]
+[node name="@MeshInstance3D@1202" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=532032254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 32.1, 5.8)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_wbeyv")
 
-[node name="@MeshInstance3D@1203" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=956188773]
+[node name="@MeshInstance3D@1203" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=956188773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 54.4, 2.6)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_70cxa")
 
-[node name="TopBeacon" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=2029328447]
+[node name="TopBeacon" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=2029328447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 73.6, 0)
 material_override = SubResource("StandardMaterial3D_h3oof")
 mesh = SubResource("SphereMesh_pfiir")
 
-[node name="TopLight" type="OmniLight3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=1283892441]
+[node name="TopLight" type="OmniLight3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=1283892441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 70, 0)
 light_color = Color(1, 0.2, 0.1, 1)
 light_energy = 2.5
 omni_range = 26.0
 
-[node name="DeckLight" type="OmniLight3D" parent="TourWashington/TokyoTowerPlaza/TokyoTower/TowerLights" unique_id=1096632304]
+[node name="DeckLight" type="OmniLight3D" parent="TourWashington/TokyoTowerIshPlaza/TokyoTowerIsh/TowerLights" unique_id=1096632304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 33.5, 0)
 light_color = Color(1, 0.2, 0.1, 1)
 light_energy = 2.5
 omni_range = 26.0
 
-[node name="TowerSupport1" type="StaticBody3D" parent="TourWashington/TokyoTowerPlaza" unique_id=1039151096 groups=["tour_tower_support"]]
+[node name="TowerSupport1" type="StaticBody3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=1039151096 groups=["tour_tower_support"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -14.5)
 script = ExtResource("11_nvkbv")
 kind = "tower_support"
@@ -20083,56 +20063,56 @@ debris_size = 0.7
 radius = 2.4
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@1204" type="CollisionShape3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=2139720301]
+[node name="@CollisionShape3D@1204" type="CollisionShape3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=2139720301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1678572, 3, 1.1678572)
 shape = SubResource("BoxShape3D_vv70i")
 
-[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=1948848322]
+[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=1948848322]
 transform = Transform3D(0.9380093, 0.34102154, -0.06199069, -0.34102154, 0.87601864, -0.34102154, -0.06199069, 0.34102154, 0.9380093, 0.38928574, 1, 0.38928574)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_i0mdx")
 
-[node name="@MeshInstance3D@1205" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=923462818]
+[node name="@MeshInstance3D@1205" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=923462818]
 transform = Transform3D(0.9380093, 0.34102154, -0.06199069, -0.34102154, 0.87601864, -0.34102154, -0.06199069, 0.34102154, 0.9380093, 1.1678572, 3, 1.1678572)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("BoxMesh_pyt4o")
 
-[node name="@MeshInstance3D@1206" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=2025376346]
+[node name="@MeshInstance3D@1206" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=2025376346]
 transform = Transform3D(0.9380093, 0.34102154, -0.06199069, -0.34102154, 0.87601864, -0.34102154, -0.06199069, 0.34102154, 0.9380093, 1.9464287, 5, 1.9464287)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_mqkpy")
 
-[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=1613933585]
+[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=1613933585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 material_override = SubResource("StandardMaterial3D_2v3y1")
 mesh = SubResource("BoxMesh_ek4rg")
 
-[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=529445470]
+[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=529445470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_8etbo")
 
-[node name="@MeshInstance3D@1207" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=39246752]
+[node name="@MeshInstance3D@1207" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=39246752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_2m105")
 
-[node name="@MeshInstance3D@1208" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=2043079926]
+[node name="@MeshInstance3D@1208" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=2043079926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_lqwhr")
 
-[node name="@MeshInstance3D@1209" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=1533323319]
+[node name="@MeshInstance3D@1209" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=1533323319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_bec66")
 
-[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=1548580612]
+[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=1548580612]
 transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1.0000001, 0, 0.7071068, 0, -0.7071068, -0.8838835, 1.6, -0.8838835)
 material_override = SubResource("StandardMaterial3D_1i0yx")
 mesh = SubResource("BoxMesh_4wlly")
 
-[node name="@Label3D@1210" type="Label3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport1" unique_id=132739715]
+[node name="@Label3D@1210" type="Label3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport1" unique_id=132739715]
 transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1.0000001, 0, 0.7071068, 0, -0.7071068, -0.9192388, 1.6, -0.9192388)
 modulate = Color(0.1, 0.1, 0.1, 1)
 text = "SUPPORT
@@ -20140,7 +20120,7 @@ text = "SUPPORT
 font_size = 22
 outline_size = 0
 
-[node name="TowerSupport2" type="StaticBody3D" parent="TourWashington/TokyoTowerPlaza" unique_id=1984639206 groups=["tour_tower_support"]]
+[node name="TowerSupport2" type="StaticBody3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=1984639206 groups=["tour_tower_support"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, -14.5)
 script = ExtResource("11_nvkbv")
 kind = "tower_support"
@@ -20152,56 +20132,56 @@ debris_size = 0.7
 radius = 2.4
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@1211" type="CollisionShape3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=252103401]
+[node name="@CollisionShape3D@1211" type="CollisionShape3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=252103401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1678572, 3, 1.1678572)
 shape = SubResource("BoxShape3D_sd43r")
 
-[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=1825240909]
+[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=1825240909]
 transform = Transform3D(0.9380093, -0.34102154, 0.06199069, 0.34102154, 0.87601864, -0.34102154, 0.06199069, 0.34102154, 0.9380093, -0.38928574, 1, 0.38928574)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_anqcb")
 
-[node name="@MeshInstance3D@1212" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=164203011]
+[node name="@MeshInstance3D@1212" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=164203011]
 transform = Transform3D(0.9380093, -0.34102154, 0.06199069, 0.34102154, 0.87601864, -0.34102154, 0.06199069, 0.34102154, 0.9380093, -1.1678572, 3, 1.1678572)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("BoxMesh_32ulw")
 
-[node name="@MeshInstance3D@1213" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=825260810]
+[node name="@MeshInstance3D@1213" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=825260810]
 transform = Transform3D(0.9380093, -0.34102154, 0.06199069, 0.34102154, 0.87601864, -0.34102154, 0.06199069, 0.34102154, 0.9380093, -1.9464287, 5, 1.9464287)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_2rpow")
 
-[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=1985022751]
+[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=1985022751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 material_override = SubResource("StandardMaterial3D_2v3y1")
 mesh = SubResource("BoxMesh_cxpmn")
 
-[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=1035546110]
+[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=1035546110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_32lgx")
 
-[node name="@MeshInstance3D@1214" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=1670990586]
+[node name="@MeshInstance3D@1214" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=1670990586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_eotyv")
 
-[node name="@MeshInstance3D@1215" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=617144275]
+[node name="@MeshInstance3D@1215" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=617144275]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_o480i")
 
-[node name="@MeshInstance3D@1216" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=1320726213]
+[node name="@MeshInstance3D@1216" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=1320726213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_qks2b")
 
-[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=1662428659]
+[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=1662428659]
 transform = Transform3D(-0.7071068, 0, 0.7071068, 0, 1.0000001, 0, -0.7071068, 0, -0.7071068, 0.8838835, 1.6, -0.8838835)
 material_override = SubResource("StandardMaterial3D_g2jhk")
 mesh = SubResource("BoxMesh_01j5d")
 
-[node name="@Label3D@1217" type="Label3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport2" unique_id=566280298]
+[node name="@Label3D@1217" type="Label3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport2" unique_id=566280298]
 transform = Transform3D(-0.7071068, 0, 0.7071068, 0, 1.0000001, 0, -0.7071068, 0, -0.7071068, 0.9192388, 1.6, -0.9192388)
 modulate = Color(0.1, 0.1, 0.1, 1)
 text = "SUPPORT
@@ -20209,7 +20189,7 @@ text = "SUPPORT
 font_size = 22
 outline_size = 0
 
-[node name="TowerSupport3" type="StaticBody3D" parent="TourWashington/TokyoTowerPlaza" unique_id=1285179275 groups=["tour_tower_support"]]
+[node name="TowerSupport3" type="StaticBody3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=1285179275 groups=["tour_tower_support"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 14.5)
 script = ExtResource("11_nvkbv")
 kind = "tower_support"
@@ -20221,56 +20201,56 @@ debris_size = 0.7
 radius = 2.4
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@1218" type="CollisionShape3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=900723795]
+[node name="@CollisionShape3D@1218" type="CollisionShape3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=900723795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1678572, 3, -1.1678572)
 shape = SubResource("BoxShape3D_eeco4")
 
-[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=1559454039]
+[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=1559454039]
 transform = Transform3D(0.9380093, -0.34102154, -0.06199069, 0.34102154, 0.87601864, 0.34102154, -0.06199069, -0.34102154, 0.9380093, -0.38928574, 1, -0.38928574)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_i2fqo")
 
-[node name="@MeshInstance3D@1219" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=782958170]
+[node name="@MeshInstance3D@1219" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=782958170]
 transform = Transform3D(0.9380093, -0.34102154, -0.06199069, 0.34102154, 0.87601864, 0.34102154, -0.06199069, -0.34102154, 0.9380093, -1.1678572, 3, -1.1678572)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("BoxMesh_xeqyy")
 
-[node name="@MeshInstance3D@1220" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=101298400]
+[node name="@MeshInstance3D@1220" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=101298400]
 transform = Transform3D(0.9380093, -0.34102154, -0.06199069, 0.34102154, 0.87601864, 0.34102154, -0.06199069, -0.34102154, 0.9380093, -1.9464287, 5, -1.9464287)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_03f0x")
 
-[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=1826739858]
+[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=1826739858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 material_override = SubResource("StandardMaterial3D_2v3y1")
 mesh = SubResource("BoxMesh_xitqy")
 
-[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=1822531023]
+[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=1822531023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_xxjrq")
 
-[node name="@MeshInstance3D@1221" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=98822537]
+[node name="@MeshInstance3D@1221" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=98822537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_q8d50")
 
-[node name="@MeshInstance3D@1222" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=1306020797]
+[node name="@MeshInstance3D@1222" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=1306020797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_7t3j3")
 
-[node name="@MeshInstance3D@1223" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=672810401]
+[node name="@MeshInstance3D@1223" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=672810401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_h88jc")
 
-[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=1599185106]
+[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=1599185106]
 transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1.0000001, 0, -0.7071068, 0, 0.7071068, 0.8838835, 1.6, 0.8838835)
 material_override = SubResource("StandardMaterial3D_dqpnm")
 mesh = SubResource("BoxMesh_v1pj5")
 
-[node name="@Label3D@1224" type="Label3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport3" unique_id=238081312]
+[node name="@Label3D@1224" type="Label3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport3" unique_id=238081312]
 transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1.0000001, 0, -0.7071068, 0, 0.7071068, 0.9192388, 1.6, 0.9192388)
 modulate = Color(0.1, 0.1, 0.1, 1)
 text = "SUPPORT
@@ -20278,7 +20258,7 @@ text = "SUPPORT
 font_size = 22
 outline_size = 0
 
-[node name="TowerSupport4" type="StaticBody3D" parent="TourWashington/TokyoTowerPlaza" unique_id=1795356948 groups=["tour_tower_support"]]
+[node name="TowerSupport4" type="StaticBody3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=1795356948 groups=["tour_tower_support"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, 14.5)
 script = ExtResource("11_nvkbv")
 kind = "tower_support"
@@ -20290,56 +20270,56 @@ debris_size = 0.7
 radius = 2.4
 metadata/surface = "metal"
 
-[node name="@CollisionShape3D@1225" type="CollisionShape3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=570212643]
+[node name="@CollisionShape3D@1225" type="CollisionShape3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=570212643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1678572, 3, -1.1678572)
 shape = SubResource("BoxShape3D_5t8c6")
 
-[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=182917922]
+[node name="Band" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=182917922]
 transform = Transform3D(0.9380093, 0.34102154, 0.06199069, -0.34102154, 0.87601864, 0.34102154, 0.06199069, -0.34102154, 0.9380093, 0.38928574, 1, -0.38928574)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_lwblt")
 
-[node name="@MeshInstance3D@1226" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=1018960134]
+[node name="@MeshInstance3D@1226" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=1018960134]
 transform = Transform3D(0.9380093, 0.34102154, 0.06199069, -0.34102154, 0.87601864, 0.34102154, 0.06199069, -0.34102154, 0.9380093, 1.1678572, 3, -1.1678572)
 material_override = SubResource("StandardMaterial3D_xs40h")
 mesh = SubResource("BoxMesh_36144")
 
-[node name="@MeshInstance3D@1227" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=238054453]
+[node name="@MeshInstance3D@1227" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=238054453]
 transform = Transform3D(0.9380093, 0.34102154, 0.06199069, -0.34102154, 0.87601864, 0.34102154, 0.06199069, -0.34102154, 0.9380093, 1.9464287, 5, -1.9464287)
 material_override = SubResource("StandardMaterial3D_2jlvu")
 mesh = SubResource("BoxMesh_xab56")
 
-[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=981678032]
+[node name="Footing" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=981678032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 material_override = SubResource("StandardMaterial3D_2v3y1")
 mesh = SubResource("BoxMesh_brl5m")
 
-[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=1062426385]
+[node name="Bolt" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=1062426385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_nwsjg")
 
-[node name="@MeshInstance3D@1228" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=1139873610]
+[node name="@MeshInstance3D@1228" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=1139873610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_7kmwl")
 
-[node name="@MeshInstance3D@1229" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=1876153365]
+[node name="@MeshInstance3D@1229" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=1876153365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, -1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_cnemf")
 
-[node name="@MeshInstance3D@1230" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=1030800692]
+[node name="@MeshInstance3D@1230" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=1030800692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.75, 1.4)
 material_override = SubResource("StandardMaterial3D_swk40")
 mesh = SubResource("CylinderMesh_jnxrk")
 
-[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=24871008]
+[node name="Sign" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=24871008]
 transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1.0000001, 0, 0.7071068, 0, 0.7071068, -0.8838835, 1.6, 0.8838835)
 material_override = SubResource("StandardMaterial3D_wjgba")
 mesh = SubResource("BoxMesh_2hf0m")
 
-[node name="@Label3D@1231" type="Label3D" parent="TourWashington/TokyoTowerPlaza/TowerSupport4" unique_id=806675252]
+[node name="@Label3D@1231" type="Label3D" parent="TourWashington/TokyoTowerIshPlaza/TowerSupport4" unique_id=806675252]
 transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1.0000001, 0, 0.7071068, 0, 0.7071068, -0.9192388, 1.6, 0.9192388)
 modulate = Color(0.1, 0.1, 0.1, 1)
 text = "SUPPORT
@@ -20347,28 +20327,27 @@ text = "SUPPORT
 font_size = 22
 outline_size = 0
 
-[node name="@Label3D@1232" type="Label3D" parent="TourWashington/TokyoTowerPlaza" unique_id=1783065761]
+[node name="@Label3D@1232" type="Node3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=1783065761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, 10.6)
-pixel_size = 0.02
-modulate = Color(1, 0.45, 0.2, 1)
-text = "TOKYO TOWER"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tokyo_tower_ish"
+width = 8.88
+words = Rect2(0, 0, 8.88, 2.16)
 
-[node name="RampSign" type="MeshInstance3D" parent="TourWashington/TokyoTowerPlaza" unique_id=939914090]
+[node name="RampSign" type="MeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=939914090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 2.4, -31)
 material_override = SubResource("StandardMaterial3D_o27rj")
 mesh = SubResource("BoxMesh_ujx75")
 
-[node name="@Label3D@1233" type="Label3D" parent="TourWashington/TokyoTowerPlaza" unique_id=688347441]
+[node name="@Label3D@1233" type="Node3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=688347441]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.6, 2.4, -31.07)
-pixel_size = 0.02
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "MAINTENANCE RAMP"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance_ramp"
+width = 2.4381
+depth = 0.01
+words = Rect2(0, 0, 4.26, 0.72)
 
-[node name="RampSignPost" type="MultiMeshInstance3D" parent="TourWashington/TokyoTowerPlaza" unique_id=10050513]
+[node name="RampSignPost" type="MultiMeshInstance3D" parent="TourWashington/TokyoTowerIshPlaza" unique_id=10050513]
 material_override = SubResource("StandardMaterial3D_um66m")
 script = ExtResource("5_6unu4")
 mesh_res = SubResource("CylinderMesh_2hror")
@@ -20618,12 +20597,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_sw338")
 mesh = SubResource("BoxMesh_37j7d")
 
-[node name="@Label3D@1254" type="Label3D" parent="TourWashington/FestivalBooths/Booth1" unique_id=1703181381]
+[node name="@Label3D@1254" type="Node3D" parent="TourWashington/FestivalBooths/Booth1" unique_id=1703181381]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "PAGODA PAVILION"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "pagoda_pavilion"
+width = 1.872
+words = Rect2(0, 0, 1.872, 0.384)
 
 [node name="Booth2" type="StaticBody3D" parent="TourWashington/FestivalBooths" unique_id=59005058 groups=["tour_booth"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -84.3, 0, 26)
@@ -20691,12 +20670,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_fovst")
 mesh = SubResource("BoxMesh_2t4do")
 
-[node name="@Label3D@1261" type="Label3D" parent="TourWashington/FestivalBooths/Booth2" unique_id=395026631]
+[node name="@Label3D@1261" type="Node3D" parent="TourWashington/FestivalBooths/Booth2" unique_id=395026631]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "LEANING TOWERS"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "leaning_towers"
+width = 1.908
+words = Rect2(0, 0, 1.908, 0.384)
 
 [node name="Booth3" type="StaticBody3D" parent="TourWashington/FestivalBooths" unique_id=482787046 groups=["tour_booth"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -84.3, 0, -62)
@@ -20764,12 +20743,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_3ufgd")
 mesh = SubResource("BoxMesh_n0vke")
 
-[node name="@Label3D@1268" type="Label3D" parent="TourWashington/FestivalBooths/Booth3" unique_id=1234016728]
+[node name="@Label3D@1268" type="Node3D" parent="TourWashington/FestivalBooths/Booth3" unique_id=1234016728]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "BIG BEN-ISH"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "big_ben_ish"
+width = 1.32
+words = Rect2(0, 0, 1.32, 0.384)
 
 [node name="Booth4" type="StaticBody3D" parent="TourWashington/FestivalBooths" unique_id=914742207 groups=["tour_booth"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 84.6, 0, 10)
@@ -20837,12 +20816,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_dry1d")
 mesh = SubResource("BoxMesh_xahde")
 
-[node name="@Label3D@1275" type="Label3D" parent="TourWashington/FestivalBooths/Booth4" unique_id=980967911]
+[node name="@Label3D@1275" type="Node3D" parent="TourWashington/FestivalBooths/Booth4" unique_id=980967911]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "EIFFEL-ISH"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "eiffel_ish"
+width = 1.188
+words = Rect2(0, 0, 1.188, 0.384)
 
 [node name="Booth5" type="StaticBody3D" parent="TourWashington/FestivalBooths" unique_id=379442493 groups=["tour_booth"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 84.6, 0, 30)
@@ -20910,12 +20889,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_dk1wh")
 mesh = SubResource("BoxMesh_l1rkc")
 
-[node name="@Label3D@1282" type="Label3D" parent="TourWashington/FestivalBooths/Booth5" unique_id=719903728]
+[node name="@Label3D@1282" type="Node3D" parent="TourWashington/FestivalBooths/Booth5" unique_id=719903728]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "OPERA HOUSE"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "opera_house"
+width = 1.488
+words = Rect2(0, 0, 1.488, 0.384)
 
 [node name="Booth6" type="StaticBody3D" parent="TourWashington/FestivalBooths" unique_id=481400244 groups=["tour_booth"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 70.4)
@@ -20983,12 +20962,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_715ch")
 mesh = SubResource("BoxMesh_8wcsl")
 
-[node name="@Label3D@1289" type="Label3D" parent="TourWashington/FestivalBooths/Booth6" unique_id=764478936]
+[node name="@Label3D@1289" type="Node3D" parent="TourWashington/FestivalBooths/Booth6" unique_id=764478936]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "COLOSSEUM-ISH"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "colosseum_ish"
+width = 1.74
+words = Rect2(0, 0, 1.74, 0.384)
 
 [node name="Booth7" type="StaticBody3D" parent="TourWashington/FestivalBooths" unique_id=499800215 groups=["tour_booth"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, 70.4)
@@ -21056,12 +21035,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_1le6x")
 mesh = SubResource("BoxMesh_80sgl")
 
-[node name="@Label3D@1296" type="Label3D" parent="TourWashington/FestivalBooths/Booth7" unique_id=1013703003]
+[node name="@Label3D@1296" type="Node3D" parent="TourWashington/FestivalBooths/Booth7" unique_id=1013703003]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "CANAL HOUSES"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "canal_houses"
+width = 1.62
+words = Rect2(0, 0, 1.62, 0.384)
 
 [node name="Booth8" type="StaticBody3D" parent="TourWashington/FestivalBooths" unique_id=1899004548 groups=["tour_booth"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 84.6, 0, -18)
@@ -21129,12 +21108,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.6)
 material_override = SubResource("StandardMaterial3D_terrg")
 mesh = SubResource("BoxMesh_4wlwh")
 
-[node name="@Label3D@1303" type="Label3D" parent="TourWashington/FestivalBooths/Booth8" unique_id=567498506]
+[node name="@Label3D@1303" type="Node3D" parent="TourWashington/FestivalBooths/Booth8" unique_id=567498506]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 2.3, -1.12)
-pixel_size = 0.012
-text = "PYRAMID PLACE"
-font_size = 26
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "pyramid_place"
+width = 1.704
+words = Rect2(0, 0, 1.704, 0.384)
 
 [node name="Planters" type="Node3D" parent="TourWashington" unique_id=1410743711]
 

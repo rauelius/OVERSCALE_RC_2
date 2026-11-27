@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="17_fkc8s"]
 [ext_resource type="Script" path="res://scripts/battle/tour/mall_show.gd" id="18_pygi6"]
 [ext_resource type="Script" path="res://scripts/battle/tour/meriden_tour.gd" id="19_m7hfu"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m64be"]
 shader = ExtResource("1_q3oh8")
@@ -7344,14 +7345,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 1.5, 50.55)
 material_override = SubResource("StandardMaterial3D_sous4")
 mesh = SubResource("BoxMesh_3brpi")
 
-[node name="@Label3D@146" type="Label3D" parent="Rooftop/LoadingDock" unique_id=549503466]
+[node name="@Label3D@146" type="Node3D" parent="Rooftop/LoadingDock" unique_id=549503466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 1.5, 50.62)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "LOADING DOCK 3"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "loading_dock_3"
+width = 1.9671
+depth = -0.0013
+words = Rect2(0, 0, 3.42, 0.72)
+two_sided = false
 
 [node name="DockShutter" type="StaticBody3D" parent="Rooftop/LoadingDock" unique_id=933509038 groups=["tour_shutter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, -3, 50)
@@ -11525,14 +11526,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 material_override = SubResource("StandardMaterial3D_ae8ax")
 mesh = SubResource("BoxMesh_8pnlx")
 
-[node name="@Label3D@583" type="Label3D" parent="Rooftop/Mall" unique_id=668010906 groups=["tour_hoarding_w"]]
+[node name="@Label3D@583" type="Node3D" parent="Rooftop/Mall" unique_id=668010906 groups=["tour_hoarding_w"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -39.3, -3.8, -20)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.1, 1)
-text = "COMING SOON"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "coming_soon"
+width = 15.14
+words = Rect2(0, 0, 15.14, 3.84)
+two_sided = false
 
 [node name="@StaticBody3D@585" type="StaticBody3D" parent="Rooftop/Mall" unique_id=27565026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, -11, -20)
@@ -11793,14 +11793,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 material_override = SubResource("StandardMaterial3D_ae8ax")
 mesh = SubResource("BoxMesh_wmh7t")
 
-[node name="@Label3D@604" type="Label3D" parent="Rooftop/Mall" unique_id=2139785173 groups=["tour_hoarding_e"]]
+[node name="@Label3D@604" type="Node3D" parent="Rooftop/Mall" unique_id=2139785173 groups=["tour_hoarding_e"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39.3, -3.8, -20)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.1, 1)
-text = "COMING SOON"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "coming_soon"
+width = 15.14
+words = Rect2(0, 0, 15.14, 3.84)
+two_sided = false
 
 [node name="ShopGlass" type="MeshInstance3D" parent="Rooftop/Mall" unique_id=2045114955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -6.5, -41.95)
@@ -11812,13 +11811,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -3.1, -41.9)
 material_override = SubResource("StandardMaterial3D_r4vbg")
 mesh = SubResource("BoxMesh_p3uoo")
 
-[node name="@Label3D@605" type="Label3D" parent="Rooftop/Mall" unique_id=153819952]
+[node name="@Label3D@605" type="Node3D" parent="Rooftop/Mall" unique_id=153819952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -3.1, -41.78)
-pixel_size = 0.02
-double_sided = false
-text = "SNEAKER STATION"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sneaker_station"
+width = 3.8462
+depth = -0.0013
+words = Rect2(0, 0, 5.54, 1.06)
+two_sided = false
 
 [node name="ShopGrate" type="MeshInstance3D" parent="Rooftop/Mall" unique_id=977685488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -3.95, -41.88)
@@ -11835,13 +11835,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, -3.1, -41.9)
 material_override = SubResource("StandardMaterial3D_er740")
 mesh = SubResource("BoxMesh_oe4cp")
 
-[node name="@Label3D@608" type="Label3D" parent="Rooftop/Mall" unique_id=821070140]
+[node name="@Label3D@608" type="Node3D" parent="Rooftop/Mall" unique_id=821070140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, -3.1, -41.78)
-pixel_size = 0.02
-double_sided = false
-text = "NOVELTY NOOK"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "novelty_nook"
+width = 3.8211
+depth = -0.0013
+words = Rect2(0, 0, 4.62, 1.06)
+two_sided = false
 
 [node name="@MeshInstance3D@609" type="MeshInstance3D" parent="Rooftop/Mall" unique_id=507393101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, -3.95, -41.88)
@@ -11858,13 +11859,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, -3.1, -41.9)
 material_override = SubResource("StandardMaterial3D_6xyim")
 mesh = SubResource("BoxMesh_oreco")
 
-[node name="@Label3D@612" type="Label3D" parent="Rooftop/Mall" unique_id=206829851]
+[node name="@Label3D@612" type="Node3D" parent="Rooftop/Mall" unique_id=206829851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, -3.1, -41.78)
-pixel_size = 0.02
-double_sided = false
-text = "PRETZEL PALACE"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pretzel_palace"
+width = 3.4197
+depth = -0.0013
+words = Rect2(0, 0, 5.22, 1.06)
+two_sided = false
 
 [node name="@MeshInstance3D@613" type="MeshInstance3D" parent="Rooftop/Mall" unique_id=486267816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, -3.95, -41.88)
@@ -11881,13 +11883,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, -3.1, -41.9)
 material_override = SubResource("StandardMaterial3D_2vtgt")
 mesh = SubResource("BoxMesh_kgbbq")
 
-[node name="@Label3D@616" type="Label3D" parent="Rooftop/Mall" unique_id=120059399]
+[node name="@Label3D@616" type="Node3D" parent="Rooftop/Mall" unique_id=120059399]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, -3.1, -41.78)
-pixel_size = 0.02
-double_sided = false
-text = "MALL RATS PETS"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "mall_rats_pets"
+width = 3.8555
+depth = -0.0013
+words = Rect2(0, 0, 5.06, 1.06)
+two_sided = false
 
 [node name="@MeshInstance3D@617" type="MeshInstance3D" parent="Rooftop/Mall" unique_id=290112358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, -3.95, -41.88)
@@ -11904,13 +11907,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, -3.1, -41.9)
 material_override = SubResource("StandardMaterial3D_kbvvx")
 mesh = SubResource("BoxMesh_dgnar")
 
-[node name="@Label3D@620" type="Label3D" parent="Rooftop/Mall" unique_id=733891543]
+[node name="@Label3D@620" type="Node3D" parent="Rooftop/Mall" unique_id=733891543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, -3.1, -41.78)
-pixel_size = 0.02
-double_sided = false
-text = "CINNAMON CORNER"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cinnamon_corner"
+width = 3.1915
+depth = -0.0013
+words = Rect2(0, 0, 5.84, 1.06)
+two_sided = false
 
 [node name="@MeshInstance3D@621" type="MeshInstance3D" parent="Rooftop/Mall" unique_id=2118741936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, -3.95, -41.88)
@@ -11927,13 +11931,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -3.1, -41.9)
 material_override = SubResource("StandardMaterial3D_ax0rl")
 mesh = SubResource("BoxMesh_j36hy")
 
-[node name="@Label3D@624" type="Label3D" parent="Rooftop/Mall" unique_id=1483456879]
+[node name="@Label3D@624" type="Node3D" parent="Rooftop/Mall" unique_id=1483456879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -3.1, -41.78)
-pixel_size = 0.02
-double_sided = false
-text = "LEVEL UP GAMES"
-font_size = 44
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "level_up_games"
+width = 3.6659
+depth = -0.0013
+words = Rect2(0, 0, 5.14, 1.06)
+two_sided = false
 
 [node name="@MeshInstance3D@625" type="MeshInstance3D" parent="Rooftop/Mall" unique_id=468620963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -3.95, -41.88)
@@ -12406,14 +12411,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -3, -34.3)
 material_override = SubResource("StandardMaterial3D_i8yfa")
 mesh = SubResource("BoxMesh_n87u0")
 
-[node name="@Label3D@669" type="Label3D" parent="Rooftop/Mall" unique_id=122497874]
+[node name="@Label3D@669" type="Node3D" parent="Rooftop/Mall" unique_id=122497874]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27, -3, -34.36)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "AUTHORIZED RC ONLY"
-font_size = 24
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "authorized_rc_only"
+width = 1.9787
+depth = 0.0088
+words = Rect2(0, 0, 3.58, 0.58)
+two_sided = false
 
 [node name="VentLight" type="OmniLight3D" parent="Rooftop/Mall" unique_id=1889947590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -3, -24)
@@ -12463,13 +12468,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 material_override = SubResource("StandardMaterial3D_saja8")
 mesh = SubResource("BoxMesh_cur2b")
 
-[node name="Letters" type="Label3D" parent="Rooftop/MallSign/MallSign" unique_id=1149187435]
+[node name="Letters" type="Node3D" parent="Rooftop/MallSign/MallSign" unique_id=1149187435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0.28)
-pixel_size = 0.0115
-modulate = Color(1, 0.92, 0.7, 1)
-text = "MERRY DEN MALL"
-font_size = 220
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "merry_den_mall"
+width = 4.4847
+depth = 0.0387
+words = Rect2(0, 0, 15.0765, 3.036)
 
 [node name="@OmniLight3D@673" type="OmniLight3D" parent="Rooftop/MallSign/MallSign" unique_id=627500012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 2)

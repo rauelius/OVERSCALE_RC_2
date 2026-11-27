@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://scripts/battle/battle_pickup.gd" id="30_vs4qr"]
 [ext_resource type="PackedScene" path="res://scenes/battle/heitmann_dressing.scn" id="32_h0qsw"]
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="33_8smya"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_f16bi"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -6990,14 +6991,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 0)
 material_override = SubResource("ShaderMaterial_gbaxd")
 mesh = SubResource("BoxMesh_uemdb")
 
-[node name="@Label3D@167" type="Label3D" parent="Heitmann/Kitchen" unique_id=1373323151]
+[node name="@Label3D@167" type="Node3D" parent="Heitmann/Kitchen" unique_id=1373323151]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -21, 6.6, -0.05)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.85, 0.6, 1)
-text = "PANTRY"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pantry"
+width = 3.84
+words = Rect2(0, 0, 3.84, 1.68)
+two_sided = false
 
 [node name="Dining" type="Node3D" parent="Heitmann" unique_id=1502197257]
 
@@ -7514,14 +7514,13 @@ shape = SubResource("BoxShape3D_x7meg")
 material_override = SubResource("ShaderMaterial_nafbo")
 mesh = SubResource("BoxMesh_lwtr6")
 
-[node name="@Label3D@204" type="Label3D" parent="Heitmann/CoalChute" unique_id=1937004197]
+[node name="@Label3D@204" type="Node3D" parent="Heitmann/CoalChute" unique_id=1937004197]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -55.6, 1.8, -18)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.9, 0.85, 0.75, 1)
-text = "COAL"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "coal"
+width = 2.86
+words = Rect2(0, 0, 2.86, 1.92)
+two_sided = false
 
 [node name="Library" type="Node3D" parent="Heitmann" unique_id=1129212007]
 
@@ -8737,14 +8736,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, -54.8)
 [node name="@CollisionShape3D@327" type="CollisionShape3D" parent="Heitmann/ServiceCourt/@StaticBody3D@328" unique_id=1181544886]
 shape = SubResource("CylinderShape3D_rvxlg")
 
-[node name="@Label3D@329" type="Label3D" parent="Heitmann/ServiceCourt" unique_id=995659029]
+[node name="@Label3D@329" type="Node3D" parent="Heitmann/ServiceCourt" unique_id=995659029]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.2, -54.6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.85, 0.6, 1)
-text = "SERVICE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "service"
+width = 4.08
+words = Rect2(0, 0, 4.08, 1.68)
+two_sided = false
 
 [node name="WestGarden" type="Node3D" parent="Heitmann" unique_id=322276141]
 
@@ -10225,14 +10223,13 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@534" type="CollisionShape3D" parent="Heitmann/Fireworks/Rack" unique_id=1004766886]
 shape = SubResource("BoxShape3D_3q87k")
 
-[node name="@Label3D@535" type="Label3D" parent="Heitmann/Fireworks" unique_id=1362515229]
+[node name="@Label3D@535" type="Node3D" parent="Heitmann/Fireworks" unique_id=1362515229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.2, 1.3, -67.35)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.05, 0.05, 0.05, 1)
-text = "DANGER"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger"
+width = 6.1
+words = Rect2(0, 0, 6.1, 2.64)
+two_sided = false
 
 [node name="FireworksShow" type="Node3D" parent="Heitmann/Fireworks" unique_id=368052076]
 script = ExtResource("24_7yg0t")
@@ -10568,14 +10565,13 @@ shape = SubResource("ConvexPolygonShape3D_3q2yk")
 material_override = SubResource("StandardMaterial3D_hifuf")
 mesh = SubResource("ArrayMesh_jaom5")
 
-[node name="@Label3D@587" type="Label3D" parent="Heitmann/CarriageHouse" unique_id=1314537558]
+[node name="@Label3D@587" type="Node3D" parent="Heitmann/CarriageHouse" unique_id=1314537558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 6.8, 22.2)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.9, 0.75, 1)
-text = "CARRIAGE HOUSE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carriage_house"
+width = 10.58
+words = Rect2(0, 0, 10.58, 2.16)
+two_sided = false
 
 [node name="Driveway" type="Node3D" parent="Heitmann" unique_id=1456774848]
 
@@ -10755,23 +10751,21 @@ shape = SubResource("BoxShape3D_p07hq")
 material_override = SubResource("StandardMaterial3D_1wj8d")
 mesh = SubResource("BoxMesh_ewq21")
 
-[node name="@Label3D@622" type="Label3D" parent="Heitmann/Driveway" unique_id=2006154186]
+[node name="@Label3D@622" type="Node3D" parent="Heitmann/Driveway" unique_id=2006154186]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.5, 71.9)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.82, 0.5, 1)
-text = "LORD HIGHTMEIN MUSEUM"
-font_size = 92
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lord_hightmein_museum"
+width = 16.4
+words = Rect2(0, 0, 16.4, 2.22)
+two_sided = false
 
-[node name="@Label3D@623" type="Label3D" parent="Heitmann/Driveway" unique_id=1084301616]
+[node name="@Label3D@623" type="Node3D" parent="Heitmann/Driveway" unique_id=1084301616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 72.1)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.82, 0.5, 1)
-text = "LORD HIGHTMEIN MUSEUM"
-font_size = 92
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lord_hightmein_museum"
+width = 16.4
+words = Rect2(0, 0, 16.4, 2.22)
+two_sided = false
 
 [node name="FrontShrubs" type="StaticBody3D" parent="Heitmann/Driveway" unique_id=1030100496]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.75, 0.75, 34)
@@ -10877,14 +10871,13 @@ mesh_res = SubResource("ArrayMesh_txp17")
 with_colors = true
 data = PackedFloat32Array(-1.8523617, 0, 0.048212793, 35.8, 0, 1.852989, 0, 1, -0.048212793, 0, -1.8523617, 34, 1, 1, 1, 1)
 
-[node name="@Label3D@637" type="Label3D" parent="Heitmann/Driveway" unique_id=1063660664]
+[node name="@Label3D@637" type="Node3D" parent="Heitmann/Driveway" unique_id=1063660664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, 37.7)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.78, 0.3, 1)
-text = "LANTERN FESTIVAL"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lantern_festival"
+width = 16.04
+words = Rect2(0, 0, 16.04, 2.88)
+two_sided = false
 
 [node name="WestYard" type="Node3D" parent="Heitmann" unique_id=1679807986]
 

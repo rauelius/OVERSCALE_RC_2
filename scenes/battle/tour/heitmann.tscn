@@ -36,6 +36,7 @@
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="36_brmi6"]
 [ext_resource type="PackedScene" path="res://scenes/battle/tour/heitmann_dressing.scn" id="36_ovweg"]
 [ext_resource type="Script" path="res://scripts/battle/tour/heitmann_tour.gd" id="37_r576n"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_4hc50"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -12054,14 +12055,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 0)
 material_override = SubResource("ShaderMaterial_iye5f")
 mesh = SubResource("BoxMesh_62x26")
 
-[node name="@Label3D@167" type="Label3D" parent="Heitmann/Kitchen" unique_id=102795910]
+[node name="@Label3D@167" type="Node3D" parent="Heitmann/Kitchen" unique_id=102795910]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -21, 6.6, -0.05)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.85, 0.6, 1)
-text = "PANTRY"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pantry"
+width = 3.84
+words = Rect2(0, 0, 3.84, 1.68)
+two_sided = false
 
 [node name="Dining" type="Node3D" parent="Heitmann" unique_id=1522647607]
 
@@ -12779,14 +12779,13 @@ shape = SubResource("BoxShape3D_t24na")
 material_override = SubResource("ShaderMaterial_fnmug")
 mesh = SubResource("BoxMesh_ojtns")
 
-[node name="@Label3D@229" type="Label3D" parent="Heitmann/CoalChute" unique_id=21028658]
+[node name="@Label3D@229" type="Node3D" parent="Heitmann/CoalChute" unique_id=21028658]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -55.6, 1.8, -18)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.9, 0.85, 0.75, 1)
-text = "COAL"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "coal"
+width = 2.86
+words = Rect2(0, 0, 2.86, 1.92)
+two_sided = false
 
 [node name="Library" type="Node3D" parent="Heitmann" unique_id=1226353458]
 
@@ -13169,14 +13168,13 @@ shape = SubResource("BoxShape3D_nsn7j")
 material_override = SubResource("StandardMaterial3D_makry")
 mesh = SubResource("BoxMesh_lt3p0")
 
-[node name="@Label3D@270" type="Label3D" parent="Heitmann/ClockPassage" unique_id=1954716961]
+[node name="@Label3D@270" type="Node3D" parent="Heitmann/ClockPassage" unique_id=1954716961]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.95, 3.2, 31.94)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "EMERGENCY SUPPLY"
-font_size = 22
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "emergency_supply"
+width = 3.1
+words = Rect2(0, 0, 3.1, 0.54)
+two_sided = false
 
 [node name="CacheLight" type="OmniLight3D" parent="Heitmann/ClockPassage" unique_id=1381925588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4, 28)
@@ -16181,14 +16179,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, -54.8)
 [node name="@CollisionShape3D@600" type="CollisionShape3D" parent="Heitmann/ServiceCourt/@StaticBody3D@601" unique_id=1797151973]
 shape = SubResource("CylinderShape3D_2bl6d")
 
-[node name="@Label3D@602" type="Label3D" parent="Heitmann/ServiceCourt" unique_id=1114768485]
+[node name="@Label3D@602" type="Node3D" parent="Heitmann/ServiceCourt" unique_id=1114768485]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.2, -54.6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.85, 0.6, 1)
-text = "SERVICE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "service"
+width = 4.08
+words = Rect2(0, 0, 4.08, 1.68)
+two_sided = false
 
 [node name="WestGarden" type="Node3D" parent="Heitmann" unique_id=2024350981]
 
@@ -17669,14 +17666,13 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@807" type="CollisionShape3D" parent="Heitmann/Fireworks/Rack" unique_id=588594460]
 shape = SubResource("BoxShape3D_kjgmv")
 
-[node name="@Label3D@808" type="Label3D" parent="Heitmann/Fireworks" unique_id=1050039032]
+[node name="@Label3D@808" type="Node3D" parent="Heitmann/Fireworks" unique_id=1050039032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.2, 1.3, -67.35)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.05, 0.05, 0.05, 1)
-text = "DANGER"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger"
+width = 6.1
+words = Rect2(0, 0, 6.1, 2.64)
+two_sided = false
 
 [node name="FireworksShow" type="Node3D" parent="Heitmann/Fireworks" unique_id=301990897]
 script = ExtResource("25_plj5h")
@@ -18012,14 +18008,13 @@ shape = SubResource("ConvexPolygonShape3D_fxdsr")
 material_override = SubResource("StandardMaterial3D_hrax0")
 mesh = SubResource("ArrayMesh_hvgk3")
 
-[node name="@Label3D@860" type="Label3D" parent="Heitmann/CarriageHouse" unique_id=1047281457]
+[node name="@Label3D@860" type="Node3D" parent="Heitmann/CarriageHouse" unique_id=1047281457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 6.8, 22.2)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.9, 0.75, 1)
-text = "CARRIAGE HOUSE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carriage_house"
+width = 10.58
+words = Rect2(0, 0, 10.58, 2.16)
+two_sided = false
 
 [node name="Driveway" type="Node3D" parent="Heitmann" unique_id=410573271]
 
@@ -18199,23 +18194,21 @@ shape = SubResource("BoxShape3D_r6soh")
 material_override = SubResource("StandardMaterial3D_yvscb")
 mesh = SubResource("BoxMesh_j67br")
 
-[node name="@Label3D@895" type="Label3D" parent="Heitmann/Driveway" unique_id=758445120]
+[node name="@Label3D@895" type="Node3D" parent="Heitmann/Driveway" unique_id=758445120]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.5, 71.9)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.82, 0.5, 1)
-text = "LORD HIGHTMEIN MUSEUM"
-font_size = 92
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lord_hightmein_museum"
+width = 16.4
+words = Rect2(0, 0, 16.4, 2.22)
+two_sided = false
 
-[node name="@Label3D@896" type="Label3D" parent="Heitmann/Driveway" unique_id=2054060744]
+[node name="@Label3D@896" type="Node3D" parent="Heitmann/Driveway" unique_id=2054060744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 72.1)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.82, 0.5, 1)
-text = "LORD HIGHTMEIN MUSEUM"
-font_size = 92
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lord_hightmein_museum"
+width = 16.4
+words = Rect2(0, 0, 16.4, 2.22)
+two_sided = false
 
 [node name="FrontShrubs" type="StaticBody3D" parent="Heitmann/Driveway" unique_id=1994965328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.75, 0.75, 34)
@@ -18327,14 +18320,13 @@ mesh_res = SubResource("ArrayMesh_cllix")
 with_colors = true
 data = PackedFloat32Array(0.48874873, 0, -1.4942666, 44.591263, 0, 1.5721667, 0, 1, 1.4942666, 0, 0.48874873, 34, 1, 1, 1, 1)
 
-[node name="@Label3D@911" type="Label3D" parent="Heitmann/Driveway" unique_id=568244510]
+[node name="@Label3D@911" type="Node3D" parent="Heitmann/Driveway" unique_id=568244510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, 37.7)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.78, 0.3, 1)
-text = "LANTERN FESTIVAL"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lantern_festival"
+width = 16.04
+words = Rect2(0, 0, 16.04, 2.88)
+two_sided = false
 
 [node name="WestYard" type="Node3D" parent="Heitmann" unique_id=1718029803]
 
@@ -20125,23 +20117,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -2.4, -8)
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_mo8ho")
 
-[node name="@Label3D@1090" type="Label3D" parent="Heitmann/VientoWorkshop" unique_id=856644751]
+[node name="@Label3D@1090" type="Node3D" parent="Heitmann/VientoWorkshop" unique_id=856644751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -11, -23.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "VIENTO WORKSHOP"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "viento_workshop"
+width = 14.54
+words = Rect2(0, 0, 14.54, 2.64)
+two_sided = false
 
-[node name="@Label3D@1091" type="Label3D" parent="Heitmann/VientoWorkshop" unique_id=1791664637]
+[node name="@Label3D@1091" type="Node3D" parent="Heitmann/VientoWorkshop" unique_id=1791664637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -13.2, -23.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 1, 1, 0.7)
-text = "BEHIND THE CURTAIN"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "behind_the_curtain"
+width = 5.84
+center = Vector2(0, -1.3944)
+words = Rect2(0, 0, 5.84, 0.96)
+two_sided = false
 
 [node name="Conveyor" type="Node3D" parent="Heitmann/VientoWorkshop" unique_id=1507967735 groups=["heit_conveyor"]]
 metadata/rect = Rect2(19, -22.5, 23.5, 3)
@@ -20169,14 +20160,13 @@ pulse_on = 0.6
 pulse_off = 2.0
 fx = "sparks"
 
-[node name="@Label3D@1093" type="Label3D" parent="Heitmann/VientoWorkshop" unique_id=1813962650]
+[node name="@Label3D@1093" type="Node3D" parent="Heitmann/VientoWorkshop" unique_id=1813962650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.85, -15.5, -18.55)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.1, 0.1, 0.1, 1)
-text = "PRESS"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "press"
+width = 1.78
+words = Rect2(0, 0, 1.78, 0.96)
+two_sided = false
 
 [node name="Pedestal1" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=1548009751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -20, -16)
@@ -20215,14 +20205,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 material_override = SubResource("StandardMaterial3D_makry")
 mesh = SubResource("BoxMesh_n3h8l")
 
-[node name="@Label3D@1098" type="Label3D" parent="Heitmann/VientoWorkshop/Pedestal1" unique_id=1290104541]
+[node name="@Label3D@1098" type="Node3D" parent="Heitmann/VientoWorkshop/Pedestal1" unique_id=1290104541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.81)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.85, 0.7, 1, 1)
-text = "PROTOTYPE 01"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "prototype_01"
+width = 1.08
+words = Rect2(0, 0, 1.08, 0.264)
+two_sided = false
 
 [node name="Pedestal2" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=248771103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, -20, -16)
@@ -20261,14 +20250,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 material_override = SubResource("StandardMaterial3D_sqau5")
 mesh = SubResource("BoxMesh_42nug")
 
-[node name="@Label3D@1103" type="Label3D" parent="Heitmann/VientoWorkshop/Pedestal2" unique_id=2044357582]
+[node name="@Label3D@1103" type="Node3D" parent="Heitmann/VientoWorkshop/Pedestal2" unique_id=2044357582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.81)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.85, 0.7, 1, 1)
-text = "PROTOTYPE 02"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "prototype_02"
+width = 1.116
+words = Rect2(0, 0, 1.116, 0.264)
+two_sided = false
 
 [node name="Pedestal3" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=2076474053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -20, -16)
@@ -20307,14 +20295,13 @@ transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0, 1
 material_override = SubResource("StandardMaterial3D_pnsnt")
 mesh = SubResource("CylinderMesh_wrcpf")
 
-[node name="@Label3D@1107" type="Label3D" parent="Heitmann/VientoWorkshop/Pedestal3" unique_id=476996174]
+[node name="@Label3D@1107" type="Node3D" parent="Heitmann/VientoWorkshop/Pedestal3" unique_id=476996174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.81)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.85, 0.7, 1, 1)
-text = "PROTOTYPE 03"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "prototype_03"
+width = 1.116
+words = Rect2(0, 0, 1.116, 0.264)
+two_sided = false
 
 [node name="Pedestal4" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=1875769177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -20, 0)
@@ -20353,14 +20340,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 material_override = SubResource("StandardMaterial3D_makry")
 mesh = SubResource("BoxMesh_1ugux")
 
-[node name="@Label3D@1112" type="Label3D" parent="Heitmann/VientoWorkshop/Pedestal4" unique_id=428888284]
+[node name="@Label3D@1112" type="Node3D" parent="Heitmann/VientoWorkshop/Pedestal4" unique_id=428888284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.81)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.85, 0.7, 1, 1)
-text = "PROTOTYPE 04"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "prototype_04"
+width = 1.128
+words = Rect2(0, 0, 1.128, 0.264)
+two_sided = false
 
 [node name="Pedestal5" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=529730587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, -20, 0)
@@ -20399,14 +20385,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 material_override = SubResource("StandardMaterial3D_tnlnm")
 mesh = SubResource("BoxMesh_4lqct")
 
-[node name="@Label3D@1117" type="Label3D" parent="Heitmann/VientoWorkshop/Pedestal5" unique_id=1351357831]
+[node name="@Label3D@1117" type="Node3D" parent="Heitmann/VientoWorkshop/Pedestal5" unique_id=1351357831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.81)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.85, 0.7, 1, 1)
-text = "PROTOTYPE 05"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "prototype_05"
+width = 1.116
+words = Rect2(0, 0, 1.116, 0.264)
+two_sided = false
 
 [node name="Pedestal6" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=1365086181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -20, 0)
@@ -20445,14 +20430,13 @@ transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 0, 1
 material_override = SubResource("StandardMaterial3D_pnsnt")
 mesh = SubResource("CylinderMesh_ts5ly")
 
-[node name="@Label3D@1121" type="Label3D" parent="Heitmann/VientoWorkshop/Pedestal6" unique_id=436217462]
+[node name="@Label3D@1121" type="Node3D" parent="Heitmann/VientoWorkshop/Pedestal6" unique_id=436217462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.81)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.85, 0.7, 1, 1)
-text = "PROTOTYPE 06"
-font_size = 18
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "prototype_06"
+width = 1.116
+words = Rect2(0, 0, 1.116, 0.264)
+two_sided = false
 
 [node name="AssemblyRig" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=677776931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, -18, 3)
@@ -20465,14 +20449,13 @@ shape = SubResource("BoxShape3D_vl1jl")
 material_override = SubResource("StandardMaterial3D_makry")
 mesh = SubResource("BoxMesh_frkaf")
 
-[node name="@Label3D@1123" type="Label3D" parent="Heitmann/VientoWorkshop" unique_id=868923380]
+[node name="@Label3D@1123" type="Node3D" parent="Heitmann/VientoWorkshop" unique_id=868923380]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.02, -15.4, 3)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "EMPTY ASSEMBLY BAY"
-font_size = 34
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "empty_assembly_bay"
+width = 5.18
+words = Rect2(0, 0, 5.18, 0.82)
+two_sided = false
 
 [node name="AssemblyBay" type="Marker3D" parent="Heitmann/VientoWorkshop" unique_id=1223937853 groups=["heit_pad"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -20, 3)
@@ -20510,14 +20493,13 @@ shape = SubResource("BoxShape3D_f8v4p")
 material_override = SubResource("StandardMaterial3D_makry")
 mesh = SubResource("BoxMesh_6tbvf")
 
-[node name="@Label3D@1126" type="Label3D" parent="Heitmann/VientoWorkshop" unique_id=904836924]
+[node name="@Label3D@1126" type="Node3D" parent="Heitmann/VientoWorkshop" unique_id=904836924]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41, -14, 6.18)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "THE COLLECTION"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_collection"
+width = 5.86
+words = Rect2(0, 0, 5.86, 1.2)
+two_sided = false
 
 [node name="Monitor1" type="StaticBody3D" parent="Heitmann/VientoWorkshop" unique_id=414942570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, -20, -16)
@@ -20554,14 +20536,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_dr2o5")
 
-[node name="@Label3D@1131" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor1" unique_id=1688941352]
+[node name="@Label3D@1131" type="Node3D" parent="Heitmann/VientoWorkshop/Monitor1" unique_id=1688941352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "MERRY DEN MALL"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "merry_den_mall"
+width = 1.572
+words = Rect2(0, 0, 1.572, 0.324)
+two_sided = false
 
 [node name="@Label3D@1132" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor1" unique_id=650558851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -20607,14 +20588,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_ks624")
 
-[node name="@Label3D@1137" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor2" unique_id=1062418304]
+[node name="@Label3D@1137" type="Node3D" parent="Heitmann/VientoWorkshop/Monitor2" unique_id=1062418304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "MESHOMASIC"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "meshomasic"
+width = 1.176
+words = Rect2(0, 0, 1.176, 0.324)
+two_sided = false
 
 [node name="@Label3D@1138" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor2" unique_id=836244223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -20660,14 +20640,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_a5qhf")
 
-[node name="@Label3D@1143" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor3" unique_id=116390417]
+[node name="@Label3D@1143" type="Node3D" parent="Heitmann/VientoWorkshop/Monitor3" unique_id=116390417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "GROTON"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "groton"
+width = 0.732
+words = Rect2(0, 0, 0.732, 0.324)
+two_sided = false
 
 [node name="@Label3D@1144" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor3" unique_id=277519858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -20713,14 +20692,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_hlf8t")
 
-[node name="@Label3D@1149" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor4" unique_id=1786892695]
+[node name="@Label3D@1149" type="Node3D" parent="Heitmann/VientoWorkshop/Monitor4" unique_id=1786892695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "HARTFORD"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "hartford"
+width = 0.972
+words = Rect2(0, 0, 0.972, 0.324)
+two_sided = false
 
 [node name="@Label3D@1150" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor4" unique_id=703497513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -20766,14 +20744,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_mq3gt")
 
-[node name="@Label3D@1155" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor5" unique_id=1726701159]
+[node name="@Label3D@1155" type="Node3D" parent="Heitmann/VientoWorkshop/Monitor5" unique_id=1726701159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "FLURRY RIDGE"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "flurry_ridge"
+width = 1.308
+words = Rect2(0, 0, 1.308, 0.324)
+two_sided = false
 
 [node name="@Label3D@1156" type="Label3D" parent="Heitmann/VientoWorkshop/Monitor5" unique_id=1979136028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -21711,23 +21688,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, -2.4, -8)
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_jsbdw")
 
-[node name="@Label3D@1265" type="Label3D" parent="Heitmann/TowerOfPower" unique_id=153838652]
+[node name="@Label3D@1265" type="Node3D" parent="Heitmann/TowerOfPower" unique_id=153838652]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 67, -4.5, 7.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "TOWER OF POWER"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tower_of_power"
+width = 11.18
+words = Rect2(0, 0, 11.18, 2.16)
+two_sided = false
 
-[node name="@Label3D@1266" type="Label3D" parent="Heitmann/TowerOfPower" unique_id=309686632]
+[node name="@Label3D@1266" type="Node3D" parent="Heitmann/TowerOfPower" unique_id=309686632]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 67, -6.2, 7.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 1, 1, 0.7)
-text = "ASCENSION"
-font_size = 36
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ascension"
+width = 2.8
+center = Vector2(0, -1.0131)
+words = Rect2(0, 0, 2.8, 0.88)
+two_sided = false
 
 [node name="RampOfPower" type="StaticBody3D" parent="Heitmann/TowerOfPower" unique_id=414728353]
 metadata/surface = "metal"
@@ -21782,14 +21758,13 @@ shape = SubResource("BoxShape3D_ohh4y")
 material_override = SubResource("ShaderMaterial_5bpvf")
 mesh = SubResource("BoxMesh_44wf1")
 
-[node name="@Label3D@1272" type="Label3D" parent="Heitmann/TowerOfPower" unique_id=470001413]
+[node name="@Label3D@1272" type="Node3D" parent="Heitmann/TowerOfPower" unique_id=470001413]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 83.75, -14, -8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.5, 0.95, 1, 1)
-text = "ENERGY CHAMBER"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "energy_chamber"
+width = 3.72
+words = Rect2(0, 0, 3.72, 0.72)
+two_sided = false
 
 [node name="ChamberDoor" type="StaticBody3D" parent="Heitmann/TowerOfPower" unique_id=1498179925 groups=["heit_chamber_door"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, -16, -8)
@@ -22857,14 +22832,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.81)
 material_override = SubResource("StandardMaterial3D_snifo")
 mesh = SubResource("BoxMesh_i17r0")
 
-[node name="@Label3D@1421" type="Label3D" parent="Heitmann/TowerOfPower/Generator1" unique_id=1161231884]
+[node name="@Label3D@1421" type="Node3D" parent="Heitmann/TowerOfPower/Generator1" unique_id=1161231884]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.6, -0.82)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.9, 1, 0.9, 1)
-text = "GENERATOR 1"
-font_size = 16
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "generator_1"
+width = 0.876
+words = Rect2(0, 0, 0.876, 0.24)
+two_sided = false
 
 [node name="VentLight1" type="OmniLight3D" parent="Heitmann/TowerOfPower" unique_id=468844994 groups=["heit_ulights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, -18.2, 11.5)
@@ -22938,14 +22912,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.81)
 material_override = SubResource("StandardMaterial3D_7y2lb")
 mesh = SubResource("BoxMesh_ykl2e")
 
-[node name="@Label3D@1428" type="Label3D" parent="Heitmann/TowerOfPower/Generator2" unique_id=731853493]
+[node name="@Label3D@1428" type="Node3D" parent="Heitmann/TowerOfPower/Generator2" unique_id=731853493]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.6, -0.82)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.9, 1, 0.9, 1)
-text = "GENERATOR 2"
-font_size = 16
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "generator_2"
+width = 0.9
+words = Rect2(0, 0, 0.9, 0.24)
+two_sided = false
 
 [node name="VentLight2" type="OmniLight3D" parent="Heitmann/TowerOfPower" unique_id=1291733647 groups=["heit_ulights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, -18.2, 11.5)
@@ -23019,14 +22992,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.81)
 material_override = SubResource("StandardMaterial3D_yn0h4")
 mesh = SubResource("BoxMesh_fayka")
 
-[node name="@Label3D@1435" type="Label3D" parent="Heitmann/TowerOfPower/Generator3" unique_id=25603937]
+[node name="@Label3D@1435" type="Node3D" parent="Heitmann/TowerOfPower/Generator3" unique_id=25603937]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.6, -0.82)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.9, 1, 0.9, 1)
-text = "GENERATOR 3"
-font_size = 16
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "generator_3"
+width = 0.9
+words = Rect2(0, 0, 0.9, 0.24)
+two_sided = false
 
 [node name="VentLight3" type="OmniLight3D" parent="Heitmann/TowerOfPower" unique_id=1201060327 groups=["heit_ulights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, -18.2, 11.5)
@@ -23649,14 +23621,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_npb23")
 
-[node name="@Label3D@1508" type="Label3D" parent="Heitmann/TowerOfPower/Monitor6" unique_id=450055557]
+[node name="@Label3D@1508" type="Node3D" parent="Heitmann/TowerOfPower/Monitor6" unique_id=450055557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "WASHINGTON PARK"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "washington_park"
+width = 1.728
+words = Rect2(0, 0, 1.728, 0.324)
+two_sided = false
 
 [node name="@Label3D@1509" type="Label3D" parent="Heitmann/TowerOfPower/Monitor6" unique_id=1784329083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -23702,14 +23673,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_rsvu8")
 
-[node name="@Label3D@1514" type="Label3D" parent="Heitmann/TowerOfPower/Monitor7" unique_id=1879010964]
+[node name="@Label3D@1514" type="Node3D" parent="Heitmann/TowerOfPower/Monitor7" unique_id=1879010964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "DAFFODIL FESTIVAL"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "daffodil_festival"
+width = 1.776
+words = Rect2(0, 0, 1.776, 0.324)
+two_sided = false
 
 [node name="@Label3D@1515" type="Label3D" parent="Heitmann/TowerOfPower/Monitor7" unique_id=496642296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -23936,14 +23906,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, -2.4, 15.25)
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_71w0w")
 
-[node name="@Label3D@1541" type="Label3D" parent="Heitmann/ControlRoom" unique_id=1228430679]
+[node name="@Label3D@1541" type="Node3D" parent="Heitmann/ControlRoom" unique_id=1228430679]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 67, -2.8, 21.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "THE MAN BEHIND THE CURTAIN"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_man_behind_the_curtain"
+width = 8.44
+center = Vector2(0, 1.3156)
+words = Rect2(0, 0, 8.44, 0.96)
+two_sided = false
 
 [node name="Consoles" type="StaticBody3D" parent="Heitmann/ControlRoom" unique_id=244902507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.25, -10.45, 9.05)
@@ -24128,13 +24098,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -0.1)
 material_override = SubResource("StandardMaterial3D_aqnuv")
 mesh = SubResource("CylinderMesh_882v7")
 
-[node name="@Label3D@1559" type="Label3D" parent="Heitmann/ControlRoom" unique_id=464910852]
+[node name="@Label3D@1559" type="Node3D" parent="Heitmann/ControlRoom" unique_id=464910852]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 67, -5, 21.8)
-pixel_size = 0.02
-double_sided = false
-text = "CONNECTICUT TOUR  ·  LIVE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "connecticut_tour_live"
+width = 11.4
+words = Rect2(0, 0, 11.4, 1.44)
+two_sided = false
 
 [node name="@Label3D@1560" type="Label3D" parent="Heitmann/ControlRoom" unique_id=953311002]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 67, -7.2, 21.8)
@@ -24178,13 +24148,13 @@ shape = SubResource("BoxShape3D_xvnlv")
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_gwosa")
 
-[node name="@Label3D@1564" type="Label3D" parent="Heitmann/ControlRoom" unique_id=415034012]
+[node name="@Label3D@1564" type="Node3D" parent="Heitmann/ControlRoom" unique_id=415034012]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 53, -8.9, 21.35)
-pixel_size = 0.02
-double_sided = false
-text = "HARTFORD"
-font_size = 22
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hartford"
+width = 1.62
+words = Rect2(0, 0, 1.62, 0.54)
+two_sided = false
 
 [node name="ArchiveHartford" type="Marker3D" parent="Heitmann/ControlRoom" unique_id=123784544 groups=["heit_pad"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, -11, 17.5)
@@ -24206,13 +24176,13 @@ shape = SubResource("BoxShape3D_0jxa6")
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_pgfbc")
 
-[node name="@Label3D@1567" type="Label3D" parent="Heitmann/ControlRoom" unique_id=1672355124]
+[node name="@Label3D@1567" type="Node3D" parent="Heitmann/ControlRoom" unique_id=1672355124]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 56.5, -8.9, 21.35)
-pixel_size = 0.02
-double_sided = false
-text = "MERIDEN"
-font_size = 22
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "meriden"
+width = 1.34
+words = Rect2(0, 0, 1.34, 0.54)
+two_sided = false
 
 [node name="ArchiveMeriden" type="Marker3D" parent="Heitmann/ControlRoom" unique_id=1417237770 groups=["heit_pad"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.5, -11, 17.5)
@@ -24234,13 +24204,13 @@ shape = SubResource("BoxShape3D_f4t4c")
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_x51c4")
 
-[node name="@Label3D@1570" type="Label3D" parent="Heitmann/ControlRoom" unique_id=1757727249]
+[node name="@Label3D@1570" type="Node3D" parent="Heitmann/ControlRoom" unique_id=1757727249]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 60, -8.9, 21.35)
-pixel_size = 0.02
-double_sided = false
-text = "GROTON"
-font_size = 22
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "groton"
+width = 1.22
+words = Rect2(0, 0, 1.22, 0.54)
+two_sided = false
 
 [node name="ArchiveGroton" type="Marker3D" parent="Heitmann/ControlRoom" unique_id=1040477405 groups=["heit_pad"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -11, 17.5)
@@ -24251,14 +24221,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 material_override = SubResource("StandardMaterial3D_1s3sx")
 mesh = SubResource("CylinderMesh_o3hbm")
 
-[node name="@Label3D@1571" type="Label3D" parent="Heitmann/ControlRoom" unique_id=1542860592]
+[node name="@Label3D@1571" type="Node3D" parent="Heitmann/ControlRoom" unique_id=1542860592]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 56.5, -6.6, 21.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "THE ARCHIVE"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_archive"
+width = 3.62
+words = Rect2(0, 0, 3.62, 0.96)
+two_sided = false
 
 [node name="ArchiveCabinet" type="StaticBody3D" parent="Heitmann/ControlRoom" unique_id=869898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.7, -9.5, 18.5)
@@ -24369,14 +24338,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_oj7b6")
 
-[node name="@Label3D@1583" type="Label3D" parent="Heitmann/ControlRoom/Monitor9" unique_id=1621782636]
+[node name="@Label3D@1583" type="Node3D" parent="Heitmann/ControlRoom/Monitor9" unique_id=1621782636]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "TOWER CAM"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "tower_cam"
+width = 1.08
+words = Rect2(0, 0, 1.08, 0.324)
+two_sided = false
 
 [node name="@Label3D@1584" type="Label3D" parent="Heitmann/ControlRoom/Monitor9" unique_id=319530405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -24422,14 +24390,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.16)
 material_override = SubResource("StandardMaterial3D_6vhk0")
 mesh = SubResource("BoxMesh_v8phx")
 
-[node name="@Label3D@1589" type="Label3D" parent="Heitmann/ControlRoom/Monitor10" unique_id=730616343]
+[node name="@Label3D@1589" type="Node3D" parent="Heitmann/ControlRoom/Monitor10" unique_id=730616343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
-pixel_size = 0.012
-double_sided = false
-modulate = Color(0.95, 0.85, 1, 1)
-text = "WORKSHOP CAM"
-font_size = 22
-outline_size = 6
+script = ExtResource("sign_art")
+sign_id = "workshop_cam"
+width = 1.452
+words = Rect2(0, 0, 1.452, 0.324)
+two_sided = false
 
 [node name="@Label3D@1590" type="Label3D" parent="Heitmann/ControlRoom/Monitor10" unique_id=320211179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.05, 0.2)
@@ -24774,14 +24741,13 @@ shape = SubResource("BoxShape3D_l2ya8")
 material_override = SubResource("ShaderMaterial_bh0mm")
 mesh = SubResource("BoxMesh_wthxn")
 
-[node name="@Label3D@1628" type="Label3D" parent="Heitmann/ServiceCorridor" unique_id=622307135]
+[node name="@Label3D@1628" type="Node3D" parent="Heitmann/ServiceCorridor" unique_id=622307135]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27, -13, 7.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.75, 0.1, 1)
-text = "SERVICE ACCESS  ·  CONTROL"
-font_size = 34
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "service_access_control"
+width = 6.8
+words = Rect2(0, 0, 6.8, 0.82)
+two_sided = false
 
 [node name="ServiceDoor" type="StaticBody3D" parent="Heitmann/ServiceCorridor" unique_id=1822691194 groups=["heit_svc_door"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -17, 8.25)
@@ -24881,14 +24847,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -2.4, -39)
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_1u3dl")
 
-[node name="@Label3D@1639" type="Label3D" parent="Heitmann/FinalArena" unique_id=939829621]
+[node name="@Label3D@1639" type="Node3D" parent="Heitmann/FinalArena" unique_id=939829621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -4, -53.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.6, 1, 1)
-text = "HEIGHT OF POWER"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "height_of_power"
+width = 13.84
+words = Rect2(0, 0, 13.84, 2.64)
+two_sided = false
 
 [node name="ArenaRing" type="MeshInstance3D" parent="Heitmann/FinalArena" unique_id=282335192]
 material_override = SubResource("StandardMaterial3D_d1vii")
@@ -25324,14 +25289,13 @@ shape = SubResource("BoxShape3D_bdm6y")
 material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_bynjk")
 
-[node name="@Label3D@1686" type="Label3D" parent="Heitmann/FinalArena" unique_id=370704141]
+[node name="@Label3D@1686" type="Node3D" parent="Heitmann/FinalArena" unique_id=370704141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, -8, -53.75)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.35, 0.3, 1)
-text = "EMERGENCY SHUTDOWN"
-font_size = 26
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "emergency_shutdown"
+width = 4.34
+words = Rect2(0, 0, 4.34, 0.64)
+two_sided = false
 
 [node name="ShutdownPad" type="Marker3D" parent="Heitmann/FinalArena" unique_id=1037691527 groups=["heit_pad"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, -11, -50)

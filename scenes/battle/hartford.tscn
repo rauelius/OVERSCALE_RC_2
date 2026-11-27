@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/battle/battle_pickup.gd" id="25_6h1lc"]
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="26_hkowv"]
 [ext_resource type="Script" path="res://scripts/battle/bv_storm.gd" id="27_bpxb6"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_aj3d0"]
 shader = ExtResource("1_dl6mw")
@@ -12010,12 +12011,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 8.85, -9.895)
 material_override = SubResource("StandardMaterial3D_6611w")
 mesh = SubResource("BoxMesh_lkli5")
 
-[node name="@Label3D@630" type="Label3D" parent="Hartford/Garage" unique_id=743877026]
+[node name="@Label3D@630" type="Node3D" parent="Hartford/Garage" unique_id=743877026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 8.85, -9.75)
-pixel_size = 0.02
-text = "P"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "p"
+width = 1
+words = Rect2(0, 0, 1, 2.64)
 
 [node name="WeedLine" type="MeshInstance3D" parent="Hartford/Garage" unique_id=2936565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.975, -6.8, -51)

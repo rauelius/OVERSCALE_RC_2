@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/smoke_puff.png" id="30_d7scc"]
 [ext_resource type="Script" path="res://scripts/battle/tour/tour_item.gd" id="31_ke837"]
 [ext_resource type="Script" path="res://scripts/battle/tour/trailer_park_tour.gd" id="32_52o0d"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_1kt4y"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -11134,14 +11135,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -4.5, 74.7)
 script = ExtResource("8_42mhm")
 extent = Vector3(6, 4, 5.9)
 
-[node name="@Label3D@45" type="Label3D" parent="TrailerPark/Boundary" unique_id=1530047110]
+[node name="@Label3D@45" type="Node3D" parent="TrailerPark/Boundary" unique_id=1530047110]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -25, 4, 68.4)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "DANGER - DROP"
-font_size = 55
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger_drop"
+width = 5.9
+words = Rect2(0, 0, 5.9, 1.32)
+two_sided = false
 
 [node name="Outside" type="Node3D" parent="TrailerPark" unique_id=2114080020]
 
@@ -14041,14 +14041,13 @@ shape = SubResource("BoxShape3D_3c1yq")
 material_override = SubResource("StandardMaterial3D_3yvf0")
 mesh = SubResource("BoxMesh_0ic5o")
 
-[node name="@Label3D@456" type="Label3D" parent="TrailerPark/Clubhouse" unique_id=1014323118]
+[node name="@Label3D@456" type="Node3D" parent="TrailerPark/Clubhouse" unique_id=1014323118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -57.6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.92, 0.75, 1)
-text = "OFFICE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "office"
+width = 3.38
+words = Rect2(0, 0, 3.38, 1.68)
+two_sided = false
 
 [node name="ClubRoof" type="StaticBody3D" parent="TrailerPark/Clubhouse" unique_id=1788748554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.65, -55.999996)
@@ -14167,14 +14166,15 @@ shape = SubResource("BoxShape3D_7viuy")
 material_override = SubResource("StandardMaterial3D_eh1ei")
 mesh = SubResource("BoxMesh_aak36")
 
-[node name="@Label3D@474" type="Label3D" parent="TrailerPark/Clubhouse" unique_id=137668954]
+[node name="@Label3D@474" type="Node3D" parent="TrailerPark/Clubhouse" unique_id=137668954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.75, -45.94)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.9, 0.65, 1)
-text = "CLUBHOUSE"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "clubhouse"
+width = 4.3687
+center = Vector2(0, -0.3)
+depth = -0.03
+words = Rect2(0, 0, 12.28, 3.6)
+two_sided = false
 
 [node name="RoofUnit" type="StaticBody3D" parent="TrailerPark/Clubhouse" unique_id=470629358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 8.2, -50)
@@ -14466,95 +14466,85 @@ damage = 24.0
 warn = 1.8
 rearm = 30.0
 
-[node name="@Label3D@570" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=1232307454]
+[node name="@Label3D@570" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=1232307454]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.3, 2.6, 49)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.3, 0.15, 1)
-text = "DANGER - PROPANE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger_propane"
+width = 8.58
+words = Rect2(0, 0, 8.58, 1.54)
+two_sided = false
 
-[node name="@Label3D@571" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=459631035]
+[node name="@Label3D@571" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=459631035]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.3, 2.6, 49)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.3, 0.15, 1)
-text = "DANGER - PROPANE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger_propane"
+width = 8.58
+words = Rect2(0, 0, 8.58, 1.54)
+two_sided = false
 
-[node name="@Label3D@572" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=216240232]
+[node name="@Label3D@572" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=216240232]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.7, 2.6, 49)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.3, 0.15, 1)
-text = "DANGER - PROPANE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger_propane"
+width = 8.58
+words = Rect2(0, 0, 8.58, 1.54)
+two_sided = false
 
-[node name="@Label3D@573" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=725306376]
+[node name="@Label3D@573" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=725306376]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.7, 2.6, 49)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.3, 0.15, 1)
-text = "DANGER - PROPANE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger_propane"
+width = 8.58
+words = Rect2(0, 0, 8.58, 1.54)
+two_sided = false
 
-[node name="@Label3D@574" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=1941641107]
+[node name="@Label3D@574" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=1941641107]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9, 2.2, 44.02)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.15, 0.1, 1)
-text = "PROPANE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "propane"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.44)
+two_sided = false
 
-[node name="@Label3D@575" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=1764931418]
+[node name="@Label3D@575" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=1764931418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.2, 51.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.15, 0.1, 1)
-text = "PROPANE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "propane"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.44)
+two_sided = false
 
-[node name="@Label3D@576" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=1742710350]
+[node name="@Label3D@576" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=1742710350]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.2, 44.02)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.15, 0.1, 1)
-text = "PROPANE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "propane"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.44)
+two_sided = false
 
-[node name="@Label3D@577" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=257890935]
+[node name="@Label3D@577" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=257890935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 51.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.15, 0.1, 1)
-text = "PROPANE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "propane"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.44)
+two_sided = false
 
-[node name="@Label3D@578" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=1822789093]
+[node name="@Label3D@578" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=1822789093]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 2.2, 44.02)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.15, 0.1, 1)
-text = "PROPANE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "propane"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.44)
+two_sided = false
 
-[node name="@Label3D@579" type="Label3D" parent="TrailerPark/PropaneYard" unique_id=1849052920]
+[node name="@Label3D@579" type="Node3D" parent="TrailerPark/PropaneYard" unique_id=1849052920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.2, 51.98)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.85, 0.15, 0.1, 1)
-text = "PROPANE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "propane"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.44)
+two_sided = false
 
 [node name="Pool" type="Node3D" parent="TrailerPark" unique_id=200968433]
 
@@ -14699,14 +14689,13 @@ shape = SubResource("BoxShape3D_7igtx")
 material_override = SubResource("StandardMaterial3D_n5egl")
 mesh = SubResource("BoxMesh_jilae")
 
-[node name="@Label3D@596" type="Label3D" parent="TrailerPark/Pool" unique_id=1738109692]
+[node name="@Label3D@596" type="Node3D" parent="TrailerPark/Pool" unique_id=1738109692]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -75.9, 3.6, 46)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.2, 0.15, 1)
-text = "POOL CLOSED"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pool_closed"
+width = 5.6
+words = Rect2(0, 0, 5.6, 1.44)
+two_sided = false
 
 [node name="CornerFill" type="StaticBody3D" parent="TrailerPark/Pool" unique_id=1415655140]
 transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1.0000001, 0, 0.7071068, 0, -0.7071068, -80.75, 1.1, 41.75)
@@ -14761,14 +14750,13 @@ shape = SubResource("ConvexPolygonShape3D_1pgnk")
 material_override = SubResource("StandardMaterial3D_bxkf5")
 mesh = SubResource("ArrayMesh_t517x")
 
-[node name="@Label3D@606" type="Label3D" parent="TrailerPark/Yards" unique_id=954285125]
+[node name="@Label3D@606" type="Node3D" parent="TrailerPark/Yards" unique_id=954285125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.5, 2.2, 30.99)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.25, 0.55, 1)
-text = "SEA DOG"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sea_dog"
+width = 4.12
+words = Rect2(0, 0, 4.12, 1.68)
+two_sided = false
 
 [node name="LawnChair7" type="StaticBody3D" parent="TrailerPark/Yards" unique_id=138764091]
 transform = Transform3D(0.9553365, 0, -0.29552022, 0, 1, 0, 0.29552022, 0, 0.9553365, -27, 0, -74.5)
@@ -18307,23 +18295,21 @@ light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 1.2
 omni_range = 9.0
 
-[node name="@Label3D@710" type="Label3D" parent="GrotonTour/DoubleWide" unique_id=1217998626]
+[node name="@Label3D@710" type="Node3D" parent="GrotonTour/DoubleWide" unique_id=1217998626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 5.6, -71.9)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.92, 0.75, 1)
-text = "LOT 13"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lot_13"
+width = 2.68
+words = Rect2(0, 0, 2.68, 1.44)
+two_sided = false
 
-[node name="@Label3D@711" type="Label3D" parent="GrotonTour/DoubleWide" unique_id=1895988948]
+[node name="@Label3D@711" type="Node3D" parent="GrotonTour/DoubleWide" unique_id=1895988948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 7.2, -75.85)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.6, 1)
-text = "ELIZA'S"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "elizas"
+width = 5.46
+words = Rect2(0, 0, 5.46, 2.64)
+two_sided = false
 
 [node name="DWPier" type="StaticBody3D" parent="GrotonTour/DoubleWide" unique_id=508182313]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 1, -78.5)
@@ -19756,14 +19742,13 @@ transform = Transform3D(0.74740934, 0.66436386, 0, -0.66436386, 0.74740934, 0, 0
 material_override = SubResource("StandardMaterial3D_i02jn")
 mesh = SubResource("CylinderMesh_6ekgk")
 
-[node name="@Label3D@919" type="Label3D" parent="GrotonTour/DoubleWide" unique_id=1994283116]
+[node name="@Label3D@919" type="Node3D" parent="GrotonTour/DoubleWide" unique_id=1994283116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.4, 3.2, -78.9)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "TRAILER SUPPORT SYSTEM"
-font_size = 36
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "trailer_support_system"
+width = 6.62
+words = Rect2(0, 0, 6.62, 0.88)
+two_sided = false
 
 [node name="Smoker" type="Node3D" parent="GrotonTour" unique_id=540748978]
 
@@ -19893,23 +19878,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 material_override = SubResource("StandardMaterial3D_gpoja")
 mesh = SubResource("BoxMesh_3kq4h")
 
-[node name="@Label3D@933" type="Label3D" parent="GrotonTour/Smoker/IndustrialSmoker" unique_id=1962685631]
+[node name="@Label3D@933" type="Node3D" parent="GrotonTour/Smoker/IndustrialSmoker" unique_id=1962685631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 2.2, 1.33)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.95, 0.85, 0.6, 1)
-text = "INDUSTRIAL SMOKER"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "industrial_smoker"
+width = 5.7
+words = Rect2(0, 0, 5.7, 0.96)
+two_sided = false
 
-[node name="@Label3D@934" type="Label3D" parent="GrotonTour/Smoker/IndustrialSmoker" unique_id=1055426054]
+[node name="@Label3D@934" type="Node3D" parent="GrotonTour/Smoker/IndustrialSmoker" unique_id=1055426054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.85, 1.22)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.3, 0.15, 1)
-text = "DANGER: HIGH PRESSURE"
-font_size = 22
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "danger_high_pressure"
+width = 3.8
+center = Vector2(0, 1.1234)
+words = Rect2(0, 0, 3.8, 0.54)
+two_sided = false
 
 [node name="StackSmoke" type="CPUParticles3D" parent="GrotonTour/Smoker/IndustrialSmoker" unique_id=806349158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.6, 0)
@@ -20778,14 +20762,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 0.03, 0)
 material_override = SubResource("StandardMaterial3D_bv26t")
 mesh = SubResource("CylinderMesh_xj1gb")
 
-[node name="@Label3D@1027" type="Label3D" parent="GrotonTour/BarbecueRow" unique_id=702504751]
+[node name="@Label3D@1027" type="Node3D" parent="GrotonTour/BarbecueRow" unique_id=702504751]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30.08, 4.2, -59)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.5, 1)
-text = "BARBECUE ROW"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "barbecue_row"
+width = 6.92
+words = Rect2(0, 0, 6.92, 1.54)
+two_sided = false
 
 [node name="MaintenanceYard" type="Node3D" parent="GrotonTour" unique_id=1947156293]
 
@@ -21715,14 +21698,13 @@ kind = "full_health"
 number = 4
 hidden_until_shown = true
 
-[node name="@Label3D@1164" type="Label3D" parent="GrotonTour/MaintenanceYard" unique_id=166791373]
+[node name="@Label3D@1164" type="Node3D" parent="GrotonTour/MaintenanceYard" unique_id=166791373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 2.6, -63.9)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "MAINTENANCE YARD"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance_yard"
+width = 6.96
+words = Rect2(0, 0, 6.96, 1.2)
+two_sided = false
 
 [node name="MaintenanceShed" type="StaticBody3D" parent="GrotonTour/MaintenanceYard" unique_id=2021752282 groups=["tp_mshed"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 0, -70)
@@ -21764,14 +21746,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.03, 1.5, 0)
 material_override = SubResource("StandardMaterial3D_l1fbu")
 mesh = SubResource("BoxMesh_egt7l")
 
-[node name="@Label3D@1170" type="Label3D" parent="GrotonTour/MaintenanceYard/MaintenanceShed" unique_id=421136531]
+[node name="@Label3D@1170" type="Node3D" parent="GrotonTour/MaintenanceYard/MaintenanceShed" unique_id=421136531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 2.86)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.12, 0.12, 0.14, 1)
-text = "MAINTENANCE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance"
+width = 5.96
+words = Rect2(0, 0, 5.96, 1.44)
+two_sided = false
 
 [node name="HobbyShed" type="StaticBody3D" parent="GrotonTour/MaintenanceYard" unique_id=2012851669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 1.9, -79.75)
@@ -21794,14 +21775,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 1.1, -77.3)
 material_override = SubResource("StandardMaterial3D_txnn6")
 mesh = SubResource("BoxMesh_rfc2g")
 
-[node name="@Label3D@1172" type="Label3D" parent="GrotonTour/MaintenanceYard" unique_id=311809531]
+[node name="@Label3D@1172" type="Node3D" parent="GrotonTour/MaintenanceYard" unique_id=311809531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 3.5, -77.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.6, 1)
-text = "HOBBYIST  ·  KEEP OUT"
-font_size = 40
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hobbyist_keep_out"
+width = 6.26
+words = Rect2(0, 0, 6.26, 0.96)
+two_sided = false
 
 [node name="@Label3D@1173" type="Label3D" parent="GrotonTour/MaintenanceYard" unique_id=1772427018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.9, 2, -77.42)

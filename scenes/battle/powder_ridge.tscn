@@ -27,6 +27,7 @@
 [ext_resource type="AudioStream" path="res://assets/sfx/hum_loop.wav" id="25_edppu"]
 [ext_resource type="Script" path="res://scripts/battle/battle_pickup.gd" id="26_hbjb1"]
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="27_6gptc"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_yhmib"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -6491,12 +6492,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -151, 29.888952, -81)
 material_override = SubResource("StandardMaterial3D_w2m52")
 mesh = SubResource("BoxMesh_wk3t0")
 
-[node name="@Label3D@30" type="Label3D" parent="PowderRidge/DropZone" unique_id=644326062]
+[node name="@Label3D@30" type="Node3D" parent="PowderRidge/DropZone" unique_id=644326062]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -151.1, 29.888952, -81)
-pixel_size = 0.016
-text = "THE DROP ZONE"
-font_size = 64
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "the_drop_zone"
+width = 5.568
+words = Rect2(0, 0, 5.568, 1.232)
 
 [node name="ChevPost" type="StaticBody3D" parent="PowderRidge/DropZone" unique_id=1826035052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 22.01076, -89.2)
@@ -8253,12 +8254,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82, 17.17279, 25)
 material_override = SubResource("StandardMaterial3D_ubd2j")
 mesh = SubResource("BoxMesh_vsaow")
 
-[node name="@Label3D@237" type="Label3D" parent="PowderRidge/TerrainPark" unique_id=1090903281]
+[node name="@Label3D@237" type="Node3D" parent="PowderRidge/TerrainPark" unique_id=1090903281]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -82.2, 17.17279, 25)
-pixel_size = 0.018
-text = "TERRAIN PARK"
-font_size = 64
-outline_size = 10
+script = ExtResource("sign_art")
+sign_id = "terrain_park"
+width = 5.778
+words = Rect2(0, 0, 5.778, 1.386)
 
 [node name="Kicker1" type="StaticBody3D" parent="PowderRidge/TerrainPark" unique_id=1486927361]
 metadata/surface = "wood"
@@ -9037,12 +9038,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.04, 3.9, -66)
 material_override = SubResource("StandardMaterial3D_3liuv")
 mesh = SubResource("BoxMesh_q263i")
 
-[node name="@Label3D@334" type="Label3D" parent="PowderRidge/Lodge" unique_id=1045404023]
+[node name="@Label3D@334" type="Node3D" parent="PowderRidge/Lodge" unique_id=1045404023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 6.4, -59.9)
-pixel_size = 0.016
-modulate = Color(1, 0.9, 0.7, 1)
-text = "FLURRY RIDGE LODGE"
-font_size = 70
+script = ExtResource("sign_art")
+sign_id = "flurry_ridge_lodge"
+width = 2.1395
+depth = 0.43
+words = Rect2(0, 0, 8.24, 1.344)
 
 [node name="FrontDeck" type="StaticBody3D" parent="PowderRidge/Lodge" unique_id=1338494418]
 metadata/surface = "wood"

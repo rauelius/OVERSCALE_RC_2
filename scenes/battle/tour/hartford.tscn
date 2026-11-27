@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="30_cg2ep"]
 [ext_resource type="Script" path="res://scripts/battle/bv_storm.gd" id="31_1juuk"]
 [ext_resource type="Script" path="res://scripts/battle/tour/hartford_tour.gd" id="32_g6e7c"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i1yf6"]
 shader = ExtResource("1_ct040")
@@ -16534,13 +16535,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91.925, 9.5, -66)
 material_override = SubResource("StandardMaterial3D_mhlk0")
 mesh = SubResource("BoxMesh_epown")
 
-[node name="@Label3D@508" type="Label3D" parent="Hartford/TinkersTower" unique_id=91823197]
+[node name="@Label3D@508" type="Node3D" parent="Hartford/TinkersTower" unique_id=91823197]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -91.8, 10.5, -66)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.45, 1)
-text = "CLOCK MAINTENANCE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "clock_maintenance"
+width = 7.44
+words = Rect2(0, 0, 7.44, 1.2)
 
 [node name="Gear3" type="Node3D" parent="Hartford/TinkersTower" unique_id=1586274971 groups=["tour_gear"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95, 5, -68)
@@ -17212,13 +17212,12 @@ transform = Transform3D(1, 0, 0, 0, 0.99680173, 0.07991469, 0, -0.07991469, 0.99
 material_override = SubResource("StandardMaterial3D_xorsa")
 mesh = SubResource("BoxMesh_5kb11")
 
-[node name="@Label3D@589" type="Label3D" parent="Hartford/TinkersTower" unique_id=929348736]
+[node name="@Label3D@589" type="Node3D" parent="Hartford/TinkersTower" unique_id=929348736]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -91.7, 52, -68)
-pixel_size = 0.02
-modulate = Color(1, 0.86, 0.5, 1)
-text = "TINKER'S TOWER"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tinkers_tower"
+width = 30.14
+words = Rect2(0, 0, 30.14, 6.24)
 
 [node name="Park" type="Node3D" parent="Hartford" unique_id=616375965]
 
@@ -18322,12 +18321,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 8.85, -9.895)
 material_override = SubResource("StandardMaterial3D_krtvh")
 mesh = SubResource("BoxMesh_d4vg5")
 
-[node name="@Label3D@721" type="Label3D" parent="Hartford/Garage" unique_id=1590090906]
+[node name="@Label3D@721" type="Node3D" parent="Hartford/Garage" unique_id=1590090906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 8.85, -9.75)
-pixel_size = 0.02
-text = "P"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "p"
+width = 1
+words = Rect2(0, 0, 1, 2.64)
 
 [node name="WeedLine" type="MeshInstance3D" parent="Hartford/Garage" unique_id=1565230936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.975, -6.8, -51)
@@ -19885,13 +19884,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 4.5, -4)
 material_override = SubResource("StandardMaterial3D_ru5en")
 mesh = SubResource("BoxMesh_y58ag")
 
-[node name="@Label3D@946" type="Label3D" parent="Hartford/FilingDepartment/AnnexDeck1" unique_id=321192220]
+[node name="@Label3D@946" type="Node3D" parent="Hartford/FilingDepartment/AnnexDeck1" unique_id=321192220]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.95, 4.5, -4)
-pixel_size = 0.01
-modulate = Color(1, 0.92, 0.7, 1)
-text = "THE FILING DEPARTMENT"
-font_size = 90
-outline_size = 0
+script = ExtResource("sign_art")
+sign_id = "the_filing_department"
+width = 3.1511
+depth = -0.02
+words = Rect2(0, 0, 7.77, 1.08)
 
 [node name="@OmniLight3D@947" type="OmniLight3D" parent="Hartford/FilingDepartment/AnnexDeck1" unique_id=1121715840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
@@ -23014,13 +23013,12 @@ shape = SubResource("ConvexPolygonShape3D_31lxj")
 material_override = SubResource("StandardMaterial3D_tnfgj")
 mesh = SubResource("ArrayMesh_pfgtt")
 
-[node name="@Label3D@1311" type="Label3D" parent="Hartford/HelipadRamp" unique_id=1687881350]
+[node name="@Label3D@1311" type="Node3D" parent="Hartford/HelipadRamp" unique_id=1687881350]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 83.7, 11.6, -87.5)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.4, 1)
-text = "EXECUTIVE HELIPAD"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "executive_helipad"
+width = 9.72
+words = Rect2(0, 0, 9.72, 1.68)
 
 [node name="Skybridge" type="Node3D" parent="Hartford" unique_id=1176581692]
 
@@ -23751,12 +23749,12 @@ mesh = SubResource("BoxMesh_j7brm")
 
 [node name="TownPlace" type="Node3D" parent="Hartford" unique_id=1913610136]
 
-[node name="@Label3D@1400" type="Label3D" parent="Hartford/TownPlace" unique_id=1330501160]
+[node name="@Label3D@1400" type="Node3D" parent="Hartford/TownPlace" unique_id=1330501160]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 86, 9.4, 17.7)
-pixel_size = 0.02
-text = "TOWNPLACE"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "townplace"
+width = 9.44
+words = Rect2(0, 0, 9.44, 2.64)
 
 [node name="LobbySkylight1" type="StaticBody3D" parent="Hartford/TownPlace" unique_id=176824305 groups=["tour_skylight"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, 8.85, 33)
@@ -25222,21 +25220,19 @@ script = ExtResource("6_ovljm")
 mesh_res = SubResource("BoxMesh_3hgvk")
 data = PackedFloat32Array(0.12, 0, 0, 125.94, 0, 0.25, 0, 16, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 16, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 20, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 20, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 24, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 24, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 28, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 28, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 32, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 32, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 36, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 36, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 40, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 40, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 44, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 44, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 48, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 48, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 52, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 52, 0, 0, 0.12, -13.94, 0.12, 0, 0, 125.94, 0, 0.25, 0, 56, 0, 0, 32.2, -30, 16.2, 0, 0, 134, 0, 0.25, 0, 56, 0, 0, 0.12, -13.94)
 
-[node name="@Label3D@1563" type="Label3D" parent="Hartford/EastTowers" unique_id=922050084]
+[node name="@Label3D@1563" type="Node3D" parent="Hartford/EastTowers" unique_id=922050084]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 125.8, 52, -30)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.6, 1)
-text = "PRIME FINANCIAL SPACE"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "prime_financial_space"
+width = 33.46
+words = Rect2(0, 0, 33.46, 4.8)
 
-[node name="@Label3D@1564" type="Label3D" parent="Hartford/EastTowers" unique_id=126612005]
+[node name="@Label3D@1564" type="Node3D" parent="Hartford/EastTowers" unique_id=126612005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134, 56, -13.8)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.6, 1)
-text = "PRIME FINANCIAL SPACE"
-font_size = 140
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "prime_financial_space"
+width = 23.42
+words = Rect2(0, 0, 23.42, 3.36)
 
 [node name="HeliBeacon" type="MeshInstance3D" parent="Hartford/EastTowers" unique_id=203466502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134, 45, -76)
@@ -26478,13 +26474,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 9.2, -9.96)
 material_override = SubResource("StandardMaterial3D_g0r51")
 mesh = SubResource("BoxMesh_tu3xn")
 
-[node name="@Label3D@1687" type="Label3D" parent="Hartford/PrimeFinancial" unique_id=1386784483]
+[node name="@Label3D@1687" type="Node3D" parent="Hartford/PrimeFinancial" unique_id=1386784483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, 8.9, -9.88)
-pixel_size = 0.02
-modulate = Color(0.25, 0.12, 0.02, 1)
-text = "PRIME FINANCIAL SPACE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "prime_financial_space"
+width = 10.04
+words = Rect2(0, 0, 10.04, 1.44)
 
 [node name="AtriumColumn" type="StaticBody3D" parent="Hartford/PrimeFinancial" unique_id=306938105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 4.1, -30)
@@ -26816,13 +26811,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.35, 0)
 material_override = SubResource("StandardMaterial3D_7bq2k")
 mesh = SubResource("SphereMesh_1b5sx")
 
-[node name="@Label3D@1731" type="Label3D" parent="Hartford/PrimeFinancial" unique_id=873391545]
+[node name="@Label3D@1731" type="Node3D" parent="Hartford/PrimeFinancial" unique_id=873391545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 7.4, -9.95)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "MAINTENANCE SHAFT"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance_shaft"
+width = 7.42
+words = Rect2(0, 0, 7.42, 1.2)
 
 [node name="GoldPanels" type="MultiMeshInstance3D" parent="Hartford/PrimeFinancial" unique_id=1666360106]
 material_override = SubResource("StandardMaterial3D_4yde0")
@@ -26886,13 +26880,12 @@ light_color = Color(1, 0.8, 0.45, 1)
 light_energy = 1.4
 omni_range = 9.0
 
-[node name="@Label3D@1740" type="Label3D" parent="Hartford/PrimeFinancial" unique_id=1800911858]
+[node name="@Label3D@1740" type="Node3D" parent="Hartford/PrimeFinancial" unique_id=1800911858]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 107.05, 13, -46)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.4, 1)
-text = "AUTHORIZED PERSONNEL ONLY"
-font_size = 30
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "authorized_personnel_only"
+width = 6.4
+words = Rect2(0, 0, 6.4, 0.72)
 
 [node name="JumpLip" type="Marker3D" parent="Hartford/PrimeFinancial" unique_id=1864770144 groups=["tour_jump_lip"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 11.5, -50)
