@@ -31,6 +31,7 @@
 [ext_resource type="Shader" path="res://shaders/shop_window.gdshader" id="29_fbtvi"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rgsdev/sedan_paintable.res" id="30_lpmos"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="31_xsryd"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_0s0o8"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -10173,21 +10174,19 @@ shape = SubResource("ConvexPolygonShape3D_bey2x")
 material_override = SubResource("StandardMaterial3D_jj0hd")
 mesh = SubResource("ArrayMesh_82dcy")
 
-[node name="@Label3D@51" type="Label3D" parent="EastHaven/MainStreet" unique_id=997958160]
+[node name="@Label3D@51" type="Node3D" parent="EastHaven/MainStreet" unique_id=997958160]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57.14, 6, 5)
-pixel_size = 0.02
-modulate = Color(1, 0.92, 0.7, 1)
-text = "MAIN ST"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "main_st"
+width = 2.8
+words = Rect2(0, 0, 2.8, 1.2)
 
-[node name="@Label3D@52" type="Label3D" parent="EastHaven/MainStreet" unique_id=724391238]
+[node name="@Label3D@52" type="Node3D" parent="EastHaven/MainStreet" unique_id=724391238]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30.86, 6, 5)
-pixel_size = 0.02
-modulate = Color(1, 0.92, 0.7, 1)
-text = "MAIN ST"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "main_st"
+width = 2.8
+words = Rect2(0, 0, 2.8, 1.2)
 
 [node name="TrolleyARoof" type="Path3D" parent="EastHaven/MainStreet" unique_id=1655432726]
 curve = SubResource("Curve3D_yiw5v")
@@ -10244,21 +10243,19 @@ shape = SubResource("ConvexPolygonShape3D_4cqia")
 material_override = SubResource("StandardMaterial3D_jj0hd")
 mesh = SubResource("ArrayMesh_gogha")
 
-[node name="@Label3D@56" type="Label3D" parent="EastHaven/MainStreet" unique_id=752458305]
+[node name="@Label3D@56" type="Node3D" parent="EastHaven/MainStreet" unique_id=752458305]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 95.14, 6, 5)
-pixel_size = 0.02
-modulate = Color(1, 0.92, 0.7, 1)
-text = "MAIN ST"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "main_st"
+width = 2.8
+words = Rect2(0, 0, 2.8, 1.2)
 
-[node name="@Label3D@57" type="Label3D" parent="EastHaven/MainStreet" unique_id=1881048282]
+[node name="@Label3D@57" type="Node3D" parent="EastHaven/MainStreet" unique_id=1881048282]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 68.86, 6, 5)
-pixel_size = 0.02
-modulate = Color(1, 0.92, 0.7, 1)
-text = "MAIN ST"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "main_st"
+width = 2.8
+words = Rect2(0, 0, 2.8, 1.2)
 
 [node name="TrolleyBRoof" type="Path3D" parent="EastHaven/MainStreet" unique_id=1158034933]
 curve = SubResource("Curve3D_ap5xr")
@@ -10926,13 +10923,12 @@ shape = SubResource("BoxShape3D_ewsyb")
 material_override = SubResource("StandardMaterial3D_jt0w4")
 mesh = SubResource("BoxMesh_58suh")
 
-[node name="@Label3D@122" type="Label3D" parent="EastHaven/StartCorner" unique_id=925154651]
+[node name="@Label3D@122" type="Node3D" parent="EastHaven/StartCorner" unique_id=925154651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109, 4.55, -15.87)
-pixel_size = 0.02
-modulate = Color(0.12, 0.3, 0.34, 1)
-text = "MAIN ST & HIGH ST"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "main_st_and_high_st"
+width = 6.5
+words = Rect2(0, 0, 6.5, 1.2)
 
 [node name="StopPole" type="StaticBody3D" parent="EastHaven/StartCorner" unique_id=1312771101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -123, 3.5, -14.8)
@@ -10944,13 +10940,12 @@ shape = SubResource("CylinderShape3D_rsarp")
 material_override = SubResource("StandardMaterial3D_84gbs")
 mesh = SubResource("CylinderMesh_wyp5h")
 
-[node name="@Label3D@124" type="Label3D" parent="EastHaven/StartCorner" unique_id=1090490380]
+[node name="@Label3D@124" type="Node3D" parent="EastHaven/StartCorner" unique_id=1090490380]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -122.92, 6.4, -14.8)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.5, 1)
-text = "BUS"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bus"
+width = 1.64
+words = Rect2(0, 0, 1.64, 1.44)
 
 [node name="Edge13" type="Path3D" parent="EastHaven/StartCorner" unique_id=557357998]
 curve = SubResource("Curve3D_b4w6l")
@@ -12146,13 +12141,12 @@ shape = SubResource("BoxShape3D_lawcb")
 material_override = SubResource("StandardMaterial3D_rukw4")
 mesh = SubResource("BoxMesh_5615s")
 
-[node name="@Label3D@220" type="Label3D" parent="EastHaven/TownGreen" unique_id=1515744400]
+[node name="@Label3D@220" type="Node3D" parent="EastHaven/TownGreen" unique_id=1515744400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 11.420565, -104.7)
-pixel_size = 0.02
-modulate = Color(0.98, 0.86, 0.45, 1)
-text = "EAST HAVEN BAND"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven_band"
+width = 13.88
+words = Rect2(0, 0, 13.88, 2.64)
 
 [node name="Trunk" type="StaticBody3D" parent="EastHaven/TownGreen" unique_id=1956018961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112, 2, -48)
@@ -12475,13 +12469,12 @@ shape = SubResource("BoxShape3D_qgqxm")
 material_override = SubResource("ShaderMaterial_xu3mo")
 mesh = SubResource("BoxMesh_me88r")
 
-[node name="@Label3D@272" type="Label3D" parent="EastHaven/Terminal" unique_id=2064010864]
+[node name="@Label3D@272" type="Node3D" parent="EastHaven/Terminal" unique_id=2064010864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 12.6, -102.84)
-pixel_size = 0.02
-modulate = Color(0.12, 0.32, 0.4, 1)
-text = "EAST HAVEN BUS TERMINAL"
-font_size = 220
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven_bus_terminal"
+width = 41.8
+words = Rect2(0, 0, 41.8, 5.28)
 
 [node name="AlcoveLight" type="OmniLight3D" parent="EastHaven/Terminal" unique_id=1003649112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 2, -104.5)
@@ -12634,13 +12627,14 @@ shape = SubResource("BoxShape3D_a45d4")
 material_override = SubResource("StandardMaterial3D_r6x36")
 mesh = SubResource("BoxMesh_77jcc")
 
-[node name="@Label3D@291" type="Label3D" parent="EastHaven/Terminal" unique_id=289821189]
+[node name="@Label3D@291" type="Node3D" parent="EastHaven/Terminal" unique_id=289821189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 2.2, -97.94)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "TICKETS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tickets"
+width = 4.4817
+center = Vector2(0, -0.7)
+depth = -0.03
+words = Rect2(0, 0, 4.1, 1.68)
 
 [node name="BoothFront70" type="StaticBody3D" parent="EastHaven/Terminal" unique_id=1172897349]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 63, 0, -100.5)
@@ -12685,13 +12679,14 @@ shape = SubResource("BoxShape3D_mxku3")
 material_override = SubResource("StandardMaterial3D_r6x36")
 mesh = SubResource("BoxMesh_yy6vk")
 
-[node name="@Label3D@294" type="Label3D" parent="EastHaven/Terminal" unique_id=1267011983]
+[node name="@Label3D@294" type="Node3D" parent="EastHaven/Terminal" unique_id=1267011983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71, 2.2, -97.94)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "TICKETS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tickets"
+width = 4.4817
+center = Vector2(0, -0.7)
+depth = -0.03
+words = Rect2(0, 0, 4.1, 1.68)
 
 [node name="CartRamp44" type="StaticBody3D" parent="EastHaven/Terminal" unique_id=605561180]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 40, 0, -100.8)
@@ -12917,21 +12912,19 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@311" type="CollisionShape3D" parent="EastHaven/Terminal/Bus_bus_a1Skirt" unique_id=1151278626]
 shape = SubResource("BoxShape3D_n6mgx")
 
-[node name="@Label3D@312" type="Label3D" parent="EastHaven/Terminal" unique_id=595966195]
+[node name="@Label3D@312" type="Node3D" parent="EastHaven/Terminal" unique_id=595966195]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 33.88, 6.2, -74)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
-[node name="@Label3D@313" type="Label3D" parent="EastHaven/Terminal" unique_id=703231603]
+[node name="@Label3D@313" type="Node3D" parent="EastHaven/Terminal" unique_id=703231603]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.12, 6.2, -74)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
 [node name="Bus_bus_a1Vent" type="StaticBody3D" parent="EastHaven/Terminal" unique_id=962227302]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 6.8, -75)
@@ -12994,21 +12987,19 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@316" type="CollisionShape3D" parent="EastHaven/Terminal/Bus_bus_a2Skirt" unique_id=2039017630]
 shape = SubResource("BoxShape3D_4j1ig")
 
-[node name="@Label3D@317" type="Label3D" parent="EastHaven/Terminal" unique_id=608820614]
+[node name="@Label3D@317" type="Node3D" parent="EastHaven/Terminal" unique_id=608820614]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 69.88, 6.2, -74)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
-[node name="@Label3D@318" type="Label3D" parent="EastHaven/Terminal" unique_id=1295260331]
+[node name="@Label3D@318" type="Node3D" parent="EastHaven/Terminal" unique_id=1295260331]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100.12, 6.2, -74)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
 [node name="Bus_bus_a2Vent" type="StaticBody3D" parent="EastHaven/Terminal" unique_id=119455558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.5, 6.8, -75)
@@ -13071,21 +13062,19 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@321" type="CollisionShape3D" parent="EastHaven/Terminal/Bus_bus_b1Skirt" unique_id=2147164635]
 shape = SubResource("BoxShape3D_s1pog")
 
-[node name="@Label3D@322" type="Label3D" parent="EastHaven/Terminal" unique_id=502300453]
+[node name="@Label3D@322" type="Node3D" parent="EastHaven/Terminal" unique_id=502300453]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 33.88, 6.2, -48)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
-[node name="@Label3D@323" type="Label3D" parent="EastHaven/Terminal" unique_id=1550025403]
+[node name="@Label3D@323" type="Node3D" parent="EastHaven/Terminal" unique_id=1550025403]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 64.12, 6.2, -48)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
 [node name="Bus_bus_b1Vent" type="StaticBody3D" parent="EastHaven/Terminal" unique_id=1632296436]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 6.8, -47)
@@ -13148,21 +13137,19 @@ metadata/surface = "metal"
 [node name="@CollisionShape3D@326" type="CollisionShape3D" parent="EastHaven/Terminal/Bus_bus_b2Skirt" unique_id=339646287]
 shape = SubResource("BoxShape3D_0m8y4")
 
-[node name="@Label3D@327" type="Label3D" parent="EastHaven/Terminal" unique_id=494297267]
+[node name="@Label3D@327" type="Node3D" parent="EastHaven/Terminal" unique_id=494297267]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 69.88, 6.2, -48)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
-[node name="@Label3D@328" type="Label3D" parent="EastHaven/Terminal" unique_id=1212545504]
+[node name="@Label3D@328" type="Node3D" parent="EastHaven/Terminal" unique_id=1212545504]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 100.12, 6.2, -48)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.25, 1)
-text = "EAST HAVEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven"
+width = 5.92
+words = Rect2(0, 0, 5.92, 1.68)
 
 [node name="Bus_bus_b2Vent" type="StaticBody3D" parent="EastHaven/Terminal" unique_id=195019153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.5, 6.8, -47)
@@ -13509,13 +13496,12 @@ shape = SubResource("CylinderShape3D_p83fk")
 material_override = SubResource("StandardMaterial3D_84gbs")
 mesh = SubResource("CylinderMesh_jv8sv")
 
-[node name="@Label3D@365" type="Label3D" parent="EastHaven/Riverfront" unique_id=928225244]
+[node name="@Label3D@365" type="Node3D" parent="EastHaven/Riverfront" unique_id=928225244]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 171, 2.6, -56.4)
-pixel_size = 0.02
-modulate = Color(1, 0.82, 0.25, 1)
-text = "SIGNATURE RAIL"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "signature_rail"
+width = 10.12
+words = Rect2(0, 0, 10.12, 2.16)
 
 [node name="SigPost" type="StaticBody3D" parent="EastHaven/Riverfront" unique_id=704209248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170.9, 1.1, -53)
@@ -13639,13 +13625,12 @@ shape = SubResource("CylinderShape3D_8ownd")
 material_override = SubResource("StandardMaterial3D_84gbs")
 mesh = SubResource("CylinderMesh_33q3m")
 
-[node name="@Label3D@383" type="Label3D" parent="EastHaven/Riverfront" unique_id=749359290]
+[node name="@Label3D@383" type="Node3D" parent="EastHaven/Riverfront" unique_id=749359290]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 171, 2.6, 40.4)
-pixel_size = 0.02
-modulate = Color(1, 0.82, 0.25, 1)
-text = "SIGNATURE RAIL"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "signature_rail"
+width = 10.12
+words = Rect2(0, 0, 10.12, 2.16)
 
 [node name="@StaticBody3D@385" type="StaticBody3D" parent="EastHaven/Riverfront" unique_id=1493359691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170.9, 1.1, 43.8)
@@ -14239,13 +14224,12 @@ shape = SubResource("BoxShape3D_x52t4")
 material_override = SubResource("StandardMaterial3D_puonj")
 mesh = SubResource("BoxMesh_0uhg0")
 
-[node name="@Label3D@471" type="Label3D" parent="EastHaven/Riverfront" unique_id=796726461]
+[node name="@Label3D@471" type="Node3D" parent="EastHaven/Riverfront" unique_id=796726461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114, 3.2, -108.95)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.85, 1)
-text = "BAIT & TACKLE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bait_and_tackle"
+width = 7.26
+words = Rect2(0, 0, 7.26, 1.68)
 
 [node name="Telescope" type="StaticBody3D" parent="EastHaven/Riverfront" unique_id=1554980848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.6, 1.3, -14)
@@ -14469,13 +14453,14 @@ shape = SubResource("BoxShape3D_ttpif")
 material_override = SubResource("StandardMaterial3D_r1t5k")
 mesh = SubResource("BoxMesh_bj53y")
 
-[node name="@Label3D@487" type="Label3D" parent="EastHaven/Beach" unique_id=1437623384]
+[node name="@Label3D@487" type="Node3D" parent="EastHaven/Beach" unique_id=1437623384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145.4, 7.6, 82.86)
-pixel_size = 0.02
-modulate = Color(0.85, 0.15, 0.12, 1)
-text = "LIFEGUARD"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lifeguard"
+width = 2.8
+center = Vector2(0, -0.2)
+depth = -0.03
+words = Rect2(0, 0, 4.56, 1.44)
 
 [node name="Bucket" type="StaticBody3D" parent="EastHaven/Beach" unique_id=546162045]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137, 0, 84)
@@ -14728,13 +14713,12 @@ shape = SubResource("BoxShape3D_4j74p")
 material_override = SubResource("StandardMaterial3D_h6k4s")
 mesh = SubResource("BoxMesh_47ldl")
 
-[node name="@Label3D@515" type="Label3D" parent="EastHaven/Construction" unique_id=320705900]
+[node name="@Label3D@515" type="Node3D" parent="EastHaven/Construction" unique_id=320705900]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -89, 6, 24.2)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.2, 1)
-text = "EAST HAVEN WORKS - SITE ENTRANCE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven_works_site_entrance"
+width = 23.6
+words = Rect2(0, 0, 23.6, 2.16)
 
 [node name="GatePost" type="StaticBody3D" parent="EastHaven/Construction" unique_id=1860375902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 3, 24.6)
@@ -15084,13 +15068,12 @@ script = ExtResource("11_katq5")
 mesh_res = SubResource("CylinderMesh_d67yi")
 data = PackedFloat32Array(0, 44, 0, -75, -0.1, 0, 0, 19.15, 0, 0, 0.1, 62)
 
-[node name="@Label3D@539" type="Label3D" parent="EastHaven/Construction" unique_id=903127902]
+[node name="@Label3D@539" type="Node3D" parent="EastHaven/Construction" unique_id=903127902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 18.3, 63.05)
-pixel_size = 0.02
-modulate = Color(0.1, 0.1, 0.12, 1)
-text = "EAST HAVEN WORKS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "east_haven_works"
+width = 9.66
+words = Rect2(0, 0, 9.66, 1.68)
 
 [node name="MixerChassis" type="StaticBody3D" parent="EastHaven/Construction" unique_id=1060649951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71, 1.4, 50)
@@ -15192,13 +15175,12 @@ rail_id = "edge100"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@547" type="Label3D" parent="EastHaven/Construction" unique_id=424089483]
+[node name="@Label3D@547" type="Node3D" parent="EastHaven/Construction" unique_id=424089483]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -59, 13.5, 50)
-pixel_size = 0.02
-modulate = Color(1, 0.86, 0.3, 1)
-text = "HATCH"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hatch"
+width = 3.58
+words = Rect2(0, 0, 3.58, 1.92)
 
 [node name="Pipe" type="MeshInstance3D" parent="EastHaven/Construction" unique_id=1076962104]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -84, 2.6, 70)
@@ -15477,13 +15459,12 @@ shape = SubResource("BoxShape3D_7k2v7")
 material_override = SubResource("StandardMaterial3D_3jktk")
 mesh = SubResource("BoxMesh_br08n")
 
-[node name="@Label3D@572" type="Label3D" parent="EastHaven/Construction" unique_id=154700131]
+[node name="@Label3D@572" type="Node3D" parent="EastHaven/Construction" unique_id=154700131]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -57.3, 4.1, 109.9)
-pixel_size = 0.02
-modulate = Color(0.12, 0.12, 0.14, 1)
-text = "SITE OFFICE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "site_office"
+width = 5
+words = Rect2(0, 0, 5, 1.44)
 
 [node name="RebarStack" type="StaticBody3D" parent="EastHaven/Construction" unique_id=50335522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96, 0.75, 36.6)
@@ -15628,13 +15609,12 @@ shape = SubResource("BoxShape3D_v8det")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_w2rf7")
 
-[node name="@Label3D@586" type="Label3D" parent="EastHaven/HardwareBlock" unique_id=1030644988]
+[node name="@Label3D@586" type="Node3D" parent="EastHaven/HardwareBlock" unique_id=1030644988]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, 5, 23.68)
-pixel_size = 0.02
-modulate = Color(0.585, 0.19500001, 0.13, 1)
-text = "HARDWARE"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hardware"
+width = 8.36
+words = Rect2(0, 0, 8.36, 2.64)
 
 [node name="Awning" type="StaticBody3D" parent="EastHaven/HardwareBlock" unique_id=387252972]
 transform = Transform3D(-1, 0, 0, 0, 0.9701425, 0.24253564, 0, 0.24253564, -0.9701425, -40, 4.1, 22)
@@ -16355,29 +16335,26 @@ script = ExtResource("11_katq5")
 mesh_res = SubResource("CylinderMesh_dnvej")
 data = PackedFloat32Array(0.12, 0, 0, 35.7, 0, 0, -0.12, 15.15, 0, 60.199997, 0, 78.6, 0.06, -2.9999998, 0.06, 34.2, 0.08485281, 0, -0.08485281, 15.15, 0.06, 2.9999998, 0.06, 110.2, 0, -56.2, 0, 4.6000004, 0.12, 0, 0, 15.15, 0, 0, 0.12, 111.7)
 
-[node name="@Label3D@673" type="Label3D" parent="EastHaven/Garage" unique_id=2108497365]
+[node name="@Label3D@673" type="Node3D" parent="EastHaven/Garage" unique_id=2108497365]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30, 11, 29.85)
-pixel_size = 0.02
-modulate = Color(0.15, 0.45, 0.8, 1)
-text = "PARK"
-font_size = 300
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "park"
+width = 10.92
+words = Rect2(0, 0, 10.92, 7.2)
 
-[node name="@Label3D@674" type="Label3D" parent="EastHaven/Garage" unique_id=1089389634]
+[node name="@Label3D@674" type="Node3D" parent="EastHaven/Garage" unique_id=1089389634]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15, 6.5, 29.84)
-pixel_size = 0.02
-modulate = Color(0.12, 0.3, 0.36, 1)
-text = "LEVEL 1"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "level_1"
+width = 3.7
+words = Rect2(0, 0, 3.7, 1.68)
 
-[node name="@Label3D@675" type="Label3D" parent="EastHaven/Garage" unique_id=417755191]
+[node name="@Label3D@675" type="Node3D" parent="EastHaven/Garage" unique_id=417755191]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15, 13.5, 29.84)
-pixel_size = 0.02
-modulate = Color(0.12, 0.3, 0.36, 1)
-text = "ROOF"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "roof"
+width = 2.54
+words = Rect2(0, 0, 2.54, 1.68)
 
 [node name="ElevatorShaft" type="StaticBody3D" parent="EastHaven/Garage" unique_id=1406002191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 9.5, 34)
@@ -17297,13 +17274,12 @@ shape = SubResource("BoxShape3D_ydjcv")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_l2o8m")
 
-[node name="@Label3D@733" type="Label3D" parent="EastHaven/Alleys" unique_id=1142220079]
+[node name="@Label3D@733" type="Node3D" parent="EastHaven/Alleys" unique_id=1142220079]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 54, 5, 27.68)
-pixel_size = 0.02
-modulate = Color(0.13, 0.403, 0.403, 1)
-text = "DINER"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "diner"
+width = 4.62
+words = Rect2(0, 0, 4.62, 2.64)
 
 [node name="Awning" type="StaticBody3D" parent="EastHaven/Alleys" unique_id=1694591373]
 transform = Transform3D(-1, 0, 0, 0, 0.9701425, 0.24253564, 0, 0.24253564, -0.9701425, 54, 4.1, 26)
@@ -17323,13 +17299,12 @@ rail_id = "edge134"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@735" type="Label3D" parent="EastHaven/Alleys" unique_id=877052726]
+[node name="@Label3D@735" type="Node3D" parent="EastHaven/Alleys" unique_id=877052726]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83, 5, 27.68)
-pixel_size = 0.02
-modulate = Color(0.61749995, 0.3575, 0.42249995, 1)
-text = "BAKERY"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 5.96
+words = Rect2(0, 0, 5.96, 2.64)
 
 [node name="@StaticBody3D@737" type="StaticBody3D" parent="EastHaven/Alleys" unique_id=963416931]
 transform = Transform3D(-1, 0, 0, 0, 0.9701425, 0.24253564, 0, 0.24253564, -0.9701425, 83, 4.1, 26)
@@ -17349,13 +17324,12 @@ rail_id = "edge135"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@738" type="Label3D" parent="EastHaven/Alleys" unique_id=1030097241]
+[node name="@Label3D@738" type="Node3D" parent="EastHaven/Alleys" unique_id=1030097241]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 97, 5, 27.68)
-pixel_size = 0.02
-modulate = Color(0.1625, 0.2925, 0.5525, 1)
-text = "SEAFOOD"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "seafood"
+width = 6.96
+words = Rect2(0, 0, 6.96, 2.64)
 
 [node name="@StaticBody3D@740" type="StaticBody3D" parent="EastHaven/Alleys" unique_id=1057467202]
 transform = Transform3D(-1, 0, 0, 0, 0.9701425, 0.24253564, 0, 0.24253564, -0.9701425, 97, 4.1, 26)
@@ -18039,13 +18013,12 @@ shape = SubResource("BoxShape3D_wgo5j")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_trsqa")
 
-[node name="@Label3D@794" type="Label3D" parent="EastHaven/Terrain" unique_id=1851127078]
+[node name="@Label3D@794" type="Node3D" parent="EastHaven/Terrain" unique_id=1851127078]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, -104)
-pixel_size = 0.02
-modulate = Color(0.61749995, 0.19500001, 0.19500001, 1)
-text = "PHARMACY"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pharmacy"
+width = 8.22
+words = Rect2(0, 0, 8.22, 2.64)
 
 [node name="WestRow1" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=2010906672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 5.8, -78)
@@ -18069,13 +18042,12 @@ shape = SubResource("BoxShape3D_6ixtw")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_sic6n")
 
-[node name="@Label3D@797" type="Label3D" parent="EastHaven/Terrain" unique_id=1384491668]
+[node name="@Label3D@797" type="Node3D" parent="EastHaven/Terrain" unique_id=1384491668]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, -78)
-pixel_size = 0.02
-modulate = Color(0.1625, 0.3575, 0.61749995, 1)
-text = "BOOKS"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "books"
+width = 5.04
+words = Rect2(0, 0, 5.04, 2.64)
 
 [node name="WestRow2" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=1008240016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 9.8, -52)
@@ -18099,13 +18071,12 @@ shape = SubResource("BoxShape3D_3r1bg")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_s24ew")
 
-[node name="@Label3D@800" type="Label3D" parent="EastHaven/Terrain" unique_id=930923801]
+[node name="@Label3D@800" type="Node3D" parent="EastHaven/Terrain" unique_id=930923801]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, -52)
-pixel_size = 0.02
-modulate = Color(0.65, 0.52, 0.13, 1)
-text = "TOYS"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "toys"
+width = 3.86
+words = Rect2(0, 0, 3.86, 2.64)
 
 [node name="WestRow3" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=198586148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 6.8, -26)
@@ -18129,13 +18100,12 @@ shape = SubResource("BoxShape3D_vqb7v")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_o3mky")
 
-[node name="@Label3D@803" type="Label3D" parent="EastHaven/Terrain" unique_id=1101007015]
+[node name="@Label3D@803" type="Node3D" parent="EastHaven/Terrain" unique_id=1101007015]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, -26)
-pixel_size = 0.02
-modulate = Color(0.22749999, 0.52, 0.26, 1)
-text = "CAFE"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cafe"
+width = 3.86
+words = Rect2(0, 0, 3.86, 2.64)
 
 [node name="WestRow4" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=304028766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 8.8, 0)
@@ -18159,13 +18129,12 @@ shape = SubResource("BoxShape3D_abo8r")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_63ho2")
 
-[node name="@Label3D@806" type="Label3D" parent="EastHaven/Terrain" unique_id=1127084030]
+[node name="@Label3D@806" type="Node3D" parent="EastHaven/Terrain" unique_id=1127084030]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, 0)
-pixel_size = 0.02
-modulate = Color(0.585, 0.2925, 0.5525, 1)
-text = "BANK"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bank"
+width = 4.14
+words = Rect2(0, 0, 4.14, 2.64)
 
 [node name="WestRow5" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=767975016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 5.8, 26)
@@ -18189,13 +18158,12 @@ shape = SubResource("BoxShape3D_3yaal")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_mrh8l")
 
-[node name="@Label3D@809" type="Label3D" parent="EastHaven/Terrain" unique_id=1739312909]
+[node name="@Label3D@809" type="Node3D" parent="EastHaven/Terrain" unique_id=1739312909]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, 26)
-pixel_size = 0.02
-modulate = Color(0.65, 0.3575, 0.097500004, 1)
-text = "PIZZA"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pizza"
+width = 4.28
+words = Rect2(0, 0, 4.28, 2.64)
 
 [node name="WestRow6" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=2063170484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 7.3, 52)
@@ -18219,13 +18187,12 @@ shape = SubResource("BoxShape3D_75vtb")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_orpya")
 
-[node name="@Label3D@812" type="Label3D" parent="EastHaven/Terrain" unique_id=1686234779]
+[node name="@Label3D@812" type="Node3D" parent="EastHaven/Terrain" unique_id=1686234779]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, 52)
-pixel_size = 0.02
-modulate = Color(0.61749995, 0.19500001, 0.19500001, 1)
-text = "BARBER"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "barber"
+width = 5.96
+words = Rect2(0, 0, 5.96, 2.64)
 
 [node name="WestRow7" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=530687835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 7.8, 78)
@@ -18249,13 +18216,12 @@ shape = SubResource("BoxShape3D_5n2xf")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_gctyi")
 
-[node name="@Label3D@815" type="Label3D" parent="EastHaven/Terrain" unique_id=2049061238]
+[node name="@Label3D@815" type="Node3D" parent="EastHaven/Terrain" unique_id=2049061238]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, 78)
-pixel_size = 0.02
-modulate = Color(0.1625, 0.3575, 0.61749995, 1)
-text = "FLORIST"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "florist"
+width = 6.28
+words = Rect2(0, 0, 6.28, 2.64)
 
 [node name="WestRow8" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=358279622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 5.8, 104)
@@ -18279,13 +18245,12 @@ shape = SubResource("BoxShape3D_xwj3f")
 material_override = SubResource("StandardMaterial3D_47pul")
 mesh = SubResource("BoxMesh_mgwrq")
 
-[node name="@Label3D@818" type="Label3D" parent="EastHaven/Terrain" unique_id=463004691]
+[node name="@Label3D@818" type="Node3D" parent="EastHaven/Terrain" unique_id=463004691]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, 104)
-pixel_size = 0.02
-modulate = Color(0.65, 0.52, 0.13, 1)
-text = "PHARMACY"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pharmacy"
+width = 8.22
+words = Rect2(0, 0, 8.22, 2.64)
 
 [node name="Fence" type="StaticBody3D" parent="EastHaven/Terrain" unique_id=773474461]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -69, 1.6, -117.2)

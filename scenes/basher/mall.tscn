@@ -39,6 +39,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/basher/bp_chevron_sign.png" id="37_gnulf"]
 [ext_resource type="Texture2D" path="res://assets/textures/basher/bp_paint_red.png" id="38_pbyb4"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="39_smqg6"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_3k436"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -10420,13 +10421,14 @@ shape = SubResource("BoxShape3D_qj1ev")
 material_override = SubResource("StandardMaterial3D_lcjjr")
 mesh = SubResource("BoxMesh_hl3gr")
 
-[node name="@Label3D@126" type="Label3D" parent="Mall/Cinema" unique_id=1280765924]
+[node name="@Label3D@126" type="Node3D" parent="Mall/Cinema" unique_id=1280765924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 35.5, -45.9)
-pixel_size = 0.02
-modulate = Color(1, 0.35, 0.55, 1)
-text = "CINEMA"
-font_size = 400
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cinema"
+width = 11
+center = Vector2(0.5, -0.5)
+depth = -0.07
+words = Rect2(0, 0, 20.94, 9.6)
 
 [node name="CinemaNeon" type="OmniLight3D" parent="Mall/Cinema" unique_id=540687911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 30, -43)
@@ -10445,21 +10447,23 @@ shape = SubResource("BoxShape3D_28nup")
 material_override = SubResource("StandardMaterial3D_gkug2")
 mesh = SubResource("BoxMesh_jse7b")
 
-[node name="@Label3D@128" type="Label3D" parent="Mall/Cinema" unique_id=469865166]
+[node name="@Label3D@128" type="Node3D" parent="Mall/Cinema" unique_id=469865166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 22.8, -27.85)
-pixel_size = 0.02
-modulate = Color(0.1, 0.05, 0.05, 1)
-text = "NOW SHOWING"
-font_size = 140
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "now_showing"
+width = 9.4607
+center = Vector2(0, 0.3304)
+depth = -0.12
+words = Rect2(0, 0, 14.2, 3.36)
 
-[node name="@Label3D@129" type="Label3D" parent="Mall/Cinema" unique_id=597982195]
+[node name="@Label3D@129" type="Node3D" parent="Mall/Cinema" unique_id=597982195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 21.6, -27.85)
-pixel_size = 0.02
-modulate = Color(0.6, 0.05, 0.1, 1)
-text = "DOUBLE FEATURE  7 : 30"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "double_feature_7_30"
+width = 5.2186
+center = Vector2(0, -0.7196)
+depth = -0.12
+words = Rect2(0, 0, 15, 2.16)
 
 [node name="MarqueeBulbs" type="MultiMeshInstance3D" parent="Mall/Cinema" unique_id=1490153439]
 material_override = SubResource("StandardMaterial3D_p2wk6")
@@ -10707,13 +10711,12 @@ script = ExtResource("9_n03ip")
 mesh_res = SubResource("CylinderMesh_lcsp6")
 data = PackedFloat32Array(0, 29, 0, -86, -0.1, 0, 0, 21.42, 0, 0, 0.1, -74.6)
 
-[node name="@Label3D@139" type="Label3D" parent="Mall/Cinema" unique_id=1403619175]
+[node name="@Label3D@139" type="Node3D" parent="Mall/Cinema" unique_id=1403619175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 26, -83.5)
-pixel_size = 0.02
-modulate = Color(0.5, 0.05, 0.1, 1)
-text = "POPCORN  SODA  CANDY"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "popcorn_soda_candy"
+width = 18.02
+words = Rect2(0, 0, 18.02, 2.64)
 
 [node name="Stanchion" type="StaticBody3D" parent="Mall/Cinema" unique_id=525868807]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 20.6, -58)
@@ -10889,13 +10892,12 @@ script = ExtResource("9_n03ip")
 mesh_res = SubResource("CylinderMesh_p8725")
 data = PackedFloat32Array(0.09829635, -0.1175537, 0.012940726, -66.60878, 0.013052386, 0, -0.09914452, 21.55, 0.012940726, 0.89292526, 0.0017036438, -63.553535, 0.08535521, -0.3446579, 0.035355475, -66.83989, 0.03826852, 0, -0.09238788, 21.55, 0.035355475, 0.8320732, 0.014644796, -62.69104, 0.06294151, -0.54826355, 0.048296146, -67.28635, 0.06087569, 0, -0.07933568, 21.55, 0.048296146, 0.71451944, 0.03705849, -61.91774, 0.03705889, -0.7145233, 0.048296254, -67.91774, 0.079335436, 0, -0.06087602, 21.55, 0.048296254, 0.5482712, 0.062941104, -61.286346, 0.014644629, -0.83206946, 0.03535532, -68.69104, 0.092387974, -1.073629e-07, -0.038268313, 21.55, 0.03535532, 0.3446541, 0.085355364, -60.83988, 0.0017037451, -0.892929, 0.012941077, -69.553535, 0.099144466, 0, -0.0130527485, 21.55, 0.012941077, 0.117557526, 0.098296255, -60.60878, 0.0017037451, -0.892929, -0.012941077, -70.446465, 0.099144466, 0, 0.0130527485, 21.55, -0.012941077, -0.117557526, 0.098296255, -60.60878, 0.014644629, -0.83206946, -0.03535532, -71.30896, 0.092387974, -1.073629e-07, 0.038268313, 21.55, -0.03535532, -0.3446541, 0.085355364, -60.83988, 0.03705889, -0.7145233, -0.048296254, -72.08226, 0.079335436, 0, 0.06087602, 21.55, -0.048296254, -0.5482712, 0.062941104, -61.286346, 0.06294151, -0.54826355, -0.048296146, -72.71365, 0.06087569, 0, 0.07933568, 21.55, -0.048296146, -0.71451944, 0.03705849, -61.91774, 0.08535521, -0.3446579, -0.035355475, -73.16011, 0.03826852, 0, 0.09238788, 21.55, -0.035355475, -0.8320732, 0.014644796, -62.69104, 0.09829635, -0.1175537, -0.012940726, -73.39122, 0.013052386, 0, 0.09914452, 21.55, -0.012940726, -0.89292526, 0.0017036438, -63.553535)
 
-[node name="@Label3D@167" type="Label3D" parent="Mall/Cinema" unique_id=188092473]
+[node name="@Label3D@167" type="Node3D" parent="Mall/Cinema" unique_id=188092473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 22.6, -60.9)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.75, 1)
-text = "TICKETS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tickets"
+width = 4.1
+words = Rect2(0, 0, 4.1, 1.68)
 
 [node name="LobbyLight" type="OmniLight3D" parent="Mall/Cinema" unique_id=1787729157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 30.5, -66)
@@ -10931,29 +10933,26 @@ shape = SubResource("BoxShape3D_u35is")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_qtfcs")
 
-[node name="@Label3D@169" type="Label3D" parent="Mall/NorthRing" unique_id=806572684]
+[node name="@Label3D@169" type="Node3D" parent="Mall/NorthRing" unique_id=806572684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 21.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "BOUTIQUE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "boutique"
+width = 4.4
+words = Rect2(0, 0, 4.4, 1.54)
 
-[node name="@Label3D@170" type="Label3D" parent="Mall/NorthRing" unique_id=1212264349]
+[node name="@Label3D@170" type="Node3D" parent="Mall/NorthRing" unique_id=1212264349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 21.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SHOES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shoes"
+width = 2.88
+words = Rect2(0, 0, 2.88, 1.54)
 
-[node name="@Label3D@171" type="Label3D" parent="Mall/NorthRing" unique_id=1364752109]
+[node name="@Label3D@171" type="Node3D" parent="Mall/NorthRing" unique_id=1364752109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 21.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "JEWELRY"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jewelry"
+width = 4.2
+words = Rect2(0, 0, 4.2, 1.54)
 
 [node name="FrontNU20" type="StaticBody3D" parent="Mall/NorthRing" unique_id=702759822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 28, -46.5)
@@ -10965,21 +10964,19 @@ shape = SubResource("BoxShape3D_rfe1s")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_tib8l")
 
-[node name="@Label3D@173" type="Label3D" parent="Mall/NorthRing" unique_id=607993706]
+[node name="@Label3D@173" type="Node3D" parent="Mall/NorthRing" unique_id=607993706]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 21.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "HOME"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "home"
+width = 2.46
+words = Rect2(0, 0, 2.46, 1.54)
 
-[node name="@Label3D@174" type="Label3D" parent="Mall/NorthRing" unique_id=550368077]
+[node name="@Label3D@174" type="Node3D" parent="Mall/NorthRing" unique_id=550368077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, 21.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SPORTS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sports"
+width = 3.46
+words = Rect2(0, 0, 3.46, 1.54)
 
 [node name="StoreUpW0" type="StaticBody3D" parent="Mall/NorthRing" unique_id=2072718127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 28, -65)
@@ -11001,13 +10998,12 @@ shape = SubResource("BoxShape3D_hn5qx")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_t4s1n")
 
-[node name="@Label3D@177" type="Label3D" parent="Mall/NorthRing" unique_id=1644569350]
+[node name="@Label3D@177" type="Node3D" parent="Mall/NorthRing" unique_id=1644569350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 27, -45.9)
-pixel_size = 0.02
-modulate = Color(0.95, 0.85, 0.6, 1)
-text = "DEPARTMENT STORE"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "department_store"
+width = 36.64
+words = Rect2(0, 0, 36.64, 6.24)
 
 [node name="StoreUpHeader" type="StaticBody3D" parent="Mall/NorthRing" unique_id=1492838167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 33, -46.5)
@@ -11051,13 +11047,12 @@ rail_id = "edge14"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@180" type="Label3D" parent="Mall/NorthRing" unique_id=985010766]
+[node name="@Label3D@180" type="Node3D" parent="Mall/NorthRing" unique_id=985010766]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -13.92, 17, -30.2)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "PRETZELS"
-font_size = 48
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pretzels"
+width = 3.36
+words = Rect2(0, 0, 3.36, 1.16)
 
 [node name="BalconyRailE" type="Path3D" parent="Mall/NorthRing" unique_id=1431747744]
 curve = SubResource("Curve3D_u7hbn")
@@ -11103,13 +11098,12 @@ rail_id = "edge17"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@182" type="Label3D" parent="Mall/NorthRing" unique_id=1228217210]
+[node name="@Label3D@182" type="Node3D" parent="Mall/NorthRing" unique_id=1228217210]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, 29.08, 15.440001, -38)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "SUNGLASSES"
-font_size = 48
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sunglasses"
+width = 4.3
+words = Rect2(0, 0, 4.3, 1.16)
 
 [node name="KioskN2" type="StaticBody3D" parent="Mall/NorthRing" unique_id=1185256457]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -38, 14, -40.5)
@@ -11143,13 +11137,12 @@ rail_id = "edge20"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@184" type="Label3D" parent="Mall/NorthRing" unique_id=571204387]
+[node name="@Label3D@184" type="Node3D" parent="Mall/NorthRing" unique_id=571204387]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -29.92, 15.2, -40.5)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "CELL CASES"
-font_size = 48
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cell_cases"
+width = 3.94
+words = Rect2(0, 0, 3.94, 1.16)
 
 [node name="RingPlanter" type="StaticBody3D" parent="Mall/NorthRing" unique_id=316652290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 14.5, -43.8)
@@ -11439,21 +11432,19 @@ script = ExtResource("9_n03ip")
 mesh_res = SubResource("CylinderMesh_qcacc")
 data = PackedFloat32Array(0, -1.3999996, 0, 17.3, 0.14, 0, 0, 15.22, 0, 0, 0.14, -27.85, -0.039339267, -1.2046452, 0, 15.997678, 0.13435932, -0.35270992, 0, 15.043646, 0, 0, 0.14, -27.85, -0.07054193, -22.79071, 0, 4, 0.12092905, -13.2945795, 0, 8.22, 0, 0, 0.14, -27.85, -0.03933922, -1.2046456, 0, -7.997678, 0.13435932, -0.3527096, 0, 1.3963549, 0, 0, 0.14, -27.85, 0, -1.3999996, 0, -9.3, 0.14, 0, 0, 1.22, 0, 0, 0.14, -27.85)
 
-[node name="@Label3D@213" type="Label3D" parent="Mall/Escalators" unique_id=1001400835]
+[node name="@Label3D@213" type="Node3D" parent="Mall/Escalators" unique_id=1001400835]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 17, -35.1)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.5, 1)
-text = "DOWN"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "down"
+width = 2.1
+words = Rect2(0, 0, 2.1, 1.2)
 
-[node name="@Label3D@214" type="Label3D" parent="Mall/Escalators" unique_id=1357049844]
+[node name="@Label3D@214" type="Node3D" parent="Mall/Escalators" unique_id=1357049844]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.2, 3, -24.5)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.5, 1)
-text = "UP"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "up"
+width = 0.92
+words = Rect2(0, 0, 0.92, 1.2)
 
 [node name="RecoverEscalators" type="Marker3D" parent="Mall/Escalators" unique_id=514420164 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 24, 0.6, -31.5)
@@ -11535,37 +11526,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.0104477, 11.700001)
 [node name="@CollisionShape3D@223" type="CollisionShape3D" parent="Mall/Concourse/@StaticBody3D@224" unique_id=1052885481]
 shape = SubResource("CylinderShape3D_lmmlf")
 
-[node name="@Label3D@225" type="Label3D" parent="Mall/Concourse" unique_id=1096586858]
+[node name="@Label3D@225" type="Node3D" parent="Mall/Concourse" unique_id=1096586858]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -86, 2.6, 14)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.2, 1)
-text = "START"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "start"
+width = 3.96
+words = Rect2(0, 0, 3.96, 2.16)
 
-[node name="@Label3D@226" type="Label3D" parent="Mall/Concourse" unique_id=773499550]
+[node name="@Label3D@226" type="Node3D" parent="Mall/Concourse" unique_id=773499550]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 2.6, 14)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.2, 1)
-text = "FINISH"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "finish"
+width = 4.1
+words = Rect2(0, 0, 4.1, 2.16)
 
-[node name="@Label3D@227" type="Label3D" parent="Mall/Concourse" unique_id=1319914981]
+[node name="@Label3D@227" type="Node3D" parent="Mall/Concourse" unique_id=1319914981]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -88.1, 0.9, 17)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.2, 1)
-text = "START"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "start"
+width = 2.64
+words = Rect2(0, 0, 2.64, 1.44)
 
-[node name="@Label3D@228" type="Label3D" parent="Mall/Concourse" unique_id=1630964798]
+[node name="@Label3D@228" type="Node3D" parent="Mall/Concourse" unique_id=1630964798]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.1, 0.9, 17)
-pixel_size = 0.02
-modulate = Color(1, 0.8, 0.2, 1)
-text = "FINISH"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "finish"
+width = 2.74
+words = Rect2(0, 0, 2.74, 1.44)
 
 [node name="ElevatorShaft" type="StaticBody3D" parent="Mall/Concourse" unique_id=1736211931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82, 21, -12)
@@ -11954,12 +11941,12 @@ rail_id = "edge28"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@258" type="Label3D" parent="Mall/Concourse" unique_id=1374036033]
+[node name="@Label3D@258" type="Node3D" parent="Mall/Concourse" unique_id=1374036033]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, -21.45, 1, 2.0000005)
-pixel_size = 0.02
-text = "SOCKS"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "socks"
+width = 2.26
+words = Rect2(0, 0, 2.26, 1.2)
 
 [node name="CartE" type="StaticBody3D" parent="Mall/Concourse" unique_id=1099736564]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -70, 0, 4)
@@ -12007,12 +11994,12 @@ rail_id = "edge33"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@260" type="Label3D" parent="Mall/Concourse" unique_id=202576255]
+[node name="@Label3D@260" type="Node3D" parent="Mall/Concourse" unique_id=202576255]
 transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, -78.55, 1, 4.0000005)
-pixel_size = 0.02
-text = "CANDLES"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "candles"
+width = 3.16
+words = Rect2(0, 0, 3.16, 1.2)
 
 [node name="Bench" type="StaticBody3D" parent="Mall/Concourse" unique_id=474060223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0.45, 24)
@@ -12090,29 +12077,26 @@ shape = SubResource("BoxShape3D_3hnnq")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_fo1yk")
 
-[node name="@Label3D@271" type="Label3D" parent="Mall/Concourse" unique_id=631923586]
+[node name="@Label3D@271" type="Node3D" parent="Mall/Concourse" unique_id=631923586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101, 7.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "GIFTS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gifts"
+width = 2.54
+words = Rect2(0, 0, 2.54, 1.54)
 
-[node name="@Label3D@272" type="Label3D" parent="Mall/Concourse" unique_id=257574954]
+[node name="@Label3D@272" type="Node3D" parent="Mall/Concourse" unique_id=257574954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 7.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "TOYS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "toys"
+width = 2.24
+words = Rect2(0, 0, 2.24, 1.54)
 
-[node name="@Label3D@273" type="Label3D" parent="Mall/Concourse" unique_id=621854629]
+[node name="@Label3D@273" type="Node3D" parent="Mall/Concourse" unique_id=621854629]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 7.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "BOOKS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "books"
+width = 2.94
+words = Rect2(0, 0, 2.94, 1.54)
 
 [node name="FrontNL20" type="StaticBody3D" parent="Mall/Concourse" unique_id=961034663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, 6.5, -46.5)
@@ -12124,37 +12108,33 @@ shape = SubResource("BoxShape3D_d0s32")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_sqywe")
 
-[node name="@Label3D@275" type="Label3D" parent="Mall/Concourse" unique_id=1417779636]
+[node name="@Label3D@275" type="Node3D" parent="Mall/Concourse" unique_id=1417779636]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 7.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "MUSIC"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "music"
+width = 2.72
+words = Rect2(0, 0, 2.72, 1.54)
 
-[node name="@Label3D@276" type="Label3D" parent="Mall/Concourse" unique_id=1566464498]
+[node name="@Label3D@276" type="Node3D" parent="Mall/Concourse" unique_id=1566464498]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 7.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "ARCADE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "arcade"
+width = 3.48
+words = Rect2(0, 0, 3.48, 1.54)
 
-[node name="@Label3D@277" type="Label3D" parent="Mall/Concourse" unique_id=1190271349]
+[node name="@Label3D@277" type="Node3D" parent="Mall/Concourse" unique_id=1190271349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 7.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "CANDY"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "candy"
+width = 2.96
+words = Rect2(0, 0, 2.96, 1.54)
 
-[node name="@Label3D@278" type="Label3D" parent="Mall/Concourse" unique_id=1866504429]
+[node name="@Label3D@278" type="Node3D" parent="Mall/Concourse" unique_id=1866504429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 7.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "OPTICAL"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "optical"
+width = 3.74
+words = Rect2(0, 0, 3.74, 1.54)
 
 [node name="FrontSL10" type="StaticBody3D" parent="Mall/Concourse" unique_id=483006928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 6.5, 44.5)
@@ -12166,117 +12146,103 @@ shape = SubResource("BoxShape3D_a1v8x")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_w5ard")
 
-[node name="@Label3D@280" type="Label3D" parent="Mall/Concourse" unique_id=1616544810]
+[node name="@Label3D@280" type="Node3D" parent="Mall/Concourse" unique_id=1616544810]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -99, 7.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "HATS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hats"
+width = 2.26
+words = Rect2(0, 0, 2.26, 1.54)
 
-[node name="@Label3D@281" type="Label3D" parent="Mall/Concourse" unique_id=706105207]
+[node name="@Label3D@281" type="Node3D" parent="Mall/Concourse" unique_id=706105207]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -83, 7.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "CARDS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cards"
+width = 2.9
+words = Rect2(0, 0, 2.9, 1.54)
 
-[node name="@Label3D@282" type="Label3D" parent="Mall/Concourse" unique_id=1737924851]
+[node name="@Label3D@282" type="Node3D" parent="Mall/Concourse" unique_id=1737924851]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -67, 7.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PETS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pets"
+width = 2.28
+words = Rect2(0, 0, 2.28, 1.54)
 
-[node name="@Label3D@283" type="Label3D" parent="Mall/Concourse" unique_id=1042766075]
+[node name="@Label3D@283" type="Node3D" parent="Mall/Concourse" unique_id=1042766075]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -51, 7.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PHONES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "phones"
+width = 3.56
+words = Rect2(0, 0, 3.56, 1.54)
 
-[node name="@Label3D@284" type="Label3D" parent="Mall/Concourse" unique_id=736805115]
+[node name="@Label3D@284" type="Node3D" parent="Mall/Concourse" unique_id=736805115]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 7.1, -37)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "VIDEO"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "video"
+width = 2.64
+words = Rect2(0, 0, 2.64, 1.54)
 
-[node name="@Label3D@285" type="Label3D" parent="Mall/Concourse" unique_id=362653699]
+[node name="@Label3D@285" type="Node3D" parent="Mall/Concourse" unique_id=362653699]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 7.1, -19)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PERFUME"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "perfume"
+width = 4.12
+words = Rect2(0, 0, 4.12, 1.54)
 
-[node name="@Label3D@286" type="Label3D" parent="Mall/Concourse" unique_id=1950787153]
+[node name="@Label3D@286" type="Node3D" parent="Mall/Concourse" unique_id=1950787153]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 7.1, -1)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "BOUTIQUE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "boutique"
+width = 4.4
+words = Rect2(0, 0, 4.4, 1.54)
 
-[node name="@Label3D@287" type="Label3D" parent="Mall/Concourse" unique_id=916707922]
+[node name="@Label3D@287" type="Node3D" parent="Mall/Concourse" unique_id=916707922]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 7.1, 17)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SHOES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shoes"
+width = 2.88
+words = Rect2(0, 0, 2.88, 1.54)
 
-[node name="@Label3D@288" type="Label3D" parent="Mall/Concourse" unique_id=359324232]
+[node name="@Label3D@288" type="Node3D" parent="Mall/Concourse" unique_id=359324232]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 7.1, 35)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "JEWELRY"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jewelry"
+width = 4.2
+words = Rect2(0, 0, 4.2, 1.54)
 
-[node name="@Label3D@289" type="Label3D" parent="Mall/Concourse" unique_id=954023892]
+[node name="@Label3D@289" type="Node3D" parent="Mall/Concourse" unique_id=954023892]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 7.1, 35)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "HOME"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "home"
+width = 2.46
+words = Rect2(0, 0, 2.46, 1.54)
 
-[node name="@Label3D@290" type="Label3D" parent="Mall/Concourse" unique_id=1970838804]
+[node name="@Label3D@290" type="Node3D" parent="Mall/Concourse" unique_id=1970838804]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 7.1, 17)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SPORTS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sports"
+width = 3.46
+words = Rect2(0, 0, 3.46, 1.54)
 
-[node name="@Label3D@291" type="Label3D" parent="Mall/Concourse" unique_id=56986033]
+[node name="@Label3D@291" type="Node3D" parent="Mall/Concourse" unique_id=56986033]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 7.1, -1)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "GIFTS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gifts"
+width = 2.54
+words = Rect2(0, 0, 2.54, 1.54)
 
-[node name="@Label3D@292" type="Label3D" parent="Mall/Concourse" unique_id=1786832639]
+[node name="@Label3D@292" type="Node3D" parent="Mall/Concourse" unique_id=1786832639]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 7.1, -19)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "TOYS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "toys"
+width = 2.24
+words = Rect2(0, 0, 2.24, 1.54)
 
-[node name="@Label3D@293" type="Label3D" parent="Mall/Concourse" unique_id=1313090130]
+[node name="@Label3D@293" type="Node3D" parent="Mall/Concourse" unique_id=1313090130]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 7.1, -37)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "BOOKS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "books"
+width = 2.94
+words = Rect2(0, 0, 2.94, 1.54)
 
 [node name="RecoverConcourse" type="Marker3D" parent="Mall/Concourse" unique_id=1740203723 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -60, 0.6, 6)
@@ -12529,13 +12495,12 @@ rail_id = "edge40"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@311" type="Label3D" parent="Mall/CenterCourt" unique_id=525865691]
+[node name="@Label3D@311" type="Node3D" parent="Mall/CenterCourt" unique_id=525865691]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, 29.08, 1.32, 22)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "EARRINGS"
-font_size = 48
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "earrings"
+width = 3.32
+words = Rect2(0, 0, 3.32, 1.16)
 
 [node name="KioskCourtN" type="StaticBody3D" parent="Mall/CenterCourt" unique_id=1444133773]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 68, 0, -38)
@@ -12569,13 +12534,12 @@ rail_id = "edge43"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@313" type="Label3D" parent="Mall/CenterCourt" unique_id=2057479816]
+[node name="@Label3D@313" type="Node3D" parent="Mall/CenterCourt" unique_id=2057479816]
 transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, 58.92, 1.32, -38)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "COOKIES"
-font_size = 48
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cookies"
+width = 2.84
+words = Rect2(0, 0, 2.84, 1.16)
 
 [node name="Bench" type="StaticBody3D" parent="Mall/CenterCourt" unique_id=2117483751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0.45, 14)
@@ -12645,70 +12609,63 @@ rail_id = "edge48"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@318" type="Label3D" parent="Mall/CenterCourt" unique_id=1073887550]
+[node name="@Label3D@318" type="Node3D" parent="Mall/CenterCourt" unique_id=1073887550]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, 18.55, 1, 32)
-pixel_size = 0.02
-text = "KITES"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "kites"
+width = 2.02
+words = Rect2(0, 0, 2.02, 1.2)
 
 [node name="FoodCourt" type="Node3D" parent="Mall" unique_id=1106650274]
 
-[node name="@Label3D@319" type="Label3D" parent="Mall/FoodCourt" unique_id=89005809]
+[node name="@Label3D@319" type="Node3D" parent="Mall/FoodCourt" unique_id=89005809]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 20.6, -74)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PIZZA"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pizza"
+width = 2.5
+words = Rect2(0, 0, 2.5, 1.54)
 
-[node name="@Label3D@320" type="Label3D" parent="Mall/FoodCourt" unique_id=1289066251]
+[node name="@Label3D@320" type="Node3D" parent="Mall/FoodCourt" unique_id=1289066251]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 20.6, -60)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "NOODLES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "noodles"
+width = 4.1
+words = Rect2(0, 0, 4.1, 1.54)
 
-[node name="@Label3D@321" type="Label3D" parent="Mall/FoodCourt" unique_id=1088353208]
+[node name="@Label3D@321" type="Node3D" parent="Mall/FoodCourt" unique_id=1088353208]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 20.6, -48)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "TACOS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tacos"
+width = 2.82
+words = Rect2(0, 0, 2.82, 1.54)
 
-[node name="@Label3D@322" type="Label3D" parent="Mall/FoodCourt" unique_id=461825233]
+[node name="@Label3D@322" type="Node3D" parent="Mall/FoodCourt" unique_id=461825233]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 20.6, -10)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "BURGERS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "burgers"
+width = 4.1
+words = Rect2(0, 0, 4.1, 1.54)
 
-[node name="@Label3D@323" type="Label3D" parent="Mall/FoodCourt" unique_id=112863628]
+[node name="@Label3D@323" type="Node3D" parent="Mall/FoodCourt" unique_id=112863628]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 20.6, 4)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SUBS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "subs"
+width = 2.3
+words = Rect2(0, 0, 2.3, 1.54)
 
-[node name="@Label3D@324" type="Label3D" parent="Mall/FoodCourt" unique_id=660324870]
+[node name="@Label3D@324" type="Node3D" parent="Mall/FoodCourt" unique_id=660324870]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 20.6, 18)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SALADS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "salads"
+width = 3.44
+words = Rect2(0, 0, 3.44, 1.54)
 
-[node name="@Label3D@325" type="Label3D" parent="Mall/FoodCourt" unique_id=133488787]
+[node name="@Label3D@325" type="Node3D" parent="Mall/FoodCourt" unique_id=133488787]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.6, 20.6, 32)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "WAFFLES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "waffles"
+width = 4.06
+words = Rect2(0, 0, 4.06, 1.54)
 
 [node name="FoodNW0" type="StaticBody3D" parent="Mall/FoodCourt" unique_id=1999361791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.5, 28, -65)
@@ -12720,21 +12677,19 @@ shape = SubResource("BoxShape3D_n0y32")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_fvxxe")
 
-[node name="@Label3D@327" type="Label3D" parent="Mall/FoodCourt" unique_id=928596511]
+[node name="@Label3D@327" type="Node3D" parent="Mall/FoodCourt" unique_id=928596511]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 74.4, 21.1, -71.5)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "MUSIC"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "music"
+width = 2.72
+words = Rect2(0, 0, 2.72, 1.54)
 
-[node name="@Label3D@328" type="Label3D" parent="Mall/FoodCourt" unique_id=1072911071]
+[node name="@Label3D@328" type="Node3D" parent="Mall/FoodCourt" unique_id=1072911071]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 74.4, 21.1, -58.5)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "ARCADE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "arcade"
+width = 3.48
+words = Rect2(0, 0, 3.48, 1.54)
 
 [node name="FoodS0" type="StaticBody3D" parent="Mall/FoodCourt" unique_id=1597139262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 28, 44.5)
@@ -12746,21 +12701,19 @@ shape = SubResource("BoxShape3D_dsl65")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_1wr5q")
 
-[node name="@Label3D@330" type="Label3D" parent="Mall/FoodCourt" unique_id=75903884]
+[node name="@Label3D@330" type="Node3D" parent="Mall/FoodCourt" unique_id=75903884]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 99.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "CANDY"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "candy"
+width = 2.96
+words = Rect2(0, 0, 2.96, 1.54)
 
-[node name="@Label3D@331" type="Label3D" parent="Mall/FoodCourt" unique_id=378879016]
+[node name="@Label3D@331" type="Node3D" parent="Mall/FoodCourt" unique_id=378879016]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 86.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "OPTICAL"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "optical"
+width = 3.74
+words = Rect2(0, 0, 3.74, 1.54)
 
 [node name="Counter" type="StaticBody3D" parent="Mall/FoodCourt" unique_id=1988073924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.75, 14.65, -60)
@@ -12808,13 +12761,12 @@ script = ExtResource("9_n03ip")
 mesh_res = SubResource("CylinderMesh_ioueb")
 data = PackedFloat32Array(0.1, 0, 0, 104.85, 0, 0, -0.1, 15.42, 0, 59, 0, 10)
 
-[node name="@Label3D@337" type="Label3D" parent="Mall/FoodCourt" unique_id=1340849294]
+[node name="@Label3D@337" type="Node3D" parent="Mall/FoodCourt" unique_id=1340849294]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 111.9, 23, -30)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "SERVICE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "service"
+width = 5.24
+words = Rect2(0, 0, 5.24, 2.16)
 
 [node name="Table" type="StaticBody3D" parent="Mall/FoodCourt" unique_id=4166749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 15.36, 12)
@@ -13690,12 +13642,12 @@ rail_id = "edge56"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@485" type="Label3D" parent="Mall/FoodCourt" unique_id=682059560]
+[node name="@Label3D@485" type="Node3D" parent="Mall/FoodCourt" unique_id=682059560]
 transform = Transform3D(4.371139e-08, 0, 1, 0, 1, 0, -1, 0, 4.371139e-08, 88.55, 15, -40)
-pixel_size = 0.02
-text = "HOT DOGS"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hot_dogs"
+width = 3.44
+words = Rect2(0, 0, 3.44, 1.2)
 
 [node name="FoodCart2" type="StaticBody3D" parent="Mall/FoodCourt" unique_id=982152321]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 100, 14, 6)
@@ -13743,12 +13695,12 @@ rail_id = "edge61"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@487" type="Label3D" parent="Mall/FoodCourt" unique_id=983749227]
+[node name="@Label3D@487" type="Node3D" parent="Mall/FoodCourt" unique_id=983749227]
 transform = Transform3D(1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, 1, 100, 15, 14.55)
-pixel_size = 0.02
-text = "LEMONADE"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 3.72
+words = Rect2(0, 0, 3.72, 1.2)
 
 [node name="PitShelf" type="StaticBody3D" parent="Mall/FoodCourt" unique_id=1911713934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 14.4, -70)
@@ -13898,13 +13850,12 @@ mesh_res = SubResource("SphereMesh_xdgd8")
 with_colors = true
 data = PackedFloat32Array(0.38, 0, 0, 83.578514, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.108, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.733345, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.86754, 1, 0.85, 0.2, 1, 0.38, 0, 0, 85.93173, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.59958, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 95.78604, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.03956, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.58336, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.53194, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 82.5116, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.80339, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 93.53347, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.91106, 1, 0.85, 0.2, 1, 0.38, 0, 0, 86.94276, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.24215, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 86.10735, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.58306, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 92.597244, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.883934, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 96.4447, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.51832, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.53297, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.251434, 1, 0.85, 0.2, 1, 0.38, 0, 0, 84.38871, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.68789, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 83.66313, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.487274, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 86.35242, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.78613, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 97.47969, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.34708, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 87.54369, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.41931, 1, 0.85, 0.2, 1, 0.38, 0, 0, 83.6952, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.545685, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 85.88937, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.41421, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.24738, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.13829, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 91.385376, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.43775, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 92.07174, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.10823, 1, 0.85, 0.2, 1, 0.38, 0, 0, 93.73315, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.4018, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.36984, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.82747, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 88.81352, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.78787, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 85.680984, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.542274, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 95.897514, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.40137, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.605515, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.66895, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.198814, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.352005, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 88.68035, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.50859, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 87.34784, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.166466, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 91.696625, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.86154, 1, 0.85, 0.2, 1, 0.38, 0, 0, 96.64978, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.28056, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.90256, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.03998, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 86.09623, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.15237, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 92.58114, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.2035, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 91.57854, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.14921, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.21644, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.49832, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 85.30238, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.50422, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.920135, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.897484, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 91.799416, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.313705, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 91.398346, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.453636, 1, 0.85, 0.2, 1, 0.38, 0, 0, 88.07396, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.25899, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 97.02845, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.33006, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.03177, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.58208, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 92.32282, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.626434, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 91.79745, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.40381, 1, 0.85, 0.2, 1, 0.38, 0, 0, 89.87835, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.43405, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.80997, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.81781, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.01747, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.504845, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 93.791725, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.52024, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 97.41193, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.58587, 1, 0.85, 0.2, 1, 0.38, 0, 0, 88.8333, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.214645, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 90.20884, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.54227, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 88.53599, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.73041, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.117966, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.24019, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.20184, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.27675, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.9259, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.99689, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 91.500534, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.407776, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 83.714615, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.15901, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.977104, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.83268, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 86.60811, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.03742, 1, 0.85, 0.2, 1, 0.38, 0, 0, 94.70473, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.24022, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 93.79985, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.03027, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 87.1708, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.843765, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 84.323746, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.25087, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.55481, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.14133, 1, 0.85, 0.2, 1, 0.38, 0, 0, 92.733925, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.00812, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 93.09055, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.065796, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 84.41293, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.61423, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.87256, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.464935, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 96.417465, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.44979, 1, 0.85, 0.2, 1, 0.38, 0, 0, 84.161316, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.6704, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.22223, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.09603, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 96.601456, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.91743, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 84.68867, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.50341, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 96.32659, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.253365, 1, 0.85, 0.2, 1, 0.38, 0, 0, 94.24972, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.96951, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 92.509964, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.23219, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.139465, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.43823, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 87.850655, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.58924, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 97.14854, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.94374, 1, 0.85, 0.2, 1, 0.38, 0, 0, 88.32803, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.391014, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.43402, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.28206, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 92.56205, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.81525, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 91.807655, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.54911, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 89.2617, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.06034, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.9214, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.07065, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.599396, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.44366, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 97.07142, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.06849, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.455536, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.316765, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 92.04351, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.14623, 1, 0.85, 0.2, 1, 0.38, 0, 0, 83.127594, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.45142, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 86.435486, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.27992, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 87.89332, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.81001, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 93.96107, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.20806, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 94.77417, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.69218, 1, 0.85, 0.2, 1, 0.38, 0, 0, 94.06177, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.92035, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 97.58767, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.828804, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 88.001335, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.69073, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 91.02911, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.83251, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 83.602036, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.6725, 1, 0.85, 0.2, 1, 0.38, 0, 0, 83.79018, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.15825, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 90.45883, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.64064, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 83.551476, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.44513, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.92503, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.25165, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 83.2207, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.60193, 1, 0.85, 0.2, 1, 0.38, 0, 0, 87.58043, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.01235, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 91.37563, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.95943, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 83.163925, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.501144, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 95.71697, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.257744, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.163246, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.32699, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.56196, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.535545, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 95.304, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.558846, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 84.995316, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.4551, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.51152, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.53661, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 95.720604, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.38894, 1, 0.85, 0.2, 1, 0.38, 0, 0, 89.234024, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.38583, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 84.57834, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.805595, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 86.4067, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.940025, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 88.4864, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.017365, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 86.257225, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.813995, 1, 0.85, 0.2, 1, 0.38, 0, 0, 93.36922, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.40541, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.05365, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.00715, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 95.725945, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.73963, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 94.59161, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.45395, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 89.966835, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.21178, 1, 0.85, 0.2, 1, 0.38, 0, 0, 93.19612, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.1039, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 86.84692, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.06464, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 96.98006, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.74007, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 90.164, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.110275, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 91.70672, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.91711, 1, 0.85, 0.2, 1, 0.38, 0, 0, 90.99962, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.08557, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 90.85397, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.92418, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 97.45109, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.31473, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 90.92161, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.50866, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 95.348, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.8194, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.957146, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.97437, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 82.94392, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.982796, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 88.69733, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.196785, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 94.18401, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.57542, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 93.46213, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.34522, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.694214, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.04207, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.32285, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.26071, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.13327, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.64338, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 94.00654, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.84491, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.141, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.019295, 1, 0.85, 0.2, 1, 0.38, 0, 0, 87.5443, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.78402, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 89.3064, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.55816, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.763535, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.46921, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 85.77554, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.02002, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.276306, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.4048, 1, 0.85, 0.2, 1, 0.38, 0, 0, 82.6383, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.37201, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 96.39025, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.560684, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.50018, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.53438, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 94.077896, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.78752, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.69342, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.34897, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.07434, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.394554, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 86.35354, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.95324, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.50176, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.76878, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 87.39821, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.96561, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 89.99724, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.72268, 1, 0.85, 0.2, 1, 0.38, 0, 0, 93.97505, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.372826, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.80184, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.637436, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 92.58915, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.78273, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 88.92835, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.62597, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 89.885666, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.83158, 1, 0.85, 0.2, 1, 0.38, 0, 0, 90.081116, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.038124, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.27459, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.005356, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 82.554306, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.78805, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 88.38866, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.95862, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.6197, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.14357, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.63213, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.88204, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.8693, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.40471, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 92.33536, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.611435, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 96.99437, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.49416, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 94.35909, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.49823, 1, 0.85, 0.2, 1, 0.38, 0, 0, 83.27111, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.42876, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 95.21429, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.08165, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 82.807304, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.45945, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.91741, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.88552, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.7209, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.11209, 1, 0.85, 0.2, 1, 0.38, 0, 0, 94.86518, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.455, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.367966, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.53418, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.66704, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.97515, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 89.063736, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.83414, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.31983, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.70394, 1, 0.85, 0.2, 1, 0.38, 0, 0, 86.774895, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.16527, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 83.42245, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.74299, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.724106, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.477974, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 87.26221, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.11418, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 89.79498, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.078865, 1, 0.85, 0.2, 1, 0.38, 0, 0, 82.896935, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.45205, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.811745, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.07202, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 93.94657, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.91204, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 92.19945, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.99675, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 95.48433, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.48738, 1, 0.85, 0.2, 1, 0.38, 0, 0, 88.295364, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.53419, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.53412, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.893524, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 91.14507, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.4241, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 85.94511, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.40212, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 86.02483, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.609505, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.24381, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.845, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.759285, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.328186, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 91.433365, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.382, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.64029, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.1688, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 87.296104, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.456, 1, 0.85, 0.2, 1, 0.38, 0, 0, 94.67361, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.81084, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 83.43394, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.4446, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 95.00928, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.855255, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 88.406494, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.64874, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 89.32875, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.96422, 1, 0.85, 0.2, 1, 0.38, 0, 0, 97.11144, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.22381, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 96.278435, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.44724, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 86.992226, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.56259, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 97.0369, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.09984, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.884895, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.786095, 1, 0.85, 0.2, 1, 0.38, 0, 0, 92.21073, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.71236, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 97.19016, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.6378, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 87.71483, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.77873, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 89.5436, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.54597, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.58457, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.492676, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.111435, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.69621, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 83.98692, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.449875, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.76054, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.40246, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 95.645065, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.97978, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.76547, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.97905, 1, 0.85, 0.2, 1, 0.38, 0, 0, 96.74286, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.467476, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 82.844536, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.423676, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 96.265495, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.535736, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 90.07684, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.34088, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.03824, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.5083, 1, 0.85, 0.2, 1, 0.38, 0, 0, 88.35668, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.23613, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 97.037605, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.402084, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 84.15498, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.6637, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 84.415306, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.18275, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 92.75468, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.019, 1, 0.85, 0.2, 1, 0.38, 0, 0, 94.04415, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.00982, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 82.6023, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.605576, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 90.838455, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.59086, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 87.27669, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.08809, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 83.00592, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.08347, 1, 0.85, 0.2, 1, 0.38, 0, 0, 92.64076, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.22689, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 93.47434, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.06287, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.37567, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.35881, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 89.42636, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.95477, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 87.175385, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.57375, 1, 0.85, 0.2, 1, 0.38, 0, 0, 85.64202, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.168594, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.816765, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.96564, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 96.77325, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.438774, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 93.68217, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.24448, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.53214, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.38012, 1, 0.85, 0.2, 1, 0.38, 0, 0, 88.06307, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.34876, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.621826, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.92864, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.51499, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.39836, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 83.752205, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.839, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 91.42365, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.520996, 1, 0.85, 0.2, 1, 0.38, 0, 0, 85.56456, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.34612, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.23257, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.74682, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.03784, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.03894, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 91.81618, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.44627, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 94.9171, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.12575, 1, 0.85, 0.2, 1, 0.38, 0, 0, 94.49652, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.832214, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 91.59157, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.25407, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 90.14146, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.17307, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 93.615234, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.44385, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.463524, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.05631, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.49015, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.01548, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 84.75778, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.64329, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 83.84537, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.21402, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 85.567375, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.31322, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 93.863815, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.96388, 1, 0.85, 0.2, 1, 0.38, 0, 0, 86.848465, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.16652, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.54722, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.792725, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 84.595406, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.46933, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 89.62313, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.32308, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 93.49237, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.19505, 1, 0.85, 0.2, 1, 0.38, 0, 0, 90.83719, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.93449, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 90.62081, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.686195, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.07492, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.1184, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 95.58796, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.04192, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 87.44143, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.35217, 1, 0.85, 0.2, 1, 0.38, 0, 0, 92.89579, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.12625, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 91.72395, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.597824, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 91.02353, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.554115, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 88.51965, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.116455, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.95399, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.73858, 1, 0.85, 0.2, 1, 0.38, 0, 0, 86.36741, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.78839, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 91.03309, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.33966, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 90.917404, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.11344, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 88.44167, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.700775, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 88.47409, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.5131, 1, 0.85, 0.2, 1, 0.38, 0, 0, 93.73105, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.40926, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 90.05105, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.50505, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.62048, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.20275, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 94.39576, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.25182, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.24013, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.46288, 1, 0.85, 0.2, 1, 0.38, 0, 0, 97.00753, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.03704, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.40282, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.03459, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 91.36368, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.33562, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 94.13246, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.76047, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.10005, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.1537, 1, 0.85, 0.2, 1, 0.38, 0, 0, 90.30834, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.02648, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.30602, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.92888, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 88.41062, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.53431, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 88.7629, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.86149, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.91869, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.598465, 1, 0.85, 0.2, 1, 0.38, 0, 0, 90.50188, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.00769, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.098335, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.44772, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.16663, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.9751, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 83.290955, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.05056, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.088936, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.6281, 1, 0.85, 0.2, 1, 0.38, 0, 0, 83.81435, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.08838, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 96.386444, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.79882, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 97.499725, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.64867, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 96.378914, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.80719, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.24112, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.16381, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.07668, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.87293, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 86.80502, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.69262, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.742386, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.55091, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 92.280205, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.47566, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 93.18894, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.88013, 1, 0.85, 0.2, 1, 0.38, 0, 0, 85.49868, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.947105, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 95.04567, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.64595, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 88.548965, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.438194, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 94.06258, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.46868, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.193985, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.081505, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.62618, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.98374, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 96.34767, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.78212, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 84.9565, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.268295, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 90.81382, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.50741, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 90.5703, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.846695, 1, 0.85, 0.2, 1, 0.38, 0, 0, 92.284485, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.9732, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 86.31556, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.14478, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 87.98541, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.23728, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 82.81495, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.00923, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 88.974236, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.64997, 1, 0.85, 0.2, 1, 0.38, 0, 0, 91.320114, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.322586, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 86.18995, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.82475, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 96.25871, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.929115, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 89.08877, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.76026, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 94.2484, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.57264, 1, 0.85, 0.2, 1, 0.38, 0, 0, 93.9412, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.24802, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 90.88845, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.67329, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 97.15962, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.9658, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 95.19409, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.779526, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 97.56014, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.20736, 1, 0.85, 0.2, 1, 0.38, 0, 0, 82.75265, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.62676, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 95.98156, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.46884, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 82.69134, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.60791, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 85.455956, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.23723, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 96.7012, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.58109, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.38619, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.19186, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 96.60384, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.596985, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.051704, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.20558, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 83.99647, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.25401, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.68747, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.080925, 1, 0.85, 0.2, 1, 0.38, 0, 0, 84.80026, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.51275, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 88.58759, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.6469, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 84.92885, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.116974, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 92.17185, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.31543, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 95.153564, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.35932, 1, 0.85, 0.2, 1, 0.38, 0, 0, 85.34346, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.55599, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 96.45537, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.39534, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.56505, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.716324, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 83.98552, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.46383, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 86.01204, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.877304, 1, 0.85, 0.2, 1, 0.38, 0, 0, 82.98692, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.629814, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 90.265, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.40646, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 89.47318, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.407616, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 97.23924, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.61907, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 93.83968, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.01786, 1, 0.85, 0.2, 1, 0.38, 0, 0, 88.66466, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.77156, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.11436, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.0773, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.722755, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.63155, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 97.146385, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.82825, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 83.46956, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.23779, 1, 0.85, 0.2, 1, 0.38, 0, 0, 85.59021, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.30947, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 96.87608, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.03279, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 95.13305, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.768364, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 82.95868, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.938934, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 84.51279, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.66576, 1, 0.85, 0.2, 1, 0.38, 0, 0, 96.54081, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.02744, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 82.93071, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.43821, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.53995, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.16601, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 91.96129, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.499985, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 88.8105, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.80872, 1, 0.85, 0.2, 1, 0.38, 0, 0, 86.978905, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.68033, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 97.226776, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.34741, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 94.90671, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.99316, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 89.56044, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.60964, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 95.84688, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.66396, 1, 0.85, 0.2, 1, 0.38, 0, 0, 96.885254, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.845245, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 93.33454, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.52299, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.655365, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.2396, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 91.12954, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.86803, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 83.67169, 0, 0.38, 0, 14.72, 0, 0, 0.38, -70.160515, 1, 0.85, 0.2, 1, 0.38, 0, 0, 96.24527, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.665, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 93.938736, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.01629, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 86.285164, 0, 0.38, 0, 14.72, 0, 0, 0.38, -72.09201, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 86.58987, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.67256, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 86.46758, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.62079, 1, 0.85, 0.2, 1, 0.38, 0, 0, 95.41278, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.80343, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 94.400795, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.25394, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 91.41991, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.467316, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 87.93516, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.18554, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 85.052956, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.69724, 1, 0.85, 0.2, 1, 0.38, 0, 0, 85.58031, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.87023, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.165634, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.16941, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 91.207756, 0, 0.38, 0, 14.72, 0, 0, 0.38, -73.17907, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 95.59996, 0, 0.38, 0, 14.72, 0, 0, 0.38, -69.42549, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 89.04136, 0, 0.38, 0, 14.72, 0, 0, 0.38, -66.707184, 1, 0.85, 0.2, 1, 0.38, 0, 0, 84.858665, 0, 0.38, 0, 14.72, 0, 0, 0.38, -67.24568, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 87.45701, 0, 0.38, 0, 14.72, 0, 0, 0.38, -75.437485, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 92.01747, 0, 0.38, 0, 14.72, 0, 0, 0.38, -71.26518, 0.9, 0.45, 0.85, 1, 0.38, 0, 0, 92.09354, 0, 0.38, 0, 14.72, 0, 0, 0.38, -68.701935, 0.95, 0.25, 0.25, 1, 0.38, 0, 0, 93.640175, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.01409, 1, 0.85, 0.2, 1, 0.38, 0, 0, 92.82608, 0, 0.38, 0, 14.72, 0, 0, 0.38, -64.8438, 0.25, 0.55, 0.95, 1, 0.38, 0, 0, 83.171745, 0, 0.38, 0, 14.72, 0, 0, 0.38, -74.87015, 0.3, 0.8, 0.4, 1, 0.38, 0, 0, 85.27309, 0, 0.38, 0, 14.72, 0, 0, 0.38, -65.0342, 0.9, 0.45, 0.85, 1)
 
-[node name="@Label3D@501" type="Label3D" parent="Mall/FoodCourt" unique_id=6074964]
+[node name="@Label3D@501" type="Node3D" parent="Mall/FoodCourt" unique_id=6074964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 20, -63.3)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "PLAY ZONE"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "play_zone"
+width = 12.08
+words = Rect2(0, 0, 12.08, 3.84)
 
 [node name="RecoverPlayArea" type="Marker3D" parent="Mall/FoodCourt" unique_id=881098965 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 90, 14.6, -60)
@@ -14044,21 +13995,23 @@ shape = SubResource("BoxShape3D_lx6hi")
 material_override = SubResource("StandardMaterial3D_k7a6y")
 mesh = SubResource("BoxMesh_f187y")
 
-[node name="@Label3D@513" type="Label3D" parent="Mall/NorthStore" unique_id=1814279053]
+[node name="@Label3D@513" type="Node3D" parent="Mall/NorthStore" unique_id=1814279053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 6.1, -45.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "HATS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hats"
+width = 0.1415
+center = Vector2(7.9293, -6.125)
+depth = -0.37
+words = Rect2(0, 0, 2.26, 1.54)
 
-[node name="@Label3D@514" type="Label3D" parent="Mall/NorthStore" unique_id=2081496715]
+[node name="@Label3D@514" type="Node3D" parent="Mall/NorthStore" unique_id=2081496715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 9.6, -45.9)
-pixel_size = 0.02
-modulate = Color(0.95, 0.8, 0.5, 1)
-text = "DEPARTMENT STORE"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "department_store"
+width = 20
+center = Vector2(-2, -3.1)
+depth = -0.07
+words = Rect2(0, 0, 28.18, 4.8)
 
 [node name="StoreWallW0" type="StaticBody3D" parent="Mall/NorthStore" unique_id=180390589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.5, 6.5, -65)
@@ -14221,13 +14174,12 @@ material_override = SubResource("StandardMaterial3D_b5ijp")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_up828")
 
-[node name="@Label3D@531" type="Label3D" parent="Mall/NorthStore" unique_id=1631559611]
+[node name="@Label3D@531" type="Node3D" parent="Mall/NorthStore" unique_id=1631559611]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.5, 3.5, -66)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.5, 1)
-text = "UP"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "up"
+width = 1.66
+words = Rect2(0, 0, 1.66, 2.16)
 
 [node name="Rack" type="StaticBody3D" parent="Mall/NorthStore" unique_id=824032283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.95, -52)
@@ -14408,13 +14360,12 @@ mesh_res = SubResource("BoxMesh_e1cui")
 with_colors = true
 data = PackedFloat32Array(0.4, 0, 0, -31.62, 0, 0.72919464, 0, 0.6, 0, 0, 0.70556784, -81.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -31.62, 0, 0.6760262, 0, 0.6, 0, 0, 0.90759337, -79.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -31.62, 0, 0.97278035, 0, 0.6, 0, 0, 0.9376495, -78.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.71749985, 0, 0.6, 0, 0, 0.63024396, -77, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.8318975, 0, 0.6, 0, 0, 1.1975088, -75.6, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.562802, 0, 0.6, 0, 0, 0.86888254, -74.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -31.62, 0, 0.95184696, 0, 0.6, 0, 0, 0.9125673, -72.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.7401296, 0, 0.6, 0, 0, 1.1581885, -71.4, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.8404273, 0, 0.6, 0, 0, 0.9332721, -70, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.6569565, 0, 0.6, 0, 0, 0.6986214, -68.6, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.8858919, 0, 0.6, 0, 0, 1.123935, -67.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.644115, 0, 0.6, 0, 0, 1.1540083, -65.8, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.9714805, 0, 0.6, 0, 0, 0.7003929, -64.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -31.62, 0, 0.59905946, 0, 0.6, 0, 0, 0.73919857, -63, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.6358712, 0, 2.05, 0, 0, 1.0754561, -81.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -31.62, 0, 0.9169426, 0, 2.05, 0, 0, 1.0884907, -79.8, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.6215923, 0, 2.05, 0, 0, 1.0924124, -78.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -31.62, 0, 0.55073607, 0, 2.05, 0, 0, 1.1342705, -77, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.5017008, 0, 2.05, 0, 0, 0.6039276, -75.6, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.95248187, 0, 2.05, 0, 0, 0.7569974, -74.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.90669805, 0, 2.05, 0, 0, 0.7662395, -72.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.5670632, 0, 2.05, 0, 0, 0.80123484, -71.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -31.62, 0, 0.79049635, 0, 2.05, 0, 0, 1.0745555, -70, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.73413694, 0, 2.05, 0, 0, 1.1139976, -68.6, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -31.62, 0, 0.5711181, 0, 2.05, 0, 0, 0.6006388, -67.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.55094105, 0, 2.05, 0, 0, 0.9621159, -65.8, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.92033076, 0, 2.05, 0, 0, 1.1945314, -64.4, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.9568615, 0, 2.05, 0, 0, 0.62893957, -63, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.7209853, 0, 3.5, 0, 0, 1.0056741, -81.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.66957974, 0, 3.5, 0, 0, 0.95429003, -79.8, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.6081877, 0, 3.5, 0, 0, 1.1609142, -78.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -31.62, 0, 0.70744383, 0, 3.5, 0, 0, 1.064472, -77, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -31.62, 0, 0.7390715, 0, 3.5, 0, 0, 0.8975065, -75.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.7785953, 0, 3.5, 0, 0, 0.93701684, -74.2, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.852716, 0, 3.5, 0, 0, 0.62306464, -72.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -31.62, 0, 0.5767782, 0, 3.5, 0, 0, 1.1398585, -71.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.81748736, 0, 3.5, 0, 0, 1.1064429, -70, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -31.62, 0, 0.7296649, 0, 3.5, 0, 0, 1.148521, -68.6, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -31.62, 0, 0.8198327, 0, 3.5, 0, 0, 0.90611345, -67.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.7598746, 0, 3.5, 0, 0, 1.1448368, -65.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -31.62, 0, 0.7995178, 0, 3.5, 0, 0, 0.857104, -64.4, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.5591991, 0, 3.5, 0, 0, 0.8511663, -63, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -31.62, 0, 0.65078944, 0, 4.95, 0, 0, 0.8148977, -81.2, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.98458415, 0, 4.95, 0, 0, 0.7602354, -79.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.91077673, 0, 4.95, 0, 0, 1.0751972, -78.4, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -31.62, 0, 0.51769733, 0, 4.95, 0, 0, 0.8344374, -77, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.69584507, 0, 4.95, 0, 0, 0.8721816, -75.6, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.69826704, 0, 4.95, 0, 0, 0.64396864, -74.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.81590235, 0, 4.95, 0, 0, 1.0740229, -72.8, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.87761086, 0, 4.95, 0, 0, 1.1527086, -71.4, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.8645411, 0, 4.95, 0, 0, 1.0085847, -70, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.5037487, 0, 4.95, 0, 0, 1.0804517, -68.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -31.62, 0, 0.85028917, 0, 4.95, 0, 0, 1.0086869, -67.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -31.62, 0, 0.82178265, 0, 4.95, 0, 0, 0.9225171, -65.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -31.62, 0, 0.5755808, 0, 4.95, 0, 0, 1.1712991, -64.4, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -31.62, 0, 0.86568856, 0, 4.95, 0, 0, 1.038106, -63, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.8933287, 0, 0.6, 0, 0, 0.79047716, -81.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.9254792, 0, 0.6, 0, 0, 0.9473531, -79.8, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.7157565, 0, 0.6, 0, 0, 1.1471503, -78.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.86098075, 0, 0.6, 0, 0, 0.8584768, -77, 1, 0.8, 0.2, 1, 0.4, 0, 0, -28.38, 0, 0.736289, 0, 0.6, 0, 0, 1.0081539, -75.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -28.38, 0, 0.77884257, 0, 0.6, 0, 0, 1.0401186, -74.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.81465906, 0, 0.6, 0, 0, 0.8891272, -72.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.52030617, 0, 0.6, 0, 0, 1.0332818, -71.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.8742559, 0, 0.6, 0, 0, 0.8174233, -70, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.50888765, 0, 0.6, 0, 0, 0.7466482, -68.6, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.796757, 0, 0.6, 0, 0, 1.0237584, -67.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.8292464, 0, 0.6, 0, 0, 0.8304508, -65.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.55669004, 0, 0.6, 0, 0, 0.8969893, -64.4, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.7777118, 0, 0.6, 0, 0, 1.0457304, -63, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.7307651, 0, 2.05, 0, 0, 0.8756971, -81.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.93860805, 0, 2.05, 0, 0, 1.0374764, -79.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.8509375, 0, 2.05, 0, 0, 1.1002479, -78.4, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.6003938, 0, 2.05, 0, 0, 1.0361527, -77, 1, 0.8, 0.2, 1, 0.4, 0, 0, -28.38, 0, 0.8466597, 0, 2.05, 0, 0, 0.73570883, -75.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -28.38, 0, 0.53942716, 0, 2.05, 0, 0, 0.93588847, -74.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.918857, 0, 2.05, 0, 0, 0.6022274, -72.8, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.92632854, 0, 2.05, 0, 0, 1.1958902, -71.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.8160608, 0, 2.05, 0, 0, 1.1208327, -70, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.789436, 0, 2.05, 0, 0, 0.72587913, -68.6, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.82865787, 0, 2.05, 0, 0, 1.0988278, -67.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.8722148, 0, 2.05, 0, 0, 0.8145358, -65.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.6834022, 0, 2.05, 0, 0, 0.719543, -64.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.5785072, 0, 2.05, 0, 0, 0.6482897, -63, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.83449984, 0, 3.5, 0, 0, 0.8680127, -81.2, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.85980487, 0, 3.5, 0, 0, 0.93250537, -79.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.73641425, 0, 3.5, 0, 0, 0.86238873, -78.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.6448333, 0, 3.5, 0, 0, 1.0059375, -77, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.95805275, 0, 3.5, 0, 0, 0.744375, -75.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -28.38, 0, 0.756475, 0, 3.5, 0, 0, 1.1685941, -74.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.5403896, 0, 3.5, 0, 0, 0.7332867, -72.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.80767304, 0, 3.5, 0, 0, 1.0178214, -71.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.9765424, 0, 3.5, 0, 0, 0.65452206, -70, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.51421875, 0, 3.5, 0, 0, 0.8699937, -68.6, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.9381149, 0, 3.5, 0, 0, 1.0811806, -67.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.5929533, 0, 3.5, 0, 0, 0.8388473, -65.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.828841, 0, 3.5, 0, 0, 0.98418, -64.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.65775824, 0, 3.5, 0, 0, 1.0957043, -63, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.857553, 0, 4.95, 0, 0, 0.7218847, -81.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.5710635, 0, 4.95, 0, 0, 0.96497405, -79.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.6901783, 0, 4.95, 0, 0, 0.9585581, -78.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.88927364, 0, 4.95, 0, 0, 1.016998, -77, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.6922835, 0, 4.95, 0, 0, 0.616668, -75.6, 1, 0.55, 0.15, 1, 0.4, 0, 0, -28.38, 0, 0.701822, 0, 4.95, 0, 0, 1.050839, -74.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.8247987, 0, 4.95, 0, 0, 0.87391955, -72.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.5010044, 0, 4.95, 0, 0, 0.7255308, -71.4, 1, 0.8, 0.2, 1, 0.4, 0, 0, -28.38, 0, 0.967428, 0, 4.95, 0, 0, 1.1576667, -70, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.5432104, 0, 4.95, 0, 0, 0.6692805, -68.6, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -28.38, 0, 0.94419026, 0, 4.95, 0, 0, 1.1660922, -67.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -28.38, 0, 0.56128806, 0, 4.95, 0, 0, 0.6881894, -65.8, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -28.38, 0, 0.8396704, 0, 4.95, 0, 0, 0.9072474, -64.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -28.38, 0, 0.67688787, 0, 4.95, 0, 0, 1.0700688, -63, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -53.62, 0, 0.9489533, 0, 0.6, 0, 0, 1.1234322, -81.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.7679173, 0, 0.6, 0, 0, 0.9846506, -79.8, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.98965335, 0, 0.6, 0, 0, 0.9223135, -78.4, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -53.62, 0, 0.6873838, 0, 0.6, 0, 0, 1.0901749, -77, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.7479811, 0, 0.6, 0, 0, 0.72689795, -75.6, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -53.62, 0, 0.5657215, 0, 0.6, 0, 0, 0.7994413, -74.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.7608376, 0, 0.6, 0, 0, 1.1624004, -72.8, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -53.62, 0, 0.8345707, 0, 0.6, 0, 0, 0.9857409, -71.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.50850886, 0, 0.6, 0, 0, 0.80423284, -70, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -53.62, 0, 0.6265161, 0, 0.6, 0, 0, 0.69990647, -68.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.70430803, 0, 0.6, 0, 0, 1.0427399, -67.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.65855783, 0, 0.6, 0, 0, 0.78833413, -65.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.55312884, 0, 0.6, 0, 0, 0.74640524, -64.4, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.8315823, 0, 0.6, 0, 0, 0.89720285, -63, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.53689665, 0, 2.05, 0, 0, 0.9350473, -81.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -53.62, 0, 0.6054653, 0, 2.05, 0, 0, 0.8117807, -79.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.5379284, 0, 2.05, 0, 0, 1.196267, -78.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.62556183, 0, 2.05, 0, 0, 0.73682094, -77, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.5412918, 0, 2.05, 0, 0, 0.8973602, -75.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.7719822, 0, 2.05, 0, 0, 0.7572591, -74.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.90538156, 0, 2.05, 0, 0, 0.78715384, -72.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.5952333, 0, 2.05, 0, 0, 0.6695515, -71.4, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.58842117, 0, 2.05, 0, 0, 0.9057654, -70, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.57062083, 0, 2.05, 0, 0, 0.7012868, -68.6, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.86219716, 0, 2.05, 0, 0, 0.63019776, -67.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -53.62, 0, 0.80317223, 0, 2.05, 0, 0, 0.7385571, -65.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -53.62, 0, 0.728204, 0, 2.05, 0, 0, 1.1363611, -64.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.65658927, 0, 2.05, 0, 0, 0.8029062, -63, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -53.62, 0, 0.73426265, 0, 3.5, 0, 0, 1.0437486, -81.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.86756575, 0, 3.5, 0, 0, 0.92236364, -79.8, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.97067034, 0, 3.5, 0, 0, 1.0615606, -78.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.768109, 0, 3.5, 0, 0, 1.0760678, -77, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -53.62, 0, 0.65115666, 0, 3.5, 0, 0, 0.87248695, -75.6, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.86273515, 0, 3.5, 0, 0, 1.1775956, -74.2, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.6728318, 0, 3.5, 0, 0, 1.1964622, -72.8, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.6173775, 0, 3.5, 0, 0, 1.1251298, -71.4, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.5272835, 0, 3.5, 0, 0, 0.60863274, -70, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.8568772, 0, 3.5, 0, 0, 0.75949734, -68.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.9886966, 0, 3.5, 0, 0, 1.0446371, -67.2, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -53.62, 0, 0.90300643, 0, 3.5, 0, 0, 1.0807542, -65.8, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.750883, 0, 3.5, 0, 0, 0.62690824, -64.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.6939229, 0, 3.5, 0, 0, 0.8554848, -63, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.7666669, 0, 4.95, 0, 0, 0.66283166, -81.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.5914642, 0, 4.95, 0, 0, 0.6824558, -79.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.7881199, 0, 4.95, 0, 0, 1.0967348, -78.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.87312645, 0, 4.95, 0, 0, 0.6483734, -77, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.754483, 0, 4.95, 0, 0, 0.62536114, -75.6, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.55900985, 0, 4.95, 0, 0, 1.1320336, -74.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -53.62, 0, 0.71705616, 0, 4.95, 0, 0, 0.99552596, -72.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.5870496, 0, 4.95, 0, 0, 0.67469275, -71.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -53.62, 0, 0.9037467, 0, 4.95, 0, 0, 1.0334818, -70, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -53.62, 0, 0.5026255, 0, 4.95, 0, 0, 0.8808728, -68.6, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -53.62, 0, 0.5410123, 0, 4.95, 0, 0, 0.97859085, -67.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -53.62, 0, 0.5652844, 0, 4.95, 0, 0, 0.84362024, -65.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -53.62, 0, 0.53317356, 0, 4.95, 0, 0, 0.7187883, -64.4, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -53.62, 0, 0.8839692, 0, 4.95, 0, 0, 1.0100887, -63, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.5407151, 0, 0.6, 0, 0, 1.1869626, -81.2, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.9891124, 0, 0.6, 0, 0, 0.92885834, -79.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.566923, 0, 0.6, 0, 0, 1.0039023, -78.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.988681, 0, 0.6, 0, 0, 1.0604675, -77, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.537871, 0, 0.6, 0, 0, 1.1000891, -75.6, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.863279, 0, 0.6, 0, 0, 1.086674, -74.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.7761005, 0, 0.6, 0, 0, 1.1309502, -72.8, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.5421763, 0, 0.6, 0, 0, 0.79606485, -71.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.9345032, 0, 0.6, 0, 0, 0.8677834, -70, 1, 0.8, 0.2, 1, 0.4, 0, 0, -50.38, 0, 0.8168683, 0, 0.6, 0, 0, 1.1968814, -68.6, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.9729578, 0, 0.6, 0, 0, 1.1925294, -67.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.69197667, 0, 0.6, 0, 0, 1.0826986, -65.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.7111874, 0, 0.6, 0, 0, 0.6493742, -64.4, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.9758741, 0, 0.6, 0, 0, 1.09449, -63, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.6027779, 0, 2.05, 0, 0, 0.7683744, -81.2, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.900838, 0, 2.05, 0, 0, 0.6778459, -79.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.8429894, 0, 2.05, 0, 0, 0.86510754, -78.4, 1, 0.8, 0.2, 1, 0.4, 0, 0, -50.38, 0, 0.6441869, 0, 2.05, 0, 0, 1.1715798, -77, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.8083488, 0, 2.05, 0, 0, 0.9779049, -75.6, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.8490294, 0, 2.05, 0, 0, 1.1780441, -74.2, 1, 0.55, 0.15, 1, 0.4, 0, 0, -50.38, 0, 0.69997764, 0, 2.05, 0, 0, 0.8274658, -72.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.69729924, 0, 2.05, 0, 0, 0.88294256, -71.4, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.947011, 0, 2.05, 0, 0, 0.6533544, -70, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.5918614, 0, 2.05, 0, 0, 0.9017223, -68.6, 1, 0.8, 0.2, 1, 0.4, 0, 0, -50.38, 0, 0.95640135, 0, 2.05, 0, 0, 0.6375074, -67.2, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.5066972, 0, 2.05, 0, 0, 1.004685, -65.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.8946624, 0, 2.05, 0, 0, 1.1692457, -64.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -50.38, 0, 0.5467794, 0, 2.05, 0, 0, 0.88842237, -63, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.6564431, 0, 3.5, 0, 0, 0.6284042, -81.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.94024, 0, 3.5, 0, 0, 1.1268783, -79.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.53282, 0, 3.5, 0, 0, 0.71846616, -78.4, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.5417317, 0, 3.5, 0, 0, 1.1360626, -77, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.56028754, 0, 3.5, 0, 0, 0.96215236, -75.6, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.92192286, 0, 3.5, 0, 0, 0.9860179, -74.2, 0.25, 0.55, 0.95, 1, 0.4, 0, 0, -50.38, 0, 0.6020177, 0, 3.5, 0, 0, 1.1918347, -72.8, 1, 0.8, 0.2, 1, 0.4, 0, 0, -50.38, 0, 0.9955877, 0, 3.5, 0, 0, 1.0425444, -71.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.9417261, 0, 3.5, 0, 0, 1.0325054, -70, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.9361822, 0, 3.5, 0, 0, 0.60132074, -68.6, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.9775511, 0, 3.5, 0, 0, 0.8945102, -67.2, 1, 0.55, 0.15, 1, 0.4, 0, 0, -50.38, 0, 0.92909753, 0, 3.5, 0, 0, 1.0098108, -65.8, 1, 0.55, 0.15, 1, 0.4, 0, 0, -50.38, 0, 0.5051739, 0, 3.5, 0, 0, 0.6913931, -64.4, 1, 0.8, 0.2, 1, 0.4, 0, 0, -50.38, 0, 0.6736264, 0, 3.5, 0, 0, 1.1749809, -63, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.70879525, 0, 4.95, 0, 0, 1.044847, -81.2, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.59886956, 0, 4.95, 0, 0, 0.85089326, -79.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.8079993, 0, 4.95, 0, 0, 0.93947685, -78.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.7096472, 0, 4.95, 0, 0, 0.9559164, -77, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.8969183, 0, 4.95, 0, 0, 0.9206394, -75.6, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.74346906, 0, 4.95, 0, 0, 0.69126403, -74.2, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.72587013, 0, 4.95, 0, 0, 0.87237847, -72.8, 0.9, 0.45, 0.85, 1, 0.4, 0, 0, -50.38, 0, 0.52745354, 0, 4.95, 0, 0, 0.7882653, -71.4, 1, 0.55, 0.15, 1, 0.4, 0, 0, -50.38, 0, 0.80352867, 0, 4.95, 0, 0, 0.80928105, -70, 1, 0.55, 0.15, 1, 0.4, 0, 0, -50.38, 0, 0.6476419, 0, 4.95, 0, 0, 1.0751805, -68.6, 0.95, 0.3, 0.3, 1, 0.4, 0, 0, -50.38, 0, 0.77617836, 0, 4.95, 0, 0, 0.80893415, -67.2, 1, 0.8, 0.2, 1, 0.4, 0, 0, -50.38, 0, 0.7884788, 0, 4.95, 0, 0, 1.183874, -65.8, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.7773458, 0, 4.95, 0, 0, 1.0215286, -64.4, 0.35, 0.8, 0.4, 1, 0.4, 0, 0, -50.38, 0, 0.9393705, 0, 4.95, 0, 0, 1.0553591, -63, 0.25, 0.55, 0.95, 1)
 
-[node name="@Label3D@553" type="Label3D" parent="Mall/NorthStore" unique_id=1479512363]
+[node name="@Label3D@553" type="Node3D" parent="Mall/NorthStore" unique_id=1479512363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 6.8, -61.9)
-pixel_size = 0.02
-modulate = Color(0.3, 0.5, 0.9, 1)
-text = "ELECTRONICS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "electronics"
+width = 6.64
+words = Rect2(0, 0, 6.64, 1.68)
 
 [node name="PalletLaunch" type="StaticBody3D" parent="Mall/NorthStore" unique_id=1075880769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -47.5)
@@ -14491,13 +14442,12 @@ shape = SubResource("BoxShape3D_x5p0r")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_lr8aj")
 
-[node name="@Label3D@561" type="Label3D" parent="Mall/NorthStore" unique_id=676850283]
+[node name="@Label3D@561" type="Node3D" parent="Mall/NorthStore" unique_id=676850283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 8, -60.2)
-pixel_size = 0.02
-modulate = Color(0.4, 0.3, 0.2, 1)
-text = "STOCKROOM"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "stockroom"
+width = 7.54
+words = Rect2(0, 0, 7.54, 2.16)
 
 [node name="Booth" type="StaticBody3D" parent="Mall/NorthStore" unique_id=358819516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, -82)
@@ -14715,61 +14665,69 @@ shape = SubResource("BoxShape3D_uqoay")
 material_override = SubResource("StandardMaterial3D_6xv1h")
 mesh = SubResource("BoxMesh_i5blw")
 
-[node name="@Label3D@588" type="Label3D" parent="Mall/NorthStore" unique_id=685739721]
+[node name="@Label3D@588" type="Node3D" parent="Mall/NorthStore" unique_id=685739721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 9, -59.88)
-pixel_size = 0.02
-text = "WOMEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "women"
+width = 3.64
+words = Rect2(0, 0, 3.64, 1.68)
+two_sided = false
 
-[node name="@Label3D@589" type="Label3D" parent="Mall/NorthStore" unique_id=1422936827]
+[node name="@Label3D@589" type="Node3D" parent="Mall/NorthStore" unique_id=1422936827]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 9, -60.12)
-pixel_size = 0.02
-text = "WOMEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "women"
+width = 3.64
+words = Rect2(0, 0, 3.64, 1.68)
+two_sided = false
 
-[node name="@Label3D@590" type="Label3D" parent="Mall/NorthStore" unique_id=2143142628]
+[node name="@Label3D@590" type="Node3D" parent="Mall/NorthStore" unique_id=2143142628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 9, -61.88)
-pixel_size = 0.02
-text = "MEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "men"
+width = 2.08
+words = Rect2(0, 0, 2.08, 1.68)
+two_sided = false
 
-[node name="@Label3D@591" type="Label3D" parent="Mall/NorthStore" unique_id=1152321205]
+[node name="@Label3D@591" type="Node3D" parent="Mall/NorthStore" unique_id=1152321205]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26, 9, -62.12)
-pixel_size = 0.02
-text = "MEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "men"
+width = 2.08
+words = Rect2(0, 0, 2.08, 1.68)
+two_sided = false
 
-[node name="@Label3D@592" type="Label3D" parent="Mall/NorthStore" unique_id=1577476049]
+[node name="@Label3D@592" type="Node3D" parent="Mall/NorthStore" unique_id=1577476049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -77.88)
-pixel_size = 0.02
-text = "KIDS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "kids"
+width = 2.26
+words = Rect2(0, 0, 2.26, 1.68)
+two_sided = false
 
-[node name="@Label3D@593" type="Label3D" parent="Mall/NorthStore" unique_id=1856925266]
+[node name="@Label3D@593" type="Node3D" parent="Mall/NorthStore" unique_id=1856925266]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 9, -78.12)
-pixel_size = 0.02
-text = "KIDS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "kids"
+width = 2.26
+words = Rect2(0, 0, 2.26, 1.68)
+two_sided = false
 
-[node name="@Label3D@594" type="Label3D" parent="Mall/NorthStore" unique_id=448927047]
+[node name="@Label3D@594" type="Node3D" parent="Mall/NorthStore" unique_id=448927047]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40.88, 9, -64)
-pixel_size = 0.02
-text = "ELECTRONICS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "electronics"
+width = 6.64
+words = Rect2(0, 0, 6.64, 1.68)
+two_sided = false
 
-[node name="@Label3D@595" type="Label3D" parent="Mall/NorthStore" unique_id=1081173334]
+[node name="@Label3D@595" type="Node3D" parent="Mall/NorthStore" unique_id=1081173334]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -41.12, 9, -64)
-pixel_size = 0.02
-text = "ELECTRONICS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "electronics"
+width = 6.64
+words = Rect2(0, 0, 6.64, 1.68)
+two_sided = false
 
 [node name="@StaticBody3D@597" type="StaticBody3D" parent="Mall/NorthStore" unique_id=2085108400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.75, -60)
@@ -14889,37 +14847,35 @@ shape = SubResource("BoxShape3D_3ffe6")
 material_override = SubResource("StandardMaterial3D_8lofq")
 mesh = SubResource("BoxMesh_sjw0q")
 
-[node name="@Label3D@609" type="Label3D" parent="Mall/SouthStore" unique_id=1481609836]
+[node name="@Label3D@609" type="Node3D" parent="Mall/SouthStore" unique_id=1481609836]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 55, 6.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "CARDS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cards"
+width = 2.9
+words = Rect2(0, 0, 2.9, 1.54)
 
-[node name="@Label3D@610" type="Label3D" parent="Mall/SouthStore" unique_id=29565591]
+[node name="@Label3D@610" type="Node3D" parent="Mall/SouthStore" unique_id=29565591]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 6.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PETS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pets"
+width = 2.28
+words = Rect2(0, 0, 2.28, 1.54)
 
-[node name="@Label3D@611" type="Label3D" parent="Mall/SouthStore" unique_id=1545746263]
+[node name="@Label3D@611" type="Node3D" parent="Mall/SouthStore" unique_id=1545746263]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 6.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PHONES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "phones"
+width = 3.56
+words = Rect2(0, 0, 3.56, 1.54)
 
-[node name="@Label3D@612" type="Label3D" parent="Mall/SouthStore" unique_id=460652890]
+[node name="@Label3D@612" type="Node3D" parent="Mall/SouthStore" unique_id=460652890]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 9.6, 43.9)
-pixel_size = 0.02
-modulate = Color(0.95, 0.8, 0.5, 1)
-text = "HOME & GARDEN"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "home_and_garden"
+width = 16
+center = Vector2(0, 0.4)
+depth = -0.07
+words = Rect2(0, 0, 22.7, 4.8)
 
 [node name="SStoreW0" type="StaticBody3D" parent="Mall/SouthStore" unique_id=51195799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.5, 6.5, 62)
@@ -14961,13 +14917,12 @@ shape = SubResource("BoxShape3D_m7a15")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_mxmuu")
 
-[node name="@Label3D@617" type="Label3D" parent="Mall/SouthStore" unique_id=2001228687]
+[node name="@Label3D@617" type="Node3D" parent="Mall/SouthStore" unique_id=2001228687]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.9, 8.2, 62)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "STAFF ONLY"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "staff_only"
+width = 5.78
+words = Rect2(0, 0, 5.78, 1.68)
 
 [node name="SofaRamp1" type="StaticBody3D" parent="Mall/SouthStore" unique_id=1925201980]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -30, 0, 52)
@@ -15258,61 +15213,69 @@ shape = SubResource("CylinderShape3D_ju2d1")
 material_override = SubResource("StandardMaterial3D_w28hr")
 mesh = SubResource("CylinderMesh_lb7mf")
 
-[node name="@Label3D@643" type="Label3D" parent="Mall/SouthStore" unique_id=257592822]
+[node name="@Label3D@643" type="Node3D" parent="Mall/SouthStore" unique_id=257592822]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24, 9, 61.88)
-pixel_size = 0.02
-text = "LIVING"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "living"
+width = 3.22
+words = Rect2(0, 0, 3.22, 1.68)
+two_sided = false
 
-[node name="@Label3D@644" type="Label3D" parent="Mall/SouthStore" unique_id=61674456]
+[node name="@Label3D@644" type="Node3D" parent="Mall/SouthStore" unique_id=61674456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 9, 62.12)
-pixel_size = 0.02
-text = "LIVING"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "living"
+width = 3.22
+words = Rect2(0, 0, 3.22, 1.68)
+two_sided = false
 
-[node name="@Label3D@645" type="Label3D" parent="Mall/SouthStore" unique_id=797879696]
+[node name="@Label3D@645" type="Node3D" parent="Mall/SouthStore" unique_id=797879696]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 9, 55.88)
-pixel_size = 0.02
-text = "BEDS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "beds"
+width = 2.52
+words = Rect2(0, 0, 2.52, 1.68)
+two_sided = false
 
-[node name="@Label3D@646" type="Label3D" parent="Mall/SouthStore" unique_id=1386012810]
+[node name="@Label3D@646" type="Node3D" parent="Mall/SouthStore" unique_id=1386012810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 9, 56.12)
-pixel_size = 0.02
-text = "BEDS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "beds"
+width = 2.52
+words = Rect2(0, 0, 2.52, 1.68)
+two_sided = false
 
-[node name="@Label3D@647" type="Label3D" parent="Mall/SouthStore" unique_id=720755980]
+[node name="@Label3D@647" type="Node3D" parent="Mall/SouthStore" unique_id=720755980]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 9, 57.88)
-pixel_size = 0.02
-text = "TOYS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "toys"
+width = 2.46
+words = Rect2(0, 0, 2.46, 1.68)
+two_sided = false
 
-[node name="@Label3D@648" type="Label3D" parent="Mall/SouthStore" unique_id=482206995]
+[node name="@Label3D@648" type="Node3D" parent="Mall/SouthStore" unique_id=482206995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 9, 58.12)
-pixel_size = 0.02
-text = "TOYS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "toys"
+width = 2.46
+words = Rect2(0, 0, 2.46, 1.68)
+two_sided = false
 
-[node name="@Label3D@649" type="Label3D" parent="Mall/SouthStore" unique_id=945081851]
+[node name="@Label3D@649" type="Node3D" parent="Mall/SouthStore" unique_id=945081851]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40, 9, 51.88)
-pixel_size = 0.02
-text = "GARDEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "garden"
+width = 3.9
+words = Rect2(0, 0, 3.9, 1.68)
+two_sided = false
 
-[node name="@Label3D@650" type="Label3D" parent="Mall/SouthStore" unique_id=988783450]
+[node name="@Label3D@650" type="Node3D" parent="Mall/SouthStore" unique_id=988783450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 9, 52.12)
-pixel_size = 0.02
-text = "GARDEN"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "garden"
+width = 3.9
+words = Rect2(0, 0, 3.9, 1.68)
+two_sided = false
 
 [node name="Pots" type="MultiMeshInstance3D" parent="Mall/SouthStore" unique_id=1333247462]
 material_override = SubResource("StandardMaterial3D_t71xy")
@@ -15452,13 +15415,12 @@ rail_id = "edge92"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@659" type="Label3D" parent="Mall/SouthStore" unique_id=681705833]
+[node name="@Label3D@659" type="Node3D" parent="Mall/SouthStore" unique_id=681705833]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 6, 79.9)
-pixel_size = 0.02
-modulate = Color(0.3, 0.6, 0.3, 1)
-text = "GARDEN CENTRE"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "garden_centre"
+width = 13.76
+words = Rect2(0, 0, 13.76, 2.88)
 
 [node name="RecoverSouthStore" type="Marker3D" parent="Mall/SouthStore" unique_id=941555446 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 26, 0.6, 50)
@@ -15481,29 +15443,26 @@ shape = SubResource("BoxShape3D_h14ly")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_8uxcu")
 
-[node name="@Label3D@661" type="Label3D" parent="Mall/Dock" unique_id=1718974195]
+[node name="@Label3D@661" type="Node3D" parent="Mall/Dock" unique_id=1718974195]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 102, 7.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "VIDEO"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "video"
+width = 2.64
+words = Rect2(0, 0, 2.64, 1.54)
 
-[node name="@Label3D@662" type="Label3D" parent="Mall/Dock" unique_id=963953843]
+[node name="@Label3D@662" type="Node3D" parent="Mall/Dock" unique_id=963953843]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 86, 7.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PERFUME"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "perfume"
+width = 4.12
+words = Rect2(0, 0, 4.12, 1.54)
 
-[node name="@Label3D@663" type="Label3D" parent="Mall/Dock" unique_id=1205299369]
+[node name="@Label3D@663" type="Node3D" parent="Mall/Dock" unique_id=1205299369]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 7.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "BOUTIQUE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "boutique"
+width = 4.4
+words = Rect2(0, 0, 4.4, 1.54)
 
 [node name="DockCeilingE" type="StaticBody3D" parent="Mall/Dock" unique_id=1945206423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119, 13.5, 62)
@@ -15874,13 +15833,14 @@ shape = SubResource("BoxShape3D_1ksob")
 material_override = SubResource("StandardMaterial3D_chma5")
 mesh = SubResource("BoxMesh_22xa1")
 
-[node name="@Label3D@693" type="Label3D" parent="Mall/Dock" unique_id=365705753]
+[node name="@Label3D@693" type="Node3D" parent="Mall/Dock" unique_id=365705753]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 110, 5, 63.7)
-pixel_size = 0.02
-modulate = Color(0.2, 0.3, 0.6, 1)
-text = "SECURITY"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "security"
+width = 2.415
+center = Vector2(0, 0.25)
+depth = -0.02
+words = Rect2(0, 0, 6.1, 2.16)
 
 [node name="OfficeLamp" type="OmniLight3D" parent="Mall/Dock" unique_id=1988649237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114, 5, 72)
@@ -15918,13 +15878,12 @@ shape = SubResource("BoxShape3D_l0flt")
 material_override = SubResource("StandardMaterial3D_o3t8d")
 mesh = SubResource("BoxMesh_4njc8")
 
-[node name="@Label3D@698" type="Label3D" parent="Mall/Dock" unique_id=1043358844]
+[node name="@Label3D@698" type="Node3D" parent="Mall/Dock" unique_id=1043358844]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 88, 7.5, 79.8)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "PARKING"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "parking"
+width = 7.24
+words = Rect2(0, 0, 7.24, 2.88)
 
 [node name="DockLight1" type="OmniLight3D" parent="Mall/Dock" unique_id=1957235414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, 10, 60)
@@ -16059,13 +16018,12 @@ light_color = Color(0.9, 0.95, 1, 1)
 light_energy = 1.56
 omni_range = 32.0
 
-[node name="@Label3D@709" type="Label3D" parent="Mall/ServiceCorridor" unique_id=534489766]
+[node name="@Label3D@709" type="Node3D" parent="Mall/ServiceCorridor" unique_id=534489766]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 126, 18, -26)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "DOCK"
-font_size = 100
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "dock"
+width = 3.74
+words = Rect2(0, 0, 3.74, 2.4)
 
 [node name="SouthRing" type="Node3D" parent="Mall" unique_id=940056433]
 
@@ -16079,37 +16037,33 @@ shape = SubResource("BoxShape3D_uwh05")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_osiaq")
 
-[node name="@Label3D@711" type="Label3D" parent="Mall/SouthRing" unique_id=2054063093]
+[node name="@Label3D@711" type="Node3D" parent="Mall/SouthRing" unique_id=2054063093]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -97.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SHOES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shoes"
+width = 2.88
+words = Rect2(0, 0, 2.88, 1.54)
 
-[node name="@Label3D@712" type="Label3D" parent="Mall/SouthRing" unique_id=1062140571]
+[node name="@Label3D@712" type="Node3D" parent="Mall/SouthRing" unique_id=1062140571]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -82.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "JEWELRY"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "jewelry"
+width = 4.2
+words = Rect2(0, 0, 4.2, 1.54)
 
-[node name="@Label3D@713" type="Label3D" parent="Mall/SouthRing" unique_id=834672807]
+[node name="@Label3D@713" type="Node3D" parent="Mall/SouthRing" unique_id=834672807]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -67.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "HOME"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "home"
+width = 2.46
+words = Rect2(0, 0, 2.46, 1.54)
 
-[node name="@Label3D@714" type="Label3D" parent="Mall/SouthRing" unique_id=634370467]
+[node name="@Label3D@714" type="Node3D" parent="Mall/SouthRing" unique_id=634370467]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -52.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "SPORTS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sports"
+width = 3.46
+words = Rect2(0, 0, 3.46, 1.54)
 
 [node name="FrontSU20" type="StaticBody3D" parent="Mall/SouthRing" unique_id=1293644254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 28, 44.5)
@@ -16121,53 +16075,47 @@ shape = SubResource("BoxShape3D_wcjqy")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_tmcyn")
 
-[node name="@Label3D@716" type="Label3D" parent="Mall/SouthRing" unique_id=469449438]
+[node name="@Label3D@716" type="Node3D" parent="Mall/SouthRing" unique_id=469449438]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "GIFTS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gifts"
+width = 2.54
+words = Rect2(0, 0, 2.54, 1.54)
 
-[node name="@Label3D@717" type="Label3D" parent="Mall/SouthRing" unique_id=1224576706]
+[node name="@Label3D@717" type="Node3D" parent="Mall/SouthRing" unique_id=1224576706]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "TOYS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "toys"
+width = 2.24
+words = Rect2(0, 0, 2.24, 1.54)
 
-[node name="@Label3D@718" type="Label3D" parent="Mall/SouthRing" unique_id=1022434673]
+[node name="@Label3D@718" type="Node3D" parent="Mall/SouthRing" unique_id=1022434673]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "BOOKS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "books"
+width = 2.94
+words = Rect2(0, 0, 2.94, 1.54)
 
-[node name="@Label3D@719" type="Label3D" parent="Mall/SouthRing" unique_id=529112431]
+[node name="@Label3D@719" type="Node3D" parent="Mall/SouthRing" unique_id=529112431]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "MUSIC"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "music"
+width = 2.72
+words = Rect2(0, 0, 2.72, 1.54)
 
-[node name="@Label3D@720" type="Label3D" parent="Mall/SouthRing" unique_id=1349660040]
+[node name="@Label3D@720" type="Node3D" parent="Mall/SouthRing" unique_id=1349660040]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 47.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "ARCADE"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "arcade"
+width = 3.48
+words = Rect2(0, 0, 3.48, 1.54)
 
-[node name="@Label3D@721" type="Label3D" parent="Mall/SouthRing" unique_id=959945868]
+[node name="@Label3D@721" type="Node3D" parent="Mall/SouthRing" unique_id=959945868]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 62.5, 21.1, 43.6)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "CANDY"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "candy"
+width = 2.96
+words = Rect2(0, 0, 2.96, 1.54)
 
 [node name="BalGapS" type="StaticBody3D" parent="Mall/SouthRing" unique_id=1356128057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 14, 38.3)
@@ -16302,13 +16250,12 @@ rail_id = "edge116"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@730" type="Label3D" parent="Mall/SouthRing" unique_id=954506020]
+[node name="@Label3D@730" type="Node3D" parent="Mall/SouthRing" unique_id=954506020]
 transform = Transform3D(4.371139e-08, 0, -1, 0, 1, 0, 1, 0, 4.371139e-08, -68.08, 15.2, 34)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.8, 1)
-text = "BALLOONS"
-font_size = 48
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "balloons"
+width = 3.46
+words = Rect2(0, 0, 3.46, 1.16)
 
 [node name="RingLightS1" type="OmniLight3D" parent="Mall/SouthRing" unique_id=639953560]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 22, 36)
@@ -16382,45 +16329,40 @@ shape = SubResource("BoxShape3D_j28j0")
 material_override = SubResource("StandardMaterial3D_jk5tw")
 mesh = SubResource("BoxMesh_bl2oy")
 
-[node name="@Label3D@737" type="Label3D" parent="Mall/SouthRing" unique_id=1071075355]
+[node name="@Label3D@737" type="Node3D" parent="Mall/SouthRing" unique_id=1071075355]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, 21.5, 45.1)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "PARKING"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "parking"
+width = 9.04
+words = Rect2(0, 0, 9.04, 3.6)
 
-[node name="@Label3D@738" type="Label3D" parent="Mall/SouthRing" unique_id=335381906]
+[node name="@Label3D@738" type="Node3D" parent="Mall/SouthRing" unique_id=335381906]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -39.6, 20.1, 56)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "OPTICAL"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "optical"
+width = 3.74
+words = Rect2(0, 0, 3.74, 1.54)
 
-[node name="@Label3D@739" type="Label3D" parent="Mall/SouthRing" unique_id=620792038]
+[node name="@Label3D@739" type="Node3D" parent="Mall/SouthRing" unique_id=620792038]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -39.6, 20.1, 68)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "HATS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hats"
+width = 2.26
+words = Rect2(0, 0, 2.26, 1.54)
 
-[node name="@Label3D@740" type="Label3D" parent="Mall/SouthRing" unique_id=2010212520]
+[node name="@Label3D@740" type="Node3D" parent="Mall/SouthRing" unique_id=2010212520]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24.4, 20.1, 68)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "CARDS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cards"
+width = 2.9
+words = Rect2(0, 0, 2.9, 1.54)
 
-[node name="@Label3D@741" type="Label3D" parent="Mall/SouthRing" unique_id=1834994385]
+[node name="@Label3D@741" type="Node3D" parent="Mall/SouthRing" unique_id=1834994385]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24.4, 20.1, 56)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PETS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pets"
+width = 2.28
+words = Rect2(0, 0, 2.28, 1.54)
 
 [node name="BridgeFloor" type="StaticBody3D" parent="Mall/SouthRing" unique_id=280640164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 13.5, 88)
@@ -16476,29 +16418,26 @@ mesh = SubResource("PlaneMesh_4a4wl")
 
 [node name="WestRing" type="Node3D" parent="Mall" unique_id=824311799]
 
-[node name="@Label3D@747" type="Label3D" parent="Mall/WestRing" unique_id=894862515]
+[node name="@Label3D@747" type="Node3D" parent="Mall/WestRing" unique_id=894862515]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 21.1, 31)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PHONES"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "phones"
+width = 3.56
+words = Rect2(0, 0, 3.56, 1.54)
 
-[node name="@Label3D@748" type="Label3D" parent="Mall/WestRing" unique_id=2132250270]
+[node name="@Label3D@748" type="Node3D" parent="Mall/WestRing" unique_id=2132250270]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 21.1, 17)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "VIDEO"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "video"
+width = 2.64
+words = Rect2(0, 0, 2.64, 1.54)
 
-[node name="@Label3D@749" type="Label3D" parent="Mall/WestRing" unique_id=1162299586]
+[node name="@Label3D@749" type="Node3D" parent="Mall/WestRing" unique_id=1162299586]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -109.6, 21.1, 3)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "PERFUME"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "perfume"
+width = 4.12
+words = Rect2(0, 0, 4.12, 1.54)
 
 [node name="WestRamp" type="StaticBody3D" parent="Mall/WestRing" unique_id=597872779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102, 14, -8)
@@ -17636,21 +17575,19 @@ script = ExtResource("9_n03ip")
 mesh_res = SubResource("CylinderMesh_1ynh7")
 data = PackedFloat32Array(0, -2, 0, -39, 0.1, 0, 0, 15.1, 0, 0, 0.1, 104.75, 0.04472136, -8, 0, -44, 0.08944272, 4, 0, 17.1, 0, 0, 0.1, 104.75, 0, -3, 0, -49.5, 0.1, 0, 0, 19.1, 0, 0, 0.1, 104.75)
 
-[node name="@Label3D@922" type="Label3D" parent="Mall/Garage" unique_id=46208159]
+[node name="@Label3D@922" type="Node3D" parent="Mall/Garage" unique_id=46208159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 21, 105.2)
-pixel_size = 0.02
-modulate = Color(1, 0.3, 0.2, 1)
-text = "ELEVATOR OUT OF ORDER"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "elevator_out_of_order"
+width = 10.36
+words = Rect2(0, 0, 10.36, 1.44)
 
-[node name="@Label3D@923" type="Label3D" parent="Mall/Garage" unique_id=2024396174]
+[node name="@Label3D@923" type="Node3D" parent="Mall/Garage" unique_id=2024396174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 20, 105.1)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "STAIRS"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "stairs"
+width = 3.86
+words = Rect2(0, 0, 3.86, 1.92)
 
 [node name="CartChassis" type="StaticBody3D" parent="Mall/Garage" unique_id=649428319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.7, 140)
@@ -17728,13 +17665,14 @@ rail_id = "edge128"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@930" type="Label3D" parent="Mall/Garage" unique_id=1162253963]
+[node name="@Label3D@930" type="Node3D" parent="Mall/Garage" unique_id=1162253963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2, 142.55)
-pixel_size = 0.02
-modulate = Color(0.2, 0.3, 0.6, 1)
-text = "MAINTENANCE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maintenance"
+width = 3.4345
+center = Vector2(2.3, -0.1)
+depth = -0.02
+words = Rect2(0, 0, 5.96, 1.44)
 
 [node name="OpenWindowCar" type="StaticBody3D" parent="Mall/Garage" unique_id=1357875728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.25, 15, 104)
@@ -17791,21 +17729,19 @@ shape = SubResource("BoxShape3D_u0b5n")
 material_override = SubResource("StandardMaterial3D_b5iqk")
 mesh = SubResource("BoxMesh_xy4rj")
 
-[node name="@Label3D@936" type="Label3D" parent="Mall/Garage" unique_id=1786353205]
+[node name="@Label3D@936" type="Node3D" parent="Mall/Garage" unique_id=1786353205]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -69.4, 8, 120)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "LEVEL 1"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "level_1"
+width = 8.46
+words = Rect2(0, 0, 8.46, 3.84)
 
-[node name="@Label3D@937" type="Label3D" parent="Mall/Garage" unique_id=1223045338]
+[node name="@Label3D@937" type="Node3D" parent="Mall/Garage" unique_id=1223045338]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -69.4, 22, 120)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "LEVEL 2"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "level_2"
+width = 8.94
+words = Rect2(0, 0, 8.94, 3.84)
 
 [node name="RecoverGarage" type="Marker3D" parent="Mall/Garage" unique_id=134994355 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 84, 0.6, 104)

@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/stunt/ba_pickup_look.gd" id="41_5reas"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_gap.gd" id="42_h7urg"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="43_dxwrr"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_t6pnk"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5298,21 +5299,20 @@ shape = SubResource("BoxShape3D_rtpf5")
 material_override = SubResource("StandardMaterial3D_liumr")
 mesh = SubResource("BoxMesh_6nrk0")
 
-[node name="@Label3D@137" type="Label3D" parent="Airport/Hangar" unique_id=2002502458]
+[node name="@Label3D@137" type="Node3D" parent="Airport/Hangar" unique_id=2002502458]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.4, 22.5, 0)
-pixel_size = 0.02
-modulate = Color(0.12, 0.2, 0.4, 1)
-text = "MERIDEN MARKHAM"
-font_size = 520
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "meriden_markham"
+width = 69.38
+words = Rect2(0, 0, 69.38, 12.48)
 
-[node name="@Label3D@138" type="Label3D" parent="Airport/Hangar" unique_id=1183036209]
+[node name="@Label3D@138" type="Node3D" parent="Airport/Hangar" unique_id=1183036209]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.4, 19.8, 22)
-pixel_size = 0.02
-modulate = Color(0.9, 0.3, 0.15, 1)
-text = "HANGAR 2"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hangar_2"
+width = 17.88
+center = Vector2(0, -14.2941)
+words = Rect2(0, 0, 17.88, 6.24)
 
 [node name="HangarEchoEcho" type="Area3D" parent="Airport/Hangar" unique_id=534406262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 10, 0)
@@ -6377,13 +6377,12 @@ light_color = Color(1, 0.75, 0.45, 1)
 light_energy = 1.6
 omni_range = 16.2
 
-[node name="@Label3D@201" type="Label3D" parent="Airport/Dock" unique_id=707773900]
+[node name="@Label3D@201" type="Node3D" parent="Airport/Dock" unique_id=707773900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 2.9, -45.9)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.3, 1)
-text = "STAFF"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "staff"
+width = 3.8
+words = Rect2(0, 0, 3.8, 2.16)
 
 [node name="RecoverDock" type="Marker3D" parent="Airport/Dock" unique_id=275688808 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -62, 4.6, -54)
@@ -6830,21 +6829,19 @@ rail_id = "edge51"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@240" type="Label3D" parent="Airport/CargoPlane" unique_id=1516001947]
+[node name="@Label3D@240" type="Node3D" parent="Airport/CargoPlane" unique_id=1516001947]
 transform = Transform3D(0.9821174, 0, -0.18826967, 0, 1.0000001, 0, 0.18826967, 0, 0.9821174, 63.05847, 4.68, -42.538296)
-pixel_size = 0.02
-modulate = Color(0.25, 0.28, 0.32, 1)
-text = "MARKHAM AIR FREIGHT"
-font_size = 115
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "markham_air_freight"
+width = 18.1
+words = Rect2(0, 0, 18.1, 2.76)
 
-[node name="@Label3D@241" type="Label3D" parent="Airport/CargoPlane" unique_id=579805552]
+[node name="@Label3D@241" type="Node3D" parent="Airport/CargoPlane" unique_id=579805552]
 transform = Transform3D(-0.9821174, 0, 0.18826967, 0, 1.0000001, 0, -0.18826967, 0, -0.9821174, 64.663414, 4.68, -50.910557)
-pixel_size = 0.02
-modulate = Color(0.25, 0.28, 0.32, 1)
-text = "MARKHAM AIR FREIGHT"
-font_size = 115
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "markham_air_freight"
+width = 18.1
+words = Rect2(0, 0, 18.1, 2.76)
 
 [node name="BP46" type="MultiMeshInstance3D" parent="Airport/CargoPlane" unique_id=1341381916]
 material_override = SubResource("StandardMaterial3D_8qjyj")

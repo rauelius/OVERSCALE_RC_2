@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/stunt/stunt_gap.gd" id="13_bxjs5"]
 [ext_resource type="Texture2D" path="res://assets/nature/kaykit/forest_texture.png" id="14_teali"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="15_o7fbh"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_bde57"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5434,13 +5435,14 @@ shape = SubResource("BoxShape3D_duhns")
 material_override = SubResource("StandardMaterial3D_vwoh4")
 mesh = SubResource("BoxMesh_804ji")
 
-[node name="@Label3D@166" type="Label3D" parent="Skatepark/Office" unique_id=1892826817]
+[node name="@Label3D@166" type="Node3D" parent="Skatepark/Office" unique_id=1892826817]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 4.2, -53.85)
-pixel_size = 0.02
-modulate = Color(0.1, 0.35, 0.6, 1)
-text = "PARK OFFICE"
-font_size = 220
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "park_office"
+width = 13.8202
+center = Vector2(0, -1.7)
+depth = -0.12
+words = Rect2(0, 0, 19.5, 5.28)
 
 [node name="Parapet" type="StaticBody3D" parent="Skatepark/Office" unique_id=1790286493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 5.3, -71.75)
@@ -6171,13 +6173,12 @@ shape = SubResource("BoxShape3D_2pq2e")
 material_override = SubResource("ShaderMaterial_8irqm")
 mesh = SubResource("BoxMesh_442q5")
 
-[node name="@Label3D@253" type="Label3D" parent="Skatepark/Fence" unique_id=991837041]
+[node name="@Label3D@253" type="Node3D" parent="Skatepark/Fence" unique_id=991837041]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7, 10.5, 89.88)
-pixel_size = 0.02
-modulate = Color(1, 0.62, 0.15, 1)
-text = "MERIDEN SKATEPARK"
-font_size = 380
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "meriden_skatepark"
+width = 55.46
+words = Rect2(0, 0, 55.46, 9.12)
 
 [node name="GiantProps" type="Node3D" parent="Skatepark" unique_id=387507396]
 

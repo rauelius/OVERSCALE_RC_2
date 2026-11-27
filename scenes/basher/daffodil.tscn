@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/nature/kaykit/forest_texture.png" id="24_xfimp"]
 [ext_resource type="Script" path="res://scripts/stunt/daffodil_shuttle.gd" id="25_jgtbf"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="26_5umj6"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_ofesa"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -12779,13 +12780,12 @@ transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 3.6,
 material_override = SubResource("StandardMaterial3D_bxdhg")
 mesh = SubResource("PrismMesh_oeiwi")
 
-[node name="@Label3D@19" type="Label3D" parent="Daffodil/CastleCraig" unique_id=2040147533]
+[node name="@Label3D@19" type="Node3D" parent="Daffodil/CastleCraig" unique_id=2040147533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 61.5, -251.5)
-pixel_size = 0.02
-modulate = Color(1, 0.96, 0.84, 1)
-text = "CASTLE CRAIG"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "castle_craig"
+width = 25.34
+words = Rect2(0, 0, 25.34, 6.24)
 
 [node name="DeckRing" type="StaticBody3D" parent="Daffodil/CastleCraig" unique_id=2122334680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -264)
@@ -13362,13 +13362,12 @@ shape = SubResource("CylinderShape3D_5k6i7")
 material_override = SubResource("StandardMaterial3D_ebw5a")
 mesh = SubResource("CylinderMesh_ypa21")
 
-[node name="@Label3D@113" type="Label3D" parent="Daffodil/CastleCraig" unique_id=1859526085]
+[node name="@Label3D@113" type="Node3D" parent="Daffodil/CastleCraig" unique_id=1859526085]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 44.7, -226.4)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.75, 1)
-text = "CASTLE CRAIG OVERLOOK"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "castle_craig_overlook"
+width = 19.2
+words = Rect2(0, 0, 19.2, 2.64)
 
 [node name="EastStair" type="StaticBody3D" parent="Daffodil/CastleCraig" unique_id=2051992992]
 metadata/surface = "metal"
@@ -15327,20 +15326,20 @@ shape = SubResource("CylinderShape3D_ate53")
 material_override = SubResource("StandardMaterial3D_yb5vf")
 mesh = SubResource("CylinderMesh_3dm3r")
 
-[node name="@Label3D@317" type="Label3D" parent="Daffodil/Road" unique_id=1378493945]
+[node name="@Label3D@317" type="Node3D" parent="Daffodil/Road" unique_id=1378493945]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -53.391567, 40.2, -234.90808)
-pixel_size = 0.02
-text = "FESTIVAL"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival"
+width = 4.52
+words = Rect2(0, 0, 4.52, 1.68)
 
-[node name="@Label3D@318" type="Label3D" parent="Daffodil/Road" unique_id=365844879]
+[node name="@Label3D@318" type="Node3D" parent="Daffodil/Road" unique_id=365844879]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -53.391567, 39.6, -234.90808)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.6, 1)
-text = "PARKING"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "parking"
+width = 3.62
+center = Vector2(0, -1.597)
+words = Rect2(0, 0, 3.62, 1.44)
 
 [node name="RecoverRoad" type="Marker3D" parent="Daffodil/Road" unique_id=1110123075 groups=["stunt_recovery"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -64, 28.624157, -170)
@@ -16941,21 +16940,22 @@ shape = SubResource("BoxShape3D_ks0y0")
 material_override = SubResource("StandardMaterial3D_r8h5r")
 mesh = SubResource("BoxMesh_hausx")
 
-[node name="@Label3D@735" type="Label3D" parent="Daffodil/Plaza" unique_id=1126506579]
+[node name="@Label3D@735" type="Node3D" parent="Daffodil/Plaza" unique_id=1126506579]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 23.954834, -92.8)
-pixel_size = 0.02
-modulate = Color(0.3, 0.45, 0.12, 1)
-text = "DAFFODIL FESTIVAL"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "daffodil_festival"
+width = 6.0606
+depth = -0.17
+words = Rect2(0, 0, 20.22, 3.6)
 
-[node name="@Label3D@736" type="Label3D" parent="Daffodil/Plaza" unique_id=1131725044]
+[node name="@Label3D@736" type="Node3D" parent="Daffodil/Plaza" unique_id=1131725044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.954834, -91.2)
-pixel_size = 0.02
-modulate = Color(0.3, 0.45, 0.12, 1)
-text = "DAFFODIL FESTIVAL"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "daffodil_festival"
+width = 6.0606
+depth = 0.6118
+words = Rect2(0, 0, 20.22, 3.6)
+two_sided = false
 
 [node name="TruckHayRamp" type="StaticBody3D" parent="Daffodil/Plaza" unique_id=1309364003]
 metadata/surface = "sand"
@@ -16987,13 +16987,12 @@ shape = SubResource("CylinderShape3D_1lh2m")
 material_override = SubResource("StandardMaterial3D_n6ma1")
 mesh = SubResource("CylinderMesh_8t5le")
 
-[node name="@Label3D@740" type="Label3D" parent="Daffodil/Plaza" unique_id=938699506]
+[node name="@Label3D@740" type="Node3D" parent="Daffodil/Plaza" unique_id=938699506]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.3, 18.3959, -66)
-pixel_size = 0.02
-modulate = Color(1, 0.82, 0.25, 1)
-text = "SIGNATURE RAIL"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "signature_rail"
+width = 8.98
+words = Rect2(0, 0, 8.98, 1.92)
 
 [node name="FlagPole" type="StaticBody3D" parent="Daffodil/Plaza" unique_id=604640524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 17.211475, -70)
@@ -17046,13 +17045,12 @@ shape = SubResource("BoxShape3D_1eb67")
 material_override = SubResource("StandardMaterial3D_0eosx")
 mesh = SubResource("BoxMesh_loodq")
 
-[node name="@Label3D@749" type="Label3D" parent="Daffodil/Plaza" unique_id=1276437676]
+[node name="@Label3D@749" type="Node3D" parent="Daffodil/Plaza" unique_id=1276437676]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 15.608823, -83.6)
-pixel_size = 0.02
-modulate = Color(0.3, 0.42, 0.1, 1)
-text = "FESTIVAL MAP"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_map"
+width = 6.84
+words = Rect2(0, 0, 6.84, 1.68)
 
 [node name="Bench" type="StaticBody3D" parent="Daffodil/Plaza" unique_id=814799626]
 transform = Transform3D(1, 0, 0, 0, 0.998358, -0.057282835, 0, 0.057282835, 0.998358, -38, 11.770492, -78)
@@ -17146,21 +17144,21 @@ shape = SubResource("BoxShape3D_dv34m")
 material_override = SubResource("StandardMaterial3D_i55id")
 mesh = SubResource("BoxMesh_yccpa")
 
-[node name="@Label3D@764" type="Label3D" parent="Daffodil/Midway" unique_id=1290384561]
+[node name="@Label3D@764" type="Node3D" parent="Daffodil/Midway" unique_id=1290384561]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 16.635658, -58.046635)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.6, 1)
-text = "TACOS"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tacos"
+width = 5.28
+words = Rect2(0, 0, 5.28, 2.88)
 
-[node name="@Label3D@765" type="Label3D" parent="Daffodil/Midway" unique_id=639312295]
+[node name="@Label3D@765" type="Node3D" parent="Daffodil/Midway" unique_id=639312295]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 14.915538, -57.74467)
-pixel_size = 0.02
-modulate = Color(0.225, 0.387, 0.315, 1)
-text = "TACOS"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tacos"
+width = 11
+center = Vector2(0.0516, -0.8985)
+depth = -0.03
+words = Rect2(0, 0, 6.6, 3.6)
 
 [node name="Edge33" type="Path3D" parent="Daffodil/Midway" unique_id=1533723232]
 curve = SubResource("Curve3D_0bwds")
@@ -17210,21 +17208,21 @@ shape = SubResource("BoxShape3D_8bo06")
 material_override = SubResource("StandardMaterial3D_5dj1i")
 mesh = SubResource("BoxMesh_itsyn")
 
-[node name="@Label3D@768" type="Label3D" parent="Daffodil/Midway" unique_id=1290695367]
+[node name="@Label3D@768" type="Node3D" parent="Daffodil/Midway" unique_id=1290695367]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 15.516807, -38.546635)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.6, 1)
-text = "FRIED DOUGH"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fried_dough"
+width = 10.94
+words = Rect2(0, 0, 10.94, 2.88)
 
-[node name="@Label3D@769" type="Label3D" parent="Daffodil/Midway" unique_id=933016948]
+[node name="@Label3D@769" type="Node3D" parent="Daffodil/Midway" unique_id=933016948]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 13.796685, -38.24467)
-pixel_size = 0.02
-modulate = Color(0.44099998, 0.27, 0.324, 1)
-text = "FRIED DOUGH"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fried_dough"
+width = 11
+center = Vector2(0.0516, -0.8985)
+depth = -0.03
+words = Rect2(0, 0, 13.68, 3.6)
 
 [node name="Edge35" type="Path3D" parent="Daffodil/Midway" unique_id=424689756]
 curve = SubResource("Curve3D_2yq6v")
@@ -17274,21 +17272,21 @@ shape = SubResource("BoxShape3D_5qofx")
 material_override = SubResource("StandardMaterial3D_dvrpo")
 mesh = SubResource("BoxMesh_gx18b")
 
-[node name="@Label3D@772" type="Label3D" parent="Daffodil/Midway" unique_id=908816859]
+[node name="@Label3D@772" type="Node3D" parent="Daffodil/Midway" unique_id=908816859]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 14.397955, -19.046635)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.6, 1)
-text = "LEMONADE"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 8.94
+words = Rect2(0, 0, 8.94, 2.88)
 
-[node name="@Label3D@773" type="Label3D" parent="Daffodil/Midway" unique_id=1309268310]
+[node name="@Label3D@773" type="Node3D" parent="Daffodil/Midway" unique_id=1309268310]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 12.677834, -18.74467)
-pixel_size = 0.02
-modulate = Color(0.17999999, 0.306, 0.414, 1)
-text = "LEMONADE"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 11
+center = Vector2(0.0516, -0.8985)
+depth = -0.03
+words = Rect2(0, 0, 11.16, 3.6)
 
 [node name="Edge37" type="Path3D" parent="Daffodil/Midway" unique_id=1894663566]
 curve = SubResource("Curve3D_6ca1l")
@@ -17326,21 +17324,21 @@ shape = SubResource("BoxShape3D_6rahm")
 material_override = SubResource("StandardMaterial3D_dvdsk")
 mesh = SubResource("BoxMesh_ao3ms")
 
-[node name="@Label3D@776" type="Label3D" parent="Daffodil/Midway" unique_id=1828668502]
+[node name="@Label3D@776" type="Node3D" parent="Daffodil/Midway" unique_id=1828668502]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 13.279102, 0.45336604)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.6, 1)
-text = "ICE CREAM"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ice_cream"
+width = 8.84
+words = Rect2(0, 0, 8.84, 2.88)
 
-[node name="@Label3D@777" type="Label3D" parent="Daffodil/Midway" unique_id=992112039]
+[node name="@Label3D@777" type="Node3D" parent="Daffodil/Midway" unique_id=992112039]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 11.558981, 0.7553284)
-pixel_size = 0.02
-modulate = Color(0.45, 0.414, 0.315, 1)
-text = "ICE CREAM"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ice_cream"
+width = 11
+center = Vector2(0.0516, -0.8985)
+depth = -0.03
+words = Rect2(0, 0, 11.04, 3.6)
 
 [node name="Edge39" type="Path3D" parent="Daffodil/Midway" unique_id=983832501]
 curve = SubResource("Curve3D_lehmf")
@@ -17404,21 +17402,21 @@ shape = SubResource("BoxShape3D_2ym1f")
 material_override = SubResource("StandardMaterial3D_8m180")
 mesh = SubResource("BoxMesh_x24rd")
 
-[node name="@Label3D@782" type="Label3D" parent="Daffodil/Midway" unique_id=1709412016]
+[node name="@Label3D@782" type="Node3D" parent="Daffodil/Midway" unique_id=1709412016]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 12.16025, 19.953365)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.6, 1)
-text = "KETTLE CORN"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "kettle_corn"
+width = 11.4
+words = Rect2(0, 0, 11.4, 2.88)
 
-[node name="@Label3D@783" type="Label3D" parent="Daffodil/Midway" unique_id=557597922]
+[node name="@Label3D@783" type="Node3D" parent="Daffodil/Midway" unique_id=557597922]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 10.440128, 20.25533)
-pixel_size = 0.02
-modulate = Color(0.45, 0.252, 0.072, 1)
-text = "KETTLE CORN"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "kettle_corn"
+width = 11
+center = Vector2(0.0516, -0.8985)
+depth = -0.03
+words = Rect2(0, 0, 14.26, 3.6)
 
 [node name="Edge41" type="Path3D" parent="Daffodil/Midway" unique_id=96637129]
 curve = SubResource("Curve3D_pya6e")
@@ -18165,13 +18163,12 @@ shape = SubResource("BoxShape3D_diomw")
 material_override = SubResource("ShaderMaterial_tw3oh")
 mesh = SubResource("BoxMesh_msons")
 
-[node name="@Label3D@904" type="Label3D" parent="Daffodil/Midway/WestSide" unique_id=1055770626]
+[node name="@Label3D@904" type="Node3D" parent="Daffodil/Midway/WestSide" unique_id=1055770626]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -51, 14.121311, -63.2)
-pixel_size = 0.02
-modulate = Color(0.55, 0.3, 0.1, 1)
-text = "HAY MAZE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hay_maze"
+width = 6.08
+words = Rect2(0, 0, 6.08, 2.16)
 
 [node name="TentHay" type="StaticBody3D" parent="Daffodil/Midway/WestSide" unique_id=1119492888]
 metadata/surface = "sand"
@@ -18372,21 +18369,19 @@ visible = false
 material_override = SubResource("StandardMaterial3D_bmjto")
 mesh = SubResource("ArrayMesh_wd8br")
 
-[node name="@Label3D@930" type="Label3D" parent="Daffodil/Midway/WestSide" unique_id=1165169601]
+[node name="@Label3D@930" type="Node3D" parent="Daffodil/Midway/WestSide" unique_id=1165169601]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -26, 12.2655735, 3.75)
-pixel_size = 0.02
-modulate = Color(0.75, 0.45, 0.05, 1)
-text = "LOST & FOUND"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lost_and_found"
+width = 9.12
+words = Rect2(0, 0, 9.12, 2.16)
 
-[node name="@Label3D@931" type="Label3D" parent="Daffodil/Midway/WestSide" unique_id=960222407]
+[node name="@Label3D@931" type="Node3D" parent="Daffodil/Midway/WestSide" unique_id=960222407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 11.347541, 20.25)
-pixel_size = 0.02
-modulate = Color(0.75, 0.45, 0.05, 1)
-text = "LOST & FOUND"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lost_and_found"
+width = 9.12
+words = Rect2(0, 0, 9.12, 2.16)
 
 [node name="LFTable" type="StaticBody3D" parent="Daffodil/Midway/WestSide" unique_id=1492839219]
 transform = Transform3D(1, 0, 0, 0, 0.998358, -0.057282835, 0, 0.057282835, 0.998358, -30.6, 7.0358515, 12.0246315)
@@ -18827,13 +18822,14 @@ shape = SubResource("BoxShape3D_wwriw")
 material_override = SubResource("StandardMaterial3D_ticf7")
 mesh = SubResource("BoxMesh_sspii")
 
-[node name="@Label3D@1014" type="Label3D" parent="Daffodil/Midway/WestSide" unique_id=1114269050]
+[node name="@Label3D@1014" type="Node3D" parent="Daffodil/Midway/WestSide" unique_id=1114269050]
 transform = Transform3D(-4.371139e-08, -2.5080304e-09, 1, 0, 1, 2.5080304e-09, -1, 1.09629496e-16, -4.371139e-08, -14.65, 9.865568, -9.885434)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "POPCORN"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "popcorn"
+width = 4.6
+center = Vector2(0.0229, -0.3993)
+depth = -0.02
+words = Rect2(0, 0, 3.92, 1.44)
 
 [node name="CandyCart" type="StaticBody3D" parent="Daffodil/Midway/WestSide" unique_id=199801039]
 transform = Transform3D(-4.378328e-08, 0, 1, 0.057282835, 0.998358, 2.5080304e-09, -0.998358, 0.057282835, -4.371139e-08, -16, 8.089176, 14.091653)
@@ -18846,13 +18842,14 @@ shape = SubResource("BoxShape3D_efvp0")
 material_override = SubResource("StandardMaterial3D_hq5bb")
 mesh = SubResource("BoxMesh_xi0qn")
 
-[node name="@Label3D@1016" type="Label3D" parent="Daffodil/Midway/WestSide" unique_id=787276205]
+[node name="@Label3D@1016" type="Node3D" parent="Daffodil/Midway/WestSide" unique_id=787276205]
 transform = Transform3D(-4.371139e-08, -2.5080304e-09, 1, 0, 1, 2.5080304e-09, -1, 1.09629496e-16, -4.371139e-08, -14.65, 8.48852, 14.114566)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "COTTON CANDY"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cotton_candy"
+width = 4.6
+center = Vector2(0.0229, -0.3993)
+depth = -0.02
+words = Rect2(0, 0, 6.36, 1.44)
 
 [node name="Balloons" type="StaticBody3D" parent="Daffodil/Midway/WestSide" unique_id=1188299118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 12.64836, 16.5)
@@ -19387,13 +19384,14 @@ shape = SubResource("BoxShape3D_6arjy")
 material_override = SubResource("StandardMaterial3D_qcsah")
 mesh = SubResource("BoxMesh_e0gnh")
 
-[node name="@Label3D@1118" type="Label3D" parent="Daffodil/BackLot" unique_id=84049421]
+[node name="@Label3D@1118" type="Node3D" parent="Daffodil/BackLot" unique_id=84049421]
 transform = Transform3D(1, 0, 0, 0, 0.998358, -0.057282835, 0, 0.057282835, 0.998358, 46, 7.9521713, 23.462349)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "LEMONADE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "lemonade"
+width = 4.6
+center = Vector2(0, -0.4)
+depth = -0.02
+words = Rect2(0, 0, 4.46, 1.44)
 
 [node name="LotKicker" type="StaticBody3D" parent="Daffodil/BackLot" unique_id=473361482]
 metadata/surface = "sand"
@@ -19481,21 +19479,20 @@ shape = SubResource("BoxShape3D_mtjcb")
 material_override = SubResource("StandardMaterial3D_wrwvv")
 mesh = SubResource("BoxMesh_qfuad")
 
-[node name="@Label3D@1124" type="Label3D" parent="Daffodil/Carnival" unique_id=1957489816]
+[node name="@Label3D@1124" type="Node3D" parent="Daffodil/Carnival" unique_id=1957489816]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 17.2, 39.2)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.35, 1)
-text = "CARNIVAL"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carnival"
+width = 13.5
+words = Rect2(0, 0, 13.5, 4.8)
 
-[node name="@Label3D@1125" type="Label3D" parent="Daffodil/Carnival" unique_id=304115079]
+[node name="@Label3D@1125" type="Node3D" parent="Daffodil/Carnival" unique_id=304115079]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.2, 40.8)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.35, 1)
-text = "CARNIVAL"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carnival"
+width = 13.5
+words = Rect2(0, 0, 13.5, 4.8)
+two_sided = false
 
 [node name="TicketBooth" type="StaticBody3D" parent="Daffodil/Carnival" unique_id=155354496]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 6.95, 46.5)
@@ -19519,13 +19516,12 @@ visible = false
 material_override = SubResource("StandardMaterial3D_bmjto")
 mesh = SubResource("ArrayMesh_4yaey")
 
-[node name="@Label3D@1128" type="Label3D" parent="Daffodil/Carnival" unique_id=450580421]
+[node name="@Label3D@1128" type="Node3D" parent="Daffodil/Carnival" unique_id=450580421]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -23.5, 8.9, 43.9)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.7, 1)
-text = "TICKETS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tickets"
+width = 4.1
+words = Rect2(0, 0, 4.1, 1.68)
 
 [node name="CornCart" type="StaticBody3D" parent="Daffodil/Carnival" unique_id=782948144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 6.6, 48)
@@ -19538,13 +19534,14 @@ shape = SubResource("BoxShape3D_jr6wt")
 material_override = SubResource("StandardMaterial3D_ngdxy")
 mesh = SubResource("BoxMesh_wmmju")
 
-[node name="@Label3D@1130" type="Label3D" parent="Daffodil/Carnival" unique_id=121985539]
+[node name="@Label3D@1130" type="Node3D" parent="Daffodil/Carnival" unique_id=121985539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 7, 49.35)
-pixel_size = 0.02
-modulate = Color(1, 0.97, 0.88, 1)
-text = "CORN DOGS"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "corn_dogs"
+width = 4.6
+center = Vector2(0, -0.4)
+depth = -0.02
+words = Rect2(0, 0, 4.72, 1.44)
 
 [node name="Balloons" type="StaticBody3D" parent="Daffodil/Carnival" unique_id=239887995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 11.3, 51)
@@ -20288,13 +20285,12 @@ script = ExtResource("9_cpxu6")
 mesh_res = SubResource("CylinderMesh_epkj5")
 data = PackedFloat32Array(-0.05484039, 0.9509964, 0, -57.344803, -0.44664586, -0.11676592, 0, 16.758759, 0, 0, 0.45, 92.5, -0.039220333, 0.95449066, 0, -56.39206, -0.44828758, -0.08350764, 0, 16.65862, 0, 0, 0.45, 92.5, -0.023551725, 0.9568215, 0, -55.4364, -0.44938326, -0.050146054, 0, 16.591793, 0, 0, 0.45, 92.5, -0.007853508, 0.95799255, 0, -54.478996, -0.44993147, -0.016721662, 0, 16.558361, 0, 0, 0.45, 92.5, 0.007853588, 0.95799255, 0, -53.521004, -0.44993147, 0.016721833, 0, 16.558361, 0, 0, 0.45, 92.5, 0.023551807, 0.95682144, 0, -52.5636, -0.44938323, 0.050146226, 0, 16.591793, 0, 0, 0.45, 92.5, 0.039220277, 0.95449066, 0, -51.60794, -0.44828758, 0.08350753, 0, 16.65862, 0, 0, 0.45, 92.5, 0.05484039, 0.9509964, 0, -50.655197, -0.44664586, 0.11676592, 0, 16.758759, 0, 0, 0.45, 92.5, 0.07039607, 0.94634247, 0, -49.706528, -0.44445965, 0.14988716, 0, 16.892084, 0, 0, 0.45, 92.5, 0.08586416, 0.9405327, 0, -48.763092, -0.44173223, 0.18282129, 0, 17.058437, 0, 0, 0.45, 92.5, 0.10122828, 0.93357855, 0, -47.826035, -0.43846646, 0.21553427, 0, 17.257616, 0, 0, 0.45, 92.5, 0.11646824, 0.9254914, 0, -46.8965, -0.43466672, 0.24798392, 0, 17.489376, 0, 0, 0.45, 92.5, 0.13156728, 0.9162712, 0, -45.975616, -0.43033713, 0.28013226, 0, 17.753433, 0, 0, 0.45, 92.5, 0.14650548, 0.9059334, 0, -45.064514, -0.4254834, 0.3119374, 0, 18.049469, 0, 0, 0.45, 92.5, 0.16126557, 0.89450073, 0, -44.1643, -0.4201112, 0.34336662, 0, 18.377121, 0, 0, 0.45, 92.5, 0.17582923, 0.88196945, 0, -43.276062, -0.41422707, 0.3743744, 0, 18.73599, 0, 0, 0.45, 92.5, 0.19017832, 0.86836624, 0, -42.400894, -0.40783843, 0.40492615, 0, 19.12564, 0, 0, 0.45, 92.5, 0.20429535, 0.85370636, 0, -41.53986, -0.4009531, 0.43498415, 0, 19.545597, 0, 0, 0.45, 92.5, 0.21816432, 0.838005, 0, -40.694004, -0.39357883, 0.4645138, 0, 19.995346, 0, 0, 0.45, 92.5, 0.23176675, 0.82128525, 0, -39.864357, -0.38572553, 0.49347687, 0, 20.47434, 0, 0, 0.45, 92.5, 0.24508752, 0.8035621, 0, -39.051933, -0.37740177, 0.5218392, 0, 20.981998, 0, 0, 0.45, 92.5, 0.2581101, 0.7848587, 0, -38.257725, -0.3686179, 0.54956627, 0, 21.5177, 0, 0, 0.45, 92.5)
 
-[node name="@Label3D@1275" type="Label3D" parent="Daffodil/FerrisWheel" unique_id=1679251604]
+[node name="@Label3D@1275" type="Node3D" parent="Daffodil/FerrisWheel" unique_id=1679251604]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -54, 13.8, 87.8)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.4, 1)
-text = "FERRIS WHEEL"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ferris_wheel"
+width = 9.1
+words = Rect2(0, 0, 9.1, 2.16)
 
 [node name="Carousel" type="Node3D" parent="Daffodil" unique_id=1579017352]
 
@@ -20990,13 +20986,12 @@ shape = SubResource("BoxShape3D_u0wyh")
 material_override = SubResource("StandardMaterial3D_vptmi")
 mesh = SubResource("BoxMesh_lrwth")
 
-[node name="@Label3D@1403" type="Label3D" parent="Daffodil/Carousel" unique_id=749611435]
+[node name="@Label3D@1403" type="Node3D" parent="Daffodil/Carousel" unique_id=749611435]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 12.4, 80.25)
-pixel_size = 0.02
-modulate = Color(1, 0.95, 0.7, 1)
-text = "CAROUSEL"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carousel"
+width = 7.9
+words = Rect2(0, 0, 7.9, 2.64)
 
 [node name="TiltRide" type="Node3D" parent="Daffodil" unique_id=1486992593]
 
@@ -21699,13 +21694,12 @@ shape = SubResource("BoxShape3D_edm0k")
 material_override = SubResource("StandardMaterial3D_ktyan")
 mesh = SubResource("BoxMesh_suuac")
 
-[node name="@Label3D@1511" type="Label3D" parent="Daffodil/TiltRide" unique_id=1924313868]
+[node name="@Label3D@1511" type="Node3D" parent="Daffodil/TiltRide" unique_id=1924313868]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 56, 12.4, 66.55)
-pixel_size = 0.02
-modulate = Color(0.9, 0.15, 0.1, 1)
-text = "TILT 'N' SPIN"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tilt_n_spin"
+width = 6.86
+words = Rect2(0, 0, 6.86, 1.92)
 
 [node name="Booths" type="Node3D" parent="Daffodil" unique_id=760668292]
 
@@ -21827,21 +21821,19 @@ visible = false
 material_override = SubResource("StandardMaterial3D_bmjto")
 mesh = SubResource("ArrayMesh_0x17q")
 
-[node name="@Label3D@1524" type="Label3D" parent="Daffodil/Booths" unique_id=1114725106]
+[node name="@Label3D@1524" type="Node3D" parent="Daffodil/Booths" unique_id=1114725106]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -17, 13.2, 126)
-pixel_size = 0.02
-modulate = Color(0.616, 0.14, 0.126, 1)
-text = "RING TOSS"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ring_toss"
+width = 5.78
+words = Rect2(0, 0, 5.78, 1.92)
 
-[node name="@Label3D@1525" type="Label3D" parent="Daffodil/Booths" unique_id=318962344]
+[node name="@Label3D@1525" type="Node3D" parent="Daffodil/Booths" unique_id=318962344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 13.2, 133)
-pixel_size = 0.02
-modulate = Color(0.616, 0.14, 0.126, 1)
-text = "RING TOSS"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ring_toss"
+width = 5.78
+words = Rect2(0, 0, 5.78, 1.92)
 
 [node name="@StaticBody3D@1527" type="StaticBody3D" parent="Daffodil/Booths" unique_id=1977147443]
 metadata/surface = "wood"
@@ -21961,21 +21953,19 @@ visible = false
 material_override = SubResource("StandardMaterial3D_bmjto")
 mesh = SubResource("ArrayMesh_552h5")
 
-[node name="@Label3D@1542" type="Label3D" parent="Daffodil/Booths" unique_id=573353163]
+[node name="@Label3D@1542" type="Node3D" parent="Daffodil/Booths" unique_id=573353163]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 13.2, 126)
-pixel_size = 0.02
-modulate = Color(0.28, 0.476, 0.644, 1)
-text = "DUCK POND"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "duck_pond"
+width = 6.36
+words = Rect2(0, 0, 6.36, 1.92)
 
-[node name="@Label3D@1543" type="Label3D" parent="Daffodil/Booths" unique_id=1580612346]
+[node name="@Label3D@1543" type="Node3D" parent="Daffodil/Booths" unique_id=1580612346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 13.2, 133)
-pixel_size = 0.02
-modulate = Color(0.28, 0.476, 0.644, 1)
-text = "DUCK POND"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "duck_pond"
+width = 6.36
+words = Rect2(0, 0, 6.36, 1.92)
 
 [node name="@StaticBody3D@1545" type="StaticBody3D" parent="Daffodil/Booths" unique_id=311373102]
 metadata/surface = "wood"
@@ -22095,21 +22085,19 @@ visible = false
 material_override = SubResource("StandardMaterial3D_bmjto")
 mesh = SubResource("ArrayMesh_rcsdl")
 
-[node name="@Label3D@1560" type="Label3D" parent="Daffodil/Booths" unique_id=1938046695]
+[node name="@Label3D@1560" type="Node3D" parent="Daffodil/Booths" unique_id=1938046695]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23, 13.2, 126)
-pixel_size = 0.02
-modulate = Color(0.504, 0.42000002, 0.644, 1)
-text = "BALLOON DARTS"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "balloon_darts"
+width = 8.98
+words = Rect2(0, 0, 8.98, 1.92)
 
-[node name="@Label3D@1561" type="Label3D" parent="Daffodil/Booths" unique_id=55807142]
+[node name="@Label3D@1561" type="Node3D" parent="Daffodil/Booths" unique_id=55807142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 13.2, 133)
-pixel_size = 0.02
-modulate = Color(0.504, 0.42000002, 0.644, 1)
-text = "BALLOON DARTS"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "balloon_darts"
+width = 8.98
+words = Rect2(0, 0, 8.98, 1.92)
 
 [node name="Games" type="AudioStreamPlayer3D" parent="Daffodil/Booths" unique_id=2051593679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 8, 131)
@@ -22362,27 +22350,26 @@ light_color = Color(0.75, 0.9, 1, 1)
 light_energy = 1.4
 omni_range = 20.0
 
-[node name="@Label3D@1585" type="Label3D" parent="Daffodil/Funhouse" unique_id=1142667694]
+[node name="@Label3D@1585" type="Node3D" parent="Daffodil/Funhouse" unique_id=1142667694]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 58, 16.4, 101.35)
-pixel_size = 0.02
-modulate = Color(0.98, 0.3, 0.75, 1)
-text = "FUN HOUSE"
-font_size = 200
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "fun_house"
+width = 15.5
+words = Rect2(0, 0, 15.5, 4.8)
 
-[node name="@Label3D@1586" type="Label3D" parent="Daffodil/Funhouse" unique_id=617605613]
+[node name="@Label3D@1586" type="Node3D" parent="Daffodil/Funhouse" unique_id=617605613]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 48, 11.2, 101.35)
-pixel_size = 0.02
-text = "ENTER"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "enter"
+width = 3.2
+words = Rect2(0, 0, 3.2, 1.68)
 
-[node name="@Label3D@1587" type="Label3D" parent="Daffodil/Funhouse" unique_id=339770908]
+[node name="@Label3D@1587" type="Node3D" parent="Daffodil/Funhouse" unique_id=339770908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 11.2, 136.65)
-pixel_size = 0.02
-text = "EXIT"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "exit"
+width = 2.2
+words = Rect2(0, 0, 2.2, 1.68)
 
 [node name="FunChute" type="StaticBody3D" parent="Daffodil/Funhouse" unique_id=975170240]
 metadata/surface = "wood"
@@ -24496,21 +24483,19 @@ light_color = Color(1, 0.82, 0.6, 1)
 light_energy = 1.3
 omni_range = 18.0
 
-[node name="@Label3D@1933" type="Label3D" parent="Daffodil/Stage" unique_id=2041010580]
+[node name="@Label3D@1933" type="Node3D" parent="Daffodil/Stage" unique_id=2041010580]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, 3.6, 207.98)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.4, 1)
-text = "CRAWL"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "crawl"
+width = 2.88
+words = Rect2(0, 0, 2.88, 1.44)
 
-[node name="@Label3D@1934" type="Label3D" parent="Daffodil/Stage" unique_id=882012037]
+[node name="@Label3D@1934" type="Node3D" parent="Daffodil/Stage" unique_id=882012037]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 58, 3.6, 207.98)
-pixel_size = 0.02
-modulate = Color(1, 0.9, 0.4, 1)
-text = "CRAWL"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "crawl"
+width = 2.88
+words = Rect2(0, 0, 2.88, 1.44)
 
 [node name="CrawlFloor" type="StaticBody3D" parent="Daffodil/Stage" unique_id=1206697860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.44, 221)
@@ -24859,13 +24844,12 @@ script = ExtResource("9_cpxu6")
 mesh_res = SubResource("CylinderMesh_8sa3a")
 data = PackedFloat32Array(0, 49.199997, 0, 40, -0.13, 0, 0, 16, 0, 0, 0.13, 235.8)
 
-[node name="@Label3D@1960" type="Label3D" parent="Daffodil/Stage" unique_id=873313101]
+[node name="@Label3D@1960" type="Node3D" parent="Daffodil/Stage" unique_id=873313101]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40, 14.3, 210.15)
-pixel_size = 0.02
-modulate = Color(1, 0.86, 0.2, 1)
-text = "DAFFODIL FESTIVAL"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "daffodil_festival"
+width = 21.58
+words = Rect2(0, 0, 21.58, 3.84)
 
 [node name="LineArray" type="StaticBody3D" parent="Daffodil/Stage" unique_id=1743889689]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 11.3, 212)
@@ -24901,13 +24885,12 @@ visible = false
 material_override = SubResource("StandardMaterial3D_bmjto")
 mesh = SubResource("BoxMesh_moerk")
 
-[node name="@Label3D@1965" type="Label3D" parent="Daffodil/Stage" unique_id=2127814023]
+[node name="@Label3D@1965" type="Node3D" parent="Daffodil/Stage" unique_id=2127814023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 10.6, 233.5)
-pixel_size = 0.02
-modulate = Color(0.2, 0.32, 0.12, 1)
-text = "BACKSTAGE"
-font_size = 140
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "backstage"
+width = 11.1
+words = Rect2(0, 0, 11.1, 3.36)
 
 [node name="TrussRamp" type="StaticBody3D" parent="Daffodil/Stage" unique_id=1701484777]
 metadata/surface = "metal"
@@ -25094,21 +25077,19 @@ shape = SubResource("BoxShape3D_04t8e")
 material_override = SubResource("StandardMaterial3D_h4mao")
 mesh = SubResource("BoxMesh_aj2jv")
 
-[node name="@Label3D@1985" type="Label3D" parent="Daffodil/Parking" unique_id=1239390039]
+[node name="@Label3D@1985" type="Node3D" parent="Daffodil/Parking" unique_id=1239390039]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.08, 6.9, 255)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.2, 1)
-text = "SHUTTLE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shuttle"
+width = 3.76
+words = Rect2(0, 0, 3.76, 1.44)
 
-[node name="@Label3D@1986" type="Label3D" parent="Daffodil/Parking" unique_id=1228201793]
+[node name="@Label3D@1986" type="Node3D" parent="Daffodil/Parking" unique_id=1228201793]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 2.6, 251.94)
-pixel_size = 0.02
-modulate = Color(0.15, 0.4, 0.2, 1)
-text = "FESTIVAL SHUTTLE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_shuttle"
+width = 11.82
+words = Rect2(0, 0, 11.82, 2.16)
 
 [node name="Edge113" type="Path3D" parent="Daffodil/Parking" unique_id=621040449]
 curve = SubResource("Curve3D_ih7ea")
@@ -25147,21 +25128,19 @@ shape = SubResource("BoxShape3D_cekpr")
 material_override = SubResource("StandardMaterial3D_jkh04")
 mesh = SubResource("BoxMesh_64enb")
 
-[node name="@Label3D@1988" type="Label3D" parent="Daffodil/Parking" unique_id=1309066660]
+[node name="@Label3D@1988" type="Node3D" parent="Daffodil/Parking" unique_id=1309066660]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 41.08, 6.9, 255)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.2, 1)
-text = "SHUTTLE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shuttle"
+width = 3.76
+words = Rect2(0, 0, 3.76, 1.44)
 
-[node name="@Label3D@1989" type="Label3D" parent="Daffodil/Parking" unique_id=286209930]
+[node name="@Label3D@1989" type="Node3D" parent="Daffodil/Parking" unique_id=286209930]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30, 2.6, 251.94)
-pixel_size = 0.02
-modulate = Color(0.15, 0.4, 0.2, 1)
-text = "FESTIVAL SHUTTLE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_shuttle"
+width = 11.82
+words = Rect2(0, 0, 11.82, 2.16)
 
 [node name="Edge115" type="Path3D" parent="Daffodil/Parking" unique_id=1209900608]
 curve = SubResource("Curve3D_pn7mb")
@@ -25200,21 +25179,19 @@ shape = SubResource("BoxShape3D_1afna")
 material_override = SubResource("StandardMaterial3D_ulli5")
 mesh = SubResource("BoxMesh_bwf1a")
 
-[node name="@Label3D@1991" type="Label3D" parent="Daffodil/Parking" unique_id=502511284]
+[node name="@Label3D@1991" type="Node3D" parent="Daffodil/Parking" unique_id=502511284]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 69.08, 6.9, 255)
-pixel_size = 0.02
-modulate = Color(1, 0.75, 0.2, 1)
-text = "SHUTTLE"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shuttle"
+width = 3.76
+words = Rect2(0, 0, 3.76, 1.44)
 
-[node name="@Label3D@1992" type="Label3D" parent="Daffodil/Parking" unique_id=940408550]
+[node name="@Label3D@1992" type="Node3D" parent="Daffodil/Parking" unique_id=940408550]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 58, 2.6, 251.94)
-pixel_size = 0.02
-modulate = Color(0.15, 0.4, 0.2, 1)
-text = "FESTIVAL SHUTTLE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "festival_shuttle"
+width = 11.82
+words = Rect2(0, 0, 11.82, 2.16)
 
 [node name="Edge117" type="Path3D" parent="Daffodil/Parking" unique_id=606224962]
 curve = SubResource("Curve3D_0p5uf")
@@ -26034,20 +26011,23 @@ shape = SubResource("BoxShape3D_rbcnd")
 material_override = SubResource("StandardMaterial3D_l5iel")
 mesh = SubResource("BoxMesh_14vig")
 
-[node name="@Label3D@2244" type="Label3D" parent="Daffodil/ShuttleStop" unique_id=189579350]
+[node name="@Label3D@2244" type="Node3D" parent="Daffodil/ShuttleStop" unique_id=189579350]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -65.75, 10.83, 256)
-pixel_size = 0.02
-text = "SHUTTLE TO"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "shuttle_to"
+width = 9.3
+center = Vector2(2.35, 2.2739)
+depth = -0.02
+words = Rect2(0, 0, 9.3, 2.64)
 
-[node name="@Label3D@2245" type="Label3D" parent="Daffodil/ShuttleStop" unique_id=913876691]
+[node name="@Label3D@2245" type="Node3D" parent="Daffodil/ShuttleStop" unique_id=913876691]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -65.75, 9.53, 256)
-pixel_size = 0.02
-modulate = Color(1, 0.85, 0.2, 1)
-text = "CASTLE CRAIG"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "castle_craig"
+width = 8.1359
+center = Vector2(0, 0.6)
+depth = -0.02
+words = Rect2(0, 0, 14.62, 3.6)
 
 [node name="ShuttleReturn" type="Area3D" parent="Daffodil/ShuttleStop" unique_id=983155787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.4, 0.63, 256)

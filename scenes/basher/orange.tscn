@@ -31,6 +31,7 @@
 [ext_resource type="Shader" path="res://shaders/shop_window.gdshader" id="29_cd8fc"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rgsdev/sedan_paintable.res" id="30_vfv0v"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="31_018sb"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_65svl"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -15379,14 +15380,13 @@ shape = SubResource("CylinderShape3D_nxdax")
 material_override = SubResource("StandardMaterial3D_bgotm")
 mesh = SubResource("CylinderMesh_1x6p6")
 
-[node name="@Label3D@206" type="Label3D" parent="Orange/CenterRoad" unique_id=1604232476]
+[node name="@Label3D@206" type="Node3D" parent="Orange/CenterRoad" unique_id=1604232476]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45.68, 6.4, 4)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.9, 0.5, 1)
-text = "BUS"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bus"
+width = 1.64
+words = Rect2(0, 0, 1.64, 1.44)
+two_sided = false
 
 [node name="SpeedBump" type="StaticBody3D" parent="Orange/CenterRoad" unique_id=2011811239]
 transform = Transform3D(-4.1126015e-08, 0.24320036, 0.96997607, 1.0311452e-08, 0.96997607, -0.24320036, -1, 0, -4.2399e-08, -108, 14.6016035, -12)
@@ -17809,14 +17809,13 @@ shape = SubResource("BoxShape3D_0lay4")
 material_override = SubResource("StandardMaterial3D_nc6or")
 mesh = SubResource("BoxMesh_wbwlu")
 
-[node name="@Label3D@567" type="Label3D" parent="Orange/Civic" unique_id=1036300744]
+[node name="@Label3D@567" type="Node3D" parent="Orange/Civic" unique_id=1036300744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 16.25, -78.15)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.25, 0.2, 0.18, 1)
-text = "TOWN HALL"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "town_hall"
+width = 12.08
+words = Rect2(0, 0, 12.08, 3.6)
+two_sided = false
 
 [node name="PorticoLamp" type="OmniLight3D" parent="Orange/Civic" unique_id=833111872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 13, -81)
@@ -17931,14 +17930,13 @@ shape = SubResource("BoxShape3D_fvm5a")
 material_override = SubResource("StandardMaterial3D_j24w1")
 mesh = SubResource("BoxMesh_fc4sx")
 
-[node name="@Label3D@574" type="Label3D" parent="Orange/Civic" unique_id=1363666900]
+[node name="@Label3D@574" type="Node3D" parent="Orange/Civic" unique_id=1363666900]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 11, -85.88)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.3, 0.24, 0.18, 1)
-text = "PUBLIC LIBRARY"
-font_size = 130
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "public_library"
+width = 14.58
+words = Rect2(0, 0, 14.58, 3.12)
+two_sided = false
 
 [node name="BookDrop" type="StaticBody3D" parent="Orange/Civic" unique_id=1686759062]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -76)
@@ -17972,13 +17970,13 @@ rail_id = "edge38"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@576" type="Label3D" parent="Orange/Civic" unique_id=2085172670]
+[node name="@Label3D@576" type="Node3D" parent="Orange/Civic" unique_id=2085172670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.4, -73.85)
-pixel_size = 0.02
-double_sided = false
-text = "BOOK RETURN"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "book_return"
+width = 4.88
+words = Rect2(0, 0, 4.88, 1.2)
+two_sided = false
 
 [node name="BikeRack" type="Path3D" parent="Orange/Civic" unique_id=333929024]
 curve = SubResource("Curve3D_tmffv")
@@ -18412,13 +18410,14 @@ shape = SubResource("BoxShape3D_t2ufw")
 material_override = SubResource("StandardMaterial3D_rdrtg")
 mesh = SubResource("BoxMesh_oprws")
 
-[node name="@Label3D@623" type="Label3D" parent="Orange/Route1" unique_id=901458270]
+[node name="@Label3D@623" type="Node3D" parent="Orange/Route1" unique_id=901458270]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 47, 8.7, 64.94)
-pixel_size = 0.02
-double_sided = false
-text = "ROUTE 1 NORTH"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "route_1_north"
+width = 11.907
+depth = -0.005
+words = Rect2(0, 0, 12.8, 2.88)
+two_sided = false
 
 [node name="@StaticBody3D@625" type="StaticBody3D" parent="Orange/Route1" unique_id=1638459244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 8.7, 65.1)
@@ -18431,13 +18430,14 @@ shape = SubResource("BoxShape3D_8fr5w")
 material_override = SubResource("StandardMaterial3D_yf5e2")
 mesh = SubResource("BoxMesh_gwymw")
 
-[node name="@Label3D@626" type="Label3D" parent="Orange/Route1" unique_id=546495777]
+[node name="@Label3D@626" type="Node3D" parent="Orange/Route1" unique_id=546495777]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 61, 8.7, 64.94)
-pixel_size = 0.02
-double_sided = false
-text = "TOWN CENTER"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "town_center"
+width = 12
+depth = -0.005
+words = Rect2(0, 0, 12.04, 2.88)
+two_sided = false
 
 [node name="ShopBus" type="StaticBody3D" parent="Orange/Route1" unique_id=1384208985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 3.65, 64)
@@ -18685,23 +18685,21 @@ script = ExtResource("9_n1vy5")
 mesh_res = SubResource("CylinderMesh_ubkoo")
 data = PackedFloat32Array(0.09, 0, 0, 46.018, 0, 0.41999993, 0, 3.9099998, 0, 0, 0.09, 4.73, 0.09, 0, 0, 46.018, 0, 0.41999993, 0, 3.9099998, 0, 0, 0.09, 8.698)
 
-[node name="@Label3D@673" type="Label3D" parent="Orange/Route1" unique_id=1456134084]
+[node name="@Label3D@673" type="Node3D" parent="Orange/Route1" unique_id=1456134084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 3.2, -125.2)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.55, 0.15, 1)
-text = "ROAD CLOSED"
-font_size = 130
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "road_closed"
+width = 12.26
+words = Rect2(0, 0, 12.26, 3.12)
+two_sided = false
 
-[node name="@Label3D@690" type="Label3D" parent="Orange/Route1" unique_id=668665410]
+[node name="@Label3D@690" type="Node3D" parent="Orange/Route1" unique_id=668665410]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 54, 3.2, 125.2)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.55, 0.15, 1)
-text = "ROAD CLOSED"
-font_size = 130
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "road_closed"
+width = 12.26
+words = Rect2(0, 0, 12.26, 3.12)
+two_sided = false
 
 [node name="Bench" type="StaticBody3D" parent="Orange/Route1" unique_id=528572952]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 34, 0, -36)
@@ -19036,21 +19034,21 @@ light_color = Color(0.85, 0.93, 1, 1)
 light_energy = 1.3
 omni_range = 22.0
 
-[node name="@Label3D@731" type="Label3D" parent="Orange/Station" unique_id=38565914]
+[node name="@Label3D@731" type="Node3D" parent="Orange/Station" unique_id=38565914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116, 6.6, -105.92)
-pixel_size = 0.02
-double_sided = false
-text = "ORANGE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "orange"
+width = 5.04
+words = Rect2(0, 0, 5.04, 2.16)
+two_sided = false
 
-[node name="@Label3D@732" type="Label3D" parent="Orange/Station" unique_id=1569749551]
+[node name="@Label3D@732" type="Node3D" parent="Orange/Station" unique_id=1569749551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152, 6.6, -105.92)
-pixel_size = 0.02
-double_sided = false
-text = "ORANGE"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "orange"
+width = 5.04
+words = Rect2(0, 0, 5.04, 2.16)
+two_sided = false
 
 [node name="StationClock" type="MeshInstance3D" parent="Orange/Station" unique_id=317785630]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 134, 6.6, -106)
@@ -19181,21 +19179,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.91, 5.4, -89.5)
 material_override = SubResource("StandardMaterial3D_q0it8")
 mesh = SubResource("BoxMesh_urfki")
 
-[node name="@Label3D@752" type="Label3D" parent="Orange/Station" unique_id=559356588]
+[node name="@Label3D@752" type="Node3D" parent="Orange/Station" unique_id=559356588]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 71.84, 6.8, -89.5)
-pixel_size = 0.02
-double_sided = false
-text = "TICKETS"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tickets"
+width = 4.1
+words = Rect2(0, 0, 4.1, 1.68)
+two_sided = false
 
-[node name="@Label3D@753" type="Label3D" parent="Orange/Station" unique_id=528545802]
+[node name="@Label3D@753" type="Node3D" parent="Orange/Station" unique_id=528545802]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, 6.9, -85.38)
-pixel_size = 0.02
-double_sided = false
-text = "ROUTES"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "routes"
+width = 3.28
+words = Rect2(0, 0, 3.28, 1.44)
+two_sided = false
 
 [node name="TicketRamp" type="StaticBody3D" parent="Orange/Station" unique_id=1114794879]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 72, 0, -97)
@@ -19292,14 +19290,13 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 89, 
 material_override = SubResource("StandardMaterial3D_1fyoi")
 mesh = SubResource("CylinderMesh_uw16p")
 
-[node name="@Label3D@758" type="Label3D" parent="Orange/Station" unique_id=355888796]
+[node name="@Label3D@758" type="Node3D" parent="Orange/Station" unique_id=355888796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 7.8, -45.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.92, 0.7, 1)
-text = "ORANGE"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "orange"
+width = 6.72
+words = Rect2(0, 0, 6.72, 2.88)
+two_sided = false
 
 [node name="StationCanopy" type="StaticBody3D" parent="Orange/Station" unique_id=595566424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 4.8, -44)
@@ -20175,14 +20172,13 @@ shape = SubResource("BoxShape3D_eexui")
 material_override = SubResource("StandardMaterial3D_cvaii")
 mesh = SubResource("BoxMesh_c51wg")
 
-[node name="@Label3D@839" type="Label3D" parent="Orange/GasStation" unique_id=941880644]
+[node name="@Label3D@839" type="Node3D" parent="Orange/GasStation" unique_id=941880644]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 72.5, 12.8, 22)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.8, 0.12, 0.12, 1)
-text = "GAS"
-font_size = 150
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "gas"
+width = 3.96
+words = Rect2(0, 0, 3.96, 3.6)
+two_sided = false
 
 [node name="@Label3D@840" type="Label3D" parent="Orange/GasStation" unique_id=1625497637]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 72.5, 10.6, 22)
@@ -20266,13 +20262,13 @@ light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 0.9
 omni_range = 6.0
 
-[node name="@Label3D@859" type="Label3D" parent="Orange/GasStation" unique_id=1645829517]
+[node name="@Label3D@859" type="Node3D" parent="Orange/GasStation" unique_id=1645829517]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 151.85, 10.8, -9)
-pixel_size = 0.02
-double_sided = false
-text = "SERVICE"
-font_size = 160
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "service"
+width = 9.32
+words = Rect2(0, 0, 9.32, 3.84)
+two_sided = false
 
 [node name="@Label3D@860" type="Label3D" parent="Orange/GasStation" unique_id=1083960041]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 151.85, 8.9, -19)
@@ -20522,14 +20518,15 @@ shape = SubResource("BoxShape3D_gp61v")
 material_override = SubResource("StandardMaterial3D_nc6or")
 mesh = SubResource("BoxMesh_3xc0j")
 
-[node name="@Label3D@883" type="Label3D" parent="Orange/GasStation" unique_id=1434782685]
+[node name="@Label3D@883" type="Node3D" parent="Orange/GasStation" unique_id=1434782685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 1.6, -33.95)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.2, 0.5, 0.9, 1)
-text = "ICE"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "ice"
+width = 4
+center = Vector2(0, -0.3)
+depth = -0.02
+words = Rect2(0, 0, 1.78, 1.92)
+two_sided = false
 
 [node name="RecoverGas" type="Marker3D" parent="Orange/GasStation" unique_id=159361009 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 143, 0.63, -18)
@@ -20609,23 +20606,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104, 3, 80)
 material_override = SubResource("StandardMaterial3D_74kko")
 mesh = SubResource("CylinderMesh_mmhf4")
 
-[node name="@Label3D@899" type="Label3D" parent="Orange/Diner" unique_id=1402818729]
+[node name="@Label3D@899" type="Node3D" parent="Orange/Diner" unique_id=1402818729]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 95.5, 7.4, 43.5)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.45, 0.72, 1)
-text = "DINER"
-font_size = 230
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "diner"
+width = 9.66
+words = Rect2(0, 0, 9.66, 5.52)
+two_sided = false
 
-[node name="@Label3D@900" type="Label3D" parent="Orange/Diner" unique_id=927643016]
+[node name="@Label3D@900" type="Node3D" parent="Orange/Diner" unique_id=927643016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.5, 7.4, 80.5)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.45, 0.72, 1)
-text = "DINER"
-font_size = 230
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "diner"
+width = 9.66
+words = Rect2(0, 0, 9.66, 5.52)
+two_sided = false
 
 [node name="DinerFloor" type="StaticBody3D" parent="Orange/Diner" unique_id=331063766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0.02, 62)
@@ -21026,23 +21021,23 @@ shape = SubResource("BoxShape3D_s57bn")
 material_override = SubResource("StandardMaterial3D_l7n2i")
 mesh = SubResource("BoxMesh_ar7nx")
 
-[node name="@Label3D@930" type="Label3D" parent="Orange/Diner" unique_id=1620290431]
+[node name="@Label3D@930" type="Node3D" parent="Orange/Diner" unique_id=1620290431]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 79.45, 12, 96)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.45, 1, 0.8, 1)
-text = "EAT"
-font_size = 300
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "eat"
+width = 10
+depth = -0.02
+words = Rect2(0, 0, 7.82, 7.2)
+two_sided = false
 
-[node name="@Label3D@931" type="Label3D" parent="Orange/Diner" unique_id=332412929]
+[node name="@Label3D@931" type="Node3D" parent="Orange/Diner" unique_id=332412929]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80.55, 12, 96)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.45, 0.72, 1)
-text = "EAT"
-font_size = 300
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "eat"
+width = 10
+depth = -0.02
+words = Rect2(0, 0, 7.82, 7.2)
+two_sided = false
 
 [node name="PylonArm" type="Path3D" parent="Orange/Diner" unique_id=54844249]
 curve = SubResource("Curve3D_1ftu0")
@@ -21092,13 +21087,13 @@ script = ExtResource("9_n1vy5")
 mesh_res = SubResource("CylinderMesh_5tslw")
 data = PackedFloat32Array(0.09, 0, 0, 85, 0, 1.4, 0, 0.7, 0, 0, 0.09, 39.2, 0.09, 0, 0, 92, 0, 1.3999999, 0, 0.6999999, 0, 0, 0.09, 39.200005, 0.09, 0, 0, 99, 0, 1.4, 0, 0.7, 0, 0, 0.09, 39.2)
 
-[node name="@Label3D@935" type="Label3D" parent="Orange/Diner" unique_id=1634691232]
+[node name="@Label3D@935" type="Node3D" parent="Orange/Diner" unique_id=1634691232]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 84.6, 2.4, 37)
-pixel_size = 0.02
-double_sided = false
-text = "CARTS"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carts"
+width = 2.7
+words = Rect2(0, 0, 2.7, 1.44)
+two_sided = false
 
 [node name="Cart" type="StaticBody3D" parent="Orange/Diner" unique_id=1084080910]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 91, 1.45, 37)
@@ -21131,14 +21126,13 @@ mesh = SubResource("CylinderMesh_up61b")
 
 [node name="Alleys" type="Node3D" parent="Orange" unique_id=1237284378]
 
-[node name="@Label3D@945" type="Label3D" parent="Orange/Alleys" unique_id=1960825219]
+[node name="@Label3D@945" type="Node3D" parent="Orange/Alleys" unique_id=1960825219]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 128, 5.6, 37.68)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.66499996, 0.385, 0.45499998, 1)
-text = "BAKERY"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "bakery"
+width = 5.96
+words = Rect2(0, 0, 5.96, 2.64)
+two_sided = false
 
 [node name="Awning" type="StaticBody3D" parent="Orange/Alleys" unique_id=96791257]
 transform = Transform3D(-1, 0, 0, 0, 0.9701425, 0.24253564, 0, 0.24253564, -0.9701425, 128, 4.1, 36)
@@ -21176,14 +21170,13 @@ rail_id = "edge91"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@949" type="Label3D" parent="Orange/Alleys" unique_id=2129861934]
+[node name="@Label3D@949" type="Node3D" parent="Orange/Alleys" unique_id=2129861934]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 152, 5.6, 37.68)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.66499996, 0.45499998, 0.14, 1)
-text = "HARDWARE"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hardware"
+width = 8.36
+words = Rect2(0, 0, 8.36, 2.64)
+two_sided = false
 
 [node name="@StaticBody3D@951" type="StaticBody3D" parent="Orange/Alleys" unique_id=182315118]
 transform = Transform3D(-1, 0, 0, 0, 0.9701425, 0.24253564, 0, 0.24253564, -0.9701425, 152, 4.1, 36)
@@ -21203,14 +21196,13 @@ rail_id = "edge92"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@952" type="Label3D" parent="Orange/Alleys" unique_id=1670437937]
+[node name="@Label3D@952" type="Node3D" parent="Orange/Alleys" unique_id=1670437937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 149, 5.6, 98.32)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.595, 0.175, 0.14, 1)
-text = "PIZZA"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pizza"
+width = 4.28
+words = Rect2(0, 0, 4.28, 2.64)
+two_sided = false
 
 [node name="@StaticBody3D@954" type="StaticBody3D" parent="Orange/Alleys" unique_id=1663399246]
 transform = Transform3D(1, 0, 0, 0, 0.9701425, 0.24253564, 0, -0.24253564, 0.9701425, 149, 4.1, 100)
@@ -21230,14 +21222,13 @@ rail_id = "edge93"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@955" type="Label3D" parent="Orange/Alleys" unique_id=578895799]
+[node name="@Label3D@955" type="Node3D" parent="Orange/Alleys" unique_id=578895799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131, 5.6, 98.32)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.14, 0.315, 0.595, 1)
-text = "BARBER"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "barber"
+width = 5.96
+words = Rect2(0, 0, 5.96, 2.64)
+two_sided = false
 
 [node name="@StaticBody3D@957" type="StaticBody3D" parent="Orange/Alleys" unique_id=1887920514]
 transform = Transform3D(1, 0, 0, 0, 0.9701425, 0.24253564, 0, -0.24253564, 0.9701425, 131, 4.1, 100)
@@ -21275,14 +21266,13 @@ rail_id = "edge95"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@960" type="Label3D" parent="Orange/Alleys" unique_id=817712656]
+[node name="@Label3D@960" type="Node3D" parent="Orange/Alleys" unique_id=817712656]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 190, 5.6, 37.68)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.63, 0.35, 0.56, 1)
-text = "FLORIST"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "florist"
+width = 6.28
+words = Rect2(0, 0, 6.28, 2.64)
+two_sided = false
 
 [node name="@StaticBody3D@962" type="StaticBody3D" parent="Orange/Alleys" unique_id=1395087322]
 transform = Transform3D(-1, 0, 0, 0, 0.9701425, 0.24253564, 0, 0.24253564, -0.9701425, 190, 4.1, 36)
@@ -21926,14 +21916,13 @@ bus = &"Ambience"
 
 [node name="WestRow" type="Node3D" parent="Orange" unique_id=863127354]
 
-[node name="@Label3D@1010" type="Label3D" parent="Orange/WestRow" unique_id=1542009881]
+[node name="@Label3D@1010" type="Node3D" parent="Orange/WestRow" unique_id=1542009881]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32.32, 5.6, 51.4)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.66499996, 0.42000002, 0.14, 1)
-text = "HARDWARE"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "hardware"
+width = 8.36
+words = Rect2(0, 0, 8.36, 2.64)
+two_sided = false
 
 [node name="Awning" type="StaticBody3D" parent="Orange/WestRow" unique_id=1826244795]
 transform = Transform3D(0, -0.24253564, 0.9701425, 0, 0.9701425, 0.24253564, -1, 0, 0, 34, 4.1, 51.4)
@@ -21953,14 +21942,13 @@ rail_id = "edge127"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@1012" type="Label3D" parent="Orange/WestRow" unique_id=1481100168]
+[node name="@Label3D@1012" type="Node3D" parent="Orange/WestRow" unique_id=1481100168]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32.32, 5.6, 62.2)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.595, 0.175, 0.14, 1)
-text = "PIZZA"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "pizza"
+width = 4.28
+words = Rect2(0, 0, 4.28, 2.64)
+two_sided = false
 
 [node name="@StaticBody3D@1014" type="StaticBody3D" parent="Orange/WestRow" unique_id=1584546313]
 transform = Transform3D(0, -0.24253564, 0.9701425, 0, 0.9701425, 0.24253564, -1, 0, 0, 34, 4.1, 62.2)
@@ -21998,14 +21986,13 @@ rail_id = "edge129"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@1017" type="Label3D" parent="Orange/WestRow" unique_id=1678668553]
+[node name="@Label3D@1017" type="Node3D" parent="Orange/WestRow" unique_id=1678668553]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32.32, 5.6, 83.8)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.315, 0.56, 0.48999998, 1)
-text = "CLEANERS"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "cleaners"
+width = 7.98
+words = Rect2(0, 0, 7.98, 2.64)
+two_sided = false
 
 [node name="@StaticBody3D@1019" type="StaticBody3D" parent="Orange/WestRow" unique_id=1596211432]
 transform = Transform3D(0, -0.24253564, 0.9701425, 0, 0.9701425, 0.24253564, -1, 0, 0, 34, 4.1, 83.8)
@@ -22025,14 +22012,13 @@ rail_id = "edge130"
 display = "AWNING EDGE"
 kind = "edge"
 
-[node name="@Label3D@1020" type="Label3D" parent="Orange/WestRow" unique_id=623477613]
+[node name="@Label3D@1020" type="Node3D" parent="Orange/WestRow" unique_id=623477613]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32.32, 5.6, 94.6)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.63, 0.35, 0.56, 1)
-text = "BOOKS"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "books"
+width = 5.04
+words = Rect2(0, 0, 5.04, 2.64)
+two_sided = false
 
 [node name="@StaticBody3D@1022" type="StaticBody3D" parent="Orange/WestRow" unique_id=253813716]
 transform = Transform3D(0, -0.24253564, 0.9701425, 0, 0.9701425, 0.24253564, -1, 0, 0, 34, 4.1, 94.6)
@@ -22402,14 +22388,13 @@ script = ExtResource("9_n1vy5")
 mesh_res = SubResource("CylinderMesh_wqa83")
 data = PackedFloat32Array(0.09, 0, 0, -19.018, 0, 0.41999993, 0, 3.9099998, 0, 0, 0.09, 81.27, 0.09, 0, 0, -19.018, 0, 0.41999993, 0, 3.9099998, 0, 0, 0.09, 77.302)
 
-[node name="@Label3D@1065" type="Label3D" parent="Orange/WestRow" unique_id=2119992895]
+[node name="@Label3D@1065" type="Node3D" parent="Orange/WestRow" unique_id=2119992895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 3.2, 100.2)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(1, 0.85, 0.3, 1)
-text = "PARKING"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "parking"
+width = 6.62
+words = Rect2(0, 0, 6.62, 2.64)
+two_sided = false
 
 [node name="PSignPole" type="StaticBody3D" parent="Orange/WestRow" unique_id=887395481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 8, 99)
@@ -22432,13 +22417,14 @@ shape = SubResource("BoxShape3D_4l06d")
 material_override = SubResource("StandardMaterial3D_sb12v")
 mesh = SubResource("BoxMesh_ps3ws")
 
-[node name="@Label3D@1068" type="Label3D" parent="Orange/WestRow" unique_id=1055942230]
+[node name="@Label3D@1068" type="Node3D" parent="Orange/WestRow" unique_id=1055942230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 14.6, 99.25)
-pixel_size = 0.02
-double_sided = false
-text = "P"
-font_size = 260
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "p"
+width = 3.2
+depth = 0.03
+words = Rect2(0, 0, 2.38, 6.24)
+two_sided = false
 
 [node name="LampPost" type="StaticBody3D" parent="Orange/WestRow" unique_id=557727239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.5, 13, 49.5)

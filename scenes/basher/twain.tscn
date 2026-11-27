@@ -23,6 +23,7 @@
 [ext_resource type="Shader" path="res://shaders/painting.gdshader" id="21_ripn4"]
 [ext_resource type="Texture2D" path="res://assets/nature/kaykit/forest_texture.png" id="22_rw02v"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="23_bqidl"]
+[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_c7dlo"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -17642,14 +17643,13 @@ shape = SubResource("BoxShape3D_5nu4x")
 material_override = SubResource("ShaderMaterial_sefr1")
 mesh = SubResource("BoxMesh_boc0b")
 
-[node name="@Label3D@205" type="Label3D" parent="TwainHouse/Terrain" unique_id=2019270656]
+[node name="@Label3D@205" type="Node3D" parent="TwainHouse/Terrain" unique_id=2019270656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 13, -127.7)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.9, 0.7, 1)
-text = "MUSEUM CENTER"
-font_size = 220
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "museum_center"
+width = 25.7
+words = Rect2(0, 0, 25.7, 5.28)
+two_sided = false
 
 [node name="Lawn" type="Node3D" parent="TwainHouse" unique_id=377030016]
 
@@ -19355,23 +19355,21 @@ shape = SubResource("BoxShape3D_xods3")
 material_override = SubResource("ShaderMaterial_sefr1")
 mesh = SubResource("BoxMesh_xlqk3")
 
-[node name="@Label3D@378" type="Label3D" parent="TwainHouse/Statue" unique_id=1142489126]
+[node name="@Label3D@378" type="Node3D" parent="TwainHouse/Statue" unique_id=1142489126]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -104, 4.6, 29.94)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.86, 0.7, 0.4, 1)
-text = "SAM L. CLEMENS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sam_l_clemens"
+width = 10.24
+words = Rect2(0, 0, 10.24, 2.16)
+two_sided = false
 
-[node name="@Label3D@379" type="Label3D" parent="TwainHouse/Statue" unique_id=909817725]
+[node name="@Label3D@379" type="Node3D" parent="TwainHouse/Statue" unique_id=909817725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 4.6, 42.06)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.86, 0.7, 0.4, 1)
-text = "SAM L. CLEMENS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sam_l_clemens"
+width = 10.24
+words = Rect2(0, 0, 10.24, 2.16)
+two_sided = false
 
 [node name="RecessLight" type="MeshInstance3D" parent="TwainHouse/Statue" unique_id=1201763564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 3.4, 36)
@@ -20037,14 +20035,13 @@ shape = SubResource("CylinderShape3D_po8gd")
 material_override = SubResource("StandardMaterial3D_lpb1j")
 mesh = SubResource("CylinderMesh_yuknb")
 
-[node name="@Label3D@497" type="Label3D" parent="TwainHouse/Porch" unique_id=561996404]
+[node name="@Label3D@497" type="Node3D" parent="TwainHouse/Porch" unique_id=561996404]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -63.85, 8.4, 0)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.82, 0.4, 1)
-text = "SAM L. CLEMENS"
-font_size = 120
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sam_l_clemens"
+width = 13.64
+words = Rect2(0, 0, 13.64, 2.88)
+two_sided = false
 
 [node name="VerandaRail" type="StaticBody3D" parent="TwainHouse/Porch" unique_id=1898555499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 14, -53.6)
@@ -22294,14 +22291,13 @@ shape = SubResource("BoxShape3D_tj55g")
 material_override = SubResource("StandardMaterial3D_t4125")
 mesh = SubResource("BoxMesh_cj6fx")
 
-[node name="@Label3D@733" type="Label3D" parent="TwainHouse/Galleries" unique_id=754755348]
+[node name="@Label3D@733" type="Node3D" parent="TwainHouse/Galleries" unique_id=754755348]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.2, 20.3, -36)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.85, 0.5, 1)
-text = "THE ADVENTURES"
-font_size = 46
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_adventures"
+width = 5.66
+words = Rect2(0, 0, 5.66, 1.12)
+two_sided = false
 
 [node name="ExhibitLamp" type="MeshInstance3D" parent="TwainHouse/Galleries" unique_id=1307033942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.3, 18.85, -36)
@@ -22427,23 +22423,21 @@ material_override = SubResource("StandardMaterial3D_i2ms0")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gjgff")
 
-[node name="@Label3D@741" type="Label3D" parent="TwainHouse/Galleries" unique_id=1056031330]
+[node name="@Label3D@741" type="Node3D" parent="TwainHouse/Galleries" unique_id=1056031330]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 25.3, -38.68)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.86, 0.55, 1)
-text = "THE RIVER: CAIRO TO NEW ORLEANS"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "the_river_cairo_to_new_orleans"
+width = 14.9
+words = Rect2(0, 0, 14.9, 1.44)
+two_sided = false
 
-[node name="@Label3D@742" type="Label3D" parent="TwainHouse/Galleries" unique_id=652952292]
+[node name="@Label3D@742" type="Node3D" parent="TwainHouse/Galleries" unique_id=652952292]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30, 23.5, -14.62)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.86, 0.55, 1)
-text = "SAMUEL L. CLEMENS - MANUSCRIPTS"
-font_size = 64
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "samuel_l_clemens_manuscripts"
+width = 16.16
+words = Rect2(0, 0, 16.16, 1.54)
+two_sided = false
 
 [node name="BustPedestal" type="StaticBody3D" parent="TwainHouse/Galleries" unique_id=1404393492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 15.3, -16.2)
@@ -22606,14 +22600,13 @@ script = ExtResource("8_jdk1f")
 mesh_res = SubResource("CylinderMesh_8oe0o")
 data = PackedFloat32Array(0.056301612, 9.5, 0.07640934, -34.25, -0.12880893, 0, 0.09491185, 16.95, 0.07640934, -7.0000005, 0.10369837, 25.1)
 
-[node name="@Label3D@752" type="Label3D" parent="TwainHouse/BilliardRoom" unique_id=1123416934]
+[node name="@Label3D@752" type="Node3D" parent="TwainHouse/BilliardRoom" unique_id=1123416934]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, 23.5, 38.7)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.85, 0.5, 1)
-text = "BILLIARDS"
-font_size = 80
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "billiards"
+width = 5.7
+words = Rect2(0, 0, 5.7, 1.92)
+two_sided = false
 
 [node name="WritingDesk" type="StaticBody3D" parent="TwainHouse/BilliardRoom" unique_id=1546226927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.1, 33.5)
@@ -22637,14 +22630,13 @@ shape = SubResource("BoxShape3D_fncid")
 material_override = SubResource("StandardMaterial3D_t4125")
 mesh = SubResource("BoxMesh_xdqtt")
 
-[node name="@Label3D@755" type="Label3D" parent="TwainHouse/BilliardRoom" unique_id=464526401]
+[node name="@Label3D@755" type="Node3D" parent="TwainHouse/BilliardRoom" unique_id=464526401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 17.2, 21.55)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.15, 0.12, 0.1, 1)
-text = "SAM L. CLEMENS"
-font_size = 36
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "sam_l_clemens"
+width = 4.08
+words = Rect2(0, 0, 4.08, 0.88)
+two_sided = false
 
 [node name="BilliardLamp" type="OmniLight3D" parent="TwainHouse/BilliardRoom" unique_id=1809869980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 21, 25)
@@ -23968,14 +23960,13 @@ shape = SubResource("CylinderShape3D_f1d2e")
 material_override = SubResource("ShaderMaterial_ntc7p")
 mesh = SubResource("CylinderMesh_cinsd")
 
-[node name="@Label3D@882" type="Label3D" parent="TwainHouse/Turret" unique_id=1297547266]
+[node name="@Label3D@882" type="Node3D" parent="TwainHouse/Turret" unique_id=1297547266]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.6, 2.2, 54)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.85, 0.5, 1)
-text = "TO THE ROOF"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "to_the_roof"
+width = 5.38
+words = Rect2(0, 0, 5.38, 1.44)
+two_sided = false
 
 [node name="Conservatory" type="Node3D" parent="TwainHouse" unique_id=680428470]
 
@@ -25318,14 +25309,13 @@ light_color = Color(1, 0.76, 0.46, 1)
 light_energy = 1.8
 omni_range = 28.0
 
-[node name="@Label3D@1027" type="Label3D" parent="TwainHouse/CarriageHouse" unique_id=31996412]
+[node name="@Label3D@1027" type="Node3D" parent="TwainHouse/CarriageHouse" unique_id=31996412]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 71.4, 15.5, -73)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.88, 0.6, 1)
-text = "CARRIAGE HOUSE"
-font_size = 110
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "carriage_house"
+width = 12.94
+words = Rect2(0, 0, 12.94, 2.64)
+two_sided = false
 
 [node name="StallWall" type="StaticBody3D" parent="TwainHouse/CarriageHouse" unique_id=2105240857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.5, 1.3, -62)
@@ -25824,14 +25814,13 @@ script = ExtResource("8_jdk1f")
 mesh_res = SubResource("CylinderMesh_3yw27")
 data = PackedFloat32Array(0.09, 0, 0, 104, 0, 1.8, 0, 0.9, 0, 0, 0.09, -32, 0.09, 0, 0, 114, 0, 1.8, 0, 0.9, 0, 0, 0.09, -32)
 
-[node name="@Label3D@1067" type="Label3D" parent="TwainHouse/CarriageHouse" unique_id=794503237]
+[node name="@Label3D@1067" type="Node3D" parent="TwainHouse/CarriageHouse" unique_id=794503237]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 118.9, 8, -36)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.88, 0.6, 1)
-text = "TACK ROOM"
-font_size = 60
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "tack_room"
+width = 4.7
+words = Rect2(0, 0, 4.7, 1.44)
+two_sided = false
 
 [node name="ShedLight" type="OmniLight3D" parent="TwainHouse/CarriageHouse" unique_id=383315659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 9, -36)
@@ -26416,23 +26405,21 @@ script = ExtResource("8_jdk1f")
 mesh_res = SubResource("CylinderMesh_hrilu")
 data = PackedFloat32Array(0.09, 0, 0, 2, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 8.4, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 14.8, 0, 0.8000008, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 21.2, 0, 0.7999989, 0, 8.799999, 0, 0, 0.09, -104, 0.09, 0, 0, 27.6, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 34, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104)
 
-[node name="@Label3D@1108" type="Label3D" parent="TwainHouse/Parking" unique_id=1246383416]
+[node name="@Label3D@1108" type="Node3D" parent="TwainHouse/Parking" unique_id=1246383416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 7.5, -103.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.92, 0.75, 1)
-text = "NOOK FARM TOURS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "nook_farm_tours"
+width = 11.56
+words = Rect2(0, 0, 11.56, 2.16)
+two_sided = false
 
-[node name="@Label3D@1109" type="Label3D" parent="TwainHouse/Parking" unique_id=544533668]
+[node name="@Label3D@1109" type="Node3D" parent="TwainHouse/Parking" unique_id=544533668]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 7.5, -110.58)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.92, 0.75, 1)
-text = "NOOK FARM TOURS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "nook_farm_tours"
+width = 11.56
+words = Rect2(0, 0, 11.56, 2.16)
+two_sided = false
 
 [node name="BusB" type="StaticBody3D" parent="TwainHouse/Parking" unique_id=1401643898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 4.8, -107)
@@ -26481,23 +26468,21 @@ script = ExtResource("8_jdk1f")
 mesh_res = SubResource("CylinderMesh_c450n")
 data = PackedFloat32Array(0.09, 0, 0, 52, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 58.4, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 64.8, 0, 0.8000008, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 71.2, 0, 0.7999989, 0, 8.799999, 0, 0, 0.09, -104, 0.09, 0, 0, 77.6, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104, 0.09, 0, 0, 84, 0, 0.79999983, 0, 8.8, 0, 0, 0.09, -104)
 
-[node name="@Label3D@1111" type="Label3D" parent="TwainHouse/Parking" unique_id=1504398128]
+[node name="@Label3D@1111" type="Node3D" parent="TwainHouse/Parking" unique_id=1504398128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 7.5, -103.42)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.92, 0.75, 1)
-text = "NOOK FARM TOURS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "nook_farm_tours"
+width = 11.56
+words = Rect2(0, 0, 11.56, 2.16)
+two_sided = false
 
-[node name="@Label3D@1112" type="Label3D" parent="TwainHouse/Parking" unique_id=1719823438]
+[node name="@Label3D@1112" type="Node3D" parent="TwainHouse/Parking" unique_id=1719823438]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 68, 7.5, -110.58)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.92, 0.75, 1)
-text = "NOOK FARM TOURS"
-font_size = 90
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "nook_farm_tours"
+width = 11.56
+words = Rect2(0, 0, 11.56, 2.16)
+two_sided = false
 
 [node name="Dumpster" type="StaticBody3D" parent="TwainHouse/Parking" unique_id=854107600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -107)
@@ -26542,14 +26527,13 @@ rail_id = "edge119"
 display = "LIP"
 kind = "edge"
 
-[node name="@Label3D@1115" type="Label3D" parent="TwainHouse/Parking" unique_id=1697428140]
+[node name="@Label3D@1115" type="Node3D" parent="TwainHouse/Parking" unique_id=1697428140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.2, -103.9)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.9, 0.9, 0.85, 1)
-text = "RECYCLING"
-font_size = 50
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "recycling"
+width = 3.84
+words = Rect2(0, 0, 3.84, 1.2)
+two_sided = false
 
 [node name="SpeedBump" type="StaticBody3D" parent="TwainHouse/Parking" unique_id=1451818789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -93)
@@ -26620,14 +26604,13 @@ shape = SubResource("CylinderShape3D_ojf1y")
 material_override = SubResource("StandardMaterial3D_d306e")
 mesh = SubResource("CylinderMesh_req8a")
 
-[node name="@Label3D@1126" type="Label3D" parent="TwainHouse/Parking" unique_id=446215733]
+[node name="@Label3D@1126" type="Node3D" parent="TwainHouse/Parking" unique_id=446215733]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42, 3, -92)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.9, 0.7, 1)
-text = "MUSEUM PARKING"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "museum_parking"
+width = 8.56
+words = Rect2(0, 0, 8.56, 1.68)
+two_sided = false
 
 [node name="RecoverParking" type="Marker3D" parent="TwainHouse/Parking" unique_id=277188396 groups=["stunt_recovery"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 40, 0.6, -94)
@@ -27295,14 +27278,13 @@ shape = SubResource("CylinderShape3D_fxe8j")
 material_override = SubResource("ShaderMaterial_sefr1")
 mesh = SubResource("CylinderMesh_iufjb")
 
-[node name="@Label3D@1200" type="Label3D" parent="TwainHouse/Maze" unique_id=460055032]
+[node name="@Label3D@1200" type="Node3D" parent="TwainHouse/Maze" unique_id=460055032]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30, 3.4, 73.1)
-pixel_size = 0.02
-double_sided = false
-modulate = Color(0.98, 0.88, 0.6, 1)
-text = "MAZE"
-font_size = 70
-outline_size = 18
+script = ExtResource("sign_art")
+sign_id = "maze"
+width = 2.56
+words = Rect2(0, 0, 2.56, 1.68)
+two_sided = false
 
 [node name="Greenhouse" type="Node3D" parent="TwainHouse" unique_id=1044311163]
 
