@@ -6,5 +6,64 @@
   "remove": [
    "CasinoFloor/@Label3D@226"
   ]
+ },
+ "BingoHall/@Label3D@343": {
+  "board": "BingoHall/NumberBoard",
+  "fill": "height",
+  "over": 0.0
+ },
+ "Approach/@Label3D@9": {
+  "face": [
+   0.8776,
+   -0.4794
+  ],
+  "board": "Approach/ResortSign/Mesh",
+  "fill": "height",
+  "over": 0.1
+ },
+ "Resort/@Label3D@34": {
+  "at": [
+   -19.0,
+   22.95,
+   30.8
+  ],
+  "width": 24.0
+ },
+ "CasinoFloor/@Label3D@222": {
+  "at": [
+   -64.5,
+   7.0,
+   29.4
+  ]
+ },
+ "CasinoFloor/@Label3D@223": {
+  "width": 8.6
+ },
+ "CasinoFloor/@Label3D@224": {
+  "at": [
+   61.4,
+   7.0,
+   -14.0
+  ]
+ },
+ "CasinoFloor/@Label3D@225": {
+  "at": [
+   8.5,
+   7.5,
+   -109.4
+  ],
+  "width": 8.5
+ },
+ "Atrium/@Label3D@924": {
+  "at": [
+   27.02,
+   11.9,
+   -272.62
+  ],
+  "face": [
+   -0.981,
+   0.194
+  ],
+  "width": 3.4
  }
 }

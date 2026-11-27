@@ -1,0 +1,27 @@
+{
+ "RiverRoad/@Label3D@157": {
+  "roadside": {
+   "width": 5.0
+  }
+ },
+ "Woods/@Label3D@174": {
+  "roadside": {
+   "width": 3.0
+  }
+ },
+ "Cliff/@Label3D@773": {
+  "roadside": {
+   "width": 4.0
+  }
+ },
+ "Cliff/@Label3D@774": {
+  "roadside": {
+   "width": 2.2
+  }
+ },
+ "Cliff/@Label3D@775": {
+  "roadside": {
+   "width": 2.2
+  }
+ }
+}

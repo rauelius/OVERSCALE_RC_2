@@ -157,7 +157,13 @@ func _run() -> void:
 			var lab := l as Label3D
 			if lab.visible and lab.is_visible_in_tree() and SignArt.id_for(lab.text) != "" and absf(lab.global_basis.z.normalized().y) < 0.8:
 				left.append(lab.text)
-		check(signs.size() >= int(want[sc]) and drawn == signs.size(), "%s: %d signs (%d swapped in), all drawn %s" % [sc, signs.size(), want[sc], bad])
+		# (Nov 27: signs Rauel had taken out - SignOverrides "remove" - don't count.)
+		var removed := 0
+		var ov := SignOverrides.for_level(str(sc).get_file())
+		for k in ov:
+			if k != "@geometry" and ov[k] is Dictionary and ov[k].get("remove", false):
+				removed += 1
+		check(signs.size() >= int(want[sc]) - removed and drawn == signs.size(), "%s: %d signs (%d swapped in, %d taken out), all drawn %s" % [sc, signs.size(), want[sc], removed, bad])
 		if not left.is_empty():
 			print("     standing lettering with a sign's words still there: %s" % [left])
 		if gone.has(sc):

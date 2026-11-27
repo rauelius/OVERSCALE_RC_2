@@ -1,5 +1,37 @@
 {
  "SwampRoad/@Label3D@17": {
   "remove": true
+ },
+ "SwampRoad/@Label3D@19": {
+  "remove": true
+ },
+ "@geometry": {
+  "remove": [
+   "SwampRoad/SignPost"
+  ]
+ },
+ "Mill/@Label3D@199": {
+  "at": [
+   280.53,
+   2.83,
+   71.86
+  ],
+  "face": [
+   -0.993,
+   -0.115
+  ],
+  "width": 2.4
+ },
+ "SuspensionBridge/@Label3D@363": {
+  "at": [
+   60.66,
+   5.75,
+   308.53
+  ],
+  "face": [
+   0.106,
+   -0.994
+  ],
+  "width": 4.0
  }
 }

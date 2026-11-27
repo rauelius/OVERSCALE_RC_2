@@ -1,0 +1,206 @@
+{
+ "Beach/@Label3D@116": {
+  "board": "Beach/SignBoard",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Beach/@Label3D@120": {
+  "board": "Beach/@MeshInstance3D@119",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Beach/@Label3D@124": {
+  "board": "Beach/@MeshInstance3D@123",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Beach/@Label3D@127": {
+  "at": [
+   -185.06,
+   7.89,
+   -36.85
+  ],
+  "face": [
+   0.0,
+   1.0
+  ],
+  "width": 12.12
+ },
+ "MeigsPoint/@Label3D@312": {
+  "at": [
+   403.08,
+   4.0,
+   -52.01
+  ],
+  "face": [
+   1.0,
+   0.0
+  ],
+  "width": 8.97
+ },
+ "MeigsPoint/@Label3D@331": {
+  "at": [
+   405.0,
+   13.92,
+   -10.02
+  ],
+  "face": [
+   1.0,
+   0.0
+  ],
+  "width": 6.15
+ },
+ "Campground/@Label3D@765": {
+  "board": "Campground/CampSign/Mesh",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Route1/@Label3D@770": {
+  "at": [
+   132.21,
+   5.79,
+   -484.3
+  ],
+  "face": [
+   0.0,
+   1.0
+  ],
+  "width": 6.04
+ },
+ "Route1/@Label3D@771": {
+  "at": [
+   147.7,
+   7.19,
+   -484.3
+  ],
+  "face": [
+   0.0,
+   1.0
+  ],
+  "width": 6.4
+ },
+ "Route1/@Label3D@811": {
+  "at": [
+   -150.68,
+   8.55,
+   -475.31
+  ],
+  "face": [
+   0.03,
+   1.0
+  ],
+  "width": 9.62
+ },
+ "Route1/@Label3D@799": {
+  "at": [
+   201.75,
+   8.93,
+   -478.92
+  ],
+  "face": [
+   -0.08,
+   0.997
+  ],
+  "width": 9.17
+ },
+ "Route1/@Label3D@817": {
+  "at": [
+   248.28,
+   7.41,
+   -465.01
+  ],
+  "face": [
+   -0.611,
+   0.792
+  ],
+  "width": 8.37
+ },
+ "Entrance/@Label3D@822": {
+  "at": [
+   -270.5,
+   9.6,
+   -390.57
+  ],
+  "width": 12.15,
+  "face": [
+   0.16,
+   -0.987
+  ]
+ },
+ "Marsh/@Label3D@262": {
+  "at": [
+   228.75,
+   2.29,
+   -72.61
+  ],
+  "face": [
+   -0.024,
+   1.0
+  ],
+  "width": 4.5
+ },
+ "Boardwalk/@Label3D@558": {
+  "at": [
+   494.02,
+   4.91,
+   -132.66
+  ],
+  "face": [
+   -0.213,
+   0.977
+  ],
+  "width": 3.0
+ },
+ "Boardwalk/@Label3D@559": {
+  "at": [
+   439.89,
+   4.49,
+   -197.75
+  ],
+  "face": [
+   0.68,
+   0.733
+  ],
+  "width": 4.0
+ },
+ "Entrance/@Label3D@828": {
+  "at": [
+   -286.62,
+   2.44,
+   -102.17
+  ],
+  "face": [
+   0.409,
+   -0.912
+  ],
+  "width": 4.0
+ },
+ "MeigsPoint/@Label3D@310": {
+  "at": [
+   471.7,
+   5.76,
+   58.44
+  ],
+  "face": [
+   -0.847,
+   -0.532
+  ],
+  "width": 5.0
+ },
+ "Route1/@Label3D@793": {
+  "at": [
+   63.3,
+   3.0,
+   -475.9
+  ],
+  "face": [
+   1.0,
+   0.0
+  ],
+  "width": 4.16
+ }
+}

@@ -5,7 +5,26 @@
  "@geometry": {
   "remove": [
    "Drone7OpenFrame/@Label3D@887",
-   "MaintenanceBeam/@Label3D@296"
+   "MaintenanceBeam/@Label3D@296",
+   "Airfield/FuelTank"
   ]
+ },
+ "Airfield/@Label3D@93": {
+  "at": [
+   34.05,
+   31.5,
+   -140.0
+  ],
+  "face": [
+   1.0,
+   0.0
+  ],
+  "width": 8.4
+ },
+ "Drone1/@Label3D@129": {
+  "remove": true
+ },
+ "Drone1/@Label3D@130": {
+  "remove": true
  }
 }

@@ -1,0 +1,129 @@
+{
+ "Avenue/@Label3D@7": {
+  "remove": true
+ },
+ "Avenue/@Label3D@10": {
+  "remove": true
+ },
+ "Avenue/@Label3D@13": {
+  "remove": true
+ },
+ "Avenue/@Label3D@16": {
+  "remove": true
+ },
+ "Avenue/@Label3D@19": {
+  "remove": true
+ },
+ "Avenue/@Label3D@22": {
+  "remove": true
+ },
+ "Avenue/@Label3D@25": {
+  "remove": true
+ },
+ "Avenue/@Label3D@28": {
+  "remove": true
+ },
+ "Avenue/@Label3D@31": {
+  "remove": true
+ },
+ "Avenue/@Label3D@66": {
+  "remove": true
+ },
+ "Avenue/@Label3D@69": {
+  "remove": true
+ },
+ "Avenue/@Label3D@72": {
+  "remove": true
+ },
+ "Avenue/@Label3D@75": {
+  "remove": true
+ },
+ "Avenue/@Label3D@78": {
+  "remove": true
+ },
+ "Avenue/@Label3D@81": {
+  "remove": true
+ },
+ "Avenue/@Label3D@84": {
+  "remove": true
+ },
+ "Avenue/@Label3D@87": {
+  "remove": true
+ },
+ "Avenue/@Label3D@90": {
+  "remove": true
+ },
+ "CountryClub/@Label3D@455": {
+  "at": [
+   229.6,
+   14.34,
+   -89.99
+  ],
+  "face": [
+   -1.0,
+   0.0
+  ],
+  "width": 7.39
+ },
+ "Marina/@Label3D@587": {
+  "at": [
+   214.04,
+   9.83,
+   176.6
+  ],
+  "face": [
+   0.0,
+   1.0
+  ],
+  "width": 12.53
+ },
+ "Pantheon/@Label3D@762": {
+  "board": "Pantheon/Pediment",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "@geometry": {
+  "scatter_clear": {
+   "Trees/Trees2": [
+    [
+     -143.5,
+     18.3,
+     1.5
+    ],
+    [
+     -131.9,
+     18.0,
+     1.5
+    ]
+   ]
+  },
+  "clear_trees": [
+   [
+    214,
+    183,
+    6
+   ],
+   [
+    214,
+    191,
+    7
+   ],
+   [
+    214,
+    199,
+    8
+   ],
+   [
+    206,
+    190,
+    6
+   ],
+   [
+    222,
+    190,
+    6
+   ]
+  ]
+ }
+}

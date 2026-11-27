@@ -361,10 +361,10 @@ func _airfield() -> void:
 		var pp := Vector3(70.0 + (k % 2) * 22.0, 0, -40.0 - k * 34.0)
 		if _road_clear(pp.x, pp.z) > 12.0:
 			_cessna(pp, PI * 0.5 + (k % 2) * PI, FUN[k % FUN.size()], g, k)
-	_solid_box("FuelTruck", Vector3(3.4, 3.6, 10), Transform3D(Basis(Vector3.UP, 0.3), Vector3(60, 1.8, 10)), _mat(Color(0.85, 0.75, 0.2), 0.5, 0.3), g)
-	_own(_mi("FuelTank", _cyl(1.6, 7.0, -1.0, 12), _mat(Color(0.9, 0.9, 0.88), 0.3, 0.5), Transform3D(Basis(Vector3.RIGHT, PI * 0.5).rotated(Vector3.UP, 0.3), Vector3(60, 3.8, 10))), g)
+	# (Nov 27: real vehicles instead of plain boxes, like Elm City's.)
+	_vehicle("FuelTruck", "semi", Vector3(3.4, 3.6, 10), Transform3D(Basis(Vector3.UP, 0.3), Vector3(60, 1.8, 10)), Color(0.85, 0.75, 0.2), g)
 	for k in 3:
-		_solid_box("Van%d" % k, Vector3(2.4, 2.4, 5.0), Transform3D(Basis(Vector3.UP, k * 1.1), Vector3(-60.0 + k * 9.0, 1.2, 75)), _mat([Color(0.95, 0.95, 0.95), Color(0.9, 0.5, 0.1), Color(0.2, 0.3, 0.6)][k], 0.5, 0.2), g)
+		_vehicle("Van%d" % k, "van", Vector3(2.4, 2.4, 5.0), Transform3D(Basis(Vector3.UP, k * 1.1), Vector3(-60.0 + k * 9.0, 1.2, 75)), [Color(0.95, 0.95, 0.95), Color(0.9, 0.5, 0.1), Color(0.2, 0.3, 0.6)][k], g)
 	# Fields and woods round the airfield, seen from far above.
 	var fields: Array = []
 	var cols: Array = []

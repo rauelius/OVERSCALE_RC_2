@@ -1,0 +1,17 @@
+{
+ "Facade/@Label3D@17": {
+  "remove": true
+ },
+ "ModernWing/@Label3D@209": {
+  "at": [
+   -75.97,
+   2.95,
+   -138.51
+  ],
+  "face": [
+   -0.548,
+   0.837
+  ],
+  "width": 3.6
+ }
+}

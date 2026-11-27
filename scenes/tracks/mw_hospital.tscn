@@ -31,7 +31,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="29_ae3wp"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="30_l8xs4"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="31_ovc8i"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_k8hdi"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -6949,10 +6949,10 @@ depth = -0.02
 words = Rect2(0, 0, 13.36, 4.08)
 
 [node name="@Label3D@262" type="Node3D" parent="Hospital" unique_id=1074677520]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 24.4, 0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.01, 30.7, 0.2)
 script = ExtResource("sign_art")
 sign_id = "merry_wall_hospital"
-width = 31.78
+width = 15.73
 words = Rect2(0, 0, 31.78, 4.8)
 
 [node name="CeilingTile" type="MeshInstance3D" parent="Hospital" unique_id=386161397]
@@ -8965,13 +8965,6 @@ sign_id = "detour_right"
 width = 4.2372
 depth = 0.07
 words = Rect2(0, 0, 4.28, 1.44)
-
-[node name="@Label3D@638" type="Node3D" parent="Emergency" unique_id=1901671240]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 6.2, -73.5)
-script = ExtResource("sign_art")
-sign_id = "triage"
-width = 3.96
-words = Rect2(0, 0, 3.96, 1.92)
 
 [node name="Curtain" type="MeshInstance3D" parent="Emergency" unique_id=643250143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.6000001, -36)
@@ -11074,9 +11067,9 @@ script = ExtResource("13_tr8ni")
 target = Vector3(-3.89966, 27.2, -94.250046)
 flight_time = 1.6
 land_speed = 30.0
+titan = false
 size = Vector3(6, 3, 4)
 color = Color(1, 0.55, 0.1, 1)
-titan = false
 
 [node name="RampSlab" type="MeshInstance3D" parent="Roof" unique_id=1613748591]
 transform = Transform3D(-0.97483134, -0.026689075, -0.22134039, 0, 0.99280864, -0.119712204, 0.22294365, -0.11669921, -0.967821, -18.06923, 26.700003, -156.20714)
@@ -13581,3 +13574,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [3, 4, 0.5], [7, 8, 0.5], [11, 12, 0.5]]
+rescue_sections = PackedVector3Array()

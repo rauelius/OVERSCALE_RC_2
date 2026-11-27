@@ -145,6 +145,11 @@ func _roadside(s: SignArt, road: Path3D, r: Dictionary) -> Dictionary:
 	var face := (-fwd).rotated(Vector3.UP, deg_to_rad(30.0) * -side)
 	var at := on + right * side * (half + gap + w * 0.5 * absf(face.dot(right)) + 0.3)
 	var gy := _ground(at.x, at.z, on.y)
+	if gy < on.y - 3.0:
+		# (A raised road: nothing beside it but the ground far below. Level
+		# with the road, then - check these in a still.)
+		print("  (raised road: %s set level with the road, not the ground %.1f m below)" % [s.name, on.y - gy])
+		gy = on.y
 	at.y = gy + float(r.get("lift", 1.2)) + h * 0.5
 	return {"at": [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01)], "face": [snappedf(face.x, 0.001), snappedf(face.z, 0.001)], "width": snappedf(w, 0.01)}
 

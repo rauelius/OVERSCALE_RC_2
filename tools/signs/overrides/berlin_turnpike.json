@@ -1,0 +1,334 @@
+{
+ "Highway/@Label3D@306": {
+  "board": "Highway/DetourBoard",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@447": {
+  "board": "Strip/Board",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@448": {
+  "board": "Strip/Board",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@480": {
+  "board": "Strip/@MeshInstance3D@479",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@481": {
+  "board": "Strip/@MeshInstance3D@479",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@498": {
+  "board": "Strip/@MeshInstance3D@497",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@499": {
+  "board": "Strip/@MeshInstance3D@497",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@519": {
+  "board": "Strip/@MeshInstance3D@518",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@520": {
+  "board": "Strip/@MeshInstance3D@518",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@537": {
+  "board": "Strip/@MeshInstance3D@536",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@538": {
+  "board": "Strip/@MeshInstance3D@536",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@558": {
+  "board": "Strip/@MeshInstance3D@557",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@559": {
+  "board": "Strip/@MeshInstance3D@557",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@593": {
+  "board": "Strip/@MeshInstance3D@592",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@594": {
+  "board": "Strip/@MeshInstance3D@592",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@610": {
+  "board": "Strip/@MeshInstance3D@609",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@611": {
+  "board": "Strip/@MeshInstance3D@609",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@636": {
+  "board": "Strip/@MeshInstance3D@635",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@637": {
+  "board": "Strip/@MeshInstance3D@635",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@654": {
+  "board": "Strip/@MeshInstance3D@653",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@655": {
+  "board": "Strip/@MeshInstance3D@653",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@675": {
+  "board": "Strip/@MeshInstance3D@674",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@676": {
+  "board": "Strip/@MeshInstance3D@674",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Recreation/@Label3D@862": {
+  "board": "Recreation/Board",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Recreation/@Label3D@863": {
+  "board": "Recreation/Board",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Recreation/@Label3D@878": {
+  "board": "Recreation/@MeshInstance3D@877",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Recreation/@Label3D@879": {
+  "board": "Recreation/@MeshInstance3D@877",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Recreation/@Label3D@894": {
+  "board": "Recreation/@MeshInstance3D@893",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Recreation/@Label3D@895": {
+  "board": "Recreation/@MeshInstance3D@893",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1222": {
+  "board": "BigBoxes/Board",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1223": {
+  "board": "BigBoxes/Board",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1235": {
+  "board": "BigBoxes/@MeshInstance3D@1234",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1236": {
+  "board": "BigBoxes/@MeshInstance3D@1234",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1245": {
+  "board": "BigBoxes/@MeshInstance3D@1244",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1246": {
+  "board": "BigBoxes/@MeshInstance3D@1244",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1255": {
+  "board": "BigBoxes/@MeshInstance3D@1254",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "BigBoxes/@Label3D@1256": {
+  "board": "BigBoxes/@MeshInstance3D@1254",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Interchange/@Label3D@1260": {
+  "board": "Interchange/GantrySign",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Interchange/@Label3D@1262": {
+  "board": "Interchange/@MeshInstance3D@1261",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Interchange/@Label3D@1269": {
+  "board": "Interchange/@MeshInstance3D@1268",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Interchange/@Label3D@1271": {
+  "board": "Interchange/@MeshInstance3D@1270",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Interchange/@Label3D@1287": {
+  "board": "Interchange/MergeSign",
+  "fill": "height",
+  "over": 0.3,
+  "trim": true
+ },
+ "Strip/@Label3D@431": {
+  "at": [
+   -52.7,
+   5.95,
+   -335.0
+  ],
+  "width": 6.16
+ },
+ "Strip/@Label3D@432": {
+  "at": [
+   -52.7,
+   5.95,
+   -325.0
+  ],
+  "width": 7.06
+ },
+ "Strip/@Label3D@433": {
+  "at": [
+   -52.7,
+   5.95,
+   -315.0
+  ],
+  "width": 7.34
+ },
+ "Strip/@Label3D@434": {
+  "at": [
+   -52.7,
+   5.95,
+   -305.0
+  ],
+  "width": 6.55
+ },
+ "Strip/@Label3D@541": {
+  "at": [
+   50.8,
+   5.95,
+   -193.2
+  ],
+  "width": 6.23
+ },
+ "Strip/@Label3D@542": {
+  "at": [
+   50.8,
+   5.95,
+   -183.2
+  ],
+  "width": 8.05
+ },
+ "Strip/@Label3D@543": {
+  "at": [
+   50.8,
+   5.95,
+   -173.2
+  ],
+  "width": 7.41
+ },
+ "Strip/@Label3D@658": {
+  "at": [
+   51.9,
+   5.95,
+   154.0
+  ],
+  "width": 6.97
+ },
+ "Strip/@Label3D@659": {
+  "at": [
+   51.9,
+   5.95,
+   164.0
+  ],
+  "width": 6.53
+ },
+ "Strip/@Label3D@660": {
+  "at": [
+   51.9,
+   5.95,
+   174.0
+  ],
+  "width": 8.05
+ }
+}

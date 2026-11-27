@@ -3,5 +3,26 @@
   "remove": [
    "Conveyors/@Label3D@152"
   ]
+ },
+ "Factory/@Label3D@33": {
+  "remove": true
+ },
+ "Factory/@Label3D@34": {
+  "remove": true
+ },
+ "Dock/@Label3D@314": {
+  "remove": true
+ },
+ "Dock/@Label3D@315": {
+  "at": [
+   219.87,
+   7.6,
+   -48.83
+  ],
+  "face": [
+   -0.864,
+   -0.504
+  ],
+  "width": 2.6
  }
 }

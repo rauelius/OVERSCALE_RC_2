@@ -35,7 +35,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="33_imuk5"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="34_1qcef"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="35_jjiir"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_1ls82"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5422,7 +5422,7 @@ rings = 6
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7xcgt"]
 render_priority = 0
 shader = ExtResource("22_dhpvy")
-shader_parameter/aspect = 1.6666666666666665
+shader_parameter/aspect = 1.6666666666666663
 shader_parameter/trim = null
 shader_parameter/iron = null
 shader_parameter/warm = Color(1, 0.62, 0.26, 1)
@@ -7171,21 +7171,6 @@ shape = SubResource("BoxShape3D_f0dfj")
 material_override = SubResource("ShaderMaterial_xrrtn")
 mesh = SubResource("BoxMesh_v34wf")
 
-[node name="@Label3D@33" type="Node3D" parent="Factory" unique_id=1644336873]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 20.2, 1.3)
-script = ExtResource("sign_art")
-sign_id = "the_continental_silver_company"
-width = 75.22
-words = Rect2(0, 0, 75.22, 7.2)
-
-[node name="@Label3D@34" type="Node3D" parent="Factory" unique_id=962937535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 18.9, 1.3)
-script = ExtResource("sign_art")
-sign_id = "est_1898_meriden_conn"
-width = 17.96
-center = Vector2(0, -33.1817)
-words = Rect2(0, 0, 17.96, 2.16)
-
 [node name="Stack" type="MeshInstance3D" parent="Factory" unique_id=934961634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 35, -150)
 material_override = SubResource("ShaderMaterial_xrrtn")
@@ -8155,14 +8140,6 @@ transform = Transform3D(0.014105558, 0, 0.9999005, 0, 1, 0, -0.9999005, 0, 0.014
 material_override = SubResource("StandardMaterial3D_om7kc")
 mesh = SubResource("BoxMesh_bvrx2")
 
-[node name="@Label3D@152" type="Label3D" parent="Conveyors" unique_id=1481520584]
-transform = Transform3D(0.014105558, 0, 0.9999005, 0, 1, 0, -0.9999005, 0, 0.014105558, 71.989235, 3.6000001, -60.631916)
-pixel_size = 0.02
-modulate = Color(0.05, 0.05, 0.05, 1)
-text = "GREEN FAST · RED SLOW"
-font_size = 44
-outline_size = 18
-
 [node name="PressRoom" type="Node3D" parent="." unique_id=822691803]
 
 [node name="Press0" type="Node3D" parent="PressRoom" unique_id=318226505]
@@ -8185,7 +8162,7 @@ transform = Transform3D(0.9886479, 0, -0.15025112, 0, 1, 0, 0.15025112, 0, 0.988
 script = ExtResource("14_4rf2h")
 period = 4.0
 warn = 0.7
-phase = 0.45999999999999996
+phase = 0.46
 frame_color = Color(0.4, 0.43, 0.22, 1)
 
 [node name="PressLight0" type="OmniLight3D" parent="PressRoom" unique_id=740598690]
@@ -9916,13 +9893,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200.4, 8.5, -72)
 material_override = SubResource("StandardMaterial3D_5rnfy")
 mesh = SubResource("BoxMesh_lthme")
 
-[node name="@Label3D@314" type="Node3D" parent="Dock" unique_id=1039490807]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 200.6, 12, -72)
-script = ExtResource("sign_art")
-sign_id = "dock_4"
-width = 4.06
-words = Rect2(0, 0, 4.06, 1.92)
-
 [node name="Post" type="MeshInstance3D" parent="Dock" unique_id=1179953824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 205.4058, 1.7, -40.010754)
 material_override = SubResource("StandardMaterial3D_jf6ic")
@@ -9934,10 +9904,10 @@ material_override = SubResource("StandardMaterial3D_pabp2")
 mesh = SubResource("BoxMesh_d8lxq")
 
 [node name="@Label3D@315" type="Node3D" parent="Dock" unique_id=2144747317]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 205.4058, 3.4, -40.090755)
+transform = Transform3D(-0.503871, 0, -0.86377895, 0, 1.0000004, 0, 0.86377895, 0, -0.503871, 219.93047, 7.6, -48.79473)
 script = ExtResource("sign_art")
 sign_id = "slow_ramp"
-width = 1.7239
+width = 2.6
 depth = 0.07
 words = Rect2(0, 0, 4.06, 1.06)
 
@@ -13965,3 +13935,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [1, 2, 0.6], [6, 7, 0.4], [9, 10, 0.6]]
+rescue_sections = PackedVector3Array()

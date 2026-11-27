@@ -31,7 +31,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="29_qbdiw"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="30_u4mwt"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="31_a4qcj"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_u1108"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5940,17 +5940,17 @@ material_override = SubResource("StandardMaterial3D_snqxw")
 mesh = SubResource("SphereMesh_2cjnd")
 
 [node name="@Label3D@58" type="Node3D" parent="Park/MoarsIceCream" unique_id=737686914]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 6.1881223, 405.69696)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.57, 6.91, 405.2)
 script = ExtResource("sign_art")
 sign_id = "moars_ice_cream"
-width = 15.94
+width = 3.8
 words = Rect2(0, 0, 15.94, 3.6)
 
 [node name="@Label3D@59" type="Node3D" parent="Park/MoarsIceCream" unique_id=1337945114]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.566027, 0.98812264, 405.69696)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.57, 11.833, 405.2)
 script = ExtResource("sign_art")
 sign_id = "cones_sundaes_shakes"
-width = 13.2
+width = 3.8
 center = Vector2(0, -5.443)
 words = Rect2(0, 0, 13.2, 1.68)
 
@@ -6189,10 +6189,10 @@ material_override = SubResource("StandardMaterial3D_05nn5")
 mesh = SubResource("BoxMesh_81fj7")
 
 [node name="@Label3D@66" type="Node3D" parent="Park/TonysLunarPizza" unique_id=1644807289]
-transform = Transform3D(0.56751007, 0, -0.82336646, 0, 1, 0, 0.82336646, 0, 0.56751007, -152.382, 7.5132656, 335.52072)
+transform = Transform3D(0.56801337, 0, -0.8230193, 0, 1, 0, 0.8230193, 0, 0.56801337, -152.13, 12.41, 335.35)
 script = ExtResource("sign_art")
 sign_id = "tonys_lunar_pizza"
-width = 19.2
+width = 7.78
 words = Rect2(0, 0, 19.2, 3.6)
 
 [node name="Prop" type="RigidBody3D" parent="Park/TonysLunarPizza" unique_id=424593175]
@@ -6956,12 +6956,12 @@ width = 48.78
 words = Rect2(0, 0, 48.78, 4.8)
 
 [node name="BannerPole-1" type="MeshInstance3D" parent="Festival" unique_id=1177055620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -182.98782, 8.6935835, 265.64954)
+transform = Transform3D(1, 0, 0, 0, 0.51303464, 0, 0, 0, 1, -182.98782, 5.771792, 265.64954)
 material_override = SubResource("StandardMaterial3D_jtuq6")
 mesh = SubResource("CylinderMesh_4dd4u")
 
 [node name="BannerPole1" type="MeshInstance3D" parent="Festival" unique_id=447657369]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -157.01648, 8.700633, 264.4292)
+transform = Transform3D(1, 0, 0, 0, 0.5124472, 0, 0, 0, 1, -157.01648, 5.7753167, 264.4292)
 material_override = SubResource("StandardMaterial3D_uc1vb")
 mesh = SubResource("CylinderMesh_67odr")
 
@@ -8598,3 +8598,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.45], [1, 2, 0.55], [2, 3, 0.4], [4, 5, 0.5], [7, 0, 0.6]]
+rescue_sections = PackedVector3Array()

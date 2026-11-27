@@ -1,0 +1,159 @@
+{
+ "FoodDistrict/_Label3D_120": {
+  "id": "bakery",
+  "at": [
+   314.18,
+   12.74,
+   3.15
+  ],
+  "face": [
+   0.987,
+   -0.16
+  ],
+  "width": 10.05
+ },
+ "FoodDistrict/_Label3D_122": {
+  "id": "bagels",
+  "at": [
+   336.22,
+   12.68,
+   26.88
+  ],
+  "face": [
+   0.331,
+   -0.944
+  ],
+  "width": 14.18
+ },
+ "FoodDistrict/_Label3D_124": {
+  "id": "apizza",
+  "at": [
+   361.77,
+   12.6,
+   6.09
+  ],
+  "face": [
+   -0.134,
+   0.991
+  ],
+  "width": 15.3
+ },
+ "FoodDistrict/_Label3D_126": {
+  "id": "diner",
+  "at": [
+   358.36,
+   12.7,
+   31.29
+  ],
+  "face": [
+   0.134,
+   -0.991
+  ],
+  "width": 10.89
+ },
+ "FoodDistrict/_Label3D_128": {
+  "id": "noodles",
+  "at": [
+   381.02,
+   12.61,
+   8.54
+  ],
+  "face": [
+   -0.088,
+   0.996
+  ],
+  "width": 12.2
+ },
+ "FoodDistrict/_Label3D_130": {
+  "id": "cafe",
+  "at": [
+   378.81,
+   12.69,
+   33.64
+  ],
+  "face": [
+   0.088,
+   -0.996
+  ],
+  "width": 10.39
+ },
+ "FoodDistrict/_Label3D_132": {
+  "id": "tacos",
+  "at": [
+   400.21,
+   12.46,
+   9.61
+  ],
+  "face": [
+   -0.027,
+   1.0
+  ],
+  "width": 15.3
+ },
+ "FoodDistrict/_Label3D_134": {
+  "id": "subs",
+  "at": [
+   399.54,
+   12.6,
+   34.8
+  ],
+  "face": [
+   0.027,
+   -1.0
+  ],
+  "width": 7.86
+ },
+ "FoodDistrict/_Label3D_136": {
+  "id": "ice_cream",
+  "at": [
+   419.11,
+   13.03,
+   9.43
+  ],
+  "face": [
+   0.061,
+   0.998
+  ],
+  "width": 14.24
+ },
+ "FoodDistrict/_Label3D_138": {
+  "id": "steakhouse",
+  "at": [
+   420.64,
+   12.89,
+   34.58
+  ],
+  "face": [
+   -0.061,
+   -0.998
+  ],
+  "width": 15.15
+ },
+ "TheGreen/_Label3D_118": {
+  "at": [
+   260.41,
+   2.38,
+   -98.29
+  ],
+  "face": [
+   -0.88,
+   0.476
+  ],
+  "width": 6.0
+ },
+ "ParkingGarage/_Label3D_766": {
+  "face": [
+   -0.643,
+   0.766
+  ],
+  "at": [
+   201.1,
+   67.5,
+   -321.45
+  ],
+  "width": 6.0
+ },
+ "Harbor/_Label3D_58": {
+  "remove": true
+ }
+}

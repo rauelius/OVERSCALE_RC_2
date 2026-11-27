@@ -43,7 +43,7 @@
 [ext_resource type="Script" path="res://scripts/stunt/ba_pickup_look.gd" id="41_5reas"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_gap.gd" id="42_h7urg"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="43_dxwrr"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_t6pnk"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5300,17 +5300,17 @@ material_override = SubResource("StandardMaterial3D_liumr")
 mesh = SubResource("BoxMesh_6nrk0")
 
 [node name="@Label3D@137" type="Node3D" parent="Airport/Hangar" unique_id=2002502458]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.4, 22.5, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.944445, 24.444447, 0)
 script = ExtResource("sign_art")
 sign_id = "meriden_markham"
-width = 69.38
+width = 22.222222810910086
 words = Rect2(0, 0, 69.38, 12.48)
 
 [node name="@Label3D@138" type="Node3D" parent="Airport/Hangar" unique_id=1183036209]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.4, 19.8, 22)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.250001, 24.627434, 26.277779)
 script = ExtResource("sign_art")
 sign_id = "hangar_2"
-width = 17.88
+width = 11.111111405455043
 center = Vector2(0, -14.2941)
 words = Rect2(0, 0, 17.88, 6.24)
 

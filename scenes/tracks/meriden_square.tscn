@@ -19334,17 +19334,18 @@ material_override = SubResource("StandardMaterial3D_6o8rq")
 mesh = SubResource("BoxMesh_scb5p")
 
 [node name="@Label3D@1116" type="Node3D" parent="ParkingLot" unique_id=649581298]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 14, 48.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -152, 14, 49.03)
 script = ExtResource("sign_art")
 sign_id = "holograms"
-width = 22.08
+width = 12.436137429576297
+center = Vector2(0.024921954, 0.024922004)
 words = Rect2(0, 0, 22.08, 6.24)
 
 [node name="@Label3D@1117" type="Node3D" parent="ParkingLot" unique_id=990939344]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 18, 45.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 29.1, 44.6)
 script = ExtResource("sign_art")
 sign_id = "merry_den_mall"
-width = 38.16
+width = 21.18
 words = Rect2(0, 0, 38.16, 7.68)
 
 [node name="Pylon" type="MeshInstance3D" parent="ParkingLot" unique_id=1928923809]
@@ -22569,136 +22570,136 @@ material_override = SubResource("StandardMaterial3D_gk62a")
 mesh = SubResource("BoxMesh_vcxni")
 
 [node name="@Label3D@1423" type="Node3D" parent="Concourse" unique_id=1038030373]
-transform = Transform3D(0.98005617, 0, 0.19872078, 0, 1, 0, -0.19872078, 0, 0.98005617, -127.595924, 7.2, -75.93005)
+transform = Transform3D(0.97999954, 0, 0.19899991, 0, 1, 0, -0.19899991, 0, 0.97999954, -127.56, 6.86, -75.75)
 script = ExtResource("sign_art")
 sign_id = "shoes"
-width = 1.98
+width = 3.36
 words = Rect2(0, 0, 1.98, 1.06)
 
 [node name="@Label3D@1424" type="Node3D" parent="Concourse" unique_id=1368944758]
-transform = Transform3D(-0.98005617, 0, -0.19872078, 0, 1, 0, 0.19872078, 0, -0.98005617, -124.33691, 7.2, -59.85713)
+transform = Transform3D(-0.97999954, 0, -0.19899991, 0, 1, 0, 0.19899991, 0, -0.97999954, -124.37, 6.87, -60.03)
 script = ExtResource("sign_art")
 sign_id = "games"
-width = 2.04
+width = 3.22
 words = Rect2(0, 0, 2.04, 1.06)
 
 [node name="@Label3D@1425" type="Node3D" parent="Concourse" unique_id=1485987559]
-transform = Transform3D(0.9908114, 0, 0.13525099, 0, 1.0000001, 0, -0.13525099, 0, 0.9908114, -116.207565, 7.2, -77.70231)
+transform = Transform3D(0.9908484, 0, 0.13497937, 0, 1.0000001, 0, -0.13497937, 0, 0.9908484, -116.18, 6.85, -77.52)
 script = ExtResource("sign_art")
 sign_id = "cards"
-width = 2.0
+width = 2.9
 words = Rect2(0, 0, 2, 1.06)
 
 [node name="@Label3D@1426" type="Node3D" parent="Concourse" unique_id=117708401]
-transform = Transform3D(-0.9908114, 0, -0.13525099, 0, 1.0000001, 0, 0.13525099, 0, -0.9908114, -113.98944, 7.2, -61.452995)
+transform = Transform3D(-0.9908484, 0, -0.13497937, 0, 1.0000001, 0, 0.13497937, 0, -0.9908484, -114.01, 6.86, -61.63)
 script = ExtResource("sign_art")
 sign_id = "toys"
-width = 1.54
+width = 2.3
 words = Rect2(0, 0, 1.54, 1.06)
 
 [node name="@Label3D@1427" type="Node3D" parent="Concourse" unique_id=211791442]
-transform = Transform3D(0.99995095, 0, -0.009906927, 0, 1, 0, 0.009906927, 0, 0.99995095, -104.064316, 7.2, -78.61928)
+transform = Transform3D(0.99995005, 0, -0.009999501, 0, 1.0000005, 0, 0.009999501, 0, 0.99995005, -104.07, 6.85, -78.44)
 script = ExtResource("sign_art")
 sign_id = "books"
-width = 2.02
+width = 2.43
 words = Rect2(0, 0, 2.02, 1.06)
 
 [node name="@Label3D@1428" type="Node3D" parent="Concourse" unique_id=2040902112]
-transform = Transform3D(-0.99995095, 0, 0.009906927, 0, 1, 0, -0.009906927, 0, -0.99995095, -104.22679, 7.2, -62.22009)
+transform = Transform3D(-0.99995005, 0, 0.009999501, 0, 1.0000005, 0, -0.009999501, 0, -0.99995005, -104.24, 6.82, -62.4)
 script = ExtResource("sign_art")
 sign_id = "pretzels"
-width = 3.08
+width = 2.39
 words = Rect2(0, 0, 3.08, 1.06)
 
 [node name="@Label3D@1429" type="Node3D" parent="Concourse" unique_id=983039160]
-transform = Transform3D(0.9992141, 0, -0.039638508, 0, 1, 0, 0.039638508, 0, 0.9992141, -92.82859, 7.2, -78.20065)
+transform = Transform3D(0.9991994, 0, -0.040007986, 0, 1.0000005, 0, 0.040007986, 0, 0.9991994, -92.85, 6.84, -78.02)
 script = ExtResource("sign_art")
 sign_id = "phones"
-width = 2.44
+width = 3.43
 words = Rect2(0, 0, 2.44, 1.06)
 
 [node name="@Label3D@1430" type="Node3D" parent="Concourse" unique_id=1683409938]
-transform = Transform3D(-0.9992141, 0, 0.039638508, 0, 1, 0, -0.039638508, 0, -0.9992141, -93.47866, 7.2, -61.81354)
+transform = Transform3D(-0.9991994, 0, 0.040007986, 0, 1.0000005, 0, -0.040007986, 0, -0.9991994, -93.47, 6.83, -61.99)
 script = ExtResource("sign_art")
 sign_id = "candles"
-width = 2.78
+width = 3.14
 words = Rect2(0, 0, 2.78, 1.06)
 
 [node name="@Label3D@1431" type="Node3D" parent="Concourse" unique_id=973493033]
-transform = Transform3D(0.9966213, 0, 0.0821338, 0, 1, 0, -0.0821338, 0, 0.9966213, -82.834435, 7.2, -78.27165)
+transform = Transform3D(0.99663484, 0, 0.08196997, 0, 1.0000005, 0, -0.08196997, 0, 0.99663484, -82.83, 6.84, -78.09)
 script = ExtResource("sign_art")
 sign_id = "music"
-width = 1.88
+width = 2.95
 words = Rect2(0, 0, 1.88, 1.06)
 
 [node name="@Label3D@1432" type="Node3D" parent="Concourse" unique_id=548984228]
-transform = Transform3D(-0.9966213, 0, -0.0821338, 0, 1, 0, 0.0821338, 0, -0.9966213, -81.48745, 7.2, -61.927055)
+transform = Transform3D(-0.99663484, 0, -0.08196997, 0, 1.0000005, 0, 0.08196997, 0, -0.99663484, -81.5, 6.85, -62.11)
 script = ExtResource("sign_art")
 sign_id = "video"
-width = 1.82
+width = 2.63
 words = Rect2(0, 0, 1.82, 1.06)
 
 [node name="@Label3D@1433" type="Node3D" parent="Concourse" unique_id=1100174188]
-transform = Transform3D(0.941895, 0, 0.33590752, 0, 1, 0, -0.33590752, 0, 0.941895, -74.180626, 7.2, -80.062454)
+transform = Transform3D(0.9418776, 0, 0.33595634, 0, 1.0000005, 0, -0.33595634, 0, 0.9418776, -74.12, 6.86, -79.89)
 script = ExtResource("sign_art")
 sign_id = "shoes"
-width = 1.98
+width = 3.36
 words = Rect2(0, 0, 1.98, 1.06)
 
 [node name="@Label3D@1434" type="Node3D" parent="Concourse" unique_id=1968332541]
-transform = Transform3D(0.89191675, 0, 0.4521996, 0, 1, 0, -0.4521996, 0, 0.89191675, -65.09529, 7.2, -84.13235)
+transform = Transform3D(0.8920143, 0, 0.45200723, 0, 1.0000005, 0, -0.45200723, 0, 0.8920143, -65.02, 6.87, -83.97)
 script = ExtResource("sign_art")
 sign_id = "games"
-width = 2.04
+width = 3.22
 words = Rect2(0, 0, 2.04, 1.06)
 
 [node name="@Label3D@1435" type="Node3D" parent="Concourse" unique_id=1039885758]
-transform = Transform3D(0.9020418, 0, 0.4316488, 0, 1.0000001, 0, -0.4316488, 0, 0.9020418, -55.11977, 7.2, -89.19628)
+transform = Transform3D(0.90189725, 0, 0.43195078, 0, 1.0000006, 0, -0.43195078, 0, 0.90189725, -55.04, 6.85, -89.04)
 script = ExtResource("sign_art")
 sign_id = "cards"
-width = 2.0
+width = 2.9
 words = Rect2(0, 0, 2, 1.06)
 
 [node name="@Label3D@1436" type="Node3D" parent="Concourse" unique_id=246086644]
-transform = Transform3D(0.9718611, 0, 0.23555459, 0, 1, 0, -0.23555459, 0, 0.9718611, -43.251072, 7.2, -93.67559)
+transform = Transform3D(0.9717668, 0, 0.23594338, 0, 1, 0, -0.23594338, 0, 0.9717668, -43.21, 6.86, -93.5)
 script = ExtResource("sign_art")
 sign_id = "toys"
-width = 1.54
+width = 2.3
 words = Rect2(0, 0, 1.54, 1.06)
 
 [node name="@Label3D@1437" type="Node3D" parent="Concourse" unique_id=1110634073]
-transform = Transform3D(0.9998188, 0, 0.019035444, 0, 1, 0, -0.019035444, 0, 0.9998188, -30.570145, 7.2, -95.18757)
+transform = Transform3D(0.9998196, 0, 0.01899657, 0, 1.0000005, 0, -0.01899657, 0, 0.9998196, -30.57, 6.85, -95.01)
 script = ExtResource("sign_art")
 sign_id = "books"
-width = 2.02
+width = 2.43
 words = Rect2(0, 0, 2.02, 1.06)
 
 [node name="@Label3D@1438" type="Node3D" parent="Concourse" unique_id=1501308120]
-transform = Transform3D(0.99020857, 0, -0.13959602, 0, 1, 0, 0.13959602, 0, 0.99020857, -18.30473, 7.2, -94.3895)
+transform = Transform3D(0.99014854, 0, -0.14002101, 0, 1, 0, 0.14002101, 0, 0.99014854, -18.31, 6.82, -94.21)
 script = ExtResource("sign_art")
 sign_id = "pretzels"
-width = 3.08
+width = 2.39
 words = Rect2(0, 0, 3.08, 1.06)
 
 [node name="@Label3D@1439" type="Node3D" parent="Concourse" unique_id=2113532723]
-transform = Transform3D(0.97203517, 0, -0.23483542, 0, 1, 0, 0.23483542, 0, 0.97203517, -6.731248, 7.2, -92.136345)
+transform = Transform3D(0.9719957, 0, -0.23499896, 0, 1.0000005, 0, 0.23499896, 0, 0.9719957, -6.79, 6.84, -91.96)
 script = ExtResource("sign_art")
 sign_id = "phones"
-width = 2.44
+width = 3.43
 words = Rect2(0, 0, 2.44, 1.06)
 
 [node name="@Label3D@1440" type="Node3D" parent="Concourse" unique_id=1565452078]
-transform = Transform3D(0.88988763, 0, -0.4561799, 0, 1.0000001, 0, 0.4561799, 0, 0.88988763, 5.3196716, 7.2, -87.51259)
+transform = Transform3D(0.88998395, 0, -0.4559918, 0, 1.0000001, 0, 0.4559918, 0, 0.88998395, 5.24, 6.83, -87.35)
 script = ExtResource("sign_art")
 sign_id = "candles"
-width = 2.78
+width = 3.14
 words = Rect2(0, 0, 2.78, 1.06)
 
 [node name="@Label3D@1441" type="Node3D" parent="Concourse" unique_id=1105145666]
-transform = Transform3D(0.8932078, 0, -0.4496442, 0, 1, 0, 0.4496442, 0, 0.8932078, 14.965665, 7.2, -82.35316)
+transform = Transform3D(0.8930228, 0, -0.45001146, 0, 1, 0, 0.45001146, 0, 0.8930228, 14.88, 6.84, -82.2)
 script = ExtResource("sign_art")
 sign_id = "music"
-width = 1.88
+width = 2.95
 words = Rect2(0, 0, 1.88, 1.06)
 
 [node name="Front19" type="MeshInstance3D" parent="Concourse" unique_id=1273305956]
@@ -22707,38 +22708,38 @@ material_override = SubResource("StandardMaterial3D_wpikq")
 mesh = SubResource("QuadMesh_brlxj")
 
 [node name="@Label3D@1442" type="Node3D" parent="Concourse" unique_id=1501453636]
-transform = Transform3D(0.9748539, 0, -0.2228451, 0, 1, 0, 0.2228451, 0, 0.9748539, 23.355759, 7.2, -79.11171)
+transform = Transform3D(0.97482747, 0, -0.22296053, 0, 1, 0, 0.22296053, 0, 0.97482747, 23.31, 6.87, -78.94)
 script = ExtResource("sign_art")
 sign_id = "for_lease"
-width = 3.26
+width = 2.96
 words = Rect2(0, 0, 3.26, 1.06)
 
 [node name="@Label3D@1443" type="Node3D" parent="Concourse" unique_id=1108583875]
-transform = Transform3D(0.9996785, 0, 0.0253559, 0, 1, 0, -0.0253559, 0, 0.9996785, 32.251667, 7.2, -78.77383)
+transform = Transform3D(0.9996877, 0, 0.024992192, 0, 1.0000005, 0, -0.024992192, 0, 0.9996877, 32.26, 6.86, -78.59)
 script = ExtResource("sign_art")
 sign_id = "shoes"
-width = 1.98
+width = 3.36
 words = Rect2(0, 0, 1.98, 1.06)
 
 [node name="@Label3D@1444" type="Node3D" parent="Concourse" unique_id=1115901814]
-transform = Transform3D(-0.9996785, 0, -0.0253559, 0, 1, 0, 0.0253559, 0, -0.9996785, 32.682346, 7.2, -61.793953)
+transform = Transform3D(-0.9996877, 0, -0.024992192, 0, 1.0000005, 0, 0.024992192, 0, -0.9996877, 32.68, 6.87, -61.97)
 script = ExtResource("sign_art")
 sign_id = "games"
-width = 2.04
+width = 3.22
 words = Rect2(0, 0, 2.04, 1.06)
 
 [node name="@Label3D@1445" type="Node3D" parent="Concourse" unique_id=615192022]
-transform = Transform3D(0.9986956, 0, 0.051060542, 0, 1.0000001, 0, -0.051060542, 0, 0.9986956, 43.002476, 7.2, -79.63642)
+transform = Transform3D(0.9986995, 0, 0.050984655, 0, 1.0000006, 0, -0.050984655, 0, 0.9986995, 43.02, 6.85, -79.46)
 script = ExtResource("sign_art")
 sign_id = "cards"
-width = 2.0
+width = 2.9
 words = Rect2(0, 0, 2, 1.06)
 
 [node name="@Label3D@1446" type="Node3D" parent="Concourse" unique_id=479349263]
-transform = Transform3D(-0.9986956, 0, -0.051060542, 0, 1.0000001, 0, 0.051060542, 0, -0.9986956, 43.89918, 7.2, -62.09771)
+transform = Transform3D(-0.9986995, 0, -0.050984655, 0, 1.0000006, 0, 0.050984655, 0, -0.9986995, 43.89, 6.86, -62.28)
 script = ExtResource("sign_art")
 sign_id = "toys"
-width = 1.54
+width = 2.3
 words = Rect2(0, 0, 1.54, 1.06)
 
 [node name="BigPlanter" type="StaticBody3D" parent="Concourse" unique_id=1076660437]
@@ -32514,171 +32515,171 @@ omni_range = 18.0
 [node name="UpperWindows" type="Node3D" parent="Concept" unique_id=1147498335]
 
 [node name="@Label3D@2208" type="Node3D" parent="Concept/UpperWindows" unique_id=327360475]
-transform = Transform3D(0.8537881, 0, 0.5206207, 0, 1, 0, -0.5206207, 0, 0.8537881, 168.93675, 20.3, -189.98097)
+transform = Transform3D(0.853677, 0, 0.520803, 0, 1.0000005, 0, -0.520803, 0, 0.853677, 169.01, 19.84, -189.87)
 script = ExtResource("sign_art")
 sign_id = "boutique"
-width = 2.76
+width = 2.53
 words = Rect2(0, 0, 2.76, 0.96)
 
 [node name="@Label3D@2209" type="Node3D" parent="Concept/UpperWindows" unique_id=841535525]
-transform = Transform3D(0.8261531, 0, 0.56344575, 0, 1.0000001, 0, -0.56344575, 0, 0.8261531, 158.79803, 20.3, -182.90909)
+transform = Transform3D(0.826312, 0, 0.5632127, 0, 1.0000001, 0, -0.5632127, 0, 0.826312, 158.87, 19.86, -182.8)
 script = ExtResource("sign_art")
 sign_id = "shoes"
-width = 1.8
+width = 3.36
 words = Rect2(0, 0, 1.8, 0.96)
 
 [node name="@Label3D@2210" type="Node3D" parent="Concept/UpperWindows" unique_id=2040811927]
-transform = Transform3D(0.90913635, 0, 0.41649863, 0, 1, 0, -0.41649863, 0, 0.90913635, 149.444, 20.3, -177.55316)
+transform = Transform3D(0.90930146, 0, 0.416138, 0, 1, 0, -0.416138, 0, 0.90930146, 149.49, 19.84, -177.43)
 script = ExtResource("sign_art")
 sign_id = "jewelry"
-width = 2.62
+width = 3.21
 words = Rect2(0, 0, 2.62, 0.96)
 
 [node name="@Label3D@2211" type="Node3D" parent="Concept/UpperWindows" unique_id=1726467118]
-transform = Transform3D(0.9203077, 0, 0.39119524, 0, 1, 0, -0.39119524, 0, 0.9203077, 138.57626, 20.3, -172.95094)
+transform = Transform3D(0.92033094, 0, 0.39114067, 0, 1.0000005, 0, -0.39114067, 0, 0.92033094, 138.64, 19.82, -172.84)
 script = ExtResource("sign_art")
 sign_id = "home"
-width = 1.54
+width = 2.5
 words = Rect2(0, 0, 1.54, 0.96)
 
 [node name="@Label3D@2212" type="Node3D" parent="Concept/UpperWindows" unique_id=1295282038]
-transform = Transform3D(0.9267182, 0, 0.37575722, 0, 1, 0, -0.37575722, 0, 0.9267182, 127.61318, 20.3, -168.3734)
+transform = Transform3D(0.9266735, 0, 0.37586755, 0, 1.0000005, 0, -0.37586755, 0, 0.9266735, 127.67, 19.85, -168.26)
 script = ExtResource("sign_art")
 sign_id = "sports"
-width = 2.16
+width = 2.64
 words = Rect2(0, 0, 2.16, 0.96)
 
 [node name="@Label3D@2213" type="Node3D" parent="Concept/UpperWindows" unique_id=323388179]
-transform = Transform3D(0.940433, 0, 0.33997917, 0, 1.0000001, 0, -0.33997917, 0, 0.940433, 116.67211, 20.3, -164.15738)
+transform = Transform3D(0.9403762, 0, 0.34013608, 0, 1.0000001, 0, -0.34013608, 0, 0.9403762, 116.73, 19.83, -164.04)
 script = ExtResource("sign_art")
 sign_id = "gifts"
-width = 1.58
+width = 3.0
 words = Rect2(0, 0, 1.58, 0.96)
 
 [node name="@Label3D@2214" type="Node3D" parent="Concept/UpperWindows" unique_id=1294724866]
-transform = Transform3D(0.95991606, 0, 0.28028774, 0, 1, 0, -0.28028774, 0, 0.95991606, 105.70224, 20.3, -160.5458)
+transform = Transform3D(0.96, 0, 0.28, 0, 1, 0, -0.28, 0, 0.96, 105.74, 19.86, -160.42)
 script = ExtResource("sign_art")
 sign_id = "toys"
-width = 1.4
+width = 2.3
 words = Rect2(0, 0, 1.4, 0.96)
 
 [node name="@Label3D@2215" type="Node3D" parent="Concept/UpperWindows" unique_id=1541921957]
-transform = Transform3D(0.98369807, 0, 0.17982817, 0, 1.0000001, 0, -0.17982817, 0, 0.98369807, 94.761246, 20.3, -157.89943)
+transform = Transform3D(0.98367745, 0, 0.179941, 0, 1.0000006, 0, -0.179941, 0, 0.98367745, 94.78, 19.85, -157.77)
 script = ExtResource("sign_art")
 sign_id = "books"
-width = 1.84
+width = 2.43
 words = Rect2(0, 0, 1.84, 0.96)
 
 [node name="@Label3D@2216" type="Node3D" parent="Concept/UpperWindows" unique_id=1444323569]
-transform = Transform3D(0.9998945, 0, -0.014529047, 0, 1.0000001, 0, 0.014529047, 0, 0.9998945, 84.22252, 20.3, -156.90865)
+transform = Transform3D(0.9998876, 0, -0.014998314, 0, 1.0000006, 0, 0.014998314, 0, 0.9998876, 84.23, 19.84, -156.78)
 script = ExtResource("sign_art")
 sign_id = "boutique"
-width = 2.76
+width = 2.53
 words = Rect2(0, 0, 2.76, 0.96)
 
 [node name="@Label3D@2217" type="Node3D" parent="Concept/UpperWindows" unique_id=202377548]
-transform = Transform3D(0.98530126, 0, -0.17082594, 0, 1.0000001, 0, 0.17082594, 0, 0.98530126, 73.41405, 20.3, -158.01498)
+transform = Transform3D(0.9852631, 0, -0.17104568, 0, 1.0000001, 0, 0.17104568, 0, 0.9852631, 73.39, 19.86, -157.89)
 script = ExtResource("sign_art")
 sign_id = "shoes"
-width = 1.8
+width = 3.36
 words = Rect2(0, 0, 1.8, 0.96)
 
 [node name="@Label3D@2218" type="Node3D" parent="Concept/UpperWindows" unique_id=1917658907]
-transform = Transform3D(0.9734272, 0, -0.2289968, 0, 1, 0, 0.2289968, 0, 0.9734272, 62.09208, 20.3, -160.41579)
+transform = Transform3D(0.97340405, 0, -0.2290951, 0, 1, 0, 0.2290951, 0, 0.97340405, 62.05, 19.84, -160.29)
 script = ExtResource("sign_art")
 sign_id = "jewelry"
-width = 2.62
+width = 3.21
 words = Rect2(0, 0, 2.62, 0.96)
 
 [node name="@Label3D@2219" type="Node3D" parent="Concept/UpperWindows" unique_id=483449870]
-transform = Transform3D(0.9799082, 0, -0.199449, 0, 1.0000001, 0, 0.199449, 0, 0.9799082, 50.178513, 20.3, -163.11626)
+transform = Transform3D(0.97999954, 0, -0.19899991, 0, 1.0000001, 0, 0.19899991, 0, 0.97999954, 50.17, 19.82, -162.99)
 script = ExtResource("sign_art")
 sign_id = "home"
-width = 1.54
+width = 2.5
 words = Rect2(0, 0, 1.54, 0.96)
 
 [node name="@Label3D@2220" type="Node3D" parent="Concept/UpperWindows" unique_id=805503030]
-transform = Transform3D(0.9970989, 0, -0.076116696, 0, 1, 0, 0.076116696, 0, 0.9970989, 37.433434, 20.3, -164.99072)
+transform = Transform3D(0.9971072, 0, -0.07600817, 0, 1, 0, 0.07600817, 0, 0.9971072, 37.43, 19.85, -164.86)
 script = ExtResource("sign_art")
 sign_id = "sports"
-width = 2.16
+width = 2.64
 words = Rect2(0, 0, 2.16, 0.96)
 
 [node name="@Label3D@2221" type="Node3D" parent="Concept/UpperWindows" unique_id=104555867]
-transform = Transform3D(0.9974429, 0, 0.07146817, 0, 1, 0, -0.07146817, 0, 0.9974429, 24.391745, 20.3, -164.84204)
+transform = Transform3D(0.99747396, 0, 0.07103376, 0, 1.0000005, 0, -0.07103376, 0, 0.99747396, 24.42, 19.83, -164.71)
 script = ExtResource("sign_art")
 sign_id = "gifts"
-width = 1.58
+width = 3.0
 words = Rect2(0, 0, 1.58, 0.96)
 
 [node name="@Label3D@2222" type="Node3D" parent="Concept/UpperWindows" unique_id=477478966]
-transform = Transform3D(0.9905626, 0, 0.13706098, 0, 1, 0, -0.13706098, 0, 0.9905626, 11.990747, 20.3, -163.538)
+transform = Transform3D(0.9905791, 0, 0.13694182, 0, 1.0000005, 0, -0.13694182, 0, 0.9905791, 12.01, 19.86, -163.41)
 script = ExtResource("sign_art")
 sign_id = "toys"
-width = 1.4
+width = 2.3
 words = Rect2(0, 0, 1.4, 0.96)
 
 [node name="@Label3D@2223" type="Node3D" parent="Concept/UpperWindows" unique_id=851288683]
-transform = Transform3D(0.9797623, 0, 0.20016472, 0, 1.0000001, 0, -0.20016472, 0, 0.9797623, -0.2866731, 20.3, -161.43803)
+transform = Transform3D(0.9798041, 0, 0.19996002, 0, 1.0000006, 0, -0.19996002, 0, 0.9798041, -0.26, 19.85, -161.31)
 script = ExtResource("sign_art")
 sign_id = "books"
-width = 1.84
+width = 2.43
 words = Rect2(0, 0, 1.84, 0.96)
 
 [node name="@Label3D@2224" type="Node3D" parent="Concept/UpperWindows" unique_id=1491030701]
-transform = Transform3D(0.96452546, 0, 0.26398993, 0, 1, 0, -0.26398993, 0, 0.96452546, -12.413907, 20.3, -158.54726)
+transform = Transform3D(0.9645559, 0, 0.26387852, 0, 1, 0, -0.26387852, 0, 0.9645559, -12.37, 19.84, -158.42)
 script = ExtResource("sign_art")
 sign_id = "boutique"
-width = 2.76
+width = 2.53
 words = Rect2(0, 0, 2.76, 0.96)
 
 [node name="@Label3D@2225" type="Node3D" parent="Concept/UpperWindows" unique_id=1200244051]
-transform = Transform3D(0.9432174, 0, 0.33217624, 0, 1.0000001, 0, -0.33217624, 0, 0.9432174, -24.355217, 20.3, -154.82426)
+transform = Transform3D(0.94324857, 0, 0.3320875, 0, 1.0000001, 0, -0.3320875, 0, 0.94324857, -24.31, 19.86, -154.7)
 script = ExtResource("sign_art")
 sign_id = "shoes"
-width = 1.8
+width = 3.36
 words = Rect2(0, 0, 1.8, 0.96)
 
 [node name="@Label3D@2226" type="Node3D" parent="Concept/UpperWindows" unique_id=1531271038]
-transform = Transform3D(0.9000486, 0, 0.43578961, 0, 1.0000001, 0, -0.43578961, 0, 0.9000486, -36.195564, 20.3, -149.97963)
+transform = Transform3D(0.8999568, 0, 0.4359791, 0, 1.0000001, 0, -0.4359791, 0, 0.8999568, -36.15, 19.84, -149.86)
 script = ExtResource("sign_art")
 sign_id = "jewelry"
-width = 2.62
+width = 3.21
 words = Rect2(0, 0, 2.62, 0.96)
 
 [node name="@Label3D@2227" type="Node3D" parent="Concept/UpperWindows" unique_id=1621038046]
-transform = Transform3D(0.8391868, 0, 0.54384327, 0, 1, 0, -0.54384327, 0, 0.8391868, -47.268456, 20.3, -143.43422)
+transform = Transform3D(0.83906, 0, 0.54403895, 0, 1, 0, -0.54403895, 0, 0.83906, -47.18, 19.82, -143.33)
 script = ExtResource("sign_art")
 sign_id = "home"
-width = 1.54
+width = 2.5
 words = Rect2(0, 0, 1.54, 0.96)
 
 [node name="@Label3D@2228" type="Node3D" parent="Concept/UpperWindows" unique_id=557399266]
-transform = Transform3D(0.8053977, 0, 0.5927349, 0, 1, 0, -0.5927349, 0, 0.8053977, -57.344604, 20.3, -136.19801)
+transform = Transform3D(0.80513126, 0, 0.5930967, 0, 1, 0, -0.5930967, 0, 0.80513126, -57.26, 19.85, -136.1)
 script = ExtResource("sign_art")
 sign_id = "sports"
-width = 2.16
+width = 2.64
 words = Rect2(0, 0, 2.16, 0.96)
 
 [node name="@Label3D@2229" type="Node3D" parent="Concept/UpperWindows" unique_id=1796750793]
-transform = Transform3D(0.7959645, 0, 0.60534334, 0, 1, 0, -0.60534334, 0, 0.7959645, -66.900536, 20.3, -128.765)
+transform = Transform3D(0.79614294, 0, 0.6051087, 0, 1.0000005, 0, -0.6051087, 0, 0.79614294, -66.81, 19.83, -128.67)
 script = ExtResource("sign_art")
 sign_id = "gifts"
-width = 1.58
+width = 3.0
 words = Rect2(0, 0, 1.58, 0.96)
 
 [node name="@Label3D@2230" type="Node3D" parent="Concept/UpperWindows" unique_id=1509987444]
-transform = Transform3D(0.823361, 0, 0.56751806, 0, 1, 0, -0.56751806, 0, 0.823361, -76.2004, 20.3, -121.66285)
+transform = Transform3D(0.8230193, 0, 0.56801337, 0, 1, 0, -0.56801337, 0, 0.8230193, -76.13, 19.86, -121.56)
 script = ExtResource("sign_art")
 sign_id = "toys"
-width = 1.4
+width = 2.3
 words = Rect2(0, 0, 1.4, 0.96)
 
 [node name="@Label3D@2231" type="Node3D" parent="Concept/UpperWindows" unique_id=1952042542]
-transform = Transform3D(0.9417639, 0, 0.33627498, 0, 1.0000001, 0, -0.33627498, 0, 0.9417639, -85.12182, 20.30127, -116.362885)
+transform = Transform3D(0.9418776, 0, 0.33595634, 0, 1.0000006, 0, -0.33595634, 0, 0.9418776, -85.08, 19.85, -116.24)
 script = ExtResource("sign_art")
 sign_id = "books"
-width = 1.84
+width = 2.43
 words = Rect2(0, 0, 1.84, 0.96)
 
 [node name="LotGreen" type="Node3D" parent="Concept" unique_id=1764089806]

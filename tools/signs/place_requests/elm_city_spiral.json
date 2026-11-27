@@ -1,0 +1,77 @@
+{
+ "FoodDistrict/_Label3D_120": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant1/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_122": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant3/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_124": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant4/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_126": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant5/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_128": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant6/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_130": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant7/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_132": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant8/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_134": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant9/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_136": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant10/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "FoodDistrict/_Label3D_138": {
+  "rooftop": {
+   "building": "FoodDistrict/Restaurant11/Mesh",
+   "height": 5.0,
+   "width_frac": 0.85
+  }
+ },
+ "TheGreen/_Label3D_118": {
+  "roadside": {
+   "width": 6.0
+  }
+ }
+}

@@ -494,6 +494,15 @@ func _grand_hall() -> void:
 	# A short stone passage from the hall's east door to the tower.
 	_edge_walls("PassageL", d1 - 1.0, _nd("tower_door", 2.5), -1.0, 7.5, stone, g, 0.5, 1.5, 1.0)
 	_edge_walls("PassageR", d1 - 1.0, _nd("tower_door", 2.5), 1.0, 7.5, stone, g, 0.5, 1.5, 1.0)
+	# (Nov 27, Rauel: "Another hole in the building": the left wall stopped
+	# short of the tower's door edge, leaving a gap to the outside. A piece
+	# from its end to the door edge; same as the fix saved in the scene.)
+	var pl: Node3D = g.get_node("PassageL").get_child(g.get_node("PassageL").get_child_count() - 1)
+	var ha := Vector3(164.0, 0, -25.75)
+	var hb := Vector3(TOWER.x + cos(deg_to_rad(247.5)) * (TOWER_R + 0.4), 0, TOWER.y + sin(deg_to_rad(247.5)) * (TOWER_R + 0.4))
+	var hlen := (hb - ha).length() + 0.6
+	var htall := 7.5 + 1.0
+	_solid_box("HoleFill", Vector3(1.5, htall, hlen), Transform3D(Basis.looking_at((hb - ha).normalized(), Vector3.UP), Vector3((ha.x + hb.x) * 0.5, pl.position.y, (ha.z + hb.z) * 0.5)), stone, g.get_node("PassageL"))
 	# Dark timber ceiling beams, a fireplace, suits of armour, banners.
 	var d := d0 + 4.0
 	var k := 0

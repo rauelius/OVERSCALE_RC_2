@@ -12,8 +12,8 @@ func _initialize() -> void:
 			continue
 		var path := ""
 		for d in dirs:
-			if FileAccess.file_exists("%s/%s" % [d, level]):
-				path = "%s/%s" % [d, level]
+			if path == "" and FileAccess.file_exists("%s/%s" % [d, level]):
+				path = "%s/%s" % [d, level]   # (the first: a racing level before a battle copy of the same name)
 		if path == "":
 			print("no level %s" % level)
 			continue

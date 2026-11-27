@@ -1,0 +1,33 @@
+{
+ "Marsh/@Label3D@262": {
+  "roadside": {
+   "side": "out",
+   "width": 4.5
+  }
+ },
+ "Boardwalk/@Label3D@558": {
+  "roadside": {
+   "side": "out",
+   "width": 3.0
+  }
+ },
+ "Boardwalk/@Label3D@559": {
+  "roadside": {
+   "side": "out",
+   "width": 4.0,
+   "lift": 3.4
+  }
+ },
+ "Entrance/@Label3D@828": {
+  "roadside": {
+   "side": "out",
+   "width": 4.0
+  }
+ },
+ "MeigsPoint/@Label3D@310": {
+  "roadside": {
+   "side": "out",
+   "width": 5.0
+  }
+ }
+}

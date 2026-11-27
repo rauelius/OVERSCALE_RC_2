@@ -1,0 +1,17 @@
+{
+ "CityHall/@Label3D@25": {
+  "remove": true
+ },
+ "AlleyAndShop/@Label3D@379": {
+  "at": [
+   187.44,
+   8.06,
+   73.18
+  ],
+  "face": [
+   0.439,
+   -0.898
+  ],
+  "width": 7.48
+ }
+}

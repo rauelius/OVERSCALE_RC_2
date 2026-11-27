@@ -7,13 +7,16 @@ extends SceneTree
 ## LOOK (metres ahead), OUT_DIR, PREFIX, W x H of the stills by --resolution.
 ## NODES (node paths, comma-separated; or "signs" for every painted sign):
 ## instead, a still of each from the road BACK metres before it (default
-## 30), looking at it, named after it.
+## 30), looking at it, named after it. EYE ("x,y,z"): all stills taken from
+## there instead (levels with no racing road).
 ##   xvfb-run -a godot --path . --resolution 800x450 --rendering-driver opengl3 -s res://tools/tests/track_view.gd
 var main: Node
 var cam: Camera3D
 var road: Path3D
 var spots: Array = []
+var sign_nodes: Array = []   # (NODES: the nodes, in still order)
 var aims: Array = []   # (NODES: what each still looks at)
+var fronts: Array = []   # (NODES + FRONT=1: a spot straight in front of each)
 var names: Array = []
 var i := 0
 var f := 0
@@ -57,6 +60,7 @@ func _plan() -> void:
 				if n:
 					list.append(n)
 		var L0 := road.curve.get_baked_length()
+		sign_nodes = list
 		for n in list:
 			var at: Vector3 = (n as Node3D).global_position
 			if n is SignArt:
@@ -64,6 +68,13 @@ func _plan() -> void:
 			var off := road.curve.get_closest_offset(road.to_local(at))
 			spots.append(fposmod(off - back, L0))
 			aims.append(at)
+			# (FRONT: from straight in front of the sign instead, far enough
+			# back to see what it's mounted on.)
+			if n is SignArt:
+				var sz: Vector2 = (n as SignArt).size() * (n as SignArt).global_basis.x.length()
+				fronts.append(at + (n as SignArt).global_basis.z.normalized() * maxf(maxf(sz.x, sz.y) * 1.6, 8.0) + Vector3(0, 1.0, 0))
+			else:
+				fronts.append(at + Vector3(0, 3, 12))
 			names.append(str(n.get("sign_id")) if n is SignArt else str(n.name))
 		_hide()
 		return
@@ -120,12 +131,43 @@ func _process(_d: float) -> bool:
 	var at := road.global_transform * road.curve.sample_baked(fmod(d, L), true)
 	var ahead := road.global_transform * road.curve.sample_baked(fmod(d + look, L), true)
 	cam.global_position = at + Vector3(0, h, 0)
+	if OS.get_environment("EYE") != "":
+		# (EYE "x,y,z": every still from there, e.g. for levels without a
+		# racing road: the Basher parks.)
+		var e := OS.get_environment("EYE").split_floats(",")
+		cam.global_position = Vector3(e[0], e[1], e[2])
+	if OS.get_environment("FRONT") != "" and i < fronts.size():
+		cam.global_position = fronts[i]
 	var target := ahead + Vector3(0, 1.2, 0) if aims.is_empty() else aims[i] as Vector3
 	if target.distance_to(cam.global_position) > 0.5:
 		cam.look_at(target, Vector3.UP)
-	if f % (12 if OS.get_environment("FULL") != "" else 4) == 0:
+	# (Not on frame 40: that picture is still the game's own camera.)
+	if f > 40 and f % (12 if OS.get_environment("FULL") != "" else 4) == 0:
 		var img := root.get_viewport().get_texture().get_image()
 		var out := OS.get_environment("OUT_DIR") + ("%s%05d.jpg" % [OS.get_environment("PREFIX"), int(d)] if names.is_empty() else "%s%03d_%s.jpg" % [OS.get_environment("PREFIX"), i, names[i]])
 		img.save_jpg(out, 0.8)
+		if not names.is_empty() and i < sign_nodes.size() and sign_nodes[i] is SignArt:
+			# (Where the sign is in the still, and whether it shows its face:
+			# for review sheets that crop to each sign.)
+			var sa := sign_nodes[i] as SignArt
+			var sz := sa.size()
+			var r := Rect2()
+			var first := true
+			for c in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+				var wp := sa.global_transform * Vector3(sa.center.x + c.x * sz.x, sa.center.y + c.y * sz.y, sa.depth)
+				var sp := cam.unproject_position(wp) if not cam.is_position_behind(wp) else Vector2(-1, -1)
+				if first:
+					r = Rect2(sp, Vector2.ZERO)
+					first = false
+				else:
+					r = r.expand(sp)
+			var k := Vector2(img.get_size()) / root.get_viewport().get_visible_rect().size
+			r = Rect2(r.position * k, r.size * k)
+			var front := (cam.global_position - sa.global_position).dot(sa.global_basis.z) > 0.0
+			var fr := FileAccess.open(OS.get_environment("OUT_DIR") + "rects.txt", FileAccess.READ_WRITE if FileAccess.file_exists(OS.get_environment("OUT_DIR") + "rects.txt") else FileAccess.WRITE)
+			fr.seek_end()
+			var cp := cam.global_position
+			fr.store_line("%s %d %d %d %d %s %s %.1f,%.1f,%.1f" % [out.get_file(), int(r.position.x), int(r.position.y), int(r.end.x), int(r.end.y), "front" if front else "BACK", "two" if sa.two_sided else "one", cp.x, cp.y, cp.z])
+			fr.close()
 		i += 1
 	return false

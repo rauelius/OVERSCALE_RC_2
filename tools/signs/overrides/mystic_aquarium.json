@@ -5,6 +5,61 @@
  "@geometry": {
   "remove": [
    "Drawbridge/@Label3D@583"
+  ],
+  "clear_trees": [
+   [
+    62.3,
+    123.5,
+    3.0
+   ]
   ]
+ },
+ "Aquarium/@Label3D@38": {
+  "face": [
+   0.0,
+   1.0
+  ],
+  "at": [
+   -246.0,
+   13.7,
+   20.7
+  ],
+  "width": 10.0
+ },
+ "Belugas/@Label3D@273": {
+  "at": [
+   -175.98,
+   3.28,
+   -168.95
+  ],
+  "face": [
+   -0.452,
+   0.892
+  ],
+  "width": 4.5
+ },
+ "SeaLionStadium/@Label3D@451": {
+  "at": [
+   -158.21,
+   5.74,
+   -241.92
+  ],
+  "face": [
+   -0.77,
+   -0.638
+  ],
+  "width": 5.0
+ },
+ "RiverWalk/@Label3D@515": {
+  "id": "fresh_lobster"
+ },
+ "RiverWalk/@Label3D@541": {
+  "id": "bait_and_tackle"
+ },
+ "RiverWalk/@Label3D@554": {
+  "id": "donuts_coffee"
+ },
+ "RiverWalk/@Label3D@568": {
+  "id": "kites"
  }
 }

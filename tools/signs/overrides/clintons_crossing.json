@@ -1,0 +1,73 @@
+{
+ "Outlets/@Label3D@627": {
+  "board": "Outlets/Gable",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Outlets/@Label3D@630": {
+  "board": "Outlets/@MeshInstance3D@629",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Outlets/@Label3D@633": {
+  "board": "Outlets/@MeshInstance3D@632",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Outlets/@Label3D@636": {
+  "board": "Outlets/@MeshInstance3D@635",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Outlets/@Label3D@639": {
+  "board": "Outlets/@MeshInstance3D@638",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Outlets/@Label3D@642": {
+  "board": "Outlets/@MeshInstance3D@641",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Outlets/@Label3D@645": {
+  "board": "Outlets/@MeshInstance3D@644",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Outlets/@Label3D@648": {
+  "board": "Outlets/@MeshInstance3D@647",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "fill_frac": 1.3
+ },
+ "Harbor/@Label3D@2568": {
+  "at": [
+   -147.4,
+   8.4,
+   40.0
+  ],
+  "face": [
+   -1.0,
+   0.0
+  ],
+  "width": 11.4
+ },
+ "Town/@Label3D@533": {
+  "remove": true
+ }
+}

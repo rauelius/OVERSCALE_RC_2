@@ -30,7 +30,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="31_wm7th"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="32_c8eqb"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="33_2viu8"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_xhvsg"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -7791,10 +7791,11 @@ words = Rect2(0, 0, 5.52, 2.16)
 two_sided = false
 
 [node name="@Label3D@76" type="Node3D" parent="Store" unique_id=849318334]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 8.8, 20.7)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 148.00063, 9.199581, 20.42)
 script = ExtResource("sign_art")
 sign_id = "staff_only"
-width = 4.96
+width = 5.012587289615706
+center = Vector2(-0.029370628, -0.019580416)
 words = Rect2(0, 0, 4.96, 1.44)
 two_sided = false
 
@@ -9597,20 +9598,18 @@ material_override = SubResource("StandardMaterial3D_kgbje")
 mesh = SubResource("BoxMesh_iemb4")
 
 [node name="@Label3D@405" type="Node3D" parent="Lot" unique_id=289854169]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30, 6.2, 149.78)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30, 6.2, 149.77)
 script = ExtResource("sign_art")
 sign_id = "inda_zone"
-width = 4.0014
-depth = 0.01
+width = 4.0014210458758885
 words = Rect2(0, 0, 6.8, 2.16)
 two_sided = false
 
 [node name="@Label3D@406" type="Node3D" parent="Lot" unique_id=1287678823]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 6.2, 150.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 6.2, 150.23)
 script = ExtResource("sign_art")
 sign_id = "inda_zone"
-width = 4.0014
-depth = 0.01
+width = 4.0014210458758885
 words = Rect2(0, 0, 6.8, 2.16)
 two_sided = false
 
@@ -10036,10 +10035,11 @@ material_override = SubResource("StandardMaterial3D_rypm7")
 mesh = SubResource("BoxMesh_cobo1")
 
 [node name="@Label3D@465" type="Node3D" parent="Retail" unique_id=1170570108]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -60)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.1299999, 15.7, -60)
 script = ExtResource("sign_art")
 sign_id = "menu"
-width = 1.96
+width = 6.887958010849873
+center = Vector2(-0.061256498, -0.06806284)
 words = Rect2(0, 0, 1.96, 1.2)
 two_sided = false
 
@@ -10049,10 +10049,11 @@ material_override = SubResource("StandardMaterial3D_4evro")
 mesh = SubResource("BoxMesh_rov6l")
 
 [node name="@Label3D@467" type="Node3D" parent="Retail" unique_id=2093886003]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -42)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.1299999, 15.7, -42)
 script = ExtResource("sign_art")
 sign_id = "menu"
-width = 1.96
+width = 6.887958010849873
+center = Vector2(-0.061256498, -0.06806284)
 words = Rect2(0, 0, 1.96, 1.2)
 two_sided = false
 
@@ -10062,10 +10063,11 @@ material_override = SubResource("StandardMaterial3D_us3y2")
 mesh = SubResource("BoxMesh_n3x8u")
 
 [node name="@Label3D@469" type="Node3D" parent="Retail" unique_id=1856403125]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -24)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.1299999, 15.7, -24)
 script = ExtResource("sign_art")
 sign_id = "menu"
-width = 1.96
+width = 6.887958010849873
+center = Vector2(-0.061256498, -0.06806284)
 words = Rect2(0, 0, 1.96, 1.2)
 two_sided = false
 
@@ -10075,10 +10077,11 @@ material_override = SubResource("StandardMaterial3D_ydmpa")
 mesh = SubResource("BoxMesh_axxix")
 
 [node name="@Label3D@471" type="Node3D" parent="Retail" unique_id=1546198181]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 16.4, -6)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.1299999, 15.7, -6)
 script = ExtResource("sign_art")
 sign_id = "menu"
-width = 1.96
+width = 6.887958010849873
+center = Vector2(-0.061256498, -0.06806284)
 words = Rect2(0, 0, 1.96, 1.2)
 two_sided = false
 
@@ -14817,5 +14820,6 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [2, 3, 0.4], [7, 8, 0.5], [9, 10, 0.5]]
+rescue_sections = PackedVector3Array()
 
 [node name="MergedDressing" type="Node3D" parent="." unique_id=1742062778 instance=ExtResource("30_b4dam")]

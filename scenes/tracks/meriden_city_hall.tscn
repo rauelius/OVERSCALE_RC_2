@@ -23,7 +23,7 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="21_q2d1n"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="22_y5mao"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/meriden_city_hall_dressing.scn" id="23_j7a5l"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_t4lw4"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -6318,15 +6318,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, -16)
 material_override = SubResource("ShaderMaterial_pk8xy")
 mesh = SubResource("PrismMesh_bj7es")
 
-[node name="@Label3D@25" type="Node3D" parent="CityHall" unique_id=1107822794]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -14.8)
-script = ExtResource("sign_art")
-sign_id = "city_hall"
-width = 16
-center = Vector2(0, -3)
-depth = 0.08
-words = Rect2(0, 0, 11.36, 3.84)
-
 [node name="LobbyL" type="Node3D" parent="CityHall" unique_id=383794144]
 
 [node name="W0" type="StaticBody3D" parent="CityHall/LobbyL" unique_id=2057999815]
@@ -10464,10 +10455,10 @@ light_energy = 1.4
 omni_range = 10.0
 
 [node name="@Label3D@379" type="Node3D" parent="AlleyAndShop" unique_id=1182765780]
-transform = Transform3D(-0.8985703, 0, 0.43882972, 0, 1.0000001, 0, -0.43882972, 0, -0.8985703, 187.33826, 7, 73.1266)
+transform = Transform3D(-0.89839315, 0, 0.4391922, 0, 1.0000001, 0, -0.4391922, 0, -0.89839315, 187.44, 8.06, 73.18)
 script = ExtResource("sign_art")
 sign_id = "donuts_coffee"
-width = 10.88
+width = 7.48
 words = Rect2(0, 0, 10.88, 2.16)
 
 [node name="ShopHush" type="Area3D" parent="AlleyAndShop" unique_id=479716111]
@@ -12664,5 +12655,6 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.35], [4, 5, 0.3], [8, 0, 0.55]]
+rescue_sections = PackedVector3Array()
 
 [node name="MergedDressing" type="Node3D" parent="." unique_id=2109955779 instance=ExtResource("23_j7a5l")]

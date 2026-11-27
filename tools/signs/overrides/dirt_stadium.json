@@ -1,0 +1,218 @@
+{
+ "Arena/Board0": {
+  "board": "Arena/Wall0/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board1": {
+  "board": "Arena/Wall1/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board2": {
+  "board": "Arena/Wall2/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board3": {
+  "board": "Arena/Wall3/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board4": {
+  "board": "Arena/Wall4/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board5": {
+  "board": "Arena/Wall5/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board6": {
+  "board": "Arena/Wall6/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board7": {
+  "board": "Arena/Wall7/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board8": {
+  "board": "Arena/Wall8/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board9": {
+  "board": "Arena/Wall9/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board10": {
+  "board": "Arena/Wall10/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board11": {
+  "board": "Arena/Wall11/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board12": {
+  "board": "Arena/Wall12/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board13": {
+  "board": "Arena/Wall13/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board14": {
+  "board": "Arena/Wall14/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board15": {
+  "board": "Arena/Wall15/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board16": {
+  "board": "Arena/Wall16/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board17": {
+  "board": "Arena/Wall17/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board18": {
+  "board": "Arena/Wall18/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board19": {
+  "board": "Arena/Wall19/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board20": {
+  "board": "Arena/Wall20/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board21": {
+  "board": "Arena/Wall21/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board22": {
+  "board": "Arena/Wall22/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board23": {
+  "board": "Arena/Wall23/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board24": {
+  "board": "Arena/Wall24/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board25": {
+  "board": "Arena/Wall25/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board26": {
+  "board": "Arena/Wall26/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board27": {
+  "board": "Arena/Wall27/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board28": {
+  "board": "Arena/Wall28/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board29": {
+  "board": "Arena/Wall29/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board30": {
+  "board": "Arena/Wall30/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board31": {
+  "board": "Arena/Wall31/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board32": {
+  "board": "Arena/Wall32/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board33": {
+  "board": "Arena/Wall33/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board34": {
+  "board": "Arena/Wall34/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ },
+ "Arena/Board35": {
+  "board": "Arena/Wall35/Mesh",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true
+ }
+}

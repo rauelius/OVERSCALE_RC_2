@@ -292,7 +292,8 @@ func _resort_outside() -> void:
 	_own(_mi("MarqueePost", _box(Vector3(2, 18, 2)), _mat(Color(0.3, 0.3, 0.32)), Transform3D(Basis.IDENTITY, Vector3(30, 9, 32))), g)
 	# The service yard by the entrance.
 	for k in 3:
-		_solid_box("Truck%d" % k, Vector3(3, 3.6, 10), Transform3D(Basis(Vector3.UP, 0.2), Vector3(-120.0 + k * 5.0, 1.8, -10.0)), _mat(Color(0.85, 0.85, 0.85), 0.5), g)
+		# (Nov 27, Rauel: real trucks, not white boxes.)
+		_vehicle("Truck%d" % k, "semi", Vector3(3, 3.6, 10), Transform3D(Basis(Vector3.UP, 0.2), Vector3(-120.0 + k * 5.0, 1.8, -10.0)), FUN[k], g)
 	_label("SERVICE ENTRANCE", Vector3(-100.8, 8, 12), Vector3(-1, 0, 0), 70, Color(0.95, 0.95, 0.9), g)
 
 
@@ -429,7 +430,10 @@ func _bingo_hall() -> void:
 				var tp := Vector3(c.x + side * (12.0 + row * 7.0), 0.35, -125.0 - i * 11.5)
 				if _road_clear(tp.x, tp.z) > 1.5 and absf(tp.x - c.x) < s.x * 0.5 - 3.0:
 					_solid_box("BingoTable", Vector3(2.0, 1.0, 9.0), Transform3D(Basis.IDENTITY, tp + Vector3(0, 0.5, 0)), _mat(Color(0.85, 0.82, 0.75)), g)
-	_own(_mi("NumberBoard", _box(Vector3(30, 8, 0.4)), _mat(Color(0.05, 0.05, 0.06)), Transform3D(Basis.IDENTITY, Vector3(c.x, 8, -261.2))), g)
+	# (Nov 27, Rauel: the bingo sign goes on the front of its holder, not
+	# behind the atrium passage's portal or the last chandelier: the holder
+	# hangs from the ceiling in front of both.)
+	_own(_mi("NumberBoard", _box(Vector3(12, 3.4, 0.3)), _mat(Color(0.05, 0.05, 0.06)), Transform3D(Basis.IDENTITY, Vector3(c.x, 10.25, -245.3))), g)
 	_label("B 7   I 22   N 41   G 53   O 68", Vector3(c.x, 8, -260.9), Vector3(0, 0, 1), 140, Color(1.0, 0.6, 0.2), g)
 	for i in 6:
 		_light("HallLamp%d" % i, Vector3(c.x, 10, -125.0 - i * 26.0), Color(1.0, 0.95, 0.85), 0.9, 22.0, g)

@@ -31,150 +31,32 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="30_52lib"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="31_nnkib"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="32_gxayy"]
-[ext_resource type="Texture2D" uid="uid://biu8dnkr8x5iv" path="res://assets/textures/paintings/grand_hall_1.jpg" id="pt_grand_hall_1"]
-[ext_resource type="Texture2D" uid="uid://dhc26vlpjghd" path="res://assets/textures/paintings/grand_hall_2.jpg" id="pt_grand_hall_2"]
-[ext_resource type="Texture2D" uid="uid://bvyomcrnsg6mo" path="res://assets/textures/paintings/grand_hall_3.jpg" id="pt_grand_hall_3"]
-[ext_resource type="Texture2D" uid="uid://cnkqsvjyfg10m" path="res://assets/textures/paintings/grand_hall_4.jpg" id="pt_grand_hall_4"]
-[ext_resource type="Texture2D" uid="uid://dcomwec8qdbj4" path="res://assets/textures/paintings/grand_hall_5.jpg" id="pt_grand_hall_5"]
-[ext_resource type="Texture2D" uid="uid://dgq84rqjejo5y" path="res://assets/textures/paintings/grand_hall_6.jpg" id="pt_grand_hall_6"]
-[ext_resource type="Texture2D" uid="uid://cfqfigpu5b7sn" path="res://assets/textures/paintings/european_wing_1.jpg" id="pt_european_wing_1"]
-[ext_resource type="Texture2D" uid="uid://bpte888op8mgg" path="res://assets/textures/paintings/european_wing_2.jpg" id="pt_european_wing_2"]
-[ext_resource type="Texture2D" uid="uid://bb1ey3nsqiht3" path="res://assets/textures/paintings/european_wing_3.jpg" id="pt_european_wing_3"]
-[ext_resource type="Texture2D" uid="uid://blltlj1mxihtx" path="res://assets/textures/paintings/european_wing_4.jpg" id="pt_european_wing_4"]
-[ext_resource type="Texture2D" uid="uid://c7pxlce8n18ej" path="res://assets/textures/paintings/european_wing_5.jpg" id="pt_european_wing_5"]
-[ext_resource type="Texture2D" uid="uid://cw0eeomdgncci" path="res://assets/textures/paintings/european_wing_6.jpg" id="pt_european_wing_6"]
-[ext_resource type="Texture2D" uid="uid://tkk26jpn6yb0" path="res://assets/textures/paintings/european_wing_7.jpg" id="pt_european_wing_7"]
-[ext_resource type="Texture2D" uid="uid://dmfdtest8j7sh" path="res://assets/textures/paintings/european_wing_8.jpg" id="pt_european_wing_8"]
-[ext_resource type="Texture2D" uid="uid://kg3axytj4p3i" path="res://assets/textures/paintings/european_wing_9.jpg" id="pt_european_wing_9"]
-[ext_resource type="Texture2D" uid="uid://bmke1uqqjkyh8" path="res://assets/textures/paintings/european_wing_10.jpg" id="pt_european_wing_10"]
-[ext_resource type="Texture2D" uid="uid://daldad5v7noh" path="res://assets/textures/paintings/european_wing_11.jpg" id="pt_european_wing_11"]
-[ext_resource type="Texture2D" uid="uid://2ihga8us66g6" path="res://assets/textures/paintings/european_wing_12.jpg" id="pt_european_wing_12"]
-[ext_resource type="Texture2D" uid="uid://pacf4h4l6nar" path="res://assets/textures/paintings/european_wing_13.jpg" id="pt_european_wing_13"]
-[ext_resource type="Texture2D" uid="uid://g6vf6kgn1jci" path="res://assets/textures/paintings/european_wing_14.jpg" id="pt_european_wing_14"]
-[ext_resource type="Texture2D" uid="uid://c6n0gekvb6eiy" path="res://assets/textures/paintings/european_wing_15.jpg" id="pt_european_wing_15"]
-[ext_resource type="Texture2D" uid="uid://cjtuhnb53el0m" path="res://assets/textures/paintings/european_wing_16.jpg" id="pt_european_wing_16"]
-[ext_resource type="Texture2D" uid="uid://bcrcwtwufensd" path="res://assets/textures/paintings/spare_1.jpg" id="pt_spare_1"]
-[ext_resource type="Texture2D" uid="uid://bbcdju7tef6bb" path="res://assets/textures/paintings/spare_4.jpg" id="pt_spare_4"]
-[ext_resource type="Texture2D" uid="uid://bb1k6i1iv4d1t" path="res://assets/textures/paintings/spare_5.jpg" id="pt_spare_5"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
-
-[sub_resource type="StandardMaterial3D" id="pm_grand_hall_1"]
-albedo_texture = ExtResource("pt_grand_hall_1")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_grand_hall_2"]
-albedo_texture = ExtResource("pt_grand_hall_2")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_grand_hall_3"]
-albedo_texture = ExtResource("pt_grand_hall_3")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_grand_hall_4"]
-albedo_texture = ExtResource("pt_grand_hall_4")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_grand_hall_5"]
-albedo_texture = ExtResource("pt_grand_hall_5")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_grand_hall_6"]
-albedo_texture = ExtResource("pt_grand_hall_6")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_1"]
-albedo_texture = ExtResource("pt_european_wing_1")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_2"]
-albedo_texture = ExtResource("pt_european_wing_2")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_3"]
-albedo_texture = ExtResource("pt_european_wing_3")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_4"]
-albedo_texture = ExtResource("pt_european_wing_4")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_5"]
-albedo_texture = ExtResource("pt_european_wing_5")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_6"]
-albedo_texture = ExtResource("pt_european_wing_6")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_7"]
-albedo_texture = ExtResource("pt_european_wing_7")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_8"]
-albedo_texture = ExtResource("pt_european_wing_8")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_9"]
-albedo_texture = ExtResource("pt_european_wing_9")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_10"]
-albedo_texture = ExtResource("pt_european_wing_10")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_11"]
-albedo_texture = ExtResource("pt_european_wing_11")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_12"]
-albedo_texture = ExtResource("pt_european_wing_12")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_13"]
-albedo_texture = ExtResource("pt_european_wing_13")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_14"]
-albedo_texture = ExtResource("pt_european_wing_14")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_15"]
-albedo_texture = ExtResource("pt_european_wing_15")
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="pm_european_wing_16"]
-albedo_texture = ExtResource("pt_european_wing_16")
-roughness = 0.8
-
-[sub_resource type="QuadMesh" id="QuadMesh_void_spare_1"]
-size = Vector2(7.4578, 5.327)
-
-[sub_resource type="StandardMaterial3D" id="pm_spare_1"]
-albedo_texture = ExtResource("pt_spare_1")
-roughness = 0.8
-emission_enabled = true
-emission_energy_multiplier = 0.35
-emission_texture = ExtResource("pt_spare_1")
-
-[sub_resource type="QuadMesh" id="QuadMesh_void_spare_4"]
-size = Vector2(8.6872, 6.2051)
-
-[sub_resource type="StandardMaterial3D" id="pm_spare_4"]
-albedo_texture = ExtResource("pt_spare_4")
-roughness = 0.8
-emission_enabled = true
-emission_energy_multiplier = 0.35
-emission_texture = ExtResource("pt_spare_4")
-
-[sub_resource type="QuadMesh" id="QuadMesh_void_spare_5"]
-size = Vector2(6.8268, 4.8763)
-
-[sub_resource type="StandardMaterial3D" id="pm_spare_5"]
-albedo_texture = ExtResource("pt_spare_5")
-roughness = 0.8
-emission_enabled = true
-emission_energy_multiplier = 0.35
-emission_texture = ExtResource("pt_spare_5")
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_1.jpg" id="pt_european_wing_1"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_2.jpg" id="pt_european_wing_2"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_3.jpg" id="pt_european_wing_3"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_4.jpg" id="pt_european_wing_4"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_5.jpg" id="pt_european_wing_5"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_6.jpg" id="pt_european_wing_6"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_7.jpg" id="pt_european_wing_7"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_8.jpg" id="pt_european_wing_8"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_9.jpg" id="pt_european_wing_9"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_10.jpg" id="pt_european_wing_10"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_11.jpg" id="pt_european_wing_11"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_12.jpg" id="pt_european_wing_12"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_13.jpg" id="pt_european_wing_13"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_14.jpg" id="pt_european_wing_14"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_15.jpg" id="pt_european_wing_15"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/european_wing_16.jpg" id="pt_european_wing_16"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/grand_hall_1.jpg" id="pt_grand_hall_1"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/grand_hall_2.jpg" id="pt_grand_hall_2"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/grand_hall_3.jpg" id="pt_grand_hall_3"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/grand_hall_4.jpg" id="pt_grand_hall_4"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/grand_hall_5.jpg" id="pt_grand_hall_5"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/grand_hall_6.jpg" id="pt_grand_hall_6"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/spare_1.jpg" id="pt_spare_1"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/spare_4.jpg" id="pt_spare_4"]
+[ext_resource type="Texture2D" path="res://assets/textures/paintings/spare_5.jpg" id="pt_spare_5"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_4lh12"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -744,11 +626,19 @@ roughness = 0.4
 [sub_resource type="BoxMesh" id="BoxMesh_avspe"]
 size = Vector3(0.3, 5, 7)
 
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_1"]
+albedo_texture = ExtResource("pt_grand_hall_1")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_reda5"]
 size = Vector2(6.2, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_kloob"]
 size = Vector3(0.3, 5, 7)
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_2"]
+albedo_texture = ExtResource("pt_grand_hall_2")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_20ogv"]
 size = Vector2(6.2, 4.2)
@@ -756,11 +646,19 @@ size = Vector2(6.2, 4.2)
 [sub_resource type="BoxMesh" id="BoxMesh_7ovhl"]
 size = Vector3(0.3, 5, 7)
 
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_3"]
+albedo_texture = ExtResource("pt_grand_hall_3")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_xkbjm"]
 size = Vector2(6.2, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_t3ucf"]
 size = Vector3(0.3, 5, 7)
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_4"]
+albedo_texture = ExtResource("pt_grand_hall_4")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_i8d27"]
 size = Vector2(6.2, 4.2)
@@ -768,11 +666,19 @@ size = Vector2(6.2, 4.2)
 [sub_resource type="BoxMesh" id="BoxMesh_gpwjo"]
 size = Vector3(0.3, 5, 7)
 
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_5"]
+albedo_texture = ExtResource("pt_grand_hall_5")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_ap17m"]
 size = Vector2(6.2, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_yug56"]
 size = Vector3(0.3, 5, 7)
+
+[sub_resource type="StandardMaterial3D" id="pm_grand_hall_6"]
+albedo_texture = ExtResource("pt_grand_hall_6")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_4dfry"]
 size = Vector2(6.2, 4.2)
@@ -1026,11 +932,19 @@ roughness = 0.4
 [sub_resource type="BoxMesh" id="BoxMesh_ls1fj"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_1"]
+albedo_texture = ExtResource("pt_european_wing_1")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_aciuh"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_11hfg"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_2"]
+albedo_texture = ExtResource("pt_european_wing_2")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_077t2"]
 size = Vector2(4.4, 3)
@@ -1038,11 +952,19 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_ds6ic"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_3"]
+albedo_texture = ExtResource("pt_european_wing_3")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_x6c36"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_t2yxx"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_4"]
+albedo_texture = ExtResource("pt_european_wing_4")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_e2hwx"]
 size = Vector2(4.4, 3)
@@ -1050,11 +972,19 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_0g7qn"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_5"]
+albedo_texture = ExtResource("pt_european_wing_5")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_65m51"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vmbbc"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_6"]
+albedo_texture = ExtResource("pt_european_wing_6")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_en2y8"]
 size = Vector2(4.4, 3)
@@ -1062,11 +992,19 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_upchh"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_7"]
+albedo_texture = ExtResource("pt_european_wing_7")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_0qd6f"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_1eg8n"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_8"]
+albedo_texture = ExtResource("pt_european_wing_8")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_jndbw"]
 size = Vector2(4.4, 3)
@@ -1074,11 +1012,19 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_kfokn"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_9"]
+albedo_texture = ExtResource("pt_european_wing_9")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_v3qrq"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_extff"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_10"]
+albedo_texture = ExtResource("pt_european_wing_10")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_gt0my"]
 size = Vector2(4.4, 3)
@@ -1086,11 +1032,19 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_0hnty"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_11"]
+albedo_texture = ExtResource("pt_european_wing_11")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_uodgn"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7bdp6"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_12"]
+albedo_texture = ExtResource("pt_european_wing_12")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_33b8s"]
 size = Vector2(4.4, 3)
@@ -1098,11 +1052,19 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_pb3wj"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_13"]
+albedo_texture = ExtResource("pt_european_wing_13")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_4jryw"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bag5t"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_14"]
+albedo_texture = ExtResource("pt_european_wing_14")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_ucp1t"]
 size = Vector2(4.4, 3)
@@ -1110,11 +1072,19 @@ size = Vector2(4.4, 3)
 [sub_resource type="BoxMesh" id="BoxMesh_rrfrn"]
 size = Vector3(5, 3.6, 0.3)
 
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_15"]
+albedo_texture = ExtResource("pt_european_wing_15")
+roughness = 0.8
+
 [sub_resource type="QuadMesh" id="QuadMesh_ww3sl"]
 size = Vector2(4.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hvckp"]
 size = Vector3(5, 3.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="pm_european_wing_16"]
+albedo_texture = ExtResource("pt_european_wing_16")
+roughness = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_6lcnj"]
 size = Vector2(4.4, 3)
@@ -3095,6 +3065,16 @@ emission_energy_multiplier = 0.3
 [sub_resource type="BoxMesh" id="BoxMesh_74deo"]
 size = Vector3(7.6099706, 5.4356933, 0.3261416)
 
+[sub_resource type="StandardMaterial3D" id="pm_spare_1"]
+albedo_texture = ExtResource("pt_spare_1")
+roughness = 0.8
+emission_enabled = true
+emission_energy_multiplier = 0.35
+emission_texture = ExtResource("pt_spare_1")
+
+[sub_resource type="QuadMesh" id="QuadMesh_void_spare_1"]
+size = Vector2(7.4578, 5.327)
+
 [sub_resource type="BoxMesh" id="BoxMesh_78dbr"]
 size = Vector3(8.479682, 6.305404, 0.27178466)
 
@@ -3138,6 +3118,16 @@ emission_energy_multiplier = 0.3
 [sub_resource type="BoxMesh" id="BoxMesh_feuhg"]
 size = Vector3(8.864476, 6.3317685, 0.37990615)
 
+[sub_resource type="StandardMaterial3D" id="pm_spare_4"]
+albedo_texture = ExtResource("pt_spare_4")
+roughness = 0.8
+emission_enabled = true
+emission_energy_multiplier = 0.35
+emission_texture = ExtResource("pt_spare_4")
+
+[sub_resource type="QuadMesh" id="QuadMesh_void_spare_4"]
+size = Vector2(8.6872, 6.2051)
+
 [sub_resource type="BoxMesh" id="BoxMesh_u77qi"]
 size = Vector3(9.87756, 7.344852, 0.31658843)
 
@@ -3180,6 +3170,16 @@ emission_energy_multiplier = 0.3
 
 [sub_resource type="BoxMesh" id="BoxMesh_rx11s"]
 size = Vector3(6.9661393, 4.975814, 0.29854885)
+
+[sub_resource type="StandardMaterial3D" id="pm_spare_5"]
+albedo_texture = ExtResource("pt_spare_5")
+roughness = 0.8
+emission_enabled = true
+emission_energy_multiplier = 0.35
+emission_texture = ExtResource("pt_spare_5")
+
+[sub_resource type="QuadMesh" id="QuadMesh_void_spare_5"]
+size = Vector2(6.8268, 4.8763)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ko5ff"]
 size = Vector3(7.76227, 5.7719445, 0.2487907)
@@ -4792,13 +4792,6 @@ mesh = SubResource("PrismMesh_rg88x")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7.5, 21)
 material_override = SubResource("StandardMaterial3D_baes4")
 mesh = SubResource("BoxMesh_ub7kj")
-
-[node name="@Label3D@17" type="Node3D" parent="Facade" unique_id=1583515367]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 17.5, 21.2)
-script = ExtResource("sign_art")
-sign_id = "gumsworth_museum_of_art"
-width = 40.62
-words = Rect2(0, 0, 40.62, 4.8)
 
 [node name="Banner" type="MeshInstance3D" parent="Facade" unique_id=1071458791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 10, 21.3)
@@ -7092,10 +7085,10 @@ material_override = SubResource("StandardMaterial3D_y6n7h")
 mesh = SubResource("BoxMesh_kwjbw")
 
 [node name="@Label3D@209" type="Node3D" parent="ModernWing" unique_id=981687618]
-transform = Transform3D(0.41722468, 0, -0.9088034, 0, 1, 0, 0.9088034, 0, 0.41722468, -70.82859, 8.1, -129.76569)
+transform = Transform3D(0.83663493, 0, -0.54776096, 0, 1.0000004, 0, 0.54776096, 0, 0.83663493, -75.97, 2.95, -138.51)
 script = ExtResource("sign_art")
 sign_id = "mirror_room"
-width = 4.76
+width = 3.6
 words = Rect2(0, 0, 4.76, 1.2)
 
 [node name="ModernEchoEcho" type="Area3D" parent="ModernWing" unique_id=1103430233]
@@ -9029,3 +9022,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [3, 4, 0.4], [7, 8, 0.15], [8, 9, 0.5]]
+rescue_sections = PackedVector3Array()

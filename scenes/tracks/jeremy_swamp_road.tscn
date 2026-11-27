@@ -37,7 +37,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tracks/jeremy_swamp_road_dressing.scn" id="37_ho0ft"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="37_koyje"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="38_s7t3n"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_xhtrd"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -281,16 +281,6 @@ roughness = 0.95
 top_radius = 0.35
 bottom_radius = 0.35
 height = 7.0
-radial_segments = 16
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4ffnb"]
-albedo_color = Color(0.36, 0.27, 0.18, 1)
-roughness = 0.95
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_e4yac"]
-top_radius = 0.12
-bottom_radius = 0.12
-height = 3.0
 radial_segments = 16
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_472rj"]
@@ -5709,15 +5699,6 @@ transform = Transform3D(0.1413536, -3.2911437e-05, -0.9899592, 0, 1, -3.3245247e
 material_override = SubResource("StandardMaterial3D_kxobn")
 mesh = SubResource("BoxMesh_4nevr")
 
-[node name="@Label3D@17" type="Node3D" parent="SwampRoad" unique_id=310464533]
-transform = Transform3D(0.1413536, -3.2911437e-05, -0.9899592, 0, 1, -3.3245247e-05, 0.9899592, 4.6993355e-06, 0.1413536, -0.2419533, 7.099999, 0.033200547)
-script = ExtResource("sign_art")
-sign_id = "jeremy_swamp_rd"
-width = 2.5195
-depth = -0.02
-words = Rect2(0, 0, 11.8, 2.16)
-two_sided = false
-
 [node name="BannerPost" type="MeshInstance3D" parent="SwampRoad" unique_id=991332624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3868208, 4.1000056, -9.399683)
 material_override = SubResource("StandardMaterial3D_gbtr1")
@@ -5727,18 +5708,6 @@ mesh = SubResource("CylinderMesh_bv82y")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2988977, 4.1000056, 9.409542)
 material_override = SubResource("StandardMaterial3D_2j5ia")
 mesh = SubResource("CylinderMesh_xk40p")
-
-[node name="SignPost" type="MeshInstance3D" parent="SwampRoad" unique_id=1055072000]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.39211, 1.7269557, 5.705468)
-material_override = SubResource("StandardMaterial3D_4ffnb")
-mesh = SubResource("CylinderMesh_e4yac")
-
-[node name="@Label3D@19" type="Node3D" parent="SwampRoad" unique_id=81242431]
-transform = Transform3D(0.1413536, -3.2911437e-05, -0.9899592, 0, 1, -3.3245247e-05, 0.9899592, 4.6993355e-06, 0.1413536, 19.39211, 3.2269557, 5.705468)
-script = ExtResource("sign_art")
-sign_id = "jeremy_swamp_rd"
-width = 3.94
-words = Rect2(0, 0, 3.94, 0.72)
 
 [node name="TimberBridge" type="Node3D" parent="." unique_id=311826602]
 
@@ -6848,7 +6817,7 @@ color = Color(0.45, 0.38, 0.3, 1)
 min_speed = 12.0
 
 [node name="@Label3D@199" type="Node3D" parent="Mill" unique_id=606923883]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 276, 3.5, 78)
+transform = Transform3D(-0.11504178, 0, -0.9933607, 0, 1.0000002, 0, 0.9933607, 0, -0.11504178, 280.53, 2.83, 71.86)
 script = ExtResource("sign_art")
 sign_id = "up_beam"
 width = 2.4
@@ -8394,10 +8363,10 @@ material_override = SubResource("StandardMaterial3D_frv37")
 mesh = SubResource("BoxMesh_3okoi")
 
 [node name="@Label3D@363" type="Node3D" parent="SuspensionBridge" unique_id=2100958327]
-transform = Transform3D(-0.80760676, -0.0006140161, 0.589721, 0, 0.9999994, 0.001041197, -0.5897213, 0.0008408777, -0.8076064, 55.40905, 8.107998, 304.6993)
+transform = Transform3D(-0.994362, 0, 0.10603859, 0, 1.0000001, 0, -0.1060386, 0, -0.99436206, 60.66, 5.75, 308.53)
 script = ExtResource("sign_art")
 sign_id = "down_left_pontoons"
-width = 4.78
+width = 4.000000238418593
 words = Rect2(0, 0, 4.78, 1.28)
 
 [node name="Creak2" type="AudioStreamPlayer3D" parent="SuspensionBridge" unique_id=1165462315]
@@ -10947,9 +10916,9 @@ size = Vector3(400, 10, 400)
 [node name="MudField" type="Node3D" parent="SwampMud" unique_id=2020562683]
 script = ExtResource("24_g2vqa")
 grabber = "head"
-bog = false
 grab_after = 4.5
 reach = 40.0
+bog = false
 
 [node name="FogBanks" type="Node3D" parent="SwampMud" unique_id=219457323]
 
@@ -11315,5 +11284,6 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [3, 4, 0.6], [6, 7, 0.5]]
+rescue_sections = PackedVector3Array()
 
 [node name="MergedDressing" type="Node3D" parent="." unique_id=2133556539 instance=ExtResource("37_ho0ft")]

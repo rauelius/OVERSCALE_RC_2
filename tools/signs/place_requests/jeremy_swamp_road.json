@@ -1,0 +1,16 @@
+{
+ "Mill/@Label3D@199": {
+  "roadside": {
+   "side": "out",
+   "width": 2.4,
+   "gap": 0.3
+  }
+ },
+ "SuspensionBridge/@Label3D@363": {
+  "roadside": {
+   "side": "left",
+   "width": 4.0,
+   "gap": 0.2
+  }
+ }
+}

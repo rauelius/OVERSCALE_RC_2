@@ -13883,10 +13883,10 @@ material_override = SubResource("StandardMaterial3D_s5xqk")
 mesh = SubResource("BoxMesh_4bl44")
 
 [node name="@Label3D@103" type="Node3D" parent="Restaurant" unique_id=164103237]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 7.5, -13.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.76, 13.64, -13.8)
 script = ExtResource("sign_art")
 sign_id = "burgers_fries_shakes"
-width = 20.06
+width = 15.32
 words = Rect2(0, 0, 20.06, 2.64)
 
 [node name="DriveThruWindow" type="MeshInstance3D" parent="Restaurant" unique_id=1500448242]
@@ -14125,19 +14125,11 @@ material_override = SubResource("StandardMaterial3D_ftvr7")
 mesh = SubResource("BoxMesh_hoq55")
 
 [node name="@Label3D@118" type="Node3D" parent="ArcadeShell" unique_id=1452237564]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 8.4, -13.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 5.01, -13.36)
 script = ExtResource("sign_art")
 sign_id = "jesters_courtyard"
-width = 25.6
+width = 15.65
 words = Rect2(0, 0, 25.6, 4.08)
-
-[node name="@Label3D@119" type="Node3D" parent="ArcadeShell" unique_id=110963400]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 6.2, -13.2)
-script = ExtResource("sign_art")
-sign_id = "family_fun_center_est_2001"
-width = 15.22
-center = Vector2(0, -8.3071)
-words = Rect2(0, 0, 15.22, 1.68)
 
 [node name="Flicker3" type="Node3D" parent="ArcadeShell" unique_id=877634704]
 script = ExtResource("7_he5rc")
@@ -23118,17 +23110,17 @@ material_override = SubResource("StandardMaterial3D_8belm")
 mesh = SubResource("BoxMesh_5juft")
 
 [node name="@Label3D@543" type="Node3D" parent="PinballMachine" unique_id=1919777915]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -259.1, 58.04, -232)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -259.1, 52.04, -201.28)
 script = ExtResource("sign_art")
 sign_id = "jesters"
-width = 41.96
+width = 38.04
 words = Rect2(0, 0, 41.96, 15.6)
 
 [node name="@Label3D@544" type="Node3D" parent="PinballMachine" unique_id=202976203]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -259.1, 48.04, -232)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -259.1, 55.838303, -259.5)
 script = ExtResource("sign_art")
 sign_id = "wild_court"
-width = 30.04
+width = 44.78
 center = Vector2(0, -10.3183)
 words = Rect2(0, 0, 30.04, 8.4)
 
@@ -25145,10 +25137,10 @@ material_override = SubResource("StandardMaterial3D_sq61i")
 mesh = SubResource("BoxMesh_2glvr")
 
 [node name="@Label3D@615" type="Node3D" parent="Strip" unique_id=903674138]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 157.8, 8.302895, 20)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 158.3, 11.86, 19.85)
 script = ExtResource("sign_art")
 sign_id = "tire_and_lube"
-width = 7.78
+width = 13.39
 words = Rect2(0, 0, 7.78, 2.16)
 
 [node name="Shop1" type="StaticBody3D" parent="Strip" unique_id=2037923110]
@@ -25162,10 +25154,10 @@ material_override = SubResource("StandardMaterial3D_wjgwn")
 mesh = SubResource("BoxMesh_3y3b5")
 
 [node name="@Label3D@617" type="Node3D" parent="Strip" unique_id=1086304323]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -147.8, 7.7524376, 30)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -148.3, 11.35, 30.01)
 script = ExtResource("sign_art")
 sign_id = "discount_liquors"
-width = 11.9
+width = 8.8
 words = Rect2(0, 0, 11.9, 2.16)
 
 [node name="Shop2" type="StaticBody3D" parent="Strip" unique_id=2019506462]
@@ -25179,10 +25171,10 @@ material_override = SubResource("StandardMaterial3D_aqb5f")
 mesh = SubResource("BoxMesh_w7oha")
 
 [node name="@Label3D@619" type="Node3D" parent="Strip" unique_id=1092075515]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -147.8, 5.978259, -40)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -148.3, 9.28, -39.95)
 script = ExtResource("sign_art")
 sign_id = "nail_salon"
-width = 7.34
+width = 12.86
 words = Rect2(0, 0, 7.34, 2.16)
 
 [node name="Shop3" type="StaticBody3D" parent="Strip" unique_id=2001068082]
@@ -25196,10 +25188,10 @@ material_override = SubResource("StandardMaterial3D_2yvfk")
 mesh = SubResource("BoxMesh_2c1l1")
 
 [node name="@Label3D@621" type="Node3D" parent="Strip" unique_id=971184496]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 162.8, 8.929469, -60)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 163.3, 12.92, -59.97)
 script = ExtResource("sign_art")
 sign_id = "video_rental"
-width = 8.9
+width = 12.46
 words = Rect2(0, 0, 8.9, 2.16)
 
 [node name="Shop4" type="StaticBody3D" parent="Strip" unique_id=1531618422]

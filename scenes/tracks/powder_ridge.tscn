@@ -30,7 +30,7 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="30_hxrf2"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/powder_ridge_dressing.scn" id="30_t8iym"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="31_ancnr"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_0tklj"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -3691,13 +3691,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 4.2, 456.9)
 material_override = SubResource("StandardMaterial3D_oe2s3")
 mesh = SubResource("BoxMesh_2vny8")
 
-[node name="@Label3D@13" type="Node3D" parent="Base" unique_id=1677300288]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 70, 11.2, 456.8)
-script = ExtResource("sign_art")
-sign_id = "flurry_ridge"
-width = 25.58
-words = Rect2(0, 0, 25.58, 6.24)
-
 [node name="Person0" type="Node3D" parent="Base" unique_id=168008276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.92505, 0.2, 441.94653)
 
@@ -4453,7 +4446,7 @@ size = Vector3(14, 4, 6)
 color = Color(1, 0.6, 0.2, 1)
 
 [node name="@Label3D@65" type="Node3D" parent="Barrel" unique_id=617327047]
-transform = Transform3D(0.999635, 0, -0.027017258, 0, 1, 0, 0.027017258, 0, 0.999635, -10.0540285, 16.304037, 335.99774)
+transform = Transform3D(0.999635, 0, -0.027017258, 0, 1, 0, 0.027017258, 0, 0.999635, -10.05, 17.8, 336)
 script = ExtResource("sign_art")
 sign_id = "flurry_ridge_summit_express"
 width = 27.12
@@ -5992,10 +5985,10 @@ material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_bpxgu")
 
 [node name="@Label3D@218" type="Node3D" parent="Village" unique_id=1642480866]
-transform = Transform3D(0.29846025, 0, 0.95442206, 0, 1, 0, -0.95442206, 0, 0.29846025, 151.27808, 40.58337, 149.33746)
+transform = Transform3D(0.29850277, 0, 0.9544088, 0, 1.0000002, 0, -0.9544088, 0, 0.29850277, 151.93, 43.35, 149.54)
 script = ExtResource("sign_art")
 sign_id = "patrol"
-width = 2.62
+width = 5.08
 words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet1" type="StaticBody3D" parent="Village" unique_id=1797783964]
@@ -6009,10 +6002,10 @@ material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_da0jy")
 
 [node name="@Label3D@220" type="Node3D" parent="Village" unique_id=62538347]
-transform = Transform3D(-0.29846025, 0, -0.95442206, 0, 1, 0, 0.95442206, 0, -0.29846025, 173.53186, 37.807423, 156.29652)
+transform = Transform3D(-0.29850277, 0, -0.9544088, 0, 1.0000002, 0, 0.9544088, 0, -0.29850277, 172.88, 40.59, 156.09)
 script = ExtResource("sign_art")
 sign_id = "warming_hut"
-width = 4.84
+width = 5.07
 words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="Chalet2" type="StaticBody3D" parent="Village" unique_id=554616072]
@@ -6026,10 +6019,10 @@ material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_fu0jc")
 
 [node name="@Label3D@222" type="Node3D" parent="Village" unique_id=1641708237]
-transform = Transform3D(0.22756845, 0, 0.9737621, 0, 1, 0, -0.9737621, 0, 0.22756845, 156.58588, 39.05065, 128.88446)
+transform = Transform3D(0.22758996, 0, 0.9737571, 0, 1, 0, -0.9737571, 0, 0.22758996, 157.25, 41.68, 129.04)
 script = ExtResource("sign_art")
 sign_id = "shop"
-width = 1.84
+width = 4.49
 words = Rect2(0, 0, 1.84, 1.2)
 
 [node name="Chalet3" type="StaticBody3D" parent="Village" unique_id=789137765]
@@ -6043,10 +6036,10 @@ material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_y3m6b")
 
 [node name="@Label3D@224" type="Node3D" parent="Village" unique_id=2013421747]
-transform = Transform3D(-0.22756845, 0, -0.9737621, 0, 1, 0, 0.9737621, 0, -0.22756845, 179.13786, 36.73061, 134.15486)
+transform = Transform3D(-0.22758996, 0, -0.9737571, 0, 1, 0, 0.9737571, 0, -0.22758996, 178.48, 39.21, 134)
 script = ExtResource("sign_art")
 sign_id = "maintenance"
-width = 4.98
+width = 5.69
 words = Rect2(0, 0, 4.98, 1.2)
 
 [node name="Chalet4" type="StaticBody3D" parent="Village" unique_id=1678010594]
@@ -6060,10 +6053,10 @@ material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_sci4c")
 
 [node name="@Label3D@226" type="Node3D" parent="Village" unique_id=311109860]
-transform = Transform3D(0.1652717, 0, 0.9862481, 0, 1, 0, -0.9862481, 0, 0.1652717, 160.59659, 38.658543, 108.049)
+transform = Transform3D(0.16530707, 0, 0.9862422, 0, 1.0000002, 0, -0.9862422, 0, 0.16530707, 161.27, 41.57, 108.16)
 script = ExtResource("sign_art")
 sign_id = "cocoa"
-width = 2.3
+width = 4.25
 words = Rect2(0, 0, 2.3, 1.2)
 
 [node name="Chalet5" type="StaticBody3D" parent="Village" unique_id=115903229]
@@ -6077,10 +6070,10 @@ material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_a0rov")
 
 [node name="@Label3D@228" type="Node3D" parent="Village" unique_id=1266496472]
-transform = Transform3D(-0.1652717, 0, -0.9862481, 0, 1, 0, 0.9862481, 0, -0.1652717, 183.27718, 36.40545, 111.84974)
+transform = Transform3D(-0.16530707, 0, -0.9862422, 0, 1.0000002, 0, 0.9862422, 0, -0.16530707, 182.61, 39.37, 111.74)
 script = ExtResource("sign_art")
 sign_id = "lift_ops"
-width = 3.06
+width = 4.6
 words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Chalet6" type="StaticBody3D" parent="Village" unique_id=1460404725]
@@ -6094,10 +6087,10 @@ material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_gdmjl")
 
 [node name="@Label3D@230" type="Node3D" parent="Village" unique_id=1668614415]
-transform = Transform3D(0.037645344, 0, 0.9992912, 0, 1, 0, -0.9992912, 0, 0.037645344, 163.74599, 37.845226, 87.788895)
+transform = Transform3D(0.037599735, 0, 0.99929297, 0, 1.0000002, 0, -0.99929297, 0, 0.037599735, 164.43, 40.81, 87.81)
 script = ExtResource("sign_art")
 sign_id = "patrol"
-width = 2.62
+width = 5.49
 words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet7" type="StaticBody3D" parent="Village" unique_id=1903149300]
@@ -6111,10 +6104,10 @@ material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_ac82p")
 
 [node name="@Label3D@232" type="Node3D" parent="Village" unique_id=875068236]
-transform = Transform3D(-0.037645344, 0, -0.9992912, 0, 1, 0, 0.9992912, 0, -0.037645344, 185.13057, 34.86276, 88.5945)
+transform = Transform3D(-0.037599735, 0, -0.99929297, 0, 1.0000002, 0, 0.99929297, 0, -0.037599735, 184.45, 37.5, 88.57)
 script = ExtResource("sign_art")
 sign_id = "warming_hut"
-width = 4.84
+width = 5.07
 words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="Chalet8" type="StaticBody3D" parent="Village" unique_id=1012276629]
@@ -6128,10 +6121,10 @@ material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_cb27p")
 
 [node name="@Label3D@234" type="Node3D" parent="Village" unique_id=224488812]
-transform = Transform3D(-0.40272072, 0, 0.91532296, 0, 1.0000001, 0, -0.91532296, 0, -0.40272072, 164.0485, 37.731403, 70.188835)
+transform = Transform3D(-0.4027118, 0, 0.91532683, 0, 1.0000001, 0, -0.91532683, 0, -0.4027118, 164.67, 40.77, 69.91)
 script = ExtResource("sign_art")
 sign_id = "shop"
-width = 1.84
+width = 4.19
 words = Rect2(0, 0, 1.84, 1.2)
 
 [node name="Chalet9" type="StaticBody3D" parent="Village" unique_id=1122328494]
@@ -6145,10 +6138,10 @@ material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_jeyvp")
 
 [node name="@Label3D@236" type="Node3D" parent="Village" unique_id=1751882804]
-transform = Transform3D(0.40272072, 0, -0.91532296, 0, 1.0000001, 0, 0.91532296, 0, 0.40272072, 181.18918, 34.246296, 62.647346)
+transform = Transform3D(0.4027118, 0, -0.91532683, 0, 1.0000001, 0, 0.91532683, 0, 0.4027118, 180.57, 36.53, 62.92)
 script = ExtResource("sign_art")
 sign_id = "maintenance"
-width = 4.98
+width = 4.87
 words = Rect2(0, 0, 4.98, 1.2)
 
 [node name="Chalet10" type="StaticBody3D" parent="Village" unique_id=1703936334]
@@ -6162,10 +6155,10 @@ material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_oxexu")
 
 [node name="@Label3D@238" type="Node3D" parent="Village" unique_id=1263866006]
-transform = Transform3D(-0.49132875, 0, 0.87097424, 0, 1, 0, -0.87097424, 0, -0.49132875, 151.848, 37.237125, 53.05976)
+transform = Transform3D(-0.4912959, 0, 0.8709928, 0, 1.0000002, 0, -0.8709928, 0, -0.4912959, 152.44, 40.23, 52.73)
 script = ExtResource("sign_art")
 sign_id = "cocoa"
-width = 2.3
+width = 4.25
 words = Rect2(0, 0, 2.3, 1.2)
 
 [node name="Chalet11" type="StaticBody3D" parent="Village" unique_id=1963519583]
@@ -6179,10 +6172,10 @@ material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_20f77")
 
 [node name="@Label3D@240" type="Node3D" parent="Village" unique_id=719640549]
-transform = Transform3D(0.49132875, 0, -0.87097424, 0, 1, 0, 0.87097424, 0, 0.49132875, 167.20187, 34.88975, 44.39843)
+transform = Transform3D(0.4912959, 0, -0.8709928, 0, 1.0000002, 0, 0.8709928, 0, 0.4912959, 166.61, 37.44, 44.73)
 script = ExtResource("sign_art")
 sign_id = "lift_ops"
-width = 3.06
+width = 4.6
 words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Chalet12" type="StaticBody3D" parent="Village" unique_id=1547714598]
@@ -6196,10 +6189,10 @@ material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_hqhy8")
 
 [node name="@Label3D@242" type="Node3D" parent="Village" unique_id=2093236606]
-transform = Transform3D(0.61020577, 0, 0.79224294, 0, 1, 0, -0.79224294, 0, 0.61020577, 156.19992, 36.13467, 22.29831)
+transform = Transform3D(0.6102229, 0, 0.7922298, 0, 1, 0, -0.7922298, 0, 0.6102229, 156.74, 39.06, 22.71)
 script = ExtResource("sign_art")
 sign_id = "patrol"
-width = 2.62
+width = 5.38
 words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet13" type="StaticBody3D" parent="Village" unique_id=49170033]
@@ -6213,10 +6206,10 @@ material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_c4odi")
 
 [node name="@Label3D@244" type="Node3D" parent="Village" unique_id=1706143205]
-transform = Transform3D(-0.61020577, 0, -0.79224294, 0, 1, 0, 0.79224294, 0, -0.61020577, 172.40488, 35.32148, 34.779785)
+transform = Transform3D(-0.6102229, 0, -0.7922298, 0, 1, 0, 0.7922298, 0, -0.6102229, 171.87, 38.2, 34.36)
 script = ExtResource("sign_art")
 sign_id = "warming_hut"
-width = 4.84
+width = 4.67
 words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="Chalet14" type="StaticBody3D" parent="Village" unique_id=103093551]
@@ -6230,10 +6223,10 @@ material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_2jyy7")
 
 [node name="@Label3D@246" type="Node3D" parent="Village" unique_id=685771219]
-transform = Transform3D(0.5918097, 0, 0.8060777, 0, 1, 0, -0.8060777, 0, 0.5918097, 170.60051, 34.831844, 5.931999)
+transform = Transform3D(0.59179276, 0, 0.80609024, 0, 1.0000002, 0, -0.80609024, 0, 0.59179276, 171.15, 37.58, 6.33)
 script = ExtResource("sign_art")
 sign_id = "shop"
-width = 1.84
+width = 4.49
 words = Rect2(0, 0, 1.84, 1.2)
 
 [node name="Chalet15" type="StaticBody3D" parent="Village" unique_id=1244442264]
@@ -6247,10 +6240,10 @@ material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_3x08e")
 
 [node name="@Label3D@248" type="Node3D" parent="Village" unique_id=2130713642]
-transform = Transform3D(-0.5918097, 0, -0.8060777, 0, 1, 0, 0.8060777, 0, -0.5918097, 185.1143, 33.22923, 16.5878)
+transform = Transform3D(-0.59179276, 0, -0.80609024, 0, 1.0000002, 0, 0.80609024, 0, -0.59179276, 184.57, 35.67, 16.19)
 script = ExtResource("sign_art")
 sign_id = "maintenance"
-width = 4.98
+width = 4.75
 words = Rect2(0, 0, 4.98, 1.2)
 
 [node name="Chalet16" type="StaticBody3D" parent="Village" unique_id=270234454]
@@ -6264,10 +6257,10 @@ material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_mkxua")
 
 [node name="@Label3D@250" type="Node3D" parent="Village" unique_id=842079488]
-transform = Transform3D(0.6168682, 0, 0.7870665, 0, 1, 0, -0.7870665, 0, 0.6168682, 184.84798, 32.85939, -11.168227)
+transform = Transform3D(0.61687165, 0, 0.7870638, 0, 1, 0, -0.7870638, 0, 0.61687165, 185.38, 35.61, -10.75)
 script = ExtResource("sign_art")
 sign_id = "cocoa"
-width = 2.3
+width = 4.02
 words = Rect2(0, 0, 2.3, 1.2)
 
 [node name="Chalet17" type="StaticBody3D" parent="Village" unique_id=47319402]
@@ -6281,10 +6274,10 @@ material_override = SubResource("StandardMaterial3D_f53mn")
 mesh = SubResource("BoxMesh_itxmr")
 
 [node name="@Label3D@252" type="Node3D" parent="Village" unique_id=788577765]
-transform = Transform3D(-0.6168682, 0, -0.7870665, 0, 1, 0, 0.7870665, 0, -0.6168682, 200.39594, 31.402262, 1.0175974)
+transform = Transform3D(-0.61687165, 0, -0.7870638, 0, 1, 0, 0.7870638, 0, -0.61687165, 199.86, 34.09, 0.6)
 script = ExtResource("sign_art")
 sign_id = "lift_ops"
-width = 3.06
+width = 4.6
 words = Rect2(0, 0, 3.06, 1.2)
 
 [node name="Chalet18" type="StaticBody3D" parent="Village" unique_id=308100121]
@@ -6298,10 +6291,10 @@ material_override = SubResource("StandardMaterial3D_c7aew")
 mesh = SubResource("BoxMesh_qnfdx")
 
 [node name="@Label3D@254" type="Node3D" parent="Village" unique_id=70867990]
-transform = Transform3D(0.33003843, 0, 0.9439675, 0, 1, 0, -0.9439675, 0, 0.33003843, 192.69397, 31.60214, -28.026608)
+transform = Transform3D(0.32999408, 0, 0.943983, 0, 1, 0, -0.943983, 0, 0.32999408, 193.34, 34.39, -27.8)
 script = ExtResource("sign_art")
 sign_id = "patrol"
-width = 2.62
+width = 5.49
 words = Rect2(0, 0, 2.62, 1.2)
 
 [node name="Chalet19" type="StaticBody3D" parent="Village" unique_id=1839699852]
@@ -6315,10 +6308,10 @@ material_override = SubResource("StandardMaterial3D_eicp6")
 mesh = SubResource("BoxMesh_uiuiy")
 
 [node name="@Label3D@256" type="Node3D" parent="Village" unique_id=243888947]
-transform = Transform3D(-0.33003843, 0, -0.9439675, 0, 1, 0, 0.9439675, 0, -0.33003843, 211.5104, 30.065674, -21.44784)
+transform = Transform3D(-0.32999408, 0, -0.943983, 0, 1, 0, 0.943983, 0, -0.32999408, 210.87, 32.74, -21.67)
 script = ExtResource("sign_art")
 sign_id = "warming_hut"
-width = 4.84
+width = 4.55
 words = Rect2(0, 0, 4.84, 1.2)
 
 [node name="SnowcatCrossing" type="Node3D" parent="Village" unique_id=585982397]
@@ -7453,5 +7446,6 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[1, 2, 0.4], [4, 5, 0.5], [6, 7, 0.5], [9, 10, 0.5]]
+rescue_sections = PackedVector3Array()
 
 [node name="MergedDressing" type="Node3D" parent="." unique_id=1422194325 instance=ExtResource("30_t8iym")]

@@ -25,7 +25,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="23_4b1q3"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="24_cq75u"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="25_y2koy"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_pp03d"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -5895,11 +5895,11 @@ material_override = SubResource("StandardMaterial3D_7674u")
 mesh = SubResource("BoxMesh_h4jru")
 
 [node name="@Label3D@306" type="Node3D" parent="Highway" unique_id=977515770]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16, 3.4, -125.8)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16, 3.4, -125.78)
 script = ExtResource("sign_art")
 sign_id = "detour_right_shopping_center"
-width = 6.0109
-depth = -0.02
+width = 6.547619342854646
+center = Vector2(-9.146918e-08, -0.0589286)
 words = Rect2(0, 0, 12.48, 1.44)
 vis_end = 300.0
 
@@ -6108,34 +6108,34 @@ material_override = SubResource("StandardMaterial3D_w5eo8")
 mesh = SubResource("BoxMesh_mbt41")
 
 [node name="@Label3D@431" type="Node3D" parent="Strip" unique_id=444654025]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.725117, 6.2, -335)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.7, 5.95, -335)
 script = ExtResource("sign_art")
 sign_id = "turnpike_motel"
-width = 6
+width = 6.16
 words = Rect2(0, 0, 6, 1.2)
 vis_end = 300.0
 
 [node name="@Label3D@432" type="Node3D" parent="Strip" unique_id=1632650350]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.725117, 6.2, -325)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.7, 5.95, -325)
 script = ExtResource("sign_art")
 sign_id = "car_wash"
-width = 3.5
+width = 7.06
 words = Rect2(0, 0, 3.5, 1.2)
 vis_end = 300.0
 
 [node name="@Label3D@433" type="Node3D" parent="Strip" unique_id=1858577886]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.725117, 6.2, -315)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.7, 5.95, -315)
 script = ExtResource("sign_art")
 sign_id = "discount_furniture"
-width = 7.6
+width = 7.34
 words = Rect2(0, 0, 7.6, 1.2)
 vis_end = 300.0
 
 [node name="@Label3D@434" type="Node3D" parent="Strip" unique_id=1201634510]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.725117, 6.2, -305)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.7, 5.95, -305)
 script = ExtResource("sign_art")
 sign_id = "ice_cream"
-width = 3.68
+width = 6.55
 words = Rect2(0, 0, 3.68, 1.2)
 vis_end = 300.0
 
@@ -6174,19 +6174,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_nveh3")
 
 [node name="@Label3D@447" type="Node3D" parent="Strip" unique_id=1478810708]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 10.755603, -323.67297)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 10.755603, -323.68295)
 script = ExtResource("sign_art")
 sign_id = "turnpike_motel"
-width = 5.28
+width = 9.918012467339782
+center = Vector2(-0.12919268, -0.06956521)
 words = Rect2(0, 0, 5.28, 1.06)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@448" type="Node3D" parent="Strip" unique_id=1774810451]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 10.755603, -323.03296)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 10.755603, -323.02298)
 script = ExtResource("sign_art")
 sign_id = "turnpike_motel"
-width = 5.28
+width = 9.918012467339782
+center = Vector2(-0.12919268, -0.06956521)
 words = Rect2(0, 0, 5.28, 1.06)
 two_sided = false
 vis_end = 300.0
@@ -6263,19 +6265,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_1a166")
 
 [node name="@Label3D@480" type="Node3D" parent="Strip" unique_id=368358129]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 11.612656, -273.33237)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 11.612656, -273.34235)
 script = ExtResource("sign_art")
 sign_id = "diner"
-width = 2.68
+width = 8.320000203323367
+center = Vector2(-0.22857149, -0.256)
 words = Rect2(0, 0, 2.68, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@481" type="Node3D" parent="Strip" unique_id=271326975]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 11.612656, -272.69235)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 11.612656, -272.68237)
 script = ExtResource("sign_art")
 sign_id = "diner"
-width = 2.68
+width = 8.320000203323367
+center = Vector2(-0.22857149, -0.256)
 words = Rect2(0, 0, 2.68, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -6343,19 +6347,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_llqdy")
 
 [node name="@Label3D@498" type="Node3D" parent="Strip" unique_id=351146625]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 13.581344, -219.01761)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 13.581344, -219.0276)
 script = ExtResource("sign_art")
 sign_id = "golden_lantern"
-width = 5.46
+width = 10.07231410416466
+center = Vector2(-0.08057849, -0.020144613)
 words = Rect2(0, 0, 5.46, 1.06)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@499" type="Node3D" parent="Strip" unique_id=748834149]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 13.581344, -218.3776)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 13.581344, -218.3676)
 script = ExtResource("sign_art")
 sign_id = "golden_lantern"
-width = 5.46
+width = 10.07231410416466
+center = Vector2(-0.08057849, -0.020144613)
 words = Rect2(0, 0, 5.46, 1.06)
 two_sided = false
 vis_end = 300.0
@@ -6417,21 +6423,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_drio5")
 
 [node name="@Label3D@519" type="Node3D" parent="Strip" unique_id=218418136]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 15.572501, -161.48538)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 15.572501, -161.49538)
 script = ExtResource("sign_art")
 sign_id = "tire_world"
-width = 7.5
-depth = 0.06
+width = 10.378378378378379
+center = Vector2(0.030405406, -0.020270303)
 words = Rect2(0, 0, 5.44, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@520" type="Node3D" parent="Strip" unique_id=656347122]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 15.572501, -160.84537)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 15.572501, -160.83537)
 script = ExtResource("sign_art")
 sign_id = "tire_world"
-width = 7.5
-depth = 0.06
+width = 10.378378378378379
+center = Vector2(0.030405406, -0.020270303)
 words = Rect2(0, 0, 5.44, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -6497,19 +6503,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_vsu6j")
 
 [node name="@Label3D@537" type="Node3D" parent="Strip" unique_id=1373535027]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 15.691277, -317.47977)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 15.691277, -317.48975)
 script = ExtResource("sign_art")
 sign_id = "pizza"
-width = 2.5
+width = 8.47407430011931
+center = Vector2(0.049382757, -0.098765455)
 words = Rect2(0, 0, 2.5, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@538" type="Node3D" parent="Strip" unique_id=2028689860]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 15.691277, -316.83975)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 15.691277, -316.82977)
 script = ExtResource("sign_art")
 sign_id = "pizza"
-width = 2.5
+width = 8.47407430011931
+center = Vector2(0.049382757, -0.098765455)
 words = Rect2(0, 0, 2.5, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -6530,26 +6538,26 @@ material_override = SubResource("StandardMaterial3D_js1nt")
 mesh = SubResource("BoxMesh_upwan")
 
 [node name="@Label3D@541" type="Node3D" parent="Strip" unique_id=1515072820]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.827084, 6.2, -193.23544)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.8, 5.95, -193.2)
 script = ExtResource("sign_art")
 sign_id = "mattress_king"
-width = 5.46
+width = 6.23
 words = Rect2(0, 0, 5.46, 1.2)
 vis_end = 300.0
 
 [node name="@Label3D@542" type="Node3D" parent="Strip" unique_id=1521605567]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.827084, 6.2, -183.23544)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.8, 5.95, -183.2)
 script = ExtResource("sign_art")
 sign_id = "bowl_a_rama"
-width = 5.04
+width = 8.05
 words = Rect2(0, 0, 5.04, 1.2)
 vis_end = 300.0
 
 [node name="@Label3D@543" type="Node3D" parent="Strip" unique_id=83061703]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.827084, 6.2, -173.23544)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.8, 5.95, -173.2)
 script = ExtResource("sign_art")
 sign_id = "china_buffet"
-width = 4.96
+width = 7.41
 words = Rect2(0, 0, 4.96, 1.2)
 vis_end = 300.0
 
@@ -6582,19 +6590,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_f8di5")
 
 [node name="@Label3D@558" type="Node3D" parent="Strip" unique_id=996532704]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 13.543455, -174.65338)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 13.543455, -174.66338)
 script = ExtResource("sign_art")
 sign_id = "mattress_king"
-width = 4.82
+width = 9.525581689136235
+center = Vector2(0.111627914, -0.06511631)
 words = Rect2(0, 0, 4.82, 1.06)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@559" type="Node3D" parent="Strip" unique_id=786127619]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 13.543455, -174.01337)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 13.543455, -174.00337)
 script = ExtResource("sign_art")
 sign_id = "mattress_king"
-width = 4.82
+width = 9.525581689136235
+center = Vector2(0.111627914, -0.06511631)
 words = Rect2(0, 0, 4.82, 1.06)
 two_sided = false
 vis_end = 300.0
@@ -6665,21 +6675,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_bjgga")
 
 [node name="@Label3D@593" type="Node3D" parent="Strip" unique_id=559194098]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 16.141825, -130.1885)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 16.141825, -130.1985)
 script = ExtResource("sign_art")
 sign_id = "pawn_and_gold"
-width = 7.5
-depth = 0.06
+width = 10.378378378378379
+center = Vector2(0.030405406, -0.06081079)
 words = Rect2(0, 0, 6.12, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@594" type="Node3D" parent="Strip" unique_id=593361195]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 16.141825, -129.5485)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 16.141825, -129.5385)
 script = ExtResource("sign_art")
 sign_id = "pawn_and_gold"
-width = 7.5
-depth = 0.06
+width = 10.378378378378379
+center = Vector2(0.030405406, -0.06081079)
 words = Rect2(0, 0, 6.12, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -6753,21 +6763,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_5gcue")
 
 [node name="@Label3D@610" type="Node3D" parent="Strip" unique_id=1626965649]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 10.432899, -87.50527)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 10.432899, -87.515274)
 script = ExtResource("sign_art")
 sign_id = "car_wash"
-width = 7.5
-depth = 0.06
+width = 9.834233223358575
+center = Vector2(-1.8317687e-08, 0.063174956)
 words = Rect2(0, 0, 4.48, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@611" type="Node3D" parent="Strip" unique_id=1564566029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 10.432899, -86.86527)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 10.432899, -86.85527)
 script = ExtResource("sign_art")
 sign_id = "car_wash"
-width = 7.5
-depth = 0.06
+width = 9.834233223358575
+center = Vector2(-1.8317687e-08, 0.063174956)
 words = Rect2(0, 0, 4.48, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -6829,21 +6839,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_4d5a2")
 
 [node name="@Label3D@636" type="Node3D" parent="Strip" unique_id=1402283457]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 13.732246, -49.02935)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 13.732246, -49.03935)
 script = ExtResource("sign_art")
 sign_id = "liquors"
-width = 7.5
-depth = 0.06
+width = 9.986363715728125
+center = Vector2(-0.05909087, 1.2474079e-08)
 words = Rect2(0, 0, 3.76, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@637" type="Node3D" parent="Strip" unique_id=1249709227]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 13.732246, -48.38935)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 13.732246, -48.379353)
 script = ExtResource("sign_art")
 sign_id = "liquors"
-width = 7.5
-depth = 0.06
+width = 9.986363715728125
+center = Vector2(-0.05909087, 1.2474079e-08)
 words = Rect2(0, 0, 3.76, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -6915,21 +6925,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_nf0mp")
 
 [node name="@Label3D@654" type="Node3D" parent="Strip" unique_id=1743788697]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 12.66856, -4.07005)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 12.66856, -4.08005)
 script = ExtResource("sign_art")
 sign_id = "donuts"
-width = 7.5
-depth = 0.06
+width = 10.047255889419526
+center = Vector2(-0.08917693, 0.039634157)
 words = Rect2(0, 0, 3.6, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@655" type="Node3D" parent="Strip" unique_id=1953578713]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 12.66856, -3.4300497)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 12.66856, -3.4200497)
 script = ExtResource("sign_art")
 sign_id = "donuts"
-width = 7.5
-depth = 0.06
+width = 10.047255889419526
+center = Vector2(-0.08917693, 0.039634157)
 words = Rect2(0, 0, 3.6, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -6950,26 +6960,26 @@ material_override = SubResource("StandardMaterial3D_y2x31")
 mesh = SubResource("BoxMesh_y0b2n")
 
 [node name="@Label3D@658" type="Node3D" parent="Strip" unique_id=1495398400]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.90415, 6.2, 154.02072)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.9, 5.95, 154)
 script = ExtResource("sign_art")
 sign_id = "steakhouse"
-width = 4.56
+width = 6.97
 words = Rect2(0, 0, 4.56, 1.2)
 vis_end = 300.0
 
 [node name="@Label3D@659" type="Node3D" parent="Strip" unique_id=951738339]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.90415, 6.2, 164.02072)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.9, 5.95, 164)
 script = ExtResource("sign_art")
 sign_id = "bagels"
-width = 2.62
+width = 6.53
 words = Rect2(0, 0, 2.62, 1.2)
 vis_end = 300.0
 
 [node name="@Label3D@660" type="Node3D" parent="Strip" unique_id=1578797507]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.90415, 6.2, 174.02072)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.9, 5.95, 174)
 script = ExtResource("sign_art")
 sign_id = "tacos"
-width = 2.2
+width = 8.05
 words = Rect2(0, 0, 2.2, 1.2)
 vis_end = 300.0
 
@@ -7002,21 +7012,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_bpo0u")
 
 [node name="@Label3D@675" type="Node3D" parent="Strip" unique_id=1372001672]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 16.214819, 167.86258)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 16.214819, 167.85258)
 script = ExtResource("sign_art")
 sign_id = "steakhouse"
-width = 7.5
-depth = 0.06
+width = 10.146341463414634
+center = Vector2(0, 0.11890245)
 words = Rect2(0, 0, 5.82, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@676" type="Node3D" parent="Strip" unique_id=1275524542]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 16.214819, 168.5026)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 16.214819, 168.51259)
 script = ExtResource("sign_art")
 sign_id = "steakhouse"
-width = 7.5
-depth = 0.06
+width = 10.146341463414634
+center = Vector2(0, 0.11890245)
 words = Rect2(0, 0, 5.82, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -8063,21 +8073,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_ayl7y")
 
 [node name="@Label3D@862" type="Node3D" parent="Recreation" unique_id=1104975983]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -38, 13.4, -290.32)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -38, 13.4, -290.33)
 script = ExtResource("sign_art")
 sign_id = "go_karts"
-width = 7.5
-depth = 0.01
+width = 9.892187530709393
+center = Vector2(-0.0101562375, -0.09140629)
 words = Rect2(0, 0, 4.54, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@863" type="Node3D" parent="Recreation" unique_id=395729240]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 13.4, -289.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 13.4, -289.67)
 script = ExtResource("sign_art")
 sign_id = "go_karts"
-width = 7.5
-depth = 0.01
+width = 9.892187530709393
+center = Vector2(-0.0101562375, -0.09140629)
 words = Rect2(0, 0, 4.54, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -8137,19 +8147,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_moo8q")
 
 [node name="@Label3D@878" type="Node3D" parent="Recreation" unique_id=1954357649]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36, 12.4, -300.32)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 36, 12.4, -300.33)
 script = ExtResource("sign_art")
 sign_id = "batting_cages"
-width = 4.7
+width = 9.913865332695512
+center = Vector2(-0.020483296, -0.04096638)
 words = Rect2(0, 0, 4.7, 1.06)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@879" type="Node3D" parent="Recreation" unique_id=1112103798]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 12.4, -299.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 12.4, -299.67)
 script = ExtResource("sign_art")
 sign_id = "batting_cages"
-width = 4.7
+width = 9.913865332695512
+center = Vector2(-0.020483296, -0.04096638)
 words = Rect2(0, 0, 4.7, 1.06)
 two_sided = false
 vis_end = 300.0
@@ -8266,21 +8278,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_48sh5")
 
 [node name="@Label3D@894" type="Node3D" parent="Recreation" unique_id=1997564074]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 46, 11.4, -405.32)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 46, 11.4, -405.33)
 script = ExtResource("sign_art")
 sign_id = "mini_golf"
-width = 7.5
-depth = 0.01
+width = 9.93512662350618
+center = Vector2(-0.030854413, -0.08227847)
 words = Rect2(0, 0, 4.42, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@895" type="Node3D" parent="Recreation" unique_id=1327111902]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 11.4, -404.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 11.4, -404.67)
 script = ExtResource("sign_art")
 sign_id = "mini_golf"
-width = 7.5
-depth = 0.01
+width = 9.93512662350618
+center = Vector2(-0.030854413, -0.08227847)
 words = Rect2(0, 0, 4.42, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -8529,7 +8541,7 @@ mesh = SubResource("BoxMesh_f0xhs")
 [node name="Character2" type="Node3D" parent="ShoppingCenter" unique_id=1912295657]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -167, 1.2, 0)
 script = ExtResource("8_qqw4p")
-tempo = 1.9000000000000001
+tempo = 1.9
 offset = 1.4
 
 [node name="Body" type="MeshInstance3D" parent="ShoppingCenter/Character2" unique_id=178226680]
@@ -9224,19 +9236,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_qgmfk")
 
 [node name="@Label3D@1222" type="Node3D" parent="BigBoxes" unique_id=1402774263]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 17.400002, 222.68)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 17.400002, 222.67)
 script = ExtResource("sign_art")
 sign_id = "mega"
-width = 2.42
+width = 9.183432083028707
+center = Vector2(-0.10414207, 0.009467466)
 words = Rect2(0, 0, 2.42, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@1223" type="Node3D" parent="BigBoxes" unique_id=116017352]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 17.400002, 223.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 17.400002, 223.33)
 script = ExtResource("sign_art")
 sign_id = "mega"
-width = 2.42
+width = 9.183432083028707
+center = Vector2(-0.10414207, 0.009467466)
 words = Rect2(0, 0, 2.42, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -9316,21 +9330,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_duxyx")
 
 [node name="@Label3D@1235" type="Node3D" parent="BigBoxes" unique_id=445549461]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 103, 17.400002, 395.68)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 103, 17.400002, 395.67)
 script = ExtResource("sign_art")
 sign_id = "warehouse"
-width = 7.5
-depth = 0.06
+width = 10.250513347022586
+center = Vector2(-0.010010267, -0.010010237)
 words = Rect2(0, 0, 5.42, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@1236" type="Node3D" parent="BigBoxes" unique_id=99715162]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103, 17.400002, 396.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103, 17.400002, 396.33)
 script = ExtResource("sign_art")
 sign_id = "warehouse"
-width = 7.5
-depth = 0.06
+width = 10.250513347022586
+center = Vector2(-0.010010267, -0.010010237)
 words = Rect2(0, 0, 5.42, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -9387,19 +9401,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_wk02q")
 
 [node name="@Label3D@1245" type="Node3D" parent="BigBoxes" unique_id=1723458720]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -98, 17.400002, 448.68)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -98, 17.400002, 448.67)
 script = ExtResource("sign_art")
 sign_id = "sports"
-width = 3.46
+width = 9.165432316274693
+center = Vector2(0.019753153, -0.009876556)
 words = Rect2(0, 0, 3.46, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@1246" type="Node3D" parent="BigBoxes" unique_id=1203915852]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98, 17.400002, 449.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98, 17.400002, 449.33)
 script = ExtResource("sign_art")
 sign_id = "sports"
-width = 3.46
+width = 9.165432316274693
+center = Vector2(0.019753153, -0.009876556)
 words = Rect2(0, 0, 3.46, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -9456,21 +9472,21 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_43r3i")
 
 [node name="@Label3D@1255" type="Node3D" parent="BigBoxes" unique_id=486474362]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83, 17.400002, 541.68)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83, 17.400002, 541.67)
 script = ExtResource("sign_art")
 sign_id = "furniture"
-width = 7.5
-depth = 0.06
+width = 10.079113637611373
+center = Vector2(-0.08227862, -0.06170885)
 words = Rect2(0, 0, 5, 1.54)
-vis_end = 300.0
 two_sided = false
+vis_end = 300.0
 
 [node name="@Label3D@1256" type="Node3D" parent="BigBoxes" unique_id=169218792]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 17.400002, 542.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 17.400002, 542.33)
 script = ExtResource("sign_art")
 sign_id = "furniture"
-width = 7.5
-depth = 0.06
+width = 10.079113637611373
+center = Vector2(-0.08227862, -0.06170885)
 words = Rect2(0, 0, 5, 1.54)
 two_sided = false
 vis_end = 300.0
@@ -9517,10 +9533,11 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_tjs0n")
 
 [node name="@Label3D@1260" type="Node3D" parent="Interchange" unique_id=1891829334]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 8.2, 219.3)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 8.2, 219.32)
 script = ExtResource("sign_art")
 sign_id = "loop_ramp_1_4_mile"
-width = 4.08
+width = 10.180117244608917
+center = Vector2(-0.029824562, -0.0497076)
 words = Rect2(0, 0, 4.08, 0.68)
 vis_end = 300.0
 
@@ -9533,10 +9550,11 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_ksjhx")
 
 [node name="@Label3D@1262" type="Node3D" parent="Interchange" unique_id=1378326870]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -11.5, 8.2, 219.3)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -11.5, 8.2, 219.32)
 script = ExtResource("sign_art")
 sign_id = "south_67_berlin"
-width = 3.52
+width = 10.915315036903918
+center = Vector2(-0.18738751, -0.011711718)
 words = Rect2(0, 0, 3.52, 0.68)
 vis_end = 300.0
 
@@ -9580,10 +9598,11 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_ab3pe")
 
 [node name="@Label3D@1269" type="Node3D" parent="Interchange" unique_id=1669104163]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 8.2, 299.3)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 8.2, 299.32)
 script = ExtResource("sign_art")
 sign_id = "exit_right_loop_25_mph"
-width = 4.24
+width = 8.954651302249124
+center = Vector2(-0.009883817, -0.009883698)
 words = Rect2(0, 0, 4.24, 0.68)
 vis_end = 300.0
 
@@ -9596,10 +9615,11 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_yuquk")
 
 [node name="@Label3D@1271" type="Node3D" parent="Interchange" unique_id=582185941]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -11.5, 8.2, 299.3)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -11.5, 8.2, 299.32)
 script = ExtResource("sign_art")
 sign_id = "brake_now"
-width = 2.3
+width = 10.6496
+center = Vector2(-0.0624, 0.062400036)
 words = Rect2(0, 0, 2.3, 0.68)
 vis_end = 300.0
 
@@ -9950,11 +9970,11 @@ visibility_range_fade_mode = 1
 mesh = SubResource("BoxMesh_v6xhr")
 
 [node name="@Label3D@1287" type="Node3D" parent="Interchange" unique_id=1754091721]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4.2, 236.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4.2, 236.13)
 script = ExtResource("sign_art")
 sign_id = "south_67_merge_left"
-width = 5
-depth = -0.02
+width = 6.750507099391481
+center = Vector2(-0.03296146, -0.7515213)
 words = Rect2(0, 0, 6.38, 0.96)
 vis_end = 300.0
 
@@ -10029,7 +10049,7 @@ path = NodePath("../../Roads/MainRoad")
 route = NodePath("../../Roads/MainRoad")
 speed = 18.0
 lane = 0.6
-start_at = 1686.7650439453125
+start_at = 1686.7650439453123
 size = Vector3(2.3, 1.7, 4.8)
 kind = "car"
 look_index = 4
@@ -11841,3 +11861,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [4, 5, 0.5], [8, 9, 0.5], [10, 11, 0.3]]
+rescue_sections = PackedVector3Array()

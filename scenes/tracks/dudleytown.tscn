@@ -40,9 +40,9 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="38_3xdkn"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="39_ovlxr"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/dudleytown_dressing.scn" id="40_54luv"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
 [ext_resource type="AudioStream" path="res://assets/sfx/creak_loop.wav" id="nov27_creak"]
 [ext_resource type="AudioStream" path="res://assets/sfx/wind_loop.wav" id="nov27_wind"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_r3f22"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -13109,13 +13109,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.82334, 3.6132975, -8.75923
 material_override = SubResource("StandardMaterial3D_txtvn")
 mesh = SubResource("CylinderMesh_8l61d")
 
-[node name="@Label3D@483" type="Node3D" parent="Village" unique_id=190617802]
-transform = Transform3D(-0.34405965, 0.015195539, -0.93882483, 0, 0.99986905, 0.016183583, 0.9389478, 0.005568118, -0.34401459, 3.5905793, 5.141, 3.2050962)
-script = ExtResource("sign_art")
-sign_id = "dudleytown"
-width = 6.7
-words = Rect2(0, 0, 6.7, 1.68)
-
 [node name="Marsh" type="Node3D" parent="." unique_id=1146957520]
 
 [node name="MarshWater" type="MeshInstance3D" parent="Marsh" unique_id=418217238]
@@ -18137,7 +18130,7 @@ autoplay = true
 max_distance = 96.0
 bus = &"Ambience"
 
-[node name="Drips3" type="AudioStreamPlayer3D" parent="Cellar"]
+[node name="Drips3" type="AudioStreamPlayer3D" parent="Cellar" unique_id=2111488647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458.5082, 0.37960458, 76.9424)
 stream = ExtResource("19_tles0")
 volume_db = 3.0
@@ -18146,7 +18139,7 @@ autoplay = true
 max_distance = 96.0
 bus = &"Ambience"
 
-[node name="CellarCreak" type="AudioStreamPlayer3D" parent="Cellar"]
+[node name="CellarCreak" type="AudioStreamPlayer3D" parent="Cellar" unique_id=397682265]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 444.83188, 0.7026074, 96.31743)
 stream = ExtResource("nov27_creak")
 volume_db = 2.0
@@ -18155,7 +18148,7 @@ autoplay = true
 max_distance = 108.0
 bus = &"Ambience"
 
-[node name="CellarDraughtIn" type="AudioStreamPlayer3D" parent="Cellar"]
+[node name="CellarDraughtIn" type="AudioStreamPlayer3D" parent="Cellar" unique_id=49051162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 399.94693, 3.548848, 150.47075)
 stream = ExtResource("nov27_wind")
 volume_db = -2.0
@@ -18164,7 +18157,7 @@ autoplay = true
 max_distance = 84.0
 bus = &"Ambience"
 
-[node name="CellarDraughtOut" type="AudioStreamPlayer3D" parent="Cellar"]
+[node name="CellarDraughtOut" type="AudioStreamPlayer3D" parent="Cellar" unique_id=813454465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 448.80045, 2.2687001, 45.03848)
 stream = ExtResource("nov27_wind")
 volume_db = -2.0
@@ -21969,5 +21962,6 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [3, 4, 0.5], [8, 9, 0.62], [9, 10, 0.5]]
+rescue_sections = PackedVector3Array()
 
 [node name="MergedDressing" type="Node3D" parent="." unique_id=986329981 instance=ExtResource("40_54luv")]

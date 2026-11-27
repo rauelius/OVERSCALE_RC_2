@@ -1,0 +1,53 @@
+{
+ "Lot/@Label3D@405": {
+  "board": "Lot/SignBoard",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Lot/@Label3D@406": {
+  "board": "Lot/SignBoard",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Retail/@Label3D@465": {
+  "board": "Retail/Menu",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Retail/@Label3D@467": {
+  "board": "Retail/@MeshInstance3D@466",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Retail/@Label3D@469": {
+  "board": "Retail/@MeshInstance3D@468",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Retail/@Label3D@471": {
+  "board": "Retail/@MeshInstance3D@470",
+  "fill": "height",
+  "over": 0.2,
+  "trim": true
+ },
+ "Store/@Label3D@76": {
+  "face": [
+   0.0,
+   -1.0
+  ],
+  "board": "Store/Band",
+  "fill": "height",
+  "over": 0.0,
+  "trim": true,
+  "at": [
+   148.03,
+   9.18,
+   20.42
+  ]
+ }
+}

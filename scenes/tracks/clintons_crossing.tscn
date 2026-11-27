@@ -24,7 +24,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="22_6m1de"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="23_ux337"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="24_5uysl"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_15yun"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -139,6 +139,8 @@ shader = ExtResource("5_lggqa")
 shader_parameter/shallow = null
 shader_parameter/deep = null
 shader_parameter/shore_point = null
+shader_parameter/rough = null
+shader_parameter/spec = null
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_4re64"]
 size = Vector2(2400, 1000)
@@ -4554,13 +4556,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 94, 
 material_override = SubResource("StandardMaterial3D_6j587")
 mesh = SubResource("BoxMesh_vtl3p")
 
-[node name="@Label3D@533" type="Node3D" parent="Town" unique_id=1706509933]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, 44.5)
-script = ExtResource("sign_art")
-sign_id = "clinton"
-width = 8.42
-words = Rect2(0, 0, 8.42, 3.36)
-
 [node name="Market" type="AudioStreamPlayer3D" parent="Town" unique_id=2059429436]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.2, 72)
 stream = ExtResource("7_2m5fc")
@@ -5170,10 +5165,11 @@ material_override = SubResource("StandardMaterial3D_7bd8p")
 mesh = SubResource("BoxMesh_sehtw")
 
 [node name="@Label3D@627" type="Node3D" parent="Outlets" unique_id=808555589]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, -150)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, -150)
 script = ExtResource("sign_art")
 sign_id = "outlets"
-width = 3.76
+width = 15.068181675296927
+center = Vector2(0.014772923, 0.01477276)
 words = Rect2(0, 0, 3.76, 1.44)
 
 [node name="Store1" type="StaticBody3D" parent="Outlets" unique_id=1997466610]
@@ -5192,10 +5188,11 @@ material_override = SubResource("StandardMaterial3D_erj7w")
 mesh = SubResource("BoxMesh_fmlf5")
 
 [node name="@Label3D@630" type="Node3D" parent="Outlets" unique_id=1134516116]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, -126)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, -126)
 script = ExtResource("sign_art")
 sign_id = "shoes"
-width = 2.7
+width = 14.240908936577398
+center = Vector2(-2.652576e-08, 0.029545477)
 words = Rect2(0, 0, 2.7, 1.44)
 
 [node name="Store2" type="StaticBody3D" parent="Outlets" unique_id=926750200]
@@ -5214,10 +5211,11 @@ material_override = SubResource("StandardMaterial3D_q42ad")
 mesh = SubResource("BoxMesh_rkwi2")
 
 [node name="@Label3D@633" type="Node3D" parent="Outlets" unique_id=1526902489]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, -102)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, -102)
 script = ExtResource("sign_art")
 sign_id = "kitchen"
-width = 3.6
+width = 14.901492490915023
+center = Vector2(-0.043656718, -0.101865664)
 words = Rect2(0, 0, 3.6, 1.44)
 
 [node name="Store3" type="StaticBody3D" parent="Outlets" unique_id=1962791957]
@@ -5236,10 +5234,11 @@ material_override = SubResource("StandardMaterial3D_0o3lq")
 mesh = SubResource("BoxMesh_aem36")
 
 [node name="@Label3D@636" type="Node3D" parent="Outlets" unique_id=883643606]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, -78)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, -78)
 script = ExtResource("sign_art")
 sign_id = "denim"
-width = 2.6
+width = 14.347445455223218
+center = Vector2(0.014233709, -0.028467165)
 words = Rect2(0, 0, 2.6, 1.44)
 
 [node name="Store4" type="StaticBody3D" parent="Outlets" unique_id=2119938938]
@@ -5258,10 +5257,11 @@ material_override = SubResource("StandardMaterial3D_tdxvw")
 mesh = SubResource("BoxMesh_tf5o5")
 
 [node name="@Label3D@639" type="Node3D" parent="Outlets" unique_id=1419130831]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, -54)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, -54)
 script = ExtResource("sign_art")
 sign_id = "sport"
-width = 2.72
+width = 15.569291864694113
+center = Vector2(-1.7400039e-07, 0.015354273)
 words = Rect2(0, 0, 2.72, 1.44)
 
 [node name="Store5" type="StaticBody3D" parent="Outlets" unique_id=1936466022]
@@ -5280,10 +5280,11 @@ material_override = SubResource("StandardMaterial3D_d38f1")
 mesh = SubResource("BoxMesh_bfrp0")
 
 [node name="@Label3D@642" type="Node3D" parent="Outlets" unique_id=785046451]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, -30)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, -30)
 script = ExtResource("sign_art")
 sign_id = "toys"
-width = 2.1
+width = 9.761142986803252
+center = Vector2(-4.5453863e-08, 0.022285689)
 words = Rect2(0, 0, 2.1, 1.44)
 
 [node name="Store6" type="StaticBody3D" parent="Outlets" unique_id=534645040]
@@ -5302,10 +5303,11 @@ material_override = SubResource("StandardMaterial3D_1r666")
 mesh = SubResource("BoxMesh_ljkvl")
 
 [node name="@Label3D@645" type="Node3D" parent="Outlets" unique_id=1973273777]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, -6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, -6)
 script = ExtResource("sign_art")
 sign_id = "home"
-width = 2.3
+width = 10.617919151967765
+center = Vector2(0.06763011, -0.13526013)
 words = Rect2(0, 0, 2.3, 1.44)
 
 [node name="Store7" type="StaticBody3D" parent="Outlets" unique_id=1581142523]
@@ -5324,10 +5326,11 @@ material_override = SubResource("StandardMaterial3D_bjdkt")
 mesh = SubResource("BoxMesh_5v2u4")
 
 [node name="@Label3D@648" type="Node3D" parent="Outlets" unique_id=130240166]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461, 6.7, 18)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 461.07, 6.7, 18)
 script = ExtResource("sign_art")
 sign_id = "luggage"
-width = 3.78
+width = 14.365467792220953
+center = Vector2(0.05611511, -0.112230234)
 words = Rect2(0, 0, 3.78, 1.44)
 
 [node name="IslandCurb" type="StaticBody3D" parent="Outlets" unique_id=461279750]
@@ -6693,10 +6696,10 @@ material_override = SubResource("StandardMaterial3D_phrho")
 mesh = SubResource("BoxMesh_kmpq0")
 
 [node name="@Label3D@2568" type="Node3D" parent="Harbor" unique_id=35496891]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -148.1, 4.7, 40)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -147.4, 8.4, 40)
 script = ExtResource("sign_art")
 sign_id = "fresh_lobster"
-width = 7.76
+width = 11.4
 words = Rect2(0, 0, 7.76, 1.68)
 
 [node name="Shed" type="StaticBody3D" parent="Harbor" unique_id=105344855]
@@ -8055,3 +8058,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[1, 2, 0.5], [3, 4, 0.4], [6, 7, 0.5], [8, 9, 0.5]]
+rescue_sections = PackedVector3Array()

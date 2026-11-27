@@ -1,0 +1,21 @@
+{
+ "Orchard/@Label3D@242": {
+  "rooftop": {
+   "building": "Orchard/StandRoof",
+   "height": 3.5,
+   "width_frac": 1.0
+  }
+ },
+ "Town/@Label3D@623": {
+  "rooftop": {
+   "building": "Town/School/Mesh",
+   "height": 5.0
+  }
+ },
+ "Quarry/@Label3D@597": {
+  "roadside": {
+   "side": "right",
+   "width": 3.0
+  }
+ }
+}

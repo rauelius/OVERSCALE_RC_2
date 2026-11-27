@@ -546,7 +546,15 @@ func _garage() -> void:
 	var k := 0
 	while d < h1:
 		var p := _xform_on(d, -(_width_at(d) * 0.5 + 0.8), 0.0).origin
-		_solid_box("Pillar%d" % k, Vector3(1.2, 11.0, 1.2), Transform3D(Basis.IDENTITY, p + Vector3(0, 5.5, 0)), concrete, g)
+		# (Nov 27, Rauel: "This one is an obstruction" - the top pillars came
+		# up through the road leaving the helix onto the roof. Each stops
+		# under any road above it.)
+		var ph := minf(11.0, _road_above(p, 1.5) - p.y - 0.8)
+		if ph < 3.0:
+			d += 6.0
+			k += 1
+			continue
+		_solid_box("Pillar%d" % k, Vector3(1.2, ph, 1.2), Transform3D(Basis.IDENTITY, p + Vector3(0, ph * 0.5, 0)), concrete, g)
 		if k % 2 == 0:
 			_own(_mi("Stripe%d" % k, _box(Vector3(0.3, 0.05, 3.0)), paint, _xform_on(d, 0.0, 0.06)), g)
 		if k % 4 == 0:
@@ -597,6 +605,11 @@ func _rooftop() -> void:
 	for k in 6:
 		var vp := Vector3(30.0 + k * 28.0, ROOF_Y - 0.5, -300.0 + (k % 2) * -36.0)
 		if not _box_clear(Transform3D(Basis.IDENTITY, vp + Vector3(0, 1.5, 0)), Vector3(4, 3, 4), 1.0):
+			continue
+		# (Nov 27, Rauel: "This one is an obstruction ... right before that
+		# big ramp down to the hairpin": the roof is all drivable, so no vents
+		# anywhere near the run. _box_clear doesn't see this raised road.)
+		if _road_near(vp, 16.0):
 			continue
 		_solid_box("Vent%d" % k, Vector3(4, 3, 4), Transform3D(Basis.IDENTITY, vp + Vector3(0, 1.5, 0)), _mat(Color(0.7, 0.7, 0.72), 0.4, 0.6), g)
 		_own(_mi("Antenna%d" % k, _cyl(0.12, 10.0), _mat(Color(0.8, 0.8, 0.82)), Transform3D(Basis.IDENTITY, vp + Vector3(2, 8, 2))), g)
@@ -1366,18 +1379,51 @@ func _dress_building(bx: Transform3D, size: Vector3, i: int, road_on_roof := fal
 	# Roof clutter (not on the buildings the rooftop run drives across: Oct
 	# 11, Rauel found "this water tower in the middle of the road").
 	var roof := Vector3(bx.origin.x, top_y, bx.origin.z)
+	# (Nov 27, Rauel: "This one is an obstruction" - a vent box on a roof
+	# the road crosses near the descent. None where a road runs.)
+	var tank_at := roof + b.x * size.x * 0.2
+	var box_at := roof - b.x * size.x * 0.2 + Vector3(0, 0.9, 0)
 	if road_on_roof:
 		pass
+	elif i % 4 == 1 and _road_near(tank_at, 3.5):
+		print("roof tank skipped (road): ", tank_at)
+	elif i % 4 == 3 and _road_near(box_at, 2.5):
+		print("roof box skipped (road): ", box_at)
 	elif i % 4 == 1:
 		var wood := _mat(Color(0.45, 0.32, 0.22), 0.9)
-		var tp := roof + b.x * size.x * 0.2
+		var tp := tank_at
 		for lx: float in [-1.0, 1.0]:
 			for lz: float in [-1.0, 1.0]:
 				_part(_box(Vector3(0.2, 3.0, 0.2)), _trim_m, Transform3D(b, tp + b.x * lx * 1.4 + b.z * lz * 1.4 + Vector3(0, 1.5, 0)))
 		_part(_cyl(2.0, 3.6, 2.0, 12), wood, Transform3D(Basis.IDENTITY, tp + Vector3(0, 4.8, 0)))
 		_part(_cyl(2.1, 1.2, 0.2, 12), wood, Transform3D(Basis.IDENTITY, tp + Vector3(0, 7.2, 0)))
 	elif i % 4 == 3:
-		_part(_box(Vector3(3.0, 1.8, 2.4)), _mat(Color(0.7, 0.71, 0.72), 0.4, 0.6), Transform3D(b, roof - b.x * size.x * 0.2 + Vector3(0, 0.9, 0)))
+		_part(_box(Vector3(3.0, 1.8, 2.4)), _mat(Color(0.7, 0.71, 0.72), 0.4, 0.6), Transform3D(b, box_at))
+
+
+## The lowest road over `p` (within `r` of its edge, at least 1 m up), or
+## a long way up if none.
+func _road_above(p: Vector3, r: float) -> float:
+	var best := p.y + 1000.0
+	for sm in _all_samples():
+		var q: Vector3 = sm.p
+		if q.y < p.y + 1.0 or q.y >= best:
+			continue
+		if Vector2(q.x - p.x, q.z - p.z).length() < float(sm.w) * 0.5 + r:
+			best = q.y
+	return best
+
+
+## Is any road (elevated ones too: _box_clear skips those) within `r` of
+## the edge of the road near `p`, about level with it?
+func _road_near(p: Vector3, r: float) -> bool:
+	for sm in _all_samples():
+		var q: Vector3 = sm.p
+		if absf(q.y - p.y) > 6.0:
+			continue
+		if Vector2(q.x - p.x, q.z - p.z).length() < float(sm.w) * 0.5 + r:
+			return true
+	return false
 
 
 ## A university hall: tall pointed windows in rows, a stone string course.

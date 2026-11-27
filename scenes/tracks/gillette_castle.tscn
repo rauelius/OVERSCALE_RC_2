@@ -30,7 +30,7 @@
 [ext_resource type="Script" path="res://scripts/race_hud.gd" id="28_ar5ye"]
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="29_2cxr0"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="30_gcy4m"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_3jbfk"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -2325,6 +2325,12 @@ size = Vector3(1.5, 8.518181, 3.508421)
 
 [sub_resource type="BoxMesh" id="BoxMesh_kjnkp"]
 size = Vector3(1.5, 8.518181, 3.508421)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_umjal"]
+size = Vector3(1.5, 8.518181, 7.260315)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bb40y"]
+size = Vector3(1.5, 8.518181, 7.260315)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_77mhp"]
 size = Vector3(1.5, 8.507565, 3.0972102)
@@ -8061,10 +8067,10 @@ material_override = SubResource("ShaderMaterial_d0fov")
 mesh = SubResource("BoxMesh_7h17r")
 
 [node name="@Label3D@157" type="Node3D" parent="RiverRoad" unique_id=1940301979]
-transform = Transform3D(0.9814156, -0.0026031306, -0.19187637, 0, 0.99990803, -0.01356546, 0.19189401, 0.013313355, 0.9813254, -18.581024, 5.362748, -142.6593)
+transform = Transform3D(0.9487833, 0, 0.31592783, 0, 1.0000002, 0, -0.31592783, 0, 0.9487833, -37.01, 3.24, -146.4)
 script = ExtResource("sign_art")
 sign_id = "gillette_castle_state_park_up"
-width = 18.44
+width = 5.0
 words = Rect2(0, 0, 18.44, 2.04)
 
 [node name="@Label3D@158" type="Label3D" parent="RiverRoad" unique_id=1504051980]
@@ -8246,10 +8252,10 @@ material_override = SubResource("StandardMaterial3D_r2sw8")
 mesh = SubResource("CylinderMesh_yqa1t")
 
 [node name="@Label3D@174" type="Node3D" parent="Woods" unique_id=596087804]
-transform = Transform3D(-0.054217003, -0.1119736, -0.9922311, 0, 0.9936926, -0.11213854, 0.99852914, -0.006079816, -0.053875037, 55.630238, 34.585587, -98.44223)
+transform = Transform3D(0.45200723, 0, -0.8920143, 0, 1.0000001, 0, 0.8920143, 0, 0.45200723, 56.71, 32.36, -111.95)
 script = ExtResource("sign_art")
 sign_id = "x_railroad_crossing"
-width = 8.1
+width = 3.0
 words = Rect2(0, 0, 8.1, 1.24)
 
 [node name="LocoFrame" type="StaticBody3D" parent="Woods" unique_id=1883453274]
@@ -8540,14 +8546,6 @@ material_override = SubResource("StandardMaterial3D_kxowg")
 script = ExtResource("11_owfv5")
 mesh_res = SubResource("BoxMesh_ve5ly")
 data = PackedFloat32Array(1, 0, 0, 86, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 86, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 86, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 86, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 93, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 93, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 93, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 93, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 100, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 100, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 100, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 100, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 107, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 107, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 107, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 107, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 114, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 114, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 114, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 114, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 121, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 121, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 121, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 121, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 128, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 128, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 128, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 128, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 135, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 135, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 135, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 135, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 142, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 142, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 142, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 142, 0, 1, 0, 59, 0, 0, 1, 21.05, 1, 0, 0, 149, 0, 1, 0, 53, 0, 0, 1, -41.05, 1, 0, 0, 149, 0, 1, 0, 59, 0, 0, 1, -41.05, 1, 0, 0, 149, 0, 1, 0, 53, 0, 0, 1, 21.05, 1, 0, 0, 149, 0, 1, 0, 59, 0, 0, 1, 21.05)
-
-[node name="@Label3D@207" type="Node3D" parent="Castle" unique_id=589464332]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 110, 73.5, -42)
-script = ExtResource("sign_art")
-sign_id = "gillette_castle"
-width = 31.68
-words = Rect2(0, 0, 31.68, 6.24)
-billboard = 2
 
 [node name="Person300" type="Node3D" parent="Castle" unique_id=1491702632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.29381, 46.8804, -62.63695)
@@ -9329,6 +9327,16 @@ shape = SubResource("BoxShape3D_dsasm")
 [node name="Mesh" type="MeshInstance3D" parent="GrandHall/PassageL/W3" unique_id=748158267]
 material_override = SubResource("ShaderMaterial_d0fov")
 mesh = SubResource("BoxMesh_kjnkp")
+
+[node name="HoleFill" type="StaticBody3D" parent="GrandHall/PassageL" unique_id=1805723523]
+transform = Transform3D(-0.062099017, 0, -0.99807006, 0, 1.0000001, 0, 0.99807006, 0, -0.062099017, 167.32373, 51.23833, -25.543201)
+
+[node name="_CollisionShape3D_264" type="CollisionShape3D" parent="GrandHall/PassageL/HoleFill" unique_id=450038353]
+shape = SubResource("BoxShape3D_umjal")
+
+[node name="Mesh" type="MeshInstance3D" parent="GrandHall/PassageL/HoleFill" unique_id=496466685]
+material_override = SubResource("ShaderMaterial_d0fov")
+mesh = SubResource("BoxMesh_bb40y")
 
 [node name="PassageR" type="Node3D" parent="GrandHall" unique_id=470097782]
 
@@ -14674,24 +14682,24 @@ mesh_res = SubResource("CylinderMesh_0gyi8")
 data = PackedFloat32Array(1, 0, 0, 120.44823, 0, 1, 0, 8.071001, 0, 0, 1, 298.79007, 1, 0, 0, 111.25861, 0, 1, 0, 7.4780974, 0, 0, 1, 299.7805, 1, 0, 0, 102.18512, 0, 1, 0, 6.892242, 0, 0, 1, 300.4523, 1, 0, 0, 93.18139, 0, 1, 0, 6.330181, 0, 0, 1, 300.99396, 1, 0, 0, 84.24736, 0, 1, 0, 5.8096857, 0, 0, 1, 301.52686, 1, 0, 0, 75.35201, 0, 1, 0, 5.3571997, 0, 0, 1, 302.10876, 1, 0, 0, 66.386604, 0, 1, 0, 4.9735074, 0, 0, 1, 302.70886, 1, 0, 0, 57.36254, 0, 1, 0, 4.6304836, 0, 0, 1, 303.2748, 1, 0, 0, 48.27245, 0, 1, 0, 4.3042755, 0, 0, 1, 303.72137, 1, 0, 0, 39.098835, 0, 1, 0, 3.9714446, 0, 0, 1, 303.9461, 1, 0, 0, 29.816961, 0, 1, 0, 3.6032343, 0, 0, 1, 303.8039, 1, 0, 0, 20.680511, 0, 1, 0, 3.1787386, 0, 0, 1, 303.39203, 1, 0, 0, 11.481368, 0, 1, 0, 2.718565, 0, 0, 1, 302.69757)
 
 [node name="@Label3D@773" type="Node3D" parent="Cliff" unique_id=723355383]
-transform = Transform3D(-0.13967629, -0.09400445, 0.985725, 0, 0.99548346, 0.09493508, -0.9901972, 0.01326018, -0.13904545, 125.0804, 31.3084, 200.16238)
+transform = Transform3D(-0.61130506, 0, 0.79139495, 0, 1, 0, -0.79139495, 0, -0.61130506, 127, 32.35, 214.33)
 script = ExtResource("sign_art")
 sign_id = "caution_steep_grade"
-width = 10
+width = 4.000000476837215
 words = Rect2(0, 0, 10, 1.44)
 
 [node name="@Label3D@774" type="Node3D" parent="Cliff" unique_id=1911248762]
-transform = Transform3D(-0.9090529, -0.021899886, 0.41610488, 0, 0.998618, 0.052557945, -0.41668078, 0.047777954, -0.9077965, 14.754788, 23.495928, 224.3785)
+transform = Transform3D(-0.64782256, 0, 0.76179135, 0, 1.0000004, 0, -0.76179135, 0, -0.64782256, 8.34, 21.21, 221.99)
 script = ExtResource("sign_art")
 sign_id = "turn_left"
-width = 3.36
+width = 2.2
 words = Rect2(0, 0, 3.36, 4.68)
 
 [node name="@Label3D@775" type="Node3D" parent="Cliff" unique_id=2067956451]
-transform = Transform3D(-0.88326484, 0.02342371, -0.468289, 0, 0.9987514, 0.049957324, 0.46887442, 0.044125546, -0.882162, 143.90167, 13.329865, 266.47983)
+transform = Transform3D(-0.5959926, 0, -0.80298996, 0, 1, 0, 0.80298996, 0, -0.5959926, 150.1, 11.58, 263.59)
 script = ExtResource("sign_art")
 sign_id = "turn_right"
-width = 3.36
+width = 2.2
 words = Rect2(0, 0, 3.36, 4.68)
 
 [node name="Roadside" type="Node3D" parent="." unique_id=410475400]
@@ -14913,3 +14921,4 @@ hud = NodePath("../RaceHUD")
 ghost = NodePath("../Ghost")
 ambience = NodePath("../Ambience")
 item_rows = [[0, 1, 0.5], [3, 4, 0.45], [8, 9, 0.5], [12, 0, 0.4]]
+rescue_sections = PackedVector3Array()
