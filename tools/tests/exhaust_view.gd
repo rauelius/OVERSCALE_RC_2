@@ -92,7 +92,14 @@ func _process(_d: float) -> bool:
 
 func _aim(quarter: bool) -> void:
 	var t := car.global_transform
-	if quarter:
+	if quarter and OS.has_environment("CAM"):
+		# (Nov 27) A chosen view: CAM / LOOK car-local "x,y,z", FOV.
+		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+		cam.fov = float(OS.get_environment("FOV")) if OS.has_environment("FOV") else 30.0
+		var cv := OS.get_environment("CAM").split_floats(",")
+		var lv := OS.get_environment("LOOK").split_floats(",")
+		cam.look_at_from_position(t * Vector3(cv[0], cv[1], cv[2]), t * Vector3(lv[0], lv[1], lv[2]))
+	elif quarter:
 		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 		cam.fov = 30.0
 		var p := t * Vector3(2.6, 1.9, 4.6)   # (behind-right, like the garage)

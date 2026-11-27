@@ -30,6 +30,10 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 ## New voice lines (Rauel, Nov 7: an absolute rule)
 - A new recording of a line the game already has **always replaces the old one completely**. Don't ask, don't keep both, don't offer the old take. Within one delivery, the newest take wins.
 
+## Have every asset BEFORE starting (Rauel, Nov 27: an absolute rule)
+- Before starting ANY job, list every asset it needs (art, voices, lines, music) and check each one is actually in hand: the finished files, not a request, a prompt kit or a "redo coming" note. If anything is missing, stop, tell Rauel exactly what is missing, and wait. Never build or deliver a game with stand-ins or pictures still due a redo.
+- Exhausts (Nov 27): if a car's model already has an exhaust, the boost comes out of it, whatever the marks say.
+
 ## Deliveries from other chats (Rauel, Nov 21)
 - Anything Rauel provides through another chat (art, voices, music) that reaches this chat is **approved**. If it needed a redo, it would already have been redone. Don't call it "redo later" or ask about redoing it.
 
