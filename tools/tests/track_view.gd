@@ -5,11 +5,16 @@ extends SceneTree
 ## racer sees: signs, boxes, holes. TRACK (scene path under scenes/), STEP
 ## (default 40), FROM / TO (metres along the road), H (camera height),
 ## LOOK (metres ahead), OUT_DIR, PREFIX, W x H of the stills by --resolution.
+## NODES (node paths, comma-separated; or "signs" for every painted sign):
+## instead, a still of each from the road BACK metres before it (default
+## 30), looking at it, named after it.
 ##   xvfb-run -a godot --path . --resolution 800x450 --rendering-driver opengl3 -s res://tools/tests/track_view.gd
 var main: Node
 var cam: Camera3D
 var road: Path3D
 var spots: Array = []
+var aims: Array = []   # (NODES: what each still looks at)
+var names: Array = []
 var i := 0
 var f := 0
 
@@ -41,6 +46,27 @@ func _plan() -> void:
 				best_len = p.curve.get_baked_length()
 	if road == null:
 		return
+	if OS.get_environment("NODES") != "":
+		var back := float(OS.get_environment("BACK")) if OS.get_environment("BACK") != "" else 30.0
+		var list: Array = []
+		if OS.get_environment("NODES") == "signs":
+			list = main.find_children("*", "SignArt", true, false)
+		else:
+			for np in OS.get_environment("NODES").split(","):
+				var n := main.get_node_or_null(np)
+				if n:
+					list.append(n)
+		var L0 := road.curve.get_baked_length()
+		for n in list:
+			var at: Vector3 = (n as Node3D).global_position
+			if n is SignArt:
+				at = (n as SignArt).global_transform * Vector3((n as SignArt).center.x, (n as SignArt).center.y, 0.0)
+			var off := road.curve.get_closest_offset(road.to_local(at))
+			spots.append(fposmod(off - back, L0))
+			aims.append(at)
+			names.append(str(n.get("sign_id")) if n is SignArt else str(n.name))
+		_hide()
+		return
 	var step := float(OS.get_environment("STEP")) if OS.get_environment("STEP") != "" else 40.0
 	var from := float(OS.get_environment("FROM")) if OS.get_environment("FROM") != "" else 0.0
 	var to := float(OS.get_environment("TO")) if OS.get_environment("TO") != "" else road.curve.get_baked_length()
@@ -48,6 +74,10 @@ func _plan() -> void:
 	while d <= to:
 		spots.append(d)
 		d += step
+	_hide()
+
+
+func _hide() -> void:
 	for c in main.find_children("*", "Camera3D", true, false):
 		c.process_mode = Node.PROCESS_MODE_DISABLED
 		(c as Camera3D).clear_current(false)
@@ -76,11 +106,12 @@ func _process(_d: float) -> bool:
 	var at := road.global_transform * road.curve.sample_baked(fmod(d, L), true)
 	var ahead := road.global_transform * road.curve.sample_baked(fmod(d + look, L), true)
 	cam.global_position = at + Vector3(0, h, 0)
-	if ahead.distance_to(cam.global_position) > 0.5:
-		cam.look_at(ahead + Vector3(0, 1.2, 0), Vector3.UP)
+	var target := ahead + Vector3(0, 1.2, 0) if aims.is_empty() else aims[i] as Vector3
+	if target.distance_to(cam.global_position) > 0.5:
+		cam.look_at(target, Vector3.UP)
 	if f % 12 == 0:
 		var img := root.get_viewport().get_texture().get_image()
-		var out := OS.get_environment("OUT_DIR") + "%s%05d.jpg" % [OS.get_environment("PREFIX"), int(d)]
+		var out := OS.get_environment("OUT_DIR") + ("%s%05d.jpg" % [OS.get_environment("PREFIX"), int(d)] if names.is_empty() else "%s%03d_%s.jpg" % [OS.get_environment("PREFIX"), i, names[i]])
 		img.save_jpg(out, 0.8)
 		i += 1
 	return false

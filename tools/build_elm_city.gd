@@ -288,8 +288,10 @@ func _harbor() -> void:
 		var x := -330.0 + i * 50.0
 		_solid_box("Warehouse%d" % i, Vector3(40, 14, 26), Transform3D(Basis.IDENTITY, Vector3(x, 7, 190)), _city_mat(i * 2), g)
 	for i in 3:
-		_solid_box("Truck%d" % i, Vector3(3, 4, 9), Transform3D(Basis(Vector3.UP, 1.4), Vector3(-260.0 + i * 70.0, 2, 210)), _mat(FUN[i]), g)
-	_solid_box("FoodTruck", Vector3(3, 3.5, 7), Transform3D(Basis(Vector3.UP, 0.1), Vector3(-170, 1.75, 252)), _mat(Color(0.95, 0.85, 0.2)), g)
+		# (Nov 27, Rauel: "Is that supposed to be a food truck? ... these
+		# should've been upgraded ages ago": the traffic's models, not boxes.)
+		_vehicle("Truck%d" % i, "semi", Vector3(3, 4, 9), Transform3D(Basis(Vector3.UP, 1.4), Vector3(-260.0 + i * 70.0, 2, 210)), FUN[i], g)
+	_vehicle("FoodTruck", "boxtruck", Vector3(3, 3.5, 7), Transform3D(Basis(Vector3.UP, 0.1), Vector3(-170, 1.75, 252)), Color(0.95, 0.85, 0.2), g)
 	for i in 3:
 		var cp := Vector3(220.0 + i * 70.0, 0, 330)
 		_own(_mi("CraneTower%d" % i, _box(Vector3(3, 50, 3)), _mat(Color(0.9, 0.3, 0.15)), Transform3D(Basis.IDENTITY, cp + Vector3(0, 25, 0))), g)
@@ -333,7 +335,7 @@ func _downtown() -> void:
 		for k in 3:
 			_own(_mi("Lamp", _sphere(0.35, 8), _mat([Color(1, 0.2, 0.1), Color(1, 0.8, 0.1), Color(0.2, 1, 0.3)][k], 0.3, 0.0, 2.0), Transform3D(Basis.IDENTITY, tp + Vector3(0, 6.5 - k * 0.8, 0))), g)
 	var van := _xform_on(_nd("downtown", 70.0), 3.4, 1.6)
-	_solid_box("DeliveryVan", Vector3(3.0, 3.2, 7.0), van, _mat(Color(0.95, 0.95, 0.95)), g)
+	_vehicle("DeliveryVan", "boxtruck", Vector3(3.0, 3.2, 7.0), van, Color(0.95, 0.95, 0.95), g)
 	var d := _nd("downtown", -30.0)
 	var n := 0
 	while d < _nd("green_in", -20.0):
@@ -440,7 +442,7 @@ func _campus() -> void:
 		d += 22.0
 	# The stopped bus: blocks the right lane, same place every lap.
 	var bus := _xform_on(_nd("campus", 10.0), 3.0, 1.8)
-	_solid_box("StoppedBus", Vector3(3.4, 3.6, 12.0), bus, _mat(Color(0.15, 0.3, 0.6), 0.4, 0.2), g)
+	_vehicle("StoppedBus", "bus", Vector3(3.4, 3.6, 12.0), bus, Color(0.15, 0.3, 0.6), g)
 	_label("UNIVERSITY", _beside("campus", -40.0, 0.0) + Vector3(0, 14, 0), -(_frame(_nd("campus", -40.0))[1] as Vector3), 140, Color(1, 1, 0.9), g)
 	for k in 6:
 		var bp := _xform_on(_nd("campus", -60.0 + k * 18.0), -(_width_at(_nd("campus")) * 0.5 + 2.5), 0.0).origin

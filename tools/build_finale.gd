@@ -1519,6 +1519,51 @@ func _heaven(g: Node) -> void:
 	_light("OrbLight", oc, Color(1.0, 0.98, 0.92), 6.0, orb_r * 2.2, gg)
 
 
+## (Nov 27, Rauel) Heaven's road is clear glass, like Jester's Courtyard's
+## crossing over the ball pit: thick panes (6 m) sloped with the road, steel
+## seams, low glass rails, from the summit to the orb.
+func _heaven_glass(g: Node) -> void:
+	var glass := _mat(Color(0.82, 0.93, 1.0, 0.22), 0.03, 0.1)
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var steel := _mat(Color(0.85, 0.75, 0.45), 0.3, 0.8)
+	var d0 := _nd("summit")
+	var d1 := _nd("helix_top")
+	# No deck there (set on the finished road, not its control points: those
+	# would shift the rest of the level's random dressing). The road builds
+	# its mesh when the level loads.
+	var mp := main_path as Path3D
+	var gaps: PackedInt32Array = mp.get("point_gap")
+	var bars: PackedInt32Array = mp.get("point_barriers")
+	if gaps.size() != mp.curve.point_count:
+		gaps.resize(mp.curve.point_count)
+	for i in mp.curve.point_count:
+		var off := mp.curve.get_closest_offset(mp.curve.get_point_position(i))
+		if off >= d0 - 0.5 and off < d1 - 0.5:
+			gaps[i] = 1
+			if i < bars.size():
+				bars[i] = 0
+	mp.set("point_gap", gaps)
+	mp.set("point_barriers", bars)
+	var d := d0
+	var k := 0
+	while d < d1 - 0.5:
+		var dn := minf(d + 6.0, d1)
+		var a: Vector3 = _frame(d)[0]
+		var b: Vector3 = _frame(dn)[0]
+		var w := _width_at((d + dn) * 0.5)
+		var fwd := (b - a).normalized()
+		var basis := Basis.looking_at(fwd, Vector3.UP)
+		var p := (a + b) * 0.5 - basis.y * 0.15
+		var pane := _solid_box("Glass%d" % k, Vector3(w, 0.3, a.distance_to(b) + 0.15), Transform3D(basis, p), glass, g, "glass")
+		pane.set_meta("surface", "glass")
+		if k % 2 == 0:
+			_own(_mi("Seam%d" % k, _box(Vector3(w, 0.32, 0.25)), steel, Transform3D(basis, p + basis * Vector3(0, 0.01, a.distance_to(b) * 0.5))), g)
+		for side: float in [-1.0, 1.0]:
+			_solid_box("Rail%d_%d" % [k, int(side)], Vector3(0.25, 1.3, a.distance_to(b) + 0.2), Transform3D(basis, p + basis * Vector3(side * (w * 0.5 + 0.12), 0.8, 0)), glass, g)
+		d = dn
+		k += 1
+
+
 ## Everything of Connecticut's (the ground, the sea, the scenery, and the
 ## roads below the clouds) is hidden while you're up in the sky.
 func _roadside_dressing() -> void:
@@ -1528,6 +1573,8 @@ func _roadside_dressing() -> void:
 	main_path.set("split_y", CLOUD_Y.x)
 	for sr in side_roads:
 		(sr.path as Node).set("split_y", CLOUD_Y.x)
+	# (Nov 27) Heaven's glass road, last of all (no random draws after it).
+	_heaven_glass(_group("HeavenGlass"))
 	for c in _root.get_children():
 		var nm := str(c.name)
 		if nm in ["Terrain", "Country", "FireRealm", "Coast", "Sea", "Estate", "Roadside"] or nm.begins_with("Horizon") or (c is MeshInstance3D and nm.begins_with("@")):

@@ -41,6 +41,8 @@
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="39_ovlxr"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/dudleytown_dressing.scn" id="40_54luv"]
 [ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="AudioStream" path="res://assets/sfx/creak_loop.wav" id="nov27_creak"]
+[ext_resource type="AudioStream" path="res://assets/sfx/wind_loop.wav" id="nov27_wind"]
 
 [sub_resource type="Gradient" id="Gradient_r3f22"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -18120,17 +18122,55 @@ omni_range = 9.0
 [node name="Drips" type="AudioStreamPlayer3D" parent="Cellar" unique_id=890494642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420.02643, -3.5010254, 117.95963)
 stream = ExtResource("19_tles0")
-volume_db = -4.0
+volume_db = 4.0
+unit_size = 16.0
 autoplay = true
-max_distance = 60.0
+max_distance = 96.0
 bus = &"Ambience"
 
 [node name="Drips2" type="AudioStreamPlayer3D" parent="Cellar" unique_id=439921531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 421.98398, -3.8721144, 88.13282)
 stream = ExtResource("19_tles0")
-volume_db = -4.0
+volume_db = 4.0
+unit_size = 16.0
 autoplay = true
-max_distance = 60.0
+max_distance = 96.0
+bus = &"Ambience"
+
+[node name="Drips3" type="AudioStreamPlayer3D" parent="Cellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 458.5082, 0.37960458, 76.9424)
+stream = ExtResource("19_tles0")
+volume_db = 3.0
+unit_size = 16.0
+autoplay = true
+max_distance = 96.0
+bus = &"Ambience"
+
+[node name="CellarCreak" type="AudioStreamPlayer3D" parent="Cellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 444.83188, 0.7026074, 96.31743)
+stream = ExtResource("nov27_creak")
+volume_db = 2.0
+unit_size = 18.0
+autoplay = true
+max_distance = 108.0
+bus = &"Ambience"
+
+[node name="CellarDraughtIn" type="AudioStreamPlayer3D" parent="Cellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 399.94693, 3.548848, 150.47075)
+stream = ExtResource("nov27_wind")
+volume_db = -2.0
+unit_size = 14.0
+autoplay = true
+max_distance = 84.0
+bus = &"Ambience"
+
+[node name="CellarDraughtOut" type="AudioStreamPlayer3D" parent="Cellar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 448.80045, 2.2687001, 45.03848)
+stream = ExtResource("nov27_wind")
+volume_db = -2.0
+unit_size = 14.0
+autoplay = true
+max_distance = 84.0
 bus = &"Ambience"
 
 [node name="Dark" type="Area3D" parent="Cellar" unique_id=1233422646]

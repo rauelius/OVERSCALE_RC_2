@@ -250,6 +250,45 @@ func _solid_box(node_name: String, size: Vector3, xform: Transform3D, mat: Mater
 	_own(sb, parent)
 	return sb
 
+## (Nov 27, Rauel: "Is that supposed to be a food truck? ... these should've
+## been upgraded ages ago") A parked vehicle where a level had a plain box:
+## the same solid box (same collision, same place) with the traffic's real
+## model on it. `model`: "semi" or "bus" (Rgsdev), else a traffic GLB
+## ("boxtruck", "van", "suv", ...), scaled to the box's length (its z). The
+## model is copied in as plain meshes so the level saves it.
+func _vehicle(node_name: String, model: String, size: Vector3, xform: Transform3D, paint: Color, parent: Node, surface := "metal") -> StaticBody3D:
+	var sb := _solid_box(node_name, size, xform, null, parent, surface)
+	sb.get_node("Mesh").free()
+	var tmp := Node3D.new()
+	match model:
+		"semi":
+			TrafficLook._rgs(tmp, "semi", size, paint, "body dark blue", false)
+		"bus":
+			TrafficLook._rgs(tmp, "bus", size, paint, "body light blue", false)
+		_:
+			TrafficLook._model(tmp, model, size.z, paint)
+	var k := 0
+	for mi: MeshInstance3D in tmp.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var p: Node = mi
+		while p != null and p != tmp:
+			if p is Node3D:
+				t = (p as Node3D).transform * t
+			p = p.get_parent()
+		var c := MeshInstance3D.new()
+		c.name = "Look%d" % k
+		k += 1
+		c.mesh = mi.mesh
+		c.material_override = mi.material_override
+		for s in mi.mesh.get_surface_count():
+			if mi.get_surface_override_material(s):
+				c.set_surface_override_material(s, mi.get_surface_override_material(s))
+		c.transform = Transform3D(Basis.IDENTITY, Vector3(0, -size.y * 0.5, 0)) * t
+		_own(c, sb)
+	tmp.free()
+	return sb
+
+
 ## Parked cars as the Rgsdev models (Oct 23, Rauel: the Basher Park lots
 ## "still are using old models ... could we have roof-racks on them and
 ## just put rails along the car"). The level keeps its own solid boxes, so

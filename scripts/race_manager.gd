@@ -386,11 +386,7 @@ func _build_grid() -> void:
 		col_gap = clampf(width * 0.27, 3.0, grid_column_gap * 0.72)
 	var row_gap := grid_row_gap * (0.8 if cols == 3 else 1.0)
 	for k in count:
-		var row := k / cols
-		var col := float(k % cols) - (cols - 1) * 0.5
-		var xf := start
-		xf.origin = start.origin + start.basis.x * col * col_gap + start.basis.z * (row * row_gap + (k % cols) * row_gap * 0.33 * float(cols == 3))
-		slot_xf.append(xf)
+		slot_xf.append(_grid_slot(start, k, cols, col_gap, row_gap))
 	car.warp_to(slot_xf[player_slot])
 	car.freeze()
 	var scene: PackedScene = load("res://scenes/car.tscn")
@@ -502,6 +498,48 @@ const MULTI_FIELD := 6
 var net: NetRace
 
 
+## (Nov 27, Rauel: "Starting grid should NOT go off the road. Even if you
+## have to have the cars turn down the road ALL the cars should be ON THE
+## ROAD.") Grid slot `k`: its row goes back along the main road from the
+## start (not in a straight line, so a grid on a bend follows the bend),
+## facing along the road there, its column across the road, kept inside the
+## road's width at that row. Straight back when there's no main road (or
+## past the start of a point-to-point one).
+func _grid_slot(start: Transform3D, k: int, cols: int, col_gap: float, row_gap: float) -> Transform3D:
+	var row := k / cols
+	var col := float(k % cols) - (cols - 1) * 0.5
+	var back := row * row_gap + (k % cols) * row_gap * 0.33 * float(cols == 3)
+	var straight := start
+	straight.origin = start.origin + start.basis.x * col * col_gap + start.basis.z * back
+	if main_route == null or main_route.curve == null or back < 0.5:
+		return straight
+	var curve := main_route.curve
+	var L := curve.get_baked_length()
+	var d0 := curve.get_closest_offset(main_route.to_local(start.origin))
+	var d := d0 - back
+	if d < 1.0 and _p2p():
+		return straight
+	d = fposmod(d, L)
+	var on := main_route.to_global(curve.sample_baked(d, true))
+	var ahead := main_route.to_global(curve.sample_baked(fposmod(d + 2.0, L), true))
+	var fwd := ahead - on
+	fwd.y = 0.0
+	if fwd.length() < 0.01:
+		return straight
+	fwd = fwd.normalized()
+	var right := Vector3(-fwd.z, 0.0, fwd.x)
+	if right.dot(start.basis.x) < 0.0:
+		right = -right
+	# Where the start sits across the road (it may not be the middle).
+	var on0 := main_route.to_global(curve.sample_baked(d0, true))
+	var lateral := (start.origin - on0).dot(start.basis.x)
+	var half := float(main_route.call("width_at", d)) * 0.5 if main_route.has_method("width_at") else 8.0
+	var x := clampf(lateral + col * col_gap, -half + 1.6, half - 1.6)
+	var xf := Transform3D(Basis.looking_at(fwd, Vector3.UP), on + right * x)
+	xf.origin.y = on.y + (start.origin.y - on0.y)
+	return xf
+
+
 ## Online: the field the host sent (Net.roster), on the same grid on every
 ## computer. Our player's car is the track's Car; the AI racers drive here
 ## on the host and are puppets (shown where the host says) everywhere else,
@@ -521,11 +559,7 @@ func _build_grid_online() -> void:
 	var row_gap := grid_row_gap * (0.8 if cols == 3 else 1.0)
 	var slot_xf := []
 	for k in count:
-		var row := k / cols
-		var col := float(k % cols) - (cols - 1) * 0.5
-		var xf := start
-		xf.origin = start.origin + start.basis.x * col * col_gap + start.basis.z * (row * row_gap + (k % cols) * row_gap * 0.33 * float(cols == 3))
-		slot_xf.append(xf)
+		slot_xf.append(_grid_slot(start, k, cols, col_gap, row_gap))
 	var scene: PackedScene = load("res://scenes/car.tscn")
 	var kicks := _kicker_spots()
 	var by_id: Array = []
