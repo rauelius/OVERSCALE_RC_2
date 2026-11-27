@@ -270,7 +270,7 @@ func _club() -> void:
 	_own(_mi("ClubRoof", _box(Vector3(42, 1.0, 22)), _mat(Color(0.3, 0.32, 0.35), 0.6), Transform3D(Basis.IDENTITY, Vector3(250, GY + 10.5, -90))), g)
 	for i in 6:
 		_own(_mi("Column", _cyl(0.5, 8.0, -1.0, 10), _mat(Color(0.97, 0.97, 0.95), 0.5), Transform3D(Basis.IDENTITY, Vector3(232.0, GY + 4.0, -100.0 + i * 4.0))), g)
-	_label("ROUND HILL CLUB", Vector3(229.4, GY + 9.0, -90), Vector3(-1, 0, 0), 90, Color(0.15, 0.3, 0.2), g)
+	_label("SQUARE HILL CLUB", Vector3(229.4, GY + 9.0, -90), Vector3(-1, 0, 0), 90, Color(0.15, 0.3, 0.2), g)
 	for i in 2:
 		var c := Vector3(150.0, GY, -80.0 + i * 26.0)
 		_own(_mi("Court", _box(Vector3(24, 0.05, 11)), _mat(Color(0.25, 0.5, 0.35), 0.8), Transform3D(Basis.IDENTITY, c + Vector3(0, 0.05, 0))), g)

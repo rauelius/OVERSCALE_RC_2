@@ -3,7 +3,7 @@ extends "res://tools/build_battle_washington_park.gd"
 ## CT Tour doc, Oct 14, "Level 3: Washington Park, A Monumental Day"). The
 ## Battlesville arena (build_battle_washington_park.gd: everything there is
 ## here too) plus:
-##   Tokyo Tower Plaza: a red-and-white Tokyo Tower replica over the memorial
+##   Tokyo Tower-ish Plaza: a red-and-white Tokyo Tower-ish over the memorial
 ##     pedestal (the pedestal top is its lower observation platform, the
 ##     obelisk and the facing slab the ramps up), four red-and-white support
 ##     sections at its feet, flashing red lights. Break all four (explosive
@@ -289,9 +289,9 @@ func _tree(at: Vector3, h: float) -> void:
 
 # ---------------------------------------------------------------- the tower
 func _tower(g0: Node) -> void:
-	var g := _group("TokyoTowerPlaza", g0)
+	var g := _group("TokyoTowerIshPlaza", g0)
 	var pivot := Node3D.new()
-	pivot.name = "TokyoTower"
+	pivot.name = "TokyoTowerIsh"
 	pivot.add_to_group("tour_tower", true)
 	_own(pivot, g)
 	var orange_l: Array = []
@@ -397,7 +397,7 @@ func _tower(g0: Node) -> void:
 		l.transform = Transform3D(Basis.looking_at(-face, Vector3.UP), sign_at + face * 0.05)
 		sp.add_child(l)
 	# Signs on the platform.
-	_label("TOKYO TOWER", Vector3(0, PED_H + 11.0, 10.6), Vector3(0, 0, 1), 90, Color(1.0, 0.45, 0.2), g)
+	_label("TOKYO TOWER-ISH", Vector3(0, PED_H + 11.0, 10.6), Vector3(0, 0, 1), 90, Color(1.0, 0.45, 0.2), g)
 	_own(_mi("RampSign", _box(Vector3(3.6, 1.0, 0.1)), _mat(Color(1.0, 0.8, 0.15), 0.6), Transform3D(Basis.IDENTITY, Vector3(5.6, 2.4, -31.0))), g)
 	_label("MAINTENANCE RAMP", Vector3(5.6, 2.4, -31.07), Vector3(0, 0, -1), 30, Color(0.1, 0.1, 0.1), g)
 	_tube("RampSignPost", [Vector3(5.6, 0, -30.95), Vector3(5.6, 1.9, -30.95)], 0.08, iron, g)

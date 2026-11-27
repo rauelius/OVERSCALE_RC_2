@@ -18,6 +18,8 @@ func _init() -> void:
 	_root = Node3D.new()
 	_root.name = "BackyardCanyon"
 	_build()
+	print("painted signs: %d" % SignArt.swap_all(_root, []))   # (Nov 26)
+	SignBoards.fit(_root)   # (Nov 26: each sign fills its board)
 	var packed := PackedScene.new()
 	assert(packed.pack(_root) == OK)
 	print("saved backyard_canyon.tscn: ", ResourceSaver.save(packed, OUT))

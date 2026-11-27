@@ -259,6 +259,15 @@ func _label(text: String, c: Vector3, px: float, col: Color, out: Color, half_de
 		l.outline_modulate = out
 		l.position = c + Vector3(0, 0, side * (half_depth + 0.02))
 		l.rotation.y = 0.0 if side > 0.0 else PI
+		# (Nov 26, Rauel) The painted sign instead of the words, when there's one.
+		var sa := SignArt.from_label(l)
+		if sa != null:
+			sa.two_sided = false   # (each side has its own)
+			if look == "sign":
+				sa.width = size.x * 0.95   # (the whole board)
+			l.free()
+			_look_root.add_child(sa)
+			continue
 		_look_root.add_child(l)
 
 

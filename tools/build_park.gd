@@ -3,7 +3,7 @@ extends SceneTree
 ##
 ## Track 3 — "Hubbard Park" (Meriden, CT), from Rauel's design doc
 ## (design/hubbard-park-track-design.md): one big journey per lap.
-##   park entrance (start) past Les' Ice Cream → the pizza corner at Bella
+##   park entrance (start) past Moar's Ice Cream → the pizza corner at Tony's
 ##   Luna → the daffodil straight through the festival (broadcast booth,
 ##   football practice) → cracked asphalt → dirt: the boulder climb up the
 ##   mountain in switchbacks, across three rope bridges (shaking, breaking,
@@ -65,6 +65,8 @@ func _init() -> void:
 	_root = Node3D.new()
 	_root.name = "HubbardPark"
 	_build()
+	print("painted signs: %d" % SignArt.swap_all(_root, ["HUBBARD PARK"]))   # (Nov 26)
+	SignBoards.fit(_root)   # (Nov 26: each sign fills its board)
 	var packed := PackedScene.new()
 	assert(packed.pack(_root) == OK)
 	print("saved hubbard_park.tscn: ", ResourceSaver.save(packed, OUT))
@@ -218,7 +220,7 @@ func _route() -> void:
 	_pt(126, 1.2, 262, 26, 0)
 	_pt(102, 0.2, 318, 28, 0)
 	_pt(62, 0, 358, 30, 0)
-	# --- Sector 1: park entrance. Start line, Les' Ice Cream, pizza corner.
+	# --- Sector 1: park entrance. Start line, Moar's Ice Cream, pizza corner.
 	_pt(20, 0, 376, 30, 0, "start")
 	_pt(-30, 0, 378, 28, 0, "les")
 	_pt(-90, 0, 378, 28, 0)
@@ -979,16 +981,16 @@ func _prop(kind: String, pos: Vector3, size: Vector3, color: Color, parent: Node
 
 func _park_landmarks() -> void:
 	var g := _group("Park")
-	# --- Les' Ice Cream: north side of the start straight.
+	# --- Moar's Ice Cream: north side of the start straight.
 	var les := _beside("les", 0.0, -24.0)
 	var face := Vector3(0, 0, 1)
-	var stand := _group("LesIceCream", g)
+	var stand := _group("MoarsIceCream", g)
 	_own(_mi("Stand", _box(Vector3(12, 5, 7)), _mat(Color(1.0, 0.85, 0.9)), Transform3D(Basis.IDENTITY, les + Vector3(0, 2.5, 0))), stand)
 	_own(_mi("Stripes", _box(Vector3(12.2, 1.2, 7.2)), _mat(Color(0.95, 0.4, 0.55)), Transform3D(Basis.IDENTITY, les + Vector3(0, 4.6, 0))), stand)
 	_own(_mi("Window", _box(Vector3(6, 2.2, 0.2)), _mat(Color(0.1, 0.12, 0.15)), Transform3D(Basis.IDENTITY, les + Vector3(0, 2.6, 3.55))), stand)
 	_own(_mi("Cone", _cyl(1.6, 5.0, 0.1, 12), _mat(Color(0.85, 0.62, 0.35)), Transform3D(Basis(Vector3.RIGHT, PI), les + Vector3(0, 8.0, 0))), stand)
 	_own(_mi("Scoop", _sphere(1.9), _mat(Color(1.0, 0.75, 0.85)), Transform3D(Basis.IDENTITY, les + Vector3(0, 11.0, 0))), stand)
-	_label("LES' ICE CREAM", les + Vector3(0, 6.2, 3.7), face, 150, Color(1, 0.95, 0.4), stand)
+	_label("MOAR'S ICE CREAM", les + Vector3(0, 6.2, 3.7), face, 150, Color(1, 0.95, 0.4), stand)
 	_label("CONES · SUNDAES · SHAKES", les + Vector3(0, 1.0, 3.7), face, 70, Color(1, 1, 1), stand)
 	for i in 4:
 		var u := les + Vector3(-9 + i * 6, 0, 8.5)
@@ -1004,9 +1006,9 @@ func _park_landmarks() -> void:
 	for i in 12:
 		var lp := les + Vector3(-11 + i * 2.0, 4.0 - 0.6 * sin(PI * i / 11.0), 9.0)
 		_own(_mi("Bulb%d" % i, _sphere(0.18, 6), _mat(FUN[i % FUN.size()], 0.5, 0.0, 2.0), Transform3D(Basis.IDENTITY, lp)), stand)
-	# --- Bella Luna Pizza: on the outside of the pizza corner.
+	# --- Tony's Lunar Pizza: on the outside of the pizza corner.
 	var piz := _beside("pizza", 0.0, 30.0)
-	var pg := _group("BellaLunaPizza", g)
+	var pg := _group("TonysLunarPizza", g)
 	var to_road := (_xform_on(_nd("pizza"), 0.0, 0.0).origin - piz)
 	to_road.y = 0
 	to_road = to_road.normalized()
@@ -1014,7 +1016,7 @@ func _park_landmarks() -> void:
 	_own(_mi("Building", _box(Vector3(18, 8, 12)), _mat(Color(0.95, 0.9, 0.78)), Transform3D(pb, piz + Vector3(0, 4, 0))), pg)
 	_own(_mi("Roof", _box(Vector3(19, 0.8, 13)), _mat(Color(0.5, 0.2, 0.15)), Transform3D(pb, piz + Vector3(0, 8.3, 0))), pg)
 	_own(_mi("Awning", _box(Vector3(18, 0.3, 3.5)), _mat(Color(0.85, 0.1, 0.1)), Transform3D(pb.rotated(pb.x, 0.35), piz + to_road * 7.5 + Vector3(0, 5.0, 0))), pg)
-	_label("BELLA LUNA PIZZA", piz + to_road * 6.2 + Vector3(0, 7.0, 0), to_road, 150, Color(1, 0.95, 0.85), pg)
+	_label("TONY'S LUNAR PIZZA", piz + to_road * 6.2 + Vector3(0, 7.0, 0), to_road, 150, Color(1, 0.95, 0.85), pg)
 	for i in 4:
 		var t := piz + to_road * 10.5 + pb.x * (-6 + i * 4.0)
 		_prop("box", _on_ground(t.x, t.z), Vector3(1.6, 0.9, 1.6), Color(0.9, 0.9, 0.92), pg)

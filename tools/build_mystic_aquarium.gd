@@ -6,7 +6,7 @@ extends "res://tools/track_kit.gd"
 ## with sharks overhead → round the beluga pool, down beside the glass
 ## below the waterline → through the sea lion stadium (along the pool, a
 ## narrow bridge over the channel, up through the seats) → down to the
-## river walk (Mystic Pizza, docks, boats) → over the drawbridge (flat, or
+## river walk (Mythic Pizza, docks, boats) → over the drawbridge (flat, or
 ## rising: use it as a ramp) → the whale breaching right over the road →
 ## past the tall ships and back along the coast.
 ## Run: godot --headless --path . --script res://tools/build_mystic_aquarium.gd
@@ -594,7 +594,7 @@ func _riverwalk() -> void:
 	# Shops and restaurants on the town side, docks on the river side.
 	var d := d0
 	var k := 0
-	var names := ["MYSTIC PIZZA", "ICE CREAM", "BAIT & TACKLE", "CHOWDER HOUSE", "GALLERY", "SAILS & ROPE", "BAKERY", "OYSTER BAR"]
+	var names := ["MYTHIC PIZZA", "ICE CREAM", "BAIT & TACKLE", "CHOWDER HOUSE", "GALLERY", "SAILS & ROPE", "BAKERY", "OYSTER BAR"]
 	var cols := [Color(0.95, 0.95, 0.92), Color(0.85, 0.3, 0.25), Color(0.4, 0.55, 0.7), Color(0.95, 0.85, 0.55), Color(0.55, 0.7, 0.55)]
 	while d < d1:
 		var f := _frame(d)
@@ -608,9 +608,9 @@ func _riverwalk() -> void:
 			_house(Vector3(town.x, gy, town.z), atan2(fwd.x, fwd.z) + PI * 0.5, Vector3(10, 8, 9), cols[k % cols.size()], Color(0.35, 0.3, 0.3), g, k)
 			var nm: String = names[k % names.size()]
 			if k == 3:
-				nm = "MYSTIC PIZZA"
+				nm = "MYTHIC PIZZA"
 			if k % 2 == 1 or k == 3:
-				_label(nm, Vector3(town.x, gy + 9.5, town.z) - (f[2] as Vector3) * 5.5, -(f[2] as Vector3), 70, Color(0.9, 0.2, 0.15) if nm == "MYSTIC PIZZA" else Color(0.15, 0.2, 0.3), g)
+				_label(nm, Vector3(town.x, gy + 9.5, town.z) - (f[2] as Vector3) * 5.5, -(f[2] as Vector3), 70, Color(0.9, 0.2, 0.15) if nm == "MYTHIC PIZZA" else Color(0.15, 0.2, 0.3), g)
 		# Railing between the walk and the people; tables; pedestrians.
 		var rail: Vector3 = (f[0] as Vector3) + (f[2] as Vector3) * (w * 0.5 + 1.6)
 		_own(_mi("Railing", _box(Vector3(0.1, 1.0, 12.0)), _mat(Color(0.2, 0.2, 0.22), 0.4, 0.6), Transform3D(b, Vector3(rail.x, _ground_at(rail.x, rail.z) + 0.5, rail.z))), g)
@@ -743,7 +743,7 @@ func _seaport() -> void:
 		for r in 6:
 			ship.add_child(_mi("Rigging", _box(Vector3(0.05, 22.0, 0.05)), _mat(Color(0.2, 0.18, 0.15)), Transform3D(Basis(Vector3.RIGHT, 0.35 * (1.0 if r % 2 else -1.0)), Vector3((r % 3 - 1) * 3.0, 13.0, -6.0 + r * 2.4))))
 		_own(ship, g)
-	_label("MYSTIC SEAPORT", Vector3(60, 9, 130), Vector3(-1, 0, 0), 120, Color(0.3, 0.25, 0.2), g)
+	_label("MYTHIC BAY SEAPORT", Vector3(60, 9, 130), Vector3(-1, 0, 0), 120, Color(0.3, 0.25, 0.2), g)
 	_sfx_loop("Rigging", "res://assets/sfx/creak_loop.wav", Vector3(16, 6, 134), -10.0, 18.0, g)
 
 

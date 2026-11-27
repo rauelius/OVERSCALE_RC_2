@@ -106,6 +106,7 @@ func _init() -> void:
 			_terrain()
 		_features()
 		print("  arena: %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+		_painted_signs()
 		var pk := PackedScene.new()
 		assert(pk.pack(_root) == OK)
 		print("road clutter: %d scenery copies dropped, %d nudged off the roads" % [road_clutter_dropped, road_clutter_nudged])
@@ -129,6 +130,7 @@ func _init() -> void:
 	_race_objects()
 	_car_camera_hud()
 	_report()
+	_painted_signs()
 	var packed := PackedScene.new()
 	assert(packed.pack(_root) == OK)
 	print("road clutter: %d scenery copies dropped, %d nudged off the roads" % [road_clutter_dropped, road_clutter_nudged])
@@ -2296,3 +2298,12 @@ func _clear_of_roads(mesh: Mesh, xforms: Array, colors: Array = []) -> Array:
 		if with_col:
 			out_c.append(colors[k])
 	return [out, out_c if with_col else colors]
+
+
+## (Nov 26, Rauel) The lettering that's a sign becomes the painted sign
+## (scripts/sign_art.gd); Cheshire Cliffs' CHESHIRE under its painted start
+## sign is dropped (redundant).
+func _painted_signs() -> void:
+	var drop := ["CHESHIRE"] if str(OUT).ends_with("cheshire_cliffs.tscn") else []
+	print("painted signs: %d" % SignArt.swap_all(_root, drop))
+	SignBoards.fit(_root)   # (Nov 26: each sign fills its board)

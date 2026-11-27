@@ -132,7 +132,7 @@ func _race() -> void:
 	l.pixel_size = 0.009
 	l.position = start + Vector3(0, 6.2, 0.15)
 	l.rotation.y = PI * 0.5
-	add_child(l)
+	add_child(SignArt.swap_free(l))   # (Nov 26: the painted banner)
 	for k in 3:
 		_box(Vector3(2.0, 1.0 + k, size.y * 0.5), Color(0.25, 0.3, 0.45), Vector3(-size.x * 0.5 + 1.5 + k * 2.0, (1.0 + k) * 0.5, 0))
 	for i in 6:
@@ -173,7 +173,7 @@ func _soccar() -> void:
 	# (On the side towards the concourse: the west, facing it.)
 	l.position = Vector3(-size.x * 0.5 + 0.6, 4.0, 0)
 	l.rotation.y = -PI * 0.5
-	add_child(l)
+	add_child(SignArt.swap_free(l))   # (Nov 26: the painted banner)
 	_ball = MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 1.1

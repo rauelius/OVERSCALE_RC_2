@@ -407,7 +407,7 @@ func _lot() -> void:
 	_solid_box("AnchorWestA", Vector3(38, 18, 4), Transform3D(Basis.IDENTITY, Vector3(-184, 9, 47)), _mat(Color(0.82, 0.78, 0.7)), g)
 	_solid_box("AnchorWestB", Vector3(40, 18, 4), Transform3D(Basis.IDENTITY, Vector3(-118, 9, 47)), _mat(Color(0.82, 0.78, 0.7)), g)
 	_solid_box("AnchorDoorTop", Vector3(26, 8, 4), Transform3D(Basis.IDENTITY, Vector3(-152, 14, 47)), _mat(Color(0.82, 0.78, 0.7)), g)
-	_label("HALLORAN'S", Vector3(-150, 14, 48.5), Vector3(0, 0, 1), 260, Color(0.85, 0.2, 0.2), g)
+	_label("HOLOGRAMS", Vector3(-150, 14, 48.5), Vector3(0, 0, 1), 260, Color(0.85, 0.2, 0.2), g)
 	_label("MERRY DEN MALL", Vector3(80, 18, 45.5), Vector3(0, 0, 1), 320, Color(1, 0.95, 0.85), g)
 	_own(_mi("Pylon", _box(Vector3(4, 26, 2)), _mat(Color(0.4, 0.4, 0.45)), Transform3D(Basis.IDENTITY, Vector3(130, 13, 215))), g)
 	_label("MERRY DEN MALL", Vector3(130, 24, 216.1), Vector3(0, 0, 1), 90, Color(1, 0.9, 0.6), g)

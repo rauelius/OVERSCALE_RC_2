@@ -136,8 +136,8 @@ jump clears at 32 / 40 / 48 speed.
 Meriden, CT, from Rauel's design doc (`design/hubbard-park-track-design.md`
 in the project). One long journey per lap, 3 laps, about 75 seconds a lap:
 
-1. **Park entrance**: a wide start past **Les' Ice Cream**, the **Bella Luna
-   Pizza** corner, lampposts, benches and picnic tables (knock them flying).
+1. **Park entrance**: a wide start past **Moar's Ice Cream**, the **Tony's
+   Lunar Pizza** corner, lampposts, benches and picnic tables (knock them flying).
 2. **Daffodil festival**: a fast left-right-left through drifts of daffodils,
    tents, the stage, the **NEWS 18 · LIVE** booth and football practice (a
    ball sometimes bounces across the road).

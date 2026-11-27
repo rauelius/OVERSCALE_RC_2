@@ -312,7 +312,14 @@ static func _wagon_extras(v: Node3D, size: Vector3, sticker: String) -> void:
 		tag.position = Vector3(0, size.y * 0.22, size.z * 0.5 + 0.12)
 		tag.modulate = Color(0.1, 0.1, 0.1)
 		tag.outline_modulate = Color(1, 1, 1)
-		v.add_child(tag)
+		# (Nov 26, Rauel) The painted sticker, when there's one.
+		var sa := SignArt.from_label(tag)
+		if sa != null:
+			sa.two_sided = false
+			tag.free()
+			v.add_child(sa)
+		else:
+			v.add_child(tag)
 
 
 # ---------------------------------------------------------------- parked cars

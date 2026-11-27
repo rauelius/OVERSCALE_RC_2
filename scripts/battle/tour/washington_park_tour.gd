@@ -4,7 +4,7 @@ extends Node
 ## tools/build_tour_washington_park.gd). The level's events and secrets;
 ## the TourDirector runs the fight and calls setup / on_start / checklist /
 ## on_won (and on_enemy_out).
-##   Tokyo Tower Collapse: four red-and-white support sections at its feet
+##   Tokyo Tower-ish Collapse: four red-and-white support sections at its feet
 ##     (explosive hits, three each). Each one down tilts it further; the
 ##     fourth: a siren, Shen ("...held together by four screws. I suggest
 ##     you move. Quickly."), and it falls north-west across the plaza onto
@@ -150,9 +150,9 @@ func _group(g: String) -> Array[Node]:
 func _objectives() -> void:
 	var lines: Array[String] = []
 	if collapsed:
-		lines.append("TOKYO TOWER'S DOWN")
+		lines.append("TOKYO TOWER-ISH IS DOWN")
 	elif collapsing:
-		lines.append("TOKYO TOWER: TIMBER!")
+		lines.append("TOKYO TOWER-ISH: TIMBER!")
 	else:
 		lines.append("TOWER SUPPORTS  %d/4" % (4 - supports_left))
 	if drained:
@@ -332,9 +332,9 @@ func _impact() -> void:
 	_objectives()
 	if player_hit_tower or overload:
 		if CTTour.achieve("towering_achievement"):
-			director.toast("ACHIEVEMENT: TOWERING ACHIEVEMENT", "Tokyo Tower's down")
+			director.toast("ACHIEVEMENT: TOWERING ACHIEVEMENT", "Tokyo Tower-ish is down")
 		else:
-			director.toast("TOKYO TOWER'S DOWN", "a new way across, and the foundation's open")
+			director.toast("TOKYO TOWER-ISH IS DOWN", "a new way across, and the foundation's open")
 	if crushed >= 2 and (player_hit_tower or overload):
 		_two_birds()
 	mgr.hud.feed("THE TOWER'S DOWN: ITS SHAFT'S A ROAD NOW", PRUI.AMBER)
@@ -805,7 +805,7 @@ func checklist() -> Array:
 	return [
 		["Drain the fountain and recover the plate: 3/8", bool(r.get("plate", false))],
 		["Collect all three souvenir tokens: the Tourist Trap", deposited or CTTour.has_driver("tourist_trap")],
-		["Destroy Tokyo Tower: Towering Achievement", CTTour.has_achievement("towering_achievement")],
+		["Destroy Tokyo Tower-ish: Towering Achievement", CTTour.has_achievement("towering_achievement")],
 		["Crush two enemies in one tower collapse: Two Birds, One Tower", CTTour.has_achievement("two_birds_one_tower")],
 	]
 

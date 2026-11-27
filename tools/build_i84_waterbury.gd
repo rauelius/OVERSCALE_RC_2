@@ -479,7 +479,7 @@ func _downtown() -> void:
 	var mill := Vector3(250, 0, 320)
 	_solid_box("BrassMill", Vector3(36, 14, 60), Transform3D(Basis.IDENTITY, mill + Vector3(0, 7, 0)), _city_mat(0), g)
 	_solid_cyl("MillStack", 2.4, 40.0, mill + Vector3(10, 20, -20), _mat(Color(0.45, 0.24, 0.18), 0.95), g, 1.8)
-	_label("SCOVILL BRASS", mill + Vector3(-18.2, 11, 0), Vector3(-1, 0, 0), 90, Color(0.9, 0.85, 0.7), g)
+	_label("SHOVELL BRASS", mill + Vector3(-18.2, 11, 0), Vector3(-1, 0, 0), 90, Color(0.9, 0.85, 0.7), g)
 	var tw := Vector3(160, 0, 200)
 	_solid_box("ClockTower", Vector3(8, 70, 8), Transform3D(Basis.IDENTITY, tw + Vector3(0, 35, 0)), _city_mat(0), g)
 	_own(_mi("TowerTop", _box(Vector3(10, 8, 10)), _city_mat(1), Transform3D(Basis.IDENTITY, tw + Vector3(0, 74, 0))), g)

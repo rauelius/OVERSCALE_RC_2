@@ -693,7 +693,7 @@ func _airliner() -> void:
 	for s2: float in [-1.0, 1.0]:
 		_own(_mi("Cheatline", _box(Vector3(0.12, 1.3, length - 4.0)), blue, Transform3D(Basis.IDENTITY, Vector3(PX + s2 * (sqrt(P_R * P_R - 2.25) + 0.05), P_Y + 1.5, mid))), bob)
 	for s: float in [-1.0, 1.0]:
-		_label("NUTMEG AIR", Vector3(PX + s * (P_R + 0.3), P_Y + 7.5, mid - 30.0), Vector3(s, 0, 0), 500, Color(0.12, 0.28, 0.6), bob)
+		_label("CHESTNUT AIR", Vector3(PX + s * (P_R + 0.3), P_Y + 7.5, mid - 30.0), Vector3(s, 0, 0), 500, Color(0.12, 0.28, 0.6), bob)
 	# Floors, walls and ceilings the cars drive in (they fly in with it).
 	var metal := _mat(Color(0.45, 0.46, 0.48), 0.5, 0.5)
 	var carpet := _mat(Color(0.2, 0.25, 0.45), 1.0)
