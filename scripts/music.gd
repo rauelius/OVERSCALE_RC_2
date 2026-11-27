@@ -469,8 +469,17 @@ func play_mode(mode: String) -> void:
 static func song_gain(path: String) -> float:
 	var f := path.get_file()
 	if not LUFS.has(f):
-		return 0.0
-	return clampf(TARGET_LUFS - float(LUFS[f]), -6.0, 3.0)
+		return float(EXTRA_DB.get(f, 0.0))
+	return clampf(TARGET_LUFS - float(LUFS[f]), -6.0, 3.0) + float(EXTRA_DB.get(f, 0.0))
+
+
+## (Nov 27, Rauel: St. Germain's boss song "seems very low compared to the
+## other songs"; "a bit louder" than the others.) It swings much more than
+## the others (quiet passages 5 dB under its middle, LRA 7.6 against 1.5 to
+## 3), so evened out it still sounds quiet: on top of the evening out.
+const EXTRA_DB := {
+	"the_seat_of_earth.mp3": 4.0,
+}
 
 
 ## (Nov 23, Rauel) Fade the menu song away to silence and stop it (it picks

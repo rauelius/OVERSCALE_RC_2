@@ -39,6 +39,15 @@ extends RefCounted
 ## r_boss_stgermain_02_lost if it exists, RACE AGAIN or RACING MENU. A save
 ## that opens it sees a one-time card on the main menu (news_check).
 ##
+## (Nov 27, Rauel) After a driver's story ending, until St. Germain is
+## beaten: "READY FOR A TRUE CHALLENGE?" YES: his two scenes and his race; NO:
+## the chance is gone (finishing the story again, with that driver or another,
+## asks again). Until BattlesVille's, Basher Park's and Wheel-Ball's stories
+## are done (any driver) he can't be beaten: much faster, teleporting in front
+## of you in a gold flash if you catch him; after that, hard as before. Lose
+## the story's challenge: his "Still watching" scene, no rematch. His button
+## opens once Racing's story is done with every driver but him.
+##
 ## The scenes play in StoryPlayer (scenes/story.tscn): StoryRacing.queue holds
 ## what to show, then StoryPlayer calls StoryRacing.next() for what comes after.
 
@@ -137,6 +146,13 @@ static var driver := ""
 static var boss_race := false
 ## (Nov 19) The boss race is St. Germain's secret race.
 static var secret_race := false
+## (Nov 27, Rauel) St. Germain's race came from a driver's story ending (YES
+## to "Ready for a true challenge?"): lose it and there's no rematch.
+static var true_challenge := false
+## (Nov 27, Rauel) Until BattlesVille's, Basher Park's and Wheel-Ball's
+## stories are done (any driver), he can't be beaten: much faster, and he
+## teleports in front of you if you catch him (RaceManager).
+static var secret_impossible := false
 const SECRET_BOSS := "saint_germain"
 const SECRET_SCENES := ["r_boss_stgermain_01", "r_boss_stgermain_02"]
 const SECRET_TRACK := "wadsworth_museum"
@@ -302,13 +318,55 @@ static func news_check() -> bool:
 	return true
 
 
-## (Nov 19) Every story finished (Racing, BattlesVille, Wheel-Ball: any
-## driver) and Basher Park's Career done: St. Germain's race is open.
+## (Nov 27, Rauel) His own button (the Penultimate Challenge) opens once
+## Racing's story is finished with every driver but him. Saves that had it
+## open under the old rule (Nov 19: every story with any driver and Basher
+## Park's Career) keep it, and so does beating him.
 static func secret_open() -> bool:
 	if Edition.is_demo():
 		return false
-	return _any_done(save_data()) and _any_done(StoryBattle.save_data()) and _any_done(SocStory.save_data()) \
-		and BasherCareerScript.career_done_any()
+	_migrate_nov27()
+	return bool(save_data().get("beaten", {}).get(SECRET_BOSS, false)) or bool(save_data().get("challenge_kept", false)) \
+		or all_drivers_done()
+
+
+## Racing's story finished with every driver but St. Germain.
+static func all_drivers_done() -> bool:
+	var runs: Dictionary = save_data().get("runs", {})
+	for d in Roster.ALL:
+		var id := str(d.id)
+		if id == SECRET_BOSS:
+			continue
+		var r = runs.get(id)
+		if not (r is Dictionary and bool(r.get("done", false))):
+			return false
+	return true
+
+
+## (Nov 27) BattlesVille's, Basher Park's and Wheel-Ball's stories each done
+## with any driver: St. Germain can be beaten (hard, as before).
+static func others_done() -> bool:
+	return _any_done(StoryBattle.save_data()) and _any_done(SocStory.save_data()) and BasherStory.story_done_any()
+
+
+## (Nov 27) The story ending's offer: not in the Demo, not for St. Germain
+## himself, and only until he's beaten.
+static func _offer_challenge() -> bool:
+	return not Edition.is_demo() and driver != SECRET_BOSS \
+		and not bool(save_data().get("beaten", {}).get(SECRET_BOSS, false))
+
+
+## (Nov 27, Rauel Q29) Keep what old saves earned: the first time this
+## version reads a save, the old rule's open button stays open.
+static func _migrate_nov27() -> void:
+	var sd := save_data()
+	if sd.has("rules_nov27"):
+		return
+	sd["rules_nov27"] = true
+	if _any_done(sd) and _any_done(StoryBattle.save_data()) and _any_done(SocStory.save_data()) \
+			and BasherCareerScript.career_done_any():
+		sd["challenge_kept"] = true
+	write()
 
 
 static func _any_done(save: Dictionary) -> bool:
@@ -345,6 +403,7 @@ static func start_secret() -> void:
 	GrandPrix.nemesis = SECRET_BOSS
 	GrandPrix.last_results = []
 	RaceDifficulty.forced = RaceDifficulty.FREAKIN   # (Nov 23, Q9/Q13/Q21: always, not saved)
+	secret_impossible = not others_done()
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.change_scene_to_file(TrackCatalog.scene_path(TrackCatalog.find(SECRET_TRACK)))
 
@@ -353,6 +412,19 @@ static func start_secret() -> void:
 static func _after_secret(won: bool) -> void:
 	secret_race = false
 	RaceDifficulty.forced = -1
+	secret_impossible = false
+	if not won and true_challenge:
+		# (Nov 27, Rauel) The story ending's challenge: no rematch. He'll keep
+		# watching; maybe another racer will surprise him.
+		true_challenge = false
+		queue = [{"scene": "r_stgermain_true_lost"}] if not (scene("r_stgermain_true_lost").get("lines", []) as Array).is_empty() else []
+		then = "menu"
+		if queue.is_empty():
+			next()
+		else:
+			_show()
+		return
+	true_challenge = false
 	if not won:
 		var lost := "%s_lost" % str(SECRET_SCENES[-1])
 		queue = ([{"scene": lost}] if not (scene(lost).get("lines", []) as Array).is_empty() else []) + [{"card": "%s WINS" % _name(SECRET_BOSS).to_upper(), "sub": "Race him again, or come back later: he waits in the Racing menu.",
@@ -567,7 +639,16 @@ static func next(pick := "") -> void:
 			_queue_secret()
 			_show()
 		"count_race":
+			true_challenge = false
 			start_secret()   # (Nov 23, Q9: no difficulty pick, always FREAKIN HARD)
+		"true_challenge":
+			# (Nov 27) YES after a story ending: his scenes, then his race.
+			_queue_secret()
+			then = "true_race"
+			_show()
+		"true_race":
+			true_challenge = true
+			start_secret()
 		"racing_menu":
 			# (Q10, Q11) Back to Racing's menu, on the Penultimate Challenge.
 			load("res://scripts/menu.gd").set("focus_label", "Penultimate Challenge")
@@ -756,6 +837,11 @@ static func _boss_beaten(c: int) -> void:
 		r.done = true
 		queue.append({"card": "STORY COMPLETE", "sub": "%s won all five cups. Thanks for playing!" % _name(driver)})
 		then = "menu"
+		# (Nov 27, Rauel) Then St. Germain's challenge, every time a driver
+		# finishes the story, until he's beaten.
+		if _offer_challenge():
+			queue.append({"card": "READY FOR A TRUE CHALLENGE?", "sub": "Someone has been watching you race.",
+				"choices": [["YES", "true_challenge"], ["NO", "menu"]]})
 	else:
 		queue.append_array(_cup_start(int(r.cup)))
 		queue.append(_cup_card(int(r.cup)))

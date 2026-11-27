@@ -2025,6 +2025,8 @@ func _update_positions(delta: float) -> void:
 					(r.car as RCCar).boost_speed = bb.y * kt
 	if _rival and is_instance_valid(_rival) and state == State.RACING:
 		_update_rival(delta)
+	if StoryRacing.secret_race and StoryRacing.secret_impossible and state == State.RACING:
+		_count_impossible(delta)
 
 	if state == State.FINISHED:
 		_finish_refresh -= delta
@@ -2590,6 +2592,115 @@ func _pick_rival() -> void:
 	l.no_depth_test = true
 	l.position = Vector3(0, 1.9, 0)
 	_rival.add_child(l)
+
+
+## (Nov 27, Rauel) St. Germain while he can't be beaten (StoryRacing:
+## BattlesVille's, Basher Park's and Wheel-Ball's stories not all done): he
+## pulls away fast, and if you ever catch him he vanishes in a gold flash and
+## appears in front of you. Never across the start line (his laps count there).
+const COUNT_IMPOSSIBLE_K := 1.35
+const COUNT_CATCH := 15.0      # within this far behind him: he jumps
+const COUNT_JUMP := 40.0       # to this far ahead of you
+var _count_cd := 0.0
+
+func _count_impossible(delta: float) -> void:
+	_count_cd -= delta
+	var rr: Dictionary = {}
+	for r in racers:
+		if str((r.car as RCCar).driver_id) == StoryRacing.SECRET_BOSS and (r.car as RCCar).bot:
+			rr = r
+			break
+	if rr.is_empty() or float(rr.finish_time) >= 0.0:
+		return
+	var c := rr.car as RCCar
+	if _bot_base.has(c):
+		var b: Vector2 = _bot_base[c]
+		c.max_speed = b.x * COUNT_IMPOSSIBLE_K
+		c.boost_speed = b.y * COUNT_IMPOSSIBLE_K
+	var lead: Dictionary = {}
+	for h in humans:
+		if not bool(h.get("done", false)) and (lead.is_empty() or float(h.racer.progress) > float(lead.progress)):
+			lead = h.racer
+	if lead.is_empty() or _count_cd > 0.0:
+		return
+	if float(lead.progress) < float(rr.progress) - COUNT_CATCH:
+		return
+	# (Where you are right now, not last frame's reading.)
+	var from_rel := fposmod(_offset_of((lead.car as Node3D).global_position) - _start_offset, _route_len)
+	if _p2p():
+		from_rel = _offset_of((lead.car as Node3D).global_position) - _start_offset
+	if from_rel < float(rr.rel) - COUNT_CATCH:
+		return
+	var to_rel := maxf(from_rel, float(rr.rel)) + COUNT_JUMP
+	if to_rel >= _route_len - 5.0:
+		_count_cd = 0.5   # (not across the line: try again in a moment)
+		return
+	var L := main_route.curve.get_baked_length()
+	var d := fposmod(to_rel + _start_offset, L) if not _p2p() else to_rel + _start_offset
+	var p := main_route.to_global(main_route.curve.sample_baked(d))
+	var q := main_route.to_global(main_route.curve.sample_baked(fposmod(d + 2.0, L)))
+	_gold_flash(c.global_position)
+	var old_rel := float(rr.rel)
+	c.global_transform = Transform3D(Basis.looking_at((q - p).normalized(), Vector3.UP), p + Vector3.UP * 0.6)
+	c.velocity = (q - p).normalized() * maxf(c.speed, c.max_speed * 0.8)
+	c.reset_physics_interpolation()
+	# The checkpoints he jumped past count (none is the start line).
+	var guard := 0
+	while guard < _checkpoints.size():
+		guard += 1
+		var n: int = rr.next
+		if n <= 0 or n >= _cp_rel.size() or _cp_rel[n] > to_rel or _cp_rel[n] < old_rel - 1.0:
+			break
+		_on_checkpoint(c, n)
+	rr.rel = to_rel
+	_gold_flash(c.global_position)
+	_count_cd = 2.0
+
+
+## A burst of gold sparkles and light (St. Germain's teleport).
+func _gold_flash(at: Vector3) -> void:
+	var root := get_parent()
+	var s := CPUParticles3D.new()
+	s.one_shot = true
+	s.explosiveness = 0.9
+	s.amount = 60
+	s.lifetime = 0.9
+	s.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	s.emission_sphere_radius = 1.0
+	s.direction = Vector3.UP
+	s.spread = 180.0
+	s.initial_velocity_min = 2.0
+	s.initial_velocity_max = 6.0
+	s.gravity = Vector3(0, -3.0, 0)
+	s.scale_amount_min = 0.6
+	s.scale_amount_max = 1.4
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.18, 0.18)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	qm.material = m
+	s.mesh = qm
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.95, 0.6, 1.0))
+	g.set_color(1, Color(1.0, 0.65, 0.1, 0.0))
+	s.color_ramp = g
+	root.add_child(s)
+	s.global_position = at + Vector3.UP * 0.6
+	s.emitting = true
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.85, 0.4)
+	l.light_energy = 6.0
+	l.omni_range = 6.0
+	root.add_child(l)
+	l.global_position = at + Vector3.UP
+	var tw := l.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+	get_tree().create_timer(1.5).timeout.connect(s.queue_free)
 
 
 func _update_rival(delta: float) -> void:

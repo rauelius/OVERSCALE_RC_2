@@ -138,6 +138,16 @@ static func park_rec(park: String, who := "") -> Dictionary:
 	return p[park]
 
 
+## (Nov 27) The whole story (the Estate) finished with any driver.
+static func story_done_any() -> bool:
+	for d in _file().values():
+		if d is Dictionary and d.get("parks") is Dictionary:
+			var est = (d.parks as Dictionary).get(ORDER[-1])
+			if est is Dictionary and bool(est.get("finished", false)):
+				return true
+	return false
+
+
 static func finished(park: String, who := "") -> bool:
 	return bool(park_rec(park, who).get("finished", false))
 
