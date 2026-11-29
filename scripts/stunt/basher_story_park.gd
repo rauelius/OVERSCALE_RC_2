@@ -554,9 +554,11 @@ func _actor_at(id: String, spot: Vector3) -> Node3D:
 		body.add_child(cs)
 		a.add_child(body)
 		a.global_position = _ground(spot)
+		_clear_spot(a)
 		_look_far(id, a)
 		return a
 	a.global_position = _ground(spot)
+	_clear_spot(a)
 	return a
 
 
@@ -578,6 +580,58 @@ func _ground(p: Vector3) -> Vector3:
 	q.collision_mask = 1
 	var hit := space.intersect_ray(q)
 	return hit.position if hit else p
+
+
+## (Nov 28, Rauel Q24) A person standing inside the level (a wall, a rail, a
+## bench) moves to the nearest open floor, so nobody goes through geometry
+## during the talks. Their own body, other people and cars don't count.
+const CLEAR_RADIUS := 0.75
+const CLEAR_HEIGHT := 3.4
+func _clear_spot(a: Node3D) -> void:
+	if a == null or not a.is_inside_tree() or not (a is StoryActor):
+		return
+	if not _blocked_at(a, a.global_position):
+		return
+	var from := a.global_position
+	for ring in range(1, 11):
+		var r := ring * 0.75
+		for k in 16:
+			var ang := TAU * float(k) / 16.0
+			var spot := _ground(from + Vector3(cos(ang) * r, 0.5, sin(ang) * r))
+			if absf(spot.y - from.y) > 1.5:
+				continue
+			if not _blocked_at(a, spot):
+				a.global_position = spot
+				return
+
+
+func _blocked_at(a: Node3D, at: Vector3) -> bool:
+	var space := a.get_world_3d().direct_space_state
+	var sh := CapsuleShape3D.new()
+	sh.radius = CLEAR_RADIUS
+	sh.height = CLEAR_HEIGHT
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = sh
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis(), at + Vector3(0, 0.6 + CLEAR_HEIGHT * 0.5, 0))   # (clear of ramps underfoot)
+	for hit in space.intersect_shape(q, 16):
+		var c = hit.get("collider")
+		if c is Node and _ignorable(c as Node):
+			continue
+		return true
+	return false
+
+
+## People's own bodies, props and any car don't block a spot.
+func _ignorable(n: Node) -> bool:
+	if n is CharacterBody3D or n is VehicleBody3D:
+		return true
+	var x := n
+	while x != null:
+		if x is StoryActor or x is RCCar or actors.values().has(x):
+			return true
+		x = x.get_parent()
+	return false
 
 
 # ------------------------------------------------------------ each frame
@@ -972,6 +1026,7 @@ func _say(l: Array) -> void:
 	if id != "" and (_spoken.has(id) or id == "rob_e"):
 		_next_clip(id)
 	_spoken[id] = true
+	_cut_camera(id)   # (Nov 28, Rauel Q23: favour whoever is talking)
 	# (Rauel Q10) Tyrone's flyers show on "take a flyer".
 	for pid in _prop_kind:
 		var k := str(_prop_kind[pid])
@@ -1031,7 +1086,13 @@ func _end_talk() -> void:
 
 ## The camera on the speakers: from behind the car if it's near them, else
 ## a shot of them alone.
-func _cut_camera() -> void:
+## (Nov 28, Rauel Q23) Talk shots are waist-up: the camera stands on the
+## player's side of the group, close enough to read faces. On each line it
+## favours the speaker (when they're standing there); two or three people
+## stay in the shot together. A wall between camera and faces pulls it in.
+const TALK_EYE := 3.1        # the look point: chest to head, at park scale
+const TALK_NEAR := 3.4       # one person, waist-up (fov 55)
+func _cut_camera(speaker := "") -> void:
 	var pts: Array = []
 	for id in _talk_focus:
 		var a: Node3D = actors.get(str(id))
@@ -1043,20 +1104,51 @@ func _cut_camera() -> void:
 	for p: Vector3 in pts:
 		f += p
 	f /= pts.size()
-	var look := f + Vector3(0, 2.6, 0)
-	var cp := car().global_position
-	var away := cp - f
-	away.y = 0.0
-	if away.length() < 0.5:
-		away = Vector3.FORWARD
-	var side := away.normalized().cross(Vector3.UP)
-	var pos: Vector3
-	if away.length() < 30.0:
-		pos = cp + away.normalized() * 6.5 + side * 2.5 + Vector3(0, 2.4, 0)
-	else:
-		var a0: Node3D = actors.get(str(_talk_focus[0]))
-		var fwd := a0.global_transform.basis.z if a0 else Vector3.FORWARD
-		pos = f + fwd * 11.0 + Vector3(0, 3.2, 0)
+	var spread := 0.0
+	for p: Vector3 in pts:
+		spread = maxf(spread, Vector2(p.x - f.x, p.z - f.z).length())
+	var sp: Node3D = actors.get(speaker) if speaker != "" and _talk_focus.has(speaker) else null
+	var centre := f
+	if sp and pts.size() > 1:
+		centre = f.lerp(sp.global_position, 0.5)
+	var eye := TALK_EYE if (sp == null or sp is StoryActor) else 1.4
+	var look := centre + Vector3(0, eye, 0)
+	# From the front of the speaker (or the group), leaning to the car's side.
+	var facing := Vector3.ZERO
+	for id in ([speaker] if sp else _talk_focus):
+		var a: Node3D = actors.get(str(id))
+		if a is StoryActor:
+			facing += a.global_transform.basis.z
+	var to_car := car().global_position - centre
+	to_car.y = 0.0
+	facing.y = 0.0
+	var dir := facing.normalized() * 0.7 + to_car.normalized() * 0.3 if facing.length() > 0.1 else to_car.normalized()
+	if dir.length() < 0.1:
+		dir = Vector3.FORWARD
+	dir = dir.normalized()
+	var dist := TALK_NEAR
+	if pts.size() > 1:
+		# Two or more: side by side in the shot (square on to the line between
+		# the outer two), on the side they face; far enough for all of them.
+		var line: Vector3 = (pts[pts.size() - 1] as Vector3) - (pts[0] as Vector3)
+		line.y = 0.0
+		if line.length() > 0.3:
+			var n := line.normalized().cross(Vector3.UP)
+			dir = n if n.dot(dir) >= 0.0 else -n
+		centre = f.lerp(sp.global_position, 0.3) if sp else f
+		look = centre + Vector3(0, eye, 0)
+		dist = TALK_NEAR + spread * 1.5
+	var side := dir.cross(Vector3.UP)
+	var pos := centre + dir * dist + side * 0.5 + Vector3(0, eye + 0.1, 0)
+	# Something solid between the faces and the camera: stand in front of it.
+	var space := car().get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(look, pos)
+	q.collision_mask = 1
+	var ex: Array[RID] = [car().get_rid()]
+	q.exclude = ex
+	var hit := space.intersect_ray(q)
+	if hit and not (hit.collider is Node and _ignorable(hit.collider as Node)):
+		pos = look + (hit.position - look) * 0.85
 	_cam.global_position = pos
 	if pos.distance_to(look) > 0.5:
 		_cam.look_at(look, Vector3.UP)

@@ -177,7 +177,7 @@ var _clock := 0.0
 const WALL_PUSH := 13.0
 const DODGE_PUSH := 13.0
 const DODGE_TIME := 0.55
-const ROLL_SPEED := 5.5
+const ROLL_SPEED := 18.0   # (Nov 28, Rauel Q22: a barrel roll in ~0.35 s; was 5.5, ~1.1 s)
 const MANUAL_PAY := 40.0          # per second
 const MANUAL_INSTAB := 1.0        # how fast a lean grows on its own (more the longer you hold it)
 const MANUAL_WOBBLE := 0.8
@@ -1316,6 +1316,9 @@ func _corner_carry(was: Path3D, off: float) -> bool:
 		if r == null or r == was or r.curve == null or r.curve.point_count < 2:
 			continue
 		if r.has_meta("needs_lock") and not car._pressed("stunt_lock"):
+			continue
+		# (Nov 28, Rauel Q21) A player only carries round a corner with Y held.
+		if not car.bot and not car._pressed("stunt_lock"):
 			continue
 		var rl := r.curve.get_baked_length()
 		if rl < 1.2:

@@ -2157,6 +2157,10 @@ func _try_start_grind() -> void:
 		# (Basher Park's ledges and lips: only while Y is held.)
 		if rail.has_meta("needs_lock") and not (stunt != null and _pressed("stunt_lock")):
 			continue
+		# (Nov 28, Rauel Q21) Basher Park: no rail ever catches a player
+		# without Y held - grinding is the player's choice. (Bots unchanged.)
+		if stunt != null and not bot and not _pressed("stunt_lock"):
+			continue
 		var offset := rail.curve.get_closest_offset(rail.to_local(center))
 		var rail_length := rail.curve.get_baked_length()
 		if offset < 0.5 or offset > rail_length - 0.5:

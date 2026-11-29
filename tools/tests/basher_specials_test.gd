@@ -197,7 +197,9 @@ func _physics_process(_d: float) -> bool:
 				Input.action_press("jump")
 			if t == 102:
 				Input.action_release("jump")
-			if t == 260:
+			# (Nov 28: rails catch a player only with Y now, so the jump off the
+			# lip can fly higher before it lands; give the landing time to bank.)
+			if t == 400:
 				_check(banked.size() >= 1 and banked.any(func(x): return "REAR BUMPER SLIDE" in x[1]), "4. banked after the rail %s lost %s" % [banked, lost])
 				_next()
 				_air_start("anthony", 40.0)
