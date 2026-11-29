@@ -148,10 +148,16 @@ func _give(it: String) -> void:
 
 
 func _give2(it: String) -> void:
-	car().set_item2(it)
-	car().item2_roll_left = 0.0
-	if it != "":
-		car().item2_revealed.emit(it)
+	var c := car()
+	if it == "":
+		# (Nov 28: three slots) Clear every slot but the selected one.
+		for i in 3:
+			if i != c.sel:
+				c.slots[i] = ""
+				c.slot_roll[i] = 0.0
+		c._slots_emit()
+		return
+	c.set_item2(it, true)
 
 
 ## (Rauel, Nov 25: tutorial only) The step's item stays: an item box, a

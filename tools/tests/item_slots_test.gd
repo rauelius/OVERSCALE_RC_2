@@ -1,5 +1,5 @@
 extends SceneTree
-## (Rauel, Nov 18 evening) Two item slots, the item odds by tier / gap /
+## (Rauel, Nov 18 evening; Nov 28: three slots) The item slots, the item odds by tier / gap /
 ## time, the single Gumdrop, the Golden Espresso Shot, the countdown drone at
 ## the line, the lap drone's text, the race HUD layout, and the hammer's road
 ## roll only going forward.
@@ -80,23 +80,39 @@ func _physics_process(delta: float) -> bool:
 			# HUD layout.
 			check(hud._place.anchor_top == 1.0 and hud._place.anchor_left == 1.0, "place in the lower right")
 			check(hud._lap_box.anchor_top == 0.0 and hud._lap_box.anchor_left == 1.0 and not hud._time_label.visible, "lap top-right (Nov 18 late); no times in a race")
-			check(hud._slot2.offset_left < hud._slot.offset_left and hud._slot2.offset_right - hud._slot2.offset_left < hud._slot.offset_right - hud._slot.offset_left, "small 2nd slot top-left, big 1st slot to its right")
-			# Two slots.
-			car.give_item("dart")
-			car.give_item("balloon")
-			check(car.item == "dart" and car.item2 == "balloon", "a box fills the big slot, then the small one")
-			car.give_item("shield")
-			check(car.item == "dart" and car.item2 == "shield", "both full: a box replaces the 2nd")
+			var fr: Array = hud._frames
+			var w := func(i: int) -> float: return (fr[i] as Control).offset_right - (fr[i] as Control).offset_left
+			check(fr[0].offset_left < fr[1].offset_left and fr[1].offset_left < fr[2].offset_left and w.call(1) > w.call(0) and w.call(1) > w.call(2), "three frames: (small)(BIG)(small), the middle selected")
+			# (Nov 28, Rauel Q1/Q2) Three slots: middle, then left, then right.
+			check(car.give_item("dart") and car.give_item("balloon") and car.give_item("shield"), "three boxes, three items")
+			check(car.slots[1] == "dart" and car.slots[0] == "balloon" and car.slots[2] == "shield" and car.item == "dart", "middle, then left, then right; the middle is the one used")
+			check(not car.give_item("gum") and car.slots == ["balloon", "dart", "shield"], "all full: a box gives nothing (no swapping)")
+			check(not car.can_take_item(), "a full car can't take from a box")
 			t = 0.0
 			step = 1
 		1:
-			if car.item_roll_left > 0.0 or car.item2_roll_left > 0.0:
+			if car.slot_roll.max() > 0.0:
 				return false
+			# (Q5) D-pad left: the left one is selected (and drawn big).
+			car.select_slot(car.sel - 1)
+			check(car.sel == 0 and car.item == "balloon", "selection moves left: the balloon is next")
+			t = 0.0
+			step = 10
+		10:
+			if t < 0.3:
+				return false
+			var fr: Array = hud._frames
+			check((fr[0] as Control).offset_right - (fr[0] as Control).offset_left > (fr[1] as Control).offset_right - (fr[1] as Control).offset_left, "the left frame is the big one now")
 			Weapons.use(car)
-			check(car.item == "shield" and car.item2 == "", "using the big one moves the 2nd up")
-			car.set_item("")
-			check(car.item == "", "both empty")
-			# Triples circling in the big slot: a box goes to the 2nd.
+			# (Q3) The selected slot emptied: the next filled one moves into it.
+			check(car.sel == 0 and car.item == "dart" and car.slots[1] == "" and car.slots[2] == "shield", "used: the middle's item moves into the selected slot")
+			car.select_slot(2)
+			car.set_item("")   # (Q9: the dump's path empties the selected one)
+			check(car.item == "dart" and car.slots[0] == "", "dropped the selected (shield); the dart moves into it")
+			car.clear_items()
+			check(car.slots == ["", "", ""], "all empty")
+			car.select_slot(1)
+			# Triples circling in the selected slot: a box goes to a side slot.
 			car.give_item("dart3")
 			step = 2
 		2:
@@ -104,12 +120,13 @@ func _physics_process(delta: float) -> bool:
 				return false
 			check(car.orbit != null, "the three circle")
 			car.give_item("bomb")
-			check(car.item == "dart3" and car.item2 == "bomb", "a box while they circle goes to the 2nd slot")
+			check(car.item == "dart3" and car.slots[0] == "bomb", "a box while they circle goes to the left slot")
+			check(not car.select_slot(0) and car.sel == 1, "can't switch away while the three circle")
 			# The dump button's path (RCCar: release the trail, empty the slot).
 			car.set_item("")
 			step = 3
 		3:
-			check(car.item == "bomb" and car.orbit == null, "dump drops the big one; the 2nd moves up")
+			check(car.item == "bomb" and car.orbit == null, "dump drops the selected one; the next moves in")
 			car.clear_items()
 			# Strong items never twice.
 			car.give_item("drone")

@@ -151,7 +151,7 @@ func _send() -> void:
 			float(r.get("next", 0)), float(r.get("laps_done", 0)), float(r.get("progress", 0.0)),
 			float(r.get("finish_time", -1.0)), float(r.get("rel", 0.0)),
 			_item_code(c.item, c.orbit._models.size() if c.orbit and is_instance_valid(c.orbit) else 0),
-			_item_code(c.item2, 0)])
+			_sides_code(c)])
 	if not data.is_empty():
 		_net().send_snap(_net().host_time(), data)
 
@@ -275,6 +275,17 @@ static func _item_code(it: String, left: int) -> float:
 	return float(maxi(ITEMS.find(it), 0) + 100 * left)
 
 
+## (Nov 28) The two slots beside the selected one, in one number.
+func _sides_code(c: RCCar) -> float:
+	var out := 0
+	var k := 1
+	for i in 3:
+		if i != c.sel:
+			out += maxi(ITEMS.find(c.slots[i]), 0) * k
+			k *= 100
+	return float(out)
+
+
 ## (Nov 19) Another computer's car: the items it holds (for Oh Rob-E and
 ## the odds), and its circling three (so they can bump into this
 ## computer's car). No HUD and no signals: just the values.
@@ -284,8 +295,13 @@ func _apply_items(c: RCCar, a: PackedFloat32Array) -> void:
 	var code := int(a[23])
 	var it: String = ITEMS[clampi(code % 100, 0, ITEMS.size() - 1)]
 	var left := code / 100
+	# (Nov 28: three slots) The selected item in the middle, the other two
+	# beside it (which side doesn't matter for another computer's car).
+	c.sel = 1
 	c.item = it
-	c.item2 = ITEMS[clampi(int(a[24]) % 100, 0, ITEMS.size() - 1)]
+	var sides := int(a[24])
+	c.slots[0] = ITEMS[clampi(sides % 100, 0, ITEMS.size() - 1)]
+	c.slots[2] = ITEMS[clampi((sides / 100) % 100, 0, ITEMS.size() - 1)]
 	var has_orbit := c.orbit != null and is_instance_valid(c.orbit)
 	if OrbitItems.KINDS.has(it) and left > 0:
 		if not has_orbit or c.orbit.kind != it:

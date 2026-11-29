@@ -20,6 +20,10 @@ extends Node3D
 @export var kicker_len := 0.12
 @export var kicker_angle := 12.0
 @export var collapse_lap := 2
+## (Nov 28, Rauel: Jeremy Swamp "too easy to fall off the wooden bridges")
+## The rails are solid: a wall along each rope, up to its height, that cars
+## slide along. Off elsewhere (Cheshire's and Falcon Field's stay open).
+@export var solid_rails := false
 ## Respawn anything that falls into the gully below.
 @export var gully_catch := true
 
@@ -120,7 +124,28 @@ func _ready() -> void:
 					rope.basis = Basis(axis.normalized(), Vector3.UP.angle_to(dir))
 				add_child(rope)
 				_ropes.append(rope)
+				if solid_rails:
+					_rail_wall(prev, top)
 			prev = top
+
+
+## A thin wall under one stretch of rope, from below the deck to the rope.
+func _rail_wall(a: Vector3, b: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "RailWall"
+	body.set_meta("surface", "wood")
+	var mid := (a + b) * 0.5
+	var f := b - a
+	f.y = 0.0
+	if f.length() < 0.05:
+		return
+	body.transform = Transform3D(Basis.looking_at(f.normalized(), Vector3.UP), mid + Vector3(0, -0.7, 0))
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.3, 2.2, a.distance_to(b) + 0.3)
+	cs.shape = box
+	body.add_child(cs)
+	add_child(body)
 
 
 ## Anything that falls off the bridge into the gully goes back to its last

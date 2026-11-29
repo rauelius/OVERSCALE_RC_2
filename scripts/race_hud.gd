@@ -39,40 +39,40 @@ var _settings_menu: SettingsMenu
 var _place: Label
 var _item: Label
 var _item_hint: Label
+## (Nov 28, Rauel Q1-Q9) Three item frames, left / middle / right, the
+## selected one big: (small)(BIG)(small) to start. `_slot` is the selected
+## frame (its count of a circling three in its corner).
 var _slot: TextureRect
 var _slot_icon: TextureRect
 var _slot_count: Label   # (Nov 18) how many of a circling item are left
-var _slot2: TextureRect
-var _slot2_icon: TextureRect
-var _roll2_left := 0.0
-var _roll2_item := ""
-var _roll2_tick := 0.0
-var _roll2_t := 0.0
-var _roll2_n := 0
+var _frames: Array[TextureRect] = []
+var _ficons: Array[TextureRect] = []
+var _fitem: Array[String] = ["", "", ""]
+var _fsel := 1
+var _froll: Array[float] = [0.0, 0.0, 0.0]
+var _froll_item: Array[String] = ["", "", ""]
+var _froll_tick: Array[float] = [0.0, 0.0, 0.0]
+var _froll_t: Array[float] = [0.0, 0.0, 0.0]
+var _froll_n: Array[int] = [0, 0, 0]
 var _items_on := false
-var _roll_left := 0.0
-var _roll_item := ""
-var _roll_tick := 0.0
 const ITEM_ICONS := ["dart", "balloon", "shield", "gum", "top", "surge", "drone", "sus", "slam", "tornado", "combs", "dart3", "top3", "espresso", "espresso3", "cold", "coffee", "bomb", "wrench", "hammer", "bee", "robe", "spot", "spring", "gum1", "gold"]
 ## (Nov 17, Rauel) Honeycombs held, bottom-left above the portrait.
 var _combs_box: HBoxContainer
 var _combs_label: Label
 var _combs_n := -1
 var _center_timer := 0.0
+const MESSAGE_ALPHA := 0.65
 var _split_timer := 0.0
 var _lap_box: Control
 ## (Nov 17, Rauel) The item slot sits top-left; the lap and time box just
 ## below it. Without items (time trials, other modes) the box moves up.
 const SLOT_SIZE := 128.0
-## (Rauel, Nov 18 evening) Two item slots: the small second slot in the top-
-## left corner, the big first slot (the one you fire) to its right.
 const SLOT2_SIZE := 80.0
-const SLOT_X := 16.0 + SLOT2_SIZE + 10.0
+const SLOT_GAP := 10.0
+const SLOTS_W := 16.0 + SLOT2_SIZE * 2.0 + SLOT_SIZE + SLOT_GAP * 2.0   # (the three frames' right edge)
 const LAP_BOX_Y := 20.0
 const LAP_BOX_Y_ITEMS := 196.0
 var _roll_snd: AudioStreamPlayer
-var _roll_n := 0
-var _roll_t := 0.0
 ## "full" (one player: everything), "shared" (split screen, full screen: the
 ## countdown, results and pause menu) or "player" (split screen, one view:
 ## that player's laps, place, item, portrait and warnings).
@@ -112,52 +112,28 @@ func _ready() -> void:
 	_place_art.visible = false
 	_place.add_child(_place_art)
 
-	# The item slot, top left (Nov 17; it was top middle): the frame, the
-	# item's icon in it, its name and the buttons beside it.
-	_slot = TextureRect.new()
-	_slot.texture = load("res://assets/ui/items/slot_frame.png")
-	_slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_slot.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_slot.offset_left = SLOT_X
-	_slot.offset_right = SLOT_X + SLOT_SIZE
-	_slot.offset_top = 12
-	_slot.offset_bottom = 12 + SLOT_SIZE
-	_slot.pivot_offset = Vector2(SLOT_SIZE, SLOT_SIZE) * 0.5
-	_slot.visible = false
-	add_child(_slot)
-	_slot_icon = TextureRect.new()
-	_slot_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_slot_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_slot_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_slot_icon.offset_left = 20
-	_slot_icon.offset_top = 20
-	_slot_icon.offset_right = -20
-	_slot_icon.offset_bottom = -20
-	_slot.add_child(_slot_icon)
-	# The small second slot, in the corner.
-	_slot2 = TextureRect.new()
-	_slot2.texture = _slot.texture
-	_slot2.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_slot2.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_slot2.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_slot2.offset_left = 16
-	_slot2.offset_right = 16 + SLOT2_SIZE
-	_slot2.offset_top = 12
-	_slot2.offset_bottom = 12 + SLOT2_SIZE
-	_slot2.pivot_offset = Vector2(SLOT2_SIZE, SLOT2_SIZE) * 0.5
-	_slot2.visible = false
-	_slot2.modulate = Color(1, 1, 1, 0.45)
-	add_child(_slot2)
-	_slot2_icon = TextureRect.new()
-	_slot2_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_slot2_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_slot2_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_slot2_icon.offset_left = 13
-	_slot2_icon.offset_top = 13
-	_slot2_icon.offset_right = -13
-	_slot2_icon.offset_bottom = -13
-	_slot2.add_child(_slot2_icon)
+	# The item slots, top left (Nov 17; it was top middle): three frames
+	# (Nov 28), the items' icons in them, the selected one's name and the
+	# buttons beside them.
+	var frame_tex: Texture2D = load("res://assets/ui/items/slot_frame.png")
+	for i in 3:
+		var fr := TextureRect.new()
+		fr.texture = frame_tex
+		fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		fr.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		fr.visible = false
+		fr.modulate = Color(1, 1, 1, 0.45)
+		add_child(fr)
+		var ic := TextureRect.new()
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fr.add_child(ic)
+		_frames.append(fr)
+		_ficons.append(ic)
+	_slot = _frames[1]
+	_slot_icon = _ficons[1]
 	_slot_count = _label(_slot, "", 30)
 	_slot_count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_slot_count.offset_left = -46
@@ -166,17 +142,18 @@ func _ready() -> void:
 	_slot_count.offset_bottom = -4
 	_slot_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_slot_count.visible = false
+	_layout_frames(false)
 	_item = _label(self, "", 22)
 	_item.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_item.offset_left = SLOT_X + 8 + SLOT_SIZE
-	_item.offset_right = SLOT_X + 8 + SLOT_SIZE + 420
+	_item.offset_left = SLOTS_W + 8
+	_item.offset_right = SLOTS_W + 8 + 420
 	_item.offset_top = 12 + SLOT_SIZE * 0.5 - 30
 	_item.offset_bottom = 12 + SLOT_SIZE * 0.5 - 2
 	_item.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_item_hint = _label(self, "", 16)
 	_item_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_item_hint.offset_left = SLOT_X + 8 + SLOT_SIZE
-	_item_hint.offset_right = SLOT_X + 8 + SLOT_SIZE + 420
+	_item_hint.offset_left = SLOTS_W + 8
+	_item_hint.offset_right = SLOTS_W + 8 + 420
 	_item_hint.offset_top = 12 + SLOT_SIZE * 0.5
 	_item_hint.offset_bottom = 12 + SLOT_SIZE * 0.5 + 22
 	_item_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -200,6 +177,10 @@ func _ready() -> void:
 	_center_art.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_center_art.visible = false
 	add_child(_center_art)
+	# (Nov 28, Rauel Q16: "LAST LAP, BEST LAP ... eat up the view") The
+	# middle messages, words and pictures, are see-through.
+	_center.self_modulate.a = MESSAGE_ALPHA
+	_center_art.self_modulate.a = MESSAGE_ALPHA
 
 	_split = _label(self, "", 36)
 	_split.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -385,8 +366,8 @@ func set_role(r: String) -> void:
 	var mine := r != "shared"
 	_lap_box.visible = mine
 	_place.visible = _place.visible and mine
-	_slot.visible = _slot.visible and mine
-	_slot2.visible = _slot2.visible and mine
+	for fr in _frames:
+		fr.visible = fr.visible and mine
 	_item.visible = _item.visible and mine
 	_item_hint.visible = _item_hint.visible and mine
 	_split.visible = mine
@@ -563,61 +544,108 @@ func set_item_count(n: int) -> void:
 	_slot_count.visible = n > 0
 
 
+## Empty slots (a new race). (Nov 28: the car's slots_changed drives the rest.)
 func set_item(item: String) -> void:
 	if item == "":
+		set_slots(["", "", ""], _fsel, [0.0, 0.0, 0.0])
+
+
+## (Nov 28, Rauel Q1-Q9) The car's three slots and which is selected.
+func set_slots(slots: Array, sel: int, rolls: Array) -> void:
+	var moved := sel != _fsel
+	_fsel = sel
+	for i in 3:
+		var it := str(slots[i])
+		if it == _fitem[i]:
+			continue
+		_fitem[i] = it
+		if it != "" and _items_on and float(rolls[i]) > 0.0:
+			_froll_item[i] = it
+			_froll[i] = RCCar.ITEM_ROLL_TIME + 0.6   # (only a safety: reveal_slot ends it)
+			_froll_t[i] = 0.0
+			_froll_tick[i] = 0.0
+			_froll_n[i] = 0
+		else:
+			_show_frame(i, it)
+	if moved:
+		_layout_frames(true)
+	if _fitem[_fsel] == "":
 		_slot_count.visible = false
-	if item != "" and _items_on:
-		_roll_item = item
-		_roll_left = RCCar.ITEM_ROLL_TIME + 0.6   # (only a safety: reveal_item ends it)
-		_roll_t = 0.0
-		_roll_tick = 0.0
-		_roll_n = 0
-		_item.text = ""
-		_item_hint.text = ""
-		return
-	_show_item(item)
+	_update_item_text()
 
 
-## (Nov 18) The small second slot: rolls like the big one, then shows it.
-func set_item2(item: String) -> void:
-	if item != "" and _items_on:
-		_roll2_item = item
-		_roll2_left = RCCar.ITEM_ROLL_TIME + 0.6
-		_roll2_t = 0.0
-		_roll2_tick = 0.0
-		_roll2_n = 0
-		return
-	_show_item2(item)
+## A slot's roll landed (the car's slot_revealed).
+func reveal_slot(i: int, item: String) -> void:
+	if _froll[i] > 0.0 and item == _froll_item[i]:
+		_land_frame(i)
 
 
-func reveal_item2(item: String) -> void:
-	if _roll2_left > 0.0 and item == _roll2_item:
-		_show_item2(item)
-	elif _roll2_left <= 0.0:
-		_show_item2(item)
-
-
-func _show_item2(item: String) -> void:
-	_roll2_left = 0.0
-	_slot2.modulate = Color(1, 1, 1, 1.0 if item != "" else 0.45)
-	_slot2_icon.texture = _icon(item) if item != "" else null
-	if item != "":
-		_slot2.scale = Vector2(1.2, 1.2)
-		create_tween().tween_property(_slot2, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
-## The car's item has stopped rolling: land on it.
+## (Old hookups) the selected slot landed.
 func reveal_item(item: String) -> void:
-	if _roll_left > 0.0 and item == _roll_item:
-		_land()
+	reveal_slot(_fsel, item)
 
 
-func _land() -> void:
-	_roll_snd.stream = _LAND
-	_roll_snd.pitch_scale = 1.0
-	_roll_snd.volume_db = -4.0
-	_roll_snd.play()
-	_show_item(_roll_item)
+func _land_frame(i: int) -> void:
+	if i == _fsel:
+		_roll_snd.stream = _LAND
+		_roll_snd.pitch_scale = 1.0
+		_roll_snd.volume_db = -4.0
+		_roll_snd.play()
+	_show_frame(i, _froll_item[i])
+
+
+## Places the frames: left to right, the selected one big, tops lined up.
+func _layout_frames(animate: bool) -> void:
+	var x := 16.0
+	for i in 3:
+		var fr := _frames[i]
+		var sz := SLOT_SIZE if i == _fsel else SLOT2_SIZE
+		var r := Rect2(x, 12.0, sz, sz)
+		var inset := sz * 0.156
+		fr.pivot_offset = Vector2(sz, sz) * 0.5
+		if animate:
+			var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(fr, "offset_left", r.position.x, 0.16)
+			tw.tween_property(fr, "offset_right", r.end.x, 0.16)
+			tw.tween_property(fr, "offset_bottom", r.end.y, 0.16)
+		else:
+			fr.offset_left = r.position.x
+			fr.offset_right = r.end.x
+			fr.offset_bottom = r.end.y
+		fr.offset_top = r.position.y
+		var ic := _ficons[i]
+		ic.offset_left = inset
+		ic.offset_top = inset
+		ic.offset_right = -inset
+		ic.offset_bottom = -inset
+		x += sz + SLOT_GAP
+	_slot = _frames[_fsel]
+	_slot_icon = _ficons[_fsel]
+	if _slot_count.get_parent() != _slot:
+		_slot_count.get_parent().remove_child(_slot_count)
+		_slot.add_child(_slot_count)
+	_slot_count.visible = false
+
+
+## The selected item's name and buttons beside the frames (not while it rolls).
+func _update_item_text() -> void:
+	var it := _fitem[_fsel]
+	var rolling := _froll[_fsel] > 0.0
+	_item.visible = it != "" and not rolling
+	_item_hint.visible = _item.visible
+	if not _item.visible:
+		return
+	_item.text = Weapons.NAMES.get(it, it.to_upper())
+	_item.modulate = Weapons.COLORS.get(it, Color.WHITE)
+	var pad := Input.get_connected_joypads().size() > 0
+	var hint := "%s use   ·   %s drop" % [_S().binding_text("use_item", pad), _S().binding_text("dump_item", pad)]
+	var held := 0
+	for x in _fitem:
+		if x != "":
+			held += 1
+	if held > 1:
+		hint += "   ·   %s / %s pick" % [_S().binding_text("item_prev", pad), _S().binding_text("item_next", pad)]
+	_item_hint.text = hint
 
 
 const _LAND := preload("res://assets/sfx/ui_confirm.wav")
@@ -645,19 +673,16 @@ static func _tick() -> AudioStreamWAV:
 	return _tick_wav
 
 
-func _show_item(item: String) -> void:
-	_roll_left = 0.0
-	_item.visible = item != ""
-	_item_hint.visible = item != ""
-	_slot.modulate = Color(1, 1, 1, 1.0 if item != "" else 0.45)
-	_slot_icon.texture = _icon(item) if item != "" else null
+func _show_frame(i: int, item: String) -> void:
+	_froll[i] = 0.0
+	var fr := _frames[i]
+	fr.modulate = Color(1, 1, 1, 1.0 if item != "" else 0.45)
+	_ficons[i].texture = _icon(item) if item != "" else null
 	if item != "":
-		_item.text = Weapons.NAMES.get(item, item.to_upper())
-		_item.modulate = Weapons.COLORS.get(item, Color.WHITE)
-		var pad := Input.get_connected_joypads().size() > 0
-		_item_hint.text = "%s use   ·   %s drop" % [_S().binding_text("use_item", pad), _S().binding_text("dump_item", pad)]
-		_slot.scale = Vector2(1.25, 1.25)
-		create_tween().tween_property(_slot, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		fr.scale = Vector2(1.25, 1.25) if i == _fsel else Vector2(1.2, 1.2)
+		create_tween().tween_property(fr, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if i == _fsel:
+		_update_item_text()
 
 
 func _icon(item: String) -> Texture2D:
@@ -674,8 +699,8 @@ func set_place_visible(on: bool) -> void:
 	_place.visible = on
 	# Items are a race thing: the slot shows in races only.
 	_items_on = on
-	_slot.visible = on
-	_slot2.visible = on
+	for fr in _frames:
+		fr.visible = on
 	_combs_box.visible = on
 	_layout_race(on)
 
@@ -1085,40 +1110,29 @@ func _set_paused(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if _roll_left > 0.0:
-		_roll_left -= delta
-		_roll_tick -= delta
-		_roll_t += delta
-		if _roll_left <= 0.0:
-			_land()
-		elif _roll_tick <= 0.0:
+	for i in 3:
+		if _froll[i] <= 0.0:
+			continue
+		_froll[i] -= delta
+		_froll_tick[i] -= delta
+		_froll_t[i] += delta
+		if _froll[i] <= 0.0:
+			_land_frame(i)
+		elif _froll_tick[i] <= 0.0:
 			# Fast at first, slowing toward the end, like a slot machine.
-			_roll_tick = lerpf(0.06, 0.14, clampf(_roll_t / RCCar.ITEM_ROLL_TIME, 0.0, 1.0))
-			_slot.modulate = Color.WHITE
-			_slot_icon.texture = _icon(ITEM_ICONS[(_roll_n * 7 + randi() % 3) % ITEM_ICONS.size()])
-			_slot.scale = Vector2(1.06, 1.06)
-			create_tween().tween_property(_slot, "scale", Vector2.ONE, 0.05)
-			# (Nov 17) A tick for each icon.
-			_roll_snd.stream = _tick()
-			_roll_snd.pitch_scale = 1.0 + 0.1 * float(_roll_n % 2)
-			_roll_snd.volume_db = 0.0
-			_roll_snd.play()
-			_roll_n += 1
-	if _roll2_left > 0.0:
-		_roll2_left -= delta
-		_roll2_tick -= delta
-		_roll2_t += delta
-		if _roll2_left <= 0.0:
-			_show_item2(_roll2_item)
-		elif _roll2_tick <= 0.0:
-			_roll2_tick = lerpf(0.06, 0.14, clampf(_roll2_t / RCCar.ITEM_ROLL_TIME, 0.0, 1.0))
-			_slot2.modulate = Color.WHITE
-			_slot2_icon.texture = _icon(ITEM_ICONS[(_roll2_n * 5 + randi() % 3) % ITEM_ICONS.size()])
-			_roll2_n += 1
-			if _roll_left <= 0.0:
+			_froll_tick[i] = lerpf(0.06, 0.14, clampf(_froll_t[i] / RCCar.ITEM_ROLL_TIME, 0.0, 1.0))
+			var fr := _frames[i]
+			fr.modulate = Color.WHITE
+			_ficons[i].texture = _icon(ITEM_ICONS[(_froll_n[i] * (7 if i == _fsel else 5) + randi() % 3) % ITEM_ICONS.size()])
+			if i == _fsel:
+				fr.scale = Vector2(1.06, 1.06)
+				create_tween().tween_property(fr, "scale", Vector2.ONE, 0.05)
+			_froll_n[i] += 1
+			# (Nov 17) A tick for each icon: the selected one's, else the others'.
+			if i == _fsel or _froll[_fsel] <= 0.0:
 				_roll_snd.stream = _tick()
-				_roll_snd.pitch_scale = 1.15 + 0.1 * float(_roll2_n % 2)
-				_roll_snd.volume_db = -3.0
+				_roll_snd.pitch_scale = (1.0 if i == _fsel else 1.15) + 0.1 * float(_froll_n[i] % 2)
+				_roll_snd.volume_db = 0.0 if i == _fsel else -3.0
 				_roll_snd.play()
 	if _center_timer > 0.0:
 		_center_timer -= delta
@@ -1178,7 +1192,7 @@ func _first_button(panel: Control) -> Button:
 ## defeat pose stay; the racing bits (laps and times, place, item slot,
 ## your portrait, warnings) go.
 func set_results_mode() -> void:
-	for n in [_lap_box, _place, _slot, _item, _item_hint, _split, _wrong, _offtrack, _center, reaction]:
+	for n in [_lap_box, _place, _frames[0], _frames[1], _frames[2], _item, _item_hint, _split, _wrong, _offtrack, _center, reaction]:
 		if n:
 			(n as CanvasItem).visible = false
 

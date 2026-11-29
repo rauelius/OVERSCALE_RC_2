@@ -50,5 +50,6 @@ void fragment() {
 	float edge = smoothstep(0.0, 0.08, u) * smoothstep(1.0, 0.92, u);
 	float tail = 1.0 - smoothstep(0.55, 1.0, v);
 	ALBEDO = c;
-	ALPHA = clamp(edge * tail * on * 0.92 + s * tail * on, 0.0, 1.0);
+	// (Nov 28, Rauel Q13: half as solid - you see the track through it.)
+	ALPHA = clamp(edge * tail * on * 0.46 + s * tail * on * 0.5, 0.0, 1.0);
 }

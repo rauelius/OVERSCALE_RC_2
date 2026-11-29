@@ -191,8 +191,14 @@ func _base_area() -> void:
 			_own(_mi("Ski", _box(Vector3(0.15, 2.0, 0.08)), _mat(FUN[(i + k) % FUN.size()], 0.4), Transform3D(Basis(Vector3.FORWARD, 0.15), p + Vector3(-2.5 + k, 1.0, 0.25))), g)
 	for i in 2:
 		var p := Vector3(-60.0 + i * 16.0, 0.2, 440)
-		_solid_box("Snowcat", Vector3(4.0, 2.6, 6.0), Transform3D(Basis(Vector3.UP, 0.3), p + Vector3(0, 1.6, 0)), _mat(Color(0.9, 0.3, 0.15), 0.6), g)
-		_own(_mi("Tracks", _box(Vector3(4.4, 1.0, 6.4)), _mat(Color(0.1, 0.1, 0.1), 0.8), Transform3D(Basis(Vector3.UP, 0.3), p + Vector3(0, 0.5, 0))), g)
+		var cat := _solid_box("Snowcat", Vector3(4.0, 2.6, 6.0), Transform3D(Basis(Vector3.UP, 0.3), p + Vector3(0, 1.6, 0)), _mat(Color(0.9, 0.3, 0.15), 0.6), g)
+		# (Nov 28, Rauel) The bulldozer model, at the snowcat's size.
+		for c in cat.get_children():
+			if c is MeshInstance3D:
+				c.free()
+		var dozer := PolyModels.make("bulldozer", 6.0)
+		dozer.position.y = -1.3
+		_own_model(dozer, cat)   # (its own tracks: no tread box now)
 	_solid_box("Patrol", Vector3(8, 4, 6), Transform3D(Basis.IDENTITY, Vector3(-40, 2.2, 470)), _mat(Color(0.85, 0.15, 0.15), 0.7), g)
 	_label("SKI PATROL", Vector3(-40, 4.8, 466.9), Vector3(0, 0, -1), 60, Color(1, 1, 1), g)
 	_solid_box("Rentals", Vector3(14, 5, 8), Transform3D(Basis.IDENTITY, Vector3(130, 2.7, 455)), wood, g)
@@ -477,11 +483,9 @@ func _village() -> void:
 	m.set("radius", 2.4)
 	m.set("ai_wait", true)
 	var body := Node3D.new()
-	body.add_child(_mi("Cab", _box(Vector3(3.6, 2.4, 3.0)), _mat(Color(0.95, 0.35, 0.15), 0.6), Transform3D(Basis.IDENTITY, Vector3(0, 1.8, 0))))
-	body.add_child(_mi("Treads", _box(Vector3(4.0, 0.9, 3.6)), _mat(Color(0.1, 0.1, 0.1), 0.8), Transform3D(Basis.IDENTITY, Vector3(0, 0.45, 0))))
-	body.add_child(_mi("Blade", _box(Vector3(0.3, 1.2, 4.0)), _mat(Color(0.8, 0.8, 0.8), 0.4, 0.6), Transform3D(Basis.IDENTITY, Vector3(2.2, 0.7, 0))))
 	m.add_child(body)
 	_own(m, g)
+	_own_model(PolyModels.make("bulldozer", 4.6), body)   # (Nov 28, Rauel)
 
 
 # ---- Sector 7: night skiing

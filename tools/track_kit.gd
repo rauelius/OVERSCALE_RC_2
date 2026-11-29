@@ -174,6 +174,20 @@ func _own(node: Node, parent: Node) -> Node:
 		_own_rec(c)
 	return node
 
+## (Nov 28) A model instance (a .glb): owned as one piece, so the level saves
+## it as an instance rather than copying its insides.
+func _own_model(m: Node, parent: Node) -> Node:
+	parent.add_child(m)
+	_own_shallow(m)
+	return m
+
+func _own_shallow(n: Node) -> void:
+	n.owner = _root
+	if n.scene_file_path != "":
+		return
+	for c in n.get_children():
+		_own_shallow(c)
+
 func _own_rec(n: Node) -> void:
 	n.owner = _root
 	for c in n.get_children():

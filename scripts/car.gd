@@ -42,6 +42,10 @@ signal item_revealed(item: String)
 ## (Rauel, Nov 18 evening) The second item slot (the small one).
 signal item2_changed(item: String)
 signal item2_revealed(item: String)
+## (Nov 28) Any slot changed, or the selection moved: (slots, sel, rolls).
+signal slots_changed(slots: Array, sel: int, rolls: Array)
+## A slot's roll landed on its item.
+signal slot_revealed(i: int, item: String)
 ## (Nov 17, Rauel) Honeycombs held changed (0..MAX_COMBS).
 signal combs_changed(n: int)
 ## (Nov 17, Rauel) An air trick (Y in the air) finished: its name, how many
@@ -398,19 +402,39 @@ var net_puppet := false
 var bot_input := {}
 var _bot_now := {}
 var _bot_last := {}
-## Weapons: "" (none), "dart", "balloon", "shield", "gum", "surge", "drone",
-## "sus", "slam" or "tornado". See weapons.gd.
-var item := ""
 ## (Nov 17, Rauel) A new item rolls in the slot for ITEM_ROLL_TIME before it
 ## can be used; the fire button stops the roll early (it doesn't fire).
 const ITEM_ROLL_TIME := 2.0
-var item_roll_left := 0.0
-## (Rauel, Nov 18 evening) Two item slots: `item` is the big (first) slot,
-## the one the fire button uses; `item2` the small one. A box fills the big
-## slot if it's empty, else the small one (replacing what's there). When the
-## big one is used up the small one moves up.
-var item2 := ""
-var item2_roll_left := 0.0
+## (Nov 28, Rauel Q1-Q9) Three item slots: 0 left, 1 middle, 2 right. `sel`
+## is the selected one (drawn big; the middle to start), the one Use and Drop
+## act on. Item boxes fill the middle, then the left, then the right; with
+## all three full a box gives nothing (no more swapping). D-pad left/right
+## (B / N) moves the selection. When the selected slot empties, the next
+## filled one (middle, left, right) moves into it, so a player who never
+## switches plays as before.
+const FILL_ORDER := [1, 0, 2]
+var slots: Array[String] = ["", "", ""]
+var slot_roll: Array[float] = [0.0, 0.0, 0.0]
+var sel := 1
+## Weapons: "" (none), "dart", "balloon", "shield", "gum", "surge", "drone",
+## "sus", "slam" or "tornado"... (weapons.gd): the selected slot's item.
+var item: String:
+	get:
+		return slots[sel]
+	set(v):
+		slots[sel] = v
+var item_roll_left: float:
+	get:
+		return slot_roll[sel]
+	set(v):
+		slot_roll[sel] = v
+## (Old two-slot name) the next item after the selected one, or "".
+var item2: String:
+	get:
+		for i in FILL_ORDER:
+			if i != sel and slots[i] != "":
+				return slots[i]
+		return ""
 ## (Nov 17, Rauel) Honeycombs: each held adds COMB_SPEED to the top speed
 ## (1%, up to 10 combs). Picked up on the track (Honeycomb) or 5 from an
 ## item box; 3 lost when the rescue drone fetches you, 3 knocked onto the
@@ -791,6 +815,25 @@ func _apply_model() -> void:
 			_model_wheels[wheel_name] = [w, w.basis]
 			_model_wheel_radius = maxf((w.position.y - box.position.y) * k, 0.05)
 	_setup_paint(inst)
+
+
+## (Nov 28, Rauel) The car looks `k` times its size (racing bosses): the
+## model and its effects (exhausts, flames) grow from the car's middle on the
+## ground; the body, collisions and handling stay as they are.
+var look_scale := 1.0
+func set_look_scale(k: float) -> void:
+	var holder := _body.get_node_or_null("ModelHolder") as Node3D
+	if holder == null:
+		return
+	var r := k / look_scale
+	look_scale = k
+	holder.scale *= r
+	for c in _body.get_children():
+		if c != holder and c is Node3D and (_is_effect(c) or c.has_meta("car_fx")):
+			(c as Node3D).position *= r
+			(c as Node3D).scale *= r
+	_vbox = AABB()
+	_model_top *= r
 
 
 func _setup_paint(inst: Node3D) -> void:
@@ -2499,20 +2542,24 @@ func _update_weapons(delta: float) -> void:
 			_goo.visible = _gum_left > 0.0
 			var k := minf(_gum_left / 0.3, 1.0)
 			_goo.scale = Vector3(1.0, 0.6 + 0.4 * sin(_gum_left * 18.0) * k, 1.0) * maxf(k, 0.05)
-	if item2_roll_left > 0.0:
-		# (Nov 18) The small slot rolls on its own.
-		item2_roll_left = maxf(item2_roll_left - delta, 0.0)
-		if item2_roll_left <= 0.0:
-			item2_revealed.emit(item2)
+	for i in 3:
+		# (Nov 28) The other slots roll on their own.
+		if i != sel and slot_roll[i] > 0.0:
+			slot_roll[i] = maxf(slot_roll[i] - delta, 0.0)
+			if slot_roll[i] <= 0.0:
+				slot_revealed.emit(i, slots[i])
+	if not bot and not net_puppet and (slots[0] != "" or slots[1] != "" or slots[2] != ""):
+		if _just_pressed("item_prev"):
+			select_slot(sel - 1)
+		elif _just_pressed("item_next"):
+			select_slot(sel + 1)
 	if item_roll_left > 0.0:
 		# Still rolling: the fire button stops it on the item (bots wait).
 		item_roll_left = maxf(item_roll_left - delta, 0.0)
 		if not bot and _just_pressed("use_item"):
 			item_roll_left = 0.0
 		if item_roll_left <= 0.0:
-			if OrbitItems.KINDS.has(item):
-				OrbitItems.deploy(self, item)   # (Nov 18: the three start circling)
-			item_revealed.emit(item)
+			_reveal_selected()
 		return
 	if item != "" and _just_pressed("dump_item"):
 		# Don't want it? Throw it away (and pick up another at the next boxes).
@@ -2536,55 +2583,125 @@ func set_item(new_item: String) -> void:
 		wrench_left = 0.0
 	if new_item != "gold" and gold_left > 0.0:
 		_end_gold()
-	if new_item == "" and item2 != "":
-		_promote()   # (the small slot's item moves up)
-		return
+	if new_item == "" and _promote():
+		return   # (the next filled slot's item moves into the selected one)
 	item = new_item
 	# (Nov 17) A new one rolls first (races; online copies just show it).
 	item_roll_left = ITEM_ROLL_TIME if new_item != "" and not net_puppet else 0.0
 	item_changed.emit(item)
+	_slots_emit()
 
 
-## (Nov 18) An item from a box: into the big slot if it's empty, else into
-## the small one (replacing what's there).
-func give_item(new_item: String) -> void:
+## (Nov 28, Rauel Q1/Q2) An item from a box: into the middle, then the left,
+## then the right slot. False (nothing taken) when all three are full.
+func give_item(new_item: String) -> bool:
 	if new_item == "":
-		return
-	if item == "":
-		set_item(new_item)
-	else:
-		set_item2(new_item)
+		return false
+	for i in FILL_ORDER:
+		if slots[i] == "":
+			if i == sel:
+				set_item(new_item)
+			else:
+				slots[i] = new_item
+				slot_roll[i] = ITEM_ROLL_TIME if not net_puppet else 0.0
+				_slots_emit()
+			return true
+	return false
 
 
-func set_item2(new_item: String) -> void:
-	item2 = new_item
-	item2_roll_left = ITEM_ROLL_TIME if new_item != "" and not net_puppet else 0.0
-	item2_changed.emit(item2)
+## Room for another item (an item box only pops for a car that can take it).
+func can_take_item() -> bool:
+	return slots[0] == "" or slots[1] == "" or slots[2] == ""
 
 
-## Both slots emptied (Spotlight Shy, a reset).
+## True if `kind` is in any slot.
+func holds(kind: String) -> bool:
+	return slots.has(kind)
+
+
+## (Old two-slot call: tutorials, Rob-E) An item straight into a side slot
+## (the first empty one not selected; the last side one if all are full),
+## already revealed when `revealed`.
+func set_item2(new_item: String, revealed := false) -> void:
+	var at := -1
+	for i in FILL_ORDER:
+		if i != sel and slots[i] == "":
+			at = i
+			break
+	if at < 0:
+		at = 2 if sel != 2 else 0
+	slots[at] = new_item
+	slot_roll[at] = 0.0 if revealed or net_puppet or new_item == "" else ITEM_ROLL_TIME
+	_slots_emit()
+	if revealed and new_item != "":
+		slot_revealed.emit(at, new_item)
+
+
+## All slots emptied (Spotlight Shy, a reset).
 func clear_items() -> void:
-	item2 = ""
-	item2_roll_left = 0.0
-	item2_changed.emit("")
+	for i in 3:
+		if i != sel:
+			slots[i] = ""
+			slot_roll[i] = 0.0
 	set_item("")
 
 
-## The small slot's item moves up into the big slot (still rolling if it
-## was; a circling three starts circling once it's revealed there).
-func _promote() -> void:
-	var it := item2
-	var left := item2_roll_left
-	item2 = ""
-	item2_roll_left = 0.0
-	item2_changed.emit("")
+## (Nov 28, Rauel Q5) Moves the selection to slot `i` (0-2). Not while the
+## selected item is busy (circling three, a running wrench or gold).
+func select_slot(i: int) -> bool:
+	i = clampi(i, 0, 2)
+	if i == sel:
+		return false
+	if _slot_busy():
+		if not bot:
+			Weapons.play_at(get_parent(), global_position, "deny", -8.0)
+		return false
+	sel = i
+	if item != "" and item_roll_left <= 0.0 and OrbitItems.KINDS.has(item):
+		OrbitItems.deploy(self, item)
+	item_changed.emit(item)
+	_slots_emit()
+	if not bot:
+		Weapons.play_at(get_parent(), global_position, "ui_move", -10.0)
+	return true
+
+
+func _slot_busy() -> bool:
+	return (orbit != null and is_instance_valid(orbit)) or wrench_left > 0.0 or gold_left > 0.0
+
+
+func _reveal_selected() -> void:
+	if OrbitItems.KINDS.has(item):
+		OrbitItems.deploy(self, item)   # (Nov 18: the three start circling)
+	item_revealed.emit(item)
+	slot_revealed.emit(sel, item)
+
+
+func _slots_emit() -> void:
+	slots_changed.emit(slots.duplicate(), sel, slot_roll.duplicate())
+
+
+## The selected slot is empty: the next filled one (middle, left, right)
+## moves into it, still rolling if it was. False if all are empty.
+func _promote() -> bool:
+	var from := -1
+	for i in FILL_ORDER:
+		if i != sel and slots[i] != "":
+			from = i
+			break
+	if from < 0:
+		return false
+	var it := slots[from]
+	var left := slot_roll[from]
+	slots[from] = ""
+	slot_roll[from] = 0.0
 	item = it
 	item_roll_left = left
 	item_changed.emit(item)
+	_slots_emit()
 	if left <= 0.0:
-		if OrbitItems.KINDS.has(item):
-			OrbitItems.deploy(self, item)
-		item_revealed.emit(item)
+		_reveal_selected()
+	return true
 
 
 ## Hit by a dart or a balloon. Returns false if a shield (or an ongoing
@@ -2881,8 +2998,10 @@ func _visual_box() -> AABB:
 	var first := true
 	var inv := _body.global_transform.affine_inverse()
 	for n in _body.find_children("*", "VisualInstance3D", true, false):
-		if n == _bubble or not (n as Node3D).visible or n is GPUParticles3D or n is CPUParticles3D:
+		if n == _bubble or not (n as Node3D).visible or n is GPUParticles3D or n is CPUParticles3D or n is Light3D:
 			continue
+		if _is_effect(n):
+			continue   # (Nov 28, Rauel Q14: the exhausts never size the shield)
 		var vi := n as VisualInstance3D
 		var b := (inv * vi.global_transform) * vi.get_aabb()
 		if b.size.length() > model_length * 4.0:
@@ -2892,6 +3011,17 @@ func _visual_box() -> AABB:
 	if first:
 		_vbox = AABB(Vector3(-model_length * 0.3, 0.0, -model_length * 0.5), Vector3(model_length * 0.6, model_length * 0.4, model_length))
 	return _vbox
+
+
+## Boost flames, exhaust pipes' jets, ribbons and arcs: effects on the body,
+## not the car's shape.
+func _is_effect(n: Node) -> bool:
+	var x := n
+	while x != null and x != _body:
+		if x is BoostExhausts or x is CarEffects or x.has_meta("car_fx"):
+			return true
+		x = x.get_parent()
+	return false
 
 
 func _drop_shield() -> void:

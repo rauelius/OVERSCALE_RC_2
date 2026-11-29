@@ -213,6 +213,7 @@ static func use(car: RCCar, aim := -1) -> void:
 			play_at(world, car.global_position, "balloon_throw", -2.0)
 		"combs":
 			car.add_combs(5)   # (Nov 17: five honeycombs)
+			car.boost = minf(car.boost + 10.0, 100.0)   # (Nov 28, Rauel Q12: +10% boost too)
 			_comb_burst(car)
 		"shield":
 			car.raise_shield()

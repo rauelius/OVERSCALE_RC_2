@@ -215,11 +215,9 @@ func _ready() -> void:
 				ambience.cheer(n >= 3))
 	for h in humans:
 		if _is_race:
-			(h.car as RCCar).item_changed.connect((h.hud as RaceHUD).set_item)
-			(h.car as RCCar).item_revealed.connect((h.hud as RaceHUD).reveal_item)
+			(h.car as RCCar).slots_changed.connect((h.hud as RaceHUD).set_slots)   # (Nov 28: three slots)
+			(h.car as RCCar).slot_revealed.connect((h.hud as RaceHUD).reveal_slot)
 			(h.car as RCCar).item_count_changed.connect((h.hud as RaceHUD).set_item_count)
-			(h.car as RCCar).item2_changed.connect((h.hud as RaceHUD).set_item2)
-			(h.car as RCCar).item2_revealed.connect((h.hud as RaceHUD).reveal_item2)
 			(h.car as RCCar).coffee_splashed.connect(func(): (h.hud as RaceHUD).coffee_splotch(3.0))
 		(h.hud as RaceHUD).set_item("")
 
@@ -320,16 +318,12 @@ func _setup_split() -> void:
 		var h: Dictionary = humans[k]
 		var ph: RaceHUD = huds[k]
 		if _is_race:
-			(h.car as RCCar).item_changed.disconnect((h.hud as RaceHUD).set_item)
-			(h.car as RCCar).item_changed.connect(ph.set_item)
-			(h.car as RCCar).item_revealed.disconnect((h.hud as RaceHUD).reveal_item)
-			(h.car as RCCar).item_revealed.connect(ph.reveal_item)
+			(h.car as RCCar).slots_changed.disconnect((h.hud as RaceHUD).set_slots)
+			(h.car as RCCar).slots_changed.connect(ph.set_slots)
+			(h.car as RCCar).slot_revealed.disconnect((h.hud as RaceHUD).reveal_slot)
+			(h.car as RCCar).slot_revealed.connect(ph.reveal_slot)
 			(h.car as RCCar).item_count_changed.disconnect((h.hud as RaceHUD).set_item_count)
 			(h.car as RCCar).item_count_changed.connect(ph.set_item_count)
-			(h.car as RCCar).item2_changed.disconnect((h.hud as RaceHUD).set_item2)
-			(h.car as RCCar).item2_changed.connect(ph.set_item2)
-			(h.car as RCCar).item2_revealed.disconnect((h.hud as RaceHUD).reveal_item2)
-			(h.car as RCCar).item2_revealed.connect(ph.reveal_item2)
 		h.hud = ph
 		ph.set_track(track_name, laps, _best_lap)
 		ph.set_place_visible(_is_race)
@@ -455,6 +449,10 @@ func _build_grid() -> void:
 			if not gp.is_empty() and bool(gp.nemesis):
 				_nemesis = bot
 				_nemesis_base = Vector2(bot.max_speed, bot.boost_speed)
+				# (Nov 28, Rauel Q10/Q11) In their boss races these five look
+				# 25% bigger (the look only: same body, same handling).
+				if StoryRacing.boss_race and BIG_BOSSES.has(str(who.id)):
+					bot.ready.connect(func(): bot.call_deferred("set_look_scale", BOSS_LOOK), CONNECT_ONE_SHOT)
 		if Finale.active:
 			shown = "Ernesto"
 			Finale.make_ernesto(bot)
@@ -727,6 +725,8 @@ func _add_human(i: int, scene: PackedScene, xf: Transform3D) -> void:
 
 var _bot_rng := RandomNumberGenerator.new()
 var _nemesis: RCCar
+const BIG_BOSSES := ["samantha", "olivia", "casandra", "wilson", "snakes"]
+const BOSS_LOOK := 1.25
 ## (Nov 18, Phase 4) RaceDifficulty for this race (EZPZ in the Finale, online,
 ## time trials). Each AI racer's own top speeds (for Tuff-E's pack), and
 ## Freakin Hard's rival (see _update_rival).

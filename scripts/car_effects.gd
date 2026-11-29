@@ -92,6 +92,7 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 	_jet.name = "BoostFlame"
 	_jet.position = exhaust
 	holder.add_child(_jet)
+	_jet.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 	_jet_outer = _cone(0.11, 0.62, Color(1.0, 0.45, 0.08))
 	_jet_inner = _cone(0.06, 0.36, Color(1.0, 0.9, 0.6))
 	# The flutter: a few short-lived flecks peeling off the tip.
@@ -108,6 +109,7 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 		var pivot := Node3D.new()
 		pivot.position = Vector3(c.x * 0.8, 0.12, c.z * 0.85)
 		holder.add_child(pivot)
+		pivot.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 		var m := _cone(0.07, 0.32, Color(0.55, 0.85, 1.0), pivot)
 		m.rotation_degrees.x = 180.0   # point down
 		m.position = Vector3(0, -0.16, 0)
@@ -124,6 +126,7 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 	am.shader = preload("res://shaders/arc.gdshader")
 	_arcs.material_override = am
 	holder.add_child(_arcs)
+	_arcs.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 	# Sparks where the car scrapes a wall (placed at the contact each frame).
 	_scrape_sparks = _make_sparks()
 	_scrape_sparks.amount = 160
@@ -184,6 +187,7 @@ func _build_launch() -> void:
 		f.initial_velocity_max = 7.0
 		f.position = Vector3(p.x * 0.85, 0.28, back_z)
 		_holder.add_child(f)
+		f.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 		_side_flames.append(f)
 	# Extra sparks off the spinning rear wheels while it charges.
 	for p in _rear_pts:
@@ -269,6 +273,7 @@ func launch_burst(kind: String, lod := 1.0) -> void:
 		flash.position = at
 		flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_holder.add_child(flash)
+		flash.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 		var tf := flash.create_tween()
 		flash.scale = Vector3.ONE * 0.3
 		tf.tween_property(flash, "scale", Vector3.ONE * 1.2, 0.033)
@@ -280,6 +285,7 @@ func launch_burst(kind: String, lod := 1.0) -> void:
 		var pivot := Node3D.new()
 		pivot.position = at
 		_holder.add_child(pivot)
+		pivot.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 		_cone(0.1 if charged else 0.07, 0.5, Color(1.0, 0.62, 0.15), pivot)
 		_cone(0.05 if charged else 0.035, 0.42, Color(1.0, 0.95, 0.7), pivot)
 		pivot.scale = Vector3(1, 1, 0.3)
@@ -303,6 +309,7 @@ func launch_burst(kind: String, lod := 1.0) -> void:
 			em.color = SPARK_HOT
 			em.position = at + Vector3(0, 0, 0.6)
 			_holder.add_child(em)
+			em.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 			em.emitting = true
 			em.finished.connect(em.queue_free)
 			var puff := CPUParticles3D.new()
@@ -336,6 +343,7 @@ func launch_burst(kind: String, lod := 1.0) -> void:
 			puff.color_ramp = fade
 			puff.position = at
 			_holder.add_child(puff)
+			puff.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 			puff.emitting = true
 			puff.finished.connect(puff.queue_free)
 	if charged:
@@ -862,6 +870,7 @@ func use_exhausts(car_id: String) -> void:
 		return
 	_exhausts = BoostExhausts.new()
 	_holder.add_child(_exhausts)
+	_exhausts.set_meta("car_fx", true)   # (not the car's shape: Car._is_effect)
 	_exhausts.build(self, _car, car_id)
 	_jet.visible = false
 	_flame.emitting = false

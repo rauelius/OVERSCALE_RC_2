@@ -304,7 +304,44 @@ func _think_trick(input: Dictionary) -> void:
 		input["stunt_lock"] = 1.0
 
 
+## (Nov 28, Rauel Q7) With three slots the AI picks the best item for the
+## moment: a shield when someone's on its tail, an attack with someone just
+## ahead, otherwise a boost-type item; it switches to it (like the D-pad).
+var _pick_t := 0.0
+func _pick_slot(delta: float) -> void:
+	_pick_t -= delta
+	if _pick_t > 0.0:
+		return
+	_pick_t = 0.7
+	var best := car.sel
+	var best_score := _slot_score(car.item) + 0.5 if car.item != "" and car.item_roll_left <= 0.0 else -1.0
+	for i in 3:
+		if i == car.sel or car.slots[i] == "" or car.slot_roll[i] > 0.0:
+			continue
+		var sc := _slot_score(car.slots[i])
+		if sc > best_score:
+			best = i
+			best_score = sc
+	if best != car.sel and car.select_slot(best):
+		_item_hold = 0.6   # (ready to use it)
+
+
+func _slot_score(it: String) -> float:
+	match it:
+		"shield":
+			return 3.0 if _target_behind(25.0, 0.35, 2.0) else 0.2
+		"dart", "top", "tornado", "balloon", "dart3", "top3", "bomb", "hammer", "cold":
+			return 2.0 if _target_ahead(50.0, 0.15) else 0.4
+		"combs", "espresso", "espresso3", "coffee", "gold":
+			return 1.0
+		"surge":
+			return 1.0 if car.is_on_floor() else 0.1
+	return 0.5
+
+
 func _think_item(delta: float, input: Dictionary, clear_straight := false) -> void:
+	if car.slots[0] != "" or car.slots[2] != "" or car.slots[1] != "":
+		_pick_slot(delta)
 	if car.item == "" or car.item_roll_left > 0.0:
 		_item_hold = 0.0   # (Nov 17: nothing to use while it's still rolling)
 		return

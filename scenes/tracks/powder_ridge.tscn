@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_detail.png" id="5_m8ck2"]
 [ext_resource type="Texture2D" path="res://assets/textures/planks_brown_10_nrm.png" id="6_ndbqe"]
 [ext_resource type="AudioStream" path="res://assets/sfx/crowd_murmur_loop.wav" id="7_l64sd"]
+[ext_resource type="PackedScene" path="res://assets/models/poly/bulldozer.glb" id="7_x3ds0"]
 [ext_resource type="Script" path="res://scripts/launcher.gd" id="8_mew47"]
 [ext_resource type="AudioStream" path="res://assets/sfx/hum_loop.wav" id="9_j03dy"]
 [ext_resource type="Shader" path="res://shaders/ice.gdshader" id="10_5j5sw"]
@@ -1134,36 +1135,8 @@ size = Vector3(0.15, 2, 0.08)
 [sub_resource type="BoxShape3D" id="BoxShape3D_svirb"]
 size = Vector3(4, 2.6, 6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n8hnk"]
-albedo_color = Color(0.9, 0.3, 0.15, 1)
-roughness = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_tlefg"]
-size = Vector3(4, 2.6, 6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rfcmi"]
-albedo_color = Color(0.1, 0.1, 0.1, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_7cgl4"]
-size = Vector3(4.4, 1, 6.4)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_k1bwj"]
 size = Vector3(4, 2.6, 6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_27b3u"]
-albedo_color = Color(0.9, 0.3, 0.15, 1)
-roughness = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_pviku"]
-size = Vector3(4, 2.6, 6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wcb50"]
-albedo_color = Color(0.1, 0.1, 0.1, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_4wabr"]
-size = Vector3(4.4, 1, 6.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_04y3k"]
 size = Vector3(8, 4, 6)
@@ -2638,28 +2611,6 @@ size = Vector3(10.343001, 4.7751675, 7.6559544)
 
 [sub_resource type="BoxMesh" id="BoxMesh_uiuiy"]
 size = Vector3(10.343001, 4.7751675, 7.6559544)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d2p4n"]
-albedo_color = Color(0.95, 0.35, 0.15, 1)
-roughness = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_r1t0b"]
-size = Vector3(3.6, 2.4, 3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lrfsf"]
-albedo_color = Color(0.1, 0.1, 0.1, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_33cbu"]
-size = Vector3(4, 0.9, 3.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armvv"]
-albedo_color = Color(0.8, 0.8, 0.8, 1)
-metallic = 0.6
-roughness = 0.4
-
-[sub_resource type="BoxMesh" id="BoxMesh_3qhqt"]
-size = Vector3(0.3, 1.2, 4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u3cf7"]
 albedo_color = Color(0.3, 0.3, 0.32, 1)
@@ -4327,14 +4278,11 @@ transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.955
 [node name="@CollisionShape3D@54" type="CollisionShape3D" parent="Base/Snowcat" unique_id=2099933758]
 shape = SubResource("BoxShape3D_svirb")
 
-[node name="Mesh" type="MeshInstance3D" parent="Base/Snowcat" unique_id=113587857]
-material_override = SubResource("StandardMaterial3D_n8hnk")
-mesh = SubResource("BoxMesh_tlefg")
+[node name="Model" type="Node3D" parent="Base/Snowcat" unique_id=367436775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3, 0)
 
-[node name="Tracks" type="MeshInstance3D" parent="Base" unique_id=830489648]
-transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -60, 0.7, 440)
-material_override = SubResource("StandardMaterial3D_rfcmi")
-mesh = SubResource("BoxMesh_7cgl4")
+[node name="bulldozer" type="Node3D" parent="Base/Snowcat/Model" unique_id=1091884292 instance=ExtResource("7_x3ds0")]
+transform = Transform3D(-0.3394049, 0, -2.967172e-08, 0, 0.3394049, 0, 2.967172e-08, 0, -0.3394049, 0, 0.3743636, 0)
 
 [node name="@StaticBody3D@56" type="StaticBody3D" parent="Base" unique_id=835295908]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -44, 1.8000001, 440)
@@ -4342,14 +4290,11 @@ transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.955
 [node name="@CollisionShape3D@55" type="CollisionShape3D" parent="Base/@StaticBody3D@56" unique_id=514575396]
 shape = SubResource("BoxShape3D_k1bwj")
 
-[node name="Mesh" type="MeshInstance3D" parent="Base/@StaticBody3D@56" unique_id=896904142]
-material_override = SubResource("StandardMaterial3D_27b3u")
-mesh = SubResource("BoxMesh_pviku")
+[node name="Model" type="Node3D" parent="Base/@StaticBody3D@56" unique_id=1762324872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3, 0)
 
-[node name="@MeshInstance3D@57" type="MeshInstance3D" parent="Base" unique_id=1364038937]
-transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -44, 0.7, 440)
-material_override = SubResource("StandardMaterial3D_wcb50")
-mesh = SubResource("BoxMesh_4wabr")
+[node name="bulldozer" type="Node3D" parent="Base/@StaticBody3D@56/Model" unique_id=1364575294 instance=ExtResource("7_x3ds0")]
+transform = Transform3D(-0.3394049, 0, -2.967172e-08, 0, 0.3394049, 0, 2.967172e-08, 0, -0.3394049, 0, 0.3743636, 0)
 
 [node name="Patrol" type="StaticBody3D" parent="Base" unique_id=238208199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 2.2, 470)
@@ -6325,20 +6270,10 @@ ai_wait = true
 
 [node name="@Node3D@257" type="Node3D" parent="Village/SnowcatCrossing" unique_id=1017989741]
 
-[node name="Cab" type="MeshInstance3D" parent="Village/SnowcatCrossing/@Node3D@257" unique_id=470290430]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-material_override = SubResource("StandardMaterial3D_d2p4n")
-mesh = SubResource("BoxMesh_r1t0b")
+[node name="Model" type="Node3D" parent="Village/SnowcatCrossing/@Node3D@257" unique_id=978802365]
 
-[node name="Treads" type="MeshInstance3D" parent="Village/SnowcatCrossing/@Node3D@257" unique_id=2017453005]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
-material_override = SubResource("StandardMaterial3D_lrfsf")
-mesh = SubResource("BoxMesh_33cbu")
-
-[node name="Blade" type="MeshInstance3D" parent="Village/SnowcatCrossing/@Node3D@257" unique_id=861519997]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.7, 0)
-material_override = SubResource("StandardMaterial3D_armvv")
-mesh = SubResource("BoxMesh_3qhqt")
+[node name="bulldozer" type="Node3D" parent="Village/SnowcatCrossing/@Node3D@257/Model" unique_id=1666497068 instance=ExtResource("7_x3ds0")]
+transform = Transform3D(-0.26021042, 0, -2.2748317e-08, 0, 0.26021042, 0, 2.2748317e-08, 0, -0.26021042, 0, 0.2870121, 0)
 
 [node name="NightSkiing" type="Node3D" parent="." unique_id=1555940978]
 

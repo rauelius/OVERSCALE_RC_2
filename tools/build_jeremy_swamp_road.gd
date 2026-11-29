@@ -260,6 +260,7 @@ func _bridge1() -> void:
 	var g := _group("TimberBridge")
 	# Shaky, but forgiving: it teaches you that bridges move here.
 	var b := _rope_bridge("FirstBridge", "br1_a", "br1_b", "shake", g, 2, 0.5)
+	b.set("solid_rails", true)   # (Nov 28, Rauel)
 	# Sunken supports and an incomplete rail.
 	var wood := _wood()
 	for i in 4:
@@ -391,6 +392,8 @@ func _bridge2() -> void:
 	var wood := _wood()
 	var a := _rope_bridge("SpanA", "br2_a", "tower_a", "shake", g, 2, 1.3)
 	var b := _rope_bridge("SpanB", "tower_b", "br2_b", "shake", g, 2, 1.3)
+	a.set("solid_rails", true)   # (Nov 28, Rauel)
+	b.set("solid_rails", true)
 	# The tower island and its timber tower; towers at both ends; the
 	# suspension cables.
 	var tower_mat := _mat(Color(0.3, 0.22, 0.15), 0.95)
@@ -522,9 +525,11 @@ func _alley() -> void:
 		m.set("radius", 2.2)
 		m.set("ai_wait", true)
 		m.position = (a + b) * 0.5
-		var body := _gator_mesh(1.1)
-		m.add_child(body)
 		_own(m, g)
+		var body := Node3D.new()
+		body.name = "Gator"
+		_own(body, m)
+		_own_model(_gator_mesh(1.1), body)
 	# Resting on the banks, floating, half in the mud.
 	var k := 0
 	for i in 40:
@@ -542,46 +547,23 @@ func _alley() -> void:
 	_sfx_loop("AlleySwamp", "res://assets/sfx/swamp_loop.wav", af[0], -2.0, 26.0, g)
 
 
-func _gator_mesh(s: float) -> Node3D:
-	var n := Node3D.new()
-	n.name = "Gator"
-	var skin := _mat(Color(0.2, 0.24, 0.14), 0.85)
-	var belly := _mat(Color(0.5, 0.48, 0.32), 0.9)
-	n.add_child(_mi("Body", _box(Vector3(1.6, 0.8, 4.2) * s), skin, Transform3D(Basis.IDENTITY, Vector3(0, 0.45, 0) * s)))
-	n.add_child(_mi("Belly", _box(Vector3(1.4, 0.3, 3.8) * s), belly, Transform3D(Basis.IDENTITY, Vector3(0, 0.15, 0) * s)))
-	n.add_child(_mi("Head", _box(Vector3(1.0, 0.55, 1.4) * s), skin, Transform3D(Basis.IDENTITY, Vector3(0, 0.45, -2.7) * s)))
-	n.add_child(_mi("Snout", _box(Vector3(0.75, 0.4, 1.6) * s), skin, Transform3D(Basis.IDENTITY, Vector3(0, 0.35, -4.1) * s)))
-	for side: float in [-1.0, 1.0]:
-		n.add_child(_mi("Eye", _sphere(0.16 * s, 6), _mat(Color(0.85, 0.75, 0.2), 0.3), Transform3D(Basis.IDENTITY, Vector3(side * 0.35, 0.8, -2.9) * s)))
-		for z in [-1.4, 1.2]:
-			n.add_child(_mi("Leg", _box(Vector3(0.5, 0.35, 0.6) * s), skin, Transform3D(Basis(Vector3.UP, side * 0.5), Vector3(side * 1.0, 0.2, z) * s)))
-	for i in 6:
-		n.add_child(_mi("Ridge", _box(Vector3(0.3, 0.25, 0.4) * s), skin, Transform3D(Basis.IDENTITY, Vector3(0, 0.95, -1.6 + i * 0.7) * s)))
-	n.add_child(_mi("Tail", _cyl(0.5 * s, 4.0 * s, 0.1 * s, 8), skin, Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.FORWARD, 0.0), Vector3(0, 0.4, 4.0) * s)))
-	return n
+## (Nov 28, Rauel) The alligators are the black caiman model (PolyModels);
+## a solid one is drawn shorter to fit its box. tools/apply_poly_models.gd
+## did the same to the saved level.
+func _gator_mesh(s: float, solid := false) -> Node3D:
+	var m := PolyModels.make("caiman", (9.0 if solid else 10.9) * s)
+	m.position.z = (-0.5 if solid else 0.55) * s
+	return m
 
 
-func _gator(node_name: String, p: Vector3, basis: Basis, s: float, parent: Node, solid: bool, scarred: bool) -> void:
-	var body := _gator_mesh(s)
+func _gator(node_name: String, p: Vector3, basis: Basis, s: float, parent: Node, solid: bool, _scarred: bool) -> void:
+	var body := Node3D.new()
 	body.name = node_name
 	body.transform = Transform3D(basis, p)
-	if scarred:
-		for i in 4:
-			body.add_child(_mi("Scar", _box(Vector3(1.4, 0.05, 0.12) * s), _mat(Color(0.65, 0.62, 0.5)), Transform3D(Basis(Vector3.UP, 0.4 * (i - 1.5)), Vector3(0.1, 0.87, -0.8 + i * 0.6) * s)))
 	_own(body, parent)
+	_own_model(_gator_mesh(s, solid), body)
 	if solid:
-		# A solid one is drawn to fit its box: a shorter tail, legs tucked in
-		# (they stuck out of it and cars drove through them). The box stays
-		# the size the AI's way past is set for (wider, the player's car
-		# caught on it in Alligator Alley).
-		var tail := body.get_node_or_null("Tail") as MeshInstance3D
-		if tail:
-			tail.mesh = _cyl(0.5 * s, 1.6 * s, 0.1 * s, 8)
-			tail.position = Vector3(0, 0.4, 2.9) * s
-		for c in body.get_children():
-			var mi := c as MeshInstance3D
-			if mi and mi.mesh is BoxMesh and ((mi.mesh as BoxMesh).size - Vector3(0.5, 0.35, 0.6) * s).length() < 0.01:
-				mi.position.x = signf(mi.position.x) * 0.72 * s   # (a leg)
+		# (The box stays the size the AI's way past is set for.)
 		_solid_box(node_name + "Body", Vector3(1.8, 1.2, 8.5) * s, Transform3D(basis, p + basis * (Vector3(0, 0.6, -0.5) * s)), _mat(Color(0, 0, 0, 0.0)), parent)
 
 
@@ -589,12 +571,10 @@ func _floater(p: Vector3, yaw: float, parent: Node) -> void:
 	var n := Node3D.new()
 	n.name = "Floater"
 	n.transform = Transform3D(Basis(Vector3.UP, yaw), p)
-	var skin := _mat(Color(0.18, 0.22, 0.13), 0.7)
-	n.add_child(_mi("Snout", _box(Vector3(0.7, 0.2, 2.2)), skin, Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0))))
-	for side: float in [-1.0, 1.0]:
-		n.add_child(_mi("Eye", _sphere(0.15, 6), _mat(Color(0.85, 0.75, 0.2), 0.3), Transform3D(Basis.IDENTITY, Vector3(side * 0.3, 0.15, 1.0))))
-	n.add_child(_mi("Back", _box(Vector3(1.0, 0.1, 2.6)), skin, Transform3D(Basis.IDENTITY, Vector3(0, 0.02, 2.6))))
 	_own(n, parent)
+	var m := PolyModels.make("caiman", 7.5)
+	m.position.y = -PolyModels.height("caiman", 7.5) * 0.72   # (low in the water)
+	_own_model(m, n)
 
 
 func _forest_road() -> void:

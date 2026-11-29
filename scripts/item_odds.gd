@@ -157,7 +157,7 @@ static func _filter(c: Dictionary, car: RCCar, race_t: float, tree: SceneTree) -
 			c.erase(k)
 		elif race_t < 20.0 and GATE_20.has(k):
 			c.erase(k)
-		elif STRONG.has(k) and car and (car.item == k or car.item2 == k):
+		elif STRONG.has(k) and car and car.holds(k):
 			c.erase(k)
 	if c.has("drone"):
 		var busy := race_t - _last_drone < DRONE_GAP
@@ -165,7 +165,7 @@ static func _filter(c: Dictionary, car: RCCar, race_t: float, tree: SceneTree) -
 			busy = true
 		if tree:
 			for o in Weapons.cars(tree):
-				if (o as RCCar).item == "drone" or (o as RCCar).item2 == "drone":
+				if (o as RCCar).holds("drone"):
 					busy = true
 		if busy:
 			c.erase("drone")

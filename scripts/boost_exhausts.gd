@@ -130,7 +130,9 @@ func _tick_jets(delta: float) -> void:
 			m.scale = Vector3(1.0, grow, 1.0)
 			m.position.z = length * 0.5 * grow
 		if j["up"]:
-			pivot.rotation = Vector3(deg_to_rad(lerpf(-90.0, -58.0, fast)) + 0.05 * sin(_t * 23.0), 0.06 * sin(_t * 29.0), 0.0)
+			# (Nov 28, Rauel Q15) The base stays put, straight up out of the
+			# pipe's end; only the tip bends back (up to about 50 degrees).
+			pivot.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
 			var bend: Node3D = j["bend"]
 			bend.position.z = 0.3 * float(j["k"]) * grow
 			bend.rotation = Vector3(deg_to_rad(lerpf(0.0, 50.0, fast)), 0.07 * sin(_t * 31.0 + 0.7), 0.0)
@@ -329,7 +331,7 @@ func _tick_ribbon(delta: float) -> void:
 	# About two car lengths, waving up and down and a little side to side,
 	# more toward the tail.
 	var L := _car.model_length
-	var length := 2.0 * L * (0.35 + 0.65 * _on)
+	var length := 1.4 * L * (0.35 + 0.65 * _on)   # (Nov 28, Rauel Q13: 30% shorter; was 2.0)
 	_ribbon_mesh.clear_surfaces()
 	_ribbon_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in RIBBON_SEGS + 1:

@@ -27,6 +27,8 @@ const ACTIONS := [
 	["pitch_down", "Flip forward (in the air)"],
 	["pitch_up", "Flip backward (in the air)"],
 	["dump_item", "Drop item (throw it away)"],
+	["item_prev", "Item: pick the box to the left"],
+	["item_next", "Item: pick the box to the right"],
 	["reset", "Reset to the track"],
 	["look_back", "Look back (hold)"],
 	["cam_left", "Camera: swing left"],

@@ -209,12 +209,10 @@ static func give(owner_car: RCCar, it: String, count: int, n: int) -> void:
 					m.queue_free()
 				owner_car.item_count_changed.emit(owner_car.orbit._models.size() if owner_car.orbit else 0)
 			owner_car.item_revealed.emit(it)
-		elif owner_car.item2 == "":
-			# (Nov 18) Into the small slot (a circling three starts circling
-			# once it moves up).
-			owner_car.set_item2(it)
-			owner_car.item2_roll_left = 0.0
-			owner_car.item2_revealed.emit(it)
+		elif owner_car.can_take_item():
+			# (Nov 18) Into a free side slot (a circling three starts circling
+			# once it's selected). (Nov 28: three slots)
+			owner_car.set_item2(it, true)
 		owner_car.item_used.emit("robe_steal")
 	elif n > 0:
 		owner_car.add_combs(n)

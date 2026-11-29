@@ -15,7 +15,7 @@ const MAX := 4
 const KEYBOARD := -1
 ## The actions a player drives with (menus keep the shared ui_* ones).
 const ACTIONS := ["accelerate", "brake", "steer_left", "steer_right", "drift", "jump",
-	"boost", "reset", "use_item", "pitch_down", "pitch_up", "aim_back", "aim_ahead", "dump_item",
+	"boost", "reset", "use_item", "pitch_down", "pitch_up", "aim_back", "aim_ahead", "dump_item", "item_prev", "item_next",
 	"look_back", "cam_left", "cam_right", "cam_up", "cam_down", "pause",
 	"stunt_flip", "stunt_roll", "stunt_spin_left", "stunt_spin_right", "stunt_lock", "stunt_slam",
 	"battle_gun", "battle_fire", "battle_turbo", "battle_special", "battle_next", "battle_prev", "battle_drift"]
