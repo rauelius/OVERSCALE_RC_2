@@ -6,6 +6,32 @@ extends Control
 
 ## Bios, by driver id: the story session's rewrite for all 21 (Nov 23,
 ## claude/story-done-bios-cars-nov23.md), word for word. They scroll when long.
+## (Nov 28, Rauel Q41/Q44/Q45) Birthday and age, at the top of the bio.
+const BIRTHDAYS := {
+	"anthony": ["May 5", "30"], "olivia": ["October 10", "45"], "samantha": ["July 12", "33"],
+	"tyrone": ["April 9", "26"], "tabitha": ["January 30", "20"], "casandra": ["July 7", "Older than she looks"],
+	"chase": ["February 18", "33"], "amelia": ["March 12", "25"], "vincenzo": ["December 25", "33"],
+	"snakes": ["June 6", "Older than he looks"], "wilson": ["September 11", "Older than he looks"],
+	"noah": ["June 1", "33"], "thenny": ["June 8", "19"], "eliza": ["December 25", "33"],
+	"shen": ["April 11", "27"], "lucius_jozi": ["July 4 / August 9", "38 / 38"],
+	"saint_germain": ["January 1", "Older than he looks"], "vice_dean": ["July 4", "47"],
+	"winona": ["April 13", "Older than she looks"], "mr_e": ["January 30", "46"], "grey": ["April 1", "29"],
+}
+
+
+## "Born May 5  ·  Age 30" (Lucius & Jozi: both).
+static func birthday_line(id: String) -> String:
+	if not BIRTHDAYS.has(id):
+		return ""
+	var b: Array = BIRTHDAYS[id]
+	var age := str(b[1])
+	var born := "Born %s" % b[0]
+	if id == "lucius_jozi":
+		born = "Lucius born July 4, Jozi born August 9"
+		age = "both 38"
+	return "%s  ·  %s" % [born, age if not age.is_valid_int() else "Age %s" % age]
+
+
 const BIOS := {
 	"anthony": "Anthony Viento dreams of a coast-to-coast cannonball run, but Father wants proof first. So he and his brother Vincenzo set up something smaller: an RC race across Connecticut, five cups, streamed live on VIM. Anthony isn't just hosting. He's driving, in a replica of the battle wagon he won in the Concordance realm.",
 	"olivia": "Olivia is El Viento's sharpest scientist and the inventor of Cresponium, a glowing new element. Lab tests bored her, so she took her Cresponium truck out to test it against rivals who are actually trying to win. The $500,000? Paper. A heavy, precise driver, she saves her attacks for the perfect moment.",
@@ -146,7 +172,8 @@ func _show(k: int) -> void:
 	for s in [["Control", d.control], ["Drift", d.drift], ["Boost", d.boost], ["Speed", d.speed]]:
 		PRUI.stat_row(_stats, s[0], s[1], 360)
 	var bio := str(BIOS.get(d.id, ""))
-	_bio.set_text(bio if bio != "" else str(d.blurb))
+	var born := birthday_line(str(d.id))
+	_bio.set_text((born + "\n\n" if born != "" else "") + (bio if bio != "" else str(d.blurb)))
 	_special.text = "BATTLESVILLE SPECIAL: " + BattleSpecials.name_of(str(d.id))
 	var names: Array[String] = []
 	for id in d.cars:

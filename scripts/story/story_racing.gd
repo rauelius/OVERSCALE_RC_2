@@ -658,7 +658,9 @@ static func next(pick := "") -> void:
 		"story_screen":
 			begin(driver)
 		"menu":
-			quit(true)
+			# (Nov 28, Rauel) The story done: Racing's credits first, for a
+			# driver who hasn't seen them.
+			quit(true, bool(run().get("done", false)))
 		_:
 			quit()
 
@@ -856,7 +858,7 @@ const JOIN_LINES := {"mr_e": "Mr. E and the Rob-E RC join the race.", "grey": "G
 ## Leaves the story for the Racing menu.
 ## (Nov 9, Rauel) `to_main`: "Main menu" goes to the game's main menu, not
 ## the mode's.
-static func quit(to_main := false) -> void:
+static func quit(to_main := false, credits := false) -> void:
 	active = false
 	boss_race = false
 	RaceDifficulty.forced = -1
@@ -864,4 +866,6 @@ static func quit(to_main := false) -> void:
 	var mm = load("res://scripts/menu.gd")
 	mm.set("_open_sub", "" if to_main else "racing")
 	mm.set("back_to_sub", not to_main)
+	if credits and ModeCredits.play_if_new("racing", driver):
+		return
 	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/menu.tscn")

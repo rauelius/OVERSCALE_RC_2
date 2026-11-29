@@ -104,7 +104,8 @@ func _ready() -> void:
 	# (Nov 16, Rauel) A waving checkered flag instead, on every platform:
 	# the replays made the menu hang while they loaded.
 	if FlagBackdrop.wanted():
-		add_child(FlagBackdrop.new())
+		_flag = FlagBackdrop.new()
+		add_child(_flag)
 	else:
 		var footage := MenuFootage.new()
 		footage.name = "Footage"
@@ -251,8 +252,13 @@ func _show_host(mode: String) -> void:
 
 
 ## The main menu: each mode opens its own little menu (Rauel, Oct 9).
+var _flag: FlagBackdrop
+
+
 func _main() -> void:
 	_clear()
+	if _flag:
+		_flag.set_mode("", not is_node_ready())   # (Nov 28: the main menu's orange)
 	var mu := get_node_or_null("/root/Music")
 	if mu and is_node_ready():   # (_ready picks the song itself)
 		mu.play_mode("")   # (Nov 21: the main menu's own song)
@@ -358,6 +364,8 @@ func _sub(which: String, main_index: int) -> void:
 	if mu and is_node_ready():
 		mu.play_mode(which)
 	_sub_art = {"garage": "", "soccar": "wheelball", "music": "music_lounge", "music_battles": "music_lounge"}.get(which, which)
+	if _flag:
+		_flag.set_mode(which, not is_node_ready())   # (Nov 28, Rauel: each mode's colour)
 	_show_host(str(HOSTS.get(which, "")))
 	match which:
 		"racing":

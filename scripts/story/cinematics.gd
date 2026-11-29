@@ -16,6 +16,9 @@ extends RefCounted
 const SAVE := "user://cinematics.cfg"
 const MENU := "res://scenes/cinematics.tscn"
 const CREDITS := "true_credits"   # (an entry that rolls the True Credits)
+## (Nov 28, Rauel Q38) "mode_credits:racing": an entry that rolls that mode's
+## credits (ModeCredits), once they've played.
+const MODE_CREDITS := "mode_credits:"
 
 ## True while a cinematic is playing in the StoryPlayer.
 static var active := false
@@ -40,6 +43,8 @@ static func saw(id: String) -> void:
 
 
 static func seen(id: String) -> bool:
+	if id.begins_with(MODE_CREDITS):   # (Nov 28: a mode's credits roll)
+		return ModeCredits.ever_seen(id.trim_prefix(MODE_CREDITS))
 	_load()
 	return _seen.has(id)
 
@@ -119,10 +124,11 @@ static func groups(all := false) -> Array:
 			{"name": "The True Credits", "scenes": [CREDITS]},
 		]
 	_group(out, "Finale", fin, all)
-	_group(out, "Racing Story", [{"name": "Opening", "scenes": StoryRacing.OPENING}], all)
+	_group(out, "Racing Story", [{"name": "Opening", "scenes": StoryRacing.OPENING}, {"name": "Credits", "scenes": [MODE_CREDITS + "racing"]}], all)
 	var bv: Array = [{"name": "Opening", "scenes": StoryBattle.OPENING}]
 	for k in range(1, CTTour.LEVELS.size()):   # (Nov 22) Eliza and Shen's interludes
 		bv.append({"name": "After Level %d" % k, "scenes": StoryBattle.interlude_of(k)})
+	bv.append({"name": "Credits", "scenes": [MODE_CREDITS + "battle"]})
 	_group(out, "BattlesVille Story", bv, all)
 	var wb: Array = [{"name": "Opening", "scenes": ["wb_open"]}]
 	for k in SocStory.MATCHES.size():
@@ -133,6 +139,7 @@ static func groups(all := false) -> Array:
 		wb.append({"name": "Match %d: Won" % (k + 1), "scenes": ["%s_won" % last] + (m.after as Array)})
 		wb.append({"name": "Match %d: Lost" % (k + 1), "scenes": ["%s_lost" % last]})
 	wb.append({"name": "Ending", "scenes": ["wb_ending"]})
+	wb.append({"name": "Credits", "scenes": [MODE_CREDITS + "soccar"]})
 	_group(out, "Wheel-Ball Story", wb, all)
 	# (Nov 25, Rauel Q16) The Basher Park Story: the opening and its pages.
 	var bp: Array = [{"name": "Opening", "scenes": BasherStory.OPENING}]
@@ -140,6 +147,7 @@ static func groups(all := false) -> Array:
 		if BasherStory.PAGES.has(park):
 			var pg := str(BasherStory.PAGES[park])
 			bp.append({"name": "The Ending" if pg == "bpv_08" else "After %s" % BasherStory.name_of(str(park)), "scenes": [pg]})
+	bp.append({"name": "Credits", "scenes": [MODE_CREDITS + "basher"]})
 	_group(out, "Basher Park Story", bp, all)
 	# (Nov 24, Rauel Q24-Q26) The Racing story's pre-cup vignettes: a group
 	# per set, an entry per cup, once seen; then (Nov 24, the BattlesVille
@@ -217,6 +225,8 @@ static func _group(out: Array, name: String, entries: Array, all: bool) -> void:
 
 
 static func _exists(id: String) -> bool:
+	if id.begins_with(MODE_CREDITS):
+		return true
 	if id == CREDITS:
 		return ResourceLoader.exists(Finale.CREDITS)
 	return not (scene(id).get("lines", []) as Array).is_empty()
@@ -241,6 +251,9 @@ static func play(e: Dictionary) -> void:
 	if (e.scenes as Array) == [CREDITS]:
 		_credits_back = true
 		tree.change_scene_to_file(Finale.CREDITS)
+		return
+	if str((e.scenes as Array)[0]).begins_with(MODE_CREDITS):
+		ModeCredits.play(str((e.scenes as Array)[0]).trim_prefix(MODE_CREDITS), MENU)
 		return
 	queue = []
 	for s in e.scenes:

@@ -19,13 +19,17 @@ extends Control
 ## and both the notes and the road surface are placed from it.
 
 const LANE_W := 1.0           # world units per lane
-const LENGTH := 24.0          # how far the road runs away from the hit line
+## (Nov 28, Rauel Q28: "widen the bottom of the highway and make the top
+## much tighter ... shorten the highway ... a bit more transparent") A
+## shorter road seen from lower and closer (more taper), the notes slower to
+## match, so each one is on screen as long as before (LENGTH / speed).
+const LENGTH := 16.0          # how far the road runs away from the hit line (was 24)
 const NEAR := 1.4             # road past the hit line, toward the camera
 const ROAD_M := 2.6           # road-shader metres per world unit
 const MAX_GEMS := 96
-const CAMERA_POS := Vector3(0, 5.2, 6.4)
-const CAMERA_LOOK := Vector3(0, 0, -7.0)
-const CAMERA_FOV := 44.0
+const CAMERA_POS := Vector3(0, 3.7, 4.6)    # (was 0, 5.2, 6.4)
+const CAMERA_LOOK := Vector3(0, 0, -6.6)    # (was -7)
+const CAMERA_FOV := 54.0                    # (was 44)
 const MAX_BEATS := 32
 const GEM_Y := 0.09
 const RING_TIME := 0.28
@@ -40,7 +44,7 @@ const BOOST_COLOR := Color(0.35, 0.8, 1.0)
 const FADE_SHADER := preload("res://assets/rhythm/shaders/rhythm_fade.gdshader")
 
 ## World units per second the notes travel (the highway's scroll speed).
-var speed := 9.5
+var speed := 9.5 * 16.0 / 24.0   # (Nov 28: same 2.5 s on screen on the shorter road)
 ## Song time to draw (set by the game every frame).
 var now := 0.0
 var chart: RhythmChart

@@ -25,6 +25,7 @@ const FILES := [
 	"basher_park_counts.json", "basher_career.json",
 	"tutorials.cfg",   # (Nov 25: the tutorials' checkmarks)
 	"basher_story.json",   # (Nov 25: the Basher Park Story)
+	"mode_credits.cfg",   # (Nov 28: which drivers have seen each mode's credits)
 ]
 const FOLDERS := ["rhythm_recordings"]
 ## Files shared with the computer's settings: these sections are the save's.

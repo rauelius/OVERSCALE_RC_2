@@ -229,7 +229,7 @@ static func _queue_ending() -> void:
 	run().done = true
 	write()
 	queue.append({"card": "STORY COMPLETE", "sub": "Wheel-Ball is a national sport. Thanks for playing!"})
-	then = "menu"
+	then = "credits"   # (Nov 28, Rauel: WheelBall's credits, then the menu)
 
 
 ## "MR. SCRUMBLES" -> "Mr. Scrumbles", "WATT-SON" -> "Watt-son".
@@ -268,6 +268,8 @@ static func next(pick := "") -> void:
 			start_match()
 		"team":
 			(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/story_team.tscn")
+		"credits":
+			quit(false, true)
 		_:
 			quit()
 
@@ -409,10 +411,12 @@ static func after_loss() -> void:
 ## Leaves the story for the Wheel-Ball menu.
 ## (Nov 9, Rauel) `to_main`: "Main menu" goes to the game's main menu, not
 ## the mode's.
-static func quit(to_main := false) -> void:
+static func quit(to_main := false, credits := false) -> void:
 	active = false
 	SocManager.lineup = {}
 	var mm = load("res://scripts/menu.gd")
 	mm.set("_open_sub", "" if to_main else "soccar")
 	mm.set("back_to_sub", not to_main)
+	if credits and ModeCredits.play_if_new("soccar", driver):
+		return
 	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/menu.tscn")

@@ -219,6 +219,9 @@ static func next(_pick := "") -> void:
 		play_park(step.trim_prefix("park:"))
 	elif step == "list":
 		(Engine.get_main_loop() as SceneTree).change_scene_to_file(LIST)
+	elif step == "credits":
+		if not ModeCredits.play_if_new("basher", driver, LIST):
+			(Engine.get_main_loop() as SceneTree).change_scene_to_file(LIST)
 	else:
 		quit()
 
@@ -299,7 +302,7 @@ static func finish_park(id: String) -> void:
 		then = "menu"
 	elif nxt == "":
 		queue.append({"card": "STORY COMPLETE", "sub": "The Basher Park Story is done. Every park stays open to replay."})
-		then = "list"
+		then = "credits"   # (Nov 28, Rauel: Basher Park's credits, then the list)
 	elif not built(nxt):
 		queue.append({"card": "TO BE CONTINUED", "sub": "%s is coming in the next update." % name_of(nxt)})
 		then = "list"

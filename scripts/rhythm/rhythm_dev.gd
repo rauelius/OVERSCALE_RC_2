@@ -198,7 +198,8 @@ static func song_pages(ids: Array) -> Array:
 	for id in ids:
 		var g := _group_of(str(id))
 		if g == "Racing":
-			g = _cup_of(str(id))
+			# (Nov 28) Racing's credits song with the last cup.
+			g = str(GrandPrix.CUPS[-1].name) if str(id) == "credits_racing" else _cup_of(str(id))
 		elif g == "More":
 			g = str(GrandPrix.CUPS[0].name)   # (the menu song: with the Initiate Cup, Rauel)
 		by[g].append(str(id))
@@ -716,6 +717,14 @@ static func _group_of(id: String) -> String:
 	if id.begins_with("boss_"):
 		var lvl: String = RhythmSession.MUSIC.level_of(id.trim_prefix("boss_"))
 		return "Battlesville" if lvl.begins_with("bv_") else ("Basher Park" if lvl.begins_with("bp_") else "Racing")
+	if id == "credits_racing":
+		return "Racing"   # (Nov 28: the modes' credits songs, on their pages)
+	if id == "credits_battlesville":
+		return "Battlesville"
+	if id == "credits_basher":
+		return "Basher Park"
+	if id == "credits_wheelball":
+		return "WheelBall"
 	if id.begins_with("bv_") or id == "theme_battlesville":
 		return "Battlesville"
 	if id.begins_with("sc_") or id == "theme_wheelball":
@@ -753,7 +762,8 @@ static func _place_name(id: String) -> String:
 				return str(t.name)
 		return from.replace("_", " ").capitalize()
 	return {"menu": "Main menu", "all_roads_back_home": "Preparing graphics", "theme_racing": "Racing menu", "theme_basher": "Basher Park menu",
-		"theme_wheelball": "WheelBall menu", "theme_battlesville": "Battlesville menu", "theme_lounge": "Music Lounge menu"}.get(id, id.replace("_", " ").capitalize())
+		"theme_wheelball": "WheelBall menu", "theme_battlesville": "Battlesville menu", "theme_lounge": "Music Lounge menu",
+		"credits_racing": "Racing credits", "credits_battlesville": "Battlesville credits", "credits_basher": "Basher Park credits", "credits_wheelball": "WheelBall credits"}.get(id, id.replace("_", " ").capitalize())
 
 
 static func _any_gold(id: String) -> bool:

@@ -23,7 +23,7 @@ uniform float lane_glow = 0.35;
 uniform float hit_m = 0.0;          // the hit line's distance (UV.y there), set every frame
 uniform float boost = 0.0;
 uniform vec3 boost_color : source_color = vec3(0.3, 0.75, 1.0);
-uniform float opacity = 0.94;
+uniform float opacity = 0.6;   // (Nov 28, Rauel Q28: 40% see-through; was 0.94)
 
 void fragment() {
 	float x = UV.x;

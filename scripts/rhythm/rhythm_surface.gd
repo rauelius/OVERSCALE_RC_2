@@ -20,7 +20,11 @@ const OTHER := {
 	"menu": {"style": 35},                       # indoor raceway
 	"bv_menu": {"style": 35},
 	"all_roads_back_home": {"style": 35},        # (Nov 20: the Preparing graphics loop)
-	"theme_racing": {"style": 35},               # (Nov 21: the modes' menu songs)
+	"theme_racing": {"style": 35},
+	"credits_racing": {"style": 35},         # (Nov 28: the modes' credits songs)
+	"credits_battlesville": {"style": 35},
+	"credits_basher": {"style": 35},
+	"credits_wheelball": {"style": 35},               # (Nov 21: the modes' menu songs)
 	"theme_basher": {"style": 35},
 	"theme_wheelball": {"style": 35},
 	"theme_battlesville": {"style": 35},

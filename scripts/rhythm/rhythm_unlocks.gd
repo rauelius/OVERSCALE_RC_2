@@ -46,7 +46,13 @@ static func mode_open() -> bool:
 	return RhythmSession.is_dev() or Edition.dev_unlocked() or mode_open_without_menu()   # (Nov 17: the developer unlock opens it; the dev tools stay off)
 
 
+## (Nov 28, Rauel Q40) Each mode's credits song: once its credits have played.
+const CREDITS_SONGS := {"credits_racing": "racing", "credits_battlesville": "battle", "credits_basher": "basher", "credits_wheelball": "soccar"}
+
+
 static func unlocked(song_id: String) -> bool:
+	if CREDITS_SONGS.has(song_id):
+		return ModeCredits.ever_seen(str(CREDITS_SONGS[song_id]))
 	# (Nov 6, Rauel) Music Battles: the Initiate Cup's songs and the menu song
 	# are open from the start; the rest unlock as usual.
 	if RhythmSession.battle_mode and initiate_song(song_id):
@@ -97,6 +103,8 @@ static func playable(song_id: String) -> bool:
 ## Whether a song's level is in this build (the Demo has only some): songs
 ## that can't be unlocked here aren't listed at all.
 static func in_build(song_id: String) -> bool:
+	if CREDITS_SONGS.has(song_id):
+		return true
 	if song_id in FINALE_SONGS:
 		return ResourceLoader.exists(RhythmSession.audio_path(song_id))   # (not in the Demo)
 	# (Nov 3) A boss's song: when the build has it (the Demo leaves some out).
@@ -121,6 +129,8 @@ static func in_build(song_id: String) -> bool:
 static func how(song_id: String) -> String:
 	if unlocked(song_id):
 		return ""
+	if CREDITS_SONGS.has(song_id):
+		return "Finish %s's story" % {"racing": "Racing", "battle": "BattlesVille", "basher": "the Basher Park", "soccar": "WheelBall"}[CREDITS_SONGS[song_id]]
 	if song_id.begins_with("boss_"):
 		var boss := song_id.trim_prefix("boss_")
 		var lvl: String = MUSIC.level_of(boss)

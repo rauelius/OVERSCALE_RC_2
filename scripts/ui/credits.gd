@@ -109,6 +109,7 @@ static func sections() -> Array:
 		"The Finale's mermaids: \"Mermaid\" by Dnicolalde314, from darkside501st's figurehead (Thingiverse, CC BY)",
 		"The Finale's sky: \"Diplodocus\", \"Parrot\", \"Bird\" and \"Gate\" by Poly by Google, \"Armored Allosaurus\" by Hoai Nguyen (poly.pizza, CC BY 3.0); T-Rex, Stegosaurus and Velociraptor by Quaternius (CC0)",
 		"The Finale's heaven: \"Angels\" by Simonciganda, \"Moroni with Trumpet\" by XCIXdesignllc (from JP1's model), \"Fantasy Throne\" by bendansie (Thingiverse)",
+		"Jeremy Swamp Road's alligators: \"Black caiman\", and Flurry Ridge's bulldozers: \"Bulldozer\", by Poly by Google (poly.pizza, CC BY 3.0)",
 		"Music Lounge 3D stage instruments (Nov 1): \"Guitar\" by burunduk, \"Bass Guitar\" by Zsky, \"Full Drum Kit\" by Batoski, \"Microphone\" by Poly by Google (poly.pizza, CC BY 3.0)",
 		"Driver bodies, clothes and hair: MakeHuman Community (CC0)",
 		"Font: Barlow Condensed by Jeremy Tribby (SIL Open Font License)",

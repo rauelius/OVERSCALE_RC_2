@@ -200,6 +200,8 @@ static func next(pick := "") -> void:
 			_start_run(true)
 		"level":
 			start_level()
+		"credits":
+			quit(false, true)
 		_:
 			quit()
 
@@ -302,16 +304,18 @@ static func _queue_epilogue() -> void:
 	run().done = true
 	write()
 	queue.append({"card": "STORY COMPLETE", "sub": "%s won BattlesVille. Thanks for playing!" % _name(driver)})
-	then = "menu"
+	then = "credits"   # (Nov 28, Rauel: BattlesVille's credits, then the menu)
 
 
 ## Leaves the story for the BattlesVille menu.
 ## (Nov 9, Rauel) `to_main`: "Main menu" goes to the game's main menu, not
 ## the mode's.
-static func quit(to_main := false) -> void:
+static func quit(to_main := false, credits := false) -> void:
 	active = false
 	CTTour.stop()
 	var mm = load("res://scripts/menu.gd")
 	mm.set("_open_sub", "" if to_main else "battle")
 	mm.set("back_to_sub", not to_main)
+	if credits and ModeCredits.play_if_new("battle", driver):
+		return
 	(Engine.get_main_loop() as SceneTree).change_scene_to_file("res://scenes/menu.tscn")

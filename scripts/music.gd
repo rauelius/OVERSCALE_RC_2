@@ -86,6 +86,12 @@ const TRACKS := {
 	"boss_grey": "res://assets/music/the_data_is_clean.mp3",   # (Nov 25, Rauel: Grey, Cheshire's boss)
 	"boss_saint_germain": "res://assets/music/the_seat_of_earth.mp3",   # (Nov 19, Rauel: his secret race)
 	"all_roads_back_home": "res://assets/music/all_roads_back_home.mp3",
+	# (Nov 28, Rauel) Each mode's credits song (ModeCredits), in the Lounge
+	# once its credits have played.
+	"credits_racing": "res://assets/music/after_the_finish_line.mp3",
+	"credits_battlesville": "res://assets/music/still_here_in_the_smoke.mp3",
+	"credits_basher": "res://assets/music/one_more_run.mp3",
+	"credits_wheelball": "res://assets/music/bigger_than_the_sky.mp3",
 	# (Nov 21, Rauel) Each mode's menu song (the main menu keeps "menu"):
 	# its page on the main menu and its setup screens (MODE_SONGS).
 	"theme_racing": "res://assets/music/the_viento_circuit.mp3",
@@ -178,6 +184,10 @@ const CREDITS := {
 	"boss_snakes": "Music: \"Tidying the Narrative\" by Rauel Crespo",
 	"boss_saint_germain": "Music: \"The Seat of Earth\" by Rauel Crespo",
 	"all_roads_back_home": "Music: \"All Roads Back Home\" by Rauel Crespo",
+	"credits_racing": "Music: \"After the Finish Line\" by Rauel Crespo",
+	"credits_battlesville": "Music: \"Still Here in the Smoke\" by Rauel Crespo",
+	"credits_basher": "Music: \"One More Run\" by Rauel Crespo",
+	"credits_wheelball": "Music: \"Bigger Than the Sky\" by Rauel Crespo",
 	"theme_racing": "Music: \"The Viento Circuit\" by Rauel Crespo",
 	"theme_basher": "Music: \"Concrete Combo\" by Rauel Crespo",
 	"theme_wheelball": "Music: \"Scoring Jams\" by Rauel Crespo",
@@ -213,6 +223,10 @@ const BASE_DB := 0.0
 ## The files are untouched; the player's level makes up the difference.
 const TARGET_LUFS := -15.0
 const LUFS := {
+	"after_the_finish_line.mp3": -14.2,
+	"still_here_in_the_smoke.mp3": -14.1,
+	"one_more_run.mp3": -13.8,
+	"bigger_than_the_sky.mp3": -14.2,
 	"save_screen.ogg": -14.9,
 	"aquarium_hell.mp3": -13.8,
 	"hard_won_friendship.mp3": -16.0,
