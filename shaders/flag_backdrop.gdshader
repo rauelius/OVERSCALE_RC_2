@@ -8,6 +8,10 @@ uniform vec4 orange : source_color = vec4(1.0, 0.46, 0.07, 1.0);
 uniform vec4 dark : source_color = vec4(0.035, 0.03, 0.03, 1.0);
 uniform float aspect = 1.7778;     // width / height, set by the script
 uniform float speed = 1.0;
+// (Nov 28, Rauel) Each mode recolours the flag's orange: the new colour
+// sweeps across the screen with the ripple as `progress` runs 0 -> 1.
+uniform vec4 to_color : source_color = vec4(1.0, 0.46, 0.07, 1.0);
+uniform float progress = 1.0;
 
 // A checkerboard with soft edges (no shimmering when the squares move).
 float checker(vec2 p) {
@@ -25,15 +29,20 @@ vec2 rot(vec2 p, float a) {
 void fragment() {
 	float t = TIME * speed;
 	vec2 uv = vec2(UV.x * aspect, UV.y);           // height = 1
+	// The colour wave: a soft front crossing left to right, bent by a ripple.
+	float front = mix(-0.6, aspect + 0.6, progress);
+	float along = uv.x + sin(uv.y * 6.0 + t * 3.0) * 0.12 + (uv.y - 0.5) * 0.35;
+	float k = 1.0 - smoothstep(front - 0.35, front + 0.35, along);
+	vec3 accent = mix(orange.rgb, to_color.rgb, k);
 
 	// --- Far layer: a dim checker wall, small squares, drifting slowly.
 	vec2 fp = rot(uv, 0.22) * 9.0 + vec2(t * 0.35, t * 0.08);
 	fp.y += sin(fp.x * 0.35 + t * 0.6) * 0.25;
 	float fc = checker(fp);
-	vec3 col = mix(dark.rgb, orange.rgb * 0.16, fc);
+	vec3 col = mix(dark.rgb, accent * 0.16, fc);
 	// a warm glow low on the right, like light behind the flag
 	float glow = exp(-2.6 * length(uv - vec2(aspect * 0.78, 0.92)));
-	col += orange.rgb * 0.22 * glow;
+	col += accent * 0.22 * glow;
 
 	// --- Near layer: the flag, a wide band across the screen, rising to
 	// the right, waving and scrolling faster (the parallax).
@@ -49,12 +58,12 @@ void fragment() {
 	// the squares, stretched a little where the cloth folds
 	vec2 np = vec2(q.x * 7.0 + t * 1.1, y * 7.0);
 	float nc = checker(np);
-	vec3 flag = mix(dark.rgb * 1.4, orange.rgb * 0.72, nc);   // gentle: kept below full brightness
+	vec3 flag = mix(dark.rgb * 1.4, accent * 0.72, nc);   // gentle: kept below full brightness
 	// folds: lit where the cloth faces up, shaded where it turns away
 	float light = clamp(0.80 + slope * 2.2, 0.45, 1.30);
 	flag *= light;
 	// a soft sheen running along the crests
-	flag += orange.rgb * 0.12 * pow(max(slope, 0.0) * 2.2, 3.0) * nc;
+	flag += accent * 0.12 * pow(max(slope, 0.0) * 2.2, 3.0) * nc;
 	flag += vec3(0.05) * pow(max(slope, 0.0) * 2.2, 3.0) * (1.0 - nc);
 	// shadow the flag casts on the wall below it
 	float shadow = 1.0 - 0.55 * (1.0 - smoothstep(half_w, half_w + 0.12, abs(y + 0.05))) * (1.0 - inside);

@@ -25,7 +25,7 @@ func _initialize() -> void:
 
 func _process(_d: float) -> bool:
 	warm += 1
-	if warm < 200:
+	if warm < 30:
 		return false
 	if i >= signs.size():
 		var fa := FileAccess.open(out + "index.txt", FileAccess.WRITE)
