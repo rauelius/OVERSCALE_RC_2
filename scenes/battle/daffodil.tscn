@@ -28,7 +28,7 @@
 [ext_resource type="Script" path="res://scripts/battle/battle_pickup.gd" id="26_35un3"]
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="27_82t0s"]
 [ext_resource type="PackedScene" path="res://scenes/battle/daffodil_dressing.scn" id="28_mhomh"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jmocf"]
 shader = ExtResource("1_j018x")
@@ -5009,10 +5009,10 @@ metadata/surface = "metal"
 shape = SubResource("BoxShape3D_sojew")
 
 [node name="@Label3D@178" type="Node3D" parent="Festival/WestVendors/FriedDough" unique_id=355402303]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -67.5, 6.4, 0.75)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -67.5, 7.55, 0.7)
 script = ExtResource("sign_art")
 sign_id = "fried_dough"
-width = 10.04
+width = 8.0
 words = Rect2(0, 0, 10.04, 2.64)
 two_sided = false
 
@@ -5703,7 +5703,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.105, -2.6)
 shape = SubResource("CylinderShape3D_0phnq")
 
 [node name="@Label3D@241" type="Node3D" parent="Festival/HayPyramid" unique_id=1870478200]
-transform = Transform3D(1, 0, 0, 0, 0.9119215, 0.41036466, 0, -0.41036466, 0.9119215, 0, 1.6, 3.4)
+transform = Transform3D(1, 0, 0, 0, 0.9119215, 0.41036466, 0, -0.41036466, 0.9119215, 0, 1.85, 3.95)
 script = ExtResource("sign_art")
 sign_id = "hay_mountain"
 width = 8.18
@@ -6669,18 +6669,18 @@ metadata/surface = "metal"
 shape = SubResource("BoxShape3D_p0ith")
 
 [node name="@Label3D@398" type="Node3D" parent="Festival/Stage" unique_id=2077944225]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -108, 9.9, 73.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -108, 10.5, 73.5)
 script = ExtResource("sign_art")
 sign_id = "daffodil_festival"
-width = 26.96
+width = 24.0
 words = Rect2(0, 0, 26.96, 4.8)
 two_sided = false
 
 [node name="@Label3D@399" type="Node3D" parent="Festival/Stage" unique_id=1998239599]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -108, 7.3, 73.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -119, 8.2569, 73.5)
 script = ExtResource("sign_art")
 sign_id = "live_tonight"
-width = 11.42
+width = 7.0
 center = Vector2(0, -4.2569)
 words = Rect2(0, 0, 11.42, 2.88)
 two_sided = false

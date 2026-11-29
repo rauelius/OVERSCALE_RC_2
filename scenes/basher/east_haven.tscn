@@ -31,7 +31,7 @@
 [ext_resource type="Shader" path="res://shaders/shop_window.gdshader" id="29_fbtvi"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rgsdev/sedan_paintable.res" id="30_lpmos"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="31_xsryd"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_0s0o8"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -15463,7 +15463,7 @@ mesh = SubResource("BoxMesh_br08n")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -57.3, 4.1, 109.9)
 script = ExtResource("sign_art")
 sign_id = "site_office"
-width = 5
+width = 5.0
 words = Rect2(0, 0, 5, 1.44)
 
 [node name="RebarStack" type="StaticBody3D" parent="EastHaven/Construction" unique_id=50335522]
@@ -18248,7 +18248,7 @@ mesh = SubResource("BoxMesh_mgwrq")
 [node name="@Label3D@818" type="Node3D" parent="EastHaven/Terrain" unique_id=463004691]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -149.68, 5, 104)
 script = ExtResource("sign_art")
-sign_id = "pharmacy"
+sign_id = "cleaners"
 width = 8.22
 words = Rect2(0, 0, 8.22, 2.64)
 

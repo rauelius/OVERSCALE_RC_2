@@ -36,7 +36,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/basher/bp_grass.png" id="34_6mear"]
 [ext_resource type="Script" path="res://scripts/breakable_prop.gd" id="35_4yrq5"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="36_5m2dk"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_kooxd"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -8168,13 +8168,6 @@ script = ExtResource("12_2vvb1")
 mesh_res = SubResource("CylinderMesh_7kpcg")
 data = PackedFloat32Array(0.1, 0, 0, 12.6, 0, -8.999998, 0.09719587, 5.6000004, 0, -37.199993, -0.02351513, 39)
 
-[node name="@Label3D@173" type="Node3D" parent="HighSchool/EntranceRoof" unique_id=871686061]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.2, 57.95)
-script = ExtResource("sign_art")
-sign_id = "welcome_spartans"
-width = 12.94
-words = Rect2(0, 0, 12.94, 2.16)
-
 [node name="BP1" type="MultiMeshInstance3D" parent="HighSchool/EntranceRoof" unique_id=2119315780]
 material_override = SubResource("StandardMaterial3D_6k3ww")
 script = ExtResource("12_2vvb1")
@@ -10643,15 +10636,6 @@ center = Vector2(-1.4891, 0)
 depth = 0.18
 words = Rect2(0, 0, 8.66, 3.12)
 
-[node name="@Label3D@392" type="Node3D" parent="HighSchool/Gym" unique_id=1809830134]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5, 14, -27.15)
-script = ExtResource("sign_art")
-sign_id = "spartans"
-width = 6.3636
-center = Vector2(0.2036, 2)
-depth = 0.18
-words = Rect2(0, 0, 5, 1.68)
-
 [node name="CourtLogo" type="MeshInstance3D" parent="HighSchool/Gym" unique_id=957134601]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -33, 0.035, -74)
 material_override = SubResource("StandardMaterial3D_6k3ww")
@@ -12089,7 +12073,7 @@ mesh = SubResource("BoxMesh_k5v5t")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 7.5, -39.92)
 script = ExtResource("sign_art")
 sign_id = "school_bus"
-width = 6
+width = 6.0
 words = Rect2(0, 0, 6, 1.68)
 
 [node name="@Label3D@541" type="Node3D" parent="HighSchool/Parking" unique_id=1409374997]
@@ -12185,7 +12169,7 @@ mesh = SubResource("BoxMesh_e6vjg")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 7.5, 0.07999992)
 script = ExtResource("sign_art")
 sign_id = "school_bus"
-width = 6
+width = 6.0
 words = Rect2(0, 0, 6, 1.68)
 
 [node name="@Label3D@553" type="Node3D" parent="HighSchool/Parking" unique_id=587887843]
@@ -12590,7 +12574,7 @@ mesh = SubResource("BoxMesh_gltfx")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184, 7.5, 28.08)
 script = ExtResource("sign_art")
 sign_id = "school_bus"
-width = 6
+width = 6.0
 words = Rect2(0, 0, 6, 1.68)
 
 [node name="@Label3D@595" type="Node3D" parent="HighSchool/BusLoop" unique_id=864521320]
@@ -12655,13 +12639,6 @@ material_override = SubResource("StandardMaterial3D_4h8c2")
 script = ExtResource("12_2vvb1")
 mesh_res = SubResource("CylinderMesh_u48n8")
 data = PackedFloat32Array(0.1, 0, 0, 160, 0, 0, -0.1, 1.12, 0, 31.400002, 0, 26)
-
-[node name="@Label3D@602" type="Node3D" parent="HighSchool/BusLoop" unique_id=1920177193]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 60.05, 3, 20)
-script = ExtResource("sign_art")
-sign_id = "buses_only"
-width = 10.22
-words = Rect2(0, 0, 10.22, 2.88)
 
 [node name="RecoverBusLoop" type="Marker3D" parent="HighSchool/BusLoop" unique_id=173633522 groups=["stunt_recovery"]]
 transform = Transform3D(-0.89100647, 0, 0.45399058, 0, 1, 0, -0.45399058, 0, -0.89100647, 76, 0.6, 46)
@@ -13920,20 +13897,11 @@ shape = SubResource("BoxShape3D_7qugb")
 material_override = SubResource("StandardMaterial3D_yqo70")
 mesh = SubResource("BoxMesh_kjf6u")
 
-[node name="@Label3D@763" type="Node3D" parent="HighSchool/Field" unique_id=268970559]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -93.34, 17.2, 152)
-script = ExtResource("sign_art")
-sign_id = "spartans"
-width = 6.0745
-center = Vector2(0, -0.4857)
-depth = -0.03
-words = Rect2(0, 0, 5.72, 1.92)
-
 [node name="@Label3D@764" type="Node3D" parent="HighSchool/Field" unique_id=670934898]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -93.34, 13.5, 152)
 script = ExtResource("sign_art")
 sign_id = "home_21_guest_14"
-width = 13.0933
+width = 22
 depth = -0.03
 words = Rect2(0, 0, 15.76, 2.88)
 
@@ -13941,8 +13909,8 @@ words = Rect2(0, 0, 15.76, 2.88)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -93.34, 10.6, 152)
 script = ExtResource("sign_art")
 sign_id = "qtr_4"
-width = 8.1943
-center = Vector2(0, -0.3143)
+width = 3.24
+center = Vector2(9.38, -2.1084)
 depth = -0.03
 words = Rect2(0, 0, 3.24, 1.92)
 

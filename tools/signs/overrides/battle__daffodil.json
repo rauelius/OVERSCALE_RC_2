@@ -1,0 +1,33 @@
+{
+ "Festival/WestVendors/FriedDough/@Label3D@178": {
+  "at": [
+   -67.5,
+   7.55,
+   0.7
+  ],
+  "width": 8.0
+ },
+ "Festival/HayPyramid/@Label3D@241": {
+  "at": [
+   0.0,
+   1.85,
+   3.95
+  ]
+ },
+ "Festival/Stage/@Label3D@398": {
+  "at": [
+   -108.0,
+   10.5,
+   73.5
+  ],
+  "width": 24.0
+ },
+ "Festival/Stage/@Label3D@399": {
+  "at": [
+   -119.0,
+   4.0,
+   73.5
+  ],
+  "width": 7.0
+ }
+}

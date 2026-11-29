@@ -39,7 +39,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/basher/bp_chevron_sign.png" id="37_gnulf"]
 [ext_resource type="Texture2D" path="res://assets/textures/basher/bp_paint_red.png" id="38_pbyb4"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="39_smqg6"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_3k436"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -10425,7 +10425,7 @@ mesh = SubResource("BoxMesh_hl3gr")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 35.5, -45.9)
 script = ExtResource("sign_art")
 sign_id = "cinema"
-width = 11
+width = 11.0
 center = Vector2(0.5, -0.5)
 depth = -0.07
 words = Rect2(0, 0, 20.94, 9.6)
@@ -10448,19 +10448,19 @@ material_override = SubResource("StandardMaterial3D_gkug2")
 mesh = SubResource("BoxMesh_jse7b")
 
 [node name="@Label3D@128" type="Node3D" parent="Mall/Cinema" unique_id=469865166]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 22.8, -27.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79, 21.8696, -27.679998)
 script = ExtResource("sign_art")
 sign_id = "now_showing"
-width = 9.4607
+width = 7.0
 center = Vector2(0, 0.3304)
 depth = -0.12
 words = Rect2(0, 0, 14.2, 3.36)
 
 [node name="@Label3D@129" type="Node3D" parent="Mall/Cinema" unique_id=597982195]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 21.6, -27.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71, 22.919601, -27.679998)
 script = ExtResource("sign_art")
 sign_id = "double_feature_7_30"
-width = 5.2186
+width = 6.0
 center = Vector2(0, -0.7196)
 depth = -0.12
 words = Rect2(0, 0, 15, 2.16)
@@ -13995,20 +13995,11 @@ shape = SubResource("BoxShape3D_lx6hi")
 material_override = SubResource("StandardMaterial3D_k7a6y")
 mesh = SubResource("BoxMesh_f187y")
 
-[node name="@Label3D@513" type="Node3D" parent="Mall/NorthStore" unique_id=1814279053]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 6.1, -45.6)
-script = ExtResource("sign_art")
-sign_id = "hats"
-width = 0.1415
-center = Vector2(7.9293, -6.125)
-depth = -0.37
-words = Rect2(0, 0, 2.26, 1.54)
-
 [node name="@Label3D@514" type="Node3D" parent="Mall/NorthStore" unique_id=2081496715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 9.6, -45.9)
 script = ExtResource("sign_art")
 sign_id = "department_store"
-width = 20
+width = 20.0
 center = Vector2(-2, -3.1)
 depth = -0.07
 words = Rect2(0, 0, 28.18, 4.8)
@@ -14872,7 +14863,7 @@ words = Rect2(0, 0, 3.56, 1.54)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 9.6, 43.9)
 script = ExtResource("sign_art")
 sign_id = "home_and_garden"
-width = 16
+width = 16.0
 center = Vector2(0, 0.4)
 depth = -0.07
 words = Rect2(0, 0, 22.7, 4.8)
@@ -16019,10 +16010,10 @@ light_energy = 1.56
 omni_range = 32.0
 
 [node name="@Label3D@709" type="Node3D" parent="Mall/ServiceCorridor" unique_id=534489766]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 126, 18, -26)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 125.77, 18, -30)
 script = ExtResource("sign_art")
 sign_id = "dock"
-width = 3.74
+width = 5.0
 words = Rect2(0, 0, 3.74, 2.4)
 
 [node name="SouthRing" type="Node3D" parent="Mall" unique_id=940056433]

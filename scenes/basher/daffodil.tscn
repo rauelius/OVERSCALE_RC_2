@@ -26,7 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/nature/kaykit/forest_texture.png" id="24_xfimp"]
 [ext_resource type="Script" path="res://scripts/stunt/daffodil_shuttle.gd" id="25_jgtbf"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_manager.gd" id="26_5umj6"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_ofesa"]
 offsets = PackedFloat32Array(0, 1, 0.62)
@@ -12780,13 +12780,6 @@ transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 3.6,
 material_override = SubResource("StandardMaterial3D_bxdhg")
 mesh = SubResource("PrismMesh_oeiwi")
 
-[node name="@Label3D@19" type="Node3D" parent="Daffodil/CastleCraig" unique_id=2040147533]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 61.5, -251.5)
-script = ExtResource("sign_art")
-sign_id = "castle_craig"
-width = 25.34
-words = Rect2(0, 0, 25.34, 6.24)
-
 [node name="DeckRing" type="StaticBody3D" parent="Daffodil/CastleCraig" unique_id=2122334680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -264)
 metadata/surface = "concrete"
@@ -16940,14 +16933,6 @@ shape = SubResource("BoxShape3D_ks0y0")
 material_override = SubResource("StandardMaterial3D_r8h5r")
 mesh = SubResource("BoxMesh_hausx")
 
-[node name="@Label3D@735" type="Node3D" parent="Daffodil/Plaza" unique_id=1126506579]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 23.954834, -92.8)
-script = ExtResource("sign_art")
-sign_id = "daffodil_festival"
-width = 6.0606
-depth = -0.17
-words = Rect2(0, 0, 20.22, 3.6)
-
 [node name="@Label3D@736" type="Node3D" parent="Daffodil/Plaza" unique_id=1131725044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.954834, -91.2)
 script = ExtResource("sign_art")
@@ -17144,18 +17129,11 @@ shape = SubResource("BoxShape3D_dv34m")
 material_override = SubResource("StandardMaterial3D_i55id")
 mesh = SubResource("BoxMesh_yccpa")
 
-[node name="@Label3D@764" type="Node3D" parent="Daffodil/Midway" unique_id=1290384561]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 16.635658, -58.046635)
-script = ExtResource("sign_art")
-sign_id = "tacos"
-width = 5.28
-words = Rect2(0, 0, 5.28, 2.88)
-
 [node name="@Label3D@765" type="Node3D" parent="Daffodil/Midway" unique_id=639312295]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 14.915538, -57.74467)
 script = ExtResource("sign_art")
 sign_id = "tacos"
-width = 11
+width = 11.0
 center = Vector2(0.0516, -0.8985)
 depth = -0.03
 words = Rect2(0, 0, 6.6, 3.6)
@@ -17208,18 +17186,11 @@ shape = SubResource("BoxShape3D_8bo06")
 material_override = SubResource("StandardMaterial3D_5dj1i")
 mesh = SubResource("BoxMesh_itsyn")
 
-[node name="@Label3D@768" type="Node3D" parent="Daffodil/Midway" unique_id=1290695367]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 15.516807, -38.546635)
-script = ExtResource("sign_art")
-sign_id = "fried_dough"
-width = 10.94
-words = Rect2(0, 0, 10.94, 2.88)
-
 [node name="@Label3D@769" type="Node3D" parent="Daffodil/Midway" unique_id=933016948]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 13.796685, -38.24467)
 script = ExtResource("sign_art")
 sign_id = "fried_dough"
-width = 11
+width = 11.0
 center = Vector2(0.0516, -0.8985)
 depth = -0.03
 words = Rect2(0, 0, 13.68, 3.6)
@@ -17272,18 +17243,11 @@ shape = SubResource("BoxShape3D_5qofx")
 material_override = SubResource("StandardMaterial3D_dvrpo")
 mesh = SubResource("BoxMesh_gx18b")
 
-[node name="@Label3D@772" type="Node3D" parent="Daffodil/Midway" unique_id=908816859]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 14.397955, -19.046635)
-script = ExtResource("sign_art")
-sign_id = "lemonade"
-width = 8.94
-words = Rect2(0, 0, 8.94, 2.88)
-
 [node name="@Label3D@773" type="Node3D" parent="Daffodil/Midway" unique_id=1309268310]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 12.677834, -18.74467)
 script = ExtResource("sign_art")
 sign_id = "lemonade"
-width = 11
+width = 11.0
 center = Vector2(0.0516, -0.8985)
 depth = -0.03
 words = Rect2(0, 0, 11.16, 3.6)
@@ -17324,18 +17288,11 @@ shape = SubResource("BoxShape3D_6rahm")
 material_override = SubResource("StandardMaterial3D_dvdsk")
 mesh = SubResource("BoxMesh_ao3ms")
 
-[node name="@Label3D@776" type="Node3D" parent="Daffodil/Midway" unique_id=1828668502]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 13.279102, 0.45336604)
-script = ExtResource("sign_art")
-sign_id = "ice_cream"
-width = 8.84
-words = Rect2(0, 0, 8.84, 2.88)
-
 [node name="@Label3D@777" type="Node3D" parent="Daffodil/Midway" unique_id=992112039]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 11.558981, 0.7553284)
 script = ExtResource("sign_art")
 sign_id = "ice_cream"
-width = 11
+width = 11.0
 center = Vector2(0.0516, -0.8985)
 depth = -0.03
 words = Rect2(0, 0, 11.04, 3.6)
@@ -17402,18 +17359,11 @@ shape = SubResource("BoxShape3D_2ym1f")
 material_override = SubResource("StandardMaterial3D_8m180")
 mesh = SubResource("BoxMesh_x24rd")
 
-[node name="@Label3D@782" type="Node3D" parent="Daffodil/Midway" unique_id=1709412016]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.9, 12.16025, 19.953365)
-script = ExtResource("sign_art")
-sign_id = "kettle_corn"
-width = 11.4
-words = Rect2(0, 0, 11.4, 2.88)
-
 [node name="@Label3D@783" type="Node3D" parent="Daffodil/Midway" unique_id=557597922]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.56, 10.440128, 20.25533)
 script = ExtResource("sign_art")
 sign_id = "kettle_corn"
-width = 11
+width = 11.0
 center = Vector2(0.0516, -0.8985)
 depth = -0.03
 words = Rect2(0, 0, 14.26, 3.6)
