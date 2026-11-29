@@ -148,8 +148,15 @@ func _dome() -> void:
 		t.outer_radius = r + 0.09
 		t.rings = 96
 		mesh(t, CENTRE + Vector3(0, y, 0), frame)
-	# The base: a heavy ring on the sand.
-	cyl(DOME_R + 0.35, 0.5, CENTRE + Vector3(0, 0.25, 0), mat("us_base", Color(0.3, 0.32, 0.34), 0.5, 0.7), DOME_R + 0.1)
+	# The base: a heavy ring on the sand. (Nov 29, Rauel: the band's feet were
+	# sunk to the ankles. It was a solid 0.5 m disc over the whole floor, 10 cm
+	# above the stage; now a real ring round the dome's edge only.)
+	var base := TorusMesh.new()
+	base.inner_radius = DOME_R - 0.1
+	base.outer_radius = DOME_R + 0.35
+	base.rings = 96
+	var bm := mesh(base, CENTRE + Vector3(0, 0.25, 0), mat("us_base", Color(0.3, 0.32, 0.34), 0.5, 0.7))
+	bm.scale.y = 0.5 / (base.outer_radius - base.inner_radius)
 
 
 ## Half a great circle over the top of the dome, at angle `a` round it.
@@ -188,7 +195,8 @@ func _stage_floor() -> void:
 	# so the edge lights line up).
 	cyl(DOME_R - 0.05, 0.12, CENTRE + Vector3(0, 0.06, 0), mat("us_floor", Color(0.32, 0.27, 0.22), 0.6))
 	var s := RhythmStage3D.STAGE
-	box(Vector3(s.size.x, y, s.size.y), Vector3(s.position.x + s.size.x * 0.5, y * 0.5 + 0.06, s.position.y + s.size.y * 0.5), mat("us_stage", Color(0.16, 0.17, 0.2), 0.4, 0.6))
+	# (Nov 29: its top at FLOOR_Y, where the band stands; it was 6 cm higher.)
+	box(Vector3(s.size.x, y, s.size.y), Vector3(s.position.x + s.size.x * 0.5, y * 0.5, s.position.y + s.size.y * 0.5), mat("us_stage", Color(0.16, 0.17, 0.2), 0.4, 0.6))
 	# Warm lamps inside the glass.
 	for p in [Vector3(-5.5, 2.6, -1.0), Vector3(5.5, 2.6, -1.0), Vector3(0.0, 5.5, -3.0)]:
 		var o := OmniLight3D.new()

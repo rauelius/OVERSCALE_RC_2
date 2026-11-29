@@ -29,6 +29,7 @@ func _initialize() -> void:
 		c.notes.append({"t": 2.0 + i * (0.6 if i < 40 else 0.15), "lane": i % 5})
 	RhythmSession.start_time = 1.0
 	st = RhythmStage3D.new()
+	st.venue_id = OS.get_environment("RHYTHM_VENUE")   # (Nov 29: "" = the last pick)
 	root.add_child(st)
 	st.setup(c, str(band[0]), band.slice(1))
 	print("STAGE3D lineup ", st.lineup())
