@@ -7,6 +7,8 @@
 # 1. Copies the game (no .git) to a separate build tree ($ANDROID_TREE,
 #    default ../android_tree next to the repo), keeping .godot so unchanged
 #    files don't re-import. Everything below happens in that copy only.
+# 1b. (Nov 29) The 12 launch drivers' old models from deffeb8 (the HD ones
+#    are PC only, Rauel: "for good").
 # 2. Phone texture formats (ETC2/ASTC), the version code, a build stamp.
 # 3. demo_trim.py --phone --limit 512: 3D textures capped at 512 px, JPG
 #    pictures stored lossy, the music at 96 kbps (stereo).
@@ -30,6 +32,14 @@ mkdir -p "$out"
 echo "== 1. the build tree: $tree"
 rsync -a --delete --exclude .git --exclude build --exclude design --exclude .plan_upload "$repo/" "$tree/"
 cd "$tree"
+
+echo "== 1b. the old 12 launch drivers' models (Nov 29, Rauel: Android keeps them for good)"
+# The HD models (Nov 28, 2K/4K textures, 55k triangles) are PC only. The phone
+# gets the models from deffeb8, the last commit before the swap, straight
+# from git history (no extra copies in the game folder).
+for m in amelia_bee anthony casandra chase noah olivia samantha snakes tabitha tyrone vincenzo wilson; do
+	git -C "$repo" show "deffeb8:assets/models/tripo_cast/$m.glb" > "assets/models/tripo_cast/$m.glb"
+done
 
 echo "== 2. ETC2/ASTC, version $code"
 python3 - "$code" <<'PY'
