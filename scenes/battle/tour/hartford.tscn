@@ -32,7 +32,7 @@
 [ext_resource type="Script" path="res://scripts/battle/battle_manager.gd" id="30_cg2ep"]
 [ext_resource type="Script" path="res://scripts/battle/bv_storm.gd" id="31_1juuk"]
 [ext_resource type="Script" path="res://scripts/battle/tour/hartford_tour.gd" id="32_g6e7c"]
-[ext_resource type="Script" uid="uid://ccswlhrjdjxv2" path="res://scripts/sign_art.gd" id="sign_art"]
+[ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i1yf6"]
 shader = ExtResource("1_ct040")
@@ -18325,7 +18325,6 @@ mesh = SubResource("BoxMesh_d4vg5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 8.85, -9.75)
 script = ExtResource("sign_art")
 sign_id = "p"
-width = 1
 words = Rect2(0, 0, 1, 2.64)
 
 [node name="WeedLine" type="MeshInstance3D" parent="Hartford/Garage" unique_id=1565230936]
@@ -23750,7 +23749,7 @@ mesh = SubResource("BoxMesh_j7brm")
 [node name="TownPlace" type="Node3D" parent="Hartford" unique_id=1913610136]
 
 [node name="@Label3D@1400" type="Node3D" parent="Hartford/TownPlace" unique_id=1330501160]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 86, 9.4, 17.7)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 92, 9.4, 17.7)
 script = ExtResource("sign_art")
 sign_id = "townplace"
 width = 9.44

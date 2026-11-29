@@ -11,8 +11,13 @@ func _initialize() -> void:
 		if not only.is_empty() and not level in only:
 			continue
 		var path := ""
-		if "/" in level:   # (Nov 28: "battle/powder_ridge.tscn")
-			path = "res://scenes/" + level
+		if "/" in level:   # (Nov 28: "battle/powder_ridge.tscn", "tour/daffodil.tscn")
+			for d in dirs:
+				if path == "" and d.get_file() == level.get_base_dir() and FileAccess.file_exists("%s/%s" % [d, level.get_file()]):
+					path = "%s/%s" % [d, level.get_file()]
+			if path == "":
+				print("no level %s" % level)
+				continue
 		for d in dirs:
 			if path == "" and FileAccess.file_exists("%s/%s" % [d, level]):
 				path = "%s/%s" % [d, level]   # (the first: a racing level before a battle copy of the same name)

@@ -23587,7 +23587,7 @@ font_size = 26
 outline_size = 6
 
 [node name="Monitor6" type="StaticBody3D" parent="Heitmann/TowerOfPower" unique_id=1032825010]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 72, -20, -16.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, -20, -16.5)
 script = ExtResource("14_hq1kh")
 kind = "monitor"
 hp = 15.0
@@ -23732,7 +23732,7 @@ material_override = SubResource("StandardMaterial3D_r7sa8")
 mesh = SubResource("BoxMesh_s00dq")
 
 [node name="Barricade9" type="StaticBody3D" parent="Heitmann/TowerOfPower" unique_id=1728519906]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, -20, -16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, -20, -11)
 script = ExtResource("14_hq1kh")
 kind = "barricade"
 hp = 70.0

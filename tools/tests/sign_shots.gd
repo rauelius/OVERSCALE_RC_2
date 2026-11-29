@@ -1,7 +1,8 @@
 extends SceneTree
 ## (Nov 28) A still of every painted sign in a level, from in front of it
 ## (far enough to see what it's on and around it): OUT_DIR/<n>_<id>.jpg, and
-## OUT_DIR/index.txt (n, path, id, w x h). LEVEL (res path).
+## OUT_DIR/index.txt (n, path, id, w x h). LEVEL (res path); MIN_DIST and
+## DIST_K (m, x width; default 10 and 1.6) for closer shots.
 ##   xvfb-run -a godot --path . --resolution 640x360 --rendering-driver opengl3 -s res://tools/tests/sign_shots.gd
 var main: Node
 var signs: Array = []
@@ -40,7 +41,7 @@ func _process(_d: float) -> bool:
 	var c := s.global_transform * Vector3(s.center.x, s.center.y, 0.0)
 	var n := s.global_basis.z.normalized()
 	var w := s.width * s.global_basis.get_scale().x
-	var dist := clampf(w * 1.6, 10.0, 120.0)
+	var dist := clampf(w * float(OS.get_environment("DIST_K")) if OS.has_environment("DIST_K") else w * 1.6, float(OS.get_environment("MIN_DIST")) if OS.has_environment("MIN_DIST") else 10.0, 120.0)
 	var p := c + n * dist + Vector3(0, dist * 0.18, 0)
 	if absf(n.y) > 0.9:
 		p = c + Vector3(0, dist, 0.01)

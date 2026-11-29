@@ -880,10 +880,12 @@ func _tower(g0: Node) -> void:
 		_battery_station(b[0], b[1], g)
 	for c: Array in [[Vector3(55.5, FL, -11.5), 0.3], [Vector3(61, FL, -5), 0.0], [Vector3(54, FL, -1), -0.2], [Vector3(61.5, FL, -4), 0.5]]:
 		_crate(c[0], c[1], g)
-	_monitor(Vector3(72, FL, -16.5), PI, "WASHINGTON PARK", g)
+	# (Nov 28) Facing the room, not the ramp wall 0.9 m behind it, and its
+	# barricade out from in front of its screen.
+	_monitor(Vector3(72, FL, -16.5), 0.0, "WASHINGTON PARK", g)
 	_monitor(Vector3(70, FL, -1.5), 0.0, "DAFFODIL FESTIVAL", g)
 	_barricade(Vector3(64, FL, -7.5), PI * 0.5, Vector3(4.0, 1.4, 0.9), g)
-	_barricade(Vector3(72, FL, -16.0), 0.0, Vector3(4.0, 1.4, 0.9), g)
+	_barricade(Vector3(72, FL, -11.0), 0.0, Vector3(4.0, 1.4, 0.9), g)
 	_panel(Vector3(82.5, UL, 6.6), PI, "w1", g)
 	_ulight("TwLightA", Vector3(60, -6.0, -10), Color(0.85, 0.65, 1.0), 2.8, 30.0, g)
 	_ulight("TwLightB", Vector3(76, -6.0, -6), Color(0.85, 0.65, 1.0), 2.4, 26.0, g)

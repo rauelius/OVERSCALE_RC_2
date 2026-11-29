@@ -1,6 +1,6 @@
 extends SceneTree
 ## (Nov 28) Stills of a level from given cameras: LEVEL (res path), SHOTS =
-## "name:px,py,pz:tx,ty,tz;..." -> OUT_DIR/<name>.jpg.
+## "name:px,py,pz:tx,ty,tz;..." -> OUT_DIR/<name>.jpg. HIDE="path;..." hides nodes.
 var main: Node
 var shots: Array = []
 var i := 0
@@ -10,6 +10,10 @@ var cam: Camera3D
 func _initialize() -> void:
 	main = load(OS.get_environment("LEVEL")).instantiate()
 	root.add_child(main)
+	for h in OS.get_environment("HIDE").split(";", false):
+		var hn := main.get_node_or_null(h)
+		if hn:
+			hn.visible = false
 	cam = Camera3D.new()
 	cam.fov = 60
 	cam.far = 800
