@@ -209,7 +209,7 @@ func _physics_process(_d: float) -> bool:
 		print("RESULTS (race_time %.1f):" % rm.race_time)
 		for line in rm.call("_standings_lines"): print("  ", line)
 		for r in rm.racers:
-			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d jumps=%s knocks=%s" % [r.name, r.laps_done, r.finish_time, respawns[r.name], grinds[r.name], highs[r.name], items[r.name], hits[r.name], shields[r.name], jumps.get(r.name, ""), knocks.get(r.name, [])])
+			print("  %-10s laps=%d finish=%.2f respawns=%d grinds=%d high=%s items=%s hits=%d shields=%d jumps=%s knocks=%s" % [r.name, r.laps_done, r.finish_time, respawns.get(r.name, 0), grinds.get(r.name, 0), highs.get(r.name, ""), items.get(r.name, 0), hits.get(r.name, 0), shields.get(r.name, 0), jumps.get(r.name, ""), knocks.get(r.name, [])])
 		if GrandPrix.active and not GrandPrix.last_results.is_empty():
 			print("GP RACE POINTS: ", GrandPrix.last_results.map(func(r): return "%s +%d" % [r.name, r.points]))
 		print("  puddles left on track: ", main.get_tree().get_nodes_in_group("cars").size(), " cars; projectiles alive: ", main.find_children("*", "FoamDart", true, false).size())
