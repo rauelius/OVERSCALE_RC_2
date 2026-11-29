@@ -33,7 +33,7 @@ func _boards(inst: Node, sc: String) -> void:
 	SignBoards.fit(inst)
 	var changed: Array = []
 	# (Nov 27) Signs with their own fix (SignOverrides) aren't the fit's.
-	var ov := SignOverrides.for_level(sc.get_file())
+	var ov := SignOverrides.for_level(sc)
 	for s in had:
 		var v: Array = had[s]
 		if ov.has(str(inst.get_path_to(s))):
@@ -159,7 +159,7 @@ func _run() -> void:
 				left.append(lab.text)
 		# (Nov 27: signs Rauel had taken out - SignOverrides "remove" - don't count.)
 		var removed := 0
-		var ov := SignOverrides.for_level(str(sc).get_file())
+		var ov := SignOverrides.for_level(str(sc))
 		for k in ov:
 			if k != "@geometry" and ov[k] is Dictionary and ov[k].get("remove", false):
 				removed += 1

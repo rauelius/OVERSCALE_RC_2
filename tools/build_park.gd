@@ -67,7 +67,7 @@ func _init() -> void:
 	_build()
 	print("painted signs: %d" % SignArt.swap_all(_root, ["HUBBARD PARK"]))   # (Nov 26)
 	SignBoards.fit(_root)   # (Nov 26: each sign fills its board)
-	SignOverrides.apply(_root, str(OUT).get_file())   # (Nov 27: single-sign fixes from Rauel's playtest)
+	SignOverrides.apply(_root, str(OUT))   # (Nov 27: single-sign fixes from Rauel's playtest)
 	var packed := PackedScene.new()
 	assert(packed.pack(_root) == OK)
 	print("saved hubbard_park.tscn: ", ResourceSaver.save(packed, OUT))

@@ -6830,17 +6830,17 @@ display = "LIP"
 kind = "edge"
 
 [node name="@Label3D@240" type="Node3D" parent="Airport/CargoPlane" unique_id=1516001947]
-transform = Transform3D(0.9821174, 0, -0.18826967, 0, 1.0000001, 0, 0.18826967, 0, 0.9821174, 63.05847, 4.68, -42.538296)
+transform = Transform3D(0.9817196, 0, -0.1903334, 0, 1.0000002, 0, 0.1903334, 0, 0.9817196, 63.055557, 4.6666665, -42.555557)
 script = ExtResource("sign_art")
 sign_id = "markham_air_freight"
-width = 18.1
+width = 7.777776953614875
 words = Rect2(0, 0, 18.1, 2.76)
 
 [node name="@Label3D@241" type="Node3D" parent="Airport/CargoPlane" unique_id=579805552]
-transform = Transform3D(-0.9821174, 0, 0.18826967, 0, 1.0000001, 0, -0.18826967, 0, -0.9821174, 64.663414, 4.68, -50.910557)
+transform = Transform3D(-0.9817196, 0, 0.1903334, 0, 1.0000002, 0, -0.1903334, 0, -0.9817196, 64.66667, 4.6666665, -50.88889)
 script = ExtResource("sign_art")
 sign_id = "markham_air_freight"
-width = 18.1
+width = 7.777776953614875
 words = Rect2(0, 0, 18.1, 2.76)
 
 [node name="BP46" type="MultiMeshInstance3D" parent="Airport/CargoPlane" unique_id=1341381916]

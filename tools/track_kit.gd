@@ -2360,4 +2360,4 @@ func _painted_signs() -> void:
 	var drop := ["CHESHIRE"] if str(OUT).ends_with("cheshire_cliffs.tscn") else []
 	print("painted signs: %d" % SignArt.swap_all(_root, drop))
 	SignBoards.fit(_root)   # (Nov 26: each sign fills its board)
-	SignOverrides.apply(_root, str(OUT).get_file())   # (Nov 27: single-sign fixes from Rauel's playtest)
+	SignOverrides.apply(_root, str(OUT))   # (Nov 27: single-sign fixes from Rauel's playtest)

@@ -11,6 +11,8 @@ func _initialize() -> void:
 		if not only.is_empty() and not level in only:
 			continue
 		var path := ""
+		if "/" in level:   # (Nov 28: "battle/powder_ridge.tscn")
+			path = "res://scenes/" + level
 		for d in dirs:
 			if path == "" and FileAccess.file_exists("%s/%s" % [d, level]):
 				path = "%s/%s" % [d, level]   # (the first: a racing level before a battle copy of the same name)
@@ -18,7 +20,7 @@ func _initialize() -> void:
 			print("no level %s" % level)
 			continue
 		var root := (load(path) as PackedScene).instantiate()
-		var n := SignOverrides.apply(root, level)
+		var n := SignOverrides.apply(root, path)
 		var ps := PackedScene.new()
 		ps.pack(root)
 		ResourceSaver.save(ps, path)

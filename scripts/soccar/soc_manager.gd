@@ -1346,7 +1346,9 @@ func _end_match() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0, 0, 0, 0.5)
 	_overlay.add_child(dim)
-	var p := PRUI.panel(_overlay, Rect2(500, 200, 600, 460), PRUI.PANEL, Color(0.45, 0.7, 1.0) if blue_won else Color(1.0, 0.6, 0.25), 0.0)
+	# (Nov 28, Rauel Q27) The buttons in a column like racing's (one », even
+	# spacing, nothing running past the panel): a taller panel.
+	var p := PRUI.panel(_overlay, Rect2(500, 160, 600, 560), PRUI.PANEL, Color(0.45, 0.7, 1.0) if blue_won else Color(1.0, 0.6, 0.25), 0.0)
 	if earned != "":
 		var u := PRUI.label(_overlay, Edition.unlocked_line(earned) + "  Now playable in the Demo.", 34, "display", Color(1.0, 0.82, 0.25), HORIZONTAL_ALIGNMENT_CENTER)
 		u.position = Vector2(300, 140)
@@ -1363,24 +1365,23 @@ func _end_match() -> void:
 	var sub := PRUI.label(p, how + "  ·  " + arena_name, 26, "heavy", PRUI.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	sub.size = Vector2(600, 40)
 	sub.position = Vector2(0, 250)
-	var row := HBoxContainer.new()
-	row.position = Vector2(70, 340)
-	row.add_theme_constant_override("separation", 30)
+	var row := VBoxContainer.new()
+	row.position = Vector2(90, 320)
+	row.custom_minimum_size = Vector2(420, 0)
+	row.add_theme_constant_override("separation", 8)
 	p.add_child(row)
 	if story:
 		# (Nov 1) Story Mode: on with the story, the match again, or out.
-		row.position = Vector2(20, 340)
-		row.add_theme_constant_override("separation", 12)
 		var first: Button = null
-		first = PRUI.menu_button(row, "STORY  »", 180.0)
+		first = PRUI.menu_button(row, "Story", 420.0)
 		if won:
 			first.pressed.connect(func(): SocStory.carry_on())
 		else:
 			# (Nov 3) A loss: the other team's scene, then the match card.
 			first.pressed.connect(func(): SocStory.after_loss())
-		var again_s := PRUI.menu_button(row, "Retry", 160.0)
+		var again_s := PRUI.menu_button(row, "Retry", 420.0)
 		again_s.pressed.connect(func(): get_tree().reload_current_scene())
-		var quit_s := PRUI.menu_button(row, "Quit story", 200.0)
+		var quit_s := PRUI.menu_button(row, "Quit story", 420.0)
 		quit_s.pressed.connect(func(): SocStory.quit())
 		(first if first else again_s).grab_focus()
 		return
@@ -1388,21 +1389,21 @@ func _end_match() -> void:
 		# (Online: the host picks a rematch or the lobby.)
 		var N := NetSoc._net()
 		if N.is_host():
-			var again_n := PRUI.menu_button(row, "Rematch", 210.0)
+			var again_n := PRUI.menu_button(row, "Rematch", 420.0)
 			again_n.pressed.connect(func(): N.start_race())
-			var lobby := PRUI.menu_button(row, "Lobby", 210.0)
+			var lobby := PRUI.menu_button(row, "Lobby", 420.0)
 			lobby.pressed.connect(func(): N.back_to_lobby())
 			again_n.grab_focus()
 		else:
 			var wait := PRUI.label(row, "WAITING FOR THE HOST...", 24, "heavy", PRUI.AMBER)
 			wait.custom_minimum_size = Vector2(240, 60)
-			var leave := PRUI.menu_button(row, "Leave", 180.0)
+			var leave := PRUI.menu_button(row, "Leave", 420.0)
 			leave.pressed.connect(func(): N.leave())
 			leave.grab_focus()
 		return
-	var again := PRUI.menu_button(row, "Rematch", 210.0)
+	var again := PRUI.menu_button(row, "Rematch", 420.0)
 	again.pressed.connect(func(): get_tree().reload_current_scene())
-	var out := PRUI.menu_button(row, "WheelBall", 210.0)
+	var out := PRUI.menu_button(row, "WheelBall", 420.0)
 	out.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/soccar_select.tscn"))
 	again.grab_focus()
 

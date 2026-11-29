@@ -39,7 +39,9 @@ static func data() -> Dictionary:
 				continue
 			var j = JSON.parse_string(FileAccess.get_file_as_string("%s/%s" % [DIR, fn]))
 			if j is Dictionary:
-				_data[fn.get_basename() + ".tscn"] = j
+				# (Nov 28) "battle__powder_ridge.json": a level whose file name
+				# a racing track also has -> "battle/powder_ridge.tscn".
+				_data[fn.get_basename().replace("__", "/") + ".tscn"] = j
 	return _data
 
 
@@ -52,15 +54,30 @@ static func save_level(level: String, ov: Dictionary) -> void:
 	_data = null
 
 
-## The overrides for a level (its scene's file name), {} if none.
+## The overrides for a level (its scene's file name, or its path), {} if
+## none. A level outside scenes/tracks whose name a racing track also has
+## only takes its own folder's file ("battle/powder_ridge.tscn").
 static func for_level(level: String) -> Dictionary:
-	return data().get(level, {})
+	return data().get(key_of(level), {})
+
+
+static func key_of(level: String) -> String:
+	if not "/" in level:
+		return level
+	var dir := level.get_base_dir().get_file()
+	var q := "%s/%s" % [dir, level.get_file()]
+	if data().has(q):
+		return q
+	if dir != "tracks" and FileAccess.file_exists("res://scenes/tracks/" + level.get_file()):
+		return q   # (not the racing track's fixes)
+	return level.get_file()
 
 
 ## Applies `level`'s overrides to `root` (a level not in the tree).
 ## Returns how many things it changed.
 static func apply(root: Node, level: String) -> int:
 	var ov := for_level(level)
+	level = key_of(level)
 	var n := 0
 	for key in ov:
 		if key == "@geometry":

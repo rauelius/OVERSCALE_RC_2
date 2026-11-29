@@ -286,7 +286,9 @@ func _play_scene(id: String) -> void:
 	_swipe.visible = false
 	if (StoryRacing.is_comic(id) or BasherStory.is_page(id)) and tex != null:
 		_page = tex
+		_page_id = id
 		tex = _panel_tex(0)   # (Q19: panel 1 fades in like any scene)
+
 	# (Nov 1 fix: a title card dims the picture behind it; a scene after a
 	# card stayed dimmed. Every scene shows at full brightness.)
 	_still.modulate = Color(1, 1, 1, _still.modulate.a)
@@ -333,6 +335,14 @@ func _next_line() -> void:
 	_show_line()
 
 
+## (Nov 28, Rauel Q26) Comic panels shown zoomed in on part of themselves
+## (the file unchanged), as fractions of the panel (16:9 kept). The 4th
+## panel of bvg_vientos_1: Shen isn't in that scene; zoomed so he falls off
+## the right edge.
+const PANEL_CROPS := {"bvg_vientos_1": {3: Rect2(0.0, 0.0, 0.77, 0.77)}}
+var _page_id := ""
+
+
 ## The comic page's panel `k` (its art only) as the still.
 func _panel_tex(k: int) -> Texture2D:
 	var at := AtlasTexture.new()
@@ -341,6 +351,10 @@ func _panel_tex(k: int) -> Texture2D:
 	# build's pages are smaller (1920 x 1080).
 	var k_scale := _page.get_width() / 3840.0
 	var r: Rect2 = PANEL_ART[k]
+	var crop: Dictionary = PANEL_CROPS.get(_page_id, {})
+	if crop.has(k):
+		var c: Rect2 = crop[k]
+		r = Rect2(r.position + c.position * r.size, c.size * r.size)
 	at.region = Rect2(r.position * k_scale, r.size * k_scale)
 	return at
 
