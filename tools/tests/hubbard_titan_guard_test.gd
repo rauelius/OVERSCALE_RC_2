@@ -34,6 +34,11 @@ var fire_p := Vector3.ZERO
 var fire_v := Vector3.ZERO
 var fire_f := 0
 var max_dev := 0.0
+## (Nov 28, Rauel: Flurry Ridge "I seem to appear ahead with a weird camera
+## angle") A clean landing must never be moved afterwards: a jump in position
+## bigger than the car's own travel, after touching down, is a snap.
+var last_p := Vector3.ZERO
+var snaps := 0
 
 func _initialize() -> void:
 	if OS.get_environment("LAUNCHER") != "":
@@ -117,6 +122,8 @@ func _next() -> void:
 	respawned = false
 	fired = false
 	max_dev = 0.0
+	snaps = 0
+	last_p = p
 	min_y = 999.0
 	land_f = -1
 	settled = Vector3.ZERO
@@ -149,6 +156,11 @@ func _physics_process(_d: float) -> bool:
 	if land_f < 0 and fired and f > fire_f + 10 and car.cannon_left <= 0.0 and car.is_on_floor():
 		land_f = f
 		landed_at = car.global_position
+	if land_f > 0 and car.velocity.length() > 1.0 and car.global_position.distance_to(last_p) > car.velocity.length() / 60.0 + 1.5:
+		snaps += 1
+		if OS.has_environment("SNAPDBG"):
+			print("  SNAP f=%d %s -> %s v=%s cannon=%.2f floor=%s" % [f - land_f, last_p.snapped(Vector3.ONE * 0.1), car.global_position.snapped(Vector3.ONE * 0.1), car.velocity.snapped(Vector3.ONE * 0.1), car.cannon_left, car.is_on_floor()])
+	last_p = car.global_position
 	if land_f > 0 and f - land_f == 36:
 		settled = car.global_position
 	# (Other tracks: judged 2.5 s after the flight's end.)
@@ -159,8 +171,9 @@ func _physics_process(_d: float) -> bool:
 		f = 60 * 9   # (watched 2.5 s after touching down: enough)
 	if f > 60 * (12 if LAND.y >= 20.0 else 9) or respawned:
 		var end := car.global_position
-		var bad := fired and ((min_y < MIN_Y or _missed(landed_at)) if LAND.y < 20.0 else (respawned or settled.y < LAND.y - 40.0 or _aside(settled) > 8.0))
+		var bad := fired and ((min_y < MIN_Y or _missed(landed_at)) if LAND.y < 20.0 else (respawned or settled.y < LAND.y - 40.0 or _aside(landed_at) > 8.0))   # (Nov 28: where it touched down; steering afterwards is the player's)
+		bad = bad or (fired and snaps > 0 and not _missed(landed_at))
 		res.append({"bad": bad, "fired": fired})
-		print("%s off=%+.0f %-10s ang=%+.0f spd=%.0f  fired=%s land=%s end=%s miny=%.1f %s" % ["BAD " if bad else "ok  ", t.off, t.inp, t.ang, t.spd, str(fired) + " dev=%.1f" % max_dev, landed_at.snapped(Vector3.ONE * 0.5), end.snapped(Vector3.ONE * 0.5), min_y, ("RESPAWNED " if respawned else "") + "settled=%s" % settled.snapped(Vector3.ONE * 0.5)])
+		print("%s off=%+.0f %-10s ang=%+.0f spd=%.0f  fired=%s land=%s end=%s miny=%.1f %s" % ["BAD " if bad else "ok  ", t.off, t.inp, t.ang, t.spd, str(fired) + " dev=%.1f" % max_dev, landed_at.snapped(Vector3.ONE * 0.5), end.snapped(Vector3.ONE * 0.5), min_y, ("RESPAWNED " if respawned else "") + "settled=%s snaps=%d" % [settled.snapped(Vector3.ONE * 0.5), snaps]])
 		_next()
 	return false

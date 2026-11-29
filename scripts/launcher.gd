@@ -33,6 +33,7 @@ var _flights := {}      # (guard) car -> {from, v, t, landed (s since touching d
 const GUARD_SLACK := 4.0          # m/s of sudden change in one frame: a knock
 const GUARD_AFTER := 2.5          # seconds the landing is watched
 const GUARD_WIDE := 8.0           # m beside the landing (sideways to the flight), touching down: missed it
+const LAND_AREA := 25.0           # (lock_line) m driven from the touchdown: the landing is made
 
 
 func _ready() -> void:
@@ -115,7 +116,23 @@ func _physics_process(delta: float) -> void:
 		# (Sideways to the flight: a car runs on past the arc's end.)
 		var d := Vector2(car.global_position.x - target.x, car.global_position.z - target.z)
 		var off := absf(d.cross(Vector2(fl.v.x, fl.v.z).normalized()))
-		if car.global_position.y < target.y - 2.5 or lock_line and car.is_on_floor() and off > GUARD_WIDE:
+		var missed := car.global_position.y < target.y - 2.5 or lock_line and car.is_on_floor() and off > GUARD_WIDE
+		if lock_line:
+			# (Nov 28, Rauel: Flurry Ridge "I seem to appear ahead and with a
+			# weird camera angle") A clean landing is never moved. The car can
+			# touch down short of the arc's end, a little lower than it, and
+			# then drive on and turn: only touching down beside the landing,
+			# or dropping off it soon after, is a miss.
+			if not fl.has("land_p"):
+				fl.land_p = car.global_position
+			var lp: Vector3 = fl.land_p
+			var run := Vector2(car.global_position.x - lp.x, car.global_position.z - lp.z).length()
+			if run > LAND_AREA:
+				_flights.erase(c)
+				continue
+			missed = car.global_position.y < lp.y - 4.0 or car.global_position.y < target.y - 8.0 \
+				or (car.is_on_floor() and off > GUARD_WIDE and float(fl.landed) <= delta * 1.5)
+		if missed:
 			var flat := Vector3(fl.v.x, 0.0, fl.v.z).normalized()
 			car.global_transform = Transform3D(Basis.looking_at(flat, Vector3.UP), target + Vector3.UP * 0.6)
 			car.velocity = flat * land_speed
