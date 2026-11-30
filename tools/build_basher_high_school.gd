@@ -1512,7 +1512,7 @@ func _stadium(g: Node) -> void:
 	_light("StandsLight", Vector3(-10, h + 9, 205), Color(1.0, 0.85, 0.6), 1.6, 50.0, g)
 	# The stadium lights buzz as they warm up; wind over the open field.
 	_sfx_loop("LightBuzz", "res://assets/sfx/buzz_loop.wav", Vector3(-10, 20, 160), -24.0, 30.0, g)
-	_sfx_loop("FieldWind", "res://assets/sfx/wind_loop.wav", Vector3(-10, 6, 150), -22.0, 60.0, g)
+	_sfx_loop("FieldWind", "res://assets/sfx/wind_loop.ogg", Vector3(-10, 6, 150), -22.0, 60.0, g)
 
 
 # ---------------------------------------------------------------- plaza and lawns

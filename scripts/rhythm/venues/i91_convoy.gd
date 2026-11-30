@@ -44,7 +44,7 @@ func _init() -> void:
 	strips = false
 	truss = false
 	haze = 0.0
-	ambience = "res://assets/sfx/highway_loop.wav"
+	ambience = "res://assets/sfx/highway_loop.ogg"
 	ambience_db = -16.0
 	spot_height = 1.9
 	spot_z = -0.6

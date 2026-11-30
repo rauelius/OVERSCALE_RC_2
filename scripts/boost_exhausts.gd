@@ -49,11 +49,35 @@ static func has_spots(id: String) -> bool:
 	return BoostExhaustData.SPOTS.has(id)
 
 
+## (Nov 29, Rauel Q9-Q14) The top pipes' mouths, read off close still views
+## of the cars (tools/boost/pipe_ortho.gd), in the order of their "up" spots:
+## [centre x, y, z, the pipe's direction x, y, z (its lean), opening radius].
+## The flame starts exactly there, as wide as the opening, along the lean.
+const PIPE_MOUTHS := {
+	"eliza_car": [
+		[-0.19, 1.415, 0.71, 0.0, 0.946, 0.326, 0.077],
+		[0.19, 1.415, 0.71, 0.0, 0.946, 0.326, 0.077],
+		[-0.37, 1.24, 0.75, 0.0, 0.83, 0.56, 0.06],
+		[0.37, 1.24, 0.75, 0.0, 0.83, 0.56, 0.06]],
+	"snakes_car": [
+		[-0.132, 1.564, 0.359, 0.0, 1.0, 0.0, 0.055],
+		[-0.044, 1.582, 0.411, 0.0, 1.0, 0.0, 0.055],
+		[0.044, 1.574, 0.463, 0.0, 1.0, 0.0, 0.055],
+		[0.13, 1.556, 0.516, 0.0, 1.0, 0.0, 0.055]],
+}
+## The one-piece flame: rings along it, sides round it, how far the tip
+## bends back at full speed (on top of the pipe's own lean).
+const TUBE_RINGS := 10
+const TUBE_SIDES := 10
+const TUBE_BEND := 50.0
+
+
 func build(fx: CarEffects, car: RCCar, id: String) -> void:
 	_fx = fx
 	_car = car
 	name = "BoostExhausts"
 	var k := car.model_length / REF_LENGTH
+	var up_i := 0
 	for s in BoostExhaustData.SPOTS[id]:
 		var pos := Vector3(float(s[0]), float(s[1]), float(s[2])) * k
 		var size: String = s[3]
@@ -62,6 +86,10 @@ func build(fx: CarEffects, car: RCCar, id: String) -> void:
 			_build_tesla(pos, k)
 		elif RIBBON_KINDS.has(size):
 			_build_ribbon(pos, (float(s[5]) if s.size() > 5 else 0.4) * k, int(RIBBON_KINDS[size]), k)
+		elif dir == "up" and PIPE_MOUTHS.has(id) and up_i < (PIPE_MOUTHS[id] as Array).size():
+			var m: Array = PIPE_MOUTHS[id][up_i]
+			up_i += 1
+			_build_tube(Vector3(m[0], m[1], m[2]) * k, Vector3(m[3], m[4], m[5]).normalized(), float(m[6]) * k, float(SIZE.get(size, 1.0)) * k)
 		else:
 			_build_jet(pos, float(SIZE.get(size, 1.0)) * k, dir == "up")
 
@@ -94,6 +122,93 @@ func _build_jet(pos: Vector3, scale_k: float, up: bool) -> void:
 	_jets.append(j)
 
 
+## (Nov 29, Rauel Q9-Q14) A top pipe's flame in one piece: it leaves the
+## pipe's mouth along the pipe (its base exactly the opening, never wider),
+## then curves back the faster the car goes; only the far end moves. An
+## orange outer flame and a hot yellow-white core, rebuilt each frame.
+## Its length is the old two-part flame's (0.72 x the size).
+func _build_tube(mouth: Vector3, axis: Vector3, radius: float, scale_k: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "PipeFlame"
+	mi.mesh = ImmediateMesh.new()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	add_child(mi)
+	var outer := _tube_mat(Color(1.0, 0.45, 0.08))
+	var inner := _tube_mat(Color(1.0, 0.9, 0.6))
+	var tip := Node3D.new()
+	add_child(tip)
+	var j := {"tube": true, "mi": mi, "mouth": mouth, "axis": axis, "r": radius,
+		"len": 0.72 * scale_k, "outer": outer, "inner": inner, "tip": tip,
+		"seed": randf() * TAU, "up": true, "k": scale_k}
+	j["flame"] = _flutter(tip, Vector3.ZERO, scale_k)
+	_jets.append(j)
+
+
+func _tube_mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = Color(c.r, c.g, c.b, 0.85)
+	m.set_meta("color", c)
+	return m
+
+
+## Where along the flame (u 0..1, of `length`) its middle is: out along the
+## pipe first, then turning back toward the tail by `bend` radians.
+func _tube_point(mouth: Vector3, axis: Vector3, length: float, bend: float, u: float, wob: Vector3) -> Vector3:
+	var tip_dir := axis.rotated(Vector3.RIGHT, bend)
+	var p1 := mouth + axis * length * 0.5
+	var p2 := p1 + tip_dir * length * 0.5 + wob * u * u
+	var a := mouth.lerp(p1, u)
+	var b := p1.lerp(p2, u)
+	return a.lerp(b, u)
+
+
+func _tick_tube(j: Dictionary, grow: float, fast: float) -> void:
+	var mi: MeshInstance3D = j["mi"]
+	var im: ImmediateMesh = mi.mesh
+	var mouth: Vector3 = j["mouth"]
+	var axis: Vector3 = j["axis"]
+	var r: float = j["r"]
+	var length: float = float(j["len"]) * grow
+	var bend := deg_to_rad(lerpf(0.0, TUBE_BEND, fast))
+	var sd: float = j["seed"]
+	var wob := Vector3(0.05 * sin(_t * 31.0 + sd), 0.0, 0.03 * sin(_t * 23.0 + sd * 1.7)) * length
+	im.clear_surfaces()
+	for layer in 2:
+		var lr := r * (1.0 if layer == 0 else 0.55)
+		var ll := length * (1.0 if layer == 0 else 0.6)
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, j["outer"] if layer == 0 else j["inner"])
+		var prev: Array[Vector3] = []
+		for ri in TUBE_RINGS + 1:
+			var u := float(ri) / TUBE_RINGS
+			var c := _tube_point(mouth, axis, ll, bend, u, wob)
+			var ahead := _tube_point(mouth, axis, ll, bend, minf(u + 0.02, 1.0), wob)
+			var t := (ahead - c).normalized() if u < 1.0 else (c - _tube_point(mouth, axis, ll, bend, 0.98, wob)).normalized()
+			var side := t.cross(Vector3.FORWARD)
+			if side.length() < 0.1:
+				side = t.cross(Vector3.RIGHT)
+			side = side.normalized()
+			var other := t.cross(side).normalized()
+			# Never wider than the opening: narrows from the base to a point.
+			var rad := lr * pow(1.0 - u, 0.7)
+			var ring: Array[Vector3] = []
+			for si in TUBE_SIDES:
+				var ang := TAU * float(si) / TUBE_SIDES
+				ring.append(c + (side * cos(ang) + other * sin(ang)) * rad)
+			if not prev.is_empty():
+				for si in TUBE_SIDES:
+					var s2 := (si + 1) % TUBE_SIDES
+					for v in [prev[si], prev[s2], ring[s2], prev[si], ring[s2], ring[si]]:
+						im.surface_add_vertex(v)
+			prev = ring
+		im.surface_end()
+	(j["tip"] as Node3D).position = _tube_point(mouth, axis, length, bend, 0.92, wob)
+
+
 func _cone(radius: float, length: float, color: Color, parent: Node3D, j: Dictionary) -> MeshInstance3D:
 	var m := _fx._cone(radius, length, color, parent)
 	(j["cones"] as Array).append(m)
@@ -119,9 +234,14 @@ func _tick_jets(delta: float) -> void:
 	# How far the top pipes' flames bend back: more the faster the car goes.
 	var fast := clampf(absf(_car.speed) / maxf(_car.max_speed, 1.0), 0.0, 1.0)
 	for j in _jets:
+		(j["flame"] as CPUParticles3D).emitting = _on > 0.5
+		if j.has("tube"):
+			(j["mi"] as MeshInstance3D).visible = vis
+			if vis:
+				_tick_tube(j, _on * flicker * (1.15 if _surge else 1.0), fast)
+			continue
 		var pivot: Node3D = j["pivot"]
 		pivot.visible = vis
-		(j["flame"] as CPUParticles3D).emitting = _on > 0.5
 		if not vis:
 			continue
 		var grow: float = _on * flicker * (1.15 if _surge else 1.0)
@@ -143,6 +263,14 @@ func _tick_jets(delta: float) -> void:
 func _set_surge(surge: bool) -> void:
 	_surge = surge
 	for j in _jets:
+		if j.has("tube"):
+			for key in ["outer", "inner"]:
+				var tm: StandardMaterial3D = j[key]
+				var base: Color = tm.get_meta("color")
+				var c: Color = (Color(0.3, 0.6, 1.0) if key == "outer" else Color(0.85, 0.95, 1.0)) if surge else base
+				tm.albedo_color = Color(c.r, c.g, c.b, 0.85)
+			(j["flame"] as CPUParticles3D).color_ramp = _fx._flame_ramps[1 if surge else 0]
+			continue
 		var cones: Array = j["cones"]
 		var mats: Array = j["mats"]
 		for i in cones.size():

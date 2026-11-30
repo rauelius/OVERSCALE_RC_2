@@ -105,7 +105,7 @@ func landed() -> void:
 		get_tree().create_timer(0.4 + 0.3 * i).timeout.connect(_shell.bind(d))
 	_wave(_ground_below(car.global_position))
 	_sound("res://assets/sfx/fireworks.wav", -4.0)
-	_sound("res://assets/sfx/crowd_cheer_big.wav", -6.0)
+	_sound("res://assets/sfx/crowd_cheer_big.ogg", -6.0)
 
 
 ## A bail after 25,000: Grey flies off, the ring fizzles.

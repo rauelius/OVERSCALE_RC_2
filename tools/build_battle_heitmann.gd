@@ -1207,7 +1207,7 @@ func _cellar(g0: Node) -> void:
 	for p: Vector3 in [Vector3(-40, -1.4, -6), Vector3(-24, -1.4, 0), Vector3(-44, -1.4, 4)]:
 		_beam(p, p + Vector3.DOWN * 0.6, 0.02, black, 4)
 		_ball(0.25, _glow(Color(1.0, 0.72, 0.4), 4.0), _at(p + Vector3.DOWN * 0.8), 6)
-	_sfx_loop("Drips", "res://assets/sfx/drips_loop.wav", Vector3(-32, -4, -6), -10.0, 6.0, g)
+	_sfx_loop("Drips", "res://assets/sfx/drips_loop.ogg", Vector3(-32, -4, -6), -10.0, 6.0, g)
 	_sfx_loop("BoilerHum", "res://assets/sfx/hum_loop.wav", Vector3(-21, -5, -18), -16.0, 4.0, g)
 
 

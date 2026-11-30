@@ -282,7 +282,7 @@ func _ready() -> void:
 			gnote.text = note_of.call())
 
 	_heading(col, "Controls", 32)
-	# (Nov 29, Rauel) Controller rumble (mega-boost's boom, for now). On to start.
+	# (Nov 29, Rauel) Controller rumble (game-wide since Nov 29 Q32: scripts/rumble.gd). On to start.
 	var rrow := HBoxContainer.new()
 	rrow.add_theme_constant_override("separation", 24)
 	col.add_child(rrow)
@@ -292,8 +292,16 @@ func _ready() -> void:
 	rb.focus_mode = Control.FOCUS_ALL
 	rb.toggled.connect(func(on: bool):
 		_S.rumble = on
-		_S.save_settings())
+		_S.save_settings()
+		if on:
+			Rumble.test())   # (Nov 29, Rauel Q30: a short strong shake to confirm)
 	rrow.add_child(rb)
+	# (Nov 29, Rauel Q33) The controllers as the game reads them.
+	var pads := _text(col, Rumble.pad_names(), 18, 0)
+	pads.modulate = Color(1, 1, 1, 0.55)
+	Input.joy_connection_changed.connect(func(_d: int, _c: bool):
+		if is_instance_valid(pads):
+			pads.text = Rumble.pad_names())
 	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	var cgrid := GridContainer.new()

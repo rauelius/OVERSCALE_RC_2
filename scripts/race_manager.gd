@@ -232,7 +232,7 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
 		_fireworks.stream = load("res://assets/sfx/fireworks.wav")
 	for n in ["countdown", "go", "checkpoint", "lap", "finish", "finish_win"]:
-		var path := "res://assets/sfx/%s.wav" % n
+		var path := SfxPath.sfx(n)
 		if ResourceLoader.exists(path):
 			_sounds[n] = load(path)
 	# The announcer (Kenney voiceover pack): its own player so it doesn't cut
@@ -1771,9 +1771,9 @@ func _human_finished(h: Dictionary) -> void:
 	_play("finish_win" if not _is_race or int(h.place) <= 3 else "finish")
 	# (Oct 23: Rauel's own fireworks recording too, one or the other; his is
 	# louder, so it's played lower.)
-	var rauel := randf() < 0.5 and ResourceLoader.exists("res://assets/sfx/fireworks_rauel.wav")
+	var rauel := randf() < 0.5 and ResourceLoader.exists("res://assets/sfx/fireworks_rauel.ogg")
 	if rauel:
-		_fireworks.stream = load("res://assets/sfx/fireworks_rauel.wav")
+		_fireworks.stream = load("res://assets/sfx/fireworks_rauel.ogg")
 	elif ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
 		_fireworks.stream = load("res://assets/sfx/fireworks.wav")
 	_fireworks.volume_db = -15.0 if rauel else -6.0

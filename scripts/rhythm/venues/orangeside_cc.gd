@@ -20,7 +20,7 @@ var _fade := 1.0
 
 func _init() -> void:
 	walkers = 4
-	ambience = "res://assets/sfx/park_loop.wav"
+	ambience = "res://assets/sfx/park_loop.ogg"
 	ambience_db = -26.0
 	haze = 0.004
 	truss = false

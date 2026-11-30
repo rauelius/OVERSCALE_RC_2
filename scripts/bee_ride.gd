@@ -15,6 +15,8 @@ extends Node3D
 const TIME := 6.0
 const SIDE := 4.0          # how far the stick moves you off the route line
 const HIT := 3.2
+## (Nov 29, Rauel Q7) It ends this far before a portal.
+const PORTAL_STOP := 3.0
 
 var car: RCCar
 var _t := 0.0
@@ -172,7 +174,10 @@ func _physics_process(delta: float) -> void:
 			car.scored_hit.emit()
 			Weapons.play_at(get_parent(), o.global_position, "wall_hit", 0.0)
 			_gold_pop(o.global_position + Vector3.UP * 0.8, 0.8)
-	if _t >= TIME:
+	# (Nov 29, Rauel Q5-Q8) A portal just ahead: the bee ends about 3 m before
+	# it and the car drives through as itself (the rest of the time is lost).
+	var fwd := velocity_now() if not car.net_puppet else -car.global_basis.z
+	if _t >= TIME or Portal.ahead(get_tree(), car.global_position, fwd, PORTAL_STOP + _speed * delta):
 		_end()
 
 

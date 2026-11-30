@@ -127,7 +127,7 @@ func _airport() -> void:
 			check(park._cars.has("noah") and park._cars.has("snakes") and not park._cars.has("thenny"), "airport: Noah's and Snakes' cars parked by them")
 			var c: Node3D = park._cars.get("noah")
 			check(c != null and c.global_position.distance_to(park.actors.noah.global_position) < 4.5, "airport: Noah's car ~3 m from him")
-			check(_prop("snakes") != null and _prop("snakes").visible, "airport: Snakes holds his mop")
+			check(_prop("snakes") == null, "airport: Snakes has no mop (Nov 29, Rauel Q15)")
 			# (Rob-E's fix) every car model inside its holder is turned round.
 			var tc: Node3D = null
 			for p in park._props:

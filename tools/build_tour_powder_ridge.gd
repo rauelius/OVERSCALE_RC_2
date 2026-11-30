@@ -845,7 +845,7 @@ func _tunnel(g0: Node) -> void:
 	_own(flow, g)
 	flow.emitting = true
 	_hazard("TunnelFlood", "lethal", Vector3((xg0 + xg1) * 0.5, gb + 0.7, TUN_Z), Vector3((xg1 - xg0) * 0.5, 0.7, (zw1 - zw0) * 0.5), g)
-	_sfx_loop("TunnelWaterLoop", "res://assets/sfx/river_loop.wav", Vector3((xg0 + xg1) * 0.5, fy, TUN_Z), -12.0, 8.0, g)
+	_sfx_loop("TunnelWaterLoop", "res://assets/sfx/river_loop.ogg", Vector3((xg0 + xg1) * 0.5, fy, TUN_Z), -12.0, 8.0, g)
 	var plug := StaticBody3D.new()
 	plug.name = "TunnelIce"
 	plug.set_meta("surface", "ice")

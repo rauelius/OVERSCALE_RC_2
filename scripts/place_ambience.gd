@@ -70,7 +70,7 @@ static func add_loops(n: Node) -> void:
 	var loops: Array = (PLACES.get(key_for(n), {}) as Dictionary).get("loops", [])
 	for i in loops.size():
 		var e: Array = loops[i]
-		var stream: AudioStream = load("res://assets/sfx/%s.wav" % e[0])
+		var stream: AudioStream = load(SfxPath.sfx(e[0]))
 		if stream == null:
 			continue
 		var p: Node

@@ -209,7 +209,7 @@ class Grab extends Node3D:
 		_play("mud_squelch", 2.0)
 
 	func _play(nm: String, db := 0.0) -> void:
-		var path := "res://assets/sfx/%s.wav" % nm
+		var path := SfxPath.sfx(nm)
 		if not ResourceLoader.exists(path):
 			return
 		var p := AudioStreamPlayer3D.new()

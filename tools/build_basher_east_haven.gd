@@ -677,7 +677,7 @@ func _main_street(g0: Node) -> void:
 	for p: Vector3 in [Vector3(-10, 0, -22.8), Vector3(44, 0, -22.8), Vector3(86, 0, -22.8)]:
 		_solid_cyl("TrashCan", 0.8, 2.2, p + Vector3(0, 1.1, 0), m_navy, g)
 		_put("Dark", _bxf(p + Vector3(0, 2.25, 0), Vector3(1.5, 0.1, 1.5)))
-	_sfx_loop("StreetAmb", "res://assets/sfx/highway_loop.wav", Vector3(-20, 4, -60), -22.0, 50.0, g)
+	_sfx_loop("StreetAmb", "res://assets/sfx/highway_loop.ogg", Vector3(-20, 4, -60), -22.0, 50.0, g)
 
 
 ## A vintage trolley parked on the track, its middle at x `cx`: red body
@@ -832,7 +832,7 @@ func _green(g0: Node) -> void:
 	for p: Vector3 in [FC + Vector3(16.3, 0, 16.3), FC + Vector3(0, 0, -23), FC + Vector3(-21.6, 0, 7.9), FC + Vector3(-21.6, 0, -7.9), Vector3(-96, 0, -30), Vector3(-8, 0, -27), Vector3(-88, 0, -76)]:
 		_lamp(p, g, 6.5)
 	_recovery("RecoverGreen", FC + Vector3(0, 0.05, 18), PI, g)
-	_sfx_loop("GreenWind", "res://assets/sfx/wind_loop.wav", Vector3(-58, 6, -80), -26.0, 40.0, g)
+	_sfx_loop("GreenWind", "res://assets/sfx/wind_loop.ogg", Vector3(-58, 6, -80), -26.0, 40.0, g)
 
 
 ## The dry fountain: a blue-tiled bowl, a rolled granite rim (its top a
@@ -1218,8 +1218,8 @@ func _riverfront(g0: Node) -> void:
 	_put("Steel", _bxf(Vector3(127.6, 2.8, -14), Vector3(0.6, 0.6, 1.4)))
 	_light("BoardwalkLightN", Vector3(118, 5.0, -64), Color(1.0, 0.82, 0.55), 1.2, 22.0, g)
 	_light("BoardwalkLightS", Vector3(118, 5.0, 48), Color(1.0, 0.82, 0.55), 1.2, 22.0, g)
-	_sfx_loop("Waves", "res://assets/sfx/waves_loop.wav", Vector3(140, 0, -10), -14.0, 40.0, g)
-	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.wav", Vector3(160, 10, 60), -20.0, 40.0, g)
+	_sfx_loop("Waves", "res://assets/sfx/waves_loop.ogg", Vector3(140, 0, -10), -14.0, 40.0, g)
+	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.ogg", Vector3(160, 10, 60), -20.0, 40.0, g)
 
 
 ## A moored motor boat: hull (deck just under the dock), cabin (its roof a
@@ -1883,7 +1883,7 @@ func _alleys(g0: Node) -> void:
 	var _m := mural
 	for p: Vector3 in [Vector3(70, 0, 76), Vector3(55, 0, 61), Vector3(90, 0, 55)]:
 		_put("WinDark", _bxf(p + Vector3(0, 0.012, 0), Vector3(rng.randf_range(3, 5), 0.01, rng.randf_range(2, 3.5))))
-	_sfx_loop("AlleyDrips", "res://assets/sfx/drips_loop.wav", Vector3(70, 2, 76), -20.0, 12.0, g)
+	_sfx_loop("AlleyDrips", "res://assets/sfx/drips_loop.ogg", Vector3(70, 2, 76), -20.0, 12.0, g)
 
 
 # ================================================================ boundary

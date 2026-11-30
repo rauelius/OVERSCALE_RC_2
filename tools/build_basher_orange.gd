@@ -1239,7 +1239,7 @@ func _church(g0: Node) -> void:
 	for p: Vector2 in [Vector2(-186, -18), Vector2(-120, 20), Vector2(-121, -46), Vector2(-150, 24)]:
 		_tree(_on(p.x, p.y), rng.randf_range(12.0, 15.0), g)
 	_recovery("RecoverChurch", _on(-124, -24, 0.08), -PI * 0.5, g)
-	_sfx_loop("HillWind", "res://assets/sfx/wind_loop.wav", Vector3(-160, PLAT_Y + 8.0, AXIS_Z), -26.0, 40.0, g)
+	_sfx_loop("HillWind", "res://assets/sfx/wind_loop.ogg", Vector3(-160, PLAT_Y + 8.0, AXIS_Z), -26.0, 40.0, g)
 
 
 ## A low fieldstone wall from a to b (2D) on the ground, its top a rail
@@ -1921,8 +1921,8 @@ func _route1(g0: Node) -> void:
 	for p: Vector3 in [Vector3(36.0, 0, -22.0), Vector3(36.0, 0, 4.0)]:
 		_solid_cyl("TrashCan", 0.8, 2.2, p + Vector3(0, 1.1, 0), m_navy, g)
 		_put("Dark", _bxf(p + Vector3(0, 2.25, 0), Vector3(1.5, 0.1, 1.5)))
-	_sfx_loop("Traffic", "res://assets/sfx/highway_loop.wav", Vector3(54, 3, BZ1 + 30.0), -18.0, 40.0, g)
-	_sfx_loop("TrafficN", "res://assets/sfx/highway_loop.wav", Vector3(54, 3, BZ0 - 30.0), -18.0, 40.0, g)
+	_sfx_loop("Traffic", "res://assets/sfx/highway_loop.ogg", Vector3(54, 3, BZ1 + 30.0), -18.0, 40.0, g)
+	_sfx_loop("TrafficN", "res://assets/sfx/highway_loop.ogg", Vector3(54, 3, BZ0 - 30.0), -18.0, 40.0, g)
 
 
 # ================================================================ the station
@@ -2356,7 +2356,7 @@ func _diner(g0: Node) -> void:
 	_bx("Kitchen", 101.6, x1 - 0.4, 0.0, 3.2, z0 + 0.4, z1 - 0.4, m_steel, g, "metal")
 	_put("Lamp", _bxf(Vector3(95.5, wh - 0.05, (z0 + z1) * 0.5), Vector3(1.2, 0.06, z1 - z0 - 6.0)))
 	_light("DinerInside", Vector3(95.5, wh - 1.2, (z0 + z1) * 0.5), Color(1.0, 0.82, 0.55), 1.6, 22.0, g)
-	_sfx_loop("Jukebox", "res://assets/sfx/stage_tune_loop.wav", Vector3(95.5, 2.5, (z0 + z1) * 0.5), -16.0, 12.0, g)
+	_sfx_loop("Jukebox", "res://assets/sfx/stage_tune_loop.ogg", Vector3(95.5, 2.5, (z0 + z1) * 0.5), -16.0, 12.0, g)
 	# The roof rail (K on it) down the middle.
 	var rr := [Vector3(96.0, DINER_Y + 0.75, z0 + 3.0), Vector3(96.0, DINER_Y + 0.75, z1 - 3.0)]
 	_stunt_rail("DinerRoofRail", "diner_roof", "DINER ROOF RAIL", rr, g, DINER_Y, false, m_chrome, 0.12)
@@ -2555,7 +2555,7 @@ func _alleys(g0: Node) -> void:
 		_put("YellowLine", _bxf(Vector3(182.0, 0.015, 116.0 + k * 1.0), Vector3(7.0, 0.02, 0.4)))
 	for e: Array in [[Vector3(140.0, 0, 117.2), Color(0.95, 0.8, 0.35)], [Vector3(206.0, 0, 117.2), Color(0.4, 0.75, 0.5)]]:
 		_parked_car("LaneCar", e[0], -PI * 0.5, e[1], g, "")
-	_sfx_loop("AlleyDrips", "res://assets/sfx/drips_loop.wav", Vector3(113, 2, 70), -22.0, 12.0, g)
+	_sfx_loop("AlleyDrips", "res://assets/sfx/drips_loop.ogg", Vector3(113, 2, 70), -22.0, 12.0, g)
 
 
 # ================================================================ west row
@@ -2793,7 +2793,7 @@ func _collectibles(g0: Node) -> void:
 
 func _sounds(g0: Node) -> void:
 	var g := _group("Sounds", g0)
-	_sfx_loop("GreenWind", "res://assets/sfx/wind_loop.wav", Vector3(-9, 8, -10), -28.0, 40.0, g)
+	_sfx_loop("GreenWind", "res://assets/sfx/wind_loop.ogg", Vector3(-9, 8, -10), -28.0, 40.0, g)
 	_sfx_loop("TownHum", "res://assets/sfx/road_loop.wav", Vector3(54, 4, 0), -26.0, 50.0, g)
 
 

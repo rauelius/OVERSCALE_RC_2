@@ -49,8 +49,9 @@ const PARKS := {
 			"before": {"noah": ["Excited (Super Excited)", "Pointing (Pointing With Arm Bent)", "Being Cocky (Cocky Lean Back)"]},
 			"after": {"noah": ["Cheering (Male Cheering With Two Fists Pump)", "Taunt (Flexing Muscles)"]},
 			"miss": ["Disappointed (Disappointed \"Awe-Shucks\")", "Standing Thumbs Up (Giving Thumbs Up While Standing)"], "done": {"noah": ["Waving (Waving With Both Hands)"]}},
-		"cameo": {"cast": [["snakes", Vector3(-60, 0, -20)]], "face": Vector3(-60, 0, -8), "props": {"snakes": "mop"},
-			"clips": {"snakes": ["Digging (Digging Hole With Shovel)", "Shrugging (Shoulder Shrug)", "Pointing Forward (Looking Down Then Pointing Forward)", "Telling A Secret", "Digging (Digging Hole With Shovel)"]}},
+		# (Nov 29, Rauel Q15) No mop and no shovel clip: Snakes just talks.
+		"cameo": {"cast": [["snakes", Vector3(-60, 0, -20)]], "face": Vector3(-60, 0, -8),
+			"clips": {"snakes": ["Talking (General Conversation)", "Shrugging (Shoulder Shrug)", "Pointing Forward (Looking Down Then Pointing Forward)", "Telling A Secret", "Talking (General Conversation)"]}},
 		"end": {"cast": [["thenny", Vector3(-14, 0, 40)]],
 			"clips": {"thenny": ["Cheering (Male Cheering With Two Fists Pump)", "Talking (General Conversation)", "Hip Hop Dancing (Female Hip Hop 'Raise The Roof' Dancing)"]}},
 	},
@@ -199,10 +200,11 @@ const PARKS := {
 				"after": {"anthony": ["Cheering (Male Cheering With Two Fists Pump)"], "jozi": ["Bored (Standing Around Bored Idle)"], "grey": ["Thoughtful Head Nod (Thoughtfully Nodding Head Yes)"]},
 				"lost": {"grey": ["Texting (Standing Texting On Phone)"]}},
 		],
-		"opt": {"opens_after": "m2", "goal": {"gap": "Corner Bowl Launch Wall"}, "cast": [["snakes", Vector3(-60, 0, -80)]], "cars": true, "props": {"snakes": "mop"},
+		# (Nov 29, Rauel Q15/Q16) No mop; Laughing in place of the shovel clip.
+		"opt": {"opens_after": "m2", "goal": {"gap": "Corner Bowl Launch Wall"}, "cast": [["snakes", Vector3(-60, 0, -80)]], "cars": true,
 			"before": {"snakes": ["Bored (Standing Around Bored Idle)", "Pointing (Pointing With Arm Bent)", "Telling A Secret"]},
 			"after": {"snakes": ["Laughing (Laughing Standing)", "Being Cocky (Cocky Lean Back)"]},
-			"miss": ["Shrugging (Shoulder Shrug)", "Pointing Forward (Looking Down Then Pointing Forward)"], "done": {"snakes": ["Digging (Digging Hole With Shovel)"]}},
+			"miss": ["Shrugging (Shoulder Shrug)", "Pointing Forward (Looking Down Then Pointing Forward)"], "done": {"snakes": ["Laughing (Laughing Standing)"]}},
 		"cameo": {"cast": [["samantha", Vector3(23, 1.2, 41)]], "face": Vector3(48, 0, -6),
 			"clips": {"samantha": ["Taunt Gesture (Sporty Granny Taunting Gesture)", "Female Standing Pose (Hands On Hips Looking Over Shoulder)", "Strong Gesture (Sporty Granny Strong Gesture)", "Laughing (Laughing Standing)", "Pointing (Pointing With Arm Bent)"]}},
 		"end": {"cast": [["lucius", Vector3(-96, 7, -40)], ["jozi", Vector3(-92, 7, -40)], ["anthony", Vector3(-88, 7, -40)]],
@@ -971,6 +973,7 @@ func _talk(moment, clips: Dictionary, cast: Array, then: Callable) -> void:
 	for id in clips:
 		_clips[id] = (clips[id] as Array).duplicate()
 	_talk_focus = cast
+	_face_each_other()
 	# Everyone in the moment starts their first clip at once.
 	for id in _clips:
 		_next_clip(str(id))
@@ -978,6 +981,29 @@ func _talk(moment, clips: Dictionary, cast: Array, then: Callable) -> void:
 	_gap_t = 0.0
 	_cut_camera()
 	_marker_tick()
+
+
+## (Nov 29, Rauel Q19/Q21) Two or more people in a talk turn to each other
+## (each to the middle of the others) as the camera cuts in; outside talks
+## they still turn to your car.
+func _face_each_other() -> void:
+	var people: Array[Node3D] = []
+	for id in _talk_focus:
+		var a = actors.get(str(id))
+		if a is StoryActor:
+			people.append(a as Node3D)
+	if people.size() < 2:
+		return
+	for a in people:
+		var mid := Vector3.ZERO
+		for b in people:
+			if b != a:
+				mid += b.global_position
+		mid /= float(people.size() - 1)
+		var to := mid - a.global_position
+		to.y = 0.0
+		if to.length() > 0.1:
+			a.rotation.y = atan2(to.x, to.z)
 
 
 func _next_clip(id: String) -> void:
@@ -1134,7 +1160,12 @@ func _cut_camera(speaker := "") -> void:
 		line.y = 0.0
 		if line.length() > 0.3:
 			var n := line.normalized().cross(Vector3.UP)
-			dir = n if n.dot(dir) >= 0.0 else -n
+			# (Nov 29) Turned to each other, they face along the line: then
+			# the camera takes the car's side of it.
+			var ref := dir
+			if facing.length() < 0.1 or absf(facing.normalized().dot(n)) < 0.5:
+				ref = to_car
+			dir = n if n.dot(ref) >= 0.0 else -n
 		centre = f.lerp(sp.global_position, 0.3) if sp else f
 		look = centre + Vector3(0, eye, 0)
 		dist = TALK_NEAR + spread * 1.5
@@ -1210,9 +1241,10 @@ func _marker_tick() -> void:
 	_beam2.visible = bn > 0 and not talking
 	if _beam2.visible:
 		_beam2.global_position = bt / bn + Vector3(0, 20.0, 0)
-	if target != Vector3.INF and text.begins_with("NEXT"):
-		text += "  ·  %d m" % int(cp.distance_to(target))
-	_next_panel.visible = text != "" and not talking
+	# (Nov 29, Rauel Q17/Q18/Q38) No box in the middle of the play field: the
+	# next giver, the running goal and its numbers are on the pause screen,
+	# and the beam and edge arrow lead the way.
+	_next_panel.visible = false
 	_next.text = text
 	# The arrow, only when the target's off screen.
 	_arrow_root.visible = false

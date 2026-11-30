@@ -144,7 +144,7 @@ static func use(car: RCCar, aim := -1) -> void:
 			car.set_item("")
 		return
 	if item == "wrench":
-		# (Nov 18) Wrenching It: 2 s from the first throw, one per tap (the
+		# (Nov 18) Wrenching It: 7.5 s from the first throw, one per tap (the
 		# item goes when the time's up: RCCar._update_weapons).
 		if car.throw_wrench():
 			car.item_used.emit("wrench")
@@ -263,6 +263,8 @@ static func _comb_burst(car: RCCar) -> void:
 static func can_use(car: RCCar) -> bool:
 	if car.shrink_left > 0.0:
 		return false   # (Spotlight Shy: no items while small)
+	if car.use_lock > 0.0:
+		return false   # (Nov 29: just after a wrench or gold ran out)
 	if car.item == "spring":
 		return car.is_on_floor()   # (Springy: only from the ground)
 	if car.item == "drone":
@@ -304,7 +306,7 @@ static func cars(tree: SceneTree) -> Array[Node]:
 
 ## A one-shot sound at a spot in the world.
 static func play_at(parent: Node, pos: Vector3, sound: String, db := 0.0) -> void:
-	var path := "res://assets/sfx/%s.wav" % sound
+	var path := SfxPath.sfx(sound)
 	if not ResourceLoader.exists(path):
 		return
 	var p := AudioStreamPlayer3D.new()

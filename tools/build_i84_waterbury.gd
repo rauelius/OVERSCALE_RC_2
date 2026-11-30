@@ -262,8 +262,8 @@ func _interstate() -> void:
 	var sf2 := _frame(_nd("start"))
 	_label("I-84 · WATERBURY", (sf2[0] as Vector3) + Vector3(0, 8, 0), -(sf2[1] as Vector3), 110, Color(1, 0.85, 0.3), g)
 	_own(_mi("StartGantry", _box(Vector3(36, 1.6, 0.4)), _mat(Color(0.12, 0.12, 0.15)), Transform3D(Basis.looking_at(sf2[1], Vector3.UP), (sf2[0] as Vector3) + Vector3(0, 8, 0) + (sf2[1] as Vector3) * 0.3)), g)
-	_sfx_loop("Roar", "res://assets/sfx/highway_loop.wav", Vector3(-40, HW + 2, 150), -2.0, 40.0, g)
-	_sfx_loop("Roar2", "res://assets/sfx/highway_loop.wav", Vector3(100, HW + 2, 150), -2.0, 40.0, g)
+	_sfx_loop("Roar", "res://assets/sfx/highway_loop.ogg", Vector3(-40, HW + 2, 150), -2.0, 40.0, g)
+	_sfx_loop("Roar2", "res://assets/sfx/highway_loop.ogg", Vector3(100, HW + 2, 150), -2.0, 40.0, g)
 
 
 func _flicker(n: Node3D, from_lap: int, amount: float, seed_i: int) -> void:
@@ -893,7 +893,7 @@ func _garage() -> void:
 		_label("LEVEL %d" % (i + 1), Vector3(r.position.x + 0.5, y + 2.4, r.get_center().y), Vector3(1, 0, 0), 80, Color(0.95, 0.85, 0.2), g)
 	_label("ROOF ▲ I-84", _frame(_nd("ramp3", -4.0))[0] + Vector3(0, 3.2, 0), -(_frame(_nd("ramp3", -4.0))[1] as Vector3), 50, Color(0.95, 0.85, 0.2), g)
 	_audio_zone("GarageEcho", Vector3(r.get_center().x, 6, r.get_center().y), Vector3(r.size.x, 12, r.size.y), ["echo"], g)
-	_sfx_loop("Drips", "res://assets/sfx/drips_loop.wav", Vector3(r.get_center().x, 2, r.get_center().y), -6.0, 14.0, g)
+	_sfx_loop("Drips", "res://assets/sfx/drips_loop.ogg", Vector3(r.get_center().x, 2, r.get_center().y), -6.0, 14.0, g)
 	_label("I-84 ▶", _frame(_nd("roof_edge", -6.0))[0] + Vector3(0, 4, 0), -(_frame(_nd("roof_edge", -6.0))[1] as Vector3), 90, Color(0.2, 0.9, 0.4), g)
 
 

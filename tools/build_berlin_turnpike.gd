@@ -196,8 +196,8 @@ func _features() -> void:
 				gi.visibility_range_end = far
 				gi.visibility_range_end_margin = far * 0.1
 				gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	_sfx_loop("HighwayS", "res://assets/sfx/highway_loop.wav", Vector3(0, 2, -200), -12.0, 60.0, _root)
-	_sfx_loop("HighwayN", "res://assets/sfx/highway_loop.wav", Vector3(0, 2, 220), -12.0, 60.0, _root)
+	_sfx_loop("HighwayS", "res://assets/sfx/highway_loop.ogg", Vector3(0, 2, -200), -12.0, 60.0, _root)
+	_sfx_loop("HighwayN", "res://assets/sfx/highway_loop.ogg", Vector3(0, 2, 220), -12.0, 60.0, _root)
 	# Green everywhere between the lots (the concept): round trees, and pines.
 	var tree_ok := func(x, z, _gy): return _road_clear(x, z) > 9.0 and _free(x, z) and not _in_lot(x, z) and not _reserved_hit(Rect2(x - 3, z - 3, 6, 6))
 	_trees(440, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, _root, Color(0.2, 0.42, 0.16), Color(0.32, 0.52, 0.2), 9.0)
@@ -494,7 +494,7 @@ func _shopping_center() -> void:
 	var kinds := ["cow", "carton", "banana", "cow", "chicken"]
 	for i in kinds.size():
 		_character(kinds[i], Vector3(front + 10.0, GY + 1.0, c.z - 14.0 + i * 7.0), i, g)
-	_sfx_loop("MarketTune", "res://assets/sfx/stage_tune_loop.wav", Vector3(front + 10.0, 3.0, c.z), -10.0, 18.0, g)
+	_sfx_loop("MarketTune", "res://assets/sfx/stage_tune_loop.ogg", Vector3(front + 10.0, 3.0, c.z), -10.0, 18.0, g)
 	# The lot: bays, parked cars, islands, light poles, cart corrals.
 	var paint := _mat(Color(0.92, 0.92, 0.88), 0.8)
 	var island := _mat(Color(0.3, 0.5, 0.22), 0.9)
@@ -532,7 +532,7 @@ func _shopping_center() -> void:
 		var p := Vector3(rng.randf_range(-170, -40), GY, rng.randf_range(-100, 120))
 		if _road_clear(p.x, p.z) > 4.0 and _free(p.x, p.z, 1.0):
 			_own(_mi("StrayCart", _box(Vector3(1.0, 1.0, 1.4)), _mat(Color(0.75, 0.75, 0.78), 0.3, 0.8), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(0, 0.6, 0))), g)
-	_sfx_loop("LotCrowd", "res://assets/sfx/crowd_murmur_loop.wav", Vector3(-165, 3, 0), -16.0, 25.0, g)
+	_sfx_loop("LotCrowd", "res://assets/sfx/crowd_murmur_loop.ogg", Vector3(-165, 3, 0), -16.0, 25.0, g)
 
 
 func _character(kind: String, pos: Vector3, i: int, g: Node) -> void:

@@ -56,8 +56,10 @@ const EDGE_GRACE := 3.0
 const OUT_FLOOR := 0.15
 const OUT_FALL := 0.5
 const OUT_AIR := 5.0
-## Put back at the latest spot you drove over at least this far inside.
-const SAFE_INSET := 8.0
+## Put back at the latest spot you drove over at least this far inside
+## (the line in use, EDGE_GRACE outside the fence; Nov 29, Rauel Q24: 10 m
+## inside the fence itself, was 5).
+const SAFE_INSET := 13.0
 const WORD := "SCALE"   # (Oct 24, Rauel: was P-O-C-K-E-T)
 const BasherCareer := preload("res://scripts/stunt/basher_career.gd")
 const CAREER_SCENE := "res://scenes/basher_career.tscn"

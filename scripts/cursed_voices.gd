@@ -30,7 +30,7 @@ func _ready() -> void:
 	body_entered.connect(func(b): if b is RCCar and not (b as RCCar).bot: _player = b)
 	body_exited.connect(func(b): if b == _player: _player = null)
 	for s in sounds:
-		var path := "res://assets/sfx/%s.wav" % s
+		var path := SfxPath.sfx(s)
 		if ResourceLoader.exists(path):
 			_streams[s] = load(path)
 

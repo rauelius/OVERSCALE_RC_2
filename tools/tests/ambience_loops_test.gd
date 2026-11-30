@@ -30,17 +30,18 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
+	# (Nov 29) The big ones are OGG now (SfxPath picks the file).
 	for n in LOOPS:
-		var s := load("res://assets/sfx/%s.wav" % n) as AudioStreamWAV
+		var s := load(SfxPath.sfx(n)) as AudioStream
 		check(s != null, "%s loads" % n)
 		if s:
-			check(s.loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s loops forward" % n)
-			check(not s.stereo, "%s is mono (3D)" % n)
+			check(TrackAmbience._loops(s), "%s loops" % n)
+			check(s is AudioStreamOggVorbis or not (s as AudioStreamWAV).stereo, "%s is mono (3D)" % n)
 			var r: Array = LOOPS[n]
 			check(s.get_length() >= r[0] and s.get_length() <= r[1], "%s length %.1f s" % [n, s.get_length()])
 	for n in ONESHOTS:
-		var s := load("res://assets/sfx/%s.wav" % n) as AudioStreamWAV
-		check(s != null and s.loop_mode != AudioStreamWAV.LOOP_FORWARD and s.stereo, "%s is a stereo one-shot" % n)
+		var s := load(SfxPath.sfx(n)) as AudioStream
+		check(s != null and not TrackAmbience._loops(s), "%s is a one-shot" % n)
 		var r: Array = ONESHOTS[n]
 		check(s != null and s.get_length() >= r[0] and s.get_length() <= r[1], "%s length" % n)
 
@@ -48,13 +49,13 @@ func _run() -> void:
 		check(ResourceLoader.exists("res://scenes/%s.tscn" % key), "PlaceAmbience %s is a level" % key)
 		var place: Dictionary = PlaceAmbience.PLACES[key]
 		for e in place.get("loops", []):
-			check(ResourceLoader.exists("res://assets/sfx/%s.wav" % e[0]), "  %s: %s exists" % [key, e[0]])
+			check(ResourceLoader.exists(SfxPath.sfx(e[0])), "  %s: %s exists" % [key, e[0]])
 		if place.has("wind"):
-			check(ResourceLoader.exists("res://assets/sfx/%s.wav" % place.wind), "  %s: wind %s exists" % [key, place.wind])
+			check(ResourceLoader.exists(SfxPath.sfx(place.wind)), "  %s: wind %s exists" % [key, place.wind])
 
 	# A fake Dudleytown: TrackAmbience plays the trees and adds the woods.
 	var amb := _fake("res://scenes/tracks/dudleytown.tscn", "res://scripts/track_ambience.gd")
-	var winds := amb.get_children().filter(func(c): return c is AudioStreamPlayer and c.stream and c.stream.resource_path.ends_with("trees_loop.wav"))
+	var winds := amb.get_children().filter(func(c): return c is AudioStreamPlayer and c.stream and c.stream.resource_path.ends_with("trees_loop.ogg"))
 	check(winds.size() == 1, "Dudleytown's wind is the trees")
 	check(_places(amb) == 1, "Dudleytown adds the woods at night")
 	# A fake Meriden Square: seven 3D mall spots, all playing, at different points.

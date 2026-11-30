@@ -173,9 +173,9 @@ func _burst(p: Vector3, col: Color) -> void:
 	# The bang (the race's fireworks recording, a snippet of it).
 	# (Oct 23: or a snippet of Rauel's own recording, louder, so played lower.)
 	var s := AudioStreamPlayer3D.new()
-	var rauel := _rng.randf() < 0.5 and ResourceLoader.exists("res://assets/sfx/fireworks_rauel.wav")
+	var rauel := _rng.randf() < 0.5 and ResourceLoader.exists("res://assets/sfx/fireworks_rauel.ogg")
 	if rauel:
-		s.stream = load("res://assets/sfx/fireworks_rauel.wav")
+		s.stream = load("res://assets/sfx/fireworks_rauel.ogg")
 	elif ResourceLoader.exists("res://assets/sfx/fireworks.wav"):
 		s.stream = load("res://assets/sfx/fireworks.wav")
 	s.bus = "SFX"

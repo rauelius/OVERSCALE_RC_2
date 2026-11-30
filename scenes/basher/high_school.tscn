@@ -28,7 +28,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/basher/bp_vending.png" id="26_pcfpg"]
 [ext_resource type="AudioStream" path="res://assets/sfx/hum_loop.wav" id="27_cab0e"]
 [ext_resource type="AudioStream" path="res://assets/sfx/buzz_loop.wav" id="28_t3ldw"]
-[ext_resource type="AudioStream" path="res://assets/sfx/wind_loop.wav" id="29_ooffx"]
+[ext_resource type="AudioStream" path="res://assets/sfx/wind_loop.ogg" id="29_ooffx"]
 [ext_resource type="Script" path="res://scripts/stunt/stunt_pickup.gd" id="30_rr2ys"]
 [ext_resource type="Script" path="res://scripts/stunt/ba_pickup_look.gd" id="31_sew1i"]
 [ext_resource type="Script" path="res://scripts/stunt/career_trigger.gd" id="32_8cy02"]
@@ -15051,4 +15051,4 @@ target_score = 15000
 music_track = "stadium"
 kill_height = -20.0
 start_path = NodePath("../Start")
-bounds_polygon = PackedVector2Array(-115, -155, 215, -155, 215, 240, -115, 240)
+bounds_polygon = PackedVector2Array(-71.5, 58, -100, 95, -100, 228, 100, 228, 100, 118, 150, 62, 200, 62, 200, -125, 121.5, -125, 121.5, -86.5, 60, -86.5, 60, -71.5, 6.5, -71.5, 6.5, -125, -71.5, -125)

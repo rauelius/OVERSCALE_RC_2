@@ -1522,7 +1522,7 @@ func _culvert(g0: Node) -> void:
 	_graffiti_wall(Vector3(ax1 - 0.05, -2.3, az0 + 0.4), Vector3(ax1 - 0.05, -2.0, tz1 - 0.5), Vector3(-1, 0, 0), 1.4, 1.5)
 	_graffiti_wall(Vector3(DX1 - 0.05, -2.0, 67.0), Vector3(DX1 - 0.05, -2.0, az0 - 0.4), Vector3(-1, 0, 0), 1.6, 1.0)
 	_label("DRAIN 7", Vector3(DX1 - 0.08, -0.25, (az0 + az1) * 0.5), Vector3(-1, 0, 0), 120, Color(0.95, 0.85, 0.5), g)
-	_sfx_loop("CulvertDrips", "res://assets/sfx/drips_loop.wav", Vector3(115, -2, 80), -18.0, 12.0, g)
+	_sfx_loop("CulvertDrips", "res://assets/sfx/drips_loop.ogg", Vector3(115, -2, 80), -18.0, 12.0, g)
 
 
 # ================================================================ parking terrace
@@ -1792,8 +1792,8 @@ func _bridge(g0: Node) -> void:
 		for x: float in [-11.0, 25.0]:
 			_put("CoolLamp", _bxf(Vector3(x, GB - 0.05, z), Vector3(2.4, 0.08, 0.8)))
 	_audio_zone("UnderBridge", Vector3(7, 10, 0), Vector3(64, 20, 200), ["echo"], g)
-	_sfx_loop("TrafficN", "res://assets/sfx/highway_loop.wav", Vector3(7, 26, -40), -16.0, 45.0, g)
-	_sfx_loop("TrafficS", "res://assets/sfx/highway_loop.wav", Vector3(7, 26, 50), -16.0, 45.0, g)
+	_sfx_loop("TrafficN", "res://assets/sfx/highway_loop.ogg", Vector3(7, 26, -40), -16.0, 45.0, g)
+	_sfx_loop("TrafficS", "res://assets/sfx/highway_loop.ogg", Vector3(7, 26, 50), -16.0, 45.0, g)
 
 
 # ================================================================ the pillar plaza

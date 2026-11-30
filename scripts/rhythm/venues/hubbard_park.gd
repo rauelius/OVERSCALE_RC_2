@@ -17,7 +17,7 @@ var _t := 0.0
 func _init() -> void:
 	walkers = 3
 	cheers = true
-	ambience = "res://assets/sfx/park_loop.wav"
+	ambience = "res://assets/sfx/park_loop.ogg"
 	ambience_db = -22.0
 	haze = 0.006
 	spot_height = 3.72

@@ -12,6 +12,7 @@ var _recent := {}
 
 
 func _ready() -> void:
+	add_to_group("portal")
 	collision_layer = 0
 	collision_mask = 1
 	var cs := CollisionShape3D.new()
@@ -21,6 +22,27 @@ func _ready() -> void:
 	cs.position.y = size.y * 0.5
 	add_child(cs)
 	body_entered.connect(_on_body)
+
+
+## (Nov 29, Rauel Q5-Q8) True if a portal's doorway is within `reach`
+## metres ahead of `p` along `dir` (the bee ends before one).
+static func ahead(tree: SceneTree, p: Vector3, dir: Vector3, reach: float) -> bool:
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		return false
+	dir = dir.normalized()
+	for n in tree.get_nodes_in_group("portal"):
+		var pt := n as Portal
+		if pt == null or not pt.is_inside_tree():
+			continue
+		var inv := pt.global_transform.affine_inverse()
+		var half := pt.size * 0.5 + Vector3(0.5, 1.0, 0.5)
+		var steps := 6
+		for i in steps + 1:
+			var q: Vector3 = inv * (p + dir * reach * float(i) / steps)
+			if absf(q.x) <= half.x and q.y >= -2.0 and q.y <= pt.size.y + 2.0 and absf(q.z) <= half.z:
+				return true
+	return false
 
 
 func _process(delta: float) -> void:

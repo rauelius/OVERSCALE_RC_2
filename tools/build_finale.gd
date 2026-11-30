@@ -648,7 +648,7 @@ func _coast(g: Node) -> void:
 		var gy := _ground_at(x, z)
 		_part(grass, gm, Transform3D(Basis.from_scale(Vector3(0.6, rng.randf_range(1.0, 2.2), 0.6)), Vector3(x, gy + 0.6, z)))
 	# (Part 3: the cottages that stood here went: the spiral comes down here.)
-	_sfx_loop("Waves", "res://assets/sfx/waves_loop.wav", Vector3(1320, 2.0, 2250), -4.0, 60.0, g)
+	_sfx_loop("Waves", "res://assets/sfx/waves_loop.ogg", Vector3(1320, 2.0, 2250), -4.0, 60.0, g)
 
 
 # ---------------------------------------------------------------- D: the sea

@@ -99,7 +99,7 @@ func update(song_t: float, delta: float, boost_on: bool) -> void:
 	var beat := _beat_phase(song_t)
 	if _murmur == null and is_inside_tree():
 		if _venue.cheers:
-			_murmur = _sound("murmur", "res://assets/sfx/crowd_murmur_loop.wav", -12.0, true)
+			_murmur = _sound("murmur", "res://assets/sfx/crowd_murmur_loop.ogg", -12.0, true)
 		if _venue.ambience != "":
 			_sound("ambience", _venue.ambience, _venue.ambience_db, true)
 	if not started and not idle and song_t >= RhythmSession.start_time - 0.05 and not ending:
@@ -152,7 +152,7 @@ func milestone(big := false) -> void:
 	_shake = 0.5
 	_sparks()
 	if _venue.cheers:
-		_sound("cheer", "res://assets/sfx/crowd_cheer_big.wav" if big else "res://assets/sfx/crowd_cheer.wav", -4.0 if big else -7.0)
+		_sound("cheer", "res://assets/sfx/crowd_cheer_big.ogg" if big else "res://assets/sfx/crowd_cheer.wav", -4.0 if big else -7.0)
 
 
 func boost() -> void:
@@ -171,7 +171,7 @@ func finish(won: bool) -> void:
 	if won:
 		_sparks()
 	if _venue.cheers:
-		_sound("end", "res://assets/sfx/crowd_cheer_big.wav", -2.0 if won else -10.0)
+		_sound("end", "res://assets/sfx/crowd_cheer_big.ogg", -2.0 if won else -10.0)
 	_cut("close_wide")
 
 
@@ -671,6 +671,9 @@ func _sound(key: String, path: String, db: float, loop := false) -> AudioStreamP
 		s = (s as AudioStreamWAV).duplicate()
 		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 		(s as AudioStreamWAV).loop_end = int((s as AudioStreamWAV).get_length() * (s as AudioStreamWAV).mix_rate)
+	elif loop and s is AudioStreamOggVorbis:
+		s = (s as AudioStreamOggVorbis).duplicate()   # (Nov 29: the big loops are OGG now)
+		(s as AudioStreamOggVorbis).loop = true
 	p.stream = s
 	_ensure_bus()
 	p.bus = SFX_BUS

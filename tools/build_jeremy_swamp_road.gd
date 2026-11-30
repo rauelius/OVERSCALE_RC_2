@@ -271,7 +271,7 @@ func _bridge1() -> void:
 			if (i + int(s)) % 3 != 0:
 				_own(_mi("RailPost", _box(Vector3(0.2, 1.2, 0.2)), wood, Transform3D(Basis.IDENTITY, p + r * s * 4.9 + Vector3(0, 0.4, 0))), g)
 	_sfx_loop("Creak1", "res://assets/sfx/creak_loop.wav", _frame(_nd("br1_a", 18.0))[0], -6.0, 12.0, g)
-	_sfx_loop("Creek", "res://assets/sfx/river_loop.wav", Vector3(192, 0, 50), -8.0, 16.0, g)
+	_sfx_loop("Creek", "res://assets/sfx/river_loop.ogg", Vector3(192, 0, 50), -8.0, 16.0, g)
 	var _u := b
 
 
@@ -384,7 +384,7 @@ func _flooded() -> void:
 	for spec in [["flood_in", 10.0, -2.8], ["flood", 6.0, 3.0], ["flood", 40.0, -3.0], ["flood_out", -16.0, 2.5]]:
 		_pothole(_xform_on(_nd(spec[0], float(spec[1])), float(spec[2]), 0.0).origin, 1.5, true, g)
 	_rocks(40, 110.0, 180.0, 260.0, 270.0, func(x, z, _gy): return _road_clear(x, z) > 1.0 and _road_clear(x, z) < 6.0, g, Vector2(0.6, 1.4), Color(0.45, 0.43, 0.38), 1.0)
-	_sfx_loop("FloodWater", "res://assets/sfx/river_loop.wav", _frame(_nd("flood"))[0], -10.0, 20.0, g)
+	_sfx_loop("FloodWater", "res://assets/sfx/river_loop.ogg", _frame(_nd("flood"))[0], -10.0, 20.0, g)
 
 
 func _bridge2() -> void:
@@ -544,7 +544,7 @@ func _alley() -> void:
 		else:
 			_floater(Vector3(p.x, WATER, p.z), yaw, g)
 		k += 1
-	_sfx_loop("AlleySwamp", "res://assets/sfx/swamp_loop.wav", af[0], -2.0, 26.0, g)
+	_sfx_loop("AlleySwamp", "res://assets/sfx/swamp_loop.ogg", af[0], -2.0, 26.0, g)
 
 
 ## (Nov 28, Rauel) The alligators are the black caiman model (PolyModels);
@@ -580,7 +580,7 @@ func _floater(p: Vector3, yaw: float, parent: Node) -> void:
 func _forest_road() -> void:
 	var g := _group("ForestRoad")
 	_trees(260, FOREST.position.x, FOREST.position.y, FOREST.end.x, FOREST.end.y, func(_x, _z, gy): return gy > 0.6, g, Color(0.14, 0.3, 0.12), Color(0.22, 0.38, 0.15), 6.0, Vector2(10.0, 18.0))
-	_sfx_loop("ForestBirds", "res://assets/sfx/swamp_loop.wav", _frame(_nd("forest"))[0], -8.0, 24.0, g)
+	_sfx_loop("ForestBirds", "res://assets/sfx/swamp_loop.ogg", _frame(_nd("forest"))[0], -8.0, 24.0, g)
 
 
 func _swamp_life() -> void:
@@ -615,7 +615,7 @@ func _swamp_life() -> void:
 	_scatter("LilyPads", _cyl(0.6, 0.02, -1.0, 8), _vertex_color_mat(0.8), pads, pc, g, false)
 	_scatter("Reeds", _tuft(), _blade_mat(), reeds, rc, g, false)
 	for spot in [Vector3(80, 1, 80), Vector3(200, 1, 300), Vector3(-80, 1, 150), Vector3(330, 1, 220)]:
-		_sfx_loop("Swamp", "res://assets/sfx/swamp_loop.wav", spot, -4.0, 30.0, g)
+		_sfx_loop("Swamp", "res://assets/sfx/swamp_loop.ogg", spot, -4.0, 30.0, g)
 	_audio_zone("SwampHush", Vector3(100, 2, 180), Vector3(400, 10, 400), ["hush"], g)
 
 

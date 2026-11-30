@@ -152,7 +152,7 @@ func _features() -> void:
 	_night()
 	_chairlift()
 	_trees(1300, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, gy): return _road_clear(x, z) > 9.0 and gy < 95.0 and Vector2(x - BASE.x, z - BASE.y).length() > 90.0, _root, Color(0.12, 0.3, 0.16), Color(0.18, 0.36, 0.2), 9.0, Vector2(8.0, 16.0), true)
-	_sfx_loop("SummitWind", "res://assets/sfx/wind_loop.wav", PEAK + Vector3(0, 4, 0), -6.0, 60.0, _root)
+	_sfx_loop("SummitWind", "res://assets/sfx/wind_loop.ogg", PEAK + Vector3(0, 4, 0), -6.0, 60.0, _root)
 	_concept()
 
 
@@ -203,7 +203,7 @@ func _base_area() -> void:
 	_label("SKI PATROL", Vector3(-40, 4.8, 466.9), Vector3(0, 0, -1), 60, Color(1, 1, 1), g)
 	_solid_box("Rentals", Vector3(14, 5, 8), Transform3D(Basis.IDENTITY, Vector3(130, 2.7, 455)), wood, g)
 	_label("RENTALS", Vector3(130, 5.8, 450.9), Vector3(0, 0, -1), 70, Color(1, 0.95, 0.8), g)
-	_sfx_loop("LodgeCrowd", "res://assets/sfx/crowd_murmur_loop.wav", Vector3(40, 2, 440), -8.0, 30.0, g)
+	_sfx_loop("LodgeCrowd", "res://assets/sfx/crowd_murmur_loop.ogg", Vector3(40, 2, 440), -8.0, 30.0, g)
 	_sign("THIS WAY UP", _beside("barrel_run", 0.0, 10.0), Vector3(0, 0, 1), Color(0.9, 0.5, 0.1), g)
 
 

@@ -178,7 +178,7 @@ func _features() -> void:
 	_sky_cycle()
 	_trees(170, -120, -360, 160, -80, func(x, z, gy): return gy > 5.0 and _road_clear(x, z) > 7.0, _root, Color(0.18, 0.36, 0.14), Color(0.28, 0.45, 0.18), 7.0, Vector2(7.0, 13.0), true)
 	_rocks(220, -140, -380, 170, -60, func(_x, _z, gy): return gy > SEA_Y - 1.5 and gy < 4.0, _root, Vector2(0.6, 2.6), Color(0.42, 0.4, 0.38), 3.0)
-	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.wav", Vector3(0, 6, 120), -8.0, 120.0, _root)
+	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.ogg", Vector3(0, 6, 120), -8.0, 120.0, _root)
 	_concept()
 
 
@@ -324,7 +324,7 @@ func _east_shore() -> void:
 		rk.position = p
 		_own(rk, g)
 		k += 1
-	_sfx_loop("ShoreGulls", "res://assets/sfx/gulls_loop.wav", _frame(_nd("cliffs"))[0] + Vector3(14, 2, 0), -10.0, 40.0, g)
+	_sfx_loop("ShoreGulls", "res://assets/sfx/gulls_loop.ogg", _frame(_nd("cliffs"))[0] + Vector3(14, 2, 0), -10.0, 40.0, g)
 
 
 # ---- Sector 4: the ruins
@@ -407,7 +407,7 @@ func _cave() -> void:
 	dz.set("sun", 0.0)
 	dz.position = c + Vector3(0, 3, 0)
 	_own(dz, g)
-	_sfx_loop("CaveDrips", "res://assets/sfx/drips_loop.wav", c + Vector3(0, 4, 0), -6.0, 25.0, g)
+	_sfx_loop("CaveDrips", "res://assets/sfx/drips_loop.ogg", c + Vector3(0, 4, 0), -6.0, 25.0, g)
 	_audio_zone("CaveEcho", c + Vector3(0, 3, 0), Vector3(70, 10, 30), ["echo"], g)
 
 
@@ -541,7 +541,7 @@ func _west_shore() -> void:
 		sm.material = _mat(Color(0.95, 0.97, 1.0, 0.6), 0.6)
 		spray.mesh = sm
 		_emitter("Spray", spray, (f[0] as Vector3) + seaward * (_width_at(d) * 0.5 + 2.0), g)
-	_sfx_loop("WestWind", "res://assets/sfx/wind_loop.wav", _frame(_nd("west_shore"))[0], -8.0, 50.0, g)
+	_sfx_loop("WestWind", "res://assets/sfx/wind_loop.ogg", _frame(_nd("west_shore"))[0], -8.0, 50.0, g)
 
 
 # ================================================================ concept

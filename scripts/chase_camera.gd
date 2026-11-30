@@ -87,8 +87,8 @@ var _race_cam := ""
 ## the camera a little (metres); it eases back in after.
 const BOOST_PULL := 1.4
 var _boost_pull := 0.0
-## (Nov 29, Rauel) Mega-boost pulls the car 1.85x as far; back in about 1 s.
-const MEGA_PULL := BOOST_PULL * 1.85
+## (Nov 29, Rauel) Mega-boost pulls the car 2x as far; back in about 1 s.
+const MEGA_PULL := BOOST_PULL * 2.0
 ## (Nov 21) Basher Park: the boost pull-back on the ground (not a race).
 var ground_boost_pull := false
 ## (Nov 17) How much of the fisheye the HUD keeps on all the time (the close

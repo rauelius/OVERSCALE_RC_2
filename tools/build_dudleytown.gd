@@ -785,12 +785,12 @@ func _cellar() -> void:
 	# The cellar's own sounds, loud enough to come through the music (which
 	# is never muffled on the racing tracks): water dripping all through it,
 	# old timber creaking overhead, and a cold draught at each end.
-	_loop_at("Drips", "res://assets/sfx/drips_loop.wav", _xform_on(_nd("cellar")).origin, 4.0, 16.0, g)
-	_loop_at("Drips2", "res://assets/sfx/drips_loop.wav", (_frame_on(fc, fl * 0.5)[0] as Vector3), 4.0, 16.0, g)
-	_loop_at("Drips3", "res://assets/sfx/drips_loop.wav", _xform_on(_nd("cellar_split", 40.0), 0.0, 3.0).origin, 3.0, 16.0, g)
+	_loop_at("Drips", "res://assets/sfx/drips_loop.ogg", _xform_on(_nd("cellar")).origin, 4.0, 16.0, g)
+	_loop_at("Drips2", "res://assets/sfx/drips_loop.ogg", (_frame_on(fc, fl * 0.5)[0] as Vector3), 4.0, 16.0, g)
+	_loop_at("Drips3", "res://assets/sfx/drips_loop.ogg", _xform_on(_nd("cellar_split", 40.0), 0.0, 3.0).origin, 3.0, 16.0, g)
 	_loop_at("CellarCreak", "res://assets/sfx/creak_loop.wav", _xform_on(_nd("cellar_split", 15.0), 0.0, 4.0).origin, 2.0, 18.0, g)
-	_loop_at("CellarDraughtIn", "res://assets/sfx/wind_loop.wav", _xform_on(d0, 0.0, 3.0).origin, -2.0, 14.0, g)
-	_loop_at("CellarDraughtOut", "res://assets/sfx/wind_loop.wav", _xform_on(d1, 0.0, 3.0).origin, -2.0, 14.0, g)
+	_loop_at("CellarDraughtIn", "res://assets/sfx/wind_loop.ogg", _xform_on(d0, 0.0, 3.0).origin, -2.0, 14.0, g)
+	_loop_at("CellarDraughtOut", "res://assets/sfx/wind_loop.ogg", _xform_on(d1, 0.0, 3.0).origin, -2.0, 14.0, g)
 	d = d0 + 4.0
 	while d < d1:
 		var dn := minf(d + 14.0, d1)

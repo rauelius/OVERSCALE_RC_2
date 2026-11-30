@@ -119,7 +119,7 @@ func _sound(nm: String, db: float, unit: float) -> AudioStreamPlayer3D:
 	p.bus = "SFX"
 	p.volume_db = db
 	p.unit_size = unit
-	var path := "res://assets/sfx/%s.wav" % nm
+	var path := SfxPath.sfx(nm)
 	if ResourceLoader.exists(path):
 		p.stream = load(path)
 	add_child(p)

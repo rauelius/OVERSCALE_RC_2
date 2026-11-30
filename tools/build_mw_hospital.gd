@@ -226,9 +226,9 @@ func _features() -> void:
 	_trees(70, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, _root, Color(0.85, 0.45, 0.12), Color(0.72, 0.25, 0.1), 8.0)
 	_trees(60, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, tree_ok, _root, Color(0.25, 0.38, 0.16), Color(0.85, 0.65, 0.18), 8.0)
 	_concept()
-	_sfx_loop("Drips", "res://assets/sfx/drips_loop.wav", Vector3(0, -5, -280), -6.0, 40.0, _root)
+	_sfx_loop("Drips", "res://assets/sfx/drips_loop.ogg", Vector3(0, -5, -280), -6.0, 40.0, _root)
 	_sfx_loop("Creak", "res://assets/sfx/creak_loop.wav", Vector3(-40, 4, -110), -10.0, 50.0, _root)
-	_sfx_loop("RoofWind", "res://assets/sfx/wind_loop.wav", Vector3(10, RY + 3, -120), -8.0, 60.0, _root)
+	_sfx_loop("RoofWind", "res://assets/sfx/wind_loop.ogg", Vector3(10, RY + 3, -120), -8.0, 60.0, _root)
 
 
 ## A wall from a to b (x, z) with doorways wherever a road crosses.

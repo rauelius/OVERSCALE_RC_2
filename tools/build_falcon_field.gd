@@ -519,7 +519,7 @@ func _connector_c1() -> void:
 	_own(_mi("HangerBeam", _box(Vector3(1.0, 1.0, a.distance_to(b))), steel, Transform3D(Basis.looking_at(Vector3(b.x - a.x, 0, b.z - a.z).normalized(), Vector3.UP), Vector3((a.x + b.x) * 0.5, 128.0, (a.z + b.z) * 0.5))), g)
 	var f := _frame(_nd("c1"))
 	_wind("WalkwayGusts", (f[0] as Vector3) + Vector3(0, 3, 0), Vector3(16, 8, 30), Vector3(0, 0, 1), 18.0, g, false, 0.8)
-	_loop_at("WalkwayWind", "res://assets/sfx/wind_loop.wav", f[0], -6.0, 20.0, g)
+	_loop_at("WalkwayWind", "res://assets/sfx/wind_loop.ogg", f[0], -6.0, 20.0, g)
 
 
 func _drone2() -> void:
@@ -802,7 +802,7 @@ func _drone5() -> void:
 		_own(_mi("Stripe", _box(Vector3(4.0, 0.06, D5[1].z - 4.0)), _mat(Color(0.95, 0.95, 0.95)), Transform3D(Basis.IDENTITY, Vector3(D5[0].x + s * 26.0, top + 0.03, D5[0].z))), g)
 	_label("RACE-5", Vector3(D5[0].x - D5[1].x * 0.5 - 0.6, D5[0].y + 2, D5[0].z), Vector3(-1, 0, 0), 400, Color(1, 1, 1), g)
 	_wind("Crosswind", Vector3(D5[0].x, top + 4.0, D5[0].z), Vector3(D5[1].x, 9, D5[1].z), Vector3(1, 0, 0.2).normalized(), 26.0, g, false, 0.7)
-	_loop_at("DeckWind", "res://assets/sfx/wind_loop.wav", Vector3(D5[0].x, top + 3.0, D5[0].z), -2.0, 30.0, g)
+	_loop_at("DeckWind", "res://assets/sfx/wind_loop.ogg", Vector3(D5[0].x, top + 3.0, D5[0].z), -2.0, 30.0, g)
 	# The retractable bridge to the medical drone, on telescoping struts.
 	var d := _nd("c4", -4.0)
 	while d < _nd("d6_in", -8.0):

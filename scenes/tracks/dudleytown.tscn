@@ -18,7 +18,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/smoke_puff.png" id="16_flf15"]
 [ext_resource type="Script" path="res://scripts/emit_on_ready.gd" id="17_gohe8"]
 [ext_resource type="Script" path="res://scripts/cursed_voices.gd" id="18_hrncg"]
-[ext_resource type="AudioStream" path="res://assets/sfx/drips_loop.wav" id="19_tles0"]
+[ext_resource type="AudioStream" path="res://assets/sfx/drips_loop.ogg" id="19_tles0"]
 [ext_resource type="Script" path="res://scripts/dark_zone.gd" id="20_jutrb"]
 [ext_resource type="Script" path="res://scripts/portal.gd" id="21_6f3of"]
 [ext_resource type="Script" path="res://scripts/rw_eyes.gd" id="22_3o88y"]
@@ -41,7 +41,7 @@
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="39_ovlxr"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/dudleytown_dressing.scn" id="40_54luv"]
 [ext_resource type="AudioStream" path="res://assets/sfx/creak_loop.wav" id="nov27_creak"]
-[ext_resource type="AudioStream" path="res://assets/sfx/wind_loop.wav" id="nov27_wind"]
+[ext_resource type="AudioStream" path="res://assets/sfx/wind_loop.ogg" id="nov27_wind"]
 [ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
 
 [sub_resource type="Gradient" id="Gradient_r3f22"]

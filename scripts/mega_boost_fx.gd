@@ -11,74 +11,87 @@ const SOUND := "res://assets/sfx/sonic_boom.mp3"
 ## The file starts with 0.9 s of silence: skipped so the boom lands at once.
 const SOUND_SKIP := 0.9
 const SOUND_FADE := 0.4
-## Cone: the burst's strength, how long it takes to settle, the faint level.
-const BURST_ALPHA := 0.95
+## Cone: the burst's strength, how long it takes to settle, the faint level
+## (Nov 29, Rauel Q26/Q27: strong but misty, then wisps you notice).
+const BURST_ALPHA := 0.9
 const BURST_TIME := 1.0
-const FAINT_ALPHA := 0.15
+const FAINT_ALPHA := 0.3
+const RING_ALPHA := 0.75
 ## Ring: grows to RING_LENGTHS car lengths across over RING_TIME.
 const RING_TIME := 0.5
 const RING_LENGTHS := 4.0
 
 var _car: RCCar
 var _len := 1.0
-var _cone: MeshInstance3D
+## (Nov 29, Rauel Q25-Q29, Q39) The vapor cone and the shock ring are made of
+## soft white puffs that always face the camera (like Dudleytown's fog),
+## not a solid shape: ragged drifting edges, no hard lines.
+const CONE_PUFFS := 56
+const RING_PUFFS := 28
+var _cone: MultiMeshInstance3D
 var _cone_mat: ShaderMaterial
-var _ring: MeshInstance3D
+var _ring: MultiMeshInstance3D
 var _ring_mat: ShaderMaterial
+var _cone_seed: Array[Vector3] = []   # per puff: start along (0-1), angle, size jitter
+var _ring_seed: Array[Vector2] = []
 var _sound: AudioStreamPlayer
 var _on := false
 var _t := 0.0          # since the start
 var _alpha := 0.0
 var _ring_t := -1.0
+var _flow := 0.0
 
 
 func setup(car: RCCar) -> void:
 	_car = car
 	set_meta("car_fx", true)   # (the bubble shield ignores it)
 	_len = maxf(float(car.get("model_length")) if car.get("model_length") != null else 1.0, 0.4)
-	var shader := _shader()
-	# The vapor cone: open both ends, narrow just ahead of the middle, wide at
-	# the tail, round the car's body (nose toward -Z).
-	var cm := CylinderMesh.new()
-	cm.top_radius = _len * 0.22
-	cm.bottom_radius = _len * 0.75
-	cm.height = _len * 0.9
-	cm.cap_top = false
-	cm.cap_bottom = false
-	cm.radial_segments = 40
-	cm.rings = 6
-	_cone = MeshInstance3D.new()
-	_cone.mesh = cm
-	_cone_mat = ShaderMaterial.new()
-	_cone_mat.shader = shader
-	_cone_mat.set_shader_parameter("alpha", 0.0)
-	_cone_mat.set_shader_parameter("cone", 1.0)
-	_cone.material_override = _cone_mat
-	_cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Cylinder's +Y (its top) turned to point at the nose (-Z).
-	_cone.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
-	_cone.position = Vector3(0.0, _len * 0.15, _len * 0.1)
-	_cone.visible = false
+	var phone := false
+	var S := car.get_node_or_null("/root/Settings")
+	if S and S.has_method("phoneish"):
+		phone = bool(S.call("phoneish"))
+	var nc := CONE_PUFFS / (2 if phone else 1)
+	var nr := RING_PUFFS / (2 if phone else 1)
+	_cone_mat = _puff_material()
+	_cone = _puff_mesh(nc, _cone_mat)
 	add_child(_cone)
-	# The shock ring: a thin ring standing across the direction of travel.
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.86
-	tm.outer_radius = 1.0
-	tm.rings = 48
-	tm.ring_segments = 8
-	_ring = MeshInstance3D.new()
-	_ring.mesh = tm
-	_ring_mat = ShaderMaterial.new()
-	_ring_mat.shader = shader
-	_ring_mat.set_shader_parameter("alpha", 0.0)
-	_ring_mat.set_shader_parameter("cone", 0.0)
-	_ring.material_override = _ring_mat
-	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_ring.rotation = Vector3(PI * 0.5, 0.0, 0.0)
-	_ring.position = Vector3(0.0, _len * 0.15, 0.0)
-	_ring.visible = false
+	for i in nc:
+		_cone_seed.append(Vector3(float(i) / nc + randf() * 0.05, randf() * TAU, randf_range(0.8, 1.25)))
+	_ring_mat = _puff_material()
+	_ring = _puff_mesh(nr, _ring_mat)
 	add_child(_ring)
+	for i in nr:
+		_ring_seed.append(Vector2(TAU * float(i) / nr + randf() * 0.15, randf_range(0.8, 1.2)))
 	set_process(false)
+
+
+func _puff_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = _shader()
+	m.set_shader_parameter("alpha", 0.0)
+	return m
+
+
+func _puff_mesh(n: int, mat: ShaderMaterial) -> MultiMeshInstance3D:
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = q
+	mm.instance_count = n
+	for i in n:
+		mm.set_instance_custom_data(i, Color(randf(), randf(), 0, 0))
+		mm.set_instance_color(i, Color(1, 1, 1, 0))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	# (Big enough not to be culled while puffs drift.)
+	mi.custom_aabb = AABB(Vector3.ONE * -_len * 4.0, Vector3.ONE * _len * 8.0)
+	return mi
 
 
 ## Mega-boost begins: the burst, the ring and (on this computer's own cars)
@@ -112,22 +125,55 @@ func _process(delta: float) -> void:
 	else:
 		_alpha = move_toward(_alpha, 0.0, delta / 0.4 * FAINT_ALPHA * 2.0 + delta)
 	_cone_mat.set_shader_parameter("alpha", _alpha)
-	_cone_mat.set_shader_parameter("time_off", _t)
-	# The cone flares a little wider during the burst.
-	var flare := 1.0 + 0.25 * (1.0 - clampf(_t / BURST_TIME, 0.0, 1.0)) if _on else 1.0
-	_cone.scale = Vector3(flare, 1.0, flare)
 	_cone.visible = _alpha > 0.005
+	if _cone.visible:
+		_place_cone(delta)
 	if _ring_t >= 0.0:
 		_ring_t += delta
 		var k := clampf(_ring_t / RING_TIME, 0.0, 1.0)
-		var r := lerpf(_len * 0.6, _len * RING_LENGTHS * 0.5, 1.0 - pow(1.0 - k, 2.0))
-		_ring.scale = Vector3(r, r * 0.6, r)
-		_ring_mat.set_shader_parameter("alpha", 1.0 - k * k)
+		_ring_mat.set_shader_parameter("alpha", (1.0 - k * k) * RING_ALPHA)
+		_place_ring(k)
 		if k >= 1.0:
 			_ring_t = -1.0
 			_ring.visible = false
 	if not _on and _alpha <= 0.005 and _ring_t < 0.0:
 		set_process(false)
+
+
+## The cone's puffs drift from just ahead of the middle to the tail, round
+## the body, wider and bigger toward the tail; it flares a little wider
+## during the burst. (Nose toward -Z.)
+func _place_cone(delta: float) -> void:
+	_flow += delta * (1.4 if _on else 0.8)
+	var flare := 1.0 + 0.25 * (1.0 - clampf(_t / BURST_TIME, 0.0, 1.0)) if _on else 1.0
+	var mm := _cone.multimesh
+	var L := _len
+	for i in _cone_seed.size():
+		var sd := _cone_seed[i]
+		var u := fposmod(sd.x + _flow * 0.55, 1.0)
+		var z := lerpf(-0.35, 0.55, u) * L
+		var r := lerpf(0.22, 0.75, u) * L * flare
+		var ang := sd.y + _flow * 0.35
+		# (Above the road: the lower part of the ring is squashed up.)
+		var p := Vector3(cos(ang) * r, maxf(L * 0.2 + sin(ang) * r * 0.75, L * 0.08), z)
+		var size := lerpf(0.28, 0.6, u) * L * sd.z
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), p))
+		# Fades in past the narrow end and out toward the tail.
+		var a := smoothstep(0.0, 0.25, u) * (1.0 - smoothstep(0.6, 1.0, u))
+		mm.set_instance_color(i, Color(1, 1, 1, a))
+
+
+## The shock ring: puffs on a ring across the direction of travel, growing
+## to RING_LENGTHS car lengths across.
+func _place_ring(k: float) -> void:
+	var mm := _ring.multimesh
+	var r := lerpf(_len * 0.6, _len * RING_LENGTHS * 0.5, 1.0 - pow(1.0 - k, 2.0))
+	for i in _ring_seed.size():
+		var sd := _ring_seed[i]
+		var p := Vector3(cos(sd.x) * r, maxf(_len * 0.2 + sin(sd.x) * r * 0.6, _len * 0.08), 0.0)
+		var size := _len * lerpf(0.35, 0.7, k) * sd.y
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), p))
+		mm.set_instance_color(i, Color(1, 1, 1, 1))
 
 
 func _play_sound() -> void:
@@ -151,22 +197,46 @@ static func _shader() -> Shader:
 		_shared = Shader.new()
 		_shared.code = """
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled;
+// (Nov 29, Rauel Q25: the cone was 'very noticeably a translucent polygon')
+// A soft vapor puff, like the fog in Dudleytown: a quad that always faces
+// the camera, round and soft with drifting wisps, fading where it cuts into
+// the road and when the camera is close. Many overlap into the cone.
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_mix, fog_disabled;
 uniform float alpha = 0.0;
-uniform float cone = 1.0;      // 1: the vapor cone (fades along its length), 0: the ring
-uniform float time_off = 0.0;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+uniform float soft = 0.3;
+uniform float near_fade = 1.6;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+varying float seed;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+void vertex() {
+	seed = INSTANCE_CUSTOM.x;
+	// Face the camera, keeping the puff's size.
+	float sc = length(MODEL_MATRIX[0].xyz);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * sc, INV_VIEW_MATRIX[1] * sc, INV_VIEW_MATRIX[2] * sc, MODEL_MATRIX[3]);
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
 void fragment() {
-	// Soft at the edges seen side-on, misty streaks along the flow.
-	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 1.5);
-	float mist = 0.75 + 0.25 * noise(vec2(UV.x * 18.0, UV.y * 4.0 - time_off * 6.0));
-	float along = cone > 0.5 ? smoothstep(0.0, 0.25, UV.y) * (1.0 - smoothstep(0.55, 1.0, UV.y)) : 1.0;
-	ALBEDO = vec3(0.95, 0.97, 1.0);
-	ALPHA = clamp(alpha * mist * along * mix(0.6, 1.0, rim) * 1.2, 0.0, 1.0);
+	vec2 c = UV * 2.0 - 1.0;
+	vec2 q = c * 1.6 + vec2(seed * 13.0 + TIME * 0.5, seed * 7.0 - TIME * 0.3);
+	float n = noise(q) * 0.55 + noise(q * 2.3 + 5.0) * 0.3 + noise(q * 5.1 + 9.0) * 0.15;
+	float r = length(c) + (n - 0.5) * 0.5;
+	float blob = 1.0 - smoothstep(0.05, 0.8, r);
+	float wisps = smoothstep(0.2, 0.85, n);
+	float d = texture(depth_tex, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec4 sp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+#else
+	vec4 sp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
+#endif
+	float scene_z = -sp.z / sp.w;
+	float edge = clamp((scene_z + VERTEX.z) / soft, 0.0, 1.0);
+	float near = smoothstep(near_fade * 0.4, near_fade, -VERTEX.z);
+	ALBEDO = vec3(0.95, 0.97, 1.0) * (0.92 + 0.1 * n);
+	ALPHA = clamp(alpha * COLOR.a * blob * (0.55 + 0.6 * wisps) * edge * near * 1.5, 0.0, 0.9);
 }
 """
 	return _shared

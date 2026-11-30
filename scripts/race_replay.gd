@@ -468,7 +468,7 @@ func _effects(i: int, c: RCCar, t: float, dt: float, s: Array) -> void:
 
 ## A sound at the car, heard with the replayed cars.
 func _sound(c: RCCar, sound: String, db: float) -> void:
-	var path := "res://assets/sfx/%s.wav" % sound
+	var path := SfxPath.sfx(sound)
 	if not ResourceLoader.exists(path):
 		return
 	var pl := AudioStreamPlayer3D.new()

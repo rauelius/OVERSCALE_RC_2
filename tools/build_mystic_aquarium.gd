@@ -294,8 +294,8 @@ func _water() -> void:
 	# The river and harbour catch anyone who goes in.
 	_catch("RiverCatch", Vector3(0, -4.0, -100), Vector3(50, 6, 680), 0.0, g)
 	_catch("HarbourCatch", Vector3(0, -4.0, 300), Vector3(500, 6, 120), 0.0, g)
-	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.wav", Vector3(0, 10, 200), -4.0, 40.0, g)
-	_sfx_loop("Waves", "res://assets/sfx/waves_loop.wav", Vector3(-60, 1, 250), -6.0, 30.0, g)
+	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.ogg", Vector3(0, 10, 200), -4.0, 40.0, g)
+	_sfx_loop("Waves", "res://assets/sfx/waves_loop.ogg", Vector3(-60, 1, 250), -6.0, 30.0, g)
 
 
 func _coast() -> void:
@@ -626,7 +626,7 @@ func _riverwalk() -> void:
 				_person(Vector3(dock.x, 1.4, dock.z) - (f[2] as Vector3) * 3.0, g, k + 7, 0.9)
 		d += 14.0
 		k += 1
-	_sfx_loop("Crowd", "res://assets/sfx/crowd_murmur_loop.wav", _frame(_nd("pizza"))[0] + Vector3(-12, 2, 0), -8.0, 20.0, g)
+	_sfx_loop("Crowd", "res://assets/sfx/crowd_murmur_loop.ogg", _frame(_nd("pizza"))[0] + Vector3(-12, 2, 0), -8.0, 20.0, g)
 
 
 # ---- the drawbridge

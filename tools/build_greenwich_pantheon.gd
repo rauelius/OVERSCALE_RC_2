@@ -353,7 +353,7 @@ func _marina() -> void:
 				_own(_mi("Mast", _cyl(0.15, 16.0, 0.1, 6), white, Transform3D(Basis.IDENTITY, yp + Vector3(0, 10.0, 0))), g)
 	_solid_box("YachtClub", Vector3(24, 7, 14), Transform3D(Basis.IDENTITY, Vector3(214, GY + 3.5, 170)), _mat(Color(0.9, 0.9, 0.86), 0.7), g)
 	_label("YACHT CLUB", Vector3(214, GY + 5.5, 177.1), Vector3(0, 0, 1), 70, Color(0.1, 0.2, 0.45), g)
-	_sfx_loop("Harbour", "res://assets/sfx/waves_loop.wav", Vector3(270, 0, 190), -8.0, 40.0, g)
+	_sfx_loop("Harbour", "res://assets/sfx/waves_loop.ogg", Vector3(270, 0, 190), -8.0, 40.0, g)
 
 
 # ---- Sector 7: the Pantheon

@@ -305,7 +305,7 @@ func _river() -> void:
 	# Ferry landing on this bank.
 	_solid_box("Landing", Vector3(14, 1.0, 12), Transform3D(Basis.IDENTITY, Vector3(RIVER_X - 4.0, RIVER_Y + 0.6, 32)), _mat(Color(0.4, 0.38, 0.35)), g)
 	for z in [200.0, 90.0, -20.0, -130.0, 280.0]:
-		_loop_at("River%d" % int(z), "res://assets/sfx/river_loop.wav", Vector3(RIVER_X - 6.0, 0, z), -8.0, 24.0, g)
+		_loop_at("River%d" % int(z), "res://assets/sfx/river_loop.ogg", Vector3(RIVER_X - 6.0, 0, z), -8.0, 24.0, g)
 	# Far bank woods.
 	_trees(900, -420.0, -380.0, -110.0, 440.0, func(x, _z, gy): return x < RIVER_X - 60.0 and gy > RIVER_Y + 0.5, g, Color(0.14, 0.3, 0.12), Color(0.24, 0.4, 0.15), 6.0, Vector2(9.0, 15.0), true)
 
@@ -752,7 +752,7 @@ func _tunnel() -> void:
 		var lp: Vector3 = _xform_on(lerpf(d0, d1, t), -(_width_at(d0) * 0.5 - 0.3), hgt - 1.0).origin
 		_own(_mi("Lamp", _sphere(0.25, 6), _mat(Color(1.0, 0.7, 0.3), 0.5, 0.0, 3.0), Transform3D(Basis.IDENTITY, lp)), g)
 		_light("TunnelLamp", lp, Color(1.0, 0.65, 0.3), 0.8, 9.0, g)
-		_loop_at("Drips", "res://assets/sfx/drips_loop.wav", lp, -6.0, 10.0, g)
+		_loop_at("Drips", "res://assets/sfx/drips_loop.ogg", lp, -6.0, 10.0, g)
 	_light("DrainLamp", (_frame_on(dc, dl * 0.5)[0] as Vector3) + Vector3(0, hgt - 1.5, 0), Color(0.5, 0.8, 0.7), 0.7, 8.0, g)
 	# Dark inside (for you): the sky and sun fade out.
 	d = d0 + 5.0

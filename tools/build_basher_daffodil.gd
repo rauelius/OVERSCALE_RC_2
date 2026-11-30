@@ -2729,7 +2729,7 @@ func _stage(g0: Node) -> void:
 		var zz := 250.0 - k * 4.0
 		var yy := floor_y + (ry + 0.8 - floor_y) * (252.0 - zz) / 36.0
 		_vb("Yellow", 74.6, 81.4, yy, yy + 0.05, zz - 0.15, zz + 0.15)
-	_sfx_loop("StageMusic", "res://assets/sfx/stage_tune_loop.wav", Vector3(40, y + 4.0, 222), -12.0, 24.0, g)
+	_sfx_loop("StageMusic", "res://assets/sfx/stage_tune_loop.ogg", Vector3(40, y + 4.0, 222), -12.0, 24.0, g)
 
 
 # ================================================================ the parking
@@ -2992,10 +2992,10 @@ func _collectibles(g0: Node) -> void:
 
 func _sounds(g0: Node) -> void:
 	var g := _group("Sounds", g0)
-	_sfx_loop("OverlookWind", "res://assets/sfx/wind_loop.wav", Vector3(0, DECK_Y + 3.0, -240), -16.0, 30.0, g)
-	_sfx_loop("MidwayCrowd", "res://assets/sfx/crowd_murmur_loop.wav", _on(0, -20, 3.0), -18.0, 30.0, g)
-	_sfx_loop("CarnivalCrowd", "res://assets/sfx/crowd_murmur_loop.wav", Vector3(0, CARN_Y + 3.0, 90), -18.0, 30.0, g)
-	_sfx_loop("LakeWater", "res://assets/sfx/river_loop.wav", Vector3(-40, 0.0, 200), -22.0, 24.0, g)
+	_sfx_loop("OverlookWind", "res://assets/sfx/wind_loop.ogg", Vector3(0, DECK_Y + 3.0, -240), -16.0, 30.0, g)
+	_sfx_loop("MidwayCrowd", "res://assets/sfx/crowd_murmur_loop.ogg", _on(0, -20, 3.0), -18.0, 30.0, g)
+	_sfx_loop("CarnivalCrowd", "res://assets/sfx/crowd_murmur_loop.ogg", Vector3(0, CARN_Y + 3.0, 90), -18.0, 30.0, g)
+	_sfx_loop("LakeWater", "res://assets/sfx/river_loop.ogg", Vector3(-40, 0.0, 200), -22.0, 24.0, g)
 
 
 # ================================================================ career (Oct 15)

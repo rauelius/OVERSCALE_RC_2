@@ -260,7 +260,7 @@ func _approach() -> void:
 	var sign := _beside("towers_view", 10.0, 10.0)
 	_solid_box("ResortSign", Vector3(0.6, 3.0, 8.0), Transform3D(Basis(Vector3.UP, 0.5), sign + Vector3(0, 1.5, 0)), _mat(Color(0.15, 0.3, 0.32)), g)
 	_label("WOLF FOREST CASINO →", sign + Vector3(0.4, 2.2, 0), Vector3(1, 0, 0.3).normalized(), 50, Color(1, 0.9, 0.6), g)
-	_sfx_loop("WoodsBirds", "res://assets/sfx/swamp_loop.wav", Vector3(-200, 6, 100), -16.0, 30.0, g)
+	_sfx_loop("WoodsBirds", "res://assets/sfx/swamp_loop.ogg", Vector3(-200, 6, 100), -16.0, 30.0, g)
 
 
 func _resort_outside() -> void:
@@ -523,7 +523,7 @@ func _atrium() -> void:
 	fall.set("radius", ATRIUM_R + 2.0)
 	fall.position = ATRIUM + Vector3(0, (TOP_Y + 4.0) * 0.5, 0)
 	_own(fall, g)
-	_sfx_loop("FountainSound", "res://assets/sfx/river_loop.wav", ATRIUM + Vector3(0, 2, 0), -10.0, 20.0, g)
+	_sfx_loop("FountainSound", "res://assets/sfx/river_loop.ogg", ATRIUM + Vector3(0, 2, 0), -10.0, 20.0, g)
 	_audio_zone("AtriumEcho", ATRIUM + Vector3(0, 20, 0), Vector3(ATRIUM_R * 2.0, 42, ATRIUM_R * 2.0), ["echo"], g)
 	for i in 10:
 		var a := TAU * i / 10.0
@@ -558,7 +558,7 @@ func _rooftop() -> void:
 		var dp := Vector3(-20.0 + i * 25.0, TOP_Y, -346.0)
 		if _clear3(dp + Vector3(0, 0.5, 0)) > 3.0:
 			_own(_mi("Dish%d" % i, _cyl(2.0, 0.3, 0.6, 14), _mat(Color(0.9, 0.9, 0.9), 0.4, 0.3), Transform3D(Basis(Vector3.RIGHT, -0.8), dp + Vector3(0, 2.5, 0))), g)
-	_sfx_loop("RoofWind", "res://assets/sfx/wind_loop.wav", Vector3(50, TOP_Y + 2, -360), -2.0, 30.0, g)
+	_sfx_loop("RoofWind", "res://assets/sfx/wind_loop.ogg", Vector3(50, TOP_Y + 2, -360), -2.0, 30.0, g)
 	_edge_catch("RoofRampFallL", _nd("roof_ramp", 4.0), _nd("roof_ramp", 70.0), -1.0, g, 12.0, 5.0, 6.0)
 	for i in 4:
 		var d := lerpf(_nd("roof_ramp", 6.0), _nd("g_roof", -6.0), (i + 0.5) / 4.0)
@@ -1010,7 +1010,7 @@ func _waterfall(g: Node) -> void:
 		_part(_cyl(2.6, 0.12, 2.6, 18), water, Transform3D(Basis.IDENTITY, lip + Vector3(0, -3.1, 0) + b * Vector3(0, 0, -1.2)))
 		for k in 2:
 			_pine(best + back + b * Vector3(-5.0 + k * 10.0, 0, 1.0) + Vector3(0, y - best.y + 3.0, 0), rng.randf_range(5.0, 8.0))
-	_sfx_loop("Waterfall", "res://assets/sfx/river_loop.wav", best + Vector3(0, 3, 0), -6.0, 18.0, g)
+	_sfx_loop("Waterfall", "res://assets/sfx/river_loop.ogg", best + Vector3(0, 3, 0), -6.0, 18.0, g)
 
 
 var _pine_ms: Array = []

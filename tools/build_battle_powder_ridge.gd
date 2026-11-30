@@ -729,7 +729,7 @@ func _summit(g0: Node) -> void:
 	_sfx_loop("CableBuzz", "res://assets/sfx/buzz_loop.wav", Vector3(-162.5, y + 1.0, 3.0), -16.0, 10.0, g)
 	_run_sign("CableSign", Vector3(-157.5, y, 9.0), Vector3(1, 0, 0), "warn", g)
 	# Summit wind, signs to the runs.
-	_sfx_loop("SummitWind", "res://assets/sfx/wind_loop.wav", Vector3(-170, y + 6, -20), -6.0, 40.0, g)
+	_sfx_loop("SummitWind", "res://assets/sfx/wind_loop.ogg", Vector3(-170, y + 6, -20), -6.0, 40.0, g)
 	_run_sign("SignMain", _g(-154.5, -62.0), Vector3(-1, 0, 0), "blue", g)
 	_run_sign("SignBlack", _g(-154.0, 30.0), Vector3(-1, 0, 0), "black", g)
 	_run_sign("SignRoad", _g(-180.0, 34.0), Vector3(0, 0, -1), "green", g)

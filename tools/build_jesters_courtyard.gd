@@ -1065,7 +1065,7 @@ func _stage() -> void:
 		l.omni_range = 14.0
 		holder.add_child(l)
 		_own(holder, g)
-	_loop_at("StageSong", "res://assets/sfx/stage_tune_loop.wav", c + Vector3(0, 4, 4), -2.0, 14.0, g, "res://scripts/lap_pitch.gd")
+	_loop_at("StageSong", "res://assets/sfx/stage_tune_loop.ogg", c + Vector3(0, 4, 4), -2.0, 14.0, g, "res://scripts/lap_pitch.gd")
 
 
 func _bear(p: Vector3, basis: Basis, parent: Node) -> void:

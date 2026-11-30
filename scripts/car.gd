@@ -537,8 +537,9 @@ var _spin_left := 0.0
 ## with no control. Black-Coffee: the screen splotch (HUD) / a bot's worse
 ## steering, for coffee_left seconds.
 var frozen_left := 0.0
-## (Nov 18) Wrenching It: the 2 s window (from the first throw), the gap
-## between throws (about 8 a second at most).
+## (Nov 18) Wrenching It: the window (from the first throw; Nov 29, Rauel
+## Q1/Q4: 7.5 s like the Golden Espresso Shot, was 2 s), the gap between
+## throws (about 8 a second at most).
 var wrench_left := 0.0
 ## (Nov 18 evening) Golden Espresso Shot: unlimited espresso boosts for
 ## gold_left seconds from the first use; a gold mug glows on the roof.
@@ -546,7 +547,11 @@ var gold_left := 0.0
 var _gold_mug: Node3D
 const GOLD_TIME := 7.5
 var _wrench_gap := 0.0
-const WRENCH_TIME := 2.0
+const WRENCH_TIME := 7.5
+## (Nov 29, Rauel Q2) When a timed item (wrench, gold) runs out, the item
+## that moves into the slot can't fire for this long (a mash doesn't spend it).
+const USE_LOCK := 0.5
+var use_lock := 0.0
 const WRENCH_GAP := 0.125
 var coffee_left := 0.0
 ## (Nov 18, batch 3) Bees Knees: the bee ride flying this car (BeeRide); while
@@ -750,6 +755,17 @@ func _ready() -> void:
 	hit_taken.connect(end_hyper)
 	respawning.connect(end_hyper)
 	bailed.connect(end_hyper)
+	# (Nov 29, Rauel Q32) Rumble: item hits, wall crashes, hard bumps, big
+	# landings, bails.
+	hit_taken.connect(func(): _rumble(0.7, 0.9, 0.4))
+	wall_hit.connect(func(i: float): _rumble(0.4, clampf(remap(i, 6.0, 30.0, 0.35, 0.9), 0.35, 0.9), clampf(remap(i, 6.0, 30.0, 0.18, 0.35), 0.18, 0.35)))
+	car_bumped.connect(func(i: float):
+		if i > 8.0:
+			_rumble(0.5, 0.3, 0.18))
+	landed.connect(func(i: float):
+		if i > 10.0:
+			_rumble(0.3, clampf(remap(i, 10.0, 30.0, 0.3, 0.8), 0.3, 0.8), 0.22))
+	bailed.connect(func(): _rumble(0.6, 0.7, 0.3))
 	# (Nov 29) The same things break a mega-boost run.
 	wall_hit.connect(func(_i: float): mega_break())
 	car_bumped.connect(func(_i: float): mega_break())
@@ -2164,21 +2180,18 @@ func _mega_fx() -> MegaBoostFx:
 	return mega_fx
 
 
-## A strong rumble with the boom, on this player's controller (Settings).
+## A strong rumble with the boom (Settings; Rumble picks the controllers).
 func _mega_rumble() -> void:
-	var S := get_node_or_null("/root/Settings")
-	if S and not bool(S.get("rumble")):
+	if not bot and not net_puppet:
+		Rumble.shake(self, 0.6, 1.0, 0.7)
+
+
+## (Nov 29, Rauel Q32) Rumble on hits, crashes and big landings (a human's
+## own car only; the Settings switch turns it off).
+func _rumble(weak: float, strong: float, seconds: float) -> void:
+	if bot or net_puppet:
 		return
-	var P := get_node_or_null("/root/Players")
-	var dev := -1
-	if P and P.call("multi"):
-		dev = int(P.slots[player_index].device) if player_index < P.slots.size() else -1
-	elif P:
-		dev = int(P.last_device)
-	if dev < 0 and not Input.get_connected_joypads().is_empty():
-		dev = int(Input.get_connected_joypads()[0])
-	if dev >= 0:
-		Input.start_joy_vibration(dev, 0.6, 1.0, 0.7)
+	Rumble.shake(self, weak, strong, seconds)
 
 
 func end_hyper() -> void:
@@ -2596,10 +2609,13 @@ func _update_weapons(delta: float) -> void:
 			_end_gold()
 			if item == "gold":
 				set_item("")   # (time's up)
+				use_lock = USE_LOCK
 	if wrench_left > 0.0:
 		wrench_left = maxf(wrench_left - delta, 0.0)
 		if wrench_left <= 0.0 and item == "wrench":
 			set_item("")   # (time's up)
+			use_lock = USE_LOCK
+	use_lock = maxf(use_lock - delta, 0.0)
 	if frozen_left > 0.0:
 		frozen_left = maxf(frozen_left - delta, 0.0)
 		if frozen_left <= 0.0:
@@ -2651,7 +2667,9 @@ func _update_weapons(delta: float) -> void:
 		Weapons.play_at(get_parent(), global_position, "deny", -10.0)
 		return
 	if item != "" and _spin_left <= 0.0 and _just_pressed("use_item"):
-		if Weapons.can_use(self):
+		if use_lock > 0.0:
+			pass   # (Nov 29, Rauel Q2: the mash that ran the wrench/gold out)
+		elif Weapons.can_use(self):
 			Weapons.use(self)
 		else:
 			Weapons.play_at(get_parent(), global_position, "deny", -4.0)   # drone: no one to send it at

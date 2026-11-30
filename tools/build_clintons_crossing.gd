@@ -126,8 +126,8 @@ func _features() -> void:
 		if gn:
 			_batch(gn, 14.0)
 	_trees(200, GRID_X0, GRID_Z0, GRID_X1, GRID_Z1, func(x, z, gy): return gy > 0.1 and _road_clear(x, z) > 9.0 and z < 120.0 and not (x > 370.0 and x < 460.0 and z > -170.0 and z < 50.0), _root, Color(0.2, 0.44, 0.17), Color(0.3, 0.52, 0.2), 9.0)
-	_sfx_loop("Waves", "res://assets/sfx/waves_loop.wav", Vector3(200, 0, 160), -8.0, 90.0, _root)
-	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.wav", Vector3(-120, 4, 140), -8.0, 80.0, _root)
+	_sfx_loop("Waves", "res://assets/sfx/waves_loop.ogg", Vector3(200, 0, 160), -8.0, 90.0, _root)
+	_sfx_loop("Gulls", "res://assets/sfx/gulls_loop.ogg", Vector3(-120, 4, 140), -8.0, 80.0, _root)
 
 
 func _sea() -> void:
@@ -194,7 +194,7 @@ func _town() -> void:
 			_house(p, 0.0 if side > 0.0 else PI, Vector3(12, 7, 9), house_cols[k % house_cols.size()], Color(0.3, 0.3, 0.33), g, k)
 			k += 1
 	_label("CLINTON", Vector3(10, 4.0, 44.5), Vector3(0, 0, 1), 140, Color(0.95, 0.95, 0.9), g)
-	_sfx_loop("Market", "res://assets/sfx/crowd_murmur_loop.wav", green + Vector3(0, 2, 10), -12.0, 25.0, g)
+	_sfx_loop("Market", "res://assets/sfx/crowd_murmur_loop.ogg", green + Vector3(0, 2, 10), -12.0, 25.0, g)
 
 
 # ---- Sector 2: the shoreline road and the seawall

@@ -323,7 +323,7 @@ func celebrate_art(p: String, seconds := 2.6, from := Vector2(-1, -1)) -> bool:
 ## with the match), faded out with the picture.
 var _fw_player: AudioStreamPlayer
 var _fw_tween: Tween
-const FIREWORKS := "res://assets/sfx/fireworks_rauel.wav"
+const FIREWORKS := "res://assets/sfx/fireworks_rauel.ogg"
 
 
 func _fireworks_sound(seconds: float) -> void:

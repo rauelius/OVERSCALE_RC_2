@@ -19,13 +19,13 @@ var _cheer_big: AudioStream
 
 func _ready() -> void:
 	var wind := AudioStreamPlayer.new()
-	wind.stream = load("res://assets/sfx/%s.wav" % PlaceAmbience.wind_for(self))
+	wind.stream = load(SfxPath.sfx(PlaceAmbience.wind_for(self)))
 	wind.bus = "Ambience"
 	wind.volume_db = wind_db
 	wind.autoplay = true
 	add_child(wind)
 
-	var murmur: AudioStream = load("res://assets/sfx/crowd_murmur_loop.wav")
+	var murmur: AudioStream = load("res://assets/sfx/crowd_murmur_loop.ogg")
 	for spot in get_children():
 		if spot is Marker3D:
 			var p := AudioStreamPlayer3D.new()
@@ -41,7 +41,7 @@ func _ready() -> void:
 	_cheer.bus = "Ambience"
 	add_child(_cheer)
 	_cheer_small = load("res://assets/sfx/crowd_cheer.wav")
-	_cheer_big = load("res://assets/sfx/crowd_cheer_big.wav")
+	_cheer_big = load("res://assets/sfx/crowd_cheer_big.ogg")
 	# The place's own loops (park birds, the mall, the garage...).
 	PlaceAmbience.add_loops(self)
 	_keep_under_music.call_deferred()
@@ -55,7 +55,7 @@ func _ready() -> void:
 ## alone. The music plays at Music.TARGET_LUFS on the Music bus.
 const UNDER_MUSIC := 6.0
 ## Loops louder than the usual -24 LUFS beds (measured with ffmpeg ebur128).
-const LOOP_LUFS := {"crowd_murmur_loop.wav": -15.0}
+const LOOP_LUFS := {"crowd_murmur_loop.ogg": -15.0}   # (Nov 29: was the .wav)
 
 
 func _keep_under_music() -> void:

@@ -547,7 +547,7 @@ func add_menu_sounds(root: Node) -> void:
 ## A one-off menu sound from assets/sfx (on its own player, so it doesn't
 ## cut off the clicks).
 func play_sfx(sound: String, db := -4.0) -> void:
-	var path := "res://assets/sfx/%s.wav" % sound
+	var path := SfxPath.sfx(sound)
 	if not ResourceLoader.exists(path):
 		return
 	var p := AudioStreamPlayer.new()

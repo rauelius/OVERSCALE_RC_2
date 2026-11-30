@@ -148,7 +148,8 @@ func _airport() -> void:
 			wait = 10
 			step = 1
 		1:
-			check(park._beam.visible and park._next_panel.visible and park._next.text.begins_with("NEXT: T-HENNY") and park._next.text.ends_with(" m"), "guidance: beam and NEXT line (%s)" % park._next.text)
+			# (Nov 29, Rauel Q17/Q18/Q38) The beam leads; no box mid-screen.
+			check(park._beam.visible and not park._next_panel.visible, "guidance: beam, no NEXT box mid-screen")
 			check(not BasherHelp.spark_on, "Spark Powers off to start")
 			var h := park.help()
 			check(str(h.lines[0]).contains("T-Henny") and str(h.lines).contains("Loading Dock Gap"), "pause help: who, where, the gap's how-to (%s)" % str(h.lines[0]))

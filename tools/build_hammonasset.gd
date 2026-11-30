@@ -342,11 +342,11 @@ func _sea() -> void:
 	_catch("SeaPoint", Vector3(1697.5, -5.9, 1035), Vector3(2605, 10, 1990), 0.0, g)
 	_catch("SeaEast", Vector3(1764, -5.9, -1480), Vector3(2472, 10, 3040), 0.0, g)
 	for x in [-300.0, -160.0, -20.0, 120.0, 260.0, 400.0]:
-		_loop_at("Waves%d" % int(x), "res://assets/sfx/waves_loop.wav", Vector3(x, 0, 28), -4.0, 26.0, g)
+		_loop_at("Waves%d" % int(x), "res://assets/sfx/waves_loop.ogg", Vector3(x, 0, 28), -4.0, 26.0, g)
 	for z in [40.0, -80.0, -200.0, -320.0]:
-		_loop_at("WavesE%d" % int(-z), "res://assets/sfx/waves_loop.wav", Vector3(536, 0, z), -5.0, 24.0, g)
-	_loop_at("Gulls1", "res://assets/sfx/gulls_loop.wav", Vector3(-60, 18, 10), -6.0, 30.0, g)
-	_loop_at("Gulls2", "res://assets/sfx/gulls_loop.wav", Vector3(480, 18, 30), -8.0, 30.0, g)
+		_loop_at("WavesE%d" % int(-z), "res://assets/sfx/waves_loop.ogg", Vector3(536, 0, z), -5.0, 24.0, g)
+	_loop_at("Gulls1", "res://assets/sfx/gulls_loop.ogg", Vector3(-60, 18, 10), -6.0, 30.0, g)
+	_loop_at("Gulls2", "res://assets/sfx/gulls_loop.ogg", Vector3(480, 18, 30), -8.0, 30.0, g)
 
 
 ## A gull gliding in slow circles (atmosphere only, no collision).
