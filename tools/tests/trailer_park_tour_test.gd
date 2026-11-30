@@ -464,7 +464,7 @@ func _physics_process(delta: float) -> bool:
 				check(tr.boss_state == "down", "Eliza's down")
 				check(CTTour.has_achievement("well_done"), "achievement: Well Done (finished with your special)")
 				var won: Array = lv.call("on_won")
-				check(CTTour.has_driver("mike") and str(won).contains("MIKE"), "Child Support: Mike Jenkins unlocked (%s)" % str(won))
+				check(CTTour.has_driver("mike") and not str(won).contains("MIKE"), "Child Support: Mike Jenkins quietly recorded, no promise (Nov 30) (%s)" % str(won))
 				var rows: Array = lv.call("checklist")
 				var all := true
 				for r in rows:

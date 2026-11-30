@@ -763,7 +763,7 @@ func _badge_bay(player: RCCar) -> void:
 		for n in get_tree().get_nodes_in_group("tour_display_prize"):
 			(n as Node3D).visible = true
 		CTTour.find_secret(ID, "employee_of_the_month")
-		director.toast("EMPLOYEE OF THE MONTH", "Barry Sheffield's Paper Pusher: yours if you win")
+		director.toast("EMPLOYEE OF THE MONTH", "Barry Sheffield's Paper Pusher: yours if you win" if CTTour.PROMISES else "All three badges in.")
 		_objectives()
 
 
@@ -911,7 +911,7 @@ func checklist() -> Array:
 	var r := CTTour.record(ID)
 	return [
 		["Complete the Tinker's Tower clock secret: plate 5/8", bool(r.get("plate", false))],
-		["Collect all three employee badges: the Paper Pusher", badges_delivered or CTTour.has_driver("barry")],
+		["Collect all three employee badges: the Paper Pusher" if CTTour.PROMISES else "Collect all three employee badges", badges_delivered or CTTour.has_driver("barry")],
 		["Trigger Corporate Downsizing: Corporate Restructuring", CTTour.has_achievement("corporate_restructuring")],
 		["Eliminate three opponents with the collapse: Budget Cuts", CTTour.has_achievement("budget_cuts")],
 		["Cause the Drone Incident: Air Traffic Violation", CTTour.has_achievement("air_traffic_violation")],
@@ -921,6 +921,6 @@ func checklist() -> Array:
 ## Called when the level's won: what it unlocks.
 func on_won() -> Array:
 	var out: Array = []
-	if badges_delivered and CTTour.unlock_driver("barry"):
+	if badges_delivered and CTTour.unlock_driver("barry") and CTTour.PROMISES:
 		out.append("UNLOCKED: BARRY SHEFFIELD & THE PAPER PUSHER (coming in an update)")
 	return out

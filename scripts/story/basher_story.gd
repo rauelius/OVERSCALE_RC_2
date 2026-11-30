@@ -304,7 +304,10 @@ static func finish_park(id: String) -> void:
 		queue.append({"card": "STORY COMPLETE", "sub": "The Basher Park Story is done. Every park stays open to replay."})
 		then = "credits"   # (Nov 28, Rauel: Basher Park's credits, then the list)
 	elif not built(nxt):
-		queue.append({"card": "TO BE CONTINUED", "sub": "%s is coming in the next update." % name_of(nxt)})
+		# (Nov 30, Rauel Q13) A promise: behind CTTour.PROMISES (all 9 parks
+		# are built today, so it never shows anyway).
+		if CTTour.PROMISES:
+			queue.append({"card": "TO BE CONTINUED", "sub": "%s is coming in the next update." % name_of(nxt)})
 		then = "list"
 	else:
 		then = "park:" + nxt

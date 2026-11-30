@@ -19,6 +19,8 @@ func setup() -> void:
 		var id := str(BasherStory.ORDER[i])
 		var r := BasherStory.park_rec(id)
 		var built := BasherStory.built(id)
+		if not built and not CTTour.PROMISES:
+			continue   # (Nov 30, Rauel Q14: no story, no entry; no "coming" promise)
 		var n := (BasherStory.load_missions(id) as Array).size()
 		var done := (r.done as Array).size()
 		var sub := "PARK %d" % (i + 1)

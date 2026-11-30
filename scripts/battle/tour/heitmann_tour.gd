@@ -228,7 +228,7 @@ func _objectives() -> void:
 	elif beams_left < 4:
 		lines.append("ATTIC BEAMS  %d/4" % (4 - beams_left))
 	if parts_delivered >= 3:
-		lines.append("THE ARCHIVIST: ASSEMBLED")
+		lines.append("THE BLOOD HORNET: ASSEMBLED")   # (Nov 30, Q7/Q20: the Archivist is gone)
 	elif parts_carried + parts_delivered > 0:
 		lines.append("PROTOTYPE PARTS  %d/3%s" % [parts_carried + parts_delivered, "  → the assembly bay" if parts_carried > 0 else ""])
 	if chamber_open and not power_trip_used:
@@ -725,7 +725,7 @@ func _deliver() -> void:
 	if parts_delivered >= 3:
 		for n in get_tree().get_nodes_in_group("heit_archivist"):
 			(n as Node3D).visible = true
-		director.toast("THE PROTOTYPE COLLECTION", "The Archivist (Shen Viento's racing battlecar): yours if you win")
+		director.toast("THE PROTOTYPE COLLECTION", "The Blood Hornet (Shen Viento's racing battlecar): yours if you win" if CTTour.PROMISES else "All three prototype parts in.")
 	else:
 		director.mgr.hud.feed("PROTOTYPE PARTS IN THE BAY: %d OF 3" % parts_delivered, PURPLE)
 	_objectives()
@@ -1049,7 +1049,7 @@ func checklist() -> Array:
 	return [
 		["Find the final secret archive: license plate 8/8", bool(r.get("plate", false))],
 		["Collect all 8 Connecticut license plates: the true ending", CTTour.plates() >= 8],
-		["Recover all three prototype components: The Archivist", parts_delivered >= 3 or CTTour.has_driver("shen")],
+		["Recover all three prototype components: the Blood Hornet" if CTTour.PROMISES else "Recover all three prototype components", parts_delivered >= 3 or CTTour.has_driver("shen")],
 		["Overload the energy core during the boss battle: Power Outage", CTTour.has_achievement("power_outage")],
 		["Eliminate an enemy with the attic collapse: Historical Damage", CTTour.has_achievement("historical_damage")],
 	]
@@ -1060,12 +1060,15 @@ func on_won() -> Array:
 	var out: Array = []
 	if parts_delivered >= 3:
 		CTTour.find_secret(ID, "prototype_collection")
-		if CTTour.unlock_driver("shen"):
-			out.append("UNLOCKED: SHEN VIENTO & THE ARCHIVIST (coming in an update)")
+		# (Nov 30, Q9) Shen's own "NEW DRIVER" line (tour_director) is enough,
+		# like Eliza's; this only records it quietly.
+		CTTour.unlock_driver("shen")
 	if CTTour.difficulty() == "hard":
+		# (Nov 30, Q10/Q37) A promise: behind the switch; still recorded.
 		if CTTour.achieve("overlord_unlocked"):
-			out.append("UNLOCKED: THE BLOOD HORNET, SHEN'S WAR MACHINE (coming in an update)")
-		else:
+			if CTTour.PROMISES:
+				out.append("UNLOCKED: THE BLOOD HORNET, SHEN'S WAR MACHINE (coming in an update)")
+		elif CTTour.PROMISES:
 			out.append("THE BLOOD HORNET: UNLOCKED (coming in an update)")
 	if CTTour.plates() >= 8:
 		out.append("CONNECTICUT TOUR - SEASON TWO: COMING SOON")

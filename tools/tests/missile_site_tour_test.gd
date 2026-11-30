@@ -411,7 +411,7 @@ func _physics_process(delta: float) -> bool:
 					print("    checklist: %s  %s" % [r[0], "yes" if r[1] else "no"])
 				check(rows.size() == 4 and bool(rows[0][1]) and bool(rows[1][1]) and bool(rows[2][1]) and bool(rows[3][1]), "the checklist: all four done")
 				var won: Array = lv.call("on_won")
-				check(str(won).contains("BENJI") and CTTour.has_driver("benji"), "the win unlocks Benji Owens & the B16 Diecast: %s" % str(won))
+				check(not str(won).contains("BENJI") and CTTour.has_driver("benji"), "the win quietly records Benji Owens, no promise (Nov 30): %s" % str(won))
 				print("MISSILE SITE TOUR TEST: %s" % ("ok" if fails == 0 else "%d failed" % fails))
 				return true
 	return false

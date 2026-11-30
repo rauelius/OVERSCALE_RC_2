@@ -470,7 +470,7 @@ func _physics_process(delta: float) -> bool:
 			if t_step > 0.6:
 				check(bool(lv.get("delivered")), "the parts delivered: Snow Problem")
 				var won: Array = lv.call("on_won")
-				check(CTTour.has_driver("frostbite") and won.size() == 1, "on the win: Frostbite unlocked (%s)" % [won])
+				check(CTTour.has_driver("frostbite") and not str(won).to_upper().contains("COMING IN AN UPDATE"), "on the win: Frostbite quietly recorded, no promise (Nov 30) (%s)" % [won])
 				# An icicle over your car.
 				_hp = (car.battle as BattleRig).health
 				_place(car, Vector3(94, _gy(94, -34.4), -34.4), Vector3.RIGHT)

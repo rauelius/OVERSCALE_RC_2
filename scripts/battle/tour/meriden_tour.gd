@@ -270,7 +270,7 @@ func _open_workshop() -> void:
 		tw.tween_property(d, "position:y", d.position.y + 4.6, 1.2)
 	for n in get_tree().get_nodes_in_group("tour_workshop_prize"):
 		(n as Node3D).visible = true
-	director.toast("THE FORGOTTEN PROTOTYPE", "Gunther Northman's Oh-Kei Truck: yours if you win")
+	director.toast("THE FORGOTTEN PROTOTYPE" if CTTour.PROMISES else "BATTERY PACKS", "Gunther Northman's Oh-Kei Truck: yours if you win" if CTTour.PROMISES else "All three battery packs in.")
 	_objectives()
 
 
@@ -279,7 +279,7 @@ func checklist() -> Array:
 	var r := CTTour.record(ID)
 	return [
 		["Find the hidden license plate: 1/8", bool(r.get("plate", false))],
-		["Recover all three battery packs: the Oh-Kei Truck", workshop_open or CTTour.has_driver("gunther")],
+		["Recover all three battery packs: the Oh-Kei Truck" if CTTour.PROMISES else "Recover all three battery packs", workshop_open or CTTour.has_driver("gunther")],
 		["Trigger the rooftop collapse: Structural Damage", CTTour.has_achievement("structural_damage")],
 	]
 
@@ -289,6 +289,6 @@ func on_won() -> Array:
 	var out: Array = []
 	if workshop_open:
 		CTTour.find_secret(ID, "batteries")
-		if CTTour.unlock_driver("gunther"):
+		if CTTour.unlock_driver("gunther") and CTTour.PROMISES:
 			out.append("UNLOCKED: GUNTHER NORTHMAN & THE OH-KEI TRUCK (coming in an update)")
 	return out

@@ -1028,7 +1028,7 @@ func _open_show() -> void:
 	for n in get_tree().get_nodes_in_group("tour_show_prize"):
 		(n as Node3D).visible = true
 	Weapons.play_at(world, SHOW_DROP, "crowd_cheer", 0.0)
-	director.toast("BEST IN SHOW", "Myra Rackham's Bloom & Doom: hers once you win")
+	director.toast("BEST IN SHOW", "Myra Rackham's Bloom & Doom: hers once you win" if CTTour.PROMISES else "All three ribbons in.")
 	_objectives()
 
 
@@ -1460,7 +1460,7 @@ func checklist() -> Array:
 	var r := CTTour.record(ID)
 	return [
 		["Complete the Ferris wheel maintenance secret: plate 7/8", bool(r.get("plate", false))],
-		["Collect all three Best in Show ribbons: Bloom & Doom", show_open or CTTour.has_driver("myra")],
+		["Collect all three Best in Show ribbons: Bloom & Doom" if CTTour.PROMISES else "Collect all three Best in Show ribbons", show_open or CTTour.has_driver("myra")],
 		["Trigger The Grand Finale: Festival Disaster", CTTour.has_achievement("festival_disaster")],
 		["Destroy three enemies during The Grand Finale: Flowerworks", CTTour.has_achievement("flowerworks")],
 		["Eliminate two enemies with the Ferris wheel: Wheel of Unfortune", CTTour.has_achievement("wheel_of_unfortune")],
@@ -1472,6 +1472,6 @@ func on_won() -> Array:
 	var out: Array = []
 	if show_open:
 		CTTour.find_secret(ID, "best_in_show")
-		if CTTour.unlock_driver("myra"):
+		if CTTour.unlock_driver("myra") and CTTour.PROMISES:
 			out.append("UNLOCKED: MYRA RACKHAM & BLOOM & DOOM (coming in an update)")
 	return out

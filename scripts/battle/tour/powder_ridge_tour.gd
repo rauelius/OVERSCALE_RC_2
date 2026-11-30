@@ -276,7 +276,7 @@ func _objectives() -> void:
 	if not parts.is_empty() and not delivered:
 		lines.append("WINTER RC PARTS  %d/3%s" % [parts.size(), "  → the terrace workshop" if parts.size() >= 3 else ""])
 	if delivered:
-		lines.append("FROSTBITE: YOURS IF YOU WIN")
+		lines.append("FROSTBITE: YOURS IF YOU WIN" if CTTour.PROMISES else "ALL THREE PARTS IN")
 	if tunnel_frozen and not az_taken:
 		lines.append("THE TUNNEL'S FROZEN  %ds" % ceili(tunnel_t))
 	elif blue_left < 3 and not tunnel_frozen and not az_taken and blue_left > 0:
@@ -1074,7 +1074,7 @@ func _deliver() -> void:
 	delivered = true
 	for n in get_tree().get_nodes_in_group("pr_workshop_prize"):
 		(n as Node3D).visible = true
-	director.toast("SNOW PROBLEM", "Frostbite's whole again: yours if you win")
+	director.toast("SNOW PROBLEM", "Frostbite's whole again: yours if you win" if CTTour.PROMISES else "All three parts in.")
 	_objectives()
 
 
@@ -1321,7 +1321,7 @@ func checklist() -> Array:
 	var r := CTTour.record(ID)
 	return [
 		["Complete the hidden chairlift route: plate 6/8", bool(r.get("plate", false))],
-		["Recover all three winter RC components: Frostbite", delivered or CTTour.has_driver("frostbite")],
+		["Recover all three winter RC components: Frostbite" if CTTour.PROMISES else "Recover all three winter RC components", delivered or CTTour.has_driver("frostbite")],
 		["Trigger The Big Thaw: Ice Age Over", CTTour.has_achievement("ice_age_over")],
 		["Eliminate three opponents with The Big Thaw: Icebreaker", CTTour.has_achievement("icebreaker")],
 		["Destroy an opponent during Blizzard Warning: Snow Blind", CTTour.has_achievement("snow_blind")],
@@ -1333,6 +1333,6 @@ func on_won() -> Array:
 	var out: Array = []
 	if delivered:
 		CTTour.find_secret(ID, "snow_problem")
-		if CTTour.unlock_driver("frostbite"):
+		if CTTour.unlock_driver("frostbite") and CTTour.PROMISES:
 			out.append("UNLOCKED: FROSTBITE (coming in an update)")
 	return out

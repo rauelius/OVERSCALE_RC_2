@@ -141,9 +141,9 @@ func _objectives() -> void:
 	if coolant_left < 3 or frozen:
 		lines.append("COLD STORAGE OPEN" if frozen else "COOLING UNITS  %d/3" % (3 - coolant_left))
 	if chip_found:
-		lines.append("B16 CONTROL CHIP FOUND")
+		lines.append("B16 CONTROL CHIP FOUND" if CTTour.PROMISES else "CONTROL CHIP FOUND")
 	elif rack_down:
-		lines.append("B16 CHIP  →  under the loading crane")
+		lines.append("B16 CHIP  →  under the loading crane" if CTTour.PROMISES else "CONTROL CHIP  →  under the loading crane")
 	if nuke_armed:
 		lines.append("NUCLEAR OPTION READY  ·  SPECIAL")
 	if cold_left > 0.0:
@@ -537,7 +537,7 @@ func _on_mitem(it: Area3D, car: RCCar) -> void:
 			director.toast("ACCESS CARD %d/3" % cards, "take all three to the card reader in the Control Bunker" if cards >= 3 else "")
 		"chip":
 			chip_found = true
-			director.toast("B16 CONTROL CHIP", "Benji Owens' B16 Diecast: yours if you win")
+			director.toast("B16 CONTROL CHIP" if CTTour.PROMISES else "CONTROL CHIP", "Benji Owens' B16 Diecast: yours if you win" if CTTour.PROMISES else "Found.")
 		"nuke":
 			nuke_armed = true
 			CTTour.find_secret(ID, "mouse_hole")
@@ -867,7 +867,7 @@ func checklist() -> Array:
 	var r := CTTour.record(ID)
 	return [
 		["Collect all three access cards: license plate 2/8", bool(r.get("plate", false))],
-		["Find the B16 Diecast's control chip: the B16 Diecast", chip_found or CTTour.has_driver("benji")],
+		["Find the B16 Diecast's control chip: the B16 Diecast" if CTTour.PROMISES else "Find the control chip", chip_found or CTTour.has_driver("benji")],
 		["Trigger the Missile Malfunction: Going Ballistic", CTTour.has_achievement("going_ballistic")],
 		["Slide an opponent into a silo: Slippery Situation", CTTour.has_achievement("slippery_situation")],
 	]
@@ -878,6 +878,6 @@ func on_won() -> Array:
 	var out: Array = []
 	if chip_found:
 		CTTour.find_secret(ID, "b16_chip")
-		if CTTour.unlock_driver("benji"):
+		if CTTour.unlock_driver("benji") and CTTour.PROMISES:
 			out.append("UNLOCKED: BENJI OWENS & THE B16 DIECAST (coming in an update)")
 	return out

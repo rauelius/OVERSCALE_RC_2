@@ -162,7 +162,7 @@ func _objectives() -> void:
 	elif fixtures > 0:
 		lines.append("FOUNTAIN FIXTURES  %d/4" % fixtures)
 	if deposited:
-		lines.append("TOURIST TRAP: YOURS IF YOU WIN")
+		lines.append("TOURIST TRAP: YOURS IF YOU WIN" if CTTour.PROMISES else "ALL THREE TOKENS IN")
 	elif tokens > 0:
 		lines.append("SOUVENIR TOKENS  %d/3%s" % [tokens, "  → the souvenir machine" if tokens >= 3 else ""])
 	if _lap_t0 >= 0.0:
@@ -781,7 +781,7 @@ func _deposit() -> void:
 	for n in _group("tour_souvenir_prize"):
 		(n as Node3D).visible = true
 	Weapons.play_at(get_parent(), MACHINE, "ring", 3.0)
-	director.toast("THE TOURIST TRAP", "a limited-edition RC stunt car: yours if you win")
+	director.toast("THE TOURIST TRAP" if CTTour.PROMISES else "SOUVENIR TOKENS", "a limited-edition RC stunt car: yours if you win" if CTTour.PROMISES else "All three in.")
 	_objectives()
 
 
@@ -804,7 +804,7 @@ func checklist() -> Array:
 	var r := CTTour.record(ID)
 	return [
 		["Drain the fountain and recover the plate: 3/8", bool(r.get("plate", false))],
-		["Collect all three souvenir tokens: the Tourist Trap", deposited or CTTour.has_driver("tourist_trap")],
+		["Collect all three souvenir tokens: the Tourist Trap" if CTTour.PROMISES else "Collect all three souvenir tokens", deposited or CTTour.has_driver("tourist_trap")],
 		["Destroy Tokyo Tower-ish: Towering Achievement", CTTour.has_achievement("towering_achievement")],
 		["Crush two enemies in one tower collapse: Two Birds, One Tower", CTTour.has_achievement("two_birds_one_tower")],
 	]
@@ -815,6 +815,6 @@ func on_won() -> Array:
 	var out: Array = []
 	if deposited:
 		CTTour.find_secret(ID, "souvenir_tokens")
-		if CTTour.unlock_driver("tourist_trap"):
+		if CTTour.unlock_driver("tourist_trap") and CTTour.PROMISES:
 			out.append("UNLOCKED: THE TOURIST TRAP (coming in an update)")
 	return out

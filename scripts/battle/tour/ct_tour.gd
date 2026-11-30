@@ -168,6 +168,16 @@ const PAINTS := {
 }
 const PAINT_ORDER := ["midnight_black", "missile_red", "cherry_blossom", "pitmaster_orange", "hartford_gold", "ice_blue", "daffodil_yellow", "royal_purple", "champion_gold"]
 
+## (Nov 30, Rauel Q1-Q40) THE SWITCH for every promise of content that may
+## never come: the Tour's "UNLOCKED: <driver> & <car> (coming in an update)"
+## lines, the "yours if you win" pop-ups and goal names for those cars, the
+## Hard-mode Blood Hornet line, and Basher Park Story's "coming in the next
+## update" texts. Off: none of it shows (the goals and pop-ups say what you
+## collected instead), but the save still quietly records who you won, so
+## turning it on in an update brings everything back as it was.
+## Shen Viento and the Blood Hornet are in the game: not behind it.
+const PROMISES := false
+
 ## The hidden drivers, by the level that unlocks them.
 const HIDDEN := {
 	"gunther": {"name": "Gunther Northman", "car": "Oh-Kei Truck", "level": "rooftop"},
@@ -177,7 +187,7 @@ const HIDDEN := {
 	"barry": {"name": "Barry Sheffield", "car": "Paper Pusher", "level": "hartford"},
 	"frostbite": {"name": "Frostbite's driver", "car": "Frostbite", "level": "powder_ridge"},
 	"myra": {"name": "Myra Rackham", "car": "Bloom & Doom", "level": "daffodil"},
-	"shen": {"name": "Shen Viento", "car": "The Archivist", "level": "heitmann"},
+	"shen": {"name": "Shen Viento", "car": "Blood Hornet", "level": "heitmann"},   # (Nov 30, Q7: the Archivist is gone)
 }
 
 const DIFFICULTIES := ["easy", "normal", "hard"]

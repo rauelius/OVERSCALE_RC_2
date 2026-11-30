@@ -526,8 +526,10 @@ func _physics_process(delta: float) -> bool:
 				var all := " | ".join(lines)
 				print("    on_won: " + all)
 				check(all.contains("SEASON TWO: COMING SOON") and all.contains("stop at one tournament"), "all eight plates: the true ending's lines")
-				check(all.contains("BLOOD HORNET") and CTTour.has_achievement("overlord_unlocked"), "on Hard: the Blood Hornet (was the Overlord) recorded")
-				check(CTTour.has_driver("shen") and all.contains("ARCHIVIST"), "the Archivist (Shen Viento) unlocked")
+				# (Nov 30, Rauel) No promises: recorded quietly; Shen's NEW DRIVER
+				# line comes from the tour director, like Eliza's.
+				check(not all.contains("COMING IN AN UPDATE") and CTTour.has_achievement("overlord_unlocked"), "on Hard: the Blood Hornet recorded quietly, no promise")
+				check(CTTour.has_driver("shen") and not all.contains("ARCHIVIST"), "Shen recorded; no Archivist line")
 				var rows: Array = lv.call("checklist")
 				var ticked := 0
 				for r in rows:

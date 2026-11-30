@@ -442,7 +442,7 @@ func _physics_process(delta: float) -> bool:
 					all_on = all_on and bool(r[1])
 				check(rows.size() == 4 and all_on, "the level's four checklist rows all ticked")
 				var won: Array = lv.call("on_won")
-				check(CTTour.has_driver("tourist_trap") and not won.is_empty(), "on winning: the Tourist Trap unlocked (%s)" % [won])
+				check(CTTour.has_driver("tourist_trap") and not str(won).to_upper().contains("COMING IN AN UPDATE"), "on winning: the Tourist Trap quietly recorded, no promise (Nov 30) (%s)" % [won])
 				# Again, from the top: the four supports this time.
 				main.queue_free()
 				_phase = 2

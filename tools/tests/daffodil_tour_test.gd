@@ -510,7 +510,7 @@ func _physics_process(delta: float) -> bool:
 				check(ai != null and absf(float(ai.get("skill")) - (float(lv.get("_base_skill")[e]) + 0.06)) < 0.01, "their skill's up 0.06 (%.2f)" % float(ai.get("skill")))
 				lv.set("show_open", true)
 				var out: Array = lv.call("on_won")
-				check(CTTour.has_driver("myra") and out.size() == 1, "the win unlocks Myra Rackham: %s" % [out])
+				check(CTTour.has_driver("myra") and not str(out).to_upper().contains("COMING IN AN UPDATE"), "the win quietly records Myra Rackham, no promise (Nov 30): %s" % [out])
 				check((lv.call("checklist") as Array).size() == 5, "the checklist's five rows")
 				_done()
 				return true

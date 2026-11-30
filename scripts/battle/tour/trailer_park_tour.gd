@@ -725,7 +725,7 @@ func _open_hobby() -> void:
 		tw.tween_property(d, "position:y", d.position.y + 3.4, 1.2)
 	for n in get_tree().get_nodes_in_group("tp_hobby_prize"):
 		(n as Node3D).visible = true
-	director.toast("CHILD SUPPORT", "Mike Jenkins' monster truck: yours if you win")
+	director.toast("CHILD SUPPORT" if CTTour.PROMISES else "RC COMPONENTS", "Mike Jenkins' monster truck: yours if you win" if CTTour.PROMISES else "All three in.")
 	_objectives()
 
 
@@ -965,7 +965,7 @@ func checklist() -> Array:
 	var r := CTTour.record(ID)
 	return [
 		["Find the hidden license plate: 4/8", bool(r.get("plate", false))],
-		["Recover all three RC components: Child Support", hobby_open or CTTour.has_driver("mike")],
+		["Recover all three RC components: Child Support" if CTTour.PROMISES else "Recover all three RC components", hobby_open or CTTour.has_driver("mike")],
 		["Cause the Great Barbecue: Flame Broiled", CTTour.has_achievement("flame_broiled")],
 		["Defeat Eliza with your special: Well Done", CTTour.has_achievement("well_done")],
 	]
@@ -976,7 +976,7 @@ func on_won() -> Array:
 	var out: Array = []
 	if hobby_open:
 		CTTour.find_secret(ID, "child_support")
-		if CTTour.unlock_driver("mike"):
+		if CTTour.unlock_driver("mike") and CTTour.PROMISES:
 			out.append("UNLOCKED: MIKE JENKINS & CHILD SUPPORT (coming in an update)")
 	return out
 
