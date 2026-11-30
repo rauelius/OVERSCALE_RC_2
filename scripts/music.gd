@@ -355,7 +355,7 @@ func _ready() -> void:
 	add_child(_old)
 	_ui = AudioStreamPlayer.new()
 	_ui.bus = "SFX"
-	_ui.volume_db = -6.0
+	_ui.volume_db = -6.0 + MENU_LIFT_DB
 	add_child(_ui)
 	_ui_move = load("res://assets/sfx/ui_move.wav")
 	_ui_confirm = load("res://assets/sfx/ui_confirm.wav")
@@ -491,9 +491,15 @@ static func song_gain(path: String) -> float:
 ## other songs"; "a bit louder" than the others.) It swings much more than
 ## the others (quiet passages 5 dB under its middle, LRA 7.6 against 1.5 to
 ## 3), so evened out it still sounds quiet: on top of the evening out.
+## (Nov 29, Rauel: Snakes' and St. Germain's races were "noticeably the
+## lowest": +3 dB more each.)
 const EXTRA_DB := {
-	"the_seat_of_earth.mp3": 4.0,
+	"the_seat_of_earth.mp3": 7.0,
+	"tidying_the_narrative.mp3": 3.0,
 }
+## (Nov 29, Rauel) The effects bus is 8 dB lower at 100% now; the menu clicks
+## stay as loud as they were.
+const MENU_LIFT_DB := 8.0
 
 
 ## (Nov 23, Rauel) Fade the menu song away to silence and stop it (it picks
@@ -546,7 +552,7 @@ func play_sfx(sound: String, db := -4.0) -> void:
 		return
 	var p := AudioStreamPlayer.new()
 	p.bus = "SFX"
-	p.volume_db = db
+	p.volume_db = db + MENU_LIFT_DB
 	p.stream = load(path)
 	add_child(p)
 	p.finished.connect(p.queue_free)

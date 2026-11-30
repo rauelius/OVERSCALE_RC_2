@@ -87,6 +87,8 @@ var _race_cam := ""
 ## the camera a little (metres); it eases back in after.
 const BOOST_PULL := 1.4
 var _boost_pull := 0.0
+## (Nov 29, Rauel) Mega-boost pulls the car 1.85x as far; back in about 1 s.
+const MEGA_PULL := BOOST_PULL * 1.85
 ## (Nov 21) Basher Park: the boost pull-back on the ground (not a race).
 var ground_boost_pull := false
 ## (Nov 17) How much of the fisheye the HUD keeps on all the time (the close
@@ -134,7 +136,9 @@ func _physics_process(delta: float) -> void:
 		_race_view()
 		if target:
 			var on := target.is_turbo()
-			_boost_pull = move_toward(_boost_pull, BOOST_PULL if on else 0.0, delta * (1.6 if on else 1.1))
+			var want := MEGA_PULL if target.is_mega else (BOOST_PULL if on else 0.0)
+			var rate := 2.5 if target.is_mega else (MEGA_PULL if _boost_pull > BOOST_PULL + 0.01 else (1.6 if on else 1.1))
+			_boost_pull = move_toward(_boost_pull, want, delta * rate)
 	elif ground_boost_pull and target:
 		# (Nov 21, Rauel) Basher Park: the same pull-back, boosting on the
 		# ground only (the jet in the air eases it back in).
@@ -236,7 +240,8 @@ func _physics_process(delta: float) -> void:
 	_step_fades(delta)
 
 	var speed_fraction := clampf(vel.length() / target.boost_speed, 0.0, 1.0)
-	var want_fov := lerpf(base_fov, fast_fov, speed_fraction) + (14.0 if target.is_hyper else 0.0)
+	# (Nov 29) Mega-boost widens it more (+20); the stronger of the two wins.
+	var want_fov := lerpf(base_fov, fast_fov, speed_fraction) + maxf(14.0 if target.is_hyper else 0.0, 20.0 if target.is_mega else 0.0)
 	fov = lerpf(fov, want_fov, 1.0 - exp(-4.0 * delta))
 
 

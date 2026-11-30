@@ -77,6 +77,8 @@ func setup(manager: RaceManager, by_id: Array, racer_by_id: Array) -> void:
 			var id := i
 			c.air_trick_done.connect(func(_n: String, chain: int, _g: float): _net().send_event("trick", [id, chain]))
 			c.air_trick_landed.connect(func(n: int): _net().send_event("trick_land", [id, n]))
+			# (Nov 29) Our mega-boosts: the others see the cone and ring.
+			c.mega_changed.connect(func(on: bool): _net().send_event("mega", [id, on]))
 			# (Nov 19) Our cars' launches: the others play them (the charge
 			# itself comes in the race messages' flags).
 			c.launched.connect(func(kind: String): _net().send_event("launch", [id, kind]))
@@ -417,6 +419,14 @@ func on_event(kind: String, args: Array, from: int) -> void:
 						fx.trick_flash(int(args[1]))
 					else:
 						fx.trick_landing_flash(int(args[1]))
+		"mega":
+			var mid := int(args[0])
+			if mid >= 0 and mid < cars.size() and not mine(mid) and is_instance_valid(cars[mid]):
+				var mc := cars[mid] as RCCar
+				if bool(args[1]):
+					mc._mega_fx().start(false)
+				elif mc.mega_fx:
+					mc.mega_fx.stop()
 		"robbed":
 			var oid := int(args[0])
 			if mine(oid) and is_instance_valid(cars[oid]):

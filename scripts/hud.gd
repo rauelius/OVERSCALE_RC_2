@@ -33,6 +33,7 @@ var _map: MiniMap
 var _fish: ColorRect
 var _fish_mat: ShaderMaterial
 var _hyper_t := 0.0
+var _mega_fish := false   # (Nov 29: easing out of a mega-boost bulge)
 ## Rauel's boost meter (replaces the stock BoostBar, which stays hidden).
 var boost_meter: BoostHUD
 var _portrait: Control
@@ -136,13 +137,25 @@ func _process(delta: float) -> void:
 	# for as long as it lasts.
 	_hyper_t = _hyper_t + delta if car.is_hyper else 0.0
 	var fish_want := (1.0 if _hyper_t < 1.2 else 0.5) if car.is_hyper else 0.0
+	# (Nov 29, Rauel) Mega-boost holds the full bulge the whole time (not on
+	# phones / Phone-Class: that pass costs too much there); eases off in ~1 s.
+	var S := get_node_or_null("/root/Settings")
+	var mega: bool = car.is_mega and not (S and S.phoneish())
+	if mega:
+		fish_want = 1.0
+		_mega_fish = true
 	# (Nov 17) The close race camera keeps a slight bend all the time.
 	var cam := get_viewport().get_camera_3d()
 	var fish_base := 0.0
 	if cam and "fisheye_base" in cam:
 		fish_base = float(cam.get("fisheye_base"))
 		fish_want = maxf(fish_want, fish_base)
-	var fa := move_toward(float(_fish_mat.get_shader_parameter("amount")), fish_want, delta * (3.0 if car.is_hyper else 2.5))
+	var fish_rate := 3.0 if car.is_hyper or mega else 2.5
+	if _mega_fish and not mega:
+		fish_rate = 1.0   # (coming out of mega-boost: about 1 s)
+	var fa := move_toward(float(_fish_mat.get_shader_parameter("amount")), fish_want, delta * fish_rate)
+	if not mega and fa <= fish_want + 0.001:
+		_mega_fish = false
 	_fish_mat.set_shader_parameter("amount", fa)
 	_fish_mat.set_shader_parameter("tint", clampf((fa - fish_base) / maxf(1.0 - fish_base, 0.01), 0.0, 1.0))
 	_fish_mat.set_shader_parameter("aspect", _fish.size.x / maxf(_fish.size.y, 1.0))

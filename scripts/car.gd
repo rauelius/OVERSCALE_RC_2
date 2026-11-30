@@ -73,6 +73,8 @@ signal negative_effect
 signal invincible_changed(on: bool)
 ## Hyper boost (drift kick + boost pad + boost button chained) started or ended.
 signal hyper_changed(on: bool)
+## (Nov 29, Rauel) Mega-boost started (true) or ended (false).
+signal mega_changed(on: bool)
 ## Scraping along a wall: `amount` 0..1 (0 = stopped scraping), and where.
 signal scraping(amount: float, point: Vector3, normal: Vector3)
 ## A slam in the air: toward the ground (to_wall false) or onto a wall.
@@ -682,6 +684,22 @@ var drone_warning_until := 0
 var top_warning_until := 0
 ## True while hyper boost is on (see hyper_window).
 var is_hyper := false
+## (Nov 29, Rauel) Mega-boost: a players' reward in races (RaceManager sets
+## mega_enabled on their cars; never the AI). 7 s of unbroken boost (button,
+## pads or rings; in the air and on rails too), or 6 s when the boost started
+## right after a trick. Broken by letting the boost lapse, any brake press,
+## a wall knock, any car contact, a hit, a respawn or a bail. Looks and sound
+## only: no extra speed (MegaBoostFx, the chase camera, the HUD).
+var mega_enabled := false
+var is_mega := false
+const MEGA_TIME := 7.0
+const MEGA_TIME_AFTER_TRICK := 6.0
+## "Right after a trick": the boost began within this long of the landing.
+const MEGA_TRICK_WINDOW := 1.0
+var _mega_run := -1.0          # seconds of unbroken boost (-1: not boosting)
+var _mega_need := MEGA_TIME
+var _t_trick_land := -99.0
+var mega_fx: MegaBoostFx
 var _clock := 0.0
 var _t_kick := -99.0
 var _t_pad := -99.0
@@ -732,6 +750,14 @@ func _ready() -> void:
 	hit_taken.connect(end_hyper)
 	respawning.connect(end_hyper)
 	bailed.connect(end_hyper)
+	# (Nov 29) The same things break a mega-boost run.
+	wall_hit.connect(func(_i: float): mega_break())
+	car_bumped.connect(func(_i: float): mega_break())
+	hit_taken.connect(mega_break)
+	respawning.connect(mega_break)
+	bailed.connect(mega_break)
+	air_trick_landed.connect(func(_n: int): _t_trick_land = _clock)
+	trick_landed.connect(func(_f: int, _g: float): _t_trick_land = _clock)
 	_maybe_headlights.call_deferred()
 
 
@@ -961,6 +987,8 @@ func _physics_process(delta: float) -> void:
 	_pad_boost_left = maxf(_pad_boost_left - delta, 0.0)
 	_since_land += delta
 	_clock += delta
+	if mega_enabled:
+		_update_mega(delta)
 	_update_weapons(delta)
 
 	if global_position.y < kill_height:
@@ -2056,6 +2084,7 @@ func _shove_cars(before: Vector3) -> void:
 			continue
 		_shove_cool[other] = now + 250
 		car_bumped.emit(closing)
+		other.mega_break()   # (Nov 29: any car contact, either way)
 		rammed.emit(other, closing)
 		other._shove_cool[self] = now + 250
 		var total := maxf(mass + other.mass, 0.01)
@@ -2098,6 +2127,58 @@ func _check_hyper() -> void:
 	if times.max() - times.min() <= hyper_window:
 		is_hyper = true
 		hyper_changed.emit(true)
+
+
+## (Nov 29) Mega-boost's count: unbroken boost with no brake.
+func _update_mega(delta: float) -> void:
+	var on_boost := (_pressed("boost") and boost > 0.0) or _pad_boost_left > 0.0
+	if not on_boost or _strength("brake") > 0.05 or not controls_enabled:
+		mega_break()
+		return
+	if _mega_run < 0.0:
+		_mega_run = 0.0
+		_mega_need = MEGA_TIME_AFTER_TRICK if _clock - _t_trick_land <= MEGA_TRICK_WINDOW else MEGA_TIME
+	_mega_run += delta
+	if not is_mega and _mega_run >= _mega_need:
+		is_mega = true
+		_mega_fx().start(true)
+		_mega_rumble()
+		mega_changed.emit(true)
+
+
+## Ends a mega-boost and its count (the next run starts from zero).
+func mega_break() -> void:
+	_mega_run = -1.0
+	if is_mega:
+		is_mega = false
+		if mega_fx:
+			mega_fx.stop()
+		mega_changed.emit(false)
+
+
+func _mega_fx() -> MegaBoostFx:
+	if mega_fx == null:
+		mega_fx = MegaBoostFx.new()
+		add_child(mega_fx)
+		mega_fx.setup(self)
+	return mega_fx
+
+
+## A strong rumble with the boom, on this player's controller (Settings).
+func _mega_rumble() -> void:
+	var S := get_node_or_null("/root/Settings")
+	if S and not bool(S.get("rumble")):
+		return
+	var P := get_node_or_null("/root/Players")
+	var dev := -1
+	if P and P.call("multi"):
+		dev = int(P.slots[player_index].device) if player_index < P.slots.size() else -1
+	elif P:
+		dev = int(P.last_device)
+	if dev < 0 and not Input.get_connected_joypads().is_empty():
+		dev = int(Input.get_connected_joypads()[0])
+	if dev >= 0:
+		Input.start_joy_vibration(dev, 0.6, 1.0, 0.7)
 
 
 func end_hyper() -> void:

@@ -238,7 +238,10 @@ func _ready() -> void:
 	# The announcer (Kenney voiceover pack): its own player so it doesn't cut
 	# the beeps off. Settings can turn it off (audio/announcer).
 	_voice = AudioStreamPlayer.new()
-	_voice.bus = "SFX"
+	# (Nov 29, Rauel: on the Voices slider, so the effects' lower level
+	# doesn't take him down with it.)
+	TourVoice.ensure_buses()
+	_voice.bus = TourVoice.BUS
 	_voice.volume_db = -3.0
 	add_child(_voice)
 
@@ -293,6 +296,9 @@ func _versus() -> bool:
 
 func _new_human(i: int, r: Dictionary, h: RaceHUD) -> Dictionary:
 	r["human"] = i
+	# (Nov 29, Rauel) Mega-boost: the players' cars in every race (never the
+	# AI; not the tutorial).
+	(r.car as RCCar).mega_enabled = RaceSetup.mode != "tutorial"
 	return {"i": i, "racer": r, "car": r.car, "hud": h, "lap": 1, "crossed": false, "lap_start": 0.0,
 		"splits": PackedFloat32Array(), "lap_times": [] as Array[float], "place": 1, "wrong": 0.0,
 		"off_time": 0.0, "off_far": false, "off_tick": i * 2, "done": false}

@@ -282,6 +282,18 @@ func _ready() -> void:
 			gnote.text = note_of.call())
 
 	_heading(col, "Controls", 32)
+	# (Nov 29, Rauel) Controller rumble (mega-boost's boom, for now). On to start.
+	var rrow := HBoxContainer.new()
+	rrow.add_theme_constant_override("separation", 24)
+	col.add_child(rrow)
+	_text(rrow, "Rumble", 24, 360)
+	var rb := CheckButton.new()
+	rb.button_pressed = _S.rumble
+	rb.focus_mode = Control.FOCUS_ALL
+	rb.toggled.connect(func(on: bool):
+		_S.rumble = on
+		_S.save_settings())
+	rrow.add_child(rb)
 	var hint := _text(col, "Pick a box, then press the new key or button.  Esc or waiting 5 s cancels.", 20, 0)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	var cgrid := GridContainer.new()

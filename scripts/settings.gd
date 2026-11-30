@@ -64,6 +64,11 @@ var render_scale := 100.0
 ## "windowed", "borderless" (borderless full screen), "fullscreen" (exclusive).
 var window_mode := "windowed"
 var vsync := true
+## (Nov 29) The sound mix's version: 2 = effects and ambience 8 dB lower at
+## 100% (older saves get those two sliders back at 100% once).
+const MIX_VERSION := 2
+## (Nov 29, Rauel) Controller rumble (the first one: mega-boost). On to start.
+var rumble := true
 ## (Nov 16, Rauel: "a stable and smooth 30fps on Android to check it out")
 ## 60: up to 60 frames a second (on phones capped at 60). 30: a steady 30
 ## frames and 30 physics steps a second (physics interpolation keeps the
@@ -186,7 +191,14 @@ func load_settings() -> void:
 	cfg.load(FILE)
 	for key in volume:
 		volume[key] = clampf(float(cfg.get_value("audio", key, volume[key])), 0.0, 100.0)
+	# (Nov 29, Rauel: the music was too quiet; he kept effects and ambience at
+	# 35-40%.) Their 100% is now 8 dB lower (default_bus_layout.tres), so
+	# older saves start again from 100% once.
+	if int(cfg.get_value("audio", "mix_version", 1)) < MIX_VERSION:
+		volume["sfx"] = 100.0
+		volume["ambience"] = 100.0
 	apply_volumes()
+	rumble = bool(cfg.get_value("controls_extra", "rumble", rumble))
 	announcer = str(cfg.get_value("audio", "announcer", announcer))
 	basher_cam = str(cfg.get_value("gameplay", "basher_cam", basher_cam))
 	race_cam = "classic" if str(cfg.get_value("gameplay", "race_cam", race_cam)) == "classic" else "close"
@@ -214,6 +226,8 @@ func save_settings() -> void:
 	cfg.load(FILE)   # keep the other sections (the garage's car, ...)
 	for key in volume:
 		cfg.set_value("audio", key, volume[key])
+	cfg.set_value("audio", "mix_version", MIX_VERSION)
+	cfg.set_value("controls_extra", "rumble", rumble)
 	cfg.set_value("audio", "announcer", announcer)
 	cfg.set_value("gameplay", "basher_cam", basher_cam)
 	cfg.set_value("gameplay", "race_cam", race_cam)
