@@ -184,6 +184,18 @@ func _real_checks(m: String, id: String, a: TutorialMode) -> void:
 			c.set_item("coffee")
 			a.check(id, 0.016)
 			check(c.item == "dart" and c.item2 == "", "racing dart: box items turn back into the dart (%s / %s)" % [c.item, c.item2])
+			# (Dec 1, Rauel Q33-Q37) The dummy stays ~20 m ahead: put the car
+			# 30 m past it; after a check it's in front again.
+			var rr: RaceManager = a.get("rm")
+			var dm: RCCar = a.get("_dummy")
+			var Lr: float = rr.main_route.curve.get_baked_length()
+			var doff := rr._offset_of(dm.global_position)
+			var at := rr.main_route.to_global(rr.main_route.curve.sample_baked(fposmod(doff + 30.0, Lr)))
+			c.global_position = at + Vector3.UP * 0.5
+			a.check(id, 0.016)
+			var gap := fposmod(rr._offset_of(dm.global_position) - rr._offset_of(c.global_position), Lr)
+			check(gap > 15.0 and gap < 25.0, "racing dart: the dummy keeps about 20 m ahead (%.1f m)" % gap)
+			check(not dm.is_queued_for_deletion() and dm._spin_left <= 0.0, "racing dart: it's still waiting for the dart")
 		["racing", "combs"]:
 			c.add_combs(4)
 			check(a.check(id, 0.016), "racing combs: 4 picked up count")

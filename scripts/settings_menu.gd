@@ -296,6 +296,18 @@ func _ready() -> void:
 		if on:
 			Rumble.test())   # (Nov 29, Rauel Q30: a short strong shake to confirm)
 	rrow.add_child(rb)
+	# (Dec 1, Rauel Q15/Q39) Screen shake, next to Rumble. On to start.
+	var shrow := HBoxContainer.new()
+	shrow.add_theme_constant_override("separation", 24)
+	col.add_child(shrow)
+	_text(shrow, "Screen shake", 24, 360)
+	var shb := CheckButton.new()
+	shb.button_pressed = _S.screen_shake
+	shb.focus_mode = Control.FOCUS_ALL
+	shb.toggled.connect(func(on: bool):
+		_S.screen_shake = on
+		_S.save_settings())
+	shrow.add_child(shb)
 	# (Nov 29, Rauel Q33) The controllers as the game reads them.
 	var pads := _text(col, Rumble.pad_names(), 18, 0)
 	pads.modulate = Color(1, 1, 1, 0.55)

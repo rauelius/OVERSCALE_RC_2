@@ -8,6 +8,11 @@ extends TutorialMode
 const SLOW := 0.6          # the dummies' pace (of their top speed)
 const GATE_AHEAD := 45.0
 const DART_DUMMY_AHEAD := 55.0
+## (Dec 1, Rauel Q33-Q37) The dummy drives on ahead of you, about this far,
+## down the middle of the road, until your dart hits it: it waits if you
+## stop and never lets you pass.
+const DUMMY_GAP := 20.0
+var _dummy_off := -1.0
 
 var rm: RaceManager
 var final_race := false
@@ -196,6 +201,40 @@ func _spawn_dummy() -> void:
 	var p := ground_at(a[0]) + Vector3.UP * 0.4
 	_dummy.warp_to(Transform3D(Basis.looking_at(a[1], Vector3.UP), p))
 	_dummy.controls_enabled = false
+	_dummy_off = -1.0
+
+
+## (Dec 1, Rauel Q33-Q37) Keep the dummy DUMMY_GAP ahead of you on the
+## route's middle line: it moves with you, waits when you stop.
+func _hold_dummy(delta: float) -> void:
+	if _dummy == null or not is_instance_valid(_dummy) or car() == null:
+		return
+	var r := _route()
+	var L := r.curve.get_baked_length()
+	var me := rm._offset_of(car().global_position)
+	if _dummy_off < 0.0:
+		_dummy_off = rm._offset_of(_dummy.global_position)
+	var gap := fposmod(_dummy_off - me, L)
+	if gap > L * 0.5:
+		gap -= L   # (it's behind you: catch up in front)
+	var was := _dummy_off
+	if gap < DUMMY_GAP:
+		_dummy_off = fposmod(me + DUMMY_GAP, L)
+	var moved := fposmod(_dummy_off - was, L)
+	var p := r.to_global(r.curve.sample_baked(_dummy_off))
+	var p2 := r.to_global(r.curve.sample_baked(fposmod(_dummy_off + 2.0, L)))
+	var fwd := p2 - p
+	fwd.y = 0.0
+	if fwd.length() < 0.01:
+		return
+	fwd = fwd.normalized()
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 20.0, p + Vector3.DOWN * 40.0)
+	q.exclude = [car().get_rid(), _dummy.get_rid()]
+	var hit := _dummy.get_world_3d().direct_space_state.intersect_ray(q)
+	var g: Vector3 = hit.position if not hit.is_empty() else p
+	_dummy.global_transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), g + Vector3.UP * 0.4)
+	_dummy.velocity = fwd * (moved / maxf(delta, 0.001))
+	_dummy.speed = moved / maxf(delta, 0.001)
 
 
 func check(id: String, delta: float) -> bool:
@@ -232,6 +271,7 @@ func check(id: String, delta: float) -> bool:
 		"dart":
 			if _dummy and is_instance_valid(_dummy) and _dummy._spin_left > 0.0:
 				return true
+			_hold_dummy(delta)
 			_keep(id)
 			# (Q6) Missed: another dart.
 			if c.item == "" and c.item2 == "":

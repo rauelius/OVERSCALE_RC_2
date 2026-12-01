@@ -638,7 +638,11 @@ func _update_item_text() -> void:
 	_item.text = Weapons.NAMES.get(it, it.to_upper())
 	_item.modulate = Weapons.COLORS.get(it, Color.WHITE)
 	var pad := Input.get_connected_joypads().size() > 0
-	var hint := "%s use   ·   %s drop" % [_S().binding_text("use_item", pad), _S().binding_text("dump_item", pad)]
+	var use: String = _S().binding_text("use_item", pad)
+	# (Dec 1, Rauel Q30) With a controller in racing: "B / RB use".
+	if pad and is_instance_valid(_watched) and _watched.item_alt and _S().binding_text("use_item_alt", pad) != "—":
+		use += " / " + _S().binding_text("use_item_alt", pad)
+	var hint := "%s use   ·   %s drop" % [use, _S().binding_text("dump_item", pad)]
 	var held := 0
 	for x in _fitem:
 		if x != "":
@@ -942,7 +946,10 @@ func show_gp_results(cup: Dictionary, race_index: int, results: Array, standings
 
 
 ## Shows your driver's reaction portrait and hooks it to the car's events.
+var _watched: RCCar   # (Dec 1: for the item hint's "B / RB")
+
 func watch_player(car: RCCar) -> void:
+	_watched = car
 	if not car.combs_changed.is_connected(set_combs):
 		car.combs_changed.connect(set_combs)
 	_combs_cap = car.max_combs

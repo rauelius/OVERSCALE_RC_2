@@ -1365,6 +1365,14 @@ func _just_pressed(action: String) -> bool:
 	return controls_enabled and Input.is_action_just_pressed(input_prefix + action)
 
 
+## (Dec 1, Rauel Q19-Q29) Racing: RB uses the item too, exactly like B
+## (RaceManager turns it on for racing's human cars, not in Time Trial).
+var item_alt := false
+
+func _item_pressed() -> bool:
+	return _just_pressed("use_item") or (item_alt and not bot and not blocked_actions.has("use_item") and _just_pressed("use_item_alt"))
+
+
 func _strength(action: String) -> float:
 	if blocked_actions.has(action):
 		return 0.0
@@ -2183,7 +2191,7 @@ func _mega_fx() -> MegaBoostFx:
 ## A strong rumble with the boom (Settings; Rumble picks the controllers).
 func _mega_rumble() -> void:
 	if not bot and not net_puppet:
-		Rumble.shake(self, 0.6, 1.0, 0.7)
+		Rumble.shake(self, 0.6, 1.0, 1.0)   # (Dec 1, Q13: with the 1 s screen shake)
 
 
 ## (Nov 29, Rauel Q32) Rumble on hits, crashes and big landings (a human's
@@ -2653,7 +2661,7 @@ func _update_weapons(delta: float) -> void:
 	if item_roll_left > 0.0:
 		# Still rolling: the fire button stops it on the item (bots wait).
 		item_roll_left = maxf(item_roll_left - delta, 0.0)
-		if not bot and _just_pressed("use_item"):
+		if not bot and _item_pressed():
 			item_roll_left = 0.0
 		if item_roll_left <= 0.0:
 			_reveal_selected()
@@ -2666,7 +2674,7 @@ func _update_weapons(delta: float) -> void:
 		item_dumped.emit(old)
 		Weapons.play_at(get_parent(), global_position, "deny", -10.0)
 		return
-	if item != "" and _spin_left <= 0.0 and _just_pressed("use_item"):
+	if item != "" and _spin_left <= 0.0 and _item_pressed():
 		if use_lock > 0.0:
 			pass   # (Nov 29, Rauel Q2: the mash that ran the wrench/gold out)
 		elif Weapons.can_use(self):

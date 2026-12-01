@@ -299,6 +299,8 @@ func _new_human(i: int, r: Dictionary, h: RaceHUD) -> Dictionary:
 	# (Nov 29, Rauel) Mega-boost: the players' cars in every race (never the
 	# AI; not the tutorial).
 	(r.car as RCCar).mega_enabled = RaceSetup.mode != "tutorial"
+	# (Dec 1, Rauel Q19-Q29) RB uses items too in racing (not Time Trial).
+	(r.car as RCCar).item_alt = RaceSetup.mode != "time_trial"
 	return {"i": i, "racer": r, "car": r.car, "hud": h, "lap": 1, "crossed": false, "lap_start": 0.0,
 		"splits": PackedFloat32Array(), "lap_times": [] as Array[float], "place": 1, "wrong": 0.0,
 		"off_time": 0.0, "off_far": false, "off_tick": i * 2, "done": false}

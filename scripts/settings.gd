@@ -22,6 +22,7 @@ const ACTIONS := [
 	["boost", "Boost"],
 	["jump", "Jump (again in the air: hover)"],
 	["use_item", "Use item"],
+	["use_item_alt", "Use item (second button, racing)"],
 	["aim_back", "Fire backward (hold)"],
 	["aim_ahead", "Throw ahead (hold: balloon, gum drop)"],
 	["pitch_down", "Flip forward (in the air)"],
@@ -69,6 +70,8 @@ var vsync := true
 const MIX_VERSION := 2
 ## (Nov 29, Rauel) Controller rumble (the first one: mega-boost). On to start.
 var rumble := true
+## (Dec 1, Rauel Q15/Q39) Screen shake (mega-boost's jet shake). On to start.
+var screen_shake := true
 ## (Nov 16, Rauel: "a stable and smooth 30fps on Android to check it out")
 ## 60: up to 60 frames a second (on phones capped at 60). 30: a steady 30
 ## frames and 30 physics steps a second (physics interpolation keeps the
@@ -199,6 +202,7 @@ func load_settings() -> void:
 		volume["ambience"] = 100.0
 	apply_volumes()
 	rumble = bool(cfg.get_value("controls_extra", "rumble", rumble))
+	screen_shake = bool(cfg.get_value("controls_extra", "screen_shake", screen_shake))
 	announcer = str(cfg.get_value("audio", "announcer", announcer))
 	basher_cam = str(cfg.get_value("gameplay", "basher_cam", basher_cam))
 	race_cam = "classic" if str(cfg.get_value("gameplay", "race_cam", race_cam)) == "classic" else "close"
@@ -228,6 +232,7 @@ func save_settings() -> void:
 		cfg.set_value("audio", key, volume[key])
 	cfg.set_value("audio", "mix_version", MIX_VERSION)
 	cfg.set_value("controls_extra", "rumble", rumble)
+	cfg.set_value("controls_extra", "screen_shake", screen_shake)
 	cfg.set_value("audio", "announcer", announcer)
 	cfg.set_value("gameplay", "basher_cam", basher_cam)
 	cfg.set_value("gameplay", "race_cam", race_cam)

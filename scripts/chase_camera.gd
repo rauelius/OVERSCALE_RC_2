@@ -42,6 +42,8 @@ var _pitch := 0.0
 var _looking_back := false
 var _shake := 0.0              # set by shake(); decays
 var _shake_t := 0.0
+var _shake_fade := 1.5         # metres a second it dies down
+var _was_mega := false
 var _was_turbo := false
 
 # See-through: every mesh that could get in the way, bucketed by area.
@@ -88,7 +90,8 @@ var _race_cam := ""
 const BOOST_PULL := 1.4
 var _boost_pull := 0.0
 ## (Nov 29, Rauel) Mega-boost pulls the car 2x as far; back in about 1 s.
-const MEGA_PULL := BOOST_PULL * 2.0
+const MEGA_SHAKE := 0.3
+const MEGA_PULL := BOOST_PULL * 3.0   # (Dec 1, Rauel Q7: 3x; was 2x)
 ## (Nov 21) Basher Park: the boost pull-back on the ground (not a race).
 var ground_boost_pull := false
 ## (Nov 17) How much of the fisheye the HUD keeps on all the time (the close
@@ -127,8 +130,17 @@ func snap_to_target() -> void:
 
 
 ## A little screen shake (boosts, big hits). Strength in metres.
-func shake(strength: float) -> void:
+func shake(strength: float, seconds := 0.0) -> void:
+	if not _shake_on():
+		return
 	_shake = maxf(_shake, strength)
+	_shake_fade = strength / seconds if seconds > 0.0 else 1.5
+
+
+## (Dec 1, Rauel Q15) Settings > Controls > Screen shake (on to start).
+func _shake_on() -> bool:
+	var S := get_node_or_null("/root/Settings")
+	return S == null or S.get("screen_shake") == null or bool(S.get("screen_shake"))
 
 
 func _physics_process(delta: float) -> void:
@@ -137,8 +149,13 @@ func _physics_process(delta: float) -> void:
 		if target:
 			var on := target.is_turbo()
 			var want := MEGA_PULL if target.is_mega else (BOOST_PULL if on else 0.0)
-			var rate := 2.5 if target.is_mega else (MEGA_PULL if _boost_pull > BOOST_PULL + 0.01 else (1.6 if on else 1.1))
+			var rate := MEGA_PULL / 0.6 if target.is_mega else (MEGA_PULL if _boost_pull > BOOST_PULL + 0.01 else (1.6 if on else 1.1))
 			_boost_pull = move_toward(_boost_pull, want, delta * rate)
+			# (Dec 1, Rauel Q1/Q2/Q14) Reaching mega-boost shakes this view
+			# like a jet passing: strong, fading out over about 1 s.
+			if target.is_mega and not _was_mega:
+				shake(MEGA_SHAKE, 1.0)
+			_was_mega = target.is_mega
 	elif ground_boost_pull and target:
 		# (Nov 21, Rauel) Basher Park: the same pull-back, boosting on the
 		# ground only (the jet in the air eases it back in).
@@ -218,7 +235,7 @@ func _physics_process(delta: float) -> void:
 	if _shake > 0.001:
 		_shake_t += delta * 37.0
 		cam += (global_basis.x * sin(_shake_t * 1.3) + global_basis.y * sin(_shake_t * 1.7 + 1.0)) * _shake
-		_shake = move_toward(_shake, 0.0, delta * 1.5)
+		_shake = move_toward(_shake, 0.0, delta * _shake_fade)
 	# (Nov 19, Rauel) The race start: a faint vertical shake near full charge,
 	# and a short kick backward at GO (LaunchFx; no roll).
 	if lfx:

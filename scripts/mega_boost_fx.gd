@@ -13,9 +13,12 @@ const SOUND_SKIP := 0.9
 const SOUND_FADE := 0.4
 ## Cone: the burst's strength, how long it takes to settle, the faint level
 ## (Nov 29, Rauel Q26/Q27: strong but misty, then wisps you notice).
-const BURST_ALPHA := 0.9
-const BURST_TIME := 1.0
-const FAINT_ALPHA := 0.3
+## (Dec 1, Rauel Q3-Q5) The boom is one thick puff, like a real jet's: full
+## for 1.5 s, then it fades over 1 s and is gone (no cone left behind; the
+## camera's pull-away and fisheye carry the rest of the run).
+const BURST_ALPHA := 1.35
+const BURST_TIME := 1.5
+const BURST_FADE := 1.0
 const RING_ALPHA := 0.75
 ## Ring: grows to RING_LENGTHS car lengths across over RING_TIME.
 const RING_TIME := 0.5
@@ -118,12 +121,10 @@ func stop() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var want := 0.0
 	if _on:
-		want = lerpf(BURST_ALPHA, FAINT_ALPHA, clampf(_t / BURST_TIME, 0.0, 1.0))
-		_alpha = want if _t <= BURST_TIME + 0.05 else move_toward(_alpha, want, delta)
+		_alpha = BURST_ALPHA * (1.0 - clampf((_t - BURST_TIME) / BURST_FADE, 0.0, 1.0))
 	else:
-		_alpha = move_toward(_alpha, 0.0, delta / 0.4 * FAINT_ALPHA * 2.0 + delta)
+		_alpha = move_toward(_alpha, 0.0, delta * BURST_ALPHA / 0.4)   # (ended early: gone in 0.4 s)
 	_cone_mat.set_shader_parameter("alpha", _alpha)
 	_cone.visible = _alpha > 0.005
 	if _cone.visible:
@@ -145,7 +146,7 @@ func _process(delta: float) -> void:
 ## during the burst. (Nose toward -Z.)
 func _place_cone(delta: float) -> void:
 	_flow += delta * (1.4 if _on else 0.8)
-	var flare := 1.0 + 0.25 * (1.0 - clampf(_t / BURST_TIME, 0.0, 1.0)) if _on else 1.0
+	var flare := 1.0 + 0.25 * (1.0 - clampf(_t / (BURST_TIME + BURST_FADE), 0.0, 1.0)) if _on else 1.0
 	var mm := _cone.multimesh
 	var L := _len
 	for i in _cone_seed.size():
