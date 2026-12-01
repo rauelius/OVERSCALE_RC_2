@@ -258,8 +258,37 @@ func _physics_process(delta: float) -> void:
 
 	var speed_fraction := clampf(vel.length() / target.boost_speed, 0.0, 1.0)
 	# (Nov 29) Mega-boost widens it more (+20); the stronger of the two wins.
-	var want_fov := lerpf(base_fov, fast_fov, speed_fraction) + maxf(14.0 if target.is_hyper else 0.0, 20.0 if target.is_mega else 0.0)
+	var want_fov := lerpf(base_fov, fast_fov, speed_fraction) + (14.0 if target.is_hyper else 0.0)
+	if target.is_mega:
+		want_fov = maxf(want_fov, _mega_fov())
 	fov = lerpf(fov, want_fov, 1.0 - exp(-4.0 * delta))
+
+
+## (Dec 1, Rauel: "the car PULLS AWAY from the player's view, NOT closer";
+## "75% further") A true fisheye: the HUD's bend enlarges the middle of the
+## screen (about 1/(1-k)), which cancelled the pull-back and made the car
+## look ~60% BIGGER than in normal boost. During mega the camera renders a
+## wider view to make up for that bend, so the car looks 75% further away
+## than in normal boost (about 57% of its size), and the edges bend hard.
+const MEGA_FURTHER := 1.75
+## Measured (tools/tests/mega_size_probe.gd): the car sits below the middle,
+## where the bend enlarges less than at the centre, so the plain formula
+## overshot (2.1x further). This brings it to the 1.75x asked for.
+const MEGA_CALIBRATE := 0.73
+const FISH_STRENGTH := 0.42   # (shaders/fisheye.gdshader's strength)
+const MEGA_FISH := 1.3        # (the HUD's mega fisheye amount: hud.gd reads it here)
+
+func _mega_fov() -> float:
+	var S := get_node_or_null("/root/Settings")
+	var phone := S != null and bool(S.call("phoneish"))
+	# The middle's enlargement, now and in normal boost (the race camera's
+	# steady slight bend), from the fisheye's amount.
+	var z_mega := 1.0 if phone else 1.0 / (1.0 - FISH_STRENGTH * MEGA_FISH)
+	var z_norm := 1.0 / (1.0 - FISH_STRENGTH * fisheye_base)
+	var norm_dist := distance + BOOST_PULL
+	var now_dist := distance + _boost_pull
+	var t := tan(deg_to_rad(fast_fov) * 0.5) * (z_mega / z_norm) * (norm_dist / now_dist) * MEGA_FURTHER * MEGA_CALIBRATE
+	return minf(rad_to_deg(2.0 * atan(t)), 150.0)
 
 
 func _desired_position() -> Vector3:

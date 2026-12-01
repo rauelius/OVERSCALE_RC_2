@@ -33,7 +33,9 @@ var _map: MiniMap
 var _fish: ColorRect
 var _fish_mat: ShaderMaterial
 var _hyper_t := 0.0
-const MEGA_FISH := 1.6
+## (Dec 1) Strong but readable edges; the camera widens its view to cancel
+## the middle's enlargement (chase_camera.gd _mega_fov), so the car pulls away.
+const MEGA_FISH := 1.3   # (keep equal to chase_camera.gd MEGA_FISH)
 var _mega_fish := false   # (Nov 29: easing out of a mega-boost bulge)
 ## Rauel's boost meter (replaces the stock BoostBar, which stays hidden).
 var boost_meter: BoostHUD
