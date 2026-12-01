@@ -63,6 +63,9 @@ TEXTURE_LIMIT = 768   # (Nov 9, Rauel: was 1024; the Demo's size)
 MUSIC_KBPS = 128
 ## (Nov 17) Android Early Access (--phone): its songs, and its JPG pictures' quality.
 PHONE_MUSIC_KBPS = 96
+## (Dec 1) The launch drivers whose HD models (Nov 28) are PC Early Access
+## only; --small and Android use their older models from deffeb8.
+OLD_DRIVER_MODELS = ["amelia_bee", "anthony", "casandra", "chase", "noah", "olivia", "samantha", "snakes", "tabitha", "tyrone", "vincenzo", "wilson"]
 PHONE_JPG_QUALITY = 0.85
 
 
@@ -300,6 +303,18 @@ def main():
         print("  %7.1f MB  %s" % (b / 1e6, g))
 
     phone = "--phone" in sys.argv
+    # (Dec 1, Rauel: every Demo under 970 MB, itch.io's 1 GB limit) --small,
+    # for the PC Demos: on top of the Demo's own trim, JPG pictures stored
+    # lossy, the songs at PHONE_MUSIC_KBPS, and the 12 launch drivers' older
+    # models (from deffeb8, as Android has them) instead of the HD ones.
+    small = "--small" in sys.argv
+    if small and write:
+        import subprocess
+        for m in OLD_DRIVER_MODELS:
+            f = "assets/models/tripo_cast/%s.glb" % m
+            data = subprocess.run(["git", "-C", ROOT, "show", "deffeb8:" + f], capture_output=True, check=True).stdout
+            open(os.path.join(ROOT, f), "wb").write(data)
+        print("--small: the 12 launch drivers' older models (deffeb8)")
     # (Nov 24, Rauel: Android for 3 GB phones) `--limit N` sets the 3D
     # texture cap (android_build.sh passes 512).
     global TEXTURE_LIMIT
@@ -340,7 +355,7 @@ def main():
     print("3D textures capped at %d px: %d" % (TEXTURE_LIMIT, capped))
 
     # (--phone) JPG pictures outside the 3D models: stored lossy.
-    if phone:
+    if phone or small:
         lossy = 0
         for f in files:
             if f.startswith("assets/models/") or os.path.splitext(f)[1].lower() not in (".jpg", ".jpeg"):
@@ -357,7 +372,7 @@ def main():
                 t = re.sub(r"^compress/lossy_quality=[0-9.]+", "compress/lossy_quality=%s" % PHONE_JPG_QUALITY, t, flags=re.M)
                 open(imp, "w").write(t)
         print("JPG pictures stored lossy (quality %s): %d" % (PHONE_JPG_QUALITY, lossy))
-    kbps = PHONE_MUSIC_KBPS if phone else MUSIC_KBPS
+    kbps = PHONE_MUSIC_KBPS if (phone or small) else MUSIC_KBPS
 
     # 3. The Demo's songs at MUSIC_KBPS (ffmpeg; written only with --write,
     # over the files themselves: the workflow re-imports before the Demo
