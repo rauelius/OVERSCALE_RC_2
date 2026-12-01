@@ -156,6 +156,58 @@ static func lite_road() -> bool:
 
 static func road_shader() -> Shader:
 	return load(ROAD_LITE_PATH) if lite_road() else ROAD_SHADER
+
+
+## (Dec 1, Plan B: the S20 still drew no road with the light one) Android
+## Entry Phone gets, per road style, a SHORT shader: road_lite.gdshader with
+## only that style's branch kept and the style fixed, instead of one shader
+## holding all 36 styles. PC: the normal road, as always.
+static var _short := {}
+
+static func road_shader_for(style: int) -> Shader:
+	if not lite_road():
+		return ROAD_SHADER
+	if not _short.has(style):
+		var sh := Shader.new()
+		sh.code = short_code((load(ROAD_LITE_PATH) as Shader).code, style)
+		_short[style] = sh
+	return _short[style]
+
+
+## The light road's code cut down to one style (also used by the test).
+static func short_code(code: String, style: int) -> String:
+	code = code.replace("uniform int style = 0;", "const int style = %d;" % style)
+	var a := code.find("\tif (style == 0 || style == 2) {")
+	var b := code.find("\n\t// (Android Entry Phone")
+	if a < 0 or b < 0:
+		return code
+	var chain := code.substr(a, b - a)
+	var lines := chain.split("\n")
+	var branches: Array = []   # [condition or "", body lines]
+	for ln in lines:
+		var head := ""
+		if ln.begins_with("\tif (") or ln.begins_with("\t} else if ("):
+			head = ln.substr(ln.find("(") + 1)
+			head = head.substr(0, head.rfind(")"))
+			branches.append([head, []])
+		elif ln == "\t} else {":
+			branches.append(["else", []])
+		elif ln == "\t}":
+			continue
+		elif not branches.is_empty():
+			(branches[-1][1] as Array).append(ln)   # (an Array: a PackedStringArray would be a copy)
+	var keep := PackedStringArray()
+	for br in branches:
+		var cond: String = br[0]
+		var hit := cond == "else"
+		if not hit:
+			for m in RegEx.create_from_string("style == (\\d+)").search_all(cond):
+				if int(m.get_string(1)) == style:
+					hit = true
+		if hit:
+			keep = PackedStringArray(br[1])
+			break
+	return code.substr(0, a) + "\t{\n" + "\n".join(keep) + "\n\t}\n" + code.substr(b)
 ## Surface detail maps for the road shader (family -> [detail, normal]).
 const DETAIL := {
 	"asphalt": ["res://assets/textures/asphalt_02_detail.png", "res://assets/textures/asphalt_02_nrm.png"],
@@ -440,11 +492,11 @@ func _rebuild() -> void:
 	var side_shader := ShaderMaterial.new()
 	side_shader.shader = ROCK_SHADER
 	if surface == Surface.DIRT:
-		side_shader.shader = road_shader()
+		side_shader.shader = road_shader_for(5)
 		side_shader.set_shader_parameter("style", 5)
 	if surface == Surface.WOOD_PLANK and not fill and point_fill.is_empty():
 		side_shader = ShaderMaterial.new()
-		side_shader.shader = road_shader()
+		side_shader.shader = road_shader_for(3)
 		side_shader.set_shader_parameter("style", 3)
 	var mat_side: Material = side_shader
 	if side_material:
@@ -461,7 +513,7 @@ func _rebuild() -> void:
 	for key in tops:
 		var style := int(str(key).trim_suffix("_hi"))
 		var mat_top := ShaderMaterial.new()
-		mat_top.shader = road_shader()
+		mat_top.shader = road_shader_for(style)
 		mat_top.set_shader_parameter("style", style)
 		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
 		mat_top.set_shader_parameter("asphalt_gain", asphalt_gain)
