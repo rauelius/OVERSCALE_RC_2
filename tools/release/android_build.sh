@@ -27,6 +27,10 @@ repo="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$1"; ks="$2"; ks_pass_file="$3"; code="$4"
 tree="${ANDROID_TREE:-$repo/../android_tree}"
 godot="${GODOT:-godot}"
+# (Dec 1, Rauel) ANDROID_PRESET="Android Demo" builds the Android Demo the
+# same way (its version code, the demo's left-out content, then the phone
+# trim); the default is Early Access.
+preset="${ANDROID_PRESET:-Android Early Access}"
 mkdir -p "$out"
 
 echo "== 1. the build tree: $tree"
@@ -42,9 +46,10 @@ for m in amelia_bee anthony casandra chase noah olivia samantha snakes tabitha t
 done
 
 echo "== 2. ETC2/ASTC, version $code"
-python3 - "$code" <<'PY'
+python3 - "$code" "$preset" <<'PY'
 import re, sys
 code = sys.argv[1]
+preset = sys.argv[2]
 p = "project.godot"
 s = open(p).read()
 if "textures/vram_compression/import_etc2_astc" not in s:
@@ -56,7 +61,7 @@ s = re.sub(r'(\[application\]\n)', r'\1\nconfig/build_stamp="android-%s"\n' % co
 open(p, "w").write(s)
 p = "export_presets.cfg"
 s = open(p).read()
-i = s.index('name="Android Early Access"')
+i = s.index('name="%s"' % preset)
 # (to the next preset: its own [preset.N.options] part, where the version is, comes first)
 m = re.compile(r"\n\[preset\.\d+\]\n").search(s, i)
 j = m.start() if m else len(s)
@@ -66,6 +71,10 @@ if "version/code=%s" % code not in block:
     sys.exit("android_build: couldn't set the version code")
 PY
 
+if [ "$preset" = "Android Demo" ]; then
+  echo "== 3a. the Demo's left-out content (demo_trim.py --write)"
+  python3 -I tools/release/demo_trim.py --write | tail -4
+fi
 echo "== 3. textures, JPGs, music"
 python3 -I tools/release/demo_trim.py --phone --limit 512 --write | tail -4
 echo "== 3b. painted signs 256 px, museum paintings 512 px (Nov 26, Rauel: no more than +25 MB)"
@@ -94,8 +103,9 @@ echo "== 6. import"
 
 echo "== smoke test"
 rm -f android_check.pck
-"$godot" --headless --path . --export-pack "Android Early Access" android_check.pck > android_pack.log 2>&1 || true
-"$godot" --headless --main-pack android_check.pck -s "$tree/tools/tests/android_smoke_test.gd" -- --no-dev > android_smoke.out 2> android_smoke.err || true
+"$godot" --headless --path . --export-pack "$preset" android_check.pck > android_pack.log 2>&1 || true
+demo_flag=""; [ "$preset" = "Android Demo" ] && demo_flag="--demo"
+"$godot" --headless --main-pack android_check.pck -s "$tree/tools/tests/android_smoke_test.gd" -- --no-dev $demo_flag > android_smoke.out 2> android_smoke.err || true
 grep ANDROID_SMOKE android_smoke.out || true
 if ! grep -q "ANDROID_SMOKE_DONE loaded=[0-9]* failed=0" android_smoke.out || grep -iE "Cannot open|Failed loading|No loader|SCRIPT ERROR" android_smoke.err | head -5; then
   echo "The Android build is missing something (above)."; exit 1
@@ -106,7 +116,7 @@ echo "== the APK"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$ks"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER=overscalerc
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$ks_pass_file")"
-"$godot" --headless --path . --export-release "Android Early Access" "$out/OverscaleRC.apk" > android_export.log 2>&1 || true
+"$godot" --headless --path . --export-release "$preset" "$out/OverscaleRC.apk" > android_export.log 2>&1 || true
 [ -s "$out/OverscaleRC.apk" ] || { echo "The export failed: see $tree/android_export.log"; tail -20 android_export.log; exit 1; }
 apksigner verify --print-certs "$out/OverscaleRC.apk" | head -3
 ls -la "$out/OverscaleRC.apk"

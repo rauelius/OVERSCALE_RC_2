@@ -119,7 +119,22 @@ static func default_quality() -> String:
 	if not OS.has_feature("mobile"):
 		return "high"
 	var ram := float(OS.get_memory_info().get("physical", 0))
+	if older_gpu():
+		return "entry"   # (Dec 1, Rauel Q2/Q5: e.g. the Galaxy S20)
 	return "entry" if ram > 0.0 and ram < ENTRY_RAM else "phone"
+
+
+## (Dec 1, Rauel Q2/Q5) Android phones with an older graphics chip start on
+## Entry Phone (its light road): Mali-G71/G72/G76/G77 and the Mali-T ones,
+## Adreno 6xx and older (the Galaxy S20 has a Mali-G77 or an Adreno 650).
+## Newer chips (the A54's Mali-G68, Adreno 7xx) stay as they were. Android
+## only: the PC never asks.
+static func older_gpu() -> bool:
+	if not OS.has_feature("android"):
+		return false
+	var chip := RenderingServer.get_video_adapter_name()
+	var rx := RegEx.create_from_string("Mali-(T\\d+|G7[1267])\\b|Adreno[^0-9]*[1-6]\\d\\d\\b")
+	return rx.search(chip) != null
 
 
 ## Phone-Class or Entry Phone (the checks the two share).
@@ -209,6 +224,16 @@ func load_settings() -> void:
 	quality = str(cfg.get_value("graphics", "quality", quality))
 	if not QUALITY.has(quality):
 		quality = default_quality()
+	# (Dec 1, Rauel Q6) An older-chip phone with Phone-Class saved moves to
+	# Entry Phone once (later picks are kept). Android only.
+	var older_moved := bool(cfg.get_value("graphics", "older_gpu_moved", false))
+	if not older_moved and older_gpu():
+		cfg.set_value("graphics", "older_gpu_moved", true)
+		if quality == "phone":
+			quality = "entry"
+			cfg.set_value("graphics", "frame_cap", 30)   # (Entry starts at a steady 30)
+			cfg.set_value("graphics", "quality", quality)
+		cfg.save(FILE)
 	render_scale = clampf(float(cfg.get_value("graphics", "render_scale", render_scale)), 50.0, 100.0)
 	window_mode = str(cfg.get_value("graphics", "window_mode", window_mode))
 	vsync = bool(cfg.get_value("graphics", "vsync", vsync))

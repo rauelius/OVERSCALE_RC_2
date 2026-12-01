@@ -142,6 +142,20 @@ var _guard: SurfaceTool
 		_queue_rebuild()
 
 const ROAD_SHADER := preload("res://shaders/road.gdshader")
+## (Dec 1, Rauel) Android's Entry Phone only: the road without its 10
+## surface-grain textures (shaders/road_lite.gdshader, made by
+## tools/android/make_road_lite.py). The Galaxy S20's older graphics driver
+## drew no road with the full one. PC never uses it.
+const ROAD_LITE_PATH := "res://shaders/road_lite.gdshader"
+
+static func lite_road() -> bool:
+	if Engine.is_editor_hint() or not OS.has_feature("android"):
+		return false
+	var S := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/Settings")
+	return S != null and bool(S.call("entry"))
+
+static func road_shader() -> Shader:
+	return load(ROAD_LITE_PATH) if lite_road() else ROAD_SHADER
 ## Surface detail maps for the road shader (family -> [detail, normal]).
 const DETAIL := {
 	"asphalt": ["res://assets/textures/asphalt_02_detail.png", "res://assets/textures/asphalt_02_nrm.png"],
@@ -153,6 +167,8 @@ const DETAIL := {
 static var _detail_cache := {}
 
 static func set_detail(mat: ShaderMaterial) -> void:
+	if lite_road():
+		return   # (Dec 1: Android Entry Phone has no detail textures)
 	if _detail_cache.is_empty():
 		for fam in DETAIL:
 			if ResourceLoader.exists(DETAIL[fam][0]):
@@ -424,11 +440,11 @@ func _rebuild() -> void:
 	var side_shader := ShaderMaterial.new()
 	side_shader.shader = ROCK_SHADER
 	if surface == Surface.DIRT:
-		side_shader.shader = ROAD_SHADER
+		side_shader.shader = road_shader()
 		side_shader.set_shader_parameter("style", 5)
 	if surface == Surface.WOOD_PLANK and not fill and point_fill.is_empty():
 		side_shader = ShaderMaterial.new()
-		side_shader.shader = ROAD_SHADER
+		side_shader.shader = road_shader()
 		side_shader.set_shader_parameter("style", 3)
 	var mat_side: Material = side_shader
 	if side_material:
@@ -445,7 +461,7 @@ func _rebuild() -> void:
 	for key in tops:
 		var style := int(str(key).trim_suffix("_hi"))
 		var mat_top := ShaderMaterial.new()
-		mat_top.shader = ROAD_SHADER
+		mat_top.shader = road_shader()
 		mat_top.set_shader_parameter("style", style)
 		mat_top.set_shader_parameter("asphalt_tint", asphalt_tint)
 		mat_top.set_shader_parameter("asphalt_gain", asphalt_gain)
