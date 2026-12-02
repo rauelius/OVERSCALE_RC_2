@@ -87,7 +87,7 @@ const LEVELS := [
 			["shen_daffodil_outro_05", "And now, at long last, I believe I've found them."],
 			["shen_daffodil_outro_06", "Come to the Lord Hightmein Museum. I've prepared something special for you. And this time, I'll be waiting personally."],
 			["shen_daffodil_outro_07", "Oh, and bring your best vehicle. You're going to need it."]]},
-	{"id": "heitmann", "name": "Lord Hightmein Museum", "title": "Hong Kong Krunch", "place": "West Haven",
+	{"id": "heitmann", "name": "Lord Hightmein Museum", "title": "Nutmeg Crush", "place": "West Haven",
 		"difficulty": "Final", "total": 12, "start": 4, "max_active": 4, "skill": 0.9,
 		"paint": "royal_purple", "boss": "shen",
 		"tour_scene": "res://scenes/battle/tour/heitmann.tscn", "scene": "res://scenes/battle/heitmann.tscn",

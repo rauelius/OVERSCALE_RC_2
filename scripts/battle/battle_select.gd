@@ -12,7 +12,7 @@ const ARENAS := [
 	{"id": "hartford", "name": "Hartford", "title": "The Big Leap", "scene": "res://scenes/battle/hartford.tscn"},
 	{"id": "powder_ridge", "name": "Flurry Ridge", "title": "The Drop Zone", "scene": "res://scenes/battle/powder_ridge.tscn"},
 	{"id": "daffodil", "name": "Meriden Daffodil Festival", "title": "Field of Screams", "scene": "res://scenes/battle/daffodil.tscn"},
-	{"id": "heitmann", "name": "Lord Hightmein Museum", "title": "Hong Kong Krunch", "scene": "res://scenes/battle/heitmann.tscn"},
+	{"id": "heitmann", "name": "Lord Hightmein Museum", "title": "Nutmeg Crush", "scene": "res://scenes/battle/heitmann.tscn"},
 ]
 
 
