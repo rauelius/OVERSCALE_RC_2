@@ -119,13 +119,13 @@ static func default_quality() -> String:
 	if not OS.has_feature("mobile"):
 		return "high"
 	var ram := float(OS.get_memory_info().get("physical", 0))
-	if older_gpu():
-		return "entry"   # (Dec 1, Rauel Q2/Q5: e.g. the Galaxy S20)
+	# (Dec 1 evening, Rauel) Older chips no longer start on Entry: Phone-Class
+	# now has their light, short road too (RoadPath.lite_road()).
 	return "entry" if ram > 0.0 and ram < ENTRY_RAM else "phone"
 
 
-## (Dec 1, Rauel Q2/Q5) Android phones with an older graphics chip start on
-## Entry Phone (its light road): Mali-G71/G72/G76/G77 and the Mali-T ones,
+## (Dec 1, Rauel Q2/Q5) Android phones with an older graphics chip get the
+## light, short road on Entry and Phone-Class: Mali-G71/G72/G76/G77 and the Mali-T ones,
 ## Adreno 6xx and older (the Galaxy S20 has a Mali-G77 or an Adreno 650).
 ## Newer chips (the A54's Mali-G68, Adreno 7xx) stay as they were. Android
 ## only: the PC never asks.
@@ -224,14 +224,17 @@ func load_settings() -> void:
 	quality = str(cfg.get_value("graphics", "quality", quality))
 	if not QUALITY.has(quality):
 		quality = default_quality()
-	# (Dec 1, Rauel Q6) An older-chip phone with Phone-Class saved moves to
-	# Entry Phone once (later picks are kept). Android only.
-	var older_moved := bool(cfg.get_value("graphics", "older_gpu_moved", false))
-	if not older_moved and older_gpu():
-		cfg.set_value("graphics", "older_gpu_moved", true)
-		if quality == "phone":
-			quality = "entry"
-			cfg.set_value("graphics", "frame_cap", 30)   # (Entry starts at a steady 30)
+	# (Dec 1 evening, Rauel Q6) An older-chip phone the game moved to Entry
+	# earlier today (older_gpu_moved) goes back to Phone-Class once, now that
+	# Phone-Class has the light road on those chips; later picks are kept.
+	# Low-memory phones stay on Entry. Android only.
+	var back := bool(cfg.get_value("graphics", "older_gpu_phone", false))
+	if not back and older_gpu():
+		cfg.set_value("graphics", "older_gpu_phone", true)
+		var ram := float(OS.get_memory_info().get("physical", 0))
+		if quality == "entry" and bool(cfg.get_value("graphics", "older_gpu_moved", false)) and not (ram > 0.0 and ram < ENTRY_RAM):
+			quality = "phone"
+			cfg.set_value("graphics", "frame_cap", 60)
 			cfg.set_value("graphics", "quality", quality)
 		cfg.save(FILE)
 	render_scale = clampf(float(cfg.get_value("graphics", "render_scale", render_scale)), 50.0, 100.0)

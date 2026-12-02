@@ -152,7 +152,12 @@ static func lite_road() -> bool:
 	if Engine.is_editor_hint() or not OS.has_feature("android"):
 		return false
 	var S := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/Settings")
-	return S != null and bool(S.call("entry"))
+	if S == null:
+		return false
+	# (Dec 1, Rauel: the S20 runs well with it) Entry Phone, and Phone-Class
+	# on older graphics chips (Settings.older_gpu()); the A54 and newer keep
+	# the full road at Phone-Class.
+	return bool(S.call("entry")) or (str(S.get("quality")) == "phone" and bool(S.call("older_gpu")))
 
 static func road_shader() -> Shader:
 	return load(ROAD_LITE_PATH) if lite_road() else ROAD_SHADER
