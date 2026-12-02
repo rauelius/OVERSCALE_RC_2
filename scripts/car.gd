@@ -681,6 +681,9 @@ var _lfx := Vector4.ZERO   # pitch, roll, yaw, lift
 var _visual_steer := 0.0
 ## The RC basher chassis and suspension (roster shells only; see rc_rig.gd).
 var rc_rig: RCRig
+## (Dec 2) Replays say whether the car was in the air (its physics is off, so
+## is_on_floor() would be stale): -1 = ask the physics, 0 = down, 1 = in the air.
+var look_air := -1
 ## How far the shell sits above where it used to (the RC rig's big wheels).
 var _shell_lift := 0.0
 ## A Drone Attack is coming for this car until this time (msec): HUD warning.
@@ -846,9 +849,11 @@ func _apply_model() -> void:
 	_model_top = box.size.y * k + model_lift
 	if rc_rig:
 		_shell_lift = -rc_rig.ground_y * k
-		landed.connect(func(impact: float): rc_rig.kick(-clampf(impact / 14.0, 0.0, 1.0) * 5.0))
-		car_bumped.connect(func(impact: float): rc_rig.kick(-0.6, randf_range(-1.0, 1.0) * clampf(impact / 10.0, 0.2, 1.0)))
-		wall_hit.connect(func(impact: float): rc_rig.kick(-0.4, randf_range(-0.8, 0.8) * clampf(impact / 10.0, 0.2, 1.0)))
+		# (Dec 2: with the new motion on, the rig finds landings and hits
+		# itself, from the car's movement, so replays get them too.)
+		landed.connect(func(impact: float): if not rc_rig.new_motion: rc_rig.kick(-clampf(impact / 14.0, 0.0, 1.0) * 5.0))
+		car_bumped.connect(func(impact: float): if not rc_rig.new_motion: rc_rig.kick(-0.6, randf_range(-1.0, 1.0) * clampf(impact / 10.0, 0.2, 1.0)))
+		wall_hit.connect(func(impact: float): if not rc_rig.new_motion: rc_rig.kick(-0.4, randf_range(-0.8, 0.8) * clampf(impact / 10.0, 0.2, 1.0)))
 		respawned.connect(rc_rig.reset_motion)
 	# Spinning wheels: find them by name and remember their resting pose.
 	for wheel_name in ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]:
@@ -2500,6 +2505,11 @@ func _update_visuals_inner(steer: float, delta: float) -> void:
 	# Lean into turns, swing the tail out while drifting, and smooth out
 	# small bumps. Only the visual Body moves here.
 	var ground_normal := get_floor_normal() if is_on_floor() else global_basis.y
+	if rc_rig and rc_rig.new_motion and is_on_floor():
+		# (Dec 2) The ground's tilt through all four wheels, when they're known.
+		var n := rc_rig.support_normal()
+		if n != Vector3.ZERO:
+			ground_normal = n
 	var local_normal := global_basis.inverse() * ground_normal
 	var target_pitch := atan2(local_normal.z, local_normal.y) + body_pitch_extra
 	var lean := 0.0 if rc_rig else steer * 0.06 * clampf(speed / max_speed, 0.0, 1.0)
@@ -2564,6 +2574,11 @@ func animate_wheels(steer: float, delta: float) -> void:
 	if not _model_wheels.is_empty():
 		_wheel_spin = wrapf(_wheel_spin - speed * delta / _model_wheel_radius, -PI, PI)
 		_rear_spin = wrapf(_rear_spin - rev, -PI, PI)
+		var motion := rc_rig != null and rc_rig.new_motion
+		if motion:
+			# (Dec 2) Wheelspin: the rear wheels a little faster on hard
+			# speed-ups and in drifts.
+			_rear_spin = wrapf(_rear_spin - speed * delta / _model_wheel_radius * rc_rig.rear_slip, -PI, PI)
 		_visual_steer = lerpf(_visual_steer, steer * 0.45, t)
 		for wheel_name in _model_wheels:
 			var w: Node3D = _model_wheels[wheel_name][0]
@@ -2571,7 +2586,11 @@ func animate_wheels(steer: float, delta: float) -> void:
 			var front: bool = wheel_name.ends_with("FL") or wheel_name.ends_with("FR")
 			var turn := _visual_steer if front else 0.0
 			var roll := _wheel_spin + (0.0 if front else _rear_spin)
-			w.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, roll) * rest
+			if motion:
+				# (Dec 2) Camber with the suspension's travel.
+				w.basis = Basis(Vector3.BACK, rc_rig.camber(wheel_name)) * Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, roll) * rest
+			else:
+				w.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, roll) * rest
 	if rc_rig:
 		rc_rig.drive(self, delta)
 

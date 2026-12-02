@@ -180,6 +180,8 @@ func show_car(index: int, paint := Color(0, 0, 0, 0)) -> void:
 	_car.scale = Vector3.ONE * k
 	_car.position = Vector3(-box.get_center().x * k, -box.position.y * k, -box.get_center().z * k)
 	_spin.add_child(_car)
+	if _rig:
+		_rig.settle_once()   # (Dec 2: a small drop-and-settle as it appears)
 
 
 func set_paint(c: Color) -> void:

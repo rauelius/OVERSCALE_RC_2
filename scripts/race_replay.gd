@@ -294,6 +294,9 @@ func _restore_car(c: RCCar) -> void:
 	c.is_boosting = d.boost
 	c.is_drifting = d.drift
 	c.is_grinding = d.grind
+	c.look_air = -1
+	if c.rc_rig:
+		c.rc_rig.reset_motion()
 	var body := c.get_node_or_null("Body") as Node3D
 	if body:
 		body.quaternion = d.body
@@ -394,6 +397,50 @@ func _sample(i: int, t: float) -> Array:
 		int(d[o0 + 14]), lerpf(d[o0 + 15], d[o1 + 15], k), int(d[o0 + 16])]
 
 
+## (Dec 2) Position and velocity at replay time t on a cubic Hermite curve
+## through the saved points (tangents from the neighbours). Where the speed
+## jumps between samples (a hit, a landing) or the car teleports, that piece
+## is a straight line at its own speed instead.
+func _smooth(i: int, t: float) -> Array:
+	var d := _data[i]
+	var n := d.size() / STRIDE
+	var f := clampf(t * RATE, 0.0, n - 1.001)
+	var a := int(f)
+	var k := f - a
+	var p0 := _pt(d, a)
+	var p1 := _pt(d, mini(a + 1, n - 1))
+	var chord := p1 - p0
+	if chord.length() > 20.0:
+		# (A teleport: stay at the old spot, then the new one.)
+		return [p0 if k < 0.5 else p1, (_pt(d, a + 2) - p1) * RATE if a + 2 < n else Vector3.ZERO]
+	var m0 := _tangent(d, a, n, chord)
+	var m1 := _tangent(d, a + 1, n, chord)
+	var k2 := k * k
+	var k3 := k2 * k
+	var p := (2.0 * k3 - 3.0 * k2 + 1.0) * p0 + (k3 - 2.0 * k2 + k) * m0 + (-2.0 * k3 + 3.0 * k2) * p1 + (k3 - k2) * m1
+	var dp := (6.0 * k2 - 6.0 * k) * p0 + (3.0 * k2 - 4.0 * k + 1.0) * m0 + (-6.0 * k2 + 6.0 * k) * p1 + (3.0 * k2 - 2.0 * k) * m1
+	return [p, dp * RATE]
+
+
+static func _pt(d: PackedFloat32Array, j: int) -> Vector3:
+	var o := j * STRIDE
+	return Vector3(d[o], d[o + 1], d[o + 2])
+
+
+## The tangent (per sample) at point j for the piece whose chord is given:
+## the average of the two pieces either side, unless the speed jumps there.
+static func _tangent(d: PackedFloat32Array, j: int, n: int, chord: Vector3) -> Vector3:
+	if j <= 0 or j >= n - 1:
+		return chord
+	var before := _pt(d, j) - _pt(d, j - 1)
+	var after := _pt(d, j + 1) - _pt(d, j)
+	if before.length() > 20.0 or after.length() > 20.0:
+		return chord
+	if (after - before).length() > 0.25 * maxf(before.length(), after.length()) + 0.05:
+		return chord
+	return (before + after) * 0.5
+
+
 func _apply(t: float, dt: float) -> void:
 	for i in cars.size():
 		var c := cars[i]
@@ -401,12 +448,28 @@ func _apply(t: float, dt: float) -> void:
 			continue
 		var s := _sample(i, t)
 		var was := c.global_position
+		var motion := c.rc_rig != null and c.rc_rig.new_motion
+		var pv: Array = []
+		if motion:
+			# (Dec 2, Rauel's document section 11) A smooth curve through the
+			# saved points, its speed continuous; straight lines at hits and
+			# teleports, so nothing overshoots into a wall.
+			pv = _smooth(i, t)
+			s[0] = pv[0]
 		c.global_transform = Transform3D(Basis(s[1] as Quaternion), s[0] as Vector3)
 		c.speed = s[3]
 		# (The real motion, sideways slides and jumps included: the RC
 		# suspension leans and squats with it.)
-		var ahead: Vector3 = _sample(i, t + 1.0 / RATE)[0]
-		c.velocity = (ahead - (s[0] as Vector3)) * RATE if dt > 0.0 else -c.global_basis.z * float(s[3])
+		if motion:
+			c.velocity = pv[1] if dt > 0.0 else -c.global_basis.z * float(s[3])
+			# (Dec 2) In the air or down, as it was: the springs and wheels
+			# rebuild the rest. A cut or a teleport isn't motion.
+			c.look_air = 1 if int(s[4]) & F_AIR != 0 else 0
+			if dt <= 0.0 or was.distance_to(c.global_position) >= 30.0:
+				c.rc_rig.reset_motion()
+		else:
+			var ahead: Vector3 = _sample(i, t + 1.0 / RATE)[0]
+			c.velocity = (ahead - (s[0] as Vector3)) * RATE if dt > 0.0 else -c.global_basis.z * float(s[3])
 		c.is_boosting = (int(s[4]) & F_TURBO) != 0
 		c.is_drifting = (int(s[4]) & F_DRIFT) != 0
 		c.is_grinding = (int(s[4]) & F_RAIL) != 0
