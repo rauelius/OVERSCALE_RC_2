@@ -79,17 +79,35 @@ var _safe_t := 0.0
 ## (Nov 21, Rauel: "I've landed outside the play area with no way of getting
 ## back in") The arena is where its nav points, spawns and pickups are: a
 ## spot on the ground within AREA_NEAR of one is surely in it (only those
-## are kept as safe spots); on the ground farther than AREA_FAR from all of
-## them for AREA_OUT seconds, the car is put back at the latest safe spot
-## (no damage: it was thrown there). And the reset button held RESET_HOLD
-## seconds always puts it back (a tap still just rights it where it is).
+## are kept as safe spots). (Dec 2: leaving the arena is now its outer line,
+## below; the reset button held RESET_HOLD seconds puts the car in at the
+## furthest spawn; a tap still just rights it where it is.)
 ## (AI matches, Nov 21: the cars got at most 14-36 m from one; Powder Ridge 36.)
 const AREA_NEAR := 12.0
-const AREA_FAR := 48.0
-const AREA_OUT := 1.0
 const RESET_HOLD := 1.0
-var _area_out := 0.0
 var _reset_held := 0.0
+## (Dec 2, Rauel's 40 answers: "WAY too easy to go out of bounds ... and
+## never be able to get back in") The arena's outer line: the rectangle each
+## level is built in (its fences and walls are on its edges; the Tour
+## versions share them), moved out LINE_GROW past any of the level's spawns,
+## pickups or route points that sit beyond it. From GO on, a car past the
+## line for OUT_TIME seconds (in the air too, except where the outside is a
+## drop: there the fall comes first) is put back at the spawn furthest from
+## its enemies: no penalty, BACK IN!, 1.5 s of protection. A stunned car
+## waits for the stun to end. (It replaces the Nov 21 check, 48 m from every
+## route point, spawn and pickup.)
+const ARENA_RECTS := {
+	"daffodil": Rect2(-150, -90, 300, 180), "hartford": Rect2(-136, -92, 260, 184),
+	"heitmann": Rect2(-86, -72, 172, 144), "missile_site": Rect2(-100, -76, 200, 156),
+	"powder_ridge": Rect2(-190, -92, 340, 184), "rooftop": Rect2(-120, -96, 240, 192),   # (the roof, built at 150 x 120 and scaled 1.6x)
+	"trailer_park": Rect2(-82, -82, 164, 150), "washington_park": Rect2(-86, -72, 172, 144),
+}
+const DROP_EDGES := ["rooftop"]
+const OUT_TIME := 1.0
+const LINE_GROW := 10.0
+var _line_out := 0.0
+static var _line := Rect2()
+static var _line_drop := false
 static var _area_pts: PackedVector3Array = PackedVector3Array()
 static var _area_at := -100.0
 static var _area_of := 0   # (the BattleManager they're from: a new arena reads afresh)
@@ -218,23 +236,26 @@ func _physics_process(delta: float) -> void:
 	_safe_t -= delta
 	if _safe_t <= 0.0 and car.is_on_floor() and car.controls_enabled and not _near_lethal(car.global_position, 4.0):
 		_safe_t = 0.25
-		var near := area_distance(car.global_position)
-		if near <= AREA_NEAR:
+		# (Dec 2) Safe: near the arena's points AND inside its outer line.
+		if area_distance(car.global_position) <= AREA_NEAR and not past_line(car.global_position):
 			_safe.append([Time.get_ticks_msec() / 1000.0, car.global_transform])
 			if _safe.size() > 14:
 				_safe.pop_front()
-		# Thrown out of the arena: back in.
-		_area_out = _area_out + 0.25 if near > AREA_FAR else 0.0
-		if _area_out >= AREA_OUT:
-			_area_out = 0.0
-			put_back()
-			return
+	# (Dec 2) Past the arena's outer line: back in at the furthest spawn.
+	if not invulnerable and past_line(car.global_position):
+		if stun_kind == "" and (car.is_on_floor() or not _line_drop):
+			_line_out += delta
+			if _line_out >= OUT_TIME:
+				put_back_far()
+				return
+	else:
+		_line_out = 0.0
 	if not car.bot and car.controls_enabled:
 		if Input.is_action_pressed(car.input_prefix + "reset"):
 			_reset_held += delta
 			if _reset_held >= RESET_HOLD:
 				_reset_held = 0.0
-				put_back()
+				put_back_far()   # (Dec 2: the furthest spawn, not the last safe spot)
 				return
 		else:
 			_reset_held = 0.0
@@ -590,6 +611,7 @@ func fell() -> void:
 		health -= 10.0
 		damaged.emit(10.0, null)
 	put_back()
+	back_in_message()
 
 
 ## (Nov 21) Back at the latest safe spot in the arena (a fall, thrown out of
@@ -599,7 +621,7 @@ func put_back() -> void:
 		return
 	if stun_kind != "":
 		_end_stun()   # (back on solid ground, free)
-	_area_out = 0.0
+	_line_out = 0.0
 	var now := Time.get_ticks_msec() / 1000.0
 	var xf := Transform3D()
 	var found := false
@@ -619,12 +641,12 @@ func put_back() -> void:
 
 ## (Nov 22) Put down at `xf` (its position, facing level along it), no
 ## damage: a put-back to a chosen spot (a wedged Tour boss).
-func put_back_to(xf: Transform3D) -> void:
+func put_back_to(xf: Transform3D, a_fall := true) -> void:
 	if wrecked or car.net_puppet:
 		return
 	if stun_kind != "":
 		_end_stun()
-	_area_out = 0.0
+	_line_out = 0.0
 	var fwd := -xf.basis.z
 	fwd.y = 0.0
 	if fwd.length() < 0.1:
@@ -635,7 +657,36 @@ func put_back_to(xf: Transform3D) -> void:
 	car.speed = 0.0
 	_safe.clear()
 	guard_t = 1.5
-	fell_off.emit()
+	if a_fall:
+		fell_off.emit()   # (the Tour's fall rules: not for an out-of-bounds put-back)
+
+
+## (Dec 2) Out of bounds, or Back held: in at the spawn furthest from this
+## car's enemies (the BattleManager picks it, as for a revive), no penalty.
+func put_back_far() -> void:
+	if wrecked or car.net_puppet:
+		return
+	var bm := get_tree().get_first_node_in_group("battle_manager")
+	var xf: Transform3D = bm.call("far_spawn", car) if bm and bm.has_method("far_spawn") else car.respawn_point()
+	put_back_to(xf, false)
+	back_in_message()
+
+
+## "BACK IN!" on this car's own screen (players only; no sound).
+func back_in_message() -> void:
+	var bm := get_tree().get_first_node_in_group("battle_manager")
+	var h = bm.call("_hud_of", car) if bm and bm.has_method("_hud_of") else null
+	if h:
+		h.message("BACK IN!", "", PRUI.ORANGE, 1.0)
+
+
+## (Dec 2) Past the arena's outer line (see ARENA_RECTS). The line is read
+## again with the arena's points (every 2 s: a Tour level can open a way).
+func past_line(p: Vector3) -> bool:
+	area_distance(p)   # (refreshes the points and the line)
+	if _line.size == Vector2.ZERO:
+		return false
+	return not _line.has_point(Vector2(p.x, p.z))
 
 
 func _near_lethal(p: Vector3, margin: float) -> bool:
@@ -666,6 +717,14 @@ func area_distance(p: Vector3) -> float:
 		for holder in tree.get_nodes_in_group("battle_pickups"):
 			for n in (holder as Node).find_children("*", "Node3D", false, false):
 				_area_pts.append((n as Node3D).global_position)
+		# (Dec 2) The outer line, out past any point beyond the rectangle.
+		var id := str(bm.get("arena_id")) if bm else ""
+		_line = ARENA_RECTS.get(id, Rect2())
+		_line_drop = id in DROP_EDGES
+		if _line.size != Vector2.ZERO:
+			for q in _area_pts:
+				if not _line.has_point(Vector2(q.x, q.z)):
+					_line = _line.merge(Rect2(q.x - LINE_GROW, q.z - LINE_GROW, LINE_GROW * 2.0, LINE_GROW * 2.0))
 	if _area_pts.is_empty():
 		return 0.0
 	var best := INF

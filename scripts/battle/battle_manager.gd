@@ -773,6 +773,27 @@ func unstick(c: RCCar) -> void:
 		print("UNSTUCK %s -> %s" % [c.name, xf.origin.round()])
 
 
+## (Dec 2) The spawn furthest from `c`'s enemies (out of bounds, Back
+## held): the same pick as a revive and the AI's unstick.
+func far_spawn(c: RCCar) -> Transform3D:
+	var best: Node3D = null
+	var bs := -INF
+	for sp in _spawns:
+		var nearest := INF
+		for o in cars:
+			if o == c or (o.battle as BattleRig).wrecked or not BattleFX.is_enemy(c, o):
+				continue
+			nearest = minf(nearest, o.global_position.distance_to(sp.global_position))
+		if nearest > bs:
+			bs = nearest
+			best = sp
+	if best:
+		return best.global_transform
+	if tour and tour.has_method("spawn_spot"):
+		return tour.spawn_spot(randi() % 4)
+	return c.respawn_point()
+
+
 ## Back in for the next life at the spawn furthest from trouble.
 func _revive(c: RCCar) -> void:
 	var rig := c.battle as BattleRig
