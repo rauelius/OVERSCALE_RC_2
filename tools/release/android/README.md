@@ -9,7 +9,7 @@ one (keeping the save) only when both are signed with the same key.
 
 - The key lives in two GitHub Actions secrets, added on GitHub by Rauel:
   `ANDROID_KEYSTORE_BASE64` (the keystore file, base64) and
-  `ANDROID_KEYSTORE_PASSWORD`. The key's alias must be `overscalerc`.
+  `ANDROID_KEYSTORE_PASSWORD`. The key's alias must be `overscalerc2`.
 - Without them, the workflow makes a throwaway key for that run. The APK
   installs, but the previous test APK has to be uninstalled first (its save
   goes with it).

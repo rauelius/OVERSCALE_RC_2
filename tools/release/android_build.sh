@@ -21,7 +21,7 @@
 #    then the signed APK (apksigner from Ubuntu's packages, in a small
 #    Android SDK folder of links).
 # The signing key and its password are never in the repo (Rauel keeps them
-# in G:\Claude-Code\android_key\).
+# in G:\Claude-Code\OverscaleRC2_Keys\).
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$1"; ks="$2"; ks_pass_file="$3"; code="$4"
@@ -114,7 +114,7 @@ rm -f android_check.pck
 
 echo "== the APK"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$ks"
-export GODOT_ANDROID_KEYSTORE_RELEASE_USER=overscalerc
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER=overscalerc2
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$ks_pass_file")"
 "$godot" --headless --path . --export-release "$preset" "$out/OverscaleRC2.apk" > android_export.log 2>&1 || true
 [ -s "$out/OverscaleRC2.apk" ] || { echo "The export failed: see $tree/android_export.log"; tail -20 android_export.log; exit 1; }

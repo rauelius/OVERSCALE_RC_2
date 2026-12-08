@@ -76,6 +76,9 @@ func _initialize() -> void:
 	var raw := FileAccess.get_file_as_string("res://export_presets.cfg")
 	ok(raw.find("com.cresponia.overscalerc\"") == -1 and raw.find("com.cresponia.overscalerc.demo") == -1, "no Overscale RC app id left in the presets")
 	ok(raw.find("OverscaleRC.") == -1 and raw.find("OverscaleRC_") == -1, "no OverscaleRC.* file name left in the presets")
+	var abuild := FileAccess.get_file_as_string("res://tools/release/android_build.sh")
+	ok(abuild.find("RELEASE_USER=overscalerc2\n") != -1, "android_build.sh signs with the overscalerc2 alias")
+	ok(abuild.find("android_key") == -1, "android_build.sh no longer points at the first game's key folder")
 	# --- text a player sees
 	var menu := FileAccess.get_file_as_string("res://scripts/menu.gd")
 	ok(menu.find("\"Overscale RC 2 - Demo\" if is_demo() else \"Overscale RC 2 (Early Access)\"") != -1, "window title says Overscale RC 2")
