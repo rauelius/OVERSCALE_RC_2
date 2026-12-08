@@ -98,6 +98,8 @@ static func sections() -> Array:
 		"Skies, garage backdrop and surface textures: Poly Haven (CC0)",
 		"Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg (CC0)",
 		"Pines: Kenney Nature Kit (CC0)",
+		"Dudleytown's stone, wood and pine-branch textures: SuperTuxKart 1.5 media pack by BurningWell, Jean-Manuel Clemencon (SamUncle) and Varivar (CC0)",
+		"Dudleytown's falling leaves: leaf by Sebastian \"rubberduck\" Platen and Sven Andreas Belting (CC0); autumn leaf sprigs by Sven Andreas Belting (SuperTuxKart, CC BY 3.0)",
 		"Driver animations: Universal Animation Library by Quaternius (CC0)",
 		"Downtown buildings: Downtown City Megakit by Quaternius (CC0)",
 		"Lorries, coach and emergency vehicles: Low Poly Vehicles by Rgsdev (CC0)",

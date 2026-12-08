@@ -102,12 +102,33 @@ GODOT LOGO (the "Powered by Godot" screen)
   https://creativecommons.org/licenses/by/4.0/
   Used unchanged, on a dark background.
 
+SUPERTUXKART MEDIA (Dudleytown's stone, wood, pine branches and falling leaves)
+  Taken from the SuperTuxKart 1.5 media pack; each file's licence is the one
+  its pack index declares. Only CC0 and CC BY files are used.
+  Stone, wood and pine-branch textures (rockwall, hacienda_ground, blackrock,
+    rockMountain, rockwaterfall, snowrock, oldWood, wood_planks1, woodBridge,
+    JapanwoodBridge, tree_1): public domain (CC0), by BurningWell, Jean-Manuel
+    Clemencon (SamUncle) and Varivar, as the pack declares for each file.
+    They sit under the game's own stone and wood shading, are tinted to its
+    palette, and wood_planks1 was turned 90 degrees, greyed and given a
+    derived normal map. Phones get half-size copies.
+  Falling leaves: one CC0 leaf, "gfx_leaf_b", by Sebastian "rubberduck" Platen
+    and Sven Andreas Belting (CC0), and three sprigs cut from "autumnLeaf_b"
+    (stktex_autumnLeaf_b) by Sven Andreas Belting, 2018.
+    Creative Commons Attribution 3.0 (CC BY 3.0),
+    https://creativecommons.org/licenses/by/3.0/
+    Changes: the sprigs were cropped from the sheet, cleaned and resized into a
+    small sprite atlas, and tinted in the game. The author does not endorse
+    the game.
+
 PUBLIC DOMAIN (CC0) ASSETS, credited as a courtesy
   Skies, garage backdrop and surface textures: Poly Haven (polyhaven.com)
   Driver animations: Universal Animation Library [Standard] by Quaternius
   Driver bodies, clothes, hair and eyes: MakeHuman Community system assets
   Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg
   Pines: Nature Kit by Kenney (kenney.nl)
+  Stone, wood and pine-branch textures: SuperTuxKart 1.5 media pack (BurningWell,
+    SamUncle, Varivar; see the SuperTuxKart section above)
   Sounds: Kenney's Sci-Fi Sounds, Impact Sounds, Interface Sounds,
     Digital Audio and Music Jingles; the race announcer from Kenney's
     Voiceover Pack

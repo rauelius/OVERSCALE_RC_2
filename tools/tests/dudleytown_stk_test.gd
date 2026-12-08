@@ -1,0 +1,102 @@
+extends SceneTree
+## (Dec 8, Rauel's Dudleytown visuals pass, Q1-Q40) The SuperTuxKart stone, wood,
+## pine cards and falling leaves on Dudleytown only: the files and their credits
+## are there, the shared stone shader is unchanged for other tracks (photo switch
+## off by default), the Dudleytown scene carries the photo stone, timbers, planks,
+## leaves and phone swap, other tracks do not, and the phone copies and the lap
+## build-up work.
+## Run: godot --headless --path . -s res://tools/tests/dudleytown_stk_test.gd
+## Prints PASS/FAIL lines; exits 1 on any FAIL.
+
+var fails := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond:
+		fails += 1
+
+
+var done := false
+
+
+func _process(_d: float) -> bool:
+	if not done:
+		done = true
+		_run()
+		return false
+	return true
+
+
+func _run() -> void:
+	var stk := "res://assets/textures/stk/"
+	var need := ["rockwall.jpg", "oldWood.png", "wood_planks1.jpg", "tree_1.png", "leaf_sprites.png",
+		"wood_planks1_detail.png", "wood_planks1_nrm.png", "rockwall_half.jpg", "wood_planks1_detail_half.png",
+		"wood_planks1_nrm_half.png", "SOURCES.md"]
+	for f in need:
+		ok(FileAccess.file_exists(stk + f) or ResourceLoader.exists(stk + f), "stk/%s is in the project" % f)
+	# credits: every author, CC0 too, plus the CC-BY licence link
+	var notices := FileAccess.get_file_as_string("res://demo/THIRD-PARTY NOTICES.txt")
+	var cred := FileAccess.get_file_as_string("res://scripts/ui/credits.gd")
+	var src := FileAccess.get_file_as_string(stk + "SOURCES.md")
+	for who in ["BurningWell", "SamUncle", "Varivar", "Sven Andreas Belting", "rubberduck"]:
+		ok(notices.find(who) != -1, "notices name %s" % who)
+		ok(src.find(who) != -1, "SOURCES.md names %s" % who)
+	ok(cred.find("BurningWell") != -1 and cred.find("Sven Andreas Belting") != -1, "in-game credits name BurningWell and Sven Andreas Belting")
+	ok(notices.find("https://creativecommons.org/licenses/by/3.0/") != -1, "notices carry the CC BY 3.0 link")
+	# shared stone shader: photo off by default (other tracks unchanged)
+	var sh := FileAccess.get_file_as_string("res://shaders/stone_blocks.gdshader")
+	ok(sh.find("uniform float photo_mix : hint_range(0.0, 1.0) = 0.0;") != -1 and sh.find("uniform float photo_mix") != -1, "stone shader has the photo switch, default off (other tracks unchanged)")
+	# Dudleytown scene
+	var main := (load("res://scenes/tracks/dudleytown.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	var photo_stone := 0
+	var tri_wood := 0
+	for n in main.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		var mats: Array = [gi.material_override]
+		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh != null:
+			for i in (gi as MeshInstance3D).mesh.get_surface_count():
+				mats.append((gi as MeshInstance3D).mesh.surface_get_material(i))
+		for m in mats:
+			if m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path.ends_with("stone_blocks.gdshader"):
+				var p = (m as ShaderMaterial).get_shader_parameter("photo")
+				if p != null and float((m as ShaderMaterial).get_shader_parameter("photo_mix")) > 0.0:
+					photo_stone += 1
+			elif m is StandardMaterial3D and (m as StandardMaterial3D).uv1_triplanar and (m as StandardMaterial3D).albedo_texture != null and (m as StandardMaterial3D).albedo_texture.resource_path.begins_with(stk):
+				tri_wood += 1
+	ok(photo_stone > 0, "Dudleytown has stone surfaces with the photo layer (%d)" % photo_stone)
+	ok(tri_wood > 0, "Dudleytown timbers use the triplanar wood (%d)" % tri_wood)
+	var leaf = main.find_child("LeafFall", true, false)
+	ok(leaf != null, "LeafFall node exists")
+	ok(main.find_child("PineCards", true, false) != null, "pine cards exist")
+	ok(main.find_child("PhoneTextures", true, false) != null, "phone texture swap node exists")
+	if leaf != null:
+		ok(leaf.zones.size() == 3, "leaves fall in 3 zones (forest road, graveyard)")
+		ok(leaf.sprites != null and leaf.sprites.resource_path.ends_with("leaf_sprites.png"), "leaves use the sprite atlas")
+		var s: PackedFloat32Array = leaf.lap_share
+		ok(s.size() == 3 and s[0] < s[1] and s[1] < s[2] and is_equal_approx(s[2], 1.0), "leaves build lap by lap (few, more, most)")
+		var w: PackedFloat32Array = leaf.lap_wind
+		ok(w.size() == 3 and w[0] == 0.0 and w[2] > w[1], "wind comes on the last lap")
+		ok(leaf.get_class() == "Node3D", "leaf node is a plain Node3D (visual only, no physics)")
+		ok(leaf._in_zone(Vector3(-112, 3, 0)) and not leaf._in_zone(Vector3(0, 3, 500)), "zone test: forest road in, far away out")
+	var roads := 0
+	var planks := 0
+	for n in main.find_children("*", "", true, false):
+		if n is RoadPath:
+			roads += 1
+			if str(n.plank_detail_path) != "":
+				planks += 1
+	ok(planks > 0, "Dudleytown road planks carry the pack grain (%d of %d road paths)" % [planks, roads])
+	# phone copies
+	ok(PhoneHalfTextures.half_path(stk + "rockwall.jpg") == stk + "rockwall_half.jpg", "half_path maps rockwall.jpg to its _half copy")
+	ok(PhoneHalfTextures.half_path("res://assets/textures/other.png") == "" and PhoneHalfTextures.half_path(stk + "rockwall_half.jpg") == "", "half_path gives nothing when there is no phone copy")
+	# other tracks do not carry the pack
+	var elsewhere := 0
+	for tr in ["berlin_turnpike", "jesters_courtyard"]:
+		var p := "res://scenes/tracks/%s.tscn" % tr
+		if FileAccess.file_exists(p) and FileAccess.get_file_as_string(p).find("assets/textures/stk/") != -1:
+			elsewhere += 1
+	ok(elsewhere == 0, "other tracks do not use assets/textures/stk")
+	print("\nDUDLEYTOWN_STK %s (%d fail)" % ["FAIL" if fails > 0 else "PASS", fails])
+	quit(1 if fails > 0 else 0)

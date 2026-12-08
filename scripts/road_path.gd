@@ -68,6 +68,12 @@ var _guard: SurfaceTool
 	set(v):
 		barrier_height = v
 		_queue_rebuild()
+## (Dec 8) A track's own plank wood: the detail texture (and, if given, a
+## normal map) and how many road units one tile covers. Empty = the game's own. Phones get the
+## "_half" copy of each file when it exists.
+@export var plank_detail_path := ""
+@export var plank_normal_path := ""
+@export var plank_tile := 2.4
 ## The plank style's edge stripes (hazard yellow and black by default).
 @export var edge_a := Color(1.0, 0.78, 0.1):
 	set(v):
@@ -236,6 +242,26 @@ static func set_detail(mat: ShaderMaterial) -> void:
 		mat.set_shader_parameter("det_" + fam, _detail_cache[fam][0])
 		mat.set_shader_parameter("nrm_" + fam, _detail_cache[fam][1])
 	mat.set_shader_parameter("use_detail", true)
+## A track's own plank textures over the game's (see plank_detail_path).
+func _own_planks(mat: ShaderMaterial) -> void:
+	if plank_detail_path == "" or lite_road():
+		return
+	var d := _phone_copy(plank_detail_path)
+	var n := _phone_copy(plank_normal_path)
+	if ResourceLoader.exists(d):
+		mat.set_shader_parameter("det_planks", load(d))
+	if n != "" and ResourceLoader.exists(n):
+		mat.set_shader_parameter("nrm_planks", load(n))
+	mat.set_shader_parameter("plank_tile", plank_tile)
+
+
+static func _phone_copy(path: String) -> String:
+	if path == "" or not OS.has_feature("mobile"):
+		return path
+	var h := path.get_basename() + "_half." + path.get_extension()
+	return h if ResourceLoader.exists(h) else path
+
+
 const BARRIER_SHADER := preload("res://shaders/barrier.gdshader")
 const ROCK_SHADER := preload("res://shaders/rock.gdshader")
 
@@ -525,6 +551,7 @@ func _rebuild() -> void:
 		mat_top.set_shader_parameter("hazard", edge_a)
 		mat_top.set_shader_parameter("hazard_b", edge_b)
 		set_detail(mat_top)
+		_own_planks(mat_top)
 		(tops[key] as SurfaceTool).generate_tangents()   # for the detail normal maps
 		_add_mesh(tops[key], mat_top, ("RoadSurface" if tops.size() == 1 else "RoadSurface%d" % style) + ("High" if str(key).ends_with("_hi") else ""), split and not str(key).ends_with("_hi"))
 	_add_mesh(sides, mat_side, "RoadSides", split)

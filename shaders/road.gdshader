@@ -34,6 +34,8 @@ uniform sampler2D det_asphalt : hint_default_white, filter_linear_mipmap, repeat
 uniform sampler2D nrm_asphalt : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D det_planks : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D nrm_planks : hint_normal, filter_linear_mipmap, repeat_enable;
+// (Dec 8) How many road units one plank texture covers (a track can ask for finer grain: Dudleytown's toy-scale wood).
+uniform float plank_tile = 2.4;
 uniform sampler2D det_sand : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D nrm_sand : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D det_snow : hint_default_white, filter_linear_mipmap, repeat_enable;
@@ -467,7 +469,7 @@ void fragment() {
 		if (fam == 2) {
 			pd = pd.yx;   // planks run across the road
 		}
-		float tile = fam == 1 ? 3.2 : (fam == 2 ? 2.4 : (fam == 4 ? 4.5 : 3.4));
+		float tile = fam == 1 ? 3.2 : (fam == 2 ? plank_tile : (fam == 4 ? 4.5 : 3.4));
 		vec2 u1 = pd / tile;
 		vec2 u2 = u1 * 0.27 + vec2(0.37, 0.71);
 		float dt = 0.5;

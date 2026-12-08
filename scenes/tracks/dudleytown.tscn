@@ -9,10 +9,13 @@
 [ext_resource type="Script" path="res://scripts/rumble_zone.gd" id="7_d0886"]
 [ext_resource type="Script" path="res://scripts/pothole.gd" id="8_on6js"]
 [ext_resource type="Shader" path="res://shaders/stone_blocks.gdshader" id="9_kg25h"]
+[ext_resource type="Texture2D" path="res://assets/textures/stk/rockwall.jpg" id="10_0xoxd"]
 [ext_resource type="Script" path="res://scripts/catch_zone.gd" id="10_6emqw"]
 [ext_resource type="Shader" path="res://shaders/sea.gdshader" id="11_rrrpx"]
 [ext_resource type="Script" path="res://scripts/dog_watch.gd" id="12_0xoxd"]
+[ext_resource type="Texture2D" path="res://assets/textures/stk/wood_planks1_detail.png" id="13_jwn2w"]
 [ext_resource type="Script" path="res://scripts/audio_zone.gd" id="13_q03rc"]
+[ext_resource type="Texture2D" path="res://assets/textures/stk/wood_planks1_nrm.png" id="14_dg0qe"]
 [ext_resource type="Script" path="res://scripts/falling_beam.gd" id="14_jwn2w"]
 [ext_resource type="Script" path="res://scripts/hammer.gd" id="15_dg0qe"]
 [ext_resource type="Texture2D" path="res://assets/vfx/smoke_puff.png" id="16_flf15"]
@@ -40,6 +43,10 @@
 [ext_resource type="Script" path="res://scripts/track_ambience.gd" id="38_3xdkn"]
 [ext_resource type="Script" path="res://scripts/race_manager.gd" id="39_ovlxr"]
 [ext_resource type="PackedScene" path="res://scenes/tracks/dudleytown_dressing.scn" id="40_54luv"]
+[ext_resource type="Texture2D" path="res://assets/textures/stk/tree_1.png" id="47_flf15"]
+[ext_resource type="Script" path="res://scripts/leaf_fall.gd" id="48_gohe8"]
+[ext_resource type="Texture2D" path="res://assets/textures/stk/leaf_sprites.png" id="49_hrncg"]
+[ext_resource type="Script" path="res://scripts/phone_half_textures.gd" id="50_tles0"]
 [ext_resource type="AudioStream" path="res://assets/sfx/creak_loop.wav" id="nov27_creak"]
 [ext_resource type="AudioStream" path="res://assets/sfx/wind_loop.ogg" id="nov27_wind"]
 [ext_resource type="Script" path="res://scripts/sign_art.gd" id="sign_art"]
@@ -767,6 +774,10 @@ shader_parameter/stone_b = Color(0.33, 0.33, 0.31, 1)
 shader_parameter/joint = Color(0.2, 0.21, 0.18, 1)
 shader_parameter/block = Vector2(0.7, 0.36)
 shader_parameter/joint_w = 0.07
+shader_parameter/photo = ExtResource("10_0xoxd")
+shader_parameter/photo_mix = 0.8
+shader_parameter/photo_tile = 3.0
+shader_parameter/photo_bump = 0.2
 
 [sub_resource type="BoxMesh" id="BoxMesh_rjt0e"]
 size = Vector3(0.9, 1.1611835, 3.2440734)
@@ -3521,8 +3532,15 @@ _surfaces = [{
 }]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ngoju"]
-albedo_color = Color(0.28, 0.22, 0.16, 1)
+albedo_color = Color(0.56, 0.44, 0.32, 1)
+albedo_texture = ExtResource("13_jwn2w")
 roughness = 0.95
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("14_dg0qe")
+uv1_scale = Vector3(0.9, 0.9, 0.9)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_3txp6"]
 top_radius = 0.18
@@ -4465,8 +4483,15 @@ size = Vector3(1.4, 7.560128, 3.1333852)
 size = Vector3(13.159066, 1.2, 1.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8b6t7"]
-albedo_color = Color(0.26, 0.19, 0.13, 1)
+albedo_color = Color(0.52, 0.38, 0.26, 1)
+albedo_texture = ExtResource("13_jwn2w")
 roughness = 0.95
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("14_dg0qe")
+uv1_scale = Vector3(0.9, 0.9, 0.9)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_p2o08"]
 size = Vector3(0.8, 0.8, 14)
@@ -8136,6 +8161,25 @@ size = Vector3(16.5, 14, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sselk"]
 size = Vector3(16.5, 14, 4)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p8y50"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_color = Color(0.62, 0.7, 0.58, 1)
+albedo_texture = ExtResource("47_flf15")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_p8phg"]
+_surfaces = [{
+"aabb": AABB(-1.4, 0, -1.4, 2.8, 2.2, 2.8),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAAAA"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 12,
+"vertex_data": PackedByteArray("MzOzvwAAAAAAAAAAMzOzPwAAAAAAAAAAMzOzP83MDEAAAAAAMzOzvwAAAAAAAAAAMzOzP83MDEAAAAAAMzOzv83MDEAAAAAARqvFpAAAAAAzM7O/RqvFJAAAAAAzM7M/RqvFJM3MDEAzM7M/RqvFpAAAAAAzM7O/RqvFJM3MDEAzM7M/RqvFpM3MDEAzM7O//3///////7//f///////v/9///////+//3///////7//f///////v/9///////+//3////9//7//f////3//v/9/////f/+//3////9//7//f////3//v/9/////f/+/")
+}]
+
 [node name="Dudleytown" type="Node3D" unique_id=625920758]
 metadata/headlights = true
 
@@ -8160,6 +8204,8 @@ script = ExtResource("3_0f2e1")
 point_widths = PackedFloat32Array(15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 14.913228, 14.8239, 14.735306, 14.647503, 14.560434, 14.4739685, 14.387923, 14.302092, 14.216257, 14.130199, 14.043704, 13.956596, 13.868749, 13.780111, 13.690749, 13.600891, 13.51096, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.484398, 13.330073, 13.174263, 13.016673, 12.856971, 12.69476, 12.52958, 12.360886, 12.18803, 12.010236, 11.650127, 11.262452, 10.859914, 10.446905, 10.029351, 9.613991, 9.207386, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8.962127, 8.850508, 8.744196, 8.643034, 8.545676, 8.450576, 8.356223, 8.261044, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.25, 8.338176, 8.456788, 8.582626, 8.716253, 8.859819, 9.015807, 9.182801, 9.365173, 9.57405, 9.839592, 10.22139, 10.468172, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.592456, 10.859159, 11.123129, 11.384258, 11.642469, 11.897746, 12, 12, 12, 12, 12, 12, 11.918294, 11.745117, 11.586425, 11.43576, 11.288816, 11.142302, 10.993017, 10.837795, 10.673258, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.54022, 10.730119, 10.918208, 11.102801, 11.283242, 11.459413, 11.631346, 11.79917, 11.96287, 12.122748, 12.279653, 12.433661, 12.584792, 12.733077, 12.87856, 13.021297, 13.161356, 13.298796, 13.433606, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.57417, 13.668885, 13.764586, 13.861598, 13.960148, 14.060559, 14.163264, 14.268607, 14.377061, 14.489149, 14.6054125, 14.726354, 14.85233, 14.983431, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15)
 point_barriers = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 asphalt_tint = Color(0.6, 0.69, 0.92, 1)
+plank_detail_path = "res://assets/textures/stk/wood_planks1_detail.png"
+plank_tile = 1.1
 edge_a = Color(0.95, 0.42, 0.12, 1)
 edge_b = Color(0.95, 0.94, 0.9, 1)
 side_color = Color(0.25, 0.21, 0.16, 1)
@@ -8177,6 +8223,8 @@ ai_follow = true
 point_widths = PackedFloat32Array(9, 9, 9, 9, 9, 9.89798, 11.08124, 12.225807, 13.350815, 14.467157, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 13.798773, 12.340478, 10.805744, 10.5, 10.5, 10.477586, 10.284274, 10.111189, 9.935596, 9.75, 9.75, 9.75, 9.75)
 point_barriers = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 asphalt_tint = Color(0.6, 0.69, 0.92, 1)
+plank_detail_path = "res://assets/textures/stk/wood_planks1_detail.png"
+plank_tile = 1.1
 edge_a = Color(0.95, 0.42, 0.12, 1)
 edge_b = Color(0.95, 0.94, 0.9, 1)
 side_color = Color(0.25, 0.21, 0.16, 1)
@@ -8193,6 +8241,8 @@ script = ExtResource("3_0f2e1")
 point_widths = PackedFloat32Array(8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8)
 point_barriers = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 asphalt_tint = Color(0.6, 0.69, 0.92, 1)
+plank_detail_path = "res://assets/textures/stk/wood_planks1_detail.png"
+plank_tile = 1.1
 edge_a = Color(0.95, 0.42, 0.12, 1)
 edge_b = Color(0.95, 0.94, 0.9, 1)
 side_color = Color(0.25, 0.21, 0.16, 1)
@@ -8209,6 +8259,8 @@ script = ExtResource("3_0f2e1")
 point_widths = PackedFloat32Array(8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8)
 point_barriers = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 asphalt_tint = Color(0.6, 0.69, 0.92, 1)
+plank_detail_path = "res://assets/textures/stk/wood_planks1_detail.png"
+plank_tile = 1.1
 edge_a = Color(0.95, 0.42, 0.12, 1)
 edge_b = Color(0.95, 0.94, 0.9, 1)
 side_color = Color(0.25, 0.21, 0.16, 1)
@@ -21965,3 +22017,24 @@ item_rows = [[0, 1, 0.5], [3, 4, 0.5], [8, 9, 0.62], [9, 10, 0.5]]
 rescue_sections = PackedVector3Array()
 
 [node name="MergedDressing" type="Node3D" parent="." unique_id=986329981 instance=ExtResource("40_54luv")]
+
+[node name="StkDressing" type="Node3D" parent="." unique_id=1682478444]
+
+[node name="PineCards" type="MultiMeshInstance3D" parent="StkDressing" unique_id=1784954328]
+material_override = SubResource("StandardMaterial3D_p8y50")
+cast_shadow = 0
+script = ExtResource("5_olbjb")
+mesh_res = SubResource("ArrayMesh_p8phg")
+data = PackedFloat32Array(-0.547256, 0, 1.2087977, -253.37517, 0, 1.3269066, 0, 6.0318213, -1.2087977, 0, -0.547256, -1.2093008, 0.76611334, 0, -0.56645215, -227.63254, 0, 0.9527842, 0, 6.1376796, 0.56645215, 0, 0.76611334, -8.590112, -0.8937577, 0, 0.3226948, -198.59416, 0, 0.95022875, 0, 5.5030675, -0.3226948, 0, -0.8937577, 7.2639065, 0.64121246, 0, -0.70560426, -171.27542, 0, 0.95343107, 0, 6.4947004, 0.70560426, 0, 0.64121246, -13.71229, -0.21822104, 0, -1.2365866, -144.91454, 0, 1.2556937, 0, 6.209992, 1.2365866, 0, -0.21822104, -2.4882364, 0.22719972, 0, 1.0334327, 194.33264, 0, 1.058113, 0, 6.9410553, -1.0334327, 0, 0.22719972, -84.53105, -0.22840945, 0, -1.0777898, 170.38797, 0, 1.1017267, 0, 6.220995, 1.0777898, 0, -0.22840945, -110.167595, 1.0915723, 0, 0.23128274, 141.0893, 0, 1.1158054, 0, 7.2545114, -0.23128274, 0, 1.0915723, -104.68022, -0.36062616, 0, 1.0207622, 106.94356, 0, 1.0825926, 0, 6.7016525, -1.0207622, 0, -0.36062616, -114.74968, 1.0381078, 0, 0.6290143, -0.41759112, 0, 1.2138067, 0, 7.5418415, -0.6290143, 0, 1.0381078, -110.33121, -0.7067952, 0, 0.7234789, -29.414227, 0, 1.0114254, 0, 6.682489, -0.7234789, 0, -0.7067952, -117.2192, -0.75122684, 0, -0.9337301, -57.612434, 0, 1.198413, 0, 6.542983, 0.9337301, 0, -0.75122684, -97.69978, -1.0110812, 0, -0.31162134, -80.481636, 0, 1.0580138, 0, 6.200052, 0.31162134, 0, -1.0110812, -115.31069, 0.4023572, 0, -1.176338, -114.9321, 0, 1.2432467, 0, 7.0128026, 1.176338, 0, 0.4023572, -110.028465)
+
+[node name="LeafFall" type="Node3D" parent="." unique_id=2088740658]
+script = ExtResource("48_gohe8")
+zones = Array[Rect2]([Rect2(-300, -50, 285, 70), Rect2(-300, -135, 545, 80), Rect2(240, -45, 200, 75)])
+lap_share = PackedFloat32Array(0.35, 0.65, 1)
+lap_wind = PackedFloat32Array(0, 0.25, 0.9)
+sprites = ExtResource("49_hrncg")
+
+[node name="PhoneTextures" type="Node" parent="." unique_id=42867608]
+script = ExtResource("50_tles0")
+params = PackedStringArray("photo")
+zero_on_phone = PackedStringArray("photo_bump")

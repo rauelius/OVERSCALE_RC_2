@@ -46,7 +46,9 @@ func _configure() -> void:
 	SKY = {"top": Color(0.32, 0.34, 0.38), "horizon": Color(0.5, 0.52, 0.54), "ground": Color(0.18, 0.18, 0.16), "saturation": 0.4}
 	SUN = {"color": Color(0.82, 0.86, 0.92), "energy": 0.42, "rot": Vector3(-58, 30, 0)}
 	LOOK = {"bare": 0.65, "sky": "belfast_sunset_puresky", "warmth": 0.7, "sky_energy": 0.7, "ambient": 0.45, "saturation": 1.05, "min_sun": 16.0, "nature": true,
-		"plank_edges": [Color(0.95, 0.42, 0.12), Color(0.95, 0.94, 0.9)]}
+		"plank_edges": [Color(0.95, 0.42, 0.12), Color(0.95, 0.94, 0.9)],
+		# (Dec 8, Rauel: the SuperTuxKart pack's wood grain on the boardwalk, toy-scale; the game's own plank relief stays: it sets how dark the boards read at dusk; assets/textures/stk/SOURCES.md)
+		"plank_detail": "res://assets/textures/stk/wood_planks1_detail.png", "plank_tile": 1.1}
 	AMBIENT = 0.42
 	FOG = {"color": Color(0.34, 0.32, 0.28), "density": 0.006}
 	# (No checkpoints in the graveyard: the cursed passage skips it.)
@@ -293,7 +295,33 @@ var _field_m: Material
 func _fieldstone() -> Material:
 	if _field_m == null:
 		_field_m = CP.blocks(Color(0.42, 0.41, 0.38), Color(0.33, 0.33, 0.31), Color(0.2, 0.21, 0.18), Vector2(0.7, 0.36), 0.07)
+		# (Dec 8, Rauel Q1/Q5/Q9/Q10) Real stone from the SuperTuxKart pack laid
+		# under the blocks: toy-scale grain, tinted by the block colours.
+		(_field_m as ShaderMaterial).set_shader_parameter("photo", load("res://assets/textures/stk/rockwall.jpg"))
+		(_field_m as ShaderMaterial).set_shader_parameter("photo_mix", 0.8)
+		(_field_m as ShaderMaterial).set_shader_parameter("photo_tile", 3.0)
+		(_field_m as ShaderMaterial).set_shader_parameter("photo_bump", 0.2)
 	return _field_m
+
+
+## (Dec 8, Rauel Q2/Q19/Q20) Wood for the boardwalk piles and the manor's
+## timbers: the pack's planks by world position (triplanar), in the colour the
+## track already had (the grain is grey and centred, so the colour is doubled).
+var _wood_ms := {}
+func _wood_mat(color: Color) -> StandardMaterial3D:
+	var key := color.to_html()
+	if not _wood_ms.has(key):
+		var m := _mat(Color(color.r * 2.0, color.g * 2.0, color.b * 2.0), 0.95)
+		m.albedo_texture = load("res://assets/textures/stk/wood_planks1_detail.png")
+		m.normal_enabled = true
+		m.normal_texture = load("res://assets/textures/stk/wood_planks1_nrm.png")
+		m.normal_scale = 0.8
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3(0.9, 0.9, 0.9)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_wood_ms[key] = m
+	return _wood_ms[key]
 
 
 func _loop_at(node_name: String, file: String, pos: Vector3, db: float, unit: float, parent: Node) -> void:
@@ -491,7 +519,7 @@ func _marsh() -> void:
 	_scatter("Reeds", _tuft(), _blade_mat(), reeds, rc, g, false)
 	# The boardwalk: low rotten rails in places, missing boards (holes you
 	# bump over), loose planks that rattle.
-	var wood := _mat(Color(0.28, 0.22, 0.16), 0.95)
+	var wood := _wood_mat(Color(0.28, 0.22, 0.16))
 	var a := _nd("boardwalk", 4.0)
 	var b := _nd("manor_in", -6.0)
 	var piles: Array = []
@@ -574,7 +602,7 @@ func _blade_mat() -> StandardMaterial3D:
 func _manor() -> void:
 	var g := _group("Manor")
 	var stone := _fieldstone()
-	var wood := _mat(Color(0.26, 0.19, 0.13), 0.95)
+	var wood := _wood_mat(Color(0.26, 0.19, 0.13))
 	var d0 := _nd("manor_in", -4.0)
 	var d1 := _nd("manor_out", 4.0)
 	# Ruined walls along both sides: tall in places, broken down in others,
@@ -1228,6 +1256,7 @@ func _concept() -> void:
 	_mushrooms(cp)
 	_culvert(cp, g)
 	cp.flush(g, _root)
+	_stk_dressing()
 
 
 ## Moss along the tops of every stone wall, ruin and foundation.
@@ -1283,7 +1312,7 @@ func _boardwalk_lanterns(cp: RefCounted, g: Node) -> void:
 ## shell, ivy, windows glowing where someone (something) left a lamp.
 func _manor_dress(cp: RefCounted, g: Node) -> void:
 	var stone := _fieldstone()
-	var wood := _mat(Color(0.24, 0.17, 0.11), 0.95)
+	var wood := _wood_mat(Color(0.24, 0.17, 0.11))
 	var ivy := _mat(Color(0.2, 0.34, 0.12), 0.95)
 	var warm := _mat(Color(1.0, 0.66, 0.32), 0.4, 0.0, 2.6)
 	var dark := _mat(Color(0.05, 0.05, 0.05), 0.9)
@@ -1398,3 +1427,78 @@ func _culvert(cp: RefCounted, g: Node) -> void:
 			cp.part(CP.box(Vector3(0.08, 2.4, 0.08)), _mat(Color(0.12, 0.1, 0.08), 0.6, 0.5), Transform3D(b, p + b * Vector3(-1.0 + k * 0.5, 1.2, 1.1)))
 		_light("CulvertGlow", p + b * Vector3(0, 1.4, 2.0), Color(1.0, 0.6, 0.3), 1.2, 9.0, g)
 		return
+
+
+## (Dec 8, Rauel's SuperTuxKart pass) Pine branches over the forest road, the
+## falling leaves, and the phone swap for the photo textures.
+const LEAF_ZONES := [Rect2(-300, -50, 285, 70), Rect2(-300, -135, 545, 80), Rect2(240, -45, 200, 75)]
+
+func _stk_dressing() -> void:
+	var g := _group("StkDressing")
+	_pine_cards(g)
+	var leaves := Node3D.new()
+	leaves.name = "LeafFall"
+	leaves.set_script(load("res://scripts/leaf_fall.gd"))
+	var zs: Array[Rect2] = []
+	for z: Rect2 in LEAF_ZONES:
+		zs.append(z)
+	leaves.set("zones", zs)
+	leaves.set("sprites", load("res://assets/textures/stk/leaf_sprites.png"))
+	_own(leaves, _root)
+	var ph := Node.new()
+	ph.name = "PhoneTextures"
+	ph.set_script(load("res://scripts/phone_half_textures.gd"))
+	_own(ph, _root)
+
+
+## Low pine branches hanging over the forest road, a crossed pair of cards
+## each (tree_1.png, CC0). Sparse: one every ~30 m on alternating sides.
+func _pine_cards(parent: Node) -> void:
+	var mesh := ArrayMesh.new()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ang: float in [0.0, PI * 0.5]:
+		var ax := Vector3(cos(ang), 0, sin(ang)) * 1.4
+		var up := Vector3(0, 0.0, 0)
+		var a := -ax
+		var b := ax
+		var h := Vector3(0, 2.2, 0)
+		var quad := [[a, Vector2(0, 1)], [b, Vector2(1, 1)], [b + h, Vector2(1, 0)], [a + h, Vector2(0, 0)]]
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(quad[i][1])
+			st.add_vertex(quad[i][0] + up)
+	st.generate_tangents()
+	mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://assets/textures/stk/tree_1.png")
+	m.albedo_color = Color(0.62, 0.7, 0.58)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.5
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 1.0
+	var prng := RandomNumberGenerator.new()   # (its own, so nothing else on the track moves)
+	prng.seed = 81208
+	var xf: Array = []
+	var side := 1.0
+	for spec in [["start", -60.0, 130.0], ["return", -10.0, 100.0], ["return_w", -60.0, 120.0]]:
+		var d0 := _nd(spec[0], spec[1])
+		var d1 := d0 + float(spec[2])
+		var d := d0
+		while d < d1:
+			var half := _width_at(d) * 0.5
+			var t := _xform_on(d, side * (half + 1.2), 0.0)
+			var gy: float = t.origin.y
+			var pos := t.origin + Vector3(0, 4.2 + prng.randf_range(0.0, 1.4), 0)
+			# Reach out over the road a little.
+			pos += t.basis.x.normalized() * (-side * prng.randf_range(0.6, 1.8))
+			var bas := Basis(Vector3.UP, prng.randf() * TAU).scaled(Vector3.ONE * prng.randf_range(0.9, 1.5))
+			xf.append(Transform3D(bas, pos))
+			side = -side
+			d += prng.randf_range(24.0, 36.0)
+	if xf.is_empty():
+		return
+	var mm: MultiMeshInstance3D = load("res://scripts/scatter_mesh.gd").make("PineCards", mesh, xf, [])
+	mm.material_override = m
+	mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(mm, parent)

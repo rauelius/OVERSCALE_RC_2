@@ -9,6 +9,15 @@ uniform vec3 stone_b : source_color = vec3(0.62, 0.53, 0.42);
 uniform vec3 joint : source_color = vec3(0.3, 0.26, 0.22);
 uniform vec2 block = vec2(7.0, 3.2);     // block length, course height
 uniform float joint_w = 0.18;
+// (Dec 8, Rauel's Dudleytown pass) An optional photo of real stone laid under
+// the blocks: its light and dark relief (tinted by the block colours, so the
+// track's palette stays) plus a bump worked out from it. photo_mix = 0 (the
+// default) leaves every other track exactly as it was.
+uniform sampler2D photo : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float photo_mix : hint_range(0.0, 1.0) = 0.0;
+uniform float photo_tile = 2.2;     // world units one photo repeat covers (small = fine, toy-scale grain)
+uniform float photo_bump = 0.0;     // 0 = no relief (phones)
+uniform float photo_mean = 0.53;    // the photo's average light, so the stone keeps its brightness
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -54,6 +63,23 @@ void fragment() {
 	float bevel = smoothstep(0.0, 0.6, c.z);
 	col *= mix(0.72, 1.0, bevel);
 	float j = 1.0 - smoothstep(joint_w * 0.5, joint_w, c.z);
+	if (photo_mix > 0.0) {
+		vec2 pu = p / photo_tile;
+		vec3 ph = texture(photo, pu).rgb;
+		float lum = dot(ph, vec3(0.299, 0.587, 0.114));
+		col *= mix(1.0, lum / photo_mean, photo_mix);
+		if (photo_bump > 0.0) {
+			// Bump from the photo's light and dark (no normal map needed).
+			float hgt = dot(textureLod(photo, pu, 1.5).rgb, vec3(0.299, 0.587, 0.114)) * (1.0 - j);
+			vec3 dpx = dFdx(VERTEX);
+			vec3 dpy = dFdy(VERTEX);
+			vec3 r1 = cross(dpy, NORMAL);
+			vec3 r2 = cross(NORMAL, dpx);
+			float det = dot(dpx, r1);
+			vec3 grad = sign(det) * (dFdx(hgt) * r1 + dFdy(hgt) * r2);
+			NORMAL = normalize(abs(det) * NORMAL - photo_bump * grad);
+		}
+	}
 	ALBEDO = mix(col, joint, j);
 	ROUGHNESS = 0.92;
 }
