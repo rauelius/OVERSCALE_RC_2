@@ -71,6 +71,7 @@ func start(manager: Node, world: Node3D, prefix := "") -> void:
 	_rig.collision_mask = 1
 	_rig.collision_radius = 0.35
 	world.add_child(_rig)
+	UltraLook.lend(get_tree(), _rig.camera)   # (Ultra: the same far blur as the race)
 	_rig.camera.far = 3000.0
 	_rig.camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for r in rm.racers:

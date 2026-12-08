@@ -70,6 +70,13 @@ func _run() -> void:
 	var vol_e := sun.light_volumetric_fog_energy
 	_check(not env.ssil_enabled and not env.volumetric_fog_enabled and not env.ssr_enabled, "High: no bounced light, volumetric fog or reflections")
 	_check(we.camera_attributes == null, "High: no far blur")
+	var rig_h := CinematicRig.new()
+	root.add_child(rig_h)
+	await process_frame
+	var rig_attrs := rig_h.camera.attributes
+	UltraLook.lend(self, rig_h.camera)
+	_check(rig_h.camera.attributes == rig_attrs, "High: the replay camera keeps its own attributes")
+	rig_h.queue_free()
 	await _drop(m)
 
 	# Ultra on Dudleytown
@@ -87,6 +94,15 @@ func _run() -> void:
 	_check(ca != null and ca.dof_blur_far_enabled and not ca.dof_blur_near_enabled, "Ultra: a far blur (the near is never blurred)")
 	_check(ca != null and is_equal_approx(ca.dof_blur_far_distance, float(UltraLook.BLUR.race.distance)), "Ultra: subtle in a race (starts at %.0f m)" % (ca.dof_blur_far_distance if ca else -1.0))
 	var race_amount := ca.dof_blur_amount
+	# The replay/overview camera (the Cinematic Camera Kit) has its own attributes: on Ultra's track it borrows the track's
+	var rig := CinematicRig.new()
+	root.add_child(rig)
+	await process_frame
+	var own_attrs := rig.camera.attributes
+	_check(own_attrs != null and own_attrs != ca, "the replay camera starts with its own camera attributes")
+	UltraLook.lend(self, rig.camera)
+	_check(rig.camera.attributes == ca, "Ultra: the replay camera borrows the track's far blur")
+	rig.queue_free()
 	UltraLook.set_view(self, "replay")
 	_check(ca.dof_blur_far_distance < float(UltraLook.BLUR.race.distance) and ca.dof_blur_amount > race_amount, "Ultra: stronger in a replay")
 	var replay_d := ca.dof_blur_far_distance

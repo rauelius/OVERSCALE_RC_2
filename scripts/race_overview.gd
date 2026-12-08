@@ -69,6 +69,7 @@ func start(route: Path3D, finish: Transform3D, track_id := "") -> void:
 	_rig = CinematicRig.new()
 	_rig.name = "OverviewCamera"
 	add_child(_rig)
+	UltraLook.lend(get_tree(), _rig.camera)   # (Ultra: the overview shows the track's far blur)
 	_rig.camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # (it moves every frame)
 	_rig.shot_finished.connect(func(_s): _next())
 	_next()

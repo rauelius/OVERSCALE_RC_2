@@ -33,6 +33,9 @@ func _build() -> void:
 	cam = Camera3D.new()
 	cam.far = 4000.0
 	main.add_child(cam)
+	if OS.get_environment("VIEW") != "":
+		# Like the replay and overview cameras: own attributes first, then the track's far blur lent to it.
+		cam.attributes = CameraAttributesPractical.new()
 
 
 func _process(_d: float) -> bool:
@@ -47,6 +50,9 @@ func _process(_d: float) -> bool:
 		if f == 2:
 			_build()
 			return false
+		if f == 4 and OS.get_environment("VIEW") != "":
+			UltraLook.set_view(self, OS.get_environment("VIEW"))
+			UltraLook.lend(self, cam)
 	if f == 3 and OS.get_environment("REAL") == "":
 		var we := main.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment
 		var sun := main.find_children("*", "DirectionalLight3D", true, false)[0] as DirectionalLight3D

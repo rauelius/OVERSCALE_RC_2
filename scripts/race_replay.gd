@@ -224,6 +224,7 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 	_rig.collision_mask = 1
 	_rig.collision_radius = 0.35
 	world.add_child(_rig)
+	UltraLook.lend(get_tree(), _rig.camera)   # (Ultra: the replay camera shows the track's far blur)
 	_rig.camera.far = 3000.0
 	_rig.camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # (it moves every frame)
 	for c in cars:
