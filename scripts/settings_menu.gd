@@ -158,9 +158,22 @@ func _ready() -> void:
 	# (Nov 16) "phone": Android's level; (Nov 17, Rauel) on PC too, for
 	# low-end computers, named Phone-Class.
 	var levels := [["High (desktop)", "high"], ["Medium", "medium"], ["Low (laptops)", "low"], ["Phone-Class", "phone"], ["Entry Phone", "entry"]]
+	# (Dec 8, Rauel) Ultra, first in the list: PC Early Access, normal renderer only.
+	if _S.ultra_allowed():
+		levels.push_front(["Ultra (strong graphics card)", "ultra"])
+	# The note goes in before the picker's handler is made: a handler keeps the
+	# value its variables had when it was made, so the label must exist by then.
+	var ultra_note: Label
+	if _S.ultra_allowed():
+		ultra_note = _text(col, "Needs a strong graphics card (about RX 480 or better). Sun shafts, bounced light and a soft far blur on the tracks set up for it, starting with Dudleytown.", 18, 900)
+		ultra_note.modulate = Color(1, 1, 1, 0.7)
+		ultra_note.autowrap_mode = TextServer.AUTOWRAP_WORD
+		ultra_note.visible = _S.quality == "ultra"
 	for o in levels:
 		qb.add_item(o[0])
 		qb.set_item_metadata(qb.item_count - 1, o[1])
+		if o[1] == "ultra":
+			qb.set_item_tooltip(qb.item_count - 1, "Needs a strong graphics card (about RX 480 or better)")
 		if o[1] == _S.quality:
 			qb.select(qb.item_count - 1)
 	qb.custom_minimum_size = Vector2(300, 40)
@@ -168,6 +181,8 @@ func _ready() -> void:
 	qb.item_selected.connect(func(i: int):
 		_S.quality = str(qb.get_item_metadata(i))
 		_S.apply_graphics()
+		if ultra_note:
+			ultra_note.visible = _S.quality == "ultra"
 		# (Nov 19) Entry Phone starts at a steady 30 (still changeable).
 		if _S.quality == "entry" and _S.frame_cap != 30:
 			_S.frame_cap = 30

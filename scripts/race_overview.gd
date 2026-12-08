@@ -29,6 +29,7 @@ var _sweep := 1.0
 ## Sets up over `route` (the main road); `finish` is the start/finish line,
 ## facing the way the cars drive.
 func start(route: Path3D, finish: Transform3D, track_id := "") -> void:
+	UltraLook.set_view(get_tree(), "overview")   # (Ultra: a stronger far blur on its own tracks)
 	var pts := PackedVector3Array()
 	if route and route.curve and route.curve.get_baked_length() > 0.0:
 		var c := route.curve

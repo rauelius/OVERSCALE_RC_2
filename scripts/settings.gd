@@ -89,6 +89,13 @@ const QUALITY := {
 	"low": {"scale": 0.7, "shadow_atlas": 2048, "splits": 2, "omni_shadows": false, "ssao": false, "glow": false, "lod": 4.0, "msaa": 0},
 	"medium": {"scale": 0.85, "shadow_atlas": 4096, "splits": 4, "omni_shadows": false, "ssao": false, "glow": true, "lod": 2.0, "msaa": 0},
 	"high": {"scale": 1.0, "shadow_atlas": 8192, "splits": 4, "omni_shadows": true, "ssao": true, "glow": true, "lod": 1.0, "msaa": 0},
+	# (Dec 8, Rauel: "up the bar") Ultra: High, plus the extra looks (bounced
+	# light and stronger ambient occlusion, volumetric sun shafts, a soft far
+	# blur) on the tracks set up for it (starting with Dudleytown; the others
+	# are High). PC only, never the default, never in the Demo or in
+	# compatibility mode; nothing automatic for weak cards (Settings says so).
+	# Anti-aliasing is the project's MSAA 4x on every PC quality, as before.
+	"ultra": {"scale": 1.0, "shadow_atlas": 8192, "splits": 4, "omni_shadows": true, "ssao": true, "glow": true, "lod": 1.0, "msaa": 0, "ultra": true},
 	# (Nov 16, Rauel: the Android Demo at 15-20 fps on a Galaxy A54, Racing
 	# worst.) No sun shadows; lamps fade out past light_fade metres; the
 	# cameras draw out to `far` metres; distant detail drops sooner; plain
@@ -110,6 +117,22 @@ const QUALITY := {
 ## many bytes. Phones sold as "4 GB" report about 3.6-3.8 GB, so 3.5 GB means
 ## phones sold with under 4 GB (3 GB and less).
 const ENTRY_RAM := 3.5 * 1024.0 * 1024.0 * 1024.0
+
+
+## (Dec 8) Ultra is offered on PC Early Access in the normal renderer only:
+## not on phones, not in the Demo, not in compatibility mode (it has no
+## bounced light, volumetric fog or screen-space reflections).
+static func ultra_allowed() -> bool:
+	return not OS.has_feature("mobile") and not Edition.is_demo() \
+		and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+
+
+## A saved quality this build can't offer (Ultra after a switch to compatibility
+## mode, the Demo or a phone) becomes High.
+static func usable_quality(q: String) -> String:
+	if q == "ultra" and not ultra_allowed():
+		return "high"
+	return q
 
 
 ## The quality a new player starts on: high on PC; on Android Phone-Class,
@@ -227,6 +250,7 @@ func load_settings() -> void:
 	quality = str(cfg.get_value("graphics", "quality", quality))
 	if not QUALITY.has(quality):
 		quality = default_quality()
+	quality = usable_quality(quality)
 	# (Dec 1 evening, Rauel Q6) An older-chip phone the game moved to Entry
 	# earlier today (older_gpu_moved) goes back to Phone-Class once, now that
 	# Phone-Class has the light road on those chips; later picks are kept.
@@ -349,6 +373,23 @@ func apply_graphics() -> void:
 			_on_node_added(n)
 
 
+## (Dec 8) The extra looks (BenchFx has the values, and the bench measures each)
+## on a track whose WorldEnvironment carries the "ultra_look" mark.
+const ULTRA_SET := ["ssil", "vol", "dof"]
+
+
+func _ultra_look(we: WorldEnvironment) -> void:
+	if not is_instance_valid(we) or not we.is_inside_tree() or we.environment == null:
+		return
+	var suns := we.get_parent().find_children("*", "DirectionalLight3D", true, false) if we.get_parent() else []
+	var sun: DirectionalLight3D = suns[0] if suns.size() > 0 else null
+	UltraLook.view = "race"   # (a track just loaded: its race comes first)
+	BenchFx.reset(we, sun)   # the track's own values (the on/off flags were set by _on_node_added)
+	if quality == "ultra" and we.has_meta("ultra_look"):
+		BenchFx.apply(we, sun, ULTRA_SET)
+		UltraLook.set_view(get_tree(), UltraLook.view)
+
+
 func _on_node_added(n: Node) -> void:
 	if n is MeshInstance3D or n is MultiMeshInstance3D:
 		if QUALITY[quality].has("scenery_range") or n.has_meta("pr_vr"):
@@ -373,9 +414,13 @@ func _on_node_added(n: Node) -> void:
 			env.set_meta("pr_ssil", env.ssil_enabled)
 			env.set_meta("pr_vol", env.volumetric_fog_enabled)
 		env.ssao_enabled = bool(env.get_meta("pr_ssao")) and bool(q.ssao)
-		env.ssil_enabled = bool(env.get_meta("pr_ssil")) and quality == "high"
+		env.ssil_enabled = bool(env.get_meta("pr_ssil")) and (quality == "high" or quality == "ultra")
 		env.glow_enabled = bool(env.get_meta("pr_glow")) and bool(q.glow)
-		env.volumetric_fog_enabled = bool(env.get_meta("pr_vol")) and (quality == "medium" or quality == "high")
+		env.volumetric_fog_enabled = bool(env.get_meta("pr_vol")) and (quality == "medium" or quality == "high" or quality == "ultra")
+		# (Dec 8) Ultra's extra looks, on the tracks set up for them; any other
+		# quality gets the track's own values back. (Deferred: the track's sun
+		# is added after its environment.)
+		_ultra_look.call_deferred(n as WorldEnvironment)
 	elif n is DirectionalLight3D:
 		var d := n as DirectionalLight3D
 		d.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(q.splits) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS

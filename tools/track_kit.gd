@@ -19,6 +19,9 @@ var TRACK_NAME := ""
 var MUSIC := "race"
 var LAPS := 3
 var KILL_HEIGHT := -5.0
+## (Dec 8) Marks the WorldEnvironment as set up for the Ultra quality's extra
+## looks (bounced light, sun shafts, far blur); the other tracks stay as they are.
+var ULTRA_LOOK := false
 var GRID_X0 := -400.0
 var GRID_Z0 := -400.0
 var GRID_X1 := 400.0
@@ -848,6 +851,8 @@ func _environment() -> void:
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
+	if ULTRA_LOOK:
+		we.set_meta("ultra_look", true)
 	_own(we, _root)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
@@ -939,6 +944,8 @@ func _environment_v2() -> void:
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
+	if ULTRA_LOOK:
+		we.set_meta("ultra_look", true)
 	_own(we, _root)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"

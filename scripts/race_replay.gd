@@ -164,6 +164,7 @@ func play(focus_car: RCCar, world: Node3D, standings: Array[String] = []) -> voi
 	recording = false
 	playing = true
 	_ending = false
+	UltraLook.set_view(get_tree(), "replay")   # (Ultra: a stronger far blur on its own tracks)
 	_orbit = 0.0
 	_cycle = 0
 	_jump_done = -99.0
@@ -852,6 +853,7 @@ func _finish() -> void:
 	tw.tween_property(_black, "color:a", 1.0, 0.5)
 	tw.tween_callback(func():
 		playing = false
+		UltraLook.set_view(get_tree(), "overview")
 		_mute_game(false)
 		for cl in _hidden:
 			if is_instance_valid(cl):

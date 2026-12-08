@@ -33,6 +33,7 @@ func _configure() -> void:
 	OUT = "res://scenes/tracks/dudleytown.tscn"
 	TRACK_ID = "dudleytown"
 	TRACK_NAME = "Dudleytown"
+	ULTRA_LOOK = true   # (Dec 8) the Ultra quality's extra looks are tuned for this track
 	MUSIC = "dudleytown"
 	KILL_HEIGHT = -12.0
 	GRID_X0 = -420.0

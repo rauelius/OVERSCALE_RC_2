@@ -8185,6 +8185,7 @@ metadata/headlights = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1869043503]
 environment = SubResource("Environment_s0ki1")
+metadata/ultra_look = true
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=1135942872]
 transform = Transform3D(0.8660254, -0.13781868, 0.48063084, 0, 0.9612617, 0.27563736, -0.5, -0.23870894, 0.83247703, 0, 0, 0)

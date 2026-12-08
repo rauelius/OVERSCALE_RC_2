@@ -67,17 +67,21 @@ void fragment() {
 		vec2 pu = p / photo_tile;
 		vec3 ph = texture(photo, pu).rgb;
 		float lum = dot(ph, vec3(0.299, 0.587, 0.114));
-		col *= mix(1.0, lum / photo_mean, photo_mix);
+		// (Dec 8, Ultra pass: the cellar walls, a metre from the car, showed the photo's
+		// texels as a rough speckle.) Close up, less of the photo's grain and a softer,
+		// blurrier relief; from a few metres off it is exactly as before.
+		float soft = smoothstep(1.0, 7.0, -VERTEX.z);
+		col *= mix(1.0, lum / photo_mean, photo_mix * mix(0.6, 1.0, soft));
 		if (photo_bump > 0.0) {
 			// Bump from the photo's light and dark (no normal map needed).
-			float hgt = dot(textureLod(photo, pu, 1.5).rgb, vec3(0.299, 0.587, 0.114)) * (1.0 - j);
+			float hgt = dot(textureLod(photo, pu, mix(2.6, 1.5, soft)).rgb, vec3(0.299, 0.587, 0.114)) * (1.0 - j);
 			vec3 dpx = dFdx(VERTEX);
 			vec3 dpy = dFdy(VERTEX);
 			vec3 r1 = cross(dpy, NORMAL);
 			vec3 r2 = cross(NORMAL, dpx);
 			float det = dot(dpx, r1);
 			vec3 grad = sign(det) * (dFdx(hgt) * r1 + dFdy(hgt) * r2);
-			NORMAL = normalize(abs(det) * NORMAL - photo_bump * grad);
+			NORMAL = normalize(abs(det) * NORMAL - photo_bump * mix(0.35, 1.0, soft) * grad);
 		}
 	}
 	ALBEDO = mix(col, joint, j);

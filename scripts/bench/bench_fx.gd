@@ -70,14 +70,14 @@ static func apply(we: WorldEnvironment, sun: DirectionalLight3D, ups: Array, far
 		env.ssil_intensity = 1.0
 	if "vol" in ups:
 		env.volumetric_fog_enabled = true
-		env.volumetric_fog_density = 0.008
+		env.volumetric_fog_density = 0.006
 		env.volumetric_fog_albedo = Color(1.0, 0.97, 0.9)
 		env.volumetric_fog_emission = Color(0, 0, 0)
 		env.volumetric_fog_anisotropy = 0.7
 		env.volumetric_fog_length = 96.0
 		env.volumetric_fog_detail_spread = 2.0
 		if sun:
-			sun.light_volumetric_fog_energy = 1.3
+			sun.light_volumetric_fog_energy = 1.15
 	if "dof" in ups:
 		var ca := CameraAttributesPractical.new()
 		ca.dof_blur_far_enabled = true
