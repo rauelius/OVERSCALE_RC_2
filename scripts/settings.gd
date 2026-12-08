@@ -81,6 +81,9 @@ var frame_cap := 60
 ## (Nov 17, Rauel) The frame-rate readout in the corner, switched in
 ## Settings on every version; off to start. `-- --perf` shows it on PC too.
 var perf_info := false
+## (Dec 8, Rauel) "Dudleytown extras": the falling leaves, the stone photo and
+## the pine cards the SuperTuxKart pass added. On to start; used from the next race.
+var track_effects := true
 var _perf: Node = null
 const QUALITY := {
 	"low": {"scale": 0.7, "shadow_atlas": 2048, "splits": 2, "omni_shadows": false, "ssao": false, "glow": false, "lod": 4.0, "msaa": 0},
@@ -243,6 +246,7 @@ func load_settings() -> void:
 	# (Nov 19) Entry Phone starts at a steady 30.
 	frame_cap = 30 if int(cfg.get_value("graphics", "frame_cap", 30 if quality == "entry" else frame_cap)) == 30 else 60
 	perf_info = bool(cfg.get_value("graphics", "perf_info", perf_info))
+	track_effects = bool(cfg.get_value("graphics", "track_effects", track_effects))
 	apply_frame_rate()
 	apply_graphics()
 	if cfg.has_section("controls"):
@@ -270,6 +274,7 @@ func save_settings() -> void:
 	cfg.set_value("graphics", "vsync", vsync)
 	cfg.set_value("graphics", "frame_cap", frame_cap)
 	cfg.set_value("graphics", "perf_info", perf_info)
+	cfg.set_value("graphics", "track_effects", track_effects)
 	if cfg.has_section("controls"):
 		cfg.erase_section("controls")
 	var defaults := _default_events()

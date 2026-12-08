@@ -50,6 +50,11 @@ func _ready() -> void:
 	_mat.scale_max = 1.0
 	_mat.anim_offset_min = 0.0   # the 2x2 atlas: a random sprite each
 	_mat.anim_offset_max = 0.99
+	# (Dec 8) The "Dudleytown extras" switch in Settings: off, no leaves at all.
+	var S := get_node_or_null("/root/Settings")
+	if S != null and not bool(S.get("track_effects")):
+		set_process(false)
+		return
 	_draw = QuadMesh.new()
 	_draw.size = Vector2(0.36, 0.36)
 	var m := StandardMaterial3D.new()
@@ -79,13 +84,16 @@ func _process(delta: float) -> void:
 	var share := lap_share[lap_i]
 	var wind := lap_wind[mini(lap_i, lap_wind.size() - 1)]
 	_mat.gravity = Vector3(wind, -0.9, wind * 0.3)
-	for cam: Camera3D in _emitters.keys():
-		var e: GPUParticles3D = _emitters[cam]
-		if not is_instance_valid(cam) or not cam.is_inside_tree():
+	for cam in _emitters.keys():
+		# (A camera that was freed, like the countdown's at the start of a race,
+		# is no longer a Camera3D: ask before using it.)
+		if not is_instance_valid(cam) or not (cam as Camera3D).is_inside_tree():
 			continue
-		var p := cam.global_position
+		var cam3 := cam as Camera3D
+		var e: GPUParticles3D = _emitters[cam]
+		var p := cam3.global_position
 		# Centred a little ahead of the lens so the whole volume is in view.
-		var fwd := -cam.global_transform.basis.z
+		var fwd := -cam3.global_transform.basis.z
 		fwd.y = 0.0
 		fwd = fwd.normalized() * AHEAD if fwd.length() > 0.01 else Vector3.ZERO
 		e.global_position = Vector3(p.x, p.y + HEIGHT, p.z) + fwd
@@ -115,7 +123,7 @@ func _refresh() -> void:
 			add_child(e)
 			_emitters[c] = e
 	for c in _emitters.keys():
-		if not live.has(c):
+		if not is_instance_valid(c) or not live.has(c):
 			var e: GPUParticles3D = _emitters[c]
 			_emitters.erase(c)
 			if is_instance_valid(e):

@@ -12,9 +12,42 @@ extends Node
 const FOLDER := "res://assets/textures/stk/"
 
 
+## Set once any stone photo has been switched off, so the next race puts it back.
+static var _touched := false
+
+
 func _ready() -> void:
+	# (Dec 8) The "Dudleytown extras" switch: off, the stone photo and the pine
+	# cards go (the leaves look at the switch themselves).
+	var S := get_node_or_null("/root/Settings")
+	var fx: bool = S == null or bool(S.get("track_effects"))
+	var pine := get_parent().get_node_or_null("StkDressing/PineCards") as Node3D
+	if pine != null:
+		pine.visible = fx
+	if not fx or _touched:
+		_photo(get_parent(), fx)
+		_touched = true
 	if OS.has_feature("mobile") or OS.has_environment("FORCE_PHONE_TEXTURES"):
 		apply(get_parent())
+
+
+## photo_mix to 0 (off) or back to what the scene set (on). The scene's materials
+## are shared and kept by the engine, so the first value is remembered on them.
+func _photo(root: Node, on: bool) -> void:
+	var seen := {}
+	for node in root.find_children("*", "GeometryInstance3D", true, false):
+		var mats: Array = [(node as GeometryInstance3D).material_override]
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+			var mesh := (node as MeshInstance3D).mesh
+			for s in mesh.get_surface_count():
+				mats.append(mesh.surface_get_material(s))
+				mats.append((node as MeshInstance3D).get_surface_override_material(s))
+		for m in mats:
+			if m is ShaderMaterial and not seen.has(m) and (m as ShaderMaterial).get_shader_parameter("photo") != null:
+				seen[m] = true
+				if not m.has_meta("photo_mix_orig"):
+					m.set_meta("photo_mix_orig", (m as ShaderMaterial).get_shader_parameter("photo_mix"))
+				(m as ShaderMaterial).set_shader_parameter("photo_mix", m.get_meta("photo_mix_orig") if on else 0.0)
 
 
 ## Walks everything under `root` (the track, its merged dressing included).

@@ -28,6 +28,20 @@ func _process(_d: float) -> bool:
 	return true
 
 
+func _photo_mats(r: Node) -> Array:
+	var out: Array = []
+	for n in r.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		var mats: Array = [gi.material_override]
+		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh != null:
+			for i in (gi as MeshInstance3D).mesh.get_surface_count():
+				mats.append((gi as MeshInstance3D).mesh.surface_get_material(i))
+		for m in mats:
+			if m is ShaderMaterial and m.get_shader_parameter("photo") != null:
+				out.append(m)
+	return out
+
+
 func _run() -> void:
 	var stk := "res://assets/textures/stk/"
 	var need := ["rockwall.jpg", "oldWood.png", "wood_planks1.jpg", "tree_1.png", "leaf_sprites.png",
@@ -80,6 +94,48 @@ func _run() -> void:
 		ok(w.size() == 3 and w[0] == 0.0 and w[2] > w[1], "wind comes on the last lap")
 		ok(leaf.get_class() == "Node3D", "leaf node is a plain Node3D (visual only, no physics)")
 		ok(leaf._in_zone(Vector3(-112, 3, 0)) and not leaf._in_zone(Vector3(0, 3, 500)), "zone test: forest road in, far away out")
+	# (Dec 8, the crash report) a camera freed at the start of a race must not break the leaves
+	if leaf != null:
+		var c := Camera3D.new()
+		main.add_child(c)
+		c.current = true
+		leaf._refresh()
+		var before: int = leaf._emitters.size()
+		ok(leaf._emitters.has(c), "leaves make an emitter for the live camera")
+		c.free()
+		leaf._refresh()
+		leaf._process(0.1)
+		var dead := 0
+		for k in leaf._emitters.keys():
+			if not is_instance_valid(k):
+				dead += 1
+		ok(dead == 0 and leaf._emitters.size() <= before, "a freed camera's emitter is dropped (the next live camera may take its place)")
+	# the Settings switch ("Dudleytown extras"): default on; off takes the stone photo, the pine cards and the leaves away
+	var S = root.get_node("Settings")
+	ok(S.track_effects == true, "Dudleytown extras default to on")
+	S.track_effects = false
+	var off_main := (load("res://scenes/tracks/dudleytown.tscn") as PackedScene).instantiate()
+	root.add_child(off_main)
+	var mixes := 0
+	var still_photo := 0
+	for m in _photo_mats(off_main):
+		mixes += 1
+		if float(m.get_shader_parameter("photo_mix")) > 0.0:
+			still_photo += 1
+	ok(mixes > 0 and still_photo == 0, "extras off: the stone photo is off on %d surfaces" % mixes)
+	ok(not (off_main.get_node("StkDressing/PineCards") as Node3D).visible, "extras off: pine cards hidden")
+	var off_leaf = off_main.find_child("LeafFall", true, false)
+	ok(off_leaf != null and not off_leaf.is_processing(), "extras off: the leaves do not run")
+	off_main.queue_free()
+	S.track_effects = true
+	var on_main := (load("res://scenes/tracks/dudleytown.tscn") as PackedScene).instantiate()
+	root.add_child(on_main)
+	var back := 0
+	for m in _photo_mats(on_main):
+		if float(m.get_shader_parameter("photo_mix")) > 0.0:
+			back += 1
+	ok(back == mixes, "extras back on: the stone photo is back on all %d surfaces (%d)" % [mixes, back])
+	ok((on_main.get_node("StkDressing/PineCards") as Node3D).visible, "extras back on: pine cards shown")
 	var roads := 0
 	var planks := 0
 	for n in main.find_children("*", "", true, false):
@@ -89,8 +145,9 @@ func _run() -> void:
 				planks += 1
 	ok(planks > 0, "Dudleytown road planks carry the pack grain (%d of %d road paths)" % [planks, roads])
 	# phone copies
-	ok(PhoneHalfTextures.half_path(stk + "rockwall.jpg") == stk + "rockwall_half.jpg", "half_path maps rockwall.jpg to its _half copy")
-	ok(PhoneHalfTextures.half_path("res://assets/textures/other.png") == "" and PhoneHalfTextures.half_path(stk + "rockwall_half.jpg") == "", "half_path gives nothing when there is no phone copy")
+	var phone = load("res://scripts/phone_half_textures.gd")
+	ok(phone.half_path(stk + "rockwall.jpg") == stk + "rockwall_half.jpg", "half_path maps rockwall.jpg to its _half copy")
+	ok(phone.half_path("res://assets/textures/other.png") == "" and phone.half_path(stk + "rockwall_half.jpg") == "", "half_path gives nothing when there is no phone copy")
 	# other tracks do not carry the pack
 	var elsewhere := 0
 	for tr in ["berlin_turnpike", "jesters_courtyard"]:

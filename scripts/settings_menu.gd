@@ -253,6 +253,18 @@ func _ready() -> void:
 		_S.perf_info = on
 		_S.apply_perf_info())
 	prow.add_child(pb)
+	# (Dec 8, Rauel) Dudleytown's new extras (leaves, stone photo, pine cards), from the next race.
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 24)
+	col.add_child(trow)
+	_text(trow, "Dudleytown extras", 24, 360)
+	var tb := CheckButton.new()
+	tb.button_pressed = _S.track_effects
+	tb.focus_mode = Control.FOCUS_ALL
+	tb.tooltip_text = "Falling leaves, the stone photo and pine cards. Used from the next race."
+	tb.toggled.connect(func(on: bool):
+		_S.track_effects = on)
+	trow.add_child(tb)
 	# (Nov 20, Rauel Q3-Q13) Graphics Mode, Windows only, at the bottom of
 	# Graphics: used from the next launch (the engine picks it at start).
 	if GraphicsMode.choosable():
