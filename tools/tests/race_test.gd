@@ -33,6 +33,9 @@ func _initialize() -> void:
 	if a.size() > 2: trace_name = a[2]
 	if a.size() > 3: trace_from = int(a[3])
 	RaceSetup.mode = "race"
+	# OPP=<n> (Dec 7): how many AI racers in an Arcade race (default 7).
+	if OS.get_environment("OPP") != "":
+		RaceSetup.opponents = int(OS.get_environment("OPP"))
 	# (No replay after the finish here: it stops every car. REPLAY=1 keeps it.)
 	if not OS.has_environment("REPLAY"):
 		OS.set_environment("NO_REPLAY", "1")

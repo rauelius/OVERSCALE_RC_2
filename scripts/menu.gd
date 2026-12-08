@@ -83,7 +83,7 @@ func _ready() -> void:
 	# (Nov 23, Rauel Q22-Q30) Then, once per save, the card saying the
 	# Penultimate Challenge is open in the Racing menu.
 	RaceDifficulty.forced = -1
-	if StoryRacing.news_check():
+	if StoryRacing.news_check() or MirrorView.news_check():   # (Dec 7: Mirror Mode's card, Q35)
 		set_process(false)
 		set_process_input(false)
 		set_process_unhandled_input(false)

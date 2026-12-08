@@ -507,6 +507,17 @@ func _play_card(it: Dictionary) -> void:
 	# The last still stays behind the card, dimmed.
 	var tw := create_tween()
 	tw.tween_property(_still, "modulate", Color(0.25, 0.25, 0.28, 1.0), FADE)
+	# (Dec 7) A card can have its own picture behind it, once delivered
+	# ("picture": a res:// path; text only until the file exists).
+	var pic_path := str(it.get("picture", ""))
+	if pic_path != "" and ResourceLoader.exists(pic_path):
+		var pic := TextureRect.new()
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.texture = load(pic_path)
+		_card.add_child(pic)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0, 0, 0, 0.45)

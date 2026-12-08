@@ -27,6 +27,11 @@ var _detail_count: Label
 var _selected := 0
 var _scroll: ScrollContainer
 static var last_selected := 0   # come back to the same card after a race
+## (Dec 7, Rauel Q25/Q38) Mirror Mode's switch (Quick Race only, once it's
+## open), and the cards' pictures, flipped while it's on.
+var _mirror_button: Button
+var _hint: HBoxContainer
+var _pics: Array[TextureRect] = []
 
 
 func _ready() -> void:
@@ -72,7 +77,20 @@ func _ready() -> void:
 		_mode_button.add_theme_stylebox_override(st, PRUI.box(Color(0.16, 0.09, 0.04, 0.95), PRUI.ORANGE, 2, PRUI.SKEW, 3))
 	_mode_button.pressed.connect(_toggle_mode)
 	add_child(_mode_button)
-	_update_mode()
+	if MirrorView.unlocked():
+		_mirror_button = Button.new()
+		_mirror_button.position = Vector2(850, 26)
+		_mirror_button.custom_minimum_size = Vector2(230, 46)
+		_mirror_button.add_theme_font_override("font", PRUI.font("heavy"))
+		_mirror_button.add_theme_font_size_override("font_size", 24)
+		_mirror_button.add_theme_stylebox_override("normal", PRUI.box(Color(0.06, 0.06, 0.07, 0.9), Color(1, 1, 1, 0.12), 2, PRUI.SKEW, 3))
+		for st in ["hover", "focus", "pressed"]:
+			_mirror_button.add_theme_stylebox_override(st, PRUI.box(Color(0.16, 0.09, 0.04, 0.95), PRUI.ORANGE, 2, PRUI.SKEW, 3))
+		_mirror_button.focus_mode = Control.FOCUS_NONE
+		_mirror_button.pressed.connect(_toggle_mirror)
+		add_child(_mirror_button)
+	else:
+		RaceSetup.mirror = false
 
 	_scroll = ScrollContainer.new()
 	_scroll.position = Vector2(24, 120)
@@ -94,7 +112,7 @@ func _ready() -> void:
 		_cards.append(_make_card(TrackCatalog.TRACKS[i], i))
 
 	_build_detail()
-	PRUI.hint_bar(self, [PRUI.A + ["Select"], ["LB", Color(0.85, 0.85, 0.9), "Race / Time trial"], PRUI.B + ["Back"]])
+	_update_mode()
 
 	for i in mini(COLUMNS, _cards.size()):
 		_cards[i].focus_neighbor_top = _cards[i].get_path_to(_mode_button)
@@ -119,6 +137,7 @@ func _make_card(t: Dictionary, index: int) -> Button:
 	var built := TrackCatalog.is_built(t) and Edition.track_allowed(t.id)
 	var b := PRUI.card(_grid, CARD_SIZE)
 	var pic := PRUI.picture(b, TrackCatalog.thumbnail(t), Rect2(5, 5, CARD_SIZE.x - 10, 84))
+	_pics.append(pic)
 	if not built:
 		pic.modulate = Color(0.35, 0.35, 0.4)
 		PRUI.tab(b, ("LOCKED" if t.id in Edition.DEMO_LATER_TRACKS else "FULL GAME") if not Edition.track_allowed(t.id) else "COMING SOON", Vector2(CARD_SIZE.x - 124, 6), 13)
@@ -237,6 +256,27 @@ func _toggle_mode() -> void:
 
 func _update_mode() -> void:
 	_mode_button.text = "◂   %s   ▸" % ("QUICK RACE" if RaceSetup.mode == "race" else ("VERSUS" if Players.multi() else "TIME TRIAL"))
+	var can_mirror := _mirror_button != null and RaceSetup.mode == "race"
+	if _mirror_button:
+		_mirror_button.visible = can_mirror
+		_mirror_button.text = "MIRROR: %s" % ("ON" if RaceSetup.mirror else "OFF")
+	var shown := can_mirror and RaceSetup.mirror
+	for pic in _pics:
+		pic.flip_h = shown
+	if _hint:
+		_hint.queue_free()
+	var items := [PRUI.A + ["Select"], ["LB", Color(0.85, 0.85, 0.9), "Race / Time trial"]]
+	if can_mirror:
+		items.append(PRUI.Y + ["Mirror"])
+	items.append(PRUI.B + ["Back"])
+	_hint = PRUI.hint_bar(self, items)
+
+
+func _toggle_mirror() -> void:
+	if _mirror_button == null or RaceSetup.mode != "race":
+		return
+	RaceSetup.mirror = not RaceSetup.mirror
+	_update_mode()
 
 
 func _back() -> void:
@@ -250,6 +290,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _is_mode_switch(event):
 		_toggle_mode()
 		get_viewport().set_input_as_handled()
+	elif _is_mirror_switch(event) and _mirror_button and _mirror_button.visible:
+		_toggle_mirror()
+		get_viewport().set_input_as_handled()
 
 
 func _input(event: InputEvent) -> void:
@@ -261,6 +304,18 @@ func _input(event: InputEvent) -> void:
 	if _mode_button.has_focus() and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
 		_toggle_mode()
 		get_viewport().set_input_as_handled()
+	elif _mirror_button and _mirror_button.has_focus() and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+		_toggle_mirror()
+		get_viewport().set_input_as_handled()
+
+
+## (Dec 7) Y (or M) flips Mirror Mode.
+static func _is_mirror_switch(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton and event.pressed:
+		return event.button_index == JOY_BUTTON_Y
+	if event is InputEventKey and event.pressed and not event.echo:
+		return event.keycode == KEY_M
+	return false
 
 
 func _is_mode_switch(event: InputEvent) -> bool:

@@ -442,6 +442,11 @@ static func _after_secret(won: bool) -> void:
 	# (Nov 23, Q38) His win scene, once the story chat's delivered it.
 	var won_id := "%s_won" % str(SECRET_SCENES[-1])
 	queue = ([{"scene": won_id}] if not (scene(won_id).get("lines", []) as Array).is_empty() else []) + [{"card": "%s BEATEN" % _name(SECRET_BOSS).to_upper(), "sub": ("%s is now playable in every mode." % _name(SECRET_BOSS)) if newly else "You beat the Count again."}]
+	if not bool(save_data().get("mirror_told", false)):
+		# (Dec 7, Rauel Q35) Mirror Mode opens with him beaten: its card next.
+		save_data()["mirror_told"] = true
+		write()
+		queue.append(MirrorView.card())
 	then = "racing_menu"
 	_show()
 
@@ -725,7 +730,7 @@ static func _restore_mid_cup() -> bool:
 		GrandPrix.points[str(k)] = int(g.points[k])
 	GrandPrix.field = []
 	for f in (g.field as Array):
-		GrandPrix.field.append({"id": str(f.id), "rival": bool(f.rival), "nemesis": bool(f.nemesis), "car": int(f.car), "paint": f.paint})
+		GrandPrix.field.append({"id": str(f.id), "rival": bool(f.rival), "nemesis": bool(f.nemesis), "fodder": bool(f.get("fodder", false)), "car": int(f.car), "paint": f.paint})
 	GrandPrix.nemesis = str(g.nemesis)
 	GrandPrix.last_results = []
 	return true

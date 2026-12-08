@@ -33,10 +33,19 @@ const POINTS := [15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
 const RIVALS := 3
 ## Racers in a Grand Prix field, you included (Oct 20, Rauel: 6, for
 ## performance; it was 10 since Oct 7, 12 before). The drivers left over sit
-## the cup out.
-const FIELD_SIZE := 6
+## the cup out. (Dec 7, Rauel Q1/Q2: 8, split screen too; the 2 extra are
+## FODDER.)
+const FIELD_SIZE := 8
 ## Split screen (2 to 4 players): the whole field, players included.
-const MULTI_FIELD_SIZE := 6
+const MULTI_FIELD_SIZE := 8
+## (Dec 7, Rauel Q4-Q18) The 2 cars past the old six: "fodder", cheap and
+## slow. Random from the roster each cup (Q4), 88% pace (Q5), never a
+## rival or the nemesis (Q12), places and points like anyone (Q13), no
+## rubber band (Q18). RaceManager starts them just ahead of you (Q15).
+const FODDER := 2
+const FODDER_PACE := 0.88
+## The field before the fodder was added: the cars that keep their full AI.
+const CORE_FIELD := 6
 const FILE := "user://grand_prix.cfg"
 ## The slower half of the field: how much of their normal pace they get.
 const FILLER_PACE := 0.93
@@ -52,7 +61,12 @@ static func field_size() -> int:
 
 
 static func rivals() -> int:
-	return mini(RIVALS, field_size() - _players().count())
+	return mini(RIVALS, field_size() - _players().count() - fodder_count())
+
+
+## How many fodder cars this field has (the cars past CORE_FIELD).
+static func fodder_count() -> int:
+	return clampi(field_size() - CORE_FIELD, 0, FODDER)
 
 
 ## The points key for player i: "you" alone; "p1".."p4" split screen.
@@ -77,10 +91,13 @@ static var active := false
 static var cup := 0
 static var race := 0               # 0..4: which track of the cup is next
 static var points := {}            # driver id ("you" = the player) -> points
-static var field: Array = []       # [{id, rival, nemesis, car, paint}] for the 11 AI drivers
+static var field: Array = []       # [{id, rival, nemesis, fodder, car, paint}] for the AI drivers
 static var nemesis := ""
 static var last_results: Array = []   # [{id, name, place, points}] of the race just run
 static var _rng := RandomNumberGenerator.new()
+## (Dec 7, Rauel Q26) This cup is raced in Mirror Mode: its result is saved
+## apart from the normal one ("best_mirror" / "freakin_mirror").
+static var mirror := false
 
 
 ## Starts a cup: picks the rivals, the nemesis and everyone's car.
@@ -88,6 +105,7 @@ static func start(cup_index: int) -> void:
 	active = true
 	cup = cup_index
 	race = 0
+	mirror = RaceSetup.mirror and MirrorView.unlocked() and not StoryRacing.active
 	points = {}
 	for i in _players().count():
 		points[human_id(i)] = 0
@@ -121,7 +139,9 @@ static func start(cup_index: int) -> void:
 		var used := int(car_uses.get(ci, 0))
 		var paints := Garage.paints_of(Garage.CARS[ci])
 		car_uses[ci] = used + 1
-		field.append({"id": d.id, "rival": i < rivals(), "nemesis": i == 0, "car": ci, "paint": paints[used % paints.size()]})
+		# (Dec 7) The last FODDER of the shuffled drivers are the fodder.
+		var fod := i >= others.size() - fodder_count()
+		field.append({"id": d.id, "rival": i < rivals() and not fod, "nemesis": i == 0 and not fod, "fodder": fod, "car": ci, "paint": paints[used % paints.size()]})
 		points[d.id] = 0
 	nemesis = str(field[0].id)
 	_shuffle(field)    # so the nemesis isn't always on the same grid slot
@@ -188,30 +208,32 @@ static func finish_cup() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
 	var key: String = CUPS[cup].id
-	var best := int(cfg.get_value("best", key, 99))
+	var sfx := "_mirror" if mirror else ""
+	var best := int(cfg.get_value("best" + sfx, key, 99))
 	if rank < best:
-		cfg.set_value("best", key, rank)
+		cfg.set_value("best" + sfx, key, rank)
 	# (Nov 18) The Freakin Hard badge: the cup won on Freakin Hard (Story
 	# cups count too; a boss race isn't the cup).
 	if rank == 1 and RaceDifficulty.level() == RaceDifficulty.FREAKIN and not (StoryRacing.active and StoryRacing.boss_race):
-		cfg.set_value("freakin", key, true)
+		cfg.set_value("freakin" + sfx, key, true)
 	cfg.save(FILE)
 	active = false
 
 
-## Best finish in a cup so far (0 = never finished).
-static func best_rank(cup_index: int) -> int:
+## Best finish in a cup so far (0 = never finished). `in_mirror`: the
+## Mirror Mode result (Dec 7, Q26), kept apart.
+static func best_rank(cup_index: int, in_mirror := false) -> int:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
-	var v := int(cfg.get_value("best", CUPS[cup_index].id, 0))
+	var v := int(cfg.get_value("best_mirror" if in_mirror else "best", CUPS[cup_index].id, 0))
 	return v
 
 
 ## Won on Freakin Hard (the badge on the cup list).
-static func freakin_badge(cup_index: int) -> bool:
+static func freakin_badge(cup_index: int, in_mirror := false) -> bool:
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
-	return bool(cfg.get_value("freakin", CUPS[cup_index].id, false))
+	return bool(cfg.get_value("freakin_mirror" if in_mirror else "freakin", CUPS[cup_index].id, false))
 
 
 static func trophy_name(rank: int) -> String:

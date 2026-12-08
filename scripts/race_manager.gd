@@ -254,12 +254,22 @@ func _ready() -> void:
 	hud.set_place_visible(_is_race)
 	if _online():
 		hud.set_online(_N().is_host())
+	# (Dec 7, Rauel Q21-Q38) Mirror Mode: the picture flipped, the players'
+	# steering with it (MirrorView). Before the intro, so it's mirrored too.
+	var net_node := get_node_or_null("/root/Net")
+	MirrorView.on = _is_race and MirrorView.wanted(RaceSetup.mode, _gp(), _online(),
+		bool(net_node.settings.get("mirror", false)) if net_node and _online() else false)
+	if MirrorView.on:
+		for h in humans:
+			(h.car as RCCar).mirror_steer = true
 	if _multi():
 		# Split screen: each player's own view and HUD; the full-screen
 		# RaceHUD keeps the countdown, the results and the pause menu.
 		_setup_split.call_deferred()
 	else:
 		hud.watch_player.call_deferred(car)   # the car picks its driver in its _ready
+		if MirrorView.on:
+			MirrorView.attach(get_parent())
 	# Cars held on the grid until the intro (the fly-over and the logo) is
 	# done, then the countdown. Restarts skip it (so does INTRO=0, for tests).
 	state = State.INTRO
@@ -338,6 +348,13 @@ func _setup_split() -> void:
 		ph.set_item("")
 		ph.watch_player(h.car as RCCar)
 	hud.set_role("shared")
+	if MirrorView.on:
+		for vp in _split.views:
+			MirrorView.attach(vp)   # (Q30: every view)
+
+
+func _exit_tree() -> void:
+	MirrorView.on = false   # (Dec 7: only while a mirrored race is up)
 
 
 func _laps_needed() -> int:
@@ -416,19 +433,35 @@ func _build_grid() -> void:
 			var d := Roster.driver(str(e.id)).duplicate()
 			d["gp"] = e
 			drivers.append(d)
+	# (Dec 7, Rauel Q1-Q18) Fodder: in an 8-car field, the 2 cars past the old
+	# six (the Grand Prix marks them; Arcade's are its last 2 drivers). They
+	# start just ahead of you (Q15). Not online (Q3), not the Finale.
+	var fodder_n := 0
+	if not Finale.active:
+		if _gp():
+			fodder_n = drivers.filter(func(d): return bool(d.get("gp", {}).get("fodder", false))).size()
+		else:
+			fodder_n = clampi(count - GrandPrix.CORE_FIELD, 0, GrandPrix.FODDER)
+	var is_fod := func(i: int) -> bool:
+		if i >= drivers.size():
+			return false
+		if _gp():
+			return bool(drivers[i].get("gp", {}).get("fodder", false))
+		return i >= bots_n - fodder_n
+	var order := _fodder_order(count, human_slots, bots_n, is_fod, fodder_n)
 	# Racers sharing a car get its other factory colours (player's car first).
 	var car_uses := {}
 	for h in humans:
 		var hc := Garage.index_of((h.car as RCCar).get_meta("garage_id", "")) if (h.car as RCCar).has_meta("garage_id") else (Garage.selected if h.i == 0 else -1)
 		if hc >= 0:
 			car_uses[hc] = int(car_uses.get(hc, 0)) + 1
-	var b := 0
 	for k in count:
 		if k in human_slots:
 			continue
+		var b := int(order[k])
 		var info: Dictionary = BOTS[b]
 		var who: Dictionary = drivers[b] if b < drivers.size() else {}
-		b += 1
+		var fodder: bool = is_fod.call(b)
 		var bot := scene.instantiate() as RCCar
 		var shown := str(info.name)
 		if who.is_empty():
@@ -449,9 +482,12 @@ func _build_grid() -> void:
 			DriverTune.apply(bot, who)
 			if not gp.is_empty():
 				# Later cups are quicker; the slower half of the field is a step behind.
-				var gk := GrandPrix.pace() * (1.0 if bool(gp.rival) else GrandPrix.FILLER_PACE) * float(gp.get("pace", 1.0))   # ("pace": St. Germain, Nov 19)
+				var gk := GrandPrix.pace() * (1.0 if bool(gp.rival) else (GrandPrix.FODDER_PACE if fodder else GrandPrix.FILLER_PACE)) * float(gp.get("pace", 1.0))   # ("pace": St. Germain, Nov 19)
 				bot.max_speed *= gk
 				bot.boost_speed *= gk
+			elif fodder:
+				bot.max_speed *= GrandPrix.FODDER_PACE   # (Dec 7, Q5: Arcade's fodder too)
+				bot.boost_speed *= GrandPrix.FODDER_PACE
 			if not gp.is_empty() and bool(gp.rival):
 				bot.set_meta("gp_rival", true)
 			if not gp.is_empty() and bool(gp.nemesis):
@@ -479,6 +515,13 @@ func _build_grid() -> void:
 			ai.skill = Finale.SKILL
 		if who.has("gp"):
 			ai.skill = 1.0 if bool(who.gp.rival) else GrandPrix.FILLER_SKILL
+		if fodder:
+			# (Dec 7, Q6-Q10) Cheap: thinks every 2nd step; looks, sound and
+			# effects only near a camera (FodderLod); fewer items (ItemBox).
+			ai.skill = minf(ai.skill, GrandPrix.FILLER_SKILL)
+			ai.think_every = 2
+			bot.set_meta("fodder", true)
+			bot.add_child(FodderLod.new())
 		ai.lane = info.lane
 		ai.level = _diff
 		if _diff >= RaceDifficulty.TUFF_E and ai.plan == "main" and high_route and float(kicks.high_d) >= 0.0 \
@@ -510,7 +553,7 @@ func _build_grid() -> void:
 
 ## Split screen: how many cars in an Arcade race, players included (each
 ## extra view draws the whole track again, so fewer than solo).
-const MULTI_FIELD := 6
+const MULTI_FIELD := 8   # (Dec 7, Rauel Q2: 8 for everyone; was 6)
 
 
 ## The NetRace (online only).
@@ -767,6 +810,43 @@ func _bot_drivers(n: int) -> Array:
 		pool[i] = pool[j]
 		pool[j] = t
 	return pool.slice(0, n)
+
+
+## (Dec 7, Rauel Q15) Which driver (index into the AI list) takes each grid
+## slot: fodder in the slots just ahead of the players, everyone else in
+## order in the rest. -1 for the players' own slots.
+func _fodder_order(count: int, human_slots: Array[int], bots_n: int, is_fod: Callable, fodder_n: int) -> Array:
+	var order: Array = []
+	order.resize(count)
+	order.fill(-1)
+	var free: Array[int] = []
+	for k in count:
+		if not k in human_slots:
+			free.append(k)
+	var front := count
+	for k in human_slots:
+		front = mini(front, k)
+	# The fodder's slots: the free ones nearest in front of the first player.
+	var fod_slots: Array[int] = []
+	for k in range(front - 1, -1, -1):
+		if fod_slots.size() >= fodder_n:
+			break
+		fod_slots.append(k)
+	var fods: Array[int] = []
+	var rest: Array[int] = []
+	for i in bots_n:
+		if fodder_n > 0 and is_fod.call(i) and fods.size() < fod_slots.size():
+			fods.append(i)
+		else:
+			rest.append(i)
+	for k in free:
+		if k in fod_slots and not fods.is_empty():
+			order[k] = fods.pop_front()
+		elif not rest.is_empty():
+			order[k] = rest.pop_front()
+		elif not fods.is_empty():
+			order[k] = fods.pop_front()
+	return order
 
 
 ## Bots' engines a bit quieter than yours, so you can still hear your own car.
@@ -2013,6 +2093,9 @@ func _update_positions(delta: float) -> void:
 				if r.car == _rival:
 					ai.pace = 1.0   # (its speed: _update_rival, every frame)
 					continue
+				if (r.car as Node).has_meta("fodder"):
+					ai.pace = 1.0   # (Dec 7, Q18: no rubber band for fodder)
+					continue
 				ai.pace = 0.86 if gap > 300.0 else (0.93 if gap > 150.0 else 1.0)
 				if _gp() and (r.car as Node).has_meta("gp_rival"):
 					ai.pace = maxf(ai.pace, 0.96)   # Grand Prix rivals barely wait for you
@@ -2577,8 +2660,8 @@ func _pick_rival() -> void:
 	else:
 		var bots: Array = []
 		for r in racers:
-			if int(r.get("human", -1)) < 0 and _bot_base.has(r.car):
-				bots.append(r.car)
+			if int(r.get("human", -1)) < 0 and _bot_base.has(r.car) and not (r.car as Node).has_meta("fodder"):
+				bots.append(r.car)   # (Dec 7, Q12: never a fodder car)
 		if bots.is_empty():
 			return
 		_rival = bots[_bot_rng.randi() % bots.size()]

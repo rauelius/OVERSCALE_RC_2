@@ -16,6 +16,10 @@ var _taken := {}    # car -> seconds until it can take from this box again
 var _t := 0.0
 
 
+## (Dec 7) How often a fodder car drives through a box and gets nothing.
+const FODDER_SKIP := 0.5
+
+
 func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
@@ -76,6 +80,8 @@ func _on_body_entered(body: Node) -> void:
 		return   # (Nov 10: Ernesto's Doctrine is a real car: no items)
 	if not car.can_take_item():
 		return   # (Nov 28, Rauel Q1: all three slots full - the box stays for others)
+	if car.has_meta("fodder") and randf() < FODDER_SKIP:
+		return   # (Dec 7, Rauel Q6: fodder gets items less often; the box stays)
 	_taken[car] = reuse_time
 	_grow = 0.0
 	var rm := get_tree().get_first_node_in_group("race_manager")

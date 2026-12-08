@@ -37,6 +37,10 @@ var pace := 1.0
 ## players).
 var level := 0
 var rival := false
+## (Dec 7, Rauel Q7) Fodder thinks every 2nd physics step (the cars take
+## turns); the car keeps its last buttons in between. 1 = every step.
+var think_every := 1
+var _held_dt := 0.0
 
 var _stuck_time := 0.0
 var _lost_time := 0.0
@@ -73,6 +77,12 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if car == null or main_route == null:
 		return
+	if think_every > 1:
+		_held_dt += delta
+		if (Engine.get_physics_frames() + get_instance_id()) % think_every != 0:
+			return   # car.bot_input keeps the last step's
+		delta = _held_dt
+		_held_dt = 0.0
 	var input := {}
 	if not car.controls_enabled:
 		car.bot_input = input

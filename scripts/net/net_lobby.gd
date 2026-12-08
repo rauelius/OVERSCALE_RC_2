@@ -390,6 +390,9 @@ func _build_lobby() -> void:
 			# also sets how many honeycombs everyone can hold, so it's simply
 			# DIFFICULTY now, AI racers or not.)
 			_selector("DIFFICULTY", RaceDifficulty.NAMES[_race_diff()], _step_race_diff, "race_diff")
+			if MirrorView.unlocked():
+				# (Dec 7, Rauel Q31) Mirror Mode: the host picks it, everyone's mirrored.
+				_selector("MIRROR", "ON" if bool(Net.settings.get("mirror", false)) else "OFF", _step_mirror, "mirror")
 	if host:
 		_firewall_button()
 	if wheel:
@@ -755,6 +758,11 @@ func _race_diff() -> int:
 func _step_race_diff(dir: int) -> void:
 	_focus_key = "race_diff"
 	Net.set_options({"race_diff": posmod(_race_diff() + dir, 3)})
+
+
+func _step_mirror(_dir: int) -> void:
+	_focus_key = "mirror"
+	Net.set_options({"mirror": not bool(Net.settings.get("mirror", false))})
 
 
 func _step_ai(dir: int) -> void:

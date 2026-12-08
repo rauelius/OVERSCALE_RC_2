@@ -165,7 +165,7 @@ static func leave(tree: SceneTree, completed: bool) -> void:
 	mode = ""
 	resume = ""
 	hold_start = false
-	RaceSetup.opponents = 5
+	RaceSetup.opponents = RaceSetup.DEFAULT_OPPONENTS
 	SocManager.practice = false
 	DriverVoice.muted = false
 	tree.paused = false

@@ -15,6 +15,12 @@ var _go_l: Label
 var _tracks: Control
 var _selected := 0
 static var last_selected := 0
+## (Dec 7, Rauel Q25/Q26/Q38) Mirror Mode: Y flips it (once it's open); the
+## cups show their Mirror results, the track pictures are flipped.
+var _mirror_l: Label
+var _cup_tags: Array[Label] = []
+var _cup_badges: Array[Label] = []
+var _hint: HBoxContainer
 
 
 func _ready() -> void:
@@ -56,14 +62,14 @@ func _ready() -> void:
 		var b := PRUI.card(col, CUP_CARD)
 		var nm := PRUI.label(b, str(c.name).to_upper(), 36, "display")
 		nm.position = Vector2(18, 10)
-		var best := GrandPrix.best_rank(i)
-		var tag := PRUI.label(b, ("%s TROPHY" % GrandPrix.trophy_name(best)) if best >= 1 and best <= 3 else ("BEST: %s" % RaceHUD.ordinal(best).to_upper() if best > 0 else "NOT RACED YET"), 17, "heavy", _trophy_color(best) if best >= 1 and best <= 3 else PRUI.DIM)
+		var tag := PRUI.label(b, "", 17, "heavy", Color.WHITE)
 		tag.position = Vector2(20, 56)
-		if GrandPrix.freakin_badge(i):
-			# (Nov 18) Won on Freakin Hard.
-			var badge := PRUI.label(b, "FREAKIN HARD", 17, "heavy", RaceDifficulty.COLORS[RaceDifficulty.FREAKIN], HORIZONTAL_ALIGNMENT_RIGHT)
-			badge.position = Vector2(CUP_CARD.x - 220, 58)
-			badge.size = Vector2(200, 24)
+		_cup_tags.append(tag)
+		# (Nov 18) Won on Freakin Hard.
+		var badge := PRUI.label(b, "FREAKIN HARD", 17, "heavy", RaceDifficulty.COLORS[RaceDifficulty.FREAKIN], HORIZONTAL_ALIGNMENT_RIGHT)
+		badge.position = Vector2(CUP_CARD.x - 220, 58)
+		badge.size = Vector2(200, 24)
+		_cup_badges.append(badge)
 		if not Edition.cup_allowed(str(c.id)):
 			nm.modulate = Color(0.55, 0.55, 0.6)
 			tag.text = "UNLOCK ALL 8 DRIVERS" if str(c.id) in Edition.DEMO_CUPS else "IN THE FULL GAME"   # (Nov 9: the Demo's Aspirant Cup)
@@ -95,7 +101,12 @@ func _ready() -> void:
 	_go_l = PRUI.label(go, "PRESS A TO START  »", 28, "display", Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	_go_l.size = Vector2(430, 52)
 	_go_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	PRUI.hint_bar(self, [PRUI.A + ["Start cup"], PRUI.B + ["Back"]])
+	_mirror_l = PRUI.label(self, "", 24, "heavy", Color(0.75, 0.9, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
+	_mirror_l.position = Vector2(1170, 96)
+	_mirror_l.size = Vector2(400, 30)
+	if not MirrorView.unlocked():
+		RaceSetup.mirror = false
+	_refresh_cups()
 
 	_selected = clampi(last_selected, 0, _cups.size() - 1)
 	_cups[_selected].grab_focus()
@@ -120,7 +131,7 @@ func _show(i: int) -> void:
 	_blurb.text = str(c.blurb)
 	if _go_l:
 		_go_l.text = "PRESS A TO START  »" if Edition.cup_allowed(str(c.id)) else ("UNLOCK ALL 8 DRIVERS FIRST" if str(c.id) in Edition.DEMO_CUPS else "IN THE FULL GAME")
-	var best := GrandPrix.best_rank(i)
+	var best := GrandPrix.best_rank(i, RaceSetup.mirror)
 	_best.text = ("BEST: %s" % RaceHUD.ordinal(best).to_upper()) if best > 0 else ""
 	_best.modulate = _trophy_color(best) if best >= 1 and best <= 3 else Color.WHITE
 	for n in _tracks.get_children():
@@ -129,7 +140,8 @@ func _show(i: int) -> void:
 		var t := TrackCatalog.find(str(c.tracks[k]))
 		var x: float = k * (TRACK_CARD.x + 16)
 		var frame := PRUI.panel(_tracks, Rect2(x, 0, TRACK_CARD.x, TRACK_CARD.y + 150), Color(0.08, 0.08, 0.09, 0.9), Color(1, 1, 1, 0.1))
-		PRUI.picture(frame, TrackCatalog.thumbnail(t), Rect2(6, 6, TRACK_CARD.x - 12, TRACK_CARD.y - 40))
+		var pic := PRUI.picture(frame, TrackCatalog.thumbnail(t), Rect2(6, 6, TRACK_CARD.x - 12, TRACK_CARD.y - 40))
+		pic.flip_h = RaceSetup.mirror   # (Dec 7, Q38)
 		var num := PRUI.label(frame, "RACE %d" % (k + 1), 16, "heavy", PRUI.AMBER)
 		num.position = Vector2(10, TRACK_CARD.y - 30)
 		var nm := PRUI.label(frame, TrackCatalog.card_name(t).to_upper(), 22, "display")
@@ -160,7 +172,36 @@ static func _trophy_color(rank: int) -> Color:
 	return [Color.WHITE, Color(1.0, 0.82, 0.25), Color(0.82, 0.86, 0.92), Color(0.85, 0.52, 0.28)][rank] if rank >= 1 and rank <= 3 else Color.WHITE
 
 
+## The cups' results (normal or Mirror), the MIRROR line and the hints.
+func _refresh_cups() -> void:
+	var mir := RaceSetup.mirror
+	for i in _cup_tags.size():
+		var c: Dictionary = GrandPrix.CUPS[i]
+		var best := GrandPrix.best_rank(i, mir)
+		var tag := _cup_tags[i]
+		tag.text = ("%s TROPHY" % GrandPrix.trophy_name(best)) if best >= 1 and best <= 3 else ("BEST: %s" % RaceHUD.ordinal(best).to_upper() if best > 0 else "NOT RACED YET")
+		tag.modulate = _trophy_color(best) if best >= 1 and best <= 3 else PRUI.DIM
+		_cup_badges[i].visible = GrandPrix.freakin_badge(i, mir)
+		if not Edition.cup_allowed(str(c.id)):
+			tag.text = "UNLOCK ALL 8 DRIVERS" if str(c.id) in Edition.DEMO_CUPS else "IN THE FULL GAME"   # (Nov 9: the Demo's Aspirant Cup)
+			tag.modulate = PRUI.AMBER
+	_mirror_l.text = ("MIRROR: ON" if mir else "MIRROR: OFF") if MirrorView.unlocked() else ""
+	if _hint:
+		_hint.queue_free()
+	var items := [PRUI.A + ["Start cup"]]
+	if MirrorView.unlocked():
+		items.append(PRUI.Y + ["Mirror"])
+	items.append(PRUI.B + ["Back"])
+	_hint = PRUI.hint_bar(self, items)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if LevelSelect._is_mirror_switch(event) and MirrorView.unlocked():
+		get_viewport().set_input_as_handled()
+		RaceSetup.mirror = not RaceSetup.mirror
+		_refresh_cups()
+		_show(_selected)
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		get_tree().change_scene_to_file("res://scenes/driver_select.tscn")

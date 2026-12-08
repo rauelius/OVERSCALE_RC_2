@@ -1171,6 +1171,8 @@ func cancel_air_trick() -> void:
 
 func _start_air_trick() -> void:
 	var steer := _strength("steer_left") - _strength("steer_right")
+	if mirror_steer and not bot:
+		steer = -steer   # (Dec 7: Mirror Mode, a roll the way it looks)
 	var pitch := _strength("pitch_down") - _strength("pitch_up")
 	var kind := "cork"
 	if absf(steer) > 0.4 and absf(steer) >= absf(pitch):
@@ -1391,10 +1393,14 @@ func _strength(action: String) -> float:
 ## (Nov 5, T-Henny's RIZZ-QUIZ in Battlesville) Left steers right and right
 ## steers left while this is on. Off everywhere else.
 var steer_reversed := false
+## (Dec 7, Rauel Q21-Q38) Mirror Mode: the picture is drawn mirrored, so a
+## player's left and right swap to match what they see (MirrorView). Players'
+## cars only; the AI drives the real track.
+var mirror_steer := false
 
 
 func _axis(negative: String, positive: String) -> float:
-	if steer_reversed and (negative == "steer_right" or negative == "steer_left"):
+	if (steer_reversed != (mirror_steer and not bot)) and (negative == "steer_right" or negative == "steer_left"):
 		var sw := negative
 		negative = positive
 		positive = sw
@@ -2491,7 +2497,14 @@ func _roll_about_wheels() -> void:
 	var pivot := Vector3(-signf(a) * half, axle, 0.0)
 	_body.position = pivot - Basis(Vector3(0, 0, 1), a) * pivot
 
+## (Dec 7, Rauel Q8) A fodder racer far from every camera (FodderLod): the
+## body motion (lean, bounce, wheels, the rig's springs) is skipped.
+var fodder_far := false
+
+
 func _update_visuals(steer: float, delta: float) -> void:
+	if fodder_far:
+		return
 	# (Nov 17) Take last frame's trick turn back off first: the rest of this
 	# works on the body's own pose (see _update_air_trick).
 	if _trick_pose_on:

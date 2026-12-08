@@ -75,7 +75,13 @@ func _fit() -> void:
 
 
 func _to_map(world: Vector3) -> Vector2:
-	return Vector2(world.x, world.z) * _scale + _offset
+	return _m(Vector2(world.x, world.z) * _scale + _offset)
+
+
+## (Dec 7, Rauel Q27) Mirror Mode: the map flipped left to right, to match
+## the picture.
+func _m(p: Vector2) -> Vector2:
+	return Vector2(size.x - p.x, p.y) if MirrorView.on else p
 
 
 func _process(_delta: float) -> void:
@@ -95,7 +101,7 @@ func _draw() -> void:
 			var main: bool = l[1]
 			var mapped := PackedVector2Array()
 			for q in pts:
-				mapped.append(q * _scale + _offset)
+				mapped.append(_m(q * _scale + _offset))
 			if pass_i == 0:
 				draw_polyline(mapped, EDGE, 7.0 if main else 5.0, true)
 			else:
@@ -125,7 +131,7 @@ func _draw() -> void:
 		draw_circle(m, 3.2, RIVAL_RING if (c as Node).has_meta("race_rival") else BOT)
 	var me := _to_map(car.global_position)
 	var fwd3 := -car.global_basis.z
-	var fwd := Vector2(fwd3.x, fwd3.z)
+	var fwd := Vector2(-fwd3.x if MirrorView.on else fwd3.x, fwd3.z)
 	var my_head := head_of(car.driver_id)
 	if my_head:
 		if fwd.length() > 0.05:
