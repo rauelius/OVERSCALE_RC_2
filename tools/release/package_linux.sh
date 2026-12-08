@@ -35,7 +35,9 @@ TXT
 chmod 755 "$root/$dir/OverscaleRC2.x86_64"; chmod 644 "$root/$dir/README.txt"
 # (Nov 24) The tuning numbers in plain words, next to the game.
 cp "$root/tuning.cfg" "$root/$dir/tuning.cfg"; chmod 644 "$root/$dir/tuning.cfg"
+# (Dec 8, Rauel) The graphics bench: double-click next to the game (EA only).
+if [ "$1" = "ea" ]; then cp "$root/tools/release/bench.sh" "$root/$dir/bench.sh"; chmod 755 "$root/$dir/bench.sh"; fi
 # (gzip -1: the game's data is already packed, so a slower setting saves nothing.)
-tar --owner=0 --group=0 --numeric-owner -C "$root/$dir" --transform "s,^,$folder/," -cf - OverscaleRC2.x86_64 README.txt tuning.cfg | gzip -1 > "$out/$name.tar.gz"
+tar --owner=0 --group=0 --numeric-owner -C "$root/$dir" --transform "s,^,$folder/," -cf - OverscaleRC2.x86_64 README.txt tuning.cfg $([ "$1" = "ea" ] && echo bench.sh) | gzip -1 > "$out/$name.tar.gz"
 ls -la "$out/$name.tar.gz"
 sha256sum "$out/$name.tar.gz"

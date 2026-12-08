@@ -48,6 +48,11 @@ var _whiz_played := false
 
 
 func _ready() -> void:
+	# (Dec 8, Rauel) Bench.bat / bench.sh start the game with `-- --bench`: the
+	# graphics bench instead of the opening (PC Early Access only).
+	if BenchRunner.allowed():
+		get_tree().change_scene_to_file.call_deferred("res://scenes/bench.tscn")
+		return
 	_build_world()
 	_build_badge()
 	_build_car()
