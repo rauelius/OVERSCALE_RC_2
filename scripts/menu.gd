@@ -88,7 +88,7 @@ func _ready() -> void:
 		set_process_input(false)
 		set_process_unhandled_input(false)
 		return
-	DisplayServer.window_set_title("Overscale RC - Demo" if is_demo() else "Overscale RC (Early Access)")
+	DisplayServer.window_set_title("Overscale RC 2 - Demo" if is_demo() else "Overscale RC 2 (Early Access)")
 	if Garage.selected < 0:
 		Garage.selected = Garage.load_choice()
 	var d := Roster.current()

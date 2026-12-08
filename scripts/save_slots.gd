@@ -1,6 +1,6 @@
 extends Node
 ## (Nov 22, Rauel: design/nov22-save-slots.md) Nine save slots for a family
-## or group. Autoload "SaveSlots" (after SaveHome): counts the loaded save's
+## or group. Autoload "SaveSlots": counts the loaded save's
 ## play time; the static functions do the rest.
 ##
 ## The loaded save's progress files stay where the game has always kept

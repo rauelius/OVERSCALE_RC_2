@@ -259,7 +259,7 @@ func _build_start() -> void:
 	_text("")
 	_text("Play the others in your house, each on your own computer and screen.", 26, Color.WHITE, "heavy")
 	_text("One computer HOSTS: it picks the mode and the track. The others JOIN it from their computers. Everyone needs the same version of the game (v%s) and to be on the same home network (Wi-Fi or cable). Only Racing works online so far." % Net.version(), 22, PRUI.DIM)
-	_text("The first time you host or join, Windows asks whether Overscale RC can use the network: allow it, and tick BOTH Private and Public (Windows often calls home Wi-Fi \"Public\").", 22, PRUI.DIM)
+	_text("The first time you host or join, Windows asks whether Overscale RC 2 can use the network: allow it, and tick BOTH Private and Public (Windows often calls home Wi-Fi \"Public\").", 22, PRUI.DIM)
 
 
 ## (Nov 7) Windows only: the firewall rule for hosting (scripts/net/net_firewall.gd).

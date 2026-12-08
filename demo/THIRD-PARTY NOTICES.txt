@@ -1,6 +1,6 @@
-OVERSCALE RC - THIRD-PARTY NOTICES
+OVERSCALE RC 2 - THIRD-PARTY NOTICES
 
-Overscale RC is by Rauel Crespo. It uses the outside work listed below,
+Overscale RC 2 is by Rauel Crespo. It uses the outside work listed below,
 under the licences given. Thank you to everyone who made it.
 
 The in-game credits (main menu > Credits) list everyone; this file holds

@@ -132,7 +132,7 @@ func _race_manager(scene: Node) -> Node:
 
 func _header() -> String:
 	var size := DisplayServer.window_get_size()
-	return "\n=== Overscale RC %s  %s ===\n%s\n  CPU %s (%d threads)\n  GPU %s  (%s, %s)\n  OS %s   window %dx%d   quality %s   vsync %s   frame cap %s\n" % [
+	return "\n=== Overscale RC 2 %s  %s ===\n%s\n  CPU %s (%d threads)\n  GPU %s  (%s, %s)\n  OS %s   window %dx%d   quality %s   vsync %s   frame cap %s\n" % [
 		Edition.version(), Edition.tag(), Time.get_datetime_string_from_system(false, true),
 		OS.get_processor_name(), OS.get_processor_count(),
 		RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_driver_name(),

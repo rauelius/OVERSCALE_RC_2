@@ -30,18 +30,18 @@ so far; the lobby's MODE row says the others are coming.)
 - Everyone needs the same build (and Demo only plays with Demo).
 - Windows asks the first time whether Pocket Racing may use the network:
   allow it, on **Private and Public** (Windows often marks home Wi-Fi as
-  Public; allowing Private only blocks it). UDP ports 24680-24682. Already
+  Public; allowing Private only blocks it). UDP ports 24690-24692. Already
   answered? Windows Security > Firewall & network protection > Allow an app
   through firewall > Pocket Racing: tick both.
 
 ## How it works (scripts/net/)
 
-- `net.gd` (autoload `Net`): ENet host/join on UDP 24680. Finding games,
+- `net.gd` (autoload `Net`): ENet host/join on UDP 24690. Finding games,
   two ways (Oct 17, after Rauel's wife's computer saw nothing): the host's
-  once-a-second beacon on UDP 24681, sent to 255.255.255.255 AND to each of
+  once-a-second beacon on UDP 24691, sent to 255.255.255.255 AND to each of
   its networks (x.y.z.255; Windows sends the general broadcast out of one
   network card only, often a VPN's or a virtual machine's); and the joiner
-  asking "pocket-racing?" on UDP 24682, which the host answers directly
+  asking "overscale-rc-2?" on UDP 24692, which the host answers directly
   (Windows lets a reply in even when it blocks the beacons). Test:
   `tools/tests/net_discovery_test.gd` (ROLE=host / ROLE=join); the lobby (players, track,
   AI count); the host's clock (clients ping it to line up the start); the

@@ -47,7 +47,7 @@ func _action(name: String, events: Array, deadzone := 0.2) -> void:
 	ProjectSettings.set_setting("input/" + name, {"deadzone": deadzone, "events": events})
 
 func _setup_project_settings() -> void:
-	ProjectSettings.set_setting("application/config/name", "Pocket Racing")
+	ProjectSettings.set_setting("application/config/name", "Overscale RC 2")
 	ProjectSettings.set_setting("application/config/description", "Arcade RC car racing: drift, boost, jump, grind.")
 	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/intro.tscn")
 	ProjectSettings.set_setting("autoload/Music", "*res://scripts/music.gd")

@@ -116,8 +116,8 @@ echo "== the APK"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$ks"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER=overscalerc
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$ks_pass_file")"
-"$godot" --headless --path . --export-release "$preset" "$out/OverscaleRC.apk" > android_export.log 2>&1 || true
-[ -s "$out/OverscaleRC.apk" ] || { echo "The export failed: see $tree/android_export.log"; tail -20 android_export.log; exit 1; }
-apksigner verify --print-certs "$out/OverscaleRC.apk" | head -3
-ls -la "$out/OverscaleRC.apk"
-sha256sum "$out/OverscaleRC.apk"
+"$godot" --headless --path . --export-release "$preset" "$out/OverscaleRC2.apk" > android_export.log 2>&1 || true
+[ -s "$out/OverscaleRC2.apk" ] || { echo "The export failed: see $tree/android_export.log"; tail -20 android_export.log; exit 1; }
+apksigner verify --print-certs "$out/OverscaleRC2.apk" | head -3
+ls -la "$out/OverscaleRC2.apk"
+sha256sum "$out/OverscaleRC2.apk"

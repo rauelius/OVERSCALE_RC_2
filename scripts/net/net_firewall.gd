@@ -10,7 +10,7 @@ extends RefCounted
 ## Every mode's online uses the same lobby and ports, so it covers them all.
 
 ## (No spaces: it passes through PowerShell to netsh without quotes.)
-const RULE := "OverscaleRC-Online"
+const RULE := "OverscaleRC2-Online"
 
 ## "unknown", "checking", "allowed", "missing", "asking", "declined", "failed"
 static var state := "unknown"

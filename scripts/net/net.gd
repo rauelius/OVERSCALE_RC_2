@@ -24,13 +24,13 @@ signal games_changed
 ## The session is over (the host left, we were refused, we left).
 signal session_ended(reason: String)
 
-const PORT := 24680
-const DISCOVERY_PORT := 24681
+const PORT := 24690
+const DISCOVERY_PORT := 24691
 ## Finding games, the other way round (Oct 17): a joiner asks "any games?"
 ## on this port and the host answers it directly. Windows lets the answer
 ## in even when it blocks the host's beacons (a reply to something this
 ## computer sent), so a game shows up on more home networks.
-const QUERY_PORT := 24682
+const QUERY_PORT := 24692
 ## Bump when the messages change: different builds can't play together.
 const PROTOCOL := 2   # (Nov 19: items, combs, tricks in the race messages)
 const MAX_PLAYERS := 4
@@ -473,7 +473,7 @@ func broadcast_targets() -> Array:
 
 
 func _game_info() -> Dictionary:
-	return {"game": "pocket-racing", "protocol": PROTOCOL, "version": version(),
+	return {"game": "overscale-rc-2", "protocol": PROTOCOL, "version": version(),
 		"name": _host_name(), "track": str(settings.arena) if str(settings.get("mode", "")) == "battle" else (str(settings.park) if str(settings.get("mode", "")) == "basher" else (str(settings.get("wb_arena", "")) if str(settings.get("mode", "")) == "soccar" else (str(settings.get("song", "")) if str(settings.get("mode", "")) == "music" else str(settings.track)))),
 		"mode": str(settings.get("mode", "racing")), "players": players.size(),
 		"max": max_players(), "port": PORT, "racing": in_race}
@@ -481,7 +481,7 @@ func _game_info() -> Dictionary:
 
 func _found(pkt: PackedByteArray, ip: String) -> bool:
 	var info = JSON.parse_string(pkt.get_string_from_utf8())
-	if typeof(info) != TYPE_DICTIONARY or str(info.get("game", "")) != "pocket-racing" or not info.has("port"):
+	if typeof(info) != TYPE_DICTIONARY or str(info.get("game", "")) != "overscale-rc-2" or not info.has("port"):
 		return false
 	info["seen"] = _now()
 	var fresh := not games.has(ip)
@@ -503,7 +503,7 @@ func _process(delta: float) -> void:
 	if _answer and is_host():
 		while _answer.get_available_packet_count() > 0:
 			var q := _answer.get_packet().get_string_from_utf8()
-			if q.begins_with("pocket-racing?"):
+			if q.begins_with("overscale-rc-2?"):
 				_answer.set_dest_address(_answer.get_packet_ip(), _answer.get_packet_port())
 				_answer.put_packet(JSON.stringify(_game_info()).to_utf8_buffer())
 	if _listen or _ask:
@@ -512,7 +512,7 @@ func _process(delta: float) -> void:
 			_ask_t -= delta
 			if _ask_t <= 0.0:
 				_ask_t = 1.0
-				var q := ("pocket-racing?%d" % PROTOCOL).to_utf8_buffer()
+				var q := ("overscale-rc-2?%d" % PROTOCOL).to_utf8_buffer()
 				for target in broadcast_targets():
 					_ask.set_dest_address(target, QUERY_PORT)
 					_ask.put_packet(q)

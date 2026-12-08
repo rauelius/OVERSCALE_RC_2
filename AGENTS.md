@@ -1,4 +1,6 @@
-# Overscale RC (was Pocket Racing) — Codex working instructions
+# Overscale RC 2 — working instructions
+
+Overscale RC 2 is Rauel's sequel to Overscale RC, started Dec 7, 2026 from the first game's code and full history (rauelius/pocket-racing commit `0a0cdc7`) and made its own game on Dec 8 (name, ids, files, online identity and saves; claude/rc2-answers-dec8-identity-40q.md). `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, `POLISH_CHECKLIST.md`, `MARKETING_BRIEF.md` and the other root docs below are the first game's history and have not been rewritten for it.
 
 Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` before changing gameplay. Consult `MARKETING_BRIEF.md` when changes touch public names, advertised features, or the release roadmap.
 
@@ -10,8 +12,15 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 ## Project and goals
 - Godot 4.7, GDScript, 3D Forward+ project; main scene `res://scenes/menu.tscn`.
 - Four gameplay modes: Racing (Grand Prix and Arcade), Basher Park, Battlesville, Soc-Car.
-- The objective is a polished, stable, enjoyable paid indie release, **not** a large rewrite or a new mode.
+- The objective (Rauel, Dec 7-8): a sequel with its own story, new tracks and gameplay, new blended modes (BattleRacing first) and maybe entirely new modes, with 12 racers and weather and time of day planned. Each of those is a separate job and goes through the 40 questions; none is decided yet. The existing assets (drivers, cars, levels, music, animations, UI) are the base, and the existing tracks are the playground for testing new gameplay.
 - The developer owns design choices. Ask before changing game rules, physics feel, save formats, player-facing names, or scope.
+
+## Overscale RC 2 rules (Rauel, Dec 7-8)
+- **Keep it apart from Overscale RC and Lite.** Never push to rauelius/pocket-racing or rauelius/Overscale_RC_lite. Never write into or change Overscale RC's or Lite's builds or G: folders (`OverscaleRC_*`, `OverscaleRC-Lite_*`), their keys in `G:\Claude-Code\android_key`, or their saves. Each has its own chat.
+- **Its own identity:** name "Overscale RC 2" (`project.godot` config/name, so its saves and user folder are separate), its own app id, signing key, and online identity (game id `overscale-rc-2`, UDP ports 24690-24692, firewall rule `OverscaleRC2-Online`), so it installs and runs next to the first game. The Android key lives in `G:\Claude-Code\OverscaleRC2_Keys\`; keys and passwords are never in the repo.
+- **Overscale RC fixes don't come over by themselves.** The two repos share history up to `0a0cdc7`, so a fix can be brought over (add pocket-racing as a second remote, fetch, cherry-pick or merge) only when Rauel asks.
+- **The floor machines (Rauel, Dec 7-8):** a laptop in the class of his main one (Ryzen 5 5650U, integrated graphics) at **60 fps**; phones at **30 fps**, with the Samsung Galaxy S9 as the base and the Galaxy A16 as the target. Standing rule: any job that adds per-frame cost (12 racers, weapons, weather, open world...) says what it costs, measures what the cloud can, lists the 5650U, S9 and A16 as TEST NEEDED if they weren't tested, and stops to ask if it looks too slow. On weak devices the limit is the processor's physics step per car, not polygons.
+- **Docs for this game are prefixed "rc2-"** in the project (Overscale RC's are "game-", Lite's "lite-"). Answers go in `claude/rc2-answers-<date>-<job>-40q.md` before building; a short done note `claude/rc2-done-<date>-<job>.md` after each job.
 
 ## Priority number one (Rauel, Nov 1)
 - **Don't waste time or resources.**
@@ -23,13 +32,13 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - (Nov 21: the Nov 18 exception for simple on-screen moves is gone; see the top of this file.)
 - (Rauel, Nov 29) When he has already said exactly what he wants (e.g. "revert the Lounge highway's shape, keep the transparency"), don't drag out questions about that same shape/function; he waives them. **Bug fixes and the like still need the 40 questions.** Words like "highway" mean the Music Lounge's note highway (guitar-game lanes), nothing else in the game.
 - No guessing what a term means (e.g. "titan jump"). Ask instead of running tests to find out.
-- (Rauel, Nov 29: replaces the old "Windows EA first, the rest after his OK" line) **ALWAYS build right after finishing a job. Never wait for his OK.** Builds are light work and waiting wastes hours. Every job ends with Windows EA, Linux EA and Android EA, delivered to `G:\Claude-Code\OverscaleRC_<Platform>_EA\` (pieces + `join.bat` + `join.sh`). Demos only when Rauel asks (dropped Nov 26; back on request Dec 1), each under 970 MB. The asset rule below is about starting work without assets; it never meant holding builds.
-- (Rauel, Nov 29) **Every build gets its own folder**, inside its platform folder, named by date and that day's number: `G:\Claude-Code\OverscaleRC_Windows_EA\11-29-WEA-3\`, `...\OverscaleRC_Linux_EA\11-29-LEA-3\`, `...\OverscaleRC_Android_EA\11-29-AEA-3\` (pieces + `join.bat` + `join.sh` inside). List the platform folder first and take the next number for the day. Never drop pieces loose in the platform folder.
+- (Rauel, Nov 29: replaces the old "Windows EA first, the rest after his OK" line) **ALWAYS build right after finishing a job. Never wait for his OK.** Builds are light work and waiting wastes hours. Every job ends with Windows EA, Linux EA and Android EA, delivered to `G:\Claude-Code\OverscaleRC2_<Platform>_EA\` (pieces + `join.bat` + `join.sh`). Demos only when Rauel asks (dropped Nov 26; back on request Dec 1), each under 970 MB. The asset rule below is about starting work without assets; it never meant holding builds.
+- (Rauel, Nov 29) **Every build gets its own folder**, inside its platform folder, named by date and that day's number: `G:\Claude-Code\OverscaleRC2_Windows_EA\11-29-WEA-3\`, `...\OverscaleRC2_Linux_EA\11-29-LEA-3\`, `...\OverscaleRC2_Android_EA\11-29-AEA-3\` (pieces + `join.bat` + `join.sh` inside). List the platform folder first and take the next number for the day. Never drop pieces loose in the platform folder.
 - (Rauel, Nov 28) **Signs:** never sweep every level's signs. Ask him level by level whether a level needs its signs adjusted before touching it.
-- (Rauel, Nov 20) **Avoid builds on GitHub** (Actions costs him money). Android builds go on Rauel's PC (Neo-Eden has Godot 4.7.2, the Android SDK and Java 17) whenever this session can run commands there; GitHub (`android.yml`) only when there is no other way, once per release. Windows and Linux in the cloud workspace.
-- (Rauel, Dec 1: a HARD rule) **Every Demo (Windows, Linux, Android) must be under 970 MB**, the joined file. itch.io doesn't take 1 GB or more. Check each demo's size before delivering it; if one is over, shrink the demo (never the Early Access builds) before it goes out. Demos go in `G:\Claude-Code\OverscaleRC_<Platform>_Demo\<date>-<W|L|A>DEMO-<n>\`.
+- (Rauel, Nov 20) **Avoid builds on GitHub** (Actions costs him money). Android is built on Neo-Eden (it has Godot 4.7.2, the Android SDK and Java 17) by a session that has a shell there; never on GitHub (RC2 has no workflows). If this session has no Neo-Eden shell, say so in the report and leave Android waiting (claude/rc2-android-build-handoff-dec8.md has what that session needs). Windows and Linux in the cloud workspace.
+- (Rauel, Dec 1: a HARD rule) **Every Demo (Windows, Linux, Android) must be under 970 MB**, the joined file. itch.io doesn't take 1 GB or more. Check each demo's size before delivering it; if one is over, shrink the demo (never the Early Access builds) before it goes out. Demos go in `G:\Claude-Code\OverscaleRC2_<Platform>_Demo\<date>-<W|L|A>DEMO-<n>\`.
 - (Rauel, Nov 21) **Every build split into pieces gets both `join.bat` (Windows) and `join.sh` (Linux)**, whatever platform the build is for: Rauel joins any build on either OS. Both rebuild the original file and check its SHA-256; neither unpacks it.
-- (Rauel, Nov 20) **Never make separate "test" builds or folders.** The EA builds are internal only, so every change goes straight into the normal EA builds (`OverscaleRC_<Platform>_EA`). Only the demos are public.
+- (Rauel, Nov 20) **Never make separate "test" builds or folders.** The EA builds are internal only, so every change goes straight into the normal EA builds (`OverscaleRC2_<Platform>_EA`). Only the demos are public.
 
 ## New voice lines (Rauel, Nov 7: an absolute rule)
 - A new recording of a line the game already has **always replaces the old one completely**. Don't ask, don't keep both, don't offer the old take. Within one delivery, the newest take wins.
@@ -76,7 +85,8 @@ Read `CODEX_START_HERE.md`, `PROJECT_OVERVIEW.md`, and `POLISH_CHECKLIST.md` bef
 - Do not refer to other companies' games or trademarks in store descriptions, marketing copy, trailers, tags, or press pitches.
 - Do not promise online multiplayer, Android, Steam, or additional unbuilt levels.
 - Feature and release claims must match verified build functionality; early access needs clear disclosure.
-- The game is named **Overscale RC** (Rauel, Oct 20; it was Pocket Racing; the repo and file names keep pocket-racing). Some real-world names still have clearance questions. Do not make a mass rename without authorization.
+- The game is named **Overscale RC 2** (Rauel, Dec 7-8: its own game, Overscale RC's sequel). Its ids and files are `com.cresponia.overscalerc2` (and `.demo`), `OverscaleRC2.exe`, `OverscaleRC2.x86_64` and `OverscaleRC2.apk`; version numbering starts at 0.0.1. Some real-world names still have clearance questions. Do not make a mass rename without authorization.
+- **Do not announce Overscale RC 2 or its features publicly** until Rauel says so and they're built.
 
 ## Typical task flow
 Read relevant code → reproduce or instrument → outline minimum fix → implement → verify test(s) → summarize changes and any manual playtest needed.
