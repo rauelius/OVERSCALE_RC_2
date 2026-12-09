@@ -30,6 +30,8 @@ var _arc_t := 0.0
 var _arc_on := 0.0
 var _scrape_sparks: CPUParticles3D
 var _scrape_amount := 0.0
+## (Dec 8) Grind sparks, ground spray and muddy cars (SurfaceFx).
+var surface_fx: SurfaceFx
 
 const SPARK_HOT := Color(1.0, 0.85, 0.4)
 const SPARK_ORANGE := Color(1.0, 0.45, 0.1)
@@ -139,6 +141,11 @@ func setup(car: RCCar, rear_left: Vector3, rear_right: Vector3, exhaust: Vector3
 	_scrape_sparks.initial_velocity_max = 9.0
 	add_child(_scrape_sparks)
 	car.scraping.connect(_on_scraping)
+	# (Dec 8, Rauel Q1-Q40) Grind sparks, ground spray and muddy cars.
+	surface_fx = SurfaceFx.new()
+	surface_fx.name = "SurfaceFx"
+	add_child(surface_fx)
+	surface_fx.setup(car, self, [rear_left, rear_right] as Array[Vector3])
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(0.45, 0.7, 1.0)
 	_glow.light_energy = 0.0
@@ -640,7 +647,7 @@ func _update_trick_fx(delta: float) -> void:
 				if on:
 					g.material_overlay = _trick_glow_mat
 				elif g.material_overlay == _trick_glow_mat:
-					g.material_overlay = null
+					g.material_overlay = (_car.get_meta("mud_overlay") if _car.has_meta("mud_overlay") else null)   # (Dec 8: the mud stays)
 
 
 func _update_launch(delta: float) -> void:

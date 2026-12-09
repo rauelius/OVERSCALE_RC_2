@@ -98,6 +98,7 @@ static func sections() -> Array:
 		"Skies, garage backdrop and surface textures: Poly Haven (CC0)",
 		"Trees, bushes and rocks: KayKit Forest Nature Pack by Kay Lousberg (CC0)",
 		"Pines: Kenney Nature Kit (CC0)",
+		"Dust, mud and spray textures: Kenney Particle Pack (CC0)",
 		"Dudleytown's stone, wood and pine-branch textures: SuperTuxKart 1.5 media pack by BurningWell, Jean-Manuel Clemencon (SamUncle) and Varivar (CC0)",
 		"Dudleytown's falling leaves: leaf by Sebastian \"rubberduck\" Platen and Sven Andreas Belting (CC0); autumn leaf sprigs by Sven Andreas Belting (SuperTuxKart, CC BY 3.0)",
 		"Driver animations: Universal Animation Library by Quaternius (CC0)",
@@ -137,6 +138,7 @@ static func sections() -> Array:
 		"Falcon Field's flying fortress model: ChatGPT",
 		"Driver 3D models (in the garage): ChatGPT, built from MakeHuman (CC0), directed by Rauel Crespo",
 		"Driver car models: ChatGPT and Claude (Anthropic), from Rauel Crespo's concepts (Bee Mobile, Fix-N-Go, Shot Caller, Silver Striker, Bungler, FaxDuntKare, Velvet Assassin, Sneak Trick, Silent Knight, Childish Typhoon, Top Dollar, Olfuddud)",
+		"Visual effects (grind sparks, ground spray, mud, win confetti): shaders and particle code written by Claude (Anthropic), directed by Rauel Crespo",
 		"Programming, level building and tools: Claude (Anthropic), directed by Rauel Crespo"]])
 	out.append(["Programming, level building and tools", ["Rauel Crespo", "with Claude (Anthropic)"]])
 	out.append(["Made with", ["Godot Engine (godotengine.org), MIT licence", "Cinematic Camera Kit by Cresponia Story Works, MIT licence", "© 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur", "Godot logo © 2017 Andrea Calabró, CC BY 4.0"]])

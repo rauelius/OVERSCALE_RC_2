@@ -6894,6 +6894,7 @@ grabber = "hook"
 grab_after = 4.0
 reach = 30.0
 areas = Array[Rect2]([Rect2(-130, -372, 90, 90)])
+bog = false
 
 [node name="@Label3D@219" type="Node3D" parent="LandingMud" unique_id=1708757893]
 transform = Transform3D(-0.91320443, 0, 0.40750176, 0, 1, 0, -0.40750176, 0, -0.91320443, -77.68463, 3.779034, -319.22797)

@@ -3574,7 +3574,7 @@ func _set_sus_overlay(on: bool) -> void:
 		var g := mi as MeshInstance3D
 		if _fedora and _fedora.is_ancestor_of(g):
 			continue
-		g.material_overlay = _sus_overlay if on else null
+		g.material_overlay = _sus_overlay if on else (get_meta("mud_overlay") if has_meta("mud_overlay") else null)   # (Dec 8: the mud stays)
 
 
 func _set_boost(value: float) -> void:

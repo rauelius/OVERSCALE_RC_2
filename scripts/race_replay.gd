@@ -526,6 +526,8 @@ func _effects(i: int, c: RCCar, t: float, dt: float, s: Array) -> void:
 			"land":
 				if fx:
 					fx.trick_landing_flash(int(e[2]))
+			"confetti":
+				WinConfetti.burst(c.get_parent(), c.global_position, _rate)   # (Dec 8, Rauel Q35)
 			"hit":
 				VFX.flash(c.get_parent(), c.global_position + c.global_basis.y * 0.6, 2.4, Color(1.0, 0.75, 0.4), 0.3)
 				_sound(c, "spin_out", 0.0)

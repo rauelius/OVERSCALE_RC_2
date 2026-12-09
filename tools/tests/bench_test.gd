@@ -74,7 +74,7 @@ func _process(_d: float) -> bool:
 func _unit() -> void:
 	var plan := BenchRunner.make_plan(false)
 	var ids := plan.map(func(s): return s.id)
-	_check(plan.size() == 14, "the full plan has 14 steps (%d)" % plan.size())
+	_check(plan.size() == 18, "the full plan has 18 steps (%d)" % plan.size())
 	_check(ids.size() == Dictionary(ids.reduce(func(a, i): a[i] = 1; return a, {})).size(), "step ids are unique")
 	_check(ids.slice(0, 3) == ["low", "medium", "high"], "Low, Medium, High come first")
 	_check("ultra_all" in ids and "high_ssr" in ids and "high_fxaa" in ids and "high_msaa8" in ids, "the AA choices and the upgrades are in the plan")
@@ -83,6 +83,14 @@ func _unit() -> void:
 		tracks[s.track] = true
 	_check(tracks.has("dudleytown") and tracks.has("backyard_canyon") and tracks.has("berlin_turnpike"), "Dudleytown plus two safety-check tracks")
 	_check(BenchRunner.make_plan(true).size() == 3, "the quick plan has 3 steps")
+	# (Effects Job 1, Rauel Q32) Spray and sparks, each on and off.
+	var fx_on := plan.filter(func(s): return str(s.get("fx", "")) == "on").map(func(s): return s.id)
+	var fx_off := plan.filter(func(s): return str(s.get("fx", "")) == "off").map(func(s): return s.id)
+	_check(fx_on == ["fx_dirt_on", "fx_rail_on"] and fx_off == ["fx_dirt_off", "fx_rail_off"], "effect steps: Dirt Stadium and Backyard Canyon, each on and off (%s / %s)" % [fx_on, fx_off])
+	SurfaceFx.bench_off = true
+	_check(not SurfaceFx.enabled(), "an 'effects off' step turns the Group 1 effects off")
+	SurfaceFx.bench_off = false
+	_check(SurfaceFx.enabled(), "and they are back on after it")
 	# the numbers
 	var ms := PackedFloat32Array()
 	for i in 99:

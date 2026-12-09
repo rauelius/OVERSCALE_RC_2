@@ -26,6 +26,8 @@ func setup_from(car: Node3D) -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for mi in body.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_override = mat
+		# (RC 2, Q30) A copy of a muddy car must not carry its mud or glow layer.
+		(mi as MeshInstance3D).material_overlay = null
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visible = false
 

@@ -83,13 +83,21 @@ static func make_plan(quick: bool = false) -> Array:
 	p.append(_step("high_ssr", "High + reflections (SSR)", "high", "dudleytown", "default", ["ssr"]))
 	p.append(_step("ultra_no_ssr", "Ultra preview (all but SSR)", "high", "dudleytown", "default", ["ssil", "vol", "dof"]))
 	p.append(_step("ultra_all", "Ultra preview (all four)", "high", "dudleytown", "default", ["ssil", "vol", "dof", "ssr"]))
+	# (Dec 8, Rauel Q32, effects Job 1) The ground and spark effects, each with
+	# the effects on and off, so the difference is the cost: spray, muddy cars
+	# and splats on Dirt Stadium's dirt; sparks and confetti poked at the car
+	# every 4 s on Backyard Canyon (the bench's races don't finish or grind).
+	p.append(_step("fx_dirt_on", "Dirt Stadium, High, ground effects on", "high", "dirt_stadium", "default", [], false, "on"))
+	p.append(_step("fx_dirt_off", "Dirt Stadium, High, ground effects off", "high", "dirt_stadium", "default", [], false, "off"))
+	p.append(_step("fx_rail_on", "Backyard Canyon, High, sparks and confetti on", "high", "backyard_canyon", "default", [], false, "on"))
+	p.append(_step("fx_rail_off", "Backyard Canyon, High, sparks and confetti off", "high", "backyard_canyon", "default", [], false, "off"))
 	if quick:
 		return [p[2], p[8], p[12]]
 	return p
 
 
-static func _step(id: String, label: String, quality: String, track: String = "dudleytown", aa: String = "default", up: Array = [], stills: bool = true) -> Dictionary:
-	return {"id": id, "label": label, "quality": quality, "track": track, "aa": aa, "up": up, "stills": stills}
+static func _step(id: String, label: String, quality: String, track: String = "dudleytown", aa: String = "default", up: Array = [], stills: bool = true, fx: String = "") -> Dictionary:
+	return {"id": id, "label": label, "quality": quality, "track": track, "aa": aa, "up": up, "stills": stills, "fx": fx}
 
 
 func _ready() -> void:
@@ -262,7 +270,7 @@ func _do_step(step: Dictionary, index: int) -> Dictionary:
 
 func _blank(step: Dictionary, status: String, note: String) -> Dictionary:
 	return {"id": step.id, "label": step.label, "track": step.track, "quality": step.quality, "aa": step.aa, "up": step.up,
-		"status": status, "note": note, "stills": [], "race": {}}
+		"fx": str(step.get("fx", "")), "status": status, "note": note, "stills": [], "race": {}}
 
 
 func _apply_settings(step: Dictionary) -> void:
@@ -285,6 +293,8 @@ func _apply_settings(step: Dictionary) -> void:
 func _load_track(step: Dictionary, mode: String) -> Node:
 	RaceSetup.mode = mode
 	RaceSetup.opponents = 7
+	# (Effects Job 1) "off" steps: every Group 1 effect off, as tuning.cfg would.
+	SurfaceFx.bench_off = str(step.get("fx", "")) == "off"
 	OS.set_environment("INTRO", "0")
 	OS.set_environment("NO_REPLAY", "1")
 	var main := (load("res://scenes/tracks/%s.tscn" % step.track) as PackedScene).instantiate()
@@ -407,6 +417,7 @@ func _race(step: Dictionary) -> Dictionary:
 	var next_log := 1.0
 	var error := ""
 	var item_f := 0
+	var next_poke := 1.0  # seconds after the go: the "effects on" steps poke the effects every 4 s
 	while true:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
@@ -420,6 +431,9 @@ func _race(step: Dictionary) -> Dictionary:
 			break
 		_drive(car, route, item_f)
 		item_f += 1
+		if str(step.get("fx", "")) == "on" and go_time >= 0.0 and now / 1000000.0 - go_time >= next_poke:
+			next_poke += 4.0
+			_fx_poke(main, car)
 		var state := int(rm.get("state"))
 		if go_time < 0.0:
 			if state == racing:
@@ -473,6 +487,14 @@ func _race(step: Dictionary) -> Dictionary:
 	_log("%s: race done. all %.0f fps (1%% low %.0f, worst %.0f ms); first 5 s %.0f fps worst %.0f ms; steady %.0f fps; gpu %.1f ms" % [
 		step.id, all.fps, all.low1_fps, all.worst_ms, race.first.fps, race.first.worst_ms, race.steady.fps, race.gpu_avg])
 	return race
+
+
+## The "effects on" steps: a confetti burst and a spark burst at the car.
+func _fx_poke(main: Node, car: RCCar) -> void:
+	WinConfetti.burst(main, car.global_position)
+	var fx := car.get_node_or_null("Effects") as CarEffects
+	if fx and fx.surface_fx:
+		fx.surface_fx.bench_poke()
 
 
 func _pipelines() -> int:

@@ -1848,6 +1848,12 @@ func _human_finished(h: Dictionary) -> void:
 			# (Nov 25, Rauel Q3) About a related driver in the field.
 			var field: Array = racers.map(func(r): return r.get("car"))
 			DriverVoice.say((h.car as RCCar).driver_id, "win", -1, field)
+			# (Dec 8, Rauel Q9-Q13) Confetti around the winner at the line,
+			# and in the replay.
+			var wc := h.car as RCCar
+			WinConfetti.burst(wc.get_parent(), wc.global_position)
+			if _replay:
+				_replay._rec(wc, "confetti", 0)
 		elif int(h.place) > 3:
 			DriverVoice.say((h.car as RCCar).driver_id, "lose")
 	_play("finish_win" if not _is_race or int(h.place) <= 3 else "finish")
