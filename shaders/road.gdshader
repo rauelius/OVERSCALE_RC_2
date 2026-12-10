@@ -43,6 +43,31 @@ uniform sampler2D nrm_snow : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D det_stone : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D nrm_stone : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform bool use_detail = false;
+// (Dec 7) A picked Rainy or Storm (RaceWeather): a wet road, darker and
+// shinier (0 = dry). Phones keep it at 0.
+global uniform float g_wet;
+// (Dec 8, Rauel's mud answers, game-answers-dec8-mud-textures-40q.md) Real
+// dirt, mud and gravel: Poly Haven's Dirt Floor, Aerial Mud 1 and Forest
+// Ground 04 (CC0; tools/make_ground_textures.py). _mat: R the grain (x2
+// into each track's own colour, Q4), G height (0 = ruts and dips, where the
+// puddles sit), B roughness. g_ground_depth: 1 on PC (the grooves catch
+// light and shadow), 0 on phones (flat, Q14/Q16).
+global uniform sampler2D g_ground_mud_mat : filter_linear_mipmap, repeat_enable;
+global uniform sampler2D g_ground_mud_nrm : filter_linear_mipmap, repeat_enable;
+global uniform sampler2D g_ground_dirt_mat : filter_linear_mipmap, repeat_enable;
+global uniform sampler2D g_ground_dirt_nrm : filter_linear_mipmap, repeat_enable;
+global uniform sampler2D g_ground_gravel_mat : filter_linear_mipmap, repeat_enable;
+global uniform sampler2D g_ground_gravel_nrm : filter_linear_mipmap, repeat_enable;
+global uniform float g_ground_depth;
+#include "res://shaders/ground_grass.gdshaderinc"
+// (Q27/Q29/Q30) Where this stretch of road meets a dirt stretch (distances
+// along the road, from RoadPath): mud smears in the rain, a dusty fringe
+// when dry, fading out over about a car length.
+uniform float spill_at[8];
+// (Dec 8, quick-job answers Q2/Q4) A dirt road's sloped banks: churned dirt
+// and mud, no tyre ruts, no puddles.
+uniform bool is_bank = false;
+uniform int spill_count = 0;
 uniform float edge_inset = 0.7;
 uniform float line_width = 0.3;
 uniform float lane_width = 7.0;
@@ -60,6 +85,13 @@ float noise2(vec2 p) {
 float band(float x, float center, float half_width) {
 	float aa = fwidth(x) * 1.2;
 	return 1.0 - smoothstep(half_width - aa, half_width + aa, abs(x - center));
+}
+
+// (Q26) Two sizes of the same picture, so a long road shows no repeat.
+vec4 ground(sampler2D t, vec2 u) {
+	vec4 a = texture(t, u);
+	vec4 b = texture(t, u * 0.29 + vec2(0.37, 0.71));
+	return vec4(mix(a.r, b.r, 0.3), a.g, mix(a.b, b.b, 0.3), 1.0);
 }
 
 void fragment() {
@@ -463,7 +495,7 @@ void fragment() {
 		: (style == 1 || style == 3) ? 2
 		: (style == 14 || style == 15 || style == 19 || style == 20) ? 3
 		: (style >= 30 && style <= 32) ? 4
-		: (style == 8 || style == 7) ? 5 : 0;
+		: (style == 8 || (style == 7 && !use_detail)) ? 5 : 0;
 	if (use_detail && fam > 0) {
 		vec2 pd = vec2(x, d);
 		if (fam == 2) {
@@ -484,5 +516,118 @@ void fragment() {
 		ALBEDO *= mix(1.0, dt * 2.0, k);
 		NORMAL_MAP = nm;
 		NORMAL_MAP_DEPTH = depth;
+	}
+	// (Dec 8, Rauel's mud answers) Dirt, trails and mud roads: the Dirt Floor
+	// grain when dry; in the rain (and always on mud roads, a bit drier
+	// when it isn't raining, Q12) proper mud: dark, matte, rutted along
+	// the road at toy-car size (Q5-Q8), with small puddles in the ruts here
+	// and there that mirror the sky and lamps on PC (Q19/Q20/Q37). Trails
+	// keep their grass edges, darker in rain, the mud creeping in (Q11).
+	// Gravel keeps its own colour with Forest Ground 04's stones; in the
+	// rain it darkens, mud fills between the stones, their tops glisten a
+	// little, a few small puddles (Q10/Q22). Slow colour patches break the
+	// repeat (Q26). Entry Phone (no detail) keeps the old look (Q31).
+	bool ground_done = false;
+	if (use_detail && (style == 4 || style == 5 || style == 9 || style == 16 || style == 7)) {
+		ground_done = true;
+		vec2 p = vec2(x, d);
+		float patch = noise2(p * 0.06) * 0.5 + noise2(p * 0.17 + 5.0) * 0.5;
+		vec3 base = ALBEDO * (0.86 + 0.28 * patch);
+		// Puddles only where this set pattern allows (a few, here and there).
+		float spots = smoothstep(0.5, 0.68, noise2(p * 0.11 + vec2(3.0, 9.0)));
+		float shiny = mix(0.3, 0.03, g_ground_depth);   // (phones: plain dark puddles)
+		if (style == 7) {
+			vec2 ug = p / 3.2;
+			vec4 gg = ground(g_ground_gravel_mat, ug);
+			vec3 col = base * mix(1.0, gg.r * 2.0, 0.9);
+			float h = gg.g;
+			float wet = g_wet;
+			float between = 1.0 - smoothstep(0.3, 0.55, h);
+			col = mix(col, col * vec3(0.62, 0.55, 0.48), wet);
+			col = mix(col, base * vec3(0.42, 0.35, 0.28), between * wet * 0.75);
+			float rough = mix(0.97, mix(0.88, 0.4, smoothstep(0.6, 0.85, h)), wet);
+			float pud = (1.0 - smoothstep(0.06, 0.1, h)) * spots * wet;
+			ALBEDO = mix(col, base * 0.22, pud);
+			ROUGHNESS = mix(rough, shiny, pud);
+			SPECULAR = mix(mix(0.3, 0.45, wet), 0.6, pud);
+			NORMAL_MAP = mix(texture(g_ground_gravel_nrm, ug).rgb, vec3(0.5, 0.5, 1.0), pud);
+			NORMAL_MAP_DEPTH = 1.1 * g_ground_depth;
+		} else {
+			vec2 ud = p / 3.0;
+			vec4 dg = ground(g_ground_dirt_mat, ud);
+			// The mud photo's ruts run along its x: along the road (Q7).
+			vec2 um = is_bank ? vec2(d * 0.6 + x * 0.8, x * 0.6 - d * 0.8) / 4.0 : vec2(d, x) / 5.0;
+			vec4 mg = ground(g_ground_mud_mat, um);
+			vec3 mn = texture(g_ground_mud_nrm, um).rgb;
+			mn = vec3(mn.g, mn.r, mn.b);   // (the picture is turned: swap its x and y)
+			float mk = style == 16 ? mix(0.75, 1.0, g_wet) : g_wet;
+			float grass = 0.0;
+			if (style == 9) {
+				float edge = smoothstep(2.2, 0.3, min(x, w - x)) + (noise2(p * 0.7) - 0.5) * 0.6;
+				grass = clamp(edge - 0.35 * g_wet, 0.0, 1.0);   // (the mud creeps into the edges)
+			}
+			float m = mk * (1.0 - grass);
+			vec3 dry = base * mix(1.0, dg.r * 2.0, 0.85 * (1.0 - grass));
+			dry = mix(dry, grass_grain(p, dry), grass);   // (Dec 9, job 2: blades on the trail's grass edges)
+			// (Mud roads are already mud-coloured: only a little darker.)
+			vec3 mud = base * (style == 16 ? mix(vec3(1.35, 1.22, 1.08), vec3(1.0, 0.92, 0.84), g_wet) : vec3(0.46, 0.37, 0.29)) * mix(1.0, mg.r * 2.0, 0.9);
+			mud = mix(mud, vec3(dot(mud, vec3(0.333))), 0.15);   // (wet mud: browner, less orange)
+			vec3 col = mix(dry, mud, m);
+			col = mix(col, col * 0.72, grass * g_wet);   // (wet grass: darker, no shine)
+			float level = style == 16 ? mix(0.12, 0.2, g_wet) : 0.2;   // (drier mud roads: smaller puddles)
+			float pud = (1.0 - smoothstep(level - 0.05, level + 0.02, mg.g)) * spots * step(0.5, m) * (is_bank ? 0.0 : 1.0);
+			ALBEDO = mix(col, mud * 0.4, pud);
+			ROUGHNESS = mix(mix(0.96, 0.9, m), shiny, pud);
+			SPECULAR = mix(mix(0.3, 0.25, m), 0.6, pud);
+			NORMAL_MAP = mix(mix(texture(g_ground_dirt_nrm, ud).rgb, mn, m), vec3(0.5, 0.5, 1.0), pud);
+			NORMAL_MAP_DEPTH = mix(0.8, 1.3, m) * g_ground_depth;
+		}
+	}
+	// (Dec 8, Rauel's rain-fix answers Q9-Q16) Each surface wets its own way:
+	// indoor floors, water and snow stay as they are; dirt, gravel, trails
+	// and mud go a darker, richer brown with a dull damp sheen (no shine);
+	// sand goes darker and damp; wood darker with a soft sheen; asphalt,
+	// concrete, stone and metal keep the shiny wet look.
+	if (g_wet > 0.0) {
+		bool wet_dry = style == 10 || style == 11 || style == 12 || style == 17 || style == 18
+			|| style == 22 || style == 23 || style == 26 || style == 27 || style == 28
+			|| style == 35 || style == 2 || (style >= 30 && style <= 32);
+		bool wet_mud = style == 4 || style == 5 || style == 7 || style == 9 || style == 16;
+		bool wet_sand = style == 14 || style == 15 || style == 19 || style == 20;
+		bool wet_wood = style == 1 || style == 3;
+		if (wet_dry) {
+		} else if (wet_mud) {
+			if (!ground_done) {
+				ALBEDO = mix(ALBEDO, ALBEDO * vec3(0.62, 0.5, 0.4), g_wet);
+				ROUGHNESS = mix(ROUGHNESS, 0.62, g_wet);
+				SPECULAR = mix(0.5, 0.32, g_wet);
+			}
+		} else if (wet_sand) {
+			ALBEDO *= mix(1.0, 0.66, g_wet);
+			ROUGHNESS = mix(ROUGHNESS, 0.85, g_wet);
+		} else if (wet_wood) {
+			ALBEDO *= mix(1.0, 0.7, g_wet);
+			ROUGHNESS = mix(ROUGHNESS, 0.45, g_wet);
+			SPECULAR = mix(0.5, 0.55, g_wet);
+		} else {
+			ALBEDO *= mix(1.0, 0.6, g_wet);
+			ROUGHNESS = mix(ROUGHNESS, 0.16, g_wet);
+			SPECULAR = mix(0.5, 0.85, g_wet);
+		}
+	}
+	// (Q27/Q29/Q30) Mud (rain) or dust (dry) spilling over from a dirt
+	// stretch next to this one, fading over about a car length.
+	if (spill_count > 0 && !ground_done) {
+		float sp = 0.0;
+		for (int i = 0; i < 8; i++) {
+			if (i >= spill_count) break;
+			sp = max(sp, 1.0 - smoothstep(0.0, 2.0, abs(d - spill_at[i])));
+		}
+		vec2 p = vec2(x, d);
+		sp *= smoothstep(0.25, 0.65, noise2(p * 0.9) * 0.6 + noise2(p * 2.7) * 0.4 + sp * 0.35);
+		vec3 smear = mix(dirt_light * 0.95, dirt * 0.45, g_wet);
+		ALBEDO = mix(ALBEDO, smear, sp * mix(0.45, 0.85, g_wet));
+		ROUGHNESS = mix(ROUGHNESS, 0.92, sp);
+		SPECULAR = mix(SPECULAR, 0.3, sp);
 	}
 }

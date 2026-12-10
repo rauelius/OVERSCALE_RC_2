@@ -22,6 +22,9 @@ uniform float photo_mean = 0.53;    // the photo's average light, so the stone k
 varying vec3 wpos;
 varying vec3 wnrm;
 
+global uniform float g_ground_depth;
+#include "res://shaders/wall_grain.gdshaderinc"
+
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
@@ -47,12 +50,20 @@ vec4 courses(vec2 p) {
 void fragment() {
 	vec3 n = abs(wnrm);
 	vec2 p;
+	vec3 t1;
+	vec3 t2;
 	if (n.y > 0.7) {
 		p = wpos.xz;                       // tops: a paving grid
+		t1 = vec3(1.0, 0.0, 0.0);
+		t2 = vec3(0.0, 0.0, 1.0);
 	} else if (n.x > n.z) {
 		p = vec2(wpos.z, wpos.y);
+		t1 = vec3(0.0, 0.0, 1.0);
+		t2 = vec3(0.0, 1.0, 0.0);
 	} else {
 		p = vec2(wpos.x, wpos.y);
+		t1 = vec3(1.0, 0.0, 0.0);
+		t2 = vec3(0.0, 1.0, 0.0);
 	}
 	vec4 c = courses(p);
 	float shade = hash2(c.xy + 3.7);
@@ -84,6 +95,11 @@ void fragment() {
 			NORMAL = normalize(abs(det) * NORMAL - photo_bump * mix(0.35, 1.0, soft) * grad);
 		}
 	}
+	// (Dec 9, job 2) Real stone on each block (not in the joints).
+	float rough = 0.92;
+	vec3 nv = NORMAL;
+	wall_grain(p, t1, t2, 2.4, 0.0, VIEW_MATRIX, col, rough, nv);
+	NORMAL = mix(NORMAL, nv, 1.0 - j);
 	ALBEDO = mix(col, joint, j);
-	ROUGHNESS = 0.92;
+	ROUGHNESS = rough;
 }

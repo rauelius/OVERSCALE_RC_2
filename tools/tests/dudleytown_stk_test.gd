@@ -64,7 +64,8 @@ func _run() -> void:
 	# Dudleytown scene
 	var main := (load("res://scenes/tracks/dudleytown.tscn") as PackedScene).instantiate()
 	root.add_child(main)
-	var photo_stone := 0
+	var photo_stone := 0   # (surfaces that still carry the photo picture)
+	var photo_on := 0      # (and have it switched on: none since Dec 10, the stone grain replaced it)
 	var tri_wood := 0
 	for n in main.find_children("*", "GeometryInstance3D", true, false):
 		var gi := n as GeometryInstance3D
@@ -75,11 +76,17 @@ func _run() -> void:
 		for m in mats:
 			if m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path.ends_with("stone_blocks.gdshader"):
 				var p = (m as ShaderMaterial).get_shader_parameter("photo")
-				if p != null and float((m as ShaderMaterial).get_shader_parameter("photo_mix")) > 0.0:
+				if p != null:
 					photo_stone += 1
+					if float((m as ShaderMaterial).get_shader_parameter("photo_mix")) > 0.0:
+						photo_on += 1
 			elif m is StandardMaterial3D and (m as StandardMaterial3D).uv1_triplanar and (m as StandardMaterial3D).albedo_texture != null and (m as StandardMaterial3D).albedo_texture.resource_path.begins_with(stk):
 				tri_wood += 1
-	ok(photo_stone > 0, "Dudleytown has stone surfaces with the photo layer (%d)" % photo_stone)
+	ok(photo_stone > 0, "Dudleytown has stone surfaces that carry the photo layer (%d)" % photo_stone)
+	# (Dec 10, ground and walls Q5/Q31) ORC's grey stone grain replaces the photo; the photo is held off
+	ok(photo_on == 0, "the stone photo is switched off (PhoneHalfTextures.STONE_PHOTO = false); %d surfaces still on" % photo_on)
+	ok(GroundGrain.CASTLES.has("res://scenes/tracks/dudleytown.tscn"), "Dudleytown's walls get the grey stone grain (Q20)")
+	ok(GroundScenes.gameplay("res://scenes/tracks/dudleytown.tscn") and GroundGrain.kind("res://scenes/tracks/dudleytown.tscn") == "dark", "Dudleytown gets the dark grass")
 	ok(tri_wood > 0, "Dudleytown timbers use the triplanar wood (%d)" % tri_wood)
 	var leaf = main.find_child("LeafFall", true, false)
 	ok(leaf != null, "LeafFall node exists")
@@ -123,6 +130,7 @@ func _run() -> void:
 		if float(m.get_shader_parameter("photo_mix")) > 0.0:
 			still_photo += 1
 	ok(mixes > 0 and still_photo == 0, "extras off: the stone photo is off on %d surfaces" % mixes)
+	ok(GroundScenes.scene_of(off_main.find_child("WorldEnvironment", true, false)) == "res://scenes/tracks/dudleytown.tscn", "the scene's WorldEnvironment is found by GroundScenes.scene_of")
 	ok(not (off_main.get_node("StkDressing/PineCards") as Node3D).visible, "extras off: pine cards hidden")
 	var off_leaf = off_main.find_child("LeafFall", true, false)
 	ok(off_leaf != null and not off_leaf.is_processing(), "extras off: the leaves do not run")
@@ -134,7 +142,7 @@ func _run() -> void:
 	for m in _photo_mats(on_main):
 		if float(m.get_shader_parameter("photo_mix")) > 0.0:
 			back += 1
-	ok(back == mixes, "extras back on: the stone photo is back on all %d surfaces (%d)" % [mixes, back])
+	ok(back == 0, "extras back on: the stone photo stays off (the stone grain draws the stone), %d on" % back)
 	ok((on_main.get_node("StkDressing/PineCards") as Node3D).visible, "extras back on: pine cards shown")
 	var roads := 0
 	var planks := 0

@@ -4,12 +4,18 @@ extends Node
 ## track uses (assets/textures/stk) are swapped for their half-size copies
 ## ("name_half.ext" next to the file), the stone's derived bump is switched
 ## off and the wood loses its normal map. PC does nothing.
+##
+## (Dec 10, 2026; RC 2 ground and walls, Rauel's answers Q5/Q31) ORC's stone
+## grain (GroundGrain, the grey Stone Brick Wall 001) now draws Dudleytown's
+## stone instead of the pack's stone photo, so the photo is held OFF here:
+## STONE_PHOTO = true brings it back (with the "Dudleytown extras" switch).
 
 ## Shader params (on any shader material in the track) whose textures are swapped.
 @export var params: PackedStringArray = ["photo"]
 ## Shader params set to 0 on phones (the stone bump).
 @export var zero_on_phone: PackedStringArray = ["photo_bump"]
 const FOLDER := "res://assets/textures/stk/"
+const STONE_PHOTO := false
 
 
 ## Set once any stone photo has been switched off, so the next race puts it back.
@@ -24,8 +30,8 @@ func _ready() -> void:
 	var pine := get_parent().get_node_or_null("StkDressing/PineCards") as Node3D
 	if pine != null:
 		pine.visible = fx
-	if not fx or _touched:
-		_photo(get_parent(), fx)
+	if not fx or _touched or not STONE_PHOTO:
+		_photo(get_parent(), fx and STONE_PHOTO)
 		_touched = true
 	if OS.has_feature("mobile") or OS.has_environment("FORCE_PHONE_TEXTURES"):
 		apply(get_parent())

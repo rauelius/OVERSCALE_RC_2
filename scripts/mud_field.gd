@@ -50,6 +50,7 @@ func _physics_process(delta: float) -> void:
 				_roads.append(n as RoadPath)
 		if _roads.is_empty():
 			return
+		_dress_ground.call_deferred()
 	_tick += 1
 	var now := Time.get_ticks_msec()
 	var i := 0
@@ -403,3 +404,133 @@ class Grab extends Node3D:
 					_snd.stream = load("res://assets/sfx/splash.wav")
 					_snd.play()
 		_finish_at(2.0, 1.6)
+
+
+# --- The look (Dec 8, Rauel's quick-job answers Q5-Q13, Q33-Q38) -----------------
+
+## Draws the mud where this mud is: the banks beside the road (MudBanks*
+## meshes: real churned mud instead of the flat glossy brown) and, on the
+## ground (Terrain), a strip along every road from road_margin to reach past
+## its edge (within `areas`, outside `exclude_areas`), painted once into a
+## top-down mask the terrain shader reads. Entry Phone keeps the old look.
+## Looks only: the bogging down and the grabber are unchanged (Q40).
+var dressed := false
+var mask: ImageTexture
+
+
+func _dress_ground() -> void:
+	if dressed:
+		return
+	dressed = true
+	var S := get_node_or_null("/root/Settings")
+	if S and S.has_method("entry") and bool(S.call("entry")):
+		return
+	# (RC 2, ground-and-walls Q14) tuning.cfg's [ground_look] mud_roads = false:
+	# the banks and the ground keep today's flat mud.
+	if not GroundLook.on("mud_roads"):
+		return
+	var root: Node = owner if owner else get_parent()
+	while root and root.get_parent() and root.get_parent() != get_tree().root:
+		root = root.get_parent()
+	if root == null:
+		return
+	for n in root.find_children("MudBanks*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var old := mi.material_override as StandardMaterial3D
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/mud_banks.gdshader")
+		if old:
+			m.set_shader_parameter("base_color", old.albedo_color)
+		mi.material_override = m
+	var terrain := root.get_node_or_null("Terrain")
+	if terrain == null:
+		return
+	var mats: Array[ShaderMaterial] = []
+	for n in terrain.find_children("*", "MeshInstance3D", true, false):
+		var sm := (n as MeshInstance3D).material_override as ShaderMaterial
+		if sm and sm.shader and sm.shader.resource_path.ends_with("terrain.gdshader"):
+			mats.append(sm)
+	if mats.is_empty():
+		return
+	_paint_mask()
+	if mask == null:
+		return
+	for sm in mats:
+		sm.set_shader_parameter("mud_on", true)
+		sm.set_shader_parameter("mud_mask", mask)
+		sm.set_shader_parameter("mud_rect", _rect)
+
+
+var _rect := Vector4.ZERO
+
+
+func _paint_mask() -> void:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for r in _roads:
+		if not r.is_visible_in_tree() or r.curve == null:
+			continue
+		for i in r.curve.point_count:
+			var g := r.to_global(r.curve.get_point_position(i))
+			lo = Vector2(minf(lo.x, g.x), minf(lo.y, g.z))
+			hi = Vector2(maxf(hi.x, g.x), maxf(hi.y, g.z))
+	if lo.x == INF:
+		return
+	var pad := reach + 30.0
+	lo -= Vector2(pad, pad)
+	hi += Vector2(pad, pad)
+	var size := maxf(hi.x - lo.x, hi.y - lo.y)
+	var res := 512
+	var px := maxf(size / res, 1.0)
+	res = mini(512, ceili(size / px))
+	size = px * res
+	_rect = Vector4(lo.x, lo.y, size, size)
+	var buf := PackedByteArray()
+	buf.resize(res * res)
+	buf.fill(0)
+	for r in _roads:
+		if not r.is_visible_in_tree() or r.curve == null:
+			continue
+		var L := r.curve.get_baked_length()
+		var d := 0.0
+		var step := maxf(2.0, reach * 0.25)
+		while d <= L:
+			var g := r.to_global(r.curve.sample_baked(d))
+			var half := r.width_at(d) * 0.5
+			var r_out := half + reach
+			var cx := (g.x - lo.x) / px
+			var cy := (g.z - lo.y) / px
+			var R := ceili(r_out / px)
+			for iy in range(maxi(0, floori(cy) - R), mini(res, floori(cy) + R + 1)):
+				var wz := lo.y + (iy + 0.5) * px
+				for ix in range(maxi(0, floori(cx) - R), mini(res, floori(cx) + R + 1)):
+					var wx := lo.x + (ix + 0.5) * px
+					var dist := Vector2(wx - g.x, wz - g.z).length()
+					if dist > r_out:
+						continue
+					var v := clampf((r_out - dist) / 3.0, 0.0, 1.0)
+					var k := iy * res + ix
+					var b := int(v * 255.0)
+					if b <= buf[k]:
+						continue
+					if not _mud_allowed(Vector2(wx, wz)):
+						continue
+					buf[k] = b
+			d += step
+	var img := Image.create_from_data(res, res, false, Image.FORMAT_L8, buf)
+	mask = ImageTexture.create_from_image(img)
+
+
+func _mud_allowed(p: Vector2) -> bool:
+	if not areas.is_empty():
+		var inside := false
+		for r in areas:
+			if r.has_point(p):
+				inside = true
+				break
+		if not inside:
+			return false
+	for r in exclude_areas:
+		if r.has_point(p):
+			return false
+	return true

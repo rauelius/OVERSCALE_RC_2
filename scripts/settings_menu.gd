@@ -276,7 +276,7 @@ func _ready() -> void:
 	var tb := CheckButton.new()
 	tb.button_pressed = _S.track_effects
 	tb.focus_mode = Control.FOCUS_ALL
-	tb.tooltip_text = "Falling leaves, the stone photo and pine cards. Used from the next race."
+	tb.tooltip_text = "Falling leaves and pine cards (the stone photo was replaced by the new stone look, Dec 10). Used from the next race."
 	tb.toggled.connect(func(on: bool):
 		_S.track_effects = on)
 	trow.add_child(tb)

@@ -8,6 +8,9 @@ uniform float stripe = 22.0;
 
 varying vec3 wpos;
 
+global uniform float g_ground_depth;
+#include "res://shaders/ground_grass.gdshaderinc"
+
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
@@ -27,6 +30,11 @@ void fragment() {
 	float s = step(0.5, fract(p.x / stripe)) * 0.08;
 	vec3 col = mix(grass_b, grass_a, clamp(big + s, 0.0, 1.0));
 	col *= 0.9 + 0.18 * fine;
+	// (Dec 9, job 2) Blades, in the lawn's own colours.
+	col = grass_grain(p, col);
+	vec3 gn = NORMAL;
+	grass_bump(p, 1.0, VIEW_MATRIX, gn);
+	NORMAL = gn;
 	ALBEDO = col;
 	ROUGHNESS = 0.95;
 }

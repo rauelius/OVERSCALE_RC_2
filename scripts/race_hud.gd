@@ -287,6 +287,9 @@ func _ready() -> void:
 	_combs_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_defeat = PixelActor.new()
 	_defeat.pixel_scale = 4
+	# (Dec 8, Rauel Q14/Q15/Q18) It stands right of the results: turned to
+	# face them and the winner (the sprites face right as drawn).
+	_defeat.flip = true
 	_defeat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	_defeat.offset_left = -470
 	_defeat.offset_right = -90

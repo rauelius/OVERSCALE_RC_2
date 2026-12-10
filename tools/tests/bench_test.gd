@@ -74,7 +74,7 @@ func _process(_d: float) -> bool:
 func _unit() -> void:
 	var plan := BenchRunner.make_plan(false)
 	var ids := plan.map(func(s): return s.id)
-	_check(plan.size() == 18, "the full plan has 18 steps (%d)" % plan.size())
+	_check(plan.size() == 26, "the full plan has 26 steps (%d)" % plan.size())
 	_check(ids.size() == Dictionary(ids.reduce(func(a, i): a[i] = 1; return a, {})).size(), "step ids are unique")
 	_check(ids.slice(0, 3) == ["low", "medium", "high"], "Low, Medium, High come first")
 	_check("ultra_all" in ids and "high_ssr" in ids and "high_fxaa" in ids and "high_msaa8" in ids, "the AA choices and the upgrades are in the plan")
@@ -87,6 +87,22 @@ func _unit() -> void:
 	var fx_on := plan.filter(func(s): return str(s.get("fx", "")) == "on").map(func(s): return s.id)
 	var fx_off := plan.filter(func(s): return str(s.get("fx", "")) == "off").map(func(s): return s.id)
 	_check(fx_on == ["fx_dirt_on", "fx_rail_on"] and fx_off == ["fx_dirt_off", "fx_rail_off"], "effect steps: Dirt Stadium and Backyard Canyon, each on and off (%s / %s)" % [fx_on, fx_off])
+	# (Ground and walls Job 1, Rauel Q15/Q28) The four looks, each on and off,
+	# on scenes the Bench already races on.
+	var look_ids := plan.filter(func(s): return str(s.get("look", "")) != "").map(func(s): return s.id)
+	_check(look_ids == ["look_ground_on", "look_ground_off", "look_walls_on", "look_walls_off", "look_tufts_on", "look_tufts_off", "look_mud_on", "look_mud_off"], "look steps: ground, walls, tufts, mud roads, each on and off (%s)" % [look_ids])
+	var old_tracks := ["dudleytown", "backyard_canyon", "berlin_turnpike", "dirt_stadium"]
+	var look_ok := true
+	for s in plan:
+		if str(s.get("look", "")) != "" and not (s.track in old_tracks):
+			look_ok = false
+	_check(look_ok, "the look steps use scenes the Bench already used")
+	_check(BenchRunner.look_off("ground:off") == {"ground": true} and BenchRunner.look_off("mud_roads:off") == {"mud_roads": true}, "an 'off' look turns just its own key off")
+	_check(BenchRunner.look_off("walls:on").is_empty() and BenchRunner.look_off("").is_empty() and BenchRunner.look_off("bogus:off").is_empty(), "'on', empty and unknown looks turn nothing off")
+	GroundLook.bench_off = BenchRunner.look_off("tufts:off")
+	_check(not GroundLook.on("tufts") and GroundLook.on("ground") and GroundLook.on("walls") and GroundLook.on("mud_roads"), "the step's switch is off and the other three stay on")
+	GroundLook.bench_off = {}
+	_check(GroundLook.on("tufts"), "and it is back on after the step")
 	SurfaceFx.bench_off = true
 	_check(not SurfaceFx.enabled(), "an 'effects off' step turns the Group 1 effects off")
 	SurfaceFx.bench_off = false

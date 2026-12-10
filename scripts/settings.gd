@@ -349,6 +349,10 @@ func apply_graphics() -> void:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	var q: Dictionary = QUALITY[quality]
+	# (Dec 10, ORC's Dec 8 mud answers Q14/Q16 and RC 2's ground-and-walls Q22)
+	# The road pictures for this quality (half-size on phones), and the ground's
+	# depth: grooves catch light and shadow on PC, flat on phones.
+	GroundLook.apply_globals()
 	var vp := get_viewport()
 	var scale := float(q.scale) * render_scale / 100.0
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 and not phoneish() else Viewport.SCALING_3D_MODE_BILINEAR
@@ -421,6 +425,10 @@ func _on_node_added(n: Node) -> void:
 		# quality gets the track's own values back. (Deferred: the track's sun
 		# is added after its environment.)
 		_ultra_look.call_deferred(n as WorldEnvironment)
+		# (Dec 10, ORC's ground and walls) This scene's grass and wall pictures,
+		# its brick and its tufts (scripts/ground_grain.gd, surface_dress.gd).
+		GroundGrain.apply.call_deferred(n, quality)
+		SurfaceDress.apply.call_deferred(n)
 	elif n is DirectionalLight3D:
 		var d := n as DirectionalLight3D
 		d.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(q.splits) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS

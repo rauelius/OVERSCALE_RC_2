@@ -302,3 +302,67 @@ g_det_snow={
 "type": "sampler2D",
 "value": "res://assets/textures/snow_01_detail.png"
 }
+g_wet={
+"type": "float",
+"value": 0.0
+}
+g_ground_mud_mat={
+"type": "sampler2D",
+"value": "res://assets/textures/ground_mud_mat.png"
+}
+g_ground_mud_nrm={
+"type": "sampler2D",
+"value": "res://assets/textures/ground_mud_nrm.png"
+}
+g_ground_dirt_mat={
+"type": "sampler2D",
+"value": "res://assets/textures/ground_dirt_mat.png"
+}
+g_ground_dirt_nrm={
+"type": "sampler2D",
+"value": "res://assets/textures/ground_dirt_nrm.png"
+}
+g_ground_gravel_mat={
+"type": "sampler2D",
+"value": "res://assets/textures/ground_gravel_mat.png"
+}
+g_ground_gravel_nrm={
+"type": "sampler2D",
+"value": "res://assets/textures/ground_gravel_nrm.png"
+}
+g_ground_depth={
+"type": "float",
+"value": 1.0
+}
+g_grass_mat={
+"type": "sampler2D",
+"value": "res://assets/textures/grass_green_mat.png"
+}
+g_grass_nrm={
+"type": "sampler2D",
+"value": "res://assets/textures/grass_green_nrm.png"
+}
+g_grass_on={
+"type": "float",
+"value": 0.0
+}
+g_wall_mat={
+"type": "sampler2D",
+"value": "res://assets/textures/stone_blocks_mat.png"
+}
+g_wall_nrm={
+"type": "sampler2D",
+"value": "res://assets/textures/stone_blocks_nrm.png"
+}
+g_wall_on={
+"type": "float",
+"value": 0.0
+}
+g_cobble_mat={
+"type": "sampler2D",
+"value": "res://assets/textures/cobble_mat.png"
+}
+g_cobble_nrm={
+"type": "sampler2D",
+"value": "res://assets/textures/cobble_nrm.png"
+}

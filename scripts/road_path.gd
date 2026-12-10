@@ -330,6 +330,28 @@ func is_gap_at(distance: float) -> bool:
 	return _per_point(point_gap, distance, 0) == 1
 
 
+## (Dec 8, Rauel's mud answers Q27-Q30) Road styles that are dirt: dirt,
+## its banks, gravel, trails, mud.
+const DIRT_STYLES := [4, 5, 7, 9, 16]
+
+
+## Where a stretch of `style` (not dirt) meets a dirt stretch on this road:
+## the distances along it (at most 8), for the mud and dust spilling over.
+func _spill_points(style: int, length: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if style in DIRT_STYLES or point_styles.is_empty():
+		return out
+	var was := _style_at(0.0)
+	var d := 1.0
+	while d <= length and out.size() < 8:
+		var st := _style_at(d)
+		if st != was and ((st == style and was in DIRT_STYLES) or (was == style and st in DIRT_STYLES)):
+			out.append(d - 0.5)
+		was = st
+		d += 1.0
+	return out
+
+
 func _style_at(distance: float) -> int:
 	var st := _per_point(point_styles, distance, -1)
 	if st < 0:
@@ -525,6 +547,15 @@ func _rebuild() -> void:
 	if surface == Surface.DIRT:
 		side_shader.shader = road_shader_for(5)
 		side_shader.set_shader_parameter("style", 5)
+		# (Dec 8, Rauel's quick-job answers Q2/Q4; ORC's, brought to RC 2 Dec 10)
+		# The banks get the real dirt too, and plain mud in the rain (no ruts or
+		# puddles on a slope).
+		side_shader.set_shader_parameter("is_bank", true)
+		set_detail(side_shader)
+		if not lite_road():
+			sides.generate_tangents()
+			if split:
+				sides_hi.generate_tangents()
 	if surface == Surface.WOOD_PLANK and not fill and point_fill.is_empty():
 		side_shader = ShaderMaterial.new()
 		side_shader.shader = road_shader_for(3)
@@ -552,6 +583,10 @@ func _rebuild() -> void:
 		mat_top.set_shader_parameter("hazard_b", edge_b)
 		set_detail(mat_top)
 		_own_planks(mat_top)
+		var spill := _spill_points(style, length)
+		if not spill.is_empty():
+			mat_top.set_shader_parameter("spill_at", spill)
+			mat_top.set_shader_parameter("spill_count", spill.size())
 		(tops[key] as SurfaceTool).generate_tangents()   # for the detail normal maps
 		_add_mesh(tops[key], mat_top, ("RoadSurface" if tops.size() == 1 else "RoadSurface%d" % style) + ("High" if str(key).ends_with("_hi") else ""), split and not str(key).ends_with("_hi"))
 	_add_mesh(sides, mat_side, "RoadSides", split)

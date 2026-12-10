@@ -91,13 +91,35 @@ static func make_plan(quick: bool = false) -> Array:
 	p.append(_step("fx_dirt_off", "Dirt Stadium, High, ground effects off", "high", "dirt_stadium", "default", [], false, "off"))
 	p.append(_step("fx_rail_on", "Backyard Canyon, High, sparks and confetti on", "high", "backyard_canyon", "default", [], false, "on"))
 	p.append(_step("fx_rail_off", "Backyard Canyon, High, sparks and confetti off", "high", "backyard_canyon", "default", [], false, "off"))
+	# (Dec 10, Rauel Q15, ground and walls Job 1) The four new looks, each on and
+	# off, on scenes the Bench already races on (Q28): the grass, the castle
+	# stone and the toy tufts on Dudleytown, the mud and dirt roads on Dirt Stadium.
+	# The "look" field is "<tuning.cfg key>:on|off"; "off" is the same as turning
+	# that key off in tuning.cfg, for this step only.
+	p.append(_step("look_ground_on", "Dudleytown, High, ground texture on", "high", "dudleytown", "default", [], false, "", "ground:on"))
+	p.append(_step("look_ground_off", "Dudleytown, High, ground texture off", "high", "dudleytown", "default", [], false, "", "ground:off"))
+	p.append(_step("look_walls_on", "Dudleytown, High, wall stone on", "high", "dudleytown", "default", [], false, "", "walls:on"))
+	p.append(_step("look_walls_off", "Dudleytown, High, wall stone off", "high", "dudleytown", "default", [], false, "", "walls:off"))
+	p.append(_step("look_tufts_on", "Dudleytown, High, toy grass tufts on", "high", "dudleytown", "default", [], false, "", "tufts:on"))
+	p.append(_step("look_tufts_off", "Dudleytown, High, toy grass tufts off", "high", "dudleytown", "default", [], false, "", "tufts:off"))
+	p.append(_step("look_mud_on", "Dirt Stadium, High, mud and dirt roads on", "high", "dirt_stadium", "default", [], false, "", "mud_roads:on"))
+	p.append(_step("look_mud_off", "Dirt Stadium, High, mud and dirt roads off", "high", "dirt_stadium", "default", [], false, "", "mud_roads:off"))
 	if quick:
 		return [p[2], p[8], p[12]]
 	return p
 
 
-static func _step(id: String, label: String, quality: String, track: String = "dudleytown", aa: String = "default", up: Array = [], stills: bool = true, fx: String = "") -> Dictionary:
-	return {"id": id, "label": label, "quality": quality, "track": track, "aa": aa, "up": up, "stills": stills, "fx": fx}
+static func _step(id: String, label: String, quality: String, track: String = "dudleytown", aa: String = "default", up: Array = [], stills: bool = true, fx: String = "", look: String = "") -> Dictionary:
+	return {"id": id, "label": label, "quality": quality, "track": track, "aa": aa, "up": up, "stills": stills, "fx": fx, "look": look}
+
+
+## "ground:off" -> the tuning.cfg key turned off for this step; anything else -> {}.
+static func look_off(look: String) -> Dictionary:
+	var d := {}
+	var parts := look.split(":")
+	if parts.size() == 2 and parts[1] == "off" and parts[0] in GroundLook.KEYS:
+		d[parts[0]] = true
+	return d
 
 
 func _ready() -> void:
@@ -202,6 +224,9 @@ func _run() -> void:
 	_save_results()
 	_write_html()
 	_clear_flag()
+	# (the switches the steps used go back to what tuning.cfg says)
+	SurfaceFx.bench_off = false
+	GroundLook.bench_off = {}
 	summary = _summary_text()
 	_log("=== done. %s ===" % ProjectSettings.globalize_path(_dir))
 	_log_file = null
@@ -270,7 +295,7 @@ func _do_step(step: Dictionary, index: int) -> Dictionary:
 
 func _blank(step: Dictionary, status: String, note: String) -> Dictionary:
 	return {"id": step.id, "label": step.label, "track": step.track, "quality": step.quality, "aa": step.aa, "up": step.up,
-		"fx": str(step.get("fx", "")), "status": status, "note": note, "stills": [], "race": {}}
+		"fx": str(step.get("fx", "")), "look": str(step.get("look", "")), "status": status, "note": note, "stills": [], "race": {}}
 
 
 func _apply_settings(step: Dictionary) -> void:
@@ -295,6 +320,8 @@ func _load_track(step: Dictionary, mode: String) -> Node:
 	RaceSetup.opponents = 7
 	# (Effects Job 1) "off" steps: every Group 1 effect off, as tuning.cfg would.
 	SurfaceFx.bench_off = str(step.get("fx", "")) == "off"
+	# (Ground and walls Job 1) The same for the four looks: only the one this step names.
+	GroundLook.bench_off = look_off(str(step.get("look", "")))
 	OS.set_environment("INTRO", "0")
 	OS.set_environment("NO_REPLAY", "1")
 	var main := (load("res://scenes/tracks/%s.tscn" % step.track) as PackedScene).instantiate()

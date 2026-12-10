@@ -80,6 +80,18 @@ var _ray_t := 0.0
 var _splat_t := 0.0
 var _leaf_colors: Array = LEAF_GREEN
 var _S: Node   # Settings
+## (Dec 8, Rauel's mud answers Q24/Q28; Dec 10, ORC's ground colours, RC 2
+## ground-and-walls Q8) The colour of the dirt under the car (looked up every
+## half second while it throws something): the dust, mud lumps, splats and
+## the mud on the car take it. Dirt roads and dirt floors only; the beach and
+## leaf spray keep their own colours.
+var ground_color := Color(0.38, 0.25, 0.15)
+var _color_t := 0.0
+var _color_kind := ""
+const STYLE_COLORS := {4: Color(0.38, 0.25, 0.15), 5: Color(0.42, 0.3, 0.19), 7: Color(0.42, 0.37, 0.3),
+	9: Color(0.36, 0.27, 0.16), 16: Color(0.3, 0.2, 0.11)}
+var _car_mud := Color(0.23, 0.15, 0.08)
+var _car_dust := Color(0.66, 0.56, 0.41)
 ## Mud and dust on the car, 0..1 (read by tests).
 var mud := 0.0
 var dust := 0.0
@@ -304,6 +316,14 @@ func _update_spray(kind: String, delta: float) -> void:
 		k = 1.0
 	if kind != "" and k > 0.0 and not _spray.has(kind):
 		_spray[kind] = _build_spray(kind)
+		_color_kind = ""
+	if (kind == "dust" or kind == "mud") and k > 0.0:
+		_color_t -= delta
+		if _color_t <= 0.0 or _color_kind != kind:
+			_color_t = 0.5
+			_color_kind = kind
+			_look_ground_color()
+			_tint_spray()
 	var fwd := Vector3(0, 0, -1.0 if _car.speed >= 0.0 else 1.0)
 	for name: String in _spray:
 		var on := name == kind and k > 0.0
@@ -538,6 +558,7 @@ func _drop_splat() -> void:
 	var size := randf_range(0.25, 0.45)
 	s.global_transform = Transform3D(b.scaled(Vector3(size, 1.0, size)), (hit.position as Vector3) + n * 0.015)
 	s.set_instance_shader_parameter("fade", 1.0)
+	s.set_instance_shader_parameter("tint", mud_tint())
 	s.visible = true
 	s.set_meta("t", 0.0)
 
@@ -608,6 +629,14 @@ func _update_mud(ground: String, grounded: bool, delta: float) -> void:
 		if _mud_mat and not _near:
 			_show_mud(false)
 	if _mud_mat:
+		# (Q24/Q28) The car's mud and dust drift toward the colour of the
+		# ground it's picking them up from.
+		if grounded and (ground in MUD or ground in DIRT):
+			var k2 := clampf(delta * 0.5, 0.0, 1.0)
+			_car_mud = _car_mud.lerp(mud_tint(), k2)
+			_car_dust = _car_dust.lerp(dust_tint(), k2)
+			_mud_mat.set_shader_parameter("mud_color", _car_mud)
+			_mud_mat.set_shader_parameter("dust_color", _car_dust)
 		_mud_mat.set_shader_parameter("mud", mud)
 		_mud_mat.set_shader_parameter("dust", dust)
 		_mud_mat.set_shader_parameter("wet", 1.0 if rain else 0.0)
@@ -663,3 +692,70 @@ func _show_mud(on: bool) -> void:
 		_car.set_meta("mud_overlay", _mud_mat)
 	else:
 		_car.remove_meta("mud_overlay")
+
+
+# --- The ground's colour (Q24/Q28) -------------------------------------------------
+
+## Mud from this ground: darker and browner (as the road shader's mud).
+func mud_tint() -> Color:
+	var c := ground_color * Color(0.62, 0.52, 0.44)
+	var g := (c.r + c.g + c.b) / 3.0
+	return Color(lerpf(c.r, g, 0.15), lerpf(c.g, g, 0.15), lerpf(c.b, g, 0.15))
+
+
+## Dust from this ground: paler.
+func dust_tint() -> Color:
+	var c := ground_color
+	return Color(minf(c.r * 1.75, 0.92), minf(c.g * 1.75, 0.86), minf(c.b * 1.75, 0.78))
+
+
+func _look_ground_color() -> void:
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	if space == null:
+		return
+	var from := _car.global_position + _car.global_basis.y * 0.5
+	var q := PhysicsRayQueryParameters3D.create(from, from - _car.global_basis.y * 1.2)
+	q.exclude = [_car.get_rid()]
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return
+	var col := hit.collider as Node
+	var road := col.get_parent() as RoadPath if col else null
+	if road and road.curve:
+		var st := road._style_at(road.curve.get_closest_offset(road.to_local(hit.position)))
+		if STYLE_COLORS.has(st):
+			ground_color = STYLE_COLORS[st]
+		return
+	# A dirt floor (Dirt Stadium's, BattlesVille's, Basher Park's): its own colour.
+	for n in ([col] + (col.get_children() as Array) + ((col.get_parent().get_children() as Array) if col.get_parent() else [])):
+		var mi := n as MeshInstance3D
+		if mi == null:
+			continue
+		var m := mi.material_override as ShaderMaterial
+		if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
+			m = mi.mesh.surface_get_material(0) as ShaderMaterial
+		if m and m.shader and m.shader.resource_path.ends_with("dirt_floor.gdshader"):
+			var b: Variant = m.get_shader_parameter("base_color")
+			var d: Variant = m.get_shader_parameter("dark_color")
+			var bc: Color = b if b is Color else Color(0.5, 0.36, 0.23)
+			var dc: Color = d if d is Color else Color(0.33, 0.22, 0.13)
+			ground_color = bc.lerp(dc, 0.4)
+			return
+
+
+## The dust puffs and mud lumps take the ground's colour.
+func _tint_spray() -> void:
+	if _spray.has("dust"):
+		var c := dust_tint()
+		for p: CPUParticles3D in _spray["dust"]:
+			var g := p.color_ramp
+			if g:
+				g.set_color(0, Color(c.r, c.g, c.b, 0.7))
+				g.set_color(g.get_point_count() - 1, Color(c.r, c.g, c.b, 0.0))
+	if _spray.has("mud"):
+		var m := mud_tint()
+		for p: CPUParticles3D in _spray["mud"]:
+			var g := p.color_initial_ramp
+			if g:
+				g.set_color(0, m * 0.8)
+				g.set_color(g.get_point_count() - 1, m * 1.25)
